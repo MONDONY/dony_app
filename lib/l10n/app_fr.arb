@@ -24027,5 +24027,24 @@
   "bidKycGatePendingBody": "Nous vérifions votre identité et vous préviendrons dès que c'est fait. Votre demande reste prête sur cet écran : vous l'enverrez dès que votre identité sera vérifiée.",
   "@bidKycGatePendingBody": {"description": "Même feuille, vérification envoyée et en attente (PENDING) : la demande reste remplie dans le formulaire ouvert"},
   "bidKycGateVerifiedMessage": "Identité vérifiée : nous envoyons votre demande.",
-  "@bidKycGateVerifiedMessage": {"description": "Message de succès au retour d'une vérification réussie, juste avant que l'envoi de la demande (et le paiement) reprenne"}
+  "@bidKycGateVerifiedMessage": {"description": "Message de succès au retour d'une vérification réussie, juste avant que l'envoi de la demande (et le paiement) reprenne"},
+  "seriesDatesSheetTitle": "Dates de {name}",
+  "@seriesDatesSheetTitle": {
+    "description": "Titre de la feuille qui liste toutes les dates d'une série de trajets récurrents (series_dates_sheet.dart)",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "seriesDatesSheetSubtitle": "{count, plural, =1{1 date} other{{count} dates}}",
+  "@seriesDatesSheetSubtitle": {
+    "description": "Sous-titre de la feuille des dates d'une série : nombre de dates, la carte comprise (series_dates_sheet.dart)",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "seriesDatesMoreSemantics": "{count, plural, =1{Voir 1 autre date} other{Voir les {count} autres dates}}",
+  "@seriesDatesMoreSemantics": {
+    "description": "Libellé d'accessibilité de la pastille +N du bandeau de dates (series_dates_strip.dart)",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "seriesDateOpenError": "Impossible d'ouvrir ce trajet pour le moment.",
+  "@seriesDateOpenError": {
+    "description": "Message quand le détail d'une autre date d'une série ne se charge pas (home_screen.dart)"
+  }
 }

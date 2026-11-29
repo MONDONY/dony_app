@@ -40379,6 +40379,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Identité vérifiée : nous envoyons votre demande.'**
   String get bidKycGateVerifiedMessage;
+
+  /// Titre de la feuille qui liste toutes les dates d'une série de trajets récurrents (series_dates_sheet.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Dates de {name}'**
+  String seriesDatesSheetTitle(String name);
+
+  /// Sous-titre de la feuille des dates d'une série : nombre de dates, la carte comprise (series_dates_sheet.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 date} other{{count} dates}}'**
+  String seriesDatesSheetSubtitle(int count);
+
+  /// Libellé d'accessibilité de la pastille +N du bandeau de dates (series_dates_strip.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Voir 1 autre date} other{Voir les {count} autres dates}}'**
+  String seriesDatesMoreSemantics(int count);
+
+  /// Message quand le détail d'une autre date d'une série ne se charge pas (home_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir ce trajet pour le moment.'**
+  String get seriesDateOpenError;
 }
 
 class _AppLocalizationsDelegate

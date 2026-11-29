@@ -44,12 +44,14 @@ import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/search_params.dart';
 import 'package:dony/features/matching/data/models/similar_announcement.dart';
 import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
+import 'package:dony/features/matching/presentation/trip_domain_labels.dart';
 import 'package:dony/features/matching/presentation/unmet_criterion_label.dart';
 import 'package:dony/features/matching/presentation/widgets/announcement_map_view.dart';
 import 'package:dony/features/matching/presentation/widgets/distance_badge.dart';
 import 'package:dony/features/matching/presentation/widgets/location_permission.dart';
 import 'package:dony/features/matching/presentation/widgets/marker_bitmap_factory.dart';
 import 'package:dony/features/matching/presentation/widgets/near_me_radius_sheet.dart';
+import 'package:dony/features/matching/presentation/widgets/series_dates_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/similar_trips_section.dart';
 import 'package:dony/features/matching/presentation/widgets/traveler_announcement_bottom_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/traveler_card.dart';
@@ -2861,6 +2863,39 @@ class _MapSenderViewState extends State<_MapSenderView> {
           )
         : null;
     final existingBid = myActiveBidsByAnnouncement[a.id];
+    // Ouverture du trajet de la carte : un voyageur sur son trajet, une offre déjà
+    // déposée, ou la feuille du trajet. Partagée par un toucher sur la carte et sur
+    // sa propre date dans le bandeau d'une série.
+    void openThisTrip() {
+      _trackCardOpened(source, 'trip');
+      if (isOwn) {
+        unawaited(() async {
+          final changed = await context.push<bool>(
+            '/announcements/${a.id}/trip',
+            extra: a,
+          );
+          if ((changed ?? false) && context.mounted) {
+            _dispatchSearch();
+          }
+        }());
+      } else if (existingBid != null) {
+        unawaited(() async {
+          await context.push(
+            existingTripBidRoute(existingBid),
+            extra: existingBid,
+          );
+          if (!context.mounted) {
+            return;
+          }
+          context.read<BidBloc>().add(
+            const BidMyListAutoRefreshRequested(force: true),
+          );
+        }());
+      } else {
+        showTravelerAnnouncementSheet(context, announcement: a);
+      }
+    }
+
     return TravelerCard(
       announcement: a,
       index: index,
@@ -2873,36 +2908,92 @@ class _MapSenderViewState extends State<_MapSenderView> {
       unmetReasons: unmetReasons,
       // cœur, partage et signet en pied de carte, liste comme carte.
       showActions: true,
-      onTap: () {
-        _trackCardOpened(source, 'trip');
-        if (isOwn) {
-          unawaited(() async {
-            final changed = await context.push<bool>(
-              '/announcements/${a.id}/trip',
-              extra: a,
-            );
-            if ((changed ?? false) && context.mounted) {
-              _dispatchSearch();
-            }
-          }());
-        } else if (existingBid != null) {
-          unawaited(() async {
-            await context.push(
-              existingTripBidRoute(existingBid),
-              extra: existingBid,
-            );
-            if (!context.mounted) {
-              return;
-            }
-            context.read<BidBloc>().add(
-              const BidMyListAutoRefreshRequested(force: true),
-            );
-          }());
-        } else {
-          showTravelerAnnouncementSheet(context, announcement: a);
-        }
-      },
+      onTap: openThisTrip,
+      onSeriesDateTap: (id) => unawaited(
+        _openSeriesDate(context, id, isOwn: isOwn, bids: myActiveBidsByAnnouncement),
+      ),
+      onSeriesMoreTap: () => unawaited(
+        _openSeriesDatesSheet(
+          context,
+          a,
+          onOwnDate: openThisTrip,
+          isOwn: isOwn,
+          bids: myActiveBidsByAnnouncement,
+        ),
+      ),
     );
+  }
+
+  /// Autre date d'une série de trajets récurrents : le détail se charge au
+  /// toucher (la carte ne porte que son identifiant), puis la feuille du trajet
+  /// s'ouvre comme pour la carte. Une offre déjà déposée sur cette date ouvre
+  /// l'offre, un trajet à soi ouvre son écran.
+  Future<void> _openSeriesDate(
+    BuildContext context,
+    String announcementId, {
+    required bool isOwn,
+    required Map<String, BidModel> bids,
+  }) async {
+    _trackCardOpened('list', 'trip_series_date');
+    final existingBid = bids[announcementId];
+    if (existingBid != null && !isOwn) {
+      await context.push(existingTripBidRoute(existingBid), extra: existingBid);
+      if (context.mounted) {
+        context.read<BidBloc>().add(
+          const BidMyListAutoRefreshRequested(force: true),
+        );
+      }
+      return;
+    }
+    try {
+      final detail = await getIt<AnnouncementRepository>()
+          .getAnnouncementDetail(announcementId);
+      if (!context.mounted) return;
+      if (isOwn) {
+        final changed = await context.push<bool>(
+          '/announcements/$announcementId/trip',
+          extra: detail,
+        );
+        if ((changed ?? false) && context.mounted) {
+          _dispatchSearch();
+        }
+        return;
+      }
+      await showTravelerAnnouncementSheet(
+        context,
+        announcement: detail,
+        fromDetail: true,
+      );
+    } on Object {
+      if (context.mounted) {
+        DonySnackbar.show(context, message: context.l10n.seriesDateOpenError);
+      }
+    }
+  }
+
+  /// Pastille « +N » : feuille de toutes les dates de la série. Choisir la date
+  /// de la carte rouvre la carte, une autre date ouvre ce trajet.
+  Future<void> _openSeriesDatesSheet(
+    BuildContext context,
+    AnnouncementModel a, {
+    required VoidCallback onOwnDate,
+    required bool isOwn,
+    required Map<String, BidModel> bids,
+  }) async {
+    final name =
+        a.traveler?.travelerName(context.l10n) ??
+        context.l10n.tripTravelerFallbackName;
+    final picked = await showSeriesDatesSheet(
+      context,
+      announcement: a,
+      travelerName: name,
+    );
+    if (picked == null || !context.mounted) return;
+    if (picked == a.id) {
+      onOwnDate();
+      return;
+    }
+    await _openSeriesDate(context, picked, isOwn: isOwn, bids: bids);
   }
 }
 

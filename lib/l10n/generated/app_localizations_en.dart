@@ -25145,4 +25145,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bidKycGateVerifiedMessage =>
       'Identity verified: sending your request.';
+
+  @override
+  String seriesDatesSheetTitle(String name) {
+    return '$name\'s dates';
+  }
+
+  @override
+  String seriesDatesSheetSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dates',
+      one: '1 date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String seriesDatesMoreSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'See the other $count dates',
+      one: 'See 1 other date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seriesDateOpenError => 'Can\'t open this trip right now.';
 }
