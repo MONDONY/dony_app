@@ -363,7 +363,7 @@ void main() {
     testWidgets('en anglais', (tester) async {
       await open(tester, const Locale('en'));
       expect(find.text("Moussa K.'s dates"), findsOneWidget);
-      expect(find.text('5 dates'), findsOneWidget);
+      expect(find.text('5 departure dates'), findsOneWidget);
     });
 
     testWidgets('toucher une date renvoie son identifiant', (tester) async {

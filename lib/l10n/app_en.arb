@@ -12348,7 +12348,7 @@
   "@seriesDatesSheetTitle": {
     "placeholders": {"name": {"type": "String"}}
   },
-  "seriesDatesSheetSubtitle": "{count, plural, =1{1 date} other{{count} dates}}",
+  "seriesDatesSheetSubtitle": "{count, plural, =1{1 departure date} other{{count} departure dates}}",
   "@seriesDatesSheetSubtitle": {
     "placeholders": {"count": {"type": "int"}}
   },

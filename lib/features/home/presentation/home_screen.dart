@@ -2910,7 +2910,12 @@ class _MapSenderViewState extends State<_MapSenderView> {
       showActions: true,
       onTap: openThisTrip,
       onSeriesDateTap: (id) => unawaited(
-        _openSeriesDate(context, id, isOwn: isOwn, bids: myActiveBidsByAnnouncement),
+        _openSeriesDate(
+          context,
+          id,
+          isOwn: isOwn,
+          bids: myActiveBidsByAnnouncement,
+        ),
       ),
       onSeriesMoreTap: () => unawaited(
         _openSeriesDatesSheet(
