@@ -11,6 +11,7 @@ import 'package:dony/features/matching/data/models/trip_stops.dart';
 import 'package:dony/features/matching/presentation/trip_domain_labels.dart';
 import 'package:dony/features/matching/presentation/utils/city_flags.dart';
 import 'package:dony/features/matching/presentation/utils/trip_capacity.dart';
+import 'package:dony/features/matching/presentation/widgets/series_dates_strip.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_card_actions.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_stops_badge.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -30,6 +31,8 @@ class TravelerCard extends StatelessWidget {
     this.unmetReasons = const [],
     this.compact = false,
     this.showActions = false,
+    this.onSeriesDateTap,
+    this.onSeriesMoreTap,
   });
 
   final AnnouncementModel announcement;
@@ -63,6 +66,13 @@ class TravelerCard extends StatelessWidget {
   /// d'origine. Sur son propre trajet ([isOwnAnnouncement]) : même cœur et
   /// même compteur que les autres, et partage, sans signet.
   final bool showActions;
+
+  /// Série de trajets récurrents (recherche, carte compacte) : un toucher sur
+  /// une autre date du bandeau ouvre ce trajet, identifiant en argument.
+  final void Function(String announcementId)? onSeriesDateTap;
+
+  /// Pastille « +N » du bandeau : ouvre la liste de toutes les dates.
+  final VoidCallback? onSeriesMoreTap;
 
   /// Nombre de catégories affichées avant la pastille « +N ».
   ///
@@ -332,6 +342,18 @@ class TravelerCard extends StatelessWidget {
                     ],
                   ],
                 ),
+
+              // Série de trajets récurrents : une seule carte, les autres dates
+              // en bandeau. Carte compacte de la recherche seulement.
+              if (compact && announcement.hasOtherDates) ...[
+                const SizedBox(height: DonySpacing.sm),
+                SeriesDatesStrip(
+                  announcement: announcement,
+                  onOwnDateTap: onTap,
+                  onDateTap: onSeriesDateTap,
+                  onMoreTap: onSeriesMoreTap,
+                ),
+              ],
 
               SizedBox(height: compact ? DonySpacing.sm : DonySpacing.md),
               Divider(height: 1, thickness: 1, color: cs.outline),

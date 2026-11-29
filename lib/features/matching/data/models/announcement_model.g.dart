@@ -127,6 +127,9 @@ AnnouncementModel _$AnnouncementModelFromJson(
   trackingActive: json['trackingActive'] as bool? ?? false,
   hidden: json['hidden'] as bool? ?? false,
   parcelsSummary: TripParcelsSummary.fromJsonOrNull(json['parcelsSummary']),
+  otherDates: json['otherDates'] == null
+      ? const []
+      : seriesDatesFromJson(json['otherDates']),
 );
 
 Map<String, dynamic> _$AnnouncementModelToJson(AnnouncementModel instance) =>
@@ -194,6 +197,7 @@ Map<String, dynamic> _$AnnouncementModelToJson(AnnouncementModel instance) =>
       'trackingActive': instance.trackingActive,
       'hidden': instance.hidden,
       'parcelsSummary': _parcelsSummaryToJson(instance.parcelsSummary),
+      'otherDates': seriesDatesToJson(instance.otherDates),
     };
 
 const _$BidPaymentMethodEnumMap = {

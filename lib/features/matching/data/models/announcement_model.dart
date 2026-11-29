@@ -2,6 +2,7 @@ import 'package:dony/core/urgency/dony_urgency.dart';
 import 'package:dony/features/matching/data/models/address_data.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/mobile_money_network.dart';
+import 'package:dony/features/matching/data/models/series_date_model.dart';
 import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/matching/data/models/trip_parcels_summary.dart';
 import 'package:dony/features/matching/data/models/trip_stops.dart';
@@ -326,6 +327,12 @@ class AnnouncementModel {
   )
   final TripParcelsSummary? parcelsSummary;
 
+  /// Autres dates de la série de trajets récurrents que cette carte représente
+  /// dans la recherche, par date croissante (hors cette annonce). Vide pour un
+  /// trajet seul ou sur un back antérieur.
+  @JsonKey(fromJson: seriesDatesFromJson, toJson: seriesDatesToJson)
+  final List<SeriesDateModel> otherDates;
+
   const AnnouncementModel({
     required this.id,
     required this.travelerId,
@@ -386,6 +393,7 @@ class AnnouncementModel {
     this.trackingActive = false,
     this.hidden = false,
     this.parcelsSummary,
+    this.otherDates = const [],
   });
 
   factory AnnouncementModel.fromJson(Map<String, dynamic> json) =>
@@ -418,6 +426,9 @@ class AnnouncementModel {
 
   /// Étape d'un voyage à plusieurs étapes (FLUTTER-4D).
   bool get isTripLeg => tripGroupId != null;
+
+  /// Cette carte représente une série : d'autres dates existent.
+  bool get hasOtherDates => otherDates.isNotEmpty;
 }
 
 Map<String, dynamic>? _parcelsSummaryToJson(TripParcelsSummary? s) =>
