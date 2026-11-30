@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:dony/core/network/api_client.dart';
+import 'package:dony/core/network/connect_account_creator.dart';
 import 'package:dony/features/payments/data/models/connect_account_model.dart';
 import 'package:dony/features/payments/data/models/ephemeral_key_model.dart';
 import 'package:dony/features/payments/data/models/payment_model.dart';
@@ -8,12 +9,19 @@ import 'package:dony/features/payments/data/payment_gateway.dart'
 
 class PaymentRemoteDatasource {
   final ApiClient _client;
+  final ConnectAccountCreator _accountCreator;
 
-  PaymentRemoteDatasource(this._client);
+  PaymentRemoteDatasource(
+    ApiClient client, {
+    ConnectAccountCreator? accountCreator,
+  }) : _client = client,
+       _accountCreator = accountCreator ?? ConnectAccountCreator(client);
 
+  /// Création idempotente du compte Connect. Les États-Unis et le Canada
+  /// passent par un account token créé sur l'appareil (voir
+  /// [ConnectAccountCreator]).
   Future<ConnectAccountModel> createConnectAccount() async {
-    final response = await _client.dio.post('/payments/connect/account');
-    return ConnectAccountModel.fromJson(response.data as Map<String, dynamic>);
+    return ConnectAccountModel.fromJson(await _accountCreator.create());
   }
 
   Future<String> createOnboardingLink() async {

@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/features/connect_onboarding/bloc/connect_onboarding_bloc.dart';
 import 'package:dony/features/connect_onboarding/data/connect_onboarding_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -159,6 +160,38 @@ void main() {
         ]);
       },
     );
+
+    for (final code in [
+      'account-token-required',
+      'stripe-account-creation-rejected',
+      'stripe-account-token-failed',
+      'contact-email-required',
+    ]) {
+      blocTest<ConnectOnboardingBloc, ConnectOnboardingState>(
+        'le code $code de la création du compte atteint l\'état d\'erreur',
+        build: buildBloc,
+        setUp: () {
+          when(() => mockRepo.createConnectAccount()).thenThrow(
+            ValidationException(
+              'x', // i18n-ignore : texte de test
+              code: code,
+            ),
+          );
+        },
+        act: (b) => b.add(const ConnectOnboardingLinkRequested()),
+        expect: () => [
+          isA<ConnectOnboardingLoading>(),
+          isA<ConnectOnboardingError>().having(
+            (s) => s.error.code,
+            'code',
+            code,
+          ),
+        ],
+        verify: (_) {
+          verifyNever(() => mockRepo.createOnboardingLink());
+        },
+      );
+    }
 
     blocTest<ConnectOnboardingBloc, ConnectOnboardingState>(
       'emits [Loading, Complete] when the account is already onboarded',

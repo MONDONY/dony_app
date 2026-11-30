@@ -870,6 +870,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'To create your payment account, Stripe needs an email address. Add one to your account, then come back here.';
 
   @override
+  String get errorAccountTokenRequiredTitle => 'Update required';
+
+  @override
+  String get errorAccountTokenRequiredMessage =>
+      'To turn on card payments from your country, update Yadony to the latest version, then try again.';
+
+  @override
+  String get errorStripeAccountCreationRejectedTitle =>
+      'Payment account refused';
+
+  @override
+  String get errorStripeAccountCreationRejectedMessage =>
+      'Stripe could not create your payment account with the information sent. Check your email address and your identity, then try again. If it keeps happening, contact support.';
+
+  @override
+  String get errorStripeAccountTokenFailedTitle => 'Could not reach Stripe';
+
+  @override
+  String get errorStripeAccountTokenFailedMessage =>
+      'We could not send your details to Stripe. Check your connection, then try again.';
+
+  @override
   String get errorStripeAccountRequiredTitle => 'Stripe account needed';
 
   @override

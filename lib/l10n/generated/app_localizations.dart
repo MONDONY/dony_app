@@ -1562,6 +1562,42 @@ abstract class AppLocalizations {
   /// **'Pour créer votre compte de paiement, Stripe a besoin d\'une adresse e-mail. Ajoutez-la à votre compte, puis revenez ici.'**
   String get errorContactEmailRequiredMessage;
 
+  /// No description provided for @errorAccountTokenRequiredTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mise à jour requise'**
+  String get errorAccountTokenRequiredTitle;
+
+  /// No description provided for @errorAccountTokenRequiredMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour activer les paiements par carte depuis votre pays, mettez Yadony à jour vers la dernière version, puis réessayez.'**
+  String get errorAccountTokenRequiredMessage;
+
+  /// No description provided for @errorStripeAccountCreationRejectedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte de paiement refusé'**
+  String get errorStripeAccountCreationRejectedTitle;
+
+  /// No description provided for @errorStripeAccountCreationRejectedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stripe n\'a pas pu créer votre compte de paiement avec les informations transmises. Vérifiez votre adresse e-mail et votre identité, puis réessayez. Si cela continue, contactez le support.'**
+  String get errorStripeAccountCreationRejectedMessage;
+
+  /// No description provided for @errorStripeAccountTokenFailedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion à Stripe impossible'**
+  String get errorStripeAccountTokenFailedTitle;
+
+  /// No description provided for @errorStripeAccountTokenFailedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous n\'avons pas pu transmettre vos informations à Stripe. Vérifiez votre connexion, puis réessayez.'**
+  String get errorStripeAccountTokenFailedMessage;
+
   /// No description provided for @errorStripeAccountRequiredTitle.
   ///
   /// In fr, this message translates to:

@@ -194,7 +194,7 @@ void main() {
   testWidgets('en anglais : textes et bouton traduits', (tester) async {
     useEnglish();
     await tester.pumpWidget(
-      buildWidget(prefs: const BusinessPrefsState(country: 'US')),
+      buildWidget(prefs: const BusinessPrefsState(country: 'SN')),
     );
     await tester.pump();
 
@@ -202,7 +202,7 @@ void main() {
     expect(find.text('Recevoir mes paiements'), findsOneWidget);
     expect(find.text('Not available yet\nin your country'), findsOneWidget);
     expect(find.text('Declared country of residence'), findsOneWidget);
-    expect(find.text('United States'), findsOneWidget);
+    expect(find.text('Senegal'), findsOneWidget);
     expect(
       find.textContaining('update your country of residence'),
       findsOneWidget,

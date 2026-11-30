@@ -8,8 +8,10 @@ class ConnectAccountStatus {
   /// Stripe ouvre-t-il un compte connecté dans le pays de l'utilisateur ?
   ///
   /// yadony dessert plus de pays que Stripe n'en couvre : les zones XOF et
-  /// XAF, les États-Unis et le Canada n'y ont pas droit. Ces voyageurs
-  /// encaissent en espèces, et on ne leur propose pas d'activer la carte.
+  /// XAF n'y ont pas droit. Ces voyageurs encaissent en espèces, et on ne
+  /// leur propose pas d'activer la carte. La zone euro, la Suisse, le
+  /// Royaume-Uni, les États-Unis et le Canada sont couverts ; les deux
+  /// derniers passent par un account token créé sur l'appareil.
   ///
   /// Vaut `true` quand le serveur ne renvoie pas le champ : un backend
   /// antérieur ne doit pas masquer l'activation pour tout le monde.

@@ -80,6 +80,39 @@ void main() {
     );
   });
 
+  group(
+    'PaymentConnectAccountRequested : erreurs de la création du compte',
+    () {
+      for (final code in [
+        'account-token-required',
+        'stripe-account-creation-rejected',
+        'stripe-account-token-failed',
+        'contact-email-required',
+      ]) {
+        blocTest<PaymentBloc, PaymentState>(
+          'le code $code atteint l\'état d\'erreur, sans lien d\'onboarding',
+          build: buildBloc,
+          setUp: () {
+            when(() => mockRepo.createConnectAccount()).thenThrow(
+              ValidationException(
+                'x', // i18n-ignore : texte de test
+                code: code,
+              ),
+            );
+          },
+          act: (b) => b.add(const PaymentConnectAccountRequested()),
+          expect: () => [
+            const PaymentLoading(),
+            isA<PaymentError>().having((s) => s.error.code, 'code', code),
+          ],
+          verify: (_) {
+            verifyNever(() => mockRepo.createOnboardingLink());
+          },
+        );
+      }
+    },
+  );
+
   // ── PaymentOnboardingStatusChecked ──────────────────────────────────────────
 
   group('PaymentOnboardingStatusChecked', () {

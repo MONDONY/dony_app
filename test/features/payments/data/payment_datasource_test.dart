@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:dony/core/network/api_client.dart';
+import 'package:dony/core/network/connect_account_creator.dart';
 import 'package:dony/features/payments/data/datasources/payment_remote_datasource.dart';
 import 'package:dony/features/payments/data/models/connect_account_model.dart';
 import 'package:dony/features/payments/data/models/payment_model.dart';
@@ -12,6 +13,8 @@ import 'package:mocktail/mocktail.dart';
 class MockApiClient extends Mock implements ApiClient {}
 
 class MockDio extends Mock implements Dio {}
+
+class MockConnectAccountCreator extends Mock implements ConnectAccountCreator {}
 
 Response<dynamic> _ok(dynamic data, String path) => Response(
   data: data,
@@ -207,6 +210,20 @@ void main() {
 
       expect(result.stripeAccountId, 'acct_123');
       expect(result.stripeOnboarded, isTrue);
+    });
+
+    test('délègue au créateur partagé (token US/CA)', () async {
+      final creator = MockConnectAccountCreator();
+      when(creator.create).thenAnswer((_) async => _connectJson);
+
+      final result = await PaymentRemoteDatasource(
+        mockClient,
+        accountCreator: creator,
+      ).createConnectAccount();
+
+      expect(result.stripeAccountId, 'acct_123');
+      verify(creator.create).called(1);
+      verifyNever(() => mockDio.post(any()));
     });
   });
 
