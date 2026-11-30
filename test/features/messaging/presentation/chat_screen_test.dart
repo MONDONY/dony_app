@@ -13,6 +13,7 @@ import 'package:dony/features/auth/bloc/auth_event.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:dony/features/calls/presentation/call_screen.dart';
+import 'package:dony/features/config/data/config_repository.dart';
 import 'package:dony/features/gp_pro/presentation/widgets/gp_pro_info_sheet.dart';
 import 'package:dony/features/incident_report/data/repositories/incident_report_repository.dart';
 import 'package:dony/features/kyc/bloc/kyc_bloc.dart';
@@ -50,6 +51,8 @@ class MockChatBloc extends MockBloc<ChatEvent, ChatState> implements ChatBloc {}
 
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
     implements AuthBloc {}
+
+class _MockConfigRepository extends Mock implements IConfigRepository {}
 
 class _MockKycBloc extends MockBloc<KycEvent, KycState> implements KycBloc {}
 
@@ -507,6 +510,79 @@ void main() {
     testWidgets('numéro de téléphone → bloqué (aucun envoi + avertissement)', (
       tester,
     ) async {
+      when(() => bloc.state).thenReturn(const ChatLoaded([]));
+      await _pump(tester, bloc);
+
+      await tester.enterText(
+        find.byType(TextField),
+        'appelle moi au 06 12 34 56 78',
+      );
+      await tester.pump();
+      await tester.tap(
+        find.byWidgetPredicate((w) => w is DonyIcon && w.name == 'send'),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+
+      verifyNever(() => bloc.add(any(that: isA<ChatTextSendRequested>())));
+      expect(find.textContaining('gardez les échanges'), findsOneWidget);
+    });
+
+    testWidgets(
+      'partage de numéro autorisé par l’admin → le numéro part, plus d’avertissement',
+      (tester) async {
+        final config = _MockConfigRepository();
+        when(config.getChatPhoneSharing).thenAnswer((_) async => true);
+        getIt.registerSingleton<IConfigRepository>(config);
+        addTearDown(() => getIt.unregister<IConfigRepository>());
+
+        when(() => bloc.state).thenReturn(const ChatLoaded([]));
+        await _pump(tester, bloc);
+
+        await tester.enterText(
+          find.byType(TextField),
+          'appelle moi au 06 12 34 56 78',
+        );
+        await tester.pump();
+        await tester.tap(
+          find.byWidgetPredicate((w) => w is DonyIcon && w.name == 'send'),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+
+        verify(
+          () => bloc.add(any(that: isA<ChatTextSendRequested>())),
+        ).called(1);
+        expect(find.textContaining('gardez les échanges'), findsNothing);
+      },
+    );
+
+    testWidgets('partage autorisé : un e-mail reste bloqué', (tester) async {
+      final config = _MockConfigRepository();
+      when(config.getChatPhoneSharing).thenAnswer((_) async => true);
+      getIt.registerSingleton<IConfigRepository>(config);
+      addTearDown(() => getIt.unregister<IConfigRepository>());
+
+      when(() => bloc.state).thenReturn(const ChatLoaded([]));
+      await _pump(tester, bloc);
+
+      await tester.enterText(find.byType(TextField), 'écris à kadi@gmail.com');
+      await tester.pump();
+      await tester.tap(
+        find.byWidgetPredicate((w) => w is DonyIcon && w.name == 'send'),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+
+      verifyNever(() => bloc.add(any(that: isA<ChatTextSendRequested>())));
+      expect(find.textContaining('gardez les échanges'), findsOneWidget);
+    });
+
+    testWidgets('lecture du réglage en échec → numéro bloqué (repli sûr)', (
+      tester,
+    ) async {
+      final config = _MockConfigRepository();
+      when(config.getChatPhoneSharing).thenThrow(Exception('réseau'));
+      getIt.registerSingleton<IConfigRepository>(config);
+      addTearDown(() => getIt.unregister<IConfigRepository>());
+
       when(() => bloc.state).thenReturn(const ChatLoaded([]));
       await _pump(tester, bloc);
 
