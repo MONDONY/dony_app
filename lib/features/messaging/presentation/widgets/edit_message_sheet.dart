@@ -16,6 +16,7 @@ abstract final class EditMessageSheet {
   static Future<String?> show(
     BuildContext context, {
     required String initialText,
+    bool allowPhone = false,
   }) {
     final l = context.l10n;
     final submit = ValueNotifier<VoidCallback?>(null);
@@ -31,7 +32,11 @@ abstract final class EditMessageSheet {
           onPressed: onSubmit,
         ),
       ),
-      child: EditMessageForm(initialText: initialText, submit: submit),
+      child: EditMessageForm(
+        initialText: initialText,
+        submit: submit,
+        allowPhone: allowPhone,
+      ),
     );
   }
 }
@@ -42,9 +47,13 @@ class EditMessageForm extends StatefulWidget {
     super.key,
     required this.initialText,
     required this.submit,
+    this.allowPhone = false,
   });
 
   final String initialText;
+
+  /// Numéros de téléphone autorisés (réglage admin), comme à l'envoi.
+  final bool allowPhone;
 
   /// Soumission du bouton de la feuille, `null` tant que rien n'a changé.
   /// Possédé (et disposé) par ce `State`.
@@ -88,7 +97,10 @@ class _EditMessageFormState extends State<EditMessageForm> {
   }
 
   void _submit() {
-    final result = _validator.validate(_controller.text);
+    final result = _validator.validate(
+      _controller.text,
+      allowPhone: widget.allowPhone,
+    );
     if (result is ChatValidationBlocked) {
       final message = chatBlockedMessage(
         context.l10n,

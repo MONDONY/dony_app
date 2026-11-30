@@ -753,6 +753,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final text = await EditMessageSheet.show(
       context,
       initialText: message.body ?? '',
+      allowPhone: _allowPhone,
     );
     if (text == null || bloc.isClosed) return;
     bloc.add(ChatMessageEditRequested(messageId: message.id, text: text));

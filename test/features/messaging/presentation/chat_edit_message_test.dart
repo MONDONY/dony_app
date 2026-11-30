@@ -3,6 +3,7 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/services/block_events_service.dart';
+import 'package:dony/features/config/data/config_repository.dart';
 import 'package:dony/features/messaging/bloc/chat/chat_bloc.dart';
 import 'package:dony/features/messaging/bloc/chat/chat_event.dart';
 import 'package:dony/features/messaging/bloc/chat/chat_state.dart';
@@ -19,6 +20,8 @@ import 'package:intl/intl.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/mock_analytics_backend.dart';
+
+class _MockConfigRepository extends Mock implements IConfigRepository {}
 
 class _MockChatBloc extends MockBloc<ChatEvent, ChatState>
     implements ChatBloc {}
@@ -209,6 +212,66 @@ void main() {
       await tester.enterText(
         find.byKey(const Key('chat-edit-field')),
         'appelle le 06 12 34 56 78',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('chat-edit-submit')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Modifier le message'), findsOneWidget);
+      verifyNever(() => bloc.add(any(that: isA<ChatMessageEditRequested>())));
+    });
+  });
+
+  group('modifier avec partage de numéro autorisé', () {
+    Future<void> openEdit(WidgetTester tester) async {
+      when(
+        () => bloc.state,
+      ).thenReturn(ChatLoaded([_msg('m1', body: 'Je pars demain')]));
+      await pump(tester);
+      await openMenu(tester, 'Je pars demain');
+      await tester.tap(find.text('Modifier'));
+      await tester.pumpAndSettle();
+    }
+
+    void allowPhone() {
+      final config = _MockConfigRepository();
+      when(config.getChatPhoneSharing).thenAnswer((_) async => true);
+      getIt.registerSingleton<IConfigRepository>(config);
+      addTearDown(() => getIt.unregister<IConfigRepository>());
+    }
+
+    testWidgets('un numéro est accepté dans la feuille de modification', (
+      tester,
+    ) async {
+      allowPhone();
+      await openEdit(tester);
+
+      await tester.enterText(
+        find.byKey(const Key('chat-edit-field')),
+        'Mon numéro : 06 12 34 56 78, dispo demain',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('chat-edit-submit')));
+      await tester.pumpAndSettle();
+
+      final captured = verify(
+        () => bloc.add(captureAny(that: isA<ChatMessageEditRequested>())),
+      ).captured;
+      expect(
+        (captured.single as ChatMessageEditRequested).text,
+        'Mon numéro : 06 12 34 56 78, dispo demain',
+      );
+    });
+
+    testWidgets('une carte bancaire reste refusée dans la feuille', (
+      tester,
+    ) async {
+      allowPhone();
+      await openEdit(tester);
+
+      await tester.enterText(
+        find.byKey(const Key('chat-edit-field')),
+        'carte 4970 1012 3456 7890',
       );
       await tester.pump();
       await tester.tap(find.byKey(const Key('chat-edit-submit')));

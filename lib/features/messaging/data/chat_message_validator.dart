@@ -101,6 +101,13 @@ abstract final class ChatMessageRules {
     unicode: true,
   );
 
+  /// 16 chiffres ou plus (carte bancaire, RIB, IBAN espacé), séparés par
+  /// espace, point, parenthèses ou tiret. Seul rempart bancaire quand le
+  /// partage de numéro est autorisé : la regex téléphone (8 chiffres) les
+  /// attrapait par ricochet. Un numéro international avec préfixe 00 (15
+  /// chiffres au plus) reste un téléphone.
+  static final RegExp _longDigits = RegExp(r'\d(?:[\s.()-]*\d){15}');
+
   /// IBAN compact (FR7630006000011234567890189).
   static final RegExp _iban = RegExp(
     r'\b[A-Z]{2}\d{2}[A-Z0-9]{10,30}\b',
@@ -176,6 +183,11 @@ class ChatMessageValidator {
     // sinon capté comme « contact »). Message bancaire plus précis.
     if (ChatMessageRules._iban.hasMatch(text) ||
         ChatMessageRules._ibanSpaced.hasMatch(text)) {
+      return const ChatValidationBlocked('banking');
+    }
+    // 4 bis. Partage de numéro autorisé : cartes, RIB et IBAN espacés restent
+    // bloqués (sans partage, la regex téléphone les attrape déjà, en `contact`).
+    if (allowPhone && ChatMessageRules._longDigits.hasMatch(text)) {
       return const ChatValidationBlocked('banking');
     }
     // 2. Anti-contournement
