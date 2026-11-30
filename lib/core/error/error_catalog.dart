@@ -1728,6 +1728,26 @@ abstract final class ErrorCatalog {
       severity: ErrorSeverity.warning,
       icon: Icons.alternate_email_rounded,
     ),
+    // Création du compte Connect (États-Unis, Canada) : le token est créé sur
+    // l'appareil avec la clé publiable, puis le compte par le serveur.
+    'account-token-required': _Entry(
+      title: (l) => l.errorAccountTokenRequiredTitle,
+      message: (l) => l.errorAccountTokenRequiredMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.system_update_rounded,
+    ),
+    'stripe-account-creation-rejected': _Entry(
+      title: (l) => l.errorStripeAccountCreationRejectedTitle,
+      message: (l) => l.errorStripeAccountCreationRejectedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.account_balance_outlined,
+    ),
+    'stripe-account-token-failed': _Entry(
+      title: (l) => l.errorStripeAccountTokenFailedTitle,
+      message: (l) => l.errorStripeAccountTokenFailedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.cloud_off_rounded,
+    ),
     'stripe-account-invalid': _Entry(
       title: (l) => l.errorStripeAccountInvalidTitle,
       message: (l) => l.errorStripeAccountInvalidMessage,

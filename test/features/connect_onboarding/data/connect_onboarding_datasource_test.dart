@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/network/api_client.dart';
+import 'package:dony/core/network/connect_account_creator.dart';
 import 'package:dony/features/connect_onboarding/data/connect_onboarding_datasource.dart';
 import 'package:dony/features/connect_onboarding/data/connect_onboarding_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,8 @@ import 'package:mocktail/mocktail.dart';
 class MockApiClient extends Mock implements ApiClient {}
 
 class MockDio extends Mock implements Dio {}
+
+class MockConnectAccountCreator extends Mock implements ConnectAccountCreator {}
 
 class MockConnectOnboardingDatasource extends Mock
     implements ConnectOnboardingDatasource {}
@@ -74,6 +77,29 @@ void main() {
         expect(status.accountId, 'acct_456');
         expect(status.isComplete, isFalse);
         verify(() => mockDio.post('/payments/connect/account')).called(1);
+      },
+    );
+
+    test(
+      'createConnectAccount délègue au créateur partagé (token US/CA)',
+      () async {
+        final creator = MockConnectAccountCreator();
+        when(creator.create).thenAnswer(
+          (_) async => {
+            'stripeAccountId': 'acct_us',
+            'stripeAccountStatus': 'PENDING_ONBOARDING',
+          },
+        );
+
+        final status = await ConnectOnboardingDatasource(
+          mockApi,
+          accountCreator: creator,
+        ).createConnectAccount();
+
+        expect(status.accountId, 'acct_us');
+        expect(status.needsOnboarding, isTrue);
+        verify(creator.create).called(1);
+        verifyNever(() => mockDio.post(any()));
       },
     );
 

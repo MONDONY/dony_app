@@ -212,5 +212,14 @@ String toE164(String dialCode, String raw) {
   if (country != null && country.stripsLeadingZero && local.startsWith('0')) {
     local = local.substring(1);
   }
+  // Plan nord-américain (+1) : le « 1 » est l'indicatif, jamais un chiffre du
+  // numéro, et un numéro national fait toujours 10 chiffres (un indicatif de
+  // zone ne commence ni par 0 ni par 1). Le champ de saisie ne garde que les
+  // chiffres : « +1 713 555 0100 » collé arrive ici en « 17135550100 », et
+  // les Américains tapent volontiers le 1 d'appel interurbain. Sans ce
+  // retrait on envoyait « +117135550100 », refusé par Firebase.
+  if (dialCode == '+1' && local.length == 11 && local.startsWith('1')) {
+    local = local.substring(1);
+  }
   return '$dialCode$local';
 }
