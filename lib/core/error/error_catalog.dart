@@ -1125,6 +1125,15 @@ abstract final class ErrorCatalog {
       severity: ErrorSeverity.info,
       icon: Icons.check_circle_outline_rounded,
     ),
+    // Code de l'app, jamais du back : la photo de la livraison n'est pas
+    // partie, rien n'a été déclaré (`PendingConfirmationBloc`,
+    // `ParcelDeclarationCubit`).
+    'delivery-photo-failed': _Entry(
+      title: (l) => l.errorDeliveryPhotoFailedTitle,
+      message: (l) => l.errorDeliveryPhotoFailedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.no_photography_outlined,
+    ),
     'invalid-declaration-action': _Entry(
       title: (l) => l.errorInvalidDeclarationActionTitle,
       message: (l) => l.errorInvalidDeclarationActionMessage,

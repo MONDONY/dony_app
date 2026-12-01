@@ -7,12 +7,16 @@ class CounterpartLine extends StatelessWidget {
   const CounterpartLine({
     super.key,
     required this.name,
+    this.title,
     this.avatarUrl,
     this.subtitle,
     this.trailing,
   });
 
   final String name;
+
+  /// Ligne principale à la place du nom (« Pour Awa S. »).
+  final String? title;
   final String? avatarUrl;
   final String? subtitle;
   final Widget? trailing;
@@ -28,7 +32,7 @@ class CounterpartLine extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(name, style: theme.textTheme.titleSmall),
+              Text(title ?? name, style: theme.textTheme.titleSmall),
               if (subtitle != null && subtitle!.isNotEmpty)
                 Text(
                   subtitle!,

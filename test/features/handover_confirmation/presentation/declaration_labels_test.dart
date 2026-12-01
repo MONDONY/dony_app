@@ -14,6 +14,11 @@ void main() {
     expect(formatDeclarationDay('en', DateTime(2026, 12, 3)), 'Dec 3');
   });
 
+  test('jour en toutes lettres pour une fin de phrase', () {
+    expect(formatDeclarationLongDay('fr', DateTime(2026, 12, 3)), '3 décembre');
+    expect(formatDeclarationLongDay('en', DateTime(2026, 12, 3)), 'December 3');
+  });
+
   test('elision_voyelles', () {
     expect(elidesFrenchDe('Awa'), isTrue);
     expect(elidesFrenchDe('Élodie'), isTrue);

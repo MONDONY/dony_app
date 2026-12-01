@@ -519,4 +519,143 @@ void main() {
       await bloc.close();
     });
   });
+
+  group('écran 6 : le voyageur dit s il a livré', () {
+    final ask = fakePending(
+      kind: PendingConfirmationKind.askTravelerDelivery,
+      bidId: 'b1',
+    );
+
+    setUp(() {
+      when(
+        () => media.pick(source: any(named: 'source')),
+      ).thenAnswer((_) async => XFile('/tmp/livraison.jpg'));
+      when(
+        () => repository.uploadPhoto(any(), any()),
+      ).thenAnswer((_) async => 'tracking/b1/k.jpg');
+    });
+
+    test('livre_sans_photo_declare_directement', () async {
+      final bloc = await started([
+        [ask],
+        const [],
+      ]);
+      await answer(bloc, PendingAnswer.delivered);
+      verify(() => repository.declare('b1', DeclareAction.delivered)).called(1);
+      verifyNever(() => repository.uploadPhoto(any(), any()));
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.pendingConfirmationAnswered,
+          properties: {
+            'kind': 'ask_traveler_delivery',
+            'answer': 'delivered',
+            'count': 1,
+            'with_photo': false,
+          },
+        ),
+      ).called(1);
+      await bloc.close();
+    });
+
+    test('livre_avec_photo_envoie_puis_declare', () async {
+      final bloc = await started([
+        [ask],
+        const [],
+      ]);
+      bloc.add(const PendingPhotoRequested());
+      await settle();
+      expect(bloc.state.deliveryPhotoPath, '/tmp/livraison.jpg');
+      await answer(bloc, PendingAnswer.delivered);
+      verifyInOrder([
+        () => repository.uploadPhoto('b1', '/tmp/livraison.jpg'),
+        () => repository.declare(
+          'b1',
+          DeclareAction.delivered,
+          photoKey: 'tracking/b1/k.jpg',
+        ),
+      ]);
+      expect(bloc.state.deliveryPhotoPath, isNull);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.declarationPhotoAdded,
+          properties: {'stage': 'delivery', 'surface': 'window'},
+        ),
+      ).called(1);
+      await bloc.close();
+    });
+
+    test('photo retirée avant l envoi', () async {
+      final bloc = await started([
+        [ask],
+      ]);
+      bloc.add(const PendingPhotoRequested());
+      await settle();
+      bloc.add(const PendingDeliveryPhotoRemoved());
+      await settle();
+      expect(bloc.state.deliveryPhotoPath, isNull);
+      await bloc.close();
+    });
+
+    test('photo_en_echec_ne_declare_pas_et_propose_sans_photo', () async {
+      when(
+        () => repository.uploadPhoto(any(), any()),
+      ).thenThrow(const OfflineException());
+      final bloc = await started([
+        [ask],
+        [ask],
+        const [],
+      ]);
+      bloc.add(const PendingPhotoRequested());
+      await settle();
+      await answer(bloc, PendingAnswer.delivered);
+      verifyNever(
+        () =>
+            repository.declare(any(), any(), photoKey: any(named: 'photoKey')),
+      );
+      expect(bloc.state.error?.code, kDeliveryPhotoFailedCode);
+      expect(bloc.state.deliveryPhotoPath, '/tmp/livraison.jpg');
+      // « Envoyer sans photo ».
+      bloc
+        ..add(const PendingDeliveryPhotoRemoved())
+        ..add(const PendingAnswerSubmitted(PendingAnswer.delivered));
+      await settle();
+      await settle();
+      verify(() => repository.declare('b1', DeclareAction.delivered)).called(1);
+      expect(bloc.state.error, isNull);
+      await bloc.close();
+    });
+
+    test('pas_encore_reporte_la_question', () async {
+      final snoozed = fakePending(
+        kind: PendingConfirmationKind.askTravelerDelivery,
+        bidId: 'b1',
+        snoozedUntil: kPendingNow.add(const Duration(hours: 1)),
+      );
+      final bloc = await started([
+        [ask],
+        [snoozed],
+      ]);
+      await answer(bloc, PendingAnswer.notYet);
+      verify(() => repository.respond('d1', RespondAction.notYet)).called(1);
+      expect(bloc.state.screen, isNull);
+      expect(bloc.state.items, [snoozed]);
+      await bloc.close();
+    });
+
+    test('trip_not_departed_affiche_l_erreur', () async {
+      const error = ValidationException('x', code: 'trip-not-departed');
+      when(
+        () =>
+            repository.declare(any(), any(), photoKey: any(named: 'photoKey')),
+      ).thenThrow(error);
+      final bloc = await started([
+        [ask],
+      ]);
+      await answer(bloc, PendingAnswer.delivered);
+      expect(bloc.state.error, error);
+      expect(bloc.state.listChanged, isFalse);
+      expect(bloc.state.screen, SinglePendingScreen(ask));
+      await bloc.close();
+    });
+  });
 }

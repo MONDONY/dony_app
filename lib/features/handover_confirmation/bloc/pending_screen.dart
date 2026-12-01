@@ -6,6 +6,7 @@ import 'package:equatable/equatable.dart';
 const Set<PendingConfirmationKind> kSupportedPendingKinds = {
   PendingConfirmationKind.askSenderHandover,
   PendingConfirmationKind.confirmHandover,
+  PendingConfirmationKind.askTravelerDelivery,
 };
 
 /// Écran que la fenêtre des confirmations montre.

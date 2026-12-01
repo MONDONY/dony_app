@@ -12,6 +12,11 @@ String formatDeclarationMoment(String localeName, DateTime utc) =>
 String formatDeclarationDay(String localeName, DateTime date) =>
     DateFormat.MMMd(localeName).format(date.toLocal());
 
+/// « 3 décembre » / « December 3 » : jour calendaire en toutes lettres, pour
+/// une date en fin de phrase (l'abréviation « déc. » doublerait le point).
+String formatDeclarationLongDay(String localeName, DateTime date) =>
+    DateFormat.MMMMd(localeName).format(date.toLocal());
+
 /// Vrai quand le français élide « de » devant [name] (« le colis d'Awa »).
 bool elidesFrenchDe(String name) {
   final trimmed = name.trim();

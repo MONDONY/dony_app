@@ -40889,6 +40889,78 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Colis remis à {name} ?'**
   String chatHandoverPrompt(String name);
+
+  /// Écran 6 (voyageur) : titre, prénom de l'expéditeur commençant par une consonne (ask_delivery_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Avez-vous livré le colis de {name} ?'**
+  String pendingAskDeliveryTitle(String name);
+
+  /// Écran 6 : même titre, prénom commençant par une voyelle (« d'Awa »)
+  ///
+  /// In fr, this message translates to:
+  /// **'Avez-vous livré le colis d\'{name} ?'**
+  String pendingAskDeliveryTitleElided(String name);
+
+  /// Écran 6 : arrivée du trajet, masquée sans ville ou sans date. {day} = « 3 déc. »
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre trajet est arrivé à {city} le {day}.'**
+  String pendingAskDeliveryArrived(String city, String day);
+
+  /// Écran 6 : pourquoi la question est posée
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun code de retrait n\'a été saisi pour ce colis.'**
+  String get pendingAskDeliveryNoCode;
+
+  /// Écran 6 : destinataire du colis, « Prénom N. »
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour {name}'**
+  String pendingDeliveryFor(String name);
+
+  /// Écran 6 et feuille « J'ai livré » : titre de la photo facultative de la livraison
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo de la remise'**
+  String get pendingDeliveryPhotoTitle;
+
+  /// Écran 6 et feuille « J'ai livré » : aide sous le titre de la photo
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultative, utile en cas de litige'**
+  String get pendingDeliveryPhotoHelp;
+
+  /// Écran 6 et feuille « J'ai livré » : bouton principal, le voyageur déclare la livraison
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, je l\'ai livré'**
+  String get pendingAskDeliveryYes;
+
+  /// Écran 6 : bouton secondaire, la question revient à la prochaine relance
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore'**
+  String get pendingAskDeliveryNotYet;
+
+  /// Écran 6 et feuille « J'ai livré » : lien sous la photo quand elle n'a pas pu partir, déclare la livraison sans photo
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer sans photo'**
+  String get pendingSendWithoutPhoto;
+
+  /// Erreur delivery-photo-failed (app) : la photo de la livraison n'est pas partie, rien n'a été déclaré (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'La photo n\'a pas pu être envoyée'**
+  String get errorDeliveryPhotoFailedTitle;
+
+  /// Message de l'erreur delivery-photo-failed (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayez, ou déclarez la livraison sans photo.'**
+  String get errorDeliveryPhotoFailedMessage;
 }
 
 class _AppLocalizationsDelegate

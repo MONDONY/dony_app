@@ -12553,5 +12553,37 @@
   "chatHandoverPrompt": "Handed your parcel to {name}?",
   "@chatHandoverPrompt": {
     "placeholders": {"name": {"type": "String"}}
-  }
+  },
+  "pendingAskDeliveryTitle": "Did you deliver {name}'s parcel?",
+  "@pendingAskDeliveryTitle": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingAskDeliveryTitleElided": "Did you deliver {name}'s parcel?",
+  "@pendingAskDeliveryTitleElided": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingAskDeliveryArrived": "Your trip arrived in {city} on {day}.",
+  "@pendingAskDeliveryArrived": {
+    "placeholders": {"city": {"type": "String"}, "day": {"type": "String"}}
+  },
+  "pendingAskDeliveryNoCode": "No pickup code has been entered for this parcel.",
+  "@pendingAskDeliveryNoCode": {},
+  "pendingDeliveryFor": "For {name}",
+  "@pendingDeliveryFor": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingDeliveryPhotoTitle": "Delivery photo",
+  "@pendingDeliveryPhotoTitle": {},
+  "pendingDeliveryPhotoHelp": "Optional, useful in case of a dispute",
+  "@pendingDeliveryPhotoHelp": {},
+  "pendingAskDeliveryYes": "Yes, I delivered it",
+  "@pendingAskDeliveryYes": {},
+  "pendingAskDeliveryNotYet": "Not yet",
+  "@pendingAskDeliveryNotYet": {},
+  "pendingSendWithoutPhoto": "Send without photo",
+  "@pendingSendWithoutPhoto": {},
+  "errorDeliveryPhotoFailedTitle": "The photo couldn't be sent",
+  "@errorDeliveryPhotoFailedTitle": {},
+  "errorDeliveryPhotoFailedMessage": "Try again, or declare the delivery without a photo.",
+  "@errorDeliveryPhotoFailedMessage": {}
 }

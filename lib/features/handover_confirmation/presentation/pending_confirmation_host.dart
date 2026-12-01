@@ -5,6 +5,7 @@ import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_st
 import 'package:dony/features/handover_confirmation/bloc/pending_screen.dart';
 import 'package:dony/features/handover_confirmation/data/models/pending_confirmation.dart';
 import 'package:dony/features/handover_confirmation/presentation/pending_confirmation_gate.dart';
+import 'package:dony/features/handover_confirmation/presentation/screens/ask_delivery_screen.dart';
 import 'package:dony/features/handover_confirmation/presentation/screens/ask_handover_screen.dart';
 import 'package:dony/features/handover_confirmation/presentation/screens/certify_all_screen.dart';
 import 'package:dony/features/handover_confirmation/presentation/screens/confirm_handover_list_screen.dart';
@@ -151,7 +152,14 @@ Widget pendingScreenFor(PendingConfirmationState state) {
       SinglePendingScreen() => const SizedBox.shrink(),
     },
     PendingConfirmationKind.handoverDeniedNotice => const SizedBox.shrink(),
-    PendingConfirmationKind.askTravelerDelivery => const SizedBox.shrink(),
+    PendingConfirmationKind.askTravelerDelivery => AskDeliveryScreen(
+      item: screen.items.first,
+      photoPath: state.deliveryPhotoPath,
+      submitting: state.submitting,
+      busyAnswer: state.busyAnswer,
+      error: state.error,
+      listChanged: state.listChanged,
+    ),
     PendingConfirmationKind.confirmDelivery => const SizedBox.shrink(),
     PendingConfirmationKind.deliveryDenied => const SizedBox.shrink(),
   };

@@ -25516,4 +25516,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String chatHandoverPrompt(String name) {
     return 'Handed your parcel to $name?';
   }
+
+  @override
+  String pendingAskDeliveryTitle(String name) {
+    return 'Did you deliver $name\'s parcel?';
+  }
+
+  @override
+  String pendingAskDeliveryTitleElided(String name) {
+    return 'Did you deliver $name\'s parcel?';
+  }
+
+  @override
+  String pendingAskDeliveryArrived(String city, String day) {
+    return 'Your trip arrived in $city on $day.';
+  }
+
+  @override
+  String get pendingAskDeliveryNoCode =>
+      'No pickup code has been entered for this parcel.';
+
+  @override
+  String pendingDeliveryFor(String name) {
+    return 'For $name';
+  }
+
+  @override
+  String get pendingDeliveryPhotoTitle => 'Delivery photo';
+
+  @override
+  String get pendingDeliveryPhotoHelp =>
+      'Optional, useful in case of a dispute';
+
+  @override
+  String get pendingAskDeliveryYes => 'Yes, I delivered it';
+
+  @override
+  String get pendingAskDeliveryNotYet => 'Not yet';
+
+  @override
+  String get pendingSendWithoutPhoto => 'Send without photo';
+
+  @override
+  String get errorDeliveryPhotoFailedTitle => 'The photo couldn\'t be sent';
+
+  @override
+  String get errorDeliveryPhotoFailedMessage =>
+      'Try again, or declare the delivery without a photo.';
 }

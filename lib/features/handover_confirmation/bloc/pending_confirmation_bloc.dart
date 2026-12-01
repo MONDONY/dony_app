@@ -40,13 +40,17 @@ const Set<String> kStaleDeclarationCodes = {
 /// Une réponse prête à partir : son appel, le nombre de colis concernés et
 /// les propriétés d'analytics en plus.
 class _AnswerPlan {
-  const _AnswerPlan(this.run, {this.count = 1});
+  const _AnswerPlan(this.run, {this.count = 1, this.extra = const {}});
 
   /// Rend l'étape suivante (photos), ou `null` pour relire la liste.
   final Future<PendingStep?> Function() run;
   final int count;
-  Map<String, Object> get extra => const {};
+  final Map<String, Object> extra;
 }
+
+/// Code de l'erreur posée quand la photo de la livraison ne part pas : rien
+/// n'est déclaré, l'écran propose « Envoyer sans photo ».
+const kDeliveryPhotoFailedCode = 'delivery-photo-failed';
 
 /// Fenêtre bloquante des confirmations de remise et de livraison (singleton).
 ///
@@ -343,6 +347,9 @@ class PendingConfirmationBloc
           submitting: false,
           busyAnswer: () => null,
           step: const PendingOverview(),
+          deliveryPhotoPath: answer == PendingAnswer.delivered
+              ? () => null
+              : null,
         ),
       );
     } on AppException catch (e) {
@@ -427,6 +434,23 @@ class PendingConfirmationBloc
           ]);
           return PendingPhotos([for (final i in shown) PhotoTarget.of(i)]);
         }, count: shown.length);
+      case (
+        PendingAnswer.delivered,
+        PendingConfirmationKind.askTravelerDelivery,
+      ):
+        if (target == null) return null;
+        final photo = state.deliveryPhotoPath;
+        return _AnswerPlan(() async {
+          final key = photo == null
+              ? null
+              : await _uploadDeliveryPhoto(target.bidId, photo);
+          await _repository.declare(
+            target.bidId,
+            DeclareAction.delivered,
+            photoKey: key,
+          );
+          return null;
+        }, extra: {'with_photo': photo != null});
       case (PendingAnswer.notYet, _) when kind.isQuestion:
         if (target == null) return null;
         return _AnswerPlan(
@@ -436,6 +460,31 @@ class PendingConfirmationBloc
         );
       default:
         return null;
+    }
+  }
+
+  /// Envoie la photo de la livraison. Un échec ne déclare rien.
+  Future<String> _uploadDeliveryPhoto(String bidId, String path) async {
+    try {
+      final key = await _repository.uploadPhoto(bidId, path);
+      unawaited(
+        _analytics.logEvent(
+          AnalyticsEvents.declarationPhotoAdded,
+          properties: {'stage': 'delivery', 'surface': 'window'},
+        ),
+      );
+      return key;
+    } on AppException catch (e) {
+      unawaited(
+        _analytics.logEvent(
+          AnalyticsEvents.declarationPhotoFailed,
+          properties: {'stage': 'delivery', 'error_code': e.code ?? 'unknown'},
+        ),
+      );
+      throw const StorageException(
+        'Delivery photo not sent', // i18n-ignore : jamais affiché, code catalogué
+        code: kDeliveryPhotoFailedCode,
+      );
     }
   }
 
@@ -451,7 +500,16 @@ class PendingConfirmationBloc
     Emitter<PendingConfirmationState> emit,
   ) async {
     final id = event.declarationId;
-    if (id == null) return;
+    if (id == null) {
+      // Photo de la livraison (écran 6) : gardée jusqu'à « Oui, je l'ai
+      // livré ».
+      if (state.submitting) return;
+      final path = await _takePhoto();
+      if (path != null && !emit.isDone) {
+        emit(state.copyWith(deliveryPhotoPath: () => path, error: () => null));
+      }
+      return;
+    }
     final step = state.step;
     if (step is! PendingPhotos) return;
     PhotoTarget? target;
@@ -521,7 +579,10 @@ class PendingConfirmationBloc
   void _onDeliveryPhotoRemoved(
     PendingDeliveryPhotoRemoved event,
     Emitter<PendingConfirmationState> emit,
-  ) {}
+  ) {
+    if (state.submitting) return;
+    emit(state.copyWith(deliveryPhotoPath: () => null, error: () => null));
+  }
 
   Future<void> _onPhotosFinished(
     PendingPhotosFinished event,

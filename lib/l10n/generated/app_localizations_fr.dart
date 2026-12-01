@@ -25693,4 +25693,51 @@ class AppLocalizationsFr extends AppLocalizations {
   String chatHandoverPrompt(String name) {
     return 'Colis remis à $name ?';
   }
+
+  @override
+  String pendingAskDeliveryTitle(String name) {
+    return 'Avez-vous livré le colis de $name ?';
+  }
+
+  @override
+  String pendingAskDeliveryTitleElided(String name) {
+    return 'Avez-vous livré le colis d\'$name ?';
+  }
+
+  @override
+  String pendingAskDeliveryArrived(String city, String day) {
+    return 'Votre trajet est arrivé à $city le $day.';
+  }
+
+  @override
+  String get pendingAskDeliveryNoCode =>
+      'Aucun code de retrait n\'a été saisi pour ce colis.';
+
+  @override
+  String pendingDeliveryFor(String name) {
+    return 'Pour $name';
+  }
+
+  @override
+  String get pendingDeliveryPhotoTitle => 'Photo de la remise';
+
+  @override
+  String get pendingDeliveryPhotoHelp => 'Facultative, utile en cas de litige';
+
+  @override
+  String get pendingAskDeliveryYes => 'Oui, je l\'ai livré';
+
+  @override
+  String get pendingAskDeliveryNotYet => 'Pas encore';
+
+  @override
+  String get pendingSendWithoutPhoto => 'Envoyer sans photo';
+
+  @override
+  String get errorDeliveryPhotoFailedTitle =>
+      'La photo n\'a pas pu être envoyée';
+
+  @override
+  String get errorDeliveryPhotoFailedMessage =>
+      'Réessayez, ou déclarez la livraison sans photo.';
 }
