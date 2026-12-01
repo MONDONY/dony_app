@@ -24453,5 +24453,43 @@
   "@pendingConfirmDeliveryAuto": {
     "description": "Écran 7 : compteur de la validation automatique (48 h après la déclaration). {hours} = heures restantes, {name} = prénom du voyageur",
     "placeholders": {"hours": {"type": "int"}, "name": {"type": "String"}}
+  },
+  "parcelDeclarationReceivedTitle": "Colis arrivé ?",
+  "@parcelDeclarationReceivedTitle": {
+    "description": "Fiche du colis (expéditeur, trajet parti) : titre de la carte « Reçu » (declaration_card.dart)"
+  },
+  "parcelDeclarationReceivedBody": "Si le destinataire a bien reçu le colis, confirmez-le : le paiement sera versé à {name}.",
+  "@parcelDeclarationReceivedBody": {
+    "description": "Fiche du colis : texte de la carte « Reçu ». {name} = prénom du voyageur",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "parcelDeclarationReceivedConfirmTitle": "Confirmer la réception ?",
+  "@parcelDeclarationReceivedConfirmTitle": {
+    "description": "Dialogue avant « Reçu » de l'expéditeur depuis la fiche du colis (versement irréversible)"
+  },
+  "parcelDeclarationReceivedConfirmBody": "Le paiement sera versé à {name}. Vous ne pourrez plus revenir en arrière.",
+  "@parcelDeclarationReceivedConfirmBody": {
+    "description": "Dialogue avant « Reçu » : conséquence. {name} = prénom du voyageur",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "parcelDeclarationReceivedConfirm": "Confirmer",
+  "@parcelDeclarationReceivedConfirm": {
+    "description": "Dialogue avant « Reçu » : bouton de confirmation"
+  },
+  "parcelDeclarationDeliveredTitle": "Colis livré ?",
+  "@parcelDeclarationDeliveredTitle": {
+    "description": "Fiche du colis (voyageur, trajet parti) : titre de la carte « J'ai livré »"
+  },
+  "parcelDeclarationDeliveredBody": "Si le destinataire ne vous a pas donné son code de retrait, déclarez la livraison ici.",
+  "@parcelDeclarationDeliveredBody": {
+    "description": "Fiche du colis : texte de la carte « J'ai livré »"
+  },
+  "parcelDeclarationDeliveredButton": "J'ai livré",
+  "@parcelDeclarationDeliveredButton": {
+    "description": "Fiche du colis : bouton du voyageur qui ouvre la feuille de déclaration de la livraison (cité par les fiches de l'assistant)"
+  },
+  "parcelDeclarationReceivedDone": "Livraison confirmée.",
+  "@parcelDeclarationReceivedDone": {
+    "description": "Message après « Reçu » de l'expéditeur depuis la fiche du colis"
   }
 }

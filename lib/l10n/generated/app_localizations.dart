@@ -40997,6 +40997,60 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{hours, plural, =0{Sans réponse, la livraison sera validée automatiquement dans moins d\'une heure et le paiement versé à {name}.} other{Sans réponse, la livraison sera validée automatiquement dans {hours} h et le paiement versé à {name}.}}'**
   String pendingConfirmDeliveryAuto(int hours, String name);
+
+  /// Fiche du colis (expéditeur, trajet parti) : titre de la carte « Reçu » (declaration_card.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis arrivé ?'**
+  String get parcelDeclarationReceivedTitle;
+
+  /// Fiche du colis : texte de la carte « Reçu ». {name} = prénom du voyageur
+  ///
+  /// In fr, this message translates to:
+  /// **'Si le destinataire a bien reçu le colis, confirmez-le : le paiement sera versé à {name}.'**
+  String parcelDeclarationReceivedBody(String name);
+
+  /// Dialogue avant « Reçu » de l'expéditeur depuis la fiche du colis (versement irréversible)
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer la réception ?'**
+  String get parcelDeclarationReceivedConfirmTitle;
+
+  /// Dialogue avant « Reçu » : conséquence. {name} = prénom du voyageur
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement sera versé à {name}. Vous ne pourrez plus revenir en arrière.'**
+  String parcelDeclarationReceivedConfirmBody(String name);
+
+  /// Dialogue avant « Reçu » : bouton de confirmation
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer'**
+  String get parcelDeclarationReceivedConfirm;
+
+  /// Fiche du colis (voyageur, trajet parti) : titre de la carte « J'ai livré »
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis livré ?'**
+  String get parcelDeclarationDeliveredTitle;
+
+  /// Fiche du colis : texte de la carte « J'ai livré »
+  ///
+  /// In fr, this message translates to:
+  /// **'Si le destinataire ne vous a pas donné son code de retrait, déclarez la livraison ici.'**
+  String get parcelDeclarationDeliveredBody;
+
+  /// Fiche du colis : bouton du voyageur qui ouvre la feuille de déclaration de la livraison (cité par les fiches de l'assistant)
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai livré'**
+  String get parcelDeclarationDeliveredButton;
+
+  /// Message après « Reçu » de l'expéditeur depuis la fiche du colis
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison confirmée.'**
+  String get parcelDeclarationReceivedDone;
 }
 
 class _AppLocalizationsDelegate

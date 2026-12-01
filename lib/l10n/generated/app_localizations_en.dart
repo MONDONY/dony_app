@@ -25600,4 +25600,36 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get parcelDeclarationReceivedTitle => 'Parcel arrived?';
+
+  @override
+  String parcelDeclarationReceivedBody(String name) {
+    return 'If the recipient got the parcel, confirm it: $name will be paid.';
+  }
+
+  @override
+  String get parcelDeclarationReceivedConfirmTitle => 'Confirm receipt?';
+
+  @override
+  String parcelDeclarationReceivedConfirmBody(String name) {
+    return '$name will be paid. This can\'t be undone.';
+  }
+
+  @override
+  String get parcelDeclarationReceivedConfirm => 'Confirm';
+
+  @override
+  String get parcelDeclarationDeliveredTitle => 'Parcel delivered?';
+
+  @override
+  String get parcelDeclarationDeliveredBody =>
+      'If the recipient didn\'t give you their pickup code, declare the delivery here.';
+
+  @override
+  String get parcelDeclarationDeliveredButton => 'I delivered it';
+
+  @override
+  String get parcelDeclarationReceivedDone => 'Delivery confirmed.';
 }

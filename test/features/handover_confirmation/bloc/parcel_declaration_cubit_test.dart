@@ -8,6 +8,7 @@ import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_ev
 import 'package:dony/features/handover_confirmation/data/models/declaration_actions.dart';
 import 'package:dony/features/handover_confirmation/data/models/declaration_result.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../helpers/bid_fakes.dart';
@@ -138,6 +139,151 @@ void main() {
             'action': 'handed_over',
             'surface': 'chat',
             'error_code': 'absence-report-open',
+          },
+        ),
+      ).called(1);
+    });
+  });
+
+  group('livraison', () {
+    final departed = DateTime.now().subtract(const Duration(days: 2));
+    final later = DateTime.now().add(const Duration(days: 2));
+
+    test('recu_apres_le_depart', () {
+      for (final status in ['HANDED_OVER', 'IN_TRANSIT', 'ARRIVED']) {
+        final bid = fakeBid(status: status, departureAt: departed);
+        expect(
+          parcelDeclarationOfferFor(bid, isSender: true, available: true),
+          ParcelDeclarationOffer.received,
+          reason: status,
+        );
+        expect(
+          parcelDeclarationOfferFor(bid, isSender: false, available: true),
+          ParcelDeclarationOffer.delivered,
+          reason: status,
+        );
+      }
+    });
+
+    test('rien_avant_le_depart', () {
+      final bid = fakeBid(status: 'HANDED_OVER', departureAt: later);
+      expect(
+        parcelDeclarationOfferFor(bid, isSender: true, available: true),
+        isNull,
+      );
+      expect(
+        parcelDeclarationOfferFor(bid, isSender: false, available: true),
+        isNull,
+      );
+    });
+
+    test('livre_masque_si_signalement_d_absence_livraison', () {
+      final bid = fakeBid(
+        status: 'ARRIVED',
+        departureAt: departed,
+        deliveryNoShowStatus: 'REPORTED',
+      );
+      expect(
+        parcelDeclarationOfferFor(bid, isSender: false, available: true),
+        isNull,
+      );
+      expect(
+        parcelDeclarationOfferFor(
+          fakeBid(status: 'COMPLETED', departureAt: departed),
+          isSender: false,
+          available: true,
+        ),
+        isNull,
+      );
+    });
+
+    test('declarer_livre_avec_photo', () async {
+      final media = MockDonyMediaService();
+      cubit = ParcelDeclarationCubit(repository, media, pending, analytics);
+      when(
+        () => media.pick(source: any(named: 'source')),
+      ).thenAnswer((_) async => XFile('/tmp/l.jpg'));
+      when(
+        () => repository.uploadPhoto(any(), any()),
+      ).thenAnswer((_) async => 'k');
+      await cubit.takeDeliveryPhoto();
+      expect(cubit.state.photoPath, '/tmp/l.jpg');
+      await cubit.declareDelivered('b1');
+      verifyInOrder([
+        () => repository.uploadPhoto('b1', '/tmp/l.jpg'),
+        () => repository.declare('b1', DeclareAction.delivered, photoKey: 'k'),
+      ]);
+      expect(cubit.state.status, ParcelDeclarationStatus.success);
+      expect(cubit.state.photoPath, isNull);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.parcelDeclarationSubmitted,
+          properties: {
+            'action': 'delivered',
+            'surface': 'parcel',
+            'with_photo': true,
+          },
+        ),
+      ).called(1);
+    });
+
+    test('photo de livraison en échec : rien n est déclaré', () async {
+      final media = MockDonyMediaService();
+      cubit = ParcelDeclarationCubit(repository, media, pending, analytics);
+      when(
+        () => media.pick(source: any(named: 'source')),
+      ).thenAnswer((_) async => XFile('/tmp/l.jpg'));
+      when(
+        () => repository.uploadPhoto(any(), any()),
+      ).thenThrow(const OfflineException());
+      await cubit.takeDeliveryPhoto();
+      await cubit.declareDelivered('b1');
+      verifyNever(
+        () =>
+            repository.declare(any(), any(), photoKey: any(named: 'photoKey')),
+      );
+      expect(cubit.state.status, ParcelDeclarationStatus.failure);
+      expect(cubit.state.error?.code, 'delivery-photo-failed');
+      // « Envoyer sans photo ».
+      cubit.removeDeliveryPhoto();
+      await cubit.declareDelivered('b1');
+      verify(() => repository.declare('b1', DeclareAction.delivered)).called(1);
+    });
+
+    test('appareil photo annulé ou refusé : rien ne change', () async {
+      final media = MockDonyMediaService();
+      cubit = ParcelDeclarationCubit(repository, media, pending, analytics);
+      when(
+        () => media.pick(source: any(named: 'source')),
+      ).thenAnswer((_) async => null);
+      await cubit.takeDeliveryPhoto();
+      expect(cubit.state.photoPath, isNull);
+      when(
+        () => media.pick(source: any(named: 'source')),
+      ).thenThrow(Exception('refus'));
+      await cubit.takeDeliveryPhoto();
+      expect(cubit.state.photoPath, isNull);
+    });
+
+    test('declarer_recu_envoie_received', () async {
+      await cubit.declareReceived('b1');
+      verify(() => repository.declare('b1', DeclareAction.received)).called(1);
+      expect(cubit.state.lastAction, DeclareAction.received);
+    });
+
+    test('trip_not_departed_mesure_l_echec', () async {
+      when(
+        () => repository.declare(any(), any()),
+      ).thenThrow(const ValidationException('x', code: 'trip-not-departed'));
+      await cubit.declareDelivered('b1');
+      expect(cubit.state.error?.code, 'trip-not-departed');
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.parcelDeclarationFailed,
+          properties: {
+            'action': 'delivered',
+            'surface': 'parcel',
+            'error_code': 'trip-not-departed',
           },
         ),
       ).called(1);

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/features/cancellation/presentation/widgets/delivery_noshow_cta_cell.dart';
 import 'package:dony/features/cancellation/presentation/widgets/delivery_noshow_procedure_card.dart';
+import 'package:dony/features/handover_confirmation/presentation/parcel/declaration_card.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/amendment_card.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/bid_detail_section.dart';
@@ -360,6 +361,9 @@ class _TravelerDetailBodyState extends State<TravelerDetailBody> {
       ('billet', ColisBillet(bid: bid, isSender: false)),
       if (nextAction != null)
         ('next-action', NextActionCard(action: nextAction)),
+      // « J'ai livré » (déclaration sans code de retrait, yadony-back #809).
+      if (DeclarationCard.shows(bid, isSender: false))
+        ('declaration', DeclarationCard(bid: bid, isSender: false)),
       if (hero != null && !heroAction) ('hero', hero),
       if (actions.isNotEmpty)
         (

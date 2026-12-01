@@ -5,7 +5,9 @@ import 'package:dony/features/handover_confirmation/bloc/parcel_declaration_cubi
 import 'package:dony/features/handover_confirmation/bloc/parcel_declaration_state.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_bloc.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_state.dart';
+import 'package:dony/features/handover_confirmation/data/models/declaration_actions.dart';
 import 'package:dony/features/handover_confirmation/presentation/declaration_labels.dart';
+import 'package:dony/features/handover_confirmation/presentation/parcel/delivered_declaration_sheet.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
@@ -26,7 +28,9 @@ bool pendingConfirmationsAvailable() =>
     appPendingConfirmationBloc()?.state.availability ==
     PendingAvailability.available;
 
-/// Carte de déclaration de la fiche du colis (« J'ai donné mon colis »).
+/// Carte de déclaration de la fiche du colis : « J'ai donné mon colis »
+/// (expéditeur, colis accepté), « Reçu » (expéditeur) et « J'ai livré »
+/// (voyageur) une fois le trajet parti.
 class DeclarationCard extends StatelessWidget {
   const DeclarationCard({
     super.key,
@@ -79,17 +83,35 @@ class _DeclarationCardBody extends StatelessWidget {
   final BidModel bid;
   final ParcelDeclarationOffer offer;
 
-  Future<void> _confirmHandedOver(BuildContext context, String name) async {
+  Future<void> _onPressed(BuildContext context) async {
     final l = context.l10n;
     final cubit = context.read<ParcelDeclarationCubit>();
-    final ok = await DonyDialog.show(
-      context,
-      title: l.parcelDeclarationHandoverConfirmTitle(name),
-      confirmLabel: l.pendingAskHandoverYes,
-      cancelLabel: l.commonCancel,
-    );
-    if (ok != true) return;
-    await cubit.declareHandedOver(bid.id, surface: 'parcel');
+    final traveler = firstNameOf(bid.travelerName);
+    switch (offer) {
+      case ParcelDeclarationOffer.handedOver:
+        final ok = await DonyDialog.show(
+          context,
+          title: l.parcelDeclarationHandoverConfirmTitle(traveler),
+          confirmLabel: l.pendingAskHandoverYes,
+          cancelLabel: l.commonCancel,
+        );
+        if (ok == true) {
+          await cubit.declareHandedOver(bid.id, surface: 'parcel');
+        }
+      case ParcelDeclarationOffer.received:
+        // Versement au voyageur : irréversible, toujours confirmé.
+        final ok = await DonyDialog.show(
+          context,
+          title: l.parcelDeclarationReceivedConfirmTitle,
+          message: l.parcelDeclarationReceivedConfirmBody(traveler),
+          confirmLabel: l.parcelDeclarationReceivedConfirm,
+          cancelLabel: l.commonCancel,
+          variant: DonyDialogVariant.destructive,
+        );
+        if (ok == true) await cubit.declareReceived(bid.id);
+      case ParcelDeclarationOffer.delivered:
+        await DeliveredDeclarationSheet.show(context, bid);
+    }
   }
 
   @override
@@ -97,7 +119,25 @@ class _DeclarationCardBody extends StatelessWidget {
     final l = context.l10n;
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final name = firstNameOf(bid.travelerName);
+    final traveler = firstNameOf(bid.travelerName);
+    final sender = firstNameOf(bid.senderName);
+    final (title, body, label) = switch (offer) {
+      ParcelDeclarationOffer.handedOver => (
+        l.parcelDeclarationHandoverTitle,
+        l.parcelDeclarationHandoverBody(traveler),
+        l.parcelDeclarationHandoverButton,
+      ),
+      ParcelDeclarationOffer.received => (
+        l.parcelDeclarationReceivedTitle,
+        l.parcelDeclarationReceivedBody(traveler),
+        l.pendingReceived,
+      ),
+      ParcelDeclarationOffer.delivered => (
+        l.parcelDeclarationDeliveredTitle,
+        l.parcelDeclarationDeliveredBody,
+        l.parcelDeclarationDeliveredButton,
+      ),
+    };
     return BlocConsumer<ParcelDeclarationCubit, ParcelDeclarationState>(
       listenWhen: (a, b) => a.status != b.status,
       listener: (context, state) {
@@ -106,7 +146,11 @@ class _DeclarationCardBody extends StatelessWidget {
             context.read<BidBloc>().add(BidDetailRequested(bid.id));
             DonySnackbar.show(
               context,
-              message: l.parcelDeclarationSent(name),
+              message: switch (state.lastAction) {
+                DeclareAction.received => l.parcelDeclarationReceivedDone,
+                DeclareAction.delivered => l.parcelDeclarationSent(sender),
+                _ => l.parcelDeclarationSent(traveler),
+              },
               type: DonySnackbarType.success,
             );
           case ParcelDeclarationStatus.failure:
@@ -127,23 +171,20 @@ class _DeclarationCardBody extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                l.parcelDeclarationHandoverTitle,
-                style: theme.textTheme.titleMedium,
-              ),
+              Text(title, style: theme.textTheme.titleMedium),
               const SizedBox(height: DonySpacing.xs),
               Text(
-                l.parcelDeclarationHandoverBody(name),
+                body,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: cs.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: DonySpacing.md),
               DonyButton(
-                label: l.parcelDeclarationHandoverButton,
+                label: label,
                 variant: DonyButtonVariant.secondary,
                 isLoading: state.submitting,
-                onPressed: () => _confirmHandedOver(context, name),
+                onPressed: () => _onPressed(context),
               ),
             ],
           ),

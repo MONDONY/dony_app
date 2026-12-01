@@ -142,4 +142,64 @@ void main() {
       expectLabelsFit(tester);
     });
   }
+
+  testWidgets('recu_demande_confirmation_puis_envoie', (tester) async {
+    await pump(
+      tester,
+      bid: fakeBid(
+        status: 'ARRIVED',
+        departureAt: DateTime.now().subtract(const Duration(days: 1)),
+      ),
+    );
+    final l = lookupAppLocalizations(AppL10n.fr);
+    expect(find.text(l.parcelDeclarationReceivedTitle), findsOneWidget);
+    await tester.tap(find.text(l.pendingReceived));
+    await tester.pumpAndSettle();
+    expect(find.text(l.parcelDeclarationReceivedConfirmTitle), findsOneWidget);
+    expect(
+      find.text(l.parcelDeclarationReceivedConfirmBody('Moussa')),
+      findsOneWidget,
+    );
+    await tester.tap(find.text(l.parcelDeclarationReceivedConfirm));
+    await tester.pumpAndSettle();
+    verify(() => repository.declare('b1', DeclareAction.received)).called(1);
+    expect(find.text(l.parcelDeclarationReceivedDone), findsOneWidget);
+  });
+
+  testWidgets('voyageur : « J ai livré » ouvre la feuille', (tester) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: AppL10n.fr,
+        home: BlocProvider<BidBloc>.value(
+          value: bidBloc,
+          child: Scaffold(
+            body: DeclarationCard(
+              bid: fakeBid(
+                status: 'IN_TRANSIT',
+                departureAt: DateTime.now().subtract(const Duration(days: 1)),
+              ),
+              isSender: false,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    final l = lookupAppLocalizations(AppL10n.fr);
+    await tester.tap(find.text(l.parcelDeclarationDeliveredButton));
+    await tester.pumpAndSettle();
+    expect(find.text(l.pendingAskDeliveryYes), findsOneWidget);
+    await tester.tap(find.text(l.pendingAskDeliveryYes));
+    await tester.pumpAndSettle();
+    verify(() => repository.declare('b1', DeclareAction.delivered)).called(1);
+    // Feuille fermée, message pour l'expéditeur.
+    expect(find.text(l.pendingAskDeliveryYes), findsNothing);
+    expect(find.text(l.parcelDeclarationSent('Awa')), findsOneWidget);
+  });
 }

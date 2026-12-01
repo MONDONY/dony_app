@@ -25777,4 +25777,37 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get parcelDeclarationReceivedTitle => 'Colis arrivé ?';
+
+  @override
+  String parcelDeclarationReceivedBody(String name) {
+    return 'Si le destinataire a bien reçu le colis, confirmez-le : le paiement sera versé à $name.';
+  }
+
+  @override
+  String get parcelDeclarationReceivedConfirmTitle =>
+      'Confirmer la réception ?';
+
+  @override
+  String parcelDeclarationReceivedConfirmBody(String name) {
+    return 'Le paiement sera versé à $name. Vous ne pourrez plus revenir en arrière.';
+  }
+
+  @override
+  String get parcelDeclarationReceivedConfirm => 'Confirmer';
+
+  @override
+  String get parcelDeclarationDeliveredTitle => 'Colis livré ?';
+
+  @override
+  String get parcelDeclarationDeliveredBody =>
+      'Si le destinataire ne vous a pas donné son code de retrait, déclarez la livraison ici.';
+
+  @override
+  String get parcelDeclarationDeliveredButton => 'J\'ai livré';
+
+  @override
+  String get parcelDeclarationReceivedDone => 'Livraison confirmée.';
 }
