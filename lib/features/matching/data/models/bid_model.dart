@@ -366,10 +366,7 @@ class BidModel {
   /// Déclarations de remise et de livraison du colis (yadony-back #809) :
   /// ouvertes, contestées ou closes depuis moins de 7 jours. Vide sur un back
   /// antérieur ou interrupteur éteint : la fiche garde ses boutons.
-  @JsonKey(
-    fromJson: BidDeclaration.listFromJson,
-    toJson: _declarationsToJson,
-  )
+  @JsonKey(fromJson: BidDeclaration.listFromJson, toJson: _declarationsToJson)
   final List<BidDeclaration> declarations;
 
   const BidModel({
