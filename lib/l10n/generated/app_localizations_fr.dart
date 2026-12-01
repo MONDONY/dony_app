@@ -25475,4 +25475,110 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pendingAskHandoverNotYet => 'Non, pas encore';
+
+  @override
+  String pendingConfirmHandoverBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count réponses attendues',
+      one: '1 réponse attendue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingConfirmHandoverTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Avez-vous reçu ces colis ?',
+      one: 'Avez-vous reçu ce colis ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingConfirmHandoverBody(int count, String trip) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ces expéditeurs disent vous avoir remis leur colis pour $trip.',
+      one: 'Cet expéditeur dit vous avoir remis son colis pour $trip.',
+    );
+    return '$_temp0 Répondez pour continuer à utiliser Yadony.';
+  }
+
+  @override
+  String pendingParcelDeclaredOn(String summary, String day) {
+    return '$summary · donné le $day';
+  }
+
+  @override
+  String get pendingNotReceived => 'Pas reçu';
+
+  @override
+  String get pendingReceived => 'Reçu';
+
+  @override
+  String get pendingReceivedAll => 'J\'ai tout reçu';
+
+  @override
+  String get pendingConfirmHandoverFootnote =>
+      'Une erreur ? Vous pourrez corriger votre réponse depuis la page du colis.';
+
+  @override
+  String pendingConfirmOneTitle(String name) {
+    return 'Avez-vous bien reçu le colis de $name ?';
+  }
+
+  @override
+  String pendingConfirmOneTitleElided(String name) {
+    return 'Avez-vous bien reçu le colis d\'$name ?';
+  }
+
+  @override
+  String get pendingConfirmOnePhotoNote =>
+      'Une photo du colis vous sera proposée. Elle est facultative, mais vous protège en cas de désaccord.';
+
+  @override
+  String get pendingConfirmOneResponsibility =>
+      'Le colis sera sous votre responsabilité jusqu\'à la livraison.';
+
+  @override
+  String get pendingConfirmOneYes => 'Oui, je l\'ai reçu';
+
+  @override
+  String get pendingDenyTitle =>
+      'Êtes-vous sûr de ne pas avoir reçu ce colis ?';
+
+  @override
+  String get pendingDenyBody =>
+      'Vérifiez bien avant de confirmer : votre réponse ouvre un litige.';
+
+  @override
+  String get pendingDenySenderRole => 'Expéditeur';
+
+  @override
+  String get pendingDenyContent => 'Contenu';
+
+  @override
+  String get pendingDenyWeight => 'Poids';
+
+  @override
+  String get pendingDenyTrip => 'Trajet';
+
+  @override
+  String get pendingDenyDeclaredAt => 'Remise déclarée';
+
+  @override
+  String get pendingDenyTrackingNumber => 'N° du colis';
+
+  @override
+  String pendingDenyNotice(String name) {
+    return 'Nous prévenons $name, et l\'équipe Yadony examinera le litige avec vous deux.';
+  }
+
+  @override
+  String get pendingDenyYes => 'Oui, je ne l\'ai pas reçu';
 }

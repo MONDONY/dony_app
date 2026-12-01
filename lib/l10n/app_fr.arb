@@ -24160,5 +24160,104 @@
   "pendingAskHandoverNotYet": "Non, pas encore",
   "@pendingAskHandoverNotYet": {
     "description": "Écran 1 : bouton secondaire, la question revient à la prochaine relance (ask_handover_screen.dart)"
+  },
+  "pendingConfirmHandoverBadge": "{count, plural, =1{1 réponse attendue} other{{count} réponses attendues}}",
+  "@pendingConfirmHandoverBadge": {
+    "description": "Écran 2 (voyageur) : pastille du nombre de remises à confirmer (confirm_handover_list_screen.dart)",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "pendingConfirmHandoverTitle": "{count, plural, =1{Avez-vous reçu ce colis ?} other{Avez-vous reçu ces colis ?}}",
+  "@pendingConfirmHandoverTitle": {
+    "description": "Écran 2 : titre de la liste des remises à confirmer (confirm_handover_list_screen.dart)",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "pendingConfirmHandoverBody": "{count, plural, =1{Cet expéditeur dit vous avoir remis son colis pour {trip}.} other{Ces expéditeurs disent vous avoir remis leur colis pour {trip}.}} Répondez pour continuer à utiliser Yadony.",
+  "@pendingConfirmHandoverBody": {
+    "description": "Écran 2 : explication. {trip} = libellé du trajet (confirm_handover_list_screen.dart)",
+    "placeholders": {"count": {"type": "int"}, "trip": {"type": "String"}}
+  },
+  "pendingParcelDeclaredOn": "{summary} · donné le {day}",
+  "@pendingParcelDeclaredOn": {
+    "description": "Écran 2 : ligne d'un colis, contenu et jour de la remise déclarée (confirm_handover_list_screen.dart)",
+    "placeholders": {"summary": {"type": "String"}, "day": {"type": "String"}}
+  },
+  "pendingNotReceived": "Pas reçu",
+  "@pendingNotReceived": {
+    "description": "Bouton secondaire « Pas reçu » (écrans 2 et 7), côte à côte avec « Reçu »"
+  },
+  "pendingReceived": "Reçu",
+  "@pendingReceived": {
+    "description": "Bouton principal « Reçu » (écrans 2 et 7, fiche du colis), côte à côte avec « Pas reçu »"
+  },
+  "pendingReceivedAll": "J'ai tout reçu",
+  "@pendingReceivedAll": {
+    "description": "Écran 2 : bouton qui confirme d'un coup toutes les remises affichées (deux colis ou plus)"
+  },
+  "pendingConfirmHandoverFootnote": "Une erreur ? Vous pourrez corriger votre réponse depuis la page du colis.",
+  "@pendingConfirmHandoverFootnote": {
+    "description": "Écran 2 : note en bas de la liste (confirm_handover_list_screen.dart)"
+  },
+  "pendingConfirmOneTitle": "Avez-vous bien reçu le colis de {name} ?",
+  "@pendingConfirmOneTitle": {
+    "description": "Écran 3 : confirmation d'une remise, prénom commençant par une consonne (confirm_handover_one_screen.dart)",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingConfirmOneTitleElided": "Avez-vous bien reçu le colis d'{name} ?",
+  "@pendingConfirmOneTitleElided": {
+    "description": "Écran 3 : même titre, prénom commençant par une voyelle (« d'Awa »)",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingConfirmOnePhotoNote": "Une photo du colis vous sera proposée. Elle est facultative, mais vous protège en cas de désaccord.",
+  "@pendingConfirmOnePhotoNote": {
+    "description": "Écran 3 : note sur la photo facultative"
+  },
+  "pendingConfirmOneResponsibility": "Le colis sera sous votre responsabilité jusqu'à la livraison.",
+  "@pendingConfirmOneResponsibility": {
+    "description": "Écran 3 : rappel de responsabilité"
+  },
+  "pendingConfirmOneYes": "Oui, je l'ai reçu",
+  "@pendingConfirmOneYes": {
+    "description": "Écran 3 : bouton principal, le voyageur confirme la remise"
+  },
+  "pendingDenyTitle": "Êtes-vous sûr de ne pas avoir reçu ce colis ?",
+  "@pendingDenyTitle": {
+    "description": "Écran 3b : titre de la confirmation d'un démenti de remise (deny_handover_screen.dart)"
+  },
+  "pendingDenyBody": "Vérifiez bien avant de confirmer : votre réponse ouvre un litige.",
+  "@pendingDenyBody": {
+    "description": "Écran 3b : avertissement"
+  },
+  "pendingDenySenderRole": "Expéditeur",
+  "@pendingDenySenderRole": {
+    "description": "Écran 3b : rôle sous le nom de l'expéditeur"
+  },
+  "pendingDenyContent": "Contenu",
+  "@pendingDenyContent": {
+    "description": "Écran 3b : libellé de la ligne Contenu"
+  },
+  "pendingDenyWeight": "Poids",
+  "@pendingDenyWeight": {
+    "description": "Écran 3b : libellé de la ligne Poids"
+  },
+  "pendingDenyTrip": "Trajet",
+  "@pendingDenyTrip": {
+    "description": "Écran 3b : libellé de la ligne Trajet"
+  },
+  "pendingDenyDeclaredAt": "Remise déclarée",
+  "@pendingDenyDeclaredAt": {
+    "description": "Écran 3b : libellé de la ligne de la date de remise déclarée"
+  },
+  "pendingDenyTrackingNumber": "N° du colis",
+  "@pendingDenyTrackingNumber": {
+    "description": "Écran 3b : libellé de la ligne du numéro de suivi"
+  },
+  "pendingDenyNotice": "Nous prévenons {name}, et l'équipe Yadony examinera le litige avec vous deux.",
+  "@pendingDenyNotice": {
+    "description": "Écran 3b : ce qui se passe après le démenti. {name} = prénom de l'expéditeur",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingDenyYes": "Oui, je ne l'ai pas reçu",
+  "@pendingDenyYes": {
+    "description": "Écran 3b : bouton principal (destructif), le voyageur dément la remise"
   }
 }

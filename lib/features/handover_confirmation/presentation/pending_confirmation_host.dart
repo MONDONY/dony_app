@@ -6,6 +6,9 @@ import 'package:dony/features/handover_confirmation/bloc/pending_screen.dart';
 import 'package:dony/features/handover_confirmation/data/models/pending_confirmation.dart';
 import 'package:dony/features/handover_confirmation/presentation/pending_confirmation_gate.dart';
 import 'package:dony/features/handover_confirmation/presentation/screens/ask_handover_screen.dart';
+import 'package:dony/features/handover_confirmation/presentation/screens/confirm_handover_list_screen.dart';
+import 'package:dony/features/handover_confirmation/presentation/screens/confirm_handover_one_screen.dart';
+import 'package:dony/features/handover_confirmation/presentation/screens/deny_handover_screen.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
@@ -96,8 +99,26 @@ Widget pendingScreenFor(PendingConfirmationState state) {
   switch (state.step) {
     case PendingPhotos():
       return const SizedBox.shrink();
-    case PendingConfirmOne():
-    case PendingDenyOne():
+    case PendingConfirmOne(:final declarationId):
+      final item = pendingItemOf(screen, declarationId);
+      if (item != null) {
+        return ConfirmHandoverOneScreen(
+          item: item,
+          submitting: state.submitting,
+          error: state.error,
+          listChanged: state.listChanged,
+        );
+      }
+    case PendingDenyOne(:final declarationId):
+      final item = pendingItemOf(screen, declarationId);
+      if (item != null) {
+        return DenyHandoverScreen(
+          item: item,
+          submitting: state.submitting,
+          error: state.error,
+          listChanged: state.listChanged,
+        );
+      }
     case PendingCertifyAll():
       return const SizedBox.shrink();
     case PendingOverview():
@@ -112,7 +133,14 @@ Widget pendingScreenFor(PendingConfirmationState state) {
       error: state.error,
       listChanged: state.listChanged,
     ),
-    PendingConfirmationKind.confirmHandover => const SizedBox.shrink(),
+    PendingConfirmationKind.confirmHandover => switch (screen) {
+      HandoverGroupScreen() => ConfirmHandoverListScreen(
+        screen: screen,
+        error: state.error,
+        listChanged: state.listChanged,
+      ),
+      SinglePendingScreen() => const SizedBox.shrink(),
+    },
     PendingConfirmationKind.handoverDeniedNotice => const SizedBox.shrink(),
     PendingConfirmationKind.askTravelerDelivery => const SizedBox.shrink(),
     PendingConfirmationKind.confirmDelivery => const SizedBox.shrink(),

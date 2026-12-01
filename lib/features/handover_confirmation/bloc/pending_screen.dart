@@ -5,6 +5,7 @@ import 'package:equatable/equatable.dart';
 /// absent d'ici n'ouvre jamais la fenêtre.
 const Set<PendingConfirmationKind> kSupportedPendingKinds = {
   PendingConfirmationKind.askSenderHandover,
+  PendingConfirmationKind.confirmHandover,
 };
 
 /// Écran que la fenêtre des confirmations montre.

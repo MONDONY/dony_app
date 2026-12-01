@@ -2,6 +2,7 @@ import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_bloc.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_event.dart';
+import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_state.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_screen.dart';
 import 'package:dony/features/handover_confirmation/data/models/declaration_actions.dart';
 import 'package:dony/features/handover_confirmation/data/models/pending_confirmation.dart';
@@ -203,6 +204,98 @@ void main() {
       await answer(bloc, PendingAnswer.contest);
       verifyNever(() => repository.respond(any(), any()));
       verifyNever(() => repository.declare(any(), any()));
+      await bloc.close();
+    });
+  });
+
+  group('écrans 2, 3 et 3b : le voyageur répond', () {
+    final d1 = fakePending(bidId: 'b1');
+    final d2 = fakePending(id: 'd2', counterpartName: 'Awa S.');
+
+    test('recu_confirme_puis_passe_aux_photos', () async {
+      final bloc = await started([
+        [d1, d2],
+        [d2],
+      ]);
+      bloc.add(const PendingStepRequested(PendingConfirmOne('d1')));
+      await settle();
+      await answer(bloc, PendingAnswer.received, id: 'd1');
+      verify(() => repository.respond('d1', RespondAction.confirm)).called(1);
+      expect(bloc.state.step, PendingPhotos([PhotoTarget.of(d1)]));
+      expect(bloc.state.blocking, isTrue);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.pendingConfirmationAnswered,
+          properties: {
+            'kind': 'confirm_handover',
+            'answer': 'received',
+            'count': 1,
+          },
+        ),
+      ).called(1);
+      verify(() => analytics.logScreen('confirmations/photos')).called(1);
+      await bloc.close();
+    });
+
+    test('pas_recu_dement_puis_relit', () async {
+      final bloc = await started([
+        [d1, d2],
+        [d2],
+      ]);
+      bloc.add(const PendingStepRequested(PendingDenyOne('d1')));
+      await settle();
+      await answer(bloc, PendingAnswer.notReceived, id: 'd1');
+      verify(() => repository.respond('d1', RespondAction.deny)).called(1);
+      expect(bloc.state.step, const PendingOverview());
+      expect(bloc.state.listChanged, isFalse);
+      expect(bloc.state.screen!.items, [d2]);
+      await bloc.close();
+    });
+
+    test('reponse_perimee_relit_la_liste', () async {
+      when(
+        () => repository.respond(any(), any()),
+      ).thenThrow(const ConflictException('x', code: 'declaration-not-open'));
+      final bloc = await started([
+        [d1, d2],
+        [d2],
+      ]);
+      bloc.add(const PendingStepRequested(PendingConfirmOne('d1')));
+      await settle();
+      await answer(bloc, PendingAnswer.received, id: 'd1');
+      expect(bloc.state.step, const PendingOverview());
+      expect(bloc.state.listChanged, isTrue);
+      expect(bloc.state.error, isNull);
+      expect(bloc.state.submitting, isFalse);
+      verify(repository.fetchPending).called(2);
+      await bloc.close();
+    });
+
+    test('absence_report_open_affiche_l_erreur_et_relit', () async {
+      const error = ValidationException('x', code: 'absence-report-open');
+      when(() => repository.respond(any(), any())).thenThrow(error);
+      final bloc = await started([
+        [d1, d2],
+      ]);
+      bloc.add(const PendingStepRequested(PendingDenyOne('d1')));
+      await settle();
+      await answer(bloc, PendingAnswer.notReceived, id: 'd1');
+      expect(bloc.state.error, error);
+      expect(bloc.state.step, const PendingDenyOne('d1'));
+      verify(repository.fetchPending).called(2);
+      await bloc.close();
+    });
+
+    test('retour_revient_a_la_liste', () async {
+      final bloc = await started([
+        [d1, d2],
+      ]);
+      bloc.add(const PendingStepRequested(PendingDenyOne('d1')));
+      await settle();
+      bloc.add(const PendingStepRequested(PendingOverview()));
+      await settle();
+      expect(bloc.state.step, const PendingOverview());
+      expect(bloc.state.screen, isA<HandoverGroupScreen>());
       await bloc.close();
     });
   });

@@ -12423,5 +12423,65 @@
   "pendingAskHandoverYes": "Yes, I handed it over",
   "@pendingAskHandoverYes": {},
   "pendingAskHandoverNotYet": "No, not yet",
-  "@pendingAskHandoverNotYet": {}
+  "@pendingAskHandoverNotYet": {},
+  "pendingConfirmHandoverBadge": "{count, plural, =1{1 reply needed} other{{count} replies needed}}",
+  "@pendingConfirmHandoverBadge": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "pendingConfirmHandoverTitle": "{count, plural, =1{Did you receive this parcel?} other{Did you receive these parcels?}}",
+  "@pendingConfirmHandoverTitle": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "pendingConfirmHandoverBody": "{count, plural, =1{This sender says they handed you their parcel for {trip}.} other{These senders say they handed you their parcels for {trip}.}} Reply to keep using Yadony.",
+  "@pendingConfirmHandoverBody": {
+    "placeholders": {"count": {"type": "int"}, "trip": {"type": "String"}}
+  },
+  "pendingParcelDeclaredOn": "{summary} · handed over on {day}",
+  "@pendingParcelDeclaredOn": {
+    "placeholders": {"summary": {"type": "String"}, "day": {"type": "String"}}
+  },
+  "pendingNotReceived": "Not received",
+  "@pendingNotReceived": {},
+  "pendingReceived": "Received",
+  "@pendingReceived": {},
+  "pendingReceivedAll": "I received them all",
+  "@pendingReceivedAll": {},
+  "pendingConfirmHandoverFootnote": "Made a mistake? You can correct your answer from the parcel page.",
+  "@pendingConfirmHandoverFootnote": {},
+  "pendingConfirmOneTitle": "Did you receive {name}'s parcel?",
+  "@pendingConfirmOneTitle": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingConfirmOneTitleElided": "Did you receive {name}'s parcel?",
+  "@pendingConfirmOneTitleElided": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingConfirmOnePhotoNote": "We'll suggest a photo of the parcel. It's optional, but protects you in case of disagreement.",
+  "@pendingConfirmOnePhotoNote": {},
+  "pendingConfirmOneResponsibility": "The parcel will be your responsibility until delivery.",
+  "@pendingConfirmOneResponsibility": {},
+  "pendingConfirmOneYes": "Yes, I received it",
+  "@pendingConfirmOneYes": {},
+  "pendingDenyTitle": "Are you sure you didn't receive this parcel?",
+  "@pendingDenyTitle": {},
+  "pendingDenyBody": "Check carefully before confirming: your answer opens a dispute.",
+  "@pendingDenyBody": {},
+  "pendingDenySenderRole": "Sender",
+  "@pendingDenySenderRole": {},
+  "pendingDenyContent": "Contents",
+  "@pendingDenyContent": {},
+  "pendingDenyWeight": "Weight",
+  "@pendingDenyWeight": {},
+  "pendingDenyTrip": "Trip",
+  "@pendingDenyTrip": {},
+  "pendingDenyDeclaredAt": "Handover declared",
+  "@pendingDenyDeclaredAt": {},
+  "pendingDenyTrackingNumber": "Parcel no.",
+  "@pendingDenyTrackingNumber": {},
+  "pendingDenyNotice": "We'll let {name} know, and the Yadony team will review the dispute with you both.",
+  "@pendingDenyNotice": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingDenyYes": "Yes, I didn't receive it",
+  "@pendingDenyYes": {}
 }

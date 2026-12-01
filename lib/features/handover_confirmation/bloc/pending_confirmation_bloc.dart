@@ -399,6 +399,22 @@ class PendingConfirmationBloc
               .declare(target.bidId, DeclareAction.handedOver)
               .then(done),
         );
+      case (PendingAnswer.received, PendingConfirmationKind.confirmHandover):
+        if (target == null) return null;
+        return _AnswerPlan(() async {
+          await _repository.respond(
+            target.declarationId,
+            RespondAction.confirm,
+          );
+          return PendingPhotos([PhotoTarget.of(target)]);
+        });
+      case (PendingAnswer.notReceived, PendingConfirmationKind.confirmHandover):
+        if (target == null) return null;
+        return _AnswerPlan(
+          () => _repository
+              .respond(target.declarationId, RespondAction.deny)
+              .then(done),
+        );
       case (PendingAnswer.notYet, _) when kind.isQuestion:
         if (target == null) return null;
         return _AnswerPlan(

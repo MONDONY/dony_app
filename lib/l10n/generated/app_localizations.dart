@@ -40595,6 +40595,144 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Non, pas encore'**
   String get pendingAskHandoverNotYet;
+
+  /// Écran 2 (voyageur) : pastille du nombre de remises à confirmer (confirm_handover_list_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 réponse attendue} other{{count} réponses attendues}}'**
+  String pendingConfirmHandoverBadge(int count);
+
+  /// Écran 2 : titre de la liste des remises à confirmer (confirm_handover_list_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Avez-vous reçu ce colis ?} other{Avez-vous reçu ces colis ?}}'**
+  String pendingConfirmHandoverTitle(int count);
+
+  /// Écran 2 : explication. {trip} = libellé du trajet (confirm_handover_list_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Cet expéditeur dit vous avoir remis son colis pour {trip}.} other{Ces expéditeurs disent vous avoir remis leur colis pour {trip}.}} Répondez pour continuer à utiliser Yadony.'**
+  String pendingConfirmHandoverBody(int count, String trip);
+
+  /// Écran 2 : ligne d'un colis, contenu et jour de la remise déclarée (confirm_handover_list_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{summary} · donné le {day}'**
+  String pendingParcelDeclaredOn(String summary, String day);
+
+  /// Bouton secondaire « Pas reçu » (écrans 2 et 7), côte à côte avec « Reçu »
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas reçu'**
+  String get pendingNotReceived;
+
+  /// Bouton principal « Reçu » (écrans 2 et 7, fiche du colis), côte à côte avec « Pas reçu »
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu'**
+  String get pendingReceived;
+
+  /// Écran 2 : bouton qui confirme d'un coup toutes les remises affichées (deux colis ou plus)
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai tout reçu'**
+  String get pendingReceivedAll;
+
+  /// Écran 2 : note en bas de la liste (confirm_handover_list_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Une erreur ? Vous pourrez corriger votre réponse depuis la page du colis.'**
+  String get pendingConfirmHandoverFootnote;
+
+  /// Écran 3 : confirmation d'une remise, prénom commençant par une consonne (confirm_handover_one_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Avez-vous bien reçu le colis de {name} ?'**
+  String pendingConfirmOneTitle(String name);
+
+  /// Écran 3 : même titre, prénom commençant par une voyelle (« d'Awa »)
+  ///
+  /// In fr, this message translates to:
+  /// **'Avez-vous bien reçu le colis d\'{name} ?'**
+  String pendingConfirmOneTitleElided(String name);
+
+  /// Écran 3 : note sur la photo facultative
+  ///
+  /// In fr, this message translates to:
+  /// **'Une photo du colis vous sera proposée. Elle est facultative, mais vous protège en cas de désaccord.'**
+  String get pendingConfirmOnePhotoNote;
+
+  /// Écran 3 : rappel de responsabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis sera sous votre responsabilité jusqu\'à la livraison.'**
+  String get pendingConfirmOneResponsibility;
+
+  /// Écran 3 : bouton principal, le voyageur confirme la remise
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, je l\'ai reçu'**
+  String get pendingConfirmOneYes;
+
+  /// Écran 3b : titre de la confirmation d'un démenti de remise (deny_handover_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Êtes-vous sûr de ne pas avoir reçu ce colis ?'**
+  String get pendingDenyTitle;
+
+  /// Écran 3b : avertissement
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez bien avant de confirmer : votre réponse ouvre un litige.'**
+  String get pendingDenyBody;
+
+  /// Écran 3b : rôle sous le nom de l'expéditeur
+  ///
+  /// In fr, this message translates to:
+  /// **'Expéditeur'**
+  String get pendingDenySenderRole;
+
+  /// Écran 3b : libellé de la ligne Contenu
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenu'**
+  String get pendingDenyContent;
+
+  /// Écran 3b : libellé de la ligne Poids
+  ///
+  /// In fr, this message translates to:
+  /// **'Poids'**
+  String get pendingDenyWeight;
+
+  /// Écran 3b : libellé de la ligne Trajet
+  ///
+  /// In fr, this message translates to:
+  /// **'Trajet'**
+  String get pendingDenyTrip;
+
+  /// Écran 3b : libellé de la ligne de la date de remise déclarée
+  ///
+  /// In fr, this message translates to:
+  /// **'Remise déclarée'**
+  String get pendingDenyDeclaredAt;
+
+  /// Écran 3b : libellé de la ligne du numéro de suivi
+  ///
+  /// In fr, this message translates to:
+  /// **'N° du colis'**
+  String get pendingDenyTrackingNumber;
+
+  /// Écran 3b : ce qui se passe après le démenti. {name} = prénom de l'expéditeur
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous prévenons {name}, et l\'équipe Yadony examinera le litige avec vous deux.'**
+  String pendingDenyNotice(String name);
+
+  /// Écran 3b : bouton principal (destructif), le voyageur dément la remise
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, je ne l\'ai pas reçu'**
+  String get pendingDenyYes;
 }
 
 class _AppLocalizationsDelegate
