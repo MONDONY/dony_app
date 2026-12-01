@@ -1676,6 +1676,35 @@ abstract final class AnalyticsEvents {
   /// `error_code`.
   static const storeParcelsLoadFailed = 'store_parcels_load_failed';
 
+  /// Colis scanné ou saisi par un magasinier, passage trouvé (maquettes 14 à
+  /// 18). Propriétés `method` (`qr`/`manual`), `passage`
+  /// (`departure_receive`/`handover`/`arrival_receive`/`already_received`),
+  /// `source` (`list` : liste du magasin, `steps` : étapes du colis). Jamais
+  /// le numéro ni l'identifiant.
+  static const storeParcelIdentified = 'store_parcel_identified';
+
+  /// Colis scanné ou saisi sans passage possible. Propriétés `method`,
+  /// `reason` (`not_found`/`offline`/`wrong_store`/`kyc_required`/`error`),
+  /// `error_code`.
+  static const storeParcelIdentifyFailed = 'store_parcel_identify_failed';
+
+  /// « Colis reçu », « Remettre ce colis » ou « Remettre les {n} colis »
+  /// touché (l'envoi part après 10 s d'annulation possible et se mesure en
+  /// `suivi_step_validated`). Propriétés `passage`, `batch`.
+  static const storePassageConfirmed = 'store_passage_confirmed';
+
+  /// Rejeu 200 d'un passage déjà fait : écran « Colis déjà reçu »
+  /// (maquette 28). Propriété `passage`.
+  static const storePassageAlreadyDone = 'store_passage_already_done';
+
+  /// Passage refusé par le back : `wrong-store` (écran « Mauvais magasin »,
+  /// maquette 29) ou `storekeeper-kyc-required`. Propriété `error_code`.
+  static const storePassageRefused = 'store_passage_refused';
+
+  /// « Chercher par nom » touché sous la saisie du numéro : « Colis du
+  /// magasin » s'ouvre sur la recherche. Aucune propriété.
+  static const storeScanNameSearchOpened = 'store_scan_name_search_opened';
+
   /// Lien d'invitation créé puis partagé. Propriétés `role`
   /// (`traveler`/`storekeeper`) et `channel` (`whatsapp`, ou `share_sheet`
   /// quand WhatsApp ne s'ouvre pas). Jamais l'URL ni le jeton.

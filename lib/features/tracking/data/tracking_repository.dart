@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:dony/core/network/api_client.dart';
 import 'package:dony/core/utils/server_date_time.dart';
+import 'package:dony/features/company_stores/data/repositories/company_stores_repository.dart';
+import 'package:dony/features/company_stores/data/stores_unavailable_exception.dart';
 import 'package:dony/features/tracking/data/models/batch_result.dart';
 import 'package:dony/features/tracking/data/models/qr_code_model.dart';
 import 'package:dony/features/tracking/data/models/scan_method.dart';
@@ -39,8 +41,10 @@ class TrackingRepository {
   }
 
   /// Étape d'un colis (`POST /tracking/events`) : `DEPART`, `TRANSIT` ou
-  /// `STORE_ARRIVAL` (colis reçu au magasin d'arrivée). Le rejeu d'un
-  /// `STORE_ARRIVAL` répond 200 avec `actorName` et `scannedAt`.
+  /// `STORE_ARRIVAL` (colis reçu au magasin d'arrivée). Le back répond 201
+  /// quand il crée l'étape et 200 quand elle existait déjà (rejeu
+  /// idempotent) : [TrackingEventModel.replayed]. Le rejeu d'un
+  /// `STORE_ARRIVAL` porte `actorName` et `scannedAt` (« Colis déjà reçu »).
   Future<TrackingEventModel> postScan({
     required String bidId,
     required String eventType,
@@ -68,7 +72,10 @@ class TrackingRepository {
           'offlineTimestamp': offlineTimestamp.toUtc().toIso8601String(),
       },
     );
-    return TrackingEventModel.fromJson(response.data as Map<String, dynamic>);
+    final event = TrackingEventModel.fromJson(
+      response.data as Map<String, dynamic>,
+    );
+    return response.statusCode == 200 ? event.asReplayed() : event;
   }
 
   /// « Remettre les N colis » (magasinier de départ) ou « J'ai pris les
@@ -88,17 +95,33 @@ class TrackingRepository {
   }
 
   /// « Je suis arrivé » et réception groupée au magasin d'arrivée : une
-  /// étape `STORE_ARRIVAL` par colis parti. Rejouable. 404 quand la fonction
-  /// des magasins est éteinte (l'app passe alors par `mark-arrived`).
+  /// étape `STORE_ARRIVAL` par colis parti. Rejouable.
+  ///
+  /// Fonction des magasins absente (404 `store-not-found` drapeau éteint, ou
+  /// 404 sans code d'un back plus ancien) : repli sur `mark-arrived`, le
+  /// geste du voyageur d'avant les magasins, sans instructions (celles déjà
+  /// posées sur le trajet restent). Le résultat vaut alors zéro colis, sans
+  /// arrivée au magasin. Tout autre refus remonte.
   Future<BatchResult> arrived(
     String announcementId, {
     DateTime? offlineTimestamp,
   }) async {
-    final response = await _apiClient.dio.post(
-      '/tracking/announcements/$announcementId/arrived',
-      data: _batchBody(offlineTimestamp),
-    );
-    return BatchResult.fromArrivedJson(response.data);
+    try {
+      final response = await CompanyStoresRepository.guardFeature(
+        () => _apiClient.dio.post<Object?>(
+          '/tracking/announcements/$announcementId/arrived',
+          data: _batchBody(offlineTimestamp),
+        ),
+        storeNotFoundIsAbsent: true,
+      );
+      return BatchResult.fromArrivedJson(response.data);
+    } on StoresUnavailableException {
+      await _apiClient.dio.post<Object?>(
+        '/announcements/$announcementId/mark-arrived',
+        data: {'arrivalInstructions': null},
+      );
+      return const BatchResult(done: 0, alreadyDone: 0);
+    }
   }
 
   /// Corps facultatif d'un lot : l'heure du geste mis en file hors ligne.

@@ -36,6 +36,11 @@ class TrackingEventModel {
   /// Magasin de l'étape, quand le back le donne.
   final String? storeName;
 
+  /// Réponse 200 de `POST /tracking/events` : l'étape existait déjà (rejeu
+  /// idempotent, rien de créé). Le back répond 201 quand il la crée. Jamais
+  /// lu du JSON : posé par [TrackingRepository.postScan].
+  final bool replayed;
+
   /// Type à comparer : [step] s'il est connu, sinon [eventType].
   String get stepType => step ?? eventType;
 
@@ -56,6 +61,7 @@ class TrackingEventModel {
     this.serverStepLabel,
     this.actorName,
     this.storeName,
+    this.replayed = false,
   });
 
   factory TrackingEventModel.fromJson(Map<String, dynamic> json) =>
@@ -79,6 +85,27 @@ class TrackingEventModel {
         actorName: _text(json['actorName']),
         storeName: _text(json['storeName']),
       );
+
+  /// La même étape, marquée rejouée ([replayed]).
+  TrackingEventModel asReplayed() => TrackingEventModel(
+    id: id,
+    bidId: bidId,
+    eventType: eventType,
+    scannedAt: scannedAt,
+    gpsLat: gpsLat,
+    gpsLon: gpsLon,
+    gpsLabel: gpsLabel,
+    photoUrl: photoUrl,
+    photoPurged: photoPurged,
+    offlineTimestamp: offlineTimestamp,
+    createdAt: createdAt,
+    scanMethod: scanMethod,
+    step: step,
+    serverStepLabel: serverStepLabel,
+    actorName: actorName,
+    storeName: storeName,
+    replayed: true,
+  );
 
   /// Champ facultatif du back : une valeur absente, vide ou d'un type
   /// inattendu vaut `null` au lieu de casser la lecture.

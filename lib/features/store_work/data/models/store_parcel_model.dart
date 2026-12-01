@@ -39,6 +39,9 @@ class StoreParcelModel {
     this.departureDate,
     this.routeLabel,
     this.canNotifyRecipient = false,
+    this.side,
+    this.announcementId,
+    this.tripParcelCount,
   });
 
   factory StoreParcelModel.fromJson(Map<String, dynamic> json) =>
@@ -55,6 +58,9 @@ class StoreParcelModel {
         ),
         routeLabel: _text(json['routeLabel']),
         canNotifyRecipient: json['canNotifyRecipient'] as bool? ?? false,
+        side: _text(json['side']),
+        announcementId: _text(json['announcementId']),
+        tripParcelCount: (json['tripParcelCount'] as num?)?.toInt(),
       );
 
   static String? _text(Object? raw) {
@@ -89,9 +95,21 @@ class StoreParcelModel {
   /// Le destinataire peut être prévenu par WhatsApp (écran 18, T9).
   final bool canNotifyRecipient;
 
+  /// Côté du magasin pour ce colis (`DEPARTURE` ou `ARRIVAL`). Facultatif :
+  /// le back actuel ne l'envoie pas, le côté se déduit alors du statut
+  /// (la liste ne montre un colis remis ou en route que côté arrivée).
+  final String? side;
+
+  /// Trajet du colis et nombre de ses colis au magasin : facultatifs, ils
+  /// ouvrent « Remettre les {n} colis » (lot du trajet) quand le back les
+  /// donne. Absents aujourd'hui : seul « Remettre ce colis » s'affiche.
+  final String? announcementId;
+  final int? tripParcelCount;
+
   /// Ligne du côté arrivée : le colis est attendu ou présent au magasin
   /// d'arrivée.
-  bool get isArrivalSide => arrivalSideStatuses.contains(status);
+  bool get isArrivalSide =>
+      side != null ? side == 'ARRIVAL' : arrivalSideStatuses.contains(status);
 
   /// Prénom du destinataire à afficher : jamais côté départ, même si un back
   /// l'envoyait.

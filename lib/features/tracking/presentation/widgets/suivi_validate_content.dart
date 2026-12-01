@@ -739,9 +739,14 @@ class _RecentScans extends StatelessWidget {
 /// (retirés de la file, lots compris) restent signalés jusqu'à « Compris »
 /// dans l'écran de la file : sans cette ligne, rien n'y menait plus.
 class SuiviPendingScansBanner extends StatelessWidget {
-  const SuiviPendingScansBanner({super.key, required this.bidIds});
+  const SuiviPendingScansBanner({super.key, required Set<String> this.bidIds});
 
-  final Set<String> bidIds;
+  /// Toute la file : onglet d'un magasinier, dont chaque entrée est un geste
+  /// à son guichet (une remise au voyageur n'est plus dans sa liste).
+  const SuiviPendingScansBanner.all({super.key}) : bidIds = null;
+
+  /// Colis comptés ; `null` : toute la file.
+  final Set<String>? bidIds;
 
   @override
   Widget build(BuildContext context) {
@@ -752,12 +757,15 @@ class SuiviPendingScansBanner extends StatelessWidget {
         sync.blockedEntryChanges,
       ]),
       builder: (context, _) {
-        final count = sync.pendingCountFor(bidIds);
+        final ids = bidIds;
+        final count = ids == null
+            ? sync.pendingCount
+            : sync.pendingCountFor(ids);
         final blocked = sync.blockedEntries.length;
         if (count == 0 && blocked == 0) return const SizedBox.shrink();
-        final awaitingDecision = count == 0
+        final awaitingDecision = count == 0 || ids == null
             ? 0
-            : sync.awaitingDecisionCountFor(bidIds);
+            : sync.awaitingDecisionCountFor(ids);
         final waitingNetwork = count - awaitingDecision;
         final l = context.l10n;
         final cs = Theme.of(context).colorScheme;

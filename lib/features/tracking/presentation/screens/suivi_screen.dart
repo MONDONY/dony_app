@@ -3,16 +3,20 @@ import 'dart:math' as math;
 
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/error/error_presenter.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/assistant/presentation/assistant_bubble_blockers.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
+import 'package:dony/features/kyc/presentation/kyc_return_route.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/receptions/bloc/receptions_cubit.dart';
 import 'package:dony/features/recipients/bloc/incoming_invitations_cubit.dart';
 import 'package:dony/features/store_work/bloc/memberships_cubit.dart';
 import 'package:dony/features/store_work/bloc/store_parcels_bloc.dart';
+import 'package:dony/features/store_work/bloc/store_scan_cubit.dart';
+import 'package:dony/features/store_work/presentation/screens/store_scan_screen.dart';
 import 'package:dony/features/store_work/presentation/widgets/store_receive_panel.dart';
 import 'package:dony/features/tracking/bloc/scan_hub_cubit.dart';
 import 'package:dony/features/tracking/bloc/scan_hub_selectors.dart';
@@ -173,12 +177,19 @@ class SuiviScreen extends StatelessWidget {
                   ? (getIt<ScanHubCubit>()..loadStore(store))
                   : (getIt<ScanHubCubit>()..load(preferredTripId: tripId)),
             ),
-            if (store != null)
+            if (store != null) ...[
               BlocProvider<StoreParcelsBloc>(
                 create: (_) =>
                     getIt<StoreParcelsBloc>(param1: StoreParcelsArgs(store))
                       ..add(const StoreParcelsRequested()),
               ),
+              // Passages au guichet : colis reçu, remise au voyageur,
+              // arrivée, et les écrans d'erreur de l'envoi.
+              if (getIt.isRegistered<StoreScanCubit>())
+                BlocProvider<StoreScanCubit>(
+                  create: (_) => getIt<StoreScanCubit>(param1: store),
+                ),
+            ],
             // Fermé avec l'onglet : les validations en attente partent
             // alors aussitôt (SuiviValidationCubit.close).
             BlocProvider<SuiviValidationCubit>(
@@ -422,6 +433,11 @@ class _SuiviBodyState extends State<_SuiviBody> {
           unawaited(hub.selectTrip(trip.id, source: 'other_trip'));
         }
         cubit.releaseScan();
+      case SuiviStoreParcelScanned(:final bidId):
+        unawaited(HapticFeedback.mediumImpact());
+        await _storeLookUp(bidId: bidId, method: ScanMethod.qr);
+        if (!mounted) return;
+        cubit.releaseScan();
       case SuiviParcelUnknown(:final bidId):
         final follow = await showSuiviUnknownParcelSheet(context);
         if (!mounted) return;
@@ -543,11 +559,84 @@ class _SuiviBodyState extends State<_SuiviBody> {
     );
   }
 
+  /// Magasinier : cherche le colis [bidId] (QR) ou [number] (saisi) et
+  /// ouvre l'écran du passage à faire.
+  Future<void> _storeLookUp({
+    String? bidId,
+    String? number,
+    required ScanMethod method,
+  }) async {
+    final store = context.read<StoreScanCubit?>();
+    if (store == null) return;
+    final known = context.read<StoreParcelsBloc?>()?.state.items ?? const [];
+    await store.lookUp(
+      bidId: bidId,
+      number: number,
+      method: method,
+      known: known,
+    );
+    if (!mounted) return;
+    await _openStoreSheet(store.state);
+  }
+
+  /// Écran d'un colis au guichet, puis le geste choisi : passage programmé
+  /// (10 s pour « Annuler »), étapes du colis ou vérification d'identité.
+  Future<void> _openStoreSheet(StoreScanState state) async {
+    final store = context.read<StoreScanCubit>();
+    final validations = context.read<SuiviValidationCubit>();
+    final batchLabel = context.l10n.storeBatchLabel;
+    final action = await showStoreScanResult(context, state);
+    if (!mounted || action == null) return;
+    switch (action) {
+      case StoreSheetAction.confirm || StoreSheetAction.confirmBatch:
+        store
+            .confirm(batch: action == StoreSheetAction.confirmBatch)
+            ?.scheduleOn(validations, batchLabel: batchLabel);
+      case StoreSheetAction.viewParcel:
+        final bidId = state.bidId;
+        if (bidId == null) return;
+        await showTrackingTimelineSheet(
+          context,
+          bidId: bidId,
+          trackingNumber: state.label.isEmpty ? null : state.label,
+        );
+      case StoreSheetAction.verifyIdentity:
+        await context.push<void>('$kKycVerifyRoute?$kycBackParam=1');
+    }
+  }
+
+  /// « Chercher par nom » : « Colis du magasin », dont la recherche lit le
+  /// prénom de l'expéditeur et, côté arrivée, du destinataire.
+  void _searchStoreByName() {
+    final store = context.read<StoreScanCubit?>();
+    if (store == null) return;
+    store.nameSearchOpened();
+    unawaited(context.push<void>('/work/stores/${store.storeId}/parcels'));
+  }
+
+  /// Refus d'un passage montré par son propre écran (« Mauvais magasin »,
+  /// identité) : pas de message en double.
+  static bool _storeRefusal(SuiviValidationOutcome outcome) =>
+      outcome is SuiviValidationFailed &&
+      outcome.error is ForbiddenException &&
+      const {
+        'wrong-store',
+        'storekeeper-kyc-required',
+      }.contains(outcome.error.code);
+
   /// Envoi d'une validation terminé : message si elle n'est pas partie
   /// directement, puis colis et derniers scans rechargés.
   void _onValidationOutcome(SuiviValidationOutcome outcome) {
     final l = context.l10n;
     final step = trackingStepLabel(l, outcome.step);
+    final store = context.read<StoreScanCubit?>();
+    if (store != null) {
+      // « Colis déjà reçu » (rejeu 200), « Mauvais magasin », identité :
+      // l'écran s'ouvre à l'écoute de StoreScanCubit.noticeId.
+      unawaited(store.onOutcome(outcome));
+      context.read<StoreParcelsBloc?>()?.add(const StoreParcelsRequested());
+      if (_storeRefusal(outcome)) return;
+    }
     switch (outcome) {
       case SuiviValidationSent(:final photoDropped):
         if (photoDropped) warnTrackingPhotoDropped(context);
@@ -662,6 +751,11 @@ class _SuiviBodyState extends State<_SuiviBody> {
                 a.outcomeId != b.outcomeId && b.outcome != null,
             listener: (_, state) => _onValidationOutcome(state.outcome!),
           ),
+          if (context.read<StoreScanCubit?>() != null)
+            BlocListener<StoreScanCubit, StoreScanState>(
+              listenWhen: (a, b) => a.noticeId != b.noticeId,
+              listener: (_, state) => unawaited(_openStoreSheet(state)),
+            ),
         ],
       ],
       child: BlocBuilder<SuiviCubit, SuiviState>(
@@ -706,6 +800,26 @@ class _SuiviBodyState extends State<_SuiviBody> {
             },
           );
         },
+      ),
+    );
+  }
+
+  /// Feuille d'un magasinier : la saisie du numéro n'apparaît qu'avec un
+  /// [StoreScanCubit] (fonction des passages présente).
+  Widget _storePanel() {
+    final store = context.read<StoreScanCubit?>();
+    if (store == null) return const StoreReceivePanel();
+    return BlocBuilder<StoreScanCubit, StoreScanState>(
+      bloc: store,
+      buildWhen: (a, b) =>
+          (a.status == StoreScanStatus.searching) !=
+          (b.status == StoreScanStatus.searching),
+      builder: (context, state) => StoreReceivePanel(
+        searching: state.status == StoreScanStatus.searching,
+        numberFocus: _numberFocus,
+        onSubmitNumber: (raw) =>
+            unawaited(_storeLookUp(number: raw, method: ScanMethod.manual)),
+        onSearchByName: _searchStoreByName,
       ),
     );
   }
@@ -909,14 +1023,14 @@ class _SuiviBodyState extends State<_SuiviBody> {
                                 onForceStep: _forceStep,
                               )
                             : store && mode == SuiviMode.valider
-                            ? const StoreReceivePanel()
+                            ? _storePanel()
                             : const SuiviTrackPanel(),
                       ),
                     ),
                     // Validations rapides en attente, au-dessus de la
                     // feuille : sous le cadre, comme la maquette. Feuille
                     // dépliée : en bas, pour ne pas masquer le champ numéro.
-                    if (hub != null)
+                    if (hub != null || store)
                       ValueListenableBuilder<bool>(
                         valueListenable: _sheetExpanded,
                         builder: (context, expanded, child) => Positioned(

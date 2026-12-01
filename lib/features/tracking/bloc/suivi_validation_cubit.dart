@@ -7,6 +7,7 @@ import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/tracking/data/models/batch_result.dart';
 import 'package:dony/features/tracking/data/models/offline_queue_entry.dart';
 import 'package:dony/features/tracking/data/models/scan_method.dart';
+import 'package:dony/features/tracking/data/models/tracking_event_model.dart';
 import 'package:dony/features/tracking/data/offline_sync_service.dart';
 import 'package:dony/features/tracking/data/scan_locator.dart';
 import 'package:dony/features/tracking/data/scan_send_guard.dart';
@@ -49,17 +50,22 @@ class PendingValidation {
 
 /// Issue d'un envoi, jouée une fois par l'écran (message, rechargement).
 sealed class SuiviValidationOutcome {
-  const SuiviValidationOutcome(this.step, this.parcelLabel);
+  const SuiviValidationOutcome(this.step, this.parcelLabel, {this.bidId});
   final String step;
   final String parcelLabel;
+
+  /// Colis de l'étape, `null` pour un lot du trajet.
+  final String? bidId;
 }
 
 final class SuiviValidationSent extends SuiviValidationOutcome {
   const SuiviValidationSent(
     super.step,
     super.parcelLabel, {
+    super.bidId,
     this.photoDropped = false,
     this.batch,
+    this.event,
   });
 
   /// Photo refusée par le serveur : l'étape est enregistrée sans elle.
@@ -67,11 +73,15 @@ final class SuiviValidationSent extends SuiviValidationOutcome {
 
   /// Réponse d'un lot (colis traités, déjà faits), `null` pour un colis.
   final BatchResult? batch;
+
+  /// Étape rendue par le back pour un colis (rejeu 200 compris :
+  /// [TrackingEventModel.replayed]), `null` pour un lot.
+  final TrackingEventModel? event;
 }
 
 /// Sans réseau : l'étape attend dans la file hors ligne.
 final class SuiviValidationQueued extends SuiviValidationOutcome {
-  const SuiviValidationQueued(super.step, super.parcelLabel);
+  const SuiviValidationQueued(super.step, super.parcelLabel, {super.bidId});
 }
 
 /// Lot déjà en file pour ce trajet et ce geste : rien n'est programmé et
@@ -81,7 +91,12 @@ final class SuiviValidationAlreadyQueued extends SuiviValidationOutcome {
 }
 
 final class SuiviValidationFailed extends SuiviValidationOutcome {
-  const SuiviValidationFailed(super.step, super.parcelLabel, this.error);
+  const SuiviValidationFailed(
+    super.step,
+    super.parcelLabel,
+    this.error, {
+    super.bidId,
+  });
   final AppException error;
 }
 
@@ -362,14 +377,21 @@ class SuiviValidationCubit extends Cubit<SuiviValidationState> {
           ? SuiviValidationSent(
               pending.step,
               pending.parcelLabel,
+              bidId: pending.bidId,
               photoDropped: sent.photoDropped,
+              event: sent.event,
             )
-          : SuiviValidationQueued(pending.step, pending.parcelLabel);
+          : SuiviValidationQueued(
+              pending.step,
+              pending.parcelLabel,
+              bidId: pending.bidId,
+            );
     } catch (e) {
       outcome = SuiviValidationFailed(
         pending.step,
         pending.parcelLabel,
         unwrapDioError(e),
+        bidId: pending.bidId,
       );
     } finally {
       _sendingBids.remove(pending.bidId);

@@ -31,6 +31,7 @@ import 'package:dony/features/recipients/data/models/recipient_invitation.dart';
 import 'package:dony/features/recipients/data/repositories/recipient_invitation_repository.dart';
 import 'package:dony/features/store_work/bloc/memberships_cubit.dart';
 import 'package:dony/features/store_work/bloc/store_parcels_bloc.dart';
+import 'package:dony/features/store_work/bloc/store_scan_cubit.dart';
 import 'package:dony/features/store_work/data/models/store_parcel_model.dart';
 import 'package:dony/features/store_work/data/repositories/store_work_repository.dart';
 import 'package:dony/features/tracking/bloc/scan_hub_cubit.dart';
@@ -2627,13 +2628,114 @@ void main() {
             args.storeId,
             initialTab: args.initialTab,
           ),
+        )
+        ..registerFactoryParam<StoreScanCubit, String, void>(
+          (storeId, _) =>
+              StoreScanCubit(storeRepo, trackingRepo, analytics, storeId),
         );
+      // Bandeau de file du magasin (T8) : toute la file.
+      when(() => offlineSync.pendingCount).thenReturn(0);
     });
 
     tearDown(() {
       getIt
         ..unregister<MembershipsCubit>()
-        ..unregister<StoreParcelsBloc>();
+        ..unregister<StoreParcelsBloc>()
+        ..unregister<StoreScanCubit>();
+    });
+
+    // T8 : passages au guichet depuis l'onglet du magasin.
+    group('passages (T8)', () {
+      Future<void> openStore(WidgetTester tester) async {
+        await pump(tester, roles: ['SENDER'], location: '/tracking/store/s1');
+        await settle(tester);
+      }
+
+      testWidgets('QR d’un colis accepté : « Colis scanné », « Colis reçu » '
+          'programmé (DEPART, 10 s pour annuler)', (tester) async {
+        await openStore(tester);
+        scan!('p1');
+        await settle(tester);
+
+        expect(find.text('Colis scanné'), findsOneWidget);
+        expect(find.text('DON-STORE1'), findsWidgets);
+        await tester.tap(find.byKey(const Key('store-received-confirm')));
+        await settle(tester);
+
+        verify(
+          () => offlineSync.queueScan(
+            bidId: 'p1',
+            eventType: 'DEPART',
+            scanMethod: ScanMethod.qr,
+            notBefore: any(named: 'notBefore'),
+          ),
+        ).called(1);
+        // Rien ne part avant la fin des 10 s d'annulation.
+        verifyNever(
+          () => offlineSync.sendScheduled(
+            any(),
+            position: any(named: 'position'),
+            canShowRefusal: any(named: 'canShowRefusal'),
+          ),
+        );
+        verifyNever(() => annRepo.getMyAnnouncements());
+        await tester.pump(const Duration(seconds: 11));
+        await settle(tester);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('numéro saisi sous la caméra : le colis est trouvé', (
+        tester,
+      ) async {
+        await openStore(tester);
+        await tester.enterText(
+          find.byKey(const Key('store-number-field')),
+          'don-store1',
+        );
+        await tester.tap(find.byKey(const Key('store-number-search')));
+        await settle(tester);
+
+        expect(find.text('Colis scanné'), findsOneWidget);
+        expect(find.byKey(const Key('store-received-confirm')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('envoi refusé 403 wrong-store : « Mauvais magasin », sans '
+          'message d’erreur en double', (tester) async {
+        when(
+          () => offlineSync.sendScheduled(
+            any(),
+            position: any(named: 'position'),
+            canShowRefusal: any(named: 'canShowRefusal'),
+          ),
+        ).thenThrow(
+          const ForbiddenException('refus', 'wrong-store', {
+            'expectedStoreName': 'Paris 18e',
+          }),
+        );
+        when(() => storeRepo.myMemberships()).thenAnswer((_) async => [keeper]);
+        await openStore(tester);
+        scan!('p1');
+        await settle(tester);
+        await tester.tap(find.byKey(const Key('store-received-confirm')));
+        await settle(tester);
+        await tester.pump(const Duration(seconds: 11));
+        await settle(tester);
+
+        expect(find.text('Mauvais magasin'), findsOneWidget);
+        expect(find.text('Paris 18e'), findsOneWidget);
+        expect(find.text('Cocody'), findsOneWidget);
+        expect(find.byType(SnackBar), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('bandeau des étapes en attente aussi en mode magasin', (
+        tester,
+      ) async {
+        when(() => offlineSync.pendingCount).thenReturn(2);
+        await openStore(tester);
+        expect(find.byKey(const Key('suivi-pending-scans')), findsOneWidget);
+      });
     });
 
     testWidgets(

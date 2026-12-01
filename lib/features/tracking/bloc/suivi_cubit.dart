@@ -137,6 +137,13 @@ final class SuiviParcelUnknown extends SuiviEffect {
   final String bidId;
 }
 
+/// QR lu par un magasinier dans l'onglet de son magasin : l'écran cherche
+/// le passage à faire (colis reçu, remise au voyageur, arrivée).
+final class SuiviStoreParcelScanned extends SuiviEffect {
+  const SuiviStoreParcelScanned(this.bidId);
+  final String bidId;
+}
+
 /// Parcours d'un colis en lecture seule.
 final class SuiviShowTimeline extends SuiviEffect {
   const SuiviShowTimeline({
@@ -520,8 +527,12 @@ class SuiviCubit extends Cubit<SuiviState> {
       ),
     );
 
-    // Magasinier : pas de trajet à lui, le colis s'ouvre en lecture (les
-    // passages au guichet ont leurs propres écrans).
+    // Magasinier : pas de trajet à lui, l'écran cherche le passage à faire
+    // au guichet de son magasin (« Colis reçu », « Remettre ce colis »).
+    if (hub is ScanHubStore && mode == SuiviMode.valider) {
+      _emitEffect(SuiviStoreParcelScanned(bidId));
+      return;
+    }
     if (mode == SuiviMode.suivre || hub is ScanHubStore) {
       _openTimeline(
         bidId,

@@ -338,6 +338,7 @@ import 'package:dony/features/settings/data/repositories/privacy_settings_reposi
 import 'package:dony/features/settings/data/repositories/user_language_repository.dart';
 import 'package:dony/features/store_work/bloc/memberships_cubit.dart';
 import 'package:dony/features/store_work/bloc/store_parcels_bloc.dart';
+import 'package:dony/features/store_work/bloc/store_scan_cubit.dart';
 import 'package:dony/features/store_work/data/datasources/store_work_datasource.dart';
 import 'package:dony/features/store_work/data/repositories/store_work_repository.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
@@ -1145,6 +1146,16 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<AnalyticsService>(),
       args.storeId,
       initialTab: args.initialTab,
+    ),
+  );
+  // Passages au guichet (colis reçu, remise au voyageur, arrivée) dans
+  // l'onglet Suivi du magasin (param : magasin).
+  getIt.registerFactoryParam<StoreScanCubit, String, void>(
+    (storeId, _) => StoreScanCubit(
+      getIt<StoreWorkRepository>(),
+      getIt<TrackingRepository>(),
+      getIt<AnalyticsService>(),
+      storeId,
     ),
   );
   // Trajet de société : « Mes magasins » dans les feuilles d'adresse et

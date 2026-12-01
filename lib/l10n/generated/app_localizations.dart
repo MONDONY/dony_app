@@ -42077,6 +42077,270 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Scannez le QR du colis quand il arrive.'**
   String get storeReceivePanelEmptyBody;
+
+  /// Titre des feuilles d'un colis scanné par un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis scanné'**
+  String get storeScanSheetTitle;
+
+  /// Frise du colis au magasin, étape 1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au départ'**
+  String get storeStepDeparture;
+
+  /// Frise du colis au magasin, étape 2.
+  ///
+  /// In fr, this message translates to:
+  /// **'En route'**
+  String get storeStepOnTheWay;
+
+  /// Frise du colis au magasin, étape 3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivé'**
+  String get storeStepArrived;
+
+  /// Frise du colis au magasin, étape 4.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livré'**
+  String get storeStepDelivered;
+
+  /// Lecture d'écran de la frise du colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape {current} sur 4 : {label}'**
+  String storeStepperSemantics(int current, String label);
+
+  /// Consigne du passage 1 (colis reçu au magasin de départ).
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'expéditeur vous remet ce colis. Vérifiez-le, puis confirmez.'**
+  String get storeReceiveDepartureLead;
+
+  /// Consigne du passage 3 (colis reçu au magasin d'arrivée).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur vous remet ce colis. Vérifiez-le, puis confirmez.'**
+  String get storeReceiveArrivalLead;
+
+  /// Note du passage 1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis reste au magasin jusqu\'au départ du voyageur.'**
+  String get storeReceiveDepartureNote;
+
+  /// Note du passage 3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand vous confirmez, le destinataire reçoit l\'adresse et les horaires du magasin.'**
+  String get storeReceiveArrivalNote;
+
+  /// Bouton vert des passages 1 et 3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis reçu'**
+  String get storeParcelReceived;
+
+  /// Consigne du passage 2 (remise au voyageur).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur vient chercher ses colis. Confirmez que vous les lui remettez.'**
+  String get storeHandoverLead;
+
+  /// Autres colis du même trajet au magasin, passage 2.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 autre colis de ce trajet est au magasin.} other{{count} autres colis de ce trajet sont au magasin.}}'**
+  String storeHandoverOthers(int count);
+
+  /// Bouton principal du passage 2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remettre ce colis'**
+  String get storeHandoverOne;
+
+  /// Bouton du lot du trajet, passage 2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remettre les {count} colis'**
+  String storeHandoverAll(int count);
+
+  /// Bandeau d'annulation d'un lot remis au voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} colis'**
+  String storeBatchLabel(int count);
+
+  /// Ligne de la carte d'un colis scanné.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trajet'**
+  String get storeRowRoute;
+
+  /// Ligne de la carte d'un colis scanné (prénom et initiale).
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyé par'**
+  String get storeRowSender;
+
+  /// Ligne de la carte d'un colis scanné (prénom et initiale).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour'**
+  String get storeRowRecipient;
+
+  /// Ligne de la carte d'un colis scanné.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenu'**
+  String get storeRowContent;
+
+  /// Ligne de « Colis déjà reçu ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu le'**
+  String get storeRowReceivedAt;
+
+  /// Ligne de « Colis déjà reçu » (prénom et initiale).
+  ///
+  /// In fr, this message translates to:
+  /// **'Par'**
+  String get storeRowBy;
+
+  /// Ligne de « Colis déjà reçu ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin'**
+  String get storeRowStore;
+
+  /// Ligne de « Mauvais magasin ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis va à'**
+  String get storeRowGoesTo;
+
+  /// Ligne de « Mauvais magasin ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes à'**
+  String get storeRowYouAreAt;
+
+  /// Titre de l'écran 28.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis déjà reçu'**
+  String get storeAlreadyTitle;
+
+  /// Message de l'écran 28.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis est déjà au magasin. Rien à faire.'**
+  String get storeAlreadyLead;
+
+  /// Bouton de l'écran 28 : étapes du colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le colis'**
+  String get storeViewParcel;
+
+  /// Titre de l'écran 29.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mauvais magasin'**
+  String get storeWrongTitle;
+
+  /// Message de l'écran 29.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis n\'est pas pour votre magasin.'**
+  String get storeWrongLead;
+
+  /// Consigne de l'écran 29.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ne le prenez pas. Rendez-le à la personne qui vous l\'a donné.'**
+  String get storeWrongNote;
+
+  /// Titre du refus storekeeper-kyc-required.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre identité'**
+  String get storeKycTitle;
+
+  /// Message du refus storekeeper-kyc-required.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour recevoir ou remettre des colis, votre identité doit être vérifiée.'**
+  String get storeKycBody;
+
+  /// Colis scanné ou saisi inconnu du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis introuvable'**
+  String get storeNotFoundTitle;
+
+  /// Colis scanné ou saisi inconnu du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis n\'est pas dans votre magasin. Vérifiez le numéro.'**
+  String get storeNotFoundBody;
+
+  /// Bandeau hors ligne de l'onglet Suivi d'un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de réseau'**
+  String get storeOfflineTitle;
+
+  /// Ce qui marche sans réseau pour un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez recevoir les colis de votre liste : ils partiront au retour du réseau. Pour remettre un colis au voyageur, il faut du réseau.'**
+  String get storeOfflineBody;
+
+  /// Colis scanné sans réseau, inconnu de la liste.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis n\'est pas dans votre liste. Réessayez quand vous aurez du réseau.'**
+  String get storeOfflineUnknownBody;
+
+  /// Lecture d'un colis scanné en échec.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis non lu'**
+  String get storeFailureTitle;
+
+  /// Titre de la saisie du numéro sous la caméra d'un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le QR ne marche pas ?'**
+  String get storeNumberTitle;
+
+  /// Libellé du champ du numéro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro du colis'**
+  String get storeNumberLabel;
+
+  /// Exemple de numéro de colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'DON-…'**
+  String get storeNumberHint;
+
+  /// Bouton de la saisie du numéro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher le colis'**
+  String get storeNumberSearch;
+
+  /// Lien vers « Colis du magasin » pour chercher par prénom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher par nom'**
+  String get storeSearchByName;
 }
 
 class _AppLocalizationsDelegate

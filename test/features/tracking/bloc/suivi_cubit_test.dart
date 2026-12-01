@@ -424,6 +424,13 @@ void main() {
   });
 
   group('magasinier (ScanHubStore)', () {
+    test('QR en mode Suivre : toujours en lecture', () {
+      final c = build()
+        ..start(canValidate: true, requested: SuiviMode.suivre)
+        ..onQrScanned('parcel-1', const ScanHubStore('s1'));
+      expect(c.state.effect, isA<SuiviShowTimeline>());
+    });
+
     test('mode par défaut : Valider', () {
       final c = build()
         ..start(canValidate: true)
@@ -431,13 +438,16 @@ void main() {
       expect(c.state.mode, SuiviMode.valider);
     });
 
-    test('QR en mode Valider : le colis s’ouvre en lecture, outcome store', () {
+    // T8 : le QR mène au passage du guichet (spec §6) ; la lecture seule
+    // de T7 était provisoire (rapport T7, réserve 3).
+    test('QR en mode Valider : passage au guichet cherché, outcome store', () {
       final c = build()
         ..start(canValidate: true, requested: SuiviMode.valider)
         ..onQrScanned('parcel-1', const ScanHubStore('s1'));
       final effect = c.state.effect;
-      expect(effect, isA<SuiviShowTimeline>());
-      expect((effect! as SuiviShowTimeline).bidId, 'parcel-1');
+      expect(effect, isA<SuiviStoreParcelScanned>());
+      expect((effect! as SuiviStoreParcelScanned).bidId, 'parcel-1');
+      expect(c.state.busy, isTrue);
       verify(
         () => analytics.logEvent(
           AnalyticsEvents.suiviQrScanned,

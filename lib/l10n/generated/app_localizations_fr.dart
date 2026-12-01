@@ -26395,4 +26395,160 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get storeReceivePanelEmptyBody =>
       'Scannez le QR du colis quand il arrive.';
+
+  @override
+  String get storeScanSheetTitle => 'Colis scanné';
+
+  @override
+  String get storeStepDeparture => 'Au départ';
+
+  @override
+  String get storeStepOnTheWay => 'En route';
+
+  @override
+  String get storeStepArrived => 'Arrivé';
+
+  @override
+  String get storeStepDelivered => 'Livré';
+
+  @override
+  String storeStepperSemantics(int current, String label) {
+    return 'Étape $current sur 4 : $label';
+  }
+
+  @override
+  String get storeReceiveDepartureLead =>
+      'L\'expéditeur vous remet ce colis. Vérifiez-le, puis confirmez.';
+
+  @override
+  String get storeReceiveArrivalLead =>
+      'Le voyageur vous remet ce colis. Vérifiez-le, puis confirmez.';
+
+  @override
+  String get storeReceiveDepartureNote =>
+      'Le colis reste au magasin jusqu\'au départ du voyageur.';
+
+  @override
+  String get storeReceiveArrivalNote =>
+      'Quand vous confirmez, le destinataire reçoit l\'adresse et les horaires du magasin.';
+
+  @override
+  String get storeParcelReceived => 'Colis reçu';
+
+  @override
+  String get storeHandoverLead =>
+      'Le voyageur vient chercher ses colis. Confirmez que vous les lui remettez.';
+
+  @override
+  String storeHandoverOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count autres colis de ce trajet sont au magasin.',
+      one: '1 autre colis de ce trajet est au magasin.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storeHandoverOne => 'Remettre ce colis';
+
+  @override
+  String storeHandoverAll(int count) {
+    return 'Remettre les $count colis';
+  }
+
+  @override
+  String storeBatchLabel(int count) {
+    return '$count colis';
+  }
+
+  @override
+  String get storeRowRoute => 'Trajet';
+
+  @override
+  String get storeRowSender => 'Envoyé par';
+
+  @override
+  String get storeRowRecipient => 'Pour';
+
+  @override
+  String get storeRowContent => 'Contenu';
+
+  @override
+  String get storeRowReceivedAt => 'Reçu le';
+
+  @override
+  String get storeRowBy => 'Par';
+
+  @override
+  String get storeRowStore => 'Magasin';
+
+  @override
+  String get storeRowGoesTo => 'Ce colis va à';
+
+  @override
+  String get storeRowYouAreAt => 'Vous êtes à';
+
+  @override
+  String get storeAlreadyTitle => 'Colis déjà reçu';
+
+  @override
+  String get storeAlreadyLead => 'Ce colis est déjà au magasin. Rien à faire.';
+
+  @override
+  String get storeViewParcel => 'Voir le colis';
+
+  @override
+  String get storeWrongTitle => 'Mauvais magasin';
+
+  @override
+  String get storeWrongLead => 'Ce colis n\'est pas pour votre magasin.';
+
+  @override
+  String get storeWrongNote =>
+      'Ne le prenez pas. Rendez-le à la personne qui vous l\'a donné.';
+
+  @override
+  String get storeKycTitle => 'Vérifiez votre identité';
+
+  @override
+  String get storeKycBody =>
+      'Pour recevoir ou remettre des colis, votre identité doit être vérifiée.';
+
+  @override
+  String get storeNotFoundTitle => 'Colis introuvable';
+
+  @override
+  String get storeNotFoundBody =>
+      'Ce colis n\'est pas dans votre magasin. Vérifiez le numéro.';
+
+  @override
+  String get storeOfflineTitle => 'Pas de réseau';
+
+  @override
+  String get storeOfflineBody =>
+      'Vous pouvez recevoir les colis de votre liste : ils partiront au retour du réseau. Pour remettre un colis au voyageur, il faut du réseau.';
+
+  @override
+  String get storeOfflineUnknownBody =>
+      'Ce colis n\'est pas dans votre liste. Réessayez quand vous aurez du réseau.';
+
+  @override
+  String get storeFailureTitle => 'Colis non lu';
+
+  @override
+  String get storeNumberTitle => 'Le QR ne marche pas ?';
+
+  @override
+  String get storeNumberLabel => 'Numéro du colis';
+
+  @override
+  String get storeNumberHint => 'DON-…';
+
+  @override
+  String get storeNumberSearch => 'Chercher le colis';
+
+  @override
+  String get storeSearchByName => 'Chercher par nom';
 }

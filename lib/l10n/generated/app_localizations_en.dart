@@ -26203,4 +26203,167 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get storeReceivePanelEmptyBody =>
       'Scan the parcel\'s QR code when it arrives.';
+
+  @override
+  String get storeScanSheetTitle => 'Scanned parcel';
+
+  @override
+  String get storeStepDeparture => 'At departure';
+
+  @override
+  String get storeStepOnTheWay => 'On the way';
+
+  @override
+  String get storeStepArrived => 'Arrived';
+
+  @override
+  String get storeStepDelivered => 'Delivered';
+
+  @override
+  String storeStepperSemantics(int current, String label) {
+    return 'Step $current of 4: $label';
+  }
+
+  @override
+  String get storeReceiveDepartureLead =>
+      'The sender is handing you this parcel. Check it, then confirm.';
+
+  @override
+  String get storeReceiveArrivalLead =>
+      'The traveler is handing you this parcel. Check it, then confirm.';
+
+  @override
+  String get storeReceiveDepartureNote =>
+      'The parcel stays at the store until the traveler leaves.';
+
+  @override
+  String get storeReceiveArrivalNote =>
+      'When you confirm, the recipient gets the store\'s address and opening hours.';
+
+  @override
+  String get storeParcelReceived => 'Parcel received';
+
+  @override
+  String get storeHandoverLead =>
+      'The traveler is collecting their parcels. Confirm you are handing them over.';
+
+  @override
+  String storeHandoverOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other parcels from this trip are at the store.',
+      one: '1 other parcel from this trip is at the store.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storeHandoverOne => 'Hand over this parcel';
+
+  @override
+  String storeHandoverAll(int count) {
+    return 'Hand over all $count';
+  }
+
+  @override
+  String storeBatchLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parcels',
+      one: '1 parcel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storeRowRoute => 'Trip';
+
+  @override
+  String get storeRowSender => 'Sent by';
+
+  @override
+  String get storeRowRecipient => 'For';
+
+  @override
+  String get storeRowContent => 'Contents';
+
+  @override
+  String get storeRowReceivedAt => 'Received on';
+
+  @override
+  String get storeRowBy => 'By';
+
+  @override
+  String get storeRowStore => 'Store';
+
+  @override
+  String get storeRowGoesTo => 'This parcel goes to';
+
+  @override
+  String get storeRowYouAreAt => 'You are at';
+
+  @override
+  String get storeAlreadyTitle => 'Parcel already received';
+
+  @override
+  String get storeAlreadyLead =>
+      'This parcel is already at the store. Nothing to do.';
+
+  @override
+  String get storeViewParcel => 'View parcel';
+
+  @override
+  String get storeWrongTitle => 'Wrong store';
+
+  @override
+  String get storeWrongLead => 'This parcel is not for your store.';
+
+  @override
+  String get storeWrongNote =>
+      'Don\'t take it. Give it back to the person who handed it to you.';
+
+  @override
+  String get storeKycTitle => 'Verify your identity';
+
+  @override
+  String get storeKycBody =>
+      'To receive or hand over parcels, your identity must be verified.';
+
+  @override
+  String get storeNotFoundTitle => 'Parcel not found';
+
+  @override
+  String get storeNotFoundBody =>
+      'This parcel isn\'t at your store. Check the number.';
+
+  @override
+  String get storeOfflineTitle => 'No network';
+
+  @override
+  String get storeOfflineBody =>
+      'You can receive the parcels in your list: they will be sent when the network is back. To hand a parcel to the traveler, you need a network.';
+
+  @override
+  String get storeOfflineUnknownBody =>
+      'This parcel isn\'t in your list. Try again when you have a network.';
+
+  @override
+  String get storeFailureTitle => 'Parcel not read';
+
+  @override
+  String get storeNumberTitle => 'QR not working?';
+
+  @override
+  String get storeNumberLabel => 'Parcel number';
+
+  @override
+  String get storeNumberHint => 'DON-…';
+
+  @override
+  String get storeNumberSearch => 'Find the parcel';
+
+  @override
+  String get storeSearchByName => 'Search by name';
 }
