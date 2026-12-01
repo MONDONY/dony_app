@@ -15677,8 +15677,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count envois refusés · Voir',
-      one: '1 envoi refusé · Voir',
+      other: '$count étapes non envoyées · Voir',
+      one: '1 étape non envoyée · Voir',
     );
     return '$_temp0';
   }

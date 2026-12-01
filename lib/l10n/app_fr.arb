@@ -17546,7 +17546,8 @@
         "type": "int"
       }
     }
-  },  "suiviBlockedScans": "{count, plural, =1{1 envoi refusé · Voir} other{{count} envois refusés · Voir}}",
+  },
+  "suiviBlockedScans": "{count, plural, =1{1 étape non envoyée · Voir} other{{count} étapes non envoyées · Voir}}",
   "@suiviBlockedScans": {
     "description": "Bannière de la feuille Valider (SuiviPendingScansBanner) : gestes de la file hors ligne refusés pour de bon au rejeu, à voir dans l'écran de la file.",
     "placeholders": {
@@ -17559,7 +17560,6 @@
   "@suiviBatchAlreadyQueued": {
     "description": "Message court (suivi_screen.dart) : lot « Remettre les colis » ou « Je suis arrivé » déjà en file pour ce trajet, rien de programmé ni d'annulable."
   },
-
   "suiviOtherTripTitle": "Ce colis n'est pas sur ce trajet",
   "@suiviOtherTripTitle": {
     "description": "Titre de la feuille d'un colis lu sur un autre trajet (suivi_parcel_sheets.dart)."

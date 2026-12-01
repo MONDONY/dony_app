@@ -25768,7 +25768,7 @@ abstract class AppLocalizations {
   /// Bannière de la feuille Valider (SuiviPendingScansBanner) : gestes de la file hors ligne refusés pour de bon au rejeu, à voir dans l'écran de la file.
   ///
   /// In fr, this message translates to:
-  /// **'{count, plural, =1{1 envoi refusé · Voir} other{{count} envois refusés · Voir}}'**
+  /// **'{count, plural, =1{1 étape non envoyée · Voir} other{{count} étapes non envoyées · Voir}}'**
   String suiviBlockedScans(int count);
 
   /// Message court (suivi_screen.dart) : lot « Remettre les colis » ou « Je suis arrivé » déjà en file pour ce trajet, rien de programmé ni d'annulable.

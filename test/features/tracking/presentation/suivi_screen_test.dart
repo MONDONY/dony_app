@@ -1486,7 +1486,7 @@ void main() {
       stubDefaultTrips();
       await pump(tester);
 
-      expect(text('1 envoi refusé · Voir'), findsOneWidget);
+      expect(text('1 étape non envoyée · Voir'), findsOneWidget);
       expect(find.textContaining('retour du réseau'), findsNothing);
       await tester.tap(find.byKey(const Key('suivi-pending-scans')));
       await settle(tester);
