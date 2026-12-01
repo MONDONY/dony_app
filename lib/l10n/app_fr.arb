@@ -24052,5 +24052,26 @@
   "seriesDateOpenError": "Impossible d'ouvrir ce trajet pour le moment.",
   "@seriesDateOpenError": {
     "description": "Message quand le détail d'une autre date d'une série ne se charge pas (home_screen.dart)"
+  },
+  "pendingExitWrite": "Écrire à {name}",
+  "@pendingExitWrite": {
+    "description": "Lien de sortie de la fenêtre des confirmations : ouvre la conversation du colis avec l'autre partie (confirmation_exits.dart). {name} = prénom coupé par buttonFirstName",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingExitWriteFallback": "Écrire",
+  "@pendingExitWriteFallback": {
+    "description": "Même lien quand le prénom de l'autre partie est inconnu (confirmation_exits.dart)"
+  },
+  "pendingExitMessages": "Messages",
+  "@pendingExitMessages": {
+    "description": "Lien de sortie de la fenêtre des confirmations vers l'onglet Messages, quand plusieurs colis sont listés (confirmation_exits.dart)"
+  },
+  "pendingExitSupport": "Support",
+  "@pendingExitSupport": {
+    "description": "Lien de sortie de la fenêtre des confirmations vers le support Yadony (confirmation_exits.dart)"
+  },
+  "pendingListUpdated": "La liste a changé entre-temps : vérifiez avant de répondre.",
+  "@pendingListUpdated": {
+    "description": "Bandeau de la fenêtre des confirmations quand une réponse arrive trop tard ou qu'un colis a quitté la liste (confirmation_frame.dart)"
   }
 }

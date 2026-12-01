@@ -40439,6 +40439,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Impossible d\'ouvrir ce trajet pour le moment.'**
   String get seriesDateOpenError;
+
+  /// Lien de sortie de la fenêtre des confirmations : ouvre la conversation du colis avec l'autre partie (confirmation_exits.dart). {name} = prénom coupé par buttonFirstName
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire à {name}'**
+  String pendingExitWrite(String name);
+
+  /// Même lien quand le prénom de l'autre partie est inconnu (confirmation_exits.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire'**
+  String get pendingExitWriteFallback;
+
+  /// Lien de sortie de la fenêtre des confirmations vers l'onglet Messages, quand plusieurs colis sont listés (confirmation_exits.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages'**
+  String get pendingExitMessages;
+
+  /// Lien de sortie de la fenêtre des confirmations vers le support Yadony (confirmation_exits.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Support'**
+  String get pendingExitSupport;
+
+  /// Bandeau de la fenêtre des confirmations quand une réponse arrive trop tard ou qu'un colis a quitté la liste (confirmation_frame.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'La liste a changé entre-temps : vérifiez avant de répondre.'**
+  String get pendingListUpdated;
 }
 
 class _AppLocalizationsDelegate

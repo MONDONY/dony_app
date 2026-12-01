@@ -73,10 +73,8 @@ void main() {
 
     blocTest<PendingConfirmationBloc, PendingConfirmationState>(
       'session_lit_la_liste_et_calcule_l_ecran',
-      setUp: () => stubPending(repository, [
-        fakePending(),
-        fakePending(id: 'd2'),
-      ]),
+      setUp: () =>
+          stubPending(repository, [fakePending(), fakePending(id: 'd2')]),
       build: build,
       act: (bloc) => bloc.add(const PendingConfirmationsSessionStarted()),
       expect: () => [

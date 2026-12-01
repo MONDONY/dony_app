@@ -25197,4 +25197,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seriesDateOpenError => 'Can\'t open this trip right now.';
+
+  @override
+  String pendingExitWrite(String name) {
+    return 'Message $name';
+  }
+
+  @override
+  String get pendingExitWriteFallback => 'Message';
+
+  @override
+  String get pendingExitMessages => 'Messages';
+
+  @override
+  String get pendingExitSupport => 'Support';
+
+  @override
+  String get pendingListUpdated =>
+      'Something changed in the meantime: check before answering.';
 }

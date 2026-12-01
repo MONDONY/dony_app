@@ -25380,4 +25380,22 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get seriesDateOpenError =>
       'Impossible d\'ouvrir ce trajet pour le moment.';
+
+  @override
+  String pendingExitWrite(String name) {
+    return 'Écrire à $name';
+  }
+
+  @override
+  String get pendingExitWriteFallback => 'Écrire';
+
+  @override
+  String get pendingExitMessages => 'Messages';
+
+  @override
+  String get pendingExitSupport => 'Support';
+
+  @override
+  String get pendingListUpdated =>
+      'La liste a changé entre-temps : vérifiez avant de répondre.';
 }

@@ -12363,5 +12363,17 @@
     "placeholders": {"count": {"type": "int"}}
   },
   "seriesDateOpenError": "Can't open this trip right now.",
-  "@seriesDateOpenError": {}
+  "@seriesDateOpenError": {},
+  "pendingExitWrite": "Message {name}",
+  "@pendingExitWrite": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingExitWriteFallback": "Message",
+  "@pendingExitWriteFallback": {},
+  "pendingExitMessages": "Messages",
+  "@pendingExitMessages": {},
+  "pendingExitSupport": "Support",
+  "@pendingExitSupport": {},
+  "pendingListUpdated": "Something changed in the meantime: check before answering.",
+  "@pendingListUpdated": {}
 }
