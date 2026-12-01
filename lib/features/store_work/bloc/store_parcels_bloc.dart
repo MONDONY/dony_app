@@ -231,6 +231,8 @@ class StoreParcelsBloc extends Bloc<StoreParcelsEvent, StoreParcelsState> {
         tab: tab,
         query: query,
       );
+      // Onglet ou recherche changés pendant l'appel : réponse périmée.
+      if (state.tab != tab || state.query != query) return;
       final totals = {...state.totals};
       if (query.isEmpty) totals[tab] = page.totalElements;
       emit(
@@ -268,6 +270,7 @@ class StoreParcelsBloc extends Bloc<StoreParcelsEvent, StoreParcelsState> {
     } on StoresUnavailableException {
       emit(state.copyWith(status: StoreParcelsStatus.unavailable));
     } catch (e) {
+      if (state.tab != tab || state.query != query) return;
       final error = unwrapDioError(e);
       emit(state.copyWith(status: StoreParcelsStatus.failure, error: error));
       _logFailure(error);

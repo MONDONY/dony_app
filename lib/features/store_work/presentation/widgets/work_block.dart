@@ -2,7 +2,6 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/features/company_stores/data/models/team_member_model.dart';
 import 'package:dony/features/store_work/bloc/memberships_cubit.dart';
 import 'package:dony/features/store_work/data/models/store_parcel_model.dart';
-import 'package:dony/features/tracking/bloc/suivi_cubit.dart' show SuiviMode;
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -17,9 +16,10 @@ typedef WorkCarrierTileBuilder =
 String storeParcelsRoute(String storeId, StoreParcelTab tab) =>
     '/work/stores/$storeId/parcels?tab=${tab.analyticsName}';
 
-/// Onglet Suivi en mode Valider sur le magasin [storeId].
-String storeScanRoute(String storeId) =>
-    '/tracking?mode=${SuiviMode.valider.name}&store=$storeId';
+/// Mode Valider de Suivi sur le magasin [storeId], en route POUSSÉE : la
+/// flèche retour ramène d'où l'on vient, et l'onglet Suivi d'un voyageur
+/// qui est aussi magasinier garde ses trajets.
+String storeScanRoute(String storeId) => '/tracking/store/$storeId';
 
 /// Bloc « Je travaille pour {société} » d'Activités (maquette 11) : une ligne
 /// par magasin dont l'utilisateur est magasinier, avec « Colis à recevoir »,
@@ -159,7 +159,7 @@ class _WorkRow extends StatelessWidget {
           color: cs.secondary,
           onTap: () {
             cubit.trackScanOpened();
-            context.go(storeScanRoute(storeId));
+            context.push(storeScanRoute(storeId));
           },
         ),
       ],

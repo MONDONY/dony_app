@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_events.dart';
@@ -272,6 +274,46 @@ void main() {
           properties: {'error_code': 'wrong-store'},
         ),
       ).called(1);
+    },
+  );
+
+  blocTest<StoreParcelsBloc, StoreParcelsState>(
+    'réponse arrivée après un changement d’onglet : ignorée',
+    setUp: () {
+      final slow = Completer<StoreParcelPage>();
+      when(
+        () => repo.listStoreParcels(
+          's1',
+          tab: any(named: 'tab'),
+          query: any(named: 'query'),
+          page: any(named: 'page'),
+          size: any(named: 'size'),
+        ),
+      ).thenAnswer(
+        (i) => i.namedArguments[#tab] == StoreParcelTab.toReceive
+            ? slow.future
+            : Future.value(_page(['d'], total: 1)),
+      );
+      addTearDown(() {
+        if (!slow.isCompleted) slow.complete(_page(['old'], total: 9));
+      });
+      // La réponse lente de « À recevoir » arrive après l'onglet À livrer.
+      Future<void>.delayed(
+        const Duration(milliseconds: 50),
+        () => slow.complete(_page(['old'], total: 9)),
+      );
+    },
+    build: build,
+    act: (b) async {
+      b.add(const StoreParcelsRequested());
+      await Future<void>.delayed(Duration.zero);
+      b.add(const StoreParcelsTabChanged(StoreParcelTab.toDeliver));
+    },
+    wait: const Duration(milliseconds: 100),
+    verify: (b) {
+      expect(b.state.tab, StoreParcelTab.toDeliver);
+      expect(b.state.items.map((p) => p.bidId), ['d']);
+      expect(b.state.totals[StoreParcelTab.toReceive], isNot(9));
     },
   );
 }

@@ -93,7 +93,14 @@ class MembershipsCubit extends Cubit<MembershipsState> {
     if (!isClosed) super.emit(state);
   }
 
-  Future<void> load() async {
+  /// Appartenances seules, sans comptage ni mesure : onglet Suivi, qui n'a
+  /// besoin que du magasin.
+  Future<void> loadLight() => load(withCounts: false);
+
+  /// Appartenances, puis compteurs des magasins et mesure d'affichage du
+  /// bloc (Activités), sauf [withCounts] faux. Les compteurs déjà lus
+  /// restent affichés pendant un rafraîchissement.
+  Future<void> load({bool withCounts = true}) async {
     if (_loading) return;
     _loading = true;
     try {
@@ -110,10 +117,11 @@ class MembershipsCubit extends Cubit<MembershipsState> {
         MembershipsState(
           status: MembershipsStatus.loaded,
           memberships: memberships,
+          counts: state.counts,
         ),
       );
       final keepers = state.storekeeperMemberships;
-      if (keepers.isEmpty) return;
+      if (keepers.isEmpty || !withCounts) return;
       if (!_shownTracked) {
         _shownTracked = true;
         unawaited(

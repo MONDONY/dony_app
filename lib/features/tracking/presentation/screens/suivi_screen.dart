@@ -67,8 +67,8 @@ Widget _defaultCamera(
 ///
 /// Magasinier : « Valider » sans être voyageur, sur les colis « À recevoir »
 /// de son magasin (`StoreParcelsBloc`), jamais sur des trajets
-/// (`getMyAnnouncements` n'est pas appelé). Magasin imposé par l'URL
-/// (`store=`, bouton « Scanner un colis »), sinon, pour un non-voyageur,
+/// (`getMyAnnouncements` n'est pas appelé). Magasin imposé par la route
+/// poussée `/tracking/store/:storeId` (bouton « Scanner un colis »), sinon, pour un non-voyageur,
 /// le premier magasin de ses appartenances. Sans équipe ou sur un back sans
 /// la fonction, l'onglet reste exactement le même.
 class SuiviScreen extends StatelessWidget {
@@ -91,7 +91,7 @@ class SuiviScreen extends StatelessWidget {
   /// depuis le détail d'un colis, FLUTTER-9N).
   final String? tripId;
 
-  /// Magasin du magasinier (`/tracking?store=…`).
+  /// Magasin du magasinier (route poussée `/tracking/store/:storeId`).
   final String? storeId;
 
   final SuiviCameraBuilder? cameraBuilder;
@@ -124,7 +124,8 @@ class SuiviScreen extends StatelessWidget {
         // Non-voyageur : magasinier ? Pendant la lecture (ou sans équipe),
         // l'onglet reste celui d'aujourd'hui.
         return BlocProvider<MembershipsCubit>(
-          create: (_) => getIt<MembershipsCubit>()..load(),
+          // Lecture légère : ni comptages ni mesure du bloc d'Activités.
+          create: (_) => getIt<MembershipsCubit>()..loadLight(),
           child: BlocBuilder<MembershipsCubit, MembershipsState>(
             buildWhen: (a, b) => _firstStoreOf(a) != _firstStoreOf(b),
             builder: (context, memberships) => _tab(

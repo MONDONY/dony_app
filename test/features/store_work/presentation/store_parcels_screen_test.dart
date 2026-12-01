@@ -104,8 +104,13 @@ void main() {
           ),
         ),
         GoRoute(
-          path: '/tracking',
-          builder: (_, state) => Text('tracking ${state.uri.query}'),
+          path: '/tracking/store/:storeId',
+          builder: (context, state) => Scaffold(
+            body: TextButton(
+              onPressed: () => context.pop(),
+              child: Text('store scan ${state.pathParameters['storeId']}'),
+            ),
+          ),
         ),
       ],
     );
@@ -255,15 +260,21 @@ void main() {
     expect(find.text(fr.storeParcelsMore), findsNothing);
   });
 
-  testWidgets('« Scanner un colis » ouvre l’onglet Suivi sur ce magasin', (
-    tester,
-  ) async {
-    stub((_) async => const StoreParcelPage(content: [], page: 0, last: true));
-    await pump(tester);
-    await tester.tap(find.text(fr.storeParcelsScan));
-    await tester.pumpAndSettle();
-    expect(find.text('tracking mode=valider&store=s1'), findsOneWidget);
-  });
+  testWidgets(
+    '« Scanner un colis » pousse le mode magasin, retour à la liste',
+    (tester) async {
+      stub(
+        (_) async => const StoreParcelPage(content: [], page: 0, last: true),
+      );
+      await pump(tester);
+      await tester.tap(find.text(fr.storeParcelsScan));
+      await tester.pumpAndSettle();
+      expect(find.text('store scan s1'), findsOneWidget);
+      await tester.tap(find.text('store scan s1'));
+      await tester.pumpAndSettle();
+      expect(find.text(fr.storeParcelsTitle), findsOneWidget);
+    },
+  );
 
   for (final locale in [AppL10n.fr, AppL10n.en]) {
     testWidgets('bouton sur une ligne à 360 dp (${locale.languageCode})', (

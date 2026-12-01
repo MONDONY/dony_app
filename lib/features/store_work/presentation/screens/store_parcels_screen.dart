@@ -38,7 +38,7 @@ class StoreParcelsScreen extends StatelessWidget {
 
   void _scan(BuildContext context) {
     context.read<StoreParcelsBloc>().add(const StoreParcelsScanTapped());
-    context.go(storeScanRoute(storeId));
+    context.push(storeScanRoute(storeId));
   }
 
   @override

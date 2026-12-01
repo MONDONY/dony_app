@@ -90,8 +90,13 @@ void main() {
           ),
         ),
         GoRoute(
-          path: '/tracking',
-          builder: (_, state) => Text('tracking ${state.uri.query}'),
+          path: '/tracking/store/:storeId',
+          builder: (context, state) => Scaffold(
+            body: TextButton(
+              onPressed: () => context.pop(),
+              child: Text('store scan ${state.pathParameters['storeId']}'),
+            ),
+          ),
         ),
       ],
     );
@@ -184,15 +189,21 @@ void main() {
     expect(find.text('parcels s1 to_receive'), findsOneWidget);
   });
 
-  testWidgets('« Scanner un colis » ouvre l’onglet Suivi sur ce magasin', (
-    tester,
-  ) async {
-    when(() => repo.myMemberships()).thenAnswer((_) async => [_kone]);
-    await pump(tester);
-    await tester.tap(find.text(fr.workTileScanTitle));
-    await tester.pumpAndSettle();
-    expect(find.text('tracking mode=valider&store=s1'), findsOneWidget);
-  });
+  testWidgets(
+    '« Scanner un colis » pousse le mode magasin, retour à Activités',
+    (tester) async {
+      when(() => repo.myMemberships()).thenAnswer((_) async => [_kone]);
+      await pump(tester);
+      await tester.tap(find.text(fr.workTileScanTitle));
+      await tester.pumpAndSettle();
+      expect(find.text('store scan s1'), findsOneWidget);
+      // Route poussée : le retour ramène au bloc, l'onglet Suivi n'est pas
+      // touché.
+      await tester.tap(find.text('store scan s1'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('work-row-s1')), findsOneWidget);
+    },
+  );
 
   testWidgets('EN à 360 dp : tout tient, aucun débordement', (tester) async {
     when(() => repo.myMemberships()).thenAnswer((_) async => [_kone]);

@@ -170,4 +170,48 @@ void main() {
       ),
     ).called(1);
   });
+
+  blocTest<MembershipsCubit, MembershipsState>(
+    'loadLight (onglet Suivi) : appartenances seules, ni comptage ni mesure',
+    setUp: () =>
+        when(() => repo.myMemberships()).thenAnswer((_) async => [_keeper]),
+    build: build,
+    act: (c) => c.loadLight(),
+    expect: () => [
+      isA<MembershipsState>()
+          .having((s) => s.isVisible, 'isVisible', isTrue)
+          .having((s) => s.counts, 'counts', isEmpty),
+    ],
+    verify: (_) {
+      verifyNever(() => repo.parcelCount(any(), any()));
+      verifyNever(
+        () => analytics.logEvent(any(), properties: any(named: 'properties')),
+      );
+    },
+  );
+
+  blocTest<MembershipsCubit, MembershipsState>(
+    'rafraîchissement : les compteurs restent affichés pendant la relecture',
+    setUp: () {
+      when(() => repo.myMemberships()).thenAnswer((_) async => [_keeper]);
+      when(() => repo.parcelCount(any(), any())).thenAnswer((_) async => 4);
+    },
+    build: build,
+    act: (c) async {
+      await c.load();
+      await c.load();
+    },
+    verify: (c) {
+      expect(c.state.counts['s1']?.toReceive, 4);
+    },
+    // Aucun état intermédiaire sans compteurs après le premier chargement.
+    expect: () => [
+      isA<MembershipsState>().having((s) => s.counts, 'counts', isEmpty),
+      isA<MembershipsState>().having(
+        (s) => s.counts['s1'],
+        'counts',
+        const StoreParcelCounts(toReceive: 4, toDeliver: 4),
+      ),
+    ],
+  );
 }

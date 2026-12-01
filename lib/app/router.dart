@@ -766,6 +766,17 @@ final GoRouter appRouter = GoRouter(
         tripId: state.uri.queryParameters['trip'],
       ),
     ),
+    // Mode Valider d'un magasinier sur son magasin, poussé depuis « Scanner
+    // un colis » (Activités, « Colis du magasin ») : le retour ramène d'où
+    // l'on vient et l'onglet Suivi n'est jamais modifié.
+    GoRoute(
+      path: '/tracking/store/:storeId',
+      name: '/tracking/store/:storeId',
+      builder: (context, state) => SuiviScreen(
+        requestedMode: SuiviMode.valider,
+        storeId: state.pathParameters['storeId'],
+      ),
+    ),
     // « Colis du magasin » d'un magasinier (maquette 31), ouvert depuis le
     // bloc « Je travaille pour » d'Activités (`extra` : son appartenance).
     GoRoute(
@@ -2245,7 +2256,6 @@ final GoRouter appRouter = GoRouter(
                 requestedSegment: suiviSegmentFromQuery(
                   state.uri.queryParameters['segment'],
                 ),
-                storeId: state.uri.queryParameters['store'],
               ),
             ),
           ],

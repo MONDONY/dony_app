@@ -405,7 +405,14 @@ void main() {
             requestedMode: suiviModeFromQuery(
               state.uri.queryParameters['mode'],
             ),
-            storeId: state.uri.queryParameters['store'],
+            cameraBuilder: fakeCamera,
+          ),
+        ),
+        GoRoute(
+          path: '/tracking/store/:storeId',
+          builder: (_, state) => SuiviScreen(
+            requestedMode: SuiviMode.valider,
+            storeId: state.pathParameters['storeId'],
             cameraBuilder: fakeCamera,
           ),
         ),
@@ -2642,17 +2649,51 @@ void main() {
         expect(find.text('DON-STORE1'), findsOneWidget);
         expect(find.textContaining('+225'), findsNothing);
         verifyNever(() => annRepo.getMyAnnouncements());
+        // Lecture légère : ni mesure du bloc d'Activités, ni comptages.
+        verifyNever(
+          () => analytics.logEvent(
+            AnalyticsEvents.storeWorkBlockShown,
+            properties: any(named: 'properties'),
+          ),
+        );
+        // Seul le compteur de l'autre onglet de la liste est lu (une fois) : la
+        // lecture des appartenances n'en ajoute aucun.
+        verify(() => storeRepo.parcelCount(any(), any())).called(1);
         expect(tester.takeException(), isNull);
       },
     );
 
-    testWidgets('magasin imposé par l’URL (« Scanner un colis »)', (
+    testWidgets(
+      'voyageur et magasinier : « Scanner un colis » puis retour, l’onglet '
+      'Suivi montre ses trajets',
+      (tester) async {
+        stubDefaultTrips();
+        when(() => storeRepo.myMemberships()).thenAnswer((_) async => [keeper]);
+        await pump(tester);
+        await settle(tester);
+        expect(find.byKey(const Key('suivi-selected-trip')), findsOneWidget);
+
+        final router = GoRouter.of(tester.element(find.byType(SuiviScreen)));
+        unawaited(router.push('/tracking/store/s1'));
+        await settle(tester);
+        expect(find.byKey(const Key('store-receive-panel')), findsOneWidget);
+
+        router.pop();
+        await settle(tester);
+        expect(find.byKey(const Key('store-receive-panel')), findsNothing);
+        expect(find.byKey(const Key('suivi-selected-trip')), findsOneWidget);
+        expect(selectedTrip(tester), ('Bobo-Dioulasso', 'Yaoundé'));
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('magasin imposé par la route poussée (« Scanner un colis »)', (
       tester,
     ) async {
       await pump(
         tester,
         roles: ['SENDER', 'TRAVELER'],
-        location: '/?mode=valider&store=s1',
+        location: '/tracking/store/s1',
       );
       await settle(tester);
       expect(find.byKey(const Key('store-receive-panel')), findsOneWidget);
