@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/network/api_client.dart';
 import 'package:dony/core/utils/server_date_time.dart';
 import 'package:dony/features/company_stores/data/repositories/company_stores_repository.dart';
@@ -99,9 +100,14 @@ class TrackingRepository {
   ///
   /// Fonction des magasins absente (404 `store-not-found` drapeau éteint, ou
   /// 404 sans code d'un back plus ancien) : repli sur `mark-arrived`, le
-  /// geste du voyageur d'avant les magasins, sans instructions (celles déjà
-  /// posées sur le trajet restent). Le résultat vaut alors zéro colis, sans
-  /// arrivée au magasin. Tout autre refus remonte.
+  /// geste du voyageur d'avant les magasins. Ce repli renvoie les
+  /// instructions de retrait déjà posées sur le trajet, relues avant : le
+  /// back remplace les instructions par celles du corps, un `null` les
+  /// effacerait. Sans instructions connues (absentes, vides ou trajet
+  /// illisible), aucun `mark-arrived` ne part et le geste est refusé
+  /// ([NotFoundException] `store-not-found`, refus définitif de la file).
+  /// Le résultat d'un repli vaut zéro colis, sans arrivée au magasin. Tout
+  /// autre refus remonte.
   Future<BatchResult> arrived(
     String announcementId, {
     DateTime? offlineTimestamp,
@@ -116,12 +122,27 @@ class TrackingRepository {
       );
       return BatchResult.fromArrivedJson(response.data);
     } on StoresUnavailableException {
+      final instructions = await _arrivalInstructionsOf(announcementId);
+      if (instructions == null) {
+        throw const NotFoundException(apiCode: 'store-not-found');
+      }
       await _apiClient.dio.post<Object?>(
         '/announcements/$announcementId/mark-arrived',
-        data: {'arrivalInstructions': null},
+        data: {'arrivalInstructions': instructions},
       );
       return const BatchResult(done: 0, alreadyDone: 0);
     }
+  }
+
+  /// Instructions de retrait déjà posées sur le trajet, `null` si absentes
+  /// ou vides. Une lecture en échec remonte.
+  Future<String?> _arrivalInstructionsOf(String announcementId) async {
+    final response = await _apiClient.dio.get<Object?>(
+      '/announcements/$announcementId',
+    );
+    final data = response.data;
+    final raw = data is Map ? data['arrivalInstructions'] : null;
+    return raw is String && raw.trim().isNotEmpty ? raw : null;
   }
 
   /// Corps facultatif d'un lot : l'heure du geste mis en file hors ligne.

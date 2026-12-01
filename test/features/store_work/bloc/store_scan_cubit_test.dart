@@ -15,6 +15,7 @@ import 'package:dony/features/tracking/bloc/suivi_validation_cubit.dart';
 import 'package:dony/features/tracking/data/models/offline_queue_entry.dart';
 import 'package:dony/features/tracking/data/models/scan_method.dart';
 import 'package:dony/features/tracking/data/models/tracking_event_model.dart';
+import 'package:dony/features/tracking/data/models/tracking_search_model.dart';
 import 'package:dony/features/tracking/data/offline_sync_service.dart';
 import 'package:dony/features/tracking/data/scan_locator.dart';
 import 'package:dony/features/tracking/data/tracking_repository.dart';
@@ -155,7 +156,11 @@ void main() {
     );
 
     blocTest<StoreScanCubit, StoreScanState>(
-      'numéro inconnu des deux onglets : notFound, jamais d’étape lue',
+      'numéro inconnu des deux onglets ni du back : notFound, jamais d’étape '
+      'lue',
+      setUp: () => when(
+        () => tracking.searchByTrackingNumber(any()),
+      ).thenThrow(const NotFoundException(apiCode: 'tracking-not-found')),
       build: build,
       act: (c) => c.lookUp(number: 'DON-ZZZZZ', method: ScanMethod.manual),
       verify: (c) {
@@ -248,6 +253,102 @@ void main() {
       build: build,
       act: (c) => c.lookUp(bidId: 'bid-9', method: ScanMethod.qr),
       verify: (c) => expect(c.state.status, StoreScanStatus.offline),
+    );
+
+    // Correctif round 1 : remise au voyageur par numéro saisi (le colis
+    // remis au départ n'est pas dans « À recevoir »).
+    blocTest<StoreScanCubit, StoreScanState>(
+      'numéro d’un colis remis au départ → Remettre ce colis (recherche par '
+      'numéro, puis étapes)',
+      setUp: () {
+        when(() => tracking.searchByTrackingNumber('DON-REMIS')).thenAnswer(
+          (_) async => const TrackingSearchModel(
+            trackingNumber: 'DON-REMIS',
+            bidId: 'bid-7',
+            departureCity: 'Paris',
+            arrivalCity: 'Abidjan',
+            currentStep: 'DEPART',
+            stepLabel: 'Au magasin · Paris 18e',
+            paymentStatus: '',
+          ),
+        );
+        when(
+          () => tracking.getEvents('bid-7'),
+        ).thenAnswer((_) async => [_ev('DEPART', bidId: 'bid-7')]);
+      },
+      build: build,
+      act: (c) => c.lookUp(number: 'don-remis', method: ScanMethod.manual),
+      verify: (c) {
+        expect(c.state.status, StoreScanStatus.ready);
+        expect(c.state.passage, StorePassage.handover);
+        expect(c.state.bidId, 'bid-7');
+        expect(c.state.label, 'DON-REMIS');
+      },
+    );
+
+    blocTest<StoreScanCubit, StoreScanState>(
+      'numéro inconnu du back (404) : notFound',
+      setUp: () => when(
+        () => tracking.searchByTrackingNumber(any()),
+      ).thenThrow(const NotFoundException(apiCode: 'tracking-not-found')),
+      build: build,
+      act: (c) => c.lookUp(number: 'DON-ZZZZZ', method: ScanMethod.manual),
+      verify: (c) => expect(c.state.status, StoreScanStatus.notFound),
+    );
+
+    blocTest<StoreScanCubit, StoreScanState>(
+      'numéro d’un colis d’une autre société (403 à la recherche) : '
+      'Mauvais magasin, sans nom',
+      setUp: () => when(
+        () => tracking.searchByTrackingNumber(any()),
+      ).thenThrow(const ForbiddenException('x', 'tracking/forbidden')),
+      build: build,
+      act: (c) => c.lookUp(number: 'DON-AUTRE', method: ScanMethod.manual),
+      verify: (c) {
+        expect(c.state.status, StoreScanStatus.wrongStore);
+        expect(c.state.expectedStoreName, isNull);
+        expect(c.state.currentStoreName, 'Abidjan, Cocody');
+      },
+    );
+
+    blocTest<StoreScanCubit, StoreScanState>(
+      'QR d’un colis d’un autre magasin : 403 forbidden sur les étapes → '
+      'Mauvais magasin, sans nom',
+      setUp: () => when(
+        () => tracking.getEvents(any()),
+      ).thenThrow(const ForbiddenException('x', 'forbidden')),
+      build: build,
+      act: (c) => c.lookUp(bidId: 'bid-9', method: ScanMethod.qr),
+      verify: (c) {
+        expect(c.state.status, StoreScanStatus.wrongStore);
+        expect(c.state.expectedStoreName, isNull);
+        expect(c.state.currentStoreName, 'Abidjan, Cocody');
+        verify(
+          () => analytics.logEvent(
+            AnalyticsEvents.storeParcelIdentifyFailed,
+            properties: {
+              'method': 'qr',
+              'reason': 'wrong_store',
+              'error_code': 'forbidden',
+            },
+          ),
+        ).called(1);
+      },
+    );
+
+    blocTest<StoreScanCubit, StoreScanState>(
+      '403 wrong-store avec expectedStoreName sur les étapes : le nom',
+      setUp: () => when(() => tracking.getEvents(any())).thenThrow(
+        const ForbiddenException('x', 'wrong-store', {
+          'expectedStoreName': 'Paris 18e',
+        }),
+      ),
+      build: build,
+      act: (c) => c.lookUp(bidId: 'bid-9', method: ScanMethod.qr),
+      verify: (c) {
+        expect(c.state.status, StoreScanStatus.wrongStore);
+        expect(c.state.expectedStoreName, 'Paris 18e');
+      },
     );
 
     blocTest<StoreScanCubit, StoreScanState>(

@@ -297,6 +297,83 @@ void main() {
     expect(find.byType(WrongStoreScreen), findsOneWidget);
   });
 
+  testWidgets('mauvais magasin sans nom (403 sans expectedStoreName) : pas '
+      'de ligne « Ce colis va à »', (tester) async {
+    _phone360(tester);
+    await _open(
+      tester,
+      const StoreScanState(
+        status: StoreScanStatus.wrongStore,
+        bidId: 'bid-2',
+        number: 'DON-8M2PQ',
+        currentStoreName: 'Abidjan, Cocody',
+      ),
+    );
+    expect(find.text('Mauvais magasin'), findsOneWidget);
+    expect(
+      find.text('Ce colis n\'est pas pour votre magasin.'),
+      findsOneWidget,
+    );
+    expect(find.text('Ce colis va à'), findsNothing);
+    expect(find.text('Abidjan, Cocody'), findsOneWidget);
+  });
+
+  testWidgets('colis introuvable après un QR : texte propre au QR', (
+    tester,
+  ) async {
+    _phone360(tester);
+    await _open(
+      tester,
+      const StoreScanState(
+        status: StoreScanStatus.notFound,
+        bidId: 'bid-x',
+        method: ScanMethod.qr,
+      ),
+    );
+    expect(find.text('Colis introuvable'), findsOneWidget);
+    expect(
+      find.text('Ce colis n\'est pas dans votre magasin.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Vérifiez le numéro'), findsNothing);
+  });
+
+  testWidgets('colis introuvable après un numéro : « Vérifiez le numéro »', (
+    tester,
+  ) async {
+    _phone360(tester);
+    await _open(
+      tester,
+      const StoreScanState(
+        status: StoreScanStatus.notFound,
+        number: 'DON-ZZZZZ',
+        method: ScanMethod.manual,
+      ),
+    );
+    expect(
+      find.text('Ce colis n\'est pas dans votre magasin. Vérifiez le numéro.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('remise : consigne au singulier pour un colis', (tester) async {
+    _phone360(tester);
+    await _open(
+      tester,
+      _ready(
+        const StoreParcelModel(bidId: 'bid-9', status: 'HANDED_OVER'),
+        StorePassage.handover,
+      ),
+    );
+    expect(
+      find.text(
+        'Le voyageur vient chercher ce colis. Confirmez que vous le lui '
+        'remettez.',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('storekeeper-kyc-required : invite à vérifier l’identité', (
     tester,
   ) async {

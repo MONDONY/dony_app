@@ -42147,7 +42147,7 @@ abstract class AppLocalizations {
   /// Consigne du passage 2 (remise au voyageur).
   ///
   /// In fr, this message translates to:
-  /// **'Le voyageur vient chercher ses colis. Confirmez que vous les lui remettez.'**
+  /// **'Le voyageur vient chercher ce colis. Confirmez que vous le lui remettez.'**
   String get storeHandoverLead;
 
   /// Autres colis du même trajet au magasin, passage 2.
@@ -42287,6 +42287,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce colis n\'est pas dans votre magasin. Vérifiez le numéro.'**
   String get storeNotFoundBody;
+
+  /// QR scanné inconnu du magasin (sans numéro à vérifier).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis n\'est pas dans votre magasin.'**
+  String get storeNotFoundQrBody;
 
   /// Bandeau hors ligne de l'onglet Suivi d'un magasinier.
   ///

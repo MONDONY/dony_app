@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/features/tracking/data/models/scan_method.dart';
 import 'package:dony/features/tracking/data/tracking_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -223,25 +224,28 @@ void main() {
       },
     );
 
-    test(
-      'arrived : 404 store-not-found (drapeau éteint) → repli mark-arrived',
-      () async {
-        api.on('POST', '/tracking/announcements/trip-1/arrived', {
-          'code': 'store-not-found',
-        }, status: 404);
-        api.on('POST', '/announcements/trip-1/mark-arrived', {'id': 'trip-1'});
+    test('arrived : 404 store-not-found (drapeau éteint) → repli mark-arrived '
+        'qui renvoie les instructions déjà posées (jamais null)', () async {
+      api.on('POST', '/tracking/announcements/trip-1/arrived', {
+        'code': 'store-not-found',
+      }, status: 404);
+      api.on('GET', '/announcements/trip-1', {
+        'id': 'trip-1',
+        'arrivalInstructions': 'Marché de Cocody, 18 h',
+      });
+      api.on('POST', '/announcements/trip-1/mark-arrived', {'id': 'trip-1'});
 
-        final result = await repo.arrived('trip-1');
+      final result = await repo.arrived('trip-1');
 
-        expect(api.requests.map((r) => r.path), [
-          '/tracking/announcements/trip-1/arrived',
-          '/announcements/trip-1/mark-arrived',
-        ]);
-        expect(api.last.data, {'arrivalInstructions': null});
-        expect(result.done, 0);
-        expect(result.viaStore, isFalse);
-      },
-    );
+      expect(api.requests.map((r) => '${r.method} ${r.path}'), [
+        'POST /tracking/announcements/trip-1/arrived',
+        'GET /announcements/trip-1',
+        'POST /announcements/trip-1/mark-arrived',
+      ]);
+      expect(api.last.data, {'arrivalInstructions': 'Marché de Cocody, 18 h'});
+      expect(result.done, 0);
+      expect(result.viaStore, isFalse);
+    });
 
     test(
       'arrived : 404 sans code (ancien back) → repli mark-arrived',
@@ -252,13 +256,53 @@ void main() {
           null,
           status: 404,
         );
+        api.on('GET', '/announcements/trip-1', {
+          'arrivalInstructions': 'Gare routière',
+        });
         api.on('POST', '/announcements/trip-1/mark-arrived', {'id': 'trip-1'});
 
         await repo.arrived('trip-1');
 
         expect(api.last.path, '/announcements/trip-1/mark-arrived');
+        expect(api.last.data, {'arrivalInstructions': 'Gare routière'});
       },
     );
+
+    for (final (tag, body) in const [
+      ('vides', {'arrivalInstructions': '  '}),
+      ('absentes', <String, Object?>{}),
+    ]) {
+      test('arrived : repli avec instructions $tag → aucun mark-arrived, '
+          'refus définitif (rien n\'est effacé)', () async {
+        api.on('POST', '/tracking/announcements/trip-1/arrived', {
+          'code': 'store-not-found',
+        }, status: 404);
+        api.on('GET', '/announcements/trip-1', body);
+
+        await expectLater(
+          repo.arrived('trip-1'),
+          throwsA(isA<NotFoundException>()),
+        );
+        expect(
+          api.requests.where((r) => r.path.endsWith('/mark-arrived')),
+          isEmpty,
+        );
+      });
+    }
+
+    test('arrived : instructions illisibles (lecture du trajet en échec) → '
+        'aucun mark-arrived', () async {
+      api.on('POST', '/tracking/announcements/trip-1/arrived', {
+        'code': 'store-not-found',
+      }, status: 404);
+      api.on('GET', '/announcements/trip-1', {'code': 'x'}, status: 500);
+
+      await expectLater(repo.arrived('trip-1'), throwsA(anything));
+      expect(
+        api.requests.where((r) => r.path.endsWith('/mark-arrived')),
+        isEmpty,
+      );
+    });
 
     test('arrived : autre 404 (trajet introuvable) → remonte', () async {
       api.on('POST', '/tracking/announcements/trip-1/arrived', {

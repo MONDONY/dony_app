@@ -485,7 +485,10 @@ class StoreScanCubit extends Cubit<StoreScanState> {
     return null;
   }
 
-  /// Le numéro dans les deux onglets, ou le QR dans « À recevoir ».
+  /// Le numéro dans les deux onglets, sinon par la recherche du suivi
+  /// (`GET /tracking/search`, lisible par un magasinier) : un colis remis au
+  /// magasin de départ (passage 2) n'est pas dans « À recevoir ». Le QR dans
+  /// « À recevoir ».
   Future<StoreParcelModel?> _findInList(String bidId, String? number) async {
     if (number != null && number.isNotEmpty) {
       for (final tab in StoreParcelTab.values) {
@@ -497,7 +500,12 @@ class StoreScanCubit extends Cubit<StoreScanState> {
         final found = _match(page.content, '', number);
         if (found != null) return found;
       }
-      return null;
+      // Ligne sans statut : le passage se lit dans les étapes du colis.
+      final found = await _tracking.searchByTrackingNumber(number);
+      return StoreParcelModel(
+        bidId: found.bidId,
+        trackingNumber: found.trackingNumber,
+      );
     }
     final page = await _stores.listStoreParcels(
       storeId,
@@ -558,15 +566,16 @@ class StoreScanCubit extends Cubit<StoreScanState> {
   }
 
   Future<void> _failed(AppException error, ScanMethod method) async {
-    final refusal = error is ForbiddenException
-        ? _storeRefusal(error.code)
-        : null;
-    final notFound =
-        refusal == null &&
-        (error is NotFoundException || error is ForbiddenException);
-    final status =
-        refusal ??
-        (notFound ? StoreScanStatus.notFound : StoreScanStatus.failure);
+    // Tout 403 de lecture (étapes, recherche) hors identité : le colis n'est
+    // pas pour ce magasin, même sans `wrong-store` ni nom du magasin attendu
+    // (le back répond `forbidden` sur ces lectures).
+    final status = switch (error) {
+      ForbiddenException(:final code) when code == 'storekeeper-kyc-required' =>
+        StoreScanStatus.kycRequired,
+      ForbiddenException() => StoreScanStatus.wrongStore,
+      NotFoundException() => StoreScanStatus.notFound,
+      _ => StoreScanStatus.failure,
+    };
     _log(AnalyticsEvents.storeParcelIdentifyFailed, {
       'method': method.name,
       'reason': switch (status) {

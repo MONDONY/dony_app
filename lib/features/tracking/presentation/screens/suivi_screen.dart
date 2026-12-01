@@ -17,6 +17,7 @@ import 'package:dony/features/store_work/bloc/memberships_cubit.dart';
 import 'package:dony/features/store_work/bloc/store_parcels_bloc.dart';
 import 'package:dony/features/store_work/bloc/store_scan_cubit.dart';
 import 'package:dony/features/store_work/presentation/screens/store_scan_screen.dart';
+import 'package:dony/features/store_work/presentation/widgets/store_offline_banner.dart';
 import 'package:dony/features/store_work/presentation/widgets/store_receive_panel.dart';
 import 'package:dony/features/tracking/bloc/scan_hub_cubit.dart';
 import 'package:dony/features/tracking/bloc/scan_hub_selectors.dart';
@@ -950,6 +951,9 @@ class _SuiviBodyState extends State<_SuiviBody> {
                       right: DonySpacing.lg,
                       child: Column(
                         children: [
+                          // Magasinier : « Pas de réseau » visible feuille
+                          // repliée, au-dessus du cadre (maquette 14).
+                          if (store) const StoreOfflineBanner(),
                           ValueListenableBuilder<String?>(
                             valueListenable: _recognized,
                             builder: (context, recognized, _) => QrScanFrame(

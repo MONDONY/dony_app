@@ -9086,6 +9086,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'storeKycBody': (l) => l.storeKycBody,
   'storeNotFoundTitle': (l) => l.storeNotFoundTitle,
   'storeNotFoundBody': (l) => l.storeNotFoundBody,
+  'storeNotFoundQrBody': (l) => l.storeNotFoundQrBody,
   'storeOfflineTitle': (l) => l.storeOfflineTitle,
   'storeOfflineBody': (l) => l.storeOfflineBody,
   'storeOfflineUnknownBody': (l) => l.storeOfflineUnknownBody,

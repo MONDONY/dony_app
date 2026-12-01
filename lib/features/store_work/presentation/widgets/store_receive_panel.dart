@@ -3,7 +3,6 @@ import 'package:dony/core/di/injection.dart';
 import 'package:dony/features/store_work/bloc/store_parcels_bloc.dart';
 import 'package:dony/features/store_work/presentation/screens/store_parcels_screen.dart';
 import 'package:dony/features/store_work/presentation/widgets/number_entry_field.dart';
-import 'package:dony/features/store_work/presentation/widgets/store_offline_banner.dart';
 import 'package:dony/features/store_work/presentation/widgets/store_parcel_row.dart';
 import 'package:dony/features/tracking/data/offline_sync_service.dart';
 import 'package:dony/features/tracking/presentation/widgets/suivi_validate_content.dart';
@@ -11,8 +10,8 @@ import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Feuille « Valider » de l'onglet Suivi d'un magasinier : bandeau « Pas de
-/// réseau », étapes en attente ou non envoyées, « Le QR ne marche pas ? »
+/// Feuille « Valider » de l'onglet Suivi d'un magasinier (le bandeau « Pas
+/// de réseau » est au-dessus de la caméra) : étapes en attente ou non envoyées, « Le QR ne marche pas ? »
 /// (numéro du colis, recherche par nom), puis les colis « À recevoir » de
 /// son magasin, lus par le [StoreParcelsBloc] de l'onglet (jamais ses
 /// trajets). Posée dans la feuille défilante de l'onglet, elle n'a pas de
@@ -45,7 +44,6 @@ class StoreReceivePanel extends StatelessWidget {
           key: const Key('store-receive-panel'),
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const StoreOfflineBanner(),
             // Gestes en attente de réseau ou refusés pour de bon : même
             // bandeau que la feuille d'un voyageur, vers « Lectures
             // hors-ligne ».

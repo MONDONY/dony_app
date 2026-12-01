@@ -26245,7 +26245,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeHandoverLead =>
-      'The traveler is collecting their parcels. Confirm you are handing them over.';
+      'The traveler is collecting this parcel. Confirm you are handing it over.';
 
   @override
   String storeHandoverOthers(int count) {
@@ -26337,6 +26337,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get storeNotFoundBody =>
       'This parcel isn\'t at your store. Check the number.';
+
+  @override
+  String get storeNotFoundQrBody => 'This parcel isn\'t at your store.';
 
   @override
   String get storeOfflineTitle => 'No network';

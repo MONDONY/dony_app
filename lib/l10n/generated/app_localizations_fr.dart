@@ -26437,7 +26437,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storeHandoverLead =>
-      'Le voyageur vient chercher ses colis. Confirmez que vous les lui remettez.';
+      'Le voyageur vient chercher ce colis. Confirmez que vous le lui remettez.';
 
   @override
   String storeHandoverOthers(int count) {
@@ -26522,6 +26522,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get storeNotFoundBody =>
       'Ce colis n\'est pas dans votre magasin. Vérifiez le numéro.';
+
+  @override
+  String get storeNotFoundQrBody => 'Ce colis n\'est pas dans votre magasin.';
 
   @override
   String get storeOfflineTitle => 'Pas de réseau';

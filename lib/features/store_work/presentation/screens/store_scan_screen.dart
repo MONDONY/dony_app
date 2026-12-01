@@ -6,6 +6,7 @@ import 'package:dony/features/store_work/presentation/screens/parcel_already_rec
 import 'package:dony/features/store_work/presentation/screens/store_received_screen.dart';
 import 'package:dony/features/store_work/presentation/screens/wrong_store_screen.dart';
 import 'package:dony/features/store_work/presentation/widgets/store_parcel_card.dart';
+import 'package:dony/features/tracking/data/models/scan_method.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -71,7 +72,14 @@ Future<StoreSheetAction?> _showMessageSheet(
       ErrorPresenter.resolve(state.error, l10n: l).message,
       'circle-alert',
     ),
-    _ => (l.storeNotFoundTitle, l.storeNotFoundBody, 'search'),
+    // Un QR lu n'a pas de numéro à vérifier.
+    _ => (
+      l.storeNotFoundTitle,
+      state.method == ScanMethod.qr
+          ? l.storeNotFoundQrBody
+          : l.storeNotFoundBody,
+      'search',
+    ),
   };
   return DonyBottomSheet.show<StoreSheetAction>(
     context,
