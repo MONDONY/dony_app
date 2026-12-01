@@ -1848,13 +1848,69 @@
   "@bidCreateDisclaimerTitle": {
     "description": "Titre de l'encart disclaimer douanier (create_bid_bottom_sheet.dart)"
   },
-  "bidCreateDisclaimerBody": "No weapons, drugs, flammable liquids or cash. The traveler can refuse at customs control.",
+  "bidCreateDisclaimerBody": "Prohibited: weapons, drugs, flammable liquids and cash.",
   "@bidCreateDisclaimerBody": {
     "description": "Texte de l'encart disclaimer douanier (create_bid_bottom_sheet.dart)"
   },
   "bidCreateDisclaimerAcceptLabel": "I sign & accept",
   "@bidCreateDisclaimerAcceptLabel": {
     "description": "Libellé de la case à cocher du disclaimer (create_bid_bottom_sheet.dart)"
+  },
+  "customsHighValueLead": "High-value parcel.",
+  "@customsHighValueLead": {
+    "description": "Début en gras de l'encart douane d'un colis de plus de 500 €"
+  },
+  "customsHighValueBody": "Above {threshold}, your parcel may be subject to a customs check and, in some cases, seized. In that situation, dealing with customs remains your responsibility. Yadony cannot step in to recover a seized parcel. To ship with peace of mind, declare the true value of your parcel and stick to permitted items.",
+  "@customsHighValueBody": {
+    "description": "Corps de l'encart douane d'un colis de grande valeur ; threshold = seuil formaté dans la devise de l'utilisateur",
+    "placeholders": {
+      "threshold": {
+        "type": "String",
+        "example": "500 €"
+      }
+    }
+  },
+  "customsHighValueAcceptLabel": "I am aware of the risk of customs seizure, I sign & accept",
+  "@customsHighValueAcceptLabel": {
+    "description": "Libellé de la case à cocher de l'encart douane d'un colis de grande valeur"
+  },
+  "customsAcceptRequiredError": "Tick the box to continue.",
+  "@customsAcceptRequiredError": {
+    "description": "Erreur affichée quand la case de l'encart douane n'est pas cochée"
+  },
+  "customsThresholdApprox": "(about {eur})",
+  "@customsThresholdApprox": {
+    "description": "Connecteur du seuil douanier converti : « 328 000 F CFA (environ 500 €) » ; eur = seuil en euros formaté",
+    "placeholders": {
+      "eur": {
+        "type": "String",
+        "example": "500 €"
+      }
+    }
+  },
+  "parcelValueLabel": "Estimated parcel value",
+  "@parcelValueLabel": {
+    "description": "Libellé du champ valeur estimée du colis"
+  },
+  "parcelValueHint": "Purchase price or replacement value.",
+  "@parcelValueHint": {
+    "description": "Aide sous le champ valeur estimée du colis"
+  },
+  "parcelValueRequired": "Enter the estimated value of the parcel.",
+  "@parcelValueRequired": {
+    "description": "Erreur du champ valeur estimée du colis vide ou invalide"
+  },
+  "parcelValueHighHint": "High-value parcel, see below.",
+  "@parcelValueHighHint": {
+    "description": "Aide du champ valeur quand le colis dépasse le seuil douanier"
+  },
+  "parcelValueBadge": "Parcel > €500",
+  "@parcelValueBadge": {
+    "description": "Pastille signalant un colis de grande valeur"
+  },
+  "parcelValueRowLabel": "Estimated value",
+  "@parcelValueRowLabel": {
+    "description": "Libellé de la ligne valeur estimée dans les détails d'un colis"
   },
   "bidCreateCardModeSubtitle": "Locked until delivery",
   "@bidCreateCardModeSubtitle": {

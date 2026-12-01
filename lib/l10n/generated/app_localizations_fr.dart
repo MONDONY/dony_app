@@ -5753,10 +5753,48 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get bidCreateDisclaimerBody =>
-      'Pas d\'armes, drogues, liquides inflammables ou espèces. Le voyageur peut refuser au contrôle douanier.';
+      'Sont interdits : armes, drogues, liquides inflammables et espèces.';
 
   @override
   String get bidCreateDisclaimerAcceptLabel => 'Je signe & j\'accepte';
+
+  @override
+  String get customsHighValueLead => 'Colis de grande valeur.';
+
+  @override
+  String customsHighValueBody(String threshold) {
+    return 'Au-delà de $threshold, votre colis peut faire l\'objet d\'un contrôle douanier et, dans certains cas, d\'une saisie. Dans cette situation, les démarches auprès de la douane restent à votre charge. Yadony n\'a pas la possibilité d\'intervenir pour récupérer un colis saisi. Pour envoyer sereinement, déclarez la valeur réelle de votre colis et privilégiez les articles autorisés.';
+  }
+
+  @override
+  String get customsHighValueAcceptLabel =>
+      'J\'ai pris connaissance du risque de saisie douanière, je signe & j\'accepte';
+
+  @override
+  String get customsAcceptRequiredError => 'Cochez la case pour continuer.';
+
+  @override
+  String customsThresholdApprox(String eur) {
+    return '(environ $eur)';
+  }
+
+  @override
+  String get parcelValueLabel => 'Valeur estimée du colis';
+
+  @override
+  String get parcelValueHint => 'Prix d\'achat ou valeur de remplacement.';
+
+  @override
+  String get parcelValueRequired => 'Indiquez la valeur estimée du colis.';
+
+  @override
+  String get parcelValueHighHint => 'Colis de grande valeur, voir ci-dessous.';
+
+  @override
+  String get parcelValueBadge => 'Colis > 500 €';
+
+  @override
+  String get parcelValueRowLabel => 'Valeur estimée';
 
   @override
   String get bidCreateCardModeSubtitle => 'Bloqué jusqu\'à la livraison';

@@ -5722,10 +5722,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bidCreateDisclaimerBody =>
-      'No weapons, drugs, flammable liquids or cash. The traveler can refuse at customs control.';
+      'Prohibited: weapons, drugs, flammable liquids and cash.';
 
   @override
   String get bidCreateDisclaimerAcceptLabel => 'I sign & accept';
+
+  @override
+  String get customsHighValueLead => 'High-value parcel.';
+
+  @override
+  String customsHighValueBody(String threshold) {
+    return 'Above $threshold, your parcel may be subject to a customs check and, in some cases, seized. In that situation, dealing with customs remains your responsibility. Yadony cannot step in to recover a seized parcel. To ship with peace of mind, declare the true value of your parcel and stick to permitted items.';
+  }
+
+  @override
+  String get customsHighValueAcceptLabel =>
+      'I am aware of the risk of customs seizure, I sign & accept';
+
+  @override
+  String get customsAcceptRequiredError => 'Tick the box to continue.';
+
+  @override
+  String customsThresholdApprox(String eur) {
+    return '(about $eur)';
+  }
+
+  @override
+  String get parcelValueLabel => 'Estimated parcel value';
+
+  @override
+  String get parcelValueHint => 'Purchase price or replacement value.';
+
+  @override
+  String get parcelValueRequired => 'Enter the estimated value of the parcel.';
+
+  @override
+  String get parcelValueHighHint => 'High-value parcel, see below.';
+
+  @override
+  String get parcelValueBadge => 'Parcel > €500';
+
+  @override
+  String get parcelValueRowLabel => 'Estimated value';
 
   @override
   String get bidCreateCardModeSubtitle => 'Locked until delivery';
