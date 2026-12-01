@@ -80,6 +80,8 @@ import 'package:dony/features/city/bloc/city_search_bloc.dart';
 import 'package:dony/features/city/data/city_datasource.dart';
 import 'package:dony/features/city/data/city_repository.dart';
 import 'package:dony/features/city/data/recent_city_store.dart';
+import 'package:dony/features/company_stores/data/datasources/company_stores_datasource.dart';
+import 'package:dony/features/company_stores/data/repositories/company_stores_repository.dart';
 import 'package:dony/features/config/data/config_datasource.dart';
 import 'package:dony/features/config/data/config_repository.dart';
 import 'package:dony/features/connect_onboarding/bloc/bank_account_link_cubit.dart';
@@ -1062,6 +1064,12 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   );
 
   // GP Pro (badge accordé par l'admin après une demande)
+  getIt.registerLazySingleton<CompanyStoresDatasource>(
+    () => CompanyStoresDatasource(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton<CompanyStoresRepository>(
+    () => CompanyStoresRepository(getIt<CompanyStoresDatasource>()),
+  );
   getIt.registerLazySingleton<GpProRemoteDatasource>(
     () => GpProRemoteDatasource(getIt<ApiClient>()),
   );

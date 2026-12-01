@@ -25380,4 +25380,185 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get seriesDateOpenError =>
       'Impossible d\'ouvrir ce trajet pour le moment.';
+
+  @override
+  String get errorCompanyRequiredTitle => 'Réservé aux sociétés';
+
+  @override
+  String get errorCompanyRequiredMessage =>
+      'Cette fonction est réservée aux comptes société.';
+
+  @override
+  String get errorStoreLimitReachedTitle => 'Limite de magasins atteinte';
+
+  @override
+  String get errorStoreLimitReachedMessage =>
+      'Vous ne pouvez pas ajouter d\'autre magasin. Archivez-en un ou contactez le support.';
+
+  @override
+  String get errorStoreInUseTitle => 'Magasin encore utilisé';
+
+  @override
+  String get errorStoreInUseMessage =>
+      'Ce magasin sert encore à un trajet ou à un magasinier. Changez-le d\'abord.';
+
+  @override
+  String get errorStoreHoursInvalidTitle => 'Horaires incorrects';
+
+  @override
+  String get errorStoreHoursInvalidMessage =>
+      'Vérifiez les horaires : l\'ouverture doit être avant la fermeture, sans chevauchement.';
+
+  @override
+  String get errorStorePhoneInvalidTitle => 'Numéro incorrect';
+
+  @override
+  String get errorStorePhoneInvalidMessage =>
+      'Entrez le numéro avec l\'indicatif du pays, par exemple +33 6 12 34 56 78.';
+
+  @override
+  String get errorStoreTimezoneInvalidTitle => 'Fuseau horaire incorrect';
+
+  @override
+  String get errorStoreTimezoneInvalidMessage =>
+      'Choisissez de nouveau le pays et la ville du magasin.';
+
+  @override
+  String get errorStoreNotActiveTitle => 'Magasin archivé';
+
+  @override
+  String get errorStoreNotActiveMessage =>
+      'Ce magasin n\'est plus actif. Choisissez-en un autre.';
+
+  @override
+  String get errorStoreRequiredForStorekeeperTitle => 'Choisissez un magasin';
+
+  @override
+  String get errorStoreRequiredForStorekeeperMessage =>
+      'Un magasinier doit être rattaché à un magasin.';
+
+  @override
+  String get errorStoreNotAllowedForTravelerTitle => 'Pas de magasin ici';
+
+  @override
+  String get errorStoreNotAllowedForTravelerMessage =>
+      'Un voyageur n\'est pas rattaché à un magasin. Retirez le magasin choisi.';
+
+  @override
+  String get errorCompanyMemberExistsTitle => 'Déjà dans l\'équipe';
+
+  @override
+  String get errorCompanyMemberExistsMessage =>
+      'Cette personne fait déjà partie de votre équipe ou a déjà une invitation.';
+
+  @override
+  String get errorInviteLinkInvalidTitle => 'Lien expiré';
+
+  @override
+  String get errorInviteLinkInvalidMessage =>
+      'Ce lien n\'est plus valable. Demandez-en un nouveau à la société.';
+
+  @override
+  String get errorInviteLinkLimitReachedTitle => 'Trop de liens';
+
+  @override
+  String get errorInviteLinkLimitReachedMessage =>
+      'Vous avez déjà trop de liens actifs. Annulez-en un avant d\'en créer un autre.';
+
+  @override
+  String get errorInviteSelfTitle => 'C\'est votre compte';
+
+  @override
+  String get errorInviteSelfMessage =>
+      'Vous ne pouvez pas vous inviter vous-même.';
+
+  @override
+  String get errorKycRequiredTitle => 'Identité à vérifier';
+
+  @override
+  String get errorKycRequiredMessage =>
+      'Vérifiez votre identité pour continuer.';
+
+  @override
+  String get errorStorekeeperKycRequiredTitle => 'Identité à vérifier';
+
+  @override
+  String get errorStorekeeperKycRequiredMessage =>
+      'Vérifiez votre identité pour recevoir et remettre des colis.';
+
+  @override
+  String get errorWrongStoreTitle => 'Autre magasin';
+
+  @override
+  String get errorWrongStoreMessage =>
+      'Ce colis doit aller dans un autre magasin.';
+
+  @override
+  String get errorRecipientNotNotifiableTitle =>
+      'Destinataire à prévenir autrement';
+
+  @override
+  String get errorRecipientNotNotifiableMessage =>
+      'Nous ne pouvons pas prévenir ce destinataire. Vérifiez son numéro.';
+
+  @override
+  String get errorStoreSelectionConflictTitle => 'Magasin à revoir';
+
+  @override
+  String get errorStoreSelectionConflictMessage =>
+      'Le magasin choisi ne va pas avec ce trajet. Choisissez-le de nouveau.';
+
+  @override
+  String get errorDepartureStoreLockedTitle => 'Magasin de départ figé';
+
+  @override
+  String get errorDepartureStoreLockedMessage =>
+      'Un colis est déjà remis : le magasin de départ ne peut plus changer.';
+
+  @override
+  String get errorArrivalStoreLockedTitle => 'Magasin d\'arrivée figé';
+
+  @override
+  String get errorArrivalStoreLockedMessage =>
+      'Des colis sont déjà en route : le magasin d\'arrivée ne peut plus changer.';
+
+  @override
+  String get errorStoresCompanyOnlyTitle => 'Réservé aux sociétés';
+
+  @override
+  String get errorStoresCompanyOnlyMessage =>
+      'Seules les sociétés peuvent choisir un magasin pour leurs trajets.';
+
+  @override
+  String get errorNoArrivalStoreTitle => 'Pas de magasin d\'arrivée';
+
+  @override
+  String get errorNoArrivalStoreMessage =>
+      'Ce trajet n\'a pas de magasin d\'arrivée. Remettez le colis au destinataire.';
+
+  @override
+  String get errorParcelIssueForbiddenTitle => 'Action non autorisée';
+
+  @override
+  String get errorParcelIssueForbiddenMessage =>
+      'Vous ne pouvez pas signaler un problème sur ce colis.';
+
+  @override
+  String get errorParcelIssueNotAvailableTitle => 'Signalement impossible';
+
+  @override
+  String get errorParcelIssueNotAvailableMessage =>
+      'Ce colis ne peut plus être signalé pour le moment.';
+
+  @override
+  String get errorParcelIssueReasonInvalidTitle => 'Motif à choisir';
+
+  @override
+  String get errorParcelIssueReasonInvalidMessage =>
+      'Choisissez un motif dans la liste.';
+
+  @override
+  String errorWrongStoreNamedMessage(String store) {
+    return 'Ce colis doit aller au magasin $store.';
+  }
 }

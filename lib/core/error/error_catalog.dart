@@ -980,6 +980,158 @@ abstract final class ErrorCatalog {
       icon: Icons.event_busy_rounded,
     ),
 
+    // ─── Magasins, magasiniers et équipe d'une société ─────────────────
+    'company-required': _Entry(
+      title: (l) => l.errorCompanyRequiredTitle,
+      message: (l) => l.errorCompanyRequiredMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.business_outlined,
+    ),
+    'store-limit-reached': _Entry(
+      title: (l) => l.errorStoreLimitReachedTitle,
+      message: (l) => l.errorStoreLimitReachedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.storefront_outlined,
+    ),
+    'store-in-use': _Entry(
+      title: (l) => l.errorStoreInUseTitle,
+      message: (l) => l.errorStoreInUseMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.storefront_outlined,
+    ),
+    'store-hours-invalid': _Entry(
+      title: (l) => l.errorStoreHoursInvalidTitle,
+      message: (l) => l.errorStoreHoursInvalidMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.schedule_rounded,
+    ),
+    'store-phone-invalid': _Entry(
+      title: (l) => l.errorStorePhoneInvalidTitle,
+      message: (l) => l.errorStorePhoneInvalidMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.phone_outlined,
+    ),
+    'store-timezone-invalid': _Entry(
+      title: (l) => l.errorStoreTimezoneInvalidTitle,
+      message: (l) => l.errorStoreTimezoneInvalidMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.public_rounded,
+    ),
+    'store-not-active': _Entry(
+      title: (l) => l.errorStoreNotActiveTitle,
+      message: (l) => l.errorStoreNotActiveMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.storefront_outlined,
+    ),
+    'store-required-for-storekeeper': _Entry(
+      title: (l) => l.errorStoreRequiredForStorekeeperTitle,
+      message: (l) => l.errorStoreRequiredForStorekeeperMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.storefront_outlined,
+    ),
+    'store-not-allowed-for-traveler': _Entry(
+      title: (l) => l.errorStoreNotAllowedForTravelerTitle,
+      message: (l) => l.errorStoreNotAllowedForTravelerMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.storefront_outlined,
+    ),
+    'company-member-exists': _Entry(
+      title: (l) => l.errorCompanyMemberExistsTitle,
+      message: (l) => l.errorCompanyMemberExistsMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.group_outlined,
+    ),
+    'invite-link-invalid': _Entry(
+      title: (l) => l.errorInviteLinkInvalidTitle,
+      message: (l) => l.errorInviteLinkInvalidMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.link_off_rounded,
+    ),
+    'invite-link-limit-reached': _Entry(
+      title: (l) => l.errorInviteLinkLimitReachedTitle,
+      message: (l) => l.errorInviteLinkLimitReachedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.link_rounded,
+    ),
+    'invite-self': _Entry(
+      title: (l) => l.errorInviteSelfTitle,
+      message: (l) => l.errorInviteSelfMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.person_outline_rounded,
+    ),
+    'kyc-required': _Entry(
+      title: (l) => l.errorKycRequiredTitle,
+      message: (l) => l.errorKycRequiredMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.badge_outlined,
+    ),
+    'storekeeper-kyc-required': _Entry(
+      title: (l) => l.errorStorekeeperKycRequiredTitle,
+      message: (l) => l.errorStorekeeperKycRequiredMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.badge_outlined,
+    ),
+    'wrong-store': _Entry(
+      title: (l) => l.errorWrongStoreTitle,
+      message: (l) => l.errorWrongStoreMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.storefront_outlined,
+    ),
+    'recipient-not-notifiable': _Entry(
+      title: (l) => l.errorRecipientNotNotifiableTitle,
+      message: (l) => l.errorRecipientNotNotifiableMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.notifications_off_outlined,
+    ),
+    'store-selection-conflict': _Entry(
+      title: (l) => l.errorStoreSelectionConflictTitle,
+      message: (l) => l.errorStoreSelectionConflictMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.storefront_outlined,
+    ),
+    'departure-store-locked': _Entry(
+      title: (l) => l.errorDepartureStoreLockedTitle,
+      message: (l) => l.errorDepartureStoreLockedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.lock_outline_rounded,
+    ),
+    'arrival-store-locked': _Entry(
+      title: (l) => l.errorArrivalStoreLockedTitle,
+      message: (l) => l.errorArrivalStoreLockedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.lock_outline_rounded,
+    ),
+    'stores-company-only': _Entry(
+      title: (l) => l.errorStoresCompanyOnlyTitle,
+      message: (l) => l.errorStoresCompanyOnlyMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.business_outlined,
+    ),
+    'no-arrival-store': _Entry(
+      title: (l) => l.errorNoArrivalStoreTitle,
+      message: (l) => l.errorNoArrivalStoreMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.storefront_outlined,
+    ),
+    'parcel-issue-forbidden': _Entry(
+      title: (l) => l.errorParcelIssueForbiddenTitle,
+      message: (l) => l.errorParcelIssueForbiddenMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.report_problem_outlined,
+    ),
+    'parcel-issue-not-available': _Entry(
+      title: (l) => l.errorParcelIssueNotAvailableTitle,
+      message: (l) => l.errorParcelIssueNotAvailableMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.report_problem_outlined,
+    ),
+    'parcel-issue-reason-invalid': _Entry(
+      title: (l) => l.errorParcelIssueReasonInvalidTitle,
+      message: (l) => l.errorParcelIssueReasonInvalidMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.report_problem_outlined,
+    ),
+
     // ─── Colis / Bids ────────────────────────────────────────────────
     'bid-not-found': _Entry(
       title: (l) => l.errorBidNotFoundTitle,
@@ -2123,6 +2275,14 @@ abstract final class ErrorCatalog {
             icon: p.icon,
           );
         }
+        if (error.code == 'wrong-store') {
+          return ErrorPresentation(
+            title: p.title,
+            message: _wrongStoreMessage(error, l) ?? p.message,
+            severity: p.severity,
+            icon: p.icon,
+          );
+        }
         if (error.code == 'commission/failed') {
           return ErrorPresentation(
             title: p.title,
@@ -2171,6 +2331,16 @@ abstract final class ErrorCatalog {
     return l.errorBidBelowMinPriceMessage(
       CurrencyFormatter.format(amount, currency),
     );
+  }
+
+  /// « Ce colis doit aller au magasin {nom} », depuis `expectedStoreName` du
+  /// ProblemDetail 403 `wrong-store`. `null` sans nom lisible : le texte
+  /// générique du catalogue reste.
+  static String? _wrongStoreMessage(AppException error, AppLocalizations l) {
+    if (error is! ForbiddenException) return null;
+    final name = error.extensions?['expectedStoreName'];
+    if (name is! String || name.trim().isEmpty) return null;
+    return l.errorWrongStoreNamedMessage(name.trim());
   }
 
   /// « Le montant doit être compris entre {min} et {max} », depuis les

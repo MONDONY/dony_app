@@ -40439,6 +40439,312 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Impossible d\'ouvrir ce trajet pour le moment.'**
   String get seriesDateOpenError;
+
+  /// Titre de l'erreur company-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservé aux sociétés'**
+  String get errorCompanyRequiredTitle;
+
+  /// Message de l'erreur company-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette fonction est réservée aux comptes société.'**
+  String get errorCompanyRequiredMessage;
+
+  /// Titre de l'erreur store-limit-reached (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Limite de magasins atteinte'**
+  String get errorStoreLimitReachedTitle;
+
+  /// Message de l'erreur store-limit-reached (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas ajouter d\'autre magasin. Archivez-en un ou contactez le support.'**
+  String get errorStoreLimitReachedMessage;
+
+  /// Titre de l'erreur store-in-use (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin encore utilisé'**
+  String get errorStoreInUseTitle;
+
+  /// Message de l'erreur store-in-use (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce magasin sert encore à un trajet ou à un magasinier. Changez-le d\'abord.'**
+  String get errorStoreInUseMessage;
+
+  /// Titre de l'erreur store-hours-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Horaires incorrects'**
+  String get errorStoreHoursInvalidTitle;
+
+  /// Message de l'erreur store-hours-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez les horaires : l\'ouverture doit être avant la fermeture, sans chevauchement.'**
+  String get errorStoreHoursInvalidMessage;
+
+  /// Titre de l'erreur store-phone-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro incorrect'**
+  String get errorStorePhoneInvalidTitle;
+
+  /// Message de l'erreur store-phone-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez le numéro avec l\'indicatif du pays, par exemple +33 6 12 34 56 78.'**
+  String get errorStorePhoneInvalidMessage;
+
+  /// Titre de l'erreur store-timezone-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Fuseau horaire incorrect'**
+  String get errorStoreTimezoneInvalidTitle;
+
+  /// Message de l'erreur store-timezone-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez de nouveau le pays et la ville du magasin.'**
+  String get errorStoreTimezoneInvalidMessage;
+
+  /// Titre de l'erreur store-not-active (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin archivé'**
+  String get errorStoreNotActiveTitle;
+
+  /// Message de l'erreur store-not-active (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce magasin n\'est plus actif. Choisissez-en un autre.'**
+  String get errorStoreNotActiveMessage;
+
+  /// Titre de l'erreur store-required-for-storekeeper (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un magasin'**
+  String get errorStoreRequiredForStorekeeperTitle;
+
+  /// Message de l'erreur store-required-for-storekeeper (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Un magasinier doit être rattaché à un magasin.'**
+  String get errorStoreRequiredForStorekeeperMessage;
+
+  /// Titre de l'erreur store-not-allowed-for-traveler (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de magasin ici'**
+  String get errorStoreNotAllowedForTravelerTitle;
+
+  /// Message de l'erreur store-not-allowed-for-traveler (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Un voyageur n\'est pas rattaché à un magasin. Retirez le magasin choisi.'**
+  String get errorStoreNotAllowedForTravelerMessage;
+
+  /// Titre de l'erreur company-member-exists (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà dans l\'équipe'**
+  String get errorCompanyMemberExistsTitle;
+
+  /// Message de l'erreur company-member-exists (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne fait déjà partie de votre équipe ou a déjà une invitation.'**
+  String get errorCompanyMemberExistsMessage;
+
+  /// Titre de l'erreur invite-link-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien expiré'**
+  String get errorInviteLinkInvalidTitle;
+
+  /// Message de l'erreur invite-link-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien n\'est plus valable. Demandez-en un nouveau à la société.'**
+  String get errorInviteLinkInvalidMessage;
+
+  /// Titre de l'erreur invite-link-limit-reached (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de liens'**
+  String get errorInviteLinkLimitReachedTitle;
+
+  /// Message de l'erreur invite-link-limit-reached (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déjà trop de liens actifs. Annulez-en un avant d\'en créer un autre.'**
+  String get errorInviteLinkLimitReachedMessage;
+
+  /// Titre de l'erreur invite-self (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est votre compte'**
+  String get errorInviteSelfTitle;
+
+  /// Message de l'erreur invite-self (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas vous inviter vous-même.'**
+  String get errorInviteSelfMessage;
+
+  /// Titre de l'erreur kyc-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Identité à vérifier'**
+  String get errorKycRequiredTitle;
+
+  /// Message de l'erreur kyc-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre identité pour continuer.'**
+  String get errorKycRequiredMessage;
+
+  /// Titre de l'erreur storekeeper-kyc-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Identité à vérifier'**
+  String get errorStorekeeperKycRequiredTitle;
+
+  /// Message de l'erreur storekeeper-kyc-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre identité pour recevoir et remettre des colis.'**
+  String get errorStorekeeperKycRequiredMessage;
+
+  /// Titre de l'erreur wrong-store (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre magasin'**
+  String get errorWrongStoreTitle;
+
+  /// Message de l'erreur wrong-store (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis doit aller dans un autre magasin.'**
+  String get errorWrongStoreMessage;
+
+  /// Titre de l'erreur recipient-not-notifiable (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Destinataire à prévenir autrement'**
+  String get errorRecipientNotNotifiableTitle;
+
+  /// Message de l'erreur recipient-not-notifiable (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous ne pouvons pas prévenir ce destinataire. Vérifiez son numéro.'**
+  String get errorRecipientNotNotifiableMessage;
+
+  /// Titre de l'erreur store-selection-conflict (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin à revoir'**
+  String get errorStoreSelectionConflictTitle;
+
+  /// Message de l'erreur store-selection-conflict (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le magasin choisi ne va pas avec ce trajet. Choisissez-le de nouveau.'**
+  String get errorStoreSelectionConflictMessage;
+
+  /// Titre de l'erreur departure-store-locked (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin de départ figé'**
+  String get errorDepartureStoreLockedTitle;
+
+  /// Message de l'erreur departure-store-locked (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Un colis est déjà remis : le magasin de départ ne peut plus changer.'**
+  String get errorDepartureStoreLockedMessage;
+
+  /// Titre de l'erreur arrival-store-locked (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin d\'arrivée figé'**
+  String get errorArrivalStoreLockedTitle;
+
+  /// Message de l'erreur arrival-store-locked (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Des colis sont déjà en route : le magasin d\'arrivée ne peut plus changer.'**
+  String get errorArrivalStoreLockedMessage;
+
+  /// Titre de l'erreur stores-company-only (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservé aux sociétés'**
+  String get errorStoresCompanyOnlyTitle;
+
+  /// Message de l'erreur stores-company-only (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Seules les sociétés peuvent choisir un magasin pour leurs trajets.'**
+  String get errorStoresCompanyOnlyMessage;
+
+  /// Titre de l'erreur no-arrival-store (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de magasin d\'arrivée'**
+  String get errorNoArrivalStoreTitle;
+
+  /// Message de l'erreur no-arrival-store (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce trajet n\'a pas de magasin d\'arrivée. Remettez le colis au destinataire.'**
+  String get errorNoArrivalStoreMessage;
+
+  /// Titre de l'erreur parcel-issue-forbidden (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Action non autorisée'**
+  String get errorParcelIssueForbiddenTitle;
+
+  /// Message de l'erreur parcel-issue-forbidden (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas signaler un problème sur ce colis.'**
+  String get errorParcelIssueForbiddenMessage;
+
+  /// Titre de l'erreur parcel-issue-not-available (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Signalement impossible'**
+  String get errorParcelIssueNotAvailableTitle;
+
+  /// Message de l'erreur parcel-issue-not-available (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis ne peut plus être signalé pour le moment.'**
+  String get errorParcelIssueNotAvailableMessage;
+
+  /// Titre de l'erreur parcel-issue-reason-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif à choisir'**
+  String get errorParcelIssueReasonInvalidTitle;
+
+  /// Message de l'erreur parcel-issue-reason-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un motif dans la liste.'**
+  String get errorParcelIssueReasonInvalidMessage;
+
+  /// Message de 403 wrong-store quand le back nomme le magasin attendu (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis doit aller au magasin {store}.'**
+  String errorWrongStoreNamedMessage(String store);
 }
 
 class _AppLocalizationsDelegate

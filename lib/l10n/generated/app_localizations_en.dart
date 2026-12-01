@@ -25197,4 +25197,181 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seriesDateOpenError => 'Can\'t open this trip right now.';
+
+  @override
+  String get errorCompanyRequiredTitle => 'For companies only';
+
+  @override
+  String get errorCompanyRequiredMessage =>
+      'This feature is only available to company accounts.';
+
+  @override
+  String get errorStoreLimitReachedTitle => 'Store limit reached';
+
+  @override
+  String get errorStoreLimitReachedMessage =>
+      'You cannot add another store. Archive one or contact support.';
+
+  @override
+  String get errorStoreInUseTitle => 'Store still in use';
+
+  @override
+  String get errorStoreInUseMessage =>
+      'This store is still used by a trip or a storekeeper. Change it first.';
+
+  @override
+  String get errorStoreHoursInvalidTitle => 'Invalid opening hours';
+
+  @override
+  String get errorStoreHoursInvalidMessage =>
+      'Check the hours: opening must be before closing, with no overlap.';
+
+  @override
+  String get errorStorePhoneInvalidTitle => 'Invalid number';
+
+  @override
+  String get errorStorePhoneInvalidMessage =>
+      'Enter the number with the country code, for example +33 6 12 34 56 78.';
+
+  @override
+  String get errorStoreTimezoneInvalidTitle => 'Invalid time zone';
+
+  @override
+  String get errorStoreTimezoneInvalidMessage =>
+      'Choose the store\'s country and city again.';
+
+  @override
+  String get errorStoreNotActiveTitle => 'Store archived';
+
+  @override
+  String get errorStoreNotActiveMessage =>
+      'This store is no longer active. Choose another one.';
+
+  @override
+  String get errorStoreRequiredForStorekeeperTitle => 'Choose a store';
+
+  @override
+  String get errorStoreRequiredForStorekeeperMessage =>
+      'A storekeeper must be assigned to a store.';
+
+  @override
+  String get errorStoreNotAllowedForTravelerTitle => 'No store here';
+
+  @override
+  String get errorStoreNotAllowedForTravelerMessage =>
+      'A traveler is not assigned to a store. Remove the chosen store.';
+
+  @override
+  String get errorCompanyMemberExistsTitle => 'Already on the team';
+
+  @override
+  String get errorCompanyMemberExistsMessage =>
+      'This person is already on your team or already has an invitation.';
+
+  @override
+  String get errorInviteLinkInvalidTitle => 'Link expired';
+
+  @override
+  String get errorInviteLinkInvalidMessage =>
+      'This link is no longer valid. Ask the company for a new one.';
+
+  @override
+  String get errorInviteLinkLimitReachedTitle => 'Too many links';
+
+  @override
+  String get errorInviteLinkLimitReachedMessage =>
+      'You already have too many active links. Cancel one before creating another.';
+
+  @override
+  String get errorInviteSelfTitle => 'That is your account';
+
+  @override
+  String get errorInviteSelfMessage => 'You cannot invite yourself.';
+
+  @override
+  String get errorKycRequiredTitle => 'Identity check needed';
+
+  @override
+  String get errorKycRequiredMessage => 'Verify your identity to continue.';
+
+  @override
+  String get errorStorekeeperKycRequiredTitle => 'Identity check needed';
+
+  @override
+  String get errorStorekeeperKycRequiredMessage =>
+      'Verify your identity to receive and hand over parcels.';
+
+  @override
+  String get errorWrongStoreTitle => 'Another store';
+
+  @override
+  String get errorWrongStoreMessage => 'This parcel must go to another store.';
+
+  @override
+  String get errorRecipientNotNotifiableTitle => 'Recipient cannot be notified';
+
+  @override
+  String get errorRecipientNotNotifiableMessage =>
+      'We cannot notify this recipient. Check their number.';
+
+  @override
+  String get errorStoreSelectionConflictTitle => 'Store to review';
+
+  @override
+  String get errorStoreSelectionConflictMessage =>
+      'The chosen store does not fit this trip. Choose it again.';
+
+  @override
+  String get errorDepartureStoreLockedTitle => 'Departure store locked';
+
+  @override
+  String get errorDepartureStoreLockedMessage =>
+      'A parcel is already handed over: the departure store can no longer change.';
+
+  @override
+  String get errorArrivalStoreLockedTitle => 'Arrival store locked';
+
+  @override
+  String get errorArrivalStoreLockedMessage =>
+      'Parcels are already on the way: the arrival store can no longer change.';
+
+  @override
+  String get errorStoresCompanyOnlyTitle => 'For companies only';
+
+  @override
+  String get errorStoresCompanyOnlyMessage =>
+      'Only companies can choose a store for their trips.';
+
+  @override
+  String get errorNoArrivalStoreTitle => 'No arrival store';
+
+  @override
+  String get errorNoArrivalStoreMessage =>
+      'This trip has no arrival store. Hand the parcel to the recipient.';
+
+  @override
+  String get errorParcelIssueForbiddenTitle => 'Action not allowed';
+
+  @override
+  String get errorParcelIssueForbiddenMessage =>
+      'You cannot report a problem on this parcel.';
+
+  @override
+  String get errorParcelIssueNotAvailableTitle => 'Cannot report';
+
+  @override
+  String get errorParcelIssueNotAvailableMessage =>
+      'This parcel cannot be reported right now.';
+
+  @override
+  String get errorParcelIssueReasonInvalidTitle => 'Choose a reason';
+
+  @override
+  String get errorParcelIssueReasonInvalidMessage =>
+      'Choose a reason from the list.';
+
+  @override
+  String errorWrongStoreNamedMessage(String store) {
+    return 'This parcel must go to the store $store.';
+  }
 }

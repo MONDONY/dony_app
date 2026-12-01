@@ -544,7 +544,11 @@ AppException mapHttpError(DioException err) {
     );
   }
   if (statusCode == 403) {
-    return ForbiddenException(detail ?? l.networkFallbackAccessDenied, apiCode);
+    return ForbiddenException(
+      detail ?? l.networkFallbackAccessDenied,
+      apiCode,
+      data is Map ? Map<String, Object?>.from(data) : null,
+    );
   }
   if (statusCode == 404) {
     return NotFoundException(
