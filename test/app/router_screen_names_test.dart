@@ -132,4 +132,21 @@ void main() {
       expect(names[path], path, reason: path);
     }
   });
+
+  test('mode magasin : name exact « /tracking/store/:storeId »', () {
+    GoRoute? found;
+    void visit(List<RouteBase> routes) {
+      for (final route in routes) {
+        if (route is GoRoute && route.path == '/tracking/store/:storeId') {
+          found = route;
+        }
+        visit(route.routes);
+      }
+    }
+
+    visit(appRouter.configuration.routes);
+
+    expect(found, isNotNull);
+    expect(found!.name == '/tracking/store/:storeId', isTrue);
+  });
 }

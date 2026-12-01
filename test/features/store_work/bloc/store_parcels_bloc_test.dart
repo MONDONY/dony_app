@@ -316,4 +316,46 @@ void main() {
       expect(b.state.totals[StoreParcelTab.toReceive], isNot(9));
     },
   );
+
+  // T8 (report de T7) : un « fonction absente » arrivé après un changement
+  // d'onglet est périmé, comme une page : l'écran ne se referme pas.
+  blocTest<StoreParcelsBloc, StoreParcelsState>(
+    'StoresUnavailableException arrivée après un changement d’onglet : '
+    'ignorée',
+    setUp: () {
+      final slow = Completer<StoreParcelPage>();
+      when(
+        () => repo.listStoreParcels(
+          's1',
+          tab: any(named: 'tab'),
+          query: any(named: 'query'),
+          page: any(named: 'page'),
+          size: any(named: 'size'),
+        ),
+      ).thenAnswer(
+        (i) => i.namedArguments[#tab] == StoreParcelTab.toReceive
+            ? slow.future
+            : Future.value(_page(['d'], total: 1)),
+      );
+      addTearDown(() {
+        if (!slow.isCompleted) slow.complete(_page(['old']));
+      });
+      Future<void>.delayed(
+        const Duration(milliseconds: 50),
+        () => slow.completeError(const StoresUnavailableException(status: 404)),
+      );
+    },
+    build: build,
+    act: (b) async {
+      b.add(const StoreParcelsRequested());
+      await Future<void>.delayed(Duration.zero);
+      b.add(const StoreParcelsTabChanged(StoreParcelTab.toDeliver));
+    },
+    wait: const Duration(milliseconds: 100),
+    verify: (b) {
+      expect(b.state.tab, StoreParcelTab.toDeliver);
+      expect(b.state.status, StoreParcelsStatus.loaded);
+      expect(b.state.items.map((p) => p.bidId), ['d']);
+    },
+  );
 }

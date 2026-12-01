@@ -46,6 +46,8 @@ const kReplaySensitivePathPrefixes = <String>[
   '/tracking/validate',
   '/tracking/confirm',
   '/tracking/scan',
+  // Mode magasin : colis, prénoms des clients, magasin attendu.
+  '/tracking/store',
   // Compte et réglages : coordonnées, adresses, sécurité.
   '/profile/edit',
   '/profile/addresses',

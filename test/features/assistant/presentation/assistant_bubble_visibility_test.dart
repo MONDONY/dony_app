@@ -15,7 +15,7 @@ void main() {
       '/stripe/onboarding/complete', '/account/disabled', '/account/rejected',
       // Caméra et scan.
       '/tracking/scan', '/tracking/scan/photo', '/tracking/scan/confirm',
-      '/tracking/scan-hub', '/tracking/validate',
+      '/tracking/scan-hub', '/tracking/validate', '/tracking/store/s1',
       // Paiement.
       '/payments/pay', '/payments/wallet/topup/amount', '/payment/confirm',
       '/bids/b1/mobile-money/awaiting',

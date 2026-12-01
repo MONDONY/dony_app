@@ -268,6 +268,8 @@ class StoreParcelsBloc extends Bloc<StoreParcelsEvent, StoreParcelsState> {
       }
       await _loadOtherTotal(emit, tab);
     } on StoresUnavailableException {
+      // Réponse périmée (onglet ou recherche changés) : comme une page.
+      if (state.tab != tab || state.query != query) return;
       emit(state.copyWith(status: StoreParcelsStatus.unavailable));
     } catch (e) {
       if (state.tab != tab || state.query != query) return;

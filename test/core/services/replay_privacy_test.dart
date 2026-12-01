@@ -68,6 +68,8 @@ void main() {
         '/negotiations/abc',
         '/tracking/validate',
         '/tracking/scan/photo',
+        // Mode magasin (T8) : colis, prénoms, magasin attendu.
+        '/tracking/store/s1',
       ]) {
         expect(isReplaySensitivePath(p), isTrue, reason: p);
       }
