@@ -105,6 +105,8 @@ int _matchingBrace(String text, int openIndex) {
 /// Toute nouvelle entrée doit être justifiée en commentaire.
 const _sameInBothLanguages = <String>{
   'tripPublishItemPriceExample', // « {label} · {price} » : article et montant seuls
+  'storeParcelsSubtitle', // « {store} · {company} » : deux noms propres
+  'storeParcelWeight', // « {weight} kg » : nombre et unité
   'profileSectionGpPro', // « GP PRO » : nom du statut, même mot
   'travelerStatusOptionGpPro', // « GP Pro » : nom du statut, même mot
   'profileTravelerStatusGpPro', // « GP Pro » : nom du statut, même mot

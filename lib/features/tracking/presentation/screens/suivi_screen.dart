@@ -11,6 +11,9 @@ import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/receptions/bloc/receptions_cubit.dart';
 import 'package:dony/features/recipients/bloc/incoming_invitations_cubit.dart';
+import 'package:dony/features/store_work/bloc/memberships_cubit.dart';
+import 'package:dony/features/store_work/bloc/store_parcels_bloc.dart';
+import 'package:dony/features/store_work/presentation/widgets/store_receive_panel.dart';
 import 'package:dony/features/tracking/bloc/scan_hub_cubit.dart';
 import 'package:dony/features/tracking/bloc/scan_hub_selectors.dart';
 import 'package:dony/features/tracking/bloc/suivi_cubit.dart';
@@ -61,12 +64,20 @@ Widget _defaultCamera(
 ///
 /// Un utilisateur non voyageur n'a que « Suivre », sans sélecteur ni caméra
 /// ouverte (le lecteur QR s'ouvre à la demande).
+///
+/// Magasinier : « Valider » sans être voyageur, sur les colis « À recevoir »
+/// de son magasin (`StoreParcelsBloc`), jamais sur des trajets
+/// (`getMyAnnouncements` n'est pas appelé). Magasin imposé par l'URL
+/// (`store=`, bouton « Scanner un colis »), sinon, pour un non-voyageur,
+/// le premier magasin de ses appartenances. Sans équipe ou sur un back sans
+/// la fonction, l'onglet reste exactement le même.
 class SuiviScreen extends StatelessWidget {
   const SuiviScreen({
     super.key,
     this.requestedMode,
     this.requestedSegment,
     this.tripId,
+    this.storeId,
     this.cameraBuilder,
   });
 
@@ -79,6 +90,9 @@ class SuiviScreen extends StatelessWidget {
   /// Trajet à afficher en mode Valider (`/tracking/validate?trip=…`, ouvert
   /// depuis le détail d'un colis, FLUTTER-9N).
   final String? tripId;
+
+  /// Magasin du magasinier (`/tracking?store=…`).
+  final String? storeId;
 
   final SuiviCameraBuilder? cameraBuilder;
 
@@ -98,50 +112,86 @@ class SuiviScreen extends StatelessWidget {
     return BlocBuilder<AuthBloc, AuthState>(
       buildWhen: (_, next) => _travelerOf(next) != null,
       builder: (context, authState) {
-        final canValidate = _travelerOf(authState) ?? false;
-        // Clé par compte et par profil : devenir voyageur ou changer de
-        // compte en cours de session recrée les blocs, donc recharge.
-        return KeyedSubtree(
-          key: ValueKey<(String?, bool)>((
-            authState.currentUserId,
-            canValidate,
-          )),
-          child: MultiBlocProvider(
-            providers: [
-              BlocProvider<SuiviCubit>(
-                create: (_) => getIt<SuiviCubit>()
-                  ..start(canValidate: canValidate, requested: requestedMode)
-                  ..applyRequestedSegment(requestedSegment),
-              ),
-              // Colis à recevoir (lot 2) : section silencieuse en cas d'échec.
-              BlocProvider<ReceptionsCubit>(
-                create: (_) => getIt<ReceptionsCubit>()..load(),
-              ),
-              // Demandes d'expéditeurs (lot 4) : bandeau muet en échec.
-              BlocProvider<IncomingInvitationsCubit>(
-                create: (_) => getIt<IncomingInvitationsCubit>()..load(),
-              ),
-              if (canValidate) ...[
-                BlocProvider<ScanHubCubit>(
-                  create: (_) =>
-                      getIt<ScanHubCubit>()..load(preferredTripId: tripId),
-                ),
-                // Fermé avec l'onglet : les validations en attente partent
-                // alors aussitôt (SuiviValidationCubit.close).
-                BlocProvider<SuiviValidationCubit>(
-                  create: (_) => getIt<SuiviValidationCubit>(),
-                ),
-              ],
-            ],
-            child: _SuiviBody(
-              canValidate: canValidate,
-              requestedMode: requestedMode,
-              requestedSegment: requestedSegment,
-              cameraBuilder: cameraBuilder ?? _defaultCamera,
+        final traveler = _travelerOf(authState) ?? false;
+        final requestedStore = storeId?.trim() ?? '';
+        if (requestedStore.isNotEmpty) {
+          return _tab(authState, traveler: traveler, store: requestedStore);
+        }
+        // Voyageur : rien ne change, aucune appartenance n'est lue.
+        if (traveler || !getIt.isRegistered<MembershipsCubit>()) {
+          return _tab(authState, traveler: traveler);
+        }
+        // Non-voyageur : magasinier ? Pendant la lecture (ou sans équipe),
+        // l'onglet reste celui d'aujourd'hui.
+        return BlocProvider<MembershipsCubit>(
+          create: (_) => getIt<MembershipsCubit>()..load(),
+          child: BlocBuilder<MembershipsCubit, MembershipsState>(
+            buildWhen: (a, b) => _firstStoreOf(a) != _firstStoreOf(b),
+            builder: (context, memberships) => _tab(
+              authState,
+              traveler: false,
+              store: _firstStoreOf(memberships),
             ),
           ),
         );
       },
+    );
+  }
+
+  static String? _firstStoreOf(MembershipsState state) =>
+      state.isVisible ? state.storekeeperMemberships.first.storeId : null;
+
+  Widget _tab(AuthState authState, {required bool traveler, String? store}) {
+    final canValidate = traveler || store != null;
+    // Clé par compte, par profil et par magasin : devenir voyageur, changer
+    // de compte ou de magasin en cours de session recrée les blocs.
+    return KeyedSubtree(
+      key: ValueKey<(String?, bool, String?)>((
+        authState.currentUserId,
+        canValidate,
+        store,
+      )),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider<SuiviCubit>(
+            create: (_) => getIt<SuiviCubit>()
+              ..start(canValidate: canValidate, requested: requestedMode)
+              ..applyRequestedSegment(requestedSegment),
+          ),
+          // Colis à recevoir (lot 2) : section silencieuse en cas d'échec.
+          BlocProvider<ReceptionsCubit>(
+            create: (_) => getIt<ReceptionsCubit>()..load(),
+          ),
+          // Demandes d'expéditeurs (lot 4) : bandeau muet en échec.
+          BlocProvider<IncomingInvitationsCubit>(
+            create: (_) => getIt<IncomingInvitationsCubit>()..load(),
+          ),
+          if (canValidate) ...[
+            BlocProvider<ScanHubCubit>(
+              create: (_) => store != null
+                  ? (getIt<ScanHubCubit>()..loadStore(store))
+                  : (getIt<ScanHubCubit>()..load(preferredTripId: tripId)),
+            ),
+            if (store != null)
+              BlocProvider<StoreParcelsBloc>(
+                create: (_) =>
+                    getIt<StoreParcelsBloc>(param1: StoreParcelsArgs(store))
+                      ..add(const StoreParcelsRequested()),
+              ),
+            // Fermé avec l'onglet : les validations en attente partent
+            // alors aussitôt (SuiviValidationCubit.close).
+            BlocProvider<SuiviValidationCubit>(
+              create: (_) => getIt<SuiviValidationCubit>(),
+            ),
+          ],
+        ],
+        child: _SuiviBody(
+          canValidate: canValidate,
+          requestedMode: requestedMode,
+          requestedSegment: requestedSegment,
+          cameraBuilder: cameraBuilder ?? _defaultCamera,
+        ),
+      ),
     );
   }
 }
@@ -229,6 +279,7 @@ class _SuiviBodyState extends State<_SuiviBody> {
   void _refresh() {
     if (!mounted) return;
     _reloadTrips();
+    context.read<StoreParcelsBloc?>()?.add(const StoreParcelsRequested());
     unawaited(context.read<SuiviCubit>().refreshShipments());
     unawaited(context.read<ReceptionsCubit>().load());
     unawaited(context.read<IncomingInvitationsCubit>().load());
@@ -650,6 +701,7 @@ class _SuiviBodyState extends State<_SuiviBody> {
                 ),
               ),
               ScanHubLoaded() => _cameraLayout(mode, hub),
+              ScanHubStore() => _cameraLayout(mode, null, store: true),
             },
           );
         },
@@ -709,10 +761,19 @@ class _SuiviBodyState extends State<_SuiviBody> {
   /// Caméra en haut, feuille persistante en dessous. Même enveloppe dans les
   /// deux modes : la mise en page garde sa place dans l'arbre. La bulle de
   /// l'assistant se retire tant que la caméra est affichée.
-  Widget _cameraLayout(SuiviMode mode, ScanHubLoaded? hub) =>
-      HideAssistantBubble(child: _cameraScaffold(mode, hub));
+  Widget _cameraLayout(
+    SuiviMode mode,
+    ScanHubLoaded? hub, {
+    bool store = false,
+  }) => HideAssistantBubble(child: _cameraScaffold(mode, hub, store: store));
 
-  Widget _cameraScaffold(SuiviMode mode, ScanHubLoaded? hub) {
+  /// [store] : magasinier, la feuille montre les colis « À recevoir » de son
+  /// magasin.
+  Widget _cameraScaffold(
+    SuiviMode mode,
+    ScanHubLoaded? hub, {
+    bool store = false,
+  }) {
     final tt = Theme.of(context).textTheme;
     final l = context.l10n;
     final textScale = MediaQuery.textScalerOf(context).scale(1);
@@ -846,6 +907,8 @@ class _SuiviBodyState extends State<_SuiviBody> {
                                 onSubmitNumber: _submitNumber,
                                 onForceStep: _forceStep,
                               )
+                            : store && mode == SuiviMode.valider
+                            ? const StoreReceivePanel()
                             : const SuiviTrackPanel(),
                       ),
                     ),

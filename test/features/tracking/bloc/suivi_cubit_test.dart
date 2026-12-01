@@ -423,6 +423,30 @@ void main() {
     });
   });
 
+  group('magasinier (ScanHubStore)', () {
+    test('mode par défaut : Valider', () {
+      final c = build()
+        ..start(canValidate: true)
+        ..resolveDefaultMode(const ScanHubStore('s1'));
+      expect(c.state.mode, SuiviMode.valider);
+    });
+
+    test('QR en mode Valider : le colis s’ouvre en lecture, outcome store', () {
+      final c = build()
+        ..start(canValidate: true, requested: SuiviMode.valider)
+        ..onQrScanned('parcel-1', const ScanHubStore('s1'));
+      final effect = c.state.effect;
+      expect(effect, isA<SuiviShowTimeline>());
+      expect((effect! as SuiviShowTimeline).bidId, 'parcel-1');
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.suiviQrScanned,
+          properties: {'mode': 'valider', 'outcome': 'store'},
+        ),
+      ).called(1);
+    });
+  });
+
   group('onQrScanned en mode Valider', () {
     SuiviCubit validating() =>
         build()..start(canValidate: true, requested: SuiviMode.valider);

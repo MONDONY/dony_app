@@ -335,6 +335,8 @@ class SuiviCubit extends Cubit<SuiviState> {
         hub.hasParcelToValidate ? SuiviMode.valider : SuiviMode.suivre,
       ScanHubEmpty() => SuiviMode.suivre,
       ScanHubError() => SuiviMode.valider,
+      // Magasinier : sa liste « À recevoir » est la raison d'être de l'onglet.
+      ScanHubStore() => SuiviMode.valider,
     };
     if (mode != null) {
       _modeIsDefault = true;
@@ -501,7 +503,9 @@ class SuiviCubit extends Cubit<SuiviState> {
     final loaded = hub is ScanHubLoaded ? hub : null;
     final located = loaded == null ? null : _locate(bidId, loaded);
     final String outcome;
-    if (located == null) {
+    if (hub is ScanHubStore) {
+      outcome = 'store';
+    } else if (located == null) {
       outcome = 'unknown';
     } else if (located.trip.id == loaded!.selectedTripId) {
       outcome = 'own_trip';
@@ -516,7 +520,9 @@ class SuiviCubit extends Cubit<SuiviState> {
       ),
     );
 
-    if (mode == SuiviMode.suivre) {
+    // Magasinier : pas de trajet à lui, le colis s'ouvre en lecture (les
+    // passages au guichet ont leurs propres écrans).
+    if (mode == SuiviMode.suivre || hub is ScanHubStore) {
       _openTimeline(
         bidId,
         source: 'qr',

@@ -336,6 +336,10 @@ import 'package:dony/features/settings/data/repositories/business_prefs_reposito
 import 'package:dony/features/settings/data/repositories/notification_prefs_repository.dart';
 import 'package:dony/features/settings/data/repositories/privacy_settings_repository.dart';
 import 'package:dony/features/settings/data/repositories/user_language_repository.dart';
+import 'package:dony/features/store_work/bloc/memberships_cubit.dart';
+import 'package:dony/features/store_work/bloc/store_parcels_bloc.dart';
+import 'package:dony/features/store_work/data/datasources/store_work_datasource.dart';
+import 'package:dony/features/store_work/data/repositories/store_work_repository.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/stripe_account/data/stripe_account_datasource.dart';
 import 'package:dony/features/stripe_account/data/stripe_account_repository.dart';
@@ -1115,6 +1119,32 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<CompanyStoresRepository>(),
       getIt<AnalyticsService>(),
       stores: stores,
+    ),
+  );
+  // Travail d'un membre d'équipe : appartenances (bloc « Je travaille
+  // pour » d'Activités, onglet Suivi d'un magasinier) et « Colis du
+  // magasin » (param : magasin et onglet).
+  getIt.registerLazySingleton<StoreWorkDatasource>(
+    () => StoreWorkDatasource(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton<StoreWorkRepository>(
+    () => StoreWorkRepository(
+      getIt<StoreWorkDatasource>(),
+      getIt<CompanyStoresRepository>(),
+    ),
+  );
+  getIt.registerFactory<MembershipsCubit>(
+    () => MembershipsCubit(
+      getIt<StoreWorkRepository>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  getIt.registerFactoryParam<StoreParcelsBloc, StoreParcelsArgs, void>(
+    (args, _) => StoreParcelsBloc(
+      getIt<StoreWorkRepository>(),
+      getIt<AnalyticsService>(),
+      args.storeId,
+      initialTab: args.initialTab,
     ),
   );
   // Trajet de société : « Mes magasins » dans les feuilles d'adresse et

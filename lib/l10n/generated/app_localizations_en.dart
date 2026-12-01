@@ -26081,4 +26081,126 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profilePublicStoresPhoneNote =>
       'A store\'s phone number appears on your parcel page, once your shipment is confirmed.';
+
+  @override
+  String workBlockTitle(String company) {
+    return 'I work for $company';
+  }
+
+  @override
+  String get workBlockTitleFallback => 'I work for a company';
+
+  @override
+  String get workTileToReceiveTitle => 'Parcels to receive';
+
+  @override
+  String get workTileToReceiveSubtitle => 'Expected at the store';
+
+  @override
+  String get workTileToDeliverTitle => 'Parcels to deliver';
+
+  @override
+  String get workTileToDeliverSubtitle => 'The recipient comes by';
+
+  @override
+  String get workTileScanTitle => 'Scan a parcel';
+
+  @override
+  String get workTileScanSubtitle => 'Receive or hand over';
+
+  @override
+  String workTileCountSemantics(String title, int count) {
+    return '$title: $count';
+  }
+
+  @override
+  String get storeParcelsTitle => 'Store parcels';
+
+  @override
+  String storeParcelsSubtitle(String store, String company) {
+    return '$store · $company';
+  }
+
+  @override
+  String get storeParcelsTabToReceive => 'To receive';
+
+  @override
+  String get storeParcelsTabToDeliver => 'To deliver';
+
+  @override
+  String get storeParcelsSearchHint => 'Number or first name';
+
+  @override
+  String get storeParcelsScan => 'Scan a parcel';
+
+  @override
+  String get storeParcelsEmptyToReceiveTitle => 'No parcels expected';
+
+  @override
+  String get storeParcelsEmptyToReceiveBody =>
+      'Parcels from your company\'s trips will show up here.';
+
+  @override
+  String get storeParcelsEmptyToDeliverTitle => 'No parcels to deliver';
+
+  @override
+  String get storeParcelsEmptyToDeliverBody =>
+      'Parcels that reach the store will show up here.';
+
+  @override
+  String get storeParcelsNoMatchTitle => 'No parcel found';
+
+  @override
+  String get storeParcelsNoMatchBody => 'Check the number or the first name.';
+
+  @override
+  String get storeParcelsMore => 'See more';
+
+  @override
+  String get storeParcelsMoreFailed => 'Couldn\'t load more. Try again.';
+
+  @override
+  String get storeParcelsWrongStore =>
+      'You no longer work for this store. Ask your company.';
+
+  @override
+  String get storeParcelStatusExpected => 'Expected';
+
+  @override
+  String get storeParcelStatusOnTheWay => 'On the way';
+
+  @override
+  String get storeParcelStatusArrived => 'At the store';
+
+  @override
+  String storeParcelWeight(String weight) {
+    return '$weight kg';
+  }
+
+  @override
+  String storeParcelFrom(String name) {
+    return 'from $name';
+  }
+
+  @override
+  String storeParcelFor(String name) {
+    return 'For $name';
+  }
+
+  @override
+  String storeParcelDeparture(String date, String route) {
+    return 'Leaves $date, $route';
+  }
+
+  @override
+  String storeParcelDepartureNoRoute(String date) {
+    return 'Leaves $date';
+  }
+
+  @override
+  String get storeReceivePanelTitle => 'Parcels to receive';
+
+  @override
+  String get storeReceivePanelEmptyBody =>
+      'Scan the parcel\'s QR code when it arrives.';
 }

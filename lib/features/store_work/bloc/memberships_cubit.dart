@@ -1,0 +1,169 @@
+import 'dart:async';
+
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/features/company_stores/data/models/team_member_model.dart';
+import 'package:dony/features/store_work/data/models/store_parcel_model.dart';
+import 'package:dony/features/store_work/data/repositories/store_work_repository.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+enum MembershipsStatus {
+  /// Pas encore lu.
+  initial,
+
+  /// Appartenances lues (éventuellement aucune).
+  loaded,
+
+  /// Fonction absente ou lecture en échec : rien ne s'affiche.
+  hidden,
+}
+
+/// Compteurs des deux onglets d'un magasin ; `null` tant qu'inconnu.
+class StoreParcelCounts extends Equatable {
+  const StoreParcelCounts({this.toReceive, this.toDeliver});
+
+  final int? toReceive;
+  final int? toDeliver;
+
+  @override
+  List<Object?> get props => [toReceive, toDeliver];
+}
+
+class MembershipsState extends Equatable {
+  const MembershipsState({
+    this.status = MembershipsStatus.initial,
+    this.memberships = const [],
+    this.counts = const {},
+  });
+
+  final MembershipsStatus status;
+
+  /// Appartenances acceptées (le back n'envoie que celles-là).
+  final List<MembershipModel> memberships;
+
+  /// Compteurs par magasin (`storeId`).
+  final Map<String, StoreParcelCounts> counts;
+
+  /// Magasinier d'un magasin : une ligne « Je travaille pour » chacune.
+  List<MembershipModel> get storekeeperMemberships => [
+    for (final m in memberships)
+      if (m.isStorekeeper && (m.storeId ?? '').isNotEmpty) m,
+  ];
+
+  /// Voyageur d'équipe (ligne « Mes trajets à faire », T10).
+  List<MembershipModel> get travelerMemberships => [
+    for (final m in memberships)
+      if (!m.isStorekeeper) m,
+  ];
+
+  /// Le bloc « Je travaille pour » a au moins une ligne de magasinier.
+  bool get isVisible =>
+      status == MembershipsStatus.loaded && storekeeperMemberships.isNotEmpty;
+
+  MembershipsState copyWith({Map<String, StoreParcelCounts>? counts}) =>
+      MembershipsState(
+        status: status,
+        memberships: memberships,
+        counts: counts ?? this.counts,
+      );
+
+  @override
+  List<Object?> get props => [status, memberships, counts];
+}
+
+/// Appartenances de l'utilisateur à l'équipe d'une société (`GET
+/// /me/memberships`) et compteurs de ses magasins, pour le bloc « Je
+/// travaille pour {société} » d'Activités.
+///
+/// Silencieux : sans équipe, sur un back sans la fonction ou en échec, rien
+/// ne s'affiche et Activités reste comme avant. Un rechargement en échec
+/// garde ce qui est déjà affiché.
+class MembershipsCubit extends Cubit<MembershipsState> {
+  MembershipsCubit(this._repository, this._analytics)
+    : super(const MembershipsState());
+
+  final StoreWorkRepository _repository;
+  final AnalyticsService _analytics;
+  bool _shownTracked = false;
+  bool _loading = false;
+
+  @override
+  void emit(MembershipsState state) {
+    if (!isClosed) super.emit(state);
+  }
+
+  Future<void> load() async {
+    if (_loading) return;
+    _loading = true;
+    try {
+      final List<MembershipModel> memberships;
+      try {
+        memberships = await _repository.myMemberships();
+      } catch (_) {
+        if (state.status != MembershipsStatus.loaded) {
+          emit(const MembershipsState(status: MembershipsStatus.hidden));
+        }
+        return;
+      }
+      emit(
+        MembershipsState(
+          status: MembershipsStatus.loaded,
+          memberships: memberships,
+        ),
+      );
+      final keepers = state.storekeeperMemberships;
+      if (keepers.isEmpty) return;
+      if (!_shownTracked) {
+        _shownTracked = true;
+        unawaited(
+          _analytics.logEvent(
+            AnalyticsEvents.storeWorkBlockShown,
+            properties: {'stores': keepers.length},
+          ),
+        );
+      }
+      final entries = await Future.wait([
+        for (final m in keepers) _countsOf(m.storeId!),
+      ]);
+      emit(state.copyWith(counts: {for (final e in entries) e.$1: e.$2}));
+    } finally {
+      _loading = false;
+    }
+  }
+
+  Future<(String, StoreParcelCounts)> _countsOf(String storeId) async {
+    Future<int?> count(StoreParcelTab tab) async {
+      try {
+        return await _repository.parcelCount(storeId, tab);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    final results = await Future.wait([
+      count(StoreParcelTab.toReceive),
+      count(StoreParcelTab.toDeliver),
+    ]);
+    return (
+      storeId,
+      StoreParcelCounts(toReceive: results[0], toDeliver: results[1]),
+    );
+  }
+
+  /// Tuile « Colis à recevoir » / « Colis à livrer » touchée.
+  void trackParcelsOpened(StoreParcelTab tab) => unawaited(
+    _analytics.logEvent(
+      AnalyticsEvents.storeWorkParcelsOpened,
+      properties: {'tab': tab.analyticsName},
+    ),
+  );
+
+  /// Tuile « Scanner un colis » touchée.
+  void trackScanOpened() => unawaited(
+    _analytics.logEvent(
+      AnalyticsEvents.storeWorkScanOpened,
+      properties: {'source': 'activities'},
+    ),
+  );
+}

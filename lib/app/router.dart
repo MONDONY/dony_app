@@ -247,6 +247,9 @@ import 'package:dony/features/settings/presentation/screens/notification_setting
 import 'package:dony/features/settings/presentation/screens/privacy_settings_screen.dart';
 import 'package:dony/features/settings/presentation/screens/security_settings_screen.dart';
 import 'package:dony/features/settings/presentation/settings_screen.dart';
+import 'package:dony/features/store_work/bloc/store_parcels_bloc.dart';
+import 'package:dony/features/store_work/data/models/store_parcel_model.dart';
+import 'package:dony/features/store_work/presentation/screens/store_parcels_screen.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/stripe_account/presentation/screens/account_disabled_screen.dart';
 import 'package:dony/features/stripe_account/presentation/screens/account_rejected_screen.dart';
@@ -762,6 +765,31 @@ final GoRouter appRouter = GoRouter(
         requestedMode: SuiviMode.valider,
         tripId: state.uri.queryParameters['trip'],
       ),
+    ),
+    // « Colis du magasin » d'un magasinier (maquette 31), ouvert depuis le
+    // bloc « Je travaille pour » d'Activités (`extra` : son appartenance).
+    GoRoute(
+      path: '/work/stores/:storeId/parcels',
+      builder: (context, state) {
+        final storeId = state.pathParameters['storeId'] ?? '';
+        final extra = state.extra;
+        final membership = extra is MembershipModel ? extra : null;
+        return BlocProvider(
+          create: (_) => getIt<StoreParcelsBloc>(
+            param1: StoreParcelsArgs(
+              storeId,
+              initialTab: StoreParcelTab.fromQuery(
+                state.uri.queryParameters['tab'],
+              ),
+            ),
+          )..add(const StoreParcelsRequested(trackView: true)),
+          child: StoreParcelsScreen(
+            storeId: storeId,
+            storeName: membership?.storeName,
+            companyName: membership?.companyName,
+          ),
+        );
+      },
     ),
     GoRoute(
       path: '/tracking/scan/qr-picker',
@@ -2217,6 +2245,7 @@ final GoRouter appRouter = GoRouter(
                 requestedSegment: suiviSegmentFromQuery(
                   state.uri.queryParameters['segment'],
                 ),
+                storeId: state.uri.queryParameters['store'],
               ),
             ),
           ],

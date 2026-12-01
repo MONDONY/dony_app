@@ -1649,6 +1649,33 @@ abstract final class AnalyticsEvents {
   static const companyTeamActivityLoadFailed =
       'company_team_activity_load_failed';
 
+  /// Bloc « Je travaille pour {société} » affiché dans Activités (magasinier
+  /// d'au moins un magasin), une fois par écran. Propriété `stores`.
+  static const storeWorkBlockShown = 'store_work_block_shown';
+
+  /// Tuile « Colis à recevoir » / « Colis à livrer » du bloc touchée.
+  /// Propriété `tab` (`to_receive`/`to_deliver`).
+  static const storeWorkParcelsOpened = 'store_work_parcels_opened';
+
+  /// « Scanner un colis » touché (bloc d'Activités ou « Colis du magasin ») :
+  /// l'onglet Suivi s'ouvre sur le magasin. Propriété `source`
+  /// (`activities`/`store_parcels`).
+  static const storeWorkScanOpened = 'store_work_scan_opened';
+
+  /// « Colis du magasin » chargé. Propriétés `tab`, `count`, `has_more`.
+  static const storeParcelsViewed = 'store_parcels_viewed';
+
+  /// Onglet de « Colis du magasin » changé. Propriété `tab`.
+  static const storeParcelsTabChanged = 'store_parcels_tab_changed';
+
+  /// Recherche de « Colis du magasin » faite (400 ms après la dernière
+  /// touche). Propriété `matches`. Jamais le texte saisi.
+  static const storeParcelsSearched = 'store_parcels_searched';
+
+  /// « Colis du magasin » illisible (liste ou page suivante). Propriété
+  /// `error_code`.
+  static const storeParcelsLoadFailed = 'store_parcels_load_failed';
+
   /// Lien d'invitation créé puis partagé. Propriétés `role`
   /// (`traveler`/`storekeeper`) et `channel` (`whatsapp`, ou `share_sheet`
   /// quand WhatsApp ne s'ouvre pas). Jamais l'URL ni le jeton.

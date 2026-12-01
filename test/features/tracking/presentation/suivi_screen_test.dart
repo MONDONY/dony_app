@@ -14,6 +14,8 @@ import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_event.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
+import 'package:dony/features/company_stores/data/models/team_member_model.dart';
+import 'package:dony/features/company_stores/data/stores_unavailable_exception.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
@@ -27,6 +29,10 @@ import 'package:dony/features/receptions/data/repositories/reception_repository.
 import 'package:dony/features/recipients/bloc/incoming_invitations_cubit.dart';
 import 'package:dony/features/recipients/data/models/recipient_invitation.dart';
 import 'package:dony/features/recipients/data/repositories/recipient_invitation_repository.dart';
+import 'package:dony/features/store_work/bloc/memberships_cubit.dart';
+import 'package:dony/features/store_work/bloc/store_parcels_bloc.dart';
+import 'package:dony/features/store_work/data/models/store_parcel_model.dart';
+import 'package:dony/features/store_work/data/repositories/store_work_repository.dart';
 import 'package:dony/features/tracking/bloc/scan_hub_cubit.dart';
 import 'package:dony/features/tracking/bloc/suivi_cubit.dart';
 import 'package:dony/features/tracking/bloc/suivi_validation_cubit.dart';
@@ -77,6 +83,8 @@ class _MockInvitationRepo extends Mock
 class _MockOfflineSync extends Mock implements OfflineSyncService {}
 
 class _MockLocator extends Mock implements ScanLocator {}
+
+class _MockStoreWorkRepo extends Mock implements StoreWorkRepository {}
 
 const _here = ScanPosition(lat: 14.7, lon: -17.4, label: 'Dakar');
 
@@ -177,6 +185,7 @@ void main() {
     await initializeDateFormatting('fr');
     registerFallbackValue(<String>{});
     registerFallbackValue(ScanMethod.qr);
+    registerFallbackValue(StoreParcelTab.toReceive);
   });
 
   void stubTrips(
@@ -396,6 +405,7 @@ void main() {
             requestedMode: suiviModeFromQuery(
               state.uri.queryParameters['mode'],
             ),
+            storeId: state.uri.queryParameters['store'],
             cameraBuilder: fakeCamera,
           ),
         ),
@@ -2553,6 +2563,137 @@ void main() {
         expect(find.byKey(const Key('suivi-track-segments')), findsOneWidget);
       });
     }
+  });
+
+  // T7 : onglet Suivi d'un magasinier. Review Focus 4 : sa liste vient de
+  // « Colis du magasin », jamais de `getMyAnnouncements`.
+  group('magasinier', () {
+    late _MockStoreWorkRepo storeRepo;
+
+    const keeper = MembershipModel(
+      linkId: 'l1',
+      companyId: 'c1',
+      companyName: 'ETS KONE',
+      role: 'STOREKEEPER',
+      storeId: 's1',
+      storeName: 'Cocody',
+    );
+
+    setUp(() {
+      storeRepo = _MockStoreWorkRepo();
+      when(
+        () => storeRepo.parcelCount(any(), any()),
+      ).thenAnswer((_) async => 0);
+      when(
+        () => storeRepo.listStoreParcels(
+          any(),
+          tab: any(named: 'tab'),
+          query: any(named: 'query'),
+          page: any(named: 'page'),
+          size: any(named: 'size'),
+        ),
+      ).thenAnswer(
+        (_) async => StoreParcelPage(
+          content: [
+            StoreParcelModel.fromJson({
+              'bidId': 'p1',
+              'trackingNumber': 'DON-STORE1',
+              'content': 'Vêtements',
+              'senderShortName': 'Awa S.',
+              'status': 'ACCEPTED',
+              'recipientPhone': '+2250701020304',
+            }),
+          ],
+          page: 0,
+          last: true,
+          totalElements: 1,
+        ),
+      );
+      getIt
+        ..registerFactory<MembershipsCubit>(
+          () => MembershipsCubit(storeRepo, analytics),
+        )
+        ..registerFactoryParam<StoreParcelsBloc, StoreParcelsArgs, void>(
+          (args, _) => StoreParcelsBloc(
+            storeRepo,
+            analytics,
+            args.storeId,
+            initialTab: args.initialTab,
+          ),
+        );
+    });
+
+    tearDown(() {
+      getIt
+        ..unregister<MembershipsCubit>()
+        ..unregister<StoreParcelsBloc>();
+    });
+
+    testWidgets(
+      'scan_hub_for_storekeeper_does_not_call_getMyAnnouncements : magasinier '
+      'non voyageur, Valider sur ses colis « À recevoir »',
+      (tester) async {
+        when(() => storeRepo.myMemberships()).thenAnswer((_) async => [keeper]);
+        await pump(tester, roles: ['SENDER']);
+        await settle(tester);
+
+        expect(find.byKey(const Key('fake-camera')), findsOneWidget);
+        expect(find.byKey(const Key('store-receive-panel')), findsOneWidget);
+        expect(find.text('DON-STORE1'), findsOneWidget);
+        expect(find.textContaining('+225'), findsNothing);
+        verifyNever(() => annRepo.getMyAnnouncements());
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('magasin imposé par l’URL (« Scanner un colis »)', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        roles: ['SENDER', 'TRAVELER'],
+        location: '/?mode=valider&store=s1',
+      );
+      await settle(tester);
+      expect(find.byKey(const Key('store-receive-panel')), findsOneWidget);
+      verifyNever(() => annRepo.getMyAnnouncements());
+      verifyNever(() => storeRepo.myMemberships());
+    });
+
+    testWidgets('sans équipe : onglet identique (Suivre seul, pas de caméra)', (
+      tester,
+    ) async {
+      when(() => storeRepo.myMemberships()).thenAnswer((_) async => []);
+      await pump(tester, roles: ['SENDER']);
+      await settle(tester);
+      expect(find.byKey(const Key('fake-camera')), findsNothing);
+      expect(find.byKey(const Key('suivi-number-field')), findsOneWidget);
+      expect(find.byKey(const Key('store-receive-panel')), findsNothing);
+    });
+
+    testWidgets('unavailable_404_hides_everything : back ancien, identique', (
+      tester,
+    ) async {
+      when(
+        () => storeRepo.myMemberships(),
+      ).thenThrow(const StoresUnavailableException(status: 404));
+      await pump(tester, roles: ['SENDER']);
+      await settle(tester);
+      expect(find.byKey(const Key('fake-camera')), findsNothing);
+      expect(find.byKey(const Key('suivi-number-field')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('voyageur ordinaire : aucune appartenance lue, ses trajets', (
+      tester,
+    ) async {
+      stubDefaultTrips();
+      await pump(tester);
+      await settle(tester);
+      verifyNever(() => storeRepo.myMemberships());
+      verify(() => annRepo.getMyAnnouncements()).called(greaterThan(0));
+      expect(find.byKey(const Key('store-receive-panel')), findsNothing);
+    });
   });
 }
 

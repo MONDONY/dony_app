@@ -41873,6 +41873,210 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Le téléphone d\'un magasin apparaît dans la fiche de votre colis, une fois votre envoi confirmé.'**
   String get profilePublicStoresPhoneNote;
+
+  /// Titre d'une ligne du bloc d'Activités d'un magasinier (maquette 11), nom de la société.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je travaille pour {company}'**
+  String workBlockTitle(String company);
+
+  /// Titre de la ligne quand la société n'a pas de nom lisible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je travaille pour une société'**
+  String get workBlockTitleFallback;
+
+  /// Tuile du bloc « Je travaille pour » : ouvre « Colis du magasin », onglet À recevoir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis à recevoir'**
+  String get workTileToReceiveTitle;
+
+  /// Sous-titre de la tuile « Colis à recevoir ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Attendus au magasin'**
+  String get workTileToReceiveSubtitle;
+
+  /// Tuile du bloc « Je travaille pour » : ouvre « Colis du magasin », onglet À livrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis à livrer'**
+  String get workTileToDeliverTitle;
+
+  /// Sous-titre de la tuile « Colis à livrer ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Le destinataire vient'**
+  String get workTileToDeliverSubtitle;
+
+  /// Tuile du bloc « Je travaille pour » : ouvre l'onglet Suivi sur ce magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scanner un colis'**
+  String get workTileScanTitle;
+
+  /// Sous-titre de la tuile « Scanner un colis ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Recevoir ou remettre'**
+  String get workTileScanSubtitle;
+
+  /// Lecteur d'écran : titre de la tuile et nombre de colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'{title} : {count}'**
+  String workTileCountSemantics(String title, int count);
+
+  /// Titre de l'écran « Colis du magasin » (maquette 31).
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis du magasin'**
+  String get storeParcelsTitle;
+
+  /// Sous-titre de « Colis du magasin » : magasin et société.
+  ///
+  /// In fr, this message translates to:
+  /// **'{store} · {company}'**
+  String storeParcelsSubtitle(String store, String company);
+
+  /// Onglet de « Colis du magasin » : colis attendus.
+  ///
+  /// In fr, this message translates to:
+  /// **'À recevoir'**
+  String get storeParcelsTabToReceive;
+
+  /// Onglet de « Colis du magasin » : colis arrivés, à remettre au destinataire.
+  ///
+  /// In fr, this message translates to:
+  /// **'À livrer'**
+  String get storeParcelsTabToDeliver;
+
+  /// Champ de recherche de « Colis du magasin » (le back cherche le numéro et le prénom).
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro ou prénom'**
+  String get storeParcelsSearchHint;
+
+  /// Bouton du bas de « Colis du magasin » : ouvre l'onglet Suivi sur ce magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scanner un colis'**
+  String get storeParcelsScan;
+
+  /// État vide de l'onglet À recevoir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun colis attendu'**
+  String get storeParcelsEmptyToReceiveTitle;
+
+  /// Texte de l'état vide de l'onglet À recevoir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les colis des trajets de votre société apparaîtront ici.'**
+  String get storeParcelsEmptyToReceiveBody;
+
+  /// État vide de l'onglet À livrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun colis à livrer'**
+  String get storeParcelsEmptyToDeliverTitle;
+
+  /// Texte de l'état vide de l'onglet À livrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les colis arrivés au magasin apparaîtront ici.'**
+  String get storeParcelsEmptyToDeliverBody;
+
+  /// Recherche sans résultat dans « Colis du magasin ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun colis trouvé'**
+  String get storeParcelsNoMatchTitle;
+
+  /// Texte sous « Aucun colis trouvé ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez le numéro ou le prénom.'**
+  String get storeParcelsNoMatchBody;
+
+  /// Bouton qui charge la page suivante de « Colis du magasin ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir plus'**
+  String get storeParcelsMore;
+
+  /// Message quand la page suivante de « Colis du magasin » échoue.
+  ///
+  /// In fr, this message translates to:
+  /// **'La suite n\'a pas pu se charger. Réessayez.'**
+  String get storeParcelsMoreFailed;
+
+  /// Erreur 403 wrong-store sur la liste d'un magasin (pas de nom de magasin attendu).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne travaillez plus pour ce magasin. Demandez à votre société.'**
+  String get storeParcelsWrongStore;
+
+  /// Pastille d'un colis accepté, attendu au magasin de départ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attendu'**
+  String get storeParcelStatusExpected;
+
+  /// Pastille d'un colis remis ou en route vers le magasin d'arrivée.
+  ///
+  /// In fr, this message translates to:
+  /// **'En route'**
+  String get storeParcelStatusOnTheWay;
+
+  /// Pastille d'un colis arrivé au magasin d'arrivée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au magasin'**
+  String get storeParcelStatusArrived;
+
+  /// Poids d'un colis dans « Colis du magasin ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{weight} kg'**
+  String storeParcelWeight(String weight);
+
+  /// Expéditeur d'un colis, prénom et initiale.
+  ///
+  /// In fr, this message translates to:
+  /// **'de {name}'**
+  String storeParcelFrom(String name);
+
+  /// Destinataire d'un colis côté arrivée, prénom et initiale.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour {name}'**
+  String storeParcelFor(String name);
+
+  /// Date de départ et trajet d'un colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Départ {date}, {route}'**
+  String storeParcelDeparture(String date, String route);
+
+  /// Date de départ d'un colis sans trajet lisible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Départ {date}'**
+  String storeParcelDepartureNoRoute(String date);
+
+  /// Titre de la feuille Valider de l'onglet Suivi d'un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis à recevoir'**
+  String get storeReceivePanelTitle;
+
+  /// État vide de la feuille Valider d'un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scannez le QR du colis quand il arrive.'**
+  String get storeReceivePanelEmptyBody;
 }
 
 class _AppLocalizationsDelegate

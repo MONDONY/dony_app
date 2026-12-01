@@ -106,6 +106,15 @@ class CompanyStoresRepository {
   Future<T> _call<T>(
     Future<T> Function() call, {
     bool storeNotFoundIsAbsent = false,
+  }) => guardFeature(call, storeNotFoundIsAbsent: storeNotFoundIsAbsent);
+
+  /// Traduit un 404 « fonction absente » en [StoresUnavailableException],
+  /// même règle pour tous les dépôts des magasins (`store_work` compris) :
+  /// route inconnue (code absent ou `not-found`) toujours, `store-not-found`
+  /// seulement si [storeNotFoundIsAbsent].
+  static Future<T> guardFeature<T>(
+    Future<T> Function() call, {
+    bool storeNotFoundIsAbsent = false,
   }) async {
     try {
       return await call();

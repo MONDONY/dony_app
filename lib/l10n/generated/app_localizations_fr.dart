@@ -26272,4 +26272,127 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get profilePublicStoresPhoneNote =>
       'Le téléphone d\'un magasin apparaît dans la fiche de votre colis, une fois votre envoi confirmé.';
+
+  @override
+  String workBlockTitle(String company) {
+    return 'Je travaille pour $company';
+  }
+
+  @override
+  String get workBlockTitleFallback => 'Je travaille pour une société';
+
+  @override
+  String get workTileToReceiveTitle => 'Colis à recevoir';
+
+  @override
+  String get workTileToReceiveSubtitle => 'Attendus au magasin';
+
+  @override
+  String get workTileToDeliverTitle => 'Colis à livrer';
+
+  @override
+  String get workTileToDeliverSubtitle => 'Le destinataire vient';
+
+  @override
+  String get workTileScanTitle => 'Scanner un colis';
+
+  @override
+  String get workTileScanSubtitle => 'Recevoir ou remettre';
+
+  @override
+  String workTileCountSemantics(String title, int count) {
+    return '$title : $count';
+  }
+
+  @override
+  String get storeParcelsTitle => 'Colis du magasin';
+
+  @override
+  String storeParcelsSubtitle(String store, String company) {
+    return '$store · $company';
+  }
+
+  @override
+  String get storeParcelsTabToReceive => 'À recevoir';
+
+  @override
+  String get storeParcelsTabToDeliver => 'À livrer';
+
+  @override
+  String get storeParcelsSearchHint => 'Numéro ou prénom';
+
+  @override
+  String get storeParcelsScan => 'Scanner un colis';
+
+  @override
+  String get storeParcelsEmptyToReceiveTitle => 'Aucun colis attendu';
+
+  @override
+  String get storeParcelsEmptyToReceiveBody =>
+      'Les colis des trajets de votre société apparaîtront ici.';
+
+  @override
+  String get storeParcelsEmptyToDeliverTitle => 'Aucun colis à livrer';
+
+  @override
+  String get storeParcelsEmptyToDeliverBody =>
+      'Les colis arrivés au magasin apparaîtront ici.';
+
+  @override
+  String get storeParcelsNoMatchTitle => 'Aucun colis trouvé';
+
+  @override
+  String get storeParcelsNoMatchBody => 'Vérifiez le numéro ou le prénom.';
+
+  @override
+  String get storeParcelsMore => 'Voir plus';
+
+  @override
+  String get storeParcelsMoreFailed =>
+      'La suite n\'a pas pu se charger. Réessayez.';
+
+  @override
+  String get storeParcelsWrongStore =>
+      'Vous ne travaillez plus pour ce magasin. Demandez à votre société.';
+
+  @override
+  String get storeParcelStatusExpected => 'Attendu';
+
+  @override
+  String get storeParcelStatusOnTheWay => 'En route';
+
+  @override
+  String get storeParcelStatusArrived => 'Au magasin';
+
+  @override
+  String storeParcelWeight(String weight) {
+    return '$weight kg';
+  }
+
+  @override
+  String storeParcelFrom(String name) {
+    return 'de $name';
+  }
+
+  @override
+  String storeParcelFor(String name) {
+    return 'Pour $name';
+  }
+
+  @override
+  String storeParcelDeparture(String date, String route) {
+    return 'Départ $date, $route';
+  }
+
+  @override
+  String storeParcelDepartureNoRoute(String date) {
+    return 'Départ $date';
+  }
+
+  @override
+  String get storeReceivePanelTitle => 'Colis à recevoir';
+
+  @override
+  String get storeReceivePanelEmptyBody =>
+      'Scannez le QR du colis quand il arrive.';
 }
