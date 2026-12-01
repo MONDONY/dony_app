@@ -25400,7 +25400,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errorStoreInUseMessage =>
-      'Ce magasin sert encore à un trajet ou à un magasinier. Changez-le d\'abord.';
+      'Ce magasin est le départ ou l\'arrivée d\'un trajet en cours. Archivez-le une fois ce trajet terminé.';
 
   @override
   String get errorStoreHoursInvalidTitle => 'Horaires incorrects';
@@ -25499,7 +25499,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errorRecipientNotNotifiableMessage =>
-      'Nous ne pouvons pas prévenir ce destinataire. Vérifiez son numéro.';
+      'Ce destinataire ne peut pas être prévenu par WhatsApp depuis le magasin.';
 
   @override
   String get errorStoreSelectionConflictTitle => 'Magasin à revoir';
@@ -25520,7 +25520,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errorArrivalStoreLockedMessage =>
-      'Des colis sont déjà en route : le magasin d\'arrivée ne peut plus changer.';
+      'Un colis est déjà arrivé à ce magasin, vous ne pouvez plus le changer.';
 
   @override
   String get errorStoresCompanyOnlyTitle => 'Réservé aux sociétés';

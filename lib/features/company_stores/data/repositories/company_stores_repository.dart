@@ -10,82 +10,99 @@ import 'package:dony/features/company_stores/data/stores_unavailable_exception.d
 
 /// Magasins, équipe et liens d'invitation d'une société.
 ///
-/// Le back répond 404 `store-not-found` à TOUTE route des magasins quand la
-/// fonction est éteinte, mais aussi à une route qui vise un magasin précis
-/// inconnu ou archivé. Seules les routes sans magasin précis (liste, création
-/// d'un magasin, liens actifs, lien voyageur) lisent donc ce 404 comme « fonction
-/// absente » ([StoresUnavailableException]). Sur les autres, il reste une
-/// erreur ordinaire, que les écrans affichent par le catalogue d'erreurs.
+/// Fonction absente ([StoresUnavailableException]) : un back sans la fonction
+/// répond 404 sans code ou `not-found` (route inconnue) sur toute route. Un
+/// back avec la fonction éteinte répond 404 `store-not-found` ; ce code vaut
+/// aussi pour un magasin précis inconnu ou archivé, donc il ne signifie
+/// « absente » que sur les routes sans magasin précis (liste, création d'un
+/// magasin, liens actifs, lien voyageur). Ailleurs il reste une erreur
+/// ordinaire, affichée par le catalogue d'erreurs.
 class CompanyStoresRepository {
   CompanyStoresRepository(this._datasource);
 
   final CompanyStoresDatasource _datasource;
 
-  Future<List<StoreModel>> listStores() => _probe(_datasource.listStores);
+  Future<List<StoreModel>> listStores() =>
+      _call(_datasource.listStores, storeNotFoundIsAbsent: true);
 
-  Future<StoreModel> createStore(StoreRequest request) =>
-      _probe(() => _datasource.createStore(request));
+  Future<StoreModel> createStore(StoreRequest request) => _call(
+    () => _datasource.createStore(request),
+    storeNotFoundIsAbsent: true,
+  );
 
   Future<StoreModel> updateStore(String id, StoreRequest request) =>
-      _datasource.updateStore(id, request);
+      _call(() => _datasource.updateStore(id, request));
 
-  Future<void> archiveStore(String id) => _datasource.archiveStore(id);
+  Future<void> archiveStore(String id) =>
+      _call(() => _datasource.archiveStore(id));
 
-  Future<List<TeamMemberModel>> listMembers() => _datasource.listMembers();
+  Future<List<TeamMemberModel>> listMembers() => _call(_datasource.listMembers);
 
   Future<TeamMemberModel> inviteMember({
     required String username,
     required String role,
     String? storeId,
-  }) => _datasource.inviteMember(
-    username: username,
-    role: role,
-    storeId: storeId,
+  }) => _call(
+    () => _datasource.inviteMember(
+      username: username,
+      role: role,
+      storeId: storeId,
+    ),
   );
 
   Future<TeamMemberModel> changeMemberStore(String linkId, String storeId) =>
-      _datasource.changeMemberStore(linkId, storeId);
+      _call(() => _datasource.changeMemberStore(linkId, storeId));
 
   Future<void> confirmMember(String linkId) =>
-      _datasource.confirmMember(linkId);
+      _call(() => _datasource.confirmMember(linkId));
 
-  Future<void> rejectMember(String linkId) => _datasource.rejectMember(linkId);
+  Future<void> rejectMember(String linkId) =>
+      _call(() => _datasource.rejectMember(linkId));
 
-  Future<void> removeMember(String linkId) => _datasource.removeMember(linkId);
+  Future<void> removeMember(String linkId) =>
+      _call(() => _datasource.removeMember(linkId));
 
   Future<MemberActivityPage> memberActivity(String linkId, int page) =>
-      _datasource.memberActivity(linkId, page);
+      _call(() => _datasource.memberActivity(linkId, page));
 
   Future<InviteLinkModel> createInviteLink({
     required String role,
     String? storeId,
-  }) {
-    Future<InviteLinkModel> call() =>
-        _datasource.createInviteLink(role: role, storeId: storeId);
-    return storeId == null ? _probe(call) : call();
-  }
+  }) => _call(
+    () => _datasource.createInviteLink(role: role, storeId: storeId),
+    storeNotFoundIsAbsent: storeId == null,
+  );
 
   Future<List<ActiveInviteLinkModel>> listInviteLinks() =>
-      _probe(_datasource.listInviteLinks);
+      _call(_datasource.listInviteLinks, storeNotFoundIsAbsent: true);
 
   Future<void> revokeInviteLink(String linkId) =>
-      _datasource.revokeInviteLink(linkId);
+      _call(() => _datasource.revokeInviteLink(linkId));
 
   Future<InvitePreviewModel> previewInvite(String token) =>
-      _datasource.previewInvite(token);
+      _call(() => _datasource.previewInvite(token));
 
-  Future<void> acceptInvite(String token) => _datasource.acceptInvite(token);
+  Future<void> acceptInvite(String token) =>
+      _call(() => _datasource.acceptInvite(token));
 
-  Future<List<MembershipModel>> myMemberships() => _datasource.myMemberships();
+  Future<List<MembershipModel>> myMemberships() =>
+      _call(_datasource.myMemberships);
 
-  Future<T> _probe<T>(Future<T> Function() call) async {
+  Future<T> _call<T>(
+    Future<T> Function() call, {
+    bool storeNotFoundIsAbsent = false,
+  }) async {
     try {
       return await call();
     } on DioException catch (e) {
-      final status = e.response?.statusCode;
-      if (status == 404 &&
-          _problemCode(e.response?.data) == 'store-not-found') {
-        throw StoresUnavailableException(status: status);
+      if (e.response?.statusCode == 404) {
+        final code = _problemCode(e.response?.data);
+        // Route inconnue du back (code absent ou `not-found`) : fonction absente.
+        final routeAbsent = code == null || code == 'not-found';
+        if (routeAbsent ||
+            (storeNotFoundIsAbsent && code == 'store-not-found')) {
+          throw const StoresUnavailableException(status: 404);
+        }
       }
       rethrow;
     }

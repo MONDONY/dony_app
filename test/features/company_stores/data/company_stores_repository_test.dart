@@ -220,4 +220,54 @@ void main() {
     expect(api.last.path, '/company/invite-links/by-token/tok/accept');
     expect((await repo.myMemberships()).single.isStorekeeper, isTrue);
   });
+
+  test('repository_maps_route_absent_404', () async {
+    // Back sans la fonction : 404 sans code, ou `type …/not-found`.
+    for (final body in <Object?>[
+      null,
+      {'type': 'https://api.yadony.com/problems/not-found', 'status': 404},
+      {'code': 'not-found'},
+    ]) {
+      api.on('GET', '/company/stores', body, status: 404);
+      api.on('GET', '/company/members', body, status: 404);
+      api.on('GET', '/me/memberships', body, status: 404);
+      api.on('POST', '/company/stores/s1/archive', body, status: 404);
+      await expectLater(
+        repo.listStores(),
+        throwsA(isA<StoresUnavailableException>()),
+      );
+      await expectLater(
+        repo.listMembers(),
+        throwsA(isA<StoresUnavailableException>()),
+      );
+      await expectLater(
+        repo.myMemberships(),
+        throwsA(isA<StoresUnavailableException>()),
+      );
+      await expectLater(
+        repo.archiveStore('s1'),
+        throwsA(isA<StoresUnavailableException>()),
+      );
+    }
+  });
+
+  test('store_not_found_on_a_precise_store_route_stays_an_error', () async {
+    api.on('POST', '/company/stores/s1/archive', _problem404, status: 404);
+    api.on('PUT', '/company/members/l1/store', _problem404, status: 404);
+    await expectLater(repo.archiveStore('s1'), throwsA(isA<DioException>()));
+    await expectLater(
+      repo.changeMemberStore('l1', 's9'),
+      throwsA(isA<DioException>()),
+    );
+  });
+
+  test('members_404_with_business_code_stays_an_error', () async {
+    api.on('GET', '/company/members/l1/activity', {
+      'code': 'company-member-not-found',
+    }, status: 404);
+    await expectLater(
+      repo.memberActivity('l1', 0),
+      throwsA(isA<DioException>()),
+    );
+  });
 }

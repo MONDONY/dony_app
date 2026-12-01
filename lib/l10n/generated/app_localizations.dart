@@ -40473,7 +40473,7 @@ abstract class AppLocalizations {
   /// Message de l'erreur store-in-use (error_catalog.dart).
   ///
   /// In fr, this message translates to:
-  /// **'Ce magasin sert encore à un trajet ou à un magasinier. Changez-le d\'abord.'**
+  /// **'Ce magasin est le départ ou l\'arrivée d\'un trajet en cours. Archivez-le une fois ce trajet terminé.'**
   String get errorStoreInUseMessage;
 
   /// Titre de l'erreur store-hours-invalid (error_catalog.dart).
@@ -40641,7 +40641,7 @@ abstract class AppLocalizations {
   /// Message de l'erreur recipient-not-notifiable (error_catalog.dart).
   ///
   /// In fr, this message translates to:
-  /// **'Nous ne pouvons pas prévenir ce destinataire. Vérifiez son numéro.'**
+  /// **'Ce destinataire ne peut pas être prévenu par WhatsApp depuis le magasin.'**
   String get errorRecipientNotNotifiableMessage;
 
   /// Titre de l'erreur store-selection-conflict (error_catalog.dart).
@@ -40677,7 +40677,7 @@ abstract class AppLocalizations {
   /// Message de l'erreur arrival-store-locked (error_catalog.dart).
   ///
   /// In fr, this message translates to:
-  /// **'Des colis sont déjà en route : le magasin d\'arrivée ne peut plus changer.'**
+  /// **'Un colis est déjà arrivé à ce magasin, vous ne pouvez plus le changer.'**
   String get errorArrivalStoreLockedMessage;
 
   /// Titre de l'erreur stores-company-only (error_catalog.dart).

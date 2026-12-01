@@ -56,6 +56,23 @@ void main() {
   });
 
   group('ErrorReportingService', () {
+    test('normalizeEndpoint masque le jeton d\'invitation, chiffre ou non', () {
+      for (final token in ['abcdefghijklmnop', 'Zk-9_aAbBcCdDeEfFgG', 'x']) {
+        expect(
+          ErrorReportingService.normalizeEndpoint(
+            '/company/invite-links/by-token/$token/accept',
+          ),
+          '/company/invite-links/by-token/:token/accept',
+        );
+        expect(
+          ErrorReportingService.normalizeEndpoint(
+            '/company/invite-links/by-token/$token',
+          ),
+          '/company/invite-links/by-token/:token',
+        );
+      }
+    });
+
     test('normalizeEndpoint masque jetons et numéros', () {
       expect(
         ErrorReportingService.normalizeEndpoint(

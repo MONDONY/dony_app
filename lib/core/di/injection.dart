@@ -1063,13 +1063,15 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
     ),
   );
 
-  // GP Pro (badge accordé par l'admin après une demande)
+  // Magasins, équipe et liens d'invitation d'une société
   getIt.registerLazySingleton<CompanyStoresDatasource>(
     () => CompanyStoresDatasource(getIt<ApiClient>()),
   );
   getIt.registerLazySingleton<CompanyStoresRepository>(
     () => CompanyStoresRepository(getIt<CompanyStoresDatasource>()),
   );
+
+  // GP Pro (badge accordé par l'admin après une demande)
   getIt.registerLazySingleton<GpProRemoteDatasource>(
     () => GpProRemoteDatasource(getIt<ApiClient>()),
   );

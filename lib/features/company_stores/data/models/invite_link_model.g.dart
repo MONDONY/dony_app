@@ -15,13 +15,6 @@ InviteLinkModel _$InviteLinkModelFromJson(Map<String, dynamic> json) =>
           : DateTime.parse(json['expiresAt'] as String),
     );
 
-Map<String, dynamic> _$InviteLinkModelToJson(InviteLinkModel instance) =>
-    <String, dynamic>{
-      'url': instance.url,
-      'linkId': instance.linkId,
-      'expiresAt': instance.expiresAt?.toIso8601String(),
-    };
-
 ActiveInviteLinkModel _$ActiveInviteLinkModelFromJson(
   Map<String, dynamic> json,
 ) => ActiveInviteLinkModel(

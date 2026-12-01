@@ -4,7 +4,7 @@ part 'invite_link_model.g.dart';
 
 /// Lien d'invitation tout juste créé (`InviteLinkResponse`). L'URL porte le
 /// jeton, rendu une seule fois : elle ne doit jamais finir dans un journal.
-@JsonSerializable()
+@JsonSerializable(createToJson: false)
 class InviteLinkModel {
   const InviteLinkModel({
     required this.url,
@@ -18,8 +18,6 @@ class InviteLinkModel {
   final String url;
   final String linkId;
   final DateTime? expiresAt;
-
-  Map<String, dynamic> toJson() => _$InviteLinkModelToJson(this);
 
   @override
   String toString() =>

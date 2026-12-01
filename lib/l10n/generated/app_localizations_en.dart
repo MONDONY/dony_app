@@ -25217,7 +25217,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorStoreInUseMessage =>
-      'This store is still used by a trip or a storekeeper. Change it first.';
+      'This store is the departure or arrival of an ongoing trip. Archive it once that trip is over.';
 
   @override
   String get errorStoreHoursInvalidTitle => 'Invalid opening hours';
@@ -25312,7 +25312,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorRecipientNotNotifiableMessage =>
-      'We cannot notify this recipient. Check their number.';
+      'This recipient cannot be notified by WhatsApp from the store.';
 
   @override
   String get errorStoreSelectionConflictTitle => 'Store to review';
@@ -25333,7 +25333,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorArrivalStoreLockedMessage =>
-      'Parcels are already on the way: the arrival store can no longer change.';
+      'A parcel has already arrived at this store, so you can no longer change it.';
 
   @override
   String get errorStoresCompanyOnlyTitle => 'For companies only';

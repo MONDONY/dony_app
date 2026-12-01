@@ -32,6 +32,36 @@ const _storeCodes = [
 ];
 
 void main() {
+  test('textes corrigés : destinataire, magasin utilisé, verrou d\'arrivée', () {
+    NetworkException e(String c) => NetworkException('x', code: c);
+    final fr = lookupAppLocalizations(AppL10n.fr);
+    final en = lookupAppLocalizations(AppL10n.en);
+    expect(
+      ErrorCatalog.lookup(e('recipient-not-notifiable'), l10n: fr).message,
+      'Ce destinataire ne peut pas être prévenu par WhatsApp depuis le magasin.',
+    );
+    expect(
+      ErrorCatalog.lookup(e('store-in-use'), l10n: fr).message,
+      contains('Archivez-le une fois ce trajet terminé'),
+    );
+    expect(
+      ErrorCatalog.lookup(e('arrival-store-locked'), l10n: fr).message,
+      'Un colis est déjà arrivé à ce magasin, vous ne pouvez plus le changer.',
+    );
+    expect(
+      ErrorCatalog.lookup(e('arrival-store-locked'), l10n: en).message,
+      contains('already arrived'),
+    );
+    expect(
+      ErrorCatalog.lookup(e('recipient-not-notifiable'), l10n: en).message,
+      contains('WhatsApp'),
+    );
+    expect(
+      ErrorCatalog.lookup(e('store-in-use'), l10n: en).message,
+      contains('ongoing trip'),
+    );
+  });
+
   final fr = lookupAppLocalizations(AppL10n.fr);
   final en = lookupAppLocalizations(AppL10n.en);
 
