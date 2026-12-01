@@ -8991,6 +8991,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'storePlaceRoute': (l) => l.storePlaceRoute,
   'storePlaceCall': (l) => l.storePlaceCall,
   'profilePublicStoresSectionLabel': (l) => l.profilePublicStoresSectionLabel,
+  'storePlacesPrivateNote': (l) => l.storePlacesPrivateNote,
+  'profilePublicStoresPhoneNote': (l) => l.profilePublicStoresPhoneNote,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui

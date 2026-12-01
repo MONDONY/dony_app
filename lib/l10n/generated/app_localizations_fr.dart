@@ -26210,4 +26210,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get profilePublicStoresSectionLabel => 'MAGASINS';
+
+  @override
+  String get storePlacesPrivateNote =>
+      'Les horaires et le téléphone du magasin ne s\'affichent que pour vous, car vous avez un colis chez cette société.';
+
+  @override
+  String get profilePublicStoresPhoneNote =>
+      'Le téléphone d\'un magasin apparaît dans la fiche de votre colis, une fois votre envoi confirmé.';
 }

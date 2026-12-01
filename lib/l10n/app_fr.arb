@@ -24498,5 +24498,9 @@
   "storePlaceCall": "Appeler",
   "@storePlaceCall": {"description": "Bouton d'une carte de magasin sur la fiche colis de l'expéditeur : ouvre le composeur. Affiché seulement si le serveur a donné le téléphone du magasin."},
   "profilePublicStoresSectionLabel": "MAGASINS",
-  "@profilePublicStoresSectionLabel": {"description": "Titre de section du profil public d'une société : ses magasins, avec horaires et ouvert ou fermé. Même style que « À PROPOS »."}
+  "@profilePublicStoresSectionLabel": {"description": "Titre de section du profil public d'une société : ses magasins, avec horaires et ouvert ou fermé. Même style que « À PROPOS »."},
+  "storePlacesPrivateNote": "Les horaires et le téléphone du magasin ne s'affichent que pour vous, car vous avez un colis chez cette société.",
+  "@storePlacesPrivateNote": {"description": "Note en bas de la feuille Lieux d'un colis (maquette 8) : explique pourquoi les horaires et le téléphone sont montrés."},
+  "profilePublicStoresPhoneNote": "Le téléphone d'un magasin apparaît dans la fiche de votre colis, une fois votre envoi confirmé.",
+  "@profilePublicStoresPhoneNote": {"description": "Encart gris sous les magasins du profil public d'une société (maquette 9) : dit où trouver le téléphone."}
 }

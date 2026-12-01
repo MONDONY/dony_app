@@ -208,7 +208,32 @@ class _LieuxContent extends StatelessWidget {
     children: [
       _StatusLine(bid: bid),
       _RoundedMiniMap(child: ParcelLocationsCard(bid: bid)),
+      if (ParcelLocationsCard.hasStore(bid)) const _StorePlacesNote(),
     ],
+  );
+}
+
+/// Note sous les magasins (maquette 8) : pourquoi les horaires et le
+/// téléphone du magasin sont montrés à l'expéditeur.
+class _StorePlacesNote extends StatelessWidget {
+  const _StorePlacesNote();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      DonySpacing.xs,
+      DonySpacing.base,
+      DonySpacing.xs,
+      0,
+    ),
+    child: Text(
+      context.l10n.storePlacesPrivateNote,
+      key: const Key('store-places-note'),
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+        height: 1.5,
+      ),
+    ),
   );
 }
 
@@ -222,7 +247,12 @@ class _SuiviContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final showTracking = TravelerTrackingCard.shouldShow(bid);
-    final showLocations = ParcelLocationsCard.shouldShow(bid);
+    // Un magasin et la carte de suivi : les lieux sont dans la tuile Lieux, on
+    // ne les répète pas ici. Sans carte de suivi, ils restent pour ne pas
+    // laisser la feuille vide.
+    final showLocations =
+        ParcelLocationsCard.shouldShow(bid) &&
+        !(showTracking && ParcelLocationsCard.hasStore(bid));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

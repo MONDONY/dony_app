@@ -1021,6 +1021,26 @@ class _StoresSection extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: DonySpacing.md),
           ),
         ],
+        const SizedBox(height: DonySpacing.xs),
+        // Encart gris de la maquette 9 : où trouver le téléphone d'un magasin.
+        Container(
+          key: const Key('profile-stores-phone-note'),
+          padding: const EdgeInsets.symmetric(
+            horizontal: DonySpacing.md,
+            vertical: DonySpacing.sm + DonySpacing.xxs,
+          ),
+          decoration: BoxDecoration(
+            color: cs.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(DonyRadius.sm),
+          ),
+          child: Text(
+            context.l10n.profilePublicStoresPhoneNote,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: cs.onSurfaceVariant,
+              height: 1.45,
+            ),
+          ),
+        ),
       ],
     );
   }

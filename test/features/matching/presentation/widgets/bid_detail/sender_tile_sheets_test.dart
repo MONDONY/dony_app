@@ -27,8 +27,10 @@ import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/address_location_row.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/bid_details_content.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/colis_destinataire_card.dart';
+import 'package:dony/features/matching/presentation/widgets/bid_detail/parcel_locations_card.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_tile_sheets.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_tiles.dart';
+import 'package:dony/features/matching/presentation/widgets/bid_detail/traveler_tracking_card.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
@@ -621,7 +623,67 @@ void main() {
 
       expect(find.byType(StorePlaceCard), findsNothing);
       expect(find.text('Appeler'), findsNothing);
+      expect(
+        find.textContaining('ne s\'affichent que pour vous'),
+        findsNothing,
+      );
       expect(find.byKey(const Key('parcel-location-handover')), findsOneWidget);
+    });
+  });
+
+  group('suivi et magasins', () {
+    const store = StoreModel(
+      id: 's-dep',
+      name: 'Épicerie Awa',
+      addressLabel: '12 rue de la Paix, 75002 Paris',
+      lat: 48.8686,
+      lng: 2.3312,
+    );
+
+    testWidgets(
+      'suivi_does_not_repeat_store_places_when_the_tracking_card_shows',
+      (tester) async {
+        await openTile(
+          tester,
+          _bid(travelerTracking: _tracking(), departureStore: store),
+          SenderTile.suivi,
+          size: const Size(360, 1400),
+        );
+
+        expect(find.byType(TravelerTrackingCard), findsOneWidget);
+        // Les lieux sont dans la tuile Lieux : pas deux fois la même carte.
+        expect(find.byType(ParcelLocationsCard), findsNothing);
+        expect(find.byType(StorePlaceCard), findsNothing);
+      },
+    );
+
+    testWidgets('suivi sans carte de suivi : les lieux restent', (
+      tester,
+    ) async {
+      await openTile(
+        tester,
+        _bid(departureStore: store),
+        SenderTile.suivi,
+        size: const Size(360, 1400),
+      );
+
+      expect(find.byType(TravelerTrackingCard), findsNothing);
+      expect(find.byType(StorePlaceCard), findsOneWidget);
+    });
+
+    testWidgets('colis sans magasin : feuille Suivi strictement inchangée', (
+      tester,
+    ) async {
+      await openTile(
+        tester,
+        _bid(travelerTracking: _tracking()),
+        SenderTile.suivi,
+        size: const Size(360, 1400),
+      );
+
+      expect(find.byType(TravelerTrackingCard), findsOneWidget);
+      expect(find.byType(ParcelLocationsCard), findsOneWidget);
+      expect(find.byType(StorePlaceCard), findsNothing);
     });
   });
 

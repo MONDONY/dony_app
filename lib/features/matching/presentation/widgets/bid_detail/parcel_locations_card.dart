@@ -56,8 +56,21 @@ class ParcelLocationsCard extends StatelessWidget {
       _kVisibleStatuses.contains(bid.status) &&
       (bid.handoverAddress != null ||
           bid.deliveryAddress != null ||
-          bid.departureStore != null ||
-          bid.arrivalStore != null);
+          hasStore(bid));
+
+  /// Le trajet a un magasin de départ ou d'arrivée à montrer.
+  static bool hasStore(BidModel bid) =>
+      bid.departureStore != null || bid.arrivalStore != null;
+
+  /// Le ou les noms des magasins du trajet (« Épicerie Awa · Boutique
+  /// Bamako »), `null` sans magasin : sous-titre de la tuile Lieux.
+  static String? storeNames(BidModel bid) {
+    final names = [
+      for (final store in [bid.departureStore, bid.arrivalStore])
+        if (store != null && store.name.trim().isNotEmpty) store.name.trim(),
+    ];
+    return names.isEmpty ? null : names.join(' · ');
+  }
 
   /// Le point d'un magasin pour la mini-carte, quand le serveur n'a donné
   /// aucune adresse libre de ce côté. Sans coordonnées lisibles (0, 0), rien.

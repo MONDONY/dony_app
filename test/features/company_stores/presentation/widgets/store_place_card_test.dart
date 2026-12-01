@@ -11,6 +11,7 @@ import 'package:dony/features/company_stores/data/models/store_model.dart';
 import 'package:dony/features/company_stores/presentation/widgets/store_place_card.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -164,7 +165,6 @@ void main() {
     expect(find.byKey(const Key('store-place-route')), findsOneWidget);
     expect(find.byKey(const Key('store-place-call')), findsNothing);
     expect(find.text('Appeler'), findsNothing);
-    // Le numéro n'est jamais écrit sur la carte.
     expect(find.textContaining('+33'), findsNothing);
   });
 
@@ -177,7 +177,66 @@ void main() {
     expect(find.byKey(const Key('store-place-call')), findsOneWidget);
     expect(find.text('Itinéraire'), findsOneWidget);
     expect(find.text('Appeler'), findsOneWidget);
+    // Côté expéditeur, le numéro du magasin est écrit (maquette 8), groupé.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('store-place-phone')),
+        matching: find.text('+33 1 42 00 00 00'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Appeler vient avant Itinéraire, comme la maquette 8', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_host(_store(phone: '+33142000000')));
+
+    expect(
+      tester.getTopLeft(find.byKey(const Key('store-place-call'))).dx,
+      lessThan(
+        tester.getTopLeft(find.byKey(const Key('store-place-route'))).dx,
+      ),
+    );
+    // Le numéro est écrit au-dessus des boutons.
+    expect(
+      tester.getTopLeft(find.byKey(const Key('store-place-phone'))).dy,
+      lessThan(tester.getTopLeft(find.byKey(const Key('store-place-call'))).dy),
+    );
+  });
+
+  testWidgets('showCall faux (profil public) : ni numéro ni bouton', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StorePlaceCard(
+            store: _store(phone: '+33142000000'),
+            showCall: false,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('store-place-phone')), findsNothing);
+    expect(find.byKey(const Key('store-place-call')), findsNothing);
     expect(find.textContaining('+33'), findsNothing);
+  });
+
+  testWidgets('sans coordonnées lisibles (0, 0) : Itinéraire inerte', (
+    tester,
+  ) async {
+    const unlocated = StoreModel(id: 's0', name: 'Sans position');
+    await tester.pumpWidget(_host(unlocated));
+
+    final route = tester.widget<OutlinedButton>(
+      find.byKey(const Key('store-place-route')),
+    );
+    expect(route.onPressed, isNull);
+    await tester.tap(find.byKey(const Key('store-place-route')));
+    await tester.pump();
+    verifyNever(() => launcher.open(any()));
   });
 
   testWidgets('téléphone vide : traité comme absent', (tester) async {
@@ -203,6 +262,36 @@ void main() {
     expect(dialed, ['tel:+33142000000']);
     verifyNoMoreInteractions(launcher);
   });
+
+  for (final (name, locale, route, call) in [
+    ('fr', const Locale('fr'), 'Itinéraire', 'Appeler'),
+    ('en', const Locale('en'), 'Directions', 'Call'),
+  ]) {
+    testWidgets('$name : libellés des boutons entiers, jamais tronqués, '
+        'à 360 dp et taille normale', (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _host(_store(phone: '+33142000000'), locale: locale),
+      );
+
+      expect(tester.takeException(), isNull);
+      for (final label in [route, call]) {
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.byWidgetPredicate(
+              (w) => w is OutlinedButton,
+              description: 'bouton',
+            ),
+            matching: find.text(label),
+          ),
+        );
+        expect(paragraph.didExceedMaxLines, isFalse, reason: label);
+      }
+    });
+  }
 
   for (final (name, locale, route, call, open) in [
     ('fr', const Locale('fr'), 'Itinéraire', 'Appeler', 'Ouvert'),

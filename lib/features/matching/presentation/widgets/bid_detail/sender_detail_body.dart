@@ -13,6 +13,7 @@ import 'package:dony/features/matching/presentation/widgets/bid_detail/bid_detai
 import 'package:dony/features/matching/presentation/widgets/bid_detail/next_action.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/next_action_card.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/paiement_card.dart';
+import 'package:dony/features/matching/presentation/widgets/bid_detail/parcel_locations_card.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/prevenir_destinataire_card.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_hero_card.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_info_cards.dart';
@@ -240,7 +241,10 @@ class _SenderDetailBodyState extends State<SenderDetailBody> {
         PrevenirDestinataire.withCode(bid)
             ? l.senderTilePrevenirCode
             : l.senderTilePrevenirLink,
-      SenderTile.suivi || SenderTile.lieux => summary,
+      SenderTile.suivi => summary,
+      // Lieux avec magasin : le ou les noms des magasins, plus parlants que
+      // l'état général (déjà sur la tuile Suivi et dans le hero).
+      SenderTile.lieux => ParcelLocationsCard.storeNames(bid) ?? summary,
       SenderTile.colis =>
         weight == null
             ? null

@@ -40,7 +40,7 @@ const _storePlaceStatuses = <String>{
 /// - `colis` et `details` : toujours.
 List<SenderTile> senderTilesFor(BidModel bid) {
   final hasLocations = ParcelLocationsCard.shouldShow(bid);
-  final hasStore = bid.departureStore != null || bid.arrivalStore != null;
+  final hasStore = ParcelLocationsCard.hasStore(bid);
   return [
     if (!bid.recipientIsSender && PrevenirDestinataire.canNotify(bid))
       SenderTile.prevenir,

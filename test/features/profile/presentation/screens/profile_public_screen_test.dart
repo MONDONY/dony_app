@@ -861,6 +861,14 @@ void main() {
         find.byKey(const Key('store-place-route'), skipOffstage: false),
         findsNWidgets(2),
       );
+      expect(
+        find.text(
+          "Le téléphone d'un magasin apparaît dans la fiche de votre colis, "
+          'une fois votre envoi confirmé.',
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+      );
       // Jamais de téléphone sur le profil public.
       expect(
         find.byKey(const Key('store-place-call'), skipOffstage: false),
@@ -876,6 +884,10 @@ void main() {
 
       expect(find.text('MAGASINS', skipOffstage: false), findsNothing);
       expect(find.byType(StorePlaceCard, skipOffstage: false), findsNothing);
+      expect(
+        find.textContaining('Le téléphone d\'un magasin', skipOffstage: false),
+        findsNothing,
+      );
     });
 
     testWidgets('anglais : STORES et Directions', (tester) async {
@@ -887,6 +899,14 @@ void main() {
 
       expect(find.text('STORES', skipOffstage: false), findsOneWidget);
       expect(find.text('Directions', skipOffstage: false), findsNWidgets(2));
+      expect(
+        find.text(
+          "A store's phone number appears on your parcel page, once your "
+          'shipment is confirmed.',
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+      );
     });
   });
 

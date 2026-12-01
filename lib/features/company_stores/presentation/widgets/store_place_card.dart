@@ -126,6 +126,24 @@ class StorePlaceCard extends StatelessWidget {
                         label: storeStatusLabel(l, store),
                         open: store.openNow,
                       ),
+                      if (canCall) ...[
+                        const SizedBox(height: DonySpacing.sm),
+                        Row(
+                          key: const Key('store-place-phone'),
+                          children: [
+                            DonyIcon('phone', size: 16, color: cs.primary),
+                            const SizedBox(width: DonySpacing.sm),
+                            Expanded(
+                              child: Text(
+                                storePhoneLabel(phone),
+                                style: tt.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -134,18 +152,10 @@ class StorePlaceCard extends StatelessWidget {
             const SizedBox(height: DonySpacing.md),
             Row(
               children: [
-                Expanded(
-                  child: _PlaceButton(
-                    key: const Key('store-place-route'),
-                    icon: 'navigation',
-                    label: l.storePlaceRoute,
-                    onPressed: () => _openRoute(),
-                  ),
-                ),
                 if (canCall) ...[
-                  const SizedBox(width: DonySpacing.sm),
                   Expanded(
-                    child: _PlaceButton(
+                    child: _placeButton(
+                      context,
                       key: const Key('store-place-call'),
                       icon: 'phone',
                       label: l.storePlaceCall,
@@ -153,7 +163,21 @@ class StorePlaceCard extends StatelessWidget {
                           unawaited(dialPhoneNumber(context, phone)),
                     ),
                   ),
+                  const SizedBox(width: DonySpacing.sm),
                 ],
+                Expanded(
+                  child: _placeButton(
+                    context,
+                    key: const Key('store-place-route'),
+                    icon: 'map-pin',
+                    label: l.storePlaceRoute,
+                    // Sans position lisible (0, 0), l'itinéraire mènerait
+                    // en plein océan : le bouton reste inerte.
+                    onPressed: store.lat == 0 && store.lng == 0
+                        ? null
+                        : _openRoute,
+                  ),
+                ),
               ],
             ),
           ],
@@ -172,41 +196,40 @@ class StorePlaceCard extends StatelessWidget {
   );
 }
 
-class _PlaceButton extends StatelessWidget {
-  const _PlaceButton({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-  });
-
-  final String icon;
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return OutlinedButton.icon(
-      onPressed: onPressed,
-      icon: DonyIcon(icon, size: 18, color: cs.primary),
-      label: Text(
-        label,
-        maxLines: 1,
-        softWrap: false,
-        overflow: TextOverflow.ellipsis,
+Widget _placeButton(
+  BuildContext context, {
+  required Key key,
+  required String icon,
+  required String label,
+  required VoidCallback? onPressed,
+}) {
+  final cs = Theme.of(context).colorScheme;
+  return OutlinedButton.icon(
+    key: key,
+    onPressed: onPressed,
+    icon: DonyIcon(
+      icon,
+      size: 18,
+      color: onPressed == null
+          ? cs.onSurface.withValues(alpha: 0.38)
+          : cs.primary,
+    ),
+    label: Text(
+      label,
+      maxLines: 1,
+      softWrap: false,
+      overflow: TextOverflow.ellipsis,
+    ),
+    style: OutlinedButton.styleFrom(
+      foregroundColor: cs.primary,
+      side: BorderSide(color: onPressed == null ? cs.outline : cs.primary),
+      minimumSize: const Size(0, 48),
+      padding: const EdgeInsets.symmetric(horizontal: DonySpacing.md),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(DonyRadius.md),
       ),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: cs.primary,
-        side: BorderSide(color: cs.primary),
-        minimumSize: const Size(0, 48),
-        padding: const EdgeInsets.symmetric(horizontal: DonySpacing.md),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(DonyRadius.md),
-        ),
-      ),
-    );
-  }
+    ),
+  );
 }
 
 class _StatusPill extends StatelessWidget {

@@ -41777,6 +41777,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'MAGASINS'**
   String get profilePublicStoresSectionLabel;
+
+  /// Note en bas de la feuille Lieux d'un colis (maquette 8) : explique pourquoi les horaires et le téléphone sont montrés.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les horaires et le téléphone du magasin ne s\'affichent que pour vous, car vous avez un colis chez cette société.'**
+  String get storePlacesPrivateNote;
+
+  /// Encart gris sous les magasins du profil public d'une société (maquette 9) : dit où trouver le téléphone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le téléphone d\'un magasin apparaît dans la fiche de votre colis, une fois votre envoi confirmé.'**
+  String get profilePublicStoresPhoneNote;
 }
 
 class _AppLocalizationsDelegate

@@ -26019,4 +26019,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profilePublicStoresSectionLabel => 'STORES';
+
+  @override
+  String get storePlacesPrivateNote =>
+      'The store\'s hours and phone number are only shown to you, because you have a parcel with this company.';
+
+  @override
+  String get profilePublicStoresPhoneNote =>
+      'A store\'s phone number appears on your parcel page, once your shipment is confirmed.';
 }
