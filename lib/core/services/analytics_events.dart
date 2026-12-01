@@ -1595,6 +1595,64 @@ abstract final class AnalyticsEvents {
   /// (`name`, `address`, `city`, `phone`, `hours`), jamais leur valeur.
   static const companyStoreFormInvalid = 'company_store_form_invalid';
 
+  // ── Équipe d'une société (Moi › GP Pro › Mon équipe) ──────────────────
+  // Jamais de prénom, de pseudo, de téléphone, d'URL ni de jeton.
+
+  /// Écran « Mon équipe » chargé. Propriétés `count` (membres, demandes à
+  /// confirmer comprises) et `pending` (demandes à confirmer).
+  static const companyTeamViewed = 'company_team_viewed';
+
+  /// Lecture de l'équipe en échec sur l'écran (propriété `error_code`). Un
+  /// back sans la fonction (404) n'est pas tracé : l'écran se referme.
+  static const companyTeamLoadFailed = 'company_team_load_failed';
+
+  /// Personne confirmée (a accepté un lien). Propriété `role`
+  /// (`traveler`/`storekeeper`).
+  static const companyTeamMemberConfirmed = 'company_team_member_confirmed';
+
+  /// Demande refusée. Propriété `role`.
+  static const companyTeamMemberRejected = 'company_team_member_rejected';
+
+  /// Membre retiré, ou invitation par pseudo annulée. Propriétés `role` et
+  /// `status` (`accepted`/`invited`).
+  static const companyTeamMemberRemoved = 'company_team_member_removed';
+
+  /// Magasin d'un magasinier changé. Aucune propriété.
+  static const companyTeamStoreChanged = 'company_team_store_changed';
+
+  /// Lien d'invitation annulé depuis « Liens envoyés ». Aucune propriété.
+  static const companyTeamInviteLinkRevoked =
+      'company_team_invite_link_revoked';
+
+  /// Confirmation, refus, retrait, changement de magasin ou annulation de
+  /// lien impossible. Propriétés `action` (`confirm`/`reject`/`remove`/
+  /// `change_store`/`revoke_link`) et `error_code` (`store-not-active`…).
+  static const companyTeamActionFailed = 'company_team_action_failed';
+
+  /// Invitation par pseudo acceptée par le serveur. Propriété `role`.
+  static const companyTeamMemberInvited = 'company_team_member_invited';
+
+  /// Invitation par pseudo refusée (`user-not-found`,
+  /// `company-invitation-cooldown`…). Propriété `error_code`.
+  static const companyTeamInviteFailed = 'company_team_invite_failed';
+
+  /// Activités d'un membre chargées (première page). Propriétés `count`
+  /// (étapes de la page) et `has_more`.
+  static const companyTeamActivityViewed = 'company_team_activity_viewed';
+
+  /// Activités d'un membre illisibles. Propriété `error_code`.
+  static const companyTeamActivityLoadFailed =
+      'company_team_activity_load_failed';
+
+  /// Lien d'invitation créé puis partagé. Propriétés `role`
+  /// (`traveler`/`storekeeper`) et `channel` (`whatsapp`, ou `share_sheet`
+  /// quand WhatsApp ne s'ouvre pas). Jamais l'URL ni le jeton.
+  static const teamInviteLinkShared = 'team_invite_link_shared';
+
+  /// Lien d'invitation non créé (`invite-link-limit-reached`…). Propriété
+  /// `error_code`.
+  static const teamInviteLinkFailed = 'team_invite_link_failed';
+
   // ── Suivi approximatif du voyageur ─────────────────────────────────────
   /// « Je pars » confirmé depuis l'écran du trajet (propriété `has_position`).
   /// Jamais de coordonnées.

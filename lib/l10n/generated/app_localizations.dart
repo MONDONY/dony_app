@@ -41093,6 +41093,516 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Pas plus de 3 horaires par jour.'**
   String get storeHoursTooMany;
+
+  /// Titre de l'erreur company-member-self (error_catalog.dart) : la société s'invite elle-même par pseudo.
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est votre compte'**
+  String get errorCompanyMemberSelfTitle;
+
+  /// Message de l'erreur company-member-self (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas vous inviter vous-même. Saisissez le pseudo d\'une autre personne.'**
+  String get errorCompanyMemberSelfMessage;
+
+  /// Titre de l'erreur company-invitation-cooldown (error_catalog.dart) : réinvitation trop tôt après un refus, un départ ou un retrait.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un peu trop tôt'**
+  String get errorCompanyInvitationCooldownTitle;
+
+  /// Message de l'erreur company-invitation-cooldown (error_catalog.dart). Sans le nombre de jours du back.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne a quitté l\'équipe ou refusé il y a peu. Réessayez dans quelques jours.'**
+  String get errorCompanyInvitationCooldownMessage;
+
+  /// Titre de l'erreur company-invitation-limit (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop d\'invitations en attente'**
+  String get errorCompanyInvitationLimitTitle;
+
+  /// Message de l'erreur company-invitation-limit (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Attendez des réponses, ou annulez une invitation, avant d\'en envoyer d\'autres.'**
+  String get errorCompanyInvitationLimitMessage;
+
+  /// Titre de l'erreur company-member-state (error_catalog.dart) : demande déjà confirmée ou refusée ailleurs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà traité'**
+  String get errorCompanyMemberStateTitle;
+
+  /// Message de l'erreur company-member-state (error_catalog.dart). L'écran relit l'équipe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette demande a déjà reçu une réponse. La liste est mise à jour.'**
+  String get errorCompanyMemberStateMessage;
+
+  /// Titre de l'erreur company-member-not-found (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus dans l\'équipe'**
+  String get errorCompanyMemberNotFoundTitle;
+
+  /// Message de l'erreur company-member-not-found (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne ne fait plus partie de votre équipe.'**
+  String get errorCompanyMemberNotFoundMessage;
+
+  /// Message court (avec « Réessayer ») quand la relecture d'une liste déjà affichée échoue : « Mes magasins », « Mon équipe ».
+  ///
+  /// In fr, this message translates to:
+  /// **'La liste n\'a pas pu être mise à jour.'**
+  String get companyListRefreshFailed;
+
+  /// Titre de l'écran « Mon équipe » et libellé de la ligne de la section GP Pro de Moi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon équipe'**
+  String get companyTeamTitle;
+
+  /// Bouton principal collé en bas de « Mon équipe », et titre de la feuille d'invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une personne'**
+  String get companyTeamAdd;
+
+  /// Sous-titre de la ligne « Mon équipe » de Moi quand l'équipe est vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitez vos voyageurs et magasiniers'**
+  String get companyTeamRowEmpty;
+
+  /// Sous-titre de la ligne « Mon équipe » : nombre de voyageurs.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 voyageur} other{{count} voyageurs}}'**
+  String companyTeamRowTravelers(int count);
+
+  /// Sous-titre de la ligne « Mon équipe » : nombre de magasiniers.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 magasinier} other{{count} magasiniers}}'**
+  String companyTeamRowStorekeepers(int count);
+
+  /// Sous-titre de la ligne « Mon équipe » quand il y a des voyageurs et des magasiniers (ex. « 3 voyageurs et 2 magasiniers »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{travelers} et {storekeepers}'**
+  String companyTeamRowBoth(String travelers, String storekeepers);
+
+  /// Pastille de la ligne « Mon équipe » : personnes qui ont accepté un lien et attendent la confirmation de la société.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} à confirmer'**
+  String companyTeamRowPending(int count);
+
+  /// Titre de la section « À confirmer » de « Mon équipe » (en haut).
+  ///
+  /// In fr, this message translates to:
+  /// **'À confirmer ({count})'**
+  String companyTeamSectionPending(int count);
+
+  /// Titre de la section des voyageurs de « Mon équipe ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyageurs ({count})'**
+  String companyTeamSectionTravelers(int count);
+
+  /// Titre de la section des magasiniers de « Mon équipe ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasiniers ({count})'**
+  String companyTeamSectionStorekeepers(int count);
+
+  /// Titre de la section des liens d'invitation encore valables de « Mon équipe ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Liens envoyés ({count})'**
+  String companyTeamSectionLinks(int count);
+
+  /// Note en bas de la liste de « Mon équipe ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque personne a son propre compte Yadony. Vous l\'invitez par WhatsApp ou avec son pseudo.'**
+  String get companyTeamFooter;
+
+  /// Titre de l'état vide de « Mon équipe ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre équipe est vide'**
+  String get companyTeamEmptyTitle;
+
+  /// Texte de l'état vide de « Mon équipe » : dit quoi faire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitez vos voyageurs et vos magasiniers par WhatsApp : touchez « Ajouter une personne ».'**
+  String get companyTeamEmptyDescription;
+
+  /// Rôle d'un membre de l'équipe : voyageur (transporte les colis).
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyageur'**
+  String get teamRoleTraveler;
+
+  /// Rôle d'un membre de l'équipe : magasinier (reçoit et remet les colis au magasin).
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasinier'**
+  String get teamRoleStorekeeper;
+
+  /// Carte « À confirmer » : la personne a accepté un lien d'invitation, avec son rôle.
+  ///
+  /// In fr, this message translates to:
+  /// **'A accepté votre lien · {role}'**
+  String teamPendingAccepted(String role);
+
+  /// Carte « À confirmer » d'un magasinier : rôle et magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'A accepté votre lien · {role}, {store}'**
+  String teamPendingAcceptedStore(String role, String store);
+
+  /// Carte « À confirmer » d'un magasinier dont le magasin a été archivé : dit quoi faire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Son magasin n\'est plus actif. Choisissez-en un autre.'**
+  String get teamPendingStoreInactive;
+
+  /// Bouton principal d'une carte « À confirmer ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer'**
+  String get teamConfirm;
+
+  /// Bouton secondaire d'une carte « À confirmer ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get teamReject;
+
+  /// Sous-titre d'un membre invité par pseudo qui n'a pas encore répondu ; aussi message après une invitation par pseudo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitation envoyée'**
+  String get teamMemberInvited;
+
+  /// Pastille d'un membre invité par pseudo qui n'a pas encore répondu.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get teamMemberPendingPill;
+
+  /// Nom de repli d'un membre sans prénom ni pseudo connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Membre'**
+  String get teamMemberUnknown;
+
+  /// Choix du menu d'un membre : ouvre ses activités (colis reçus, remis, livrés).
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir ses activités'**
+  String get teamOptionActivity;
+
+  /// Choix du menu d'un magasinier, et lien d'une carte « À confirmer » dont le magasin est archivé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer de magasin'**
+  String get teamOptionChangeStore;
+
+  /// Choix du menu d'un membre : le retirer de l'équipe (demande confirmation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer de l\'équipe'**
+  String get teamOptionRemove;
+
+  /// Choix du menu d'un membre invité qui n'a pas répondu (demande confirmation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler l\'invitation'**
+  String get teamOptionCancelInvite;
+
+  /// Titre de la confirmation de retrait d'un membre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer {name} de l\'équipe ?'**
+  String teamRemoveTitle(String name);
+
+  /// Texte de la confirmation de retrait d'un membre : conséquences.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne ne pourra plus agir pour votre société. Vous pourrez l\'inviter de nouveau plus tard.'**
+  String get teamRemoveMessage;
+
+  /// Bouton de confirmation du retrait d'un membre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get teamRemoveConfirm;
+
+  /// Titre de la confirmation d'annulation d'une invitation par pseudo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler l\'invitation de {name} ?'**
+  String teamCancelInviteTitle(String name);
+
+  /// Texte de la confirmation d'annulation d'une invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne ne pourra plus l\'accepter.'**
+  String get teamCancelInviteMessage;
+
+  /// Bouton de confirmation de l'annulation d'une invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, annuler'**
+  String get teamCancelInviteConfirm;
+
+  /// Message après la confirmation d'une personne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouté à l\'équipe'**
+  String get teamDoneConfirmed;
+
+  /// Message après le refus d'une personne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande refusée'**
+  String get teamDoneRejected;
+
+  /// Message après le retrait d'un membre ou l'annulation d'une invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retiré de l\'équipe'**
+  String get teamDoneRemoved;
+
+  /// Message après le changement de magasin d'un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin changé'**
+  String get teamDoneStoreChanged;
+
+  /// Message après l'annulation d'un lien d'invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien annulé'**
+  String get teamDoneLinkRevoked;
+
+  /// Titre de la feuille de choix du magasin d'un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir son magasin'**
+  String get teamStorePickerTitle;
+
+  /// Ligne d'un lien d'invitation envoyé pour un voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien voyageur'**
+  String get teamLinkTraveler;
+
+  /// Ligne d'un lien d'invitation envoyé pour un magasinier, avec son magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien magasinier · {store}'**
+  String teamLinkStorekeeper(String store);
+
+  /// Sous-titre d'un lien d'invitation : date de fin de validité (ex. « 8 déc. »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Valable jusqu\'au {date}'**
+  String teamLinkExpires(String date);
+
+  /// Bouton texte d'un lien d'invitation : l'annule (il ne marchera plus).
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get teamLinkRevoke;
+
+  /// Titre du choix du rôle dans la feuille « Ajouter une personne ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Son rôle'**
+  String get teamAddRoleTitle;
+
+  /// Explication du rôle voyageur dans la feuille « Ajouter une personne ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Il transporte les colis.'**
+  String get teamAddRoleTravelerHint;
+
+  /// Explication du rôle magasinier dans la feuille « Ajouter une personne ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Il reçoit les colis et les remet aux destinataires.'**
+  String get teamAddRoleStorekeeperHint;
+
+  /// Rôle magasinier indisponible : la société n'a aucun magasin actif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez d\'abord un magasin.'**
+  String get teamAddNoStoreHint;
+
+  /// Titre du choix du magasin d'un magasinier dans la feuille « Ajouter une personne ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Son magasin'**
+  String get teamAddStoreTitle;
+
+  /// Erreur : magasinier sans magasin choisi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez son magasin.'**
+  String get teamAddStoreMissing;
+
+  /// Titre de l'encart d'explication du lien WhatsApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment ça marche'**
+  String get teamAddHowTitle;
+
+  /// Étape 1 de l'encart « Comment ça marche ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous envoyez un lien par WhatsApp.'**
+  String get teamAddHowStep1;
+
+  /// Étape 2 de l'encart « Comment ça marche ».
+  ///
+  /// In fr, this message translates to:
+  /// **'La personne installe Yadony et crée son compte.'**
+  String get teamAddHowStep2;
+
+  /// Étape 3 de l'encart « Comment ça marche ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Elle accepte, puis vous la confirmez ici.'**
+  String get teamAddHowStep3;
+
+  /// Bouton principal de la feuille « Ajouter une personne » : crée le lien et ouvre WhatsApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer par WhatsApp'**
+  String get teamAddWhatsApp;
+
+  /// Bouton secondaire de la feuille « Ajouter une personne » : inviter avec un pseudo Yadony.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher par pseudo'**
+  String get teamAddByUsername;
+
+  /// Champ du pseudo de la personne à inviter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Son pseudo Yadony'**
+  String get teamAddUsernameLabel;
+
+  /// Aide sous le champ du pseudo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par pseudo, la personne rejoint l\'équipe dès qu\'elle accepte.'**
+  String get teamAddUsernameHelp;
+
+  /// Erreur sous le champ : pseudo inconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun compte avec ce pseudo. Vérifiez l\'orthographe.'**
+  String get teamAddUsernameNotFound;
+
+  /// Bouton principal de l'invitation par pseudo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer l\'invitation'**
+  String get teamAddInvite;
+
+  /// Lien qui revient à l'envoi par WhatsApp depuis l'invitation par pseudo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer plutôt par WhatsApp'**
+  String get teamAddBackToWhatsApp;
+
+  /// Message après l'envoi d'un lien d'invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien envoyé. La personne apparaîtra dans « À confirmer ».'**
+  String get teamSharedDone;
+
+  /// Message WhatsApp prêt à envoyer avec un lien d'invitation voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour, {company} vous invite à rejoindre son équipe sur Yadony, comme voyageur. Ouvrez ce lien pour accepter : {url}\nIl ne marche qu\'une fois : ne le transférez pas.'**
+  String teamInviteMessageTraveler(String company, String url);
+
+  /// Message WhatsApp prêt à envoyer avec un lien d'invitation magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour, {company} vous invite à rejoindre son équipe sur Yadony, comme magasinier au magasin {store}. Ouvrez ce lien pour accepter : {url}\nIl ne marche qu\'une fois : ne le transférez pas.'**
+  String teamInviteMessageStorekeeper(String company, String store, String url);
+
+  /// Message WhatsApp d'un lien voyageur quand le nom de la société est inconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour, voici votre invitation à rejoindre une équipe sur Yadony, comme voyageur. Ouvrez ce lien pour accepter : {url}\nIl ne marche qu\'une fois : ne le transférez pas.'**
+  String teamInviteMessageTravelerAnon(String url);
+
+  /// Message WhatsApp d'un lien magasinier quand le nom de la société est inconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour, voici votre invitation à rejoindre une équipe sur Yadony, comme magasinier au magasin {store}. Ouvrez ce lien pour accepter : {url}\nIl ne marche qu\'une fois : ne le transférez pas.'**
+  String teamInviteMessageStorekeeperAnon(String store, String url);
+
+  /// Titre de l'écran des activités d'un membre, sans son prénom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activités'**
+  String get teamActivityTitle;
+
+  /// Titre de l'écran des activités d'un membre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activités de {name}'**
+  String teamActivityTitleNamed(String name);
+
+  /// Titre de l'état vide des activités d'un membre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune activité pour l\'instant'**
+  String get teamActivityEmptyTitle;
+
+  /// Texte de l'état vide des activités d'un membre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les colis reçus, remis ou livrés par cette personne apparaîtront ici.'**
+  String get teamActivityEmptyDescription;
+
+  /// Bouton en bas des activités d'un membre : charge les suivantes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir plus'**
+  String get teamActivityMore;
+
+  /// Message quand la page suivante des activités échoue.
+  ///
+  /// In fr, this message translates to:
+  /// **'La suite n\'a pas pu être chargée.'**
+  String get teamActivityMoreFailed;
+
+  /// Numéro de suivi d'un colis dans les activités d'un membre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis {number}'**
+  String teamActivityParcel(String number);
+
+  /// Libellé d'une étape quand le back n'en donne pas (ancien back).
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape du suivi'**
+  String get teamActivityStepFallback;
 }
 
 class _AppLocalizationsDelegate

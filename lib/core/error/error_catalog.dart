@@ -1041,6 +1041,37 @@ abstract final class ErrorCatalog {
       severity: ErrorSeverity.warning,
       icon: Icons.group_outlined,
     ),
+    'company-member-self': _Entry(
+      title: (l) => l.errorCompanyMemberSelfTitle,
+      message: (l) => l.errorCompanyMemberSelfMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.person_outline_rounded,
+    ),
+    // Le back cite le délai ({0} jours) : le texte n'en dépend pas.
+    'company-invitation-cooldown': _Entry(
+      title: (l) => l.errorCompanyInvitationCooldownTitle,
+      message: (l) => l.errorCompanyInvitationCooldownMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.schedule_rounded,
+    ),
+    'company-invitation-limit': _Entry(
+      title: (l) => l.errorCompanyInvitationLimitTitle,
+      message: (l) => l.errorCompanyInvitationLimitMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.group_outlined,
+    ),
+    'company-member-state': _Entry(
+      title: (l) => l.errorCompanyMemberStateTitle,
+      message: (l) => l.errorCompanyMemberStateMessage,
+      severity: ErrorSeverity.info,
+      icon: Icons.group_outlined,
+    ),
+    'company-member-not-found': _Entry(
+      title: (l) => l.errorCompanyMemberNotFoundTitle,
+      message: (l) => l.errorCompanyMemberNotFoundMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.group_off_outlined,
+    ),
     'invite-link-invalid': _Entry(
       title: (l) => l.errorInviteLinkInvalidTitle,
       message: (l) => l.errorInviteLinkInvalidMessage,

@@ -126,6 +126,8 @@ void main() {
       '/profile/stores',
       '/profile/stores/new',
       '/profile/stores/:id/edit',
+      '/profile/team',
+      '/profile/team/:linkId/activity',
     ]) {
       expect(names[path], path, reason: path);
     }

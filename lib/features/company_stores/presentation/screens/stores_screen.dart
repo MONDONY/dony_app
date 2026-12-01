@@ -26,7 +26,7 @@ class StoresScreen extends StatelessWidget {
     final bloc = context.read<StoresBloc>();
     final changed = await context.push<bool>(location, extra: extra);
     if ((changed ?? false) && !bloc.isClosed) {
-      bloc.add(const StoresListRequested());
+      bloc.add(const StoresListRequested(signalRefreshFailure: true));
     }
   }
 
@@ -61,10 +61,24 @@ class StoresScreen extends StatelessWidget {
       listenWhen: (prev, curr) =>
           (curr.status == StoresStatus.unavailable &&
               prev.status != StoresStatus.unavailable) ||
-          (prev.archivingId != null && curr.archivingId == null),
+          (prev.archivingId != null && curr.archivingId == null) ||
+          (curr.refreshError != null && prev.refreshError == null),
       listener: (context, state) {
         if (state.status == StoresStatus.unavailable) {
           _leave(context);
+          return;
+        }
+        if (state.refreshError != null) {
+          // La liste affichée reste : un message court propose de réessayer.
+          final bloc = context.read<StoresBloc>();
+          DonySnackbar.show(
+            context,
+            message: l.companyListRefreshFailed,
+            type: DonySnackbarType.warning,
+            actionLabel: l.commonRetry,
+            onAction: () =>
+                bloc.add(const StoresListRequested(signalRefreshFailure: true)),
+          );
           return;
         }
         final error = state.actionError;

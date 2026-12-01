@@ -139,6 +139,38 @@ void main() {
     expect(unknown.step, 'NEW');
   });
 
+  test('member_activity_scanned_at_without_offset_is_read_as_utc', () {
+    // Le back envoie un LocalDateTime UTC sans décalage : lu tel quel par
+    // DateTime.parse, il serait pris pour l'heure locale du téléphone.
+    final bare = MemberActivityModel.fromJson({
+      'bidId': 'b',
+      'scannedAt': '2026-11-30T10:00:00',
+    });
+    expect(bare.scannedAt!.isUtc, isTrue);
+    expect(bare.scannedAt, DateTime.utc(2026, 11, 30, 10));
+
+    final fraction = MemberActivityModel.fromJson({
+      'bidId': 'b',
+      'scannedAt': '2026-11-30T10:00:00.123456',
+    });
+    expect(fraction.scannedAt!.isUtc, isTrue);
+    expect(fraction.scannedAt!.hour, 10);
+
+    // Un décalage explicite reste respecté.
+    final offset = MemberActivityModel.fromJson({
+      'bidId': 'b',
+      'scannedAt': '2026-11-30T12:00:00+02:00',
+    });
+    expect(offset.scannedAt!.toUtc(), DateTime.utc(2026, 11, 30, 10));
+    final zulu = MemberActivityModel.fromJson({
+      'bidId': 'b',
+      'scannedAt': '2026-11-30T10:00:00Z',
+    });
+    expect(zulu.scannedAt, DateTime.utc(2026, 11, 30, 10));
+
+    expect(MemberActivityModel.fromJson({'bidId': 'b'}).scannedAt, isNull);
+  });
+
   test('invite_link_model_never_logs_token', () {
     const url = 'https://yadony.com/i/SECRET-TOKEN-123';
     final l = InviteLinkModel.fromJson({

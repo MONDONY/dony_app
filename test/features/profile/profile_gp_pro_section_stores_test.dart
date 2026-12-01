@@ -125,7 +125,8 @@ void main() {
         expect(find.text(fr.profileGpProActivePill), findsOneWidget);
         expect(find.text(fr.companyStoresTitle), findsOneWidget);
         expect(find.text('2 magasins, leurs horaires'), findsOneWidget);
-        // « Mon équipe » arrive avec l'écran de l'équipe (tâche suivante).
+        // L'équipe n'est pas dans le graphe de ce test : pas de « Mon
+        // équipe » (voir profile_gp_pro_section_team_test.dart).
         expect(find.text('Mon équipe'), findsNothing);
         expect(tester.takeException(), isNull);
       });

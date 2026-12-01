@@ -12,6 +12,7 @@ import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:dony/features/billing/presentation/widgets/subscription_banner_host.dart';
 import 'package:dony/features/gp_pro/bloc/gp_pro_status_signal.dart';
+import 'package:dony/features/profile/bloc/profile_refresh_signal.dart';
 import 'package:dony/features/profile/presentation/widgets/pending_deletion_banner.dart';
 import 'package:dony/features/profile/presentation/widgets/profile_gp_pro_section.dart';
 import 'package:dony/features/profile/presentation/widgets/profile_header.dart';
@@ -277,6 +278,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         context.read<AuthBloc>().add(
                           const AuthProfileRefreshRequested(),
                         );
+                        // Sections qui lisent leurs propres données
+                        // (magasins, équipe d'une société).
+                        notifyProfileRefreshRequested();
                       },
                       child: CustomScrollView(
                         controller: _scroll,

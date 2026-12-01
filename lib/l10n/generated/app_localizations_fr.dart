@@ -25774,4 +25774,333 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storeHoursTooMany => 'Pas plus de 3 horaires par jour.';
+
+  @override
+  String get errorCompanyMemberSelfTitle => 'C\'est votre compte';
+
+  @override
+  String get errorCompanyMemberSelfMessage =>
+      'Vous ne pouvez pas vous inviter vous-même. Saisissez le pseudo d\'une autre personne.';
+
+  @override
+  String get errorCompanyInvitationCooldownTitle => 'Un peu trop tôt';
+
+  @override
+  String get errorCompanyInvitationCooldownMessage =>
+      'Cette personne a quitté l\'équipe ou refusé il y a peu. Réessayez dans quelques jours.';
+
+  @override
+  String get errorCompanyInvitationLimitTitle =>
+      'Trop d\'invitations en attente';
+
+  @override
+  String get errorCompanyInvitationLimitMessage =>
+      'Attendez des réponses, ou annulez une invitation, avant d\'en envoyer d\'autres.';
+
+  @override
+  String get errorCompanyMemberStateTitle => 'Déjà traité';
+
+  @override
+  String get errorCompanyMemberStateMessage =>
+      'Cette demande a déjà reçu une réponse. La liste est mise à jour.';
+
+  @override
+  String get errorCompanyMemberNotFoundTitle => 'Plus dans l\'équipe';
+
+  @override
+  String get errorCompanyMemberNotFoundMessage =>
+      'Cette personne ne fait plus partie de votre équipe.';
+
+  @override
+  String get companyListRefreshFailed =>
+      'La liste n\'a pas pu être mise à jour.';
+
+  @override
+  String get companyTeamTitle => 'Mon équipe';
+
+  @override
+  String get companyTeamAdd => 'Ajouter une personne';
+
+  @override
+  String get companyTeamRowEmpty => 'Invitez vos voyageurs et magasiniers';
+
+  @override
+  String companyTeamRowTravelers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count voyageurs',
+      one: '1 voyageur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String companyTeamRowStorekeepers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count magasiniers',
+      one: '1 magasinier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String companyTeamRowBoth(String travelers, String storekeepers) {
+    return '$travelers et $storekeepers';
+  }
+
+  @override
+  String companyTeamRowPending(int count) {
+    return '$count à confirmer';
+  }
+
+  @override
+  String companyTeamSectionPending(int count) {
+    return 'À confirmer ($count)';
+  }
+
+  @override
+  String companyTeamSectionTravelers(int count) {
+    return 'Voyageurs ($count)';
+  }
+
+  @override
+  String companyTeamSectionStorekeepers(int count) {
+    return 'Magasiniers ($count)';
+  }
+
+  @override
+  String companyTeamSectionLinks(int count) {
+    return 'Liens envoyés ($count)';
+  }
+
+  @override
+  String get companyTeamFooter =>
+      'Chaque personne a son propre compte Yadony. Vous l\'invitez par WhatsApp ou avec son pseudo.';
+
+  @override
+  String get companyTeamEmptyTitle => 'Votre équipe est vide';
+
+  @override
+  String get companyTeamEmptyDescription =>
+      'Invitez vos voyageurs et vos magasiniers par WhatsApp : touchez « Ajouter une personne ».';
+
+  @override
+  String get teamRoleTraveler => 'Voyageur';
+
+  @override
+  String get teamRoleStorekeeper => 'Magasinier';
+
+  @override
+  String teamPendingAccepted(String role) {
+    return 'A accepté votre lien · $role';
+  }
+
+  @override
+  String teamPendingAcceptedStore(String role, String store) {
+    return 'A accepté votre lien · $role, $store';
+  }
+
+  @override
+  String get teamPendingStoreInactive =>
+      'Son magasin n\'est plus actif. Choisissez-en un autre.';
+
+  @override
+  String get teamConfirm => 'Confirmer';
+
+  @override
+  String get teamReject => 'Refuser';
+
+  @override
+  String get teamMemberInvited => 'Invitation envoyée';
+
+  @override
+  String get teamMemberPendingPill => 'En attente';
+
+  @override
+  String get teamMemberUnknown => 'Membre';
+
+  @override
+  String get teamOptionActivity => 'Voir ses activités';
+
+  @override
+  String get teamOptionChangeStore => 'Changer de magasin';
+
+  @override
+  String get teamOptionRemove => 'Retirer de l\'équipe';
+
+  @override
+  String get teamOptionCancelInvite => 'Annuler l\'invitation';
+
+  @override
+  String teamRemoveTitle(String name) {
+    return 'Retirer $name de l\'équipe ?';
+  }
+
+  @override
+  String get teamRemoveMessage =>
+      'Cette personne ne pourra plus agir pour votre société. Vous pourrez l\'inviter de nouveau plus tard.';
+
+  @override
+  String get teamRemoveConfirm => 'Retirer';
+
+  @override
+  String teamCancelInviteTitle(String name) {
+    return 'Annuler l\'invitation de $name ?';
+  }
+
+  @override
+  String get teamCancelInviteMessage =>
+      'Cette personne ne pourra plus l\'accepter.';
+
+  @override
+  String get teamCancelInviteConfirm => 'Oui, annuler';
+
+  @override
+  String get teamDoneConfirmed => 'Ajouté à l\'équipe';
+
+  @override
+  String get teamDoneRejected => 'Demande refusée';
+
+  @override
+  String get teamDoneRemoved => 'Retiré de l\'équipe';
+
+  @override
+  String get teamDoneStoreChanged => 'Magasin changé';
+
+  @override
+  String get teamDoneLinkRevoked => 'Lien annulé';
+
+  @override
+  String get teamStorePickerTitle => 'Choisir son magasin';
+
+  @override
+  String get teamLinkTraveler => 'Lien voyageur';
+
+  @override
+  String teamLinkStorekeeper(String store) {
+    return 'Lien magasinier · $store';
+  }
+
+  @override
+  String teamLinkExpires(String date) {
+    return 'Valable jusqu\'au $date';
+  }
+
+  @override
+  String get teamLinkRevoke => 'Annuler';
+
+  @override
+  String get teamAddRoleTitle => 'Son rôle';
+
+  @override
+  String get teamAddRoleTravelerHint => 'Il transporte les colis.';
+
+  @override
+  String get teamAddRoleStorekeeperHint =>
+      'Il reçoit les colis et les remet aux destinataires.';
+
+  @override
+  String get teamAddNoStoreHint => 'Ajoutez d\'abord un magasin.';
+
+  @override
+  String get teamAddStoreTitle => 'Son magasin';
+
+  @override
+  String get teamAddStoreMissing => 'Choisissez son magasin.';
+
+  @override
+  String get teamAddHowTitle => 'Comment ça marche';
+
+  @override
+  String get teamAddHowStep1 => 'Vous envoyez un lien par WhatsApp.';
+
+  @override
+  String get teamAddHowStep2 =>
+      'La personne installe Yadony et crée son compte.';
+
+  @override
+  String get teamAddHowStep3 => 'Elle accepte, puis vous la confirmez ici.';
+
+  @override
+  String get teamAddWhatsApp => 'Envoyer par WhatsApp';
+
+  @override
+  String get teamAddByUsername => 'Chercher par pseudo';
+
+  @override
+  String get teamAddUsernameLabel => 'Son pseudo Yadony';
+
+  @override
+  String get teamAddUsernameHelp =>
+      'Par pseudo, la personne rejoint l\'équipe dès qu\'elle accepte.';
+
+  @override
+  String get teamAddUsernameNotFound =>
+      'Aucun compte avec ce pseudo. Vérifiez l\'orthographe.';
+
+  @override
+  String get teamAddInvite => 'Envoyer l\'invitation';
+
+  @override
+  String get teamAddBackToWhatsApp => 'Envoyer plutôt par WhatsApp';
+
+  @override
+  String get teamSharedDone =>
+      'Lien envoyé. La personne apparaîtra dans « À confirmer ».';
+
+  @override
+  String teamInviteMessageTraveler(String company, String url) {
+    return 'Bonjour, $company vous invite à rejoindre son équipe sur Yadony, comme voyageur. Ouvrez ce lien pour accepter : $url\nIl ne marche qu\'une fois : ne le transférez pas.';
+  }
+
+  @override
+  String teamInviteMessageStorekeeper(
+    String company,
+    String store,
+    String url,
+  ) {
+    return 'Bonjour, $company vous invite à rejoindre son équipe sur Yadony, comme magasinier au magasin $store. Ouvrez ce lien pour accepter : $url\nIl ne marche qu\'une fois : ne le transférez pas.';
+  }
+
+  @override
+  String teamInviteMessageTravelerAnon(String url) {
+    return 'Bonjour, voici votre invitation à rejoindre une équipe sur Yadony, comme voyageur. Ouvrez ce lien pour accepter : $url\nIl ne marche qu\'une fois : ne le transférez pas.';
+  }
+
+  @override
+  String teamInviteMessageStorekeeperAnon(String store, String url) {
+    return 'Bonjour, voici votre invitation à rejoindre une équipe sur Yadony, comme magasinier au magasin $store. Ouvrez ce lien pour accepter : $url\nIl ne marche qu\'une fois : ne le transférez pas.';
+  }
+
+  @override
+  String get teamActivityTitle => 'Activités';
+
+  @override
+  String teamActivityTitleNamed(String name) {
+    return 'Activités de $name';
+  }
+
+  @override
+  String get teamActivityEmptyTitle => 'Aucune activité pour l\'instant';
+
+  @override
+  String get teamActivityEmptyDescription =>
+      'Les colis reçus, remis ou livrés par cette personne apparaîtront ici.';
+
+  @override
+  String get teamActivityMore => 'Voir plus';
+
+  @override
+  String get teamActivityMoreFailed => 'La suite n\'a pas pu être chargée.';
+
+  @override
+  String teamActivityParcel(String number) {
+    return 'Colis $number';
+  }
+
+  @override
+  String get teamActivityStepFallback => 'Étape du suivi';
 }

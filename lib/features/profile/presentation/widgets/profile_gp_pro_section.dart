@@ -11,11 +11,13 @@ import 'package:dony/features/auth/bloc/auth_event.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:dony/features/company_stores/bloc/stores_bloc.dart';
+import 'package:dony/features/company_stores/bloc/team_bloc.dart';
 import 'package:dony/features/company_stores/data/company_account.dart';
 import 'package:dony/features/gp_pro/bloc/gp_pro_cubit.dart';
 import 'package:dony/features/gp_pro/bloc/gp_pro_state.dart';
 import 'package:dony/features/gp_pro/bloc/gp_pro_status_signal.dart';
 import 'package:dony/features/gp_pro/data/models/gp_pro_status.dart';
+import 'package:dony/features/profile/bloc/profile_refresh_signal.dart';
 import 'package:dony/features/profile/presentation/widgets/profile_sections.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -56,9 +58,9 @@ enum ProfileGpProState {
 /// GP Pro » : la ligne reste utilisable, jamais d'erreur affichée.
 ///
 /// Une société (GP Pro avec raison sociale et pays, [isCompanyAccount]) voit
-/// en plus « Mes magasins » sous la ligne GP Pro, seulement si le serveur
-/// propose les magasins : un back sans la fonction laisse la section telle
-/// quelle.
+/// en plus « Mes magasins » et « Mon équipe » sous la ligne GP Pro, seulement
+/// si le serveur propose la fonction : un back sans elle laisse la section
+/// telle quelle.
 class ProfileGpProSection extends StatelessWidget {
   const ProfileGpProSection({super.key, required this.user});
 
@@ -77,12 +79,20 @@ class ProfileGpProSection extends StatelessWidget {
         ProfileListSection(
           tiles: [
             if (company)
-              BlocProvider<StoresBloc>(
+              MultiBlocProvider(
                 // Un autre compte : une autre lecture.
                 key: ValueKey('profile-stores-${user!.id}'),
-                create: (_) =>
-                    getIt<StoresBloc>()..add(const StoresListRequested()),
-                child: const _CompanyRows(),
+                providers: [
+                  BlocProvider<StoresBloc>(
+                    create: (_) =>
+                        getIt<StoresBloc>()..add(const StoresListRequested()),
+                  ),
+                  // L'équipe n'est lue qu'une fois les magasins reçus : un
+                  // back sans la fonction ne reçoit aucune autre requête.
+                  if (getIt.isRegistered<TeamBloc>())
+                    BlocProvider<TeamBloc>(create: (_) => getIt<TeamBloc>()),
+                ],
+                child: const _CompanyRefresher(child: _CompanyRows()),
               )
             else
               _row(context),
@@ -256,25 +266,109 @@ class _GpProRow extends StatelessWidget {
   }
 }
 
+/// Relit les magasins et l'équipe d'une société quand leur première lecture
+/// a échoué (hors ligne à l'ouverture de Moi) : au retour de l'app au premier
+/// plan et au rafraîchissement de Moi ([profileRefreshRequested]). Une liste
+/// déjà lue, en cours de lecture ou absente du serveur n'est pas relue. Le
+/// `State` ne porte que des abonnements, jamais d'état d'écran.
+class _CompanyRefresher extends StatefulWidget {
+  const _CompanyRefresher({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_CompanyRefresher> createState() => _CompanyRefresherState();
+}
+
+class _CompanyRefresherState extends State<_CompanyRefresher>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    profileRefreshRequested.addListener(_retryFailed);
+  }
+
+  @override
+  void dispose() {
+    profileRefreshRequested.removeListener(_retryFailed);
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _retryFailed();
+  }
+
+  void _retryFailed() {
+    if (!mounted) return;
+    final stores = maybeRead<StoresBloc>(context);
+    if (stores == null || stores.isClosed) return;
+    if (stores.state.status == StoresStatus.failure) {
+      // L'équipe suit les magasins (voir [_CompanyRows]).
+      stores.add(const StoresListRequested());
+      return;
+    }
+    final team = maybeRead<TeamBloc>(context);
+    if (stores.state.status == StoresStatus.loaded &&
+        team != null &&
+        !team.isClosed &&
+        team.state.status == TeamStatus.failure) {
+      team.add(const TeamListRequested(membersOnly: true));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 /// Lignes d'une société : « GP Pro » (badge accordé), puis « Mes magasins »
-/// seulement quand la liste a répondu. Pendant la lecture, en cas d'échec
-/// (hors ligne, délai, 5xx) ou si le serveur n'a pas les magasins, la carte
-/// garde sa seule ligne GP Pro : jamais une ligne qui mène à un écran en
-/// erreur. Une relecture garde la dernière liste connue (rien ne clignote).
+/// et « Mon équipe », chacune seulement quand sa liste a répondu. Pendant la
+/// lecture, en cas d'échec (hors ligne, délai, 5xx) ou si le serveur n'a pas
+/// la fonction, la ligne n'apparaît pas : jamais une ligne qui mène à un
+/// écran en erreur. Une relecture garde la dernière liste connue (rien ne
+/// clignote). L'équipe est lue dès que les magasins ont répondu.
 class _CompanyRows extends StatelessWidget {
   const _CompanyRows();
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<StoresBloc, StoresState>(
+    final team = maybeRead<TeamBloc>(context);
+    return BlocConsumer<StoresBloc, StoresState>(
+      listenWhen: (p, c) =>
+          p.status != StoresStatus.loaded && c.status == StoresStatus.loaded,
+      listener: (context, _) {
+        if (team != null && !team.isClosed) {
+          team.add(const TeamListRequested(membersOnly: true));
+        }
+      },
       buildWhen: (p, c) => p.status != c.status || p.stores != c.stores,
       builder: (context, state) {
-        final visible = state.status == StoresStatus.loaded;
-        return Column(
-          children: [
-            _GpProRow(state: ProfileGpProState.active, showDivider: visible),
-            if (visible) _StoresRow(count: state.stores.length),
-          ],
+        final storesVisible = state.status == StoresStatus.loaded;
+        Widget rows({TeamState? team}) {
+          final teamVisible =
+              storesVisible && team?.status == TeamStatus.loaded;
+          return Column(
+            children: [
+              _GpProRow(
+                state: ProfileGpProState.active,
+                showDivider: storesVisible,
+              ),
+              if (storesVisible)
+                _StoresRow(
+                  count: state.stores.length,
+                  showDivider: teamVisible,
+                ),
+              if (teamVisible) _TeamRow(team: team!),
+            ],
+          );
+        }
+
+        if (team == null) return rows();
+        return BlocBuilder<TeamBloc, TeamState>(
+          buildWhen: (p, c) => p.status != c.status || p.members != c.members,
+          builder: (context, teamState) => rows(team: teamState),
         );
       },
     );
@@ -283,10 +377,13 @@ class _CompanyRows extends StatelessWidget {
 
 /// « Mes magasins » : ouvre `/profile/stores`, relit le nombre au retour.
 class _StoresRow extends StatelessWidget {
-  const _StoresRow({required this.count});
+  const _StoresRow({required this.count, this.showDivider = false});
 
   /// Magasins actifs.
   final int count;
+
+  /// « Mon équipe » suit.
+  final bool showDivider;
 
   Future<void> _open(BuildContext context) async {
     final bloc = context.read<StoresBloc>();
@@ -305,6 +402,57 @@ class _StoresRow extends StatelessWidget {
       iconBgColor: cs.primaryContainer,
       label: l.companyStoresTitle,
       subtitle: l.companyStoresRowSubtitle(count),
+      showDivider: showDivider,
+      onTap: () => unawaited(_open(context)),
+    );
+  }
+}
+
+/// « Mon équipe » : « 3 voyageurs et 2 magasiniers » et, s'il y en a, la
+/// pastille « 1 à confirmer ». Ouvre `/profile/team`, relit l'équipe au
+/// retour.
+class _TeamRow extends StatelessWidget {
+  const _TeamRow({required this.team});
+
+  final TeamState team;
+
+  Future<void> _open(BuildContext context) async {
+    final bloc = context.read<TeamBloc>();
+    await context.push<void>('/profile/team');
+    if (!bloc.isClosed) bloc.add(const TeamListRequested(membersOnly: true));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
+    final travelers = team.travelers.length;
+    final storekeepers = team.storekeepers.length;
+    final pending = team.pendingConfirmation.length;
+    final subtitle = switch ((travelers, storekeepers)) {
+      (0, 0) => l.companyTeamRowEmpty,
+      (_, 0) => l.companyTeamRowTravelers(travelers),
+      (0, _) => l.companyTeamRowStorekeepers(storekeepers),
+      _ => l.companyTeamRowBoth(
+        l.companyTeamRowTravelers(travelers),
+        l.companyTeamRowStorekeepers(storekeepers),
+      ),
+    };
+    return DonyListTile(
+      key: const Key('profile-team-row'),
+      iconAsset: 'users',
+      iconColor: cs.secondary,
+      iconBgColor: cs.secondary.withValues(alpha: 0.12),
+      label: l.companyTeamTitle,
+      subtitle: subtitle,
+      trailing: pending == 0
+          ? null
+          : _StatePill(
+              label: l.companyTeamRowPending(pending),
+              background: cs.warningLight,
+              foreground: cs.warning,
+              large: true,
+            ),
       showDivider: false,
       onTap: () => unawaited(_open(context)),
     );
@@ -316,14 +464,20 @@ class _StatePill extends StatelessWidget {
     required this.label,
     required this.background,
     required this.foreground,
+    this.large = false,
   });
 
   final String label;
   final Color background;
   final Color foreground;
 
+  /// Texte à 14 px : une information à lire (« 1 à confirmer »), pas un
+  /// simple état.
+  final bool large;
+
   @override
   Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: DonySpacing.sm,
@@ -337,7 +491,7 @@ class _StatePill extends StatelessWidget {
         label,
         maxLines: 1,
         softWrap: false,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+        style: (large ? tt.labelLarge : tt.labelSmall)?.copyWith(
           color: foreground,
           fontWeight: FontWeight.w700,
         ),

@@ -35,6 +35,9 @@ class StoresBloc extends Bloc<StoresEvent, StoresState> {
     if (state.status != StoresStatus.loading &&
         state.status != StoresStatus.loaded) {
       emit(const StoresState());
+    } else if (state.refreshError != null) {
+      // Un nouvel échec doit pouvoir se signaler de nouveau.
+      emit(state.copyWith());
     }
     try {
       final stores = await _repository.listStores();
@@ -55,6 +58,8 @@ class StoresBloc extends Bloc<StoresEvent, StoresState> {
       // (rien ne disparaît ni ne clignote pour un réseau qui hoquette).
       if (state.status != StoresStatus.loaded) {
         emit(StoresState(status: StoresStatus.failure, error: error));
+      } else if (event.signalRefreshFailure) {
+        emit(state.copyWith(refreshError: error));
       }
       if (event.trackView) {
         unawaited(

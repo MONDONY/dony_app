@@ -251,6 +251,28 @@ void main() {
     verify(() => repo.listStores()).called(2);
   });
 
+  testWidgets('relecture ratée au retour du formulaire : la liste reste, '
+      'un message propose de réessayer', (tester) async {
+    var calls = 0;
+    when(() => repo.listStores()).thenAnswer((_) async {
+      calls++;
+      if (calls == 2) throw const OfflineException();
+      return [_bamako];
+    });
+    await pump(tester);
+
+    await tester.tap(find.text(fr.companyStoresAdd));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('formulaire'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bamako, Hamdallaye'), findsOneWidget);
+    expect(find.text(fr.companyListRefreshFailed), findsOneWidget);
+    await tester.tap(find.text(fr.commonRetry));
+    await tester.pumpAndSettle();
+    verify(() => repo.listStores()).called(3);
+  });
+
   testWidgets('toucher la carte ouvre la modification', (tester) async {
     when(() => repo.listStores()).thenAnswer((_) async => [_bamako]);
     await pump(tester);

@@ -80,8 +80,11 @@ import 'package:dony/features/city/bloc/city_search_bloc.dart';
 import 'package:dony/features/city/data/city_datasource.dart';
 import 'package:dony/features/city/data/city_repository.dart';
 import 'package:dony/features/city/data/recent_city_store.dart';
+import 'package:dony/features/company_stores/bloc/invite_links_cubit.dart';
+import 'package:dony/features/company_stores/bloc/member_activity_bloc.dart';
 import 'package:dony/features/company_stores/bloc/store_form_cubit.dart';
 import 'package:dony/features/company_stores/bloc/stores_bloc.dart';
+import 'package:dony/features/company_stores/bloc/team_bloc.dart';
 import 'package:dony/features/company_stores/data/datasources/company_stores_datasource.dart';
 import 'package:dony/features/company_stores/data/models/store_model.dart';
 import 'package:dony/features/company_stores/data/repositories/company_stores_repository.dart';
@@ -1090,6 +1093,26 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       storeId: args.storeId,
       initial: args.initial,
       defaultCountry: defaultCountry,
+    ),
+  );
+
+  // Équipe d'une société : liste, activités d'un membre (param : linkId),
+  // feuille d'invitation (param : magasins actifs de la société).
+  getIt.registerFactory<TeamBloc>(
+    () => TeamBloc(getIt<CompanyStoresRepository>(), getIt<AnalyticsService>()),
+  );
+  getIt.registerFactoryParam<MemberActivityBloc, String, void>(
+    (linkId, _) => MemberActivityBloc(
+      getIt<CompanyStoresRepository>(),
+      getIt<AnalyticsService>(),
+      linkId,
+    ),
+  );
+  getIt.registerFactoryParam<InviteLinksCubit, List<StoreModel>, void>(
+    (stores, _) => InviteLinksCubit(
+      getIt<CompanyStoresRepository>(),
+      getIt<AnalyticsService>(),
+      stores: stores,
     ),
   );
 

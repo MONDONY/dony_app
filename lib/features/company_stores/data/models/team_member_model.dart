@@ -42,6 +42,29 @@ class TeamMemberModel {
 
   bool get isStorekeeper => role == 'STOREKEEPER';
 
+  /// A accepté un lien d'invitation : attend la confirmation de la société.
+  bool get isPendingConfirmation => status == 'PENDING_CONFIRMATION';
+
+  /// Invité par pseudo, n'a pas encore répondu.
+  bool get isInvited => status == 'INVITED';
+
+  TeamMemberModel copyWith({
+    String? status,
+    String? storeId,
+    String? storeName,
+  }) => TeamMemberModel(
+    id: id,
+    memberId: memberId,
+    username: username,
+    firstName: firstName,
+    status: status ?? this.status,
+    invitedAt: invitedAt,
+    respondedAt: respondedAt,
+    role: role,
+    storeId: storeId ?? this.storeId,
+    storeName: storeName ?? this.storeName,
+  );
+
   Map<String, dynamic> toJson() => _$TeamMemberModelToJson(this);
 }
 

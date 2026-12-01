@@ -87,6 +87,38 @@ void main() {
     }
   });
 
+  test('error_catalog_has_team_codes_in_fr_and_en', () {
+    for (final code in const [
+      'company-member-self',
+      'company-invitation-cooldown',
+      'company-invitation-limit',
+      'company-member-state',
+      'company-member-not-found',
+    ]) {
+      final error = ConflictException('technique {0}', code: code);
+      expect(ErrorCatalog.isKnown(error), isTrue, reason: code);
+      final pFr = ErrorCatalog.lookup(error, l10n: fr);
+      final pEn = ErrorCatalog.lookup(error, l10n: en);
+      for (final p in [pFr, pEn]) {
+        expect(p.title.trim(), isNotEmpty, reason: code);
+        expect(p.message.trim(), isNotEmpty, reason: code);
+        expect(p.message, isNot(contains(code)), reason: code);
+        // Jamais le paramètre brut du back ({0}), ni tiret cadratin.
+        expect('${p.title}${p.message}', isNot(contains('{')), reason: code);
+        expect('${p.title}${p.message}', isNot(contains('—')));
+        expect('${p.title}${p.message}', isNot(contains('technique')));
+      }
+      expect(pFr.message, isNot(pEn.message), reason: code);
+    }
+    expect(
+      ErrorCatalog.lookup(
+        const ConflictException('x', code: 'company-invitation-limit'),
+        l10n: fr,
+      ).message,
+      contains('Attendez'),
+    );
+  });
+
   test('wrong_store_names_the_expected_store_when_known', () {
     const withName = ForbiddenException('x', 'wrong-store', {
       'expectedStoreName': 'Épicerie Awa',

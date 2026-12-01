@@ -15,8 +15,20 @@ class MemberActivityModel {
     this.storeName,
   });
 
+  /// `scannedAt` arrive en UTC sans décalage (`LocalDateTime` du back) :
+  /// lu tel quel, `DateTime.parse` le prendrait pour l'heure du téléphone.
   factory MemberActivityModel.fromJson(Map<String, dynamic> json) =>
-      _$MemberActivityModelFromJson(json);
+      _$MemberActivityModelFromJson({
+        ...json,
+        'scannedAt': _asUtc(json['scannedAt']),
+      });
+
+  static final _offset = RegExp(r'(Z|[+-]\d{2}:?\d{2})$', caseSensitive: false);
+
+  static Object? _asUtc(Object? raw) {
+    if (raw is! String || raw.isEmpty || _offset.hasMatch(raw)) return raw;
+    return '${raw}Z';
+  }
 
   final String bidId;
   @JsonKey(defaultValue: '')

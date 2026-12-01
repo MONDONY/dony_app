@@ -82,6 +82,40 @@ void main() {
   );
 
   blocTest<StoresBloc, StoresState>(
+    'relecture demandée par l’écran, en échec : la liste reste et l’échec '
+    'est signalé pour proposer de réessayer',
+    setUp: () =>
+        when(() => repo.listStores()).thenThrow(const OfflineException()),
+    build: build,
+    seed: () =>
+        const StoresState(status: StoresStatus.loaded, stores: [_paris]),
+    act: (b) => b.add(const StoresListRequested(signalRefreshFailure: true)),
+    expect: () => const [
+      StoresState(
+        status: StoresStatus.loaded,
+        stores: [_paris],
+        refreshError: OfflineException(),
+      ),
+    ],
+  );
+
+  blocTest<StoresBloc, StoresState>(
+    'nouvelle relecture réussie : le signal d’échec disparaît',
+    setUp: () =>
+        when(() => repo.listStores()).thenAnswer((_) async => [_paris]),
+    build: build,
+    seed: () => const StoresState(
+      status: StoresStatus.loaded,
+      stores: [_paris],
+      refreshError: OfflineException(),
+    ),
+    act: (b) => b.add(const StoresListRequested(signalRefreshFailure: true)),
+    expect: () => const [
+      StoresState(status: StoresStatus.loaded, stores: [_paris]),
+    ],
+  );
+
+  blocTest<StoresBloc, StoresState>(
     'bloc_goes_unavailable_on_StoresUnavailableException',
     setUp: () => when(
       () => repo.listStores(),

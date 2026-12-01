@@ -39,11 +39,17 @@ import 'package:dony/features/calls/presentation/call_screen.dart';
 import 'package:dony/features/cancellation/bloc/cancellation_bloc.dart';
 import 'package:dony/features/cancellation/data/models/cancellation_model.dart';
 import 'package:dony/features/cancellation/presentation/screens/rematch_search_screen.dart';
+import 'package:dony/features/company_stores/bloc/member_activity_bloc.dart';
 import 'package:dony/features/company_stores/bloc/store_form_cubit.dart';
 import 'package:dony/features/company_stores/bloc/stores_bloc.dart';
+import 'package:dony/features/company_stores/bloc/team_bloc.dart';
 import 'package:dony/features/company_stores/data/models/store_model.dart';
+import 'package:dony/features/company_stores/data/models/team_member_model.dart';
+import 'package:dony/features/company_stores/presentation/screens/member_activity_screen.dart';
 import 'package:dony/features/company_stores/presentation/screens/store_form_screen.dart';
 import 'package:dony/features/company_stores/presentation/screens/stores_screen.dart';
+import 'package:dony/features/company_stores/presentation/screens/team_screen.dart';
+import 'package:dony/features/company_stores/presentation/widgets/member_tile.dart';
 import 'package:dony/features/connect_onboarding/bloc/connect_onboarding_bloc.dart';
 import 'package:dony/features/connect_onboarding/presentation/screens/connect_onboarding_intro_screen.dart';
 import 'package:dony/features/corridor_alerts/data/models/alert_direction.dart';
@@ -1836,6 +1842,40 @@ final GoRouter appRouter = GoRouter(
                 param2: _storeDefaultCountry(context),
               )..load(),
               child: const StoreFormScreen(),
+            );
+          },
+        ),
+      ],
+    ),
+
+    // ── Mon équipe d'une société (hors shell, plein écran) ────────────
+    // Ouvert par la ligne « Mon équipe » de la section GP Pro de Moi. Un back
+    // sans la fonction (404) referme l'écran sans erreur. Les activités d'un
+    // membre reçoivent le membre en `extra` (pour son prénom) ; sans lui
+    // (lien direct), le titre reste « Activités ».
+    GoRoute(
+      path: '/profile/team',
+      builder: (context, state) => BlocProvider(
+        create: (_) =>
+            getIt<TeamBloc>()..add(const TeamListRequested(trackView: true)),
+        child: const TeamScreen(),
+      ),
+      routes: [
+        GoRoute(
+          path: ':linkId/activity',
+          name: '/profile/team/:linkId/activity',
+          builder: (context, state) {
+            final extra = state.extra;
+            final member = extra is TeamMemberModel ? extra : null;
+            return BlocProvider(
+              create: (_) => getIt<MemberActivityBloc>(
+                param1: state.pathParameters['linkId'],
+              )..add(const MemberActivityRequested(trackView: true)),
+              child: MemberActivityScreen(
+                memberName: member == null
+                    ? null
+                    : memberDisplayName(member, context.l10n),
+              ),
             );
           },
         ),

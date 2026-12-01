@@ -25587,4 +25587,331 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeHoursTooMany => 'No more than 3 time slots per day.';
+
+  @override
+  String get errorCompanyMemberSelfTitle => 'That is your account';
+
+  @override
+  String get errorCompanyMemberSelfMessage =>
+      'You cannot invite yourself. Enter another person\'s username.';
+
+  @override
+  String get errorCompanyInvitationCooldownTitle => 'A little too soon';
+
+  @override
+  String get errorCompanyInvitationCooldownMessage =>
+      'This person recently left the team or declined. Try again in a few days.';
+
+  @override
+  String get errorCompanyInvitationLimitTitle => 'Too many pending invitations';
+
+  @override
+  String get errorCompanyInvitationLimitMessage =>
+      'Wait for answers, or cancel an invitation, before sending more.';
+
+  @override
+  String get errorCompanyMemberStateTitle => 'Already handled';
+
+  @override
+  String get errorCompanyMemberStateMessage =>
+      'This request has already been answered. The list is being updated.';
+
+  @override
+  String get errorCompanyMemberNotFoundTitle => 'No longer on the team';
+
+  @override
+  String get errorCompanyMemberNotFoundMessage =>
+      'This person is no longer on your team.';
+
+  @override
+  String get companyListRefreshFailed => 'The list could not be updated.';
+
+  @override
+  String get companyTeamTitle => 'My team';
+
+  @override
+  String get companyTeamAdd => 'Add a person';
+
+  @override
+  String get companyTeamRowEmpty => 'Invite your travelers and storekeepers';
+
+  @override
+  String companyTeamRowTravelers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count travelers',
+      one: '1 traveler',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String companyTeamRowStorekeepers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count storekeepers',
+      one: '1 storekeeper',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String companyTeamRowBoth(String travelers, String storekeepers) {
+    return '$travelers and $storekeepers';
+  }
+
+  @override
+  String companyTeamRowPending(int count) {
+    return '$count to confirm';
+  }
+
+  @override
+  String companyTeamSectionPending(int count) {
+    return 'To confirm ($count)';
+  }
+
+  @override
+  String companyTeamSectionTravelers(int count) {
+    return 'Travelers ($count)';
+  }
+
+  @override
+  String companyTeamSectionStorekeepers(int count) {
+    return 'Storekeepers ($count)';
+  }
+
+  @override
+  String companyTeamSectionLinks(int count) {
+    return 'Links sent ($count)';
+  }
+
+  @override
+  String get companyTeamFooter =>
+      'Each person has their own Yadony account. You invite them on WhatsApp or with their username.';
+
+  @override
+  String get companyTeamEmptyTitle => 'Your team is empty';
+
+  @override
+  String get companyTeamEmptyDescription =>
+      'Invite your travelers and storekeepers on WhatsApp: tap “Add a person”.';
+
+  @override
+  String get teamRoleTraveler => 'Traveler';
+
+  @override
+  String get teamRoleStorekeeper => 'Storekeeper';
+
+  @override
+  String teamPendingAccepted(String role) {
+    return 'Accepted your link · $role';
+  }
+
+  @override
+  String teamPendingAcceptedStore(String role, String store) {
+    return 'Accepted your link · $role, $store';
+  }
+
+  @override
+  String get teamPendingStoreInactive =>
+      'Their store is no longer active. Choose another one.';
+
+  @override
+  String get teamConfirm => 'Confirm';
+
+  @override
+  String get teamReject => 'Decline';
+
+  @override
+  String get teamMemberInvited => 'Invitation sent';
+
+  @override
+  String get teamMemberPendingPill => 'Pending';
+
+  @override
+  String get teamMemberUnknown => 'Member';
+
+  @override
+  String get teamOptionActivity => 'See their activity';
+
+  @override
+  String get teamOptionChangeStore => 'Change store';
+
+  @override
+  String get teamOptionRemove => 'Remove from team';
+
+  @override
+  String get teamOptionCancelInvite => 'Cancel invitation';
+
+  @override
+  String teamRemoveTitle(String name) {
+    return 'Remove $name from the team?';
+  }
+
+  @override
+  String get teamRemoveMessage =>
+      'This person will no longer act for your company. You can invite them again later.';
+
+  @override
+  String get teamRemoveConfirm => 'Remove';
+
+  @override
+  String teamCancelInviteTitle(String name) {
+    return 'Cancel $name\'s invitation?';
+  }
+
+  @override
+  String get teamCancelInviteMessage =>
+      'This person will no longer be able to accept it.';
+
+  @override
+  String get teamCancelInviteConfirm => 'Yes, cancel';
+
+  @override
+  String get teamDoneConfirmed => 'Added to the team';
+
+  @override
+  String get teamDoneRejected => 'Request declined';
+
+  @override
+  String get teamDoneRemoved => 'Removed from the team';
+
+  @override
+  String get teamDoneStoreChanged => 'Store changed';
+
+  @override
+  String get teamDoneLinkRevoked => 'Link cancelled';
+
+  @override
+  String get teamStorePickerTitle => 'Choose their store';
+
+  @override
+  String get teamLinkTraveler => 'Traveler link';
+
+  @override
+  String teamLinkStorekeeper(String store) {
+    return 'Storekeeper link · $store';
+  }
+
+  @override
+  String teamLinkExpires(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String get teamLinkRevoke => 'Cancel';
+
+  @override
+  String get teamAddRoleTitle => 'Their role';
+
+  @override
+  String get teamAddRoleTravelerHint => 'Carries the parcels.';
+
+  @override
+  String get teamAddRoleStorekeeperHint =>
+      'Receives parcels and hands them to recipients.';
+
+  @override
+  String get teamAddNoStoreHint => 'Add a store first.';
+
+  @override
+  String get teamAddStoreTitle => 'Their store';
+
+  @override
+  String get teamAddStoreMissing => 'Choose their store.';
+
+  @override
+  String get teamAddHowTitle => 'How it works';
+
+  @override
+  String get teamAddHowStep1 => 'You send a link on WhatsApp.';
+
+  @override
+  String get teamAddHowStep2 =>
+      'The person installs Yadony and creates an account.';
+
+  @override
+  String get teamAddHowStep3 => 'They accept, then you confirm them here.';
+
+  @override
+  String get teamAddWhatsApp => 'Send on WhatsApp';
+
+  @override
+  String get teamAddByUsername => 'Search by username';
+
+  @override
+  String get teamAddUsernameLabel => 'Their Yadony username';
+
+  @override
+  String get teamAddUsernameHelp =>
+      'With a username, the person joins as soon as they accept.';
+
+  @override
+  String get teamAddUsernameNotFound =>
+      'No account with this username. Check the spelling.';
+
+  @override
+  String get teamAddInvite => 'Send invitation';
+
+  @override
+  String get teamAddBackToWhatsApp => 'Send on WhatsApp instead';
+
+  @override
+  String get teamSharedDone =>
+      'Link sent. The person will appear under “To confirm”.';
+
+  @override
+  String teamInviteMessageTraveler(String company, String url) {
+    return 'Hello, $company invites you to join its team on Yadony as a traveler. Open this link to accept: $url\nIt works only once: please do not forward it.';
+  }
+
+  @override
+  String teamInviteMessageStorekeeper(
+    String company,
+    String store,
+    String url,
+  ) {
+    return 'Hello, $company invites you to join its team on Yadony as a storekeeper at the store $store. Open this link to accept: $url\nIt works only once: please do not forward it.';
+  }
+
+  @override
+  String teamInviteMessageTravelerAnon(String url) {
+    return 'Hello, here is your invitation to join a team on Yadony as a traveler. Open this link to accept: $url\nIt works only once: please do not forward it.';
+  }
+
+  @override
+  String teamInviteMessageStorekeeperAnon(String store, String url) {
+    return 'Hello, here is your invitation to join a team on Yadony as a storekeeper at the store $store. Open this link to accept: $url\nIt works only once: please do not forward it.';
+  }
+
+  @override
+  String get teamActivityTitle => 'Activity';
+
+  @override
+  String teamActivityTitleNamed(String name) {
+    return '$name\'s activity';
+  }
+
+  @override
+  String get teamActivityEmptyTitle => 'No activity yet';
+
+  @override
+  String get teamActivityEmptyDescription =>
+      'Parcels received, handed over or delivered by this person will appear here.';
+
+  @override
+  String get teamActivityMore => 'See more';
+
+  @override
+  String get teamActivityMoreFailed => 'More activity could not be loaded.';
+
+  @override
+  String teamActivityParcel(String number) {
+    return 'Parcel $number';
+  }
+
+  @override
+  String get teamActivityStepFallback => 'Tracking step';
 }
