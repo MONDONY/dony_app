@@ -25669,4 +25669,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pendingDeniedNoticeMistake => 'I haven\'t handed it over yet';
+
+  @override
+  String pendingDeliveryDeniedTitle(String name) {
+    return '$name says the parcel wasn\'t received';
+  }
+
+  @override
+  String pendingDeliveryDeniedBody(String recipient, String moment) {
+    return 'You declared you delivered it to $recipient on $moment.';
+  }
+
+  @override
+  String pendingDeliveryDeniedBodyNoRecipient(String moment) {
+    return 'You declared you delivered it on $moment.';
+  }
+
+  @override
+  String get pendingDeliveryDeniedBlocked =>
+      'Your payment is on hold until this disagreement is settled.';
+
+  @override
+  String get pendingDeliveryDeniedContestTitle => 'Did you deliver it?';
+
+  @override
+  String get pendingDeliveryDeniedContestBody =>
+      'Contest with your proof: photo, messages, handover place.';
+
+  @override
+  String get pendingDeliveryDeniedWithdrawTitle => 'Still have the parcel?';
+
+  @override
+  String get pendingDeliveryDeniedWithdrawBody =>
+      'It goes back to “to deliver”. Arrange a new meeting.';
+
+  @override
+  String get pendingDeliveryDeniedContest => 'Contest';
+
+  @override
+  String get pendingDeliveryDeniedWithdraw => 'I didn\'t deliver it';
 }

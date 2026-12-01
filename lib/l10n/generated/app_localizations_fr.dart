@@ -25847,4 +25847,44 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pendingDeniedNoticeMistake => 'Je ne l\'ai pas encore remis';
+
+  @override
+  String pendingDeliveryDeniedTitle(String name) {
+    return '$name dit que le colis n\'a pas été reçu';
+  }
+
+  @override
+  String pendingDeliveryDeniedBody(String recipient, String moment) {
+    return 'Vous avez déclaré l\'avoir livré à $recipient le $moment.';
+  }
+
+  @override
+  String pendingDeliveryDeniedBodyNoRecipient(String moment) {
+    return 'Vous avez déclaré l\'avoir livré le $moment.';
+  }
+
+  @override
+  String get pendingDeliveryDeniedBlocked =>
+      'Votre paiement est bloqué tant que ce désaccord n\'est pas réglé.';
+
+  @override
+  String get pendingDeliveryDeniedContestTitle => 'Vous l\'avez bien livré ?';
+
+  @override
+  String get pendingDeliveryDeniedContestBody =>
+      'Contestez avec vos preuves : photo, messages, lieu de remise.';
+
+  @override
+  String get pendingDeliveryDeniedWithdrawTitle =>
+      'Le colis est encore avec vous ?';
+
+  @override
+  String get pendingDeliveryDeniedWithdrawBody =>
+      'Il repasse en « à livrer ». Convenez d\'un nouveau rendez-vous.';
+
+  @override
+  String get pendingDeliveryDeniedContest => 'Contester';
+
+  @override
+  String get pendingDeliveryDeniedWithdraw => 'Je ne l\'ai pas livré';
 }

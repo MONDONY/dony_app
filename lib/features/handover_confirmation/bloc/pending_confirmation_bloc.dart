@@ -476,13 +476,21 @@ class PendingConfirmationBloc
               .then(done),
         );
       case (
-        PendingAnswer.withdraw,
-        PendingConfirmationKind.handoverDeniedNotice,
-      ):
+            PendingAnswer.withdraw,
+            PendingConfirmationKind.handoverDeniedNotice,
+          ) ||
+          (PendingAnswer.withdraw, PendingConfirmationKind.deliveryDenied):
         if (target == null) return null;
         return _AnswerPlan(
           () => _repository
               .respond(target.declarationId, RespondAction.withdraw)
+              .then(done),
+        );
+      case (PendingAnswer.contest, PendingConfirmationKind.deliveryDenied):
+        if (target == null) return null;
+        return _AnswerPlan(
+          () => _repository
+              .respond(target.declarationId, RespondAction.contest)
               .then(done),
         );
       case (PendingAnswer.notYet, _) when kind.isQuestion:

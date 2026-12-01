@@ -41111,6 +41111,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Je ne l\'ai pas encore remis'**
   String get pendingDeniedNoticeMistake;
+
+  /// Écran 8 (voyageur) : titre. {name} = prénom de l'expéditeur (delivery_denied_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} dit que le colis n\'a pas été reçu'**
+  String pendingDeliveryDeniedTitle(String name);
+
+  /// Écran 8 : rappel de la déclaration. {recipient} = « Prénom N. », {moment} = « 28 nov. 16:40 »
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déclaré l\'avoir livré à {recipient} le {moment}.'**
+  String pendingDeliveryDeniedBody(String recipient, String moment);
+
+  /// Écran 8 : même rappel quand le destinataire n'est pas montré
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déclaré l\'avoir livré le {moment}.'**
+  String pendingDeliveryDeniedBodyNoRecipient(String moment);
+
+  /// Écran 8 : bandeau, le versement attend
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre paiement est bloqué tant que ce désaccord n\'est pas réglé.'**
+  String get pendingDeliveryDeniedBlocked;
+
+  /// Écran 8 : titre de l'encart « Contester »
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous l\'avez bien livré ?'**
+  String get pendingDeliveryDeniedContestTitle;
+
+  /// Écran 8 : texte de l'encart « Contester »
+  ///
+  /// In fr, this message translates to:
+  /// **'Contestez avec vos preuves : photo, messages, lieu de remise.'**
+  String get pendingDeliveryDeniedContestBody;
+
+  /// Écran 8 : titre de l'encart du retrait
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis est encore avec vous ?'**
+  String get pendingDeliveryDeniedWithdrawTitle;
+
+  /// Écran 8 : texte de l'encart du retrait
+  ///
+  /// In fr, this message translates to:
+  /// **'Il repasse en « à livrer ». Convenez d\'un nouveau rendez-vous.'**
+  String get pendingDeliveryDeniedWithdrawBody;
+
+  /// Écran 8 : bouton principal, ouvre un litige
+  ///
+  /// In fr, this message translates to:
+  /// **'Contester'**
+  String get pendingDeliveryDeniedContest;
+
+  /// Écran 8 : bouton secondaire, le voyageur retire sa déclaration de livraison
+  ///
+  /// In fr, this message translates to:
+  /// **'Je ne l\'ai pas livré'**
+  String get pendingDeliveryDeniedWithdraw;
 }
 
 class _AppLocalizationsDelegate

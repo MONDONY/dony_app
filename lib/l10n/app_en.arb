@@ -12653,5 +12653,31 @@
   "pendingDeniedNoticeOk": "Got it",
   "@pendingDeniedNoticeOk": {},
   "pendingDeniedNoticeMistake": "I haven't handed it over yet",
-  "@pendingDeniedNoticeMistake": {}
+  "@pendingDeniedNoticeMistake": {},
+  "pendingDeliveryDeniedTitle": "{name} says the parcel wasn't received",
+  "@pendingDeliveryDeniedTitle": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingDeliveryDeniedBody": "You declared you delivered it to {recipient} on {moment}.",
+  "@pendingDeliveryDeniedBody": {
+    "placeholders": {"recipient": {"type": "String"}, "moment": {"type": "String"}}
+  },
+  "pendingDeliveryDeniedBodyNoRecipient": "You declared you delivered it on {moment}.",
+  "@pendingDeliveryDeniedBodyNoRecipient": {
+    "placeholders": {"moment": {"type": "String"}}
+  },
+  "pendingDeliveryDeniedBlocked": "Your payment is on hold until this disagreement is settled.",
+  "@pendingDeliveryDeniedBlocked": {},
+  "pendingDeliveryDeniedContestTitle": "Did you deliver it?",
+  "@pendingDeliveryDeniedContestTitle": {},
+  "pendingDeliveryDeniedContestBody": "Contest with your proof: photo, messages, handover place.",
+  "@pendingDeliveryDeniedContestBody": {},
+  "pendingDeliveryDeniedWithdrawTitle": "Still have the parcel?",
+  "@pendingDeliveryDeniedWithdrawTitle": {},
+  "pendingDeliveryDeniedWithdrawBody": "It goes back to “to deliver”. Arrange a new meeting.",
+  "@pendingDeliveryDeniedWithdrawBody": {},
+  "pendingDeliveryDeniedContest": "Contest",
+  "@pendingDeliveryDeniedContest": {},
+  "pendingDeliveryDeniedWithdraw": "I didn't deliver it",
+  "@pendingDeliveryDeniedWithdraw": {}
 }

@@ -11,6 +11,7 @@ import 'package:dony/features/handover_confirmation/presentation/screens/certify
 import 'package:dony/features/handover_confirmation/presentation/screens/confirm_delivery_screen.dart';
 import 'package:dony/features/handover_confirmation/presentation/screens/confirm_handover_list_screen.dart';
 import 'package:dony/features/handover_confirmation/presentation/screens/confirm_handover_one_screen.dart';
+import 'package:dony/features/handover_confirmation/presentation/screens/delivery_denied_screen.dart';
 import 'package:dony/features/handover_confirmation/presentation/screens/deny_handover_screen.dart';
 import 'package:dony/features/handover_confirmation/presentation/screens/handover_denied_notice_screen.dart';
 import 'package:dony/features/handover_confirmation/presentation/screens/handover_photos_screen.dart';
@@ -176,7 +177,13 @@ Widget pendingScreenFor(PendingConfirmationState state) {
       error: state.error,
       listChanged: state.listChanged,
     ),
-    PendingConfirmationKind.deliveryDenied => const SizedBox.shrink(),
+    PendingConfirmationKind.deliveryDenied => DeliveryDeniedScreen(
+      item: screen.items.first,
+      submitting: state.submitting,
+      busyAnswer: state.busyAnswer,
+      error: state.error,
+      listChanged: state.listChanged,
+    ),
   };
 }
 

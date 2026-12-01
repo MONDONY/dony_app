@@ -745,4 +745,52 @@ void main() {
       await bloc.close();
     });
   });
+
+  group('écran 8 : livraison démentie', () {
+    final denied = fakePending(kind: PendingConfirmationKind.deliveryDenied);
+
+    test('contester_ouvre_le_litige_et_relit', () async {
+      final bloc = await started([
+        [denied],
+        const [],
+      ]);
+      await answer(bloc, PendingAnswer.contest);
+      verify(() => repository.respond('d1', RespondAction.contest)).called(1);
+      expect(bloc.state.blocking, isFalse);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.pendingConfirmationAnswered,
+          properties: {
+            'kind': 'delivery_denied',
+            'answer': 'contest',
+            'count': 1,
+          },
+        ),
+      ).called(1);
+      await bloc.close();
+    });
+
+    test('retirer_et_relit', () async {
+      final bloc = await started([
+        [denied],
+        const [],
+      ]);
+      await answer(bloc, PendingAnswer.withdraw);
+      verify(() => repository.respond('d1', RespondAction.withdraw)).called(1);
+      verify(repository.fetchPending).called(2);
+      await bloc.close();
+    });
+
+    test('delivery_dispute_open_affiche_l_erreur', () async {
+      const error = ConflictException('x', code: 'delivery-dispute-open');
+      when(() => repository.respond(any(), any())).thenThrow(error);
+      final bloc = await started([
+        [denied],
+      ]);
+      await answer(bloc, PendingAnswer.contest);
+      expect(bloc.state.error, error);
+      expect(bloc.state.screen, SinglePendingScreen(denied));
+      await bloc.close();
+    });
+  });
 }

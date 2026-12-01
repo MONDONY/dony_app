@@ -24533,5 +24533,48 @@
   "pendingDeniedNoticeMistake": "Je ne l'ai pas encore remis",
   "@pendingDeniedNoticeMistake": {
     "description": "Écran 5 et fiche du colis : l'expéditeur retire sa déclaration de remise"
+  },
+  "pendingDeliveryDeniedTitle": "{name} dit que le colis n'a pas été reçu",
+  "@pendingDeliveryDeniedTitle": {
+    "description": "Écran 8 (voyageur) : titre. {name} = prénom de l'expéditeur (delivery_denied_screen.dart)",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingDeliveryDeniedBody": "Vous avez déclaré l'avoir livré à {recipient} le {moment}.",
+  "@pendingDeliveryDeniedBody": {
+    "description": "Écran 8 : rappel de la déclaration. {recipient} = « Prénom N. », {moment} = « 28 nov. 16:40 »",
+    "placeholders": {"recipient": {"type": "String"}, "moment": {"type": "String"}}
+  },
+  "pendingDeliveryDeniedBodyNoRecipient": "Vous avez déclaré l'avoir livré le {moment}.",
+  "@pendingDeliveryDeniedBodyNoRecipient": {
+    "description": "Écran 8 : même rappel quand le destinataire n'est pas montré",
+    "placeholders": {"moment": {"type": "String"}}
+  },
+  "pendingDeliveryDeniedBlocked": "Votre paiement est bloqué tant que ce désaccord n'est pas réglé.",
+  "@pendingDeliveryDeniedBlocked": {
+    "description": "Écran 8 : bandeau, le versement attend"
+  },
+  "pendingDeliveryDeniedContestTitle": "Vous l'avez bien livré ?",
+  "@pendingDeliveryDeniedContestTitle": {
+    "description": "Écran 8 : titre de l'encart « Contester »"
+  },
+  "pendingDeliveryDeniedContestBody": "Contestez avec vos preuves : photo, messages, lieu de remise.",
+  "@pendingDeliveryDeniedContestBody": {
+    "description": "Écran 8 : texte de l'encart « Contester »"
+  },
+  "pendingDeliveryDeniedWithdrawTitle": "Le colis est encore avec vous ?",
+  "@pendingDeliveryDeniedWithdrawTitle": {
+    "description": "Écran 8 : titre de l'encart du retrait"
+  },
+  "pendingDeliveryDeniedWithdrawBody": "Il repasse en « à livrer ». Convenez d'un nouveau rendez-vous.",
+  "@pendingDeliveryDeniedWithdrawBody": {
+    "description": "Écran 8 : texte de l'encart du retrait"
+  },
+  "pendingDeliveryDeniedContest": "Contester",
+  "@pendingDeliveryDeniedContest": {
+    "description": "Écran 8 : bouton principal, ouvre un litige"
+  },
+  "pendingDeliveryDeniedWithdraw": "Je ne l'ai pas livré",
+  "@pendingDeliveryDeniedWithdraw": {
+    "description": "Écran 8 : bouton secondaire, le voyageur retire sa déclaration de livraison"
   }
 }
