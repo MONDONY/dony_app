@@ -506,10 +506,7 @@ class _SuiviBodyState extends State<_SuiviBody> {
           type: DonySnackbarType.warning,
         );
       case SuiviValidationAlreadyQueued():
-        DonySnackbar.show(
-          context,
-          message: l.suiviBatchAlreadyQueued,
-        );
+        DonySnackbar.show(context, message: l.suiviBatchAlreadyQueued);
       case SuiviValidationFailed(:final parcelLabel, :final error):
         DonySnackbar.show(
           context,
