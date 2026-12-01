@@ -10,6 +10,7 @@ import 'package:dony/features/matching/presentation/widgets/bid_detail/todo_tile
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_activity_sheets.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_audience_line.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_bid_answer.dart';
+import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_carrier_row.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_direct_request_card.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_edit.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_owner_actions.dart';
@@ -178,6 +179,17 @@ class _TripOwnerBodyState extends State<TripOwnerBody> {
     return [
       ('header', TripOwnerHeader(a: trip, todoCount: tripTodoCount(items))),
       if (_statusCard(trip, bids) case final card?) ('status', card),
+      // Trajet de société : qui transporte les colis (maquette 30).
+      if (trip.isCompanyTrip)
+        (
+          'carrier',
+          TripCarrierRow(
+            trip: trip,
+            onTap: tripCarrierChangeable(trip)
+                ? () => _open(() => openTripCarrierSheet(context, trip))
+                : null,
+          ),
+        ),
       if (items.isNotEmpty)
         (
           'todo',

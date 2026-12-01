@@ -41603,6 +41603,150 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Étape du suivi'**
   String get teamActivityStepFallback;
+
+  /// Titre du champ et de la feuille du voyageur d'un trajet de société (maquettes 6 et 30).
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyageur du trajet'**
+  String get tripCarrierTitle;
+
+  /// Aide sous le titre « Voyageur du trajet » de l'étape Lieux et capacité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui transporte les colis. Vous pouvez le choisir plus tard.'**
+  String get tripCarrierHelp;
+
+  /// Ligne du champ « Voyageur du trajet » quand personne n'est choisi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir un voyageur'**
+  String get tripCarrierChoose;
+
+  /// Choix « Aucun voyageur » de la feuille du voyageur du trajet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun voyageur'**
+  String get tripCarrierNone;
+
+  /// Explication du choix « Aucun voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Je transporte moi-même'**
+  String get tripCarrierNoneSubtitle;
+
+  /// Encadré de la feuille du voyageur du trajet : jusqu'à quand on peut changer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez changer jusqu\'au départ. Dès qu\'un colis est remis au voyageur, ce n\'est plus possible.'**
+  String get tripCarrierChangeNote;
+
+  /// Ligne « Voyageur du trajet » de l'écran du trajet quand personne n'est encore choisi.
+  ///
+  /// In fr, this message translates to:
+  /// **'À choisir'**
+  String get tripCarrierPending;
+
+  /// Ligne « Voyageur du trajet » de l'écran du trajet quand la société transporte elle-même.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous transportez les colis'**
+  String get tripCarrierSelf;
+
+  /// Feuille du voyageur du trajet quand l'équipe n'a aucun voyageur accepté.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez d\'abord un voyageur dans Mon équipe.'**
+  String get tripCarrierEmptyTeam;
+
+  /// Message après l'enregistrement du voyageur du trajet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyageur du trajet enregistré.'**
+  String get tripCarrierSaved;
+
+  /// Sous-titre de l'entrée « Voyageur du trajet » du menu de l'écran du trajet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui transporte les colis'**
+  String get tripCarrierMenuSubtitle;
+
+  /// Message sous le magasin de départ quand le serveur refuse de le changer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un colis est déjà passé par ce magasin : il ne peut plus changer.'**
+  String get tripStoreLockedDeparture;
+
+  /// Message sous le magasin d'arrivée quand le serveur refuse de le changer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un colis est déjà arrivé à ce magasin : il ne peut plus changer.'**
+  String get tripStoreLockedArrival;
+
+  /// Titre de l'erreur trip-already-started (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trajet déjà parti'**
+  String get errorTripAlreadyStartedTitle;
+
+  /// Message de l'erreur trip-already-started (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le trajet est parti : son voyageur ne peut plus changer.'**
+  String get errorTripAlreadyStartedMessage;
+
+  /// Titre de l'erreur carrier-locked-parcel-remitted (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyageur déjà en route'**
+  String get errorCarrierLockedTitle;
+
+  /// Message de l'erreur carrier-locked-parcel-remitted (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Un colis lui est déjà remis : le voyageur du trajet ne peut plus changer.'**
+  String get errorCarrierLockedMessage;
+
+  /// Titre de l'erreur carrier-not-member (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas dans votre équipe'**
+  String get errorCarrierNotMemberTitle;
+
+  /// Message de l'erreur carrier-not-member (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne n\'est plus dans votre équipe. Choisissez un autre voyageur.'**
+  String get errorCarrierNotMemberMessage;
+
+  /// Titre de l'erreur carrier-kyc-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Identité à vérifier'**
+  String get errorCarrierKycRequiredTitle;
+
+  /// Message de l'erreur carrier-kyc-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur du trajet doit d\'abord vérifier son identité.'**
+  String get errorCarrierKycRequiredMessage;
+
+  /// Titre de l'erreur weekly-limit-reached (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de trajets cette semaine'**
+  String get errorWeeklyLimitReachedTitle;
+
+  /// Message de repli de l'erreur weekly-limit-reached (error_catalog.dart) ; le texte du serveur, plus précis, est affiché quand il existe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce voyageur a déjà assez de trajets cette semaine. Choisissez-en un autre.'**
+  String get errorWeeklyLimitReachedMessage;
+
+  /// Note de la feuille du voyageur du trajet : plafond de trajets par semaine d'un voyageur (3 par défaut côté back).
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Un voyageur peut avoir 1 trajet par semaine au plus.} other{Un voyageur peut avoir {count} trajets par semaine au plus.}}'**
+  String tripCarrierWeeklyLimit(int count);
 }
 
 class _AppLocalizationsDelegate

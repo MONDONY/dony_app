@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:dony/features/company_stores/data/datasources/company_stores_datasource.dart';
+import 'package:dony/features/company_stores/data/models/carrier_candidate_model.dart';
 import 'package:dony/features/company_stores/data/models/invite_link_model.dart';
 import 'package:dony/features/company_stores/data/models/invite_preview_model.dart';
 import 'package:dony/features/company_stores/data/models/member_activity_model.dart';
@@ -87,6 +88,20 @@ class CompanyStoresRepository {
 
   Future<List<MembershipModel>> myMemberships() =>
       _call(_datasource.myMemberships);
+
+  /// Personnes qui peuvent être « Voyageur du trajet » : membres voyageurs
+  /// acceptés de l'équipe, dans l'ordre du back.
+  Future<List<CarrierCandidateModel>> listCarrierCandidates() async {
+    final members = await listMembers();
+    return [
+      for (final member in members) ?CarrierCandidateModel.fromMember(member),
+    ];
+  }
+
+  /// Associe ([carrierId]) ou retire (`null`) le voyageur du trajet
+  /// [announcementId].
+  Future<void> assignCarrier(String announcementId, String? carrierId) =>
+      _call(() => _datasource.assignCarrier(announcementId, carrierId));
 
   Future<T> _call<T>(
     Future<T> Function() call, {

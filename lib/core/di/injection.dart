@@ -80,11 +80,13 @@ import 'package:dony/features/city/bloc/city_search_bloc.dart';
 import 'package:dony/features/city/data/city_datasource.dart';
 import 'package:dony/features/city/data/city_repository.dart';
 import 'package:dony/features/city/data/recent_city_store.dart';
+import 'package:dony/features/company_stores/bloc/carrier_picker_cubit.dart';
 import 'package:dony/features/company_stores/bloc/invite_links_cubit.dart';
 import 'package:dony/features/company_stores/bloc/member_activity_bloc.dart';
 import 'package:dony/features/company_stores/bloc/store_form_cubit.dart';
 import 'package:dony/features/company_stores/bloc/stores_bloc.dart';
 import 'package:dony/features/company_stores/bloc/team_bloc.dart';
+import 'package:dony/features/company_stores/bloc/trip_stores_cubit.dart';
 import 'package:dony/features/company_stores/data/datasources/company_stores_datasource.dart';
 import 'package:dony/features/company_stores/data/models/store_model.dart';
 import 'package:dony/features/company_stores/data/repositories/company_stores_repository.dart';
@@ -1113,6 +1115,22 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<CompanyStoresRepository>(),
       getIt<AnalyticsService>(),
       stores: stores,
+    ),
+  );
+  // Trajet de société : « Mes magasins » dans les feuilles d'adresse et
+  // « Voyageur du trajet » (création et « Gérer mon trajet »).
+  getIt.registerFactory<TripStoresCubit>(
+    () => TripStoresCubit(
+      getIt<CompanyStoresRepository>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  getIt.registerFactoryParam<CarrierPickerCubit, CarrierPickerArgs, void>(
+    (args, _) => CarrierPickerCubit(
+      getIt<CompanyStoresRepository>(),
+      getIt<AnalyticsService>(),
+      announcementId: args.announcementId,
+      initialCarrier: args.carrier,
     ),
   );
 

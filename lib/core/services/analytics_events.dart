@@ -1653,6 +1653,21 @@ abstract final class AnalyticsEvents {
   /// `error_code`.
   static const teamInviteLinkFailed = 'team_invite_link_failed';
 
+  /// Magasin choisi dans « Mes magasins » d'une feuille d'adresse du
+  /// formulaire d'un trajet. Propriétés `side` (`departure`/`arrival`) et
+  /// `mode` (`create`/`edit`). Ni nom ni adresse.
+  static const tripStoreChosen = 'trip_store_chosen';
+
+  /// « Voyageur du trajet » enregistré depuis « Gérer mon trajet »
+  /// (`PUT /announcements/{id}/carrier`). Propriété `has_carrier` (faux pour
+  /// « Aucun voyageur »). Ni nom ni identifiant.
+  static const tripCarrierSaved = 'trip_carrier_saved';
+
+  /// Voyageur du trajet refusé par le serveur. Propriété `error_code`
+  /// (`trip-already-started`, `carrier-locked-parcel-remitted`,
+  /// `carrier-kyc-required`, `weekly-limit-reached`…).
+  static const tripCarrierSaveFailed = 'trip_carrier_save_failed';
+
   // ── Suivi approximatif du voyageur ─────────────────────────────────────
   /// « Je pars » confirmé depuis l'écran du trajet (propriété `has_position`).
   /// Jamais de coordonnées.

@@ -8961,6 +8961,31 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'teamActivityParcel': (l) =>
       l.teamActivityParcel(placeholderMarker('number')),
   'teamActivityStepFallback': (l) => l.teamActivityStepFallback,
+  'tripCarrierTitle': (l) => l.tripCarrierTitle,
+  'tripCarrierHelp': (l) => l.tripCarrierHelp,
+  'tripCarrierChoose': (l) => l.tripCarrierChoose,
+  'tripCarrierNone': (l) => l.tripCarrierNone,
+  'tripCarrierNoneSubtitle': (l) => l.tripCarrierNoneSubtitle,
+  'tripCarrierChangeNote': (l) => l.tripCarrierChangeNote,
+  'tripCarrierPending': (l) => l.tripCarrierPending,
+  'tripCarrierSelf': (l) => l.tripCarrierSelf,
+  'tripCarrierEmptyTeam': (l) => l.tripCarrierEmptyTeam,
+  'tripCarrierSaved': (l) => l.tripCarrierSaved,
+  'tripCarrierMenuSubtitle': (l) => l.tripCarrierMenuSubtitle,
+  'tripStoreLockedDeparture': (l) => l.tripStoreLockedDeparture,
+  'tripStoreLockedArrival': (l) => l.tripStoreLockedArrival,
+  'errorTripAlreadyStartedTitle': (l) => l.errorTripAlreadyStartedTitle,
+  'errorTripAlreadyStartedMessage': (l) => l.errorTripAlreadyStartedMessage,
+  'errorCarrierLockedTitle': (l) => l.errorCarrierLockedTitle,
+  'errorCarrierLockedMessage': (l) => l.errorCarrierLockedMessage,
+  'errorCarrierNotMemberTitle': (l) => l.errorCarrierNotMemberTitle,
+  'errorCarrierNotMemberMessage': (l) => l.errorCarrierNotMemberMessage,
+  'errorCarrierKycRequiredTitle': (l) => l.errorCarrierKycRequiredTitle,
+  'errorCarrierKycRequiredMessage': (l) => l.errorCarrierKycRequiredMessage,
+  'errorWeeklyLimitReachedTitle': (l) => l.errorWeeklyLimitReachedTitle,
+  'errorWeeklyLimitReachedMessage': (l) => l.errorWeeklyLimitReachedMessage,
+  'tripCarrierWeeklyLimit': (l) =>
+      l.tripCarrierWeeklyLimit(intPlaceholderValue),
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui

@@ -1,9 +1,11 @@
 import 'package:dony/core/urgency/dony_urgency.dart';
+import 'package:dony/features/company_stores/data/models/store_model.dart';
 import 'package:dony/features/matching/data/models/address_data.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/mobile_money_network.dart';
 import 'package:dony/features/matching/data/models/series_date_model.dart';
 import 'package:dony/features/matching/data/models/transport_mode.dart';
+import 'package:dony/features/matching/data/models/trip_carrier.dart';
 import 'package:dony/features/matching/data/models/trip_parcels_summary.dart';
 import 'package:dony/features/matching/data/models/trip_stops.dart';
 import 'package:dony/features/traveler_status/data/traveler_status.dart';
@@ -333,6 +335,26 @@ class AnnouncementModel {
   @JsonKey(fromJson: seriesDatesFromJson, toJson: seriesDatesToJson)
   final List<SeriesDateModel> otherDates;
 
+  /// Trajet de société : magasin de départ (nom, adresse, horaires, ouvert ou
+  /// fermé), jamais de téléphone. `null` sans magasin, fonction éteinte ou
+  /// back antérieur : le trajet se lit alors comme avant.
+  @JsonKey(fromJson: _storeFromJson, toJson: _storeToJson)
+  final StoreModel? departureStore;
+
+  /// Trajet de société : magasin d'arrivée, mêmes règles.
+  @JsonKey(fromJson: _storeFromJson, toJson: _storeToJson)
+  final StoreModel? arrivalStore;
+
+  /// Trajet de société : son « Voyageur du trajet », une fois choisi.
+  @JsonKey(fromJson: _carrierFromJson, toJson: _carrierToJson)
+  final TripCarrierModel? carrier;
+
+  /// Trajet de société, écrans du voyageur allumés côté serveur (drapeau
+  /// `carrier-ui`) : `ASSIGNED` (voyageur choisi), `PENDING` (à choisir) ou
+  /// `COMPANY_FALLBACK` (la société transporte elle-même). `null` pour un
+  /// trajet ordinaire ou un back antérieur.
+  final String? carrierState;
+
   const AnnouncementModel({
     required this.id,
     required this.travelerId,
@@ -394,6 +416,10 @@ class AnnouncementModel {
     this.hidden = false,
     this.parcelsSummary,
     this.otherDates = const [],
+    this.departureStore,
+    this.arrivalStore,
+    this.carrier,
+    this.carrierState,
   });
 
   factory AnnouncementModel.fromJson(Map<String, dynamic> json) =>
@@ -429,7 +455,23 @@ class AnnouncementModel {
 
   /// Cette carte représente une série : d'autres dates existent.
   bool get hasOtherDates => otherDates.isNotEmpty;
+
+  /// Trajet de société dont le serveur sert le « Voyageur du trajet ».
+  bool get isCompanyTrip => carrierState != null;
 }
+
+StoreModel? _storeFromJson(Object? json) =>
+    json is Map<String, dynamic> ? StoreModel.fromJson(json) : null;
+
+Map<String, dynamic>? _storeToJson(StoreModel? store) => store?.toJson();
+
+TripCarrierModel? _carrierFromJson(Object? json) =>
+    json is Map<String, dynamic> && json['id'] is String
+    ? TripCarrierModel.fromJson(json)
+    : null;
+
+Map<String, dynamic>? _carrierToJson(TripCarrierModel? carrier) =>
+    carrier?.toJson();
 
 Map<String, dynamic>? _parcelsSummaryToJson(TripParcelsSummary? s) =>
     s?.toJson();

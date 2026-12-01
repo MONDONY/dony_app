@@ -12,6 +12,7 @@ class ChoiceBlock extends StatelessWidget {
     required this.onTap,
     this.subtitle,
     this.enabled = true,
+    this.leading,
   });
 
   final String title;
@@ -19,6 +20,9 @@ class ChoiceBlock extends StatelessWidget {
   final bool selected;
   final bool enabled;
   final VoidCallback onTap;
+
+  /// Visuel facultatif entre le rond et le titre (initiales d'une personne).
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +64,10 @@ class ChoiceBlock extends StatelessWidget {
                   children: [
                     _Dot(selected: on),
                     const SizedBox(width: DonySpacing.md),
+                    if (leading case final widget?) ...[
+                      widget,
+                      const SizedBox(width: DonySpacing.md),
+                    ],
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

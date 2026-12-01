@@ -4,9 +4,11 @@
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/ai_form_draft/presentation/widgets/ai_field_mark.dart';
+import 'package:dony/features/company_stores/data/models/store_model.dart';
 import 'package:dony/features/matching/bloc/announcement_form_bloc.dart';
 import 'package:dony/features/matching/bloc/announcement_form_event.dart';
 import 'package:dony/features/matching/data/models/address_data.dart';
+import 'package:dony/features/matching/data/models/store_address_data.dart';
 import 'package:dony/features/matching/presentation/widgets/address_selector_field.dart';
 import 'package:dony/features/matching/presentation/widgets/create_announcement/_shared_widgets.dart';
 import 'package:dony/features/matching/presentation/widgets/create_announcement/capacity_control.dart';
@@ -59,6 +61,23 @@ class LieuxCapaciteStep extends StatelessWidget {
   /// obligatoires de la publication d'un trajet.
   final bool requiredLabels;
 
+  /// Trajet de société : ses magasins, en tête des deux feuilles d'adresse
+  /// (« Mes magasins »). Vide pour tout autre compte : feuilles d'avant.
+  final List<StoreModel> stores;
+
+  /// Le serveur a refusé de changer ce côté (un colis y est déjà passé) :
+  /// la carte ne s'ouvre plus et un message dit pourquoi.
+  final bool departureStoreLocked;
+  final bool arrivalStoreLocked;
+
+  /// Un magasin vient d'être choisi pour la remise / la livraison (mesure).
+  final VoidCallback? onPickupStoreChosen;
+  final VoidCallback? onDeliveryStoreChosen;
+
+  /// « Voyageur du trajet (facultatif) », entre les lieux et la capacité
+  /// (maquette 6). `null` hors société.
+  final Widget? carrierField;
+
   const LieuxCapaciteStep({
     super.key,
     this.initialPickupAddress,
@@ -73,6 +92,12 @@ class LieuxCapaciteStep extends StatelessWidget {
     this.pickupKey,
     this.deliveryKey,
     this.requiredLabels = false,
+    this.stores = const [],
+    this.departureStoreLocked = false,
+    this.arrivalStoreLocked = false,
+    this.onPickupStoreChosen,
+    this.onDeliveryStoreChosen,
+    this.carrierField,
   });
 
   @override
@@ -107,7 +132,11 @@ class LieuxCapaciteStep extends StatelessWidget {
             child: AddressSelectorField(
               type: AddressSelectorType.remise,
               value: initialPickupAddress,
+              stores: stores,
+              locked: departureStoreLocked,
+              lockedMessage: l.tripStoreLockedDeparture,
               onChanged: (addr) {
+                if (addr is StoreAddressData) onPickupStoreChosen?.call();
                 onPickupChanged(addr);
                 onPickupSaved(addr);
                 if (context.mounted) {
@@ -129,7 +158,11 @@ class LieuxCapaciteStep extends StatelessWidget {
             child: AddressSelectorField(
               type: AddressSelectorType.livraison,
               value: initialDeliveryAddress,
+              stores: stores,
+              locked: arrivalStoreLocked,
+              lockedMessage: l.tripStoreLockedArrival,
               onChanged: (addr) {
+                if (addr is StoreAddressData) onDeliveryStoreChosen?.call();
                 onDeliveryChanged(addr);
                 onDeliverySaved(addr);
                 if (context.mounted) {
@@ -142,6 +175,9 @@ class LieuxCapaciteStep extends StatelessWidget {
           ),
         ),
         const SizedBox(height: DonySpacing.xxl),
+
+        // ── VOYAGEUR DU TRAJET (société) ────────────────────────────────────
+        ?carrierField,
 
         // ── CAPACITÉ DISPONIBLE ─────────────────────────────────────────────
         AiFieldMark(

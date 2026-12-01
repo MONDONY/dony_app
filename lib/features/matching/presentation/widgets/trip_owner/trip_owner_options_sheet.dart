@@ -7,6 +7,7 @@ import 'package:dony/features/matching/bloc/trip_series_cubit.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/todo_tile_views.dart';
+import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_carrier_row.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_edit.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_owner_actions.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_routes.dart';
@@ -21,6 +22,7 @@ import 'package:flutter/material.dart';
 /// du menu.
 enum TripMenuEntry {
   edit,
+  carrier,
   reschedule,
   unpublish,
   hide,
@@ -43,6 +45,8 @@ const _reusableStatuses = {'ACTIVE', 'COMPLETED'};
 /// voyage », verrouillé tant qu'un colis est engagé).
 ///
 /// - `edit` : trajet modifiable ([canEditTrip]) ;
+/// - `carrier` (« Voyageur du trajet ») : trajet de société pas encore parti
+///   ([tripCarrierChangeable]) ;
 /// - `reschedule` : trajet reportable ([tripCanReschedule]) ;
 /// - `unpublish` (« Mettre en brouillon ») : ACTIVE sans colis ni demande,
 ///   pas caché (jamais avec `hide` ni `show`) ;
@@ -76,6 +80,7 @@ List<TripMenuEntry> tripMenuEntriesFor({
   final reusable = _reusableStatuses.contains(trip.status);
   return [
     if (canEdit) TripMenuEntry.edit,
+    if (tripCarrierChangeable(trip)) TripMenuEntry.carrier,
     if (tripCanReschedule(trip, hasBids)) TripMenuEntry.reschedule,
     if (active && !hasBids && !trip.hidden) TripMenuEntry.unpublish,
     if (hasBids && hideable && !trip.hidden) TripMenuEntry.hide,
@@ -239,6 +244,11 @@ class _TripOwnerOptionsSheet extends StatelessWidget {
         l.commonEdit,
         l.tripMenuEditSubtitle,
       ),
+      TripMenuEntry.carrier => (
+        'users',
+        l.tripCarrierTitle,
+        l.tripCarrierMenuSubtitle,
+      ),
       TripMenuEntry.reschedule => (
         'calendar-sync',
         l.tripRescheduleTile,
@@ -322,6 +332,8 @@ class _TripOwnerOptionsSheet extends StatelessWidget {
     switch (entry) {
       case TripMenuEntry.edit:
         unawaited(openTripEdit(ctx, trip));
+      case TripMenuEntry.carrier:
+        unawaited(openTripCarrierSheet(ctx, trip));
       case TripMenuEntry.reschedule:
         unawaited(TripRescheduleBottomSheet.show(ctx, announcement: trip));
       case TripMenuEntry.unpublish:

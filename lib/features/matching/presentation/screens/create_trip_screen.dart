@@ -5,6 +5,7 @@ import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/di/pending_search_notifier.dart';
+import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/error/error_presenter.dart';
 import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/core/pricing/kg_price_stepper.dart';
@@ -24,6 +25,11 @@ import 'package:dony/features/ai_form_draft/presentation/widgets/ai_filled_banne
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/billing/presentation/pro_limit_dialog.dart';
+import 'package:dony/features/company_stores/bloc/carrier_picker_cubit.dart';
+import 'package:dony/features/company_stores/bloc/trip_stores_cubit.dart';
+import 'package:dony/features/company_stores/data/company_account.dart';
+import 'package:dony/features/company_stores/data/models/store_model.dart';
+import 'package:dony/features/company_stores/presentation/widgets/trip_carrier_field.dart';
 import 'package:dony/features/content_categories/data/content_category_model.dart';
 import 'package:dony/features/content_categories/data/content_category_repository.dart';
 import 'package:dony/features/kyc/data/kyc_recheck.dart';
@@ -42,6 +48,7 @@ import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
 import 'package:dony/features/matching/data/models/address_data.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/matching/data/models/store_address_data.dart';
 import 'package:dony/features/matching/data/models/trip_form_draft.dart';
 import 'package:dony/features/matching/data/models/trip_leg_draft.dart';
 import 'package:dony/features/matching/presentation/trip_moment_corridor.dart';
@@ -517,6 +524,31 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
       if (args?.negotiationBloc != null)
         BlocProvider<NegotiationBloc>.value(value: args!.negotiationBloc!),
     ];
+
+    // Trajet de société (hors trajet dédié) : « Mes magasins » dans les
+    // feuilles d'adresse, et « Voyageur du trajet » à la création. Pour tout
+    // autre compte, aucun appel : le formulaire reste celui d'avant.
+    final company =
+        !isLocked &&
+        isCompanyAccount(maybeRead<AuthBloc>(context)?.state.currentUser);
+    if (!isLocked && getIt.isRegistered<TripStoresCubit>()) {
+      providers.add(
+        BlocProvider<TripStoresCubit>(
+          lazy: false,
+          create: (_) => getIt<TripStoresCubit>()..load(isCompany: company),
+        ),
+      );
+    }
+    if (!isLocked && !isEdit && getIt.isRegistered<CarrierPickerCubit>()) {
+      providers.add(
+        BlocProvider<CarrierPickerCubit>(
+          lazy: false,
+          create: (_) =>
+              getIt<CarrierPickerCubit>(param1: const CarrierPickerArgs())
+                ..load(isCompany: company),
+        ),
+      );
+    }
 
     final draftCubit = _draftCubit;
     if (draftCubit != null) {
@@ -1209,8 +1241,16 @@ class _TripFormContentState extends State<_TripFormContent> {
           arrivalDate,
         ).difference(DateUtils.dateOnly(a.departureDate)).inDays.clamp(0, 2);
       }
-      _pickupAddressNotifier.value = a.pickupAddress;
-      _deliveryAddressNotifier.value = a.deliveryAddress;
+      // Côté avec magasin : le magasin (nom, horaires) plutôt que l'adresse
+      // recopiée. Sans magasin, l'adresse d'avant.
+      _pickupAddressNotifier.value = _initialSide(
+        a.departureStore,
+        a.pickupAddress,
+      );
+      _deliveryAddressNotifier.value = _initialSide(
+        a.arrivalStore,
+        a.deliveryAddress,
+      );
       _transportModeNotifier.value = a.transportMode;
       _stopsNotifier.value = a.stops;
 
@@ -2484,6 +2524,13 @@ class _TripFormContentState extends State<_TripFormContent> {
                   _currency.code != widget.announcement!.currency
               ? _currency.code
               : null,
+          // Magasins : seulement ce qui a changé depuis l'ouverture.
+          stores: TripStoreUpdate.between(
+            initialDeparture: widget.announcement!.departureStore?.id,
+            currentDeparture: storeIdOf(_pickupAddress),
+            initialArrival: widget.announcement!.arrivalStore?.id,
+            currentArrival: storeIdOf(_deliveryAddress),
+          ),
         ),
       );
     } else {
@@ -2520,6 +2567,10 @@ class _TripFormContentState extends State<_TripFormContent> {
         saveAsDraft: saveAsDraft,
         currency: _currency.code,
         fromAi: context.read<AiFilledFieldsCubit>().isFromAi,
+        // Trajet de société : magasins choisis et voyageur du trajet.
+        departureStoreId: storeIdOf(_pickupAddress),
+        arrivalStoreId: storeIdOf(_deliveryAddress),
+        carrierId: maybeRead<CarrierPickerCubit>(context)?.state.selectedId,
       );
       if (extraLegs.isEmpty) {
         context.read<AnnouncementBloc>().add(createEvent);
@@ -3111,6 +3162,9 @@ class _TripFormContentState extends State<_TripFormContent> {
           } else if (state is AnnouncementError) {
             // Demande arrivée pendant la modification (FLUTTER-KV) : la devise
             // se fige, l'écran revient à celle du trajet et l'explique.
+            // Magasin figé (un colis y est passé) : ce côté revient au
+            // magasin du trajet et ne se change plus.
+            if (_isEdit) _lockStoreSide(context, state.error);
             if (_isEdit && state.error.code == 'announcement/currency-locked') {
               widget.currencyEditableNotifier?.value = false;
               widget.currencyNotifier.value =
@@ -3550,35 +3604,92 @@ class _TripFormContentState extends State<_TripFormContent> {
         builder: (context, state) {
           final marked = _markedAt(state, 1);
           final l = context.l10n;
-          return LieuxCapaciteStep(
-            initialPickupAddress: _pickupAddressNotifier.value,
-            initialDeliveryAddress: _deliveryAddressNotifier.value,
-            onPickupSaved: (v) => _pickupAddressNotifier.value = v,
-            onPickupChanged: (addr) {
-              _pickupAddressNotifier.value = addr;
-              _updateCanContinueStep1();
-            },
-            onDeliverySaved: (v) => _deliveryAddressNotifier.value = v,
-            onDeliveryChanged: (addr) {
-              _deliveryAddressNotifier.value = addr;
-              _updateCanContinueStep1();
-            },
-            pickupAddressError: marked.contains(TripRequiredField.pickupAddress)
-                ? tripRequiredFieldMessage(l, TripRequiredField.pickupAddress)
-                : null,
-            deliveryAddressError:
-                marked.contains(TripRequiredField.deliveryAddress)
-                ? tripRequiredFieldMessage(l, TripRequiredField.deliveryAddress)
-                : null,
-            pickupKey: _fieldKeys[TripRequiredField.pickupAddress],
-            deliveryKey: _fieldKeys[TripRequiredField.deliveryAddress],
-            requiredLabels: true,
-            // Trajet dédié : capacité fixée par la demande → affichage verrouillé.
-            lockedCapacityKg: _isLocked ? widget.lockContext!.weightKg : null,
+          return _withTripStores(
+            context,
+            (stores) => LieuxCapaciteStep(
+              initialPickupAddress: _pickupAddressNotifier.value,
+              initialDeliveryAddress: _deliveryAddressNotifier.value,
+              onPickupSaved: (v) => _pickupAddressNotifier.value = v,
+              onPickupChanged: (addr) {
+                _pickupAddressNotifier.value = addr;
+                _updateCanContinueStep1();
+              },
+              onDeliverySaved: (v) => _deliveryAddressNotifier.value = v,
+              onDeliveryChanged: (addr) {
+                _deliveryAddressNotifier.value = addr;
+                _updateCanContinueStep1();
+              },
+              pickupAddressError:
+                  marked.contains(TripRequiredField.pickupAddress)
+                  ? tripRequiredFieldMessage(l, TripRequiredField.pickupAddress)
+                  : null,
+              deliveryAddressError:
+                  marked.contains(TripRequiredField.deliveryAddress)
+                  ? tripRequiredFieldMessage(
+                      l,
+                      TripRequiredField.deliveryAddress,
+                    )
+                  : null,
+              pickupKey: _fieldKeys[TripRequiredField.pickupAddress],
+              deliveryKey: _fieldKeys[TripRequiredField.deliveryAddress],
+              requiredLabels: true,
+              // Trajet dédié : capacité fixée par la demande → affichage verrouillé.
+              lockedCapacityKg: _isLocked ? widget.lockContext!.weightKg : null,
+              stores: stores.stores,
+              departureStoreLocked: stores.departureLocked,
+              arrivalStoreLocked: stores.arrivalLocked,
+              onPickupStoreChosen: () => maybeRead<TripStoresCubit>(
+                context,
+              )?.storeChosen(TripStoreSide.departure, edit: _isEdit),
+              onDeliveryStoreChosen: () => maybeRead<TripStoresCubit>(
+                context,
+              )?.storeChosen(TripStoreSide.arrival, edit: _isEdit),
+              carrierField: maybeRead<CarrierPickerCubit>(context) == null
+                  ? null
+                  : const TripCarrierField(),
+            ),
           );
         },
       ),
     ];
+  }
+
+  /// Magasins de la société pour l'étape « Lieux et capacité » ; rien quand
+  /// le formulaire n'en propose pas (autre compte, trajet dédié).
+  Widget _withTripStores(
+    BuildContext context,
+    Widget Function(TripStoresState stores) builder,
+  ) {
+    if (maybeRead<TripStoresCubit>(context) == null) {
+      return builder(const TripStoresState());
+    }
+    return BlocBuilder<TripStoresCubit, TripStoresState>(
+      builder: (context, stores) => builder(stores),
+    );
+  }
+
+  /// Côté d'un trajet modifié : le magasin s'il y en a un, sinon l'adresse.
+  static AddressData? _initialSide(StoreModel? store, AddressData? address) =>
+      store != null ? StoreAddressData(store) : address;
+
+  /// Refus `departure-store-locked` / `arrival-store-locked` : le côté est
+  /// verrouillé dans le formulaire et revient au magasin du trajet.
+  void _lockStoreSide(BuildContext context, AppException error) {
+    final side = maybeRead<TripStoresCubit>(context)?.lockFromError(error);
+    final trip = widget.announcement;
+    if (side == null || trip == null) return;
+    switch (side) {
+      case TripStoreSide.departure:
+        _pickupAddressNotifier.value = _initialSide(
+          trip.departureStore,
+          trip.pickupAddress,
+        );
+      case TripStoreSide.arrival:
+        _deliveryAddressNotifier.value = _initialSide(
+          trip.arrivalStore,
+          trip.deliveryAddress,
+        );
+    }
   }
 
   // ── Step 2 — Prix & Conditions ───────────────────────────────────────────────

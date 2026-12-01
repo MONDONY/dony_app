@@ -25914,4 +25914,93 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get teamActivityStepFallback => 'Tracking step';
+
+  @override
+  String get tripCarrierTitle => 'Trip traveler';
+
+  @override
+  String get tripCarrierHelp =>
+      'Who carries the parcels. You can choose later.';
+
+  @override
+  String get tripCarrierChoose => 'Choose a traveler';
+
+  @override
+  String get tripCarrierNone => 'No traveler';
+
+  @override
+  String get tripCarrierNoneSubtitle => 'I carry them myself';
+
+  @override
+  String get tripCarrierChangeNote =>
+      'You can change until departure. Once a parcel is handed to the traveler, you can\'t.';
+
+  @override
+  String get tripCarrierPending => 'To choose';
+
+  @override
+  String get tripCarrierSelf => 'You carry the parcels';
+
+  @override
+  String get tripCarrierEmptyTeam => 'First add a traveler in My team.';
+
+  @override
+  String get tripCarrierSaved => 'Trip traveler saved.';
+
+  @override
+  String get tripCarrierMenuSubtitle => 'Who carries the parcels';
+
+  @override
+  String get tripStoreLockedDeparture =>
+      'A parcel has already gone through this store: it can\'t change anymore.';
+
+  @override
+  String get tripStoreLockedArrival =>
+      'A parcel has already arrived at this store: it can\'t change anymore.';
+
+  @override
+  String get errorTripAlreadyStartedTitle => 'Trip already left';
+
+  @override
+  String get errorTripAlreadyStartedMessage =>
+      'The trip has left: its traveler can\'t change anymore.';
+
+  @override
+  String get errorCarrierLockedTitle => 'Traveler already on the way';
+
+  @override
+  String get errorCarrierLockedMessage =>
+      'A parcel is already handed to them: the trip traveler can\'t change anymore.';
+
+  @override
+  String get errorCarrierNotMemberTitle => 'Not in your team';
+
+  @override
+  String get errorCarrierNotMemberMessage =>
+      'This person is no longer in your team. Choose another traveler.';
+
+  @override
+  String get errorCarrierKycRequiredTitle => 'Identity check needed';
+
+  @override
+  String get errorCarrierKycRequiredMessage =>
+      'The trip traveler must verify their identity first.';
+
+  @override
+  String get errorWeeklyLimitReachedTitle => 'Too many trips this week';
+
+  @override
+  String get errorWeeklyLimitReachedMessage =>
+      'This traveler already has enough trips this week. Choose another one.';
+
+  @override
+  String tripCarrierWeeklyLimit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'A traveler can have $count trips a week at most.',
+      one: 'A traveler can have 1 trip a week at most.',
+    );
+    return '$_temp0';
+  }
 }

@@ -1138,6 +1138,45 @@ abstract final class ErrorCatalog {
       severity: ErrorSeverity.warning,
       icon: Icons.business_outlined,
     ),
+    // ─── Voyageur d'un trajet de société (« Voyageur du trajet ») ────────
+    'not-a-company': _Entry(
+      title: (l) => l.errorCompanyRequiredTitle,
+      message: (l) => l.errorCompanyRequiredMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.business_outlined,
+    ),
+    'trip-already-started': _Entry(
+      title: (l) => l.errorTripAlreadyStartedTitle,
+      message: (l) => l.errorTripAlreadyStartedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.flight_takeoff_rounded,
+    ),
+    'carrier-locked-parcel-remitted': _Entry(
+      title: (l) => l.errorCarrierLockedTitle,
+      message: (l) => l.errorCarrierLockedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.lock_outline_rounded,
+    ),
+    'carrier-not-member': _Entry(
+      title: (l) => l.errorCarrierNotMemberTitle,
+      message: (l) => l.errorCarrierNotMemberMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.group_off_outlined,
+    ),
+    'carrier-kyc-required': _Entry(
+      title: (l) => l.errorCarrierKycRequiredTitle,
+      message: (l) => l.errorCarrierKycRequiredMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.badge_outlined,
+    ),
+    // Le back dit la limite et la semaine (texte traduit) : voir
+    // `_serverDetailCodes`. Le texte ci-dessous ne sert qu'en repli.
+    'weekly-limit-reached': _Entry(
+      title: (l) => l.errorWeeklyLimitReachedTitle,
+      message: (l) => l.errorWeeklyLimitReachedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.event_busy_rounded,
+    ),
     'no-arrival-store': _Entry(
       title: (l) => l.errorNoArrivalStoreTitle,
       message: (l) => l.errorNoArrivalStoreMessage,
@@ -2260,6 +2299,10 @@ abstract final class ErrorCatalog {
     // rédige le motif (traduit selon Accept-Language), l'app n'invente pas de
     // texte sur les remboursements.
     'deposit-paid-no-refund',
+    // Voyageur du trajet à son plafond de la semaine : le back traduit son
+    // `detail` (Accept-Language) avec la limite et le jour où elle se
+    // libère, plus utile que le texte fixe.
+    'weekly-limit-reached',
     // `commission/confirm-failed` EXCLU (relecture finale du lot K) :
     // `ConfirmAcceptanceResponse.fail(...)` (`CashCommissionService`, back)
     // rédige une phrase ("PaymentIntent status: ...", "Erreur Stripe : ...")

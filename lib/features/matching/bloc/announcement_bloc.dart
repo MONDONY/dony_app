@@ -108,6 +108,9 @@ class AnnouncementBloc extends Bloc<AnnouncementEvent, AnnouncementState> {
         negotiable: event.negotiable,
         saveAsDraft: event.saveAsDraft,
         currency: event.currency,
+        departureStoreId: event.departureStoreId,
+        arrivalStoreId: event.arrivalStoreId,
+        carrierId: event.carrierId,
       );
       emit(AnnouncementCreated(announcement));
       unawaited(
@@ -125,6 +128,11 @@ class AnnouncementBloc extends Bloc<AnnouncementEvent, AnnouncementState> {
             'payment_methods': event.acceptedPaymentMethods,
             'pricing_mode': event.pricingMode,
             if (event.stops != null) 'stops': event.stops!.name,
+            // Trajet de société seulement : la mesure d'un trajet ordinaire
+            // garde exactement ses propriétés d'avant.
+            if (event.departureStoreId != null) 'departure_store': true,
+            if (event.arrivalStoreId != null) 'arrival_store': true,
+            if (event.carrierId != null) 'with_carrier': true,
           },
         ),
       );
@@ -613,6 +621,7 @@ class AnnouncementBloc extends Bloc<AnnouncementEvent, AnnouncementState> {
         handoverDeadline: event.handoverDeadline,
         negotiable: event.negotiable,
         currency: event.currency,
+        stores: event.stores,
       );
       emit(AnnouncementUpdated(announcement));
       unawaited(
@@ -639,6 +648,11 @@ class AnnouncementBloc extends Bloc<AnnouncementEvent, AnnouncementState> {
             ),
           ),
         );
+      } else if (_storeLockCodes.contains(unwrapped.code)) {
+        // Magasin figé (un colis y est passé) : son propre message, et le
+        // formulaire verrouille ce côté. Avant le 409 générique, qui le
+        // masquerait sous « Modification impossible ».
+        emit(AnnouncementError(unwrapped));
       } else if (e is DioException && e.response?.statusCode == 409) {
         emit(
           AnnouncementError(
@@ -746,6 +760,10 @@ class AnnouncementBloc extends Bloc<AnnouncementEvent, AnnouncementState> {
   }
 }
 
+/// Refus d'un changement de magasin sur un côté déjà figé (409 du back,
+/// `TripStoreSelection.forUpdate`).
+const _storeLockCodes = {'departure-store-locked', 'arrival-store-locked'};
+
 /// Corps des étapes d'un voyage (FLUTTER-4D), dans l'ordre du voyage.
 ///
 /// Chaque étape ajoutée part de la ville et de l'adresse d'arrivée de la
@@ -787,6 +805,11 @@ List<AnnouncementPayload> buildTripPayloads(
       negotiable: first.negotiable,
       saveAsDraft: first.saveAsDraft,
       currency: first.currency,
+      // Magasins : ceux des adresses de ce premier trajet seulement. Le
+      // voyageur du trajet vaut pour toutes les étapes (le back le recopie).
+      departureStoreId: first.departureStoreId,
+      arrivalStoreId: first.arrivalStoreId,
+      carrierId: first.carrierId,
     ),
   ];
   var fromCity = first.arrivalCity;

@@ -10,7 +10,8 @@ List<Map<String, dynamic>> _maps(Object? data) =>
     (data as List? ?? const []).cast<Map<String, dynamic>>();
 
 /// Routes `/company/stores`, `/company/members`, `/company/invite-links` et
-/// `/me/memberships` du back. Aucune logique : les erreurs remontent en
+/// `/me/memberships` du back, et le voyageur d'un trajet
+/// (`/announcements/{id}/carrier`). Aucune logique : les erreurs remontent en
 /// `DioException`, le dépôt s'en charge.
 class CompanyStoresDatasource {
   CompanyStoresDatasource(this._apiClient);
@@ -122,5 +123,14 @@ class CompanyStoresDatasource {
   Future<List<MembershipModel>> myMemberships() async {
     final r = await _apiClient.dio.get('/me/memberships');
     return _maps(r.data).map(MembershipModel.fromJson).toList();
+  }
+
+  /// « Voyageur du trajet » : associe, change ou retire (`carrierId` nul,
+  /// envoyé tel quel) la personne qui transporte les colis du trajet.
+  Future<void> assignCarrier(String announcementId, String? carrierId) async {
+    await _apiClient.dio.put(
+      '/announcements/$announcementId/carrier',
+      data: {'carrierId': carrierId},
+    );
   }
 }

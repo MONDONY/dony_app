@@ -26103,4 +26103,94 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get teamActivityStepFallback => 'Étape du suivi';
+
+  @override
+  String get tripCarrierTitle => 'Voyageur du trajet';
+
+  @override
+  String get tripCarrierHelp =>
+      'Qui transporte les colis. Vous pouvez le choisir plus tard.';
+
+  @override
+  String get tripCarrierChoose => 'Choisir un voyageur';
+
+  @override
+  String get tripCarrierNone => 'Aucun voyageur';
+
+  @override
+  String get tripCarrierNoneSubtitle => 'Je transporte moi-même';
+
+  @override
+  String get tripCarrierChangeNote =>
+      'Vous pouvez changer jusqu\'au départ. Dès qu\'un colis est remis au voyageur, ce n\'est plus possible.';
+
+  @override
+  String get tripCarrierPending => 'À choisir';
+
+  @override
+  String get tripCarrierSelf => 'Vous transportez les colis';
+
+  @override
+  String get tripCarrierEmptyTeam =>
+      'Ajoutez d\'abord un voyageur dans Mon équipe.';
+
+  @override
+  String get tripCarrierSaved => 'Voyageur du trajet enregistré.';
+
+  @override
+  String get tripCarrierMenuSubtitle => 'Qui transporte les colis';
+
+  @override
+  String get tripStoreLockedDeparture =>
+      'Un colis est déjà passé par ce magasin : il ne peut plus changer.';
+
+  @override
+  String get tripStoreLockedArrival =>
+      'Un colis est déjà arrivé à ce magasin : il ne peut plus changer.';
+
+  @override
+  String get errorTripAlreadyStartedTitle => 'Trajet déjà parti';
+
+  @override
+  String get errorTripAlreadyStartedMessage =>
+      'Le trajet est parti : son voyageur ne peut plus changer.';
+
+  @override
+  String get errorCarrierLockedTitle => 'Voyageur déjà en route';
+
+  @override
+  String get errorCarrierLockedMessage =>
+      'Un colis lui est déjà remis : le voyageur du trajet ne peut plus changer.';
+
+  @override
+  String get errorCarrierNotMemberTitle => 'Pas dans votre équipe';
+
+  @override
+  String get errorCarrierNotMemberMessage =>
+      'Cette personne n\'est plus dans votre équipe. Choisissez un autre voyageur.';
+
+  @override
+  String get errorCarrierKycRequiredTitle => 'Identité à vérifier';
+
+  @override
+  String get errorCarrierKycRequiredMessage =>
+      'Le voyageur du trajet doit d\'abord vérifier son identité.';
+
+  @override
+  String get errorWeeklyLimitReachedTitle => 'Trop de trajets cette semaine';
+
+  @override
+  String get errorWeeklyLimitReachedMessage =>
+      'Ce voyageur a déjà assez de trajets cette semaine. Choisissez-en un autre.';
+
+  @override
+  String tripCarrierWeeklyLimit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Un voyageur peut avoir $count trajets par semaine au plus.',
+      one: 'Un voyageur peut avoir 1 trajet par semaine au plus.',
+    );
+    return '$_temp0';
+  }
 }
