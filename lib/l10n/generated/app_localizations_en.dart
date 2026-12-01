@@ -26369,4 +26369,205 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeSearchByName => 'Search by name';
+
+  @override
+  String get storeDeliverTitle => 'Deliver the parcel';
+
+  @override
+  String storeDeliverFor(String name) {
+    return 'For $name';
+  }
+
+  @override
+  String storeDeliverAskCode(String name) {
+    return 'Ask $name for their 6-digit code.';
+  }
+
+  @override
+  String get storeDeliverAskCodeNoName =>
+      'Ask the recipient for their 6-digit code.';
+
+  @override
+  String get storeDeliverButton => 'Parcel delivered';
+
+  @override
+  String get storeDeliverButtonHint =>
+      'The button turns on once all 6 digits are in.';
+
+  @override
+  String get storeDeliverTriesRule =>
+      'After 3 tries, the code is blocked. The sender must create a new one.';
+
+  @override
+  String get storeDeliverWrongTitle => 'Wrong code';
+
+  @override
+  String storeDeliverWrongBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'You have $count tries left. Ask the recipient or the sender for the code again.',
+      one:
+          'You have 1 try left. Ask the recipient or the sender for the code again.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storeDeliverBlockedTitle => 'Code blocked';
+
+  @override
+  String get storeDeliverBlockedBody =>
+      'The sender must create a new code in the app. Then come back with the new code.';
+
+  @override
+  String get storeDeliverOfflineBody =>
+      'Delivery needs a connection. Try again once you are online.';
+
+  @override
+  String get storeDeliverKeypadDelete => 'Delete';
+
+  @override
+  String storeDeliverCodeSemantics(int count) {
+    return 'Code entered: $count of 6 digits';
+  }
+
+  @override
+  String get storeDeliveredTitle => 'Parcel delivered';
+
+  @override
+  String storeDeliveredBody(String number) {
+    return '$number is delivered. All done.';
+  }
+
+  @override
+  String get storeConfirmDeliveryTitle => 'Confirm delivery';
+
+  @override
+  String storeConfirmDeliveryQuestion(String number, String name) {
+    return 'Delivering $number to $name?';
+  }
+
+  @override
+  String storeConfirmDeliveryQuestionNoName(String number) {
+    return 'Delivering $number?';
+  }
+
+  @override
+  String get storeConfirmDeliveryWarning => 'You cannot undo this.';
+
+  @override
+  String get storeConfirmDeliveryYes => 'Yes, deliver it';
+
+  @override
+  String get storeConfirmDeliveryNo => 'No, go back';
+
+  @override
+  String get storeNotifyButton => 'Notify on WhatsApp';
+
+  @override
+  String storeNotifyTitle(String name) {
+    return 'Notify $name';
+  }
+
+  @override
+  String get storeNotifyTitleNoName => 'Notify the recipient';
+
+  @override
+  String storeNotifyLead(String number) {
+    return '$number is at the store.';
+  }
+
+  @override
+  String get storeNotifyBody =>
+      'The recipient does not have the Yadony app. The message tells them where and when to come, with their code.';
+
+  @override
+  String get storeNotifyLater => 'Later';
+
+  @override
+  String get storeNotifyNotOpened =>
+      'WhatsApp did not open. Check that it is installed.';
+
+  @override
+  String get storeNotifyUnavailable =>
+      'This recipient can no longer be notified from here.';
+
+  @override
+  String get storeNotifyOffline => 'No network. Try again once you are online.';
+
+  @override
+  String get storeNotifyFailed =>
+      'The message could not be prepared. Try again.';
+
+  @override
+  String get storeIssueTitle => 'Report a problem';
+
+  @override
+  String storeIssueQuestion(String number) {
+    return 'What is wrong with $number?';
+  }
+
+  @override
+  String get storeIssueDamaged => 'Damaged parcel';
+
+  @override
+  String get storeIssueOpened => 'Opened parcel';
+
+  @override
+  String get storeIssueWrongParcel => 'Wrong parcel';
+
+  @override
+  String get storeIssueMissing => 'Missing parcel';
+
+  @override
+  String get storeIssuePhoto => 'Take a photo';
+
+  @override
+  String get storeIssuePhotoHint => 'Optional, but it helps.';
+
+  @override
+  String get storeIssuePhotoAdded => 'Photo added';
+
+  @override
+  String get storeIssuePhotoRemove => 'Remove photo';
+
+  @override
+  String get storeIssuePhotoFailed =>
+      'The photo could not be taken. You can send without it.';
+
+  @override
+  String get storeIssueNotice => 'The company and the sender will be told.';
+
+  @override
+  String get storeIssueSent =>
+      'Problem reported. The company and the sender have been told.';
+
+  @override
+  String get storeIssueAlready =>
+      'This problem is already reported. Nothing more to do.';
+
+  @override
+  String get storeHandedOverTitle => 'Already handed over';
+
+  @override
+  String get storeHandedOverLead =>
+      'This parcel is already with the traveler. Nothing to do.';
+
+  @override
+  String get storeRowHandedOverAt => 'Handed over on';
+
+  @override
+  String get storeDeliveredAlreadyTitle => 'Parcel already delivered';
+
+  @override
+  String get storeDeliveredAlreadyLead =>
+      'This parcel is already delivered to the recipient. Nothing to do.';
+
+  @override
+  String get storeRowDeliveredAt => 'Delivered on';
+
+  @override
+  String get storeConfirmDeliveryQuestionGeneric => 'Delivering this parcel?';
 }

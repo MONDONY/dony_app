@@ -1,7 +1,10 @@
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/error/error_presenter.dart';
+import 'package:dony/features/store_work/bloc/store_delivery_cubit.dart';
 import 'package:dony/features/store_work/bloc/store_parcels_bloc.dart';
+import 'package:dony/features/store_work/bloc/store_scan_cubit.dart';
 import 'package:dony/features/store_work/data/models/store_parcel_model.dart';
+import 'package:dony/features/store_work/presentation/screens/store_deliver_screen.dart';
 import 'package:dony/features/store_work/presentation/widgets/store_parcel_row.dart';
 import 'package:dony/features/store_work/presentation/widgets/work_block.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -217,6 +220,23 @@ class StoreParcelList extends StatelessWidget {
   final ScrollController? controller;
   final bool shrinkWrap;
 
+  /// Ligne « À livrer » : « Livrer le colis » (passage 4), puis la liste
+  /// est relue au retour.
+  Future<void> _deliver(BuildContext context, StoreParcelModel parcel) async {
+    final bloc = context.read<StoreParcelsBloc>();
+    await context.push<bool>(
+      storeDeliverRoute(bloc.storeId, parcel.bidId),
+      extra: StoreDeliveryArgs(
+        storeId: bloc.storeId,
+        bidId: parcel.bidId,
+        number: parcel.trackingNumber,
+        recipientShortName: parcel.visibleRecipientName,
+        canNotifyRecipient: parcel.canNotifyRecipient,
+      ),
+    );
+    if (!bloc.isClosed) bloc.add(const StoreParcelsRequested());
+  }
+
   @override
   Widget build(BuildContext context) {
     final items = state.items;
@@ -235,6 +255,9 @@ class StoreParcelList extends StatelessWidget {
           if (i > 0) const SizedBox(height: DonySpacing.md),
           StoreParcelRow(
             parcel: parcel,
+            onTap: StoreScanCubit.passageOf(parcel) == StorePassage.deliver
+                ? () => _deliver(context, parcel)
+                : null,
           ).animate().fadeIn(delay: ((i % 20) * 30).ms, duration: 240.ms),
         ],
         if (!state.last) ...[

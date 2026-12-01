@@ -32,6 +32,7 @@ import 'package:dony/features/recipients/bloc/incoming_invitations_cubit.dart';
 import 'package:dony/features/recipients/data/models/recipient_invitation.dart';
 import 'package:dony/features/recipients/data/repositories/recipient_invitation_repository.dart';
 import 'package:dony/features/store_work/bloc/memberships_cubit.dart';
+import 'package:dony/features/store_work/bloc/store_delivery_cubit.dart';
 import 'package:dony/features/store_work/bloc/store_parcels_bloc.dart';
 import 'package:dony/features/store_work/bloc/store_scan_cubit.dart';
 import 'package:dony/features/store_work/data/models/store_parcel_model.dart';
@@ -325,6 +326,7 @@ void main() {
     );
     when(() => offlineSync.pendingCountFor(any())).thenReturn(0);
     when(() => offlineSync.awaitingDecisionCountFor(any())).thenReturn(0);
+    when(() => offlineSync.awaitingDecisionCount).thenReturn(0);
     when(() => offlineSync.queueChanges).thenReturn(queue);
     when(() => offlineSync.lostPhotoChanges).thenReturn(queue);
     when(() => offlineSync.lostPhotosFor(any())).thenReturn(const []);
@@ -441,6 +443,7 @@ void main() {
         ),
         stub('/profile/help/tutorial/:id'),
         stub('/tracking/offline-queue'),
+        stub('/tracking/store/:storeId/deliver/:bidId'),
         stub('/announcements/trips'),
         stub('/bids/:id'),
         stub('/recipient-invitations'),
@@ -2689,6 +2692,58 @@ void main() {
         verifyNever(() => annRepo.getMyAnnouncements());
         await tester.pump(const Duration(seconds: 11));
         await settle(tester);
+        expect(tester.takeException(), isNull);
+      });
+
+      // T9 (critère a) : un colis « À livrer » scanné ouvre la livraison
+      // (passage 4), jamais « Colis déjà reçu », et rien n'entre en file.
+      testWidgets('QR d’un colis « À livrer » : « Livrer le colis » s’ouvre', (
+        tester,
+      ) async {
+        when(
+          () => storeRepo.listStoreParcels(
+            any(),
+            tab: StoreParcelTab.toDeliver,
+            query: any(named: 'query'),
+            page: any(named: 'page'),
+            size: any(named: 'size'),
+          ),
+        ).thenAnswer(
+          (_) async => const StoreParcelPage(
+            content: [
+              StoreParcelModel(
+                bidId: 'p9',
+                trackingNumber: 'DON-DELIV9',
+                recipientShortName: 'Mariam K.',
+                status: 'ARRIVED',
+                side: 'ARRIVAL',
+                canNotifyRecipient: true,
+              ),
+            ],
+            page: 0,
+            last: true,
+            totalElements: 1,
+          ),
+        );
+        await openStore(tester);
+        scan!('p9');
+        await settle(tester);
+
+        expect(visited, contains('/tracking/store/:storeId/deliver/:bidId'));
+        final args = lastExtraObject! as StoreDeliveryArgs;
+        expect(args.bidId, 'p9');
+        expect(args.number, 'DON-DELIV9');
+        expect(args.recipientShortName, 'Mariam K.');
+        expect(args.canNotifyRecipient, isTrue);
+        expect(find.text('Colis déjà reçu'), findsNothing);
+        verifyNever(
+          () => offlineSync.queueScan(
+            bidId: any(named: 'bidId'),
+            eventType: any(named: 'eventType'),
+            scanMethod: any(named: 'scanMethod'),
+            notBefore: any(named: 'notBefore'),
+          ),
+        );
         expect(tester.takeException(), isNull);
       });
 

@@ -785,4 +785,35 @@ void main() {
       expect(find.byKey(const Key('scan-confirm-code-request')), findsNothing);
     });
   });
+
+  // T9 : la feuille « Vous livrez … ? » est celle du magasinier (spec §6,
+  // passage 4 « Magasinier saisit le code, confirme (écrans 19, 26) » ;
+  // « Sans magasin d'arrivée, rien ne change à l'arrivée »). Le voyageur
+  // garde son parcours : un toucher, l'envoi part, sans feuille de plus.
+  testWidgets('scan_confirm_screen_existing_flow_unchanged_for_traveler', (
+    tester,
+  ) async {
+    final bloc = MockTrackingBloc();
+    when(() => bloc.state).thenReturn(TrackingInitial());
+    whenListen(bloc, const Stream<TrackingState>.empty());
+    await tester.pumpWidget(_wrap('ARRIVEE', bloc));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), '654321');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('scan-confirm-submit')));
+    await tester.pump();
+
+    verify(
+      () => bloc.add(
+        any(
+          that: isA<ConfirmDeliveryRequested>()
+              .having((e) => e.bidId, 'bidId', 'bid-123')
+              .having((e) => e.code, 'code', '654321'),
+        ),
+      ),
+    ).called(1);
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.textContaining('Vous livrez'), findsNothing);
+    expect(find.textContaining('Vous ne pourrez plus annuler'), findsNothing);
+  });
 }

@@ -70,6 +70,8 @@ void main() {
         '/tracking/scan/photo',
         // Mode magasin (T8) : colis, prénoms, magasin attendu.
         '/tracking/store/s1',
+        // Livraison au magasin (T9) : code du destinataire, prénom.
+        '/tracking/store/s1/deliver/b1',
       ]) {
         expect(isReplaySensitivePath(p), isTrue, reason: p);
       }

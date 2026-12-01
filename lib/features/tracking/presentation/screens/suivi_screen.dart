@@ -14,8 +14,12 @@ import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/receptions/bloc/receptions_cubit.dart';
 import 'package:dony/features/recipients/bloc/incoming_invitations_cubit.dart';
 import 'package:dony/features/store_work/bloc/memberships_cubit.dart';
+import 'package:dony/features/store_work/bloc/parcel_issue_cubit.dart';
+import 'package:dony/features/store_work/bloc/store_delivery_cubit.dart';
 import 'package:dony/features/store_work/bloc/store_parcels_bloc.dart';
 import 'package:dony/features/store_work/bloc/store_scan_cubit.dart';
+import 'package:dony/features/store_work/presentation/screens/parcel_issue_screen.dart';
+import 'package:dony/features/store_work/presentation/screens/store_deliver_screen.dart';
 import 'package:dony/features/store_work/presentation/screens/store_scan_screen.dart';
 import 'package:dony/features/store_work/presentation/widgets/store_offline_banner.dart';
 import 'package:dony/features/store_work/presentation/widgets/store_receive_panel.dart';
@@ -603,7 +607,48 @@ class _SuiviBodyState extends State<_SuiviBody> {
         );
       case StoreSheetAction.verifyIdentity:
         await context.push<void>('$kKycVerifyRoute?$kycBackParam=1');
+      case StoreSheetAction.deliver:
+        await _openDelivery(store, state);
+      case StoreSheetAction.notifyRecipient:
+        final bidId = state.bidId;
+        if (bidId == null) return;
+        final outcome = await store.notifyRecipient(bidId);
+        if (!mounted) return;
+        showStoreNotifyOutcome(context, outcome);
+      case StoreSheetAction.reportIssue:
+        final bidId = state.bidId;
+        if (bidId == null) return;
+        final side = state.passage == StorePassage.arrivalReceive
+            ? ParcelIssueSide.arrival
+            : ParcelIssueSide.departure;
+        await openParcelIssue(
+          context,
+          number: state.label,
+          create: () => getIt<ParcelIssueCubit>(
+            param1: ParcelIssueArgs(bidId: bidId, side: side),
+          ),
+        );
     }
+  }
+
+  /// Passage 4 : « Livrer le colis » (code du destinataire, confirmation),
+  /// en ligne seulement ; au retour, les colis du magasin sont relus.
+  Future<void> _openDelivery(StoreScanCubit store, StoreScanState state) async {
+    final bidId = state.bidId;
+    if (bidId == null) return;
+    final parcel = state.parcel;
+    final parcels = context.read<StoreParcelsBloc?>();
+    await context.push<bool>(
+      storeDeliverRoute(store.storeId, bidId),
+      extra: StoreDeliveryArgs(
+        storeId: store.storeId,
+        bidId: bidId,
+        number: state.label,
+        recipientShortName: parcel?.visibleRecipientName,
+        canNotifyRecipient: parcel?.canNotifyRecipient ?? false,
+      ),
+    );
+    parcels?.add(const StoreParcelsRequested());
   }
 
   /// « Chercher par nom » : « Colis du magasin », dont la recherche lit le

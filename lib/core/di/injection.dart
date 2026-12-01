@@ -337,6 +337,8 @@ import 'package:dony/features/settings/data/repositories/notification_prefs_repo
 import 'package:dony/features/settings/data/repositories/privacy_settings_repository.dart';
 import 'package:dony/features/settings/data/repositories/user_language_repository.dart';
 import 'package:dony/features/store_work/bloc/memberships_cubit.dart';
+import 'package:dony/features/store_work/bloc/parcel_issue_cubit.dart';
+import 'package:dony/features/store_work/bloc/store_delivery_cubit.dart';
 import 'package:dony/features/store_work/bloc/store_parcels_bloc.dart';
 import 'package:dony/features/store_work/bloc/store_scan_cubit.dart';
 import 'package:dony/features/store_work/data/datasources/store_work_datasource.dart';
@@ -1156,6 +1158,23 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<TrackingRepository>(),
       getIt<AnalyticsService>(),
       storeId,
+    ),
+  );
+  // Livraison au destinataire au magasin (passage 4) et problème au guichet.
+  getIt.registerFactoryParam<StoreDeliveryCubit, StoreDeliveryArgs, void>(
+    (args, _) => StoreDeliveryCubit(
+      getIt<TrackingRepository>(),
+      getIt<AnalyticsService>(),
+      args,
+    ),
+  );
+  getIt.registerFactoryParam<ParcelIssueCubit, ParcelIssueArgs, void>(
+    (args, _) => ParcelIssueCubit(
+      getIt<TrackingRepository>(),
+      getIt<IncidentReportRemoteDatasource>(),
+      getIt<DonyMediaService>(),
+      getIt<AnalyticsService>(),
+      args,
     ),
   );
   // Trajet de société : « Mes magasins » dans les feuilles d'adresse et

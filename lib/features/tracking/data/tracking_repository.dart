@@ -256,4 +256,52 @@ class TrackingRepository {
     );
     return TrackingEventModel.fromJson(response.data as Map<String, dynamic>);
   }
+
+  /// Lien `wa.me` qui prévient le destinataire sans compte d'un colis arrivé
+  /// au magasin (`GET /company/stores/{storeId}/parcels/{bidId}/notify-link`,
+  /// audité côté back). Demandé seulement au toucher de « Prévenir par
+  /// WhatsApp » : l'URL porte le numéro du destinataire, elle n'est jamais
+  /// gardée, journalisée ni envoyée en analytics. 422
+  /// `recipient-not-notifiable` quand le destinataire a un compte, que le
+  /// colis n'est pas arrivé ou que son numéro est inutilisable.
+  Future<String> notifyLink({
+    required String storeId,
+    required String bidId,
+  }) async {
+    final response = await _apiClient.dio.get<Object?>(
+      '/company/stores/$storeId/parcels/$bidId/notify-link',
+    );
+    final data = response.data;
+    final url = data is Map ? data['url'] : null;
+    if (url is! String || url.trim().isEmpty) {
+      // Pas d'URL dans le message : elle porte un numéro.
+      throw StateError('notify-link without url'); // i18n-ignore
+    }
+    return url.trim();
+  }
+
+  /// Problème constaté au guichet (`POST /reports/parcel-issue`, spec §9) :
+  /// [reason] parmi `PARCEL_DAMAGED`, `PARCEL_OPENED`, `WRONG_PARCEL`,
+  /// `PARCEL_MISSING` ; [photoKey] d'une photo déjà envoyée par
+  /// `POST /reports/photos` ; [side] `DEPARTURE` ou `ARRIVAL` selon le
+  /// passage (sans lui, un magasinier d'arrivée qui signale avant la
+  /// réception reçoit 403 `wrong-store`). Rend `true` quand le signalement
+  /// est créé (201), `false` quand le même était déjà ouvert (200).
+  Future<bool> parcelIssue({
+    required String bidId,
+    required String reason,
+    String? photoKey,
+    String? side,
+  }) async {
+    final response = await _apiClient.dio.post<Object?>(
+      '/reports/parcel-issue',
+      data: {
+        'bidId': bidId,
+        'reason': reason,
+        'photoKey': ?photoKey,
+        'side': ?side,
+      },
+    );
+    return response.statusCode != 200;
+  }
 }

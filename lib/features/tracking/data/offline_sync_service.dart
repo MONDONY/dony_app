@@ -199,6 +199,13 @@ class OfflineSyncService {
         raw[retryLaterCodeField] == senderNoShowPendingCode,
   );
 
+  /// Toute la file (onglet d'un magasinier, [awaitingDecisionCountFor] sans
+  /// filtre de colis) : sans ce compte, ces remises y étaient annoncées
+  /// « en attente de réseau ».
+  int get awaitingDecisionCount => _countWaiting(
+    (raw) => raw[retryLaterCodeField] == senderNoShowPendingCode,
+  );
+
   int _countWaiting(bool Function(Map raw) test) {
     final box = _hive.offlineQueue;
     final now = _now();

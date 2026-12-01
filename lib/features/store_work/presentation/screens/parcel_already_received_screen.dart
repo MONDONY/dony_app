@@ -6,9 +6,10 @@ import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-/// « Colis déjà reçu » (maquette 28) : rejeu 200 d'un passage déjà fait, ou
-/// colis scanné qui est déjà au magasin. Dit quand et, si le back le donne,
-/// par qui (prénom + initiale, tel quel). Rien à faire.
+/// « Colis déjà reçu » (maquette 28) : rejeu 200 d'une réception déjà faite.
+/// Même écran pour « Déjà remis » (rejeu 200 d'une remise au voyageur) et
+/// « Colis déjà livré » (colis scanné déjà livré). Dit quand et, si le back
+/// le donne, par qui (prénom + initiale, tel quel). Rien à faire.
 class ParcelAlreadyReceivedScreen extends StatelessWidget {
   const ParcelAlreadyReceivedScreen({super.key, required this.state});
 
@@ -18,16 +19,27 @@ class ParcelAlreadyReceivedScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final at = state.receivedAt;
+    final (String lead, String atLabel) = switch (state.status) {
+      StoreScanStatus.alreadyHandedOver => (
+        l.storeHandedOverLead,
+        l.storeRowHandedOverAt,
+      ),
+      StoreScanStatus.alreadyDelivered => (
+        l.storeDeliveredAlreadyLead,
+        l.storeRowDeliveredAt,
+      ),
+      _ => (l.storeAlreadyLead, l.storeRowReceivedAt),
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        StoreNoticeHeader(icon: 'info', text: l.storeAlreadyLead),
+        StoreNoticeHeader(icon: 'info', text: lead),
         const SizedBox(height: DonySpacing.base),
         StoreParcelCard(
           number: state.label,
           rows: [
             (
-              l.storeRowReceivedAt,
+              atLabel,
               at == null
                   ? null
                   : DateFormat.MMMMd(
@@ -49,10 +61,21 @@ Future<StoreSheetAction?> showParcelAlreadyReceivedSheet(
   StoreScanState state,
 ) {
   final l = context.l10n;
+  final (String title, String name) = switch (state.status) {
+    StoreScanStatus.alreadyHandedOver => (
+      l.storeHandedOverTitle,
+      'store/already-handed-over',
+    ),
+    StoreScanStatus.alreadyDelivered => (
+      l.storeDeliveredAlreadyTitle,
+      'store/already-delivered',
+    ),
+    _ => (l.storeAlreadyTitle, 'store/already-received'),
+  };
   return DonyBottomSheet.show<StoreSheetAction>(
     context,
-    title: l.storeAlreadyTitle,
-    analyticsName: 'store/already-received',
+    title: title,
+    analyticsName: name,
     maskReplay: true,
     stickyBottom: Builder(
       builder: (context) => Column(

@@ -1,4 +1,5 @@
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/store_work/bloc/store_scan_cubit.dart';
 import 'package:dony/features/store_work/presentation/screens/store_scan_screen.dart';
 import 'package:dony/features/store_work/presentation/widgets/stepper_four.dart';
@@ -73,14 +74,101 @@ Future<StoreSheetAction?> showStoreReceivedSheet(
         : 'store/departure-received',
     maskReplay: true,
     stickyBottom: Builder(
-      builder: (context) => DonyButton(
-        key: const Key('store-received-confirm'),
-        label: l.storeParcelReceived,
-        iconAsset: 'check',
-        variant: DonyButtonVariant.success,
-        onPressed: () => Navigator.of(context).pop(StoreSheetAction.confirm),
+      builder: (context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DonyButton(
+            key: const Key('store-received-confirm'),
+            label: l.storeParcelReceived,
+            iconAsset: 'check',
+            variant: DonyButtonVariant.success,
+            onPressed: () =>
+                Navigator.of(context).pop(StoreSheetAction.confirm),
+          ),
+          // Problème au guichet (spec §9) : lien discret, le geste
+          // principal reste « Colis reçu ».
+          Center(
+            child: TextButton.icon(
+              key: const Key('store-report-issue'),
+              onPressed: () =>
+                  Navigator.of(context).pop(StoreSheetAction.reportIssue),
+              icon: DonyIcon(
+                'flag',
+                size: 16,
+                color: Theme.of(context).colorScheme.error,
+              ),
+              label: Text(
+                l.storeIssueTitle,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+              ),
+              style: TextButton.styleFrom(
+                foregroundColor: Theme.of(context).colorScheme.error,
+                textStyle: Theme.of(context).textTheme.labelLarge,
+              ),
+            ),
+          ),
+        ],
       ),
     ),
     child: StoreReceivedScreen(state: state),
+  );
+}
+
+/// « Prévenir {prénom} » (maquette 18) : le colis vient d'être reçu au
+/// magasin d'arrivée et son destinataire n'a pas l'app. Deux boutons
+/// empilés : « Prévenir par WhatsApp » (vert, en haut) et « Plus tard ».
+/// L'URL WhatsApp n'est demandée qu'après le toucher.
+Future<StoreSheetAction?> showStoreNotifySheet(
+  BuildContext context,
+  StoreScanState state,
+) {
+  final l = context.l10n;
+  final cs = Theme.of(context).colorScheme;
+  final tt = Theme.of(context).textTheme;
+  final name = state.parcel?.visibleRecipientName ?? '';
+  return DonyBottomSheet.show<StoreSheetAction>(
+    context,
+    title: name.isEmpty ? l.storeNotifyTitleNoName : l.storeNotifyTitle(name),
+    analyticsName: 'store/notify-recipient',
+    maskReplay: true,
+    stickyBottom: Builder(
+      builder: (context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          DonyButton(
+            key: const Key('store-notify-now'),
+            label: l.storeNotifyButton,
+            iconAsset: 'message-circle',
+            variant: DonyButtonVariant.success,
+            onPressed: () =>
+                Navigator.of(context).pop(StoreSheetAction.notifyRecipient),
+          ),
+          const SizedBox(height: DonySpacing.sm),
+          DonyButton(
+            key: const Key('store-notify-later'),
+            label: l.storeNotifyLater,
+            variant: DonyButtonVariant.secondary,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      ),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        StoreNoticeHeader(icon: 'check', text: l.storeNotifyLead(state.label)),
+        const SizedBox(height: DonySpacing.base),
+        Text(
+          l.storeNotifyBody,
+          style: tt.bodyMedium?.copyWith(
+            color: cs.onSurfaceVariant,
+            height: 1.5,
+          ),
+        ),
+      ],
+    ),
   );
 }

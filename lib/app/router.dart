@@ -247,8 +247,10 @@ import 'package:dony/features/settings/presentation/screens/notification_setting
 import 'package:dony/features/settings/presentation/screens/privacy_settings_screen.dart';
 import 'package:dony/features/settings/presentation/screens/security_settings_screen.dart';
 import 'package:dony/features/settings/presentation/settings_screen.dart';
+import 'package:dony/features/store_work/bloc/store_delivery_cubit.dart';
 import 'package:dony/features/store_work/bloc/store_parcels_bloc.dart';
 import 'package:dony/features/store_work/data/models/store_parcel_model.dart';
+import 'package:dony/features/store_work/presentation/screens/store_deliver_screen.dart';
 import 'package:dony/features/store_work/presentation/screens/store_parcels_screen.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/stripe_account/presentation/screens/account_disabled_screen.dart';
@@ -776,6 +778,25 @@ final GoRouter appRouter = GoRouter(
         requestedMode: SuiviMode.valider,
         storeId: state.pathParameters['storeId'],
       ),
+    ),
+    // « Livrer le colis » au magasin d'arrivée (passage 4, maquettes 19, 26,
+    // 27), poussé depuis l'onglet du magasin ou « À livrer » (`extra` :
+    // StoreDeliveryArgs, sans téléphone). Jamais en file hors ligne.
+    GoRoute(
+      path: '/tracking/store/:storeId/deliver/:bidId',
+      name: '/tracking/store/:storeId/deliver/:bidId',
+      builder: (context, state) {
+        final storeId = state.pathParameters['storeId'] ?? '';
+        final bidId = state.pathParameters['bidId'] ?? '';
+        final extra = state.extra;
+        final args = extra is StoreDeliveryArgs
+            ? extra
+            : StoreDeliveryArgs(storeId: storeId, bidId: bidId, number: '');
+        return BlocProvider(
+          create: (_) => getIt<StoreDeliveryCubit>(param1: args),
+          child: const StoreDeliverScreen(),
+        );
+      },
     ),
     // « Colis du magasin » d'un magasinier (maquette 31), ouvert depuis le
     // bloc « Je travaille pour » d'Activités (`extra` : son appartenance).

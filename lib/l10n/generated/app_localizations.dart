@@ -42347,6 +42347,324 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Chercher par nom'**
   String get storeSearchByName;
+
+  /// Titre de l'écran de livraison au magasin (passage 4, maquette 19).
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrer le colis'**
+  String get storeDeliverTitle;
+
+  /// Écran de livraison : prénom et initiale du destinataire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour {name}'**
+  String storeDeliverFor(String name);
+
+  /// Consigne de l'écran de livraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandez à {name} son code à 6 chiffres.'**
+  String storeDeliverAskCode(String name);
+
+  /// Consigne de l'écran de livraison, sans prénom connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandez au destinataire son code à 6 chiffres.'**
+  String get storeDeliverAskCodeNoName;
+
+  /// Bouton principal de l'écran de livraison au magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis livré'**
+  String get storeDeliverButton;
+
+  /// Aide sous le bouton « Colis livré », code incomplet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le bouton s\'activera dès que les 6 chiffres seront entrés.'**
+  String get storeDeliverButtonHint;
+
+  /// Règle des essais sous le bouton « Colis livré » (maquette 27, 3 essais comme le back).
+  ///
+  /// In fr, this message translates to:
+  /// **'Après 3 essais, le code est bloqué. L\'expéditeur doit en créer un nouveau.'**
+  String get storeDeliverTriesRule;
+
+  /// Encadré d'un code faux à la livraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code incorrect'**
+  String get storeDeliverWrongTitle;
+
+  /// Encadré d'un code faux : essais restants.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Il vous reste 1 essai. Redemandez le code au destinataire ou à l\'expéditeur.} other{Il vous reste {count} essais. Redemandez le code au destinataire ou à l\'expéditeur.}}'**
+  String storeDeliverWrongBody(int count);
+
+  /// Encadré d'un code bloqué après 3 essais.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code bloqué'**
+  String get storeDeliverBlockedTitle;
+
+  /// Encadré d'un code bloqué : quoi faire.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'expéditeur doit créer un nouveau code dans l\'app. Revenez ensuite avec le nouveau code.'**
+  String get storeDeliverBlockedBody;
+
+  /// Encadré sans réseau : la livraison n'est jamais mise en file.
+  ///
+  /// In fr, this message translates to:
+  /// **'La livraison demande le réseau. Réessayez une fois connecté.'**
+  String get storeDeliverOfflineBody;
+
+  /// Lecture d'écran de la touche d'effacement du pavé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer'**
+  String get storeDeliverKeypadDelete;
+
+  /// Lecture d'écran des cases du code.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code saisi : {count} chiffres sur 6'**
+  String storeDeliverCodeSemantics(int count);
+
+  /// Écran de réussite de la livraison au magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis livré'**
+  String get storeDeliveredTitle;
+
+  /// Écran de réussite de la livraison au magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'{number} est livré. C\'est terminé.'**
+  String storeDeliveredBody(String number);
+
+  /// Titre de la feuille de confirmation avant « Colis livré » (maquette 26).
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer la livraison'**
+  String get storeConfirmDeliveryTitle;
+
+  /// Feuille de confirmation : numéro et prénom + initiale du destinataire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous livrez {number} à {name} ?'**
+  String storeConfirmDeliveryQuestion(String number, String name);
+
+  /// Feuille de confirmation sans prénom connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous livrez {number} ?'**
+  String storeConfirmDeliveryQuestionNoName(String number);
+
+  /// Feuille de confirmation : phrase d'irréversibilité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pourrez plus annuler.'**
+  String get storeConfirmDeliveryWarning;
+
+  /// Bouton principal de la feuille de confirmation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, livrer le colis'**
+  String get storeConfirmDeliveryYes;
+
+  /// Bouton secondaire de la feuille de confirmation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non, revenir'**
+  String get storeConfirmDeliveryNo;
+
+  /// Bouton qui ouvre WhatsApp vers le destinataire sans compte (maquette 18).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévenir par WhatsApp'**
+  String get storeNotifyButton;
+
+  /// Feuille après « Colis reçu » au magasin d'arrivée (maquette 18).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévenir {name}'**
+  String storeNotifyTitle(String name);
+
+  /// Feuille maquette 18 sans prénom connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévenir le destinataire'**
+  String get storeNotifyTitleNoName;
+
+  /// Feuille maquette 18 : le colis vient d'être reçu.
+  ///
+  /// In fr, this message translates to:
+  /// **'{number} est au magasin.'**
+  String storeNotifyLead(String number);
+
+  /// Feuille maquette 18 : explication du message WhatsApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le destinataire n\'a pas l\'app Yadony. Le message lui dit où et quand venir, avec son code.'**
+  String get storeNotifyBody;
+
+  /// Bouton secondaire de la feuille maquette 18.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus tard'**
+  String get storeNotifyLater;
+
+  /// Message quand WhatsApp ne s'ouvre pas.
+  ///
+  /// In fr, this message translates to:
+  /// **'WhatsApp ne s\'ouvre pas. Vérifiez qu\'il est installé.'**
+  String get storeNotifyNotOpened;
+
+  /// Message quand le back refuse le lien (destinataire avec compte, colis livré).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce destinataire ne peut plus être prévenu d\'ici.'**
+  String get storeNotifyUnavailable;
+
+  /// Message quand le lien WhatsApp ne peut pas être demandé hors ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de réseau. Réessayez une fois connecté.'**
+  String get storeNotifyOffline;
+
+  /// Message d'échec de « Prévenir par WhatsApp ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Le message n\'a pas pu être préparé. Réessayez.'**
+  String get storeNotifyFailed;
+
+  /// Titre de la feuille du problème au guichet (maquette 13), et lien des écrans « Colis reçu ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler un problème'**
+  String get storeIssueTitle;
+
+  /// Question de la feuille du problème au guichet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Que se passe-t-il avec {number} ?'**
+  String storeIssueQuestion(String number);
+
+  /// Motif PARCEL_DAMAGED.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis abîmé'**
+  String get storeIssueDamaged;
+
+  /// Motif PARCEL_OPENED.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis ouvert'**
+  String get storeIssueOpened;
+
+  /// Motif WRONG_PARCEL.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mauvais colis'**
+  String get storeIssueWrongParcel;
+
+  /// Motif PARCEL_MISSING.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis manquant'**
+  String get storeIssueMissing;
+
+  /// Bloc photo facultative du problème au guichet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre une photo'**
+  String get storeIssuePhoto;
+
+  /// Sous « Prendre une photo ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatif, mais ça aide.'**
+  String get storeIssuePhotoHint;
+
+  /// Bloc photo une fois la photo prise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo ajoutée'**
+  String get storeIssuePhotoAdded;
+
+  /// Lien pour retirer la photo prise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la photo'**
+  String get storeIssuePhotoRemove;
+
+  /// Photo illisible ou appareil refusé.
+  ///
+  /// In fr, this message translates to:
+  /// **'La photo n\'a pas pu être prise. Vous pouvez envoyer sans.'**
+  String get storeIssuePhotoFailed;
+
+  /// Au-dessus du bouton « Envoyer » du problème au guichet.
+  ///
+  /// In fr, this message translates to:
+  /// **'La société et l\'expéditeur seront prévenus.'**
+  String get storeIssueNotice;
+
+  /// Message après un signalement créé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème signalé. La société et l\'expéditeur sont prévenus.'**
+  String get storeIssueSent;
+
+  /// Signalement identique déjà ouvert (200) : pas de second message de succès.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce problème est déjà signalé. Rien à refaire.'**
+  String get storeIssueAlready;
+
+  /// Rejeu 200 d'une remise au voyageur (TRANSIT).
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà remis'**
+  String get storeHandedOverTitle;
+
+  /// Rejeu 200 d'une remise au voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis est déjà remis au voyageur. Rien à faire.'**
+  String get storeHandedOverLead;
+
+  /// Ligne de la carte « Déjà remis ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Remis le'**
+  String get storeRowHandedOverAt;
+
+  /// Colis scanné déjà livré au destinataire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis déjà livré'**
+  String get storeDeliveredAlreadyTitle;
+
+  /// Colis scanné déjà livré.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis est déjà livré au destinataire. Rien à faire.'**
+  String get storeDeliveredAlreadyLead;
+
+  /// Ligne de la carte « Colis déjà livré ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Livré le'**
+  String get storeRowDeliveredAt;
+
+  /// Feuille de confirmation sans numéro de colis connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous livrez ce colis ?'**
+  String get storeConfirmDeliveryQuestionGeneric;
 }
 
 class _AppLocalizationsDelegate

@@ -1705,6 +1705,31 @@ abstract final class AnalyticsEvents {
   /// magasin » s'ouvre sur la recherche. Aucune propriété.
   static const storeScanNameSearchOpened = 'store_scan_name_search_opened';
 
+  /// Colis livré au destinataire par un magasinier (passage 4,
+  /// `confirm-delivery` accepté après la feuille « Vous livrez … ? »).
+  /// Propriété `attempt` (essai, 1 à 3). Ni numéro, ni code, ni nom.
+  static const storeParcelDelivered = 'store_parcel_delivered';
+
+  /// Livraison au magasin refusée ou impossible. Propriétés `error_code`
+  /// (`code-incorrect`, `code-blocked`, `OFFLINE`…) et, pour un code faux ou
+  /// bloqué, `remaining` (essais restants, 0 une fois bloqué).
+  static const storeDeliveryFailed = 'store_delivery_failed';
+
+  /// « Prévenir par WhatsApp » touché sans que WhatsApp s'ouvre. Propriétés
+  /// `reason` (`not_opened`, `not_notifiable`, `offline`, `error`) et
+  /// `error_code` (`none` sans erreur serveur). Jamais l'URL ni le numéro.
+  /// La réussite part en `recipient_notified` (`source: store`).
+  static const storeRecipientNotifyFailed = 'store_recipient_notify_failed';
+
+  /// Problème au guichet signalé (`POST /reports/parcel-issue`). Propriétés
+  /// `reason` (`PARCEL_DAMAGED`…), `side` (`DEPARTURE`/`ARRIVAL`),
+  /// `has_photo`, `already_reported` (200 : le même était déjà ouvert).
+  static const storeParcelIssueReported = 'store_parcel_issue_reported';
+
+  /// Signalement au guichet refusé ou impossible. Propriétés `reason`,
+  /// `error_code`.
+  static const storeParcelIssueFailed = 'store_parcel_issue_failed';
+
   /// Lien d'invitation créé puis partagé. Propriétés `role`
   /// (`traveler`/`storekeeper`) et `channel` (`whatsapp`, ou `share_sheet`
   /// quand WhatsApp ne s'ouvre pas). Jamais l'URL ni le jeton.

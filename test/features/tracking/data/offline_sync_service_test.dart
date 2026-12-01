@@ -1994,6 +1994,9 @@ void main() {
         );
         expect(timed.awaitingDecisionCountFor({'bid-1'}), 1);
         expect(timed.awaitingDecisionCountFor({'bid-2'}), 0);
+        // T9 (critère c) : toute la file (onglet d'un magasinier) compte
+        // aussi les remises en attente de décision.
+        expect(timed.awaitingDecisionCount, 1);
       },
     );
 

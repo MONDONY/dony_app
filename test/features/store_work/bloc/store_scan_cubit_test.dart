@@ -46,6 +46,15 @@ const _accepted = StoreParcelModel(
   routeLabel: 'Paris → Abidjan',
 );
 
+const _arrived = StoreParcelModel(
+  bidId: 'bid-3',
+  trackingNumber: 'DON-33333',
+  recipientShortName: 'Mariam K.',
+  status: 'ARRIVED',
+  side: 'ARRIVAL',
+  canNotifyRecipient: true,
+);
+
 const _inTransit = StoreParcelModel(
   bidId: 'bid-2',
   trackingNumber: 'DON-8M2PQ',
@@ -197,8 +206,12 @@ void main() {
       },
     );
 
+    // T9 (critère a) : un colis reçu au magasin d'arrivée attend sa
+    // livraison. Le scanner ouvre le passage 4, plus « Colis déjà reçu »
+    // (comportement changé exprès : ligne « T9 criteria » du suivi).
     blocTest<StoreScanCubit, StoreScanState>(
-      'QR d’un colis déjà reçu au magasin : alreadyReceived avec l’heure',
+      'to_deliver_scanned_opens_delivery : QR d’un colis reçu au magasin, '
+      'pas encore livré → passage 4 (livrer), pas « Colis déjà reçu »',
       setUp: () => when(() => tracking.getEvents('bid-9')).thenAnswer(
         (_) async => [
           _ev('DEPART', bidId: 'bid-9'),
@@ -209,9 +222,72 @@ void main() {
       build: build,
       act: (c) => c.lookUp(bidId: 'bid-9', method: ScanMethod.qr),
       verify: (c) {
-        expect(c.state.status, StoreScanStatus.alreadyReceived);
-        expect(c.state.receivedAt, DateTime.utc(2026, 11, 30, 14, 20));
+        expect(c.state.status, StoreScanStatus.ready);
+        expect(c.state.passage, StorePassage.deliver);
       },
+    );
+
+    blocTest<StoreScanCubit, StoreScanState>(
+      'ligne « À livrer » (ARRIVED côté arrivée) : passage 4 depuis la liste',
+      setUp: () => when(
+        () => stores.listStoreParcels(
+          's1',
+          tab: StoreParcelTab.toDeliver,
+          query: any(named: 'query'),
+          page: any(named: 'page'),
+          size: any(named: 'size'),
+        ),
+      ).thenAnswer((_) async => _page(const [_arrived])),
+      build: build,
+      act: (c) => c.lookUp(bidId: 'bid-3', method: ScanMethod.qr),
+      verify: (c) {
+        expect(c.state.status, StoreScanStatus.ready);
+        expect(c.state.passage, StorePassage.deliver);
+        expect(c.state.parcel?.recipientShortName, 'Mariam K.');
+        verifyNever(() => tracking.getEvents(any()));
+        verify(
+          () => analytics.logEvent(
+            AnalyticsEvents.storeParcelIdentified,
+            properties: {
+              'method': 'qr',
+              'passage': 'deliver',
+              'source': 'list',
+            },
+          ),
+        ).called(1);
+      },
+    );
+
+    blocTest<StoreScanCubit, StoreScanState>(
+      'colis déjà livré (ARRIVEE) : « Colis déjà livré »',
+      setUp: () => when(() => tracking.getEvents('bid-9')).thenAnswer(
+        (_) async => [
+          _ev('STORE_ARRIVAL', bidId: 'bid-9'),
+          _ev('ARRIVEE', bidId: 'bid-9', actor: 'Awa S.'),
+        ],
+      ),
+      build: build,
+      act: (c) => c.lookUp(bidId: 'bid-9', method: ScanMethod.qr),
+      verify: (c) {
+        expect(c.state.status, StoreScanStatus.alreadyDelivered);
+        expect(c.state.actorName, 'Awa S.');
+      },
+    );
+
+    blocTest<StoreScanCubit, StoreScanState>(
+      'passage 4 : confirm rend null (la livraison n’entre jamais en file)',
+      setUp: () => when(
+        () => stores.listStoreParcels(
+          's1',
+          tab: StoreParcelTab.toDeliver,
+          query: any(named: 'query'),
+          page: any(named: 'page'),
+          size: any(named: 'size'),
+        ),
+      ).thenAnswer((_) async => _page(const [_arrived])),
+      build: build,
+      act: (c) => c.lookUp(bidId: 'bid-3', method: ScanMethod.qr),
+      verify: (c) => expect(c.confirm(), isNull),
     );
 
     blocTest<StoreScanCubit, StoreScanState>(
@@ -604,6 +680,97 @@ void main() {
           ),
         ).called(1);
       },
+    );
+
+    blocTest<StoreScanCubit, StoreScanState>(
+      'transit_replay_200_shows_already_handed_over : rejeu 200 d’une '
+      'remise au voyageur → « Déjà remis », qui et quand',
+      build: build,
+      act: (c) => c.onOutcome(
+        SuiviValidationSent(
+          'TRANSIT',
+          'DON-55555',
+          bidId: 'bid-5',
+          event: _ev(
+            'TRANSIT',
+            bidId: 'bid-5',
+            actor: 'Ali B.',
+            replayed: true,
+          ),
+        ),
+      ),
+      verify: (c) {
+        expect(c.state.status, StoreScanStatus.alreadyHandedOver);
+        expect(c.state.actorName, 'Ali B.');
+        expect(c.state.label, 'DON-55555');
+        expect(c.state.noticeId, 1);
+        verify(
+          () => analytics.logEvent(
+            AnalyticsEvents.storePassageAlreadyDone,
+            properties: {'passage': 'handover'},
+          ),
+        ).called(1);
+      },
+    );
+
+    blocTest<StoreScanCubit, StoreScanState>(
+      'arrival_sent_offers_whatsapp : colis reçu au magasin d’arrivée, '
+      'destinataire sans compte → « Prévenir par WhatsApp » (écran 18)',
+      setUp: () => when(
+        () => stores.listStoreParcels(
+          's1',
+          tab: StoreParcelTab.toDeliver,
+          query: 'DON-33333',
+          page: any(named: 'page'),
+          size: any(named: 'size'),
+        ),
+      ).thenAnswer((_) async => _page(const [_arrived])),
+      build: build,
+      act: (c) => c.onOutcome(
+        SuiviValidationSent(
+          'STORE_ARRIVAL',
+          'DON-33333',
+          bidId: 'bid-3',
+          event: _ev('STORE_ARRIVAL', bidId: 'bid-3'),
+        ),
+      ),
+      verify: (c) {
+        expect(c.state.status, StoreScanStatus.notifyRecipient);
+        expect(c.state.parcel?.bidId, 'bid-3');
+        expect(c.state.noticeId, 1);
+      },
+    );
+
+    blocTest<StoreScanCubit, StoreScanState>(
+      'colis reçu, destinataire avec compte (canNotifyRecipient faux) : rien',
+      setUp: () =>
+          when(
+            () => stores.listStoreParcels(
+              's1',
+              tab: StoreParcelTab.toDeliver,
+              query: 'DON-33333',
+              page: any(named: 'page'),
+              size: any(named: 'size'),
+            ),
+          ).thenAnswer(
+            (_) async => _page(const [
+              StoreParcelModel(
+                bidId: 'bid-3',
+                trackingNumber: 'DON-33333',
+                status: 'ARRIVED',
+              ),
+            ]),
+          ),
+      build: build,
+      act: (c) => c.onOutcome(
+        SuiviValidationSent(
+          'STORE_ARRIVAL',
+          'DON-33333',
+          bidId: 'bid-3',
+          event: _ev('STORE_ARRIVAL', bidId: 'bid-3'),
+        ),
+      ),
+      expect: () => const <StoreScanState>[],
     );
 
     blocTest<StoreScanCubit, StoreScanState>(

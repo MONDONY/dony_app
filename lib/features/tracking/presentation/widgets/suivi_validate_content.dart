@@ -763,8 +763,10 @@ class SuiviPendingScansBanner extends StatelessWidget {
             : sync.pendingCountFor(ids);
         final blocked = sync.blockedEntries.length;
         if (count == 0 && blocked == 0) return const SizedBox.shrink();
-        final awaitingDecision = count == 0 || ids == null
+        final awaitingDecision = count == 0
             ? 0
+            : ids == null
+            ? sync.awaitingDecisionCount
             : sync.awaitingDecisionCountFor(ids);
         final waitingNetwork = count - awaitingDecision;
         final l = context.l10n;

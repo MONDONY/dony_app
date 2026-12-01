@@ -23,6 +23,15 @@ enum StoreSheetAction {
 
   /// « Vérifier mon identité ».
   verifyIdentity,
+
+  /// Passage 4 : ouvrir « Livrer le colis » (écran à part, pas de feuille).
+  deliver,
+
+  /// « Prévenir par WhatsApp » (écran 18).
+  notifyRecipient,
+
+  /// « Signaler un problème » (passages 1 et 3).
+  reportIssue,
 }
 
 /// Écran d'un colis scanné ou saisi au magasin, ouvert par l'onglet Suivi
@@ -33,13 +42,19 @@ Future<StoreSheetAction?> showStoreScanResult(
   BuildContext context,
   StoreScanState state,
 ) => switch (state.status) {
+  // Livraison : son écran à pavé s'ouvre directement, sans feuille de plus.
+  StoreScanStatus.ready when state.passage == StorePassage.deliver =>
+    Future.value(StoreSheetAction.deliver),
   StoreScanStatus.ready when state.passage == StorePassage.handover =>
     showHandoverToCarrierSheet(context, state),
   StoreScanStatus.ready => showStoreReceivedSheet(context, state),
-  StoreScanStatus.alreadyReceived => showParcelAlreadyReceivedSheet(
+  StoreScanStatus.alreadyReceived ||
+  StoreScanStatus.alreadyHandedOver ||
+  StoreScanStatus.alreadyDelivered => showParcelAlreadyReceivedSheet(
     context,
     state,
   ),
+  StoreScanStatus.notifyRecipient => showStoreNotifySheet(context, state),
   StoreScanStatus.wrongStore => showWrongStoreSheet(context, state),
   StoreScanStatus.kycRequired ||
   StoreScanStatus.notFound ||

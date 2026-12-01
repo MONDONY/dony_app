@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/core/utils/contact_links.dart';
 import 'package:dony/features/company_stores/data/stores_unavailable_exception.dart';
+import 'package:dony/features/store_work/bloc/store_recipient_notify.dart';
 import 'package:dony/features/store_work/data/models/store_parcel_model.dart';
 import 'package:dony/features/store_work/data/repositories/store_work_repository.dart';
 import 'package:dony/features/tracking/bloc/suivi_validation_cubit.dart';
@@ -23,7 +25,11 @@ enum StorePassage {
   handover('TRANSIT', 'handover', 1),
 
   /// Passage 3 : le voyageur dépose le colis au magasin d'arrivée.
-  arrivalReceive('STORE_ARRIVAL', 'arrival_receive', 2);
+  arrivalReceive('STORE_ARRIVAL', 'arrival_receive', 2),
+
+  /// Passage 4 : le magasin d'arrivée livre le destinataire, avec son code
+  /// (`confirm-delivery`, écran « Livrer le colis »). Jamais en file.
+  deliver('ARRIVEE', 'deliver', 3);
 
   const StorePassage(this.step, this.analyticsName, this.stepIndex);
 
@@ -42,8 +48,18 @@ enum StoreScanStatus {
   /// Passage trouvé : écran « Colis reçu » ou « Remettre ce colis ».
   ready,
 
-  /// Colis déjà au magasin (étape lue, ou rejeu 200) : maquette 28.
+  /// Colis déjà au magasin (rejeu 200 d'une réception) : maquette 28.
   alreadyReceived,
+
+  /// Rejeu 200 d'une remise au voyageur (TRANSIT) : « Déjà remis ».
+  alreadyHandedOver,
+
+  /// Colis déjà livré au destinataire (ARRIVEE lue) : rien à faire.
+  alreadyDelivered,
+
+  /// Colis reçu au magasin d'arrivée, destinataire sans compte : « Prévenir
+  /// par WhatsApp » (maquette 18).
+  notifyRecipient,
 
   /// 403 `wrong-store` : maquette 29.
   wrongStore,
@@ -118,6 +134,7 @@ class StoreScanState extends Equatable {
     required StoreScanStatus status,
     String? bidId,
     String? number,
+    StoreParcelModel? parcel,
     String? actorName,
     DateTime? receivedAt,
     String? expectedStoreName,
@@ -126,6 +143,7 @@ class StoreScanState extends Equatable {
     status: status,
     bidId: bidId,
     number: number,
+    parcel: parcel,
     actorName: actorName,
     receivedAt: receivedAt,
     expectedStoreName: expectedStoreName,
@@ -220,12 +238,19 @@ class StorePassageRequest {
 /// back refuser. Jamais de téléphone ni de nom complet ; analytics sans
 /// numéro ni identifiant.
 class StoreScanCubit extends Cubit<StoreScanState> {
-  StoreScanCubit(this._stores, this._tracking, this._analytics, this.storeId)
-    : super(const StoreScanState());
+  StoreScanCubit(
+    this._stores,
+    this._tracking,
+    this._analytics,
+    this.storeId, {
+    ContactLinkLauncher? launcher,
+  }) : _launcher = launcher ?? ContactLinkLauncher(),
+       super(const StoreScanState());
 
   final StoreWorkRepository _stores;
   final TrackingRepository _tracking;
   final AnalyticsService _analytics;
+  final ContactLinkLauncher _launcher;
   final String storeId;
 
   /// Colis lus d'un coup pour retrouver un QR hors de la page affichée.
@@ -312,11 +337,14 @@ class StoreScanCubit extends Cubit<StoreScanState> {
       currentStoreName: state.currentStoreName,
       noticeId: state.noticeId,
     );
-    final arrival = _last(events, 'STORE_ARRIVAL') ?? _last(events, 'ARRIVEE');
-    if (arrival != null || parcel?.status == 'ARRIVED') {
+    // Déjà livré : rien à faire. Reçu au magasin d'arrivée (ou colis
+    // arrivé) sans livraison : le passage 4 attend, jamais « Colis déjà
+    // reçu » pour un colis à livrer.
+    final delivered = _last(events, 'ARRIVEE');
+    if (delivered != null) {
       _log(AnalyticsEvents.storeParcelIdentified, {
         'method': method.name,
-        'passage': 'already_received',
+        'passage': 'already_delivered',
         'source': 'steps',
       });
       final storeName = await _currentStoreName();
@@ -324,20 +352,23 @@ class StoreScanCubit extends Cubit<StoreScanState> {
       final b = base();
       emit(
         StoreScanState(
-          status: StoreScanStatus.alreadyReceived,
+          status: StoreScanStatus.alreadyDelivered,
           bidId: b.bidId,
           number: b.number,
           parcel: parcel,
           method: method,
-          actorName: arrival?.actorName,
-          receivedAt: arrival?.scannedAt,
+          actorName: delivered.actorName,
+          receivedAt: delivered.scannedAt,
           currentStoreName: storeName,
           noticeId: state.noticeId,
         ),
       );
       return;
     }
-    final passage = _last(events, 'TRANSIT') != null
+    final passage =
+        _last(events, 'STORE_ARRIVAL') != null || parcel?.status == 'ARRIVED'
+        ? StorePassage.deliver
+        : _last(events, 'TRANSIT') != null
         ? StorePassage.arrivalReceive
         : _last(events, 'DEPART') != null
         ? StorePassage.handover
@@ -369,6 +400,10 @@ class StoreScanCubit extends Cubit<StoreScanState> {
         (parcel.status == 'HANDED_OVER' || parcel.status == 'IN_TRANSIT')) {
       return StorePassage.arrivalReceive;
     }
+    // Ligne « À livrer » : le destinataire vient chercher son colis.
+    if (parcel.isArrivalSide && parcel.status == 'ARRIVED') {
+      return StorePassage.deliver;
+    }
     return null;
   }
 
@@ -377,13 +412,16 @@ class StoreScanCubit extends Cubit<StoreScanState> {
       raw.replaceAll(RegExp(r'\s+'), '').toUpperCase();
 
   /// Geste confirmé : rend la demande à programmer, `null` sans passage
-  /// prêt. [batch] : « Remettre les {n} colis ».
+  /// prêt. [batch] : « Remettre les {n} colis ». Jamais pour la livraison
+  /// (passage 4), qui part de son écran avec le réseau et n'entre jamais
+  /// dans la file.
   StorePassageRequest? confirm({bool batch = false}) {
     final passage = state.passage;
     final bidId = state.bidId;
     final method = state.method;
     if (state.status != StoreScanStatus.ready ||
         passage == null ||
+        passage == StorePassage.deliver ||
         bidId == null ||
         method == null) {
       return null;
@@ -430,6 +468,27 @@ class StoreScanCubit extends Cubit<StoreScanState> {
             currentStoreName: storeName,
           ),
         );
+      case SuiviValidationSent(:final event?)
+          when event.replayed && event.stepType == StorePassage.handover.step:
+        _log(AnalyticsEvents.storePassageAlreadyDone, {
+          'passage': StorePassage.handover.analyticsName,
+        });
+        final storeName = await _currentStoreName();
+        if (isClosed) return;
+        emit(
+          state._notice(
+            status: StoreScanStatus.alreadyHandedOver,
+            bidId: outcome.bidId ?? event.bidId,
+            number: outcome.parcelLabel,
+            actorName: event.actorName,
+            receivedAt: event.scannedAt,
+            currentStoreName: storeName,
+          ),
+        );
+      case SuiviValidationSent(:final event?)
+          when !event.replayed &&
+              event.stepType == StorePassage.arrivalReceive.step:
+        await _offerNotify(outcome.bidId ?? event.bidId, outcome.parcelLabel);
       case SuiviValidationFailed(:final ForbiddenException error)
           when _storeRefusal(error.code) != null:
         _log(AnalyticsEvents.storePassageRefused, {
@@ -453,6 +512,48 @@ class StoreScanCubit extends Cubit<StoreScanState> {
         return;
     }
   }
+
+  /// Colis reçu au magasin d'arrivée : si son destinataire n'a pas de compte
+  /// (`canNotifyRecipient` de la ligne « À livrer », relue maintenant que le
+  /// colis est arrivé), l'écran 18 propose « Prévenir par WhatsApp ». Lecture
+  /// en échec ou destinataire avec compte : rien de plus.
+  Future<void> _offerNotify(String bidId, String number) async {
+    StoreParcelModel? found;
+    try {
+      final page = await _stores.listStoreParcels(
+        storeId,
+        tab: StoreParcelTab.toDeliver,
+        query: number,
+      );
+      for (final p in page.content) {
+        if (p.bidId == bidId) found = p;
+      }
+    } catch (_) {
+      return;
+    }
+    final parcel = found;
+    if (parcel == null || !parcel.canNotifyRecipient || isClosed) return;
+    emit(
+      state._notice(
+        status: StoreScanStatus.notifyRecipient,
+        bidId: bidId,
+        number: parcel.trackingNumber.isEmpty ? number : parcel.trackingNumber,
+        parcel: parcel,
+        currentStoreName: state.currentStoreName,
+      ),
+    );
+  }
+
+  /// « Prévenir par WhatsApp » de l'écran 18 : l'URL n'est demandée qu'au
+  /// toucher, puis ouverte sur le téléphone du magasinier.
+  Future<StoreNotifyOutcome> notifyRecipient(String bidId) =>
+      notifyStoreRecipient(
+        tracking: _tracking,
+        launcher: _launcher,
+        analytics: _analytics,
+        storeId: storeId,
+        bidId: bidId,
+      );
 
   /// « Chercher par nom » : « Colis du magasin » s'ouvre sur la recherche.
   void nameSearchOpened() =>
@@ -507,12 +608,17 @@ class StoreScanCubit extends Cubit<StoreScanState> {
         trackingNumber: found.trackingNumber,
       );
     }
-    final page = await _stores.listStoreParcels(
-      storeId,
-      tab: StoreParcelTab.toReceive,
-      size: lookupPageSize,
-    );
-    return _match(page.content, bidId, null);
+    // QR : « À recevoir », puis « À livrer » (colis arrivé, passage 4).
+    for (final tab in StoreParcelTab.values) {
+      final page = await _stores.listStoreParcels(
+        storeId,
+        tab: tab,
+        size: lookupPageSize,
+      );
+      final found = _match(page.content, bidId, null);
+      if (found != null) return found;
+    }
+    return null;
   }
 
   void _ready(

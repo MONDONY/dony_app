@@ -26554,4 +26554,206 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storeSearchByName => 'Chercher par nom';
+
+  @override
+  String get storeDeliverTitle => 'Livrer le colis';
+
+  @override
+  String storeDeliverFor(String name) {
+    return 'Pour $name';
+  }
+
+  @override
+  String storeDeliverAskCode(String name) {
+    return 'Demandez à $name son code à 6 chiffres.';
+  }
+
+  @override
+  String get storeDeliverAskCodeNoName =>
+      'Demandez au destinataire son code à 6 chiffres.';
+
+  @override
+  String get storeDeliverButton => 'Colis livré';
+
+  @override
+  String get storeDeliverButtonHint =>
+      'Le bouton s\'activera dès que les 6 chiffres seront entrés.';
+
+  @override
+  String get storeDeliverTriesRule =>
+      'Après 3 essais, le code est bloqué. L\'expéditeur doit en créer un nouveau.';
+
+  @override
+  String get storeDeliverWrongTitle => 'Code incorrect';
+
+  @override
+  String storeDeliverWrongBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Il vous reste $count essais. Redemandez le code au destinataire ou à l\'expéditeur.',
+      one:
+          'Il vous reste 1 essai. Redemandez le code au destinataire ou à l\'expéditeur.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storeDeliverBlockedTitle => 'Code bloqué';
+
+  @override
+  String get storeDeliverBlockedBody =>
+      'L\'expéditeur doit créer un nouveau code dans l\'app. Revenez ensuite avec le nouveau code.';
+
+  @override
+  String get storeDeliverOfflineBody =>
+      'La livraison demande le réseau. Réessayez une fois connecté.';
+
+  @override
+  String get storeDeliverKeypadDelete => 'Effacer';
+
+  @override
+  String storeDeliverCodeSemantics(int count) {
+    return 'Code saisi : $count chiffres sur 6';
+  }
+
+  @override
+  String get storeDeliveredTitle => 'Colis livré';
+
+  @override
+  String storeDeliveredBody(String number) {
+    return '$number est livré. C\'est terminé.';
+  }
+
+  @override
+  String get storeConfirmDeliveryTitle => 'Confirmer la livraison';
+
+  @override
+  String storeConfirmDeliveryQuestion(String number, String name) {
+    return 'Vous livrez $number à $name ?';
+  }
+
+  @override
+  String storeConfirmDeliveryQuestionNoName(String number) {
+    return 'Vous livrez $number ?';
+  }
+
+  @override
+  String get storeConfirmDeliveryWarning => 'Vous ne pourrez plus annuler.';
+
+  @override
+  String get storeConfirmDeliveryYes => 'Oui, livrer le colis';
+
+  @override
+  String get storeConfirmDeliveryNo => 'Non, revenir';
+
+  @override
+  String get storeNotifyButton => 'Prévenir par WhatsApp';
+
+  @override
+  String storeNotifyTitle(String name) {
+    return 'Prévenir $name';
+  }
+
+  @override
+  String get storeNotifyTitleNoName => 'Prévenir le destinataire';
+
+  @override
+  String storeNotifyLead(String number) {
+    return '$number est au magasin.';
+  }
+
+  @override
+  String get storeNotifyBody =>
+      'Le destinataire n\'a pas l\'app Yadony. Le message lui dit où et quand venir, avec son code.';
+
+  @override
+  String get storeNotifyLater => 'Plus tard';
+
+  @override
+  String get storeNotifyNotOpened =>
+      'WhatsApp ne s\'ouvre pas. Vérifiez qu\'il est installé.';
+
+  @override
+  String get storeNotifyUnavailable =>
+      'Ce destinataire ne peut plus être prévenu d\'ici.';
+
+  @override
+  String get storeNotifyOffline =>
+      'Pas de réseau. Réessayez une fois connecté.';
+
+  @override
+  String get storeNotifyFailed =>
+      'Le message n\'a pas pu être préparé. Réessayez.';
+
+  @override
+  String get storeIssueTitle => 'Signaler un problème';
+
+  @override
+  String storeIssueQuestion(String number) {
+    return 'Que se passe-t-il avec $number ?';
+  }
+
+  @override
+  String get storeIssueDamaged => 'Colis abîmé';
+
+  @override
+  String get storeIssueOpened => 'Colis ouvert';
+
+  @override
+  String get storeIssueWrongParcel => 'Mauvais colis';
+
+  @override
+  String get storeIssueMissing => 'Colis manquant';
+
+  @override
+  String get storeIssuePhoto => 'Prendre une photo';
+
+  @override
+  String get storeIssuePhotoHint => 'Facultatif, mais ça aide.';
+
+  @override
+  String get storeIssuePhotoAdded => 'Photo ajoutée';
+
+  @override
+  String get storeIssuePhotoRemove => 'Retirer la photo';
+
+  @override
+  String get storeIssuePhotoFailed =>
+      'La photo n\'a pas pu être prise. Vous pouvez envoyer sans.';
+
+  @override
+  String get storeIssueNotice => 'La société et l\'expéditeur seront prévenus.';
+
+  @override
+  String get storeIssueSent =>
+      'Problème signalé. La société et l\'expéditeur sont prévenus.';
+
+  @override
+  String get storeIssueAlready =>
+      'Ce problème est déjà signalé. Rien à refaire.';
+
+  @override
+  String get storeHandedOverTitle => 'Déjà remis';
+
+  @override
+  String get storeHandedOverLead =>
+      'Ce colis est déjà remis au voyageur. Rien à faire.';
+
+  @override
+  String get storeRowHandedOverAt => 'Remis le';
+
+  @override
+  String get storeDeliveredAlreadyTitle => 'Colis déjà livré';
+
+  @override
+  String get storeDeliveredAlreadyLead =>
+      'Ce colis est déjà livré au destinataire. Rien à faire.';
+
+  @override
+  String get storeRowDeliveredAt => 'Livré le';
+
+  @override
+  String get storeConfirmDeliveryQuestionGeneric => 'Vous livrez ce colis ?';
 }
