@@ -36,6 +36,7 @@ class AddressSuggestField extends StatefulWidget {
     this.onChanged,
     this.onResolved,
     this.onCoordinatesCleared,
+    this.onResolveFailed,
   });
 
   final TextEditingController controller;
@@ -58,6 +59,11 @@ class AddressSuggestField extends StatefulWidget {
 
   /// Appelé quand le texte est modifié après une résolution (coords obsolètes).
   final VoidCallback? onCoordinatesCleared;
+
+  /// Appelé quand la suggestion touchée n'a pas pu être résolue (hors ligne,
+  /// erreur du serveur) : le texte reste, sans coordonnées. Facultatif ; sans
+  /// lui, l'échec reste silencieux comme avant.
+  final ValueChanged<Object>? onResolveFailed;
 
   @override
   State<AddressSuggestField> createState() => _AddressSuggestFieldState();
@@ -227,10 +233,11 @@ class _AddressSuggestFieldState extends State<AddressSuggestField> {
       }
       _resolvedText = s.mainText;
       widget.onResolved?.call(addr);
-    } catch (_) {
+    } catch (e) {
       _sessionToken = null;
       _sessionTokenCreatedAt = null;
       // Échec de résolution : on garde le texte, sans coordonnées.
+      if (mounted) widget.onResolveFailed?.call(e);
     }
   }
 

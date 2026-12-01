@@ -40,11 +40,13 @@ class OpeningHoursEditor extends StatelessWidget {
             const SizedBox(height: DonySpacing.sm),
             Wrap(
               spacing: DonySpacing.sm,
+              runSpacing: DonySpacing.sm,
               children: [
                 for (final day in StoreHoursModel.dayKeys)
-                  DonyChip(
+                  _DayChip(
                     key: ValueKey('store-day-$day'),
                     label: storeDayShort(l, day),
+                    semanticsLabel: storeDayTitle(l, day),
                     selected: hours.isOpen(day),
                     onTap: () => cubit.dayToggled(day),
                   ),
@@ -90,6 +92,68 @@ class OpeningHoursEditor extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Jour d'ouverture à toucher (maquette 3) : pastille de 44 px de haut,
+/// texte à 14 px. Sélection portée par la couleur ET annoncée au lecteur
+/// d'écran (`selected`), avec le nom complet du jour.
+class _DayChip extends StatelessWidget {
+  const _DayChip({
+    super.key,
+    required this.label,
+    required this.semanticsLabel,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final String semanticsLabel;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: semanticsLabel,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: DonyDuration.micro,
+          curve: DonyCurve.easeOut,
+          constraints: const BoxConstraints(
+            minHeight: kDonyMinTapTarget,
+            minWidth: kDonyMinTapTarget,
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: DonySpacing.md),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected ? cs.primaryContainer : cs.surface,
+            borderRadius: BorderRadius.circular(DonyRadius.full),
+            border: Border.all(
+              color: selected ? cs.primary : cs.outline,
+              width: selected ? 1.5 : 1,
+            ),
+          ),
+          child: Text(
+            label,
+            maxLines: 1,
+            softWrap: false,
+            style: tt.labelLarge?.copyWith(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: selected ? cs.primary : cs.onSurface,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

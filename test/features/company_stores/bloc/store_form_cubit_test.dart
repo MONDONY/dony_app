@@ -329,6 +329,71 @@ void main() {
     );
 
     blocTest<StoreFormCubit, StoreFormState>(
+      'même pays, adresse déplacée : fuseau recalculé',
+      build: edit,
+      act: (c) => c
+        ..addressTextChanged('Plateau')
+        ..addressResolved(
+          const AddressData(
+            label: 'Plateau, Abidjan',
+            lat: 5.32,
+            lng: -4.02,
+            city: 'Abidjan',
+            country: 'CI',
+          ),
+          displayedText: 'Plateau',
+        )
+        ..submit(),
+      verify: (_) {
+        final sent =
+            verify(() => repo.updateStore('s1', captureAny())).captured.single
+                as StoreRequest;
+        expect(sent.lat, 5.32);
+        expect(sent.timezone, 'Africa/Abidjan');
+      },
+    );
+
+    blocTest<StoreFormCubit, StoreFormState>(
+      'fuseau d’origine gardé seulement si la position ne bouge pas',
+      build: () => StoreFormCubit(
+        repo,
+        analytics,
+        storeId: 's1',
+        initial: StoreModel(
+          id: 's1',
+          name: 'Cocody',
+          addressLabel: 'Rue des Jardins',
+          city: 'Abidjan',
+          country: 'CI',
+          lat: 5.35,
+          lng: -3.98,
+          timezone: 'Europe/Paris',
+          openingHours: _store.openingHours,
+        ),
+      ),
+      act: (c) => c
+        ..addressTextChanged('Rue des Jardins 2')
+        ..addressResolved(
+          const AddressData(
+            label: 'Rue des Jardins 2, Abidjan',
+            lat: 5.36,
+            lng: -3.97,
+            city: 'Abidjan',
+            country: 'CI',
+          ),
+          displayedText: 'Rue des Jardins 2',
+        )
+        ..submit(),
+      verify: (_) {
+        final sent =
+            verify(() => repo.updateStore('s1', captureAny())).captured.single
+                as StoreRequest;
+        // Le fuseau faux d'origine est corrigé dès que la position change.
+        expect(sent.timezone, 'Africa/Abidjan');
+      },
+    );
+
+    blocTest<StoreFormCubit, StoreFormState>(
       'pays changé : fuseau recalculé',
       build: edit,
       act: (c) => c

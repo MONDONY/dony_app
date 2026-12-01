@@ -40758,12 +40758,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{Ajoutez votre premier magasin} =1{1 magasin, ses horaires} other{{count} magasins, leurs horaires}}'**
   String companyStoresRowSubtitle(int count);
 
-  /// Sous-titre de la ligne « Mes magasins » quand le nombre n'a pas pu être lu.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vos magasins et leurs horaires'**
-  String get companyStoresRowSubtitleUnknown;
-
   /// Bouton principal collé en bas de « Mes magasins ».
   ///
   /// In fr, this message translates to:
@@ -40949,6 +40943,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Choisissez l\'adresse dans la liste pour la placer sur la carte.'**
   String get storeFormAddressNotLocated;
+
+  /// Adresse choisie dans les suggestions mais pas placée sur la carte : pas de réseau (résolution échouée hors ligne).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de réseau. Réessayez de choisir l\'adresse.'**
+  String get storeFormAddressOffline;
+
+  /// Adresse choisie dans les suggestions mais pas placée sur la carte : échec du serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'adresse n\'a pas pu être placée sur la carte. Réessayez.'**
+  String get storeFormAddressResolveFailed;
 
   /// Champ obligatoire de la ville du magasin, rempli par l'adresse.
   ///

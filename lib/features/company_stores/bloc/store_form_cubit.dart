@@ -63,6 +63,8 @@ class StoreFormCubit extends Cubit<StoreFormState> {
     hours: StoreHoursDraft.fromModel(store.openingHours),
     originalCountry: store.country.trim().toUpperCase(),
     originalTimezone: store.timezone,
+    originalLat: store.lat,
+    originalLng: store.lng,
   );
 
   /// Ouverture par un lien sans le magasin : il est relu dans la liste (le
@@ -101,8 +103,19 @@ class StoreFormCubit extends Cubit<StoreFormState> {
   /// correspond plus, elle est oubliée.
   void addressTextChanged(String value) {
     if (value == state.addressText) return;
-    emit(state.copyWith(addressText: value, clearPosition: true));
+    emit(
+      state.copyWith(
+        addressText: value,
+        clearPosition: true,
+        clearAddressError: true,
+      ),
+    );
   }
+
+  /// La suggestion choisie n'a pas pu être placée (hors ligne, serveur) :
+  /// l'écran le dit tout de suite, sans attendre « Enregistrer ».
+  void addressResolveFailed(Object error) =>
+      emit(state.copyWith(addressError: unwrapDioError(error)));
 
   /// Suggestion choisie : adresse complète, position, ville et pays quand la
   /// suggestion les donne (sinon ceux déjà saisis restent).
@@ -115,6 +128,7 @@ class StoreFormCubit extends Cubit<StoreFormState> {
         addressLabel: data.label.trim(),
         lat: data.lat,
         lng: data.lng,
+        clearAddressError: true,
         city: (city == null || city.isEmpty) ? null : city,
         country: (country != null && RegExp(r'^[A-Z]{2}$').hasMatch(country))
             ? country
@@ -211,10 +225,6 @@ class StoreFormCubit extends Cubit<StoreFormState> {
 
   StoreRequest _request() {
     final s = state;
-    final keepTimezone =
-        s.originalTimezone != null &&
-        s.originalTimezone!.trim().isNotEmpty &&
-        s.originalCountry == s.country;
     return StoreRequest(
       name: s.name.trim(),
       addressLabel: s.addressLabel,
@@ -222,7 +232,7 @@ class StoreFormCubit extends Cubit<StoreFormState> {
       country: s.country,
       lat: s.lat!,
       lng: s.lng!,
-      timezone: keepTimezone
+      timezone: s.keepsOriginalTimezone
           ? s.originalTimezone!
           : storeTimezoneFor(s.country, s.lat!, s.lng!),
       openingHours: s.hours.toModel(),

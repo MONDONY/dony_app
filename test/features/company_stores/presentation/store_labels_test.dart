@@ -96,6 +96,22 @@ void main() {
     });
   });
 
+  group('storePhoneLabel', () {
+    test('numéro groupé comme sur la carte du magasin', () {
+      expect(storePhoneLabel('+2250700000000'), '+225 07 00 00 00 00');
+      expect(storePhoneLabel('+33142000000'), '+33 1 42 00 00 00');
+      expect(storePhoneLabel('+223 76123456'), '+223 76 12 34 56');
+      expect(storePhoneLabel('+221771234567'), '+221 77 123 45 67');
+      expect(storePhoneLabel('+12125550100'), '+1 212 555 0100');
+    });
+
+    test('indicatif inconnu ou numéro local : affiché tel quel', () {
+      expect(storePhoneLabel('+999123456'), '+999123456');
+      expect(storePhoneLabel('0700000000'), '0700000000');
+      expect(storePhoneLabel('+1 2'), '+1 2');
+    });
+  });
+
   group('storeStatusLabel', () {
     test('ouvert ou fermé, avec le libellé du serveur quand il existe', () {
       expect(

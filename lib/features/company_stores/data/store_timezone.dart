@@ -1,21 +1,26 @@
 /// Fuseau IANA d'un magasin, exigé par le back (`timezone`) pour dire s'il
 /// est ouvert à l'heure du magasin, pas à celle du téléphone.
 ///
-/// Un fuseau par pays du catalogue, aligné sur `UserZones` du back. Les
-/// États-Unis et le Canada en ont plusieurs : la longitude du magasin choisit
-/// le fuseau (découpage par bandes, juste pour les villes des corridors).
-/// Pays inconnu : `Europe/Paris`, le repli du back.
+/// Un fuseau par pays proposé par l'app (catalogue, indicatifs, noms de pays)
+/// et pour les pays voisins des corridors, aligné sur `UserZones` du back.
+/// Les États-Unis, le Canada et la RD Congo en ont plusieurs : la longitude du
+/// magasin choisit le fuseau (découpage par bandes, juste pour les villes des
+/// corridors). Pays inconnu : fuseau fixe déduit de la longitude
+/// (`Etc/GMT-1` = UTC+1, signe inversé par la norme), jamais Paris par défaut.
 String storeTimezoneFor(String country, double lat, double lng) {
   final code = country.trim().toUpperCase();
   if (code == 'US') return _usZone(lat, lng);
   if (code == 'CA') return _caZone(lng);
-  return _zones[code] ?? _fallback;
+  if (code == 'CD') return lng < 21.5 ? 'Africa/Kinshasa' : 'Africa/Lubumbashi';
+  return _zones[code] ?? _longitudeZone(lng);
 }
 
-/// Tous les fuseaux que [storeTimezoneFor] peut rendre (test de validité).
+/// Tous les fuseaux nommés que [storeTimezoneFor] peut rendre (test de
+/// validité ; les fuseaux `Etc/GMT±n` sont vérifiés à part).
 Set<String> get storeTimezones => {
   ..._zones.values,
-  _fallback,
+  'Africa/Kinshasa',
+  'Africa/Lubumbashi',
   'America/New_York',
   'America/Chicago',
   'America/Denver',
@@ -31,7 +36,12 @@ Set<String> get storeTimezones => {
   'America/Vancouver',
 };
 
-const _fallback = 'Europe/Paris';
+/// Fuseau fixe de la longitude, d'UTC-12 à UTC+12.
+String _longitudeZone(double lng) {
+  final offset = (lng / 15).round().clamp(-12, 12);
+  if (offset == 0) return 'Etc/GMT';
+  return offset > 0 ? 'Etc/GMT-$offset' : 'Etc/GMT+${-offset}';
+}
 
 const _zones = <String, String>{
   // Europe
@@ -57,6 +67,19 @@ const _zones = <String, String>{
   'SK': 'Europe/Bratislava',
   'SI': 'Europe/Ljubljana',
   'CH': 'Europe/Zurich',
+  'BG': 'Europe/Sofia',
+  'CZ': 'Europe/Prague',
+  'DK': 'Europe/Copenhagen',
+  'HU': 'Europe/Budapest',
+  'NO': 'Europe/Oslo',
+  'PL': 'Europe/Warsaw',
+  'RO': 'Europe/Bucharest',
+  'SE': 'Europe/Stockholm',
+  // Afrique du Nord
+  'DZ': 'Africa/Algiers',
+  'MA': 'Africa/Casablanca',
+  'MR': 'Africa/Nouakchott',
+  'TN': 'Africa/Tunis',
   // Afrique de l'Ouest
   'BJ': 'Africa/Porto-Novo',
   'BF': 'Africa/Ouagadougou',
@@ -66,6 +89,13 @@ const _zones = <String, String>{
   'NE': 'Africa/Niamey',
   'SN': 'Africa/Dakar',
   'TG': 'Africa/Lome',
+  'CV': 'Atlantic/Cape_Verde',
+  'GH': 'Africa/Accra',
+  'GM': 'Africa/Banjul',
+  'GN': 'Africa/Conakry',
+  'LR': 'Africa/Monrovia',
+  'NG': 'Africa/Lagos',
+  'SL': 'Africa/Freetown',
   // Afrique centrale
   'CM': 'Africa/Douala',
   'CF': 'Africa/Bangui',
@@ -73,6 +103,9 @@ const _zones = <String, String>{
   'GA': 'Africa/Libreville',
   'GQ': 'Africa/Malabo',
   'TD': 'Africa/Ndjamena',
+  'AO': 'Africa/Luanda',
+  'RW': 'Africa/Kigali',
+  'BI': 'Africa/Bujumbura',
 };
 
 String _usZone(double lat, double lng) {

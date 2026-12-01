@@ -126,7 +126,8 @@ class StoresScreen extends StatelessWidget {
                 return StoreCard(
                       key: ValueKey(store.id),
                       store: store,
-                      archiving: state.archivingId != null,
+                      archiving: state.archivingId == store.id,
+                      busy: state.archivingId != null,
                       onEdit: () => _openForm(
                         context,
                         '/profile/stores/${store.id}/edit',

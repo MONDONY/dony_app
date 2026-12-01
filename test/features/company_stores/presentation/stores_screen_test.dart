@@ -9,6 +9,7 @@ import 'package:dony/features/company_stores/data/models/store_model.dart';
 import 'package:dony/features/company_stores/data/repositories/company_stores_repository.dart';
 import 'package:dony/features/company_stores/data/stores_unavailable_exception.dart';
 import 'package:dony/features/company_stores/presentation/screens/stores_screen.dart';
+import 'package:dony/features/company_stores/presentation/widgets/store_card.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -134,7 +135,7 @@ void main() {
       expect(find.text('Abidjan, Cocody'), findsOneWidget);
       expect(find.text('Rue des Jardins, Cocody'), findsOneWidget);
       expect(find.text('Lundi au samedi, 8h à 18h'), findsOneWidget);
-      expect(find.text('+2250700000000'), findsOneWidget);
+      expect(find.text('+225 07 00 00 00 00'), findsOneWidget);
       expect(find.text('Ouvert · jusqu’à 18h'), findsOneWidget);
       expect(find.text('Fermé · ouvre lundi, 9h'), findsOneWidget);
       expect(find.text('1 magasinier'), findsOneWidget);
@@ -284,6 +285,39 @@ void main() {
       verify(() => repo.archiveStore('s1')).called(1);
       expect(find.text('Abidjan, Cocody'), findsNothing);
       expect(find.text(fr.storeArchived), findsOneWidget);
+    });
+
+    testWidgets('pendant l’envoi : indicateur sur la carte, carte inerte', (
+      tester,
+    ) async {
+      when(() => repo.listStores()).thenAnswer((_) async => [_cocody, _bamako]);
+      final pending = Completer<void>();
+      when(() => repo.archiveStore('s1')).thenAnswer((_) => pending.future);
+      await pump(tester);
+
+      await archive(tester);
+      await tester.tap(find.text(fr.storeArchiveConfirm));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      final card = find.ancestor(
+        of: find.text('Abidjan, Cocody'),
+        matching: find.byType(StoreCard),
+      );
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.byType(CircularProgressIndicator),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Abidjan, Cocody'));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('édition s1'), findsNothing);
+
+      pending.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Abidjan, Cocody'), findsNothing);
     });
 
     testWidgets('annulé : rien n’est envoyé', (tester) async {

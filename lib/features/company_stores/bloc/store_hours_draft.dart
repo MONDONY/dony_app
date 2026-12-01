@@ -160,21 +160,30 @@ class StoreHoursDraft extends Equatable {
   bool canAddRange({String? day}) =>
       _rangesOf(day).length < kMaxStoreRangesPerDay;
 
-  /// Ajoute une plage après la dernière (une heure plus tard, trois heures),
-  /// jamais au-delà de [kMaxStoreRangesPerDay].
+  /// « Ajouter d'autres horaires », le plus souvent pour la pause de midi :
+  /// la dernière plage est coupée de 12h à 14h quand elle les couvre
+  /// (8h-18h devient 8h-12h et 14h-18h). Sinon une plage s'ajoute après la
+  /// dernière (une heure plus tard, trois heures). Jamais au-delà de
+  /// [kMaxStoreRangesPerDay].
   StoreHoursDraft addRange({String? day}) {
     if (!canAddRange(day: day)) return this;
     final ranges = _rangesOf(day);
     final last = ranges.isEmpty ? null : ranges.last;
-    final HoursRange next;
-    if (last == null) {
-      next = _defaultRange;
-    } else {
-      final open = (last.close + 60).clamp(0, kEndOfDay - 60);
-      next = HoursRange(open, (open + 180).clamp(open + 1, kEndOfDay));
+    if (last == null) return _withRanges(day, const [_defaultRange]);
+    if (last.open < _lunchStart && last.close > _lunchEnd) {
+      return _withRanges(day, [
+        ...ranges.take(ranges.length - 1),
+        HoursRange(last.open, _lunchStart),
+        HoursRange(_lunchEnd, last.close),
+      ]);
     }
+    final open = (last.close + 60).clamp(0, kEndOfDay - 60);
+    final next = HoursRange(open, (open + 180).clamp(open + 1, kEndOfDay));
     return _withRanges(day, [...ranges, next]);
   }
+
+  static const _lunchStart = 12 * 60;
+  static const _lunchEnd = 14 * 60;
 
   /// Retire une plage ; la dernière reste (un jour ouvert a des horaires).
   StoreHoursDraft removeRange({String? day, required int index}) {

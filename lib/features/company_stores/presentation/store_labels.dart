@@ -1,3 +1,4 @@
+import 'package:dony/core/phone/phone_country.dart';
 import 'package:dony/features/company_stores/bloc/store_hours_draft.dart';
 import 'package:dony/features/company_stores/data/models/store_hours_model.dart';
 import 'package:dony/features/company_stores/data/models/store_model.dart';
@@ -90,6 +91,44 @@ String storeStatusLabel(AppLocalizations l, StoreModel store) {
   return store.openNow
       ? l.storeStatusOpenNext(next)
       : l.storeStatusClosedNext(next);
+}
+
+/// Téléphone d'un magasin, groupé pour se lire d'un coup d'œil (maquette 2) :
+/// `+225 07 00 00 00 00`, `+33 1 42 00 00 00`, `+1 212 555 0100`,
+/// `+221 77 123 45 67`. Indicatif inconnu ou numéro qui n'est pas au format
+/// international : affiché tel quel.
+String storePhoneLabel(String raw) {
+  final compact = raw.replaceAll(RegExp(r'[\s.\-()]'), '');
+  if (!RegExp(r'^\+\d{7,15}$').hasMatch(compact)) return raw;
+  String? dial;
+  for (final country in kPhoneCountries) {
+    final code = country.dialCode;
+    if (compact.startsWith(code) &&
+        (dial == null || code.length > dial.length)) {
+      dial = code;
+    }
+  }
+  if (dial == null) return raw;
+  final national = compact.substring(dial.length);
+  final List<int> groups;
+  if (dial == '+1' && national.length == 10) {
+    groups = const [3, 3, 4];
+  } else if (dial == '+221' && national.length == 9) {
+    groups = const [2, 3, 2, 2];
+  } else {
+    // Par deux depuis la fin, un chiffre seul en tête s'il en reste un.
+    groups = [
+      if (national.length.isOdd) 1,
+      for (var i = 0; i < national.length ~/ 2; i++) 2,
+    ];
+  }
+  final parts = <String>[];
+  var index = 0;
+  for (final size in groups) {
+    parts.add(national.substring(index, index + size));
+    index += size;
+  }
+  return '$dial ${parts.join(' ')}';
 }
 
 String _daysText(AppLocalizations l, List<String> days) {

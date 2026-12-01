@@ -70,6 +70,18 @@ void main() {
   );
 
   blocTest<StoresBloc, StoresState>(
+    'relecture en échec d’une liste déjà chargée : la liste reste, rien '
+    'ne clignote',
+    setUp: () =>
+        when(() => repo.listStores()).thenThrow(const OfflineException()),
+    build: build,
+    seed: () =>
+        const StoresState(status: StoresStatus.loaded, stores: [_paris]),
+    act: (b) => b.add(const StoresListRequested()),
+    expect: () => const <StoresState>[],
+  );
+
+  blocTest<StoresBloc, StoresState>(
     'bloc_goes_unavailable_on_StoresUnavailableException',
     setUp: () => when(
       () => repo.listStores(),

@@ -31,6 +31,9 @@ class StoreFormState extends Equatable {
     this.error,
     this.originalCountry,
     this.originalTimezone,
+    this.originalLat,
+    this.originalLng,
+    this.addressError,
   });
 
   final StoreFormStatus status;
@@ -65,10 +68,23 @@ class StoreFormState extends Equatable {
   /// Refus du serveur au dernier envoi, ou échec de la relecture.
   final AppException? error;
 
-  /// Pays et fuseau du magasin modifié : le fuseau est gardé tant que le pays
-  /// ne change pas.
+  /// Pays, fuseau et position du magasin modifié : le fuseau est gardé tant
+  /// que ni le pays ni la position ne changent.
   final String? originalCountry;
   final String? originalTimezone;
+  final double? originalLat;
+  final double? originalLng;
+
+  /// La suggestion choisie n'a pas pu être placée sur la carte (réseau,
+  /// serveur). Effacée à la prochaine saisie ou au prochain choix.
+  final AppException? addressError;
+
+  /// Fuseau d'origine encore valable : même pays, même position.
+  bool get keepsOriginalTimezone =>
+      (originalTimezone?.trim().isNotEmpty ?? false) &&
+      originalCountry == country &&
+      originalLat == lat &&
+      originalLng == lng;
 
   bool get isEditing => storeId != null;
 
@@ -123,6 +139,8 @@ class StoreFormState extends Equatable {
     StoreHoursDraft? hours,
     bool? showErrors,
     AppException? error,
+    AppException? addressError,
+    bool clearAddressError = false,
   }) => StoreFormState(
     status: status ?? this.status,
     storeId: storeId,
@@ -139,6 +157,11 @@ class StoreFormState extends Equatable {
     error: error,
     originalCountry: originalCountry,
     originalTimezone: originalTimezone,
+    originalLat: originalLat,
+    originalLng: originalLng,
+    addressError: clearAddressError
+        ? null
+        : (addressError ?? this.addressError),
   );
 
   @override
@@ -158,5 +181,8 @@ class StoreFormState extends Equatable {
     error,
     originalCountry,
     originalTimezone,
+    originalLat,
+    originalLng,
+    addressError,
   ];
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
@@ -13,8 +14,10 @@ import 'package:dony/features/company_stores/data/repositories/company_stores_re
 import 'package:dony/features/company_stores/data/stores_unavailable_exception.dart';
 import 'package:dony/features/company_stores/presentation/screens/store_form_screen.dart';
 import 'package:dony/features/matching/data/models/address_data.dart';
+import 'package:dony/features/matching/data/models/address_suggestion.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -59,6 +62,7 @@ void main() {
   late _MockRepository repo;
   bool? popped;
   late _MockAnalytics analytics;
+  late _MockAutocomplete autocomplete;
   final fr = lookupAppLocalizations(AppL10n.fr);
   final en = lookupAppLocalizations(AppL10n.en);
 
@@ -73,7 +77,8 @@ void main() {
     ).thenAnswer((_) async {});
     when(() => repo.createStore(any())).thenAnswer((_) async => _store);
     when(() => repo.updateStore(any(), any())).thenAnswer((_) async => _store);
-    getIt.registerSingleton<AddressAutocompleteService>(_MockAutocomplete());
+    autocomplete = _MockAutocomplete();
+    getIt.registerSingleton<AddressAutocompleteService>(autocomplete);
   });
 
   tearDown(() async => getIt.reset());
@@ -172,6 +177,11 @@ void main() {
       expect(tester.getSize(button).height, lessThan(64));
 
       // Les jours tiennent aussi à 360 dp, et le formulaire jour par jour.
+      await tester.scrollUntilVisible(
+        find.text(l.storeHoursSameEveryDay),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text(l.storeHoursSameEveryDay));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
@@ -208,10 +218,103 @@ void main() {
     expect(find.text(fr.storeHoursOpenBeforeClose), findsOneWidget);
   });
 
+  testWidgets('jours : grosses puces de 44 px au moins, texte à 14 px', (
+    tester,
+  ) async {
+    await pump(tester, width: 360);
+
+    for (final day in StoreHoursModel.dayKeys) {
+      final chip = find.byKey(ValueKey('store-day-$day'));
+      final visible = find
+          .descendant(of: chip, matching: find.byType(DecoratedBox))
+          .first;
+      expect(tester.getSize(visible).height, greaterThanOrEqualTo(44));
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.descendant(of: chip, matching: find.byType(RichText)),
+      );
+      expect(paragraph.text.style?.fontSize, greaterThanOrEqualTo(14));
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final (name, error, message) in [
+    (
+      'hors ligne',
+      DioException(
+        requestOptions: RequestOptions(),
+        type: DioExceptionType.connectionError,
+      ),
+      (AppLocalizations l) => l.storeFormAddressOffline,
+    ),
+    (
+      'autre échec',
+      DioException(
+        requestOptions: RequestOptions(),
+        type: DioExceptionType.badResponse,
+      ),
+      (AppLocalizations l) => l.storeFormAddressResolveFailed,
+    ),
+  ]) {
+    testWidgets('suggestion choisie mais pas placée ($name) : le dire en '
+        'clair, tout de suite', (tester) async {
+      when(
+        () => autocomplete.search(
+          any(),
+          any(),
+          lat: any(named: 'lat'),
+          lng: any(named: 'lng'),
+        ),
+      ).thenAnswer(
+        (_) async => const [
+          AddressSuggestion(
+            placeId: 'p1',
+            mainText: 'Rue des Jardins',
+            secondaryText: 'Cocody, Abidjan',
+          ),
+        ],
+      );
+      when(
+        () => autocomplete.resolvePlace(
+          any(),
+          any(),
+          placeName: any(named: 'placeName'),
+        ),
+      ).thenThrow(error);
+      final cubit = await pump(tester);
+
+      await tester.enterText(
+        find.widgetWithText(TextField, fr.storeFormAddressLabel),
+        'Rue des',
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cocody, Abidjan'));
+      await tester.pumpAndSettle();
+
+      expect(cubit.state.lat, isNull);
+      expect(find.text(message(fr)), findsOneWidget);
+      expect(find.text(fr.storeFormAddressNotLocated), findsNothing);
+
+      // Nouvelle saisie : le message réseau s'efface.
+      await tester.enterText(
+        find.widgetWithText(TextField, fr.storeFormAddressLabel),
+        'Rue des J',
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(find.text(message(fr)), findsNothing);
+    });
+  }
+
   testWidgets('jours : toucher « Dim » ouvre le dimanche', (tester) async {
     final cubit = await pump(tester);
     expect(cubit.state.hours.openDays.contains('sunday'), isFalse);
 
+    await tester.scrollUntilVisible(
+      find.text('Dim'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Dim'));
     await tester.pumpAndSettle();
     expect(cubit.state.hours.openDays.contains('sunday'), isTrue);
@@ -249,7 +352,7 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('minuit'), findsOneWidget);
-    await tester.tap(find.text(fr.storeHoursClosesAt));
+    await tester.tap(find.text('minuit'));
     await tester.pumpAndSettle();
     final ok = MaterialLocalizations.of(
       tester.element(find.byType(StoreFormScreen)),
@@ -265,6 +368,11 @@ void main() {
   testWidgets('jour par jour : une carte par jour ouvert', (tester) async {
     final cubit = await pump(tester);
 
+    await tester.scrollUntilVisible(
+      find.text(fr.storeHoursSameEveryDay),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text(fr.storeHoursSameEveryDay));
     await tester.pumpAndSettle();
     expect(cubit.state.hours.sameEveryDay, isFalse);

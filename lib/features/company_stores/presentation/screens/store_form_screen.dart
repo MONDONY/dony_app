@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dony/core/currency/country_picker.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/error/error_presenter.dart';
 import 'package:dony/core/services/address_autocomplete_service.dart';
 import 'package:dony/core/widgets/address/address_country_tile.dart';
@@ -162,6 +163,9 @@ class _StoreFormState extends State<_StoreForm> {
     super.dispose();
   }
 
+  static bool _isOffline(AppException error) =>
+      error.code == 'OFFLINE' || error.code == 'TIMEOUT';
+
   Future<void> _pickCountry(BuildContext context, String current) async {
     final cubit = context.read<StoreFormCubit>();
     final picked = await showCountryPicker(
@@ -186,6 +190,7 @@ class _StoreFormState extends State<_StoreForm> {
           p.country != c.country ||
           p.lat != c.lat ||
           p.addressText.isEmpty != c.addressText.isEmpty ||
+          p.addressError != c.addressError ||
           (c.showErrors &&
               (p.nameMissing != c.nameMissing ||
                   p.addressMissing != c.addressMissing ||
@@ -194,7 +199,12 @@ class _StoreFormState extends State<_StoreForm> {
                   p.phoneInvalid != c.phoneInvalid)),
       builder: (context, state) {
         final errors = state.showErrors;
-        final String? addressError = !errors
+        final resolveError = state.addressError;
+        final String? addressError = resolveError != null
+            ? (_isOffline(resolveError)
+                  ? l.storeFormAddressOffline
+                  : l.storeFormAddressResolveFailed)
+            : !errors
             ? null
             : state.addressMissing
             ? l.storeFormAddressMissing
@@ -228,6 +238,7 @@ class _StoreFormState extends State<_StoreForm> {
               onChanged: cubit.addressTextChanged,
               onResolved: (data) =>
                   cubit.addressResolved(data, displayedText: _address.text),
+              onResolveFailed: cubit.addressResolveFailed,
             ),
             AddressLocationStatus(
               state: state.lat != null && !state.addressMissing

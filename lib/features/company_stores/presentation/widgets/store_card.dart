@@ -19,14 +19,19 @@ class StoreCard extends StatelessWidget {
     required this.onEdit,
     required this.onArchive,
     this.archiving = false,
+    this.busy = false,
   });
 
   final StoreModel store;
   final VoidCallback onEdit;
   final VoidCallback onArchive;
 
-  /// Archivage de ce magasin en cours : menu inerte.
+  /// Archivage de CE magasin en cours : carte inerte, indicateur à la place
+  /// du menu.
   final bool archiving;
+
+  /// Un archivage est en cours (ce magasin ou un autre) : menus inertes.
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +42,7 @@ class StoreCard extends StatelessWidget {
     final storekeepers = store.storekeeperCount;
 
     return DonyCard(
-      onTap: onEdit,
+      onTap: archiving ? null : onEdit,
       padding: const EdgeInsets.fromLTRB(
         DonySpacing.base,
         DonySpacing.sm,
@@ -64,13 +69,26 @@ class StoreCard extends StatelessWidget {
                   style: tt.titleLarge,
                 ),
               ),
-              _StoreMenu(
-                enabled: !archiving,
-                onSelected: (action) => switch (action) {
-                  _StoreAction.edit => onEdit(),
-                  _StoreAction.archive => onArchive(),
-                },
-              ),
+              if (archiving)
+                const SizedBox(
+                  width: kDonyMinTapTarget,
+                  height: kDonyMinTapTarget,
+                  child: Center(
+                    child: SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  ),
+                )
+              else
+                _StoreMenu(
+                  enabled: !busy,
+                  onSelected: (action) => switch (action) {
+                    _StoreAction.edit => onEdit(),
+                    _StoreAction.archive => onArchive(),
+                  },
+                ),
             ],
           ),
           Padding(
@@ -91,7 +109,7 @@ class StoreCard extends StatelessWidget {
                 ],
                 if (phone != null && phone.isNotEmpty) ...[
                   const SizedBox(height: DonySpacing.xs),
-                  _InfoLine(icon: 'phone', text: phone),
+                  _InfoLine(icon: 'phone', text: storePhoneLabel(phone)),
                 ],
                 const SizedBox(height: DonySpacing.md),
                 Wrap(

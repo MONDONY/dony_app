@@ -51,7 +51,11 @@ class StoresBloc extends Bloc<StoresEvent, StoresState> {
       emit(const StoresState(status: StoresStatus.unavailable));
     } catch (e) {
       final error = unwrapDioError(e);
-      emit(StoresState(status: StoresStatus.failure, error: error));
+      // Relecture d'une liste déjà affichée : la dernière liste connue reste
+      // (rien ne disparaît ni ne clignote pour un réseau qui hoquette).
+      if (state.status != StoresStatus.loaded) {
+        emit(StoresState(status: StoresStatus.failure, error: error));
+      }
       if (event.trackView) {
         unawaited(
           _analytics.logEvent(

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_service.dart';
@@ -66,6 +68,7 @@ void main() {
     WidgetTester tester,
     UserModel user, {
     Locale locale = AppL10n.fr,
+    bool settle = true,
   }) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
@@ -100,7 +103,11 @@ void main() {
         routerConfig: router,
       ),
     );
-    await tester.pumpAndSettle();
+    if (settle) {
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump();
+    }
   }
 
   group(
@@ -159,14 +166,65 @@ void main() {
         expect(find.text('3 magasins, leurs horaires'), findsOneWidget);
       });
 
-      testWidgets('lecture en échec : la ligne reste, sans nombre ni erreur', (
+      testWidgets(
+        'lecture en échec (hors ligne, 5xx) : pas de ligne, section inchangée',
+        (tester) async {
+          when(() => stores.listStores()).thenThrow(Exception('réseau'));
+          await pump(tester, _company);
+
+          expect(find.text(fr.gpProBadgeLabel), findsOneWidget);
+          expect(find.text(fr.companyStoresTitle), findsNothing);
+          expect(find.byType(Divider), findsNothing);
+          expect(find.text(fr.commonLoadError), findsNothing);
+        },
+      );
+
+      testWidgets('chargement : une seule ligne GP Pro, rien ne s’ajoute', (
         tester,
       ) async {
-        when(() => stores.listStores()).thenThrow(Exception('réseau'));
-        await pump(tester, _company);
+        final pending = Completer<List<StoreModel>>();
+        when(() => stores.listStores()).thenAnswer((_) => pending.future);
+        await pump(tester, _company, settle: false);
 
+        expect(find.text(fr.gpProBadgeLabel), findsOneWidget);
+        expect(find.text(fr.companyStoresTitle), findsNothing);
+        expect(find.byType(Divider), findsNothing);
+
+        pending.complete([_store]);
+        await tester.pumpAndSettle();
         expect(find.text(fr.companyStoresTitle), findsOneWidget);
-        expect(find.text(fr.companyStoresRowSubtitleUnknown), findsOneWidget);
+      });
+
+      testWidgets('retour de « Mes magasins » : la ligne reste pendant la '
+          'relecture, puis le nombre change', (tester) async {
+        when(() => stores.listStores()).thenAnswer((_) async => [_store]);
+        await pump(tester, _company);
+        await tester.tap(find.text(fr.companyStoresTitle));
+        await tester.pumpAndSettle();
+
+        final pending = Completer<List<StoreModel>>();
+        when(() => stores.listStores()).thenAnswer((_) => pending.future);
+        await tester.tap(find.text('écran magasins'));
+        await tester.pumpAndSettle();
+        expect(find.text('1 magasin, ses horaires'), findsOneWidget);
+
+        pending.complete([_store, _store]);
+        await tester.pumpAndSettle();
+        expect(find.text('2 magasins, leurs horaires'), findsOneWidget);
+      });
+
+      testWidgets('relecture en échec : la dernière liste connue reste', (
+        tester,
+      ) async {
+        when(() => stores.listStores()).thenAnswer((_) async => [_store]);
+        await pump(tester, _company);
+        await tester.tap(find.text(fr.companyStoresTitle));
+        await tester.pumpAndSettle();
+
+        when(() => stores.listStores()).thenThrow(Exception('réseau'));
+        await tester.tap(find.text('écran magasins'));
+        await tester.pumpAndSettle();
+        expect(find.text('1 magasin, ses horaires'), findsOneWidget);
       });
 
       testWidgets(

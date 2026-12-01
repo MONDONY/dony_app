@@ -25391,10 +25391,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get companyStoresRowSubtitleUnknown =>
-      'Your stores and their opening hours';
-
-  @override
   String get companyStoresAdd => 'Add a store';
 
   @override
@@ -25510,6 +25506,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get storeFormAddressNotLocated =>
       'Pick the address from the list to place it on the map.';
+
+  @override
+  String get storeFormAddressOffline =>
+      'No connection. Try picking the address again.';
+
+  @override
+  String get storeFormAddressResolveFailed =>
+      'The address couldn\'t be placed on the map. Try again.';
 
   @override
   String get storeFormCityLabel => 'City';

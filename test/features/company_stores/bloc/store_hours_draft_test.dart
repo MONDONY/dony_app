@@ -116,6 +116,28 @@ void main() {
   });
 
   group('plages', () {
+    test('ajouter : la journée est coupée pour la pause de midi', () {
+      final draft = StoreHoursDraft.initial().addRange();
+      expect(draft.rangesFor(_monday), const [
+        HoursRange(480, 720),
+        HoursRange(840, 1080),
+      ]);
+      expect(draft.validate(), isEmpty);
+    });
+
+    test(
+      'ajouter sans pause de midi possible : une plage après la dernière',
+      () {
+        final draft = StoreHoursDraft.initial()
+            .withRange(index: 0, open: 840, close: 1080)
+            .addRange();
+        expect(draft.rangesFor(_monday), const [
+          HoursRange(840, 1080),
+          HoursRange(1140, 1320),
+        ]);
+      },
+    );
+
     test('trois plages au plus : la quatrième n’est pas ajoutée', () {
       var draft = StoreHoursDraft.initial();
       draft = draft.addRange().addRange();

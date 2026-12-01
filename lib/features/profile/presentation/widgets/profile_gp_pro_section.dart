@@ -257,9 +257,10 @@ class _GpProRow extends StatelessWidget {
 }
 
 /// Lignes d'une société : « GP Pro » (badge accordé), puis « Mes magasins »
-/// dès que le serveur répond. Pendant la lecture, ou si le serveur n'a pas
-/// les magasins, la carte garde sa seule ligne GP Pro (rien ne clignote ni
-/// ne disparaît). Une lecture en échec (réseau) laisse la ligne, sans nombre.
+/// seulement quand la liste a répondu. Pendant la lecture, en cas d'échec
+/// (hors ligne, délai, 5xx) ou si le serveur n'a pas les magasins, la carte
+/// garde sa seule ligne GP Pro : jamais une ligne qui mène à un écran en
+/// erreur. Une relecture garde la dernière liste connue (rien ne clignote).
 class _CompanyRows extends StatelessWidget {
   const _CompanyRows();
 
@@ -268,18 +269,11 @@ class _CompanyRows extends StatelessWidget {
     return BlocBuilder<StoresBloc, StoresState>(
       buildWhen: (p, c) => p.status != c.status || p.stores != c.stores,
       builder: (context, state) {
-        final visible =
-            state.status == StoresStatus.loaded ||
-            state.status == StoresStatus.failure;
+        final visible = state.status == StoresStatus.loaded;
         return Column(
           children: [
             _GpProRow(state: ProfileGpProState.active, showDivider: visible),
-            if (visible)
-              _StoresRow(
-                count: state.status == StoresStatus.loaded
-                    ? state.stores.length
-                    : null,
-              ),
+            if (visible) _StoresRow(count: state.stores.length),
           ],
         );
       },
@@ -291,8 +285,8 @@ class _CompanyRows extends StatelessWidget {
 class _StoresRow extends StatelessWidget {
   const _StoresRow({required this.count});
 
-  /// Magasins actifs, `null` quand la lecture a échoué.
-  final int? count;
+  /// Magasins actifs.
+  final int count;
 
   Future<void> _open(BuildContext context) async {
     final bloc = context.read<StoresBloc>();
@@ -304,16 +298,13 @@ class _StoresRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final l = context.l10n;
-    final count = this.count;
     return DonyListTile(
       key: const Key('profile-stores-row'),
       iconAsset: 'store',
       iconColor: cs.primary,
       iconBgColor: cs.primaryContainer,
       label: l.companyStoresTitle,
-      subtitle: count == null
-          ? l.companyStoresRowSubtitleUnknown
-          : l.companyStoresRowSubtitle(count),
+      subtitle: l.companyStoresRowSubtitle(count),
       showDivider: false,
       onTap: () => unawaited(_open(context)),
     );
