@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:dony/core/network/api_client.dart';
 import 'package:dony/core/utils/server_date_time.dart';
+import 'package:dony/features/tracking/data/models/batch_result.dart';
 import 'package:dony/features/tracking/data/models/qr_code_model.dart';
 import 'package:dony/features/tracking/data/models/scan_method.dart';
 import 'package:dony/features/tracking/data/models/tracking_event_model.dart';
@@ -37,6 +38,9 @@ class TrackingRepository {
     return TrackingSearchModel.fromJson(response.data as Map<String, dynamic>);
   }
 
+  /// Étape d'un colis (`POST /tracking/events`) : `DEPART`, `TRANSIT` ou
+  /// `STORE_ARRIVAL` (colis reçu au magasin d'arrivée). Le rejeu d'un
+  /// `STORE_ARRIVAL` répond 200 avec `actorName` et `scannedAt`.
   Future<TrackingEventModel> postScan({
     required String bidId,
     required String eventType,
@@ -66,6 +70,42 @@ class TrackingRepository {
     );
     return TrackingEventModel.fromJson(response.data as Map<String, dynamic>);
   }
+
+  /// « Remettre les N colis » (magasinier de départ) ou « J'ai pris les
+  /// colis » (voyageur) : tous les colis du trajet reçus au départ passent en
+  /// route. Rejouable : les colis déjà en route comptent dans
+  /// [BatchResult.alreadyDone]. 404 quand la fonction des magasins est
+  /// éteinte côté back.
+  Future<BatchResult> handOverToCarrier(
+    String announcementId, {
+    DateTime? offlineTimestamp,
+  }) async {
+    final response = await _apiClient.dio.post(
+      '/tracking/announcements/$announcementId/handover-to-carrier',
+      data: _batchBody(offlineTimestamp),
+    );
+    return BatchResult.fromHandoverJson(response.data);
+  }
+
+  /// « Je suis arrivé » et réception groupée au magasin d'arrivée : une
+  /// étape `STORE_ARRIVAL` par colis parti. Rejouable. 404 quand la fonction
+  /// des magasins est éteinte (l'app passe alors par `mark-arrived`).
+  Future<BatchResult> arrived(
+    String announcementId, {
+    DateTime? offlineTimestamp,
+  }) async {
+    final response = await _apiClient.dio.post(
+      '/tracking/announcements/$announcementId/arrived',
+      data: _batchBody(offlineTimestamp),
+    );
+    return BatchResult.fromArrivedJson(response.data);
+  }
+
+  /// Corps facultatif d'un lot : l'heure du geste mis en file hors ligne.
+  static Map<String, dynamic> _batchBody(DateTime? offlineTimestamp) => {
+    if (offlineTimestamp != null)
+      'offlineTimestamp': offlineTimestamp.toUtc().toIso8601String(),
+  };
 
   Future<List<TrackingEventModel>> getEvents(String bidId) async {
     final response = await _apiClient.dio.get('/tracking/$bidId/events');

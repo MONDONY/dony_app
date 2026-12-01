@@ -14,6 +14,7 @@ String trackingStepLabel(AppLocalizations l, String eventType) {
     'DEPART' => l.trackingStepDeparture,
     'TRANSIT' => l.trackingStepTransit,
     'ARRIVEE' => l.trackingStepArrival,
+    'STORE_ARRIVAL' => l.trackingStepStoreArrival,
     _ => eventType,
   };
 }
@@ -62,12 +63,25 @@ String travelerTrackingAge(AppLocalizations l, DateTime at, DateTime now) {
 /// `gpsLabel`, `gpsLat`, `gpsLon` restent des valeurs de donnée, seul
 /// l'affichage passe par cette extension.
 extension TrackingEventL10n on TrackingEventModel {
-  String stepLabel(AppLocalizations l) => switch (eventType) {
-    'DEPART' => l.trackingEventDepartureConfirmed,
-    'TRANSIT' => l.trackingEventInTransit,
-    'ARRIVEE' => l.trackingEventArrivalConfirmed,
-    _ => eventType,
-  };
+  /// Libellé du back (`stepLabel`) quand il existe, sinon celui de l'app
+  /// d'après l'étape ; une étape inconnue retombe sur l'ancien nom
+  /// ([eventType]), connu de toutes les versions.
+  String stepLabel(AppLocalizations l) {
+    final fromServer = serverStepLabel;
+    if (fromServer != null && fromServer.trim().isNotEmpty) return fromServer;
+    return _knownStepLabel(l, step) ??
+        _knownStepLabel(l, eventType) ??
+        eventType;
+  }
+
+  static String? _knownStepLabel(AppLocalizations l, String? type) =>
+      switch (type) {
+        'DEPART' => l.trackingEventDepartureConfirmed,
+        'TRANSIT' => l.trackingEventInTransit,
+        'ARRIVEE' => l.trackingEventArrivalConfirmed,
+        'STORE_ARRIVAL' => l.trackingStepStoreArrival,
+        _ => null,
+      };
 
   String? locationLabel(AppLocalizations l) {
     final label = gpsLabel?.trim();

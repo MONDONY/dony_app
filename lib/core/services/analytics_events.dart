@@ -334,6 +334,11 @@ abstract final class AnalyticsEvents {
   /// `step`).
   static const suiviStepUndone = 'suivi_step_undone';
 
+  /// Geste de la file hors ligne refusé pour de bon au rejeu (403
+  /// `wrong-store`, `storekeeper-kyc-required`, 404) : retiré, signalé dans
+  /// l'écran de la file. Propriétés `kind`, `error_code`.
+  static const trackingQueueEntryBlocked = 'tracking_queue_entry_blocked';
+
   // Package Request
   /// Formulaire de demande d'envoi ouvert (création). Propriété `source` :
   /// `new`, `duplicate`, `draft`.

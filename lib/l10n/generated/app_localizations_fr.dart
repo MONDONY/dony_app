@@ -10699,6 +10699,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trackingStepArrival => 'Arrivée';
 
   @override
+  String get trackingStepStoreArrival => 'Arrivé au magasin';
+
+  @override
   String scanStepRecorded(String step) {
     String _temp0 = intl.Intl.selectLogic(step, {
       'DEPART': 'Départ enregistrée',
@@ -10912,6 +10915,41 @@ class AppLocalizationsFr extends AppLocalizations {
   String scanOfflineParcelCode(String code) {
     return 'colis $code';
   }
+
+  @override
+  String get scanOfflineDescStoreArrival => 'Colis reçu au magasin';
+
+  @override
+  String get scanOfflineBatchHandoverLabel => 'Remise';
+
+  @override
+  String get scanOfflineDescHandoverBatch => 'Colis remis au voyageur';
+
+  @override
+  String get scanOfflineBatchArrivedLabel => 'Arrivée';
+
+  @override
+  String get scanOfflineDescArrivedBatch => 'Colis arrivés au magasin';
+
+  @override
+  String scanOfflineTripCode(String code) {
+    return 'trajet $code';
+  }
+
+  @override
+  String get scanOfflineBlockedTitle => 'Non envoyés';
+
+  @override
+  String get scanOfflineBlockedWrongStore => 'Ce colis n\'est plus pour vous';
+
+  @override
+  String get scanOfflineBlockedKyc => 'Vérifiez votre identité pour continuer';
+
+  @override
+  String get scanOfflineBlockedGone => 'Cette étape n\'est plus possible';
+
+  @override
+  String get scanOfflineBlockedDismiss => 'Compris';
 
   @override
   String get trackingSearchNumberLabel => 'Numéro de suivi';

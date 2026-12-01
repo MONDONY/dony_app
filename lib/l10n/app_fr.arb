@@ -11409,6 +11409,10 @@
   "@trackingStepArrival": {
     "description": "Libellé de l'étape de suivi ARRIVEE (tracking_labels.dart, trackingStepLabel)."
   },
+  "trackingStepStoreArrival": "Arrivé au magasin",
+  "@trackingStepStoreArrival": {
+    "description": "Libellé de l'étape de suivi STORE_ARRIVAL (colis reçu au magasin d'arrivée) quand le back ne donne pas stepLabel (tracking_labels.dart)."
+  },
   "scanStepRecorded": "{step, select, DEPART{Départ enregistrée} TRANSIT{Transit enregistrée} other{Arrivée enregistrée}}",
   "@scanStepRecorded": {
     "description": "Chip de confirmation d'une lecture QR (scan_confirm_screen.dart) : step reçoit le code brut (DEPART/TRANSIT/ARRIVEE), pas le libellé.",
@@ -11688,6 +11692,55 @@
         "type": "String"
       }
     }
+  },
+  "scanOfflineDescStoreArrival": "Colis reçu au magasin",
+  "@scanOfflineDescStoreArrival": {
+    "description": "Description de l'étape STORE_ARRIVAL dans la file hors-ligne (offline_scan_queue_screen.dart)."
+  },
+  "scanOfflineBatchHandoverLabel": "Remise",
+  "@scanOfflineBatchHandoverLabel": {
+    "description": "Pastille d'un lot « Remettre les colis » en file hors-ligne (offline_scan_queue_screen.dart)."
+  },
+  "scanOfflineDescHandoverBatch": "Colis remis au voyageur",
+  "@scanOfflineDescHandoverBatch": {
+    "description": "Description d'un lot « Remettre les colis » en file hors-ligne (offline_scan_queue_screen.dart)."
+  },
+  "scanOfflineBatchArrivedLabel": "Arrivée",
+  "@scanOfflineBatchArrivedLabel": {
+    "description": "Pastille d'un lot « Je suis arrivé » en file hors-ligne (offline_scan_queue_screen.dart)."
+  },
+  "scanOfflineDescArrivedBatch": "Colis arrivés au magasin",
+  "@scanOfflineDescArrivedBatch": {
+    "description": "Description d'un lot « Je suis arrivé » en file hors-ligne (offline_scan_queue_screen.dart)."
+  },
+  "scanOfflineTripCode": "trajet {code}",
+  "@scanOfflineTripCode": {
+    "description": "Code court d'un trajet pour un lot de la file hors-ligne (offline_scan_queue_screen.dart).",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "scanOfflineBlockedTitle": "Non envoyés",
+  "@scanOfflineBlockedTitle": {
+    "description": "Titre de la section des gestes refusés au rejeu dans la file hors-ligne (offline_scan_queue_screen.dart)."
+  },
+  "scanOfflineBlockedWrongStore": "Ce colis n'est plus pour vous",
+  "@scanOfflineBlockedWrongStore": {
+    "description": "Geste refusé au rejeu : 403 wrong-store, le colis n'est plus pour ce magasin (offline_scan_queue_screen.dart)."
+  },
+  "scanOfflineBlockedKyc": "Vérifiez votre identité pour continuer",
+  "@scanOfflineBlockedKyc": {
+    "description": "Geste refusé au rejeu : 403 storekeeper-kyc-required (offline_scan_queue_screen.dart)."
+  },
+  "scanOfflineBlockedGone": "Cette étape n'est plus possible",
+  "@scanOfflineBlockedGone": {
+    "description": "Geste refusé au rejeu : 404 ou lien retiré (offline_scan_queue_screen.dart)."
+  },
+  "scanOfflineBlockedDismiss": "Compris",
+  "@scanOfflineBlockedDismiss": {
+    "description": "Bouton qui ferme le message d'un geste refusé dans la file hors-ligne (offline_scan_queue_screen.dart)."
   },
 
   "trackingSearchNumberLabel": "Numéro de suivi",

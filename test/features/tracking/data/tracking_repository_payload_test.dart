@@ -105,4 +105,90 @@ void main() {
     expect(r.expiresAt, DateTime.utc(2026, 6, 2));
     expect(r.publicPageVisible, isFalse);
   });
+
+  // T6 : passage 3 unitaire, même route que DEPART et TRANSIT.
+  test('postScan accepte STORE_ARRIVAL et lit step / stepLabel', () async {
+    api.on('POST', '/tracking/events', {
+      ..._eventJson,
+      'eventType': 'TRANSIT',
+      'step': 'STORE_ARRIVAL',
+      'stepLabel': 'Arrivé au magasin · Magasin de Dakar',
+      'actorName': 'Awa N.',
+    });
+
+    final event = await repo.postScan(
+      bidId: 'bid-1',
+      eventType: 'STORE_ARRIVAL',
+      offlineTimestamp: DateTime.utc(2026, 12, 1, 9),
+    );
+
+    expect(api.last.data, {
+      'bidId': 'bid-1',
+      'eventType': 'STORE_ARRIVAL',
+      'offlineTimestamp': '2026-12-01T09:00:00.000Z',
+    });
+    expect(event.stepType, 'STORE_ARRIVAL');
+    expect(event.actorName, 'Awa N.');
+  });
+
+  group('lots du trajet (T6)', () {
+    test(
+      'handOverToCarrier : POST du trajet, heure hors ligne, réponse lue',
+      () async {
+        api.on('POST', '/tracking/announcements/trip-1/handover-to-carrier', {
+          'handedOver': 3,
+          'alreadyDone': 1,
+        });
+
+        final result = await repo.handOverToCarrier(
+          'trip-1',
+          offlineTimestamp: DateTime.utc(2026, 12, 1, 8, 30),
+        );
+
+        expect(api.last.data, {'offlineTimestamp': '2026-12-01T08:30:00.000Z'});
+        expect(result.done, 3);
+        expect(result.alreadyDone, 1);
+        expect(result.viaStore, isFalse);
+      },
+    );
+
+    test('handOverToCarrier sans heure hors ligne : corps vide', () async {
+      api.on('POST', '/tracking/announcements/trip-1/handover-to-carrier', {
+        'handedOver': 0,
+        'alreadyDone': 4,
+      });
+
+      final result = await repo.handOverToCarrier('trip-1');
+
+      expect(api.last.data, <String, dynamic>{});
+      expect(result.alreadyDone, 4);
+    });
+
+    test('arrived : POST du trajet, réponse lue (arrived, viaStore)', () async {
+      api.on('POST', '/tracking/announcements/trip-1/arrived', {
+        'arrived': 2,
+        'alreadyDone': 0,
+        'viaStore': true,
+      });
+
+      final result = await repo.arrived(
+        'trip-1',
+        offlineTimestamp: DateTime.utc(2026, 12, 1, 18),
+      );
+
+      expect(api.last.data, {'offlineTimestamp': '2026-12-01T18:00:00.000Z'});
+      expect(result.done, 2);
+      expect(result.viaStore, isTrue);
+    });
+
+    test('réponse illisible : zéro, sans casser', () async {
+      api.on('POST', '/tracking/announcements/trip-1/arrived', null);
+
+      final result = await repo.arrived('trip-1');
+
+      expect(result.done, 0);
+      expect(result.alreadyDone, 0);
+      expect(result.viaStore, isFalse);
+    });
+  });
 }

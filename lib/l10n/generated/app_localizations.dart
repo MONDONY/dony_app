@@ -17527,6 +17527,12 @@ abstract class AppLocalizations {
   /// **'Arrivée'**
   String get trackingStepArrival;
 
+  /// Libellé de l'étape de suivi STORE_ARRIVAL (colis reçu au magasin d'arrivée) quand le back ne donne pas stepLabel (tracking_labels.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivé au magasin'**
+  String get trackingStepStoreArrival;
+
   /// Chip de confirmation d'une lecture QR (scan_confirm_screen.dart) : step reçoit le code brut (DEPART/TRANSIT/ARRIVEE), pas le libellé.
   ///
   /// In fr, this message translates to:
@@ -17886,6 +17892,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'colis {code}'**
   String scanOfflineParcelCode(String code);
+
+  /// Description de l'étape STORE_ARRIVAL dans la file hors-ligne (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis reçu au magasin'**
+  String get scanOfflineDescStoreArrival;
+
+  /// Pastille d'un lot « Remettre les colis » en file hors-ligne (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Remise'**
+  String get scanOfflineBatchHandoverLabel;
+
+  /// Description d'un lot « Remettre les colis » en file hors-ligne (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis remis au voyageur'**
+  String get scanOfflineDescHandoverBatch;
+
+  /// Pastille d'un lot « Je suis arrivé » en file hors-ligne (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivée'**
+  String get scanOfflineBatchArrivedLabel;
+
+  /// Description d'un lot « Je suis arrivé » en file hors-ligne (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis arrivés au magasin'**
+  String get scanOfflineDescArrivedBatch;
+
+  /// Code court d'un trajet pour un lot de la file hors-ligne (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'trajet {code}'**
+  String scanOfflineTripCode(String code);
+
+  /// Titre de la section des gestes refusés au rejeu dans la file hors-ligne (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Non envoyés'**
+  String get scanOfflineBlockedTitle;
+
+  /// Geste refusé au rejeu : 403 wrong-store, le colis n'est plus pour ce magasin (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis n\'est plus pour vous'**
+  String get scanOfflineBlockedWrongStore;
+
+  /// Geste refusé au rejeu : 403 storekeeper-kyc-required (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre identité pour continuer'**
+  String get scanOfflineBlockedKyc;
+
+  /// Geste refusé au rejeu : 404 ou lien retiré (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette étape n\'est plus possible'**
+  String get scanOfflineBlockedGone;
+
+  /// Bouton qui ferme le message d'un geste refusé dans la file hors-ligne (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Compris'**
+  String get scanOfflineBlockedDismiss;
 
   /// labelText du champ numéro du mode Suivre de l'onglet Suivi (suivi_track_panel.dart, _TrackNumberField).
   ///

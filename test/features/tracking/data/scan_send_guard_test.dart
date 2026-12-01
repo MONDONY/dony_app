@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/features/tracking/data/models/batch_result.dart';
+import 'package:dony/features/tracking/data/models/offline_queue_entry.dart';
 import 'package:dony/features/tracking/data/models/tracking_event_model.dart';
 import 'package:dony/features/tracking/data/scan_send_guard.dart';
 import 'package:dony/features/tracking/data/tracking_repository.dart';
@@ -10,11 +12,12 @@ import 'package:mocktail/mocktail.dart';
 
 class _MockRepo extends Mock implements TrackingRepository {}
 
-TrackingEventModel _event(String id, {String type = 'DEPART'}) =>
+TrackingEventModel _event(String id, {String type = 'DEPART', String? step}) =>
     TrackingEventModel(
       id: id,
       bidId: 'bid-1',
       eventType: type,
+      step: step,
       scannedAt: DateTime(2026, 10, 10, 14, 45),
       createdAt: DateTime(2026, 10, 10, 14, 45),
     );
@@ -169,6 +172,101 @@ void main() {
       throwsA(isA<DioException>()),
     );
     expect(guard.isSending('bid-1', 'DEPART'), isFalse);
+  });
+
+  // T6 : arrivée au magasin, une seule par colis (index unique V412).
+  test('guard_dedupes_store_arrival_per_bid', () async {
+    final answer = Completer<TrackingEventModel>();
+    var posts = 0;
+    Future<TrackingEventModel> post() {
+      posts++;
+      return answer.future;
+    }
+
+    final first = guard.postStepOnce(
+      bidId: 'bid-1',
+      eventType: 'STORE_ARRIVAL',
+      post: post,
+    );
+    expect(guard.isSending('bid-1', 'STORE_ARRIVAL'), isTrue);
+    // Un transit du même colis n'est pas la même étape.
+    expect(guard.isSending('bid-1', 'TRANSIT'), isFalse);
+    final second = guard.postStepOnce(
+      bidId: 'bid-1',
+      eventType: 'STORE_ARRIVAL',
+      post: post,
+    );
+    answer.complete(_event('s', type: 'TRANSIT', step: 'STORE_ARRIVAL'));
+
+    expect((await first).id, 's');
+    expect((await second).id, 's');
+    expect(posts, 1);
+  });
+
+  test('409 scan-already-recorded d\'une arrivée au magasin : l\'étape '
+      'relue est la sienne, pas le transit (même eventType)', () async {
+    final repo = _MockRepo();
+    when(() => repo.getEvents('bid-1')).thenAnswer(
+      (_) async => [
+        _event('t', type: 'TRANSIT', step: 'TRANSIT'),
+        _event('s', type: 'TRANSIT', step: 'STORE_ARRIVAL'),
+      ],
+    );
+
+    final event = await guard.postStepOnce(
+      bidId: 'bid-1',
+      eventType: 'STORE_ARRIVAL',
+      repository: repo,
+      post: () async => throw _conflict('scan-already-recorded'),
+    );
+
+    expect(event.id, 's');
+  });
+
+  test('lots : un seul envoi par trajet et par geste', () async {
+    final answer = Completer<BatchResult>();
+    var posts = 0;
+    Future<BatchResult> post() {
+      posts++;
+      return answer.future;
+    }
+
+    final first = guard.postBatchOnce(
+      announcementId: 'trip-1',
+      kind: QueueEntryKind.handoverBatch,
+      post: post,
+    );
+    expect(
+      guard.isBatchSending('trip-1', QueueEntryKind.handoverBatch),
+      isTrue,
+    );
+    expect(
+      guard.isBatchSending('trip-1', QueueEntryKind.arrivedBatch),
+      isFalse,
+    );
+    final second = guard.postBatchOnce(
+      announcementId: 'trip-1',
+      kind: QueueEntryKind.handoverBatch,
+      post: post,
+    );
+    answer.complete(const BatchResult(done: 3, alreadyDone: 1));
+
+    expect((await first).done, 3);
+    expect((await second).done, 3);
+    expect(posts, 1);
+    expect(
+      guard.isBatchSending('trip-1', QueueEntryKind.handoverBatch),
+      isFalse,
+    );
+  });
+
+  test('lot déjà fait (409 « déjà enregistré ») : succès sans rien', () async {
+    final result = await guard.postBatchOnce(
+      announcementId: 'trip-1',
+      kind: QueueEntryKind.arrivedBatch,
+      post: () async => throw _conflict('scan-already-recorded'),
+    );
+    expect(result.done, 0);
   });
 
   test('isAlreadyRecorded', () {

@@ -19,6 +19,26 @@ class TrackingEventModel {
   /// Provenance de l'étape, `null` si le back ne la connaît pas.
   final ScanMethod? scanMethod;
 
+  /// Vrai type de l'étape (`step` du back), dont `STORE_ARRIVAL`, que
+  /// [eventType] sert en `TRANSIT` aux apps déjà installées. `null` sur un
+  /// back antérieur aux magasins.
+  final String? step;
+
+  /// Libellé de l'étape déjà traduit par le back (`stepLabel` : « Au
+  /// magasin · … », « En route », « Arrivé au magasin · … », « Livré ») :
+  /// affiché tel quel, jamais reconstruit par l'app quand il est là.
+  final String? serverStepLabel;
+
+  /// Auteur d'une arrivée au magasin, en prénom + initiale (rejeu d'un
+  /// `STORE_ARRIVAL` par son auteur), `null` ailleurs.
+  final String? actorName;
+
+  /// Magasin de l'étape, quand le back le donne.
+  final String? storeName;
+
+  /// Type à comparer : [step] s'il est connu, sinon [eventType].
+  String get stepType => step ?? eventType;
+
   const TrackingEventModel({
     required this.id,
     required this.bidId,
@@ -32,6 +52,10 @@ class TrackingEventModel {
     this.offlineTimestamp,
     required this.createdAt,
     this.scanMethod,
+    this.step,
+    this.serverStepLabel,
+    this.actorName,
+    this.storeName,
   });
 
   factory TrackingEventModel.fromJson(Map<String, dynamic> json) =>
@@ -50,5 +74,14 @@ class TrackingEventModel {
             : DateTime.parse(json['offlineTimestamp'] as String),
         createdAt: DateTime.parse(json['createdAt'] as String),
         scanMethod: ScanMethod.fromWire(json['scanMethod']),
+        step: _text(json['step']),
+        serverStepLabel: _text(json['stepLabel']),
+        actorName: _text(json['actorName']),
+        storeName: _text(json['storeName']),
       );
+
+  /// Champ facultatif du back : une valeur absente, vide ou d'un type
+  /// inattendu vaut `null` au lieu de casser la lecture.
+  static String? _text(Object? raw) =>
+      raw is String && raw.trim().isNotEmpty ? raw : null;
 }

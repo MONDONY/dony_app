@@ -10624,6 +10624,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackingStepArrival => 'Arrival';
 
   @override
+  String get trackingStepStoreArrival => 'Arrived at the store';
+
+  @override
   String scanStepRecorded(String step) {
     String _temp0 = intl.Intl.selectLogic(step, {
       'DEPART': 'Departure recorded',
@@ -10836,6 +10839,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String scanOfflineParcelCode(String code) {
     return 'parcel $code';
   }
+
+  @override
+  String get scanOfflineDescStoreArrival => 'Parcel received at the store';
+
+  @override
+  String get scanOfflineBatchHandoverLabel => 'Handover';
+
+  @override
+  String get scanOfflineDescHandoverBatch => 'Parcels handed to the traveler';
+
+  @override
+  String get scanOfflineBatchArrivedLabel => 'Arrival';
+
+  @override
+  String get scanOfflineDescArrivedBatch => 'Parcels arrived at the store';
+
+  @override
+  String scanOfflineTripCode(String code) {
+    return 'trip $code';
+  }
+
+  @override
+  String get scanOfflineBlockedTitle => 'Not sent';
+
+  @override
+  String get scanOfflineBlockedWrongStore => 'This parcel is no longer yours';
+
+  @override
+  String get scanOfflineBlockedKyc => 'Verify your identity to continue';
+
+  @override
+  String get scanOfflineBlockedGone => 'This step is no longer possible';
+
+  @override
+  String get scanOfflineBlockedDismiss => 'Got it';
 
   @override
   String get trackingSearchNumberLabel => 'Tracking number';
