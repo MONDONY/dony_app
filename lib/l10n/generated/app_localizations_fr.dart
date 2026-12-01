@@ -25398,4 +25398,60 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get pendingListUpdated =>
       'La liste a changé entre-temps : vérifiez avant de répondre.';
+
+  @override
+  String get errorDeclarationNotOpenTitle => 'Déclaration déjà traitée';
+
+  @override
+  String get errorDeclarationNotOpenMessage =>
+      'Cette déclaration n\'attend plus cette réponse. Rafraîchissez l\'écran.';
+
+  @override
+  String get errorDeclarationListStaleTitle => 'Liste de colis périmée';
+
+  @override
+  String get errorDeclarationListStaleMessage =>
+      'Un colis de cette liste a changé depuis votre dernier affichage. Rien n\'a été confirmé : rafraîchissez l\'écran.';
+
+  @override
+  String get errorDeclarationNotFoundTitle => 'Déclaration introuvable';
+
+  @override
+  String get errorDeclarationNotFoundMessage =>
+      'Cette déclaration n\'existe pas.';
+
+  @override
+  String get errorAbsenceReportOpenTitle => 'Signalement d\'absence en cours';
+
+  @override
+  String get errorAbsenceReportOpenMessage =>
+      'Un signalement d\'absence est en cours sur ce colis : il décide de la suite.';
+
+  @override
+  String get errorDeliveryDisputeOpenTitle => 'Litige de livraison en cours';
+
+  @override
+  String get errorDeliveryDisputeOpenMessage =>
+      'Un litige est ouvert sur la livraison de ce colis : l\'équipe Yadony tranche avant toute nouvelle déclaration.';
+
+  @override
+  String get errorBidNotDeliverableTitle => 'Colis pas en route';
+
+  @override
+  String get errorBidNotDeliverableMessage =>
+      'Ce colis n\'est pas en cours de livraison.';
+
+  @override
+  String get errorParcelAlreadyDeliveredTitle => 'Colis déjà livré';
+
+  @override
+  String get errorParcelAlreadyDeliveredMessage =>
+      'Ce colis est déjà livré. Rafraîchissez l\'écran.';
+
+  @override
+  String get errorInvalidDeclarationActionTitle => 'Action inconnue';
+
+  @override
+  String get errorInvalidDeclarationActionMessage =>
+      'Cette action n\'existe pas pour une déclaration de colis.';
 }

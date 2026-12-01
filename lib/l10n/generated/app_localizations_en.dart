@@ -25215,4 +25215,60 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pendingListUpdated =>
       'Something changed in the meantime: check before answering.';
+
+  @override
+  String get errorDeclarationNotOpenTitle => 'Declaration already handled';
+
+  @override
+  String get errorDeclarationNotOpenMessage =>
+      'This declaration no longer expects this answer. Refresh the screen.';
+
+  @override
+  String get errorDeclarationListStaleTitle => 'Parcel list out of date';
+
+  @override
+  String get errorDeclarationListStaleMessage =>
+      'A parcel in this list has changed since you last viewed it. Nothing was confirmed: refresh the screen.';
+
+  @override
+  String get errorDeclarationNotFoundTitle => 'Declaration not found';
+
+  @override
+  String get errorDeclarationNotFoundMessage =>
+      'This declaration does not exist.';
+
+  @override
+  String get errorAbsenceReportOpenTitle => 'No-show report in progress';
+
+  @override
+  String get errorAbsenceReportOpenMessage =>
+      'A no-show report is in progress for this parcel: it decides what happens next.';
+
+  @override
+  String get errorDeliveryDisputeOpenTitle => 'Delivery dispute in progress';
+
+  @override
+  String get errorDeliveryDisputeOpenMessage =>
+      'A dispute is open on this parcel\'s delivery: the Yadony team decides before any new declaration.';
+
+  @override
+  String get errorBidNotDeliverableTitle => 'Parcel not on its way';
+
+  @override
+  String get errorBidNotDeliverableMessage =>
+      'This parcel is not being delivered.';
+
+  @override
+  String get errorParcelAlreadyDeliveredTitle => 'Parcel already delivered';
+
+  @override
+  String get errorParcelAlreadyDeliveredMessage =>
+      'This parcel has already been delivered. Refresh the screen.';
+
+  @override
+  String get errorInvalidDeclarationActionTitle => 'Unknown action';
+
+  @override
+  String get errorInvalidDeclarationActionMessage =>
+      'This action does not exist for a parcel declaration.';
 }

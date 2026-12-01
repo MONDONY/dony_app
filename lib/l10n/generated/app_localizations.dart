@@ -40469,6 +40469,102 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'La liste a changé entre-temps : vérifiez avant de répondre.'**
   String get pendingListUpdated;
+
+  /// Titre de l'erreur 409 declaration-not-open : la déclaration n'attend plus cette réponse (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclaration déjà traitée'**
+  String get errorDeclarationNotOpenTitle;
+
+  /// Message de l'erreur 409 declaration-not-open (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette déclaration n\'attend plus cette réponse. Rafraîchissez l\'écran.'**
+  String get errorDeclarationNotOpenMessage;
+
+  /// Titre de l'erreur 422 declaration-list-stale : « J'ai tout reçu » sur une liste qui a changé (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Liste de colis périmée'**
+  String get errorDeclarationListStaleTitle;
+
+  /// Message de l'erreur 422 declaration-list-stale (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Un colis de cette liste a changé depuis votre dernier affichage. Rien n\'a été confirmé : rafraîchissez l\'écran.'**
+  String get errorDeclarationListStaleMessage;
+
+  /// Titre de l'erreur 404 declaration-not-found (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclaration introuvable'**
+  String get errorDeclarationNotFoundTitle;
+
+  /// Message de l'erreur 404 declaration-not-found (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette déclaration n\'existe pas.'**
+  String get errorDeclarationNotFoundMessage;
+
+  /// Titre de l'erreur 422 absence-report-open : un signalement d'absence décide de la suite du colis (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Signalement d\'absence en cours'**
+  String get errorAbsenceReportOpenTitle;
+
+  /// Message de l'erreur 422 absence-report-open (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Un signalement d\'absence est en cours sur ce colis : il décide de la suite.'**
+  String get errorAbsenceReportOpenMessage;
+
+  /// Titre de l'erreur 409 delivery-dispute-open (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Litige de livraison en cours'**
+  String get errorDeliveryDisputeOpenTitle;
+
+  /// Message de l'erreur 409 delivery-dispute-open (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Un litige est ouvert sur la livraison de ce colis : l\'équipe Yadony tranche avant toute nouvelle déclaration.'**
+  String get errorDeliveryDisputeOpenMessage;
+
+  /// Titre de l'erreur 422 bid-not-deliverable : déclaration de livraison sur un colis qui n'est pas en route (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis pas en route'**
+  String get errorBidNotDeliverableTitle;
+
+  /// Message de l'erreur 422 bid-not-deliverable (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis n\'est pas en cours de livraison.'**
+  String get errorBidNotDeliverableMessage;
+
+  /// Titre de l'erreur 409 parcel-already-delivered : colis livré par code entre-temps (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis déjà livré'**
+  String get errorParcelAlreadyDeliveredTitle;
+
+  /// Message de l'erreur 409 parcel-already-delivered (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis est déjà livré. Rafraîchissez l\'écran.'**
+  String get errorParcelAlreadyDeliveredMessage;
+
+  /// Titre de l'erreur 422 invalid-declaration-action (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Action inconnue'**
+  String get errorInvalidDeclarationActionTitle;
+
+  /// Message de l'erreur 422 invalid-declaration-action (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette action n\'existe pas pour une déclaration de colis.'**
+  String get errorInvalidDeclarationActionMessage;
 }
 
 class _AppLocalizationsDelegate

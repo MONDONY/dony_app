@@ -24073,5 +24073,69 @@
   "pendingListUpdated": "La liste a changé entre-temps : vérifiez avant de répondre.",
   "@pendingListUpdated": {
     "description": "Bandeau de la fenêtre des confirmations quand une réponse arrive trop tard ou qu'un colis a quitté la liste (confirmation_frame.dart)"
+  },
+  "errorDeclarationNotOpenTitle": "Déclaration déjà traitée",
+  "@errorDeclarationNotOpenTitle": {
+    "description": "Titre de l'erreur 409 declaration-not-open : la déclaration n'attend plus cette réponse (error_catalog.dart)"
+  },
+  "errorDeclarationNotOpenMessage": "Cette déclaration n'attend plus cette réponse. Rafraîchissez l'écran.",
+  "@errorDeclarationNotOpenMessage": {
+    "description": "Message de l'erreur 409 declaration-not-open (error_catalog.dart)"
+  },
+  "errorDeclarationListStaleTitle": "Liste de colis périmée",
+  "@errorDeclarationListStaleTitle": {
+    "description": "Titre de l'erreur 422 declaration-list-stale : « J'ai tout reçu » sur une liste qui a changé (error_catalog.dart)"
+  },
+  "errorDeclarationListStaleMessage": "Un colis de cette liste a changé depuis votre dernier affichage. Rien n'a été confirmé : rafraîchissez l'écran.",
+  "@errorDeclarationListStaleMessage": {
+    "description": "Message de l'erreur 422 declaration-list-stale (error_catalog.dart)"
+  },
+  "errorDeclarationNotFoundTitle": "Déclaration introuvable",
+  "@errorDeclarationNotFoundTitle": {
+    "description": "Titre de l'erreur 404 declaration-not-found (error_catalog.dart)"
+  },
+  "errorDeclarationNotFoundMessage": "Cette déclaration n'existe pas.",
+  "@errorDeclarationNotFoundMessage": {
+    "description": "Message de l'erreur 404 declaration-not-found (error_catalog.dart)"
+  },
+  "errorAbsenceReportOpenTitle": "Signalement d'absence en cours",
+  "@errorAbsenceReportOpenTitle": {
+    "description": "Titre de l'erreur 422 absence-report-open : un signalement d'absence décide de la suite du colis (error_catalog.dart)"
+  },
+  "errorAbsenceReportOpenMessage": "Un signalement d'absence est en cours sur ce colis : il décide de la suite.",
+  "@errorAbsenceReportOpenMessage": {
+    "description": "Message de l'erreur 422 absence-report-open (error_catalog.dart)"
+  },
+  "errorDeliveryDisputeOpenTitle": "Litige de livraison en cours",
+  "@errorDeliveryDisputeOpenTitle": {
+    "description": "Titre de l'erreur 409 delivery-dispute-open (error_catalog.dart)"
+  },
+  "errorDeliveryDisputeOpenMessage": "Un litige est ouvert sur la livraison de ce colis : l'équipe Yadony tranche avant toute nouvelle déclaration.",
+  "@errorDeliveryDisputeOpenMessage": {
+    "description": "Message de l'erreur 409 delivery-dispute-open (error_catalog.dart)"
+  },
+  "errorBidNotDeliverableTitle": "Colis pas en route",
+  "@errorBidNotDeliverableTitle": {
+    "description": "Titre de l'erreur 422 bid-not-deliverable : déclaration de livraison sur un colis qui n'est pas en route (error_catalog.dart)"
+  },
+  "errorBidNotDeliverableMessage": "Ce colis n'est pas en cours de livraison.",
+  "@errorBidNotDeliverableMessage": {
+    "description": "Message de l'erreur 422 bid-not-deliverable (error_catalog.dart)"
+  },
+  "errorParcelAlreadyDeliveredTitle": "Colis déjà livré",
+  "@errorParcelAlreadyDeliveredTitle": {
+    "description": "Titre de l'erreur 409 parcel-already-delivered : colis livré par code entre-temps (error_catalog.dart)"
+  },
+  "errorParcelAlreadyDeliveredMessage": "Ce colis est déjà livré. Rafraîchissez l'écran.",
+  "@errorParcelAlreadyDeliveredMessage": {
+    "description": "Message de l'erreur 409 parcel-already-delivered (error_catalog.dart)"
+  },
+  "errorInvalidDeclarationActionTitle": "Action inconnue",
+  "@errorInvalidDeclarationActionTitle": {
+    "description": "Titre de l'erreur 422 invalid-declaration-action (error_catalog.dart)"
+  },
+  "errorInvalidDeclarationActionMessage": "Cette action n'existe pas pour une déclaration de colis.",
+  "@errorInvalidDeclarationActionMessage": {
+    "description": "Message de l'erreur 422 invalid-declaration-action (error_catalog.dart)"
   }
 }

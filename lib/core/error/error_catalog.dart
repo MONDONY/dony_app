@@ -1078,6 +1078,59 @@ abstract final class ErrorCatalog {
       severity: ErrorSeverity.warning,
       icon: Icons.pending_actions_rounded,
     ),
+    // Déclarations de remise et de livraison (yadony-back #809). Une réponse
+    // périmée (`declaration-not-open`, `declaration-list-stale`,
+    // `declaration-not-found`, `parcel-already-delivered`) est rattrapée par
+    // la fenêtre, qui relit la liste ; ces textes servent ailleurs (fiche du
+    // colis, conversation).
+    'declaration-not-open': _Entry(
+      title: (l) => l.errorDeclarationNotOpenTitle,
+      message: (l) => l.errorDeclarationNotOpenMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.refresh_rounded,
+    ),
+    'declaration-list-stale': _Entry(
+      title: (l) => l.errorDeclarationListStaleTitle,
+      message: (l) => l.errorDeclarationListStaleMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.refresh_rounded,
+    ),
+    'declaration-not-found': _Entry(
+      title: (l) => l.errorDeclarationNotFoundTitle,
+      message: (l) => l.errorDeclarationNotFoundMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.search_off_rounded,
+    ),
+    'absence-report-open': _Entry(
+      title: (l) => l.errorAbsenceReportOpenTitle,
+      message: (l) => l.errorAbsenceReportOpenMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.pending_actions_rounded,
+    ),
+    'delivery-dispute-open': _Entry(
+      title: (l) => l.errorDeliveryDisputeOpenTitle,
+      message: (l) => l.errorDeliveryDisputeOpenMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.gavel_rounded,
+    ),
+    'bid-not-deliverable': _Entry(
+      title: (l) => l.errorBidNotDeliverableTitle,
+      message: (l) => l.errorBidNotDeliverableMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.inventory_2_outlined,
+    ),
+    'parcel-already-delivered': _Entry(
+      title: (l) => l.errorParcelAlreadyDeliveredTitle,
+      message: (l) => l.errorParcelAlreadyDeliveredMessage,
+      severity: ErrorSeverity.info,
+      icon: Icons.check_circle_outline_rounded,
+    ),
+    'invalid-declaration-action': _Entry(
+      title: (l) => l.errorInvalidDeclarationActionTitle,
+      message: (l) => l.errorInvalidDeclarationActionMessage,
+      severity: ErrorSeverity.error,
+      icon: Icons.error_outline_rounded,
+    ),
     'bid-not-delivered': _Entry(
       title: (l) => l.errorBidNotDeliveredTitle,
       message: (l) => l.errorBidNotDeliveredMessage,
