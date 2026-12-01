@@ -397,6 +397,24 @@ void main() {
     expect(find.text(fr.teamDoneLinkRevoked), findsOneWidget);
   });
 
+  testWidgets('« Annuler » d’un lien envoyé : zone tactile d’au moins 48 px', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.scrollUntilVisible(
+      find.text(fr.teamLinkRevoke),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    final button = find.ancestor(
+      of: find.text(fr.teamLinkRevoke),
+      matching: find.byType(TextButton),
+    );
+    final size = tester.getSize(button);
+    expect(size.height, greaterThanOrEqualTo(48));
+    expect(size.width, greaterThanOrEqualTo(48));
+  });
+
   testWidgets('équipe vide : dit quoi faire, bouton toujours en bas', (
     tester,
   ) async {

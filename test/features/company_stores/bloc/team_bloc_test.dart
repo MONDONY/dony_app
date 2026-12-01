@@ -89,6 +89,35 @@ void main() {
 
   group('team_bloc_lists_members_with_role_and_store', () {
     blocTest<TeamBloc, TeamState>(
+      'deux lectures rapprochées : seule la dernière s’affiche',
+      setUp: () {
+        stubList();
+        var calls = 0;
+        // La première lecture répond après la seconde, avec une équipe
+        // périmée : elle ne doit jamais écraser la plus récente.
+        when(() => repo.listMembers()).thenAnswer((_) async {
+          calls++;
+          if (calls == 1) {
+            await Future<void>.delayed(const Duration(milliseconds: 50));
+            return const [_ibrahim];
+          }
+          return const [_moussa, _seydou];
+        });
+      },
+      build: build,
+      act: (b) async {
+        b.add(const TeamListRequested(trackView: true));
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+        b.add(const TeamListRequested(signalRefreshFailure: true));
+        await Future<void>.delayed(const Duration(milliseconds: 80));
+      },
+      verify: (b) {
+        expect(b.state.status, TeamStatus.loaded);
+        expect(b.state.members, const [_moussa, _seydou]);
+      },
+    );
+
+    blocTest<TeamBloc, TeamState>(
       'membres, magasins et liens lus ensemble, rangés par rôle',
       setUp: stubList,
       build: build,

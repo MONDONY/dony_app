@@ -53,6 +53,7 @@ void main() {
     Locale locale = AppL10n.fr,
     double width = 390,
     List<StoreModel> stores = const [_cocody, _paris],
+    List<Rect?>? origins,
   }) async {
     tester.view.physicalSize = Size(width, 844);
     tester.view.devicePixelRatio = 1;
@@ -78,7 +79,7 @@ void main() {
                     analytics,
                     stores: stores,
                     launcher: launcher,
-                    shareText: (_) async {},
+                    shareText: (_, origin) async => origins?.add(origin),
                   ),
                 ),
               ),
@@ -207,6 +208,27 @@ void main() {
     );
     expect(results, [AddMemberResult.shared]);
     expect(find.text(fr.teamAddWhatsApp), findsNothing);
+  });
+
+  testWidgets('WhatsApp absent : partage ancré au bouton « Envoyer »', (
+    tester,
+  ) async {
+    when(
+      () => repo.createInviteLink(role: 'TRAVELER'),
+    ).thenAnswer((_) async => const InviteLinkModel(url: _url, linkId: 'k1'));
+    when(() => launcher.open(any())).thenAnswer((_) async => false);
+    final origins = <Rect?>[];
+    await pump(tester, origins: origins);
+
+    final button = find.widgetWithText(DonyButton, fr.teamAddWhatsApp);
+    final rect = tester.getRect(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    expect(origins, hasLength(1));
+    final origin = origins.single!;
+    expect(origin.width, greaterThan(0));
+    expect(rect.overlaps(origin), isTrue);
   });
 
   testWidgets('refus du serveur : message, la feuille reste ouverte', (

@@ -9,6 +9,7 @@ import 'package:dony/features/company_stores/data/models/store_model.dart';
 import 'package:dony/features/company_stores/data/models/team_member_model.dart';
 import 'package:dony/features/company_stores/data/repositories/company_stores_repository.dart';
 import 'package:dony/features/company_stores/data/stores_unavailable_exception.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -30,6 +31,7 @@ void main() {
   late _MockAnalytics analytics;
   late _MockLauncher launcher;
   late List<String> shared;
+  late List<Rect?> origins;
 
   setUpAll(() => registerFallbackValue(Uri()));
 
@@ -38,6 +40,7 @@ void main() {
     analytics = _MockAnalytics();
     launcher = _MockLauncher();
     shared = [];
+    origins = [];
     when(
       () => analytics.logEvent(any(), properties: any(named: 'properties')),
     ).thenAnswer((_) async {});
@@ -49,7 +52,10 @@ void main() {
         analytics,
         stores: stores,
         launcher: launcher,
-        shareText: (text) async => shared.add(text),
+        shareText: (text, origin) async {
+          shared.add(text);
+          origins.add(origin);
+        },
       );
 
   test(
@@ -159,6 +165,22 @@ void main() {
             ),
           ).called(1);
         },
+      );
+
+      blocTest<InviteLinksCubit, InviteLinksState>(
+        'repli sur le partage : ancré au bouton touché (iPad)',
+        setUp: () {
+          when(() => repo.createInviteLink(role: 'TRAVELER')).thenAnswer(
+            (_) async => const InviteLinkModel(url: _url, linkId: 'k1'),
+          );
+          when(() => launcher.open(any())).thenAnswer((_) async => false);
+        },
+        build: build,
+        act: (c) => c.shareByWhatsApp(
+          _message,
+          origin: const Rect.fromLTWH(10, 700, 340, 52),
+        ),
+        verify: (_) => expect(origins, const [Rect.fromLTWH(10, 700, 340, 52)]),
       );
 
       blocTest<InviteLinksCubit, InviteLinksState>(

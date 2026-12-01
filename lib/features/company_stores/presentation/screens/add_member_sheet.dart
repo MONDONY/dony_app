@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/error_presenter.dart';
+import 'package:dony/core/utils/share_position.dart';
 import 'package:dony/features/company_stores/bloc/invite_links_cubit.dart';
 import 'package:dony/features/company_stores/data/models/store_model.dart';
 import 'package:dony/features/company_stores/presentation/widgets/choice_block.dart';
@@ -91,12 +92,23 @@ class _AddMemberFooter extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            DonyButton(
-              label: l.teamAddWhatsApp,
-              iconAsset: 'message-circle',
-              variant: DonyButtonVariant.success,
-              isLoading: state.sending,
-              onPressed: () => unawaited(cubit.shareByWhatsApp(_message(l))),
+            // Builder : le contexte du bouton lui-même, pour ancrer la
+            // feuille de partage de repli au bon endroit (iPad).
+            Builder(
+              builder: (buttonContext) => DonyButton(
+                label: l.teamAddWhatsApp,
+                iconAsset: 'message-circle',
+                variant: DonyButtonVariant.success,
+                isLoading: state.sending,
+                onPressed: () => unawaited(
+                  cubit.shareByWhatsApp(
+                    _message(l),
+                    // Lu avant tout await : le bouton peut avoir disparu
+                    // quand le lien revient du serveur.
+                    origin: sharePositionOriginFor(buttonContext),
+                  ),
+                ),
+              ),
             ),
             const SizedBox(height: DonySpacing.sm),
             DonyButton(

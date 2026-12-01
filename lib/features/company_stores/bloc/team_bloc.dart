@@ -10,6 +10,7 @@ import 'package:dony/features/company_stores/data/repositories/company_stores_re
 import 'package:dony/features/company_stores/data/stores_unavailable_exception.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rxdart/rxdart.dart';
 
 part 'team_event.dart';
 part 'team_state.dart';
@@ -27,7 +28,13 @@ part 'team_state.dart';
 /// prénom, pseudo ni lien dans l'analytics.
 class TeamBloc extends Bloc<TeamEvent, TeamState> {
   TeamBloc(this._repository, this._analytics) : super(const TeamState()) {
-    on<TeamListRequested>(_onListRequested);
+    // Une seule lecture à la fois, la plus récente gagne (`restartable`) :
+    // une relecture lancée après un geste ne doit jamais être écrasée par
+    // une lecture plus ancienne qui répondrait après elle.
+    on<TeamListRequested>(
+      _onListRequested,
+      transformer: (events, mapper) => events.switchMap(mapper),
+    );
     on<TeamMemberConfirmRequested>(
       (e, emit) => _decide(e.linkId, TeamAction.confirm, emit),
     );

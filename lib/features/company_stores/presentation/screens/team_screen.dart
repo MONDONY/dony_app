@@ -468,6 +468,11 @@ class _LinkRow extends StatelessWidget {
                 else
                   TextButton(
                     onPressed: enabled ? onRevoke : null,
+                    // Zone tactile d'au moins 48 × 48 px (Material, HIG).
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size.square(kMinInteractiveDimension),
+                      tapTargetSize: MaterialTapTargetSize.padded,
+                    ),
                     child: Text(l.teamLinkRevoke, maxLines: 1, softWrap: false),
                   ),
               ],

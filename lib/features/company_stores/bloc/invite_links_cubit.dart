@@ -8,6 +8,7 @@ import 'package:dony/features/company_stores/data/models/store_model.dart';
 import 'package:dony/features/company_stores/data/repositories/company_stores_repository.dart';
 import 'package:dony/features/company_stores/data/stores_unavailable_exception.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/widgets.dart' show Rect;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -121,7 +122,7 @@ class InviteLinksCubit extends Cubit<InviteLinksState> {
     this._analytics, {
     required List<StoreModel> stores,
     ContactLinkLauncher? launcher,
-    Future<void> Function(String text)? shareText,
+    Future<void> Function(String text, Rect? origin)? shareText,
   }) : _launcher = launcher ?? ContactLinkLauncher(),
        _shareText = shareText ?? _systemShare,
        super(InviteLinksState(stores: stores));
@@ -129,10 +130,12 @@ class InviteLinksCubit extends Cubit<InviteLinksState> {
   final CompanyStoresRepository _repository;
   final AnalyticsService _analytics;
   final ContactLinkLauncher _launcher;
-  final Future<void> Function(String text) _shareText;
+  final Future<void> Function(String text, Rect? origin) _shareText;
 
-  static Future<void> _systemShare(String text) async {
-    await Share.share(text);
+  /// Feuille de partage du système, ancrée à [origin] : obligatoire sur
+  /// iPad, où la feuille s'ouvre en bulle au-dessus du bouton.
+  static Future<void> _systemShare(String text, Rect? origin) async {
+    await Share.share(text, sharePositionOrigin: origin);
   }
 
   void selectRole(TeamRole role) {
@@ -166,10 +169,13 @@ class InviteLinksCubit extends Cubit<InviteLinksState> {
 
   /// Crée un lien d'invitation puis ouvre WhatsApp avec [message] (texte
   /// traduit, construit par l'écran avec l'URL et le magasin). WhatsApp
-  /// absent : la feuille de partage du système prend le relais.
+  /// absent : la feuille de partage du système prend le relais, ancrée à
+  /// [origin] (`sharePositionOriginFor` du bouton, lu par l'écran AVANT
+  /// l'appel : après l'attente du serveur, le bouton peut avoir disparu).
   Future<void> shareByWhatsApp(
-    String Function(String url, String? storeName) message,
-  ) async {
+    String Function(String url, String? storeName) message, {
+    Rect? origin,
+  }) async {
     if (!_readyToSend()) return;
     final role = state.role;
     emit(state.copyWith(status: InviteStatus.sending));
@@ -182,7 +188,7 @@ class InviteLinksCubit extends Cubit<InviteLinksState> {
       var channel = 'whatsapp';
       if (!await _launcher.open(whatsAppShareUri(text))) {
         channel = 'share_sheet';
-        await _shareText(text);
+        await _shareText(text, origin);
       }
       unawaited(
         _analytics.logEvent(
