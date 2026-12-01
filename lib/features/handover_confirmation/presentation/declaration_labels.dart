@@ -23,3 +23,11 @@ int autoConfirmHoursLeft(DateTime autoConfirmAt, DateTime now) {
   final hours = autoConfirmAt.difference(now).inHours;
   return hours < 0 ? 0 : hours;
 }
+
+/// Prénom affiché dans un titre : premier mot de [name] (« Moussa D. » →
+/// « Moussa »), `''` sans nom.
+String firstNameOf(String? name) {
+  final trimmed = name?.trim() ?? '';
+  if (trimmed.isEmpty) return '';
+  return trimmed.split(RegExp(r'\s+')).first;
+}

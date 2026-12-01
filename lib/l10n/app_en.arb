@@ -12407,5 +12407,21 @@
   "errorInvalidDeclarationActionTitle": "Unknown action",
   "@errorInvalidDeclarationActionTitle": {},
   "errorInvalidDeclarationActionMessage": "This action does not exist for a parcel declaration.",
-  "@errorInvalidDeclarationActionMessage": {}
+  "@errorInvalidDeclarationActionMessage": {},
+  "pendingAskHandoverTitle": "Did you hand your parcel to {name}?",
+  "@pendingAskHandoverTitle": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingAskHandoverDeadline": "Drop-off deadline: {when}.",
+  "@pendingAskHandoverDeadline": {
+    "placeholders": {"when": {"type": "String"}}
+  },
+  "pendingAskHandoverBody": "{name} hasn't recorded the handover in the app yet.",
+  "@pendingAskHandoverBody": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingAskHandoverYes": "Yes, I handed it over",
+  "@pendingAskHandoverYes": {},
+  "pendingAskHandoverNotYet": "No, not yet",
+  "@pendingAskHandoverNotYet": {}
 }

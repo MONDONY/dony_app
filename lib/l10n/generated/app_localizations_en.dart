@@ -25271,4 +25271,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorInvalidDeclarationActionMessage =>
       'This action does not exist for a parcel declaration.';
+
+  @override
+  String pendingAskHandoverTitle(String name) {
+    return 'Did you hand your parcel to $name?';
+  }
+
+  @override
+  String pendingAskHandoverDeadline(String when) {
+    return 'Drop-off deadline: $when.';
+  }
+
+  @override
+  String pendingAskHandoverBody(String name) {
+    return '$name hasn\'t recorded the handover in the app yet.';
+  }
+
+  @override
+  String get pendingAskHandoverYes => 'Yes, I handed it over';
+
+  @override
+  String get pendingAskHandoverNotYet => 'No, not yet';
 }

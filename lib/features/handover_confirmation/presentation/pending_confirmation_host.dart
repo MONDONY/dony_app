@@ -5,6 +5,7 @@ import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_st
 import 'package:dony/features/handover_confirmation/bloc/pending_screen.dart';
 import 'package:dony/features/handover_confirmation/data/models/pending_confirmation.dart';
 import 'package:dony/features/handover_confirmation/presentation/pending_confirmation_gate.dart';
+import 'package:dony/features/handover_confirmation/presentation/screens/ask_handover_screen.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
@@ -104,7 +105,13 @@ Widget pendingScreenFor(PendingConfirmationState state) {
   }
   if (screen == null) return const SizedBox.shrink();
   return switch (screen.kind) {
-    PendingConfirmationKind.askSenderHandover => const SizedBox.shrink(),
+    PendingConfirmationKind.askSenderHandover => AskHandoverScreen(
+      item: screen.items.first,
+      submitting: state.submitting,
+      busyAnswer: state.busyAnswer,
+      error: state.error,
+      listChanged: state.listChanged,
+    ),
     PendingConfirmationKind.confirmHandover => const SizedBox.shrink(),
     PendingConfirmationKind.handoverDeniedNotice => const SizedBox.shrink(),
     PendingConfirmationKind.askTravelerDelivery => const SizedBox.shrink(),

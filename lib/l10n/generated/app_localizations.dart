@@ -40565,6 +40565,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Cette action n\'existe pas pour une déclaration de colis.'**
   String get errorInvalidDeclarationActionMessage;
+
+  /// Écran 1 de la fenêtre des confirmations : titre de la question à l'expéditeur. {name} = prénom du voyageur (ask_handover_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Avez-vous remis votre colis à {name} ?'**
+  String pendingAskHandoverTitle(String name);
+
+  /// Écran 1 : date limite de dépôt du colis, masquée sans date. {when} = « 28 nov. 16:40 » (ask_handover_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Date limite de dépôt : {when}.'**
+  String pendingAskHandoverDeadline(String when);
+
+  /// Écran 1 : explication sous le titre. {name} = prénom du voyageur (ask_handover_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} n\'a pas encore enregistré la remise dans l\'app.'**
+  String pendingAskHandoverBody(String name);
+
+  /// Écran 1 : bouton principal, l'expéditeur déclare la remise (ask_handover_screen.dart, dialogue de la fiche du colis)
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, je l\'ai donné'**
+  String get pendingAskHandoverYes;
+
+  /// Écran 1 : bouton secondaire, la question revient à la prochaine relance (ask_handover_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Non, pas encore'**
+  String get pendingAskHandoverNotYet;
 }
 
 class _AppLocalizationsDelegate

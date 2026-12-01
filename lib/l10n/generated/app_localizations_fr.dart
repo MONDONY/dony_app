@@ -25454,4 +25454,25 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errorInvalidDeclarationActionMessage =>
       'Cette action n\'existe pas pour une déclaration de colis.';
+
+  @override
+  String pendingAskHandoverTitle(String name) {
+    return 'Avez-vous remis votre colis à $name ?';
+  }
+
+  @override
+  String pendingAskHandoverDeadline(String when) {
+    return 'Date limite de dépôt : $when.';
+  }
+
+  @override
+  String pendingAskHandoverBody(String name) {
+    return '$name n\'a pas encore enregistré la remise dans l\'app.';
+  }
+
+  @override
+  String get pendingAskHandoverYes => 'Oui, je l\'ai donné';
+
+  @override
+  String get pendingAskHandoverNotYet => 'Non, pas encore';
 }

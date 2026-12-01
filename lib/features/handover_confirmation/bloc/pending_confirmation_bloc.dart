@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/services/app_log.dart';
@@ -7,6 +8,7 @@ import 'package:dony/core/services/media_service.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_event.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_state.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_screen.dart';
+import 'package:dony/features/handover_confirmation/data/models/declaration_actions.dart';
 import 'package:dony/features/handover_confirmation/data/models/pending_confirmation.dart';
 import 'package:dony/features/handover_confirmation/data/repositories/handover_declaration_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -21,6 +23,29 @@ const kHandoverConfirmationsLive = bool.fromEnvironment(
 
 /// Type de la notification qui annonce une confirmation à donner.
 const kHandoverConfirmationPushType = 'HANDOVER_CONFIRMATION_PENDING';
+
+/// Codes d'une réponse périmée (colis scanné ou livré par code entre-temps,
+/// autre appareil, liste changée) : la fenêtre relit la liste et affiche « la
+/// liste a changé », sans bandeau d'erreur.
+const Set<String> kStaleDeclarationCodes = {
+  'declaration-not-open',
+  'declaration-list-stale',
+  'declaration-not-found',
+  'parcel-already-delivered',
+  'bid-not-accepted',
+  'bid-not-deliverable',
+};
+
+/// Une réponse prête à partir : son appel, le nombre de colis concernés et
+/// les propriétés d'analytics en plus.
+class _AnswerPlan {
+  const _AnswerPlan(this.run);
+
+  /// Rend l'étape suivante (photos), ou `null` pour relire la liste.
+  final Future<PendingStep?> Function() run;
+  int get count => 1;
+  Map<String, Object> get extra => const {};
+}
 
 /// Fenêtre bloquante des confirmations de remise et de livraison (singleton).
 ///
@@ -65,6 +90,7 @@ class PendingConfirmationBloc
 
   StreamSubscription<Map<String, dynamic>>? _pushSub;
   bool _sessionActive = false;
+  bool _answering = false;
 
   /// Incrémenté à chaque réinitialisation : une lecture partie avant ne
   /// s'applique pas au compte suivant.
@@ -255,11 +281,142 @@ class PendingConfirmationBloc
     }
   }
 
-  // Les réponses arrivent avec les écrans (lots 2 à 4).
-  void _onAnswer(
+  Future<void> _onAnswer(
     PendingAnswerSubmitted event,
     Emitter<PendingConfirmationState> emit,
-  ) {}
+  ) async {
+    // Second appui pendant l'envoi ou la relecture qui suit : ignoré.
+    if (_answering || state.submitting) return;
+    final screen = state.screen;
+    if (screen == null) return;
+    final id = event.declarationId;
+    final target = id == null
+        ? (screen is SinglePendingScreen ? screen.item : null)
+        : _itemOf(screen, id);
+    final kind = target?.kind ?? screen.kind;
+    final plan = _planFor(event.answer, kind, target, screen);
+    if (plan == null) return;
+    _answering = true;
+    try {
+      await _answer(emit, event.answer, kind, plan);
+    } finally {
+      _answering = false;
+    }
+  }
+
+  Future<void> _answer(
+    Emitter<PendingConfirmationState> emit,
+    PendingAnswer answer,
+    PendingConfirmationKind kind,
+    _AnswerPlan plan,
+  ) async {
+    emit(
+      state.copyWith(
+        submitting: true,
+        busyAnswer: () => answer,
+        error: () => null,
+        listChanged: false,
+      ),
+    );
+    try {
+      final next = await plan.run();
+      unawaited(
+        _analytics.logEvent(
+          AnalyticsEvents.pendingConfirmationAnswered,
+          properties: {
+            'kind': kind.analytics,
+            'answer': answer.analytics,
+            'count': plan.count,
+            ...plan.extra,
+          },
+        ),
+      );
+      if (next is PendingPhotos) {
+        emit(
+          state.copyWith(submitting: false, busyAnswer: () => null, step: next),
+        );
+        unawaited(_analytics.logScreen('confirmations/photos'));
+        return;
+      }
+      emit(
+        state.copyWith(
+          submitting: false,
+          busyAnswer: () => null,
+          step: const PendingOverview(),
+        ),
+      );
+    } on AppException catch (e) {
+      unawaited(
+        _analytics.logEvent(
+          AnalyticsEvents.pendingConfirmationFailed,
+          properties: {
+            'kind': kind.analytics,
+            'answer': answer.analytics,
+            'error_code': e.code ?? 'unknown',
+          },
+        ),
+      );
+      if (kStaleDeclarationCodes.contains(e.code)) {
+        // Réponse périmée : la liste a changé, rien d'autre à dire.
+        emit(
+          state.copyWith(
+            submitting: false,
+            busyAnswer: () => null,
+            step: const PendingOverview(),
+            listChanged: true,
+          ),
+        );
+      } else {
+        emit(
+          state.copyWith(
+            submitting: false,
+            busyAnswer: () => null,
+            error: () => e,
+          ),
+        );
+      }
+    }
+    await _load(emit, PendingRefreshTrigger.action);
+  }
+
+  /// Ce que fait [answer] sur [kind] (table des réponses du plan), `null`
+  /// pour une combinaison sans effet.
+  _AnswerPlan? _planFor(
+    PendingAnswer answer,
+    PendingConfirmationKind kind,
+    PendingConfirmation? target,
+    PendingScreen screen,
+  ) {
+    PendingStep? done(Object? _) => null;
+    switch ((answer, kind)) {
+      case (
+        PendingAnswer.handedOver,
+        PendingConfirmationKind.askSenderHandover,
+      ):
+        if (target == null) return null;
+        return _AnswerPlan(
+          () => _repository
+              .declare(target.bidId, DeclareAction.handedOver)
+              .then(done),
+        );
+      case (PendingAnswer.notYet, _) when kind.isQuestion:
+        if (target == null) return null;
+        return _AnswerPlan(
+          () => _repository
+              .respond(target.declarationId, RespondAction.notYet)
+              .then(done),
+        );
+      default:
+        return null;
+    }
+  }
+
+  static PendingConfirmation? _itemOf(PendingScreen screen, String id) {
+    for (final item in screen.items) {
+      if (item.declarationId == id) return item;
+    }
+    return null;
+  }
 
   void _onPhoto(
     PendingPhotoRequested event,

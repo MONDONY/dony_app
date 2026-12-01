@@ -1,4 +1,5 @@
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_event.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_screen.dart';
 import 'package:dony/features/handover_confirmation/data/models/pending_confirmation.dart';
 import 'package:equatable/equatable.dart';
@@ -115,6 +116,7 @@ class PendingConfirmationState extends Equatable {
     this.screen,
     this.step = const PendingOverview(),
     this.submitting = false,
+    this.busyAnswer,
     this.error,
     this.listChanged = false,
     this.deliveryPhotoPath,
@@ -131,6 +133,9 @@ class PendingConfirmationState extends Equatable {
 
   /// Une réponse part : boutons désactivés, second appui ignoré.
   final bool submitting;
+
+  /// Réponse en cours d'envoi : son bouton porte le chargeur.
+  final PendingAnswer? busyAnswer;
 
   /// Dernier échec d'une réponse, affiché dans la fenêtre.
   final AppException? error;
@@ -150,6 +155,7 @@ class PendingConfirmationState extends Equatable {
     PendingScreen? Function()? screen,
     PendingStep? step,
     bool? submitting,
+    PendingAnswer? Function()? busyAnswer,
     AppException? Function()? error,
     bool? listChanged,
     String? Function()? deliveryPhotoPath,
@@ -159,6 +165,7 @@ class PendingConfirmationState extends Equatable {
     screen: screen != null ? screen() : this.screen,
     step: step ?? this.step,
     submitting: submitting ?? this.submitting,
+    busyAnswer: busyAnswer != null ? busyAnswer() : this.busyAnswer,
     error: error != null ? error() : this.error,
     listChanged: listChanged ?? this.listChanged,
     deliveryPhotoPath: deliveryPhotoPath != null
@@ -173,6 +180,7 @@ class PendingConfirmationState extends Equatable {
     screen,
     step,
     submitting,
+    busyAnswer,
     error,
     listChanged,
     deliveryPhotoPath,

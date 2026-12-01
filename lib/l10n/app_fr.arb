@@ -24137,5 +24137,28 @@
   "errorInvalidDeclarationActionMessage": "Cette action n'existe pas pour une déclaration de colis.",
   "@errorInvalidDeclarationActionMessage": {
     "description": "Message de l'erreur 422 invalid-declaration-action (error_catalog.dart)"
+  },
+  "pendingAskHandoverTitle": "Avez-vous remis votre colis à {name} ?",
+  "@pendingAskHandoverTitle": {
+    "description": "Écran 1 de la fenêtre des confirmations : titre de la question à l'expéditeur. {name} = prénom du voyageur (ask_handover_screen.dart)",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingAskHandoverDeadline": "Date limite de dépôt : {when}.",
+  "@pendingAskHandoverDeadline": {
+    "description": "Écran 1 : date limite de dépôt du colis, masquée sans date. {when} = « 28 nov. 16:40 » (ask_handover_screen.dart)",
+    "placeholders": {"when": {"type": "String"}}
+  },
+  "pendingAskHandoverBody": "{name} n'a pas encore enregistré la remise dans l'app.",
+  "@pendingAskHandoverBody": {
+    "description": "Écran 1 : explication sous le titre. {name} = prénom du voyageur (ask_handover_screen.dart)",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingAskHandoverYes": "Oui, je l'ai donné",
+  "@pendingAskHandoverYes": {
+    "description": "Écran 1 : bouton principal, l'expéditeur déclare la remise (ask_handover_screen.dart, dialogue de la fiche du colis)"
+  },
+  "pendingAskHandoverNotYet": "Non, pas encore",
+  "@pendingAskHandoverNotYet": {
+    "description": "Écran 1 : bouton secondaire, la question revient à la prochaine relance (ask_handover_screen.dart)"
   }
 }

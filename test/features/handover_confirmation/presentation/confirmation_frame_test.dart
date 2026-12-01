@@ -112,7 +112,9 @@ void main() {
   testWidgets('sorties : repli sans prénom et vers Messages', (tester) async {
     await pumpPendingScreen(
       tester,
-      Material(child: ConfirmationExits(onWrite: () {}, onSupport: () {})),
+      Material(
+        child: ConfirmationExits(onWrite: () {}, onSupport: () {}),
+      ),
       bloc: mockPendingBloc(),
     );
     final l = lookupAppLocalizations(AppL10n.fr);

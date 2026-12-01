@@ -3,7 +3,9 @@ import 'package:equatable/equatable.dart';
 
 /// `kind` que l'app sait afficher. Chaque lot ajoute les siens ; un `kind`
 /// absent d'ici n'ouvre jamais la fenêtre.
-const Set<PendingConfirmationKind> kSupportedPendingKinds = {};
+const Set<PendingConfirmationKind> kSupportedPendingKinds = {
+  PendingConfirmationKind.askSenderHandover,
+};
 
 /// Écran que la fenêtre des confirmations montre.
 sealed class PendingScreen extends Equatable {
