@@ -52,6 +52,10 @@ String? resolveNotificationRoute(String? type, Map<String, dynamic> data) {
       '/announcements/$announcementId/bids',
 
     'BID_ACCEPTED' when _isUuid(bidId) => '/bids/$bidId',
+    // Remise ou livraison à confirmer (yadony-back #809) : la fiche du colis,
+    // même cible que le lien du back. La fenêtre des confirmations s'ouvre
+    // d'elle-même par-dessus, la notification relit la liste.
+    'HANDOVER_CONFIRMATION_PENDING' when _isUuid(bidId) => '/bids/$bidId',
     'DELIVERY_CONFIRMED' when _isUuid(bidId) => '/bids/$bidId',
     'PAYMENT_RELEASED' when _isUuid(bidId) => '/bids/$bidId',
     'DISPUTE_OPENED' when _isUuid(bidId) => '/bids/$bidId',

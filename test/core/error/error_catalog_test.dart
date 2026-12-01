@@ -2311,4 +2311,62 @@ void main() {
       });
     });
   });
+
+  // Déclarations de remise et de livraison (yadony-back #809).
+  group('ErrorCatalog — déclarations de remise et de livraison', () {
+    for (final locale in [AppL10n.fr, AppL10n.en]) {
+      final l = lookupAppLocalizations(locale);
+      final cases = <String, (AppException, String, String)>{
+        'declaration_not_open_a_son_message': (
+          const ConflictException('x', code: 'declaration-not-open'),
+          l.errorDeclarationNotOpenTitle,
+          l.errorDeclarationNotOpenMessage,
+        ),
+        'declaration_list_stale_a_son_message': (
+          const ValidationException('x', code: 'declaration-list-stale'),
+          l.errorDeclarationListStaleTitle,
+          l.errorDeclarationListStaleMessage,
+        ),
+        'declaration_not_found_a_son_message': (
+          const NotFoundException(apiCode: 'declaration-not-found'),
+          l.errorDeclarationNotFoundTitle,
+          l.errorDeclarationNotFoundMessage,
+        ),
+        'absence_report_open_a_son_message': (
+          const ValidationException('x', code: 'absence-report-open'),
+          l.errorAbsenceReportOpenTitle,
+          l.errorAbsenceReportOpenMessage,
+        ),
+        'delivery_dispute_open_a_son_message': (
+          const ConflictException('x', code: 'delivery-dispute-open'),
+          l.errorDeliveryDisputeOpenTitle,
+          l.errorDeliveryDisputeOpenMessage,
+        ),
+        'bid_not_deliverable_a_son_message': (
+          const ValidationException('x', code: 'bid-not-deliverable'),
+          l.errorBidNotDeliverableTitle,
+          l.errorBidNotDeliverableMessage,
+        ),
+        'parcel_already_delivered_a_son_message': (
+          const ConflictException('x', code: 'parcel-already-delivered'),
+          l.errorParcelAlreadyDeliveredTitle,
+          l.errorParcelAlreadyDeliveredMessage,
+        ),
+        'invalid_declaration_action_a_son_message': (
+          const ValidationException('x', code: 'invalid-declaration-action'),
+          l.errorInvalidDeclarationActionTitle,
+          l.errorInvalidDeclarationActionMessage,
+        ),
+      };
+      for (final MapEntry(key: name, value: (error, title, message))
+          in cases.entries) {
+        test('[${locale.languageCode}] $name', () {
+          final p = ErrorCatalog.lookup(error, l10n: l);
+          expect(p.title, title);
+          expect(p.message, message);
+          expect(p.message, isNot(contains('\u2014')));
+        });
+      }
+    }
+  });
 }

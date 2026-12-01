@@ -61,6 +61,17 @@ void main() {
       );
     });
 
+    test('lien_email_confirmation_ouvre_le_colis', () {
+      expect(
+        resolveOpenDeepLink(
+          Uri.parse(
+            'https://yadony.com/ouvrir?type=HANDOVER_CONFIRMATION_PENDING&bidId=$bid',
+          ),
+        ),
+        '/bids/$bid',
+      );
+    });
+
     test('identifiant forgé ignoré : le résolveur valide chaque UUID', () {
       expect(
         resolveOpenDeepLink(

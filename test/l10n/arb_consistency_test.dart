@@ -270,6 +270,9 @@ const _sameInBothLanguages = <String>{
   'feedbackKindBug', // « Bug » se dit pareil
   'feedbackKindSuggestion', // « Suggestion » se dit pareil
   'settingsSectionAssistant', // « ASSISTANT » se dit pareil
+  'pendingExitMessages', // « Messages » se dit pareil
+  'pendingExitSupport', // « Support » se dit pareil
+  'pendingCertifyTotal', // « Total » se dit pareil
 };
 
 void main() {

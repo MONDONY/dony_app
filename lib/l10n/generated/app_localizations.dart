@@ -40439,6 +40439,786 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Impossible d\'ouvrir ce trajet pour le moment.'**
   String get seriesDateOpenError;
+
+  /// Lien de sortie de la fenêtre des confirmations : ouvre la conversation du colis avec l'autre partie (confirmation_exits.dart). {name} = prénom coupé par buttonFirstName
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire à {name}'**
+  String pendingExitWrite(String name);
+
+  /// Même lien quand le prénom de l'autre partie est inconnu (confirmation_exits.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire'**
+  String get pendingExitWriteFallback;
+
+  /// Lien de sortie de la fenêtre des confirmations vers l'onglet Messages, quand plusieurs colis sont listés (confirmation_exits.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages'**
+  String get pendingExitMessages;
+
+  /// Lien de sortie de la fenêtre des confirmations vers le support Yadony (confirmation_exits.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Support'**
+  String get pendingExitSupport;
+
+  /// Bandeau de la fenêtre des confirmations quand une réponse arrive trop tard ou qu'un colis a quitté la liste (confirmation_frame.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'La liste a changé entre-temps : vérifiez avant de répondre.'**
+  String get pendingListUpdated;
+
+  /// Titre de l'erreur 409 declaration-not-open : la déclaration n'attend plus cette réponse (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclaration déjà traitée'**
+  String get errorDeclarationNotOpenTitle;
+
+  /// Message de l'erreur 409 declaration-not-open (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette déclaration n\'attend plus cette réponse. Rafraîchissez l\'écran.'**
+  String get errorDeclarationNotOpenMessage;
+
+  /// Titre de l'erreur 422 declaration-list-stale : « J'ai tout reçu » sur une liste qui a changé (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Liste de colis périmée'**
+  String get errorDeclarationListStaleTitle;
+
+  /// Message de l'erreur 422 declaration-list-stale (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Un colis de cette liste a changé depuis votre dernier affichage. Rien n\'a été confirmé : rafraîchissez l\'écran.'**
+  String get errorDeclarationListStaleMessage;
+
+  /// Titre de l'erreur 404 declaration-not-found (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclaration introuvable'**
+  String get errorDeclarationNotFoundTitle;
+
+  /// Message de l'erreur 404 declaration-not-found (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette déclaration n\'existe pas.'**
+  String get errorDeclarationNotFoundMessage;
+
+  /// Titre de l'erreur 422 absence-report-open : un signalement d'absence décide de la suite du colis (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Signalement d\'absence en cours'**
+  String get errorAbsenceReportOpenTitle;
+
+  /// Message de l'erreur 422 absence-report-open (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Un signalement d\'absence est en cours sur ce colis : il décide de la suite.'**
+  String get errorAbsenceReportOpenMessage;
+
+  /// Titre de l'erreur 409 delivery-dispute-open (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Litige de livraison en cours'**
+  String get errorDeliveryDisputeOpenTitle;
+
+  /// Message de l'erreur 409 delivery-dispute-open (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Un litige est ouvert sur la livraison de ce colis : l\'équipe Yadony tranche avant toute nouvelle déclaration.'**
+  String get errorDeliveryDisputeOpenMessage;
+
+  /// Titre de l'erreur 422 bid-not-deliverable : déclaration de livraison sur un colis qui n'est pas en route (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis pas en route'**
+  String get errorBidNotDeliverableTitle;
+
+  /// Message de l'erreur 422 bid-not-deliverable (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis n\'est pas en cours de livraison.'**
+  String get errorBidNotDeliverableMessage;
+
+  /// Titre de l'erreur 409 parcel-already-delivered : colis livré par code entre-temps (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis déjà livré'**
+  String get errorParcelAlreadyDeliveredTitle;
+
+  /// Message de l'erreur 409 parcel-already-delivered (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis est déjà livré. Rafraîchissez l\'écran.'**
+  String get errorParcelAlreadyDeliveredMessage;
+
+  /// Titre de l'erreur 422 invalid-declaration-action (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Action inconnue'**
+  String get errorInvalidDeclarationActionTitle;
+
+  /// Message de l'erreur 422 invalid-declaration-action (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette action n\'existe pas pour une déclaration de colis.'**
+  String get errorInvalidDeclarationActionMessage;
+
+  /// Écran 1 de la fenêtre des confirmations : titre de la question à l'expéditeur. {name} = prénom du voyageur (ask_handover_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Avez-vous remis votre colis à {name} ?'**
+  String pendingAskHandoverTitle(String name);
+
+  /// Écran 1 : date limite de dépôt du colis, masquée sans date. {when} = « 28 nov. 16:40 » (ask_handover_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Date limite de dépôt : {when}.'**
+  String pendingAskHandoverDeadline(String when);
+
+  /// Écran 1 : explication sous le titre. {name} = prénom du voyageur (ask_handover_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} n\'a pas encore enregistré la remise dans l\'app.'**
+  String pendingAskHandoverBody(String name);
+
+  /// Écran 1 : bouton principal, l'expéditeur déclare la remise (ask_handover_screen.dart, dialogue de la fiche du colis)
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, je l\'ai donné'**
+  String get pendingAskHandoverYes;
+
+  /// Écran 1 : bouton secondaire, la question revient à la prochaine relance (ask_handover_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Non, pas encore'**
+  String get pendingAskHandoverNotYet;
+
+  /// Écran 2 (voyageur) : pastille du nombre de remises à confirmer (confirm_handover_list_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 réponse attendue} other{{count} réponses attendues}}'**
+  String pendingConfirmHandoverBadge(int count);
+
+  /// Écran 2 : titre de la liste des remises à confirmer (confirm_handover_list_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Avez-vous reçu ce colis ?} other{Avez-vous reçu ces colis ?}}'**
+  String pendingConfirmHandoverTitle(int count);
+
+  /// Écran 2 : explication. {trip} = libellé du trajet (confirm_handover_list_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Cet expéditeur dit vous avoir remis son colis pour {trip}.} other{Ces expéditeurs disent vous avoir remis leur colis pour {trip}.}} Répondez pour continuer à utiliser Yadony.'**
+  String pendingConfirmHandoverBody(int count, String trip);
+
+  /// Écran 2 : ligne d'un colis, contenu et jour de la remise déclarée (confirm_handover_list_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{summary} · donné le {day}'**
+  String pendingParcelDeclaredOn(String summary, String day);
+
+  /// Bouton secondaire « Pas reçu » (écrans 2 et 7), côte à côte avec « Reçu »
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas reçu'**
+  String get pendingNotReceived;
+
+  /// Bouton principal « Reçu » (écrans 2 et 7, fiche du colis), côte à côte avec « Pas reçu »
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu'**
+  String get pendingReceived;
+
+  /// Écran 2 : bouton qui confirme d'un coup toutes les remises affichées (deux colis ou plus)
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai tout reçu'**
+  String get pendingReceivedAll;
+
+  /// Écran 2 : note en bas de la liste (confirm_handover_list_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Une erreur ? Vous pourrez corriger votre réponse depuis la page du colis.'**
+  String get pendingConfirmHandoverFootnote;
+
+  /// Écran 3 : confirmation d'une remise, prénom commençant par une consonne (confirm_handover_one_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Avez-vous bien reçu le colis de {name} ?'**
+  String pendingConfirmOneTitle(String name);
+
+  /// Écran 3 : même titre, prénom commençant par une voyelle (« d'Awa »)
+  ///
+  /// In fr, this message translates to:
+  /// **'Avez-vous bien reçu le colis d\'{name} ?'**
+  String pendingConfirmOneTitleElided(String name);
+
+  /// Écran 3 : note sur la photo facultative
+  ///
+  /// In fr, this message translates to:
+  /// **'Une photo du colis vous sera proposée. Elle est facultative, mais vous protège en cas de désaccord.'**
+  String get pendingConfirmOnePhotoNote;
+
+  /// Écran 3 : rappel de responsabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis sera sous votre responsabilité jusqu\'à la livraison.'**
+  String get pendingConfirmOneResponsibility;
+
+  /// Écran 3 : bouton principal, le voyageur confirme la remise
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, je l\'ai reçu'**
+  String get pendingConfirmOneYes;
+
+  /// Écran 3b : titre de la confirmation d'un démenti de remise (deny_handover_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Êtes-vous sûr de ne pas avoir reçu ce colis ?'**
+  String get pendingDenyTitle;
+
+  /// Écran 3b : avertissement
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez bien avant de confirmer : votre réponse ouvre un litige.'**
+  String get pendingDenyBody;
+
+  /// Écran 3b : rôle sous le nom de l'expéditeur
+  ///
+  /// In fr, this message translates to:
+  /// **'Expéditeur'**
+  String get pendingDenySenderRole;
+
+  /// Écran 3b : libellé de la ligne Contenu
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenu'**
+  String get pendingDenyContent;
+
+  /// Écran 3b : libellé de la ligne Poids
+  ///
+  /// In fr, this message translates to:
+  /// **'Poids'**
+  String get pendingDenyWeight;
+
+  /// Écran 3b : libellé de la ligne Trajet
+  ///
+  /// In fr, this message translates to:
+  /// **'Trajet'**
+  String get pendingDenyTrip;
+
+  /// Écran 3b : libellé de la ligne de la date de remise déclarée
+  ///
+  /// In fr, this message translates to:
+  /// **'Remise déclarée'**
+  String get pendingDenyDeclaredAt;
+
+  /// Écran 3b : libellé de la ligne du numéro de suivi
+  ///
+  /// In fr, this message translates to:
+  /// **'N° du colis'**
+  String get pendingDenyTrackingNumber;
+
+  /// Écran 3b : ce qui se passe après le démenti. {name} = prénom de l'expéditeur
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous prévenons {name}, et l\'équipe Yadony examinera le litige avec vous deux.'**
+  String pendingDenyNotice(String name);
+
+  /// Écran 3b : bouton principal (destructif), le voyageur dément la remise
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, je ne l\'ai pas reçu'**
+  String get pendingDenyYes;
+
+  /// Écran 2a (« J'ai tout reçu ») : titre (certify_all_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Vous certifiez avoir reçu ce colis ?} other{Vous certifiez avoir reçu ces {count} colis ?}}'**
+  String pendingCertifyTitle(int count);
+
+  /// Écran 2a : explication
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez chaque colis. Une fois certifiés, ils sont sous votre responsabilité jusqu\'à la livraison.'**
+  String get pendingCertifyBody;
+
+  /// Écran 2a : libellé de la ligne du total des colis
+  ///
+  /// In fr, this message translates to:
+  /// **'Total'**
+  String get pendingCertifyTotal;
+
+  /// Écran 2a : nombre de colis de la ligne Total (« 3 colis · 9 kg »)
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} colis'**
+  String pendingCertifyCount(int count);
+
+  /// Écran 2a : note sous le total
+  ///
+  /// In fr, this message translates to:
+  /// **'Il en manque un ? Revenez en arrière et répondez colis par colis.'**
+  String get pendingCertifyMissing;
+
+  /// Écran 2a : bouton principal, confirme toutes les remises affichées
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, je certifie'**
+  String get pendingCertifyYes;
+
+  /// Écran 4 : pastille, la photo est facultative (handover_photos_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatif'**
+  String get pendingPhotoOptional;
+
+  /// Écrans 4 et 2b : action en haut à droite, termine sans photo
+  ///
+  /// In fr, this message translates to:
+  /// **'Passer'**
+  String get pendingPhotoSkip;
+
+  /// Écran 4 : titre, prénom commençant par une consonne
+  ///
+  /// In fr, this message translates to:
+  /// **'Photographiez le colis de {name}'**
+  String pendingPhotoTitle(String name);
+
+  /// Écran 4 : titre, prénom commençant par une voyelle (« d'Awa »)
+  ///
+  /// In fr, this message translates to:
+  /// **'Photographiez le colis d\'{name}'**
+  String pendingPhotoTitleElided(String name);
+
+  /// Écran 4 : aide sous le titre
+  ///
+  /// In fr, this message translates to:
+  /// **'Cadrez le colis en entier, étiquette visible si possible.'**
+  String get pendingPhotoHelp;
+
+  /// Écran 4 : bouton principal, ouvre l'appareil photo
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre la photo'**
+  String get pendingPhotoTake;
+
+  /// Écrans 4 et 2b : photo envoyée (aucune reconnaissance d'image)
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo prise'**
+  String get pendingPhotoTaken;
+
+  /// Écrans 4 et 2b : bouton qui ferme l'étape des photos
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer'**
+  String get pendingPhotoDone;
+
+  /// Écran 2b : pastille du nombre de colis confirmés
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 colis confirmé} other{{count} colis confirmés}}'**
+  String pendingPhotosBadge(int count);
+
+  /// Écran 2b : titre
+  ///
+  /// In fr, this message translates to:
+  /// **'Voulez-vous prendre les colis en photo ?'**
+  String get pendingPhotosTitle;
+
+  /// Écran 2b : explication
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatif. Une photo vous protège en cas de désaccord à la livraison.'**
+  String get pendingPhotosBody;
+
+  /// Écran 2b : libellé d'accessibilité d'un emplacement photo vide (photo_slot.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une photo'**
+  String get pendingPhotoSlot;
+
+  /// Écran 2b : bouton secondaire, termine sans photo
+  ///
+  /// In fr, this message translates to:
+  /// **'Passer sans photo'**
+  String get pendingPhotosSkipAll;
+
+  /// Écrans 4 et 2b : la photo n'a pas pu partir, « Réessayer » à côté
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo non envoyée'**
+  String get pendingPhotoFailed;
+
+  /// Fiche du colis (expéditeur, colis accepté) : titre de la carte qui déclare la remise sans QR (declaration_card.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis remis au voyageur ?'**
+  String get parcelDeclarationHandoverTitle;
+
+  /// Fiche du colis : texte de la carte. {name} = prénom du voyageur
+  ///
+  /// In fr, this message translates to:
+  /// **'Si {name} a votre colis sans avoir scanné le QR, dites-le ici : {name} confirmera la réception.'**
+  String parcelDeclarationHandoverBody(String name);
+
+  /// Bouton de la fiche du colis et lien de la conversation : l'expéditeur déclare la remise (cité par les fiches de l'assistant)
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai donné mon colis'**
+  String get parcelDeclarationHandoverButton;
+
+  /// Dialogue de confirmation avant de déclarer la remise. {name} = prénom du voyageur
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez remis votre colis à {name} ?'**
+  String parcelDeclarationHandoverConfirmTitle(String name);
+
+  /// Message après une déclaration de remise ou de livraison acceptée. {name} = prénom de l'autre partie
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est noté : {name} doit confirmer la réception.'**
+  String parcelDeclarationSent(String name);
+
+  /// Conversation expéditeur ↔ voyageur, colis accepté : bandeau d'une ligne avant le lien « J'ai donné mon colis ». {name} = prénom du voyageur (chat_handover_link.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis remis à {name} ?'**
+  String chatHandoverPrompt(String name);
+
+  /// Écran 6 (voyageur) : titre, prénom de l'expéditeur commençant par une consonne (ask_delivery_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Avez-vous livré le colis de {name} ?'**
+  String pendingAskDeliveryTitle(String name);
+
+  /// Écran 6 : même titre, prénom commençant par une voyelle (« d'Awa »)
+  ///
+  /// In fr, this message translates to:
+  /// **'Avez-vous livré le colis d\'{name} ?'**
+  String pendingAskDeliveryTitleElided(String name);
+
+  /// Écran 6 : arrivée du trajet, masquée sans ville ou sans date. {day} = « 3 déc. »
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre trajet est arrivé à {city} le {day}.'**
+  String pendingAskDeliveryArrived(String city, String day);
+
+  /// Écran 6 : pourquoi la question est posée
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun code de retrait n\'a été saisi pour ce colis.'**
+  String get pendingAskDeliveryNoCode;
+
+  /// Écran 6 : destinataire du colis, « Prénom N. »
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour {name}'**
+  String pendingDeliveryFor(String name);
+
+  /// Écran 6 et feuille « J'ai livré » : titre de la photo facultative de la livraison
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo de la remise'**
+  String get pendingDeliveryPhotoTitle;
+
+  /// Écran 6 et feuille « J'ai livré » : aide sous le titre de la photo
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultative, utile en cas de litige'**
+  String get pendingDeliveryPhotoHelp;
+
+  /// Écran 6 et feuille « J'ai livré » : bouton principal, le voyageur déclare la livraison
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, je l\'ai livré'**
+  String get pendingAskDeliveryYes;
+
+  /// Écran 6 : bouton secondaire, la question revient à la prochaine relance
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore'**
+  String get pendingAskDeliveryNotYet;
+
+  /// Écran 6 et feuille « J'ai livré » : lien sous la photo quand elle n'a pas pu partir, déclare la livraison sans photo
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer sans photo'**
+  String get pendingSendWithoutPhoto;
+
+  /// Erreur delivery-photo-failed (app) : la photo de la livraison n'est pas partie, rien n'a été déclaré (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'La photo n\'a pas pu être envoyée'**
+  String get errorDeliveryPhotoFailedTitle;
+
+  /// Message de l'erreur delivery-photo-failed (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayez, ou déclarez la livraison sans photo.'**
+  String get errorDeliveryPhotoFailedMessage;
+
+  /// Écran 7 (expéditeur) : titre. {name} = prénom du voyageur (confirm_delivery_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} dit avoir livré votre colis'**
+  String pendingConfirmDeliveryTitle(String name);
+
+  /// Écran 7 : conseil. {recipient} = destinataire « Prénom N. »
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez auprès de {recipient} avant de répondre.'**
+  String pendingConfirmDeliveryAsk(String recipient);
+
+  /// Écran 7 : même conseil quand le nom du destinataire est inconnu
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez auprès du destinataire avant de répondre.'**
+  String get pendingConfirmDeliveryAskFallback;
+
+  /// Écran 7 : moment de la livraison déclarée, « 28 nov. 16:40 »
+  ///
+  /// In fr, this message translates to:
+  /// **'Livré le {moment}'**
+  String pendingConfirmDeliveryWhen(String moment);
+
+  /// Écran 7 : légende de la photo de la livraison. {place} = point de livraison, {name} = prénom du voyageur
+  ///
+  /// In fr, this message translates to:
+  /// **'{place} · photo de {name}'**
+  String pendingConfirmDeliveryPhotoBy(String place, String name);
+
+  /// Écran 7 : compteur de la validation automatique (48 h après la déclaration). {hours} = heures restantes, {name} = prénom du voyageur
+  ///
+  /// In fr, this message translates to:
+  /// **'{hours, plural, =0{Sans réponse, la livraison sera validée automatiquement dans moins d\'une heure et le paiement versé à {name}.} other{Sans réponse, la livraison sera validée automatiquement dans {hours} h et le paiement versé à {name}.}}'**
+  String pendingConfirmDeliveryAuto(int hours, String name);
+
+  /// Fiche du colis (expéditeur, trajet parti) : titre de la carte « Reçu » (declaration_card.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis arrivé ?'**
+  String get parcelDeclarationReceivedTitle;
+
+  /// Fiche du colis : texte de la carte « Reçu ». {name} = prénom du voyageur
+  ///
+  /// In fr, this message translates to:
+  /// **'Si le destinataire a bien reçu le colis, confirmez-le : le paiement sera versé à {name}.'**
+  String parcelDeclarationReceivedBody(String name);
+
+  /// Dialogue avant « Reçu » de l'expéditeur depuis la fiche du colis (versement irréversible)
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer la réception ?'**
+  String get parcelDeclarationReceivedConfirmTitle;
+
+  /// Dialogue avant « Reçu » : conséquence. {name} = prénom du voyageur
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement sera versé à {name}. Vous ne pourrez plus revenir en arrière.'**
+  String parcelDeclarationReceivedConfirmBody(String name);
+
+  /// Dialogue avant « Reçu » : bouton de confirmation
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer'**
+  String get parcelDeclarationReceivedConfirm;
+
+  /// Fiche du colis (voyageur, trajet parti) : titre de la carte « J'ai livré »
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis livré ?'**
+  String get parcelDeclarationDeliveredTitle;
+
+  /// Fiche du colis : texte de la carte « J'ai livré »
+  ///
+  /// In fr, this message translates to:
+  /// **'Si le destinataire ne vous a pas donné son code de retrait, déclarez la livraison ici.'**
+  String get parcelDeclarationDeliveredBody;
+
+  /// Fiche du colis : bouton du voyageur qui ouvre la feuille de déclaration de la livraison (cité par les fiches de l'assistant)
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai livré'**
+  String get parcelDeclarationDeliveredButton;
+
+  /// Message après « Reçu » de l'expéditeur depuis la fiche du colis
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison confirmée.'**
+  String get parcelDeclarationReceivedDone;
+
+  /// Écran 5 (expéditeur) : pastille, le voyageur dit ne pas avoir reçu le colis (handover_denied_notice_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Litige ouvert'**
+  String get pendingDeniedNoticeBadge;
+
+  /// Écran 5 : titre. {name} = prénom du voyageur
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} dit ne pas avoir reçu votre colis'**
+  String pendingDeniedNoticeTitle(String name);
+
+  /// Écran 5 : explication. {moment} = « 28 nov. 16:40 »
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez indiqué l\'avoir remis le {moment}. Un litige est ouvert : l\'équipe Yadony va vous contacter tous les deux.'**
+  String pendingDeniedNoticeBody(String moment);
+
+  /// Écran 5 : même explication quand la date de la remise déclarée est inconnue
+  ///
+  /// In fr, this message translates to:
+  /// **'Un litige est ouvert : l\'équipe Yadony va vous contacter tous les deux.'**
+  String get pendingDeniedNoticeBodyNoMoment;
+
+  /// Écran 5 : titre du premier encart
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparez vos preuves'**
+  String get pendingDeniedNoticeProofTitle;
+
+  /// Écran 5 : texte du premier encart
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo de la remise, messages échangés, lieu et heure du rendez-vous.'**
+  String get pendingDeniedNoticeProofBody;
+
+  /// Écran 5 : titre du second encart
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre colis reste protégé'**
+  String get pendingDeniedNoticeSafeTitle;
+
+  /// Écran 5 : texte du second encart
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien n\'est annulé ni versé tant que l\'équipe n\'a pas tranché.'**
+  String get pendingDeniedNoticeSafeBody;
+
+  /// Écran 5 : bouton principal, l'expéditeur prend acte du litige
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai compris'**
+  String get pendingDeniedNoticeOk;
+
+  /// Écran 5 et fiche du colis : l'expéditeur retire sa déclaration de remise
+  ///
+  /// In fr, this message translates to:
+  /// **'Je ne l\'ai pas encore remis'**
+  String get pendingDeniedNoticeMistake;
+
+  /// Écran 8 (voyageur) : titre. {name} = prénom de l'expéditeur (delivery_denied_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} dit que le colis n\'a pas été reçu'**
+  String pendingDeliveryDeniedTitle(String name);
+
+  /// Écran 8 : rappel de la déclaration. {recipient} = « Prénom N. », {moment} = « 28 nov. 16:40 »
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déclaré l\'avoir livré à {recipient} le {moment}.'**
+  String pendingDeliveryDeniedBody(String recipient, String moment);
+
+  /// Écran 8 : même rappel quand le destinataire n'est pas montré
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déclaré l\'avoir livré le {moment}.'**
+  String pendingDeliveryDeniedBodyNoRecipient(String moment);
+
+  /// Écran 8 : bandeau, le versement attend
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre paiement est bloqué tant que ce désaccord n\'est pas réglé.'**
+  String get pendingDeliveryDeniedBlocked;
+
+  /// Écran 8 : titre de l'encart « Contester »
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous l\'avez bien livré ?'**
+  String get pendingDeliveryDeniedContestTitle;
+
+  /// Écran 8 : texte de l'encart « Contester »
+  ///
+  /// In fr, this message translates to:
+  /// **'Contestez avec vos preuves : photo, messages, lieu de remise.'**
+  String get pendingDeliveryDeniedContestBody;
+
+  /// Écran 8 : titre de l'encart du retrait
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis est encore avec vous ?'**
+  String get pendingDeliveryDeniedWithdrawTitle;
+
+  /// Écran 8 : texte de l'encart du retrait
+  ///
+  /// In fr, this message translates to:
+  /// **'Il repasse en « à livrer ». Convenez d\'un nouveau rendez-vous.'**
+  String get pendingDeliveryDeniedWithdrawBody;
+
+  /// Écran 8 : bouton principal, ouvre un litige
+  ///
+  /// In fr, this message translates to:
+  /// **'Contester'**
+  String get pendingDeliveryDeniedContest;
+
+  /// Écran 8 : bouton secondaire, le voyageur retire sa déclaration de livraison
+  ///
+  /// In fr, this message translates to:
+  /// **'Je ne l\'ai pas livré'**
+  String get pendingDeliveryDeniedWithdraw;
+
+  /// Fiche du colis (expéditeur) : remise déclarée, en attente du voyageur. {name} = prénom du voyageur (declaration_card.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Remise déclarée : {name} doit confirmer.'**
+  String parcelDeclarationWaitingTraveler(String name);
+
+  /// Fiche du colis (voyageur) : livraison déclarée, en attente de l'expéditeur. {name} = prénom de l'expéditeur, {moment} = « 30 nov. 16:40 »
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison déclarée : {name} doit confirmer. Validation automatique le {moment}.'**
+  String parcelDeclarationWaitingSender(String name, String moment);
+
+  /// Fiche du colis (voyageur) : même attente quand la date de validation automatique est inconnue
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison déclarée : {name} doit confirmer.'**
+  String parcelDeclarationWaitingSenderNoAuto(String name);
+
+  /// Fiche du colis (voyageur) : titre de la carte de correction après un démenti de remise
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez répondu « Pas reçu »'**
+  String get parcelDeclarationCorrectTitle;
+
+  /// Fiche du colis (voyageur) : texte de la carte de correction
+  ///
+  /// In fr, this message translates to:
+  /// **'Un litige est ouvert. Si vous avez finalement le colis, corrigez votre réponse.'**
+  String get parcelDeclarationCorrectBody;
+
+  /// Fiche du colis (voyageur) : corrige « Pas reçu » en « Reçu »
+  ///
+  /// In fr, this message translates to:
+  /// **'Je l\'ai reçu'**
+  String get parcelDeclarationCorrectButton;
+
+  /// Message après la correction « Je l'ai reçu »
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse corrigée : la remise est confirmée.'**
+  String get parcelDeclarationCorrected;
+
+  /// Message après le retrait d'une déclaration de remise depuis la fiche du colis
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclaration retirée.'**
+  String get parcelDeclarationWithdrawn;
 }
 
 class _AppLocalizationsDelegate

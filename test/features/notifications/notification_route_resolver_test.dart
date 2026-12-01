@@ -1090,4 +1090,33 @@ void main() {
       '/profile/tax-info',
     );
   });
+
+  // Confirmation de remise ou de livraison à donner (yadony-back #809) : la
+  // fiche du colis, comme le lien du back (`NotificationDeeplink`). La
+  // fenêtre des confirmations s'ouvre d'elle-même par-dessus.
+  group('resolveNotificationRoute — HANDOVER_CONFIRMATION_PENDING', () {
+    const bid = '3fa85f64-5717-4562-b3fc-2c963f66afa6';
+
+    test('resolveur_type_confirmation_ouvre_le_colis', () {
+      expect(
+        resolveNotificationRoute('HANDOVER_CONFIRMATION_PENDING', {
+          'bidId': bid,
+        }),
+        '/bids/$bid',
+      );
+    });
+
+    test('resolveur_type_confirmation_sans_uuid_rend_null', () {
+      expect(
+        resolveNotificationRoute('HANDOVER_CONFIRMATION_PENDING', {
+          'bidId': '../admin',
+        }),
+        isNull,
+      );
+      expect(
+        resolveNotificationRoute('HANDOVER_CONFIRMATION_PENDING', {}),
+        isNull,
+      );
+    });
+  });
 }

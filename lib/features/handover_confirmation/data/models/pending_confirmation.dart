@@ -1,0 +1,233 @@
+import 'package:dony/core/utils/server_date_time.dart';
+import 'package:equatable/equatable.dart';
+
+/// Ce qui attend l'utilisateur, tel que le back le liste
+/// (`GET /me/pending-confirmations`, yadony-back #809). Un `kind` ouvre un seul
+/// écran de la fenêtre des confirmations.
+enum PendingConfirmationKind {
+  /// Écran 1 : l'expéditeur dit s'il a remis son colis.
+  askSenderHandover('ASK_SENDER_HANDOVER'),
+
+  /// Écrans 2, 2a, 3 et 3b : le voyageur confirme ou dément une remise.
+  confirmHandover('CONFIRM_HANDOVER'),
+
+  /// Écran 5 : l'expéditeur apprend que le voyageur dit « pas reçu ».
+  handoverDeniedNotice('HANDOVER_DENIED_NOTICE'),
+
+  /// Écran 6 : le voyageur dit s'il a livré.
+  askTravelerDelivery('ASK_TRAVELER_DELIVERY'),
+
+  /// Écran 7 : l'expéditeur confirme ou dément la livraison.
+  confirmDelivery('CONFIRM_DELIVERY'),
+
+  /// Écran 8 : le voyageur conteste ou retire sa livraison démentie.
+  deliveryDenied('DELIVERY_DENIED');
+
+  const PendingConfirmationKind(this.wire);
+
+  /// Valeur du fil.
+  final String wire;
+
+  static PendingConfirmationKind? fromWire(String? value) {
+    for (final kind in values) {
+      if (kind.wire == value) return kind;
+    }
+    return null;
+  }
+
+  /// Question (« Avez-vous remis ? », « Avez-vous livré ? ») : seule une
+  /// question peut être reportée par « Pas encore ».
+  bool get isQuestion =>
+      this == askSenderHandover || this == askTravelerDelivery;
+
+  /// Nom pour l'analytics (`ask_sender_handover`…).
+  String get analytics => wire.toLowerCase();
+}
+
+/// Une ligne de la liste « à confirmer ». Dates en UTC. Tout champ peut
+/// manquer face à un back ancien : un champ d'écran absent masque sa ligne.
+class PendingConfirmation extends Equatable {
+  const PendingConfirmation({
+    required this.declarationId,
+    required this.kind,
+    required this.bidId,
+    this.announcementId = '',
+    this.tripLabel = '',
+    this.counterpartName = '',
+    String counterpartInitials = '',
+    this.parcelSummary = '',
+    this.trackingNumber,
+    this.declaredAt,
+    this.autoConfirmAt,
+    this.declarationPhotoUrl,
+    this.snoozedUntil,
+    this.handoverDeadline,
+    this.weightKg,
+    this.contentCategory,
+    this.counterpartAvatarUrl,
+    this.arrivalCity,
+    this.arrivalDate,
+    this.recipientName,
+    this.deliveryPlace,
+  }) : _counterpartInitials = counterpartInitials;
+
+  final String declarationId;
+  final PendingConfirmationKind kind;
+  final String bidId;
+  final String announcementId;
+  final String tripLabel;
+  final String counterpartName;
+  final String _counterpartInitials;
+  final String parcelSummary;
+  final String? trackingNumber;
+  final DateTime? declaredAt;
+  final DateTime? autoConfirmAt;
+
+  /// URL présignée de courte durée (15 min) : peut ne plus répondre.
+  final String? declarationPhotoUrl;
+
+  /// Question reportée par « Pas encore » : la fenêtre ne la rouvre pas avant
+  /// cette heure. La ligne reste listée.
+  final DateTime? snoozedUntil;
+
+  /// `ASK_SENDER_HANDOVER` : date limite de dépôt.
+  final DateTime? handoverDeadline;
+
+  /// `CONFIRM_HANDOVER` : poids du colis.
+  final double? weightKg;
+
+  /// `CONFIRM_HANDOVER` : contenu déclaré.
+  final String? contentCategory;
+
+  /// `CONFIRM_HANDOVER` : photo de profil de l'expéditeur.
+  final String? counterpartAvatarUrl;
+
+  /// `ASK_TRAVELER_DELIVERY` : ville d'arrivée du trajet.
+  final String? arrivalCity;
+
+  /// `ASK_TRAVELER_DELIVERY` : jour d'arrivée, jour calendaire sans heure ni
+  /// fuseau (`DateTime` local à minuit).
+  final DateTime? arrivalDate;
+
+  /// Livraison : destinataire en « Prénom N. ».
+  final String? recipientName;
+
+  /// `ASK_TRAVELER_DELIVERY`, `CONFIRM_DELIVERY` : point de livraison.
+  final String? deliveryPlace;
+
+  /// Initiales de la contrepartie : celles du back, sinon calculées.
+  String get counterpartInitials => _counterpartInitials.isNotEmpty
+      ? _counterpartInitials
+      : initialsOf(counterpartName);
+
+  /// Initiales du destinataire (« Awa S. » → « AS »), `''` sans destinataire.
+  String get recipientInitials => initialsOf(recipientName);
+
+  /// `null` quand le `kind` est inconnu (back plus récent que l'app) ou qu'un
+  /// identifiant manque : la ligne est alors ignorée.
+  static PendingConfirmation? fromJson(Map<String, dynamic> json) {
+    final kind = PendingConfirmationKind.fromWire(json['kind'] as String?);
+    final declarationId = _text(json['declarationId']);
+    final bidId = _text(json['bidId']);
+    if (kind == null || declarationId == null || bidId == null) return null;
+    return PendingConfirmation(
+      declarationId: declarationId,
+      kind: kind,
+      bidId: bidId,
+      announcementId: _text(json['announcementId']) ?? '',
+      tripLabel: _text(json['tripLabel']) ?? '',
+      counterpartName: _text(json['counterpartName']) ?? '',
+      counterpartInitials: _text(json['counterpartInitials']) ?? '',
+      parcelSummary: _text(json['parcelSummary']) ?? '',
+      trackingNumber: _text(json['trackingNumber']),
+      declaredAt: _instant(json['declaredAt']),
+      autoConfirmAt: _instant(json['autoConfirmAt']),
+      declarationPhotoUrl: _text(json['declarationPhotoUrl']),
+      snoozedUntil: _instant(json['snoozedUntil']),
+      handoverDeadline: _instant(json['handoverDeadline']),
+      weightKg: _number(json['weightKg']),
+      contentCategory: _text(json['contentCategory']),
+      counterpartAvatarUrl: _text(json['counterpartAvatarUrl']),
+      arrivalCity: _text(json['arrivalCity']),
+      arrivalDate: _day(json['arrivalDate']),
+      recipientName: _text(json['recipientName']),
+      deliveryPlace: _text(json['deliveryPlace']),
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    declarationId,
+    kind,
+    bidId,
+    announcementId,
+    tripLabel,
+    counterpartName,
+    _counterpartInitials,
+    parcelSummary,
+    trackingNumber,
+    declaredAt,
+    autoConfirmAt,
+    declarationPhotoUrl,
+    snoozedUntil,
+    handoverDeadline,
+    weightKg,
+    contentCategory,
+    counterpartAvatarUrl,
+    arrivalCity,
+    arrivalDate,
+    recipientName,
+    deliveryPlace,
+  ];
+}
+
+/// Initiales d'un nom (« Moussa D. » → « MD », « Awa » → « A »), `''` sans
+/// nom.
+String initialsOf(String? name) {
+  final parts = (name ?? '')
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((p) => p.isNotEmpty)
+      .toList();
+  return parts
+      .take(2)
+      .map((p) => String.fromCharCode(p.runes.first))
+      .join()
+      .toUpperCase();
+}
+
+String? _text(Object? value) {
+  if (value is! String) return null;
+  final trimmed = value.trim();
+  return trimmed.isEmpty ? null : trimmed;
+}
+
+DateTime? _instant(Object? value) {
+  final text = _text(value);
+  if (text == null) return null;
+  try {
+    return parseServerDateTime(text).toUtc();
+  } on FormatException {
+    return null;
+  }
+}
+
+/// `YYYY-MM-DD` lu comme un jour du calendrier, à minuit local : aucun fuseau
+/// ne peut le décaler d'un jour.
+DateTime? _day(Object? value) {
+  final text = _text(value);
+  if (text == null) return null;
+  final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})').firstMatch(text);
+  if (match == null) return null;
+  return DateTime(
+    int.parse(match.group(1)!),
+    int.parse(match.group(2)!),
+    int.parse(match.group(3)!),
+  );
+}
+
+double? _number(Object? value) {
+  if (value is num) return value.toDouble();
+  if (value is String) return double.tryParse(value.trim());
+  return null;
+}
