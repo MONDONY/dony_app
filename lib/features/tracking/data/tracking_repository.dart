@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/network/api_client.dart';
 import 'package:dony/core/utils/server_date_time.dart';
 import 'package:dony/features/company_stores/data/repositories/company_stores_repository.dart';
@@ -100,14 +99,13 @@ class TrackingRepository {
   ///
   /// Fonction des magasins absente (404 `store-not-found` drapeau éteint, ou
   /// 404 sans code d'un back plus ancien) : repli sur `mark-arrived`, le
-  /// geste du voyageur d'avant les magasins. Ce repli renvoie les
-  /// instructions de retrait déjà posées sur le trajet, relues avant : le
-  /// back remplace les instructions par celles du corps, un `null` les
-  /// effacerait. Sans instructions connues (absentes, vides ou trajet
-  /// illisible), aucun `mark-arrived` ne part et le geste est refusé
-  /// ([NotFoundException] `store-not-found`, refus définitif de la file).
-  /// Le résultat d'un repli vaut zéro colis, sans arrivée au magasin. Tout
-  /// autre refus remonte.
+  /// geste du voyageur d'avant les magasins. Le trajet est relu avant : le
+  /// back remplace les instructions par celles du corps, un `null` effacerait
+  /// celles déjà posées. Instructions présentes : renvoyées telles quelles ;
+  /// absentes ou vides : corps `{}` (rien à effacer, l'arrivée reste
+  /// possible) ; lecture du trajet en échec : l'erreur remonte, aucun
+  /// `mark-arrived` (la file réessaie). Le résultat d'un repli vaut zéro
+  /// colis, sans arrivée au magasin. Tout autre refus remonte.
   Future<BatchResult> arrived(
     String announcementId, {
     DateTime? offlineTimestamp,
@@ -123,12 +121,9 @@ class TrackingRepository {
       return BatchResult.fromArrivedJson(response.data);
     } on StoresUnavailableException {
       final instructions = await _arrivalInstructionsOf(announcementId);
-      if (instructions == null) {
-        throw const NotFoundException(apiCode: 'store-not-found');
-      }
       await _apiClient.dio.post<Object?>(
         '/announcements/$announcementId/mark-arrived',
-        data: {'arrivalInstructions': instructions},
+        data: {'arrivalInstructions': ?instructions},
       );
       return const BatchResult(done: 0, alreadyDone: 0);
     }

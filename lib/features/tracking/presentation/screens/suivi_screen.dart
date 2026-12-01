@@ -908,6 +908,18 @@ class _SuiviBodyState extends State<_SuiviBody> {
               torch: _torch,
             ),
           ),
+          // Magasinier : « Pas de réseau » sous l'en-tête, hors de la zone de
+          // la caméra (maquette 14) : visible feuille repliée, et le calcul
+          // de la zone du cadre se fait sur la place qui reste.
+          if (store)
+            const StoreOfflineBanner(
+              margin: EdgeInsets.fromLTRB(
+                DonySpacing.lg,
+                DonySpacing.sm,
+                DonySpacing.lg,
+                0,
+              ),
+            ),
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -951,9 +963,6 @@ class _SuiviBodyState extends State<_SuiviBody> {
                       right: DonySpacing.lg,
                       child: Column(
                         children: [
-                          // Magasinier : « Pas de réseau » visible feuille
-                          // repliée, au-dessus du cadre (maquette 14).
-                          if (store) const StoreOfflineBanner(),
                           ValueListenableBuilder<String?>(
                             valueListenable: _recognized,
                             builder: (context, recognized, _) => QrScanFrame(

@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/features/tracking/data/models/scan_method.dart';
 import 'package:dony/features/tracking/data/tracking_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -272,21 +271,19 @@ void main() {
       ('vides', {'arrivalInstructions': '  '}),
       ('absentes', <String, Object?>{}),
     ]) {
-      test('arrived : repli avec instructions $tag → aucun mark-arrived, '
-          'refus définitif (rien n\'est effacé)', () async {
+      test('arrived : repli avec instructions $tag → mark-arrived avec un '
+          'corps {} (rien à effacer, l\'arrivée reste possible)', () async {
         api.on('POST', '/tracking/announcements/trip-1/arrived', {
           'code': 'store-not-found',
         }, status: 404);
         api.on('GET', '/announcements/trip-1', body);
+        api.on('POST', '/announcements/trip-1/mark-arrived', {'id': 'trip-1'});
 
-        await expectLater(
-          repo.arrived('trip-1'),
-          throwsA(isA<NotFoundException>()),
-        );
-        expect(
-          api.requests.where((r) => r.path.endsWith('/mark-arrived')),
-          isEmpty,
-        );
+        final result = await repo.arrived('trip-1');
+
+        expect(api.last.path, '/announcements/trip-1/mark-arrived');
+        expect(api.last.data, <String, dynamic>{});
+        expect(result.done, 0);
       });
     }
 

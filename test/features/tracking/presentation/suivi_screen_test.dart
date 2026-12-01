@@ -16,6 +16,8 @@ import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:dony/features/company_stores/data/models/team_member_model.dart';
 import 'package:dony/features/company_stores/data/stores_unavailable_exception.dart';
+import 'package:dony/features/connectivity/bloc/connectivity_cubit.dart';
+import 'package:dony/features/connectivity/bloc/connectivity_state.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
@@ -86,6 +88,9 @@ class _MockOfflineSync extends Mock implements OfflineSyncService {}
 class _MockLocator extends Mock implements ScanLocator {}
 
 class _MockStoreWorkRepo extends Mock implements StoreWorkRepository {}
+
+class _MockConnectivity extends MockCubit<ConnectivityState>
+    implements ConnectivityCubit {}
 
 const _here = ScanPosition(lat: 14.7, lon: -17.4, label: 'Dakar');
 
@@ -390,6 +395,7 @@ void main() {
     List<AuthState> authLater = const [],
     bool qrTutorial = false,
     ThemeMode themeMode = ThemeMode.light,
+    ConnectivityCubit? connectivity,
   }) async {
     final auth = _MockAuthBloc();
     whenListen(
@@ -458,6 +464,8 @@ void main() {
       MultiBlocProvider(
         providers: [
           BlocProvider<AuthBloc>.value(value: auth),
+          if (connectivity != null)
+            BlocProvider<ConnectivityCubit>.value(value: connectivity),
           BlocProvider<HelpCenterBloc>(
             create: (_) => HelpCenterBloc(
               HelpCenterRepository(
@@ -2726,6 +2734,51 @@ void main() {
         expect(find.text('Paris 18e'), findsOneWidget);
         expect(find.text('Cocody'), findsOneWidget);
         expect(find.byType(SnackBar), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('hors ligne, petit écran 360x640 : « Pas de réseau » '
+          'au-dessus de la caméra, pas dans la feuille, rien ne déborde', (
+        tester,
+      ) async {
+        tester.view.devicePixelRatio = 3.0;
+        tester.view.physicalSize = const Size(360 * 3, 640 * 3);
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final connectivity = _MockConnectivity();
+        whenListen(
+          connectivity,
+          const Stream<ConnectivityState>.empty(),
+          initialState: const ConnectivityState(
+            status: ConnectivityStatus.offline,
+          ),
+        );
+        await pump(
+          tester,
+          roles: ['SENDER'],
+          location: '/tracking/store/s1',
+          connectivity: connectivity,
+        );
+        await settle(tester);
+
+        final banner = find.byKey(const Key('store-offline-banner'));
+        expect(banner, findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('store-receive-panel')),
+            matching: banner,
+          ),
+          findsNothing,
+        );
+        // Le bandeau est au-dessus de la feuille repliée, le cadre aussi.
+        final sheetTop = tester
+            .getTopLeft(find.byKey(const Key('suivi-sheet')))
+            .dy;
+        expect(tester.getBottomLeft(banner).dy, lessThanOrEqualTo(sheetTop));
+        expect(
+          tester.getBottomLeft(find.byType(QrScanFrame)).dy,
+          lessThanOrEqualTo(sheetTop),
+        );
         expect(tester.takeException(), isNull);
       });
 

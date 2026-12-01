@@ -11,7 +11,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// au retour du réseau ; remettre un colis au voyageur demande de lire ses
 /// étapes, donc du réseau. Rien en ligne, ni sans [ConnectivityCubit].
 class StoreOfflineBanner extends StatelessWidget {
-  const StoreOfflineBanner({super.key});
+  const StoreOfflineBanner({
+    super.key,
+    this.margin = const EdgeInsets.only(bottom: DonySpacing.base),
+  });
+
+  /// Marge autour du bandeau, seulement quand il s'affiche.
+  final EdgeInsetsGeometry margin;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +35,7 @@ class StoreOfflineBanner extends StatelessWidget {
         final tt = Theme.of(context).textTheme;
         return Container(
           key: const Key('store-offline-banner'),
-          margin: const EdgeInsets.only(bottom: DonySpacing.base),
+          margin: margin,
           padding: const EdgeInsets.all(DonySpacing.md),
           decoration: BoxDecoration(
             color: cs.warningLight,
