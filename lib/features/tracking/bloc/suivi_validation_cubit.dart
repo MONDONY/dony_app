@@ -74,6 +74,12 @@ final class SuiviValidationQueued extends SuiviValidationOutcome {
   const SuiviValidationQueued(super.step, super.parcelLabel);
 }
 
+/// Lot déjà en file pour ce trajet et ce geste : rien n'est programmé et
+/// rien n'est annulable, la première entrée part seule.
+final class SuiviValidationAlreadyQueued extends SuiviValidationOutcome {
+  const SuiviValidationAlreadyQueued(super.step, super.parcelLabel);
+}
+
 final class SuiviValidationFailed extends SuiviValidationOutcome {
   const SuiviValidationFailed(super.step, super.parcelLabel, this.error);
   final AppException error;
@@ -252,6 +258,18 @@ class SuiviValidationCubit extends Cubit<SuiviValidationState> {
         ) ||
         _sendingBatches.contains('$announcementId|${kind.wire}') ||
         _guard.isBatchSending(announcementId, kind)) {
+      return null;
+    }
+    // Déjà en file (geste fait hors ligne, ou programmé puis app relancée) :
+    // ni seconde entrée, ni « Annuler » qui effacerait la première.
+    if (_queue.hasQueuedBatch(announcementId, kind)) {
+      emit(
+        SuiviValidationState(
+          pending: state.pending,
+          outcome: SuiviValidationAlreadyQueued(kind.wire, label),
+          outcomeId: state.outcomeId + 1,
+        ),
+      );
       return null;
     }
     final id = ++_lastId;

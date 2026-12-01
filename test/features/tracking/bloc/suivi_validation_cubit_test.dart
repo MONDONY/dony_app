@@ -299,6 +299,7 @@ void main() {
             notBefore: any(named: 'notBefore'),
           ),
         ).thenAnswer((_) async => 9);
+        when(() => queue.hasQueuedBatch(any(), any())).thenReturn(false);
         when(
           () => queue.sendScheduledBatch(
             any(),
@@ -358,6 +359,47 @@ void main() {
               properties: {'step': 'handover_batch', 'method': 'batch'},
             ),
           ).called(1);
+          unawaited(c.close());
+          async.flushMicrotasks();
+        });
+      });
+
+      // Relecture T6, round 1 : un « Annuler » ne doit jamais effacer ni
+      // laisser filer une remise déjà en file.
+      test('lot déjà en file : second geste non annulable, première entrée '
+          'intacte', () {
+        fakeAsync((async) {
+          when(
+            () => queue.hasQueuedBatch('trip-1', QueueEntryKind.handoverBatch),
+          ).thenReturn(true);
+          final c = build();
+
+          final id = c.scheduleBatch(
+            announcementId: 'trip-1',
+            kind: QueueEntryKind.handoverBatch,
+            label: '3 colis',
+          );
+
+          expect(id, isNull);
+          expect(c.state.pending, isEmpty);
+          final outcome = c.state.outcome! as SuiviValidationAlreadyQueued;
+          expect(outcome.step, 'handover_batch');
+          expect(c.state.outcomeId, 1);
+          async.elapse(const Duration(seconds: 20));
+          verifyNever(
+            () => queue.queueBatch(
+              announcementId: any(named: 'announcementId'),
+              kind: any(named: 'kind'),
+              notBefore: any(named: 'notBefore'),
+            ),
+          );
+          verifyNever(() => queue.discard(any()));
+          verifyNever(
+            () => queue.sendScheduledBatch(
+              any(),
+              canShowRefusal: any(named: 'canShowRefusal'),
+            ),
+          );
           unawaited(c.close());
           async.flushMicrotasks();
         });

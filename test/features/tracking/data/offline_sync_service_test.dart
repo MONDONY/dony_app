@@ -2562,6 +2562,185 @@ void main() {
       },
     );
 
+    // Relecture T6, round 1.
+    test('syncAll pendant la fenêtre : rien ne part', () async {
+      var now = DateTime.utc(2026, 12, 1, 7);
+      final timed = OfflineSyncService(_hiveService, mockRepo, null, () => now);
+      addTearDown(timed.dispose);
+      stubHandover(() async => const BatchResult(done: 1, alreadyDone: 0));
+      await timed.queueBatch(
+        announcementId: 'trip-w',
+        kind: QueueEntryKind.handoverBatch,
+        notBefore: now.add(const Duration(seconds: 12)),
+      );
+
+      await timed.syncAll();
+      now = now.add(const Duration(seconds: 11));
+      await timed.syncAll();
+
+      expect(_hiveService.offlineQueue.length, 1);
+      verifyNever(
+        () => mockRepo.handOverToCarrier(
+          any(),
+          offlineTimestamp: any(named: 'offlineTimestamp'),
+        ),
+      );
+
+      now = now.add(const Duration(seconds: 2));
+      await timed.syncAll();
+      expect(_hiveService.offlineQueue.isEmpty, isTrue);
+      verify(
+        () => mockRepo.handOverToCarrier(
+          'trip-w',
+          offlineTimestamp: any(named: 'offlineTimestamp'),
+        ),
+      ).called(1);
+    });
+
+    test(
+      'hasQueuedBatch : vrai pour le même trajet et le même geste',
+      () async {
+        expect(
+          service.hasQueuedBatch('trip-h', QueueEntryKind.handoverBatch),
+          isFalse,
+        );
+        await service.queueBatch(
+          announcementId: 'trip-h',
+          kind: QueueEntryKind.handoverBatch,
+        );
+        expect(
+          service.hasQueuedBatch('trip-h', QueueEntryKind.handoverBatch),
+          isTrue,
+        );
+        expect(
+          service.hasQueuedBatch('trip-h', QueueEntryKind.arrivedBatch),
+          isFalse,
+        );
+        expect(
+          service.hasQueuedBatch('trip-x', QueueEntryKind.handoverBatch),
+          isFalse,
+        );
+      },
+    );
+
+    test('lot refusé pour l\'instant au rejeu : gardé, renvoyé 5 min plus '
+        'tard, sans trace ni rapport', () async {
+      final at = DateTime.utc(2026, 12, 1, 7);
+      final reporter = _MockReporter();
+      final timed = OfflineSyncService(
+        _hiveService,
+        mockRepo,
+        reporter,
+        () => at,
+      );
+      addTearDown(timed.dispose);
+      stubHandover(
+        () async => throw refused(
+          const ConflictException('x', code: 'handover-supplement-pending'),
+        ),
+      );
+      final key = await timed.queueBatch(
+        announcementId: 'trip-r',
+        kind: QueueEntryKind.handoverBatch,
+      );
+
+      await timed.syncAll();
+
+      final entry = Map<String, dynamic>.from(
+        _hiveService.offlineQueue.get(key)!,
+      );
+      expect(entry['notBefore'], '2026-12-01T07:05:00.000Z');
+      expect(entry[OfflineSyncService.retryLaterField], isTrue);
+      expect(timed.blockedEntries, isEmpty);
+      expect(timed.nextRetryDelay, isNull);
+      verifyNever(
+        () => reporter.report(
+          any(),
+          operation: any(named: 'operation'),
+          stackTrace: any(named: 'stackTrace'),
+          context: any(named: 'context'),
+        ),
+      );
+    });
+
+    test(
+      'lot refusé pour l\'instant, onglet affiché : retiré, motif remonté',
+      () async {
+        stubHandover(
+          () async => throw refused(
+            const ConflictException('x', code: 'handover-amendment-pending'),
+          ),
+        );
+        final key = await service.queueBatch(
+          announcementId: 'trip-r2',
+          kind: QueueEntryKind.handoverBatch,
+          notBefore: DateTime.now().add(const Duration(seconds: 12)),
+        );
+
+        await expectLater(service.sendScheduledBatch(key), throwsA(anything));
+
+        expect(_hiveService.offlineQueue.isEmpty, isTrue);
+        expect(service.blockedEntries, isEmpty);
+      },
+    );
+
+    test('lot refusé pour l\'instant, onglet quitté : gardé en file', () async {
+      stubArrived(
+        () async => throw refused(
+          const ConflictException('x', code: 'handover-supplement-pending'),
+        ),
+      );
+      final key = await service.queueBatch(
+        announcementId: 'trip-r3',
+        kind: QueueEntryKind.arrivedBatch,
+        notBefore: DateTime.now().add(const Duration(seconds: 12)),
+      );
+
+      final result = await service.sendScheduledBatch(
+        key,
+        canShowRefusal: false,
+      );
+
+      expect(result, isNull);
+      expect(_hiveService.offlineQueue.length, 1);
+    });
+
+    test(
+      'lot refusé pour de bon (422, autre 409) : retiré et signalé',
+      () async {
+        stubArrived(
+          () async => throw refused(
+            const ValidationException('x', code: 'trip-not-departed'),
+          ),
+        );
+        stubHandover(
+          () async => throw refused(
+            const ConflictException('x', code: 'trip-cancelled'),
+          ),
+        );
+        await service.queueBatch(
+          announcementId: 'trip-v',
+          kind: QueueEntryKind.arrivedBatch,
+        );
+        await service.queueBatch(
+          announcementId: 'trip-c',
+          kind: QueueEntryKind.handoverBatch,
+        );
+
+        await service.syncAll();
+
+        expect(_hiveService.offlineQueue.isEmpty, isTrue);
+        expect(service.blockedEntries.map((b) => b.code), [
+          'trip-not-departed',
+          'trip-cancelled',
+        ]);
+        expect(
+          service.blockedEntries.map((b) => b.reason),
+          everyElement(BlockedReason.gone),
+        );
+      },
+    );
+
     test(
       'kind inconnu (version future) : entrée laissée, rien envoyé',
       () async {

@@ -732,10 +732,12 @@ class _RecentScans extends StatelessWidget {
 }
 
 /// Scans enregistrés hors ligne pour ces colis, pas encore envoyés.
-/// Masqué quand la file est vide pour eux ; se met à jour avec la file. Les
-/// remises qui attendent la décision de l'équipe sur une déclaration
-/// d'absence sont comptées à part : le retour du réseau ne les fera pas
-/// partir.
+/// Masqué quand la file est vide pour eux et qu'aucun geste n'a été refusé ;
+/// se met à jour avec la file. Les remises qui attendent la décision de
+/// l'équipe sur une déclaration d'absence sont comptées à part : le retour
+/// du réseau ne les fera pas partir. Les gestes refusés pour de bon au rejeu
+/// (retirés de la file, lots compris) restent signalés jusqu'à « Compris »
+/// dans l'écran de la file : sans cette ligne, rien n'y menait plus.
 class SuiviPendingScansBanner extends StatelessWidget {
   const SuiviPendingScansBanner({super.key, required this.bidIds});
 
@@ -745,11 +747,17 @@ class SuiviPendingScansBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final sync = getIt<OfflineSyncService>();
     return ListenableBuilder(
-      listenable: sync.queueChanges,
+      listenable: Listenable.merge([
+        sync.queueChanges,
+        sync.blockedEntryChanges,
+      ]),
       builder: (context, _) {
         final count = sync.pendingCountFor(bidIds);
-        if (count == 0) return const SizedBox.shrink();
-        final awaitingDecision = sync.awaitingDecisionCountFor(bidIds);
+        final blocked = sync.blockedEntries.length;
+        if (count == 0 && blocked == 0) return const SizedBox.shrink();
+        final awaitingDecision = count == 0
+            ? 0
+            : sync.awaitingDecisionCountFor(bidIds);
         final waitingNetwork = count - awaitingDecision;
         final l = context.l10n;
         final cs = Theme.of(context).colorScheme;
@@ -771,7 +779,11 @@ class SuiviPendingScansBanner extends StatelessWidget {
                 padding: const EdgeInsets.all(DonySpacing.md),
                 child: Row(
                   children: [
-                    DonyIcon('wifi-off', size: 18, color: cs.onSurface),
+                    DonyIcon(
+                      count == 0 ? 'circle-alert' : 'wifi-off',
+                      size: 18,
+                      color: cs.onSurface,
+                    ),
                     const SizedBox(width: DonySpacing.md),
                     Expanded(
                       child: Column(
@@ -790,6 +802,8 @@ class SuiviPendingScansBanner extends StatelessWidget {
                               ),
                               style: style,
                             ),
+                          if (blocked > 0)
+                            Text(l.suiviBlockedScans(blocked), style: style),
                         ],
                       ),
                     ),

@@ -10929,7 +10929,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get scanOfflineBatchArrivedLabel => 'Arrivée';
 
   @override
-  String get scanOfflineDescArrivedBatch => 'Colis arrivés au magasin';
+  String get scanOfflineDescArrivedBatch => 'Colis arrivés';
 
   @override
   String scanOfflineTripCode(String code) {
@@ -10943,7 +10943,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get scanOfflineBlockedWrongStore => 'Ce colis n\'est plus pour vous';
 
   @override
-  String get scanOfflineBlockedKyc => 'Vérifiez votre identité pour continuer';
+  String get scanOfflineBlockedKyc =>
+      'Vérifiez votre identité dans Moi, puis réessayez.';
 
   @override
   String get scanOfflineBlockedGone => 'Cette étape n\'est plus possible';
@@ -15670,6 +15671,21 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String suiviBlockedScans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count envois refusés · Voir',
+      one: '1 envoi refusé · Voir',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get suiviBatchAlreadyQueued =>
+      'Déjà en attente d\'envoi. Rien à refaire.';
 
   @override
   String get suiviOtherTripTitle => 'Ce colis n\'est pas sur ce trajet';

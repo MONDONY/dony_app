@@ -17920,7 +17920,7 @@ abstract class AppLocalizations {
   /// Description d'un lot « Je suis arrivé » en file hors-ligne (offline_scan_queue_screen.dart).
   ///
   /// In fr, this message translates to:
-  /// **'Colis arrivés au magasin'**
+  /// **'Colis arrivés'**
   String get scanOfflineDescArrivedBatch;
 
   /// Code court d'un trajet pour un lot de la file hors-ligne (offline_scan_queue_screen.dart).
@@ -17944,7 +17944,7 @@ abstract class AppLocalizations {
   /// Geste refusé au rejeu : 403 storekeeper-kyc-required (offline_scan_queue_screen.dart).
   ///
   /// In fr, this message translates to:
-  /// **'Vérifiez votre identité pour continuer'**
+  /// **'Vérifiez votre identité dans Moi, puis réessayez.'**
   String get scanOfflineBlockedKyc;
 
   /// Geste refusé au rejeu : 404 ou lien retiré (offline_scan_queue_screen.dart).
@@ -25764,6 +25764,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, =1{1 remise attend la décision de l\'équipe Yadony.} other{{count} remises attendent la décision de l\'équipe Yadony.}}'**
   String suiviPendingScansAwaitingDecision(int count);
+
+  /// Bannière de la feuille Valider (SuiviPendingScansBanner) : gestes de la file hors ligne refusés pour de bon au rejeu, à voir dans l'écran de la file.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 envoi refusé · Voir} other{{count} envois refusés · Voir}}'**
+  String suiviBlockedScans(int count);
+
+  /// Message court (suivi_screen.dart) : lot « Remettre les colis » ou « Je suis arrivé » déjà en file pour ce trajet, rien de programmé ni d'annulable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà en attente d\'envoi. Rien à refaire.'**
+  String get suiviBatchAlreadyQueued;
 
   /// Titre de la feuille d'un colis lu sur un autre trajet (suivi_parcel_sheets.dart).
   ///

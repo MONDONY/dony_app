@@ -6258,7 +6258,7 @@
   "@scanOfflineBatchArrivedLabel": {
     "description": "Pastille d'un lot « Je suis arrivé » en file hors-ligne (offline_scan_queue_screen.dart)."
   },
-  "scanOfflineDescArrivedBatch": "Parcels arrived at the store",
+  "scanOfflineDescArrivedBatch": "Parcels arrived",
   "@scanOfflineDescArrivedBatch": {
     "description": "Description d'un lot « Je suis arrivé » en file hors-ligne (offline_scan_queue_screen.dart)."
   },
@@ -6279,7 +6279,7 @@
   "@scanOfflineBlockedWrongStore": {
     "description": "Geste refusé au rejeu : 403 wrong-store, le colis n'est plus pour ce magasin (offline_scan_queue_screen.dart)."
   },
-  "scanOfflineBlockedKyc": "Verify your identity to continue",
+  "scanOfflineBlockedKyc": "Verify your identity in Profile, then try again.",
   "@scanOfflineBlockedKyc": {
     "description": "Geste refusé au rejeu : 403 storekeeper-kyc-required (offline_scan_queue_screen.dart)."
   },
@@ -8333,7 +8333,20 @@
         "type": "int"
       }
     }
+  },  "suiviBlockedScans": "{count, plural, =1{1 step not sent · View} other{{count} steps not sent · View}}",
+  "@suiviBlockedScans": {
+    "description": "Bannière de la feuille Valider (SuiviPendingScansBanner) : gestes de la file hors ligne refusés pour de bon au rejeu, à voir dans l'écran de la file.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
+  "suiviBatchAlreadyQueued": "Already waiting to be sent. Nothing to redo.",
+  "@suiviBatchAlreadyQueued": {
+    "description": "Message court (suivi_screen.dart) : lot « Remettre les colis » ou « Je suis arrivé » déjà en file pour ce trajet, rien de programmé ni d'annulable."
+  },
+
   "suiviOtherTripTitle": "This parcel isn't on this trip",
   "@suiviOtherTripTitle": {
     "description": "Titre de la feuille d'un colis lu sur un autre trajet (suivi_parcel_sheets.dart)."

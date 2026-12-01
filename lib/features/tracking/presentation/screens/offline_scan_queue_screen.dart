@@ -4,12 +4,14 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/storage/hive_service.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
+import 'package:dony/features/kyc/presentation/kyc_return_route.dart';
 import 'package:dony/features/tracking/data/blocked_queue_notices.dart';
 import 'package:dony/features/tracking/data/models/offline_queue_entry.dart';
 import 'package:dony/features/tracking/data/offline_sync_service.dart';
 import 'package:dony/features/tracking/presentation/tracking_labels.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 class OfflineScanQueueScreen extends StatelessWidget {
@@ -162,6 +164,10 @@ class OfflineScanQueueScreen extends StatelessWidget {
                                 )
                               : l.scanOfflineParcelCode(_codeOf(entry.bidId)),
                           message: _blockedText(l, entry),
+                          onVerifyIdentity:
+                              entry.reason == BlockedReason.kycRequired
+                              ? () => context.push('$kKycVerifyRoute?back=1')
+                              : null,
                           onDismiss: () => unawaited(notices.dismiss(entry)),
                         ),
                       ),
@@ -359,12 +365,17 @@ class _BlockedCard extends StatelessWidget {
     required this.code,
     required this.message,
     required this.onDismiss,
+    this.onVerifyIdentity,
   });
 
   final int index;
   final String code;
   final String message;
   final VoidCallback onDismiss;
+
+  /// Identité du magasinier à vérifier : bouton principal vers la
+  /// vérification, « Compris » dessous.
+  final VoidCallback? onVerifyIdentity;
 
   @override
   Widget build(BuildContext context) {
@@ -413,6 +424,14 @@ class _BlockedCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: DonySpacing.sm),
+          if (onVerifyIdentity != null) ...[
+            DonyButton(
+              key: Key('offline-queue-blocked-kyc-$index'),
+              label: context.l10n.kycRequiredVerifyAction,
+              onPressed: onVerifyIdentity,
+            ),
+            const SizedBox(height: DonySpacing.sm),
+          ],
           DonyButton(
             key: Key('offline-queue-blocked-dismiss-$index'),
             label: context.l10n.scanOfflineBlockedDismiss,

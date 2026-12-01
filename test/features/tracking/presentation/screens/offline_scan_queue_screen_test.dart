@@ -335,7 +335,8 @@ void main() {
       expect(find.textContaining('Colis remis au voyageur'), findsOneWidget);
       expect(find.textContaining('trajet #EF56'), findsOneWidget);
       expect(find.text('Arrivée'), findsOneWidget);
-      expect(find.textContaining('Colis arrivés au magasin'), findsOneWidget);
+      expect(find.textContaining('Colis arrivés'), findsOneWidget);
+      expect(find.textContaining('Colis arrivés au magasin'), findsNothing);
       expect(find.text('file'), findsNothing);
     });
 
@@ -372,6 +373,56 @@ void main() {
       expect(find.text('Non envoyés'), findsNothing);
     });
 
+    testWidgets('identité à vérifier : texte qui dit quoi faire, bouton vers '
+        'la vérification', (tester) async {
+      await tester.runAsync(
+        () => Hive.box(HiveService.userPrefsBox).put(
+          OfflineSyncService.blockedEntriesKey,
+          [
+            {
+              'kind': 'scan',
+              'code': 'storekeeper-kyc-required',
+              'bidId': 'C123000000',
+              'eventType': 'STORE_ARRIVAL',
+              'at': '2026-12-01T10:00:00Z',
+            },
+          ],
+        ),
+      );
+      final visited = <String>[];
+      await tester.pumpWidget(
+        MaterialApp.router(
+          theme: AppTheme.light(),
+          routerConfig: GoRouter(
+            routes: [
+              GoRoute(
+                path: '/',
+                builder: (_, _) => const OfflineScanQueueScreen(),
+              ),
+              GoRoute(
+                path: '/kyc/verify',
+                builder: (_, state) {
+                  visited.add(state.uri.toString());
+                  return const SizedBox();
+                },
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(
+        find.text('Vérifiez votre identité dans Moi, puis réessayez.'),
+        findsOneWidget,
+      );
+      final verify = find.byKey(const Key('offline-queue-blocked-kyc-0'));
+      await tester.ensureVisible(verify);
+      await tester.tap(verify);
+      await tester.pumpAndSettle();
+      expect(visited, ['/kyc/verify?back=1']);
+    });
+
     testWidgets('anglais à 360 dp : libellés traduits, rien ne déborde', (
       tester,
     ) async {
@@ -405,7 +456,10 @@ void main() {
       expect(find.text('Handover'), findsOneWidget);
       expect(find.textContaining('trip #AB12'), findsWidgets);
       expect(find.text('Not sent'), findsOneWidget);
-      expect(find.text('Verify your identity to continue'), findsOneWidget);
+      expect(
+        find.text('Verify your identity in Profile, then try again.'),
+        findsOneWidget,
+      );
       expect(find.text('This step is no longer possible'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

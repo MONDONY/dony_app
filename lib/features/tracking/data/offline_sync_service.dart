@@ -308,6 +308,23 @@ class OfflineSyncService {
     });
   }
 
+  /// `true` quand ce lot de ce trajet est déjà en file (en attente, dans sa
+  /// fenêtre d'annulation ou en cours d'envoi) : un second geste identique
+  /// n'est ni programmé ni annulable, pour ne jamais effacer ni laisser
+  /// filer la première entrée.
+  bool hasQueuedBatch(String announcementId, QueueEntryKind kind) {
+    final box = _hive.offlineQueue;
+    for (final key in box.keys) {
+      final raw = box.get(key);
+      if (raw == null) continue;
+      final entry = OfflineQueueEntry.fromRaw(raw);
+      if (entry.kind == kind && entry.announcementId == announcementId) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /// Gestes retirés de la file parce que le back les a refusés pour de bon
   /// au rejeu, du plus ancien au plus récent.
   List<BlockedQueueEntry> get blockedEntries => _blocked.list();
@@ -336,7 +353,9 @@ class OfflineSyncService {
         cause is ForbiddenException && storeRefusalCodes.contains(cause.code);
     final storeGesture = kind.isBatch || entry.eventType == storeArrivalStep;
     final refused = cause is ForbiddenException || cause is NotFoundException;
-    if (!storeCode && !(storeGesture && refused)) return;
+    // Un lot refusé pour de bon (403, 404, 409, 422) est toujours signalé :
+    // il porte plusieurs colis, jamais retiré en silence.
+    if (!storeCode && !kind.isBatch && !(storeGesture && refused)) return;
     await _blocked.add(
       BlockedQueueEntry(
         kind: kind,
@@ -591,7 +610,14 @@ class OfflineSyncService {
         canShowRefusal: canShowRefusal,
       );
     } catch (error, stackTrace) {
-      if (isDefinitiveRejection(unwrapDioError(error))) rethrow;
+      final cause = unwrapDioError(error);
+      // Refusé pour l'instant : affichable, déjà retiré et le motif remonte ;
+      // sinon _sendBatch l'a gardé en file avec son échéance.
+      if (isRetryLaterTrackingRejection(cause)) {
+        if (canShowRefusal) rethrow;
+        return null;
+      }
+      if (isDefinitiveRejection(cause)) rethrow;
       _reportUnexpected(error, stackTrace, failedCount: 1);
       _scheduleRetry();
       _inFlight.remove(key);
@@ -822,6 +848,17 @@ class OfflineSyncService {
       return result;
     } catch (error) {
       final cause = unwrapDioError(error);
+      // Refusé pour l'instant (supplément, modification, absence en attente
+      // sur un colis du trajet) : comme un scan, gardé en file et renvoyé
+      // plus tard ([_postpone]), sauf si l'écran affiche le motif.
+      if (isRetryLaterTrackingRejection(cause)) {
+        if (canShowRefusal) {
+          await _delete(key, entry);
+        } else {
+          await _postpone(key, entry, code: cause.code);
+        }
+        rethrow;
+      }
       if (isDefinitiveRejection(cause)) {
         await _delete(key, entry);
         if (deferred || !canShowRefusal) await _recordBlocked(entry, cause);

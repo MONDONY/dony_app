@@ -5486,6 +5486,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'suiviPendingScans': (l) => l.suiviPendingScans(intPlaceholderValue),
   'suiviPendingScansAwaitingDecision': (l) =>
       l.suiviPendingScansAwaitingDecision(intPlaceholderValue),
+  'suiviBlockedScans': (l) => l.suiviBlockedScans(intPlaceholderValue),
+  'suiviBatchAlreadyQueued': (l) => l.suiviBatchAlreadyQueued,
   'suiviOtherTripTitle': (l) => l.suiviOtherTripTitle,
   'suiviOtherTripBody': (l) => l.suiviOtherTripBody(
     placeholderMarker('parcel'),

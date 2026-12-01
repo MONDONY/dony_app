@@ -33,6 +33,7 @@ import 'package:dony/features/tracking/bloc/suivi_validation_cubit.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
 import 'package:dony/features/tracking/bloc/tracking_event.dart';
 import 'package:dony/features/tracking/bloc/tracking_state.dart';
+import 'package:dony/features/tracking/data/models/offline_queue_entry.dart';
 import 'package:dony/features/tracking/data/models/scan_method.dart';
 import 'package:dony/features/tracking/data/models/tracking_event_model.dart';
 import 'package:dony/features/tracking/data/models/tracking_search_model.dart';
@@ -314,6 +315,8 @@ void main() {
     when(() => offlineSync.lostPhotosFor(any())).thenReturn(const []);
     when(() => offlineSync.closedScanChanges).thenReturn(queue);
     when(() => offlineSync.closedScansFor(any())).thenReturn(const []);
+    when(() => offlineSync.blockedEntryChanges).thenReturn(queue);
+    when(() => offlineSync.blockedEntries).thenReturn(const []);
 
     _unregisterAll();
     getIt
@@ -1463,6 +1466,28 @@ void main() {
         ),
         findsOneWidget,
       );
+      await tester.tap(find.byKey(const Key('suivi-pending-scans')));
+      await settle(tester);
+      expect(visited, contains('/tracking/offline-queue'));
+    });
+
+    // Relecture T6, round 1 : la trace d'un envoi refusé reste atteignable
+    // même quand plus rien n'attend dans la file.
+    testWidgets('envoi refusé au rejeu → bannière « Voir » vers la file', (
+      tester,
+    ) async {
+      when(() => offlineSync.blockedEntries).thenReturn(const [
+        BlockedQueueEntry(
+          kind: QueueEntryKind.arrivedBatch,
+          code: 'wrong-store',
+          announcementId: 'trip-1',
+        ),
+      ]);
+      stubDefaultTrips();
+      await pump(tester);
+
+      expect(text('1 envoi refusé · Voir'), findsOneWidget);
+      expect(find.textContaining('retour du réseau'), findsNothing);
       await tester.tap(find.byKey(const Key('suivi-pending-scans')));
       await settle(tester);
       expect(visited, contains('/tracking/offline-queue'));

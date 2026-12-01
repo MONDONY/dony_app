@@ -10853,7 +10853,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanOfflineBatchArrivedLabel => 'Arrival';
 
   @override
-  String get scanOfflineDescArrivedBatch => 'Parcels arrived at the store';
+  String get scanOfflineDescArrivedBatch => 'Parcels arrived';
 
   @override
   String scanOfflineTripCode(String code) {
@@ -10867,7 +10867,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanOfflineBlockedWrongStore => 'This parcel is no longer yours';
 
   @override
-  String get scanOfflineBlockedKyc => 'Verify your identity to continue';
+  String get scanOfflineBlockedKyc =>
+      'Verify your identity in Profile, then try again.';
 
   @override
   String get scanOfflineBlockedGone => 'This step is no longer possible';
@@ -15559,6 +15560,21 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String suiviBlockedScans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count steps not sent · View',
+      one: '1 step not sent · View',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get suiviBatchAlreadyQueued =>
+      'Already waiting to be sent. Nothing to redo.';
 
   @override
   String get suiviOtherTripTitle => 'This parcel isn\'t on this trip';
