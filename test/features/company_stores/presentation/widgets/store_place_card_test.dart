@@ -234,6 +234,15 @@ void main() {
       find.byKey(const Key('store-place-route')),
     );
     expect(route.onPressed, isNull);
+    // Libellé et icône grisés aussi, pas seulement le contour.
+    final disabled = route.style!.foregroundColor!.resolve({
+      WidgetState.disabled,
+    });
+    final scheme = Theme.of(
+      tester.element(find.byKey(const Key('store-place-route'))),
+    ).colorScheme;
+    expect(disabled, scheme.onSurface.withValues(alpha: 0.38));
+    expect(disabled, isNot(scheme.primary));
     await tester.tap(find.byKey(const Key('store-place-route')));
     await tester.pump();
     verifyNever(() => launcher.open(any()));

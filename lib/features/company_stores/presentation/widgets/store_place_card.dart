@@ -222,6 +222,7 @@ Widget _placeButton(
     ),
     style: OutlinedButton.styleFrom(
       foregroundColor: cs.primary,
+      disabledForegroundColor: cs.onSurface.withValues(alpha: 0.38),
       side: BorderSide(color: onPressed == null ? cs.outline : cs.primary),
       minimumSize: const Size(0, 48),
       padding: const EdgeInsets.symmetric(horizontal: DonySpacing.md),

@@ -247,12 +247,12 @@ class _SuiviContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final showTracking = TravelerTrackingCard.shouldShow(bid);
-    // Un magasin et la carte de suivi : les lieux sont dans la tuile Lieux, on
-    // ne les répète pas ici. Sans carte de suivi, ils restent pour ne pas
-    // laisser la feuille vide.
+    // Quand la tuile Lieux existe (elle porte les magasins) et que la carte de
+    // suivi s'affiche, on ne répète pas les lieux ici. Sans tuile Lieux (colis
+    // livré) ou sans carte de suivi, ils restent pour ne rien perdre.
     final showLocations =
         ParcelLocationsCard.shouldShow(bid) &&
-        !(showTracking && ParcelLocationsCard.hasStore(bid));
+        !(showTracking && senderTilesFor(bid).contains(SenderTile.lieux));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

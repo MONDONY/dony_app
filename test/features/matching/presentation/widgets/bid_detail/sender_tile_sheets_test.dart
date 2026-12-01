@@ -657,6 +657,30 @@ void main() {
       },
     );
 
+    testWidgets(
+      'colis livré avec magasin et carte de suivi : les lieux restent dans '
+      'Suivi (la tuile Lieux n\'existe plus)',
+      (tester) async {
+        final bid = _bid(
+          status: 'COMPLETED',
+          travelerTracking: _tracking(),
+          departureStore: store,
+        );
+        expect(senderTilesFor(bid), isNot(contains(SenderTile.lieux)));
+
+        await openTile(
+          tester,
+          bid,
+          SenderTile.suivi,
+          size: const Size(360, 1400),
+        );
+
+        expect(find.byType(TravelerTrackingCard), findsOneWidget);
+        expect(find.byType(ParcelLocationsCard), findsOneWidget);
+        expect(find.byType(StorePlaceCard), findsOneWidget);
+      },
+    );
+
     testWidgets('suivi sans carte de suivi : les lieux restent', (
       tester,
     ) async {
