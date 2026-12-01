@@ -25887,4 +25887,36 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pendingDeliveryDeniedWithdraw => 'Je ne l\'ai pas livré';
+
+  @override
+  String parcelDeclarationWaitingTraveler(String name) {
+    return 'Remise déclarée : $name doit confirmer.';
+  }
+
+  @override
+  String parcelDeclarationWaitingSender(String name, String moment) {
+    return 'Livraison déclarée : $name doit confirmer. Validation automatique le $moment.';
+  }
+
+  @override
+  String parcelDeclarationWaitingSenderNoAuto(String name) {
+    return 'Livraison déclarée : $name doit confirmer.';
+  }
+
+  @override
+  String get parcelDeclarationCorrectTitle => 'Vous avez répondu « Pas reçu »';
+
+  @override
+  String get parcelDeclarationCorrectBody =>
+      'Un litige est ouvert. Si vous avez finalement le colis, corrigez votre réponse.';
+
+  @override
+  String get parcelDeclarationCorrectButton => 'Je l\'ai reçu';
+
+  @override
+  String get parcelDeclarationCorrected =>
+      'Réponse corrigée : la remise est confirmée.';
+
+  @override
+  String get parcelDeclarationWithdrawn => 'Déclaration retirée.';
 }

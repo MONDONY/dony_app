@@ -289,4 +289,48 @@ void main() {
       ).called(1);
     });
   });
+
+  group('réponses depuis la fiche', () {
+    test('correction envoyée et mesurée', () async {
+      when(
+        () => repository.respond(any(), any()),
+      ).thenAnswer((_) async => kDeclarationOk);
+      await cubit.respond(
+        'x1',
+        RespondAction.correctToReceived,
+        surface: 'parcel',
+      );
+      expect(cubit.state.status, ParcelDeclarationStatus.success);
+      expect(cubit.state.lastResponse, RespondAction.correctToReceived);
+      verify(() => pending.add(any())).called(1);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.parcelDeclarationSubmitted,
+          properties: {
+            'action': 'correct_to_received',
+            'surface': 'parcel',
+            'with_photo': false,
+          },
+        ),
+      ).called(1);
+    });
+
+    test('retrait refusé : échec mesuré', () async {
+      when(
+        () => repository.respond(any(), any()),
+      ).thenThrow(const ConflictException('x', code: 'declaration-not-open'));
+      await cubit.respond('x1', RespondAction.withdraw, surface: 'parcel');
+      expect(cubit.state.status, ParcelDeclarationStatus.failure);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.parcelDeclarationFailed,
+          properties: {
+            'action': 'withdraw',
+            'surface': 'parcel',
+            'error_code': 'declaration-not-open',
+          },
+        ),
+      ).called(1);
+    });
+  });
 }

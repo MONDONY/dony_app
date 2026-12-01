@@ -24576,5 +24576,40 @@
   "pendingDeliveryDeniedWithdraw": "Je ne l'ai pas livré",
   "@pendingDeliveryDeniedWithdraw": {
     "description": "Écran 8 : bouton secondaire, le voyageur retire sa déclaration de livraison"
+  },
+  "parcelDeclarationWaitingTraveler": "Remise déclarée : {name} doit confirmer.",
+  "@parcelDeclarationWaitingTraveler": {
+    "description": "Fiche du colis (expéditeur) : remise déclarée, en attente du voyageur. {name} = prénom du voyageur (declaration_card.dart)",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "parcelDeclarationWaitingSender": "Livraison déclarée : {name} doit confirmer. Validation automatique le {moment}.",
+  "@parcelDeclarationWaitingSender": {
+    "description": "Fiche du colis (voyageur) : livraison déclarée, en attente de l'expéditeur. {name} = prénom de l'expéditeur, {moment} = « 30 nov. 16:40 »",
+    "placeholders": {"name": {"type": "String"}, "moment": {"type": "String"}}
+  },
+  "parcelDeclarationWaitingSenderNoAuto": "Livraison déclarée : {name} doit confirmer.",
+  "@parcelDeclarationWaitingSenderNoAuto": {
+    "description": "Fiche du colis (voyageur) : même attente quand la date de validation automatique est inconnue",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "parcelDeclarationCorrectTitle": "Vous avez répondu « Pas reçu »",
+  "@parcelDeclarationCorrectTitle": {
+    "description": "Fiche du colis (voyageur) : titre de la carte de correction après un démenti de remise"
+  },
+  "parcelDeclarationCorrectBody": "Un litige est ouvert. Si vous avez finalement le colis, corrigez votre réponse.",
+  "@parcelDeclarationCorrectBody": {
+    "description": "Fiche du colis (voyageur) : texte de la carte de correction"
+  },
+  "parcelDeclarationCorrectButton": "Je l'ai reçu",
+  "@parcelDeclarationCorrectButton": {
+    "description": "Fiche du colis (voyageur) : corrige « Pas reçu » en « Reçu »"
+  },
+  "parcelDeclarationCorrected": "Réponse corrigée : la remise est confirmée.",
+  "@parcelDeclarationCorrected": {
+    "description": "Message après la correction « Je l'ai reçu »"
+  },
+  "parcelDeclarationWithdrawn": "Déclaration retirée.",
+  "@parcelDeclarationWithdrawn": {
+    "description": "Message après le retrait d'une déclaration de remise depuis la fiche du colis"
   }
 }

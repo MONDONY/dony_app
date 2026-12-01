@@ -1,5 +1,6 @@
 import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/pricing/commission_pricing.dart';
+import 'package:dony/features/handover_confirmation/data/models/bid_declaration.dart';
 import 'package:dony/features/matching/data/models/address_data.dart';
 import 'package:dony/features/matching/data/models/bid_amendment.dart';
 import 'package:dony/features/matching/data/models/bid_money_breakdown.dart';
@@ -362,6 +363,15 @@ class BidModel {
   )
   final TravelerTrackingModel? travelerTracking;
 
+  /// Déclarations de remise et de livraison du colis (yadony-back #809) :
+  /// ouvertes, contestées ou closes depuis moins de 7 jours. Vide sur un back
+  /// antérieur ou interrupteur éteint : la fiche garde ses boutons.
+  @JsonKey(
+    fromJson: BidDeclaration.listFromJson,
+    toJson: _declarationsToJson,
+  )
+  final List<BidDeclaration> declarations;
+
   const BidModel({
     required this.id,
     required this.announcementId,
@@ -453,6 +463,7 @@ class BidModel {
     this.totalWeightKg,
     this.moneyBreakdown,
     this.travelerTracking,
+    this.declarations = const [],
   });
 
   factory BidModel.fromJson(Map<String, dynamic> json) =>
@@ -622,3 +633,7 @@ class BidModel {
 
 Map<String, dynamic>? _travelerTrackingToJson(TravelerTrackingModel? t) =>
     t?.toJson();
+
+List<Map<String, dynamic>> _declarationsToJson(List<BidDeclaration> list) => [
+  for (final d in list) d.toJson(),
+];

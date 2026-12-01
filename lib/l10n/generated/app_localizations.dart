@@ -41171,6 +41171,54 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Je ne l\'ai pas livré'**
   String get pendingDeliveryDeniedWithdraw;
+
+  /// Fiche du colis (expéditeur) : remise déclarée, en attente du voyageur. {name} = prénom du voyageur (declaration_card.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Remise déclarée : {name} doit confirmer.'**
+  String parcelDeclarationWaitingTraveler(String name);
+
+  /// Fiche du colis (voyageur) : livraison déclarée, en attente de l'expéditeur. {name} = prénom de l'expéditeur, {moment} = « 30 nov. 16:40 »
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison déclarée : {name} doit confirmer. Validation automatique le {moment}.'**
+  String parcelDeclarationWaitingSender(String name, String moment);
+
+  /// Fiche du colis (voyageur) : même attente quand la date de validation automatique est inconnue
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison déclarée : {name} doit confirmer.'**
+  String parcelDeclarationWaitingSenderNoAuto(String name);
+
+  /// Fiche du colis (voyageur) : titre de la carte de correction après un démenti de remise
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez répondu « Pas reçu »'**
+  String get parcelDeclarationCorrectTitle;
+
+  /// Fiche du colis (voyageur) : texte de la carte de correction
+  ///
+  /// In fr, this message translates to:
+  /// **'Un litige est ouvert. Si vous avez finalement le colis, corrigez votre réponse.'**
+  String get parcelDeclarationCorrectBody;
+
+  /// Fiche du colis (voyageur) : corrige « Pas reçu » en « Reçu »
+  ///
+  /// In fr, this message translates to:
+  /// **'Je l\'ai reçu'**
+  String get parcelDeclarationCorrectButton;
+
+  /// Message après la correction « Je l'ai reçu »
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse corrigée : la remise est confirmée.'**
+  String get parcelDeclarationCorrected;
+
+  /// Message après le retrait d'une déclaration de remise depuis la fiche du colis
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclaration retirée.'**
+  String get parcelDeclarationWithdrawn;
 }
 
 class _AppLocalizationsDelegate

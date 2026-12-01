@@ -25708,4 +25708,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pendingDeliveryDeniedWithdraw => 'I didn\'t deliver it';
+
+  @override
+  String parcelDeclarationWaitingTraveler(String name) {
+    return 'Handover declared: $name needs to confirm.';
+  }
+
+  @override
+  String parcelDeclarationWaitingSender(String name, String moment) {
+    return 'Delivery declared: $name needs to confirm. Automatic confirmation on $moment.';
+  }
+
+  @override
+  String parcelDeclarationWaitingSenderNoAuto(String name) {
+    return 'Delivery declared: $name needs to confirm.';
+  }
+
+  @override
+  String get parcelDeclarationCorrectTitle => 'You answered “Not received”';
+
+  @override
+  String get parcelDeclarationCorrectBody =>
+      'A dispute is open. If you do have the parcel after all, correct your answer.';
+
+  @override
+  String get parcelDeclarationCorrectButton => 'I received it';
+
+  @override
+  String get parcelDeclarationCorrected =>
+      'Answer corrected: the handover is confirmed.';
+
+  @override
+  String get parcelDeclarationWithdrawn => 'Declaration withdrawn.';
 }

@@ -12679,5 +12679,27 @@
   "pendingDeliveryDeniedContest": "Contest",
   "@pendingDeliveryDeniedContest": {},
   "pendingDeliveryDeniedWithdraw": "I didn't deliver it",
-  "@pendingDeliveryDeniedWithdraw": {}
+  "@pendingDeliveryDeniedWithdraw": {},
+  "parcelDeclarationWaitingTraveler": "Handover declared: {name} needs to confirm.",
+  "@parcelDeclarationWaitingTraveler": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "parcelDeclarationWaitingSender": "Delivery declared: {name} needs to confirm. Automatic confirmation on {moment}.",
+  "@parcelDeclarationWaitingSender": {
+    "placeholders": {"name": {"type": "String"}, "moment": {"type": "String"}}
+  },
+  "parcelDeclarationWaitingSenderNoAuto": "Delivery declared: {name} needs to confirm.",
+  "@parcelDeclarationWaitingSenderNoAuto": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "parcelDeclarationCorrectTitle": "You answered “Not received”",
+  "@parcelDeclarationCorrectTitle": {},
+  "parcelDeclarationCorrectBody": "A dispute is open. If you do have the parcel after all, correct your answer.",
+  "@parcelDeclarationCorrectBody": {},
+  "parcelDeclarationCorrectButton": "I received it",
+  "@parcelDeclarationCorrectButton": {},
+  "parcelDeclarationCorrected": "Answer corrected: the handover is confirmed.",
+  "@parcelDeclarationCorrected": {},
+  "parcelDeclarationWithdrawn": "Declaration withdrawn.",
+  "@parcelDeclarationWithdrawn": {}
 }

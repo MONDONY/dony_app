@@ -1,3 +1,4 @@
+import 'package:dony/features/handover_confirmation/data/models/bid_declaration.dart';
 import 'package:dony/features/matching/data/models/address_data.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 
@@ -11,6 +12,7 @@ BidModel fakeBid({
   String senderName = 'Awa S.',
   String? recipientName,
   AddressData? deliveryAddress,
+  List<BidDeclaration> declarations = const [],
 }) => BidModel(
   id: 'b1',
   announcementId: 'a1',
@@ -24,6 +26,7 @@ BidModel fakeBid({
   departureAt: departureAt,
   recipientName: recipientName,
   deliveryAddress: deliveryAddress,
+  declarations: declarations,
   createdAt: DateTime(2026),
   updatedAt: DateTime(2026),
 );

@@ -9,12 +9,16 @@ class ParcelDeclarationState extends Equatable {
   const ParcelDeclarationState({
     this.status = ParcelDeclarationStatus.idle,
     this.lastAction,
+    this.lastResponse,
     this.photoPath,
     this.error,
   });
 
   final ParcelDeclarationStatus status;
   final DeclareAction? lastAction;
+
+  /// Dernière réponse envoyée depuis la fiche (correction, retrait).
+  final RespondAction? lastResponse;
 
   /// Photo de la livraison prise, pas encore envoyée.
   final String? photoPath;
@@ -25,15 +29,23 @@ class ParcelDeclarationState extends Equatable {
   ParcelDeclarationState copyWith({
     ParcelDeclarationStatus? status,
     DeclareAction? lastAction,
+    RespondAction? Function()? lastResponse,
     String? Function()? photoPath,
     AppException? Function()? error,
   }) => ParcelDeclarationState(
     status: status ?? this.status,
     lastAction: lastAction ?? this.lastAction,
+    lastResponse: lastResponse != null ? lastResponse() : this.lastResponse,
     photoPath: photoPath != null ? photoPath() : this.photoPath,
     error: error != null ? error() : this.error,
   );
 
   @override
-  List<Object?> get props => [status, lastAction, photoPath, error];
+  List<Object?> get props => [
+    status,
+    lastAction,
+    lastResponse,
+    photoPath,
+    error,
+  ];
 }

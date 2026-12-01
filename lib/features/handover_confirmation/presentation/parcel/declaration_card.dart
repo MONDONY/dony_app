@@ -5,6 +5,7 @@ import 'package:dony/features/handover_confirmation/bloc/parcel_declaration_cubi
 import 'package:dony/features/handover_confirmation/bloc/parcel_declaration_state.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_bloc.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_state.dart';
+import 'package:dony/features/handover_confirmation/data/models/bid_declaration.dart';
 import 'package:dony/features/handover_confirmation/data/models/declaration_actions.dart';
 import 'package:dony/features/handover_confirmation/presentation/declaration_labels.dart';
 import 'package:dony/features/handover_confirmation/presentation/parcel/delivered_declaration_sheet.dart';
@@ -111,6 +112,23 @@ class _DeclarationCardBody extends StatelessWidget {
         if (ok == true) await cubit.declareReceived(bid.id);
       case ParcelDeclarationOffer.delivered:
         await DeliveredDeclarationSheet.show(context, bid);
+      case ParcelDeclarationOffer.withdrawHandover:
+        final id = currentDeclaration(bid, BidDeclaration.stageHandover)?.id;
+        if (id != null) {
+          await cubit.respond(id, RespondAction.withdraw, surface: 'parcel');
+        }
+      case ParcelDeclarationOffer.correctToReceived:
+        final id = currentDeclaration(bid, BidDeclaration.stageHandover)?.id;
+        if (id != null) {
+          await cubit.respond(
+            id,
+            RespondAction.correctToReceived,
+            surface: 'parcel',
+          );
+        }
+      case ParcelDeclarationOffer.waitingTraveler:
+      case ParcelDeclarationOffer.waitingSender:
+        break;
     }
   }
 
@@ -121,6 +139,29 @@ class _DeclarationCardBody extends StatelessWidget {
     final cs = theme.colorScheme;
     final traveler = firstNameOf(bid.travelerName);
     final sender = firstNameOf(bid.senderName);
+    final autoAt = currentDeclaration(
+      bid,
+      BidDeclaration.stageDelivery,
+    )?.autoConfirmAt;
+    // Attente de l'autre partie : une ligne, sans bouton.
+    final String? waiting = switch (offer) {
+      ParcelDeclarationOffer.waitingTraveler =>
+        l.parcelDeclarationWaitingTraveler(traveler),
+      ParcelDeclarationOffer.waitingSender =>
+        autoAt == null
+            ? l.parcelDeclarationWaitingSenderNoAuto(sender)
+            : l.parcelDeclarationWaitingSender(
+                sender,
+                formatDeclarationMoment(l.localeName, autoAt),
+              ),
+      _ => null,
+    };
+    if (waiting != null) {
+      return DonyStatusBanner(
+        type: DonyStatusBannerType.info,
+        message: waiting,
+      );
+    }
     final (title, body, label) = switch (offer) {
       ParcelDeclarationOffer.handedOver => (
         l.parcelDeclarationHandoverTitle,
@@ -137,6 +178,18 @@ class _DeclarationCardBody extends StatelessWidget {
         l.parcelDeclarationDeliveredBody,
         l.parcelDeclarationDeliveredButton,
       ),
+      ParcelDeclarationOffer.withdrawHandover => (
+        l.pendingDeniedNoticeTitle(traveler),
+        l.pendingDeniedNoticeBodyNoMoment,
+        l.pendingDeniedNoticeMistake,
+      ),
+      ParcelDeclarationOffer.correctToReceived => (
+        l.parcelDeclarationCorrectTitle,
+        l.parcelDeclarationCorrectBody,
+        l.parcelDeclarationCorrectButton,
+      ),
+      ParcelDeclarationOffer.waitingTraveler ||
+      ParcelDeclarationOffer.waitingSender => ('', '', ''),
     };
     return BlocConsumer<ParcelDeclarationCubit, ParcelDeclarationState>(
       listenWhen: (a, b) => a.status != b.status,
@@ -146,9 +199,12 @@ class _DeclarationCardBody extends StatelessWidget {
             context.read<BidBloc>().add(BidDetailRequested(bid.id));
             DonySnackbar.show(
               context,
-              message: switch (state.lastAction) {
-                DeclareAction.received => l.parcelDeclarationReceivedDone,
-                DeclareAction.delivered => l.parcelDeclarationSent(sender),
+              message: switch ((state.lastResponse, state.lastAction)) {
+                (RespondAction.correctToReceived, _) =>
+                  l.parcelDeclarationCorrected,
+                (RespondAction.withdraw, _) => l.parcelDeclarationWithdrawn,
+                (_, DeclareAction.received) => l.parcelDeclarationReceivedDone,
+                (_, DeclareAction.delivered) => l.parcelDeclarationSent(sender),
                 _ => l.parcelDeclarationSent(traveler),
               },
               type: DonySnackbarType.success,

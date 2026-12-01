@@ -8,6 +8,7 @@ import 'package:dony/core/services/media_service.dart';
 import 'package:dony/features/handover_confirmation/bloc/parcel_declaration_state.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_bloc.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_event.dart';
+import 'package:dony/features/handover_confirmation/data/models/bid_declaration.dart';
 import 'package:dony/features/handover_confirmation/data/models/declaration_actions.dart';
 import 'package:dony/features/handover_confirmation/data/repositories/handover_declaration_repository.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
@@ -24,9 +25,35 @@ enum ParcelDeclarationOffer {
 
   /// Voyageur, colis en route et trajet parti : « J'ai livré ».
   delivered,
+
+  /// Expéditeur, remise déclarée en attente du voyageur (sans bouton).
+  waitingTraveler,
+
+  /// Expéditeur, remise démentie : « Je ne l'ai pas encore remis ».
+  withdrawHandover,
+
+  /// Voyageur qui a démenti la remise : « Je l'ai reçu ». Jamais sur un
+  /// litige déjà escaladé (`CONTESTED`) : le back n'accepte la correction que
+  /// sur une déclaration `DENIED`.
+  correctToReceived,
+
+  /// Voyageur, livraison déclarée en attente de l'expéditeur (sans bouton).
+  waitingSender,
 }
 
 const _inTransitStatuses = {'HANDED_OVER', 'IN_TRANSIT', 'ARRIVED'};
+
+/// Statuts d'une déclaration encore en cours sur la fiche.
+const _currentStatuses = {'ASKED', 'PENDING', 'DENIED', 'CONTESTED'};
+
+/// Déclaration en cours de [bid] pour l'étape [stage] (la plus récente : le
+/// back les sert de la plus récente à la plus ancienne), `null` sans rien.
+BidDeclaration? currentDeclaration(BidModel bid, String stage) {
+  for (final d in bid.declarations) {
+    if (d.stage == stage && _currentStatuses.contains(d.status)) return d;
+  }
+  return null;
+}
 
 /// Bouton de déclaration à montrer sur la fiche de [bid], `null` sans rien.
 /// [available] : le service des déclarations répond (interrupteur du back).
@@ -36,17 +63,40 @@ ParcelDeclarationOffer? parcelDeclarationOfferFor(
   required bool available,
 }) {
   if (!available) return null;
+  final handover = currentDeclaration(bid, BidDeclaration.stageHandover);
+  final delivery = currentDeclaration(bid, BidDeclaration.stageDelivery);
+  // État d'une déclaration déjà faite (back #809 : `declarations`). Un back
+  // ancien sert `[]` : on retombe sur les boutons de déclaration.
+  if (handover?.status == 'DENIED') {
+    return isSender
+        ? ParcelDeclarationOffer.withdrawHandover
+        : ParcelDeclarationOffer.correctToReceived;
+  }
+  if (isSender &&
+      handover?.status == 'PENDING' &&
+      handover?.declaredBy == BidDeclaration.bySender) {
+    return ParcelDeclarationOffer.waitingTraveler;
+  }
+  if (!isSender &&
+      delivery?.status == 'PENDING' &&
+      delivery?.declaredBy == BidDeclaration.byTraveler) {
+    return ParcelDeclarationOffer.waitingSender;
+  }
   // Un signalement d'absence en cours décide de la suite : rien à déclarer.
+  // Remise en litige (`CONTESTED`) : l'équipe tranche.
   if (isSender &&
       bid.status == 'ACCEPTED' &&
-      bid.cancellationNoShowStatus == null) {
+      bid.cancellationNoShowStatus == null &&
+      handover?.status != 'CONTESTED') {
     return ParcelDeclarationOffer.handedOver;
   }
   // Livraison : colis récupéré, trajet parti, aucun signalement d'absence à
-  // la livraison (il décide de la suite).
+  // la livraison ni démenti ou litige de livraison en cours.
   if (_inTransitStatuses.contains(bid.status) &&
       bid.hasDeparted &&
-      bid.deliveryNoShowStatus == null) {
+      bid.deliveryNoShowStatus == null &&
+      delivery?.status != 'DENIED' &&
+      delivery?.status != 'CONTESTED') {
     return isSender
         ? ParcelDeclarationOffer.received
         : ParcelDeclarationOffer.delivered;
@@ -156,6 +206,63 @@ class ParcelDeclarationCubit extends Cubit<ParcelDeclarationState> {
     }
   }
 
+  /// Réponse à une déclaration depuis la fiche (correction « Je l'ai reçu »,
+  /// retrait de la remise).
+  Future<void> respond(
+    String declarationId,
+    RespondAction action, {
+    required String surface,
+  }) async {
+    if (state.submitting) return;
+    emit(
+      state.copyWith(
+        status: ParcelDeclarationStatus.submitting,
+        lastResponse: () => action,
+        error: () => null,
+      ),
+    );
+    try {
+      await _repository.respond(declarationId, action);
+      _pending.add(
+        const PendingConfirmationsRefreshRequested(
+          PendingRefreshTrigger.action,
+        ),
+      );
+      unawaited(
+        _analytics.logEvent(
+          AnalyticsEvents.parcelDeclarationSubmitted,
+          properties: {
+            'action': action.analytics,
+            'surface': surface,
+            'with_photo': false,
+          },
+        ),
+      );
+      if (!isClosed) {
+        emit(state.copyWith(status: ParcelDeclarationStatus.success));
+      }
+    } on AppException catch (e) {
+      unawaited(
+        _analytics.logEvent(
+          AnalyticsEvents.parcelDeclarationFailed,
+          properties: {
+            'action': action.analytics,
+            'surface': surface,
+            'error_code': e.code ?? 'unknown',
+          },
+        ),
+      );
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            status: ParcelDeclarationStatus.failure,
+            error: () => e,
+          ),
+        );
+      }
+    }
+  }
+
   void removeDeliveryPhoto() {
     if (state.submitting) return;
     emit(state.copyWith(photoPath: () => null, error: () => null));
@@ -172,6 +279,7 @@ class ParcelDeclarationCubit extends Cubit<ParcelDeclarationState> {
       state.copyWith(
         status: ParcelDeclarationStatus.submitting,
         lastAction: action,
+        lastResponse: () => null,
         error: () => null,
       ),
     );
