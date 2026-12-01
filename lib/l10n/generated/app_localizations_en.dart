@@ -25490,4 +25490,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pendingPhotoFailed => 'Photo not sent';
+
+  @override
+  String get parcelDeclarationHandoverTitle => 'Parcel handed over?';
+
+  @override
+  String parcelDeclarationHandoverBody(String name) {
+    return 'If $name has your parcel but didn\'t scan the QR code, say so here: $name will confirm receipt.';
+  }
+
+  @override
+  String get parcelDeclarationHandoverButton => 'I handed it over';
+
+  @override
+  String parcelDeclarationHandoverConfirmTitle(String name) {
+    return 'Did you hand your parcel to $name?';
+  }
+
+  @override
+  String parcelDeclarationSent(String name) {
+    return 'Noted: $name needs to confirm receipt.';
+  }
 }

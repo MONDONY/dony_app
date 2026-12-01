@@ -40853,6 +40853,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Photo non envoyée'**
   String get pendingPhotoFailed;
+
+  /// Fiche du colis (expéditeur, colis accepté) : titre de la carte qui déclare la remise sans QR (declaration_card.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis remis au voyageur ?'**
+  String get parcelDeclarationHandoverTitle;
+
+  /// Fiche du colis : texte de la carte. {name} = prénom du voyageur
+  ///
+  /// In fr, this message translates to:
+  /// **'Si {name} a votre colis sans avoir scanné le QR, dites-le ici : {name} confirmera la réception.'**
+  String parcelDeclarationHandoverBody(String name);
+
+  /// Bouton de la fiche du colis et lien de la conversation : l'expéditeur déclare la remise (cité par les fiches de l'assistant)
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai donné mon colis'**
+  String get parcelDeclarationHandoverButton;
+
+  /// Dialogue de confirmation avant de déclarer la remise. {name} = prénom du voyageur
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez remis votre colis à {name} ?'**
+  String parcelDeclarationHandoverConfirmTitle(String name);
+
+  /// Message après une déclaration de remise ou de livraison acceptée. {name} = prénom de l'autre partie
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est noté : {name} doit confirmer la réception.'**
+  String parcelDeclarationSent(String name);
 }
 
 class _AppLocalizationsDelegate

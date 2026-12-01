@@ -12533,5 +12533,21 @@
   "pendingPhotosSkipAll": "Skip photos",
   "@pendingPhotosSkipAll": {},
   "pendingPhotoFailed": "Photo not sent",
-  "@pendingPhotoFailed": {}
+  "@pendingPhotoFailed": {},
+  "parcelDeclarationHandoverTitle": "Parcel handed over?",
+  "@parcelDeclarationHandoverTitle": {},
+  "parcelDeclarationHandoverBody": "If {name} has your parcel but didn't scan the QR code, say so here: {name} will confirm receipt.",
+  "@parcelDeclarationHandoverBody": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "parcelDeclarationHandoverButton": "I handed it over",
+  "@parcelDeclarationHandoverButton": {},
+  "parcelDeclarationHandoverConfirmTitle": "Did you hand your parcel to {name}?",
+  "@parcelDeclarationHandoverConfirmTitle": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "parcelDeclarationSent": "Noted: {name} needs to confirm receipt.",
+  "@parcelDeclarationSent": {
+    "placeholders": {"name": {"type": "String"}}
+  }
 }

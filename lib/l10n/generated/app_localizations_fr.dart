@@ -25667,4 +25667,25 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pendingPhotoFailed => 'Photo non envoyée';
+
+  @override
+  String get parcelDeclarationHandoverTitle => 'Colis remis au voyageur ?';
+
+  @override
+  String parcelDeclarationHandoverBody(String name) {
+    return 'Si $name a votre colis sans avoir scanné le QR, dites-le ici : $name confirmera la réception.';
+  }
+
+  @override
+  String get parcelDeclarationHandoverButton => 'J\'ai donné mon colis';
+
+  @override
+  String parcelDeclarationHandoverConfirmTitle(String name) {
+    return 'Vous avez remis votre colis à $name ?';
+  }
+
+  @override
+  String parcelDeclarationSent(String name) {
+    return 'C\'est noté : $name doit confirmer la réception.';
+  }
 }

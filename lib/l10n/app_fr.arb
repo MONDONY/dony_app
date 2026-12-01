@@ -24344,5 +24344,28 @@
   "pendingPhotoFailed": "Photo non envoyée",
   "@pendingPhotoFailed": {
     "description": "Écrans 4 et 2b : la photo n'a pas pu partir, « Réessayer » à côté"
+  },
+  "parcelDeclarationHandoverTitle": "Colis remis au voyageur ?",
+  "@parcelDeclarationHandoverTitle": {
+    "description": "Fiche du colis (expéditeur, colis accepté) : titre de la carte qui déclare la remise sans QR (declaration_card.dart)"
+  },
+  "parcelDeclarationHandoverBody": "Si {name} a votre colis sans avoir scanné le QR, dites-le ici : {name} confirmera la réception.",
+  "@parcelDeclarationHandoverBody": {
+    "description": "Fiche du colis : texte de la carte. {name} = prénom du voyageur",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "parcelDeclarationHandoverButton": "J'ai donné mon colis",
+  "@parcelDeclarationHandoverButton": {
+    "description": "Bouton de la fiche du colis et lien de la conversation : l'expéditeur déclare la remise (cité par les fiches de l'assistant)"
+  },
+  "parcelDeclarationHandoverConfirmTitle": "Vous avez remis votre colis à {name} ?",
+  "@parcelDeclarationHandoverConfirmTitle": {
+    "description": "Dialogue de confirmation avant de déclarer la remise. {name} = prénom du voyageur",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "parcelDeclarationSent": "C'est noté : {name} doit confirmer la réception.",
+  "@parcelDeclarationSent": {
+    "description": "Message après une déclaration de remise ou de livraison acceptée. {name} = prénom de l'autre partie",
+    "placeholders": {"name": {"type": "String"}}
   }
 }
