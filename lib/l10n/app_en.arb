@@ -12629,5 +12629,29 @@
   "parcelDeclarationDeliveredButton": "I delivered it",
   "@parcelDeclarationDeliveredButton": {},
   "parcelDeclarationReceivedDone": "Delivery confirmed.",
-  "@parcelDeclarationReceivedDone": {}
+  "@parcelDeclarationReceivedDone": {},
+  "pendingDeniedNoticeBadge": "Dispute opened",
+  "@pendingDeniedNoticeBadge": {},
+  "pendingDeniedNoticeTitle": "{name} says they didn't receive your parcel",
+  "@pendingDeniedNoticeTitle": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingDeniedNoticeBody": "You said you handed it over on {moment}. A dispute is open: the Yadony team will contact you both.",
+  "@pendingDeniedNoticeBody": {
+    "placeholders": {"moment": {"type": "String"}}
+  },
+  "pendingDeniedNoticeBodyNoMoment": "A dispute is open: the Yadony team will contact you both.",
+  "@pendingDeniedNoticeBodyNoMoment": {},
+  "pendingDeniedNoticeProofTitle": "Get your proof ready",
+  "@pendingDeniedNoticeProofTitle": {},
+  "pendingDeniedNoticeProofBody": "Handover photo, messages exchanged, meeting place and time.",
+  "@pendingDeniedNoticeProofBody": {},
+  "pendingDeniedNoticeSafeTitle": "Your parcel stays protected",
+  "@pendingDeniedNoticeSafeTitle": {},
+  "pendingDeniedNoticeSafeBody": "Nothing is cancelled or paid out until the team decides.",
+  "@pendingDeniedNoticeSafeBody": {},
+  "pendingDeniedNoticeOk": "Got it",
+  "@pendingDeniedNoticeOk": {},
+  "pendingDeniedNoticeMistake": "I haven't handed it over yet",
+  "@pendingDeniedNoticeMistake": {}
 }

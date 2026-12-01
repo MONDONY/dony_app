@@ -25810,4 +25810,41 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get parcelDeclarationReceivedDone => 'Livraison confirmée.';
+
+  @override
+  String get pendingDeniedNoticeBadge => 'Litige ouvert';
+
+  @override
+  String pendingDeniedNoticeTitle(String name) {
+    return '$name dit ne pas avoir reçu votre colis';
+  }
+
+  @override
+  String pendingDeniedNoticeBody(String moment) {
+    return 'Vous avez indiqué l\'avoir remis le $moment. Un litige est ouvert : l\'équipe Yadony va vous contacter tous les deux.';
+  }
+
+  @override
+  String get pendingDeniedNoticeBodyNoMoment =>
+      'Un litige est ouvert : l\'équipe Yadony va vous contacter tous les deux.';
+
+  @override
+  String get pendingDeniedNoticeProofTitle => 'Préparez vos preuves';
+
+  @override
+  String get pendingDeniedNoticeProofBody =>
+      'Photo de la remise, messages échangés, lieu et heure du rendez-vous.';
+
+  @override
+  String get pendingDeniedNoticeSafeTitle => 'Votre colis reste protégé';
+
+  @override
+  String get pendingDeniedNoticeSafeBody =>
+      'Rien n\'est annulé ni versé tant que l\'équipe n\'a pas tranché.';
+
+  @override
+  String get pendingDeniedNoticeOk => 'J\'ai compris';
+
+  @override
+  String get pendingDeniedNoticeMistake => 'Je ne l\'ai pas encore remis';
 }

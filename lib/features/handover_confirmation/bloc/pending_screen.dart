@@ -8,6 +8,7 @@ const Set<PendingConfirmationKind> kSupportedPendingKinds = {
   PendingConfirmationKind.confirmHandover,
   PendingConfirmationKind.askTravelerDelivery,
   PendingConfirmationKind.confirmDelivery,
+  PendingConfirmationKind.handoverDeniedNotice,
 };
 
 /// Écran que la fenêtre des confirmations montre.

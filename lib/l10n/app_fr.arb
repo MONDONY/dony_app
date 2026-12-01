@@ -24491,5 +24491,47 @@
   "parcelDeclarationReceivedDone": "Livraison confirmée.",
   "@parcelDeclarationReceivedDone": {
     "description": "Message après « Reçu » de l'expéditeur depuis la fiche du colis"
+  },
+  "pendingDeniedNoticeBadge": "Litige ouvert",
+  "@pendingDeniedNoticeBadge": {
+    "description": "Écran 5 (expéditeur) : pastille, le voyageur dit ne pas avoir reçu le colis (handover_denied_notice_screen.dart)"
+  },
+  "pendingDeniedNoticeTitle": "{name} dit ne pas avoir reçu votre colis",
+  "@pendingDeniedNoticeTitle": {
+    "description": "Écran 5 : titre. {name} = prénom du voyageur",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingDeniedNoticeBody": "Vous avez indiqué l'avoir remis le {moment}. Un litige est ouvert : l'équipe Yadony va vous contacter tous les deux.",
+  "@pendingDeniedNoticeBody": {
+    "description": "Écran 5 : explication. {moment} = « 28 nov. 16:40 »",
+    "placeholders": {"moment": {"type": "String"}}
+  },
+  "pendingDeniedNoticeBodyNoMoment": "Un litige est ouvert : l'équipe Yadony va vous contacter tous les deux.",
+  "@pendingDeniedNoticeBodyNoMoment": {
+    "description": "Écran 5 : même explication quand la date de la remise déclarée est inconnue"
+  },
+  "pendingDeniedNoticeProofTitle": "Préparez vos preuves",
+  "@pendingDeniedNoticeProofTitle": {
+    "description": "Écran 5 : titre du premier encart"
+  },
+  "pendingDeniedNoticeProofBody": "Photo de la remise, messages échangés, lieu et heure du rendez-vous.",
+  "@pendingDeniedNoticeProofBody": {
+    "description": "Écran 5 : texte du premier encart"
+  },
+  "pendingDeniedNoticeSafeTitle": "Votre colis reste protégé",
+  "@pendingDeniedNoticeSafeTitle": {
+    "description": "Écran 5 : titre du second encart"
+  },
+  "pendingDeniedNoticeSafeBody": "Rien n'est annulé ni versé tant que l'équipe n'a pas tranché.",
+  "@pendingDeniedNoticeSafeBody": {
+    "description": "Écran 5 : texte du second encart"
+  },
+  "pendingDeniedNoticeOk": "J'ai compris",
+  "@pendingDeniedNoticeOk": {
+    "description": "Écran 5 : bouton principal, l'expéditeur prend acte du litige"
+  },
+  "pendingDeniedNoticeMistake": "Je ne l'ai pas encore remis",
+  "@pendingDeniedNoticeMistake": {
+    "description": "Écran 5 et fiche du colis : l'expéditeur retire sa déclaration de remise"
   }
 }

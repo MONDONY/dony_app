@@ -25632,4 +25632,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get parcelDeclarationReceivedDone => 'Delivery confirmed.';
+
+  @override
+  String get pendingDeniedNoticeBadge => 'Dispute opened';
+
+  @override
+  String pendingDeniedNoticeTitle(String name) {
+    return '$name says they didn\'t receive your parcel';
+  }
+
+  @override
+  String pendingDeniedNoticeBody(String moment) {
+    return 'You said you handed it over on $moment. A dispute is open: the Yadony team will contact you both.';
+  }
+
+  @override
+  String get pendingDeniedNoticeBodyNoMoment =>
+      'A dispute is open: the Yadony team will contact you both.';
+
+  @override
+  String get pendingDeniedNoticeProofTitle => 'Get your proof ready';
+
+  @override
+  String get pendingDeniedNoticeProofBody =>
+      'Handover photo, messages exchanged, meeting place and time.';
+
+  @override
+  String get pendingDeniedNoticeSafeTitle => 'Your parcel stays protected';
+
+  @override
+  String get pendingDeniedNoticeSafeBody =>
+      'Nothing is cancelled or paid out until the team decides.';
+
+  @override
+  String get pendingDeniedNoticeOk => 'Got it';
+
+  @override
+  String get pendingDeniedNoticeMistake => 'I haven\'t handed it over yet';
 }

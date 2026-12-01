@@ -700,4 +700,49 @@ void main() {
       await bloc.close();
     });
   });
+
+  group('écran 5 : avis de démenti de la remise', () {
+    final notice = fakePending(
+      kind: PendingConfirmationKind.handoverDeniedNotice,
+    );
+
+    test('compris_acquitte_et_relit', () async {
+      final bloc = await started([
+        [notice],
+        const [],
+      ]);
+      await answer(bloc, PendingAnswer.acknowledge);
+      verify(
+        () => repository.respond('d1', RespondAction.acknowledge),
+      ).called(1);
+      expect(bloc.state.blocking, isFalse);
+      await bloc.close();
+    });
+
+    test('erreur_retire_et_relit', () async {
+      final bloc = await started([
+        [notice],
+        const [],
+      ]);
+      await answer(bloc, PendingAnswer.withdraw);
+      verify(() => repository.respond('d1', RespondAction.withdraw)).called(1);
+      verify(repository.fetchPending).called(2);
+      await bloc.close();
+    });
+
+    test('retrait_perime_relit', () async {
+      when(
+        () => repository.respond(any(), any()),
+      ).thenThrow(const ConflictException('x', code: 'declaration-not-open'));
+      final bloc = await started([
+        [notice],
+        const [],
+      ]);
+      await answer(bloc, PendingAnswer.withdraw);
+      expect(bloc.state.error, isNull);
+      expect(bloc.state.listChanged, isTrue);
+      expect(bloc.state.blocking, isFalse);
+      await bloc.close();
+    });
+  });
 }

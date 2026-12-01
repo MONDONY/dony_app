@@ -41051,6 +41051,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Livraison confirmée.'**
   String get parcelDeclarationReceivedDone;
+
+  /// Écran 5 (expéditeur) : pastille, le voyageur dit ne pas avoir reçu le colis (handover_denied_notice_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Litige ouvert'**
+  String get pendingDeniedNoticeBadge;
+
+  /// Écran 5 : titre. {name} = prénom du voyageur
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} dit ne pas avoir reçu votre colis'**
+  String pendingDeniedNoticeTitle(String name);
+
+  /// Écran 5 : explication. {moment} = « 28 nov. 16:40 »
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez indiqué l\'avoir remis le {moment}. Un litige est ouvert : l\'équipe Yadony va vous contacter tous les deux.'**
+  String pendingDeniedNoticeBody(String moment);
+
+  /// Écran 5 : même explication quand la date de la remise déclarée est inconnue
+  ///
+  /// In fr, this message translates to:
+  /// **'Un litige est ouvert : l\'équipe Yadony va vous contacter tous les deux.'**
+  String get pendingDeniedNoticeBodyNoMoment;
+
+  /// Écran 5 : titre du premier encart
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparez vos preuves'**
+  String get pendingDeniedNoticeProofTitle;
+
+  /// Écran 5 : texte du premier encart
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo de la remise, messages échangés, lieu et heure du rendez-vous.'**
+  String get pendingDeniedNoticeProofBody;
+
+  /// Écran 5 : titre du second encart
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre colis reste protégé'**
+  String get pendingDeniedNoticeSafeTitle;
+
+  /// Écran 5 : texte du second encart
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien n\'est annulé ni versé tant que l\'équipe n\'a pas tranché.'**
+  String get pendingDeniedNoticeSafeBody;
+
+  /// Écran 5 : bouton principal, l'expéditeur prend acte du litige
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai compris'**
+  String get pendingDeniedNoticeOk;
+
+  /// Écran 5 et fiche du colis : l'expéditeur retire sa déclaration de remise
+  ///
+  /// In fr, this message translates to:
+  /// **'Je ne l\'ai pas encore remis'**
+  String get pendingDeniedNoticeMistake;
 }
 
 class _AppLocalizationsDelegate

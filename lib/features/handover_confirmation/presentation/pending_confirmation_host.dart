@@ -12,6 +12,7 @@ import 'package:dony/features/handover_confirmation/presentation/screens/confirm
 import 'package:dony/features/handover_confirmation/presentation/screens/confirm_handover_list_screen.dart';
 import 'package:dony/features/handover_confirmation/presentation/screens/confirm_handover_one_screen.dart';
 import 'package:dony/features/handover_confirmation/presentation/screens/deny_handover_screen.dart';
+import 'package:dony/features/handover_confirmation/presentation/screens/handover_denied_notice_screen.dart';
 import 'package:dony/features/handover_confirmation/presentation/screens/handover_photos_screen.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
@@ -152,7 +153,13 @@ Widget pendingScreenFor(PendingConfirmationState state) {
       ),
       SinglePendingScreen() => const SizedBox.shrink(),
     },
-    PendingConfirmationKind.handoverDeniedNotice => const SizedBox.shrink(),
+    PendingConfirmationKind.handoverDeniedNotice => HandoverDeniedNoticeScreen(
+      item: screen.items.first,
+      submitting: state.submitting,
+      busyAnswer: state.busyAnswer,
+      error: state.error,
+      listChanged: state.listChanged,
+    ),
     PendingConfirmationKind.askTravelerDelivery => AskDeliveryScreen(
       item: screen.items.first,
       photoPath: state.deliveryPhotoPath,
