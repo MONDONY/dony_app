@@ -199,6 +199,15 @@ Dans les deux cas la feuille Stripe doit s'ouvrir normalement.
 - `POST /notifications/{id}/ack` pour toutes les notifications critiques (paiement, livraison, litige).
 - Handler background = fonction top-level annotée `@pragma('vm:entry-point')`.
 
+#### Fenêtre des confirmations de remise et de livraison (yadony-back #809)
+
+- Feature `lib/features/handover_confirmation/`. `PendingConfirmationBloc` (singleton GetIt) lit `GET /me/pending-confirmations` à l'ouverture de session (`AuthAuthenticated`), à **chaque** reprise (`AppLifecycleListener.onResume`, sans plancher : chaque lecture compte pour la validation d'office d'une livraison à 48 h), à la réception d'un push `HANDOVER_CONFIRMATION_PENDING` ou concernant un colis de la liste, et après chaque réponse. Vidé par `AccountResetGuard`.
+- `PendingConfirmationGate` est posé dans le `builder` de `MaterialApp.router`, sous les bandeaux réseau et appel, au-dessus de la bulle de l'assistant, comme `MaintenanceGate` : il recouvre l'app sans la démonter. Il s'efface sur les portes (`isDeepLinkGateLocation` : verrou PIN, connexion, onboarding, mise à jour forcée) et sur ses sorties (`/messages`, `/conversations/`, `/chat/`, `/support`, `/calls/`), puis revient au retour. Le retour Android est coupé tant qu'il est visible (`SystemBackDispatcher.isLocked`). Ses écrans sont des étapes du bloc, jamais des routes GoRouter : ils se mesurent par `logScreen('confirmations/...')`.
+- Six `kind` → six écrans (1 `ASK_SENDER_HANDOVER`, 2/2a/3/3b/2b/4 `CONFIRM_HANDOVER`, 5 `HANDOVER_DENIED_NOTICE`, 6 `ASK_TRAVELER_DELIVERY`, 7 `CONFIRM_DELIVERY`, 8 `DELIVERY_DENIED`). Une question reportée par « Pas encore » reste listée par le back avec `snoozedUntil` : la fenêtre ne la rouvre pas avant (aucun report local). Une réponse périmée (`kStaleDeclarationCodes`) relit la liste et affiche « la liste a changé ». Une lecture en échec garde la dernière liste ; un 404 (`feature-disabled` ou back ancien) masque la fenêtre et tous les boutons de déclaration.
+- Fiche du colis (`DeclarationCard`, `ParcelDeclarationCubit`) : « J'ai donné mon colis » (expéditeur, colis accepté), « Reçu » (expéditeur, trajet parti, dialogue : versement irréversible), « J'ai livré » (voyageur, feuille `declaration/delivered`), état de la déclaration (`BidModel.declarations`), correction « Je l'ai reçu » et retrait. Conversation : `ChatHandoverLink`.
+- **Interrupteur** `kHandoverConfirmationsLive` (`--dart-define=HANDOVER_CONFIRMATIONS_LIVE=true`), **éteint par défaut** : éteint, rien n'est lu (lire la liste pose `users.pending_confirmations_seen_at` côté back). À allumer seulement une fois le back #809 fusionné et déployé, sur décision du propriétaire.
+- Lacunes connues : pas de minuterie locale à `snoozedUntil` (la question revient à la relance du back, par push, ou à la reprise suivante) ; l'écran 4 utilise l'appareil photo du système (aucune reconnaissance du colis) ; pas de GPS sur les déclarations.
+
 ### 11. Langues — Français / English
 
 - L'app est disponible en français et en anglais (`lib/l10n/`, ARB `app_fr.arb`/`app_en.arb`). Par défaut, la langue est celle du téléphone : anglais si le téléphone est en anglais, français sinon (`AppL10n.resolve`).
@@ -830,6 +839,14 @@ Le consentement n'est PAS qu'un flag Hive local. **Backend = source de vérité,
 | `app_update_banner_tapped` | AppUpdatePromptCubit.update — « Mettre à jour » du modal touché, la fiche du store s'ouvre. Aucune propriété |
 | `app_update_banner_dismissed` | AppUpdatePromptCubit.later — « Plus tard » du modal (repoussé 12 h, sauf nouvelle valeur plus haute de `recommended_build`). Aucune propriété |
 | `maintenance_retry_tapped` | MaintenanceCubit.retry — « Réessayer » touché sur l'écran de maintenance. Aucune propriété |
+| `pending_confirmation_shown` | PendingConfirmationBloc — fenêtre des confirmations affichée sur un nouvel écran (clé : `kind` + identifiants). Propriétés `kind` (`ask_sender_handover`, `confirm_handover`, `handover_denied_notice`, `ask_traveler_delivery`, `confirm_delivery`, `delivery_denied`) et `count` (colis concernés). Doublé de `logScreen('confirmations/<écran>')` |
+| `pending_confirmation_answered` | PendingConfirmationBloc._answer — réponse acceptée par le serveur. Propriétés `kind`, `answer` (`handed_over`, `not_yet`, `received`, `not_received`, `certify_all`, `acknowledge`, `withdraw`, `contest`, `delivered`), `count` ; `with_photo` pour `delivered` |
+| `pending_confirmation_failed` | PendingConfirmationBloc._answer — réponse refusée ou impossible, périmée comprise. Propriétés `kind`, `answer`, `error_code` |
+| `pending_confirmation_exit_tapped` | PendingConfirmationBloc (`PendingExitTapped`) — sortie de la fenêtre touchée. Propriétés `kind`, `exit` (`conversation`/`messages`/`support`) |
+| `declaration_photo_added` | PendingConfirmationBloc / ParcelDeclarationCubit — photo d'une remise confirmée (`stage: handover`, `surface: single`/`all`) ou de la livraison (`stage: delivery`, `surface: window`/`parcel`) envoyée. Jamais le fichier |
+| `declaration_photo_failed` | Mêmes émetteurs — photo non envoyée. Propriétés `stage`, `error_code` |
+| `parcel_declaration_submitted` | ParcelDeclarationCubit — déclaration ou réponse faite depuis la fiche du colis ou la conversation. Propriétés `action` (`handed_over`, `received`, `delivered`, `correct_to_received`, `withdraw`), `surface` (`parcel`/`chat`), `with_photo` |
+| `parcel_declaration_failed` | ParcelDeclarationCubit — déclaration refusée ou impossible (`delivery-photo-failed` quand la photo ne part pas). Propriétés `action`, `surface`, `error_code` |
 | `bloc_error` | AnalyticsBlocObserver.onError() — global |
 
 ---
