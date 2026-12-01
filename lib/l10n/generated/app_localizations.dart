@@ -40961,6 +40961,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Réessayez, ou déclarez la livraison sans photo.'**
   String get errorDeliveryPhotoFailedMessage;
+
+  /// Écran 7 (expéditeur) : titre. {name} = prénom du voyageur (confirm_delivery_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} dit avoir livré votre colis'**
+  String pendingConfirmDeliveryTitle(String name);
+
+  /// Écran 7 : conseil. {recipient} = destinataire « Prénom N. »
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez auprès de {recipient} avant de répondre.'**
+  String pendingConfirmDeliveryAsk(String recipient);
+
+  /// Écran 7 : même conseil quand le nom du destinataire est inconnu
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez auprès du destinataire avant de répondre.'**
+  String get pendingConfirmDeliveryAskFallback;
+
+  /// Écran 7 : moment de la livraison déclarée, « 28 nov. 16:40 »
+  ///
+  /// In fr, this message translates to:
+  /// **'Livré le {moment}'**
+  String pendingConfirmDeliveryWhen(String moment);
+
+  /// Écran 7 : légende de la photo de la livraison. {place} = point de livraison, {name} = prénom du voyageur
+  ///
+  /// In fr, this message translates to:
+  /// **'{place} · photo de {name}'**
+  String pendingConfirmDeliveryPhotoBy(String place, String name);
+
+  /// Écran 7 : compteur de la validation automatique (48 h après la déclaration). {hours} = heures restantes, {name} = prénom du voyageur
+  ///
+  /// In fr, this message translates to:
+  /// **'{hours, plural, =0{Sans réponse, la livraison sera validée automatiquement dans moins d\'une heure et le paiement versé à {name}.} other{Sans réponse, la livraison sera validée automatiquement dans {hours} h et le paiement versé à {name}.}}'**
+  String pendingConfirmDeliveryAuto(int hours, String name);
 }
 
 class _AppLocalizationsDelegate

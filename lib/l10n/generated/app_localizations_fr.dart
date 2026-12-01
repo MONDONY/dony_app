@@ -25740,4 +25740,41 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errorDeliveryPhotoFailedMessage =>
       'Réessayez, ou déclarez la livraison sans photo.';
+
+  @override
+  String pendingConfirmDeliveryTitle(String name) {
+    return '$name dit avoir livré votre colis';
+  }
+
+  @override
+  String pendingConfirmDeliveryAsk(String recipient) {
+    return 'Vérifiez auprès de $recipient avant de répondre.';
+  }
+
+  @override
+  String get pendingConfirmDeliveryAskFallback =>
+      'Vérifiez auprès du destinataire avant de répondre.';
+
+  @override
+  String pendingConfirmDeliveryWhen(String moment) {
+    return 'Livré le $moment';
+  }
+
+  @override
+  String pendingConfirmDeliveryPhotoBy(String place, String name) {
+    return '$place · photo de $name';
+  }
+
+  @override
+  String pendingConfirmDeliveryAuto(int hours, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'Sans réponse, la livraison sera validée automatiquement dans $hours h et le paiement versé à $name.',
+      zero:
+          'Sans réponse, la livraison sera validée automatiquement dans moins d\'une heure et le paiement versé à $name.',
+    );
+    return '$_temp0';
+  }
 }

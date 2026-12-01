@@ -658,4 +658,46 @@ void main() {
       await bloc.close();
     });
   });
+
+  group('écran 7 : l expéditeur confirme la livraison', () {
+    final confirm = fakePending(kind: PendingConfirmationKind.confirmDelivery);
+
+    test('recu_confirme_la_livraison_et_relit', () async {
+      final bloc = await started([
+        [confirm],
+        const [],
+      ]);
+      await answer(bloc, PendingAnswer.received);
+      verify(() => repository.respond('d1', RespondAction.confirm)).called(1);
+      expect(bloc.state.blocking, isFalse);
+      verify(repository.fetchPending).called(2);
+      await bloc.close();
+    });
+
+    test('pas_recu_dement_et_relit', () async {
+      final bloc = await started([
+        [confirm],
+        const [],
+      ]);
+      await answer(bloc, PendingAnswer.notReceived);
+      verify(() => repository.respond('d1', RespondAction.deny)).called(1);
+      expect(bloc.state.blocking, isFalse);
+      await bloc.close();
+    });
+
+    test('deja_livre_par_code_relit_sans_erreur', () async {
+      when(() => repository.respond(any(), any())).thenThrow(
+        const ConflictException('x', code: 'parcel-already-delivered'),
+      );
+      final bloc = await started([
+        [confirm],
+        const [],
+      ]);
+      await answer(bloc, PendingAnswer.received);
+      expect(bloc.state.error, isNull);
+      expect(bloc.state.listChanged, isTrue);
+      expect(bloc.state.blocking, isFalse);
+      await bloc.close();
+    });
+  });
 }

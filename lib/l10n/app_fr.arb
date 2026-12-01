@@ -24424,5 +24424,34 @@
   "errorDeliveryPhotoFailedMessage": "Réessayez, ou déclarez la livraison sans photo.",
   "@errorDeliveryPhotoFailedMessage": {
     "description": "Message de l'erreur delivery-photo-failed (error_catalog.dart)"
+  },
+  "pendingConfirmDeliveryTitle": "{name} dit avoir livré votre colis",
+  "@pendingConfirmDeliveryTitle": {
+    "description": "Écran 7 (expéditeur) : titre. {name} = prénom du voyageur (confirm_delivery_screen.dart)",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingConfirmDeliveryAsk": "Vérifiez auprès de {recipient} avant de répondre.",
+  "@pendingConfirmDeliveryAsk": {
+    "description": "Écran 7 : conseil. {recipient} = destinataire « Prénom N. »",
+    "placeholders": {"recipient": {"type": "String"}}
+  },
+  "pendingConfirmDeliveryAskFallback": "Vérifiez auprès du destinataire avant de répondre.",
+  "@pendingConfirmDeliveryAskFallback": {
+    "description": "Écran 7 : même conseil quand le nom du destinataire est inconnu"
+  },
+  "pendingConfirmDeliveryWhen": "Livré le {moment}",
+  "@pendingConfirmDeliveryWhen": {
+    "description": "Écran 7 : moment de la livraison déclarée, « 28 nov. 16:40 »",
+    "placeholders": {"moment": {"type": "String"}}
+  },
+  "pendingConfirmDeliveryPhotoBy": "{place} · photo de {name}",
+  "@pendingConfirmDeliveryPhotoBy": {
+    "description": "Écran 7 : légende de la photo de la livraison. {place} = point de livraison, {name} = prénom du voyageur",
+    "placeholders": {"place": {"type": "String"}, "name": {"type": "String"}}
+  },
+  "pendingConfirmDeliveryAuto": "{hours, plural, =0{Sans réponse, la livraison sera validée automatiquement dans moins d'une heure et le paiement versé à {name}.} other{Sans réponse, la livraison sera validée automatiquement dans {hours} h et le paiement versé à {name}.}}",
+  "@pendingConfirmDeliveryAuto": {
+    "description": "Écran 7 : compteur de la validation automatique (48 h après la déclaration). {hours} = heures restantes, {name} = prénom du voyageur",
+    "placeholders": {"hours": {"type": "int"}, "name": {"type": "String"}}
   }
 }

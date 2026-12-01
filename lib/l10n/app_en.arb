@@ -12585,5 +12585,27 @@
   "errorDeliveryPhotoFailedTitle": "The photo couldn't be sent",
   "@errorDeliveryPhotoFailedTitle": {},
   "errorDeliveryPhotoFailedMessage": "Try again, or declare the delivery without a photo.",
-  "@errorDeliveryPhotoFailedMessage": {}
+  "@errorDeliveryPhotoFailedMessage": {},
+  "pendingConfirmDeliveryTitle": "{name} says they delivered your parcel",
+  "@pendingConfirmDeliveryTitle": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingConfirmDeliveryAsk": "Check with {recipient} before answering.",
+  "@pendingConfirmDeliveryAsk": {
+    "placeholders": {"recipient": {"type": "String"}}
+  },
+  "pendingConfirmDeliveryAskFallback": "Check with the recipient before answering.",
+  "@pendingConfirmDeliveryAskFallback": {},
+  "pendingConfirmDeliveryWhen": "Delivered on {moment}",
+  "@pendingConfirmDeliveryWhen": {
+    "placeholders": {"moment": {"type": "String"}}
+  },
+  "pendingConfirmDeliveryPhotoBy": "{place} · photo by {name}",
+  "@pendingConfirmDeliveryPhotoBy": {
+    "placeholders": {"place": {"type": "String"}, "name": {"type": "String"}}
+  },
+  "pendingConfirmDeliveryAuto": "{hours, plural, =0{Without an answer, the delivery will be confirmed automatically in less than an hour and {name} will be paid.} other{Without an answer, the delivery will be confirmed automatically in {hours} h and {name} will be paid.}}",
+  "@pendingConfirmDeliveryAuto": {
+    "placeholders": {"hours": {"type": "int"}, "name": {"type": "String"}}
+  }
 }

@@ -25563,4 +25563,41 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorDeliveryPhotoFailedMessage =>
       'Try again, or declare the delivery without a photo.';
+
+  @override
+  String pendingConfirmDeliveryTitle(String name) {
+    return '$name says they delivered your parcel';
+  }
+
+  @override
+  String pendingConfirmDeliveryAsk(String recipient) {
+    return 'Check with $recipient before answering.';
+  }
+
+  @override
+  String get pendingConfirmDeliveryAskFallback =>
+      'Check with the recipient before answering.';
+
+  @override
+  String pendingConfirmDeliveryWhen(String moment) {
+    return 'Delivered on $moment';
+  }
+
+  @override
+  String pendingConfirmDeliveryPhotoBy(String place, String name) {
+    return '$place · photo by $name';
+  }
+
+  @override
+  String pendingConfirmDeliveryAuto(int hours, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'Without an answer, the delivery will be confirmed automatically in $hours h and $name will be paid.',
+      zero:
+          'Without an answer, the delivery will be confirmed automatically in less than an hour and $name will be paid.',
+    );
+    return '$_temp0';
+  }
 }

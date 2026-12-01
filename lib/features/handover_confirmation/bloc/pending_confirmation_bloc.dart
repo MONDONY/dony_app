@@ -451,6 +451,20 @@ class PendingConfirmationBloc
           );
           return null;
         }, extra: {'with_photo': photo != null});
+      case (PendingAnswer.received, PendingConfirmationKind.confirmDelivery):
+        if (target == null) return null;
+        return _AnswerPlan(
+          () => _repository
+              .respond(target.declarationId, RespondAction.confirm)
+              .then(done),
+        );
+      case (PendingAnswer.notReceived, PendingConfirmationKind.confirmDelivery):
+        if (target == null) return null;
+        return _AnswerPlan(
+          () => _repository
+              .respond(target.declarationId, RespondAction.deny)
+              .then(done),
+        );
       case (PendingAnswer.notYet, _) when kind.isQuestion:
         if (target == null) return null;
         return _AnswerPlan(
