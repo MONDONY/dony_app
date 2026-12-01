@@ -25398,4 +25398,96 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pendingDenyYes => 'Yes, I didn\'t receive it';
+
+  @override
+  String pendingCertifyTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Do you confirm you received these $count parcels?',
+      one: 'Do you confirm you received this parcel?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pendingCertifyBody =>
+      'Check each parcel. Once confirmed, they are your responsibility until delivery.';
+
+  @override
+  String get pendingCertifyTotal => 'Total';
+
+  @override
+  String pendingCertifyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parcels',
+      one: '1 parcel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pendingCertifyMissing =>
+      'One is missing? Go back and answer parcel by parcel.';
+
+  @override
+  String get pendingCertifyYes => 'Yes, I confirm';
+
+  @override
+  String get pendingPhotoOptional => 'Optional';
+
+  @override
+  String get pendingPhotoSkip => 'Skip';
+
+  @override
+  String pendingPhotoTitle(String name) {
+    return 'Take a photo of $name\'s parcel';
+  }
+
+  @override
+  String pendingPhotoTitleElided(String name) {
+    return 'Take a photo of $name\'s parcel';
+  }
+
+  @override
+  String get pendingPhotoHelp =>
+      'Fit the whole parcel in the frame, with the label visible if possible.';
+
+  @override
+  String get pendingPhotoTake => 'Take the photo';
+
+  @override
+  String get pendingPhotoTaken => 'Photo taken';
+
+  @override
+  String get pendingPhotoDone => 'Done';
+
+  @override
+  String pendingPhotosBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parcels confirmed',
+      one: '1 parcel confirmed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pendingPhotosTitle => 'Would you like to photograph the parcels?';
+
+  @override
+  String get pendingPhotosBody =>
+      'Optional. A photo protects you in case of disagreement at delivery.';
+
+  @override
+  String get pendingPhotoSlot => 'Add a photo';
+
+  @override
+  String get pendingPhotosSkipAll => 'Skip photos';
+
+  @override
+  String get pendingPhotoFailed => 'Photo not sent';
 }

@@ -12,6 +12,7 @@ import 'package:dony/features/handover_confirmation/data/models/declaration_acti
 import 'package:dony/features/handover_confirmation/data/models/pending_confirmation.dart';
 import 'package:dony/features/handover_confirmation/data/repositories/handover_declaration_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
 
 /// Interrupteur de la fenêtre des confirmations. Éteint, rien n'est lu : lire
 /// la liste pose `users.pending_confirmations_seen_at`, et le back valide alors
@@ -39,11 +40,11 @@ const Set<String> kStaleDeclarationCodes = {
 /// Une réponse prête à partir : son appel, le nombre de colis concernés et
 /// les propriétés d'analytics en plus.
 class _AnswerPlan {
-  const _AnswerPlan(this.run);
+  const _AnswerPlan(this.run, {this.count = 1});
 
   /// Rend l'étape suivante (photos), ou `null` pour relire la liste.
   final Future<PendingStep?> Function() run;
-  int get count => 1;
+  final int count;
   Map<String, Object> get extra => const {};
 }
 
@@ -81,7 +82,6 @@ class PendingConfirmationBloc
   }
 
   final HandoverDeclarationRepository _repository;
-  // ignore: unused_field
   final DonyMediaService _media;
   final AnalyticsService _analytics;
   final bool _live;
@@ -415,6 +415,18 @@ class PendingConfirmationBloc
               .respond(target.declarationId, RespondAction.deny)
               .then(done),
         );
+      case (PendingAnswer.certifyAll, PendingConfirmationKind.confirmHandover):
+        // « J'ai tout reçu » : la liste exacte affichée, tout ou rien.
+        if (screen is! HandoverGroupScreen || screen.items.length < 2) {
+          return null;
+        }
+        final shown = screen.items;
+        return _AnswerPlan(() async {
+          await _repository.confirmAll(screen.announcementId, [
+            for (final i in shown) i.declarationId,
+          ]);
+          return PendingPhotos([for (final i in shown) PhotoTarget.of(i)]);
+        }, count: shown.length);
       case (PendingAnswer.notYet, _) when kind.isQuestion:
         if (target == null) return null;
         return _AnswerPlan(
@@ -434,20 +446,93 @@ class PendingConfirmationBloc
     return null;
   }
 
-  void _onPhoto(
+  Future<void> _onPhoto(
     PendingPhotoRequested event,
     Emitter<PendingConfirmationState> emit,
-  ) {}
+  ) async {
+    final id = event.declarationId;
+    if (id == null) return;
+    final step = state.step;
+    if (step is! PendingPhotos) return;
+    PhotoTarget? target;
+    for (final t in step.targets) {
+      if (t.declarationId == id) target = t;
+    }
+    if (target == null || target.status == PhotoSlotStatus.uploading) return;
+    final path = await _takePhoto();
+    if (path == null) return;
+    final surface = step.targets.length > 1 ? 'all' : 'single';
+    _setTarget(
+      emit,
+      id,
+      (t) => t.copyWith(status: PhotoSlotStatus.uploading, localPath: path),
+    );
+    try {
+      final key = await _repository.uploadPhoto(target.bidId, path);
+      await _repository.attachPhoto(id, key);
+      _setTarget(emit, id, (t) => t.copyWith(status: PhotoSlotStatus.done));
+      unawaited(
+        _analytics.logEvent(
+          AnalyticsEvents.declarationPhotoAdded,
+          properties: {'stage': 'handover', 'surface': surface},
+        ),
+      );
+    } on AppException catch (e) {
+      _setTarget(emit, id, (t) => t.copyWith(status: PhotoSlotStatus.failed));
+      unawaited(
+        _analytics.logEvent(
+          AnalyticsEvents.declarationPhotoFailed,
+          properties: {'stage': 'handover', 'error_code': e.code ?? 'unknown'},
+        ),
+      );
+    }
+  }
+
+  /// Appareil photo du système ; `null` si la prise est annulée ou refusée.
+  Future<String?> _takePhoto() async {
+    try {
+      final file = await _media.pick(source: ImageSource.camera);
+      return file?.path;
+    } catch (e) {
+      AppLog.warn(
+        'pending_confirmation_photo_unavailable',
+        data: {'error': '$e'},
+      );
+      return null;
+    }
+  }
+
+  void _setTarget(
+    Emitter<PendingConfirmationState> emit,
+    String id,
+    PhotoTarget Function(PhotoTarget) change,
+  ) {
+    final step = state.step;
+    if (step is! PendingPhotos || emit.isDone) return;
+    emit(
+      state.copyWith(
+        step: PendingPhotos([
+          for (final t in step.targets) t.declarationId == id ? change(t) : t,
+        ]),
+      ),
+    );
+  }
 
   void _onDeliveryPhotoRemoved(
     PendingDeliveryPhotoRemoved event,
     Emitter<PendingConfirmationState> emit,
   ) {}
 
-  void _onPhotosFinished(
+  Future<void> _onPhotosFinished(
     PendingPhotosFinished event,
     Emitter<PendingConfirmationState> emit,
-  ) {}
+  ) async {
+    final step = state.step;
+    // Une photo part encore : la fenêtre attend.
+    if (step is! PendingPhotos || step.busy) return;
+    emit(state.copyWith(step: const PendingOverview()));
+    await _load(emit, PendingRefreshTrigger.action);
+  }
 
   void _onExit(PendingExitTapped event, Emitter<PendingConfirmationState> _) {
     final kind = state.screen?.kind;

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_bloc.dart';
@@ -7,6 +9,7 @@ import 'package:dony/features/handover_confirmation/bloc/pending_screen.dart';
 import 'package:dony/features/handover_confirmation/data/models/declaration_actions.dart';
 import 'package:dony/features/handover_confirmation/data/models/pending_confirmation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../helpers/pending_fakes.dart';
@@ -296,6 +299,223 @@ void main() {
       await settle();
       expect(bloc.state.step, const PendingOverview());
       expect(bloc.state.screen, isA<HandoverGroupScreen>());
+      await bloc.close();
+    });
+  });
+
+  group('écrans 2a, 2b et 4 : tout reçu et photos', () {
+    final d1 = fakePending(bidId: 'b1');
+    final d2 = fakePending(id: 'd2', bidId: 'b2', counterpartName: 'Awa S.');
+    final d3 = fakePending(id: 'd3', bidId: 'b3');
+
+    setUp(() {
+      when(
+        () => repository.confirmAll(any(), any()),
+      ).thenAnswer((_) async => const []);
+      when(
+        () => repository.uploadPhoto(any(), any()),
+      ).thenAnswer((_) async => 'k');
+      when(() => repository.attachPhoto(any(), any())).thenAnswer((_) async {});
+    });
+
+    Future<PendingConfirmationBloc> inPhotos(
+      List<PendingConfirmation> shown,
+    ) async {
+      final bloc = await started([shown, const []]);
+      bloc.add(const PendingStepRequested(PendingCertifyAll()));
+      await settle();
+      await answer(bloc, PendingAnswer.certifyAll);
+      return bloc;
+    }
+
+    test('tout_recu_envoie_la_liste_affichee_dans_l_ordre', () async {
+      final bloc = await inPhotos([d3, d1, d2]);
+      verify(() => repository.confirmAll('a1', ['d3', 'd1', 'd2'])).called(1);
+      expect(
+        bloc.state.step,
+        PendingPhotos([
+          PhotoTarget.of(d3),
+          PhotoTarget.of(d1),
+          PhotoTarget.of(d2),
+        ]),
+      );
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.pendingConfirmationAnswered,
+          properties: {
+            'kind': 'confirm_handover',
+            'answer': 'certify_all',
+            'count': 3,
+          },
+        ),
+      ).called(1);
+      await bloc.close();
+    });
+
+    test('confirm_all_liste_perimee_revient_a_la_liste', () async {
+      when(() => repository.confirmAll(any(), any())).thenThrow(
+        const ValidationException('x', code: 'declaration-list-stale'),
+      );
+      final bloc = await started([
+        [d1, d2],
+        [d1, d2, d3],
+      ]);
+      bloc.add(const PendingStepRequested(PendingCertifyAll()));
+      await settle();
+      await answer(bloc, PendingAnswer.certifyAll);
+      expect(bloc.state.step, const PendingOverview());
+      expect(bloc.state.listChanged, isTrue);
+      expect(bloc.state.error, isNull);
+      expect(bloc.state.screen!.items, hasLength(3));
+      await bloc.close();
+    });
+
+    test('photo_envoyee_puis_rattachee', () async {
+      when(
+        () => media.pick(source: any(named: 'source')),
+      ).thenAnswer((_) async => XFile('/tmp/p.jpg'));
+      final bloc = await inPhotos([d1, d2]);
+      bloc.add(const PendingPhotoRequested(declarationId: 'd2'));
+      await settle();
+      await settle();
+      verifyInOrder([
+        () => repository.uploadPhoto('b2', '/tmp/p.jpg'),
+        () => repository.attachPhoto('d2', 'k'),
+      ]);
+      final step = bloc.state.step as PendingPhotos;
+      expect(step.targets[1].status, PhotoSlotStatus.done);
+      expect(step.targets[1].localPath, '/tmp/p.jpg');
+      expect(step.targets[0].status, PhotoSlotStatus.empty);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.declarationPhotoAdded,
+          properties: {'stage': 'handover', 'surface': 'all'},
+        ),
+      ).called(1);
+      await bloc.close();
+    });
+
+    test('photo_en_echec_n_empeche_pas_de_terminer', () async {
+      when(
+        () => media.pick(source: any(named: 'source')),
+      ).thenAnswer((_) async => XFile('/tmp/p.jpg'));
+      when(
+        () => repository.uploadPhoto(any(), any()),
+      ).thenThrow(const OfflineException());
+      final bloc = await inPhotos([d1, d2]);
+      bloc.add(const PendingPhotoRequested(declarationId: 'd1'));
+      await settle();
+      await settle();
+      final step = bloc.state.step as PendingPhotos;
+      expect(step.targets.first.status, PhotoSlotStatus.failed);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.declarationPhotoFailed,
+          properties: {'stage': 'handover', 'error_code': 'OFFLINE'},
+        ),
+      ).called(1);
+      bloc.add(const PendingPhotosFinished());
+      await settle();
+      await settle();
+      expect(bloc.state.step, const PendingOverview());
+      expect(bloc.state.blocking, isFalse);
+      await bloc.close();
+    });
+
+    test('prise_annulee_ne_change_rien', () async {
+      when(
+        () => media.pick(source: any(named: 'source')),
+      ).thenAnswer((_) async => null);
+      final bloc = await inPhotos([d1, d2]);
+      final before = bloc.state;
+      bloc.add(const PendingPhotoRequested(declarationId: 'd1'));
+      await settle();
+      expect(bloc.state, before);
+      verifyNever(() => repository.uploadPhoto(any(), any()));
+      await bloc.close();
+    });
+
+    test('appareil photo refusé ne change rien', () async {
+      when(
+        () => media.pick(source: any(named: 'source')),
+      ).thenThrow(Exception('permission'));
+      final bloc = await inPhotos([d1, d2]);
+      final before = bloc.state;
+      bloc.add(const PendingPhotoRequested(declarationId: 'd1'));
+      await settle();
+      expect(bloc.state, before);
+      await bloc.close();
+    });
+
+    test('terminer_ignore_pendant_un_envoi', () async {
+      final upload = Completer<String>();
+      when(
+        () => media.pick(source: any(named: 'source')),
+      ).thenAnswer((_) async => XFile('/tmp/p.jpg'));
+      when(
+        () => repository.uploadPhoto(any(), any()),
+      ).thenAnswer((_) => upload.future);
+      final bloc = await inPhotos([d1, d2]);
+      bloc.add(const PendingPhotoRequested(declarationId: 'd1'));
+      await settle();
+      expect((bloc.state.step as PendingPhotos).busy, isTrue);
+      bloc.add(const PendingPhotosFinished());
+      await settle();
+      expect(bloc.state.step, isA<PendingPhotos>());
+      // Second appui sur la même photo pendant l'envoi : ignoré.
+      bloc.add(const PendingPhotoRequested(declarationId: 'd1'));
+      await settle();
+      verify(() => media.pick(source: any(named: 'source'))).called(1);
+      upload.complete('k');
+      await settle();
+      await settle();
+      expect((bloc.state.step as PendingPhotos).busy, isFalse);
+      await bloc.close();
+    });
+
+    test('relecture_pendant_photos_garde_la_fenetre', () async {
+      final bloc = await inPhotos([d1, d2]);
+      bloc.add(
+        const PendingConfirmationsRefreshRequested(PendingRefreshTrigger.push),
+      );
+      await settle();
+      expect(bloc.state.screen, isNull);
+      expect(bloc.state.step, isA<PendingPhotos>());
+      expect(bloc.state.blocking, isTrue);
+      await bloc.close();
+    });
+
+    test('terminer_relit_et_ferme', () async {
+      final bloc = await inPhotos([d1, d2]);
+      clearInteractions(repository);
+      bloc.add(const PendingPhotosFinished());
+      await settle();
+      await settle();
+      verify(repository.fetchPending).called(1);
+      expect(bloc.state.blocking, isFalse);
+      await bloc.close();
+    });
+
+    test('une seule photo après « Reçu » : surface single', () async {
+      when(
+        () => media.pick(source: any(named: 'source')),
+      ).thenAnswer((_) async => XFile('/tmp/p.jpg'));
+      final bloc = await started([
+        [d1],
+        const [],
+      ]);
+      bloc.add(const PendingStepRequested(PendingConfirmOne('d1')));
+      await settle();
+      await answer(bloc, PendingAnswer.received, id: 'd1');
+      bloc.add(const PendingPhotoRequested(declarationId: 'd1'));
+      await settle();
+      await settle();
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.declarationPhotoAdded,
+          properties: {'stage': 'handover', 'surface': 'single'},
+        ),
+      ).called(1);
       await bloc.close();
     });
   });

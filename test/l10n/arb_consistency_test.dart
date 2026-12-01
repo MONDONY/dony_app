@@ -272,6 +272,7 @@ const _sameInBothLanguages = <String>{
   'settingsSectionAssistant', // « ASSISTANT » se dit pareil
   'pendingExitMessages', // « Messages » se dit pareil
   'pendingExitSupport', // « Support » se dit pareil
+  'pendingCertifyTotal', // « Total » se dit pareil
 };
 
 void main() {

@@ -12483,5 +12483,55 @@
     "placeholders": {"name": {"type": "String"}}
   },
   "pendingDenyYes": "Yes, I didn't receive it",
-  "@pendingDenyYes": {}
+  "@pendingDenyYes": {},
+  "pendingCertifyTitle": "{count, plural, =1{Do you confirm you received this parcel?} other{Do you confirm you received these {count} parcels?}}",
+  "@pendingCertifyTitle": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "pendingCertifyBody": "Check each parcel. Once confirmed, they are your responsibility until delivery.",
+  "@pendingCertifyBody": {},
+  "pendingCertifyTotal": "Total",
+  "@pendingCertifyTotal": {},
+  "pendingCertifyCount": "{count, plural, =1{1 parcel} other{{count} parcels}}",
+  "@pendingCertifyCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "pendingCertifyMissing": "One is missing? Go back and answer parcel by parcel.",
+  "@pendingCertifyMissing": {},
+  "pendingCertifyYes": "Yes, I confirm",
+  "@pendingCertifyYes": {},
+  "pendingPhotoOptional": "Optional",
+  "@pendingPhotoOptional": {},
+  "pendingPhotoSkip": "Skip",
+  "@pendingPhotoSkip": {},
+  "pendingPhotoTitle": "Take a photo of {name}'s parcel",
+  "@pendingPhotoTitle": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingPhotoTitleElided": "Take a photo of {name}'s parcel",
+  "@pendingPhotoTitleElided": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingPhotoHelp": "Fit the whole parcel in the frame, with the label visible if possible.",
+  "@pendingPhotoHelp": {},
+  "pendingPhotoTake": "Take the photo",
+  "@pendingPhotoTake": {},
+  "pendingPhotoTaken": "Photo taken",
+  "@pendingPhotoTaken": {},
+  "pendingPhotoDone": "Done",
+  "@pendingPhotoDone": {},
+  "pendingPhotosBadge": "{count, plural, =1{1 parcel confirmed} other{{count} parcels confirmed}}",
+  "@pendingPhotosBadge": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "pendingPhotosTitle": "Would you like to photograph the parcels?",
+  "@pendingPhotosTitle": {},
+  "pendingPhotosBody": "Optional. A photo protects you in case of disagreement at delivery.",
+  "@pendingPhotosBody": {},
+  "pendingPhotoSlot": "Add a photo",
+  "@pendingPhotoSlot": {},
+  "pendingPhotosSkipAll": "Skip photos",
+  "@pendingPhotosSkipAll": {},
+  "pendingPhotoFailed": "Photo not sent",
+  "@pendingPhotoFailed": {}
 }

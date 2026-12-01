@@ -40733,6 +40733,126 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Oui, je ne l\'ai pas reçu'**
   String get pendingDenyYes;
+
+  /// Écran 2a (« J'ai tout reçu ») : titre (certify_all_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Vous certifiez avoir reçu ce colis ?} other{Vous certifiez avoir reçu ces {count} colis ?}}'**
+  String pendingCertifyTitle(int count);
+
+  /// Écran 2a : explication
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez chaque colis. Une fois certifiés, ils sont sous votre responsabilité jusqu\'à la livraison.'**
+  String get pendingCertifyBody;
+
+  /// Écran 2a : libellé de la ligne du total des colis
+  ///
+  /// In fr, this message translates to:
+  /// **'Total'**
+  String get pendingCertifyTotal;
+
+  /// Écran 2a : nombre de colis de la ligne Total (« 3 colis · 9 kg »)
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} colis'**
+  String pendingCertifyCount(int count);
+
+  /// Écran 2a : note sous le total
+  ///
+  /// In fr, this message translates to:
+  /// **'Il en manque un ? Revenez en arrière et répondez colis par colis.'**
+  String get pendingCertifyMissing;
+
+  /// Écran 2a : bouton principal, confirme toutes les remises affichées
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, je certifie'**
+  String get pendingCertifyYes;
+
+  /// Écran 4 : pastille, la photo est facultative (handover_photos_screen.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatif'**
+  String get pendingPhotoOptional;
+
+  /// Écrans 4 et 2b : action en haut à droite, termine sans photo
+  ///
+  /// In fr, this message translates to:
+  /// **'Passer'**
+  String get pendingPhotoSkip;
+
+  /// Écran 4 : titre, prénom commençant par une consonne
+  ///
+  /// In fr, this message translates to:
+  /// **'Photographiez le colis de {name}'**
+  String pendingPhotoTitle(String name);
+
+  /// Écran 4 : titre, prénom commençant par une voyelle (« d'Awa »)
+  ///
+  /// In fr, this message translates to:
+  /// **'Photographiez le colis d\'{name}'**
+  String pendingPhotoTitleElided(String name);
+
+  /// Écran 4 : aide sous le titre
+  ///
+  /// In fr, this message translates to:
+  /// **'Cadrez le colis en entier, étiquette visible si possible.'**
+  String get pendingPhotoHelp;
+
+  /// Écran 4 : bouton principal, ouvre l'appareil photo
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre la photo'**
+  String get pendingPhotoTake;
+
+  /// Écrans 4 et 2b : photo envoyée (aucune reconnaissance d'image)
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo prise'**
+  String get pendingPhotoTaken;
+
+  /// Écrans 4 et 2b : bouton qui ferme l'étape des photos
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer'**
+  String get pendingPhotoDone;
+
+  /// Écran 2b : pastille du nombre de colis confirmés
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 colis confirmé} other{{count} colis confirmés}}'**
+  String pendingPhotosBadge(int count);
+
+  /// Écran 2b : titre
+  ///
+  /// In fr, this message translates to:
+  /// **'Voulez-vous prendre les colis en photo ?'**
+  String get pendingPhotosTitle;
+
+  /// Écran 2b : explication
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatif. Une photo vous protège en cas de désaccord à la livraison.'**
+  String get pendingPhotosBody;
+
+  /// Écran 2b : libellé d'accessibilité d'un emplacement photo vide (photo_slot.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une photo'**
+  String get pendingPhotoSlot;
+
+  /// Écran 2b : bouton secondaire, termine sans photo
+  ///
+  /// In fr, this message translates to:
+  /// **'Passer sans photo'**
+  String get pendingPhotosSkipAll;
+
+  /// Écrans 4 et 2b : la photo n'a pas pu partir, « Réessayer » à côté
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo non envoyée'**
+  String get pendingPhotoFailed;
 }
 
 class _AppLocalizationsDelegate

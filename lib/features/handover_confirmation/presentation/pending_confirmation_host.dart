@@ -6,9 +6,11 @@ import 'package:dony/features/handover_confirmation/bloc/pending_screen.dart';
 import 'package:dony/features/handover_confirmation/data/models/pending_confirmation.dart';
 import 'package:dony/features/handover_confirmation/presentation/pending_confirmation_gate.dart';
 import 'package:dony/features/handover_confirmation/presentation/screens/ask_handover_screen.dart';
+import 'package:dony/features/handover_confirmation/presentation/screens/certify_all_screen.dart';
 import 'package:dony/features/handover_confirmation/presentation/screens/confirm_handover_list_screen.dart';
 import 'package:dony/features/handover_confirmation/presentation/screens/confirm_handover_one_screen.dart';
 import 'package:dony/features/handover_confirmation/presentation/screens/deny_handover_screen.dart';
+import 'package:dony/features/handover_confirmation/presentation/screens/handover_photos_screen.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
@@ -97,8 +99,8 @@ class PendingConfirmationHost extends StatelessWidget {
 Widget pendingScreenFor(PendingConfirmationState state) {
   final screen = state.screen;
   switch (state.step) {
-    case PendingPhotos():
-      return const SizedBox.shrink();
+    case final PendingPhotos photos:
+      return HandoverPhotosScreen(step: photos);
     case PendingConfirmOne(:final declarationId):
       final item = pendingItemOf(screen, declarationId);
       if (item != null) {
@@ -120,7 +122,14 @@ Widget pendingScreenFor(PendingConfirmationState state) {
         );
       }
     case PendingCertifyAll():
-      return const SizedBox.shrink();
+      if (screen is HandoverGroupScreen && screen.items.length > 1) {
+        return CertifyAllScreen(
+          screen: screen,
+          submitting: state.submitting,
+          error: state.error,
+          listChanged: state.listChanged,
+        );
+      }
     case PendingOverview():
       break;
   }

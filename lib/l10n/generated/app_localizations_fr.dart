@@ -25581,4 +25581,90 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pendingDenyYes => 'Oui, je ne l\'ai pas reçu';
+
+  @override
+  String pendingCertifyTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vous certifiez avoir reçu ces $count colis ?',
+      one: 'Vous certifiez avoir reçu ce colis ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pendingCertifyBody =>
+      'Vérifiez chaque colis. Une fois certifiés, ils sont sous votre responsabilité jusqu\'à la livraison.';
+
+  @override
+  String get pendingCertifyTotal => 'Total';
+
+  @override
+  String pendingCertifyCount(int count) {
+    return '$count colis';
+  }
+
+  @override
+  String get pendingCertifyMissing =>
+      'Il en manque un ? Revenez en arrière et répondez colis par colis.';
+
+  @override
+  String get pendingCertifyYes => 'Oui, je certifie';
+
+  @override
+  String get pendingPhotoOptional => 'Facultatif';
+
+  @override
+  String get pendingPhotoSkip => 'Passer';
+
+  @override
+  String pendingPhotoTitle(String name) {
+    return 'Photographiez le colis de $name';
+  }
+
+  @override
+  String pendingPhotoTitleElided(String name) {
+    return 'Photographiez le colis d\'$name';
+  }
+
+  @override
+  String get pendingPhotoHelp =>
+      'Cadrez le colis en entier, étiquette visible si possible.';
+
+  @override
+  String get pendingPhotoTake => 'Prendre la photo';
+
+  @override
+  String get pendingPhotoTaken => 'Photo prise';
+
+  @override
+  String get pendingPhotoDone => 'Terminer';
+
+  @override
+  String pendingPhotosBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count colis confirmés',
+      one: '1 colis confirmé',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pendingPhotosTitle => 'Voulez-vous prendre les colis en photo ?';
+
+  @override
+  String get pendingPhotosBody =>
+      'Facultatif. Une photo vous protège en cas de désaccord à la livraison.';
+
+  @override
+  String get pendingPhotoSlot => 'Ajouter une photo';
+
+  @override
+  String get pendingPhotosSkipAll => 'Passer sans photo';
+
+  @override
+  String get pendingPhotoFailed => 'Photo non envoyée';
 }

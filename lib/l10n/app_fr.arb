@@ -24259,5 +24259,90 @@
   "pendingDenyYes": "Oui, je ne l'ai pas reçu",
   "@pendingDenyYes": {
     "description": "Écran 3b : bouton principal (destructif), le voyageur dément la remise"
+  },
+  "pendingCertifyTitle": "{count, plural, =1{Vous certifiez avoir reçu ce colis ?} other{Vous certifiez avoir reçu ces {count} colis ?}}",
+  "@pendingCertifyTitle": {
+    "description": "Écran 2a (« J'ai tout reçu ») : titre (certify_all_screen.dart)",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "pendingCertifyBody": "Vérifiez chaque colis. Une fois certifiés, ils sont sous votre responsabilité jusqu'à la livraison.",
+  "@pendingCertifyBody": {
+    "description": "Écran 2a : explication"
+  },
+  "pendingCertifyTotal": "Total",
+  "@pendingCertifyTotal": {
+    "description": "Écran 2a : libellé de la ligne du total des colis"
+  },
+  "pendingCertifyCount": "{count} colis",
+  "@pendingCertifyCount": {
+    "description": "Écran 2a : nombre de colis de la ligne Total (« 3 colis · 9 kg »)",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "pendingCertifyMissing": "Il en manque un ? Revenez en arrière et répondez colis par colis.",
+  "@pendingCertifyMissing": {
+    "description": "Écran 2a : note sous le total"
+  },
+  "pendingCertifyYes": "Oui, je certifie",
+  "@pendingCertifyYes": {
+    "description": "Écran 2a : bouton principal, confirme toutes les remises affichées"
+  },
+  "pendingPhotoOptional": "Facultatif",
+  "@pendingPhotoOptional": {
+    "description": "Écran 4 : pastille, la photo est facultative (handover_photos_screen.dart)"
+  },
+  "pendingPhotoSkip": "Passer",
+  "@pendingPhotoSkip": {
+    "description": "Écrans 4 et 2b : action en haut à droite, termine sans photo"
+  },
+  "pendingPhotoTitle": "Photographiez le colis de {name}",
+  "@pendingPhotoTitle": {
+    "description": "Écran 4 : titre, prénom commençant par une consonne",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingPhotoTitleElided": "Photographiez le colis d'{name}",
+  "@pendingPhotoTitleElided": {
+    "description": "Écran 4 : titre, prénom commençant par une voyelle (« d'Awa »)",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingPhotoHelp": "Cadrez le colis en entier, étiquette visible si possible.",
+  "@pendingPhotoHelp": {
+    "description": "Écran 4 : aide sous le titre"
+  },
+  "pendingPhotoTake": "Prendre la photo",
+  "@pendingPhotoTake": {
+    "description": "Écran 4 : bouton principal, ouvre l'appareil photo"
+  },
+  "pendingPhotoTaken": "Photo prise",
+  "@pendingPhotoTaken": {
+    "description": "Écrans 4 et 2b : photo envoyée (aucune reconnaissance d'image)"
+  },
+  "pendingPhotoDone": "Terminer",
+  "@pendingPhotoDone": {
+    "description": "Écrans 4 et 2b : bouton qui ferme l'étape des photos"
+  },
+  "pendingPhotosBadge": "{count, plural, =1{1 colis confirmé} other{{count} colis confirmés}}",
+  "@pendingPhotosBadge": {
+    "description": "Écran 2b : pastille du nombre de colis confirmés",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "pendingPhotosTitle": "Voulez-vous prendre les colis en photo ?",
+  "@pendingPhotosTitle": {
+    "description": "Écran 2b : titre"
+  },
+  "pendingPhotosBody": "Facultatif. Une photo vous protège en cas de désaccord à la livraison.",
+  "@pendingPhotosBody": {
+    "description": "Écran 2b : explication"
+  },
+  "pendingPhotoSlot": "Ajouter une photo",
+  "@pendingPhotoSlot": {
+    "description": "Écran 2b : libellé d'accessibilité d'un emplacement photo vide (photo_slot.dart)"
+  },
+  "pendingPhotosSkipAll": "Passer sans photo",
+  "@pendingPhotosSkipAll": {
+    "description": "Écran 2b : bouton secondaire, termine sans photo"
+  },
+  "pendingPhotoFailed": "Photo non envoyée",
+  "@pendingPhotoFailed": {
+    "description": "Écrans 4 et 2b : la photo n'a pas pu partir, « Réessayer » à côté"
   }
 }
