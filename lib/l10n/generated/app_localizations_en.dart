@@ -25990,8 +25990,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorWeeklyLimitReachedTitle => 'Too many trips this week';
 
   @override
-  String get errorWeeklyLimitReachedMessage =>
-      'This traveler already has enough trips this week. Choose another one.';
+  String get errorWeeklyLimitReachedMessage => 'Weekly trip limit reached.';
 
   @override
   String tripCarrierWeeklyLimit(int count) {
@@ -26003,4 +26002,12 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get tripCarrierLoadFailed =>
+      'Your team couldn\'t be loaded. Check your connection, then try again.';
+
+  @override
+  String get tripDraftStoreMissing =>
+      'The store in your draft wasn\'t found: its address is kept. Choose it again if needed.';
 }

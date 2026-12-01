@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/error/error_catalog.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
@@ -41,17 +43,29 @@ class _SaveButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<CarrierPickerCubit, CarrierPickerState>(
-      buildWhen: (a, b) => a.saving != b.saving,
-      builder: (context, state) => DonyButton(
-        label: context.l10n.commonSave,
-        isLoading: state.saving,
-        onPressed: state.saving
-            ? null
-            : () async {
-                final done = await context.read<CarrierPickerCubit>().confirm();
-                if (done && context.mounted) Navigator.of(context).pop(true);
-              },
-      ),
+      buildWhen: (a, b) => a.saving != b.saving || a.status != b.status,
+      builder: (context, state) {
+        final cubit = context.read<CarrierPickerCubit>();
+        // Équipe illisible : la seule action est de la relire.
+        if (state.status == CarrierPickerStatus.failed) {
+          return DonyButton(
+            label: context.l10n.commonRetry,
+            onPressed: () => unawaited(cubit.retry()),
+          );
+        }
+        final busy =
+            state.saving || state.status == CarrierPickerStatus.loading;
+        return DonyButton(
+          label: context.l10n.commonSave,
+          isLoading: busy,
+          onPressed: busy
+              ? null
+              : () async {
+                  final done = await cubit.confirm();
+                  if (done && context.mounted) Navigator.of(context).pop(true);
+                },
+        );
+      },
     );
   }
 }
@@ -67,6 +81,21 @@ class _CarrierOptions extends StatelessWidget {
     return BlocBuilder<CarrierPickerCubit, CarrierPickerState>(
       builder: (context, state) {
         final cubit = context.read<CarrierPickerCubit>();
+        if (state.status == CarrierPickerStatus.loading) {
+          return const Padding(
+            padding: EdgeInsets.symmetric(vertical: DonySpacing.xl),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+        if (state.status == CarrierPickerStatus.failed) {
+          return _Notice(
+            key: const Key('carrier-load-failed'),
+            icon: 'wifi-off',
+            text: l.tripCarrierLoadFailed,
+            background: cs.errorLight,
+            foreground: cs.error,
+          );
+        }
         final error = state.error;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

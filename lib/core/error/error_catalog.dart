@@ -1170,7 +1170,8 @@ abstract final class ErrorCatalog {
       icon: Icons.badge_outlined,
     ),
     // Le back dit la limite et la semaine (texte traduit) : voir
-    // `_serverDetailCodes`. Le texte ci-dessous ne sert qu'en repli.
+    // `_serverDetailCodes`. Le texte ci-dessous ne sert qu'en repli, neutre :
+    // le code vaut aussi pour le plafond d'un voyageur ordinaire.
     'weekly-limit-reached': _Entry(
       title: (l) => l.errorWeeklyLimitReachedTitle,
       message: (l) => l.errorWeeklyLimitReachedMessage,

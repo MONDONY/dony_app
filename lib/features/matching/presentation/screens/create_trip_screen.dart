@@ -3340,6 +3340,10 @@ class _TripFormContentState extends State<_TripFormContent> {
       stops: _stopsNotifier.value,
       pickupAddress: _pickupAddress,
       deliveryAddress: _deliveryAddress,
+      // Trajet de société : le magasin de chaque côté, retrouvé à la reprise
+      // (les adresses ci-dessus gardent la sienne).
+      departureStoreId: storeIdOf(_pickupAddress),
+      arrivalStoreId: storeIdOf(_deliveryAddress),
       availableKg: _availableKgNotifier.value,
       capacityUnit: formState.capacityUnit.toWire(),
       pricingMode: formState.pricingMode == PricingMode.mixed ? 'MIXED' : 'KG',
@@ -3397,6 +3401,7 @@ class _TripFormContentState extends State<_TripFormContent> {
     if (kg != null) _availableKgNotifier.value = kg;
     _pickupAddressNotifier.value = d.pickupAddress;
     _deliveryAddressNotifier.value = d.deliveryAddress;
+    unawaited(_restoreDraftStores(d));
 
     final customPrice = d.customPrice;
     if (customPrice != null) _customPriceNotifier.value = customPrice;
@@ -3453,6 +3458,54 @@ class _TripFormContentState extends State<_TripFormContent> {
     );
     _updateCanContinueStep1();
     _markDirty();
+  }
+
+  /// Brouillon d'un trajet de société : retrouve le magasin de chaque côté
+  /// une fois les magasins lus. Magasin archivé, retiré ou illisible :
+  /// l'adresse recopiée reste (sans lien au magasin) et un message le dit.
+  /// Un côté déjà changé entre-temps n'est pas touché.
+  Future<void> _restoreDraftStores(TripFormDraft d) async {
+    final departureId = d.departureStoreId;
+    final arrivalId = d.arrivalStoreId;
+    if (departureId == null && arrivalId == null) return;
+    final cubit = maybeRead<TripStoresCubit>(context);
+    TripStoresState stores;
+    try {
+      stores = cubit == null
+          ? const TripStoresState(loaded: true)
+          : await cubit.whenLoaded();
+    } on StateError {
+      return; // Formulaire fermé pendant la lecture.
+    }
+    if (!mounted) return;
+    bool restored(
+      ValueNotifier<AddressData?> side,
+      String? storeId,
+      AddressData? draftAddress,
+    ) {
+      if (storeId == null) return true;
+      final store = stores.activeStore(storeId);
+      if (store == null) return false;
+      if (side.value == draftAddress) side.value = StoreAddressData(store);
+      return true;
+    }
+
+    final pickup = restored(
+      _pickupAddressNotifier,
+      departureId,
+      d.pickupAddress,
+    );
+    final delivery = restored(
+      _deliveryAddressNotifier,
+      arrivalId,
+      d.deliveryAddress,
+    );
+    if (pickup && delivery) return;
+    DonySnackbar.show(
+      context,
+      message: context.l10n.tripDraftStoreMissing,
+      type: DonySnackbarType.warning,
+    );
   }
 
   static TimeOfDay? _timeOfDay(String? hhmm) {

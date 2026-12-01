@@ -76,7 +76,6 @@ void main() {
     for (final (name, error) in [
       ('fonction absente', const StoresUnavailableException(status: 404)),
       ('refus 403', const ForbiddenException('x', 'not-a-company')),
-      ('réseau', const NetworkException('x')),
     ]) {
       blocTest<CarrierPickerCubit, CarrierPickerState>(
         '$name : masqué, sans erreur affichée',
@@ -89,6 +88,39 @@ void main() {
         },
       );
     }
+
+    blocTest<CarrierPickerCubit, CarrierPickerState>(
+      'lecture ratée (réseau) : en échec, champ de création masqué',
+      setUp: () => when(
+        () => repo.listCarrierCandidates(),
+      ).thenThrow(const NetworkException('x')),
+      build: creation,
+      act: (c) => c.load(isCompany: true),
+      verify: (c) {
+        expect(c.state.status, CarrierPickerStatus.failed);
+        expect(c.state.visible, isFalse);
+      },
+    );
+
+    blocTest<CarrierPickerCubit, CarrierPickerState>(
+      '« Réessayer » relit l’équipe',
+      setUp: () {
+        var calls = 0;
+        when(() => repo.listCarrierCandidates()).thenAnswer((_) async {
+          if (calls++ == 0) throw const NetworkException('x');
+          return const [_moussa];
+        });
+      },
+      build: manage,
+      act: (c) async {
+        await c.load(isCompany: true);
+        await c.retry();
+      },
+      verify: (c) {
+        expect(c.state.status, CarrierPickerStatus.ready);
+        expect(c.state.candidates, const [_moussa]);
+      },
+    );
 
     blocTest<CarrierPickerCubit, CarrierPickerState>(
       'aucun voyageur accepté : masqué',

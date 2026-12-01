@@ -30,6 +30,10 @@ enum CarrierPickerStatus {
 
   /// Des voyageurs à proposer.
   ready,
+
+  /// L'équipe n'a pas pu être lue (réseau, serveur) : la feuille le dit et
+  /// propose « Réessayer » ; le champ de la création reste masqué.
+  failed,
 }
 
 class CarrierPickerState extends Equatable {
@@ -114,8 +118,10 @@ class CarrierPickerCubit extends Cubit<CarrierPickerState> {
   /// Trajet déjà publié (« Gérer mon trajet ») ; `null` à la création.
   final String? announcementId;
   final TripCarrierModel? _initialCarrier;
+  bool _isCompany = false;
 
   Future<void> load({required bool isCompany}) async {
+    _isCompany = isCompany;
     if (!isCompany) {
       emit(state.copyWith(status: CarrierPickerStatus.hidden));
       return;
@@ -124,9 +130,14 @@ class CarrierPickerCubit extends Cubit<CarrierPickerState> {
     var candidates = const <CarrierCandidateModel>[];
     try {
       candidates = await _repository.listCarrierCandidates();
+    } on StoresUnavailableException {
+      // Fonction absente (404) : rien n'est proposé, aucune erreur.
+    } on ForbiddenException {
+      // Pas (ou plus) une société (403) : rien n'est proposé.
     } catch (_) {
-      // Fonction absente (404, 403) ou lecture ratée : rien n'est proposé,
-      // aucune erreur affichée (le choix est facultatif).
+      // Réseau, serveur : à redire dans la feuille, avec « Réessayer ».
+      if (!isClosed) emit(state.copyWith(status: CarrierPickerStatus.failed));
+      return;
     }
     if (isClosed) return;
     final current = _initialCarrier;
@@ -148,6 +159,9 @@ class CarrierPickerCubit extends Cubit<CarrierPickerState> {
     );
   }
 
+  /// « Réessayer » après une lecture ratée de l'équipe.
+  Future<void> retry() => load(isCompany: _isCompany);
+
   /// La feuille s'ouvre sur le choix retenu, sans refus d'avant.
   void openSheet() => emit(
     state.copyWith(pendingId: () => state.selectedId, error: () => null),
@@ -159,7 +173,11 @@ class CarrierPickerCubit extends Cubit<CarrierPickerState> {
 
   /// « Enregistrer » : `true` quand la feuille peut se fermer.
   Future<bool> confirm() async {
-    if (state.saving) return false;
+    if (state.saving ||
+        state.status == CarrierPickerStatus.loading ||
+        state.status == CarrierPickerStatus.failed) {
+      return false;
+    }
     final pending = state.pendingId;
     final id = announcementId;
     if (id == null) {

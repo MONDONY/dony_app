@@ -139,6 +139,33 @@ void main() {
     verifyNever(() => repo.assignCarrier(any(), any()));
   });
 
+  testWidgets('équipe illisible (réseau) : message et « Réessayer » collé '
+      'en bas, puis la liste', (tester) async {
+    var calls = 0;
+    when(() => repo.listCarrierCandidates()).thenAnswer((_) async {
+      if (calls++ == 0) throw const NetworkException('x');
+      return const [_moussa];
+    });
+    await pump(tester, announcementId: 'ann-1');
+
+    expect(find.text(fr.tripCarrierLoadFailed), findsOneWidget);
+    expect(find.text(fr.tripCarrierEmptyTeam), findsNothing);
+    final retry = find.widgetWithText(DonyButton, fr.commonRetry);
+    expect(retry, findsOneWidget);
+    expect(find.widgetWithText(DonyButton, fr.commonSave), findsNothing);
+    expect(
+      find.ancestor(of: retry, matching: find.byType(SingleChildScrollView)),
+      findsNothing,
+    );
+
+    await tester.tap(retry);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Moussa'), findsOneWidget);
+    expect(find.text(fr.tripCarrierLoadFailed), findsNothing);
+    expect(find.widgetWithText(DonyButton, fr.commonSave), findsOneWidget);
+  });
+
   testWidgets('assign_after_depart_error_is_shown', (tester) async {
     when(
       () => repo.assignCarrier('ann-1', 'u1'),

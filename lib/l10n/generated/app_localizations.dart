@@ -41736,10 +41736,10 @@ abstract class AppLocalizations {
   /// **'Trop de trajets cette semaine'**
   String get errorWeeklyLimitReachedTitle;
 
-  /// Message de repli de l'erreur weekly-limit-reached (error_catalog.dart) ; le texte du serveur, plus précis, est affiché quand il existe.
+  /// Message de repli neutre de l'erreur weekly-limit-reached (error_catalog.dart) : le code sert aussi au plafond d'un voyageur ordinaire. Le texte traduit du serveur est affiché quand il existe.
   ///
   /// In fr, this message translates to:
-  /// **'Ce voyageur a déjà assez de trajets cette semaine. Choisissez-en un autre.'**
+  /// **'Limite de trajets de la semaine atteinte.'**
   String get errorWeeklyLimitReachedMessage;
 
   /// Note de la feuille du voyageur du trajet : plafond de trajets par semaine d'un voyageur (3 par défaut côté back).
@@ -41747,6 +41747,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, =1{Un voyageur peut avoir 1 trajet par semaine au plus.} other{Un voyageur peut avoir {count} trajets par semaine au plus.}}'**
   String tripCarrierWeeklyLimit(int count);
+
+  /// Feuille « Voyageur du trajet » quand l'équipe n'a pas pu être lue (réseau) : au-dessus de « Réessayer ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre équipe n\'a pas pu être chargée. Vérifiez votre connexion, puis réessayez.'**
+  String get tripCarrierLoadFailed;
+
+  /// Reprise d'un brouillon de trajet dont le magasin n'existe plus (archivé) ou n'a pas pu être lu : l'adresse reste, sans lien au magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le magasin de votre brouillon n\'a pas été retrouvé : son adresse est gardée. Choisissez-le de nouveau si besoin.'**
+  String get tripDraftStoreMissing;
 }
 
 class _AppLocalizationsDelegate

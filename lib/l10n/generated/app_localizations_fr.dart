@@ -26181,7 +26181,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errorWeeklyLimitReachedMessage =>
-      'Ce voyageur a déjà assez de trajets cette semaine. Choisissez-en un autre.';
+      'Limite de trajets de la semaine atteinte.';
 
   @override
   String tripCarrierWeeklyLimit(int count) {
@@ -26193,4 +26193,12 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get tripCarrierLoadFailed =>
+      'Votre équipe n\'a pas pu être chargée. Vérifiez votre connexion, puis réessayez.';
+
+  @override
+  String get tripDraftStoreMissing =>
+      'Le magasin de votre brouillon n\'a pas été retrouvé : son adresse est gardée. Choisissez-le de nouveau si besoin.';
 }

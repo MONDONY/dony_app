@@ -34,10 +34,10 @@ void main() {
     'picker_shows_my_stores_section_only_for_company_and_when_available',
     () {
       blocTest<TripStoresCubit, TripStoresState>(
-        'pas une société : aucun appel, aucun magasin',
+        'pas une société : aucun appel, aucun magasin, lecture finie',
         build: build,
         act: (c) => c.load(isCompany: false),
-        expect: () => const <TripStoresState>[],
+        expect: () => [const TripStoresState(loaded: true)],
         verify: (c) {
           expect(c.state.stores, isEmpty);
           verifyNever(() => repo.listStores());
@@ -51,7 +51,10 @@ void main() {
         ).thenThrow(const StoresUnavailableException(status: 404)),
         build: build,
         act: (c) => c.load(isCompany: true),
-        verify: (c) => expect(c.state.stores, isEmpty),
+        verify: (c) {
+          expect(c.state.stores, isEmpty);
+          expect(c.state.loaded, isTrue);
+        },
       );
 
       blocTest<TripStoresCubit, TripStoresState>(
@@ -61,7 +64,10 @@ void main() {
         ).thenThrow(const NetworkException('x')),
         build: build,
         act: (c) => c.load(isCompany: true),
-        verify: (c) => expect(c.state.stores, isEmpty),
+        verify: (c) {
+          expect(c.state.stores, isEmpty);
+          expect(c.state.loaded, isTrue);
+        },
       );
 
       blocTest<TripStoresCubit, TripStoresState>(
@@ -72,11 +78,30 @@ void main() {
         build: build,
         act: (c) => c.load(isCompany: true),
         expect: () => [
-          const TripStoresState(stores: [_paris]),
+          const TripStoresState(stores: [_paris], loaded: true),
         ],
       );
     },
   );
+
+  group('reprise d’un brouillon', () {
+    test('activeStore : le magasin s’il est encore actif, sinon null', () {
+      const state = TripStoresState(stores: [_paris], loaded: true);
+      expect(state.activeStore('s1'), _paris);
+      expect(state.activeStore('s2'), isNull, reason: 'archivé ou retiré');
+      expect(state.activeStore(null), isNull);
+    });
+
+    test('whenLoaded attend la fin de la lecture', () async {
+      final c = build();
+      when(() => repo.listStores()).thenAnswer((_) async => [_paris]);
+      final waiting = c.whenLoaded();
+      await c.load(isCompany: true);
+      expect((await waiting).stores, [_paris]);
+      // Déjà lue : rendue tout de suite.
+      expect((await c.whenLoaded()).loaded, isTrue);
+    });
+  });
 
   test('magasin choisi : tracé avec le côté et le parcours', () {
     build().storeChosen(TripStoreSide.arrival, edit: true);

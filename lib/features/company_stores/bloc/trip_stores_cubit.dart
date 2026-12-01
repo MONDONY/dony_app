@@ -24,6 +24,7 @@ class TripStoresState extends Equatable {
     this.stores = const [],
     this.departureLocked = false,
     this.arrivalLocked = false,
+    this.loaded = false,
   });
 
   /// Magasins actifs de la société, proposés en tête des feuilles d'adresse.
@@ -35,6 +36,15 @@ class TripStoresState extends Equatable {
   final bool departureLocked;
   final bool arrivalLocked;
 
+  /// La lecture des magasins est finie (réussie, ratée, ou sans objet pour un
+  /// compte qui n'est pas une société).
+  final bool loaded;
+
+  /// Magasin [id] s'il est encore parmi les magasins actifs, sinon `null`
+  /// (archivé, retiré, lecture ratée).
+  StoreModel? activeStore(String? id) =>
+      id == null ? null : stores.where((s) => s.id == id).firstOrNull;
+
   bool lockedFor(TripStoreSide side) => switch (side) {
     TripStoreSide.departure => departureLocked,
     TripStoreSide.arrival => arrivalLocked,
@@ -44,14 +54,16 @@ class TripStoresState extends Equatable {
     List<StoreModel>? stores,
     bool? departureLocked,
     bool? arrivalLocked,
+    bool? loaded,
   }) => TripStoresState(
     stores: stores ?? this.stores,
     departureLocked: departureLocked ?? this.departureLocked,
     arrivalLocked: arrivalLocked ?? this.arrivalLocked,
+    loaded: loaded ?? this.loaded,
   );
 
   @override
-  List<Object?> get props => [stores, departureLocked, arrivalLocked];
+  List<Object?> get props => [stores, departureLocked, arrivalLocked, loaded];
 }
 
 /// « Mes magasins » dans le formulaire d'un trajet (création ou
@@ -69,15 +81,27 @@ class TripStoresCubit extends Cubit<TripStoresState> {
   final AnalyticsService _analytics;
 
   Future<void> load({required bool isCompany}) async {
-    if (!isCompany) return;
+    if (!isCompany) {
+      emit(state.copyWith(loaded: true));
+      return;
+    }
+    var stores = const <StoreModel>[];
     try {
-      final stores = await _repository.listStores();
-      if (isClosed) return;
-      emit(state.copyWith(stores: stores.where((s) => !s.isArchived).toList()));
+      stores = (await _repository.listStores())
+          .where((s) => !s.isArchived)
+          .toList();
     } catch (_) {
       // Fonction absente ou lecture ratée : la feuille reste celle d'avant.
     }
+    if (isClosed) return;
+    emit(state.copyWith(stores: stores, loaded: true));
   }
+
+  /// État une fois la lecture finie : tout de suite si elle l'est déjà.
+  /// Sert à la reprise d'un brouillon, qui attend les magasins pour
+  /// retrouver celui de chaque côté.
+  Future<TripStoresState> whenLoaded() =>
+      state.loaded ? Future.value(state) : stream.firstWhere((s) => s.loaded);
 
   /// Un magasin vient d'être choisi pour [side] ([edit] : modification d'un
   /// trajet publié). Ni nom ni adresse dans la mesure.

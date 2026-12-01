@@ -23,7 +23,9 @@ bool tripCarrierChangeable(AnnouncementModel trip) =>
 
 /// Ouvre « Voyageur du trajet » (maquette 30) pour [trip] depuis l'écran du
 /// trajet : équipe lue, choix enregistré sur le serveur, puis l'écran relit
-/// le trajet (`AnnouncementDetailRequested`) et confirme d'un message.
+/// le trajet (`AnnouncementDetailRequested`) et confirme d'un message. Une
+/// équipe illisible (réseau) ouvre la feuille sur son message et
+/// « Réessayer », jamais sur « Ajoutez d'abord un voyageur ».
 Future<void> openTripCarrierSheet(
   BuildContext context,
   AnnouncementModel trip,
