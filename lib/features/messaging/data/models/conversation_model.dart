@@ -50,6 +50,13 @@ class ParticipantModel {
     final value = role?.trim().toLowerCase();
     return value == 'destinataire' || value == 'recipient';
   }
+
+  /// L'interlocuteur est le voyageur du colis : le back sert « Voyageur »
+  /// (en dur). « Traveler » est lu au cas où le libellé serait localisé.
+  bool get isTravelerRole {
+    final value = role?.trim().toLowerCase();
+    return value == 'voyageur' || value == 'traveler';
+  }
 }
 
 class ConversationModel {

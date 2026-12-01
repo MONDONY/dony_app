@@ -25511,4 +25511,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String parcelDeclarationSent(String name) {
     return 'Noted: $name needs to confirm receipt.';
   }
+
+  @override
+  String chatHandoverPrompt(String name) {
+    return 'Handed your parcel to $name?';
+  }
 }

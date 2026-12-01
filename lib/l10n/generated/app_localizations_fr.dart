@@ -25688,4 +25688,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String parcelDeclarationSent(String name) {
     return 'C\'est noté : $name doit confirmer la réception.';
   }
+
+  @override
+  String chatHandoverPrompt(String name) {
+    return 'Colis remis à $name ?';
+  }
 }

@@ -24367,5 +24367,10 @@
   "@parcelDeclarationSent": {
     "description": "Message après une déclaration de remise ou de livraison acceptée. {name} = prénom de l'autre partie",
     "placeholders": {"name": {"type": "String"}}
+  },
+  "chatHandoverPrompt": "Colis remis à {name} ?",
+  "@chatHandoverPrompt": {
+    "description": "Conversation expéditeur ↔ voyageur, colis accepté : bandeau d'une ligne avant le lien « J'ai donné mon colis ». {name} = prénom du voyageur (chat_handover_link.dart)",
+    "placeholders": {"name": {"type": "String"}}
   }
 }

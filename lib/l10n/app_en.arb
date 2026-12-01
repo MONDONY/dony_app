@@ -12549,5 +12549,9 @@
   "parcelDeclarationSent": "Noted: {name} needs to confirm receipt.",
   "@parcelDeclarationSent": {
     "placeholders": {"name": {"type": "String"}}
+  },
+  "chatHandoverPrompt": "Handed your parcel to {name}?",
+  "@chatHandoverPrompt": {
+    "placeholders": {"name": {"type": "String"}}
   }
 }

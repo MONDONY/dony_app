@@ -40883,6 +40883,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'C\'est noté : {name} doit confirmer la réception.'**
   String parcelDeclarationSent(String name);
+
+  /// Conversation expéditeur ↔ voyageur, colis accepté : bandeau d'une ligne avant le lien « J'ai donné mon colis ». {name} = prénom du voyageur (chat_handover_link.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis remis à {name} ?'**
+  String chatHandoverPrompt(String name);
 }
 
 class _AppLocalizationsDelegate
