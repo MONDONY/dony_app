@@ -24492,5 +24492,11 @@
   "tripCarrierLoadFailed": "Votre équipe n'a pas pu être chargée. Vérifiez votre connexion, puis réessayez.",
   "@tripCarrierLoadFailed": {"description": "Feuille « Voyageur du trajet » quand l'équipe n'a pas pu être lue (réseau) : au-dessus de « Réessayer »."},
   "tripDraftStoreMissing": "Le magasin de votre brouillon n'a pas été retrouvé : son adresse est gardée. Choisissez-le de nouveau si besoin.",
-  "@tripDraftStoreMissing": {"description": "Reprise d'un brouillon de trajet dont le magasin n'existe plus (archivé) ou n'a pas pu être lu : l'adresse reste, sans lien au magasin."}
+  "@tripDraftStoreMissing": {"description": "Reprise d'un brouillon de trajet dont le magasin n'existe plus (archivé) ou n'a pas pu être lu : l'adresse reste, sans lien au magasin."},
+  "storePlaceRoute": "Itinéraire",
+  "@storePlaceRoute": {"description": "Bouton d'une carte de magasin (fiche colis, profil public) : ouvre le magasin dans l'app de cartes. Une seule ligne, 14 px au moins."},
+  "storePlaceCall": "Appeler",
+  "@storePlaceCall": {"description": "Bouton d'une carte de magasin sur la fiche colis de l'expéditeur : ouvre le composeur. Affiché seulement si le serveur a donné le téléphone du magasin."},
+  "profilePublicStoresSectionLabel": "MAGASINS",
+  "@profilePublicStoresSectionLabel": {"description": "Titre de section du profil public d'une société : ses magasins, avec horaires et ouvert ou fermé. Même style que « À PROPOS »."}
 }

@@ -15,6 +15,15 @@ const _trackedStatuses = <String>{
   'DELIVERED',
 };
 
+/// Statuts où la tuile Lieux montre les magasins du trajet : du colis accepté
+/// à son arrivée. Livré, le colis n'a plus de lieu à rejoindre.
+const _storePlaceStatuses = <String>{
+  'ACCEPTED',
+  'HANDED_OVER',
+  'IN_TRANSIT',
+  'ARRIVED',
+};
+
 /// Tuiles à afficher pour [bid], dans l'ordre de la grille. Fonction pure :
 /// la fiche la rappelle à chaque rafraîchissement du colis (ACCEPTED →
 /// HANDED_OVER fait passer « Lieux » à « Suivi »).
@@ -25,17 +34,22 @@ const _trackedStatuses = <String>{
 ///   personne à prévenir) ;
 /// - `suivi` : colis chez le voyageur ou livré, avec la carte du voyageur ou
 ///   les adresses à montrer ;
-/// - `lieux` : colis accepté mais pas encore remis, avec une adresse ;
+/// - `lieux` : colis accepté mais pas encore remis, avec une adresse ; ou, quand
+///   le trajet a un magasin (départ ou arrivée), du colis accepté à son
+///   arrivée, même si une adresse libre existe aussi ;
 /// - `colis` et `details` : toujours.
 List<SenderTile> senderTilesFor(BidModel bid) {
   final hasLocations = ParcelLocationsCard.shouldShow(bid);
+  final hasStore = bid.departureStore != null || bid.arrivalStore != null;
   return [
     if (!bid.recipientIsSender && PrevenirDestinataire.canNotify(bid))
       SenderTile.prevenir,
     if (_trackedStatuses.contains(bid.status) &&
         (TravelerTrackingCard.shouldShow(bid) || hasLocations))
       SenderTile.suivi,
-    if (bid.status == 'ACCEPTED' && hasLocations) SenderTile.lieux,
+    if ((bid.status == 'ACCEPTED' && hasLocations) ||
+        (hasStore && _storePlaceStatuses.contains(bid.status)))
+      SenderTile.lieux,
     SenderTile.colis,
     SenderTile.details,
   ];

@@ -41759,6 +41759,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Le magasin de votre brouillon n\'a pas été retrouvé : son adresse est gardée. Choisissez-le de nouveau si besoin.'**
   String get tripDraftStoreMissing;
+
+  /// Bouton d'une carte de magasin (fiche colis, profil public) : ouvre le magasin dans l'app de cartes. Une seule ligne, 14 px au moins.
+  ///
+  /// In fr, this message translates to:
+  /// **'Itinéraire'**
+  String get storePlaceRoute;
+
+  /// Bouton d'une carte de magasin sur la fiche colis de l'expéditeur : ouvre le composeur. Affiché seulement si le serveur a donné le téléphone du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler'**
+  String get storePlaceCall;
+
+  /// Titre de section du profil public d'une société : ses magasins, avec horaires et ouvert ou fermé. Même style que « À PROPOS ».
+  ///
+  /// In fr, this message translates to:
+  /// **'MAGASINS'**
+  String get profilePublicStoresSectionLabel;
 }
 
 class _AppLocalizationsDelegate

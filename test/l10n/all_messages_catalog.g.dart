@@ -8988,6 +8988,9 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.tripCarrierWeeklyLimit(intPlaceholderValue),
   'tripCarrierLoadFailed': (l) => l.tripCarrierLoadFailed,
   'tripDraftStoreMissing': (l) => l.tripDraftStoreMissing,
+  'storePlaceRoute': (l) => l.storePlaceRoute,
+  'storePlaceCall': (l) => l.storePlaceCall,
+  'profilePublicStoresSectionLabel': (l) => l.profilePublicStoresSectionLabel,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui

@@ -162,6 +162,8 @@ BidModel _$BidModelFromJson(Map<String, dynamic> json) => BidModel(
   travelerTracking: TravelerTrackingModel.fromJsonOrNull(
     json['travelerTracking'],
   ),
+  departureStore: storeFromJson(json['departureStore']),
+  arrivalStore: storeFromJson(json['arrivalStore']),
 );
 
 Map<String, dynamic> _$BidModelToJson(BidModel instance) => <String, dynamic>{
@@ -261,6 +263,8 @@ Map<String, dynamic> _$BidModelToJson(BidModel instance) => <String, dynamic>{
   'totalWeightKg': instance.totalWeightKg,
   'moneyBreakdown': instance.moneyBreakdown,
   'travelerTracking': _travelerTrackingToJson(instance.travelerTracking),
+  'departureStore': storeToJson(instance.departureStore),
+  'arrivalStore': storeToJson(instance.arrivalStore),
 };
 
 const _$BidPaymentMethodEnumMap = {

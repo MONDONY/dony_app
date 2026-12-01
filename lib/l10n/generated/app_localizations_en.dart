@@ -26010,4 +26010,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tripDraftStoreMissing =>
       'The store in your draft wasn\'t found: its address is kept. Choose it again if needed.';
+
+  @override
+  String get storePlaceRoute => 'Directions';
+
+  @override
+  String get storePlaceCall => 'Call';
+
+  @override
+  String get profilePublicStoresSectionLabel => 'STORES';
 }

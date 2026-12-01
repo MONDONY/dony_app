@@ -1,3 +1,4 @@
+import 'package:dony/features/company_stores/data/models/store_model.dart';
 import 'package:dony/features/traveler_status/data/traveler_status.dart';
 
 class ProfilePublicModel {
@@ -27,6 +28,7 @@ class ProfilePublicModel {
     this.businessName,
     this.businessRegistrationNumber,
     this.businessCountry,
+    this.stores = const [],
   });
 
   final String userId;
@@ -75,6 +77,11 @@ class ProfilePublicModel {
   final String? businessRegistrationNumber;
   final String? businessCountry;
 
+  /// Magasins d'une société : nom, adresse, horaires, ouvert ou fermé. Jamais
+  /// de téléphone (le back ne l'envoie pas, et l'app l'écarte si besoin).
+  /// Vide pour un particulier, drapeau éteint ou back antérieur.
+  final List<StoreModel> stores;
+
   factory ProfilePublicModel.fromJson(Map<String, dynamic> json) {
     return ProfilePublicModel(
       userId: json['userId'] as String? ?? '',
@@ -111,6 +118,10 @@ class ProfilePublicModel {
       businessName: json['businessName'] as String?,
       businessRegistrationNumber: json['businessRegistrationNumber'] as String?,
       businessCountry: json['businessCountry'] as String?,
+      stores: [
+        for (final store in storesFromJson(json['stores']))
+          store.withoutPhone(),
+      ],
     );
   }
 }

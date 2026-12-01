@@ -26201,4 +26201,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get tripDraftStoreMissing =>
       'Le magasin de votre brouillon n\'a pas été retrouvé : son adresse est gardée. Choisissez-le de nouveau si besoin.';
+
+  @override
+  String get storePlaceRoute => 'Itinéraire';
+
+  @override
+  String get storePlaceCall => 'Appeler';
+
+  @override
+  String get profilePublicStoresSectionLabel => 'MAGASINS';
 }

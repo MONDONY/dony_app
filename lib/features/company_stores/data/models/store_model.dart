@@ -61,5 +61,44 @@ class StoreModel {
 
   bool get isArchived => status == 'ARCHIVED';
 
+  /// Le même magasin sans son téléphone : le profil public n'en porte jamais.
+  StoreModel withoutPhone() => StoreModel(
+    id: id,
+    name: name,
+    addressLabel: addressLabel,
+    city: city,
+    country: country,
+    lat: lat,
+    lng: lng,
+    timezone: timezone,
+    openingHours: openingHours,
+    openNow: openNow,
+    nextChangeLabel: nextChangeLabel,
+    status: status,
+    storekeeperCount: storekeeperCount,
+  );
+
   Map<String, dynamic> toJson() => _$StoreModelToJson(this);
 }
+
+/// Lit un magasin joint à une réponse d'un autre écran (fiche colis, profil
+/// public). Tolérant : absent, illisible ou sans identifiant ni nom donne
+/// `null`, et la réponse qui le porte se lit comme avant.
+StoreModel? storeFromJson(Object? json) {
+  if (json is! Map || json['id'] is! String || json['name'] is! String) {
+    return null;
+  }
+  try {
+    return StoreModel.fromJson(json.cast<String, dynamic>());
+  } on Object {
+    return null;
+  }
+}
+
+Map<String, dynamic>? storeToJson(StoreModel? store) => store?.toJson();
+
+/// Lit une liste de magasins en écartant ceux qui sont illisibles ; tout ce
+/// qui n'est pas une liste donne une liste vide.
+List<StoreModel> storesFromJson(Object? json) => json is List
+    ? [for (final raw in json) ?storeFromJson(raw)]
+    : const <StoreModel>[];
