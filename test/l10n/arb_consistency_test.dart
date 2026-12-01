@@ -115,6 +115,7 @@ const _sameInBothLanguages = <String>{
   'amendmentTravelerParcelWeightValue', // « {from} → {to} kg » : même texte
   'requestPosterDateFlexibleValue', // « Flexible » se dit pareil
   'tripPosterTimeRange', // « {departure} → {arrival} » : heures déjà localisées
+  'storeHoursLine', // « {days}, {hours} » : jours et heures déjà traduits
   'tripPosterPricePerKgShort', // « {price}/kg » : montant et unité
   'assistantCharCount', // « {count}/500 » : chiffres seuls
   'inquiryAskTileBadge', // « {limit} messages » : même mot en anglais

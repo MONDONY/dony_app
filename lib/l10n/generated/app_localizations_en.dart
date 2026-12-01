@@ -25374,4 +25374,213 @@ class AppLocalizationsEn extends AppLocalizations {
   String errorWrongStoreNamedMessage(String store) {
     return 'This parcel must go to the store $store.';
   }
+
+  @override
+  String get companyStoresTitle => 'My stores';
+
+  @override
+  String companyStoresRowSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stores, their opening hours',
+      one: '1 store, its opening hours',
+      zero: 'Add your first store',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get companyStoresRowSubtitleUnknown =>
+      'Your stores and their opening hours';
+
+  @override
+  String get companyStoresAdd => 'Add a store';
+
+  @override
+  String get companyStoresEmptyTitle => 'No stores yet';
+
+  @override
+  String get companyStoresEmptyDescription =>
+      'Add the place where your customers drop off or collect their parcels.';
+
+  @override
+  String get storeStatusOpen => 'Open';
+
+  @override
+  String get storeStatusClosed => 'Closed';
+
+  @override
+  String storeStatusOpenNext(String next) {
+    return 'Open · $next';
+  }
+
+  @override
+  String storeStatusClosedNext(String next) {
+    return 'Closed · $next';
+  }
+
+  @override
+  String storeStorekeepers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count storekeepers',
+      one: '1 storekeeper',
+      zero: 'No storekeeper',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storeOptions => 'Store options';
+
+  @override
+  String get storeArchive => 'Archive';
+
+  @override
+  String storeArchiveTitle(String name) {
+    return 'Archive $name?';
+  }
+
+  @override
+  String get storeArchiveMessage =>
+      'It will no longer be offered for your trips, and its storekeepers will leave your team.';
+
+  @override
+  String get storeArchiveConfirm => 'Archive';
+
+  @override
+  String get storeArchived => 'Store archived';
+
+  @override
+  String get storeHoursEveryDay => 'Every day';
+
+  @override
+  String storeHoursDayRange(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String storeHoursLine(String days, String hours) {
+    return '$days, $hours';
+  }
+
+  @override
+  String storeHoursRange(String open, String close) {
+    return '$open to $close';
+  }
+
+  @override
+  String get storeHoursClosedAllWeek => 'Closed every day';
+
+  @override
+  String get storeTimePatternHour => 'h a';
+
+  @override
+  String get storeTimePatternHourMinutes => 'h:mm a';
+
+  @override
+  String get storeTimeMidnight => 'midnight';
+
+  @override
+  String get storeFormNewTitle => 'New store';
+
+  @override
+  String get storeFormEditTitle => 'Edit store';
+
+  @override
+  String get storeFormNameLabel => 'Store name';
+
+  @override
+  String get storeFormNameHint => 'E.g. Paris 18th store';
+
+  @override
+  String get storeFormNameMissing => 'Give the store a name.';
+
+  @override
+  String get storeFormAddressLabel => 'Store address';
+
+  @override
+  String get storeFormAddressHint => 'Type the street or area';
+
+  @override
+  String get storeFormAddressMissing => 'Enter the store\'s address.';
+
+  @override
+  String get storeFormAddressNotLocated =>
+      'Pick the address from the list to place it on the map.';
+
+  @override
+  String get storeFormCityLabel => 'City';
+
+  @override
+  String get storeFormCityMissing => 'Enter the city.';
+
+  @override
+  String get storeFormCountryLabel => 'Country';
+
+  @override
+  String get storeFormCountryPickerTitle => 'Store country';
+
+  @override
+  String get storeFormPhoneLabel => 'Store phone (optional)';
+
+  @override
+  String get storeFormPhoneHint => 'E.g. +225 07 00 00 00 00';
+
+  @override
+  String get storeFormPhoneHelp =>
+      'Senders with a parcel at your store see this number.';
+
+  @override
+  String get storeFormPhoneInvalid =>
+      'This number doesn\'t look right. Write it with the country code, for example +225 07 00 00 00 00.';
+
+  @override
+  String get storeFormSave => 'Save';
+
+  @override
+  String get storeFormSaved => 'Store saved';
+
+  @override
+  String get storeFormFixErrors => 'Check the fields in red.';
+
+  @override
+  String get storeFormNotFound => 'This store no longer exists.';
+
+  @override
+  String get storeHoursDaysTitle => 'Opening days';
+
+  @override
+  String get storeHoursTimesTitle => 'Opening hours';
+
+  @override
+  String get storeHoursSameEveryDay => 'Same hours every day';
+
+  @override
+  String get storeHoursOpensAt => 'Opens at';
+
+  @override
+  String get storeHoursClosesAt => 'Closes at';
+
+  @override
+  String get storeHoursAddRange => 'Add more hours';
+
+  @override
+  String get storeHoursRemoveRange => 'Remove these hours';
+
+  @override
+  String get storeHoursNoOpenDay => 'Choose at least one opening day.';
+
+  @override
+  String get storeHoursOpenBeforeClose =>
+      'The opening time must be before the closing time.';
+
+  @override
+  String get storeHoursOverlap =>
+      'These hours overlap. Change one of the times.';
+
+  @override
+  String get storeHoursTooMany => 'No more than 3 time slots per day.';
 }

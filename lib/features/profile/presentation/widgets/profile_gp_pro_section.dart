@@ -10,6 +10,8 @@ import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_event.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
+import 'package:dony/features/company_stores/bloc/stores_bloc.dart';
+import 'package:dony/features/company_stores/data/company_account.dart';
 import 'package:dony/features/gp_pro/bloc/gp_pro_cubit.dart';
 import 'package:dony/features/gp_pro/bloc/gp_pro_state.dart';
 import 'package:dony/features/gp_pro/bloc/gp_pro_status_signal.dart';
@@ -52,6 +54,11 @@ enum ProfileGpProState {
 ///
 /// Une lecture qui échoue, ou un cubit absent du graphe, retombe sur « Devenir
 /// GP Pro » : la ligne reste utilisable, jamais d'erreur affichée.
+///
+/// Une société (GP Pro avec raison sociale et pays, [isCompanyAccount]) voit
+/// en plus « Mes magasins » sous la ligne GP Pro, seulement si le serveur
+/// propose les magasins : un back sans la fonction laisse la section telle
+/// quelle.
 class ProfileGpProSection extends StatelessWidget {
   const ProfileGpProSection({super.key, required this.user});
 
@@ -61,11 +68,26 @@ class ProfileGpProSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final l = context.l10n;
+    final user = this.user;
+    final company = isCompanyAccount(user) && getIt.isRegistered<StoresBloc>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ProfileSectionLabel(label: l.profileSectionGpPro, cs: cs),
-        ProfileListSection(tiles: [_row(context)]),
+        ProfileListSection(
+          tiles: [
+            if (company)
+              BlocProvider<StoresBloc>(
+                // Un autre compte : une autre lecture.
+                key: ValueKey('profile-stores-${user!.id}'),
+                create: (_) =>
+                    getIt<StoresBloc>()..add(const StoresListRequested()),
+                child: const _CompanyRows(),
+              )
+            else
+              _row(context),
+          ],
+        ),
       ],
     );
   }
@@ -167,9 +189,12 @@ class _StatusRefresherState extends State<_StatusRefresher>
 }
 
 class _GpProRow extends StatelessWidget {
-  const _GpProRow({required this.state});
+  const _GpProRow({required this.state, this.showDivider = false});
 
   final ProfileGpProState state;
+
+  /// Une ligne suit (« Mes magasins ») : séparateur sous la ligne GP Pro.
+  final bool showDivider;
 
   Future<void> _open(BuildContext context) async {
     final analytics = getItSafe<AnalyticsService>();
@@ -225,6 +250,70 @@ class _GpProRow extends StatelessWidget {
               background: open ? cs.warningLight : cs.successLight,
               foreground: open ? cs.warning : cs.success,
             ),
+      showDivider: showDivider,
+      onTap: () => unawaited(_open(context)),
+    );
+  }
+}
+
+/// Lignes d'une société : « GP Pro » (badge accordé), puis « Mes magasins »
+/// dès que le serveur répond. Pendant la lecture, ou si le serveur n'a pas
+/// les magasins, la carte garde sa seule ligne GP Pro (rien ne clignote ni
+/// ne disparaît). Une lecture en échec (réseau) laisse la ligne, sans nombre.
+class _CompanyRows extends StatelessWidget {
+  const _CompanyRows();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<StoresBloc, StoresState>(
+      buildWhen: (p, c) => p.status != c.status || p.stores != c.stores,
+      builder: (context, state) {
+        final visible =
+            state.status == StoresStatus.loaded ||
+            state.status == StoresStatus.failure;
+        return Column(
+          children: [
+            _GpProRow(state: ProfileGpProState.active, showDivider: visible),
+            if (visible)
+              _StoresRow(
+                count: state.status == StoresStatus.loaded
+                    ? state.stores.length
+                    : null,
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// « Mes magasins » : ouvre `/profile/stores`, relit le nombre au retour.
+class _StoresRow extends StatelessWidget {
+  const _StoresRow({required this.count});
+
+  /// Magasins actifs, `null` quand la lecture a échoué.
+  final int? count;
+
+  Future<void> _open(BuildContext context) async {
+    final bloc = context.read<StoresBloc>();
+    await context.push<void>('/profile/stores');
+    if (!bloc.isClosed) bloc.add(const StoresListRequested());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
+    final count = this.count;
+    return DonyListTile(
+      key: const Key('profile-stores-row'),
+      iconAsset: 'store',
+      iconColor: cs.primary,
+      iconBgColor: cs.primaryContainer,
+      label: l.companyStoresTitle,
+      subtitle: count == null
+          ? l.companyStoresRowSubtitleUnknown
+          : l.companyStoresRowSubtitle(count),
       showDivider: false,
       onTap: () => unawaited(_open(context)),
     );

@@ -80,7 +80,10 @@ import 'package:dony/features/city/bloc/city_search_bloc.dart';
 import 'package:dony/features/city/data/city_datasource.dart';
 import 'package:dony/features/city/data/city_repository.dart';
 import 'package:dony/features/city/data/recent_city_store.dart';
+import 'package:dony/features/company_stores/bloc/store_form_cubit.dart';
+import 'package:dony/features/company_stores/bloc/stores_bloc.dart';
 import 'package:dony/features/company_stores/data/datasources/company_stores_datasource.dart';
+import 'package:dony/features/company_stores/data/models/store_model.dart';
 import 'package:dony/features/company_stores/data/repositories/company_stores_repository.dart';
 import 'package:dony/features/config/data/config_datasource.dart';
 import 'package:dony/features/config/data/config_repository.dart';
@@ -1069,6 +1072,25 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   );
   getIt.registerLazySingleton<CompanyStoresRepository>(
     () => CompanyStoresRepository(getIt<CompanyStoresDatasource>()),
+  );
+  getIt.registerFactory<StoresBloc>(
+    () =>
+        StoresBloc(getIt<CompanyStoresRepository>(), getIt<AnalyticsService>()),
+  );
+  // Formulaire d'un magasin : `storeId` nul = création ; `initial` = magasin
+  // déjà lu par la liste ; `defaultCountry` = pays proposé avant l'adresse.
+  getIt.registerFactoryParam<
+    StoreFormCubit,
+    ({String? storeId, StoreModel? initial}),
+    String
+  >(
+    (args, defaultCountry) => StoreFormCubit(
+      getIt<CompanyStoresRepository>(),
+      getIt<AnalyticsService>(),
+      storeId: args.storeId,
+      initial: args.initial,
+      defaultCountry: defaultCountry,
+    ),
   );
 
   // GP Pro (badge accordé par l'admin après une demande)

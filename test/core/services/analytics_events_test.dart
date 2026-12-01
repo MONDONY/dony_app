@@ -5,6 +5,13 @@ void main() {
   test('all event names are non-empty snake_case strings', () {
     final events = [
       AnalyticsEvents.signupStarted,
+      AnalyticsEvents.companyStoresViewed,
+      AnalyticsEvents.companyStoresLoadFailed,
+      AnalyticsEvents.companyStoreArchived,
+      AnalyticsEvents.companyStoreArchiveFailed,
+      AnalyticsEvents.companyStoreSaved,
+      AnalyticsEvents.companyStoreSaveFailed,
+      AnalyticsEvents.companyStoreFormInvalid,
       AnalyticsEvents.taxInfoOpened,
       AnalyticsEvents.taxInfoSaved,
       AnalyticsEvents.taxInfoSaveFailed,

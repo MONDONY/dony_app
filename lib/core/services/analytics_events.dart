@@ -1565,6 +1565,36 @@ abstract final class AnalyticsEvents {
   /// `active` (badge accordé). Jamais d'information d'entreprise.
   static const profileGpProRowTapped = 'profile_gp_pro_row_tapped';
 
+  // ── Magasins d'une société (Moi › GP Pro › Mes magasins) ──────────────
+  /// Écran « Mes magasins » chargé (propriété `count` : magasins actifs).
+  /// Jamais le nom, l'adresse ni le téléphone d'un magasin.
+  static const companyStoresViewed = 'company_stores_viewed';
+
+  /// Lecture des magasins en échec sur l'écran (propriété `error_code`). Un
+  /// back sans la fonction (404) n'est pas tracé : l'écran se referme.
+  static const companyStoresLoadFailed = 'company_stores_load_failed';
+
+  /// Magasin archivé, confirmé par le serveur. Aucune propriété.
+  static const companyStoreArchived = 'company_store_archived';
+
+  /// Archivage refusé ou impossible (propriété `error_code`, dont
+  /// `store-in-use` quand un trajet en cours l'utilise).
+  static const companyStoreArchiveFailed = 'company_store_archive_failed';
+
+  /// Magasin créé ou modifié, confirmé par le serveur. Propriétés `mode`
+  /// (`create`/`edit`), `has_phone`, `open_days` (0 à 7), `max_ranges`
+  /// (plages du jour qui en a le plus). Ni nom, ni adresse, ni téléphone.
+  static const companyStoreSaved = 'company_store_saved';
+
+  /// Création ou modification refusée ou impossible. Propriétés `mode` et
+  /// `error_code` (`store-limit-reached`, `store-hours-invalid`…).
+  static const companyStoreSaveFailed = 'company_store_save_failed';
+
+  /// « Enregistrer » touché avec des champs à corriger : rien n'est envoyé.
+  /// Propriété `fields` : liste des champs en cause, séparés par des virgules
+  /// (`name`, `address`, `city`, `phone`, `hours`), jamais leur valeur.
+  static const companyStoreFormInvalid = 'company_store_form_invalid';
+
   // ── Suivi approximatif du voyageur ─────────────────────────────────────
   /// « Je pars » confirmé depuis l'écran du trajet (propriété `has_position`).
   /// Jamais de coordonnées.

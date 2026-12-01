@@ -9,6 +9,7 @@ import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/services/firebase_session_probe.dart';
 import 'package:dony/core/services/replay_privacy.dart';
 import 'package:dony/core/storage/hive_service.dart';
+import 'package:dony/core/utils/maybe_read.dart';
 import 'package:dony/features/activation/bloc/intent_cubit.dart';
 import 'package:dony/features/app_update/presentation/screens/force_update_screen.dart';
 import 'package:dony/features/assistant/bloc/assistant_bloc.dart';
@@ -38,6 +39,11 @@ import 'package:dony/features/calls/presentation/call_screen.dart';
 import 'package:dony/features/cancellation/bloc/cancellation_bloc.dart';
 import 'package:dony/features/cancellation/data/models/cancellation_model.dart';
 import 'package:dony/features/cancellation/presentation/screens/rematch_search_screen.dart';
+import 'package:dony/features/company_stores/bloc/store_form_cubit.dart';
+import 'package:dony/features/company_stores/bloc/stores_bloc.dart';
+import 'package:dony/features/company_stores/data/models/store_model.dart';
+import 'package:dony/features/company_stores/presentation/screens/store_form_screen.dart';
+import 'package:dony/features/company_stores/presentation/screens/stores_screen.dart';
 import 'package:dony/features/connect_onboarding/bloc/connect_onboarding_bloc.dart';
 import 'package:dony/features/connect_onboarding/presentation/screens/connect_onboarding_intro_screen.dart';
 import 'package:dony/features/corridor_alerts/data/models/alert_direction.dart';
@@ -1794,6 +1800,48 @@ final GoRouter appRouter = GoRouter(
       ),
     ),
 
+    // ── Mes magasins d'une société (hors shell, plein écran) ──────────
+    // Ouvert par la ligne « Mes magasins » de la section GP Pro de Moi. Un
+    // back sans les magasins (404) referme l'écran sans erreur.
+    GoRoute(
+      path: '/profile/stores',
+      builder: (context, state) => BlocProvider(
+        create: (_) =>
+            getIt<StoresBloc>()
+              ..add(const StoresListRequested(trackView: true)),
+        child: const StoresScreen(),
+      ),
+      routes: [
+        GoRoute(
+          path: 'new',
+          name: '/profile/stores/new',
+          builder: (context, state) => BlocProvider(
+            create: (_) => getIt<StoreFormCubit>(
+              param1: (storeId: null, initial: null),
+              param2: _storeDefaultCountry(context),
+            ),
+            child: const StoreFormScreen(),
+          ),
+        ),
+        GoRoute(
+          path: ':id/edit',
+          name: '/profile/stores/:id/edit',
+          builder: (context, state) {
+            final extra = state.extra;
+            final initial = extra is StoreModel ? extra : null;
+            return BlocProvider(
+              // Sans le magasin (lien direct), il est relu dans la liste.
+              create: (_) => getIt<StoreFormCubit>(
+                param1: (storeId: state.pathParameters['id'], initial: initial),
+                param2: _storeDefaultCountry(context),
+              )..load(),
+              child: const StoreFormScreen(),
+            );
+          },
+        ),
+      ],
+    ),
+
     // ── Informations fiscales, déclaration DAC7 (hors shell) ──────────
     // Ouvert par la bannière du Profil, les notifications TAX_INFO_REQUEST et
     // TAX_STATEMENT et le lien `yadony://profile/tax-info`. `?scope=residence`
@@ -2364,6 +2412,19 @@ List<GoRoute> buildMobileMoneyAwaitingRoutes() => [
     ),
   ),
 ];
+
+/// Pays proposé dans « Nouveau magasin » avant que l'adresse le donne : celui
+/// de la société, sinon du profil, sinon la France.
+String _storeDefaultCountry(BuildContext context) {
+  final user = maybeRead<AuthBloc>(context)?.state.currentUser;
+  for (final code in [user?.businessCountry, user?.country]) {
+    final normalized = code?.trim().toUpperCase();
+    if (normalized != null && RegExp(r'^[A-Z]{2}$').hasMatch(normalized)) {
+      return normalized;
+    }
+  }
+  return 'FR';
+}
 
 Widget _mobileMoneyAwaitingPage(MobileMoneyScope scope) {
   return MultiBlocProvider(

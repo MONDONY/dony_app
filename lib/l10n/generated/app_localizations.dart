@@ -40745,6 +40745,348 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce colis doit aller au magasin {store}.'**
   String errorWrongStoreNamedMessage(String store);
+
+  /// Titre de l'écran « Mes magasins » et libellé de la ligne de la section GP Pro de Moi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes magasins'**
+  String get companyStoresTitle;
+
+  /// Sous-titre de la ligne « Mes magasins » (section GP Pro de Moi) : nombre de magasins actifs.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Ajoutez votre premier magasin} =1{1 magasin, ses horaires} other{{count} magasins, leurs horaires}}'**
+  String companyStoresRowSubtitle(int count);
+
+  /// Sous-titre de la ligne « Mes magasins » quand le nombre n'a pas pu être lu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos magasins et leurs horaires'**
+  String get companyStoresRowSubtitleUnknown;
+
+  /// Bouton principal collé en bas de « Mes magasins ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un magasin'**
+  String get companyStoresAdd;
+
+  /// Titre de l'état vide de « Mes magasins ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun magasin pour l\'instant'**
+  String get companyStoresEmptyTitle;
+
+  /// Texte de l'état vide de « Mes magasins » : dit quoi faire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez le lieu où vos clients déposent ou récupèrent leurs colis.'**
+  String get companyStoresEmptyDescription;
+
+  /// Pastille d'un magasin ouvert à l'instant, sans libellé du serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvert'**
+  String get storeStatusOpen;
+
+  /// Pastille d'un magasin fermé à l'instant, sans libellé du serveur ; aussi un jour fermé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermé'**
+  String get storeStatusClosed;
+
+  /// Pastille d'un magasin ouvert, suivie du libellé du serveur (« jusqu'à 18h »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvert · {next}'**
+  String storeStatusOpenNext(String next);
+
+  /// Pastille d'un magasin fermé, suivie du libellé du serveur (« ouvre lundi, 9h »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermé · {next}'**
+  String storeStatusClosedNext(String next);
+
+  /// Pastille du nombre de magasiniers d'un magasin (seulement si le serveur le donne).
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun magasinier} =1{1 magasinier} other{{count} magasiniers}}'**
+  String storeStorekeepers(int count);
+
+  /// Infobulle et nom accessible du menu ⋮ d'une carte de magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Options du magasin'**
+  String get storeOptions;
+
+  /// Entrée du menu d'une carte de magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archiver'**
+  String get storeArchive;
+
+  /// Titre de la confirmation d'archivage d'un magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archiver {name} ?'**
+  String storeArchiveTitle(String name);
+
+  /// Texte de la confirmation d'archivage d'un magasin (conséquences).
+  ///
+  /// In fr, this message translates to:
+  /// **'Il ne sera plus proposé pour vos trajets, et ses magasiniers quitteront votre équipe.'**
+  String get storeArchiveMessage;
+
+  /// Bouton de confirmation de l'archivage d'un magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archiver'**
+  String get storeArchiveConfirm;
+
+  /// Message après l'archivage d'un magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin archivé'**
+  String get storeArchived;
+
+  /// Résumé des horaires : les sept jours ont les mêmes horaires.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les jours'**
+  String get storeHoursEveryDay;
+
+  /// Résumé des horaires : suite de jours (« lundi au samedi »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{from} au {to}'**
+  String storeHoursDayRange(String from, String to);
+
+  /// Résumé des horaires : jours puis heures (« Lundi au samedi, 8h à 18h »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{days}, {hours}'**
+  String storeHoursLine(String days, String hours);
+
+  /// Une plage d'ouverture (« 8h à 18h »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{open} à {close}'**
+  String storeHoursRange(String open, String close);
+
+  /// Résumé des horaires d'un magasin qui n'ouvre aucun jour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermé tous les jours'**
+  String get storeHoursClosedAllWeek;
+
+  /// Motif intl DateFormat, pas un texte : heure pile d'un magasin (« 8h », « 8 AM ») (store_labels.dart, storeTimeLabel).
+  ///
+  /// In fr, this message translates to:
+  /// **'H\'h\''**
+  String get storeTimePatternHour;
+
+  /// Motif intl DateFormat, pas un texte : heure et minutes d'un magasin (« 17h30 », « 5:30 PM ») (store_labels.dart, storeTimeLabel).
+  ///
+  /// In fr, this message translates to:
+  /// **'H\'h\'mm'**
+  String get storeTimePatternHourMinutes;
+
+  /// Heure d'un magasin à minuit (ouverture ou fermeture).
+  ///
+  /// In fr, this message translates to:
+  /// **'minuit'**
+  String get storeTimeMidnight;
+
+  /// Titre du formulaire de création d'un magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau magasin'**
+  String get storeFormNewTitle;
+
+  /// Titre du formulaire de modification d'un magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le magasin'**
+  String get storeFormEditTitle;
+
+  /// Champ obligatoire du nom du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du magasin'**
+  String get storeFormNameLabel;
+
+  /// Exemple dans le champ du nom du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Magasin de Paris 18e'**
+  String get storeFormNameHint;
+
+  /// Erreur : nom du magasin vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donnez un nom au magasin.'**
+  String get storeFormNameMissing;
+
+  /// Champ obligatoire de l'adresse du magasin (recherche).
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse du magasin'**
+  String get storeFormAddressLabel;
+
+  /// Aide dans le champ de l'adresse du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tapez la rue ou le quartier'**
+  String get storeFormAddressHint;
+
+  /// Erreur : adresse du magasin vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez l\'adresse du magasin.'**
+  String get storeFormAddressMissing;
+
+  /// Erreur : adresse tapée mais jamais choisie dans les suggestions (pas de position).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez l\'adresse dans la liste pour la placer sur la carte.'**
+  String get storeFormAddressNotLocated;
+
+  /// Champ obligatoire de la ville du magasin, rempli par l'adresse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville'**
+  String get storeFormCityLabel;
+
+  /// Erreur : ville du magasin vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez la ville.'**
+  String get storeFormCityMissing;
+
+  /// Champ du pays du magasin, rempli par l'adresse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pays'**
+  String get storeFormCountryLabel;
+
+  /// Titre de la feuille de choix du pays du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pays du magasin'**
+  String get storeFormCountryPickerTitle;
+
+  /// Champ facultatif du téléphone du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone du magasin (facultatif)'**
+  String get storeFormPhoneLabel;
+
+  /// Exemple dans le champ du téléphone du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. +225 07 00 00 00 00'**
+  String get storeFormPhoneHint;
+
+  /// Aide sous le téléphone du magasin : qui le voit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les expéditeurs qui ont un colis chez vous voient ce numéro.'**
+  String get storeFormPhoneHelp;
+
+  /// Erreur : téléphone du magasin impossible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce numéro ne semble pas correct. Écrivez-le avec l\'indicatif, par exemple +225 07 00 00 00 00.'**
+  String get storeFormPhoneInvalid;
+
+  /// Bouton principal collé en bas du formulaire de magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get storeFormSave;
+
+  /// Message après la création ou la modification d'un magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin enregistré'**
+  String get storeFormSaved;
+
+  /// Message quand « Enregistrer » est touché avec des champs à corriger.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez les champs en rouge.'**
+  String get storeFormFixErrors;
+
+  /// Formulaire ouvert pour un magasin archivé ou inconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce magasin n\'existe plus.'**
+  String get storeFormNotFound;
+
+  /// Titre des jours d'ouverture (puces Lun à Dim) du formulaire de magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jours d\'ouverture'**
+  String get storeHoursDaysTitle;
+
+  /// Titre des horaires du formulaire de magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Horaires'**
+  String get storeHoursTimesTitle;
+
+  /// Interrupteur du formulaire de magasin : mêmes horaires pour tous les jours ouverts, sinon jour par jour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mêmes horaires tous les jours'**
+  String get storeHoursSameEveryDay;
+
+  /// Champ de l'heure d'ouverture d'une plage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvre à'**
+  String get storeHoursOpensAt;
+
+  /// Champ de l'heure de fermeture d'une plage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ferme à'**
+  String get storeHoursClosesAt;
+
+  /// Lien qui ajoute une plage d'ouverture (pause de midi), 3 au plus par jour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter d\'autres horaires'**
+  String get storeHoursAddRange;
+
+  /// Nom accessible du bouton qui retire une plage d'ouverture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer ces horaires'**
+  String get storeHoursRemoveRange;
+
+  /// Erreur : aucun jour d'ouverture coché.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez au moins un jour d\'ouverture.'**
+  String get storeHoursNoOpenDay;
+
+  /// Erreur : une plage ouvre après (ou à) sa fermeture.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'heure d\'ouverture doit être avant l\'heure de fermeture.'**
+  String get storeHoursOpenBeforeClose;
+
+  /// Erreur : deux plages d'un même jour se chevauchent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces horaires se chevauchent. Changez une des heures.'**
+  String get storeHoursOverlap;
+
+  /// Erreur : plus de 3 plages sur un jour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas plus de 3 horaires par jour.'**
+  String get storeHoursTooMany;
 }
 
 class _AppLocalizationsDelegate
