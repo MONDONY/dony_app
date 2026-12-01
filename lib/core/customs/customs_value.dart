@@ -60,6 +60,9 @@ String customsThresholdLabel(
 }
 
 /// Lit la valeur estimée saisie : espaces (y compris insécables) et virgule
-/// décimale acceptés. `null` si vide, nulle, négative ou illisible.
-double? parseParcelValue(String raw) =>
-    parsePriceInput(raw.replaceAll(RegExp(r'[\s  ]+'), ''));
+/// décimale acceptés. `null` si vide, nulle, négative, illisible ou non finie
+/// (`double.tryParse` lit « NaN », « Infinity » et « 1e400 »).
+double? parseParcelValue(String raw) {
+  final value = parsePriceInput(raw.replaceAll(RegExp(r'[\s  ]+'), ''));
+  return value != null && value.isFinite ? value : null;
+}

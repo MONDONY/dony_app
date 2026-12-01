@@ -33,6 +33,8 @@ void main() {
     test('createBid delegates correctly', () async {
       when(
         () => mockDs.createBid(
+          parcelValue: any(named: 'parcelValue'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
           announcementId: any(named: 'announcementId'),
           weightKg: any(named: 'weightKg'),
           description: any(named: 'description'),
@@ -43,6 +45,8 @@ void main() {
       ).thenAnswer((_) async => _bid());
 
       final result = await repo.createBid(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'ann-001',
         weightKg: 5.0,
         description: 'Test',
@@ -182,6 +186,8 @@ void main() {
       );
       when(
         () => mockDs.checkoutBid(
+          parcelValue: any(named: 'parcelValue'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
           announcementId: any(named: 'announcementId'),
           weightKg: any(named: 'weightKg'),
           description: any(named: 'description'),
@@ -192,6 +198,8 @@ void main() {
       ).thenAnswer((_) async => checkoutResponse);
 
       final result = await repo.checkoutBid(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'ann-001',
         weightKg: 5.0,
         description: 'Test',
@@ -213,6 +221,8 @@ void main() {
       );
       when(
         () => mockDs.checkoutBid(
+          parcelValue: any(named: 'parcelValue'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
           announcementId: any(named: 'announcementId'),
           weightKg: any(named: 'weightKg'),
           description: any(named: 'description'),
@@ -224,6 +234,8 @@ void main() {
       ).thenAnswer((_) async => checkoutResponse);
 
       final result = await repo.checkoutBid(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'ann-001',
         weightKg: 5.0,
         description: 'Test',

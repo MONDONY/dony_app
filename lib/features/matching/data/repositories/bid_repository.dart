@@ -25,6 +25,8 @@ class BidRepository {
     String? recipientUsername,
     List<String>? photoKeys,
     List<Map<String, dynamic>>? gridItems,
+    required double parcelValue,
+    required bool customsRiskAcknowledged,
   }) => _datasource.checkoutBid(
     announcementId: announcementId,
     weightKg: weightKg,
@@ -35,6 +37,8 @@ class BidRepository {
     recipientUsername: recipientUsername,
     photoKeys: photoKeys,
     gridItems: gridItems,
+    parcelValue: parcelValue,
+    customsRiskAcknowledged: customsRiskAcknowledged,
   );
 
   Future<BidQuoteResponse> quoteBid({
@@ -62,6 +66,8 @@ class BidRepository {
     String? promoCode,
     List<String>? photoKeys,
     List<Map<String, dynamic>>? gridItems,
+    required double parcelValue,
+    required bool customsRiskAcknowledged,
   }) => _datasource.createBid(
     announcementId: announcementId,
     weightKg: weightKg,
@@ -75,6 +81,8 @@ class BidRepository {
     promoCode: promoCode,
     photoKeys: photoKeys,
     gridItems: gridItems,
+    parcelValue: parcelValue,
+    customsRiskAcknowledged: customsRiskAcknowledged,
   );
 
   Future<List<BidModel>> getBidsForAnnouncement(String announcementId) =>

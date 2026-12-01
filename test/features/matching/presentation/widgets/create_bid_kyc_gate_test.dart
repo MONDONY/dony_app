@@ -117,6 +117,8 @@ void main() {
     registerFallbackValue(const KycReset());
     registerFallbackValue(
       BidCreateRequested(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: '',
         weightKg: 0,
         description: '',
@@ -294,6 +296,12 @@ void main() {
     await tester.pumpAndSettle();
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
+    // Valeur estimée du colis, obligatoire (yadony-back #810).
+    await tester.enterText(
+      find.byKey(const Key('bid-parcel-value-field')),
+      '120',
+    );
+    await tester.pump();
     await tester.tap(find.byType(Checkbox).first);
     await tester.pump();
     await tester.enterText(find.byType(TextField).at(1), 'Médicaments');

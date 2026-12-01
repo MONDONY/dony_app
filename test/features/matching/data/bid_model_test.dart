@@ -102,6 +102,42 @@ void main() {
       expect(model.confirmationCode, isNull);
     });
 
+    test(
+      'BidModel_fromJson_without_parcel_fields_defaults_highValueParcel_false',
+      () {
+        // Back antérieur à la valeur du colis : clés absentes.
+        final model = BidModel.fromJson(_minimalJson);
+        expect(model.parcelValue, isNull);
+        expect(model.parcelValueCurrency, isNull);
+        expect(model.highValueParcel, isFalse);
+      },
+    );
+
+    test('BidModel_fromJson_reads_parcelValue_and_currency', () {
+      final model = BidModel.fromJson({
+        ..._minimalJson,
+        'currency': 'XOF',
+        'parcelValue': 350000,
+        'parcelValueCurrency': 'XOF',
+        'highValueParcel': true,
+      });
+      expect(model.parcelValue, 350000.0);
+      expect(model.parcelValueCurrency, 'XOF');
+      expect(model.highValueParcel, isTrue);
+    });
+
+    test('BidModel_fromJson_tolerates_explicit_null_parcel_fields', () {
+      final model = BidModel.fromJson({
+        ..._minimalJson,
+        'parcelValue': null,
+        'parcelValueCurrency': null,
+        'highValueParcel': false,
+      });
+      expect(model.parcelValue, isNull);
+      expect(model.parcelValueCurrency, isNull);
+      expect(model.highValueParcel, isFalse);
+    });
+
     test('weightKg parsed from int', () {
       final model = BidModel.fromJson({..._minimalJson, 'weightKg': 5});
       expect(model.weightKg, 5.0);

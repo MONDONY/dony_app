@@ -22,6 +22,14 @@ class BidCheckoutRequested extends BidEvent {
   /// Clés S3 des photos déjà uploadées (≤ 4). Null/empty si aucune.
   final List<String>? photoKeys;
 
+  /// Valeur estimée du colis, dans la devise de l'annonce (le back n'a pas de
+  /// devise pour une demande : il prend celle du trajet).
+  final double parcelValue;
+
+  /// Signature de la version longue de la carte douane (colis de plus de
+  /// 500 €). Faux sous le seuil.
+  final bool customsRiskAcknowledged;
+
   BidCheckoutRequested({
     required this.announcementId,
     required this.weightKg,
@@ -32,6 +40,8 @@ class BidCheckoutRequested extends BidEvent {
     this.recipientUsername,
     this.gridItems,
     this.photoKeys,
+    required this.parcelValue,
+    required this.customsRiskAcknowledged,
   });
 }
 
@@ -61,6 +71,13 @@ class BidCreateRequested extends BidEvent {
   /// Clés S3 des photos déjà uploadées (≤ 4). Null/empty si aucune.
   final List<String>? photoKeys;
 
+  /// Valeur estimée du colis, dans la devise de l'annonce.
+  final double parcelValue;
+
+  /// Signature de la version longue de la carte douane (colis de plus de
+  /// 500 €). Faux sous le seuil.
+  final bool customsRiskAcknowledged;
+
   BidCreateRequested({
     required this.announcementId,
     required this.weightKg,
@@ -74,6 +91,8 @@ class BidCreateRequested extends BidEvent {
     this.promoCode,
     this.gridItems,
     this.photoKeys,
+    required this.parcelValue,
+    required this.customsRiskAcknowledged,
   });
 }
 

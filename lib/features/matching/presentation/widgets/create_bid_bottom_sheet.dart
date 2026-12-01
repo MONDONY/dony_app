@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dony/core/currency/currency_formatter.dart';
 import 'package:dony/core/currency/supported_currency.dart';
+import 'package:dony/core/customs/customs_value.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
@@ -13,6 +14,7 @@ import 'package:dony/core/pricing/pricing_labels.dart';
 import 'package:dony/core/storage/hive_service.dart';
 import 'package:dony/core/utils/format_weight.dart';
 import 'package:dony/core/utils/maybe_read.dart';
+import 'package:dony/core/widgets/customs_notice_card.dart';
 import 'package:dony/core/widgets/dony_emoji.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/core/widgets/money_keyword_warning.dart';
@@ -38,6 +40,7 @@ import 'package:dony/features/matching/data/grid_item_declaration_matcher.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_quote_response.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/parcel_value_field.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/photo_section.dart';
 import 'package:dony/features/matching/presentation/widgets/custom_items_section.dart';
 import 'package:dony/features/matching/presentation/widgets/grid_item_selection_sheet.dart';
@@ -62,8 +65,6 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-const _kAccentBorder = 3.0;
-
 // ── Multi-step helpers ─────────────────────────────────────────────────────────
 
 enum _FormStep { form, paymentPicker }
@@ -75,10 +76,16 @@ class _BtnConfig {
     this.onPressed,
     this.hint,
     this.feeNotice = false,
+    this.onDisabledTap,
   });
   final String label;
   final String iconAsset;
   final VoidCallback? onPressed;
+
+  /// Appui sur le bouton grisé, quand il ne manque que la valeur du colis ou
+  /// la case de la carte douane : on y amène l'utilisateur au lieu de ne rien
+  /// faire.
+  final VoidCallback? onDisabledTap;
 
   /// Explication affichée au-dessus du bouton quand il est désactivé pour
   /// une raison que l'utilisateur ne devinerait pas (poids manquant).
@@ -126,6 +133,8 @@ class _CollectedFormData {
     this.gridItems,
     this.promoCode,
     this.photoKeys,
+    required this.parcelValue,
+    required this.customsRiskAcknowledged,
   });
   final double weightKg;
   final String description;
@@ -138,6 +147,12 @@ class _CollectedFormData {
   final List<Map<String, dynamic>>? gridItems;
   final String? promoCode;
   final List<String>? photoKeys;
+
+  /// Valeur estimée, dans la devise de l'annonce.
+  final double parcelValue;
+
+  /// Version longue de la carte douane signée (colis de plus de 500 €).
+  final bool customsRiskAcknowledged;
 }
 
 // ── Public API ─────────────────────────────────────────────────────────────────
@@ -266,6 +281,39 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   /// pas » : ils ne sont plus proposés (cf. [_gridSuggestions]).
   final _dismissedSuggestionsNotifier = ValueNotifier<Set<String>>({});
 
+  // ── Valeur du colis et carte douane (yadony-back #810) ──────────────────────
+  /// Valeur estimée saisie, dans la devise du trajet. Possédé par ce State et
+  /// disposé dans [dispose], jamais ailleurs.
+  final _parcelValueCtrl = TextEditingController();
+
+  /// Valeur lue dans le champ, `null` tant qu'elle est vide ou illisible.
+  final _parcelValueNotifier = ValueNotifier<double?>(null);
+
+  /// Champ quitté (ou bouton grisé touché) : « Indiquez la valeur » peut
+  /// s'afficher. Jamais pendant la première frappe.
+  final _parcelValueTouchedNotifier = ValueNotifier<bool>(false);
+
+  /// Case de la carte douane en rouge, après un appui sur le bouton grisé.
+  final _customsErrorNotifier = ValueNotifier<bool>(false);
+
+  /// Dernier « grande valeur » vu, pour décocher la case quand il bascule.
+  bool _wasHighValue = false;
+
+  /// Contextes du champ et de la carte, pour y faire défiler. Pas de
+  /// `GlobalKey` : l'AnimatedSwitcher garde un instant l'ancien formulaire à
+  /// côté du nouveau au retour de l'étape paiement.
+  BuildContext? _parcelValueContext;
+  BuildContext? _customsCardContext;
+
+  SupportedCurrency get _currency =>
+      SupportedCurrency.fromCodeOrDefault(widget.announcement.currency);
+
+  /// Plus de 500 € une fois converti : carte longue, case dédiée.
+  bool get _isHighValue {
+    final value = _parcelValueNotifier.value;
+    return value != null && isHighValueParcel(value, _currency);
+  }
+
   // ── Garde-fou de sortie ─────────────────────────────────────────────────────
   /// Signature du formulaire à l'ouverture. Nulle tant que les post-frames
   /// d'initialisation n'ont pas été purgés (cf. `_captureInitialSignature`).
@@ -285,6 +333,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     _weightNotifier.value,
     (_categoriesNotifier.value.toList()..sort()).join(','),
     _disclaimerNotifier.value,
+    _parcelValueCtrl.text,
     (_gridQuantitiesNotifier.value.entries
             .map((e) => '${e.key}:${e.value}')
             .toList()
@@ -505,6 +554,10 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     _recipientPhoneCtrl.addListener(_syncFormButtonState);
     _recipientPhoneCtrl.addListener(_clearRecipientPhoneErrorIfFixed);
     _recipientSection.designatedUsername.addListener(_syncFormButtonState);
+    _parcelValueCtrl.addListener(_onParcelValueTextChanged);
+    _parcelValueNotifier.addListener(_onParcelValueChanged);
+    _parcelValueNotifier.addListener(_syncFormButtonState);
+    _disclaimerNotifier.addListener(_clearCustomsError);
 
     _weightNotifier.addListener(_invalidateQuote);
     _gridQuantitiesNotifier.addListener(_invalidateQuote);
@@ -575,6 +628,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     _recipientPhoneCtrl,
     _recipientSection.designatedUsername,
     _promoCtrl,
+    _parcelValueCtrl,
     _weightNotifier,
     _categoriesNotifier,
     _disclaimerNotifier,
@@ -637,6 +691,14 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     _recipientSection.designatedUsername.removeListener(_syncFormButtonState);
     _recipientSection.dispose();
     _promoCtrl.dispose();
+    _parcelValueCtrl.removeListener(_onParcelValueTextChanged);
+    _parcelValueCtrl.dispose();
+    _parcelValueNotifier.removeListener(_onParcelValueChanged);
+    _parcelValueNotifier.removeListener(_syncFormButtonState);
+    _parcelValueNotifier.dispose();
+    _parcelValueTouchedNotifier.dispose();
+    _disclaimerNotifier.removeListener(_clearCustomsError);
+    _customsErrorNotifier.dispose();
     _weightNotifier.removeListener(_syncFormButtonState);
     _categoriesNotifier.removeListener(_syncFormButtonState);
     _disclaimerNotifier.removeListener(_syncFormButtonState);
@@ -717,17 +779,25 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
         : !photoOk
         ? context.l10n.bidCreatePhotoRequiredHint
         : null;
-    final canSubmit =
+    final othersOk =
         (weightOk || gridOk) &&
         categoriesOk &&
         suggestions.isEmpty &&
         photoOk &&
-        _disclaimerNotifier.value &&
         // Numéro saisi mais pas international, même après l'indicatif du
         // pays d'arrivée : bloqué, l'erreur s'affiche sous le champ. Vide, il
         // reste réclamé à l'envoi par « Téléphone du destinataire
         // obligatoire ».
         (_recipientPhoneCtrl.text.trim().isEmpty || _recipientPhoneValid);
+    // Valeur estimée obligatoire, et case de la carte douane cochée (version
+    // courte ou longue selon la valeur).
+    final canSubmit =
+        othersOk &&
+        _parcelValueNotifier.value != null &&
+        _disclaimerNotifier.value;
+    // Seules la valeur ou la case manquent : l'appui sur le bouton grisé y
+    // amène l'utilisateur.
+    final onDisabledTap = othersOk && !canSubmit ? _showCustomsBlocker : null;
 
     if (widget.negotiation) {
       // Comme l'offre directe : le formulaire mène à l'étape « Comment veux-tu
@@ -739,12 +809,14 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
               iconAsset: 'arrow-right',
               onPressed: canSubmit ? _goToNegotiationPicker : null,
               hint: weightHint,
+              onDisabledTap: onDisabledTap,
             )
           : _BtnConfig(
               label: context.l10n.bidCreateSendProposalButton,
               iconAsset: 'send',
               onPressed: canSubmit ? _goToNegotiationPicker : null,
               hint: weightHint,
+              onDisabledTap: onDisabledTap,
             );
       return;
     }
@@ -754,6 +826,61 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
       iconAsset: 'send',
       onPressed: canSubmit ? _goToPicker : null,
       hint: weightHint,
+      onDisabledTap: onDisabledTap,
+    );
+  }
+
+  // ── Valeur du colis et carte douane ─────────────────────────────────────────
+
+  void _onParcelValueTextChanged() {
+    _parcelValueNotifier.value = _readParcelValue(_parcelValueCtrl.text);
+  }
+
+  /// Valeur saisie arrondie au centime (le back refuse plus de deux
+  /// décimales), `null` si elle est illisible ou s'arrondit à zéro.
+  static double? _readParcelValue(String raw) {
+    final value = parseParcelValue(raw);
+    if (value == null) return null;
+    final rounded = (value * 100).roundToDouble() / 100;
+    return rounded > 0 ? rounded : null;
+  }
+
+  /// Franchir 500 € dans un sens ou l'autre décoche la case : une signature
+  /// donnée pour un texte ne vaut pas pour l'autre.
+  void _onParcelValueChanged() {
+    final high = _isHighValue;
+    if (high == _wasHighValue) return;
+    _wasHighValue = high;
+    _customsErrorNotifier.value = false;
+    _disclaimerNotifier.value = false;
+  }
+
+  void _clearCustomsError() => _customsErrorNotifier.value = false;
+
+  /// Appui sur le bouton grisé alors que seules la valeur ou la case
+  /// manquent : on amène au champ (valeur absente) ou à la carte (case non
+  /// cochée), le message en rouge.
+  void _showCustomsBlocker() {
+    if (_parcelValueNotifier.value == null) {
+      _parcelValueTouchedNotifier.value = true;
+      _scrollTo(_parcelValueContext, alignment: 0.5);
+      return;
+    }
+    _customsErrorNotifier.value = true;
+    // Bas de la carte en bas de l'écran : la case reste visible même quand la
+    // version longue dépasse la hauteur disponible.
+    _scrollTo(_customsCardContext, alignment: 1);
+  }
+
+  void _scrollTo(BuildContext? target, {required double alignment}) {
+    if (target == null || !target.mounted) return;
+    unawaited(
+      Scrollable.ensureVisible(
+        target,
+        alignment: alignment,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
+      ),
     );
   }
 
@@ -964,7 +1091,8 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   void _sendNegotiation() {
     _autoQuoteTimer?.cancel();
     final proposed = _readProposal();
-    if (proposed == null) {
+    final parcelValue = _parcelValueNotifier.value;
+    if (proposed == null || parcelValue == null) {
       _submittingNotifier.value = false;
       return;
     }
@@ -993,6 +1121,8 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
             .map((item) => item.toJson())
             .toList(),
         gridItems: _selectedGridItems(),
+        parcelValue: parcelValue,
+        customsRiskAcknowledged: _isHighValue && _disclaimerNotifier.value,
       ),
     );
   }
@@ -1158,6 +1288,11 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
 
   void _goToPicker() {
     if (_handoverClosed()) return;
+    final parcelValue = _parcelValueNotifier.value;
+    if (parcelValue == null) {
+      _showCustomsBlocker();
+      return;
+    }
     if (_descriptionValue.isEmpty) {
       _showError(context.l10n.bidCreateDescriptionRequiredError);
       return;
@@ -1200,6 +1335,8 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
       gridItems: _selectedGridItems(),
       promoCode: promoCode,
       photoKeys: _photosCubit.readyKeys,
+      parcelValue: parcelValue,
+      customsRiskAcknowledged: _isHighValue && _disclaimerNotifier.value,
     );
 
     if (!_hasAlternativePaymentMethods) {
@@ -1238,6 +1375,8 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
           promoCode: data.promoCode,
           gridItems: data.gridItems,
           photoKeys: data.photoKeys,
+          parcelValue: data.parcelValue,
+          customsRiskAcknowledged: data.customsRiskAcknowledged,
         ),
       );
     } else {
@@ -1252,6 +1391,8 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
           recipientUsername: data.recipientUsername,
           gridItems: data.gridItems,
           photoKeys: data.photoKeys,
+          parcelValue: data.parcelValue,
+          customsRiskAcknowledged: data.customsRiskAcknowledged,
         ),
       );
     }
@@ -1665,12 +1806,10 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
       listenable: Listenable.merge([
         _weightNotifier,
         _categoriesNotifier,
-        _disclaimerNotifier,
         _gridQuantitiesNotifier,
       ]),
       builder: (context, _) {
         final weightKg = _weightNotifier.value;
-        final disclaimerAccepted = _disclaimerNotifier.value;
         final gridQuantities = _gridQuantitiesNotifier.value;
         final hasGridPricing = widget.announcement.priceGridItems.isNotEmpty;
         final kgPrice = widget.announcement.pricePerKg;
@@ -1943,10 +2082,57 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
             ),
             const SizedBox(height: DonySpacing.xxl),
 
-            // ── Disclaimer ────────────────────────────────────────────────
-            _DisclaimerCard(
-              accepted: disclaimerAccepted,
-              onChanged: (v) => _disclaimerNotifier.value = v,
+            // ── Valeur estimée et carte douane ────────────────────────────
+            // Le champ juste au-dessus de la carte : elle change sous les yeux
+            // de l'expéditeur pendant qu'il tape, sans défiler. Builder à
+            // part : une frappe ne reconstruit pas tout le formulaire.
+            ListenableBuilder(
+              listenable: Listenable.merge([
+                _parcelValueNotifier,
+                _parcelValueTouchedNotifier,
+                _disclaimerNotifier,
+                _customsErrorNotifier,
+              ]),
+              builder: (context, _) {
+                final highValue = _isHighValue;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Builder(
+                      builder: (fieldContext) {
+                        _parcelValueContext = fieldContext;
+                        return ParcelValueField(
+                          key: const Key('bid-parcel-value-section'),
+                          controller: _parcelValueCtrl,
+                          currency: _currency,
+                          highValue: highValue,
+                          showRequiredError:
+                              _parcelValueTouchedNotifier.value &&
+                              _parcelValueNotifier.value == null,
+                          onFocusLost: () {
+                            if (mounted) {
+                              _parcelValueTouchedNotifier.value = true;
+                            }
+                          },
+                        );
+                      },
+                    ),
+                    const SizedBox(height: DonySpacing.md),
+                    Builder(
+                      builder: (cardContext) {
+                        _customsCardContext = cardContext;
+                        return CustomsNoticeCard(
+                          highValue: highValue,
+                          currency: _currency,
+                          accepted: _disclaimerNotifier.value,
+                          onChanged: (v) => _disclaimerNotifier.value = v,
+                          showError: _customsErrorNotifier.value,
+                        );
+                      },
+                    ),
+                  ],
+                );
+              },
             ).animate().fadeIn(delay: 200.ms),
             const SizedBox(height: DonySpacing.md),
             // Voyageur particulier : le droit de la consommation ne s'applique
@@ -2539,12 +2725,31 @@ class _StickyBottom extends StatelessWidget {
                   const CancellationFeeScaleNotice(),
                   const SizedBox(height: DonySpacing.xs),
                 ],
-                DonyButton(
-                  key: const Key('bid-submit-btn'),
-                  label: config?.label ?? context.l10n.commonSend,
-                  iconAsset: config?.iconAsset ?? 'send',
-                  isLoading: isLoading,
-                  onPressed: isLoading ? null : config?.onPressed,
+                Stack(
+                  fit: StackFit.passthrough,
+                  children: [
+                    DonyButton(
+                      key: const Key('bid-submit-btn'),
+                      label: config?.label ?? context.l10n.commonSend,
+                      iconAsset: config?.iconAsset ?? 'send',
+                      isLoading: isLoading,
+                      onPressed: isLoading ? null : config?.onPressed,
+                    ),
+                    // Bouton grisé : un appui montre ce qui manque (valeur,
+                    // case) au lieu de ne rien faire. Translucide : le bouton
+                    // reçoit aussi l'appui et perd l'arène. Hors sémantique :
+                    // le lecteur d'écran garde le bouton désactivé.
+                    if (!isLoading && config?.onPressed == null)
+                      if (config?.onDisabledTap case final onDisabledTap?)
+                        Positioned.fill(
+                          child: GestureDetector(
+                            key: const Key('bid-submit-disabled-tap'),
+                            behavior: HitTestBehavior.translucent,
+                            excludeFromSemantics: true,
+                            onTap: onDisabledTap,
+                          ),
+                        ),
+                  ],
                 ),
               ],
             ),
@@ -3020,86 +3225,6 @@ class _GridSuggestionCard extends StatelessWidget {
         ],
       ),
     ).animate().fadeIn(duration: 250.ms);
-  }
-}
-
-class _DisclaimerCard extends StatelessWidget {
-  const _DisclaimerCard({required this.accepted, required this.onChanged});
-
-  final bool accepted;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    return Container(
-      decoration: BoxDecoration(
-        color: cs.secondaryContainer,
-        borderRadius: const BorderRadius.all(Radius.circular(DonyRadius.card)),
-        border: Border(
-          left: BorderSide(color: cs.secondary, width: _kAccentBorder),
-        ),
-      ),
-      padding: const EdgeInsets.all(DonySpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              DonyIcon('triangle-alert', size: 20, color: cs.secondary),
-              const SizedBox(width: DonySpacing.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.l10n.bidCreateDisclaimerTitle,
-                      style: tt.titleMedium?.copyWith(
-                        color: cs.onSecondaryContainer,
-                      ),
-                    ),
-                    const SizedBox(height: DonySpacing.xxs),
-                    Text(
-                      context.l10n.bidCreateDisclaimerBody,
-                      style: tt.bodySmall?.copyWith(
-                        color: cs.onSecondaryContainer,
-                        height: 1.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: DonySpacing.md),
-          GestureDetector(
-            onTap: () => onChanged(!accepted),
-            child: Row(
-              children: [
-                Checkbox(
-                  value: accepted,
-                  onChanged: (v) => onChanged(v ?? false),
-                  activeColor: cs.secondary,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                const SizedBox(width: DonySpacing.xs),
-                Expanded(
-                  child: Text(
-                    context.l10n.bidCreateDisclaimerAcceptLabel,
-                    style: tt.bodySmall?.copyWith(
-                      color: cs.onSurface,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }
 

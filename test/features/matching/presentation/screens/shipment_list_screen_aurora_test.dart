@@ -139,6 +139,8 @@ void main() {
     registerFallbackValue(BidDeleteRequested(''));
     registerFallbackValue(
       BidCheckoutRequested(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: '',
         weightKg: 0,
         description: '',

@@ -58,6 +58,8 @@ void main() {
     () async {
       when(
         () => repo.createBid(
+          parcelValue: any(named: 'parcelValue'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
           announcementId: any(named: 'announcementId'),
           weightKg: any(named: 'weightKg'),
           description: any(named: 'description'),
@@ -73,6 +75,8 @@ void main() {
       final bloc = makeBloc();
       bloc.add(
         BidCreateRequested(
+          parcelValue: 120,
+          customsRiskAcknowledged: false,
           announcementId: 'ann1',
           weightKg: 5.0,
           description: 'test',
@@ -98,6 +102,8 @@ void main() {
   test('bid_submit_failed : moyen et code métier', () async {
     when(
       () => repo.createBid(
+        parcelValue: any(named: 'parcelValue'),
+        customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         announcementId: any(named: 'announcementId'),
         weightKg: any(named: 'weightKg'),
         description: any(named: 'description'),
@@ -115,6 +121,8 @@ void main() {
     final bloc = makeBloc();
     bloc.add(
       BidCreateRequested(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'ann1',
         weightKg: 5.0,
         description: 'test',
@@ -139,6 +147,8 @@ void main() {
   group('offre carte (checkout)', () {
     When<Future<BidCheckoutResponseModel>> stubCheckout() => when(
       () => repo.checkoutBid(
+        parcelValue: any(named: 'parcelValue'),
+        customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         announcementId: any(named: 'announcementId'),
         weightKg: any(named: 'weightKg'),
         description: any(named: 'description'),
@@ -151,6 +161,8 @@ void main() {
     );
 
     BidCheckoutRequested request() => BidCheckoutRequested(
+      parcelValue: 120,
+      customsRiskAcknowledged: false,
       announcementId: 'ann1',
       weightKg: 3.0,
       description: 'test',
@@ -327,6 +339,8 @@ void main() {
   test('no events when disabled', () async {
     when(
       () => repo.createBid(
+        parcelValue: any(named: 'parcelValue'),
+        customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         announcementId: any(named: 'announcementId'),
         weightKg: any(named: 'weightKg'),
         description: any(named: 'description'),
@@ -341,6 +355,8 @@ void main() {
     final bloc = makeBloc(enabled: false);
     bloc.add(
       BidCreateRequested(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'ann1',
         weightKg: 5.0,
         description: 'test',

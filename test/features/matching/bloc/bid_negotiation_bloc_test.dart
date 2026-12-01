@@ -95,6 +95,8 @@ void main() {
   void stubPropose(BidNegotiation result) {
     when(
       () => repo.propose(
+        parcelValue: any(named: 'parcelValue'),
+        customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         announcementId: any(named: 'announcementId'),
         weightKg: any(named: 'weightKg'),
         description: any(named: 'description'),
@@ -114,6 +116,8 @@ void main() {
   void stubProposeThrows(Object error) {
     when(
       () => repo.propose(
+        parcelValue: any(named: 'parcelValue'),
+        customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         announcementId: any(named: 'announcementId'),
         weightKg: any(named: 'weightKg'),
         description: any(named: 'description'),
@@ -131,6 +135,8 @@ void main() {
   }
 
   const proposeEvent = BidNegotiationProposeRequested(
+    parcelValue: 120,
+    customsRiskAcknowledged: false,
     announcementId: 'ann1',
     weightKg: 3,
     description: 'Deux paires de chaussures',
@@ -350,6 +356,72 @@ void main() {
   });
 
   group('propose', () {
+    blocTest<BidNegotiationBloc, BidNegotiationState>(
+      'BidNegotiationProposeRequested_sends_parcelValue_and_ack_to_repository',
+      build: () {
+        stubPropose(_thread());
+        return buildBloc();
+      },
+      act: (bloc) => bloc.add(
+        const BidNegotiationProposeRequested(
+          announcementId: 'ann1',
+          weightKg: 3,
+          description: 'Ordinateur portable',
+          contentCategory: 'ELECTRONICS',
+          recipientName: 'Awa Diop',
+          recipientPhone: '+221700000000',
+          proposedTotalEur: 42,
+          parcelValue: 900,
+          customsRiskAcknowledged: true,
+        ),
+      ),
+      wait: const Duration(milliseconds: 1),
+      expect: () => [isA<BidNegotiationLoading>(), isA<BidNegotiationLoaded>()],
+      verify: (_) {
+        verify(
+          () => repo.propose(
+            announcementId: 'ann1',
+            weightKg: 3,
+            description: 'Ordinateur portable',
+            contentCategory: 'ELECTRONICS',
+            recipientName: 'Awa Diop',
+            recipientPhone: '+221700000000',
+            proposedTotalEur: 42,
+            paymentMethod: any(named: 'paymentMethod'),
+            countryCode: any(named: 'countryCode'),
+            photoKeys: any(named: 'photoKeys'),
+            customItems: any(named: 'customItems'),
+            gridItems: any(named: 'gridItems'),
+            parcelValue: 900,
+            customsRiskAcknowledged: true,
+          ),
+        ).called(1);
+      },
+    );
+
+    test('BidNegotiationProposeRequested : la valeur du colis entre dans '
+        'l égalité', () {
+      const a = BidNegotiationProposeRequested(
+        announcementId: 'ann1',
+        weightKg: 3,
+        description: 'd',
+        contentCategory: 'c',
+        proposedTotalEur: 42,
+        parcelValue: 100,
+        customsRiskAcknowledged: false,
+      );
+      const b = BidNegotiationProposeRequested(
+        announcementId: 'ann1',
+        weightKg: 3,
+        description: 'd',
+        contentCategory: 'c',
+        proposedTotalEur: 42,
+        parcelValue: 900,
+        customsRiskAcknowledged: true,
+      );
+      expect(a, isNot(b));
+    });
+
     blocTest<BidNegotiationBloc, BidNegotiationState>(
       'propose reussi emet Loading puis Loaded et tire trip_negotiation_proposed',
       build: () {

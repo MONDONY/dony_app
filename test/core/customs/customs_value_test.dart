@@ -84,4 +84,11 @@ void main() {
     expect(parseParcelValue('-5'), isNull);
     expect(parseParcelValue('abc'), isNull);
   });
+
+  test('parseParcelValue_rejects_nan_and_infinity', () {
+    // `double.tryParse` lit ces mots : jamais une valeur à envoyer.
+    expect(parseParcelValue('NaN'), isNull);
+    expect(parseParcelValue('Infinity'), isNull);
+    expect(parseParcelValue('1e400'), isNull);
+  });
 }

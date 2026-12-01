@@ -133,6 +133,8 @@ class BidNegotiationBloc
         photoKeys: event.photoKeys,
         customItems: event.customItems,
         gridItems: event.gridItems,
+        parcelValue: event.parcelValue,
+        customsRiskAcknowledged: event.customsRiskAcknowledged,
       );
       _emitLoaded(thread, BidNegotiationAction.proposed, emit);
       // Ni description, ni destinataire, ni téléphone : on mesure si la
