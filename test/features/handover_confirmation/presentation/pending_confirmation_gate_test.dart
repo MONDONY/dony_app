@@ -11,9 +11,11 @@ import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
 import 'package:dony/features/messaging/data/models/conversation_model.dart';
 import 'package:dony/l10n/l10n.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../helpers/gate_harness.dart';
@@ -178,6 +180,112 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('fenetre'), findsOneWidget);
       expect(appFocus.hasFocus, isFalse);
+    });
+  });
+
+  group('routeur réel (FLUTTER-1H5)', () {
+    // Comme dans `app.dart` : la fenêtre enveloppe le `child` du `builder` de
+    // `MaterialApp.router`, donc le `Router` lui-même. À son premier montage,
+    // le routeur pose l'écran initial et `GoRouterDelegate` notifie en pleine
+    // construction : la fenêtre, ancêtre du routeur, ne doit pas se marquer
+    // à reconstruire à ce moment-là.
+    Future<GoRouter> pumpRouterApp(
+      WidgetTester tester,
+      PendingConfirmationState state, {
+      String initialLocation = '/home',
+    }) async {
+      whenListen(
+        bloc,
+        const Stream<PendingConfirmationState>.empty(),
+        initialState: state,
+      );
+      final router = GoRouter(
+        initialLocation: initialLocation,
+        routes: [
+          GoRoute(
+            path: '/home',
+            builder: (_, _) => const Scaffold(body: Text('accueil')),
+          ),
+          GoRoute(
+            path: '/messages',
+            builder: (_, _) => const Scaffold(body: Text('messages')),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: AppL10n.fr,
+          builder: (context, child) => PendingConfirmationGate(
+            bloc: bloc,
+            routing: GateRouting.forRouter(router),
+            host: (_, _) => const Center(child: Text('fenetre')),
+            child: child ?? const SizedBox.shrink(),
+          ),
+        ),
+      );
+      return router;
+    }
+
+    testWidgets('premier_montage_du_routeur_sans_erreur_de_construction', (
+      tester,
+    ) async {
+      await pumpRouterApp(tester, const PendingConfirmationState());
+      expect(tester.takeException(), isNull);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('accueil'), findsOneWidget);
+    });
+
+    testWidgets('demarrage_sur_une_sortie_la_fenetre_reste_effacee', (
+      tester,
+    ) async {
+      await pumpRouterApp(tester, _blocking, initialLocation: '/messages');
+      expect(tester.takeException(), isNull);
+      await tester.pumpAndSettle();
+      expect(find.text('fenetre'), findsNothing);
+      expect(find.text('messages'), findsOneWidget);
+    });
+
+    testWidgets('navigation_suivie_apres_le_demarrage', (tester) async {
+      final router = await pumpRouterApp(tester, _blocking);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('fenetre'), findsOneWidget);
+      router.go('/messages');
+      await tester.pumpAndSettle();
+      expect(find.text('fenetre'), findsNothing);
+      router.go('/home');
+      await tester.pumpAndSettle();
+      expect(find.text('fenetre'), findsOneWidget);
+    });
+  });
+
+  group('relais des changements d\'écran', () {
+    test('notifie une seule fois après la microtâche, rien après dispose', () {
+      fakeAsync((async) {
+        final source = ValueNotifier<int>(0);
+        final relay = DeferredRouteChanges(source);
+        var calls = 0;
+        relay.addListener(() => calls++);
+        source
+          ..value = 1
+          ..value = 2;
+        expect(calls, 0, reason: 'jamais synchrone');
+        async.flushMicrotasks();
+        expect(calls, 1, reason: 'notifications regroupées');
+        source.value = 3;
+        relay.dispose();
+        async.flushMicrotasks();
+        expect(calls, 1, reason: 'plus rien après dispose');
+        source.value = 4;
+        async.flushMicrotasks();
+        expect(calls, 1);
+        source.dispose();
+      });
     });
   });
 
