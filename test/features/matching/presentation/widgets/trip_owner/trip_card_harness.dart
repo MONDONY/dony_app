@@ -1,8 +1,6 @@
 // Harnais commun des tests des pièces de l'écran du trajet (gain, audience,
 // étapes, routes) : vraies polices, blocs simulés, routeur qui note les
 // écrans ouverts et sait revenir.
-import 'dart:io';
-
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/features/matching/bloc/announcement_bloc.dart';
@@ -14,10 +12,11 @@ import 'package:dony/features/matching/bloc/bid_state.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+
+export '../../../../../helpers/app_fonts.dart' show loadAppFonts;
 
 class MockAnnouncementBloc
     extends MockBloc<AnnouncementEvent, AnnouncementState>
@@ -27,32 +26,6 @@ class MockBidBloc extends MockBloc<BidEvent, BidState> implements BidBloc {}
 
 /// Écran ouvert depuis la carte : chemin complet et `extra`.
 typedef PushedRoute = ({String location, Object? extra});
-
-/// Vraies polices de l'app : la police de repli des tests fausserait la
-/// mesure des textes à 360 dp.
-Future<void> loadAppFonts() async {
-  const families = {
-    'HankenGrotesk': [
-      'HankenGrotesk-SemiBold',
-      'HankenGrotesk-Bold',
-      'HankenGrotesk-ExtraBold',
-    ],
-    'PlusJakartaSans': [
-      'PlusJakartaSans-Regular',
-      'PlusJakartaSans-Medium',
-      'PlusJakartaSans-SemiBold',
-      'PlusJakartaSans-Bold',
-    ],
-  };
-  for (final MapEntry(key: family, value: files) in families.entries) {
-    final loader = FontLoader(family);
-    for (final file in files) {
-      final bytes = File('assets/fonts/$file.ttf').readAsBytesSync();
-      loader.addFont(Future.value(ByteData.sublistView(bytes)));
-    }
-    await loader.load();
-  }
-}
 
 AnnouncementModel tripFixture({
   String id = 'trip-1',
