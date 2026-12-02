@@ -12660,7 +12660,7 @@
   "@pendingConfirmDeliveryPhotoBy": {
     "placeholders": {"place": {"type": "String"}, "name": {"type": "String"}}
   },
-  "pendingConfirmDeliveryAuto": "{hours, plural, =0{Without an answer, the delivery will be confirmed automatically in less than an hour and {name} will be paid.} other{Without an answer, the delivery will be confirmed automatically in {hours} h and {name} will be paid.}}",
+  "pendingConfirmDeliveryAuto": "{hours, plural, =0{Without an answer, the delivery reported by {name} will be confirmed automatically in less than an hour.} other{Without an answer, the delivery reported by {name} will be confirmed automatically in {hours} h.}}",
   "@pendingConfirmDeliveryAuto": {
     "placeholders": {"hours": {"type": "int"}, "name": {"type": "String"}}
   },
@@ -12670,12 +12670,16 @@
   "@parcelDeclarationReceivedBody": {
     "placeholders": {"name": {"type": "String"}}
   },
+  "parcelDeclarationReceivedBodyCash": "If the recipient got the parcel, let us know: the delivery will be confirmed.",
+  "@parcelDeclarationReceivedBodyCash": {},
   "parcelDeclarationReceivedConfirmTitle": "Confirm receipt?",
   "@parcelDeclarationReceivedConfirmTitle": {},
   "parcelDeclarationReceivedConfirmBody": "{name} will be paid. This can't be undone.",
   "@parcelDeclarationReceivedConfirmBody": {
     "placeholders": {"name": {"type": "String"}}
   },
+  "parcelDeclarationReceivedConfirmBodyCash": "The delivery will be confirmed. This can't be undone.",
+  "@parcelDeclarationReceivedConfirmBodyCash": {},
   "parcelDeclarationReceivedConfirm": "Confirm",
   "@parcelDeclarationReceivedConfirm": {},
   "parcelDeclarationDeliveredTitle": "Parcel delivered?",
@@ -12722,7 +12726,7 @@
   "@pendingDeliveryDeniedBodyNoRecipient": {
     "placeholders": {"moment": {"type": "String"}}
   },
-  "pendingDeliveryDeniedBlocked": "Your payment is on hold until this disagreement is settled.",
+  "pendingDeliveryDeniedBlocked": "The delivery stays unconfirmed until this disagreement is settled.",
   "@pendingDeliveryDeniedBlocked": {},
   "pendingDeliveryDeniedContestTitle": "Did you deliver it?",
   "@pendingDeliveryDeniedContestTitle": {},

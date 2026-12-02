@@ -1,4 +1,6 @@
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/features/handover_confirmation/presentation/declaration_labels.dart';
+import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// Résumé d'un colis : contenu, trajet, numéro de suivi.
@@ -11,6 +13,8 @@ class ParcelLine extends StatelessWidget {
   });
 
   final String tripLabel;
+
+  /// `parcelSummary` du back, traduit ici ([localizedParcelSummary]).
   final String summary;
   final String? trackingNumber;
 
@@ -21,6 +25,7 @@ class ParcelLine extends StatelessWidget {
     final muted = theme.textTheme.bodySmall?.copyWith(
       color: cs.onSurfaceVariant,
     );
+    final summary = localizedParcelSummary(context.l10n, this.summary);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: cs.surfaceContainerHighest.withValues(alpha: 0.5),

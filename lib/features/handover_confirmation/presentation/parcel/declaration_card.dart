@@ -84,6 +84,11 @@ class _DeclarationCardBody extends StatelessWidget {
   final BidModel bid;
   final ParcelDeclarationOffer offer;
 
+  /// Colis payé en espèces : le voyageur est payé en main propre, Yadony ne
+  /// verse rien à la livraison. Les textes ne parlent alors pas de paiement.
+  static bool _paidInCash(BidModel bid) =>
+      bid.paymentMethod == BidPaymentMethod.cash;
+
   Future<void> _onPressed(BuildContext context) async {
     final l = context.l10n;
     final cubit = context.read<ParcelDeclarationCubit>();
@@ -100,11 +105,14 @@ class _DeclarationCardBody extends StatelessWidget {
           await cubit.declareHandedOver(bid.id, surface: 'parcel');
         }
       case ParcelDeclarationOffer.received:
-        // Versement au voyageur : irréversible, toujours confirmé.
+        // Livraison close (et, hors espèces, versement au voyageur) :
+        // irréversible, toujours confirmé.
         final ok = await DonyDialog.show(
           context,
           title: l.parcelDeclarationReceivedConfirmTitle,
-          message: l.parcelDeclarationReceivedConfirmBody(traveler),
+          message: _paidInCash(bid)
+              ? l.parcelDeclarationReceivedConfirmBodyCash
+              : l.parcelDeclarationReceivedConfirmBody(traveler),
           confirmLabel: l.parcelDeclarationReceivedConfirm,
           cancelLabel: l.commonCancel,
           variant: DonyDialogVariant.destructive,
@@ -170,7 +178,9 @@ class _DeclarationCardBody extends StatelessWidget {
       ),
       ParcelDeclarationOffer.received => (
         l.parcelDeclarationReceivedTitle,
-        l.parcelDeclarationReceivedBody(traveler),
+        _paidInCash(bid)
+            ? l.parcelDeclarationReceivedBodyCash
+            : l.parcelDeclarationReceivedBody(traveler),
         l.pendingReceived,
       ),
       ParcelDeclarationOffer.delivered => (

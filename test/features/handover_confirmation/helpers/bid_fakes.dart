@@ -13,6 +13,7 @@ BidModel fakeBid({
   String? recipientName,
   AddressData? deliveryAddress,
   List<BidDeclaration> declarations = const [],
+  BidPaymentMethod paymentMethod = BidPaymentMethod.stripe,
 }) => BidModel(
   id: 'b1',
   announcementId: 'a1',
@@ -27,6 +28,7 @@ BidModel fakeBid({
   recipientName: recipientName,
   deliveryAddress: deliveryAddress,
   declarations: declarations,
+  paymentMethod: paymentMethod,
   createdAt: DateTime(2026),
   updatedAt: DateTime(2026),
 );

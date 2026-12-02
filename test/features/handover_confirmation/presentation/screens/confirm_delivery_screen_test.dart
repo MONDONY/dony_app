@@ -54,6 +54,39 @@ void main() {
     expect(find.textContaining('dans 47 h'), findsOneWidget);
   });
 
+  // D-4 : la liste ne dit pas le mode de paiement, et en espèces le voyageur
+  // est payé en main propre. Le compteur ne parle donc pas d'argent.
+  for (final locale in [AppL10n.fr, AppL10n.en]) {
+    testWidgets('compteur neutre sur le paiement (${locale.languageCode})', (
+      tester,
+    ) async {
+      await pump(tester, _item(), locale: locale);
+      final l = lookupAppLocalizations(locale);
+      final auto = l.pendingConfirmDeliveryAuto(47, 'Moussa');
+      expect(find.text(auto), findsOneWidget);
+      expect(auto, contains('Moussa'));
+      expect(
+        auto,
+        isNot(
+          matches(RegExp('paiement|versé|paid|payment', caseSensitive: false)),
+        ),
+      );
+    });
+  }
+
+  testWidgets('catégorie du colis traduite en anglais (D-5)', (tester) async {
+    await pump(
+      tester,
+      fakePending(
+        kind: PendingConfirmationKind.confirmDelivery,
+        parcelSummary: 'Vêtements & tissus, Chaussures · 2.5 kg',
+      ),
+      locale: AppL10n.en,
+    );
+    expect(find.text('Clothing & fabrics, Shoes · 2.5 kg'), findsOneWidget);
+    expect(find.textContaining('Vêtements'), findsNothing);
+  });
+
   testWidgets('photo en erreur masquée, le lieu reste', (tester) async {
     await pump(tester, _item(photo: 'https://img.test/livraison.jpg'));
     await tester.pumpAndSettle();

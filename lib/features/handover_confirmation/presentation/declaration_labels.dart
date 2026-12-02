@@ -1,3 +1,6 @@
+import 'package:dony/core/utils/format_weight.dart';
+import 'package:dony/features/content_categories/presentation/content_category_labels.dart';
+import 'package:dony/l10n/l10n.dart';
 import 'package:intl/intl.dart';
 
 const _vowels =
@@ -35,4 +38,41 @@ String firstNameOf(String? name) {
   final trimmed = name?.trim() ?? '';
   if (trimmed.isEmpty) return '';
   return trimmed.split(RegExp(r'\s+')).first;
+}
+
+/// Séparateur du résumé « contenu · poids » écrit par le back.
+const _summarySeparator = ' · '; // i18n-ignore : séparateur, pas un texte
+
+final _summaryWeight = RegExp(r'^(\d+(?:\.\d+)?) kg$');
+
+/// Résumé d'un colis (`parcelSummary` de `GET /me/pending-confirmations`)
+/// dans la langue de l'app.
+///
+/// Le back l'écrit à partir des catégories STOCKÉES, en français
+/// (« Vêtements & tissus, Chaussures · 5 kg »), quelle que soit la langue de
+/// l'utilisateur. Chaque catégorie connue est traduite comme sur la fiche du
+/// colis ([contentCategoriesDisplayName]) et le poids suit la langue
+/// ([formatWeightKg]) ; une catégorie libre reste telle quelle. Un format
+/// inattendu est rendu tel quel, jamais vidé.
+String localizedParcelSummary(AppLocalizations l, String summary) {
+  final trimmed = summary.trim();
+  if (trimmed.isEmpty) return '';
+  final cut = trimmed.lastIndexOf(_summarySeparator);
+  if (cut < 0) {
+    return _localizedWeight(l, trimmed) ??
+        contentCategoriesDisplayName(l, trimmed);
+  }
+  final weight = _localizedWeight(
+    l,
+    trimmed.substring(cut + _summarySeparator.length),
+  );
+  if (weight == null) return trimmed;
+  final content = contentCategoriesDisplayName(l, trimmed.substring(0, cut));
+  return content.isEmpty ? weight : '$content$_summarySeparator$weight';
+}
+
+String? _localizedWeight(AppLocalizations l, String text) {
+  final match = _summaryWeight.firstMatch(text.trim());
+  final kg = match == null ? null : double.tryParse(match.group(1)!);
+  return kg == null ? null : formatWeightKg(l, kg);
 }

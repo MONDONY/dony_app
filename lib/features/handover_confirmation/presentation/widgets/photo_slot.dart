@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_state.dart';
+import 'package:dony/features/handover_confirmation/presentation/declaration_labels.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -91,7 +92,7 @@ class PhotoSlot extends StatelessWidget {
                     ),
                     if (target.parcelSummary.isNotEmpty)
                       Text(
-                        target.parcelSummary,
+                        localizedParcelSummary(l, target.parcelSummary),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: cs.onSurfaceVariant,
                         ),

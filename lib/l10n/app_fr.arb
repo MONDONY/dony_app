@@ -24505,9 +24505,9 @@
     "description": "Écran 7 : légende de la photo de la livraison. {place} = point de livraison, {name} = prénom du voyageur",
     "placeholders": {"place": {"type": "String"}, "name": {"type": "String"}}
   },
-  "pendingConfirmDeliveryAuto": "{hours, plural, =0{Sans réponse, la livraison sera validée automatiquement dans moins d'une heure et le paiement versé à {name}.} other{Sans réponse, la livraison sera validée automatiquement dans {hours} h et le paiement versé à {name}.}}",
+  "pendingConfirmDeliveryAuto": "{hours, plural, =0{Sans réponse, la livraison déclarée par {name} sera validée automatiquement dans moins d'une heure.} other{Sans réponse, la livraison déclarée par {name} sera validée automatiquement dans {hours} h.}}",
   "@pendingConfirmDeliveryAuto": {
-    "description": "Écran 7 : compteur de la validation automatique (48 h après la déclaration). {hours} = heures restantes, {name} = prénom du voyageur",
+    "description": "Écran 7 : compteur de la validation automatique (48 h après la déclaration). {hours} = heures restantes, {name} = prénom du voyageur. Neutre sur l'argent : la liste ne dit pas le mode de paiement, et en espèces le voyageur est payé en main propre",
     "placeholders": {"hours": {"type": "int"}, "name": {"type": "String"}}
   },
   "parcelDeclarationReceivedTitle": "Colis arrivé ?",
@@ -24519,6 +24519,10 @@
     "description": "Fiche du colis : texte de la carte « Reçu ». {name} = prénom du voyageur",
     "placeholders": {"name": {"type": "String"}}
   },
+  "parcelDeclarationReceivedBodyCash": "Si le destinataire a bien reçu le colis, confirmez-le : la livraison sera validée.",
+  "@parcelDeclarationReceivedBodyCash": {
+    "description": "Fiche du colis : texte de la carte « Reçu » pour un colis payé en espèces (le voyageur est payé en main propre, Yadony ne verse rien)"
+  },
   "parcelDeclarationReceivedConfirmTitle": "Confirmer la réception ?",
   "@parcelDeclarationReceivedConfirmTitle": {
     "description": "Dialogue avant « Reçu » de l'expéditeur depuis la fiche du colis (versement irréversible)"
@@ -24527,6 +24531,10 @@
   "@parcelDeclarationReceivedConfirmBody": {
     "description": "Dialogue avant « Reçu » : conséquence. {name} = prénom du voyageur",
     "placeholders": {"name": {"type": "String"}}
+  },
+  "parcelDeclarationReceivedConfirmBodyCash": "La livraison sera validée. Vous ne pourrez plus revenir en arrière.",
+  "@parcelDeclarationReceivedConfirmBodyCash": {
+    "description": "Dialogue avant « Reçu » d'un colis payé en espèces : conséquence, sans versement"
   },
   "parcelDeclarationReceivedConfirm": "Confirmer",
   "@parcelDeclarationReceivedConfirm": {
@@ -24605,9 +24613,9 @@
     "description": "Écran 8 : même rappel quand le destinataire n'est pas montré",
     "placeholders": {"moment": {"type": "String"}}
   },
-  "pendingDeliveryDeniedBlocked": "Votre paiement est bloqué tant que ce désaccord n'est pas réglé.",
+  "pendingDeliveryDeniedBlocked": "La livraison n'est pas validée tant que ce désaccord n'est pas réglé.",
   "@pendingDeliveryDeniedBlocked": {
-    "description": "Écran 8 : bandeau, le versement attend"
+    "description": "Écran 8 : bandeau, la livraison attend. Neutre sur l'argent : vaut pour la carte, le mobile money et les espèces (payées en main propre)"
   },
   "pendingDeliveryDeniedContestTitle": "Vous l'avez bien livré ?",
   "@pendingDeliveryDeniedContestTitle": {

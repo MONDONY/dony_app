@@ -25632,9 +25632,9 @@ class AppLocalizationsEn extends AppLocalizations {
       hours,
       locale: localeName,
       other:
-          'Without an answer, the delivery will be confirmed automatically in $hours h and $name will be paid.',
+          'Without an answer, the delivery reported by $name will be confirmed automatically in $hours h.',
       zero:
-          'Without an answer, the delivery will be confirmed automatically in less than an hour and $name will be paid.',
+          'Without an answer, the delivery reported by $name will be confirmed automatically in less than an hour.',
     );
     return '$_temp0';
   }
@@ -25648,12 +25648,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get parcelDeclarationReceivedBodyCash =>
+      'If the recipient got the parcel, let us know: the delivery will be confirmed.';
+
+  @override
   String get parcelDeclarationReceivedConfirmTitle => 'Confirm receipt?';
 
   @override
   String parcelDeclarationReceivedConfirmBody(String name) {
     return '$name will be paid. This can\'t be undone.';
   }
+
+  @override
+  String get parcelDeclarationReceivedConfirmBodyCash =>
+      'The delivery will be confirmed. This can\'t be undone.';
 
   @override
   String get parcelDeclarationReceivedConfirm => 'Confirm';
@@ -25725,7 +25733,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pendingDeliveryDeniedBlocked =>
-      'Your payment is on hold until this disagreement is settled.';
+      'The delivery stays unconfirmed until this disagreement is settled.';
 
   @override
   String get pendingDeliveryDeniedContestTitle => 'Did you deliver it?';

@@ -907,13 +907,7 @@ void main() {
       ) async {
         await pumpCard(
           tester,
-          bids: [
-            answerBid(
-              'r1',
-              net: 900,
-              status: 'PAYMENT_ESCROWED',
-            ),
-          ],
+          bids: [answerBid('r1', net: 900, status: 'PAYMENT_ESCROWED')],
           locale: locale,
           size: const Size(360, 1000),
         );
