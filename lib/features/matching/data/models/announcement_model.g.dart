@@ -130,6 +130,10 @@ AnnouncementModel _$AnnouncementModelFromJson(
   otherDates: json['otherDates'] == null
       ? const []
       : seriesDatesFromJson(json['otherDates']),
+  departureStore: storeFromJson(json['departureStore']),
+  arrivalStore: storeFromJson(json['arrivalStore']),
+  carrier: _carrierFromJson(json['carrier']),
+  carrierState: json['carrierState'] as String?,
 );
 
 Map<String, dynamic> _$AnnouncementModelToJson(AnnouncementModel instance) =>
@@ -198,6 +202,10 @@ Map<String, dynamic> _$AnnouncementModelToJson(AnnouncementModel instance) =>
       'hidden': instance.hidden,
       'parcelsSummary': _parcelsSummaryToJson(instance.parcelsSummary),
       'otherDates': seriesDatesToJson(instance.otherDates),
+      'departureStore': storeToJson(instance.departureStore),
+      'arrivalStore': storeToJson(instance.arrivalStore),
+      'carrier': _carrierToJson(instance.carrier),
+      'carrierState': instance.carrierState,
     };
 
 const _$BidPaymentMethodEnumMap = {

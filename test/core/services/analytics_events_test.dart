@@ -5,6 +5,27 @@ void main() {
   test('all event names are non-empty snake_case strings', () {
     final events = [
       AnalyticsEvents.signupStarted,
+      AnalyticsEvents.companyStoresViewed,
+      AnalyticsEvents.companyStoresLoadFailed,
+      AnalyticsEvents.companyStoreArchived,
+      AnalyticsEvents.companyStoreArchiveFailed,
+      AnalyticsEvents.companyStoreSaved,
+      AnalyticsEvents.companyStoreSaveFailed,
+      AnalyticsEvents.companyStoreFormInvalid,
+      AnalyticsEvents.companyTeamViewed,
+      AnalyticsEvents.companyTeamLoadFailed,
+      AnalyticsEvents.companyTeamMemberConfirmed,
+      AnalyticsEvents.companyTeamMemberRejected,
+      AnalyticsEvents.companyTeamMemberRemoved,
+      AnalyticsEvents.companyTeamStoreChanged,
+      AnalyticsEvents.companyTeamInviteLinkRevoked,
+      AnalyticsEvents.companyTeamActionFailed,
+      AnalyticsEvents.companyTeamMemberInvited,
+      AnalyticsEvents.companyTeamInviteFailed,
+      AnalyticsEvents.companyTeamActivityViewed,
+      AnalyticsEvents.companyTeamActivityLoadFailed,
+      AnalyticsEvents.companyTeamInviteLinkShared,
+      AnalyticsEvents.companyTeamInviteLinkFailed,
       AnalyticsEvents.taxInfoOpened,
       AnalyticsEvents.taxInfoSaved,
       AnalyticsEvents.taxInfoSaveFailed,
@@ -130,6 +151,18 @@ void main() {
     expect(
       AnalyticsEvents.handoverBlockedAmendment,
       'handover_blocked_amendment',
+    );
+  });
+
+  test('nom exact du partage d\'un lien d\'invitation d\'équipe', () {
+    // Préfixe `company_team_` comme les autres événements de l'équipe.
+    expect(
+      AnalyticsEvents.companyTeamInviteLinkShared,
+      'company_team_invite_link_shared',
+    );
+    expect(
+      AnalyticsEvents.companyTeamInviteLinkFailed,
+      'company_team_invite_link_failed',
     );
   });
 

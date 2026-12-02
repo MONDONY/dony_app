@@ -44,6 +44,8 @@ class TripFormDraft extends Equatable {
     this.legs = const [],
     this.recurrenceEnabled = false,
     this.recurrenceFrequency,
+    this.departureStoreId,
+    this.arrivalStoreId,
   });
 
   /// Étape atteinte : 0 trajet, 1 lieux et capacité, 2 prix et conditions.
@@ -111,6 +113,13 @@ class TripFormDraft extends Equatable {
   final bool recurrenceEnabled;
   final String? recurrenceFrequency;
 
+  /// Trajet de société : magasin choisi pour la remise / la livraison. Les
+  /// adresses ci-dessus gardent celle du magasin ; à la reprise, le
+  /// formulaire retrouve le magasin par cet identifiant (ou garde l'adresse
+  /// s'il n'existe plus). Absents d'un brouillon d'avant : adresses libres.
+  final String? departureStoreId;
+  final String? arrivalStoreId;
+
   Map<String, dynamic> toJson() => {
     'step': step,
     'currency': currency,
@@ -146,6 +155,10 @@ class TripFormDraft extends Equatable {
     'legs': [for (final l in legs) _legToJson(l)],
     'recurrenceEnabled': recurrenceEnabled,
     'recurrenceFrequency': recurrenceFrequency,
+    // Clés écrites seulement avec un magasin : le brouillon d'un trajet
+    // ordinaire reste celui d'avant.
+    'departureStoreId': ?departureStoreId,
+    'arrivalStoreId': ?arrivalStoreId,
   };
 
   /// Lecture tolérante : un champ absent ou illisible vaut le défaut du
@@ -203,8 +216,14 @@ class TripFormDraft extends Equatable {
       legs: legs,
       recurrenceEnabled: json['recurrenceEnabled'] as bool? ?? false,
       recurrenceFrequency: json['recurrenceFrequency'] as String?,
+      departureStoreId: _id(json['departureStoreId']),
+      arrivalStoreId: _id(json['arrivalStoreId']),
     );
   }
+
+  /// Identifiant lisible, sinon `null` (valeur d'un autre type, vide).
+  static String? _id(Object? raw) =>
+      raw is String && raw.trim().isNotEmpty ? raw.trim() : null;
 
   static Map<String, dynamic> _legToJson(TripLegDraft l) => {
     'arrivalCity': l.arrivalCity,

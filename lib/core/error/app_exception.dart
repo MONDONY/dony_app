@@ -89,8 +89,16 @@ class UnauthorizedException extends AppException {
 }
 
 class ForbiddenException extends AppException {
-  const ForbiddenException([super.message = 'Forbidden', String? apiCode])
-    : super(code: apiCode ?? 'FORBIDDEN');
+  const ForbiddenException([
+    super.message = 'Forbidden',
+    String? apiCode,
+    this.extensions,
+  ]) : super(code: apiCode ?? 'FORBIDDEN');
+
+  /// Corps ProblemDetail complet (propriétés posées par le back à côté de
+  /// `code`, comme `expectedStoreName` de `wrong-store`). Hors de [props] :
+  /// deux refus de même code restent égaux.
+  final Map<String, Object?>? extensions;
 }
 
 class NotFoundException extends AppException {

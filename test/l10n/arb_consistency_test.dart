@@ -105,6 +105,9 @@ int _matchingBrace(String text, int openIndex) {
 /// Toute nouvelle entrée doit être justifiée en commentaire.
 const _sameInBothLanguages = <String>{
   'tripPublishItemPriceExample', // « {label} · {price} » : article et montant seuls
+  'storeParcelsSubtitle', // « {store} · {company} » : deux noms propres
+  'storeParcelWeight', // « {weight} kg » : nombre et unité
+  'storeNumberHint', // « DON-… » : format du numéro de colis, sans mot
   'profileSectionGpPro', // « GP PRO » : nom du statut, même mot
   'travelerStatusOptionGpPro', // « GP Pro » : nom du statut, même mot
   'profileTravelerStatusGpPro', // « GP Pro » : nom du statut, même mot
@@ -115,6 +118,7 @@ const _sameInBothLanguages = <String>{
   'amendmentTravelerParcelWeightValue', // « {from} → {to} kg » : même texte
   'requestPosterDateFlexibleValue', // « Flexible » se dit pareil
   'tripPosterTimeRange', // « {departure} → {arrival} » : heures déjà localisées
+  'storeHoursLine', // « {days}, {hours} » : jours et heures déjà traduits
   'tripPosterPricePerKgShort', // « {price}/kg » : montant et unité
   'assistantCharCount', // « {count}/500 » : chiffres seuls
   'inquiryAskTileBadge', // « {limit} messages » : même mot en anglais

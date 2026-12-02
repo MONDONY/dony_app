@@ -80,6 +80,19 @@ import 'package:dony/features/city/bloc/city_search_bloc.dart';
 import 'package:dony/features/city/data/city_datasource.dart';
 import 'package:dony/features/city/data/city_repository.dart';
 import 'package:dony/features/city/data/recent_city_store.dart';
+import 'package:dony/features/company_stores/bloc/carrier_picker_cubit.dart';
+import 'package:dony/features/company_stores/bloc/company_invitations_cubit.dart';
+import 'package:dony/features/company_stores/bloc/invite_accept_cubit.dart';
+import 'package:dony/features/company_stores/bloc/invite_links_cubit.dart';
+import 'package:dony/features/company_stores/bloc/member_activity_bloc.dart';
+import 'package:dony/features/company_stores/bloc/store_form_cubit.dart';
+import 'package:dony/features/company_stores/bloc/stores_bloc.dart';
+import 'package:dony/features/company_stores/bloc/team_bloc.dart';
+import 'package:dony/features/company_stores/bloc/trip_stores_cubit.dart';
+import 'package:dony/features/company_stores/data/datasources/company_stores_datasource.dart';
+import 'package:dony/features/company_stores/data/models/store_model.dart';
+import 'package:dony/features/company_stores/data/pending_invite_token_store.dart';
+import 'package:dony/features/company_stores/data/repositories/company_stores_repository.dart';
 import 'package:dony/features/config/data/config_datasource.dart';
 import 'package:dony/features/config/data/config_repository.dart';
 import 'package:dony/features/connect_onboarding/bloc/bank_account_link_cubit.dart';
@@ -329,6 +342,16 @@ import 'package:dony/features/settings/data/repositories/business_prefs_reposito
 import 'package:dony/features/settings/data/repositories/notification_prefs_repository.dart';
 import 'package:dony/features/settings/data/repositories/privacy_settings_repository.dart';
 import 'package:dony/features/settings/data/repositories/user_language_repository.dart';
+import 'package:dony/features/store_work/bloc/carrier_trip_detail_cubit.dart';
+import 'package:dony/features/store_work/bloc/carrier_trips_cubit.dart';
+import 'package:dony/features/store_work/bloc/memberships_cubit.dart';
+import 'package:dony/features/store_work/bloc/parcel_issue_cubit.dart';
+import 'package:dony/features/store_work/bloc/store_delivery_cubit.dart';
+import 'package:dony/features/store_work/bloc/store_parcels_bloc.dart';
+import 'package:dony/features/store_work/bloc/store_scan_cubit.dart';
+import 'package:dony/features/store_work/data/datasources/store_work_datasource.dart';
+import 'package:dony/features/store_work/data/models/carrier_trip_model.dart';
+import 'package:dony/features/store_work/data/repositories/store_work_repository.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/stripe_account/data/stripe_account_datasource.dart';
 import 'package:dony/features/stripe_account/data/stripe_account_repository.dart';
@@ -1061,6 +1084,158 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
     () => CancellationFeePreviewCubit(
       getIt<CancellationRepository>(),
       getIt<AnalyticsService>(),
+    ),
+  );
+
+  // Magasins, équipe et liens d'invitation d'une société
+  getIt.registerLazySingleton<CompanyStoresDatasource>(
+    () => CompanyStoresDatasource(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton<CompanyStoresRepository>(
+    () => CompanyStoresRepository(getIt<CompanyStoresDatasource>()),
+  );
+  getIt.registerFactory<StoresBloc>(
+    () =>
+        StoresBloc(getIt<CompanyStoresRepository>(), getIt<AnalyticsService>()),
+  );
+  // Formulaire d'un magasin : `storeId` nul = création ; `initial` = magasin
+  // déjà lu par la liste ; `defaultCountry` = pays proposé avant l'adresse.
+  getIt.registerFactoryParam<
+    StoreFormCubit,
+    ({String? storeId, StoreModel? initial}),
+    String
+  >(
+    (args, defaultCountry) => StoreFormCubit(
+      getIt<CompanyStoresRepository>(),
+      getIt<AnalyticsService>(),
+      storeId: args.storeId,
+      initial: args.initial,
+      defaultCountry: defaultCountry,
+    ),
+  );
+
+  // Équipe d'une société : liste, activités d'un membre (param : linkId),
+  // feuille d'invitation (param : magasins actifs de la société).
+  getIt.registerFactory<TeamBloc>(
+    () => TeamBloc(getIt<CompanyStoresRepository>(), getIt<AnalyticsService>()),
+  );
+  getIt.registerFactoryParam<MemberActivityBloc, String, void>(
+    (linkId, _) => MemberActivityBloc(
+      getIt<CompanyStoresRepository>(),
+      getIt<AnalyticsService>(),
+      linkId,
+    ),
+  );
+  getIt.registerFactoryParam<InviteLinksCubit, List<StoreModel>, void>(
+    (stores, _) => InviteLinksCubit(
+      getIt<CompanyStoresRepository>(),
+      getIt<AnalyticsService>(),
+      stores: stores,
+    ),
+  );
+  // Invitation à rejoindre une équipe : jeton d'un lien gardé 7 jours
+  // (jamais journalisé), aperçu et acceptation du lien, invitations par
+  // pseudo reçues (bannière de Moi).
+  getIt.registerLazySingleton<PendingInviteTokenStore>(
+    PendingInviteTokenStore.new,
+  );
+  getIt.registerFactory<InviteAcceptCubit>(
+    () => InviteAcceptCubit(
+      getIt<CompanyStoresRepository>(),
+      getIt<PendingInviteTokenStore>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  getIt.registerFactory<CompanyInvitationsCubit>(
+    () => CompanyInvitationsCubit(
+      getIt<CompanyStoresRepository>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  // Travail d'un membre d'équipe : appartenances (bloc « Je travaille
+  // pour » d'Activités, onglet Suivi d'un magasinier) et « Colis du
+  // magasin » (param : magasin et onglet).
+  getIt.registerLazySingleton<StoreWorkDatasource>(
+    () => StoreWorkDatasource(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton<StoreWorkRepository>(
+    () => StoreWorkRepository(
+      getIt<StoreWorkDatasource>(),
+      getIt<CompanyStoresRepository>(),
+    ),
+  );
+  getIt.registerFactory<MembershipsCubit>(
+    () => MembershipsCubit(
+      getIt<StoreWorkRepository>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  getIt.registerFactoryParam<StoreParcelsBloc, StoreParcelsArgs, void>(
+    (args, _) => StoreParcelsBloc(
+      getIt<StoreWorkRepository>(),
+      getIt<AnalyticsService>(),
+      args.storeId,
+      initialTab: args.initialTab,
+    ),
+  );
+  // Passages au guichet (colis reçu, remise au voyageur, arrivée) dans
+  // l'onglet Suivi du magasin (param : magasin).
+  getIt.registerFactoryParam<StoreScanCubit, String, void>(
+    (storeId, _) => StoreScanCubit(
+      getIt<StoreWorkRepository>(),
+      getIt<TrackingRepository>(),
+      getIt<AnalyticsService>(),
+      storeId,
+    ),
+  );
+  // Voyageur d'équipe : « Mes trajets à faire » et « Mon trajet » (param :
+  // trajet). La file hors ligne est lue au premier geste, pas ici.
+  getIt.registerFactory<CarrierTripsCubit>(
+    () => CarrierTripsCubit(
+      getIt<StoreWorkRepository>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  getIt.registerFactoryParam<CarrierTripDetailCubit, String, CarrierTripModel?>(
+    (announcementId, trip) => CarrierTripDetailCubit(
+      getIt<StoreWorkRepository>(),
+      getIt<OfflineSyncService>(),
+      getIt<AnalyticsService>(),
+      announcementId,
+      trip: trip,
+    ),
+  );
+  // Livraison au destinataire au magasin (passage 4) et problème au guichet.
+  getIt.registerFactoryParam<StoreDeliveryCubit, StoreDeliveryArgs, void>(
+    (args, _) => StoreDeliveryCubit(
+      getIt<TrackingRepository>(),
+      getIt<AnalyticsService>(),
+      args,
+    ),
+  );
+  getIt.registerFactoryParam<ParcelIssueCubit, ParcelIssueArgs, void>(
+    (args, _) => ParcelIssueCubit(
+      getIt<TrackingRepository>(),
+      getIt<IncidentReportRemoteDatasource>(),
+      getIt<DonyMediaService>(),
+      getIt<AnalyticsService>(),
+      args,
+    ),
+  );
+  // Trajet de société : « Mes magasins » dans les feuilles d'adresse et
+  // « Voyageur du trajet » (création et « Gérer mon trajet »).
+  getIt.registerFactory<TripStoresCubit>(
+    () => TripStoresCubit(
+      getIt<CompanyStoresRepository>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  getIt.registerFactoryParam<CarrierPickerCubit, CarrierPickerArgs, void>(
+    (args, _) => CarrierPickerCubit(
+      getIt<CompanyStoresRepository>(),
+      getIt<AnalyticsService>(),
+      announcementId: args.announcementId,
+      initialCarrier: args.carrier,
     ),
   );
 

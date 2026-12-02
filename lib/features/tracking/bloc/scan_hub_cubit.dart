@@ -68,6 +68,21 @@ class ScanHubLoaded extends ScanHubState {
   bool get hasParcelToValidate => trips.any((t) => toValidateCountOf(t.id) > 0);
 }
 
+/// Magasinier (Review Focus 4) : l'onglet Suivi valide les colis de son
+/// magasin, lus par `StoreParcelsBloc` (« À recevoir »), jamais ses trajets.
+class ScanHubStore extends ScanHubState {
+  const ScanHubStore(this.storeId);
+
+  final String storeId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ScanHubStore && other.storeId == storeId;
+
+  @override
+  int get hashCode => storeId.hashCode;
+}
+
 class ScanHubCubit extends Cubit<ScanHubState> {
   ScanHubCubit(
     this._announcementRepo,
@@ -116,6 +131,17 @@ class ScanHubCubit extends Cubit<ScanHubState> {
   /// redémarrage de l'app la sélection automatique reprend la main.
   String? _chosenTripId;
 
+  /// Magasin du magasinier ([loadStore]) : tant qu'il est posé, [load] ne
+  /// lit plus aucun trajet.
+  String? _storeId;
+
+  /// Passe l'onglet en mode magasinier pour [storeId] : aucun appel réseau
+  /// ici, la liste vient de « Colis du magasin ».
+  void loadStore(String storeId) {
+    _storeId = storeId;
+    emit(ScanHubStore(storeId));
+  }
+
   /// Charge les trajets scannables et leurs colis.
   ///
   /// [silent] : rafraîchissement (étape validée, retour sur l'onglet). L'écran
@@ -129,6 +155,11 @@ class ScanHubCubit extends Cubit<ScanHubState> {
   /// [preferredTripId] : trajet du colis depuis lequel le scan a été ouvert
   /// (FLUTTER-9N). Retenu comme un choix du voyageur s'il est scannable.
   Future<void> load({bool silent = false, String? preferredTripId}) async {
+    final storeId = _storeId;
+    if (storeId != null) {
+      emit(ScanHubStore(storeId));
+      return;
+    }
     if (silent && _silentLoading) return;
     final previous = state;
     final keepContent =

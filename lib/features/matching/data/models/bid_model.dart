@@ -1,5 +1,6 @@
 import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/pricing/commission_pricing.dart';
+import 'package:dony/features/company_stores/data/models/store_model.dart';
 import 'package:dony/features/handover_confirmation/data/models/bid_declaration.dart';
 import 'package:dony/features/matching/data/models/address_data.dart';
 import 'package:dony/features/matching/data/models/bid_amendment.dart';
@@ -363,6 +364,17 @@ class BidModel {
   )
   final TravelerTrackingModel? travelerTracking;
 
+  /// Rubrique Lieux : magasin de départ du trajet (nom, adresse, horaires,
+  /// ouvert ou fermé). Son téléphone n'est servi qu'à l'expéditeur du colis.
+  /// Nul sans magasin, dans les listes, drapeau éteint ou back antérieur : la
+  /// fiche se lit alors comme avant, avec les adresses libres.
+  @JsonKey(fromJson: storeFromJson, toJson: storeToJson)
+  final StoreModel? departureStore;
+
+  /// Magasin d'arrivée du trajet, mêmes règles que [departureStore].
+  @JsonKey(fromJson: storeFromJson, toJson: storeToJson)
+  final StoreModel? arrivalStore;
+
   /// Déclarations de remise et de livraison du colis (yadony-back #809) :
   /// ouvertes, contestées ou closes depuis moins de 7 jours. Vide sur un back
   /// antérieur ou interrupteur éteint : la fiche garde ses boutons.
@@ -460,6 +472,8 @@ class BidModel {
     this.totalWeightKg,
     this.moneyBreakdown,
     this.travelerTracking,
+    this.departureStore,
+    this.arrivalStore,
     this.declarations = const [],
   });
 

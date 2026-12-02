@@ -14,6 +14,10 @@ import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_event.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
+import 'package:dony/features/company_stores/data/models/team_member_model.dart';
+import 'package:dony/features/company_stores/data/stores_unavailable_exception.dart';
+import 'package:dony/features/connectivity/bloc/connectivity_cubit.dart';
+import 'package:dony/features/connectivity/bloc/connectivity_state.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
@@ -27,12 +31,19 @@ import 'package:dony/features/receptions/data/repositories/reception_repository.
 import 'package:dony/features/recipients/bloc/incoming_invitations_cubit.dart';
 import 'package:dony/features/recipients/data/models/recipient_invitation.dart';
 import 'package:dony/features/recipients/data/repositories/recipient_invitation_repository.dart';
+import 'package:dony/features/store_work/bloc/memberships_cubit.dart';
+import 'package:dony/features/store_work/bloc/store_delivery_cubit.dart';
+import 'package:dony/features/store_work/bloc/store_parcels_bloc.dart';
+import 'package:dony/features/store_work/bloc/store_scan_cubit.dart';
+import 'package:dony/features/store_work/data/models/store_parcel_model.dart';
+import 'package:dony/features/store_work/data/repositories/store_work_repository.dart';
 import 'package:dony/features/tracking/bloc/scan_hub_cubit.dart';
 import 'package:dony/features/tracking/bloc/suivi_cubit.dart';
 import 'package:dony/features/tracking/bloc/suivi_validation_cubit.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
 import 'package:dony/features/tracking/bloc/tracking_event.dart';
 import 'package:dony/features/tracking/bloc/tracking_state.dart';
+import 'package:dony/features/tracking/data/models/offline_queue_entry.dart';
 import 'package:dony/features/tracking/data/models/scan_method.dart';
 import 'package:dony/features/tracking/data/models/tracking_event_model.dart';
 import 'package:dony/features/tracking/data/models/tracking_search_model.dart';
@@ -76,6 +87,11 @@ class _MockInvitationRepo extends Mock
 class _MockOfflineSync extends Mock implements OfflineSyncService {}
 
 class _MockLocator extends Mock implements ScanLocator {}
+
+class _MockStoreWorkRepo extends Mock implements StoreWorkRepository {}
+
+class _MockConnectivity extends MockCubit<ConnectivityState>
+    implements ConnectivityCubit {}
 
 const _here = ScanPosition(lat: 14.7, lon: -17.4, label: 'Dakar');
 
@@ -176,6 +192,7 @@ void main() {
     await initializeDateFormatting('fr');
     registerFallbackValue(<String>{});
     registerFallbackValue(ScanMethod.qr);
+    registerFallbackValue(StoreParcelTab.toReceive);
   });
 
   void stubTrips(
@@ -309,11 +326,14 @@ void main() {
     );
     when(() => offlineSync.pendingCountFor(any())).thenReturn(0);
     when(() => offlineSync.awaitingDecisionCountFor(any())).thenReturn(0);
+    when(() => offlineSync.awaitingDecisionCount).thenReturn(0);
     when(() => offlineSync.queueChanges).thenReturn(queue);
     when(() => offlineSync.lostPhotoChanges).thenReturn(queue);
     when(() => offlineSync.lostPhotosFor(any())).thenReturn(const []);
     when(() => offlineSync.closedScanChanges).thenReturn(queue);
     when(() => offlineSync.closedScansFor(any())).thenReturn(const []);
+    when(() => offlineSync.blockedEntryChanges).thenReturn(queue);
+    when(() => offlineSync.blockedEntries).thenReturn(const []);
 
     _unregisterAll();
     getIt
@@ -377,6 +397,7 @@ void main() {
     List<AuthState> authLater = const [],
     bool qrTutorial = false,
     ThemeMode themeMode = ThemeMode.light,
+    ConnectivityCubit? connectivity,
   }) async {
     final auth = _MockAuthBloc();
     whenListen(
@@ -393,6 +414,14 @@ void main() {
             requestedMode: suiviModeFromQuery(
               state.uri.queryParameters['mode'],
             ),
+            cameraBuilder: fakeCamera,
+          ),
+        ),
+        GoRoute(
+          path: '/tracking/store/:storeId',
+          builder: (_, state) => SuiviScreen(
+            requestedMode: SuiviMode.valider,
+            storeId: state.pathParameters['storeId'],
             cameraBuilder: fakeCamera,
           ),
         ),
@@ -414,6 +443,7 @@ void main() {
         ),
         stub('/profile/help/tutorial/:id'),
         stub('/tracking/offline-queue'),
+        stub('/tracking/store/:storeId/deliver/:bidId'),
         stub('/announcements/trips'),
         stub('/bids/:id'),
         stub('/recipient-invitations'),
@@ -437,6 +467,8 @@ void main() {
       MultiBlocProvider(
         providers: [
           BlocProvider<AuthBloc>.value(value: auth),
+          if (connectivity != null)
+            BlocProvider<ConnectivityCubit>.value(value: connectivity),
           BlocProvider<HelpCenterBloc>(
             create: (_) => HelpCenterBloc(
               HelpCenterRepository(
@@ -1463,6 +1495,28 @@ void main() {
         ),
         findsOneWidget,
       );
+      await tester.tap(find.byKey(const Key('suivi-pending-scans')));
+      await settle(tester);
+      expect(visited, contains('/tracking/offline-queue'));
+    });
+
+    // Relecture T6, round 1 : la trace d'un envoi refusé reste atteignable
+    // même quand plus rien n'attend dans la file.
+    testWidgets('envoi refusé au rejeu → bannière « Voir » vers la file', (
+      tester,
+    ) async {
+      when(() => offlineSync.blockedEntries).thenReturn(const [
+        BlockedQueueEntry(
+          kind: QueueEntryKind.arrivedBatch,
+          code: 'wrong-store',
+          announcementId: 'trip-1',
+        ),
+      ]);
+      stubDefaultTrips();
+      await pump(tester);
+
+      expect(text('1 étape non envoyée · Voir'), findsOneWidget);
+      expect(find.textContaining('retour du réseau'), findsNothing);
       await tester.tap(find.byKey(const Key('suivi-pending-scans')));
       await settle(tester);
       expect(visited, contains('/tracking/offline-queue'));
@@ -2528,6 +2582,396 @@ void main() {
         expect(find.byKey(const Key('suivi-track-segments')), findsOneWidget);
       });
     }
+  });
+
+  // T7 : onglet Suivi d'un magasinier. Review Focus 4 : sa liste vient de
+  // « Colis du magasin », jamais de `getMyAnnouncements`.
+  group('magasinier', () {
+    late _MockStoreWorkRepo storeRepo;
+
+    const keeper = MembershipModel(
+      linkId: 'l1',
+      companyId: 'c1',
+      companyName: 'ETS KONE',
+      role: 'STOREKEEPER',
+      storeId: 's1',
+      storeName: 'Cocody',
+    );
+
+    setUp(() {
+      storeRepo = _MockStoreWorkRepo();
+      when(
+        () => storeRepo.parcelCount(any(), any()),
+      ).thenAnswer((_) async => 0);
+      when(
+        () => storeRepo.listStoreParcels(
+          any(),
+          tab: any(named: 'tab'),
+          query: any(named: 'query'),
+          page: any(named: 'page'),
+          size: any(named: 'size'),
+        ),
+      ).thenAnswer(
+        (_) async => StoreParcelPage(
+          content: [
+            StoreParcelModel.fromJson({
+              'bidId': 'p1',
+              'trackingNumber': 'DON-STORE1',
+              'content': 'Vêtements',
+              'senderShortName': 'Awa S.',
+              'status': 'ACCEPTED',
+              'recipientPhone': '+2250701020304',
+            }),
+          ],
+          page: 0,
+          last: true,
+          totalElements: 1,
+        ),
+      );
+      getIt
+        ..registerFactory<MembershipsCubit>(
+          () => MembershipsCubit(storeRepo, analytics),
+        )
+        ..registerFactoryParam<StoreParcelsBloc, StoreParcelsArgs, void>(
+          (args, _) => StoreParcelsBloc(
+            storeRepo,
+            analytics,
+            args.storeId,
+            initialTab: args.initialTab,
+          ),
+        )
+        ..registerFactoryParam<StoreScanCubit, String, void>(
+          (storeId, _) =>
+              StoreScanCubit(storeRepo, trackingRepo, analytics, storeId),
+        );
+      // Bandeau de file du magasin (T8) : toute la file.
+      when(() => offlineSync.pendingCount).thenReturn(0);
+    });
+
+    tearDown(() {
+      getIt
+        ..unregister<MembershipsCubit>()
+        ..unregister<StoreParcelsBloc>()
+        ..unregister<StoreScanCubit>();
+    });
+
+    // T8 : passages au guichet depuis l'onglet du magasin.
+    group('passages (T8)', () {
+      Future<void> openStore(WidgetTester tester) async {
+        await pump(tester, roles: ['SENDER'], location: '/tracking/store/s1');
+        await settle(tester);
+      }
+
+      testWidgets('QR d’un colis accepté : « Colis scanné », « Colis reçu » '
+          'programmé (DEPART, 10 s pour annuler)', (tester) async {
+        await openStore(tester);
+        scan!('p1');
+        await settle(tester);
+
+        expect(find.text('Colis scanné'), findsOneWidget);
+        expect(find.text('DON-STORE1'), findsWidgets);
+        await tester.tap(find.byKey(const Key('store-received-confirm')));
+        await settle(tester);
+
+        verify(
+          () => offlineSync.queueScan(
+            bidId: 'p1',
+            eventType: 'DEPART',
+            scanMethod: ScanMethod.qr,
+            notBefore: any(named: 'notBefore'),
+          ),
+        ).called(1);
+        // Rien ne part avant la fin des 10 s d'annulation.
+        verifyNever(
+          () => offlineSync.sendScheduled(
+            any(),
+            position: any(named: 'position'),
+            canShowRefusal: any(named: 'canShowRefusal'),
+          ),
+        );
+        verifyNever(() => annRepo.getMyAnnouncements());
+        await tester.pump(const Duration(seconds: 11));
+        await settle(tester);
+        expect(tester.takeException(), isNull);
+      });
+
+      // T9 (critère a) : un colis « À livrer » scanné ouvre la livraison
+      // (passage 4), jamais « Colis déjà reçu », et rien n'entre en file.
+      testWidgets('QR d’un colis « À livrer » : « Livrer le colis » s’ouvre', (
+        tester,
+      ) async {
+        when(
+          () => storeRepo.listStoreParcels(
+            any(),
+            tab: StoreParcelTab.toDeliver,
+            query: any(named: 'query'),
+            page: any(named: 'page'),
+            size: any(named: 'size'),
+          ),
+        ).thenAnswer(
+          (_) async => const StoreParcelPage(
+            content: [
+              StoreParcelModel(
+                bidId: 'p9',
+                trackingNumber: 'DON-DELIV9',
+                recipientShortName: 'Mariam K.',
+                status: 'ARRIVED',
+                side: 'ARRIVAL',
+                canNotifyRecipient: true,
+              ),
+            ],
+            page: 0,
+            last: true,
+            totalElements: 1,
+          ),
+        );
+        await openStore(tester);
+        scan!('p9');
+        await settle(tester);
+
+        expect(visited, contains('/tracking/store/:storeId/deliver/:bidId'));
+        final args = lastExtraObject! as StoreDeliveryArgs;
+        expect(args.bidId, 'p9');
+        expect(args.number, 'DON-DELIV9');
+        expect(args.recipientShortName, 'Mariam K.');
+        expect(args.canNotifyRecipient, isTrue);
+        expect(find.text('Colis déjà reçu'), findsNothing);
+        verifyNever(
+          () => offlineSync.queueScan(
+            bidId: any(named: 'bidId'),
+            eventType: any(named: 'eventType'),
+            scanMethod: any(named: 'scanMethod'),
+            notBefore: any(named: 'notBefore'),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('numéro saisi sous la caméra : le colis est trouvé', (
+        tester,
+      ) async {
+        await openStore(tester);
+        await tester.enterText(
+          find.byKey(const Key('store-number-field')),
+          'don-store1',
+        );
+        await tester.tap(find.byKey(const Key('store-number-search')));
+        await settle(tester);
+
+        expect(find.text('Colis scanné'), findsOneWidget);
+        expect(find.byKey(const Key('store-received-confirm')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('envoi refusé 403 wrong-store : « Mauvais magasin », sans '
+          'message d’erreur en double', (tester) async {
+        when(
+          () => offlineSync.sendScheduled(
+            any(),
+            position: any(named: 'position'),
+            canShowRefusal: any(named: 'canShowRefusal'),
+          ),
+        ).thenThrow(
+          const ForbiddenException('refus', 'wrong-store', {
+            'expectedStoreName': 'Paris 18e',
+          }),
+        );
+        when(() => storeRepo.myMemberships()).thenAnswer((_) async => [keeper]);
+        await openStore(tester);
+        scan!('p1');
+        await settle(tester);
+        await tester.tap(find.byKey(const Key('store-received-confirm')));
+        await settle(tester);
+        await tester.pump(const Duration(seconds: 11));
+        await settle(tester);
+
+        expect(find.text('Mauvais magasin'), findsOneWidget);
+        expect(find.text('Paris 18e'), findsOneWidget);
+        expect(find.text('Cocody'), findsOneWidget);
+        expect(find.byType(SnackBar), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('hors ligne, petit écran 360x640 : « Pas de réseau » '
+          'au-dessus de la caméra, pas dans la feuille, rien ne déborde', (
+        tester,
+      ) async {
+        tester.view.devicePixelRatio = 3.0;
+        tester.view.physicalSize = const Size(360 * 3, 640 * 3);
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final connectivity = _MockConnectivity();
+        whenListen(
+          connectivity,
+          const Stream<ConnectivityState>.empty(),
+          initialState: const ConnectivityState(
+            status: ConnectivityStatus.offline,
+          ),
+        );
+        await pump(
+          tester,
+          roles: ['SENDER'],
+          location: '/tracking/store/s1',
+          connectivity: connectivity,
+        );
+        await settle(tester);
+
+        final banner = find.byKey(const Key('store-offline-banner'));
+        expect(banner, findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('store-receive-panel')),
+            matching: banner,
+          ),
+          findsNothing,
+        );
+        // Le bandeau est au-dessus de la feuille repliée, le cadre aussi.
+        final sheetTop = tester
+            .getTopLeft(find.byKey(const Key('suivi-sheet')))
+            .dy;
+        expect(tester.getBottomLeft(banner).dy, lessThanOrEqualTo(sheetTop));
+        expect(
+          tester.getBottomLeft(find.byType(QrScanFrame)).dy,
+          lessThanOrEqualTo(sheetTop),
+        );
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('bandeau des étapes en attente aussi en mode magasin', (
+        tester,
+      ) async {
+        when(() => offlineSync.pendingCount).thenReturn(2);
+        await openStore(tester);
+        expect(find.byKey(const Key('suivi-pending-scans')), findsOneWidget);
+      });
+    });
+
+    testWidgets(
+      'scan_hub_for_storekeeper_does_not_call_getMyAnnouncements : magasinier '
+      'non voyageur, Valider sur ses colis « À recevoir »',
+      (tester) async {
+        when(() => storeRepo.myMemberships()).thenAnswer((_) async => [keeper]);
+        await pump(tester, roles: ['SENDER']);
+        await settle(tester);
+
+        expect(find.byKey(const Key('fake-camera')), findsOneWidget);
+        expect(find.byKey(const Key('store-receive-panel')), findsOneWidget);
+        expect(find.text('DON-STORE1'), findsOneWidget);
+        expect(find.textContaining('+225'), findsNothing);
+        verifyNever(() => annRepo.getMyAnnouncements());
+        // Lecture légère : ni mesure du bloc d'Activités, ni comptages.
+        verifyNever(
+          () => analytics.logEvent(
+            AnalyticsEvents.storeWorkBlockShown,
+            properties: any(named: 'properties'),
+          ),
+        );
+        // Seul le compteur de l'autre onglet de la liste est lu (une fois) : la
+        // lecture des appartenances n'en ajoute aucun.
+        verify(() => storeRepo.parcelCount(any(), any())).called(1);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    // Revue finale : hors ligne au démarrage, la lecture des appartenances
+    // échoue ; au retour au premier plan, elle est relue et l'onglet du
+    // magasin apparaît.
+    testWidgets('magasinier hors ligne au démarrage : relu au premier plan', (
+      tester,
+    ) async {
+      when(() => storeRepo.myMemberships()).thenThrow(Exception('offline'));
+      await pump(tester, roles: ['SENDER']);
+      await settle(tester);
+      expect(find.byKey(const Key('store-receive-panel')), findsNothing);
+
+      when(() => storeRepo.myMemberships()).thenAnswer((_) async => [keeper]);
+      for (final s in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(s);
+      }
+      await settle(tester);
+      expect(find.byKey(const Key('store-receive-panel')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+      'voyageur et magasinier : « Scanner un colis » puis retour, l’onglet '
+      'Suivi montre ses trajets',
+      (tester) async {
+        stubDefaultTrips();
+        when(() => storeRepo.myMemberships()).thenAnswer((_) async => [keeper]);
+        await pump(tester);
+        await settle(tester);
+        expect(find.byKey(const Key('suivi-selected-trip')), findsOneWidget);
+
+        final router = GoRouter.of(tester.element(find.byType(SuiviScreen)));
+        unawaited(router.push('/tracking/store/s1'));
+        await settle(tester);
+        expect(find.byKey(const Key('store-receive-panel')), findsOneWidget);
+
+        router.pop();
+        await settle(tester);
+        expect(find.byKey(const Key('store-receive-panel')), findsNothing);
+        expect(find.byKey(const Key('suivi-selected-trip')), findsOneWidget);
+        expect(selectedTrip(tester), ('Bobo-Dioulasso', 'Yaoundé'));
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('magasin imposé par la route poussée (« Scanner un colis »)', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        roles: ['SENDER', 'TRAVELER'],
+        location: '/tracking/store/s1',
+      );
+      await settle(tester);
+      expect(find.byKey(const Key('store-receive-panel')), findsOneWidget);
+      verifyNever(() => annRepo.getMyAnnouncements());
+      verifyNever(() => storeRepo.myMemberships());
+    });
+
+    testWidgets('sans équipe : onglet identique (Suivre seul, pas de caméra)', (
+      tester,
+    ) async {
+      when(() => storeRepo.myMemberships()).thenAnswer((_) async => []);
+      await pump(tester, roles: ['SENDER']);
+      await settle(tester);
+      expect(find.byKey(const Key('fake-camera')), findsNothing);
+      expect(find.byKey(const Key('suivi-number-field')), findsOneWidget);
+      expect(find.byKey(const Key('store-receive-panel')), findsNothing);
+    });
+
+    testWidgets('unavailable_404_hides_everything : back ancien, identique', (
+      tester,
+    ) async {
+      when(
+        () => storeRepo.myMemberships(),
+      ).thenThrow(const StoresUnavailableException(status: 404));
+      await pump(tester, roles: ['SENDER']);
+      await settle(tester);
+      expect(find.byKey(const Key('fake-camera')), findsNothing);
+      expect(find.byKey(const Key('suivi-number-field')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('voyageur ordinaire : aucune appartenance lue, ses trajets', (
+      tester,
+    ) async {
+      stubDefaultTrips();
+      await pump(tester);
+      await settle(tester);
+      verifyNever(() => storeRepo.myMemberships());
+      verify(() => annRepo.getMyAnnouncements()).called(greaterThan(0));
+      expect(find.byKey(const Key('store-receive-panel')), findsNothing);
+    });
   });
 }
 

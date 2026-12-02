@@ -13,6 +13,7 @@ import 'package:dony/features/matching/data/models/trip_legs_info.dart';
 import 'package:dony/features/matching/data/models/trip_reschedule_result.dart';
 import 'package:dony/features/matching/data/models/trip_series_result.dart';
 import 'package:dony/features/matching/data/models/trip_stops.dart';
+import 'package:dony/features/matching/data/models/trip_store_update.dart';
 import 'package:dony/features/matching/data/models/trips_summary_model.dart';
 import 'package:intl/intl.dart';
 
@@ -58,6 +59,9 @@ class AnnouncementRemoteDatasource {
     bool negotiable = false,
     bool saveAsDraft = false,
     String? currency,
+    String? departureStoreId,
+    String? arrivalStoreId,
+    String? carrierId,
   }) async {
     final response = await _apiClient.dio.post(
       '/announcements',
@@ -87,6 +91,9 @@ class AnnouncementRemoteDatasource {
         negotiable: negotiable,
         saveAsDraft: saveAsDraft,
         currency: currency,
+        departureStoreId: departureStoreId,
+        arrivalStoreId: arrivalStoreId,
+        carrierId: carrierId,
       ).toJson(),
     );
 
@@ -531,6 +538,7 @@ class AnnouncementRemoteDatasource {
     required DateTime handoverDeadline,
     bool negotiable = false,
     String? currency,
+    TripStoreUpdate stores = TripStoreUpdate.none,
   }) async {
     final response = await _apiClient.dio.put(
       '/announcements/$id',
@@ -562,6 +570,8 @@ class AnnouncementRemoteDatasource {
         // Absente : devise inchangée. Présente seulement sur un trajet sans
         // demande ni offre (FLUTTER-KV), sinon 409 `currency-locked`.
         'currency': ?currency,
+        // Magasins : seulement ce qui change, jamais `null` (inchangé).
+        ...stores.toJson(),
       },
     );
 

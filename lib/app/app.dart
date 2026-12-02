@@ -5,6 +5,7 @@ import 'package:dony/app/announcement_deep_link.dart';
 import 'package:dony/app/bid_detail_deep_link.dart';
 import 'package:dony/app/deep_link_gate.dart';
 import 'package:dony/app/flight_alert_offers_deep_link.dart';
+import 'package:dony/app/invite_deep_link.dart';
 import 'package:dony/app/language_change_guard.dart';
 import 'package:dony/app/mobile_money_deep_link.dart';
 import 'package:dony/app/open_deep_link.dart';
@@ -35,6 +36,7 @@ import 'package:dony/features/calls/data/call_gateway.dart';
 import 'package:dony/features/calls/data/call_session_service.dart';
 import 'package:dony/features/calls/presentation/call_screen.dart';
 import 'package:dony/features/calls/presentation/widgets/active_call_banner.dart';
+import 'package:dony/features/company_stores/data/pending_invite_token_store.dart';
 import 'package:dony/features/connectivity/bloc/connectivity_cubit.dart';
 import 'package:dony/features/connectivity/presentation/widgets/connectivity_banner.dart';
 import 'package:dony/features/favorites/bloc/favorite_ids_cubit.dart';
@@ -54,7 +56,6 @@ import 'package:dony/features/matching/bloc/traveler_bids_bloc.dart';
 import 'package:dony/features/notifications/bloc/notification_bloc.dart';
 import 'package:dony/features/notifications/data/fcm_token_retry.dart';
 import 'package:dony/features/notifications/data/notification_service.dart';
-import 'package:dony/features/notifications/notification_route_resolver.dart';
 import 'package:dony/features/package_request/bloc/negotiation_list_bloc.dart';
 import 'package:dony/features/payments/bloc/payment_bloc.dart';
 import 'package:dony/features/profile/bloc/help_center_bloc.dart';
@@ -126,6 +127,7 @@ final List<String? Function(Uri)> _parameterizedDeepLinkResolvers = [
   resolveBidDetailDeepLink,
   resolveFlightAlertOffersDeepLink,
   resolveParcelDeepLink,
+  resolveCompanyInvitationDeepLink,
 ];
 
 /// Route applicative d'un lien `yadony://` paramétré (identifiant dans le
@@ -207,13 +209,18 @@ class _DonyAppState extends State<DonyApp> {
   // go() est nécessaire pour activer le bon onglet du shell principal.
   // Toutes les autres routes utilisent push() pour empiler par-dessus l'état
   // courant et permettre au bouton retour de revenir à l'écran précédent.
-  void _navigateToRoute(String route) {
-    if (isShellTabRoute(route)) {
-      appRouter.go(route);
-    } else {
-      appRouter.push(route);
-    }
-  }
+  void _navigateToRoute(String route) =>
+      navigateToDeepLinkRoute(appRouter, route);
+
+  /// Jeton d'invitation d'équipe et session : effacé à la déconnexion,
+  /// aperçu rouvert après une connexion (la porte des liens retient la
+  /// route jusqu'à la sortie des écrans de connexion).
+  late final InviteSessionWatcher _inviteSession = InviteSessionWatcher(
+    store: getIt<PendingInviteTokenStore>(),
+    pendingRoute: () => _deepLinkGate.pendingRoute,
+    topLocation: () => topRouteLocation(appRouter),
+    dispatch: _deepLinkGate.dispatch,
+  );
 
   @override
   void initState() {
@@ -239,10 +246,12 @@ class _DonyAppState extends State<DonyApp> {
       // `!user.isAnonymous` : l'ouverture d'une session visiteur déclenche
       // aussi cet événement, et un visiteur n'a pas de compte serveur où
       // enregistrer un jeton FCM.
-      if (user != null && !user.isAnonymous) {
+      final signedIn = user != null && !user.isAnonymous;
+      if (signedIn) {
         unawaited(getIt<NotificationService>().requestPermission());
         getIt<NotificationService>().uploadCurrentToken();
       }
+      _inviteSession.onAuthChanged(signedIn: signedIn);
     });
     _lifecycleListener = AppLifecycleListener(
       onResume: () {
@@ -294,6 +303,8 @@ class _DonyAppState extends State<DonyApp> {
     // Lit tout de suite le code parrain gardé d'un précédent lancement :
     // l'étape « Parrainage » de l'inscription le lit sans attendre.
     getIt<PendingReferralCodeStore>();
+    // Idem pour le jeton d'une invitation d'équipe (reprise après connexion).
+    getIt<PendingInviteTokenStore>();
     // Notification touchée avant que l'app n'écoute (lancement à froid).
     final pendingRoute = getIt<NotificationService>().takePendingRoute();
     if (pendingRoute != null) {
@@ -337,6 +348,21 @@ class _DonyAppState extends State<DonyApp> {
     // https : le lien universel des e-mails (`https://yadony.com/ouvrir`, par
     // handleOpenDeepLink) et ceux des affiches ; tout autre lien https sort ici.
     if (uri.scheme != 'yadony' && uri.scheme != 'https') {
+      return;
+    }
+
+    // Lien d'invitation d'équipe (`https://yadony.com/i/{jeton}` ou
+    // `yadony://invite?token=`) : le jeton est gardé dans son store, jamais
+    // dans la route ; sans compte, la porte retient l'aperçu jusqu'à la
+    // connexion.
+    final inviteUser = FirebaseAuth.instance.currentUser;
+    if (handleInviteDeepLink(
+      uri,
+      store: getIt<PendingInviteTokenStore>(),
+      analytics: getIt<AnalyticsService>(),
+      signedIn: inviteUser != null && !inviteUser.isAnonymous,
+      dispatch: _deepLinkGate.dispatch,
+    )) {
       return;
     }
 

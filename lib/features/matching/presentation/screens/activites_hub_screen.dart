@@ -32,6 +32,8 @@ import 'package:dony/features/matching/presentation/widgets/tools_completion_car
 import 'package:dony/features/package_request/bloc/negotiation_list_bloc.dart';
 import 'package:dony/features/package_request/bloc/package_request_bloc.dart';
 import 'package:dony/features/payments/money/presentation/widgets/money_header_button.dart';
+import 'package:dony/features/store_work/bloc/memberships_cubit.dart';
+import 'package:dony/features/store_work/presentation/widgets/work_block.dart';
 import 'package:dony/features/video_modal/data/models/video_modal_campaign.dart';
 import 'package:dony/features/video_modal/presentation/video_modal_gate.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -135,6 +137,9 @@ class ActivitesHubScreen extends StatelessWidget {
         // allumer la pastille de la carte Demandes quand une demande envoyée
         // est en négociation.
         BlocProvider.value(value: getIt<PackageRequestBloc>()),
+        // Bloc « Je travaille pour » (magasinier) : muet sans équipe.
+        if (getIt.isRegistered<MembershipsCubit>())
+          BlocProvider(create: (_) => getIt<MembershipsCubit>()),
       ],
       child: const _ActivitesHubView(),
     );
@@ -243,6 +248,8 @@ class _ActivitesHubViewState extends State<_ActivitesHubView> {
     if (flightAlertsRowAvailable()) {
       unawaited(context.read<FlightAlertsCubit>().load(silent: true));
     }
+    final memberships = context.read<MembershipsCubit?>();
+    if (memberships != null) unawaited(memberships.load());
   }
 
   Future<void> _onRefresh() async {
@@ -412,6 +419,9 @@ class _ActivitesHubViewState extends State<_ActivitesHubView> {
                       _IntroCard(onDismiss: _dismissIntro),
                     ],
                     const SizedBox(height: DonySpacing.base),
+                    // Magasinier : son travail d'abord (maquette 11). Rien
+                    // sans équipe ni sur un back sans la fonction.
+                    const WorkBlock(),
                     Text(l.activitySectionCurrent, style: tt.titleMedium),
                     const SizedBox(height: DonySpacing.md),
                     const _ActivityGrid(),
