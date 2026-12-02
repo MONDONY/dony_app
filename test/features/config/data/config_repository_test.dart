@@ -564,4 +564,34 @@ void main() {
       );
     });
   });
+
+  group('getChatPhoneSharing', () {
+    Response<dynamic> ok(Map<String, dynamic> data) => Response(
+      data: data,
+      statusCode: 200,
+      requestOptions: RequestOptions(path: '/config/chat-phone-sharing'),
+    );
+
+    test('lit le drapeau', () async {
+      when(
+        () => mockDio.get('/config/chat-phone-sharing'),
+      ).thenAnswer((_) async => ok({'enabled': true}));
+      expect(await repository.getChatPhoneSharing(), isTrue);
+
+      when(
+        () => mockDio.get('/config/chat-phone-sharing'),
+      ).thenAnswer((_) async => ok({'enabled': false}));
+      expect(await repository.getChatPhoneSharing(), isFalse);
+    });
+
+    test('erreur réseau : AppException', () async {
+      when(() => mockDio.get('/config/chat-phone-sharing')).thenThrow(
+        DioException(
+          requestOptions: RequestOptions(path: '/config/chat-phone-sharing'),
+          type: DioExceptionType.connectionTimeout,
+        ),
+      );
+      expect(repository.getChatPhoneSharing(), throwsA(isA<AppException>()));
+    });
+  });
 }

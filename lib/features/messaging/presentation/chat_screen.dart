@@ -19,6 +19,7 @@ import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/calls/bloc/call_lock_screen_cubit.dart';
 import 'package:dony/features/calls/presentation/call_screen.dart';
 import 'package:dony/features/calls/presentation/widgets/call_lock_screen_prompt.dart';
+import 'package:dony/features/config/data/config_repository.dart';
 import 'package:dony/features/handover_confirmation/presentation/parcel/chat_handover_link.dart';
 import 'package:dony/features/incident_report/data/repositories/incident_report_repository.dart';
 import 'package:dony/features/kyc/presentation/widgets/kyc_required_bottom_sheet.dart';
@@ -99,6 +100,10 @@ class _ChatScreenState extends State<ChatScreen> {
   final _scrollController = ScrollController();
   final _validator = ChatMessageValidator();
 
+  /// Numéros de téléphone autorisés dans le chat (réglage admin, lu à
+  /// l'ouverture du fil). Repli `false` : règle habituelle si la lecture échoue.
+  bool _allowPhone = false;
+
   /// Envois récents de l'utilisateur — débit (5/15 s) + anti-doublon (30 s).
   final List<SentRecord> _recentSends = [];
   bool _isSending = false;
@@ -139,6 +144,7 @@ class _ChatScreenState extends State<ChatScreen> {
   void initState() {
     super.initState();
     context.read<ChatBloc>().add(_subscribeEvent());
+    unawaited(_loadPhoneSharing());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       unawaited(
@@ -452,13 +458,27 @@ class _ChatScreenState extends State<ChatScreen> {
     context.read<ContactRevealBloc>().add(ContactRevealRequested(bidId));
   }
 
+  Future<void> _loadPhoneSharing() async {
+    try {
+      final allowed = await getIt<IConfigRepository>().getChatPhoneSharing();
+      if (mounted) _allowPhone = allowed;
+    } catch (_) {
+      // Repli : numéros bloqués, comme avant. Non bloquant.
+    }
+  }
+
   Future<void> _sendText() async {
     if (_isSending) return;
     final raw = _controller.text;
     final now = DateTime.now();
 
     // Règles de contenu (cf. ChatMessageValidator) — bloque + avertit.
-    final result = _validator.validate(raw, recent: _recentSends, now: now);
+    final result = _validator.validate(
+      raw,
+      recent: _recentSends,
+      now: now,
+      allowPhone: _allowPhone,
+    );
     if (result is ChatValidationBlocked) {
       final message = chatBlockedMessage(
         context.l10n,
@@ -733,6 +753,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final text = await EditMessageSheet.show(
       context,
       initialText: message.body ?? '',
+      allowPhone: _allowPhone,
     );
     if (text == null || bloc.isClosed) return;
     bloc.add(ChatMessageEditRequested(messageId: message.id, text: text));
