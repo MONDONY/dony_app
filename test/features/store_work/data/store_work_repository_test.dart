@@ -144,4 +144,77 @@ void main() {
     expect(parcel.isArrivalSide, isFalse);
     expect(parcel.canNotifyRecipient, isFalse);
   });
+
+  group('trajets confiés au voyageur d’équipe', () {
+    test(
+      'carrierTrips lit la liste et ignore ce qui n’est pas un objet',
+      () async {
+        api.on('GET', '/me/carrier-assignments', [
+          {
+            'announcementId': 'a1',
+            'companyId': 'c1',
+            'companyName': 'Awa Express',
+            'departureCity': 'Paris',
+            'arrivalCity': 'Abidjan',
+            'departureDate': '2026-12-04',
+            'status': 'ACTIVE',
+          },
+          'intrus',
+          {'announcementId': 'a2'},
+        ]);
+        final trips = await repo.carrierTrips();
+        expect(trips.map((t) => t.announcementId), ['a1', 'a2']);
+        expect(trips.first.companyName, 'Awa Express');
+        expect(trips.first.departureDate, DateTime(2026, 12, 4));
+        expect(trips.last.departureCity, isEmpty);
+      },
+    );
+
+    test(
+      'carrierTrips : corps qui n’est pas une liste = aucun trajet',
+      () async {
+        api.on('GET', '/me/carrier-assignments', <String, Object?>{});
+        expect(await repo.carrierTrips(), isEmpty);
+      },
+    );
+
+    test('carrierTrips : route absente = fonction absente', () async {
+      api.on('GET', '/me/carrier-assignments', {'status': 404}, status: 404);
+      await expectLater(
+        repo.carrierTrips(),
+        throwsA(isA<StoresUnavailableException>()),
+      );
+    });
+
+    test('carrierTrip lit le détail, les magasins et les colis', () async {
+      api.on('GET', '/me/carrier-assignments/a1', {
+        'trip': {'announcementId': 'a1', 'companyName': 'Awa Express'},
+        'departureStore': {'id': 's1', 'name': 'Marcadet', 'city': 'Paris'},
+        'arrivalStore': {'id': 's2', 'name': 'Cocody'},
+        'parcelCount': 2,
+        'totalWeightKg': 12.5,
+        'parcels': [
+          {'trackingNumber': 'DON-1', 'status': 'HANDED_OVER', 'weightKg': 6},
+          {'trackingNumber': 'DON-2', 'status': 'IN_TRANSIT'},
+          'intrus',
+        ],
+      });
+      final detail = await repo.carrierTrip('a1');
+      expect(detail.trip.announcementId, 'a1');
+      expect(detail.parcels, hasLength(2));
+      expect(detail.parcelCount, 2);
+      expect(detail.totalWeightKg, 12.5);
+      expect(detail.canTakeParcels, isTrue);
+      expect(detail.canArrive, isTrue);
+      expect(detail.departureStore?.displayLabel, 'Marcadet');
+    });
+
+    test('carrierTrip : corps illisible = détail vide', () async {
+      api.on('GET', '/me/carrier-assignments/a1', ['x']);
+      final detail = await repo.carrierTrip('a1');
+      expect(detail.parcels, isEmpty);
+      expect(detail.canTakeParcels, isFalse);
+      expect(detail.canArrive, isFalse);
+    });
+  });
 }

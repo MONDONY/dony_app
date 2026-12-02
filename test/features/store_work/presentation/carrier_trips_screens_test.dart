@@ -462,6 +462,66 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets(
+      'échec de lecture : message et « Réessayer » rouvre le trajet',
+      (tester) async {
+        when(() => repo.carrierTrip('t1')).thenThrow(Exception('boom'));
+        await pumpApp(tester, initial: '/work/carrier-trips/t1');
+        expect(find.text(fr.commonLoadError), findsOneWidget);
+        expect(find.text(fr.commonRetry), findsOneWidget);
+        expect(find.text(fr.carrierTripTookButton), findsNothing);
+
+        when(() => repo.carrierTrip('t1')).thenAnswer(
+          (_) async => CarrierTripDetailModel.fromJson(
+            _detailJson(statuses: const ['HANDED_OVER']),
+          ),
+        );
+        await tester.tap(find.text(fr.commonRetry));
+        await tester.pumpAndSettle();
+        expect(find.text('DON-7K2P0'), findsOneWidget);
+        expect(find.text(fr.carrierTripTookButton), findsOneWidget);
+      },
+    );
+
+    testWidgets('aucun colis : texte qui le dit, sans bouton', (tester) async {
+      when(() => repo.carrierTrip('t1')).thenAnswer(
+        (_) async =>
+            CarrierTripDetailModel.fromJson(_detailJson(statuses: const [])),
+      );
+      await pumpApp(tester, initial: '/work/carrier-trips/t1');
+      expect(find.text(fr.carrierTripNoParcels), findsOneWidget);
+      expect(find.byType(DonyButton), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('chaque statut de colis a sa pastille, une valeur inconnue '
+        'ne casse rien', (tester) async {
+      when(() => repo.carrierTrip('t1')).thenAnswer(
+        (_) async => CarrierTripDetailModel.fromJson(
+          _detailJson(
+            statuses: const [
+              'ACCEPTED',
+              'HANDED_OVER',
+              'IN_TRANSIT',
+              'ARRIVED',
+              'NEW',
+            ],
+          ),
+        ),
+      );
+      await pumpApp(tester, initial: '/work/carrier-trips/t1', height: 3000);
+      for (final label in [
+        fr.carrierTripStatusExpected,
+        fr.carrierTripStatusAtStore,
+        fr.carrierTripStatusWithYou,
+        fr.carrierTripStatusArrived,
+        fr.carrierTripStatusOther,
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('trajet retiré (404) : message, pas d’erreur technique', (
       tester,
     ) async {

@@ -104,6 +104,15 @@ void main() {
           ),
         ),
         GoRoute(
+          path: '/tracking/store/:storeId/deliver/:bidId',
+          builder: (context, state) => Scaffold(
+            body: TextButton(
+              onPressed: () => context.pop(true),
+              child: Text('deliver ${state.pathParameters['bidId']}'),
+            ),
+          ),
+        ),
+        GoRoute(
           path: '/tracking/store/:storeId',
           builder: (context, state) => Scaffold(
             body: TextButton(
@@ -273,6 +282,95 @@ void main() {
       await tester.tap(find.text('store scan s1'));
       await tester.pumpAndSettle();
       expect(find.text(fr.storeParcelsTitle), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'onglet « À livrer » : relit la liste de cet onglet et son vide',
+    (tester) async {
+      stub(
+        (tab) async => tab == StoreParcelTab.toReceive
+            ? StoreParcelPage(content: [_row('R1')], page: 0, last: true)
+            : const StoreParcelPage(content: [], page: 0, last: true),
+      );
+      await pump(tester);
+      expect(find.text('DON-R1'), findsOneWidget);
+      await tester.tap(find.text(fr.storeParcelsTabToDeliver));
+      await tester.pumpAndSettle();
+      expect(find.text('DON-R1'), findsNothing);
+      expect(find.text(fr.storeParcelsEmptyToDeliverTitle), findsOneWidget);
+      expect(find.text(fr.storeParcelsEmptyToDeliverBody), findsOneWidget);
+    },
+  );
+
+  testWidgets('recherche sans résultat, puis effacée : la liste revient', (
+    tester,
+  ) async {
+    when(
+      () => repo.listStoreParcels(
+        's1',
+        tab: any(named: 'tab'),
+        query: any(named: 'query'),
+        page: any(named: 'page'),
+        size: any(named: 'size'),
+      ),
+    ).thenAnswer(
+      (i) async => (i.namedArguments[#query] as String?)?.isNotEmpty ?? false
+          ? const StoreParcelPage(content: [], page: 0, last: true)
+          : StoreParcelPage(content: [_row('Q1')], page: 0, last: true),
+    );
+    await pump(tester);
+    expect(find.text('DON-Q1'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'zzz');
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(find.text(fr.storeParcelsNoMatchTitle), findsOneWidget);
+    expect(find.text(fr.storeParcelsNoMatchBody), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '');
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(find.text('DON-Q1'), findsOneWidget);
+  });
+
+  testWidgets('erreur réseau : message du catalogue et « Réessayer » relit', (
+    tester,
+  ) async {
+    var failing = true;
+    stub((_) async {
+      if (failing) throw Exception('boom');
+      return StoreParcelPage(content: [_row('E1')], page: 0, last: true);
+    });
+    await pump(tester);
+    expect(find.text(fr.commonLoadError), findsOneWidget);
+    failing = false;
+    await tester.tap(find.text(fr.commonRetry));
+    await tester.pumpAndSettle();
+    expect(find.text('DON-E1'), findsOneWidget);
+  });
+
+  testWidgets(
+    'ligne « À livrer » : ouvre « Livrer le colis », relit au retour',
+    (tester) async {
+      var calls = 0;
+      stub((tab) async {
+        calls++;
+        return StoreParcelPage(
+          content: [_row('V1', status: 'ARRIVED', recipient: 'Moussa K.')],
+          page: 0,
+          last: true,
+        );
+      });
+      await pump(tester, tab: StoreParcelTab.toDeliver);
+      final before = calls;
+      await tester.tap(find.text('DON-V1'));
+      await tester.pumpAndSettle();
+      expect(find.text('deliver V1'), findsOneWidget);
+      await tester.tap(find.text('deliver V1'));
+      await tester.pumpAndSettle();
+      expect(find.text(fr.storeParcelsTitle), findsOneWidget);
+      expect(calls, greaterThan(before));
     },
   );
 
