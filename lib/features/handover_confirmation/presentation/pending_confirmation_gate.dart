@@ -57,10 +57,46 @@ bool shouldShowPendingGate(
     !isDeepLinkGateLocation(topLocation) &&
     !isPendingGateExitLocation(topLocation);
 
+/// Relaie les changements d'écran du routeur hors de la construction en cours.
+///
+/// La fenêtre enveloppe le `child` du `builder` de `MaterialApp.router`,
+/// c'est-à-dire le `Router` lui-même. À son premier montage (démarrage à
+/// froid), le routeur pose l'écran initial et `GoRouterDelegate` notifie
+/// SYNCHRONEMENT, en pleine construction : un `ListenableBuilder` ancêtre
+/// marqué à ce moment lève « setState() or markNeedsBuild() called during
+/// build » (FLUTTER-1H5) et la fenêtre manque l'écran initial. Le relais
+/// renvoie la notification dans une microtâche, une seule pour une rafale :
+/// après la construction, avant l'image suivante.
+class DeferredRouteChanges extends ChangeNotifier {
+  DeferredRouteChanges(this._source) {
+    _source.addListener(_onSourceChanged);
+  }
+
+  final Listenable _source;
+  bool _scheduled = false;
+  bool _disposed = false;
+
+  void _onSourceChanged() {
+    if (_scheduled || _disposed) return;
+    _scheduled = true;
+    scheduleMicrotask(() {
+      _scheduled = false;
+      if (!_disposed) notifyListeners();
+    });
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _source.removeListener(_onSourceChanged);
+    super.dispose();
+  }
+}
+
 /// Fenêtre bloquante des confirmations, posée dans le `builder` de
 /// `MaterialApp.router` comme `MaintenanceGate` : elle recouvre l'app sans la
 /// démonter, et l'app reprend là où elle était une fois la réponse donnée.
-class PendingConfirmationGate extends StatelessWidget {
+class PendingConfirmationGate extends StatefulWidget {
   const PendingConfirmationGate({
     super.key,
     required this.bloc,
@@ -77,11 +113,41 @@ class PendingConfirmationGate extends StatelessWidget {
   final Widget Function(BuildContext context, GateRouting routing)? host;
 
   @override
+  State<PendingConfirmationGate> createState() =>
+      _PendingConfirmationGateState();
+
+  static Widget _defaultHost(BuildContext context, GateRouting routing) =>
+      PendingConfirmationHost(routing: routing);
+}
+
+class _PendingConfirmationGateState extends State<PendingConfirmationGate> {
+  late DeferredRouteChanges _routeChanges = DeferredRouteChanges(
+    widget.routing.changes,
+  );
+
+  @override
+  void didUpdateWidget(PendingConfirmationGate oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.routing.changes, widget.routing.changes)) {
+      _routeChanges.dispose();
+      _routeChanges = DeferredRouteChanges(widget.routing.changes);
+    }
+  }
+
+  @override
+  void dispose() {
+    _routeChanges.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final bloc = widget.bloc;
+    final routing = widget.routing;
     return BlocProvider<PendingConfirmationBloc>.value(
       value: bloc,
       child: ListenableBuilder(
-        listenable: routing.changes,
+        listenable: _routeChanges,
         builder: (context, _) =>
             BlocBuilder<PendingConfirmationBloc, PendingConfirmationState>(
               bloc: bloc,
@@ -92,17 +158,17 @@ class PendingConfirmationGate extends StatelessWidget {
                 );
                 return _GateLayers(
                   visible: visible,
-                  window: (host ?? _defaultHost)(context, routing),
-                  child: child,
+                  window: (widget.host ?? PendingConfirmationGate._defaultHost)(
+                    context,
+                    routing,
+                  ),
+                  child: widget.child,
                 );
               },
             ),
       ),
     );
   }
-
-  static Widget _defaultHost(BuildContext context, GateRouting routing) =>
-      PendingConfirmationHost(routing: routing);
 }
 
 /// L'app gelée dessous, la fenêtre au-dessus. Ferme le clavier quand la

@@ -5,6 +5,7 @@ import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_bl
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_event.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_state.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_screen.dart';
+import 'package:dony/features/handover_confirmation/presentation/declaration_labels.dart';
 import 'package:dony/features/handover_confirmation/presentation/pending_confirmation_host.dart';
 import 'package:dony/features/handover_confirmation/presentation/widgets/confirmation_exits.dart';
 import 'package:dony/features/handover_confirmation/presentation/widgets/confirmation_frame.dart';
@@ -88,7 +89,7 @@ class CertifyAllScreen extends StatelessWidget {
           CounterpartLine(
             name: item.counterpartName,
             avatarUrl: item.counterpartAvatarUrl,
-            subtitle: item.parcelSummary,
+            subtitle: localizedParcelSummary(l, item.parcelSummary),
           ),
           const SizedBox(height: DonySpacing.md),
         ],

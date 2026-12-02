@@ -8847,10 +8847,14 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'parcelDeclarationReceivedTitle': (l) => l.parcelDeclarationReceivedTitle,
   'parcelDeclarationReceivedBody': (l) =>
       l.parcelDeclarationReceivedBody(placeholderMarker('name')),
+  'parcelDeclarationReceivedBodyCash': (l) =>
+      l.parcelDeclarationReceivedBodyCash,
   'parcelDeclarationReceivedConfirmTitle': (l) =>
       l.parcelDeclarationReceivedConfirmTitle,
   'parcelDeclarationReceivedConfirmBody': (l) =>
       l.parcelDeclarationReceivedConfirmBody(placeholderMarker('name')),
+  'parcelDeclarationReceivedConfirmBodyCash': (l) =>
+      l.parcelDeclarationReceivedConfirmBodyCash,
   'parcelDeclarationReceivedConfirm': (l) => l.parcelDeclarationReceivedConfirm,
   'parcelDeclarationDeliveredTitle': (l) => l.parcelDeclarationDeliveredTitle,
   'parcelDeclarationDeliveredBody': (l) => l.parcelDeclarationDeliveredBody,

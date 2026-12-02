@@ -40992,10 +40992,10 @@ abstract class AppLocalizations {
   /// **'{place} · photo de {name}'**
   String pendingConfirmDeliveryPhotoBy(String place, String name);
 
-  /// Écran 7 : compteur de la validation automatique (48 h après la déclaration). {hours} = heures restantes, {name} = prénom du voyageur
+  /// Écran 7 : compteur de la validation automatique (48 h après la déclaration). {hours} = heures restantes, {name} = prénom du voyageur. Neutre sur l'argent : la liste ne dit pas le mode de paiement, et en espèces le voyageur est payé en main propre
   ///
   /// In fr, this message translates to:
-  /// **'{hours, plural, =0{Sans réponse, la livraison sera validée automatiquement dans moins d\'une heure et le paiement versé à {name}.} other{Sans réponse, la livraison sera validée automatiquement dans {hours} h et le paiement versé à {name}.}}'**
+  /// **'{hours, plural, =0{Sans réponse, la livraison déclarée par {name} sera validée automatiquement dans moins d\'une heure.} other{Sans réponse, la livraison déclarée par {name} sera validée automatiquement dans {hours} h.}}'**
   String pendingConfirmDeliveryAuto(int hours, String name);
 
   /// Fiche du colis (expéditeur, trajet parti) : titre de la carte « Reçu » (declaration_card.dart)
@@ -41010,6 +41010,12 @@ abstract class AppLocalizations {
   /// **'Si le destinataire a bien reçu le colis, confirmez-le : le paiement sera versé à {name}.'**
   String parcelDeclarationReceivedBody(String name);
 
+  /// Fiche du colis : texte de la carte « Reçu » pour un colis payé en espèces (le voyageur est payé en main propre, Yadony ne verse rien)
+  ///
+  /// In fr, this message translates to:
+  /// **'Si le destinataire a bien reçu le colis, confirmez-le : la livraison sera validée.'**
+  String get parcelDeclarationReceivedBodyCash;
+
   /// Dialogue avant « Reçu » de l'expéditeur depuis la fiche du colis (versement irréversible)
   ///
   /// In fr, this message translates to:
@@ -41021,6 +41027,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Le paiement sera versé à {name}. Vous ne pourrez plus revenir en arrière.'**
   String parcelDeclarationReceivedConfirmBody(String name);
+
+  /// Dialogue avant « Reçu » d'un colis payé en espèces : conséquence, sans versement
+  ///
+  /// In fr, this message translates to:
+  /// **'La livraison sera validée. Vous ne pourrez plus revenir en arrière.'**
+  String get parcelDeclarationReceivedConfirmBodyCash;
 
   /// Dialogue avant « Reçu » : bouton de confirmation
   ///
@@ -41130,10 +41142,10 @@ abstract class AppLocalizations {
   /// **'Vous avez déclaré l\'avoir livré le {moment}.'**
   String pendingDeliveryDeniedBodyNoRecipient(String moment);
 
-  /// Écran 8 : bandeau, le versement attend
+  /// Écran 8 : bandeau, la livraison attend. Neutre sur l'argent : vaut pour la carte, le mobile money et les espèces (payées en main propre)
   ///
   /// In fr, this message translates to:
-  /// **'Votre paiement est bloqué tant que ce désaccord n\'est pas réglé.'**
+  /// **'La livraison n\'est pas validée tant que ce désaccord n\'est pas réglé.'**
   String get pendingDeliveryDeniedBlocked;
 
   /// Écran 8 : titre de l'encart « Contester »

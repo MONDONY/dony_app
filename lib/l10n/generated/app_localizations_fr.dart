@@ -25771,9 +25771,9 @@ class AppLocalizationsFr extends AppLocalizations {
       hours,
       locale: localeName,
       other:
-          'Sans réponse, la livraison sera validée automatiquement dans $hours h et le paiement versé à $name.',
+          'Sans réponse, la livraison déclarée par $name sera validée automatiquement dans $hours h.',
       zero:
-          'Sans réponse, la livraison sera validée automatiquement dans moins d\'une heure et le paiement versé à $name.',
+          'Sans réponse, la livraison déclarée par $name sera validée automatiquement dans moins d\'une heure.',
     );
     return '$_temp0';
   }
@@ -25787,6 +25787,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get parcelDeclarationReceivedBodyCash =>
+      'Si le destinataire a bien reçu le colis, confirmez-le : la livraison sera validée.';
+
+  @override
   String get parcelDeclarationReceivedConfirmTitle =>
       'Confirmer la réception ?';
 
@@ -25794,6 +25798,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String parcelDeclarationReceivedConfirmBody(String name) {
     return 'Le paiement sera versé à $name. Vous ne pourrez plus revenir en arrière.';
   }
+
+  @override
+  String get parcelDeclarationReceivedConfirmBodyCash =>
+      'La livraison sera validée. Vous ne pourrez plus revenir en arrière.';
 
   @override
   String get parcelDeclarationReceivedConfirm => 'Confirmer';
@@ -25865,7 +25873,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pendingDeliveryDeniedBlocked =>
-      'Votre paiement est bloqué tant que ce désaccord n\'est pas réglé.';
+      'La livraison n\'est pas validée tant que ce désaccord n\'est pas réglé.';
 
   @override
   String get pendingDeliveryDeniedContestTitle => 'Vous l\'avez bien livré ?';

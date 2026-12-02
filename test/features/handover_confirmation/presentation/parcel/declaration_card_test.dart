@@ -167,6 +167,50 @@ void main() {
     expect(find.text(l.parcelDeclarationReceivedDone), findsOneWidget);
   });
 
+  // D-4 : en espèces, le voyageur est payé en main propre. « Reçu » valide la
+  // livraison sans parler de versement.
+  for (final locale in [AppL10n.fr, AppL10n.en]) {
+    testWidgets('recu_en_especes_sans_versement (${locale.languageCode})', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        locale: locale,
+        bid: fakeBid(
+          status: 'ARRIVED',
+          paymentMethod: BidPaymentMethod.cash,
+          departureAt: DateTime.now().subtract(const Duration(days: 1)),
+        ),
+      );
+      final l = lookupAppLocalizations(locale);
+      expect(find.text(l.parcelDeclarationReceivedBodyCash), findsOneWidget);
+      expect(
+        find.text(l.parcelDeclarationReceivedBody('Moussa')),
+        findsNothing,
+      );
+      expectLabelsFit(tester);
+      await tester.tap(find.text(l.pendingReceived));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(l.parcelDeclarationReceivedConfirmBodyCash),
+        findsOneWidget,
+      );
+      expect(
+        find.text(l.parcelDeclarationReceivedConfirmBody('Moussa')),
+        findsNothing,
+      );
+      for (final text in [
+        l.parcelDeclarationReceivedBodyCash,
+        l.parcelDeclarationReceivedConfirmBodyCash,
+      ]) {
+        expect(
+          text,
+          isNot(matches(RegExp('paiement|versé|paid', caseSensitive: false))),
+        );
+      }
+    });
+  }
+
   testWidgets('voyageur : « J ai livré » ouvre la feuille', (tester) async {
     tester.view.physicalSize = const Size(360, 780);
     tester.view.devicePixelRatio = 1;
