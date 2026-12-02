@@ -6,7 +6,9 @@ import 'package:dony/features/assistant/presentation/assistant_bubble_visibility
 import 'package:dony/features/company_stores/data/pending_invite_token_store.dart';
 import 'package:dony/features/company_stores/presentation/invite_routes.dart';
 import 'package:dony/features/notifications/notification_route_resolver.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -263,6 +265,57 @@ void main() {
       expect(inviteReplacesTop(kInviteRoute, '/home'), isFalse);
       expect(inviteReplacesTop(kInviteRoute, kInviteWaitingRoute), isFalse);
       expect(inviteReplacesTop('/profile/referral', kInviteRoute), isFalse);
+    });
+  });
+
+  group('correctif round 2', () {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    test('premier événement déconnecté : le jeton n’est pas effacé', () async {
+      final store = PendingInviteTokenStore();
+      await store.save(_token);
+      InviteSessionWatcher(
+        store: store,
+        pendingRoute: () => null,
+        topLocation: () => '/auth/method',
+        dispatch: (_) {},
+      ).onAuthChanged(signedIn: false);
+      await Future<void>.delayed(Duration.zero);
+      expect(store.current, _token);
+    });
+
+    testWidgets('second /invite : l’écran est remplacé, pas empilé', (
+      tester,
+    ) async {
+      var built = 0;
+      final router = GoRouter(
+        initialLocation: '/home',
+        routes: [
+          GoRoute(path: '/home', builder: (_, _) => const Text('accueil')),
+          GoRoute(
+            path: kInviteRoute,
+            builder: (_, _) {
+              built++;
+              return Text('aperçu $built');
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      navigateToDeepLinkRoute(router, kInviteRoute);
+      await tester.pumpAndSettle();
+      expect(find.text('aperçu 1'), findsOneWidget);
+      navigateToDeepLinkRoute(router, kInviteRoute);
+      await tester.pumpAndSettle();
+      // Un nouvel aperçu (nouveau cubit, nouveau jeton)…
+      expect(find.textContaining('aperçu'), findsOneWidget);
+      expect(find.text('aperçu 1'), findsNothing);
+      // … et un seul retour vers l'accueil.
+      expect(router.routerDelegate.currentConfiguration.matches.length, 2);
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.text('accueil'), findsOneWidget);
     });
   });
 }

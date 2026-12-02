@@ -102,7 +102,16 @@ class InvitationSummary extends StatelessWidget {
 
 /// Note sous le résumé d'une invitation.
 class InvitationNote {
-  const InvitationNote(this.text, {this.key, this.icon = 'info', this.title});
+  const InvitationNote(
+    this.text, {
+    this.key,
+    this.icon = 'info',
+    this.title,
+    this.warning = false,
+  });
+
+  /// Teinte d'avertissement (ambre) au lieu du bleu.
+  final bool warning;
 
   final String text;
 
@@ -128,13 +137,17 @@ class InvitationNoteBox extends StatelessWidget {
         vertical: DonySpacing.md,
       ),
       decoration: BoxDecoration(
-        color: cs.primaryContainer,
+        color: note.warning ? cs.warningLight : cs.primaryContainer,
         borderRadius: BorderRadius.circular(DonyRadius.lg),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          DonyIcon(note.icon, size: 18, color: cs.primary),
+          DonyIcon(
+            note.icon,
+            size: 18,
+            color: note.warning ? cs.warning : cs.primary,
+          ),
           const SizedBox(width: DonySpacing.md),
           Expanded(
             child: Column(

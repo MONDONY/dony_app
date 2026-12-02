@@ -42963,7 +42963,7 @@ abstract class AppLocalizations {
   /// Lien invalide : dit quoi faire.
   ///
   /// In fr, this message translates to:
-  /// **'Demandez un nouveau lien à la société.'**
+  /// **'Un lien d\'invitation sert une seule fois et dure 7 jours. Demandez un nouveau lien à la société.'**
   String get inviteInvalidBody;
 
   /// Bouton du lien invalide.
@@ -43055,6 +43055,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Invité par pseudo ? Ouvrez Moi.'**
   String get inviteInvalidUsernameNote;
+
+  /// Aperçu d'un lien, identité non vérifiée : pourquoi (encadré ambre, maquette Lien-identite).
+  ///
+  /// In fr, this message translates to:
+  /// **'Une personne qui reçoit des colis doit avoir une identité vérifiée. Cela prend quelques minutes, avec une pièce d\'identité et un selfie.'**
+  String get inviteKycWhy;
 }
 
 class _AppLocalizationsDelegate

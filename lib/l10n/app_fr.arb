@@ -24931,7 +24931,7 @@
   "@inviteWaitingButton": {"description": "Bouton de l'écran d'attente."},
   "inviteInvalidTitle": "Ce lien ne marche plus",
   "@inviteInvalidTitle": {"description": "Lien d'invitation expiré, déjà utilisé ou annulé (même écran pour tous)."},
-  "inviteInvalidBody": "Demandez un nouveau lien à la société.",
+  "inviteInvalidBody": "Un lien d'invitation sert une seule fois et dure 7 jours. Demandez un nouveau lien à la société.",
   "@inviteInvalidBody": {"description": "Lien invalide : dit quoi faire."},
   "inviteInvalidButton": "Retour à l'accueil",
   "@inviteInvalidButton": {"description": "Bouton du lien invalide."},
@@ -24962,5 +24962,7 @@
   "inviteUnavailableBody": "Cette invitation n'est pas disponible pour le moment.",
   "@inviteUnavailableBody": {"description": "Lien d'invitation, fonction absente : texte neutre."},
   "inviteInvalidUsernameNote": "Invité par pseudo ? Ouvrez Moi.",
-  "@inviteInvalidUsernameNote": {"description": "Écran du lien invalide : où trouver une invitation par pseudo (maquette Lien-expire)."}
+  "@inviteInvalidUsernameNote": {"description": "Écran du lien invalide : où trouver une invitation par pseudo (maquette Lien-expire)."},
+  "inviteKycWhy": "Une personne qui reçoit des colis doit avoir une identité vérifiée. Cela prend quelques minutes, avec une pièce d'identité et un selfie.",
+  "@inviteKycWhy": {"description": "Aperçu d'un lien, identité non vérifiée : pourquoi (encadré ambre, maquette Lien-identite)."}
 }

@@ -26944,7 +26944,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get inviteInvalidTitle => 'Ce lien ne marche plus';
 
   @override
-  String get inviteInvalidBody => 'Demandez un nouveau lien à la société.';
+  String get inviteInvalidBody =>
+      'Un lien d\'invitation sert une seule fois et dure 7 jours. Demandez un nouveau lien à la société.';
 
   @override
   String get inviteInvalidButton => 'Retour à l\'accueil';
@@ -27000,4 +27001,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get inviteInvalidUsernameNote => 'Invité par pseudo ? Ouvrez Moi.';
+
+  @override
+  String get inviteKycWhy =>
+      'Une personne qui reçoit des colis doit avoir une identité vérifiée. Cela prend quelques minutes, avec une pièce d\'identité et un selfie.';
 }

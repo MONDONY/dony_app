@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/error/error_presenter.dart';
+import 'package:dony/features/auth/bloc/auth_bloc.dart';
+import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/company_stores/bloc/invite_accept_cubit.dart';
 import 'package:dony/features/company_stores/presentation/invite_routes.dart';
 import 'package:dony/features/company_stores/presentation/widgets/invitation_summary.dart';
@@ -16,15 +18,18 @@ import 'package:go_router/go_router.dart';
 /// empilés en bas.
 ///
 /// Le jeton n'est jamais dans la route : le cubit le lit dans le store.
-/// Identité non vérifiée : « Accepter » ouvre la vérification (422
-/// `kyc-required`), qui revient ici. Accepté : « En attente de la
-/// société » ; lien invalide : écran générique.
+/// Identité lue en direct sur l'[AuthBloc] : non vérifiée, l'écran propose
+/// « Vérifier mon identité » (maquette Lien-identite), qui revient ici ; au
+/// retour, le profil relu (`AuthLoading` puis authentifié) fait apparaître
+/// « Accepter ». Pendant la relecture : aucun des deux boutons. Le 422
+/// `kyc-required` reste le filet. Accepté : « En attente de la société » ;
+/// lien invalide : écran générique.
 class InvitePreviewScreen extends StatelessWidget {
-  const InvitePreviewScreen({super.key, this.kycVerified = true});
+  const InvitePreviewScreen({super.key});
 
-  /// Identité vérifiée : sinon une note prévient que la vérification sera
-  /// demandée pour accepter.
-  final bool kycVerified;
+  /// Identité vérifiée, `null` tant que le profil se relit.
+  static bool? _kycVerified(AuthState state) =>
+      state is AuthLoading ? null : (state.currentUser?.isKycVerified ?? false);
 
   void _leave(BuildContext context) {
     if (context.canPop()) {
@@ -78,19 +83,25 @@ class InvitePreviewScreen extends StatelessWidget {
               unawaited(ErrorPresenter.show(context, state.error)),
         ),
       ],
-      child: BlocBuilder<InviteAcceptCubit, InviteAcceptState>(
-        builder: (context, state) => DonyPageScaffold(
-          title: l.inviteScreenTitle,
-          onBack: () => _leave(context),
-          stickyBottom: state.status == InviteAcceptStatus.preview
-              ? _Actions(
-                  state: state,
-                  kycVerified: kycVerified,
-                  onLater: () => _leave(context),
-                )
-              : null,
-          body: _Body(state: state, kycVerified: kycVerified),
-        ),
+      child: BlocSelector<AuthBloc, AuthState, bool?>(
+        selector: _kycVerified,
+        builder: (context, kycVerified) =>
+            BlocBuilder<InviteAcceptCubit, InviteAcceptState>(
+              builder: (context, state) => DonyPageScaffold(
+                title: l.inviteScreenTitle,
+                onBack: () => _leave(context),
+                stickyBottom:
+                    state.status == InviteAcceptStatus.preview &&
+                        kycVerified != null
+                    ? _Actions(
+                        state: state,
+                        kycVerified: kycVerified,
+                        onLater: () => _leave(context),
+                      )
+                    : null,
+                body: _Body(state: state, kycVerified: kycVerified),
+              ),
+            ),
       ),
     );
   }
@@ -100,7 +111,9 @@ class _Body extends StatelessWidget {
   const _Body({required this.state, required this.kycVerified});
 
   final InviteAcceptState state;
-  final bool kycVerified;
+
+  /// `null` : profil en cours de relecture.
+  final bool? kycVerified;
 
   @override
   Widget build(BuildContext context) {
@@ -122,21 +135,38 @@ class _Body extends StatelessWidget {
               InviteAcceptStatus.refused ||
               InviteAcceptStatus.closed
           when preview != null:
-        return InvitationSummary(
-          companyName: preview.companyName,
-          isStorekeeper: preview.isStorekeeper,
-          storeName: preview.storeName,
-          notes: [
-            // Maquette Lien-identite : la vérification d'abord, puis retour
-            // ici pour « Accepter ».
-            if (!kycVerified)
-              InvitationNote(
+        final mustVerify = kycVerified == false;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            InvitationSummary(
+              companyName: preview.companyName,
+              isStorekeeper: preview.isStorekeeper,
+              storeName: preview.storeName,
+              notes: [
+                // Maquette Lien-identite : encadré ambre au bouclier, la
+                // vérification d'abord.
+                if (mustVerify)
+                  InvitationNote(
+                    l.inviteKycWhy,
+                    title: l.inviteKycTitle,
+                    key: const Key('invite-kyc-notice'),
+                    icon: 'shield',
+                    warning: true,
+                  )
+                else
+                  InvitationNote(l.inviteConfirmNote),
+              ],
+            ),
+            if (mustVerify) ...[
+              const SizedBox(height: DonySpacing.md),
+              Text(
                 l.inviteKycBody,
-                title: l.inviteKycTitle,
-                key: const Key('invite-kyc-notice'),
-                icon: 'badge-check',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
-            InvitationNote(l.inviteConfirmNote),
+            ],
           ],
         );
       case _:
@@ -173,7 +203,6 @@ class _Actions extends StatelessWidget {
           DonyButton(
             key: const Key('invite-verify'),
             label: l.inviteVerifyIdentity,
-            iconAsset: 'badge-check',
             onPressed: () {
               cubit.verifyIdentityTapped();
               unawaited(

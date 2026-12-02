@@ -9230,6 +9230,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'inviteUnavailableTitle': (l) => l.inviteUnavailableTitle,
   'inviteUnavailableBody': (l) => l.inviteUnavailableBody,
   'inviteInvalidUsernameNote': (l) => l.inviteInvalidUsernameNote,
+  'inviteKycWhy': (l) => l.inviteKycWhy,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui

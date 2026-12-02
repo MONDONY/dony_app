@@ -20,10 +20,25 @@ class InviteInvalidScreen extends StatelessWidget {
     return DonyPageScaffold(
       title: l.inviteScreenTitle,
       onBack: () => context.go('/home'),
-      stickyBottom: DonyButton(
-        key: const Key('invite-invalid-home'),
-        label: l.inviteInvalidButton,
-        onPressed: () => context.go('/home'),
+      // Maquette Lien-expire : « Fermer » puis « Contacter le support »,
+      // empilés.
+      stickyBottom: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DonyButton(
+            key: const Key('invite-invalid-home'),
+            label: l.commonClose,
+            onPressed: () => context.go('/home'),
+          ),
+          const SizedBox(height: DonySpacing.sm),
+          DonyButton(
+            key: const Key('invite-invalid-support'),
+            label: l.profileHelpContactSupport,
+            variant: DonyButtonVariant.secondary,
+            onPressed: () => context.push<void>('/support'),
+          ),
+        ],
       ),
       body: Column(
         children: [

@@ -241,7 +241,9 @@ class InviteAcceptCubit extends Cubit<InviteAcceptState> {
   );
 
   void _invalid(String reason) {
-    unawaited(_forgetToken());
+    // Fonction absente : le lien peut redevenir bon (drapeau allumé plus
+    // tard) dans ses 7 jours, le jeton reste gardé.
+    if (reason != 'unavailable') unawaited(_forgetToken());
     emit(
       state.copyWith(
         status: InviteAcceptStatus.invalid,

@@ -1,10 +1,14 @@
 import 'dart:async';
 
+import 'package:dony/app/deep_link_gate.dart' show topRouteLocation;
 import 'package:dony/app/open_deep_link.dart' show openLinkHosts;
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/company_stores/data/pending_invite_token_store.dart';
 import 'package:dony/features/company_stores/presentation/invite_routes.dart';
+import 'package:dony/features/notifications/notification_route_resolver.dart'
+    show isShellTabRoute;
+import 'package:go_router/go_router.dart';
 
 final RegExp _uuidPattern = RegExp(
   r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-'
@@ -92,6 +96,19 @@ bool shouldResumeInviteAfterSignIn({
 /// second aperçu sous lequel l'ancien accepterait le mauvais lien.
 bool inviteReplacesTop(String route, String topLocation) =>
     route == kInviteRoute && topLocation == kInviteRoute;
+
+/// Navigation d'un lien profond (`_navigateToRoute` de `app.dart`) : un
+/// second aperçu d'invitation remplace le premier ([inviteReplacesTop]),
+/// un onglet du shell passe par `go`, tout le reste est empilé.
+void navigateToDeepLinkRoute(GoRouter router, String route) {
+  if (inviteReplacesTop(route, topRouteLocation(router))) {
+    unawaited(router.pushReplacement(route));
+  } else if (isShellTabRoute(route)) {
+    router.go(route);
+  } else {
+    unawaited(router.push(route));
+  }
+}
 
 /// Suit la session pour le jeton d'invitation gardé :
 /// - déconnexion (connecté → déconnecté) : le jeton est effacé, le compte

@@ -13242,7 +13242,7 @@
   "@inviteWaitingButton": {"description": "Bouton de l'écran d'attente."},
   "inviteInvalidTitle": "This link no longer works",
   "@inviteInvalidTitle": {"description": "Lien d'invitation expiré, déjà utilisé ou annulé (même écran pour tous)."},
-  "inviteInvalidBody": "Ask the company for a new link.",
+  "inviteInvalidBody": "An invite link works once and lasts 7 days. Ask the company for a new link.",
   "@inviteInvalidBody": {"description": "Lien invalide : dit quoi faire."},
   "inviteInvalidButton": "Back to home",
   "@inviteInvalidButton": {"description": "Bouton du lien invalide."},
@@ -13273,5 +13273,7 @@
   "inviteUnavailableBody": "This invitation is not available right now.",
   "@inviteUnavailableBody": {"description": "Lien d'invitation, fonction absente : texte neutre."},
   "inviteInvalidUsernameNote": "Invited by username? Open Profile.",
-  "@inviteInvalidUsernameNote": {"description": "Écran du lien invalide : où trouver une invitation par pseudo (maquette Lien-expire)."}
+  "@inviteInvalidUsernameNote": {"description": "Écran du lien invalide : où trouver une invitation par pseudo (maquette Lien-expire)."},
+  "inviteKycWhy": "Anyone who receives parcels must have a verified identity. It takes a few minutes, with an ID document and a selfie.",
+  "@inviteKycWhy": {"description": "Aperçu d'un lien, identité non vérifiée : pourquoi (encadré ambre, maquette Lien-identite)."}
 }

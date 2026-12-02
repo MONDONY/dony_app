@@ -1968,11 +1968,8 @@ final GoRouter appRouter = GoRouter(
       path: kInviteRoute,
       builder: (context, state) => BlocProvider(
         create: (_) => getIt<InviteAcceptCubit>()..load(),
-        child: InvitePreviewScreen(
-          kycVerified:
-              context.read<AuthBloc>().state.currentUser?.isKycVerified ??
-              false,
-        ),
+        // Identité lue en direct par l'écran (retour de la vérification).
+        child: const InvitePreviewScreen(),
       ),
     ),
     // Après l'aperçu (`go`) : routes de premier niveau, pas enfants de

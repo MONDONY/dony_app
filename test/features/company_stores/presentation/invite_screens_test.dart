@@ -1,7 +1,14 @@
+import 'dart:async';
+
+import 'package:bloc_test/bloc_test.dart';
 import 'package:dio/dio.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/features/auth/bloc/auth_bloc.dart';
+import 'package:dony/features/auth/bloc/auth_event.dart';
+import 'package:dony/features/auth/bloc/auth_state.dart';
+import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:dony/features/company_stores/bloc/invite_accept_cubit.dart';
 import 'package:dony/features/company_stores/data/models/invite_preview_model.dart';
 import 'package:dony/features/company_stores/data/pending_invite_token_store.dart';
@@ -25,6 +32,16 @@ import '../../matching/presentation/widgets/trip_owner/trip_card_harness.dart'
 class _MockRepository extends Mock implements CompanyStoresRepository {}
 
 class _MockAnalytics extends Mock implements AnalyticsService {}
+
+class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
+    implements AuthBloc {}
+
+UserModel _user(bool verified) => UserModel(
+  id: 'u1',
+  roles: const ['SENDER', 'TRAVELER'],
+  kycStatus: verified ? 'VERIFIED' : 'NOT_STARTED',
+  status: 'ACTIVE',
+);
 
 const _token = 'Zr7yJ3kQ0aB9cD8eF7gH6iJ5kL4mN3oP2qR1sT0uV9w';
 const _keeper = InvitePreviewModel(
@@ -76,7 +93,15 @@ void main() {
     Locale locale = AppL10n.fr,
     double width = 390,
     bool kycVerified = true,
+    AuthState? authState,
+    Stream<AuthState>? authStream,
   }) async {
+    final auth = _MockAuthBloc();
+    whenListen(
+      auth,
+      authStream ?? const Stream<AuthState>.empty(),
+      initialState: authState ?? AuthAuthenticated(_user(kycVerified)),
+    );
     tester.view.physicalSize = Size(width, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -97,7 +122,7 @@ void main() {
           path: kInviteRoute,
           builder: (_, _) => BlocProvider(
             create: (_) => InviteAcceptCubit(repo, store, analytics)..load(),
-            child: InvitePreviewScreen(kycVerified: kycVerified),
+            child: const InvitePreviewScreen(),
           ),
         ),
         GoRoute(
@@ -113,6 +138,10 @@ void main() {
           ),
         ),
         GoRoute(
+          path: '/support',
+          builder: (_, _) => const Scaffold(body: Text('support')),
+        ),
+        GoRoute(
           path: '/kyc/verify',
           builder: (_, state) => Scaffold(body: Text('kyc ${state.uri}')),
         ),
@@ -120,12 +149,15 @@ void main() {
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      MaterialApp.router(
-        theme: AppTheme.light(),
-        locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        routerConfig: router,
+      BlocProvider<AuthBloc>.value(
+        value: auth,
+        child: MaterialApp.router(
+          theme: AppTheme.light(),
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
       ),
     );
     await tester.tap(find.text('accueil'));
@@ -215,9 +247,58 @@ void main() {
     expect(find.text(fr.inviteInvalidBody), findsOneWidget);
     expect(find.text(fr.inviteInvalidUsernameNote), findsOneWidget);
     expect(find.textContaining(_token), findsNothing);
+    // Maquette Lien-expire : « Fermer » puis « Contacter le support ».
+    final close = tester.getRect(find.byKey(const Key('invite-invalid-home')));
+    final support = tester.getRect(
+      find.byKey(const Key('invite-invalid-support')),
+    );
+    expect(close.bottom, lessThanOrEqualTo(support.top));
+    expect(find.text(fr.commonClose), findsOneWidget);
+    await tester.tap(find.byKey(const Key('invite-invalid-support')));
+    await _settle(tester);
+    expect(find.text('support'), findsOneWidget);
+  });
+
+  testWidgets('écran 25 : « Fermer » ramène à l’accueil', (tester) async {
+    when(() => repo.previewInvite(_token)).thenThrow(
+      _http(410, const NetworkException('x', code: 'invite-link-invalid')),
+    );
+    await pump(tester);
     await tester.tap(find.byKey(const Key('invite-invalid-home')));
     await _settle(tester);
     expect(find.text('accueil'), findsOneWidget);
+  });
+
+  testWidgets('identity_read_live_after_kyc_return : « Accepter » apparaît', (
+    tester,
+  ) async {
+    when(() => repo.previewInvite(_token)).thenAnswer((_) async => _keeper);
+    final auth = StreamController<AuthState>();
+    addTearDown(auth.close);
+    // Retour de la vérification : `AuthCheckRequested` met l'AuthBloc en
+    // chargement, puis le profil relu est vérifié.
+    await pump(tester, authState: const AuthLoading(), authStream: auth.stream);
+    expect(find.byKey(const Key('invite-verify')), findsNothing);
+    expect(find.byKey(const Key('invite-accept')), findsNothing);
+    auth.add(AuthAuthenticated(_user(true)));
+    await _settle(tester);
+    expect(find.byKey(const Key('invite-accept')), findsOneWidget);
+    expect(find.byKey(const Key('invite-verify')), findsNothing);
+    expect(find.byKey(const Key('invite-kyc-notice')), findsNothing);
+  });
+
+  testWidgets('identité vérifiée relue en non vérifiée : « Vérifier »', (
+    tester,
+  ) async {
+    when(() => repo.previewInvite(_token)).thenAnswer((_) async => _keeper);
+    final auth = StreamController<AuthState>();
+    addTearDown(auth.close);
+    await pump(tester, authState: const AuthLoading(), authStream: auth.stream);
+    auth.add(AuthAuthenticated(_user(false)));
+    await _settle(tester);
+    expect(find.byKey(const Key('invite-verify')), findsOneWidget);
+    expect(find.text(fr.inviteKycWhy), findsOneWidget);
+    expect(find.text(fr.inviteKycBody), findsOneWidget);
   });
 
   testWidgets('kyc_required_routes_to_kyc_and_returns_to_invite (écran)', (

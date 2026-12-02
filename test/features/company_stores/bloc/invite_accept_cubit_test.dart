@@ -103,7 +103,12 @@ void main() {
             unavailable: error is StoresUnavailableException,
           ),
         ],
-        verify: (_) => expect(store.current, isNull),
+        // Fonction absente : jeton gardé (relecture round 2, 2c) ; lien
+        // invalide : effacé.
+        verify: (_) => expect(
+          store.current,
+          error is StoresUnavailableException ? _token : isNull,
+        ),
       );
     }
 

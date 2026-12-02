@@ -26757,7 +26757,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inviteInvalidTitle => 'This link no longer works';
 
   @override
-  String get inviteInvalidBody => 'Ask the company for a new link.';
+  String get inviteInvalidBody =>
+      'An invite link works once and lasts 7 days. Ask the company for a new link.';
 
   @override
   String get inviteInvalidButton => 'Back to home';
@@ -26813,4 +26814,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inviteInvalidUsernameNote => 'Invited by username? Open Profile.';
+
+  @override
+  String get inviteKycWhy =>
+      'Anyone who receives parcels must have a verified identity. It takes a few minutes, with an ID document and a selfie.';
 }
