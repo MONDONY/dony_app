@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app_links/app_links.dart';
 import 'package:dony/app/announcement_deep_link.dart';
+import 'package:dony/app/bid_detail_deep_link.dart';
 import 'package:dony/app/deep_link_gate.dart';
 import 'package:dony/app/flight_alert_offers_deep_link.dart';
 import 'package:dony/app/language_change_guard.dart';
@@ -91,8 +92,8 @@ bool appPreferencesNeedAppRebuild(
 // Allowlist par égalité stricte des chemins FIXES atteignables via yadony://.
 // Empêche un lien forgé (ex. yadony://admin/…) d'atteindre un écran non prévu.
 //
-// Ce n'est plus la seule porte du schéma : les chemins paramétrés ci-dessus
-// sont résolus avant elle. Auditer la surface deep-link demande donc de
+// Ce n'est plus la seule porte du schéma : les chemins paramétrés
+// ([resolveParameterizedDeepLink], ci-dessous) sont résolus avant elle. Auditer la surface deep-link demande donc de
 // lire les deux.
 const kAllowedDeepLinkPaths = {
   '/stripe/onboarding/complete',
@@ -107,6 +108,36 @@ const kAllowedDeepLinkPaths = {
   // Informations fiscales DAC7 (TAX_INFO_REQUEST/TAX_STATEMENT).
   '/profile/tax-info',
 };
+
+// Chemins PARAMÉTRÉS : une table d'égalité ne peut pas décrire un identifiant
+// variable, donc résolus dans l'ordre AVANT la liste blanche ci-dessus —
+// premier résultat non nul gagnant. Chaque résolveur valide strictement son
+// propre segment (UUID) ; voir resolveAnnouncementDeepLink et
+// resolveMobileMoneyAwaitingDeepLink. Un nouveau chemin paramétré s'ajoute à
+// cette liste, jamais comme un bras séparé dans `_handleDeepLink`.
+//
+// `yadony://bids/…` a deux résolveurs aux formes disjointes : l'attente d'un
+// paiement mobile money (segments après l'identifiant) et la fiche du colis
+// (identifiant seul, lien des notifications d'un colis).
+final List<String? Function(Uri)> _parameterizedDeepLinkResolvers = [
+  resolveAnnouncementDeepLink,
+  resolvePackageRequestDeepLink,
+  resolveMobileMoneyAwaitingDeepLink,
+  resolveBidDetailDeepLink,
+  resolveFlightAlertOffersDeepLink,
+  resolveParcelDeepLink,
+];
+
+/// Route applicative d'un lien `yadony://` paramétré (identifiant dans le
+/// chemin), ou `null` si aucun résolveur ne le reconnaît. Le lien est alors
+/// confronté à [kAllowedDeepLinkPaths].
+String? resolveParameterizedDeepLink(Uri uri) {
+  for (final resolver in _parameterizedDeepLinkResolvers) {
+    final route = resolver(uri);
+    if (route != null) return route;
+  }
+  return null;
+}
 
 class DonyApp extends StatefulWidget {
   const DonyApp({super.key});
@@ -287,20 +318,6 @@ class _DonyAppState extends State<DonyApp> {
     );
   }
 
-  // Chemins PARAMÉTRÉS : une table d'égalité ne peut pas décrire un
-  // identifiant variable, donc résolus dans l'ordre AVANT la liste blanche
-  // ci-dessous — premier résultat non nul gagnant. Chaque résolveur valide
-  // strictement son propre segment (UUID) ; voir resolveAnnouncementDeepLink
-  // et resolveMobileMoneyAwaitingDeepLink. Un nouveau chemin paramétré
-  // s'ajoute à cette liste, jamais comme un bras séparé dans _handleDeepLink.
-  static final _parameterizedResolvers = <String? Function(Uri)>[
-    resolveAnnouncementDeepLink,
-    resolvePackageRequestDeepLink,
-    resolveMobileMoneyAwaitingDeepLink,
-    resolveFlightAlertOffersDeepLink,
-    resolveParcelDeepLink,
-  ];
-
   static const _allowedDeepLinkPaths = kAllowedDeepLinkPaths;
 
   void _dispatchPosterLink(Uri uri) {
@@ -352,16 +369,14 @@ class _DonyAppState extends State<DonyApp> {
       return;
     }
 
-    for (final resolver in _parameterizedResolvers) {
-      final route = resolver(uri);
-      if (route != null) {
-        try {
-          _deepLinkGate.dispatch(route);
-        } catch (_) {
-          // Route indisponible — no-op, comme pour les autres liens profonds.
-        }
-        return;
+    final route = resolveParameterizedDeepLink(uri);
+    if (route != null) {
+      try {
+        _deepLinkGate.dispatch(route);
+      } catch (_) {
+        // Route indisponible — no-op, comme pour les autres liens profonds.
       }
+      return;
     }
 
     final routePath = '/${uri.host}${uri.path}';
