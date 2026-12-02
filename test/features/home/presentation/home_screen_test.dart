@@ -925,9 +925,7 @@ void main() {
       'erreur': const ActivationError(),
       'initial': const ActivationInitial(),
     }.entries) {
-      testWidgets("${etat.key} : « J'envoie » est actif", (
-        tester,
-      ) async {
+      testWidgets("${etat.key} : « J'envoie » est actif", (tester) async {
         await pumpAvec(tester, etat.value);
         expect(modeAffiche(tester), SearchMode.trips);
       });
