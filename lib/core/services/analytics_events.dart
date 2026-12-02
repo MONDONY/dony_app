@@ -1650,7 +1650,9 @@ abstract final class AnalyticsEvents {
       'company_team_activity_load_failed';
 
   /// Bloc « Je travaille pour {société} » affiché dans Activités (magasinier
-  /// d'au moins un magasin), une fois par écran. Propriété `stores`.
+  /// d'au moins un magasin, ou voyageur d'équipe avec sa ligne « Mes
+  /// trajets à faire »), une fois par écran. Propriété `stores` (0 pour un
+  /// bloc de voyageur seul).
   static const storeWorkBlockShown = 'store_work_block_shown';
 
   /// Tuile « Colis à recevoir » / « Colis à livrer » du bloc touchée.

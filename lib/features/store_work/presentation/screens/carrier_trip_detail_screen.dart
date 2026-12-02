@@ -33,11 +33,9 @@ class CarrierTripDetailScreen extends StatelessWidget {
           type: DonySnackbarType.success,
         );
       case SuiviValidationQueued():
-        DonySnackbar.show(
-          context,
-          message: l.carrierTripQueuedNote,
-          type: DonySnackbarType.warning,
-        );
+        // La note durable « Pas de réseau… » apparaît sous les colis : pas
+        // de message passager du même texte.
+        break;
       case SuiviValidationAlreadyQueued():
         DonySnackbar.show(context, message: l.suiviBatchAlreadyQueued);
       case SuiviValidationFailed(:final error):
@@ -94,6 +92,24 @@ class _Body extends StatelessWidget {
             title: l.carrierTripNotFoundTitle,
             description: l.carrierTripNotFoundBody,
           ),
+        );
+      case CarrierTripDetailStatus.detailsPending:
+        final trip = cubit.trip;
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(
+            DonySpacing.lg,
+            DonySpacing.base,
+            DonySpacing.lg,
+            DonySpacing.xxl,
+          ),
+          children: [
+            if (trip != null) DonyCard(child: CarrierTripHeading(trip: trip)),
+            const SizedBox(height: DonySpacing.lg),
+            CarrierNoScanNote(
+              key: const Key('carrier-trip-details-pending'),
+              text: l.carrierTripDetailsPending,
+            ),
+          ],
         );
       case CarrierTripDetailStatus.failure:
         return SingleChildScrollView(

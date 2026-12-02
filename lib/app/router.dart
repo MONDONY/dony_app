@@ -251,6 +251,7 @@ import 'package:dony/features/store_work/bloc/carrier_trip_detail_cubit.dart';
 import 'package:dony/features/store_work/bloc/carrier_trips_cubit.dart';
 import 'package:dony/features/store_work/bloc/store_delivery_cubit.dart';
 import 'package:dony/features/store_work/bloc/store_parcels_bloc.dart';
+import 'package:dony/features/store_work/data/models/carrier_trip_model.dart';
 import 'package:dony/features/store_work/data/models/store_parcel_model.dart';
 import 'package:dony/features/store_work/presentation/screens/carrier_trip_detail_screen.dart';
 import 'package:dony/features/store_work/presentation/screens/carrier_trips_screen.dart';
@@ -822,10 +823,14 @@ final GoRouter appRouter = GoRouter(
       name: '$carrierTripsRoute/:announcementId',
       builder: (context, state) {
         final id = state.pathParameters['announcementId'] ?? '';
+        final extra = state.extra;
         return MultiBlocProvider(
           providers: [
             BlocProvider(
-              create: (_) => getIt<CarrierTripDetailCubit>(param1: id)..load(),
+              create: (_) => getIt<CarrierTripDetailCubit>(
+                param1: id,
+                param2: extra is CarrierTripModel ? extra : null,
+              )..load(),
             ),
             BlocProvider(create: (_) => getIt<SuiviValidationCubit>()),
           ],

@@ -24892,5 +24892,7 @@
   "storeDeliveredBodyGeneric": "Le colis est livré. C'est terminé.",
   "@storeDeliveredBodyGeneric": {"description": "Écran de réussite de la livraison, sans numéro connu."},
   "storeIssueQuestionGeneric": "Que se passe-t-il avec ce colis ?",
-  "@storeIssueQuestionGeneric": {"description": "Signalement au guichet, sans numéro connu."}
+  "@storeIssueQuestionGeneric": {"description": "Signalement au guichet, sans numéro connu."},
+  "carrierTripDetailsPending": "Les détails de ce trajet ne sont pas encore disponibles.",
+  "@carrierTripDetailsPending": {"description": "« Mon trajet » : le back n'ouvre pas encore les détails (fonction des magasins éteinte)."}
 }

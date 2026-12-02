@@ -9194,6 +9194,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   ),
   'storeDeliveredBodyGeneric': (l) => l.storeDeliveredBodyGeneric,
   'storeIssueQuestionGeneric': (l) => l.storeIssueQuestionGeneric,
+  'carrierTripDetailsPending': (l) => l.carrierTripDetailsPending,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui

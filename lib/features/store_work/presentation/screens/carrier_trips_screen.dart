@@ -134,7 +134,8 @@ class _TripCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return DonyCard(
       key: Key('carrier-trip-${trip.announcementId}'),
-      onTap: () => context.push(carrierTripRoute(trip.announcementId)),
+      onTap: () =>
+          context.push(carrierTripRoute(trip.announcementId), extra: trip),
       child: Row(
         children: [
           Expanded(child: CarrierTripHeading(trip: trip)),

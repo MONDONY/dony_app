@@ -42845,6 +42845,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Que se passe-t-il avec ce colis ?'**
   String get storeIssueQuestionGeneric;
+
+  /// « Mon trajet » : le back n'ouvre pas encore les détails (fonction des magasins éteinte).
+  ///
+  /// In fr, this message translates to:
+  /// **'Les détails de ce trajet ne sont pas encore disponibles.'**
+  String get carrierTripDetailsPending;
 }
 
 class _AppLocalizationsDelegate

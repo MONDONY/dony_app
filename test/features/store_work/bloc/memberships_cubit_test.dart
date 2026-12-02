@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/company_stores/data/models/team_member_model.dart';
@@ -261,6 +262,80 @@ void main() {
       build: build,
       act: (c) => c.loadLight(),
       verify: (_) => verifyNever(() => repo.carrierTrips()),
+    );
+  });
+
+  group('correctif round 1 (T10)', () {
+    const trip = CarrierTripModel(announcementId: 't1', companyId: 'c1');
+
+    blocTest<MembershipsCubit, MembershipsState>(
+      'drapeau éteint : liste lue mais détail 404 → ligne masquée',
+      setUp: () {
+        when(() => repo.myMemberships()).thenAnswer((_) async => [_traveler]);
+        when(() => repo.carrierTrips()).thenAnswer((_) async => [trip]);
+        when(
+          () => repo.carrierTrip('t1'),
+        ).thenThrow(const NotFoundException(apiCode: 'announcement-not-found'));
+      },
+      build: build,
+      act: (c) => c.load(),
+      verify: (c) {
+        expect(c.state.carrierTripCounts, isNull);
+        verifyNever(
+          () => analytics.logEvent(
+            AnalyticsEvents.storeWorkBlockShown,
+            properties: any(named: 'properties'),
+          ),
+        );
+      },
+    );
+
+    blocTest<MembershipsCubit, MembershipsState>(
+      'sonde en panne réseau : la ligne reste',
+      setUp: () {
+        when(() => repo.myMemberships()).thenAnswer((_) async => [_traveler]);
+        when(() => repo.carrierTrips()).thenAnswer((_) async => [trip]);
+        when(() => repo.carrierTrip('t1')).thenThrow(const OfflineException());
+      },
+      build: build,
+      act: (c) => c.load(),
+      verify: (c) => expect(c.state.carrierTripCounts, {'c1': 1}),
+    );
+
+    blocTest<MembershipsCubit, MembershipsState>(
+      'détail lisible : ligne affichée, bloc mesuré (voyageur seul)',
+      setUp: () {
+        when(() => repo.myMemberships()).thenAnswer((_) async => [_traveler]);
+        when(() => repo.carrierTrips()).thenAnswer((_) async => [trip]);
+        when(
+          () => repo.carrierTrip('t1'),
+        ).thenAnswer((_) async => const CarrierTripDetailModel(trip: trip));
+      },
+      build: build,
+      act: (c) => c.load(),
+      verify: (c) {
+        expect(c.state.carrierTripCounts, {'c1': 1});
+        verify(
+          () => analytics.logEvent(
+            AnalyticsEvents.storeWorkBlockShown,
+            properties: {'stores': 0},
+          ),
+        ).called(1);
+      },
+    );
+
+    blocTest<MembershipsCubit, MembershipsState>(
+      'aucun trajet : pas de sonde, ligne affichée',
+      setUp: () {
+        when(() => repo.myMemberships()).thenAnswer((_) async => [_traveler]);
+        when(() => repo.carrierTrips()).thenAnswer((_) async => []);
+      },
+      build: build,
+      act: (c) => c.load(),
+      verify: (c) {
+        expect(c.state.carrierTripCounts, {'c1': 0});
+        verifyNever(() => repo.carrierTrip(any()));
+      },
     );
   });
 }

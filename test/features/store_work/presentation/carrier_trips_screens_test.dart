@@ -168,6 +168,9 @@ void main() {
                   queue,
                   analytics,
                   state.pathParameters['id']!,
+                  trip: state.extra is CarrierTripModel
+                      ? state.extra! as CarrierTripModel
+                      : null,
                 )..load(),
               ),
               BlocProvider(
@@ -354,13 +357,14 @@ void main() {
         ),
       ).called(1);
       await tester.pump(const Duration(seconds: 11));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 500));
       // Sans réseau : le lot attend, le bouton ne revient pas.
       expect(find.text(fr.carrierTripTookButton), findsNothing);
-      // Note durable sous les colis (le message passager peut aussi être
-      // encore affiché selon le moment).
+      // Juste après l'issue : une seule fois, la note durable, sans message
+      // passager du même texte.
       expect(find.byKey(const Key('carrier-trip-queued')), findsOneWidget);
-      expect(find.text(fr.carrierTripQueuedNote), findsWidgets);
+      expect(find.text(fr.carrierTripQueuedNote), findsOneWidget);
+      await tester.pumpAndSettle();
     });
 
     for (final (locale, l) in [(AppL10n.fr, fr), (AppL10n.en, en)]) {
@@ -408,6 +412,33 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets('détails pas encore disponibles (404 avec le trajet de la '
+        'liste) : en-tête et texte neutre, jamais « n’est plus à faire »', (
+      tester,
+    ) async {
+      when(() => repo.carrierTrips()).thenAnswer(
+        (_) async => [
+          CarrierTripModel.fromJson(
+            _detailJson()['trip'] as Map<String, dynamic>,
+          ),
+        ],
+      );
+      when(
+        () => repo.carrierTrip('t1'),
+      ).thenThrow(const NotFoundException(apiCode: 'announcement-not-found'));
+      await pumpApp(tester, initial: '/list');
+      await tester.tap(find.text(fr.carrierTripRoute('Paris', 'Abidjan')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(fr.carrierTripRoute('Paris', 'Abidjan')),
+        findsOneWidget,
+      );
+      expect(find.text(fr.carrierTripDetailsPending), findsOneWidget);
+      expect(find.text(fr.carrierTripNotFoundTitle), findsNothing);
+      expect(find.byType(DonyButton), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('trajet retiré (404) : message, pas d’erreur technique', (
       tester,

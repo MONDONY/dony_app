@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/company_stores/data/models/team_member_model.dart';
 import 'package:dony/features/company_stores/data/stores_unavailable_exception.dart';
+import 'package:dony/features/store_work/data/models/carrier_trip_model.dart';
 import 'package:dony/features/store_work/data/models/store_parcel_model.dart';
 import 'package:dony/features/store_work/data/repositories/store_work_repository.dart';
 import 'package:equatable/equatable.dart';
@@ -134,8 +136,14 @@ class MembershipsCubit extends Cubit<MembershipsState> {
         ),
       );
       if (withCounts) await _loadCarrierTrips();
+      if (!withCounts) return;
       final keepers = state.storekeeperMemberships;
-      if (keepers.isEmpty || !withCounts) return;
+      // Bloc visible : une ligne de magasinier, ou seulement des lignes
+      // « Mes trajets à faire » d'un voyageur d'équipe.
+      final carrierRows =
+          state.carrierTripCounts != null &&
+          state.travelerMemberships.isNotEmpty;
+      if (keepers.isEmpty && !carrierRows) return;
       if (!_shownTracked) {
         _shownTracked = true;
         unawaited(
@@ -170,11 +178,31 @@ class MembershipsCubit extends Cubit<MembershipsState> {
       for (final t in trips) {
         counts[t.companyId] = (counts[t.companyId] ?? 0) + 1;
       }
+      // La liste répond même drapeau des magasins éteint, pas le détail :
+      // un 404 sur le premier trajet = détails pas encore ouverts, la ligne
+      // mènerait à un écran vide. Elle reste masquée.
+      if (trips.isNotEmpty && !await _detailsOpen(trips.first)) {
+        emit(state.copyWith(carrierTripCounts: () => null));
+        return;
+      }
       emit(state.copyWith(carrierTripCounts: () => counts));
     } on StoresUnavailableException {
       emit(state.copyWith(carrierTripCounts: () => null));
     } catch (_) {
       // Panne passagère : on garde la ligne déjà affichée.
+    }
+  }
+
+  /// Détail du trajet [trip] lisible ? Seul un 404 (ou la route absente)
+  /// dit non ; une panne passagère n'enlève pas la ligne.
+  Future<bool> _detailsOpen(CarrierTripModel trip) async {
+    try {
+      await _repository.carrierTrip(trip.announcementId);
+      return true;
+    } on StoresUnavailableException {
+      return false;
+    } catch (e) {
+      return unwrapDioError(e) is! NotFoundException;
     }
   }
 

@@ -344,6 +344,7 @@ import 'package:dony/features/store_work/bloc/store_delivery_cubit.dart';
 import 'package:dony/features/store_work/bloc/store_parcels_bloc.dart';
 import 'package:dony/features/store_work/bloc/store_scan_cubit.dart';
 import 'package:dony/features/store_work/data/datasources/store_work_datasource.dart';
+import 'package:dony/features/store_work/data/models/carrier_trip_model.dart';
 import 'package:dony/features/store_work/data/repositories/store_work_repository.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/stripe_account/data/stripe_account_datasource.dart';
@@ -1170,12 +1171,13 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<AnalyticsService>(),
     ),
   );
-  getIt.registerFactoryParam<CarrierTripDetailCubit, String, void>(
-    (announcementId, _) => CarrierTripDetailCubit(
+  getIt.registerFactoryParam<CarrierTripDetailCubit, String, CarrierTripModel?>(
+    (announcementId, trip) => CarrierTripDetailCubit(
       getIt<StoreWorkRepository>(),
       getIt<OfflineSyncService>(),
       getIt<AnalyticsService>(),
       announcementId,
+      trip: trip,
     ),
   );
   // Livraison au destinataire au magasin (passage 4) et problème au guichet.

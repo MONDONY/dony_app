@@ -25,6 +25,7 @@ class PendingValidation {
     this.photoPath,
     this.kind = QueueEntryKind.scan,
     this.announcementId,
+    this.undoDelay = const Duration(seconds: 5),
   });
 
   final int id;
@@ -46,6 +47,10 @@ class PendingValidation {
   final ScanMethod method;
   final DateTime deadline;
   final String? photoPath;
+
+  /// Durée d'« Annuler » de ce geste (5 s, ou 10 s au guichet et pour un
+  /// lot) : le bandeau en tire sa durée et son décompte.
+  final Duration undoDelay;
 }
 
 /// Issue d'un envoi, jouée une fois par l'écran (message, rechargement).
@@ -249,6 +254,7 @@ class SuiviValidationCubit extends Cubit<SuiviValidationState> {
             method: method,
             deadline: deadline,
             photoPath: photoPath,
+            undoDelay: undoDelay,
           ),
         ],
       ),
@@ -311,6 +317,7 @@ class SuiviValidationCubit extends Cubit<SuiviValidationState> {
             deadline: deadline,
             kind: kind,
             announcementId: announcementId,
+            undoDelay: storeUndoDelay,
           ),
         ],
       ),

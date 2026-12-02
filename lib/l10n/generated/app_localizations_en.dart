@@ -26690,4 +26690,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeIssueQuestionGeneric => 'What\'s wrong with this parcel?';
+
+  @override
+  String get carrierTripDetailsPending =>
+      'The details of this trip are not available yet.';
 }

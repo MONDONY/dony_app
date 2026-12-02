@@ -51,7 +51,7 @@ class _ValidationToastState extends State<_ValidationToast>
   @override
   void initState() {
     super.initState();
-    final total = context.read<SuiviValidationCubit>().delay;
+    final total = widget.pending.undoDelay;
     final left = widget.pending.deadline.difference(DateTime.now());
     final start = total.inMilliseconds == 0
         ? 1.0
@@ -72,7 +72,7 @@ class _ValidationToastState extends State<_ValidationToast>
     final tt = Theme.of(context).textTheme;
     final l = context.l10n;
     final pending = widget.pending;
-    final total = context.read<SuiviValidationCubit>().delay;
+    final total = widget.pending.undoDelay;
 
     return Semantics(
       liveRegion: true,

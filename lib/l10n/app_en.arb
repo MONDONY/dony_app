@@ -13203,5 +13203,7 @@
   "storeDeliveredBodyGeneric": "The parcel is delivered. All done.",
   "@storeDeliveredBodyGeneric": {"description": "Écran de réussite de la livraison, sans numéro connu."},
   "storeIssueQuestionGeneric": "What's wrong with this parcel?",
-  "@storeIssueQuestionGeneric": {"description": "Signalement au guichet, sans numéro connu."}
+  "@storeIssueQuestionGeneric": {"description": "Signalement au guichet, sans numéro connu."},
+  "carrierTripDetailsPending": "The details of this trip are not available yet.",
+  "@carrierTripDetailsPending": {"description": "« Mon trajet » : le back n'ouvre pas encore les détails (fonction des magasins éteinte)."}
 }

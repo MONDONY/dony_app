@@ -26876,4 +26876,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storeIssueQuestionGeneric => 'Que se passe-t-il avec ce colis ?';
+
+  @override
+  String get carrierTripDetailsPending =>
+      'Les détails de ce trajet ne sont pas encore disponibles.';
 }

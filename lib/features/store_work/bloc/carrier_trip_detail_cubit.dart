@@ -19,6 +19,11 @@ enum CarrierTripDetailStatus {
 
   /// Trajet retiré, terminé, plus confié à ce voyageur, ou fonction absente.
   notFound,
+
+  /// 404 sur un trajet que la liste vient de montrer : le back n'ouvre pas
+  /// encore les détails (fonction des magasins éteinte). L'en-tête du
+  /// trajet ([CarrierTripDetailCubit.trip]) reste, avec un texte neutre.
+  detailsPending,
 }
 
 class CarrierTripDetailState extends Equatable {
@@ -73,13 +78,18 @@ class CarrierTripDetailCubit extends Cubit<CarrierTripDetailState> {
     this._repository,
     this._queue,
     this._analytics,
-    this.announcementId,
-  ) : super(const CarrierTripDetailState());
+    this.announcementId, {
+    this.trip,
+  }) : super(const CarrierTripDetailState());
 
   final StoreWorkRepository _repository;
   final OfflineSyncService _queue;
   final AnalyticsService _analytics;
   final String announcementId;
+
+  /// Trajet tel que la liste l'a montré (`extra` de la route), s'il est
+  /// connu.
+  final CarrierTripModel? trip;
   bool _openTracked = false;
 
   @override
@@ -121,18 +131,12 @@ class CarrierTripDetailCubit extends Cubit<CarrierTripDetailState> {
         );
       }
     } on StoresUnavailableException {
-      emit(
-        const CarrierTripDetailState(status: CarrierTripDetailStatus.notFound),
-      );
+      emit(CarrierTripDetailState(status: _missingStatus));
     } catch (e) {
       final error = unwrapDioError(e);
       if (silent && state.detail != null) return;
       if (error is NotFoundException) {
-        emit(
-          const CarrierTripDetailState(
-            status: CarrierTripDetailStatus.notFound,
-          ),
-        );
+        emit(CarrierTripDetailState(status: _missingStatus));
         return;
       }
       unawaited(
@@ -152,6 +156,13 @@ class CarrierTripDetailCubit extends Cubit<CarrierTripDetailState> {
       );
     }
   }
+
+  /// Trajet introuvable : vu dans la liste juste avant, ce sont ses détails
+  /// qui manquent encore (jamais « n'est plus à faire ») ; sinon il n'est
+  /// plus à faire.
+  CarrierTripDetailStatus get _missingStatus => trip != null
+      ? CarrierTripDetailStatus.detailsPending
+      : CarrierTripDetailStatus.notFound;
 
   Set<QueueEntryKind> _queuedKinds() => {
     for (final kind in const [
