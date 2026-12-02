@@ -743,7 +743,7 @@
   "homeComposerAroundMe": "Around me",
   "homeComposerLocating": "Finding your location…",
   "commonDateThisMonth": "This month",
-  "homeModeSelectorSending": "I'm sending a parcel",
+  "homeModeSelectorSending": "I'm sending",
   "homeModeSelectorTraveling": "I'm traveling",
   "homeModeSelectorTravelersAvailable": "{count, plural, =1{{count} traveler available} other{{count} travelers available}}",
   "homeModeSelectorTravelersSubtitle": "Travelers available",
@@ -9603,7 +9603,7 @@
   "tourStepPlusBody": "Post a trip here if you're traveling, or a shipping request if you have a parcel.",
   "@tourStepPlusBody": {"description": "Tour bubble on the + button of the search."},
   "tourStepModeTripsBody": "You have a parcel: these are the travelers heading to your destination. Tap a trip to view it and make a request.",
-  "@tourStepModeTripsBody": {"description": "Tour bubble on the \"I'm sending a parcel\" tab of the search."},
+  "@tourStepModeTripsBody": {"description": "Tour bubble on the \"I'm sending\" tab of the search."},
   "tourStepModeParcelsBody": "You're traveling: these are the parcels to carry that match your trips. Tap a parcel to offer your trip.",
   "@tourStepModeParcelsBody": {"description": "Tour bubble on the \"I'm traveling\" tab of the search."},
   "tourStepActivitiesBody": "Your trips, your parcels, the requests you received and the price discussions, all in one place.",
@@ -13277,5 +13277,347 @@
   "inviteInvalidUsernameNote": "Invited by username? Open Profile.",
   "@inviteInvalidUsernameNote": {"description": "Écran du lien invalide : où trouver une invitation par pseudo (maquette Lien-expire)."},
   "inviteKycWhy": "Anyone who receives parcels must have a verified identity. It takes a few minutes, with an ID document and a selfie.",
-  "@inviteKycWhy": {"description": "Aperçu d'un lien, identité non vérifiée : pourquoi (encadré ambre, maquette Lien-identite)."}
+  "@inviteKycWhy": {"description": "Aperçu d'un lien, identité non vérifiée : pourquoi (encadré ambre, maquette Lien-identite)."},
+  "pendingExitWrite": "Message {name}",
+  "@pendingExitWrite": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingExitWriteFallback": "Message",
+  "@pendingExitWriteFallback": {},
+  "pendingExitMessages": "Messages",
+  "@pendingExitMessages": {},
+  "pendingExitSupport": "Support",
+  "@pendingExitSupport": {},
+  "pendingListUpdated": "Something changed in the meantime: check before answering.",
+  "@pendingListUpdated": {},
+  "errorDeclarationNotOpenTitle": "Declaration already handled",
+  "@errorDeclarationNotOpenTitle": {},
+  "errorDeclarationNotOpenMessage": "This declaration no longer expects this answer. Refresh the screen.",
+  "@errorDeclarationNotOpenMessage": {},
+  "errorDeclarationListStaleTitle": "Parcel list out of date",
+  "@errorDeclarationListStaleTitle": {},
+  "errorDeclarationListStaleMessage": "A parcel in this list has changed since you last viewed it. Nothing was confirmed: refresh the screen.",
+  "@errorDeclarationListStaleMessage": {},
+  "errorDeclarationNotFoundTitle": "Declaration not found",
+  "@errorDeclarationNotFoundTitle": {},
+  "errorDeclarationNotFoundMessage": "This declaration does not exist.",
+  "@errorDeclarationNotFoundMessage": {},
+  "errorAbsenceReportOpenTitle": "No-show report in progress",
+  "@errorAbsenceReportOpenTitle": {},
+  "errorAbsenceReportOpenMessage": "A no-show report is in progress for this parcel: it decides what happens next.",
+  "@errorAbsenceReportOpenMessage": {},
+  "errorDeliveryDisputeOpenTitle": "Delivery dispute in progress",
+  "@errorDeliveryDisputeOpenTitle": {},
+  "errorDeliveryDisputeOpenMessage": "A dispute is open on this parcel's delivery: the Yadony team decides before any new declaration.",
+  "@errorDeliveryDisputeOpenMessage": {},
+  "errorBidNotDeliverableTitle": "Parcel not on its way",
+  "@errorBidNotDeliverableTitle": {},
+  "errorBidNotDeliverableMessage": "This parcel is not being delivered.",
+  "@errorBidNotDeliverableMessage": {},
+  "errorParcelAlreadyDeliveredTitle": "Parcel already delivered",
+  "@errorParcelAlreadyDeliveredTitle": {},
+  "errorParcelAlreadyDeliveredMessage": "This parcel has already been delivered. Refresh the screen.",
+  "@errorParcelAlreadyDeliveredMessage": {},
+  "errorInvalidDeclarationActionTitle": "Unknown action",
+  "@errorInvalidDeclarationActionTitle": {},
+  "errorInvalidDeclarationActionMessage": "This action does not exist for a parcel declaration.",
+  "@errorInvalidDeclarationActionMessage": {},
+  "pendingAskHandoverTitle": "Did you hand your parcel to {name}?",
+  "@pendingAskHandoverTitle": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingAskHandoverDeadline": "Drop-off deadline: {when}.",
+  "@pendingAskHandoverDeadline": {
+    "placeholders": {"when": {"type": "String"}}
+  },
+  "pendingAskHandoverBody": "{name} hasn't recorded the handover in the app yet.",
+  "@pendingAskHandoverBody": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingAskHandoverYes": "Yes, I handed it over",
+  "@pendingAskHandoverYes": {},
+  "pendingAskHandoverNotYet": "No, not yet",
+  "@pendingAskHandoverNotYet": {},
+  "pendingConfirmHandoverBadge": "{count, plural, =1{1 reply needed} other{{count} replies needed}}",
+  "@pendingConfirmHandoverBadge": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "pendingConfirmHandoverTitle": "{count, plural, =1{Did you receive this parcel?} other{Did you receive these parcels?}}",
+  "@pendingConfirmHandoverTitle": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "pendingConfirmHandoverBody": "{count, plural, =1{This sender says they handed you their parcel for {trip}.} other{These senders say they handed you their parcels for {trip}.}} Reply to keep using Yadony.",
+  "@pendingConfirmHandoverBody": {
+    "placeholders": {"count": {"type": "int"}, "trip": {"type": "String"}}
+  },
+  "pendingParcelDeclaredOn": "{summary} · handed over on {day}",
+  "@pendingParcelDeclaredOn": {
+    "placeholders": {"summary": {"type": "String"}, "day": {"type": "String"}}
+  },
+  "pendingNotReceived": "Not received",
+  "@pendingNotReceived": {},
+  "pendingReceived": "Received",
+  "@pendingReceived": {},
+  "pendingReceivedAll": "I received them all",
+  "@pendingReceivedAll": {},
+  "pendingConfirmHandoverFootnote": "Made a mistake? You can correct your answer from the parcel page.",
+  "@pendingConfirmHandoverFootnote": {},
+  "pendingConfirmOneTitle": "Did you receive {name}'s parcel?",
+  "@pendingConfirmOneTitle": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingConfirmOneTitleElided": "Did you receive {name}'s parcel?",
+  "@pendingConfirmOneTitleElided": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingConfirmOnePhotoNote": "We'll suggest a photo of the parcel. It's optional, but protects you in case of disagreement.",
+  "@pendingConfirmOnePhotoNote": {},
+  "pendingConfirmOneResponsibility": "The parcel will be your responsibility until delivery.",
+  "@pendingConfirmOneResponsibility": {},
+  "pendingConfirmOneYes": "Yes, I received it",
+  "@pendingConfirmOneYes": {},
+  "pendingDenyTitle": "Are you sure you didn't receive this parcel?",
+  "@pendingDenyTitle": {},
+  "pendingDenyBody": "Check carefully before confirming: your answer opens a dispute.",
+  "@pendingDenyBody": {},
+  "pendingDenySenderRole": "Sender",
+  "@pendingDenySenderRole": {},
+  "pendingDenyContent": "Contents",
+  "@pendingDenyContent": {},
+  "pendingDenyWeight": "Weight",
+  "@pendingDenyWeight": {},
+  "pendingDenyTrip": "Trip",
+  "@pendingDenyTrip": {},
+  "pendingDenyDeclaredAt": "Handover declared",
+  "@pendingDenyDeclaredAt": {},
+  "pendingDenyTrackingNumber": "Parcel no.",
+  "@pendingDenyTrackingNumber": {},
+  "pendingDenyNotice": "We'll let {name} know, and the Yadony team will review the dispute with you both.",
+  "@pendingDenyNotice": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingDenyYes": "Yes, I didn't receive it",
+  "@pendingDenyYes": {},
+  "pendingCertifyTitle": "{count, plural, =1{Do you confirm you received this parcel?} other{Do you confirm you received these {count} parcels?}}",
+  "@pendingCertifyTitle": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "pendingCertifyBody": "Check each parcel. Once confirmed, they are your responsibility until delivery.",
+  "@pendingCertifyBody": {},
+  "pendingCertifyTotal": "Total",
+  "@pendingCertifyTotal": {},
+  "pendingCertifyCount": "{count, plural, =1{1 parcel} other{{count} parcels}}",
+  "@pendingCertifyCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "pendingCertifyMissing": "One is missing? Go back and answer parcel by parcel.",
+  "@pendingCertifyMissing": {},
+  "pendingCertifyYes": "Yes, I confirm",
+  "@pendingCertifyYes": {},
+  "pendingPhotoOptional": "Optional",
+  "@pendingPhotoOptional": {},
+  "pendingPhotoSkip": "Skip",
+  "@pendingPhotoSkip": {},
+  "pendingPhotoTitle": "Take a photo of {name}'s parcel",
+  "@pendingPhotoTitle": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingPhotoTitleElided": "Take a photo of {name}'s parcel",
+  "@pendingPhotoTitleElided": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingPhotoHelp": "Fit the whole parcel in the frame, with the label visible if possible.",
+  "@pendingPhotoHelp": {},
+  "pendingPhotoTake": "Take the photo",
+  "@pendingPhotoTake": {},
+  "pendingPhotoTaken": "Photo taken",
+  "@pendingPhotoTaken": {},
+  "pendingPhotoDone": "Done",
+  "@pendingPhotoDone": {},
+  "pendingPhotosBadge": "{count, plural, =1{1 parcel confirmed} other{{count} parcels confirmed}}",
+  "@pendingPhotosBadge": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "pendingPhotosTitle": "Would you like to photograph the parcels?",
+  "@pendingPhotosTitle": {},
+  "pendingPhotosBody": "Optional. A photo protects you in case of disagreement at delivery.",
+  "@pendingPhotosBody": {},
+  "pendingPhotoSlot": "Add a photo",
+  "@pendingPhotoSlot": {},
+  "pendingPhotosSkipAll": "Skip photos",
+  "@pendingPhotosSkipAll": {},
+  "pendingPhotoFailed": "Photo not sent",
+  "@pendingPhotoFailed": {},
+  "parcelDeclarationHandoverTitle": "Parcel handed over?",
+  "@parcelDeclarationHandoverTitle": {},
+  "parcelDeclarationHandoverBody": "If {name} has your parcel but didn't scan the QR code, say so here: {name} will confirm receipt.",
+  "@parcelDeclarationHandoverBody": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "parcelDeclarationHandoverButton": "I handed it over",
+  "@parcelDeclarationHandoverButton": {},
+  "parcelDeclarationHandoverConfirmTitle": "Did you hand your parcel to {name}?",
+  "@parcelDeclarationHandoverConfirmTitle": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "parcelDeclarationSent": "Noted: {name} needs to confirm receipt.",
+  "@parcelDeclarationSent": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "chatHandoverPrompt": "Handed your parcel to {name}?",
+  "@chatHandoverPrompt": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingAskDeliveryTitle": "Did you deliver {name}'s parcel?",
+  "@pendingAskDeliveryTitle": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingAskDeliveryTitleElided": "Did you deliver {name}'s parcel?",
+  "@pendingAskDeliveryTitleElided": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingAskDeliveryArrived": "Your trip arrived in {city} on {day}.",
+  "@pendingAskDeliveryArrived": {
+    "placeholders": {"city": {"type": "String"}, "day": {"type": "String"}}
+  },
+  "pendingAskDeliveryNoCode": "No pickup code has been entered for this parcel.",
+  "@pendingAskDeliveryNoCode": {},
+  "pendingDeliveryFor": "For {name}",
+  "@pendingDeliveryFor": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingDeliveryPhotoTitle": "Delivery photo",
+  "@pendingDeliveryPhotoTitle": {},
+  "pendingDeliveryPhotoHelp": "Optional, useful in case of a dispute",
+  "@pendingDeliveryPhotoHelp": {},
+  "pendingAskDeliveryYes": "Yes, I delivered it",
+  "@pendingAskDeliveryYes": {},
+  "pendingAskDeliveryNotYet": "Not yet",
+  "@pendingAskDeliveryNotYet": {},
+  "pendingSendWithoutPhoto": "Send without photo",
+  "@pendingSendWithoutPhoto": {},
+  "errorDeliveryPhotoFailedTitle": "The photo couldn't be sent",
+  "@errorDeliveryPhotoFailedTitle": {},
+  "errorDeliveryPhotoFailedMessage": "Try again, or declare the delivery without a photo.",
+  "@errorDeliveryPhotoFailedMessage": {},
+  "pendingConfirmDeliveryTitle": "{name} says they delivered your parcel",
+  "@pendingConfirmDeliveryTitle": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingConfirmDeliveryAsk": "Check with {recipient} before answering.",
+  "@pendingConfirmDeliveryAsk": {
+    "placeholders": {"recipient": {"type": "String"}}
+  },
+  "pendingConfirmDeliveryAskFallback": "Check with the recipient before answering.",
+  "@pendingConfirmDeliveryAskFallback": {},
+  "pendingConfirmDeliveryWhen": "Delivered on {moment}",
+  "@pendingConfirmDeliveryWhen": {
+    "placeholders": {"moment": {"type": "String"}}
+  },
+  "pendingConfirmDeliveryPhotoBy": "{place} · photo by {name}",
+  "@pendingConfirmDeliveryPhotoBy": {
+    "placeholders": {"place": {"type": "String"}, "name": {"type": "String"}}
+  },
+  "pendingConfirmDeliveryAuto": "{hours, plural, =0{Without an answer, the delivery reported by {name} will be confirmed automatically in less than an hour.} other{Without an answer, the delivery reported by {name} will be confirmed automatically in {hours} h.}}",
+  "@pendingConfirmDeliveryAuto": {
+    "placeholders": {"hours": {"type": "int"}, "name": {"type": "String"}}
+  },
+  "parcelDeclarationReceivedTitle": "Parcel arrived?",
+  "@parcelDeclarationReceivedTitle": {},
+  "parcelDeclarationReceivedBody": "If the recipient got the parcel, confirm it: {name} will be paid.",
+  "@parcelDeclarationReceivedBody": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "parcelDeclarationReceivedBodyCash": "If the recipient got the parcel, let us know: the delivery will be confirmed.",
+  "@parcelDeclarationReceivedBodyCash": {},
+  "parcelDeclarationReceivedConfirmTitle": "Confirm receipt?",
+  "@parcelDeclarationReceivedConfirmTitle": {},
+  "parcelDeclarationReceivedConfirmBody": "{name} will be paid. This can't be undone.",
+  "@parcelDeclarationReceivedConfirmBody": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "parcelDeclarationReceivedConfirmBodyCash": "The delivery will be confirmed. This can't be undone.",
+  "@parcelDeclarationReceivedConfirmBodyCash": {},
+  "parcelDeclarationReceivedConfirm": "Confirm",
+  "@parcelDeclarationReceivedConfirm": {},
+  "parcelDeclarationDeliveredTitle": "Parcel delivered?",
+  "@parcelDeclarationDeliveredTitle": {},
+  "parcelDeclarationDeliveredBody": "If the recipient didn't give you their pickup code, declare the delivery here.",
+  "@parcelDeclarationDeliveredBody": {},
+  "parcelDeclarationDeliveredButton": "I delivered it",
+  "@parcelDeclarationDeliveredButton": {},
+  "parcelDeclarationReceivedDone": "Delivery confirmed.",
+  "@parcelDeclarationReceivedDone": {},
+  "pendingDeniedNoticeBadge": "Dispute opened",
+  "@pendingDeniedNoticeBadge": {},
+  "pendingDeniedNoticeTitle": "{name} says they didn't receive your parcel",
+  "@pendingDeniedNoticeTitle": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingDeniedNoticeBody": "You said you handed it over on {moment}. A dispute is open: the Yadony team will contact you both.",
+  "@pendingDeniedNoticeBody": {
+    "placeholders": {"moment": {"type": "String"}}
+  },
+  "pendingDeniedNoticeBodyNoMoment": "A dispute is open: the Yadony team will contact you both.",
+  "@pendingDeniedNoticeBodyNoMoment": {},
+  "pendingDeniedNoticeProofTitle": "Get your proof ready",
+  "@pendingDeniedNoticeProofTitle": {},
+  "pendingDeniedNoticeProofBody": "Handover photo, messages exchanged, meeting place and time.",
+  "@pendingDeniedNoticeProofBody": {},
+  "pendingDeniedNoticeSafeTitle": "Your parcel stays protected",
+  "@pendingDeniedNoticeSafeTitle": {},
+  "pendingDeniedNoticeSafeBody": "Nothing is cancelled or paid out until the team decides.",
+  "@pendingDeniedNoticeSafeBody": {},
+  "pendingDeniedNoticeOk": "Got it",
+  "@pendingDeniedNoticeOk": {},
+  "pendingDeniedNoticeMistake": "I haven't handed it over yet",
+  "@pendingDeniedNoticeMistake": {},
+  "pendingDeliveryDeniedTitle": "{name} says the parcel wasn't received",
+  "@pendingDeliveryDeniedTitle": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingDeliveryDeniedBody": "You declared you delivered it to {recipient} on {moment}.",
+  "@pendingDeliveryDeniedBody": {
+    "placeholders": {"recipient": {"type": "String"}, "moment": {"type": "String"}}
+  },
+  "pendingDeliveryDeniedBodyNoRecipient": "You declared you delivered it on {moment}.",
+  "@pendingDeliveryDeniedBodyNoRecipient": {
+    "placeholders": {"moment": {"type": "String"}}
+  },
+  "pendingDeliveryDeniedBlocked": "The delivery stays unconfirmed until this disagreement is settled.",
+  "@pendingDeliveryDeniedBlocked": {},
+  "pendingDeliveryDeniedContestTitle": "Did you deliver it?",
+  "@pendingDeliveryDeniedContestTitle": {},
+  "pendingDeliveryDeniedContestBody": "Contest with your proof: photo, messages, handover place.",
+  "@pendingDeliveryDeniedContestBody": {},
+  "pendingDeliveryDeniedWithdrawTitle": "Still have the parcel?",
+  "@pendingDeliveryDeniedWithdrawTitle": {},
+  "pendingDeliveryDeniedWithdrawBody": "It goes back to “to deliver”. Arrange a new meeting.",
+  "@pendingDeliveryDeniedWithdrawBody": {},
+  "pendingDeliveryDeniedContest": "Contest",
+  "@pendingDeliveryDeniedContest": {},
+  "pendingDeliveryDeniedWithdraw": "I didn't deliver it",
+  "@pendingDeliveryDeniedWithdraw": {},
+  "parcelDeclarationWaitingTraveler": "Handover declared: {name} needs to confirm.",
+  "@parcelDeclarationWaitingTraveler": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "parcelDeclarationWaitingSender": "Delivery declared: {name} needs to confirm. Automatic confirmation on {moment}.",
+  "@parcelDeclarationWaitingSender": {
+    "placeholders": {"name": {"type": "String"}, "moment": {"type": "String"}}
+  },
+  "parcelDeclarationWaitingSenderNoAuto": "Delivery declared: {name} needs to confirm.",
+  "@parcelDeclarationWaitingSenderNoAuto": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "parcelDeclarationCorrectTitle": "You answered “Not received”",
+  "@parcelDeclarationCorrectTitle": {},
+  "parcelDeclarationCorrectBody": "A dispute is open. If you do have the parcel after all, correct your answer.",
+  "@parcelDeclarationCorrectBody": {},
+  "parcelDeclarationCorrectButton": "I received it",
+  "@parcelDeclarationCorrectButton": {},
+  "parcelDeclarationCorrected": "Answer corrected: the handover is confirmed.",
+  "@parcelDeclarationCorrected": {},
+  "parcelDeclarationWithdrawn": "Declaration withdrawn.",
+  "@parcelDeclarationWithdrawn": {}
 }

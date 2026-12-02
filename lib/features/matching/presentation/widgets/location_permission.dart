@@ -55,6 +55,25 @@ Future<LocationAccess> requestLocationAccess(LocationService service) async {
   if (permission == LocationPermission.denied) {
     permission = await service.requestPermission();
   }
+  return _accessFor(permission);
+}
+
+/// Même lecture que [requestLocationAccess], sans JAMAIS afficher la demande
+/// du système : pour ce qui s'affiche sans geste de l'utilisateur (la carte
+/// de la recherche, montée dès le démarrage). La demande appartient au geste
+/// qui a besoin de la position (« Près de moi », « Autour de moi », choix
+/// d'une adresse, scan d'un colis) : posée à l'ouverture, elle surgissait à
+/// chaque démarrage à froid par-dessus la fenêtre des confirmations
+/// (recette « remise et livraison confirmées », Redmi). Une autorisation
+/// jamais demandée se lit [LocationAccess.denied].
+Future<LocationAccess> checkLocationAccess(LocationService service) async {
+  if (!await service.isLocationServiceEnabled()) {
+    return LocationAccess.serviceDisabled;
+  }
+  return _accessFor(await service.checkPermission());
+}
+
+LocationAccess _accessFor(LocationPermission permission) {
   switch (permission) {
     case LocationPermission.always:
     case LocationPermission.whileInUse:

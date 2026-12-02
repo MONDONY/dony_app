@@ -156,7 +156,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.text('2 sur 8'), findsOneWidget);
-    expect(find.text('J\'envoie un colis'), findsOneWidget);
+    expect(find.text('J\'envoie'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('tour-next')));
     await tester.pump();

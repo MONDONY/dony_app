@@ -1928,4 +1928,38 @@ abstract final class AnalyticsEvents {
 
   /// Bouton de partage d'une carte de trajet touché.
   static const tripCardShareTapped = 'trip_card_share_tapped';
+
+  // Confirmations de remise et de livraison (yadony-back #809)
+
+  /// Fenêtre bloquante affichée sur un nouvel écran. Propriétés `kind`
+  /// (`ask_sender_handover`…) et `count` (colis concernés).
+  static const pendingConfirmationShown = 'pending_confirmation_shown';
+
+  /// Réponse acceptée par le serveur. Propriétés `kind`, `answer`
+  /// (`handed_over`, `not_yet`…) et `count`.
+  static const pendingConfirmationAnswered = 'pending_confirmation_answered';
+
+  /// Réponse refusée ou impossible. Propriétés `kind`, `answer`,
+  /// `error_code`.
+  static const pendingConfirmationFailed = 'pending_confirmation_failed';
+
+  /// Sortie de la fenêtre touchée. Propriétés `kind`, `exit`
+  /// (`conversation`/`messages`/`support`).
+  static const pendingConfirmationExitTapped =
+      'pending_confirmation_exit_tapped';
+
+  /// Photo d'une remise ou d'une livraison envoyée. Propriétés `stage`
+  /// (`handover`/`delivery`), `surface`.
+  static const declarationPhotoAdded = 'declaration_photo_added';
+
+  /// Photo non envoyée. Propriétés `stage`, `error_code`.
+  static const declarationPhotoFailed = 'declaration_photo_failed';
+
+  /// Déclaration faite depuis la fiche du colis ou la conversation.
+  /// Propriétés `action`, `surface` (`parcel`/`chat`), `with_photo`.
+  static const parcelDeclarationSubmitted = 'parcel_declaration_submitted';
+
+  /// Déclaration refusée ou impossible. Propriétés `action`, `surface`,
+  /// `error_code`.
+  static const parcelDeclarationFailed = 'parcel_declaration_failed';
 }

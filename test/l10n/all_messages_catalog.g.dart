@@ -9232,6 +9232,193 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'inviteUnavailableBody': (l) => l.inviteUnavailableBody,
   'inviteInvalidUsernameNote': (l) => l.inviteInvalidUsernameNote,
   'inviteKycWhy': (l) => l.inviteKycWhy,
+  'pendingExitWrite': (l) => l.pendingExitWrite(placeholderMarker('name')),
+  'pendingExitWriteFallback': (l) => l.pendingExitWriteFallback,
+  'pendingExitMessages': (l) => l.pendingExitMessages,
+  'pendingExitSupport': (l) => l.pendingExitSupport,
+  'pendingListUpdated': (l) => l.pendingListUpdated,
+  'errorDeclarationNotOpenTitle': (l) => l.errorDeclarationNotOpenTitle,
+  'errorDeclarationNotOpenMessage': (l) => l.errorDeclarationNotOpenMessage,
+  'errorDeclarationListStaleTitle': (l) => l.errorDeclarationListStaleTitle,
+  'errorDeclarationListStaleMessage': (l) => l.errorDeclarationListStaleMessage,
+  'errorDeclarationNotFoundTitle': (l) => l.errorDeclarationNotFoundTitle,
+  'errorDeclarationNotFoundMessage': (l) => l.errorDeclarationNotFoundMessage,
+  'errorAbsenceReportOpenTitle': (l) => l.errorAbsenceReportOpenTitle,
+  'errorAbsenceReportOpenMessage': (l) => l.errorAbsenceReportOpenMessage,
+  'errorDeliveryDisputeOpenTitle': (l) => l.errorDeliveryDisputeOpenTitle,
+  'errorDeliveryDisputeOpenMessage': (l) => l.errorDeliveryDisputeOpenMessage,
+  'errorBidNotDeliverableTitle': (l) => l.errorBidNotDeliverableTitle,
+  'errorBidNotDeliverableMessage': (l) => l.errorBidNotDeliverableMessage,
+  'errorParcelAlreadyDeliveredTitle': (l) => l.errorParcelAlreadyDeliveredTitle,
+  'errorParcelAlreadyDeliveredMessage': (l) =>
+      l.errorParcelAlreadyDeliveredMessage,
+  'errorInvalidDeclarationActionTitle': (l) =>
+      l.errorInvalidDeclarationActionTitle,
+  'errorInvalidDeclarationActionMessage': (l) =>
+      l.errorInvalidDeclarationActionMessage,
+  'pendingAskHandoverTitle': (l) =>
+      l.pendingAskHandoverTitle(placeholderMarker('name')),
+  'pendingAskHandoverDeadline': (l) =>
+      l.pendingAskHandoverDeadline(placeholderMarker('when')),
+  'pendingAskHandoverBody': (l) =>
+      l.pendingAskHandoverBody(placeholderMarker('name')),
+  'pendingAskHandoverYes': (l) => l.pendingAskHandoverYes,
+  'pendingAskHandoverNotYet': (l) => l.pendingAskHandoverNotYet,
+  'pendingConfirmHandoverBadge': (l) =>
+      l.pendingConfirmHandoverBadge(intPlaceholderValue),
+  'pendingConfirmHandoverTitle': (l) =>
+      l.pendingConfirmHandoverTitle(intPlaceholderValue),
+  'pendingConfirmHandoverBody': (l) => l.pendingConfirmHandoverBody(
+    intPlaceholderValue,
+    placeholderMarker('trip'),
+  ),
+  'pendingParcelDeclaredOn': (l) => l.pendingParcelDeclaredOn(
+    placeholderMarker('summary'),
+    placeholderMarker('day'),
+  ),
+  'pendingNotReceived': (l) => l.pendingNotReceived,
+  'pendingReceived': (l) => l.pendingReceived,
+  'pendingReceivedAll': (l) => l.pendingReceivedAll,
+  'pendingConfirmHandoverFootnote': (l) => l.pendingConfirmHandoverFootnote,
+  'pendingConfirmOneTitle': (l) =>
+      l.pendingConfirmOneTitle(placeholderMarker('name')),
+  'pendingConfirmOneTitleElided': (l) =>
+      l.pendingConfirmOneTitleElided(placeholderMarker('name')),
+  'pendingConfirmOnePhotoNote': (l) => l.pendingConfirmOnePhotoNote,
+  'pendingConfirmOneResponsibility': (l) => l.pendingConfirmOneResponsibility,
+  'pendingConfirmOneYes': (l) => l.pendingConfirmOneYes,
+  'pendingDenyTitle': (l) => l.pendingDenyTitle,
+  'pendingDenyBody': (l) => l.pendingDenyBody,
+  'pendingDenySenderRole': (l) => l.pendingDenySenderRole,
+  'pendingDenyContent': (l) => l.pendingDenyContent,
+  'pendingDenyWeight': (l) => l.pendingDenyWeight,
+  'pendingDenyTrip': (l) => l.pendingDenyTrip,
+  'pendingDenyDeclaredAt': (l) => l.pendingDenyDeclaredAt,
+  'pendingDenyTrackingNumber': (l) => l.pendingDenyTrackingNumber,
+  'pendingDenyNotice': (l) => l.pendingDenyNotice(placeholderMarker('name')),
+  'pendingDenyYes': (l) => l.pendingDenyYes,
+  'pendingCertifyTitle': (l) => l.pendingCertifyTitle(intPlaceholderValue),
+  'pendingCertifyBody': (l) => l.pendingCertifyBody,
+  'pendingCertifyTotal': (l) => l.pendingCertifyTotal,
+  'pendingCertifyCount': (l) => l.pendingCertifyCount(intPlaceholderValue),
+  'pendingCertifyMissing': (l) => l.pendingCertifyMissing,
+  'pendingCertifyYes': (l) => l.pendingCertifyYes,
+  'pendingPhotoOptional': (l) => l.pendingPhotoOptional,
+  'pendingPhotoSkip': (l) => l.pendingPhotoSkip,
+  'pendingPhotoTitle': (l) => l.pendingPhotoTitle(placeholderMarker('name')),
+  'pendingPhotoTitleElided': (l) =>
+      l.pendingPhotoTitleElided(placeholderMarker('name')),
+  'pendingPhotoHelp': (l) => l.pendingPhotoHelp,
+  'pendingPhotoTake': (l) => l.pendingPhotoTake,
+  'pendingPhotoTaken': (l) => l.pendingPhotoTaken,
+  'pendingPhotoDone': (l) => l.pendingPhotoDone,
+  'pendingPhotosBadge': (l) => l.pendingPhotosBadge(intPlaceholderValue),
+  'pendingPhotosTitle': (l) => l.pendingPhotosTitle,
+  'pendingPhotosBody': (l) => l.pendingPhotosBody,
+  'pendingPhotoSlot': (l) => l.pendingPhotoSlot,
+  'pendingPhotosSkipAll': (l) => l.pendingPhotosSkipAll,
+  'pendingPhotoFailed': (l) => l.pendingPhotoFailed,
+  'parcelDeclarationHandoverTitle': (l) => l.parcelDeclarationHandoverTitle,
+  'parcelDeclarationHandoverBody': (l) =>
+      l.parcelDeclarationHandoverBody(placeholderMarker('name')),
+  'parcelDeclarationHandoverButton': (l) => l.parcelDeclarationHandoverButton,
+  'parcelDeclarationHandoverConfirmTitle': (l) =>
+      l.parcelDeclarationHandoverConfirmTitle(placeholderMarker('name')),
+  'parcelDeclarationSent': (l) =>
+      l.parcelDeclarationSent(placeholderMarker('name')),
+  'chatHandoverPrompt': (l) => l.chatHandoverPrompt(placeholderMarker('name')),
+  'pendingAskDeliveryTitle': (l) =>
+      l.pendingAskDeliveryTitle(placeholderMarker('name')),
+  'pendingAskDeliveryTitleElided': (l) =>
+      l.pendingAskDeliveryTitleElided(placeholderMarker('name')),
+  'pendingAskDeliveryArrived': (l) => l.pendingAskDeliveryArrived(
+    placeholderMarker('city'),
+    placeholderMarker('day'),
+  ),
+  'pendingAskDeliveryNoCode': (l) => l.pendingAskDeliveryNoCode,
+  'pendingDeliveryFor': (l) => l.pendingDeliveryFor(placeholderMarker('name')),
+  'pendingDeliveryPhotoTitle': (l) => l.pendingDeliveryPhotoTitle,
+  'pendingDeliveryPhotoHelp': (l) => l.pendingDeliveryPhotoHelp,
+  'pendingAskDeliveryYes': (l) => l.pendingAskDeliveryYes,
+  'pendingAskDeliveryNotYet': (l) => l.pendingAskDeliveryNotYet,
+  'pendingSendWithoutPhoto': (l) => l.pendingSendWithoutPhoto,
+  'errorDeliveryPhotoFailedTitle': (l) => l.errorDeliveryPhotoFailedTitle,
+  'errorDeliveryPhotoFailedMessage': (l) => l.errorDeliveryPhotoFailedMessage,
+  'pendingConfirmDeliveryTitle': (l) =>
+      l.pendingConfirmDeliveryTitle(placeholderMarker('name')),
+  'pendingConfirmDeliveryAsk': (l) =>
+      l.pendingConfirmDeliveryAsk(placeholderMarker('recipient')),
+  'pendingConfirmDeliveryAskFallback': (l) =>
+      l.pendingConfirmDeliveryAskFallback,
+  'pendingConfirmDeliveryWhen': (l) =>
+      l.pendingConfirmDeliveryWhen(placeholderMarker('moment')),
+  'pendingConfirmDeliveryPhotoBy': (l) => l.pendingConfirmDeliveryPhotoBy(
+    placeholderMarker('place'),
+    placeholderMarker('name'),
+  ),
+  'pendingConfirmDeliveryAuto': (l) => l.pendingConfirmDeliveryAuto(
+    intPlaceholderValue,
+    placeholderMarker('name'),
+  ),
+  'parcelDeclarationReceivedTitle': (l) => l.parcelDeclarationReceivedTitle,
+  'parcelDeclarationReceivedBody': (l) =>
+      l.parcelDeclarationReceivedBody(placeholderMarker('name')),
+  'parcelDeclarationReceivedBodyCash': (l) =>
+      l.parcelDeclarationReceivedBodyCash,
+  'parcelDeclarationReceivedConfirmTitle': (l) =>
+      l.parcelDeclarationReceivedConfirmTitle,
+  'parcelDeclarationReceivedConfirmBody': (l) =>
+      l.parcelDeclarationReceivedConfirmBody(placeholderMarker('name')),
+  'parcelDeclarationReceivedConfirmBodyCash': (l) =>
+      l.parcelDeclarationReceivedConfirmBodyCash,
+  'parcelDeclarationReceivedConfirm': (l) => l.parcelDeclarationReceivedConfirm,
+  'parcelDeclarationDeliveredTitle': (l) => l.parcelDeclarationDeliveredTitle,
+  'parcelDeclarationDeliveredBody': (l) => l.parcelDeclarationDeliveredBody,
+  'parcelDeclarationDeliveredButton': (l) => l.parcelDeclarationDeliveredButton,
+  'parcelDeclarationReceivedDone': (l) => l.parcelDeclarationReceivedDone,
+  'pendingDeniedNoticeBadge': (l) => l.pendingDeniedNoticeBadge,
+  'pendingDeniedNoticeTitle': (l) =>
+      l.pendingDeniedNoticeTitle(placeholderMarker('name')),
+  'pendingDeniedNoticeBody': (l) =>
+      l.pendingDeniedNoticeBody(placeholderMarker('moment')),
+  'pendingDeniedNoticeBodyNoMoment': (l) => l.pendingDeniedNoticeBodyNoMoment,
+  'pendingDeniedNoticeProofTitle': (l) => l.pendingDeniedNoticeProofTitle,
+  'pendingDeniedNoticeProofBody': (l) => l.pendingDeniedNoticeProofBody,
+  'pendingDeniedNoticeSafeTitle': (l) => l.pendingDeniedNoticeSafeTitle,
+  'pendingDeniedNoticeSafeBody': (l) => l.pendingDeniedNoticeSafeBody,
+  'pendingDeniedNoticeOk': (l) => l.pendingDeniedNoticeOk,
+  'pendingDeniedNoticeMistake': (l) => l.pendingDeniedNoticeMistake,
+  'pendingDeliveryDeniedTitle': (l) =>
+      l.pendingDeliveryDeniedTitle(placeholderMarker('name')),
+  'pendingDeliveryDeniedBody': (l) => l.pendingDeliveryDeniedBody(
+    placeholderMarker('recipient'),
+    placeholderMarker('moment'),
+  ),
+  'pendingDeliveryDeniedBodyNoRecipient': (l) =>
+      l.pendingDeliveryDeniedBodyNoRecipient(placeholderMarker('moment')),
+  'pendingDeliveryDeniedBlocked': (l) => l.pendingDeliveryDeniedBlocked,
+  'pendingDeliveryDeniedContestTitle': (l) =>
+      l.pendingDeliveryDeniedContestTitle,
+  'pendingDeliveryDeniedContestBody': (l) => l.pendingDeliveryDeniedContestBody,
+  'pendingDeliveryDeniedWithdrawTitle': (l) =>
+      l.pendingDeliveryDeniedWithdrawTitle,
+  'pendingDeliveryDeniedWithdrawBody': (l) =>
+      l.pendingDeliveryDeniedWithdrawBody,
+  'pendingDeliveryDeniedContest': (l) => l.pendingDeliveryDeniedContest,
+  'pendingDeliveryDeniedWithdraw': (l) => l.pendingDeliveryDeniedWithdraw,
+  'parcelDeclarationWaitingTraveler': (l) =>
+      l.parcelDeclarationWaitingTraveler(placeholderMarker('name')),
+  'parcelDeclarationWaitingSender': (l) => l.parcelDeclarationWaitingSender(
+    placeholderMarker('name'),
+    placeholderMarker('moment'),
+  ),
+  'parcelDeclarationWaitingSenderNoAuto': (l) =>
+      l.parcelDeclarationWaitingSenderNoAuto(placeholderMarker('name')),
+  'parcelDeclarationCorrectTitle': (l) => l.parcelDeclarationCorrectTitle,
+  'parcelDeclarationCorrectBody': (l) => l.parcelDeclarationCorrectBody,
+  'parcelDeclarationCorrectButton': (l) => l.parcelDeclarationCorrectButton,
+  'parcelDeclarationCorrected': (l) => l.parcelDeclarationCorrected,
+  'parcelDeclarationWithdrawn': (l) => l.parcelDeclarationWithdrawn,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui
@@ -10006,4 +10193,38 @@ const textParameters = <String, List<String>>{
   'storeDeliverWrongBodyNamed': ['name'],
   'inviteTitle': ['company'],
   'inviteRoleStorekeeperAt': ['store'],
+  'pendingExitWrite': ['name'],
+  'pendingAskHandoverTitle': ['name'],
+  'pendingAskHandoverDeadline': ['when'],
+  'pendingAskHandoverBody': ['name'],
+  'pendingConfirmHandoverBody': ['trip'],
+  'pendingParcelDeclaredOn': ['summary', 'day'],
+  'pendingConfirmOneTitle': ['name'],
+  'pendingConfirmOneTitleElided': ['name'],
+  'pendingDenyNotice': ['name'],
+  'pendingPhotoTitle': ['name'],
+  'pendingPhotoTitleElided': ['name'],
+  'parcelDeclarationHandoverBody': ['name'],
+  'parcelDeclarationHandoverConfirmTitle': ['name'],
+  'parcelDeclarationSent': ['name'],
+  'chatHandoverPrompt': ['name'],
+  'pendingAskDeliveryTitle': ['name'],
+  'pendingAskDeliveryTitleElided': ['name'],
+  'pendingAskDeliveryArrived': ['city', 'day'],
+  'pendingDeliveryFor': ['name'],
+  'pendingConfirmDeliveryTitle': ['name'],
+  'pendingConfirmDeliveryAsk': ['recipient'],
+  'pendingConfirmDeliveryWhen': ['moment'],
+  'pendingConfirmDeliveryPhotoBy': ['place', 'name'],
+  'pendingConfirmDeliveryAuto': ['name'],
+  'parcelDeclarationReceivedBody': ['name'],
+  'parcelDeclarationReceivedConfirmBody': ['name'],
+  'pendingDeniedNoticeTitle': ['name'],
+  'pendingDeniedNoticeBody': ['moment'],
+  'pendingDeliveryDeniedTitle': ['name'],
+  'pendingDeliveryDeniedBody': ['recipient', 'moment'],
+  'pendingDeliveryDeniedBodyNoRecipient': ['moment'],
+  'parcelDeclarationWaitingTraveler': ['name'],
+  'parcelDeclarationWaitingSender': ['name', 'moment'],
+  'parcelDeclarationWaitingSenderNoAuto': ['name'],
 };

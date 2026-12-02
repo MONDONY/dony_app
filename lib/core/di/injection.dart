@@ -139,6 +139,9 @@ import 'package:dony/features/flights/data/repositories/flights_repository.dart'
 import 'package:dony/features/gp_pro/bloc/gp_pro_cubit.dart';
 import 'package:dony/features/gp_pro/data/datasources/gp_pro_remote_datasource.dart';
 import 'package:dony/features/gp_pro/data/repositories/gp_pro_repository.dart';
+import 'package:dony/features/handover_confirmation/bloc/parcel_declaration_cubit.dart';
+import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_bloc.dart';
+import 'package:dony/features/handover_confirmation/data/repositories/handover_declaration_repository.dart';
 import 'package:dony/features/home/data/home_matching_default_store.dart';
 import 'package:dony/features/incident_report/bloc/incident_photos_cubit.dart';
 import 'package:dony/features/incident_report/bloc/incident_report_cubit.dart';
@@ -1760,6 +1763,32 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   // Tracking
   getIt.registerLazySingleton<TrackingRepository>(
     () => TrackingRepository(getIt<ApiClient>()),
+  );
+  // Déclarations de remise et de livraison (yadony-back #809).
+  getIt.registerLazySingleton<HandoverDeclarationRepository>(
+    () => HandoverDeclarationRepository(
+      getIt<ApiClient>(),
+      getIt<TrackingRepository>(),
+    ),
+  );
+  // Fenêtre des confirmations : une seule instance, lue par l'app (garde,
+  // fiche du colis, conversation).
+  getIt.registerLazySingleton<PendingConfirmationBloc>(
+    () => PendingConfirmationBloc(
+      getIt<HandoverDeclarationRepository>(),
+      getIt<DonyMediaService>(),
+      getIt<AnalyticsService>(),
+      foregroundPushes: getIt<NotificationService>().foregroundPushStream,
+    ),
+  );
+  // Déclarations depuis la fiche du colis et la conversation.
+  getIt.registerFactory<ParcelDeclarationCubit>(
+    () => ParcelDeclarationCubit(
+      getIt<HandoverDeclarationRepository>(),
+      getIt<DonyMediaService>(),
+      getIt<PendingConfirmationBloc>(),
+      getIt<AnalyticsService>(),
+    ),
   );
   getIt.registerLazySingleton<TripTrackingRepository>(
     () => TripTrackingRepository(getIt<ApiClient>()),

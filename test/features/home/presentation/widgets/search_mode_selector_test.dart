@@ -1,9 +1,13 @@
+import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/home/domain/search_mode.dart';
 import 'package:dony/features/home/presentation/widgets/search_mode_selector.dart';
+import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../helpers/app_fonts.dart';
 import '../../../../helpers/l10n_test_helpers.dart';
 
 const _trajetsKey = Key('search_mode_segment_trips');
@@ -25,7 +29,7 @@ void main() {
         wrap(SearchModeSelector(mode: SearchMode.trips, onChanged: (_) {})),
       );
 
-      expect(find.text('J\'envoie un colis'), findsOneWidget);
+      expect(find.text('J\'envoie'), findsOneWidget);
       expect(find.text('Je voyage'), findsOneWidget);
       // Le sous-titre prenait une ligne à la liste : il ne reste que dans le
       // libellé sémantique (voir plus bas).
@@ -131,7 +135,7 @@ void main() {
     expect(
       tester.getSemantics(find.byKey(_trajetsKey)),
       matchesSemantics(
-        label: 'J\'envoie un colis, 1 voyageur disponible',
+        label: 'J\'envoie, 1 voyageur disponible',
         isButton: true,
         hasSelectedState: true,
       ),
@@ -156,7 +160,7 @@ void main() {
       expect(
         tester.getSemantics(find.byKey(_trajetsKey)),
         matchesSemantics(
-          label: 'J\'envoie un colis, Voyageurs disponibles',
+          label: 'J\'envoie, Voyageurs disponibles',
           isButton: true,
           hasSelectedState: true,
           isSelected: true,
@@ -220,7 +224,7 @@ void main() {
       expect(
         tester.getSemantics(find.byKey(_trajetsKey)),
         matchesSemantics(
-          label: 'J\'envoie un colis, 5 voyageurs disponibles',
+          label: 'J\'envoie, 5 voyageurs disponibles',
           isButton: true,
           hasSelectedState: true,
         ),
@@ -259,7 +263,7 @@ void main() {
       ),
     );
 
-    expect(find.text("I'm sending a parcel"), findsOneWidget);
+    expect(find.text("I'm sending"), findsOneWidget);
     expect(find.text("I'm traveling"), findsOneWidget);
     expect(tester.widget<Text>(find.byKey(_compteurKey)).data, '2');
     expect(find.text('Parcels to carry'), findsNothing);
@@ -329,7 +333,7 @@ void main() {
     expect(
       tester.getSemantics(find.byKey(_trajetsKey)),
       matchesSemantics(
-        label: 'J\'envoie un colis, Voyageurs disponibles',
+        label: 'J\'envoie, Voyageurs disponibles',
         isButton: true,
         hasSelectedState: true,
         isSelected: true,
@@ -373,4 +377,66 @@ void main() {
       expect(find.byType(DonyIcon), findsNWidgets(2));
     });
   }
+
+  // Recette « remise et livraison confirmées » (accueil, 360 dp) : « I'm
+  // sending a parcel » (136,6 dp pour 118) et « J'envoie un colis » avec la
+  // pastille du compteur s'affichaient coupés. Vraies polices de l'app ; le
+  // sélecteur le plus étroit est celui de l'en-tête de la feuille de
+  // résultats (marges de 20 dp), soit 320 dp de large à 360 dp.
+  group('libellés entiers à 360 dp, pastille comprise', () {
+    setUpAll(loadAppFonts);
+
+    for (final locale in [AppL10n.fr, AppL10n.en]) {
+      for (final mode in SearchMode.values) {
+        for (final count in [null, 8, 128]) {
+          testWidgets('${locale.languageCode}, mode ${mode.name}, '
+              'compteur $count', (tester) async {
+            tester.view.physicalSize = const Size(360, 800);
+            tester.view.devicePixelRatio = 1;
+            addTearDown(tester.view.reset);
+
+            await tester.pumpWidget(
+              MaterialApp(
+                theme: AppTheme.light(),
+                locale: locale,
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                home: Scaffold(
+                  body: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: DonySpacing.lg,
+                    ),
+                    child: SearchModeSelector(
+                      mode: mode,
+                      onChanged: (_) {},
+                      otherModeCount: count,
+                    ),
+                  ),
+                ),
+              ),
+            );
+            await tester.pumpAndSettle();
+
+            expect(tester.takeException(), isNull);
+            final l = tester.element(find.byType(SearchModeSelector)).l10n;
+            expect(l.localeName, locale.languageCode);
+            for (final title in [
+              SearchModeSelector.tripsTitle(l),
+              SearchModeSelector.parcelsTitle(l),
+            ]) {
+              final paragraph = tester.renderObject<RenderParagraph>(
+                find.text(title),
+              );
+              expect(paragraph.didExceedMaxLines, isFalse, reason: title);
+              // Taille du thème, jamais rétrécie pour faire tenir le texte.
+              expect(paragraph.text.style?.fontSize, 14, reason: title);
+            }
+            if (count != null) {
+              expect(find.byKey(_compteurKey), findsOneWidget);
+            }
+          });
+        }
+      }
+    }
+  });
 }

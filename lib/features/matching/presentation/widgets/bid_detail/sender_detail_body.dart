@@ -5,6 +5,7 @@ import 'package:dony/core/utils/format_weight.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/cancellation/presentation/widgets/delivery_noshow_cta_cell.dart';
 import 'package:dony/features/cancellation/presentation/widgets/delivery_noshow_procedure_card.dart';
+import 'package:dony/features/handover_confirmation/presentation/parcel/declaration_card.dart';
 import 'package:dony/features/matching/data/models/bid_amendment.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/arrival_instructions_card.dart';
@@ -437,6 +438,9 @@ class _SenderDetailBodyState extends State<SenderDetailBody> {
       ),
       if (nextAction != null)
         ('next-action', NextActionCard(action: nextAction)),
+      // « J'ai donné mon colis » (déclaration sans QR, yadony-back #809).
+      if (DeclarationCard.shows(bid, isSender: true))
+        ('declaration', DeclarationCard(bid: bid, isSender: true)),
       if (actions.isNotEmpty)
         (
           'todo',

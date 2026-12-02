@@ -2454,7 +2454,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonDateThisMonth => 'This month';
 
   @override
-  String get homeModeSelectorSending => 'I\'m sending a parcel';
+  String get homeModeSelectorSending => 'I\'m sending';
 
   @override
   String get homeModeSelectorTraveling => 'I\'m traveling';
@@ -26821,4 +26821,555 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get inviteKycWhy =>
       'Anyone who receives parcels must have a verified identity. It takes a few minutes, with an ID document and a selfie.';
+
+  @override
+  String pendingExitWrite(String name) {
+    return 'Message $name';
+  }
+
+  @override
+  String get pendingExitWriteFallback => 'Message';
+
+  @override
+  String get pendingExitMessages => 'Messages';
+
+  @override
+  String get pendingExitSupport => 'Support';
+
+  @override
+  String get pendingListUpdated =>
+      'Something changed in the meantime: check before answering.';
+
+  @override
+  String get errorDeclarationNotOpenTitle => 'Declaration already handled';
+
+  @override
+  String get errorDeclarationNotOpenMessage =>
+      'This declaration no longer expects this answer. Refresh the screen.';
+
+  @override
+  String get errorDeclarationListStaleTitle => 'Parcel list out of date';
+
+  @override
+  String get errorDeclarationListStaleMessage =>
+      'A parcel in this list has changed since you last viewed it. Nothing was confirmed: refresh the screen.';
+
+  @override
+  String get errorDeclarationNotFoundTitle => 'Declaration not found';
+
+  @override
+  String get errorDeclarationNotFoundMessage =>
+      'This declaration does not exist.';
+
+  @override
+  String get errorAbsenceReportOpenTitle => 'No-show report in progress';
+
+  @override
+  String get errorAbsenceReportOpenMessage =>
+      'A no-show report is in progress for this parcel: it decides what happens next.';
+
+  @override
+  String get errorDeliveryDisputeOpenTitle => 'Delivery dispute in progress';
+
+  @override
+  String get errorDeliveryDisputeOpenMessage =>
+      'A dispute is open on this parcel\'s delivery: the Yadony team decides before any new declaration.';
+
+  @override
+  String get errorBidNotDeliverableTitle => 'Parcel not on its way';
+
+  @override
+  String get errorBidNotDeliverableMessage =>
+      'This parcel is not being delivered.';
+
+  @override
+  String get errorParcelAlreadyDeliveredTitle => 'Parcel already delivered';
+
+  @override
+  String get errorParcelAlreadyDeliveredMessage =>
+      'This parcel has already been delivered. Refresh the screen.';
+
+  @override
+  String get errorInvalidDeclarationActionTitle => 'Unknown action';
+
+  @override
+  String get errorInvalidDeclarationActionMessage =>
+      'This action does not exist for a parcel declaration.';
+
+  @override
+  String pendingAskHandoverTitle(String name) {
+    return 'Did you hand your parcel to $name?';
+  }
+
+  @override
+  String pendingAskHandoverDeadline(String when) {
+    return 'Drop-off deadline: $when.';
+  }
+
+  @override
+  String pendingAskHandoverBody(String name) {
+    return '$name hasn\'t recorded the handover in the app yet.';
+  }
+
+  @override
+  String get pendingAskHandoverYes => 'Yes, I handed it over';
+
+  @override
+  String get pendingAskHandoverNotYet => 'No, not yet';
+
+  @override
+  String pendingConfirmHandoverBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count replies needed',
+      one: '1 reply needed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingConfirmHandoverTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Did you receive these parcels?',
+      one: 'Did you receive this parcel?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingConfirmHandoverBody(int count, String trip) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'These senders say they handed you their parcels for $trip.',
+      one: 'This sender says they handed you their parcel for $trip.',
+    );
+    return '$_temp0 Reply to keep using Yadony.';
+  }
+
+  @override
+  String pendingParcelDeclaredOn(String summary, String day) {
+    return '$summary · handed over on $day';
+  }
+
+  @override
+  String get pendingNotReceived => 'Not received';
+
+  @override
+  String get pendingReceived => 'Received';
+
+  @override
+  String get pendingReceivedAll => 'I received them all';
+
+  @override
+  String get pendingConfirmHandoverFootnote =>
+      'Made a mistake? You can correct your answer from the parcel page.';
+
+  @override
+  String pendingConfirmOneTitle(String name) {
+    return 'Did you receive $name\'s parcel?';
+  }
+
+  @override
+  String pendingConfirmOneTitleElided(String name) {
+    return 'Did you receive $name\'s parcel?';
+  }
+
+  @override
+  String get pendingConfirmOnePhotoNote =>
+      'We\'ll suggest a photo of the parcel. It\'s optional, but protects you in case of disagreement.';
+
+  @override
+  String get pendingConfirmOneResponsibility =>
+      'The parcel will be your responsibility until delivery.';
+
+  @override
+  String get pendingConfirmOneYes => 'Yes, I received it';
+
+  @override
+  String get pendingDenyTitle =>
+      'Are you sure you didn\'t receive this parcel?';
+
+  @override
+  String get pendingDenyBody =>
+      'Check carefully before confirming: your answer opens a dispute.';
+
+  @override
+  String get pendingDenySenderRole => 'Sender';
+
+  @override
+  String get pendingDenyContent => 'Contents';
+
+  @override
+  String get pendingDenyWeight => 'Weight';
+
+  @override
+  String get pendingDenyTrip => 'Trip';
+
+  @override
+  String get pendingDenyDeclaredAt => 'Handover declared';
+
+  @override
+  String get pendingDenyTrackingNumber => 'Parcel no.';
+
+  @override
+  String pendingDenyNotice(String name) {
+    return 'We\'ll let $name know, and the Yadony team will review the dispute with you both.';
+  }
+
+  @override
+  String get pendingDenyYes => 'Yes, I didn\'t receive it';
+
+  @override
+  String pendingCertifyTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Do you confirm you received these $count parcels?',
+      one: 'Do you confirm you received this parcel?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pendingCertifyBody =>
+      'Check each parcel. Once confirmed, they are your responsibility until delivery.';
+
+  @override
+  String get pendingCertifyTotal => 'Total';
+
+  @override
+  String pendingCertifyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parcels',
+      one: '1 parcel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pendingCertifyMissing =>
+      'One is missing? Go back and answer parcel by parcel.';
+
+  @override
+  String get pendingCertifyYes => 'Yes, I confirm';
+
+  @override
+  String get pendingPhotoOptional => 'Optional';
+
+  @override
+  String get pendingPhotoSkip => 'Skip';
+
+  @override
+  String pendingPhotoTitle(String name) {
+    return 'Take a photo of $name\'s parcel';
+  }
+
+  @override
+  String pendingPhotoTitleElided(String name) {
+    return 'Take a photo of $name\'s parcel';
+  }
+
+  @override
+  String get pendingPhotoHelp =>
+      'Fit the whole parcel in the frame, with the label visible if possible.';
+
+  @override
+  String get pendingPhotoTake => 'Take the photo';
+
+  @override
+  String get pendingPhotoTaken => 'Photo taken';
+
+  @override
+  String get pendingPhotoDone => 'Done';
+
+  @override
+  String pendingPhotosBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parcels confirmed',
+      one: '1 parcel confirmed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pendingPhotosTitle => 'Would you like to photograph the parcels?';
+
+  @override
+  String get pendingPhotosBody =>
+      'Optional. A photo protects you in case of disagreement at delivery.';
+
+  @override
+  String get pendingPhotoSlot => 'Add a photo';
+
+  @override
+  String get pendingPhotosSkipAll => 'Skip photos';
+
+  @override
+  String get pendingPhotoFailed => 'Photo not sent';
+
+  @override
+  String get parcelDeclarationHandoverTitle => 'Parcel handed over?';
+
+  @override
+  String parcelDeclarationHandoverBody(String name) {
+    return 'If $name has your parcel but didn\'t scan the QR code, say so here: $name will confirm receipt.';
+  }
+
+  @override
+  String get parcelDeclarationHandoverButton => 'I handed it over';
+
+  @override
+  String parcelDeclarationHandoverConfirmTitle(String name) {
+    return 'Did you hand your parcel to $name?';
+  }
+
+  @override
+  String parcelDeclarationSent(String name) {
+    return 'Noted: $name needs to confirm receipt.';
+  }
+
+  @override
+  String chatHandoverPrompt(String name) {
+    return 'Handed your parcel to $name?';
+  }
+
+  @override
+  String pendingAskDeliveryTitle(String name) {
+    return 'Did you deliver $name\'s parcel?';
+  }
+
+  @override
+  String pendingAskDeliveryTitleElided(String name) {
+    return 'Did you deliver $name\'s parcel?';
+  }
+
+  @override
+  String pendingAskDeliveryArrived(String city, String day) {
+    return 'Your trip arrived in $city on $day.';
+  }
+
+  @override
+  String get pendingAskDeliveryNoCode =>
+      'No pickup code has been entered for this parcel.';
+
+  @override
+  String pendingDeliveryFor(String name) {
+    return 'For $name';
+  }
+
+  @override
+  String get pendingDeliveryPhotoTitle => 'Delivery photo';
+
+  @override
+  String get pendingDeliveryPhotoHelp =>
+      'Optional, useful in case of a dispute';
+
+  @override
+  String get pendingAskDeliveryYes => 'Yes, I delivered it';
+
+  @override
+  String get pendingAskDeliveryNotYet => 'Not yet';
+
+  @override
+  String get pendingSendWithoutPhoto => 'Send without photo';
+
+  @override
+  String get errorDeliveryPhotoFailedTitle => 'The photo couldn\'t be sent';
+
+  @override
+  String get errorDeliveryPhotoFailedMessage =>
+      'Try again, or declare the delivery without a photo.';
+
+  @override
+  String pendingConfirmDeliveryTitle(String name) {
+    return '$name says they delivered your parcel';
+  }
+
+  @override
+  String pendingConfirmDeliveryAsk(String recipient) {
+    return 'Check with $recipient before answering.';
+  }
+
+  @override
+  String get pendingConfirmDeliveryAskFallback =>
+      'Check with the recipient before answering.';
+
+  @override
+  String pendingConfirmDeliveryWhen(String moment) {
+    return 'Delivered on $moment';
+  }
+
+  @override
+  String pendingConfirmDeliveryPhotoBy(String place, String name) {
+    return '$place · photo by $name';
+  }
+
+  @override
+  String pendingConfirmDeliveryAuto(int hours, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'Without an answer, the delivery reported by $name will be confirmed automatically in $hours h.',
+      zero:
+          'Without an answer, the delivery reported by $name will be confirmed automatically in less than an hour.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get parcelDeclarationReceivedTitle => 'Parcel arrived?';
+
+  @override
+  String parcelDeclarationReceivedBody(String name) {
+    return 'If the recipient got the parcel, confirm it: $name will be paid.';
+  }
+
+  @override
+  String get parcelDeclarationReceivedBodyCash =>
+      'If the recipient got the parcel, let us know: the delivery will be confirmed.';
+
+  @override
+  String get parcelDeclarationReceivedConfirmTitle => 'Confirm receipt?';
+
+  @override
+  String parcelDeclarationReceivedConfirmBody(String name) {
+    return '$name will be paid. This can\'t be undone.';
+  }
+
+  @override
+  String get parcelDeclarationReceivedConfirmBodyCash =>
+      'The delivery will be confirmed. This can\'t be undone.';
+
+  @override
+  String get parcelDeclarationReceivedConfirm => 'Confirm';
+
+  @override
+  String get parcelDeclarationDeliveredTitle => 'Parcel delivered?';
+
+  @override
+  String get parcelDeclarationDeliveredBody =>
+      'If the recipient didn\'t give you their pickup code, declare the delivery here.';
+
+  @override
+  String get parcelDeclarationDeliveredButton => 'I delivered it';
+
+  @override
+  String get parcelDeclarationReceivedDone => 'Delivery confirmed.';
+
+  @override
+  String get pendingDeniedNoticeBadge => 'Dispute opened';
+
+  @override
+  String pendingDeniedNoticeTitle(String name) {
+    return '$name says they didn\'t receive your parcel';
+  }
+
+  @override
+  String pendingDeniedNoticeBody(String moment) {
+    return 'You said you handed it over on $moment. A dispute is open: the Yadony team will contact you both.';
+  }
+
+  @override
+  String get pendingDeniedNoticeBodyNoMoment =>
+      'A dispute is open: the Yadony team will contact you both.';
+
+  @override
+  String get pendingDeniedNoticeProofTitle => 'Get your proof ready';
+
+  @override
+  String get pendingDeniedNoticeProofBody =>
+      'Handover photo, messages exchanged, meeting place and time.';
+
+  @override
+  String get pendingDeniedNoticeSafeTitle => 'Your parcel stays protected';
+
+  @override
+  String get pendingDeniedNoticeSafeBody =>
+      'Nothing is cancelled or paid out until the team decides.';
+
+  @override
+  String get pendingDeniedNoticeOk => 'Got it';
+
+  @override
+  String get pendingDeniedNoticeMistake => 'I haven\'t handed it over yet';
+
+  @override
+  String pendingDeliveryDeniedTitle(String name) {
+    return '$name says the parcel wasn\'t received';
+  }
+
+  @override
+  String pendingDeliveryDeniedBody(String recipient, String moment) {
+    return 'You declared you delivered it to $recipient on $moment.';
+  }
+
+  @override
+  String pendingDeliveryDeniedBodyNoRecipient(String moment) {
+    return 'You declared you delivered it on $moment.';
+  }
+
+  @override
+  String get pendingDeliveryDeniedBlocked =>
+      'The delivery stays unconfirmed until this disagreement is settled.';
+
+  @override
+  String get pendingDeliveryDeniedContestTitle => 'Did you deliver it?';
+
+  @override
+  String get pendingDeliveryDeniedContestBody =>
+      'Contest with your proof: photo, messages, handover place.';
+
+  @override
+  String get pendingDeliveryDeniedWithdrawTitle => 'Still have the parcel?';
+
+  @override
+  String get pendingDeliveryDeniedWithdrawBody =>
+      'It goes back to “to deliver”. Arrange a new meeting.';
+
+  @override
+  String get pendingDeliveryDeniedContest => 'Contest';
+
+  @override
+  String get pendingDeliveryDeniedWithdraw => 'I didn\'t deliver it';
+
+  @override
+  String parcelDeclarationWaitingTraveler(String name) {
+    return 'Handover declared: $name needs to confirm.';
+  }
+
+  @override
+  String parcelDeclarationWaitingSender(String name, String moment) {
+    return 'Delivery declared: $name needs to confirm. Automatic confirmation on $moment.';
+  }
+
+  @override
+  String parcelDeclarationWaitingSenderNoAuto(String name) {
+    return 'Delivery declared: $name needs to confirm.';
+  }
+
+  @override
+  String get parcelDeclarationCorrectTitle => 'You answered “Not received”';
+
+  @override
+  String get parcelDeclarationCorrectBody =>
+      'A dispute is open. If you do have the parcel after all, correct your answer.';
+
+  @override
+  String get parcelDeclarationCorrectButton => 'I received it';
+
+  @override
+  String get parcelDeclarationCorrected =>
+      'Answer corrected: the handover is confirmed.';
+
+  @override
+  String get parcelDeclarationWithdrawn => 'Declaration withdrawn.';
 }

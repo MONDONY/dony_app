@@ -62,10 +62,12 @@ class TalonTrackingStrip extends StatelessWidget {
                     letterSpacing: 0.6,
                   ),
                 ),
+                // Toujours en entier : il s'affichait tronqué (« DON-MZ3DWW… »,
+                // recette Redmi, 360 dp). Il tient sur une ligne à 360 dp ; en
+                // très grand texte, il passe à la ligne plutôt que de se couper.
                 Text(
                   trackingNumber,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  key: const Key('talon-tracking-number'),
                   style: tt.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.5,
@@ -81,27 +83,34 @@ class TalonTrackingStrip extends StatelessWidget {
               ],
             ),
           ),
-          IconButton(
-            key: const Key('talon-copy-button'),
-            icon: DonyIcon('copy', color: cs.primary, size: 20),
-            tooltip: l.commonCopy,
-            onPressed: () {
-              Clipboard.setData(ClipboardData(text: trackingNumber));
-              DonySnackbar.show(
-                context,
-                message: l.ticketTrackingNumberCopiedSnackbar,
-                type: DonySnackbarType.success,
-              );
-            },
-          ),
-          IconButton(
-            key: const Key('talon-share-button'),
-            icon: DonyIcon('share-curved', color: cs.primary, size: 20),
-            tooltip: l.commonShare,
-            onPressed: () => Share.share(
-              _shareText(l),
-              sharePositionOrigin: sharePositionOriginFor(context),
-            ),
+          // Copier et Partager l'un sur l'autre : côte à côte, ils prenaient
+          // 96 dp de large et ne laissaient au numéro que ~140 dp à 360 dp.
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                key: const Key('talon-copy-button'),
+                icon: DonyIcon('copy', color: cs.primary, size: 20),
+                tooltip: l.commonCopy,
+                onPressed: () {
+                  Clipboard.setData(ClipboardData(text: trackingNumber));
+                  DonySnackbar.show(
+                    context,
+                    message: l.ticketTrackingNumberCopiedSnackbar,
+                    type: DonySnackbarType.success,
+                  );
+                },
+              ),
+              IconButton(
+                key: const Key('talon-share-button'),
+                icon: DonyIcon('share-curved', color: cs.primary, size: 20),
+                tooltip: l.commonShare,
+                onPressed: () => Share.share(
+                  _shareText(l),
+                  sharePositionOrigin: sharePositionOriginFor(context),
+                ),
+              ),
+            ],
           ),
         ],
       ),

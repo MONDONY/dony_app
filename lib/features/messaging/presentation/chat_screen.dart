@@ -19,6 +19,7 @@ import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/calls/bloc/call_lock_screen_cubit.dart';
 import 'package:dony/features/calls/presentation/call_screen.dart';
 import 'package:dony/features/calls/presentation/widgets/call_lock_screen_prompt.dart';
+import 'package:dony/features/handover_confirmation/presentation/parcel/chat_handover_link.dart';
 import 'package:dony/features/incident_report/data/repositories/incident_report_repository.dart';
 import 'package:dony/features/kyc/presentation/widgets/kyc_required_bottom_sheet.dart';
 import 'package:dony/features/matching/bloc/contact_reveal/contact_reveal_bloc.dart';
@@ -1214,6 +1215,9 @@ class _ChatScreenState extends State<ChatScreen> {
                   cs: cs,
                   tt: tt,
                 ),
+              // « J'ai donné mon colis » : l'expéditeur déclare la remise
+              // sans QR (yadony-back #809).
+              ChatHandoverLink(conversation: conversation),
 
               Expanded(
                 child: Builder(

@@ -1071,7 +1071,7 @@
   "homeComposerAroundMe": "Autour de moi",
   "homeComposerLocating": "Localisation en cours…",
   "commonDateThisMonth": "Ce mois",
-  "homeModeSelectorSending": "J'envoie un colis",
+  "homeModeSelectorSending": "J'envoie",
   "homeModeSelectorTraveling": "Je voyage",
   "homeModeSelectorTravelersAvailable": "{count, plural, =1{{count} voyageur disponible} other{{count} voyageurs disponibles}}",
   "@homeModeSelectorTravelersAvailable": {
@@ -20047,7 +20047,7 @@
   "tourStepPlusBody": "Publiez ici un trajet si vous voyagez, ou une demande d'envoi si vous avez un colis.",
   "@tourStepPlusBody": {"description": "Bulle du petit tour sur le bouton + de la recherche."},
   "tourStepModeTripsBody": "Vous avez un colis : voici les voyageurs qui partent vers votre destination. Touchez un trajet pour le consulter et faire une demande.",
-  "@tourStepModeTripsBody": {"description": "Bulle du petit tour sur l'onglet « J'envoie un colis » de la recherche."},
+  "@tourStepModeTripsBody": {"description": "Bulle du petit tour sur l'onglet « J'envoie » de la recherche."},
   "tourStepModeParcelsBody": "Vous voyagez : voici les colis à emporter qui correspondent à vos trajets. Touchez un colis pour vous proposer.",
   "@tourStepModeParcelsBody": {"description": "Bulle du petit tour sur l'onglet « Je voyage » de la recherche."},
   "tourStepActivitiesBody": "Vos trajets, vos colis, les demandes reçues et les discussions de prix, au même endroit.",
@@ -24966,5 +24966,572 @@
   "inviteInvalidUsernameNote": "Invité par pseudo ? Ouvrez Moi.",
   "@inviteInvalidUsernameNote": {"description": "Écran du lien invalide : où trouver une invitation par pseudo (maquette Lien-expire)."},
   "inviteKycWhy": "Une personne qui reçoit des colis doit avoir une identité vérifiée. Cela prend quelques minutes, avec une pièce d'identité et un selfie.",
-  "@inviteKycWhy": {"description": "Aperçu d'un lien, identité non vérifiée : pourquoi (encadré ambre, maquette Lien-identite)."}
+  "@inviteKycWhy": {"description": "Aperçu d'un lien, identité non vérifiée : pourquoi (encadré ambre, maquette Lien-identite)."},
+  "pendingExitWrite": "Écrire à {name}",
+  "@pendingExitWrite": {
+    "description": "Lien de sortie de la fenêtre des confirmations : ouvre la conversation du colis avec l'autre partie (confirmation_exits.dart). {name} = prénom coupé par buttonFirstName",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingExitWriteFallback": "Écrire",
+  "@pendingExitWriteFallback": {
+    "description": "Même lien quand le prénom de l'autre partie est inconnu (confirmation_exits.dart)"
+  },
+  "pendingExitMessages": "Messages",
+  "@pendingExitMessages": {
+    "description": "Lien de sortie de la fenêtre des confirmations vers l'onglet Messages, quand plusieurs colis sont listés (confirmation_exits.dart)"
+  },
+  "pendingExitSupport": "Support",
+  "@pendingExitSupport": {
+    "description": "Lien de sortie de la fenêtre des confirmations vers le support Yadony (confirmation_exits.dart)"
+  },
+  "pendingListUpdated": "La liste a changé entre-temps : vérifiez avant de répondre.",
+  "@pendingListUpdated": {
+    "description": "Bandeau de la fenêtre des confirmations quand une réponse arrive trop tard ou qu'un colis a quitté la liste (confirmation_frame.dart)"
+  },
+  "errorDeclarationNotOpenTitle": "Déclaration déjà traitée",
+  "@errorDeclarationNotOpenTitle": {
+    "description": "Titre de l'erreur 409 declaration-not-open : la déclaration n'attend plus cette réponse (error_catalog.dart)"
+  },
+  "errorDeclarationNotOpenMessage": "Cette déclaration n'attend plus cette réponse. Rafraîchissez l'écran.",
+  "@errorDeclarationNotOpenMessage": {
+    "description": "Message de l'erreur 409 declaration-not-open (error_catalog.dart)"
+  },
+  "errorDeclarationListStaleTitle": "Liste de colis périmée",
+  "@errorDeclarationListStaleTitle": {
+    "description": "Titre de l'erreur 422 declaration-list-stale : « J'ai tout reçu » sur une liste qui a changé (error_catalog.dart)"
+  },
+  "errorDeclarationListStaleMessage": "Un colis de cette liste a changé depuis votre dernier affichage. Rien n'a été confirmé : rafraîchissez l'écran.",
+  "@errorDeclarationListStaleMessage": {
+    "description": "Message de l'erreur 422 declaration-list-stale (error_catalog.dart)"
+  },
+  "errorDeclarationNotFoundTitle": "Déclaration introuvable",
+  "@errorDeclarationNotFoundTitle": {
+    "description": "Titre de l'erreur 404 declaration-not-found (error_catalog.dart)"
+  },
+  "errorDeclarationNotFoundMessage": "Cette déclaration n'existe pas.",
+  "@errorDeclarationNotFoundMessage": {
+    "description": "Message de l'erreur 404 declaration-not-found (error_catalog.dart)"
+  },
+  "errorAbsenceReportOpenTitle": "Signalement d'absence en cours",
+  "@errorAbsenceReportOpenTitle": {
+    "description": "Titre de l'erreur 422 absence-report-open : un signalement d'absence décide de la suite du colis (error_catalog.dart)"
+  },
+  "errorAbsenceReportOpenMessage": "Un signalement d'absence est en cours sur ce colis : il décide de la suite.",
+  "@errorAbsenceReportOpenMessage": {
+    "description": "Message de l'erreur 422 absence-report-open (error_catalog.dart)"
+  },
+  "errorDeliveryDisputeOpenTitle": "Litige de livraison en cours",
+  "@errorDeliveryDisputeOpenTitle": {
+    "description": "Titre de l'erreur 409 delivery-dispute-open (error_catalog.dart)"
+  },
+  "errorDeliveryDisputeOpenMessage": "Un litige est ouvert sur la livraison de ce colis : l'équipe Yadony tranche avant toute nouvelle déclaration.",
+  "@errorDeliveryDisputeOpenMessage": {
+    "description": "Message de l'erreur 409 delivery-dispute-open (error_catalog.dart)"
+  },
+  "errorBidNotDeliverableTitle": "Colis pas en route",
+  "@errorBidNotDeliverableTitle": {
+    "description": "Titre de l'erreur 422 bid-not-deliverable : déclaration de livraison sur un colis qui n'est pas en route (error_catalog.dart)"
+  },
+  "errorBidNotDeliverableMessage": "Ce colis n'est pas en cours de livraison.",
+  "@errorBidNotDeliverableMessage": {
+    "description": "Message de l'erreur 422 bid-not-deliverable (error_catalog.dart)"
+  },
+  "errorParcelAlreadyDeliveredTitle": "Colis déjà livré",
+  "@errorParcelAlreadyDeliveredTitle": {
+    "description": "Titre de l'erreur 409 parcel-already-delivered : colis livré par code entre-temps (error_catalog.dart)"
+  },
+  "errorParcelAlreadyDeliveredMessage": "Ce colis est déjà livré. Rafraîchissez l'écran.",
+  "@errorParcelAlreadyDeliveredMessage": {
+    "description": "Message de l'erreur 409 parcel-already-delivered (error_catalog.dart)"
+  },
+  "errorInvalidDeclarationActionTitle": "Action inconnue",
+  "@errorInvalidDeclarationActionTitle": {
+    "description": "Titre de l'erreur 422 invalid-declaration-action (error_catalog.dart)"
+  },
+  "errorInvalidDeclarationActionMessage": "Cette action n'existe pas pour une déclaration de colis.",
+  "@errorInvalidDeclarationActionMessage": {
+    "description": "Message de l'erreur 422 invalid-declaration-action (error_catalog.dart)"
+  },
+  "pendingAskHandoverTitle": "Avez-vous remis votre colis à {name} ?",
+  "@pendingAskHandoverTitle": {
+    "description": "Écran 1 de la fenêtre des confirmations : titre de la question à l'expéditeur. {name} = prénom du voyageur (ask_handover_screen.dart)",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingAskHandoverDeadline": "Date limite de dépôt : {when}.",
+  "@pendingAskHandoverDeadline": {
+    "description": "Écran 1 : date limite de dépôt du colis, masquée sans date. {when} = « 28 nov. 16:40 » (ask_handover_screen.dart)",
+    "placeholders": {"when": {"type": "String"}}
+  },
+  "pendingAskHandoverBody": "{name} n'a pas encore enregistré la remise dans l'app.",
+  "@pendingAskHandoverBody": {
+    "description": "Écran 1 : explication sous le titre. {name} = prénom du voyageur (ask_handover_screen.dart)",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingAskHandoverYes": "Oui, je l'ai donné",
+  "@pendingAskHandoverYes": {
+    "description": "Écran 1 : bouton principal, l'expéditeur déclare la remise (ask_handover_screen.dart, dialogue de la fiche du colis)"
+  },
+  "pendingAskHandoverNotYet": "Non, pas encore",
+  "@pendingAskHandoverNotYet": {
+    "description": "Écran 1 : bouton secondaire, la question revient à la prochaine relance (ask_handover_screen.dart)"
+  },
+  "pendingConfirmHandoverBadge": "{count, plural, =1{1 réponse attendue} other{{count} réponses attendues}}",
+  "@pendingConfirmHandoverBadge": {
+    "description": "Écran 2 (voyageur) : pastille du nombre de remises à confirmer (confirm_handover_list_screen.dart)",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "pendingConfirmHandoverTitle": "{count, plural, =1{Avez-vous reçu ce colis ?} other{Avez-vous reçu ces colis ?}}",
+  "@pendingConfirmHandoverTitle": {
+    "description": "Écran 2 : titre de la liste des remises à confirmer (confirm_handover_list_screen.dart)",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "pendingConfirmHandoverBody": "{count, plural, =1{Cet expéditeur dit vous avoir remis son colis pour {trip}.} other{Ces expéditeurs disent vous avoir remis leur colis pour {trip}.}} Répondez pour continuer à utiliser Yadony.",
+  "@pendingConfirmHandoverBody": {
+    "description": "Écran 2 : explication. {trip} = libellé du trajet (confirm_handover_list_screen.dart)",
+    "placeholders": {"count": {"type": "int"}, "trip": {"type": "String"}}
+  },
+  "pendingParcelDeclaredOn": "{summary} · donné le {day}",
+  "@pendingParcelDeclaredOn": {
+    "description": "Écran 2 : ligne d'un colis, contenu et jour de la remise déclarée (confirm_handover_list_screen.dart)",
+    "placeholders": {"summary": {"type": "String"}, "day": {"type": "String"}}
+  },
+  "pendingNotReceived": "Pas reçu",
+  "@pendingNotReceived": {
+    "description": "Bouton secondaire « Pas reçu » (écrans 2 et 7), côte à côte avec « Reçu »"
+  },
+  "pendingReceived": "Reçu",
+  "@pendingReceived": {
+    "description": "Bouton principal « Reçu » (écrans 2 et 7, fiche du colis), côte à côte avec « Pas reçu »"
+  },
+  "pendingReceivedAll": "J'ai tout reçu",
+  "@pendingReceivedAll": {
+    "description": "Écran 2 : bouton qui confirme d'un coup toutes les remises affichées (deux colis ou plus)"
+  },
+  "pendingConfirmHandoverFootnote": "Une erreur ? Vous pourrez corriger votre réponse depuis la page du colis.",
+  "@pendingConfirmHandoverFootnote": {
+    "description": "Écran 2 : note en bas de la liste (confirm_handover_list_screen.dart)"
+  },
+  "pendingConfirmOneTitle": "Avez-vous bien reçu le colis de {name} ?",
+  "@pendingConfirmOneTitle": {
+    "description": "Écran 3 : confirmation d'une remise, prénom commençant par une consonne (confirm_handover_one_screen.dart)",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingConfirmOneTitleElided": "Avez-vous bien reçu le colis d'{name} ?",
+  "@pendingConfirmOneTitleElided": {
+    "description": "Écran 3 : même titre, prénom commençant par une voyelle (« d'Awa »)",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingConfirmOnePhotoNote": "Une photo du colis vous sera proposée. Elle est facultative, mais vous protège en cas de désaccord.",
+  "@pendingConfirmOnePhotoNote": {
+    "description": "Écran 3 : note sur la photo facultative"
+  },
+  "pendingConfirmOneResponsibility": "Le colis sera sous votre responsabilité jusqu'à la livraison.",
+  "@pendingConfirmOneResponsibility": {
+    "description": "Écran 3 : rappel de responsabilité"
+  },
+  "pendingConfirmOneYes": "Oui, je l'ai reçu",
+  "@pendingConfirmOneYes": {
+    "description": "Écran 3 : bouton principal, le voyageur confirme la remise"
+  },
+  "pendingDenyTitle": "Êtes-vous sûr de ne pas avoir reçu ce colis ?",
+  "@pendingDenyTitle": {
+    "description": "Écran 3b : titre de la confirmation d'un démenti de remise (deny_handover_screen.dart)"
+  },
+  "pendingDenyBody": "Vérifiez bien avant de confirmer : votre réponse ouvre un litige.",
+  "@pendingDenyBody": {
+    "description": "Écran 3b : avertissement"
+  },
+  "pendingDenySenderRole": "Expéditeur",
+  "@pendingDenySenderRole": {
+    "description": "Écran 3b : rôle sous le nom de l'expéditeur"
+  },
+  "pendingDenyContent": "Contenu",
+  "@pendingDenyContent": {
+    "description": "Écran 3b : libellé de la ligne Contenu"
+  },
+  "pendingDenyWeight": "Poids",
+  "@pendingDenyWeight": {
+    "description": "Écran 3b : libellé de la ligne Poids"
+  },
+  "pendingDenyTrip": "Trajet",
+  "@pendingDenyTrip": {
+    "description": "Écran 3b : libellé de la ligne Trajet"
+  },
+  "pendingDenyDeclaredAt": "Remise déclarée",
+  "@pendingDenyDeclaredAt": {
+    "description": "Écran 3b : libellé de la ligne de la date de remise déclarée"
+  },
+  "pendingDenyTrackingNumber": "N° du colis",
+  "@pendingDenyTrackingNumber": {
+    "description": "Écran 3b : libellé de la ligne du numéro de suivi"
+  },
+  "pendingDenyNotice": "Nous prévenons {name}, et l'équipe Yadony examinera le litige avec vous deux.",
+  "@pendingDenyNotice": {
+    "description": "Écran 3b : ce qui se passe après le démenti. {name} = prénom de l'expéditeur",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingDenyYes": "Oui, je ne l'ai pas reçu",
+  "@pendingDenyYes": {
+    "description": "Écran 3b : bouton principal (destructif), le voyageur dément la remise"
+  },
+  "pendingCertifyTitle": "{count, plural, =1{Vous certifiez avoir reçu ce colis ?} other{Vous certifiez avoir reçu ces {count} colis ?}}",
+  "@pendingCertifyTitle": {
+    "description": "Écran 2a (« J'ai tout reçu ») : titre (certify_all_screen.dart)",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "pendingCertifyBody": "Vérifiez chaque colis. Une fois certifiés, ils sont sous votre responsabilité jusqu'à la livraison.",
+  "@pendingCertifyBody": {
+    "description": "Écran 2a : explication"
+  },
+  "pendingCertifyTotal": "Total",
+  "@pendingCertifyTotal": {
+    "description": "Écran 2a : libellé de la ligne du total des colis"
+  },
+  "pendingCertifyCount": "{count} colis",
+  "@pendingCertifyCount": {
+    "description": "Écran 2a : nombre de colis de la ligne Total (« 3 colis · 9 kg »)",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "pendingCertifyMissing": "Il en manque un ? Revenez en arrière et répondez colis par colis.",
+  "@pendingCertifyMissing": {
+    "description": "Écran 2a : note sous le total"
+  },
+  "pendingCertifyYes": "Oui, je certifie",
+  "@pendingCertifyYes": {
+    "description": "Écran 2a : bouton principal, confirme toutes les remises affichées"
+  },
+  "pendingPhotoOptional": "Facultatif",
+  "@pendingPhotoOptional": {
+    "description": "Écran 4 : pastille, la photo est facultative (handover_photos_screen.dart)"
+  },
+  "pendingPhotoSkip": "Passer",
+  "@pendingPhotoSkip": {
+    "description": "Écrans 4 et 2b : action en haut à droite, termine sans photo"
+  },
+  "pendingPhotoTitle": "Photographiez le colis de {name}",
+  "@pendingPhotoTitle": {
+    "description": "Écran 4 : titre, prénom commençant par une consonne",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingPhotoTitleElided": "Photographiez le colis d'{name}",
+  "@pendingPhotoTitleElided": {
+    "description": "Écran 4 : titre, prénom commençant par une voyelle (« d'Awa »)",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingPhotoHelp": "Cadrez le colis en entier, étiquette visible si possible.",
+  "@pendingPhotoHelp": {
+    "description": "Écran 4 : aide sous le titre"
+  },
+  "pendingPhotoTake": "Prendre la photo",
+  "@pendingPhotoTake": {
+    "description": "Écran 4 : bouton principal, ouvre l'appareil photo"
+  },
+  "pendingPhotoTaken": "Photo prise",
+  "@pendingPhotoTaken": {
+    "description": "Écrans 4 et 2b : photo envoyée (aucune reconnaissance d'image)"
+  },
+  "pendingPhotoDone": "Terminer",
+  "@pendingPhotoDone": {
+    "description": "Écrans 4 et 2b : bouton qui ferme l'étape des photos"
+  },
+  "pendingPhotosBadge": "{count, plural, =1{1 colis confirmé} other{{count} colis confirmés}}",
+  "@pendingPhotosBadge": {
+    "description": "Écran 2b : pastille du nombre de colis confirmés",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "pendingPhotosTitle": "Voulez-vous prendre les colis en photo ?",
+  "@pendingPhotosTitle": {
+    "description": "Écran 2b : titre"
+  },
+  "pendingPhotosBody": "Facultatif. Une photo vous protège en cas de désaccord à la livraison.",
+  "@pendingPhotosBody": {
+    "description": "Écran 2b : explication"
+  },
+  "pendingPhotoSlot": "Ajouter une photo",
+  "@pendingPhotoSlot": {
+    "description": "Écran 2b : libellé d'accessibilité d'un emplacement photo vide (photo_slot.dart)"
+  },
+  "pendingPhotosSkipAll": "Passer sans photo",
+  "@pendingPhotosSkipAll": {
+    "description": "Écran 2b : bouton secondaire, termine sans photo"
+  },
+  "pendingPhotoFailed": "Photo non envoyée",
+  "@pendingPhotoFailed": {
+    "description": "Écrans 4 et 2b : la photo n'a pas pu partir, « Réessayer » à côté"
+  },
+  "parcelDeclarationHandoverTitle": "Colis remis au voyageur ?",
+  "@parcelDeclarationHandoverTitle": {
+    "description": "Fiche du colis (expéditeur, colis accepté) : titre de la carte qui déclare la remise sans QR (declaration_card.dart)"
+  },
+  "parcelDeclarationHandoverBody": "Si {name} a votre colis sans avoir scanné le QR, dites-le ici : {name} confirmera la réception.",
+  "@parcelDeclarationHandoverBody": {
+    "description": "Fiche du colis : texte de la carte. {name} = prénom du voyageur",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "parcelDeclarationHandoverButton": "J'ai donné mon colis",
+  "@parcelDeclarationHandoverButton": {
+    "description": "Bouton de la fiche du colis et lien de la conversation : l'expéditeur déclare la remise (cité par les fiches de l'assistant)"
+  },
+  "parcelDeclarationHandoverConfirmTitle": "Vous avez remis votre colis à {name} ?",
+  "@parcelDeclarationHandoverConfirmTitle": {
+    "description": "Dialogue de confirmation avant de déclarer la remise. {name} = prénom du voyageur",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "parcelDeclarationSent": "C'est noté : {name} doit confirmer la réception.",
+  "@parcelDeclarationSent": {
+    "description": "Message après une déclaration de remise ou de livraison acceptée. {name} = prénom de l'autre partie",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "chatHandoverPrompt": "Colis remis à {name} ?",
+  "@chatHandoverPrompt": {
+    "description": "Conversation expéditeur ↔ voyageur, colis accepté : bandeau d'une ligne avant le lien « J'ai donné mon colis ». {name} = prénom du voyageur (chat_handover_link.dart)",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingAskDeliveryTitle": "Avez-vous livré le colis de {name} ?",
+  "@pendingAskDeliveryTitle": {
+    "description": "Écran 6 (voyageur) : titre, prénom de l'expéditeur commençant par une consonne (ask_delivery_screen.dart)",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingAskDeliveryTitleElided": "Avez-vous livré le colis d'{name} ?",
+  "@pendingAskDeliveryTitleElided": {
+    "description": "Écran 6 : même titre, prénom commençant par une voyelle (« d'Awa »)",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingAskDeliveryArrived": "Votre trajet est arrivé à {city} le {day}.",
+  "@pendingAskDeliveryArrived": {
+    "description": "Écran 6 : arrivée du trajet, masquée sans ville ou sans date. {day} = « 3 déc. »",
+    "placeholders": {"city": {"type": "String"}, "day": {"type": "String"}}
+  },
+  "pendingAskDeliveryNoCode": "Aucun code de retrait n'a été saisi pour ce colis.",
+  "@pendingAskDeliveryNoCode": {
+    "description": "Écran 6 : pourquoi la question est posée"
+  },
+  "pendingDeliveryFor": "Pour {name}",
+  "@pendingDeliveryFor": {
+    "description": "Écran 6 : destinataire du colis, « Prénom N. »",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingDeliveryPhotoTitle": "Photo de la remise",
+  "@pendingDeliveryPhotoTitle": {
+    "description": "Écran 6 et feuille « J'ai livré » : titre de la photo facultative de la livraison"
+  },
+  "pendingDeliveryPhotoHelp": "Facultative, utile en cas de litige",
+  "@pendingDeliveryPhotoHelp": {
+    "description": "Écran 6 et feuille « J'ai livré » : aide sous le titre de la photo"
+  },
+  "pendingAskDeliveryYes": "Oui, je l'ai livré",
+  "@pendingAskDeliveryYes": {
+    "description": "Écran 6 et feuille « J'ai livré » : bouton principal, le voyageur déclare la livraison"
+  },
+  "pendingAskDeliveryNotYet": "Pas encore",
+  "@pendingAskDeliveryNotYet": {
+    "description": "Écran 6 : bouton secondaire, la question revient à la prochaine relance"
+  },
+  "pendingSendWithoutPhoto": "Envoyer sans photo",
+  "@pendingSendWithoutPhoto": {
+    "description": "Écran 6 et feuille « J'ai livré » : lien sous la photo quand elle n'a pas pu partir, déclare la livraison sans photo"
+  },
+  "errorDeliveryPhotoFailedTitle": "La photo n'a pas pu être envoyée",
+  "@errorDeliveryPhotoFailedTitle": {
+    "description": "Erreur delivery-photo-failed (app) : la photo de la livraison n'est pas partie, rien n'a été déclaré (error_catalog.dart)"
+  },
+  "errorDeliveryPhotoFailedMessage": "Réessayez, ou déclarez la livraison sans photo.",
+  "@errorDeliveryPhotoFailedMessage": {
+    "description": "Message de l'erreur delivery-photo-failed (error_catalog.dart)"
+  },
+  "pendingConfirmDeliveryTitle": "{name} dit avoir livré votre colis",
+  "@pendingConfirmDeliveryTitle": {
+    "description": "Écran 7 (expéditeur) : titre. {name} = prénom du voyageur (confirm_delivery_screen.dart)",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingConfirmDeliveryAsk": "Vérifiez auprès de {recipient} avant de répondre.",
+  "@pendingConfirmDeliveryAsk": {
+    "description": "Écran 7 : conseil. {recipient} = destinataire « Prénom N. »",
+    "placeholders": {"recipient": {"type": "String"}}
+  },
+  "pendingConfirmDeliveryAskFallback": "Vérifiez auprès du destinataire avant de répondre.",
+  "@pendingConfirmDeliveryAskFallback": {
+    "description": "Écran 7 : même conseil quand le nom du destinataire est inconnu"
+  },
+  "pendingConfirmDeliveryWhen": "Livré le {moment}",
+  "@pendingConfirmDeliveryWhen": {
+    "description": "Écran 7 : moment de la livraison déclarée, « 28 nov. 16:40 »",
+    "placeholders": {"moment": {"type": "String"}}
+  },
+  "pendingConfirmDeliveryPhotoBy": "{place} · photo de {name}",
+  "@pendingConfirmDeliveryPhotoBy": {
+    "description": "Écran 7 : légende de la photo de la livraison. {place} = point de livraison, {name} = prénom du voyageur",
+    "placeholders": {"place": {"type": "String"}, "name": {"type": "String"}}
+  },
+  "pendingConfirmDeliveryAuto": "{hours, plural, =0{Sans réponse, la livraison déclarée par {name} sera validée automatiquement dans moins d'une heure.} other{Sans réponse, la livraison déclarée par {name} sera validée automatiquement dans {hours} h.}}",
+  "@pendingConfirmDeliveryAuto": {
+    "description": "Écran 7 : compteur de la validation automatique (48 h après la déclaration). {hours} = heures restantes, {name} = prénom du voyageur. Neutre sur l'argent : la liste ne dit pas le mode de paiement, et en espèces le voyageur est payé en main propre",
+    "placeholders": {"hours": {"type": "int"}, "name": {"type": "String"}}
+  },
+  "parcelDeclarationReceivedTitle": "Colis arrivé ?",
+  "@parcelDeclarationReceivedTitle": {
+    "description": "Fiche du colis (expéditeur, trajet parti) : titre de la carte « Reçu » (declaration_card.dart)"
+  },
+  "parcelDeclarationReceivedBody": "Si le destinataire a bien reçu le colis, confirmez-le : le paiement sera versé à {name}.",
+  "@parcelDeclarationReceivedBody": {
+    "description": "Fiche du colis : texte de la carte « Reçu ». {name} = prénom du voyageur",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "parcelDeclarationReceivedBodyCash": "Si le destinataire a bien reçu le colis, confirmez-le : la livraison sera validée.",
+  "@parcelDeclarationReceivedBodyCash": {
+    "description": "Fiche du colis : texte de la carte « Reçu » pour un colis payé en espèces (le voyageur est payé en main propre, Yadony ne verse rien)"
+  },
+  "parcelDeclarationReceivedConfirmTitle": "Confirmer la réception ?",
+  "@parcelDeclarationReceivedConfirmTitle": {
+    "description": "Dialogue avant « Reçu » de l'expéditeur depuis la fiche du colis (versement irréversible)"
+  },
+  "parcelDeclarationReceivedConfirmBody": "Le paiement sera versé à {name}. Vous ne pourrez plus revenir en arrière.",
+  "@parcelDeclarationReceivedConfirmBody": {
+    "description": "Dialogue avant « Reçu » : conséquence. {name} = prénom du voyageur",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "parcelDeclarationReceivedConfirmBodyCash": "La livraison sera validée. Vous ne pourrez plus revenir en arrière.",
+  "@parcelDeclarationReceivedConfirmBodyCash": {
+    "description": "Dialogue avant « Reçu » d'un colis payé en espèces : conséquence, sans versement"
+  },
+  "parcelDeclarationReceivedConfirm": "Confirmer",
+  "@parcelDeclarationReceivedConfirm": {
+    "description": "Dialogue avant « Reçu » : bouton de confirmation"
+  },
+  "parcelDeclarationDeliveredTitle": "Colis livré ?",
+  "@parcelDeclarationDeliveredTitle": {
+    "description": "Fiche du colis (voyageur, trajet parti) : titre de la carte « J'ai livré »"
+  },
+  "parcelDeclarationDeliveredBody": "Si le destinataire ne vous a pas donné son code de retrait, déclarez la livraison ici.",
+  "@parcelDeclarationDeliveredBody": {
+    "description": "Fiche du colis : texte de la carte « J'ai livré »"
+  },
+  "parcelDeclarationDeliveredButton": "J'ai livré",
+  "@parcelDeclarationDeliveredButton": {
+    "description": "Fiche du colis : bouton du voyageur qui ouvre la feuille de déclaration de la livraison (cité par les fiches de l'assistant)"
+  },
+  "parcelDeclarationReceivedDone": "Livraison confirmée.",
+  "@parcelDeclarationReceivedDone": {
+    "description": "Message après « Reçu » de l'expéditeur depuis la fiche du colis"
+  },
+  "pendingDeniedNoticeBadge": "Litige ouvert",
+  "@pendingDeniedNoticeBadge": {
+    "description": "Écran 5 (expéditeur) : pastille, le voyageur dit ne pas avoir reçu le colis (handover_denied_notice_screen.dart)"
+  },
+  "pendingDeniedNoticeTitle": "{name} dit ne pas avoir reçu votre colis",
+  "@pendingDeniedNoticeTitle": {
+    "description": "Écran 5 : titre. {name} = prénom du voyageur",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingDeniedNoticeBody": "Vous avez indiqué l'avoir remis le {moment}. Un litige est ouvert : l'équipe Yadony va vous contacter tous les deux.",
+  "@pendingDeniedNoticeBody": {
+    "description": "Écran 5 : explication. {moment} = « 28 nov. 16:40 »",
+    "placeholders": {"moment": {"type": "String"}}
+  },
+  "pendingDeniedNoticeBodyNoMoment": "Un litige est ouvert : l'équipe Yadony va vous contacter tous les deux.",
+  "@pendingDeniedNoticeBodyNoMoment": {
+    "description": "Écran 5 : même explication quand la date de la remise déclarée est inconnue"
+  },
+  "pendingDeniedNoticeProofTitle": "Préparez vos preuves",
+  "@pendingDeniedNoticeProofTitle": {
+    "description": "Écran 5 : titre du premier encart"
+  },
+  "pendingDeniedNoticeProofBody": "Photo de la remise, messages échangés, lieu et heure du rendez-vous.",
+  "@pendingDeniedNoticeProofBody": {
+    "description": "Écran 5 : texte du premier encart"
+  },
+  "pendingDeniedNoticeSafeTitle": "Votre colis reste protégé",
+  "@pendingDeniedNoticeSafeTitle": {
+    "description": "Écran 5 : titre du second encart"
+  },
+  "pendingDeniedNoticeSafeBody": "Rien n'est annulé ni versé tant que l'équipe n'a pas tranché.",
+  "@pendingDeniedNoticeSafeBody": {
+    "description": "Écran 5 : texte du second encart"
+  },
+  "pendingDeniedNoticeOk": "J'ai compris",
+  "@pendingDeniedNoticeOk": {
+    "description": "Écran 5 : bouton principal, l'expéditeur prend acte du litige"
+  },
+  "pendingDeniedNoticeMistake": "Je ne l'ai pas encore remis",
+  "@pendingDeniedNoticeMistake": {
+    "description": "Écran 5 et fiche du colis : l'expéditeur retire sa déclaration de remise"
+  },
+  "pendingDeliveryDeniedTitle": "{name} dit que le colis n'a pas été reçu",
+  "@pendingDeliveryDeniedTitle": {
+    "description": "Écran 8 (voyageur) : titre. {name} = prénom de l'expéditeur (delivery_denied_screen.dart)",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pendingDeliveryDeniedBody": "Vous avez déclaré l'avoir livré à {recipient} le {moment}.",
+  "@pendingDeliveryDeniedBody": {
+    "description": "Écran 8 : rappel de la déclaration. {recipient} = « Prénom N. », {moment} = « 28 nov. 16:40 »",
+    "placeholders": {"recipient": {"type": "String"}, "moment": {"type": "String"}}
+  },
+  "pendingDeliveryDeniedBodyNoRecipient": "Vous avez déclaré l'avoir livré le {moment}.",
+  "@pendingDeliveryDeniedBodyNoRecipient": {
+    "description": "Écran 8 : même rappel quand le destinataire n'est pas montré",
+    "placeholders": {"moment": {"type": "String"}}
+  },
+  "pendingDeliveryDeniedBlocked": "La livraison n'est pas validée tant que ce désaccord n'est pas réglé.",
+  "@pendingDeliveryDeniedBlocked": {
+    "description": "Écran 8 : bandeau, la livraison attend. Neutre sur l'argent : vaut pour la carte, le mobile money et les espèces (payées en main propre)"
+  },
+  "pendingDeliveryDeniedContestTitle": "Vous l'avez bien livré ?",
+  "@pendingDeliveryDeniedContestTitle": {
+    "description": "Écran 8 : titre de l'encart « Contester »"
+  },
+  "pendingDeliveryDeniedContestBody": "Contestez avec vos preuves : photo, messages, lieu de remise.",
+  "@pendingDeliveryDeniedContestBody": {
+    "description": "Écran 8 : texte de l'encart « Contester »"
+  },
+  "pendingDeliveryDeniedWithdrawTitle": "Le colis est encore avec vous ?",
+  "@pendingDeliveryDeniedWithdrawTitle": {
+    "description": "Écran 8 : titre de l'encart du retrait"
+  },
+  "pendingDeliveryDeniedWithdrawBody": "Il repasse en « à livrer ». Convenez d'un nouveau rendez-vous.",
+  "@pendingDeliveryDeniedWithdrawBody": {
+    "description": "Écran 8 : texte de l'encart du retrait"
+  },
+  "pendingDeliveryDeniedContest": "Contester",
+  "@pendingDeliveryDeniedContest": {
+    "description": "Écran 8 : bouton principal, ouvre un litige"
+  },
+  "pendingDeliveryDeniedWithdraw": "Je ne l'ai pas livré",
+  "@pendingDeliveryDeniedWithdraw": {
+    "description": "Écran 8 : bouton secondaire, le voyageur retire sa déclaration de livraison"
+  },
+  "parcelDeclarationWaitingTraveler": "Remise déclarée : {name} doit confirmer.",
+  "@parcelDeclarationWaitingTraveler": {
+    "description": "Fiche du colis (expéditeur) : remise déclarée, en attente du voyageur. {name} = prénom du voyageur (declaration_card.dart)",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "parcelDeclarationWaitingSender": "Livraison déclarée : {name} doit confirmer. Validation automatique le {moment}.",
+  "@parcelDeclarationWaitingSender": {
+    "description": "Fiche du colis (voyageur) : livraison déclarée, en attente de l'expéditeur. {name} = prénom de l'expéditeur, {moment} = « 30 nov. 16:40 »",
+    "placeholders": {"name": {"type": "String"}, "moment": {"type": "String"}}
+  },
+  "parcelDeclarationWaitingSenderNoAuto": "Livraison déclarée : {name} doit confirmer.",
+  "@parcelDeclarationWaitingSenderNoAuto": {
+    "description": "Fiche du colis (voyageur) : même attente quand la date de validation automatique est inconnue",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "parcelDeclarationCorrectTitle": "Vous avez répondu « Pas reçu »",
+  "@parcelDeclarationCorrectTitle": {
+    "description": "Fiche du colis (voyageur) : titre de la carte de correction après un démenti de remise"
+  },
+  "parcelDeclarationCorrectBody": "Un litige est ouvert. Si vous avez finalement le colis, corrigez votre réponse.",
+  "@parcelDeclarationCorrectBody": {
+    "description": "Fiche du colis (voyageur) : texte de la carte de correction"
+  },
+  "parcelDeclarationCorrectButton": "Je l'ai reçu",
+  "@parcelDeclarationCorrectButton": {
+    "description": "Fiche du colis (voyageur) : corrige « Pas reçu » en « Reçu »"
+  },
+  "parcelDeclarationCorrected": "Réponse corrigée : la remise est confirmée.",
+  "@parcelDeclarationCorrected": {
+    "description": "Message après la correction « Je l'ai reçu »"
+  },
+  "parcelDeclarationWithdrawn": "Déclaration retirée.",
+  "@parcelDeclarationWithdrawn": {
+    "description": "Message après le retrait d'une déclaration de remise depuis la fiche du colis"
+  }
 }

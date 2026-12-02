@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app_links/app_links.dart';
 import 'package:dony/app/announcement_deep_link.dart';
+import 'package:dony/app/bid_detail_deep_link.dart';
 import 'package:dony/app/deep_link_gate.dart';
 import 'package:dony/app/flight_alert_offers_deep_link.dart';
 import 'package:dony/app/invite_deep_link.dart';
@@ -40,6 +41,9 @@ import 'package:dony/features/connectivity/bloc/connectivity_cubit.dart';
 import 'package:dony/features/connectivity/presentation/widgets/connectivity_banner.dart';
 import 'package:dony/features/favorites/bloc/favorite_ids_cubit.dart';
 import 'package:dony/features/favorites/data/favorites_migration.dart';
+import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_bloc.dart';
+import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_event.dart';
+import 'package:dony/features/handover_confirmation/presentation/pending_confirmation_gate.dart';
 import 'package:dony/features/kyc/bloc/kyc_bloc.dart';
 import 'package:dony/features/likes/bloc/trip_likes_cubit.dart';
 import 'package:dony/features/maintenance/bloc/maintenance_cubit.dart';
@@ -89,8 +93,8 @@ bool appPreferencesNeedAppRebuild(
 // Allowlist par égalité stricte des chemins FIXES atteignables via yadony://.
 // Empêche un lien forgé (ex. yadony://admin/…) d'atteindre un écran non prévu.
 //
-// Ce n'est plus la seule porte du schéma : les chemins paramétrés ci-dessus
-// sont résolus avant elle. Auditer la surface deep-link demande donc de
+// Ce n'est plus la seule porte du schéma : les chemins paramétrés
+// ([resolveParameterizedDeepLink], ci-dessous) sont résolus avant elle. Auditer la surface deep-link demande donc de
 // lire les deux.
 const kAllowedDeepLinkPaths = {
   '/stripe/onboarding/complete',
@@ -105,6 +109,37 @@ const kAllowedDeepLinkPaths = {
   // Informations fiscales DAC7 (TAX_INFO_REQUEST/TAX_STATEMENT).
   '/profile/tax-info',
 };
+
+// Chemins PARAMÉTRÉS : une table d'égalité ne peut pas décrire un identifiant
+// variable, donc résolus dans l'ordre AVANT la liste blanche ci-dessus —
+// premier résultat non nul gagnant. Chaque résolveur valide strictement son
+// propre segment (UUID) ; voir resolveAnnouncementDeepLink et
+// resolveMobileMoneyAwaitingDeepLink. Un nouveau chemin paramétré s'ajoute à
+// cette liste, jamais comme un bras séparé dans `_handleDeepLink`.
+//
+// `yadony://bids/…` a deux résolveurs aux formes disjointes : l'attente d'un
+// paiement mobile money (segments après l'identifiant) et la fiche du colis
+// (identifiant seul, lien des notifications d'un colis).
+final List<String? Function(Uri)> _parameterizedDeepLinkResolvers = [
+  resolveAnnouncementDeepLink,
+  resolvePackageRequestDeepLink,
+  resolveMobileMoneyAwaitingDeepLink,
+  resolveBidDetailDeepLink,
+  resolveFlightAlertOffersDeepLink,
+  resolveParcelDeepLink,
+  resolveCompanyInvitationDeepLink,
+];
+
+/// Route applicative d'un lien `yadony://` paramétré (identifiant dans le
+/// chemin), ou `null` si aucun résolveur ne le reconnaît. Le lien est alors
+/// confronté à [kAllowedDeepLinkPaths].
+String? resolveParameterizedDeepLink(Uri uri) {
+  for (final resolver in _parameterizedDeepLinkResolvers) {
+    final route = resolver(uri);
+    if (route != null) return route;
+  }
+  return null;
+}
 
 class DonyApp extends StatefulWidget {
   const DonyApp({super.key});
@@ -158,8 +193,18 @@ class _DonyAppState extends State<DonyApp> {
   /// l'application quand la pile est vide.
   final _backButtonDispatcher = SystemBackDispatcher.forRouter(
     appRouter,
-    isLocked: () => getIt<MaintenanceCubit>().state.active,
+    // Maintenance ou fenêtre des confirmations : le retour ne dépile rien
+    // sous l'écran qui recouvre l'app.
+    isLocked: () =>
+        getIt<MaintenanceCubit>().state.active ||
+        shouldShowPendingGate(
+          getIt<PendingConfirmationBloc>().state,
+          topRouteLocation(appRouter),
+        ),
   );
+
+  /// Ce que la fenêtre des confirmations lit et fait du routeur.
+  late final _pendingGateRouting = GateRouting.forRouter(appRouter);
 
   // go() est nécessaire pour activer le bon onglet du shell principal.
   // Toutes les autres routes utilisent push() pour empiler par-dessus l'état
@@ -215,6 +260,14 @@ class _DonyAppState extends State<DonyApp> {
         unawaited(getIt<NotificationService>().onAppResumed());
         // Maintenance ouverte ou refermée pendant que l'app dormait.
         unawaited(getIt<MaintenanceCubit>().check());
+        // Confirmations de remise et de livraison : relues à CHAQUE reprise,
+        // sans plancher. Chaque lecture compte pour la validation d'office
+        // d'une livraison à 48 h (yadony-back #809).
+        getIt<PendingConfirmationBloc>().add(
+          const PendingConfirmationsRefreshRequested(
+            PendingRefreshTrigger.resume,
+          ),
+        );
         // Suivi approximatif : position envoyée en silence si un trajet est
         // en cours de suivi (jamais de demande de permission).
         unawaited(getIt<PositionReporterCubit>().onResume());
@@ -275,21 +328,6 @@ class _DonyAppState extends State<DonyApp> {
       },
     );
   }
-
-  // Chemins PARAMÉTRÉS : une table d'égalité ne peut pas décrire un
-  // identifiant variable, donc résolus dans l'ordre AVANT la liste blanche
-  // ci-dessous — premier résultat non nul gagnant. Chaque résolveur valide
-  // strictement son propre segment (UUID) ; voir resolveAnnouncementDeepLink
-  // et resolveMobileMoneyAwaitingDeepLink. Un nouveau chemin paramétré
-  // s'ajoute à cette liste, jamais comme un bras séparé dans _handleDeepLink.
-  static final _parameterizedResolvers = <String? Function(Uri)>[
-    resolveAnnouncementDeepLink,
-    resolvePackageRequestDeepLink,
-    resolveMobileMoneyAwaitingDeepLink,
-    resolveFlightAlertOffersDeepLink,
-    resolveParcelDeepLink,
-    resolveCompanyInvitationDeepLink,
-  ];
 
   static const _allowedDeepLinkPaths = kAllowedDeepLinkPaths;
 
@@ -357,16 +395,14 @@ class _DonyAppState extends State<DonyApp> {
       return;
     }
 
-    for (final resolver in _parameterizedResolvers) {
-      final route = resolver(uri);
-      if (route != null) {
-        try {
-          _deepLinkGate.dispatch(route);
-        } catch (_) {
-          // Route indisponible — no-op, comme pour les autres liens profonds.
-        }
-        return;
+    final route = resolveParameterizedDeepLink(uri);
+    if (route != null) {
+      try {
+        _deepLinkGate.dispatch(route);
+      } catch (_) {
+        // Route indisponible — no-op, comme pour les autres liens profonds.
       }
+      return;
     }
 
     final routePath = '/${uri.host}${uri.path}';
@@ -531,6 +567,11 @@ class _DonyAppState extends State<DonyApp> {
                 BlocProvider<TripLikesCubit>.value(
                   value: getIt<TripLikesCubit>(),
                 ),
+                // Confirmations de remise et de livraison : la fiche du colis
+                // et la conversation lisent sa disponibilité.
+                BlocProvider<PendingConfirmationBloc>.value(
+                  value: getIt<PendingConfirmationBloc>(),
+                ),
               ],
               child: BlocListener<AuthBloc, AuthState>(
                 listener: (context, state) {
@@ -570,6 +611,10 @@ class _DonyAppState extends State<DonyApp> {
                     // compte suivant voyait le colis du précédent sur la carte
                     // d'un trajet, ouvert en vue voyageur (FLUTTER-XF).
                     context.read<BidBloc>().add(const BidSessionReset());
+                    // Confirmations du compte précédent oubliées.
+                    context.read<PendingConfirmationBloc>().add(
+                      const PendingConfirmationsResetRequested(),
+                    );
                   }
                   // Garde-fou de démarrage : session Firebase valide mais
                   // compte absent côté backend (404 → AuthInitial). On ne peut
@@ -591,6 +636,10 @@ class _DonyAppState extends State<DonyApp> {
                   if (state is AuthAuthenticated) {
                     context.read<ActiveRoleCubit>().syncWithRoles(
                       state.user.roles,
+                    );
+                    // Confirmations de remise et de livraison en attente.
+                    context.read<PendingConfirmationBloc>().add(
+                      const PendingConfirmationsSessionStarted(),
                     );
                     // Statut d'activation (intention, première action) : chargé à
                     // la connexion seulement, un visiteur n'y a pas accès.
@@ -746,20 +795,26 @@ class _DonyAppState extends State<DonyApp> {
                                     // Bulle de l'assistant : au-dessus de
                                     // toutes les routes, sous les bandeaux
                                     // (connexion, appel en cours).
+                                    // Fenêtre des confirmations : sous les
+                                    // bandeaux, au-dessus de la bulle.
                                     Expanded(
-                                      child: Stack(
-                                        children: [
-                                          Positioned.fill(
-                                            child: LanguageSyncGate(
-                                              child: AnalyticsConsentGate(
-                                                child:
-                                                    child ??
-                                                    const SizedBox.shrink(),
+                                      child: PendingConfirmationGate(
+                                        bloc: getIt<PendingConfirmationBloc>(),
+                                        routing: _pendingGateRouting,
+                                        child: Stack(
+                                          children: [
+                                            Positioned.fill(
+                                              child: LanguageSyncGate(
+                                                child: AnalyticsConsentGate(
+                                                  child:
+                                                      child ??
+                                                      const SizedBox.shrink(),
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                          const AssistantBubbleOverlay(),
-                                        ],
+                                            const AssistantBubbleOverlay(),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ],
