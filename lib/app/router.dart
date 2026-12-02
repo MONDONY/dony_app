@@ -1995,9 +1995,7 @@ final GoRouter appRouter = GoRouter(
         create: (_) => getIt<CompanyInvitationsCubit>()..load(),
         child: CompanyInvitationsScreen(
           openLinkId: state.uri.queryParameters[kCompanyInvitationLinkParam],
-          kycVerified:
-              context.read<AuthBloc>().state.currentUser?.isKycVerified ??
-              false,
+          // Identité lue en direct par l'écran (retour de la vérification).
         ),
       ),
     ),

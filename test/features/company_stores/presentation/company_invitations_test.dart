@@ -1,8 +1,13 @@
 import 'dart:async';
 
+import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/features/auth/bloc/auth_bloc.dart';
+import 'package:dony/features/auth/bloc/auth_event.dart';
+import 'package:dony/features/auth/bloc/auth_state.dart';
+import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:dony/features/company_stores/bloc/company_invitations_cubit.dart';
 import 'package:dony/features/company_stores/data/models/company_invitation_model.dart';
 import 'package:dony/features/company_stores/data/repositories/company_stores_repository.dart';
@@ -22,6 +27,16 @@ import '../../matching/presentation/widgets/trip_owner/trip_card_harness.dart'
 class _MockRepository extends Mock implements CompanyStoresRepository {}
 
 class _MockAnalytics extends Mock implements AnalyticsService {}
+
+class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
+    implements AuthBloc {}
+
+UserModel _user(bool verified) => UserModel(
+  id: 'u1',
+  roles: const ['SENDER'],
+  kycStatus: verified ? 'VERIFIED' : 'NOT_STARTED',
+  status: 'ACTIVE',
+);
 
 const _keeper = CompanyInvitationModel(
   linkId: 'l1',
@@ -59,6 +74,7 @@ void main() {
     bool kycVerified = true,
     Locale locale = AppL10n.fr,
     double width = 390,
+    AuthBloc? auth,
   }) async {
     tester.view.physicalSize = Size(width, 800);
     tester.view.devicePixelRatio = 1;
@@ -84,21 +100,25 @@ void main() {
             create: (_) => CompanyInvitationsCubit(repo, analytics)..load(),
             child: CompanyInvitationsScreen(
               openLinkId: state.uri.queryParameters['linkId'],
-              kycVerified: kycVerified,
+              // Avec un AuthBloc : lecture en direct, comme le routeur.
+              kycVerified: auth == null ? kycVerified : null,
             ),
           ),
         ),
       ],
     );
     addTearDown(router.dispose);
+    final app = MaterialApp.router(
+      theme: AppTheme.light(),
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      routerConfig: router,
+    );
     await tester.pumpWidget(
-      MaterialApp.router(
-        theme: AppTheme.light(),
-        locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        routerConfig: router,
-      ),
+      auth == null
+          ? app
+          : BlocProvider<AuthBloc>.value(value: auth, child: app),
     );
     await tester.pumpAndSettle();
   }
@@ -213,6 +233,40 @@ void main() {
       verify(() => repo.acceptInvitation('l1')).called(1);
     },
   );
+
+  // Revue finale : sans valeur figée, l'écran lit l'identité en direct
+  // (retour de la vérification sans quitter l'écran), comme l'aperçu.
+  testWidgets('identité lue en direct : vérifiée au retour, plus de note', (
+    tester,
+  ) async {
+    when(() => repo.listInvitations()).thenAnswer((_) async => [_keeper]);
+    final auth = _MockAuthBloc();
+    final states = StreamController<AuthState>();
+    addTearDown(() => unawaited(states.close()));
+    whenListen(
+      auth,
+      states.stream,
+      initialState: AuthAuthenticated(_user(false)),
+    );
+    await pump(tester, auth: auth);
+    final router = GoRouter.of(tester.element(find.text('reste de Moi')));
+    unawaited(router.push('/profile/invitations'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(CompanyInvitationTile));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('invitation-kyc-notice')), findsOneWidget);
+    Navigator.of(
+      tester.element(find.byKey(const Key('invitation-kyc-notice'))),
+    ).pop();
+    await tester.pumpAndSettle();
+
+    states.add(AuthAuthenticated(_user(true)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(CompanyInvitationTile));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('invitation-kyc-notice')), findsNothing);
+    expect(find.byKey(const Key('invitation-accept')), findsOneWidget);
+  });
 
   testWidgets('notification : ?linkId= ouvre la feuille de l’invitation', (
     tester,

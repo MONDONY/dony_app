@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/error/error_presenter.dart';
+import 'package:dony/core/utils/maybe_read.dart';
+import 'package:dony/features/auth/bloc/auth_bloc.dart';
+import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/company_stores/bloc/company_invitations_cubit.dart';
 import 'package:dony/features/company_stores/presentation/screens/company_invitation_sheet.dart';
 import 'package:dony/features/company_stores/presentation/widgets/company_invitation_banner.dart';
@@ -13,15 +16,21 @@ import 'package:go_router/go_router.dart';
 /// Invitations par pseudo reçues (écran 10), ouvert par la bannière de Moi
 /// ou la notification. Avec [openLinkId], la feuille de cette invitation
 /// s'ouvre dès la lecture. Back sans la route : l'écran se referme.
+///
+/// L'identité est lue en direct dans l'[AuthBloc] à chaque ouverture d'une
+/// feuille (comme `InvitePreviewScreen`) : vérifiée pendant que l'écran
+/// reste ouvert, la note « Vérifiez votre identité » disparaît aussitôt.
 class CompanyInvitationsScreen extends StatefulWidget {
   const CompanyInvitationsScreen({
     super.key,
     this.openLinkId,
-    this.kycVerified = true,
+    this.kycVerified,
   });
 
   final String? openLinkId;
-  final bool kycVerified;
+
+  /// Valeur imposée (tests, bannière) ; `null` : lue en direct.
+  final bool? kycVerified;
 
   @override
   State<CompanyInvitationsScreen> createState() =>
@@ -40,6 +49,14 @@ class _CompanyInvitationsScreenState extends State<CompanyInvitationsScreen> {
     }
   }
 
+  /// Identité de l'utilisateur à cet instant ; sans [AuthBloc] (écran isolé),
+  /// vérifiée, comme l'ancienne valeur par défaut.
+  bool _liveKycVerified() {
+    final auth = maybeRead<AuthBloc>(context);
+    if (auth == null) return true;
+    return auth.state.currentUser?.isKycVerified ?? false;
+  }
+
   void _open(CompanyInvitationsState state, String linkId) {
     final invitation = state.byId(linkId);
     if (invitation == null) return;
@@ -48,7 +65,7 @@ class _CompanyInvitationsScreenState extends State<CompanyInvitationsScreen> {
         context,
         cubit: context.read<CompanyInvitationsCubit>(),
         invitation: invitation,
-        kycVerified: widget.kycVerified,
+        kycVerified: widget.kycVerified ?? _liveKycVerified(),
       ),
     );
   }
