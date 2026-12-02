@@ -24886,5 +24886,11 @@
   "carrierTripNotFoundTitle": "Ce trajet n'est plus à faire",
   "@carrierTripNotFoundTitle": {"description": "Trajet retiré, terminé ou plus confié."},
   "carrierTripNotFoundBody": "Votre société l'a peut-être retiré, ou il est terminé.",
-  "@carrierTripNotFoundBody": {"description": "Trajet introuvable : explication."}
+  "@carrierTripNotFoundBody": {"description": "Trajet introuvable : explication."},
+  "storeDeliverWrongBodyNamed": "{count, plural, =1{Il vous reste 1 essai. Redemandez le code à {name}.} other{Il vous reste {count} essais. Redemandez le code à {name}.}}",
+  "@storeDeliverWrongBodyNamed": {"description": "Encadré d'un code faux, prénom du destinataire connu.", "placeholders": {"count": {"type": "int"}, "name": {"type": "String"}}},
+  "storeDeliveredBodyGeneric": "Le colis est livré. C'est terminé.",
+  "@storeDeliveredBodyGeneric": {"description": "Écran de réussite de la livraison, sans numéro connu."},
+  "storeIssueQuestionGeneric": "Que se passe-t-il avec ce colis ?",
+  "@storeIssueQuestionGeneric": {"description": "Signalement au guichet, sans numéro connu."}
 }

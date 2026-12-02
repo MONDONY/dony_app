@@ -715,4 +715,123 @@ void main() {
       _expectOneLine(tester, find.byKey(const Key('store-issue-send')));
     });
   });
+
+  group('reprises de la relecture T9 (écrans)', () {
+    testWidgets('(d) code faux : « Redemandez le code à {prénom} »', (
+      tester,
+    ) async {
+      _phone360(tester);
+      when(
+        () => tracking.confirmDelivery(
+          bidId: 'bid-1',
+          code: any(named: 'code'),
+        ),
+      ).thenThrow(
+        const ValidationException(
+          'Code incorrect',
+          code: 'code-incorrect',
+          extensions: {'remainingAttempts': 2},
+        ),
+      );
+      final cubit = await pumpDeliver(tester);
+      await typeCode(tester, '111111');
+      await cubit.submit();
+      await tester.pump();
+      expect(
+        find.text('Il vous reste 2 essais. Redemandez le code à Mariam K.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('(d) code faux sans prénom : texte d’avant', (tester) async {
+      _phone360(tester);
+      when(
+        () => tracking.confirmDelivery(
+          bidId: 'bid-1',
+          code: any(named: 'code'),
+        ),
+      ).thenThrow(
+        const ValidationException(
+          'Code incorrect',
+          code: 'code-incorrect',
+          extensions: {'remainingAttempts': 1},
+        ),
+      );
+      final cubit = await pumpDeliver(
+        tester,
+        args: const StoreDeliveryArgs(
+          storeId: 's1',
+          bidId: 'bid-1',
+          number: 'DON-4X7K2',
+        ),
+      );
+      await typeCode(tester, '111111');
+      await cubit.submit();
+      await tester.pump();
+      expect(
+        find.text(
+          'Il vous reste 1 essai. Redemandez le code au destinataire ou à '
+          "l'expéditeur.",
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('(e) livré sans numéro : « Le colis est livré. »', (
+      tester,
+    ) async {
+      _phone360(tester);
+      when(
+        () => tracking.confirmDelivery(
+          bidId: 'bid-1',
+          code: any(named: 'code'),
+        ),
+      ).thenAnswer(
+        (_) async => TrackingEventModel(
+          id: 'e1',
+          bidId: 'bid-1',
+          eventType: 'ARRIVEE',
+          scannedAt: DateTime.utc(2026, 12, 2),
+          createdAt: DateTime.utc(2026, 12, 2),
+        ),
+      );
+      final cubit = await pumpDeliver(
+        tester,
+        args: const StoreDeliveryArgs(
+          storeId: 's1',
+          bidId: 'bid-1',
+          number: '',
+        ),
+      );
+      await typeCode(tester, '482193');
+      await cubit.submit();
+      await tester.pump();
+      expect(find.text('Le colis est livré. C\'est terminé.'), findsOneWidget);
+      expect(find.text(" est livré. C'est terminé."), findsNothing);
+    });
+
+    testWidgets('(e) problème au guichet sans numéro : question générique', (
+      tester,
+    ) async {
+      _phone360(tester);
+      await _host(
+        tester,
+        (context) => openParcelIssue(
+          context,
+          number: '  ',
+          create: () => ParcelIssueCubit(
+            tracking,
+            _MockPhotos(),
+            _MockMedia(),
+            analytics,
+            const ParcelIssueArgs(
+              bidId: 'bid-1',
+              side: ParcelIssueSide.arrival,
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Que se passe-t-il avec ce colis ?'), findsOneWidget);
+    });
+  });
 }

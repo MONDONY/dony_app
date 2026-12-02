@@ -341,4 +341,96 @@ void main() {
       ),
     );
   });
+
+  group('reprises de la relecture T9', () {
+    void codeRefused(AppException error) => when(
+      () => tracking.confirmDelivery(
+        bidId: 'bid-1',
+        code: any(named: 'code'),
+      ),
+    ).thenThrow(error);
+
+    blocTest<StoreDeliveryCubit, StoreDeliveryState>(
+      '(a) chiffre du message borné à 3 essais',
+      setUp: () => codeRefused(_incorrect('Code incorrect, 2026 essais')),
+      build: build,
+      act: (c) async {
+        type(c, '111111');
+        await c.submit();
+      },
+      verify: (c) =>
+          expect(c.state.remainingTries, StoreDeliveryCubit.maxTries),
+    );
+
+    blocTest<StoreDeliveryCubit, StoreDeliveryState>(
+      '(a) extension du back bornée aussi (jamais négatif ni au-delà de 3)',
+      setUp: () => codeRefused(
+        const ValidationException(
+          'Code incorrect',
+          code: 'code-incorrect',
+          extensions: {'remainingAttempts': 9},
+        ),
+      ),
+      build: build,
+      act: (c) async {
+        type(c, '111111');
+        await c.submit();
+      },
+      verify: (c) =>
+          expect(c.state.remainingTries, StoreDeliveryCubit.maxTries),
+    );
+
+    group('(b) délai dépassé sur confirm-delivery', () {
+      setUp(() => codeRefused(const TimeoutException()));
+
+      blocTest<StoreDeliveryCubit, StoreDeliveryState>(
+        'étapes relues : colis livré → succès, pas d’erreur',
+        setUp: () => when(
+          () => tracking.getEvents('bid-1'),
+        ).thenAnswer((_) async => [_delivered]),
+        build: build,
+        act: (c) async {
+          type(c, '482193');
+          await c.submit();
+        },
+        verify: (c) {
+          expect(c.state.status, StoreDeliveryStatus.delivered);
+          verify(
+            () => analytics.logEvent(
+              AnalyticsEvents.storeParcelDelivered,
+              properties: any(named: 'properties'),
+            ),
+          ).called(1);
+        },
+      );
+
+      blocTest<StoreDeliveryCubit, StoreDeliveryState>(
+        'étapes relues : pas livré → message « réseau », code gardé',
+        setUp: () =>
+            when(() => tracking.getEvents('bid-1')).thenAnswer((_) async => []),
+        build: build,
+        act: (c) async {
+          type(c, '482193');
+          await c.submit();
+        },
+        verify: (c) {
+          expect(c.state.status, StoreDeliveryStatus.offline);
+          expect(c.state.code, '482193');
+        },
+      );
+
+      blocTest<StoreDeliveryCubit, StoreDeliveryState>(
+        'relecture en échec → message « réseau »',
+        setUp: () => when(
+          () => tracking.getEvents('bid-1'),
+        ).thenThrow(const OfflineException()),
+        build: build,
+        act: (c) async {
+          type(c, '482193');
+          await c.submit();
+        },
+        verify: (c) => expect(c.state.status, StoreDeliveryStatus.offline),
+      );
+    });
+  });
 }

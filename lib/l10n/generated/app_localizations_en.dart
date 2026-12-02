@@ -26673,4 +26673,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get carrierTripNotFoundBody =>
       'Your company may have removed it, or it is over.';
+
+  @override
+  String storeDeliverWrongBodyNamed(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tries left. Ask $name for the code again.',
+      one: '1 try left. Ask $name for the code again.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storeDeliveredBodyGeneric => 'The parcel is delivered. All done.';
+
+  @override
+  String get storeIssueQuestionGeneric => 'What\'s wrong with this parcel?';
 }

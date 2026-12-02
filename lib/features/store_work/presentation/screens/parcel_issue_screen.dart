@@ -58,7 +58,9 @@ class ParcelIssueContent extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              l.storeIssueQuestion(number),
+              number.trim().isEmpty
+                  ? l.storeIssueQuestionGeneric
+                  : l.storeIssueQuestion(number),
               style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: DonySpacing.md),

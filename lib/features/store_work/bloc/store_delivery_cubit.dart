@@ -177,21 +177,42 @@ class StoreDeliveryCubit extends Cubit<StoreDeliveryState> {
     try {
       await _tracking.confirmDelivery(bidId: args.bidId, code: state.code);
       if (isClosed) return;
-      unawaited(
-        _analytics.logEvent(
-          AnalyticsEvents.storeParcelDelivered,
-          properties: {'attempt': _attempts},
-        ),
-      );
-      emit(
-        state.copyWith(
-          status: StoreDeliveryStatus.delivered,
-          error: () => null,
-        ),
-      );
+      _delivered();
     } catch (e) {
       if (isClosed) return;
-      _onError(unwrapDioError(e));
+      final error = unwrapDioError(e);
+      // Délai dépassé : le back a pu livrer sans que la réponse arrive. Les
+      // étapes du colis le disent ; livré, c'est un succès, pas une erreur.
+      if (error is TimeoutException && await _deliveredMeanwhile()) {
+        if (isClosed) return;
+        _delivered();
+        return;
+      }
+      if (isClosed) return;
+      _onError(error);
+    }
+  }
+
+  void _delivered() {
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.storeParcelDelivered,
+        properties: {'attempt': _attempts},
+      ),
+    );
+    emit(
+      state.copyWith(status: StoreDeliveryStatus.delivered, error: () => null),
+    );
+  }
+
+  /// Étapes relues après un délai dépassé : une étape `ARRIVEE` (remise au
+  /// destinataire) dit que la livraison est passée. Lecture en échec : non.
+  Future<bool> _deliveredMeanwhile() async {
+    try {
+      final events = await _tracking.getEvents(args.bidId);
+      return events.any((e) => e.stepType == 'ARRIVEE');
+    } catch (_) {
+      return false;
     }
   }
 
@@ -239,14 +260,19 @@ class StoreDeliveryCubit extends Cubit<StoreDeliveryState> {
   /// Essais restants : extension `remainingAttempts` si le back la donne,
   /// sinon le nombre du message (« 2 tentative(s) restante(s) »), sinon le
   /// décompte local.
+  ///
+  /// Toujours borné entre 0 et [maxTries] : un chiffre du texte qui n'est
+  /// pas un nombre d'essais (« 2026 ») n'affiche jamais « 2026 essais ».
   int _remainingTries(AppException error) {
     final extensions = error is ValidationException ? error.extensions : null;
     final fromBack = extensions?['remainingAttempts'];
-    if (fromBack is num) return fromBack.toInt();
     final match = RegExp(r'\d+').firstMatch(error.message);
-    if (match != null) return int.parse(match.group(0)!);
-    final local = maxTries - _attempts;
-    return local < 0 ? 0 : local;
+    final remaining = fromBack is num
+        ? fromBack.toInt()
+        : match != null
+        ? int.tryParse(match.group(0)!) ?? maxTries
+        : maxTries - _attempts;
+    return remaining.clamp(0, maxTries);
   }
 
   void _logFailure(String code, {int? remaining}) => unawaited(

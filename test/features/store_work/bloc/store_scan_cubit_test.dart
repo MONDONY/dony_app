@@ -742,6 +742,61 @@ void main() {
     );
 
     blocTest<StoreScanCubit, StoreScanState>(
+      '(c) une autre feuille de l’onglet est ouverte : pas de « Prévenir » '
+      'par-dessus',
+      setUp: () => when(
+        () => stores.listStoreParcels(
+          's1',
+          tab: StoreParcelTab.toDeliver,
+          query: 'DON-33333',
+          page: any(named: 'page'),
+          size: any(named: 'size'),
+        ),
+      ).thenAnswer((_) async => _page(const [_arrived])),
+      build: build,
+      act: (c) async {
+        c.sheetOpened();
+        await c.onOutcome(
+          SuiviValidationSent(
+            'STORE_ARRIVAL',
+            'DON-33333',
+            bidId: 'bid-3',
+            event: _ev('STORE_ARRIVAL', bidId: 'bid-3'),
+          ),
+        );
+      },
+      expect: () => const <StoreScanState>[],
+    );
+
+    blocTest<StoreScanCubit, StoreScanState>(
+      '(c) feuille refermée : « Prévenir » de nouveau proposé',
+      setUp: () => when(
+        () => stores.listStoreParcels(
+          's1',
+          tab: StoreParcelTab.toDeliver,
+          query: 'DON-33333',
+          page: any(named: 'page'),
+          size: any(named: 'size'),
+        ),
+      ).thenAnswer((_) async => _page(const [_arrived])),
+      build: build,
+      act: (c) async {
+        c
+          ..sheetOpened()
+          ..sheetClosed();
+        await c.onOutcome(
+          SuiviValidationSent(
+            'STORE_ARRIVAL',
+            'DON-33333',
+            bidId: 'bid-3',
+            event: _ev('STORE_ARRIVAL', bidId: 'bid-3'),
+          ),
+        );
+      },
+      verify: (c) => expect(c.state.status, StoreScanStatus.notifyRecipient),
+    );
+
+    blocTest<StoreScanCubit, StoreScanState>(
       'colis reçu, destinataire avec compte (canNotifyRecipient faux) : rien',
       setUp: () =>
           when(

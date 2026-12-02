@@ -590,7 +590,13 @@ class _SuiviBodyState extends State<_SuiviBody> {
     final store = context.read<StoreScanCubit>();
     final validations = context.read<SuiviValidationCubit>();
     final batchLabel = context.l10n.storeBatchLabel;
-    final action = await showStoreScanResult(context, state);
+    store.sheetOpened();
+    final StoreSheetAction? action;
+    try {
+      action = await showStoreScanResult(context, state);
+    } finally {
+      store.sheetClosed();
+    }
     if (!mounted || action == null) return;
     switch (action) {
       case StoreSheetAction.confirm || StoreSheetAction.confirmBatch:

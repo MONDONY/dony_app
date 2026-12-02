@@ -214,7 +214,13 @@ class _CodeEntry extends StatelessWidget {
       StoreDeliveryStatus.wrongCode => _Alert(
         key: const Key('store-deliver-wrong'),
         title: l.storeDeliverWrongTitle,
-        body: l.storeDeliverWrongBody(state.remainingTries ?? 1),
+        body: name.isEmpty
+            ? l.storeDeliverWrongBody(state.remainingTries ?? 1)
+            // « Mariam K. » finit déjà la phrase : pas de « K.. ».
+            : l.storeDeliverWrongBodyNamed(
+                state.remainingTries ?? 1,
+                name.endsWith('.') ? name.substring(0, name.length - 1) : name,
+              ),
       ),
       StoreDeliveryStatus.blocked => _Alert(
         key: const Key('store-deliver-blocked'),
@@ -479,7 +485,9 @@ class _Delivered extends StatelessWidget {
           ),
           const SizedBox(height: DonySpacing.sm),
           Text(
-            l.storeDeliveredBody(number),
+            number.trim().isEmpty
+                ? l.storeDeliveredBodyGeneric
+                : l.storeDeliveredBody(number),
             textAlign: TextAlign.center,
             style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
           ),

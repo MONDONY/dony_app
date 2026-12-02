@@ -13197,5 +13197,11 @@
   "carrierTripNotFoundTitle": "This trip is no longer yours",
   "@carrierTripNotFoundTitle": {"description": "Trajet retiré, terminé ou plus confié."},
   "carrierTripNotFoundBody": "Your company may have removed it, or it is over.",
-  "@carrierTripNotFoundBody": {"description": "Trajet introuvable : explication."}
+  "@carrierTripNotFoundBody": {"description": "Trajet introuvable : explication."},
+  "storeDeliverWrongBodyNamed": "{count, plural, =1{1 try left. Ask {name} for the code again.} other{{count} tries left. Ask {name} for the code again.}}",
+  "@storeDeliverWrongBodyNamed": {"description": "Encadré d'un code faux, prénom du destinataire connu.", "placeholders": {"count": {"type": "int"}, "name": {"type": "String"}}},
+  "storeDeliveredBodyGeneric": "The parcel is delivered. All done.",
+  "@storeDeliveredBodyGeneric": {"description": "Écran de réussite de la livraison, sans numéro connu."},
+  "storeIssueQuestionGeneric": "What's wrong with this parcel?",
+  "@storeIssueQuestionGeneric": {"description": "Signalement au guichet, sans numéro connu."}
 }

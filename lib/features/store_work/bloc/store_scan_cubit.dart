@@ -517,7 +517,12 @@ class StoreScanCubit extends Cubit<StoreScanState> {
   /// (`canNotifyRecipient` de la ligne « À livrer », relue maintenant que le
   /// colis est arrivé), l'écran 18 propose « Prévenir par WhatsApp ». Lecture
   /// en échec ou destinataire avec compte : rien de plus.
+  ///
+  /// Jamais par-dessus une autre feuille de l'onglet ([sheetOpened]) : le
+  /// magasinier est déjà sur le colis suivant, la proposition est abandonnée
+  /// (« Prévenir » reste dans « À livrer »).
   Future<void> _offerNotify(String bidId, String number) async {
+    if (_openSheets > 0) return;
     StoreParcelModel? found;
     try {
       final page = await _stores.listStoreParcels(
@@ -532,7 +537,12 @@ class StoreScanCubit extends Cubit<StoreScanState> {
       return;
     }
     final parcel = found;
-    if (parcel == null || !parcel.canNotifyRecipient || isClosed) return;
+    if (parcel == null ||
+        !parcel.canNotifyRecipient ||
+        isClosed ||
+        _openSheets > 0) {
+      return;
+    }
     emit(
       state._notice(
         status: StoreScanStatus.notifyRecipient,
@@ -542,6 +552,17 @@ class StoreScanCubit extends Cubit<StoreScanState> {
         currentStoreName: state.currentStoreName,
       ),
     );
+  }
+
+  /// Feuilles de l'onglet ouvertes (écran d'un colis au guichet).
+  int _openSheets = 0;
+
+  /// Une feuille de l'onglet s'ouvre : pas de « Prévenir » par-dessus.
+  void sheetOpened() => _openSheets++;
+
+  /// La feuille ouverte par [sheetOpened] se referme.
+  void sheetClosed() {
+    if (_openSheets > 0) _openSheets--;
   }
 
   /// « Prévenir par WhatsApp » de l'écran 18 : l'URL n'est demandée qu'au

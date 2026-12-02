@@ -9188,6 +9188,12 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'carrierTripStatusOther': (l) => l.carrierTripStatusOther,
   'carrierTripNotFoundTitle': (l) => l.carrierTripNotFoundTitle,
   'carrierTripNotFoundBody': (l) => l.carrierTripNotFoundBody,
+  'storeDeliverWrongBodyNamed': (l) => l.storeDeliverWrongBodyNamed(
+    intPlaceholderValue,
+    placeholderMarker('name'),
+  ),
+  'storeDeliveredBodyGeneric': (l) => l.storeDeliveredBodyGeneric,
+  'storeIssueQuestionGeneric': (l) => l.storeIssueQuestionGeneric,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui
@@ -9959,4 +9965,5 @@ const textParameters = <String, List<String>>{
   'carrierTripRoute': ['from', 'to'],
   'carrierTripPickUpAt': ['store'],
   'carrierTripDropAt': ['store'],
+  'storeDeliverWrongBodyNamed': ['name'],
 };

@@ -42827,6 +42827,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Votre société l\'a peut-être retiré, ou il est terminé.'**
   String get carrierTripNotFoundBody;
+
+  /// Encadré d'un code faux, prénom du destinataire connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Il vous reste 1 essai. Redemandez le code à {name}.} other{Il vous reste {count} essais. Redemandez le code à {name}.}}'**
+  String storeDeliverWrongBodyNamed(int count, String name);
+
+  /// Écran de réussite de la livraison, sans numéro connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis est livré. C\'est terminé.'**
+  String get storeDeliveredBodyGeneric;
+
+  /// Signalement au guichet, sans numéro connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Que se passe-t-il avec ce colis ?'**
+  String get storeIssueQuestionGeneric;
 }
 
 class _AppLocalizationsDelegate
