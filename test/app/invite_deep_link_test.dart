@@ -218,4 +218,51 @@ void main() {
     expect(isAssistantBubbleExcludedLocation(kInviteRoute), isTrue);
     expect(isAssistantBubbleExcludedLocation(kInviteWaitingRoute), isTrue);
   });
+
+  group('correctif round 1', () {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    test('token_cleared_on_sign_out : B ne voit jamais le lien de A', () async {
+      final store = PendingInviteTokenStore();
+      await store.ready;
+      final dispatched = <String>[];
+      final watcher = InviteSessionWatcher(
+        store: store,
+        pendingRoute: () => null,
+        topLocation: () => '/home',
+        dispatch: dispatched.add,
+      );
+      watcher.onAuthChanged(signedIn: true); // A, au démarrage
+      await store.save(_token); // A ouvre un lien
+      watcher.onAuthChanged(signedIn: false); // A se déconnecte
+      await Future<void>.delayed(Duration.zero);
+      expect(store.current, isNull);
+      watcher.onAuthChanged(signedIn: true); // B se connecte
+      expect(dispatched, isEmpty);
+    });
+
+    test('lien ouvert sans compte : repris à la connexion', () async {
+      final store = PendingInviteTokenStore();
+      await store.ready;
+      final dispatched = <String>[];
+      final watcher = InviteSessionWatcher(
+        store: store,
+        pendingRoute: () => null,
+        topLocation: () => '/auth/otp',
+        dispatch: dispatched.add,
+      );
+      watcher.onAuthChanged(signedIn: false);
+      await store.save(_token);
+      watcher.onAuthChanged(signedIn: true);
+      expect(dispatched, [kInviteRoute]);
+      expect(store.current, _token);
+    });
+
+    test('two_links_in_a_row : un second /invite remplace le premier', () {
+      expect(inviteReplacesTop(kInviteRoute, kInviteRoute), isTrue);
+      expect(inviteReplacesTop(kInviteRoute, '/home'), isFalse);
+      expect(inviteReplacesTop(kInviteRoute, kInviteWaitingRoute), isFalse);
+      expect(inviteReplacesTop('/profile/referral', kInviteRoute), isFalse);
+    });
+  });
 }

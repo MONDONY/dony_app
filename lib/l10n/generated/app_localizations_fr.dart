@@ -26907,10 +26907,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'La société confirmera ensuite votre arrivée.';
 
   @override
-  String get inviteKycNotice =>
-      'Pour accepter, vérifiez d\'abord votre identité.';
-
-  @override
   String get invitationStorekeeperKycNotice =>
       'Vous pouvez accepter. Votre identité sera demandée avant de scanner des colis.';
 
@@ -26981,4 +26977,27 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get inviteScreenTitle => 'Invitation';
+
+  @override
+  String get inviteKycTitle => 'Vérifiez d\'abord votre identité';
+
+  @override
+  String get inviteKycBody =>
+      'Après la vérification, vous revenez ici et vous touchez Accepter.';
+
+  @override
+  String get inviteVerifyIdentity => 'Vérifier mon identité';
+
+  @override
+  String get inviteLater => 'Plus tard';
+
+  @override
+  String get inviteUnavailableTitle => 'Invitation indisponible';
+
+  @override
+  String get inviteUnavailableBody =>
+      'Cette invitation n\'est pas disponible pour le moment.';
+
+  @override
+  String get inviteInvalidUsernameNote => 'Invité par pseudo ? Ouvrez Moi.';
 }

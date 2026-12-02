@@ -93,7 +93,7 @@ class InvitationSummary extends StatelessWidget {
         ),
         for (final note in notes) ...[
           const SizedBox(height: DonySpacing.md),
-          _NoteBox(note: note),
+          InvitationNoteBox(note: note),
         ],
       ],
     );
@@ -102,15 +102,19 @@ class InvitationSummary extends StatelessWidget {
 
 /// Note sous le résumé d'une invitation.
 class InvitationNote {
-  const InvitationNote(this.text, {this.key, this.icon = 'info'});
+  const InvitationNote(this.text, {this.key, this.icon = 'info', this.title});
 
   final String text;
+
+  /// Titre en gras au-dessus du texte.
+  final String? title;
   final Key? key;
   final String icon;
 }
 
-class _NoteBox extends StatelessWidget {
-  const _NoteBox({required this.note});
+/// Encadré bleu d'une [InvitationNote], avec un titre facultatif.
+class InvitationNoteBox extends StatelessWidget {
+  const InvitationNoteBox({super.key, required this.note});
 
   final InvitationNote note;
 
@@ -133,11 +137,26 @@ class _NoteBox extends StatelessWidget {
           DonyIcon(note.icon, size: 18, color: cs.primary),
           const SizedBox(width: DonySpacing.md),
           Expanded(
-            child: Text(
-              note.text,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: cs.onSurface),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (note.title != null) ...[
+                  Text(
+                    note.title!,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: cs.onSurface,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: DonySpacing.xxs),
+                ],
+                Text(
+                  note.text,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(color: cs.onSurface),
+                ),
+              ],
             ),
           ),
         ],

@@ -9202,7 +9202,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'inviteBodyTraveler': (l) => l.inviteBodyTraveler,
   'inviteBodyStorekeeper': (l) => l.inviteBodyStorekeeper,
   'inviteConfirmNote': (l) => l.inviteConfirmNote,
-  'inviteKycNotice': (l) => l.inviteKycNotice,
   'invitationStorekeeperKycNotice': (l) => l.invitationStorekeeperKycNotice,
   'inviteAccept': (l) => l.inviteAccept,
   'inviteRefuse': (l) => l.inviteRefuse,
@@ -9224,6 +9223,13 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'invitationAcceptedMessage': (l) => l.invitationAcceptedMessage,
   'invitationRefusedMessage': (l) => l.invitationRefusedMessage,
   'inviteScreenTitle': (l) => l.inviteScreenTitle,
+  'inviteKycTitle': (l) => l.inviteKycTitle,
+  'inviteKycBody': (l) => l.inviteKycBody,
+  'inviteVerifyIdentity': (l) => l.inviteVerifyIdentity,
+  'inviteLater': (l) => l.inviteLater,
+  'inviteUnavailableTitle': (l) => l.inviteUnavailableTitle,
+  'inviteUnavailableBody': (l) => l.inviteUnavailableBody,
+  'inviteInvalidUsernameNote': (l) => l.inviteInvalidUsernameNote,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui

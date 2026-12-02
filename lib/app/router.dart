@@ -1984,7 +1984,11 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: kInviteInvalidRoute,
-      builder: (context, state) => const InviteInvalidScreen(),
+      builder: (context, state) => InviteInvalidScreen(
+        unavailable:
+            state.uri.queryParameters[kInviteInvalidReasonParam] ==
+            kInviteInvalidReasonUnavailable,
+      ),
     ),
     // Invitations par pseudo reçues (écran 10) : bannière de Moi ou
     // notification `COMPANY_INVITATION` (`?linkId=` ouvre sa feuille).

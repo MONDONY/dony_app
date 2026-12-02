@@ -36,7 +36,6 @@ import 'package:dony/features/calls/data/call_session_service.dart';
 import 'package:dony/features/calls/presentation/call_screen.dart';
 import 'package:dony/features/calls/presentation/widgets/active_call_banner.dart';
 import 'package:dony/features/company_stores/data/pending_invite_token_store.dart';
-import 'package:dony/features/company_stores/presentation/invite_routes.dart';
 import 'package:dony/features/connectivity/bloc/connectivity_cubit.dart';
 import 'package:dony/features/connectivity/presentation/widgets/connectivity_banner.dart';
 import 'package:dony/features/favorites/bloc/favorite_ids_cubit.dart';
@@ -167,6 +166,11 @@ class _DonyAppState extends State<DonyApp> {
   // Toutes les autres routes utilisent push() pour empiler par-dessus l'état
   // courant et permettre au bouton retour de revenir à l'écran précédent.
   void _navigateToRoute(String route) {
+    if (inviteReplacesTop(route, topRouteLocation(appRouter))) {
+      // Second lien d'invitation pendant l'aperçu : remplacé, jamais empilé.
+      appRouter.pushReplacement(route);
+      return;
+    }
     if (isShellTabRoute(route)) {
       appRouter.go(route);
     } else {
@@ -174,25 +178,15 @@ class _DonyAppState extends State<DonyApp> {
     }
   }
 
-  /// Dernier état de session connu (`null` avant le premier événement).
-  bool? _wasSignedIn;
-
-  /// Lien d'invitation d'équipe ouvert sans compte : une fois connecté,
-  /// l'aperçu s'ouvre (la porte des liens retient la route jusqu'à la sortie
-  /// des écrans de connexion). Le jeton reste dans son store.
-  void _resumeInviteAfterSignIn(bool signedIn) {
-    final store = getIt<PendingInviteTokenStore>();
-    if (shouldResumeInviteAfterSignIn(
-      wasSignedIn: _wasSignedIn,
-      signedIn: signedIn,
-      hasPendingToken: store.current != null,
-      pendingRoute: _deepLinkGate.pendingRoute,
-      topLocation: topRouteLocation(appRouter),
-    )) {
-      _deepLinkGate.dispatch(kInviteRoute);
-    }
-    _wasSignedIn = signedIn;
-  }
+  /// Jeton d'invitation d'équipe et session : effacé à la déconnexion,
+  /// aperçu rouvert après une connexion (la porte des liens retient la
+  /// route jusqu'à la sortie des écrans de connexion).
+  late final InviteSessionWatcher _inviteSession = InviteSessionWatcher(
+    store: getIt<PendingInviteTokenStore>(),
+    pendingRoute: () => _deepLinkGate.pendingRoute,
+    topLocation: () => topRouteLocation(appRouter),
+    dispatch: _deepLinkGate.dispatch,
+  );
 
   @override
   void initState() {
@@ -223,7 +217,7 @@ class _DonyAppState extends State<DonyApp> {
         unawaited(getIt<NotificationService>().requestPermission());
         getIt<NotificationService>().uploadCurrentToken();
       }
-      _resumeInviteAfterSignIn(signedIn);
+      _inviteSession.onAuthChanged(signedIn: signedIn);
     });
     _lifecycleListener = AppLifecycleListener(
       onResume: () {

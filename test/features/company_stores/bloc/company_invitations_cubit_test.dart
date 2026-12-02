@@ -176,4 +176,30 @@ void main() {
       ),
     ).called(1),
   );
+
+  for (final code in ['company-member-state', 'company-member-not-found']) {
+    blocTest<CompanyInvitationsCubit, CompanyInvitationsState>(
+      '$code : la liste est relue',
+      setUp: () {
+        var calls = 0;
+        when(() => repo.listInvitations()).thenAnswer((_) async {
+          calls++;
+          return calls == 1 ? [_kone, _diallo] : [_diallo];
+        });
+        when(
+          () => repo.acceptInvitation('l1'),
+        ).thenThrow(ConflictException('x', code: code));
+      },
+      build: build,
+      act: (c) async {
+        await c.load();
+        await c.answer('l1', accept: true);
+      },
+      verify: (c) {
+        verify(() => repo.listInvitations()).called(2);
+        expect(c.state.invitations, [_diallo]);
+        expect(c.state.error?.code, code);
+      },
+    );
+  }
 }

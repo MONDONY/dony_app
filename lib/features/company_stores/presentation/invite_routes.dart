@@ -18,3 +18,9 @@ const String kCompanyInvitationsRoute = '/profile/invitations';
 
 /// Paramètre de [kCompanyInvitationsRoute] : invitation à ouvrir.
 const String kCompanyInvitationLinkParam = 'linkId';
+
+/// Paramètre de [kInviteInvalidRoute] : pourquoi le lien ne s'ouvre pas.
+const String kInviteInvalidReasonParam = 'reason';
+
+/// Le back ne propose pas la fonction : texte neutre.
+const String kInviteInvalidReasonUnavailable = 'unavailable';

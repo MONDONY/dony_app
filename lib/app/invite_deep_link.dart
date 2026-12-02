@@ -86,6 +86,53 @@ bool shouldResumeInviteAfterSignIn({
     topLocation != kInviteRoute &&
     !topLocation.startsWith('$kInviteRoute/');
 
+/// Vrai quand [route] est l'aperçu d'invitation et que l'écran du dessus
+/// ([topLocation]) l'est déjà : un second lien arrivé pendant l'aperçu
+/// REMPLACE cet écran (nouveau cubit, nouveau jeton) au lieu d'empiler un
+/// second aperçu sous lequel l'ancien accepterait le mauvais lien.
+bool inviteReplacesTop(String route, String topLocation) =>
+    route == kInviteRoute && topLocation == kInviteRoute;
+
+/// Suit la session pour le jeton d'invitation gardé :
+/// - déconnexion (connecté → déconnecté) : le jeton est effacé, le compte
+///   suivant ne verra jamais l'invitation de l'autre ;
+/// - connexion avec un jeton en attente : l'aperçu se rouvre
+///   ([shouldResumeInviteAfterSignIn]).
+class InviteSessionWatcher {
+  InviteSessionWatcher({
+    required PendingInviteTokenStore store,
+    required String? Function() pendingRoute,
+    required String Function() topLocation,
+    required void Function(String route) dispatch,
+  }) : _store = store,
+       _pendingRoute = pendingRoute,
+       _topLocation = topLocation,
+       _dispatch = dispatch;
+
+  final PendingInviteTokenStore _store;
+  final String? Function() _pendingRoute;
+  final String Function() _topLocation;
+  final void Function(String route) _dispatch;
+
+  /// Dernier état connu (`null` avant le premier événement).
+  bool? _wasSignedIn;
+
+  void onAuthChanged({required bool signedIn}) {
+    if (_wasSignedIn == true && !signedIn) {
+      unawaited(_store.clear());
+    } else if (shouldResumeInviteAfterSignIn(
+      wasSignedIn: _wasSignedIn,
+      signedIn: signedIn,
+      hasPendingToken: _store.current != null,
+      pendingRoute: _pendingRoute(),
+      topLocation: _topLocation(),
+    )) {
+      _dispatch(kInviteRoute);
+    }
+    _wasSignedIn = signedIn;
+  }
+}
+
 /// `yadony://invitation?linkId={uuid}` (invitation par pseudo) : écran des
 /// invitations, feuille de celle-ci ouverte. Sans identifiant valable :
 /// l'écran seul. `null` pour tout autre lien.

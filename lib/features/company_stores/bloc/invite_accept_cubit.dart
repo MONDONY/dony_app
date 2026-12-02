@@ -46,6 +46,7 @@ class InviteAcceptState extends Equatable {
     this.error,
     this.errorId = 0,
     this.kycRequestId = 0,
+    this.unavailable = false,
   });
 
   final InviteAcceptStatus status;
@@ -65,12 +66,17 @@ class InviteAcceptState extends Equatable {
   /// `kyc-required`) : l'écran ouvre la vérification, qui revient ici.
   final int kycRequestId;
 
+  /// Lien invalide parce que le back ne propose pas la fonction (404 sans
+  /// code) : texte neutre, pas « Demandez un nouveau lien ».
+  final bool unavailable;
+
   InviteAcceptState copyWith({
     InviteAcceptStatus? status,
     bool? accepting,
     AppException? Function()? error,
     int? errorId,
     int? kycRequestId,
+    bool? unavailable,
   }) => InviteAcceptState(
     status: status ?? this.status,
     preview: preview,
@@ -78,6 +84,7 @@ class InviteAcceptState extends Equatable {
     error: error != null ? error() : this.error,
     errorId: errorId ?? this.errorId,
     kycRequestId: kycRequestId ?? this.kycRequestId,
+    unavailable: unavailable ?? this.unavailable,
   );
 
   @override
@@ -88,6 +95,7 @@ class InviteAcceptState extends Equatable {
     error,
     errorId,
     kycRequestId,
+    unavailable,
   ];
 }
 
@@ -106,6 +114,11 @@ class InviteAcceptCubit extends Cubit<InviteAcceptState> {
   final PendingInviteTokenStore _store;
   final AnalyticsService _analytics;
 
+  /// Jeton lu par [load] : celui de l'aperçu affiché. Hors de l'état (jamais
+  /// imprimé). [accept] et [refuse] s'en servent, jamais du store, qu'un
+  /// second lien a pu remplacer entre-temps.
+  String? _token;
+
   @override
   void emit(InviteAcceptState state) {
     if (!isClosed) super.emit(state);
@@ -123,6 +136,7 @@ class InviteAcceptCubit extends Cubit<InviteAcceptState> {
     emit(const InviteAcceptState());
     await _store.ready;
     final token = _store.current;
+    _token = token;
     if (token == null) {
       _invalid('missing');
       return;
@@ -150,7 +164,7 @@ class InviteAcceptCubit extends Cubit<InviteAcceptState> {
   /// « Accepter ».
   Future<void> accept() async {
     if (state.status != InviteAcceptStatus.preview || state.accepting) return;
-    final token = _store.current;
+    final token = _token;
     if (token == null) {
       _invalid('missing');
       return;
@@ -158,7 +172,7 @@ class InviteAcceptCubit extends Cubit<InviteAcceptState> {
     emit(state.copyWith(accepting: true, error: () => null));
     try {
       await _repository.acceptInvite(token);
-      await _store.clear();
+      await _forgetToken();
       emit(
         state.copyWith(status: InviteAcceptStatus.accepted, accepting: false),
       );
@@ -180,7 +194,7 @@ class InviteAcceptCubit extends Cubit<InviteAcceptState> {
           );
           _log(AnalyticsEvents.companyInviteKycRequired, {'role': _role});
         case 'company-member-exists' || 'invite-self':
-          await _store.clear();
+          await _forgetToken();
           emit(
             state.copyWith(
               status: InviteAcceptStatus.closed,
@@ -206,9 +220,19 @@ class InviteAcceptCubit extends Cubit<InviteAcceptState> {
   /// le jeton est oublié.
   Future<void> refuse() async {
     if (state.accepting) return;
-    await _store.clear();
+    await _forgetToken();
     emit(state.copyWith(status: InviteAcceptStatus.refused));
     _log(AnalyticsEvents.companyInviteRefused, {'role': _role});
+  }
+
+  /// « Vérifier mon identité » de l'aperçu (identité non vérifiée) : la
+  /// vérification s'ouvre et revient ici, jeton gardé.
+  void verifyIdentityTapped() =>
+      _log(AnalyticsEvents.companyInviteVerifyTapped, {'role': _role});
+
+  /// Efface le jeton de CET aperçu, jamais celui d'un lien arrivé après.
+  Future<void> _forgetToken() async {
+    if (_token != null && _store.current == _token) await _store.clear();
   }
 
   void _logFailure(AppException error) => _log(
@@ -217,12 +241,13 @@ class InviteAcceptCubit extends Cubit<InviteAcceptState> {
   );
 
   void _invalid(String reason) {
-    unawaited(_store.clear());
+    unawaited(_forgetToken());
     emit(
       state.copyWith(
         status: InviteAcceptStatus.invalid,
         accepting: false,
         error: () => null,
+        unavailable: reason == 'unavailable',
       ),
     );
     _log(AnalyticsEvents.companyInviteInvalid, {'reason': reason});

@@ -42888,12 +42888,6 @@ abstract class AppLocalizations {
   /// **'La société confirmera ensuite votre arrivée.'**
   String get inviteConfirmNote;
 
-  /// Invitation par lien : identité non vérifiée, elle sera demandée à l'acceptation.
-  ///
-  /// In fr, this message translates to:
-  /// **'Pour accepter, vérifiez d\'abord votre identité.'**
-  String get inviteKycNotice;
-
   /// Invitation de magasinier, identité non vérifiée : l'acceptation reste possible.
   ///
   /// In fr, this message translates to:
@@ -43019,6 +43013,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Invitation'**
   String get inviteScreenTitle;
+
+  /// Aperçu d'un lien, identité non vérifiée : titre de l'encadré (maquette Lien-identite).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez d\'abord votre identité'**
+  String get inviteKycTitle;
+
+  /// Aperçu d'un lien, identité non vérifiée : ce qui se passe ensuite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Après la vérification, vous revenez ici et vous touchez Accepter.'**
+  String get inviteKycBody;
+
+  /// Bouton principal de l'aperçu quand l'identité n'est pas vérifiée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier mon identité'**
+  String get inviteVerifyIdentity;
+
+  /// Bouton secondaire de l'aperçu quand l'identité n'est pas vérifiée : l'invitation reste gardée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus tard'**
+  String get inviteLater;
+
+  /// Lien d'invitation alors que le back ne propose pas la fonction (404).
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitation indisponible'**
+  String get inviteUnavailableTitle;
+
+  /// Lien d'invitation, fonction absente : texte neutre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette invitation n\'est pas disponible pour le moment.'**
+  String get inviteUnavailableBody;
+
+  /// Écran du lien invalide : où trouver une invitation par pseudo (maquette Lien-expire).
+  ///
+  /// In fr, this message translates to:
+  /// **'Invité par pseudo ? Ouvrez Moi.'**
+  String get inviteInvalidUsernameNote;
 }
 
 class _AppLocalizationsDelegate

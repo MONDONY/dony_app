@@ -6,6 +6,7 @@ import 'package:dony/features/company_stores/bloc/invite_accept_cubit.dart';
 import 'package:dony/features/company_stores/data/models/invite_preview_model.dart';
 import 'package:dony/features/company_stores/data/pending_invite_token_store.dart';
 import 'package:dony/features/company_stores/data/repositories/company_stores_repository.dart';
+import 'package:dony/features/company_stores/data/stores_unavailable_exception.dart';
 import 'package:dony/features/company_stores/presentation/invite_routes.dart';
 import 'package:dony/features/company_stores/presentation/screens/invite_invalid_screen.dart';
 import 'package:dony/features/company_stores/presentation/screens/invite_preview_screen.dart';
@@ -105,7 +106,11 @@ void main() {
         ),
         GoRoute(
           path: kInviteInvalidRoute,
-          builder: (_, _) => const InviteInvalidScreen(),
+          builder: (_, state) => InviteInvalidScreen(
+            unavailable:
+                state.uri.queryParameters[kInviteInvalidReasonParam] ==
+                kInviteInvalidReasonUnavailable,
+          ),
         ),
         GoRoute(
           path: '/kyc/verify',
@@ -147,13 +152,32 @@ void main() {
     expect(find.textContaining(_token), findsNothing);
   });
 
-  testWidgets('identité non vérifiée : la note prévient avant d’accepter', (
-    tester,
-  ) async {
+  testWidgets(
+    'unverified_identity_shows_verify_first (maquette Lien-identite)',
+    (tester) async {
+      when(() => repo.previewInvite(_token)).thenAnswer((_) async => _traveler);
+      await pump(tester, kycVerified: false);
+      expect(find.text(fr.teamRoleTraveler), findsOneWidget);
+      expect(find.text(fr.inviteKycTitle), findsOneWidget);
+      expect(find.text(fr.inviteKycBody), findsOneWidget);
+      expect(find.byKey(const Key('invite-accept')), findsNothing);
+      final verify = tester.getRect(find.byKey(const Key('invite-verify')));
+      final later = tester.getRect(find.byKey(const Key('invite-later')));
+      expect(verify.bottom, lessThanOrEqualTo(later.top));
+      await tester.tap(find.byKey(const Key('invite-verify')));
+      await _settle(tester);
+      expect(find.text('kyc /kyc/verify?next=%2Finvite'), findsOneWidget);
+      expect(store.current, _token);
+    },
+  );
+
+  testWidgets('« Plus tard » : retour, jeton gardé', (tester) async {
     when(() => repo.previewInvite(_token)).thenAnswer((_) async => _traveler);
     await pump(tester, kycVerified: false);
-    expect(find.text(fr.teamRoleTraveler), findsOneWidget);
-    expect(find.byKey(const Key('invite-kyc-notice')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('invite-later')));
+    await _settle(tester);
+    expect(find.text('accueil'), findsOneWidget);
+    expect(store.current, _token);
   });
 
   testWidgets(
@@ -189,6 +213,7 @@ void main() {
     await pump(tester);
     expect(find.text(fr.inviteInvalidTitle), findsOneWidget);
     expect(find.text(fr.inviteInvalidBody), findsOneWidget);
+    expect(find.text(fr.inviteInvalidUsernameNote), findsOneWidget);
     expect(find.textContaining(_token), findsNothing);
     await tester.tap(find.byKey(const Key('invite-invalid-home')));
     await _settle(tester);
@@ -202,7 +227,8 @@ void main() {
     when(() => repo.acceptInvite(_token)).thenThrow(
       _http(422, const ValidationException('x', code: 'kyc-required')),
     );
-    await pump(tester, kycVerified: false);
+    // Profil pas encore relu après la vérification : le 422 reste le filet.
+    await pump(tester);
     await tester.tap(find.byKey(const Key('invite-accept')));
     await _settle(tester);
     expect(find.text('kyc /kyc/verify?next=%2Finvite'), findsOneWidget);
@@ -224,27 +250,52 @@ void main() {
       tester,
     ) async {
       when(() => repo.previewInvite(_token)).thenAnswer((_) async => _keeper);
-      await pump(tester, locale: locale, width: 360, kycVerified: false);
+      await pump(tester, locale: locale, width: 360);
       expect(tester.takeException(), isNull);
-      for (final label in [l.inviteAccept, l.inviteRefuse]) {
-        final button = find.widgetWithText(DonyButton, label);
-        expect(button, findsOneWidget, reason: label);
-        final fitted = find.descendant(
-          of: button,
-          matching: find.byWidgetPredicate(
-            (w) => w is FittedBox && w.fit == BoxFit.scaleDown,
-          ),
-        );
-        final text = find.descendant(of: button, matching: find.text(label));
-        if (fitted.evaluate().isNotEmpty) {
-          expect(
-            tester.getSize(fitted).width / tester.getSize(text).width,
-            closeTo(1, 0.001),
-            reason: label,
-          );
-        }
-        expect(tester.getSize(button).height, lessThan(64), reason: label);
-      }
+      _expectOneLine(tester, [l.inviteAccept, l.inviteRefuse]);
     });
+
+    testWidgets(
+      '360 dp, ${locale.languageCode} : vérifier d’abord, une ligne',
+      (tester) async {
+        when(() => repo.previewInvite(_token)).thenAnswer((_) async => _keeper);
+        await pump(tester, locale: locale, width: 360, kycVerified: false);
+        expect(tester.takeException(), isNull);
+        _expectOneLine(tester, [l.inviteVerifyIdentity, l.inviteLater]);
+      },
+    );
+  }
+
+  testWidgets('fonction absente : texte neutre, pas de nouveau lien', (
+    tester,
+  ) async {
+    when(
+      () => repo.previewInvite(_token),
+    ).thenThrow(const StoresUnavailableException(status: 404));
+    await pump(tester);
+    expect(find.text(fr.inviteUnavailableBody), findsOneWidget);
+    expect(find.text(fr.inviteInvalidBody), findsNothing);
+  });
+}
+
+void _expectOneLine(WidgetTester tester, List<String> labels) {
+  for (final label in labels) {
+    final button = find.widgetWithText(DonyButton, label);
+    expect(button, findsOneWidget, reason: label);
+    final fitted = find.descendant(
+      of: button,
+      matching: find.byWidgetPredicate(
+        (w) => w is FittedBox && w.fit == BoxFit.scaleDown,
+      ),
+    );
+    final text = find.descendant(of: button, matching: find.text(label));
+    if (fitted.evaluate().isNotEmpty) {
+      expect(
+        tester.getSize(fitted).width / tester.getSize(text).width,
+        closeTo(1, 0.001),
+        reason: label,
+      );
+    }
+    expect(tester.getSize(button).height, lessThan(64), reason: label);
   }
 }

@@ -1666,6 +1666,9 @@ abstract final class AnalyticsEvents {
   /// Acceptation arrêtée par la vérification d'identité (`role`).
   static const companyInviteKycRequired = 'company_invite_kyc_required';
 
+  /// « Vérifier mon identité » touché sur l'aperçu d'un lien (`role`).
+  static const companyInviteVerifyTapped = 'company_invite_verify_tapped';
+
   /// Lien refusé par la personne invitée (`role`).
   static const companyInviteRefused = 'company_invite_refused';
 

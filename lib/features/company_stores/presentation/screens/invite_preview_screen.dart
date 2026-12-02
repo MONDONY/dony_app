@@ -40,7 +40,12 @@ class InvitePreviewScreen extends StatelessWidget {
       case InviteAcceptStatus.accepted:
         context.go(kInviteWaitingRoute);
       case InviteAcceptStatus.invalid:
-        context.go(kInviteInvalidRoute);
+        context.go(
+          state.unavailable
+              ? '$kInviteInvalidRoute?$kInviteInvalidReasonParam='
+                    '$kInviteInvalidReasonUnavailable'
+              : kInviteInvalidRoute,
+        );
       case InviteAcceptStatus.refused:
         DonySnackbar.show(context, message: l.invitationRefusedMessage);
         _leave(context);
@@ -78,7 +83,11 @@ class InvitePreviewScreen extends StatelessWidget {
           title: l.inviteScreenTitle,
           onBack: () => _leave(context),
           stickyBottom: state.status == InviteAcceptStatus.preview
-              ? _Actions(state: state)
+              ? _Actions(
+                  state: state,
+                  kycVerified: kycVerified,
+                  onLater: () => _leave(context),
+                )
               : null,
           body: _Body(state: state, kycVerified: kycVerified),
         ),
@@ -118,9 +127,12 @@ class _Body extends StatelessWidget {
           isStorekeeper: preview.isStorekeeper,
           storeName: preview.storeName,
           notes: [
+            // Maquette Lien-identite : la vérification d'abord, puis retour
+            // ici pour « Accepter ».
             if (!kycVerified)
               InvitationNote(
-                l.inviteKycNotice,
+                l.inviteKycBody,
+                title: l.inviteKycTitle,
                 key: const Key('invite-kyc-notice'),
                 icon: 'badge-check',
               ),
@@ -137,14 +149,48 @@ class _Body extends StatelessWidget {
 }
 
 class _Actions extends StatelessWidget {
-  const _Actions({required this.state});
+  const _Actions({
+    required this.state,
+    required this.kycVerified,
+    required this.onLater,
+  });
 
   final InviteAcceptState state;
+  final bool kycVerified;
+  final VoidCallback onLater;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final cubit = context.read<InviteAcceptCubit>();
+    if (!kycVerified) {
+      // Identité non vérifiée : la vérification d'abord (elle revient ici,
+      // jeton gardé), « Plus tard » laisse l'invitation de côté.
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DonyButton(
+            key: const Key('invite-verify'),
+            label: l.inviteVerifyIdentity,
+            iconAsset: 'badge-check',
+            onPressed: () {
+              cubit.verifyIdentityTapped();
+              unawaited(
+                context.push(kycVerifyLocation(returnTo: kInviteRoute)),
+              );
+            },
+          ),
+          const SizedBox(height: DonySpacing.sm),
+          DonyButton(
+            key: const Key('invite-later'),
+            label: l.inviteLater,
+            variant: DonyButtonVariant.secondary,
+            onPressed: onLater,
+          ),
+        ],
+      );
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

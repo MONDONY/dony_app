@@ -88,6 +88,7 @@ void main() {
         _http(410, const NetworkException('x', code: 'invite-link-invalid')),
       ),
       ('410 sans code', _http(410, const NetworkException('x', code: '410'))),
+      // Fonction absente : même écran, texte neutre (relecture round 1, 4a).
       ('fonction absente', const StoresUnavailableException(status: 404)),
     ]) {
       blocTest<InviteAcceptCubit, InviteAcceptState>(
@@ -97,7 +98,10 @@ void main() {
         act: (c) => c.load(),
         expect: () => [
           const InviteAcceptState(),
-          const InviteAcceptState(status: InviteAcceptStatus.invalid),
+          InviteAcceptState(
+            status: InviteAcceptStatus.invalid,
+            unavailable: error is StoresUnavailableException,
+          ),
         ],
         verify: (_) => expect(store.current, isNull),
       );
@@ -315,5 +319,70 @@ void main() {
     await again.load();
     expect(captured.toString(), isNot(contains(_token)));
     await again.close();
+  });
+
+  group('correctif round 1', () {
+    const other = 'Bq9wX2yZ3aC4dE5fG6hI7jK8lM9nO0pQ1rS2tU3vW4x';
+
+    test('two_links_in_a_row : « Accepter » accepte le lien affiché', () async {
+      when(() => repo.previewInvite(_token)).thenAnswer((_) async => _preview);
+      when(() => repo.acceptInvite(any())).thenAnswer((_) async {});
+      final cubit = build();
+      await cubit.load();
+      // Un second lien arrive pendant que l'aperçu du premier est ouvert.
+      await store.save(other);
+      await cubit.accept();
+      verify(() => repo.acceptInvite(_token)).called(1);
+      verifyNever(() => repo.acceptInvite(other));
+      // Le second lien reste à traiter.
+      expect(store.current, other);
+      await cubit.close();
+    });
+
+    test(
+      'two_links_in_a_row : « Refuser » n’efface pas le second lien',
+      () async {
+        when(
+          () => repo.previewInvite(_token),
+        ).thenAnswer((_) async => _preview);
+        final cubit = build();
+        await cubit.load();
+        await store.save(other);
+        await cubit.refuse();
+        expect(store.current, other);
+        await cubit.close();
+      },
+    );
+
+    blocTest<InviteAcceptCubit, InviteAcceptState>(
+      '404 sans code (fonction absente) : écran neutre « indisponible »',
+      setUp: () => when(
+        () => repo.previewInvite(_token),
+      ).thenThrow(const StoresUnavailableException(status: 404)),
+      build: build,
+      act: (c) => c.load(),
+      skip: 1,
+      expect: () => [
+        const InviteAcceptState(
+          status: InviteAcceptStatus.invalid,
+          unavailable: true,
+        ),
+      ],
+    );
+
+    test('« Vérifier mon identité » : mesuré, sans jeton', () async {
+      when(() => repo.previewInvite(_token)).thenAnswer((_) async => _preview);
+      final cubit = build();
+      await cubit.load();
+      cubit.verifyIdentityTapped();
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.companyInviteVerifyTapped,
+          properties: {'role': 'storekeeper'},
+        ),
+      ).called(1);
+      expect(store.current, _token);
+      await cubit.close();
+    });
   });
 }

@@ -174,6 +174,11 @@ class CompanyInvitationsCubit extends Cubit<CompanyInvitationsState> {
           errorId: state.errorId + 1,
         ),
       );
+      // Invitation déjà traitée ou retirée ailleurs : la liste est relue.
+      if (error.code == 'company-member-state' ||
+          error.code == 'company-member-not-found') {
+        await load();
+      }
       unawaited(
         _analytics.logEvent(
           AnalyticsEvents.companyInvitationAnswerFailed,
