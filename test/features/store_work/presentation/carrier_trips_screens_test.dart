@@ -357,7 +357,10 @@ void main() {
       await tester.pumpAndSettle();
       // Sans réseau : le lot attend, le bouton ne revient pas.
       expect(find.text(fr.carrierTripTookButton), findsNothing);
-      expect(find.text(fr.carrierTripQueuedNote), findsOneWidget);
+      // Note durable sous les colis (le message passager peut aussi être
+      // encore affiché selon le moment).
+      expect(find.byKey(const Key('carrier-trip-queued')), findsOneWidget);
+      expect(find.text(fr.carrierTripQueuedNote), findsWidgets);
     });
 
     for (final (locale, l) in [(AppL10n.fr, fr), (AppL10n.en, en)]) {
