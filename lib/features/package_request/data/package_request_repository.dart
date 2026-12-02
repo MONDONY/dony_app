@@ -131,6 +131,9 @@ class PackageRequestRepository {
     bool saveAsDraft = false,
     String? promoCode,
     String? currency,
+    double? parcelValue,
+    String? parcelValueCurrency,
+    bool customsRiskAcknowledged = false,
   }) async {
     final response = await _apiClient.dio.post<Map<String, dynamic>>(
       '/package-requests',
@@ -160,6 +163,11 @@ class PackageRequestRepository {
         // Optionnel : absente, l'API retombe sur la devise du portefeuille de
         // l'expéditeur (cf. plan devise-par-annonce, tâche 6).
         'currency': ?currency,
+        ..._parcelValueBody(
+          parcelValue,
+          parcelValueCurrency,
+          customsRiskAcknowledged,
+        ),
       },
     );
     return PackageRequest.fromJson(response.data!);
@@ -186,6 +194,9 @@ class PackageRequestRepository {
     String? deliveryNeighborhood,
     List<String>? photoKeys,
     String? promoCode,
+    double? parcelValue,
+    String? parcelValueCurrency,
+    bool customsRiskAcknowledged = false,
   }) async {
     final response = await _apiClient.dio.put<Map<String, dynamic>>(
       '/package-requests/$id',
@@ -211,10 +222,31 @@ class PackageRequestRepository {
         'deliveryNeighborhood': ?deliveryNeighborhood,
         if (photoKeys != null && photoKeys.isNotEmpty) 'photoKeys': photoKeys,
         'promoCode': ?promoCode,
+        ..._parcelValueBody(
+          parcelValue,
+          parcelValueCurrency,
+          customsRiskAcknowledged,
+        ),
       },
     );
     return PackageRequest.fromJson(response.data!);
   }
+
+  /// Valeur estimée du colis et case douane (yadony-back #810), communes à la
+  /// création et à la modification. La devise de la valeur est la sienne,
+  /// pas forcément celle du budget ; absente, le back prend celle de la
+  /// demande. La case part toujours, explicitement : au-delà de 500 €, une
+  /// demande publiée l'exige, et une modification envoyée décochée efface la
+  /// signature gardée par le serveur. Sous le seuil, le back l'ignore.
+  static Map<String, Object> _parcelValueBody(
+    double? parcelValue,
+    String? parcelValueCurrency,
+    bool customsRiskAcknowledged,
+  ) => {
+    'parcelValue': ?parcelValue,
+    'parcelValueCurrency': ?parcelValueCurrency,
+    'customsRiskAcknowledged': customsRiskAcknowledged,
+  };
 
   Future<PackageRequestPage> findMine({int page = 0, int size = 20}) async {
     final response = await _apiClient.dio.get<Map<String, dynamic>>(

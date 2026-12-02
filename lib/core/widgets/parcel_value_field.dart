@@ -83,6 +83,20 @@ class ParcelValueField extends StatelessWidget {
     return value == null || value <= kParcelValueMax;
   }
 
+  /// Texte du champ pour une valeur déjà connue (retour à l'étape, édition,
+  /// brouillon), tel que la saisie l'aurait produit : entier groupé par trois
+  /// pour une devise sans sous-unité (« 450 000 »), sinon au plus `minorUnit`
+  /// décimales sans zéro inutile (« 820.5 », « 900 »).
+  static String initialText(double value, SupportedCurrency currency) {
+    if (currency.minorUnit == 0) {
+      return _groupDigits(value.round().toString());
+    }
+    final fixed = value.toStringAsFixed(currency.minorUnit);
+    return fixed.contains('.')
+        ? fixed.replaceFirst(RegExp(r'\.?0+$'), '')
+        : fixed;
+  }
+
   /// Chiffres groupés par trois (« 350 000 ») pour une devise sans centimes.
   static String _groupDigits(String digits) {
     final buffer = StringBuffer();

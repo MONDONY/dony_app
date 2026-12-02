@@ -79,6 +79,71 @@ void main() {
       expect(back.arrivalCity, 'Abidjan');
     });
 
+    test('draft_roundtrip_keeps_parcelValue_and_ack', () {
+      final json = PackageRequestFormDraft.encode(
+        _full().copyWith(
+          parcelValue: 450000,
+          parcelValueCurrency: SupportedCurrency.xof,
+          customsRiskAcknowledged: true,
+        ),
+      );
+      expect(json['parcelValue'], 450000.0);
+      expect(json['parcelValueCurrency'], 'XOF');
+      expect(json['customsRiskAcknowledged'], isTrue);
+
+      final back = PackageRequestFormDraft.decode(json, now: _now);
+      expect(back.parcelValue, 450000.0);
+      // Sa propre devise, distincte de celle du budget (EUR ici).
+      expect(back.parcelValueCurrency, SupportedCurrency.xof);
+      expect(back.currency, SupportedCurrency.eur);
+      expect(back.customsRiskAcknowledged, isTrue);
+    });
+
+    test('old_draft_without_parcelValue_decodes_to_null', () {
+      // Brouillon enregistré par une version sans la valeur du colis.
+      final json = PackageRequestFormDraft.encode(_full())
+        ..remove('parcelValue')
+        ..remove('parcelValueCurrency')
+        ..remove('customsRiskAcknowledged');
+      final back = PackageRequestFormDraft.decode(json, now: _now);
+      expect(back.parcelValue, isNull);
+      expect(back.parcelValueCurrency, isNull);
+      expect(back.customsRiskAcknowledged, isFalse);
+      // Le reste se relit comme avant.
+      expect(back.weightKg, 4.5);
+      expect(back.currency, SupportedCurrency.eur);
+    });
+
+    test('valeur du colis : la saisie de l\'étape 2 prime sur le bloc', () {
+      final json = PackageRequestFormDraft.encode(
+        _full().copyWith(
+          parcelValue: 900,
+          parcelValueCurrency: SupportedCurrency.eur,
+          customsRiskAcknowledged: true,
+        ),
+        stepInput: {
+          'parcelValue': 120.0,
+          'parcelValueCurrency': 'EUR',
+          'customsRiskAcknowledged': false,
+        },
+      );
+      final back = PackageRequestFormDraft.decode(json, now: _now);
+      expect(back.parcelValue, 120.0);
+      expect(back.parcelValueCurrency, SupportedCurrency.eur);
+      expect(back.customsRiskAcknowledged, isFalse);
+    });
+
+    test('valeur du colis : lecture tolérante des types inattendus', () {
+      final back = PackageRequestFormDraft.decode({
+        'parcelValue': 'beaucoup',
+        'parcelValueCurrency': 'ZZZ',
+        'customsRiskAcknowledged': 'oui',
+      }, now: _now);
+      expect(back.parcelValue, isNull);
+      expect(back.parcelValueCurrency, isNull);
+      expect(back.customsRiskAcknowledged, isFalse);
+    });
+
     test('formulaire vide : valeurs par défaut', () {
       final back = PackageRequestFormDraft.decode(
         PackageRequestFormDraft.encode(const PackageRequestFormState()),

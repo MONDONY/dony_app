@@ -54,6 +54,9 @@ abstract final class PackageRequestFormDraft {
     'targetPriceEur': state.targetPriceEur,
     'promoCode': state.promoCode,
     'currency': state.currency?.code,
+    'parcelValue': state.parcelValue,
+    'parcelValueCurrency': state.parcelValueCurrency?.code,
+    'customsRiskAcknowledged': state.customsRiskAcknowledged,
     'photos': [
       for (final p in photos)
         if (p.status == PackageRequestPhotoUploadStatus.ready &&
@@ -107,6 +110,17 @@ abstract final class PackageRequestFormDraft {
       targetPriceEur: (json['targetPriceEur'] as num?)?.toDouble(),
       promoCode: json['promoCode'] as String?,
       currency: SupportedCurrency.fromCode(json['currency'] as String?),
+      // Absentes d'un brouillon enregistré avant la valeur du colis : null et
+      // case décochée. Lecture tolérante, comme le reste du brouillon.
+      parcelValue: switch (json['parcelValue']) {
+        final num v => v.toDouble(),
+        _ => null,
+      },
+      parcelValueCurrency: switch (json['parcelValueCurrency']) {
+        final String code => SupportedCurrency.fromCode(code),
+        _ => null,
+      },
+      customsRiskAcknowledged: json['customsRiskAcknowledged'] == true,
     );
   }
 

@@ -449,6 +449,9 @@ void main() {
           saveAsDraft: any(named: 'saveAsDraft'),
           promoCode: any(named: 'promoCode'),
           currency: any(named: 'currency'),
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       ).thenAnswer((inv) {
         calls.add(Map.of(inv.namedArguments));

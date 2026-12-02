@@ -59,6 +59,36 @@ void main() {
     expect(s.pickupNeighborhood, isNull);
   });
 
+  test('l’IA ne remplit ni la valeur du colis ni la case douane', () {
+    // Valeur et signature restent un geste de l'expéditeur (yadony-back #810).
+    final s = map(const {
+      'weightKg': 5,
+      'parcelValue': 900,
+      'parcelValueCurrency': 'EUR',
+      'customsRiskAcknowledged': true,
+      'currency': 'XOF',
+    });
+    expect(s.weightKg, 5);
+    expect(s.parcelValue, isNull);
+    expect(s.parcelValueCurrency, isNull);
+    expect(s.customsRiskAcknowledged, isFalse);
+
+    // Une valeur déjà saisie par l'expéditeur est gardée telle quelle, dans
+    // sa devise, même quand l'IA change la devise du budget.
+    final kept = map(
+      const {'weightKg': 6, 'currency': 'XOF'},
+      base: const PackageRequestFormState(
+        currency: SupportedCurrency.eur,
+        parcelValue: 300,
+        parcelValueCurrency: SupportedCurrency.eur,
+      ),
+    );
+    expect(kept.currency, SupportedCurrency.xof);
+    expect(kept.parcelValue, 300);
+    expect(kept.parcelValueCurrency, SupportedCurrency.eur);
+    expect(kept.customsRiskAcknowledged, isFalse);
+  });
+
   test(
     'catégories : catalogue (partie, pluriel, accents) ou libellé libre',
     () {

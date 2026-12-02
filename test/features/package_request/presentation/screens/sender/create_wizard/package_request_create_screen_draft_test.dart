@@ -267,6 +267,54 @@ void main() {
     expect(wizardOpen(), isFalse);
   });
 
+  testWidgets(
+    'bouton « Brouillon » à l\'étape 2 : garde valeur, devise et case douane',
+    (tester) async {
+      await open(
+        tester,
+        extra: PackageRequestDraftResume({
+          ...draftData(),
+          'parcelValue': 900,
+          'parcelValueCurrency': 'EUR',
+          'customsRiskAcknowledged': true,
+        }),
+      );
+      expect(find.widgetWithText(TextFormField, '900'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('request-save-draft')));
+      await tester.pumpAndSettle();
+
+      final saved = await store.read(FormDraftKind.packageRequest);
+      expect(saved?.data['parcelValue'], 900.0);
+      expect(saved?.data['parcelValueCurrency'], 'EUR');
+      expect(saved?.data['customsRiskAcknowledged'], isTrue);
+    },
+  );
+
+  testWidgets(
+    'étape 2 : « Continuer » grisé par la case douane, un appui la montre',
+    (tester) async {
+      await open(
+        tester,
+        extra: PackageRequestDraftResume({
+          ...draftData(),
+          'parcelValue': 900,
+          'parcelValueCurrency': 'EUR',
+        }),
+      );
+      final continueButton = find.widgetWithText(DonyButton, 'Continuer');
+      expect(tester.widget<DonyButton>(continueButton).onPressed, isNull);
+      expect(find.text('Cochez la case pour continuer.'), findsNothing);
+
+      await tester.tap(continueButton);
+      await tester.pumpAndSettle();
+
+      // Rien n'avance : la case passe en rouge avec son message.
+      expect(find.text('2 / 3'), findsOneWidget);
+      expect(find.text('Cochez la case pour continuer.'), findsOneWidget);
+    },
+  );
+
   testWidgets('bouton « Brouillon » sur un formulaire vierge : rien à garder', (
     tester,
   ) async {

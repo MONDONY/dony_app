@@ -1,8 +1,12 @@
 import 'dart:async';
 
+import 'package:dony/core/currency/supported_currency.dart';
+import 'package:dony/core/customs/customs_value.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/widgets/customs_notice_card.dart';
 import 'package:dony/core/widgets/money_keyword_warning.dart';
+import 'package:dony/core/widgets/parcel_value_field.dart';
 import 'package:dony/features/ai_form_draft/presentation/widgets/ai_field_mark.dart';
 import 'package:dony/features/content_categories/data/content_category_model.dart';
 import 'package:dony/features/content_categories/data/content_category_repository.dart';
@@ -13,6 +17,7 @@ import 'package:dony/features/package_request/data/models/parcel_size.dart';
 import 'package:dony/features/package_request/data/package_request_limits.dart';
 import 'package:dony/features/package_request/presentation/package_request_labels.dart';
 import 'package:dony/features/package_request/presentation/screens/sender/create_wizard/widgets/package_request_photo_section.dart';
+import 'package:dony/features/package_request/presentation/screens/sender/create_wizard/wizard_currency.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -21,16 +26,25 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Étape 2 / 3 — Détails du colis.
 ///
-/// Layout : photos (CTA proéminent) · poids (big input) · catégories
-/// MULTIPLES (combobox catalogue + « Autre » avec précision libre en option)
-/// · description. La taille (S/M/L) n'est plus saisie manuellement : la photo
-/// suffit à la montrer, elle est dérivée du poids pour les filtres de
-/// recherche existants ([ParcelSize]).
+/// Layout : photos (CTA proéminent) · poids (big input) · valeur estimée du
+/// colis (carte douane au-delà de 500 €) · catégories MULTIPLES (combobox
+/// catalogue + « Autre » avec précision libre en option) · description. La
+/// taille (S/M/L) n'est plus saisie manuellement : la photo suffit à la
+/// montrer, elle est dérivée du poids pour les filtres de recherche existants
+/// ([ParcelSize]).
 class Step2Details extends StatefulWidget {
-  const Step2Details({super.key, this.canContinueNotifier});
+  const Step2Details({
+    super.key,
+    this.canContinueNotifier,
+    this.fallbackCurrency,
+  });
 
   /// Piloté par l'étape, lu par le bouton « Continuer » de la coque.
   final ValueNotifier<bool>? canContinueNotifier;
+
+  /// Devise de repli de la valeur du colis quand la demande n'en a pas
+  /// encore (devise active figée par l'écran), cf. [resolveWizardCurrency].
+  final SupportedCurrency? fallbackCurrency;
 
   @override
   State<Step2Details> createState() => Step2DetailsState();
@@ -66,7 +80,52 @@ class Step2DetailsState extends State<Step2Details> {
     double.tryParse(_weightCtrl.text.trim().replaceAll(',', '.')),
   );
 
-  bool get _isComplete => _isWeightValid && _allCategories.isNotEmpty;
+  bool get _isComplete =>
+      _isWeightValid && _allCategories.isNotEmpty && _isValueComplete;
+
+  // ── Valeur du colis et carte douane (yadony-back #810) ──────────────────────
+  /// Valeur estimée saisie. Possédé par ce State et disposé dans [dispose].
+  final _parcelValueCtrl = TextEditingController();
+
+  /// Valeur lue dans le champ, `null` tant qu'elle est vide ou illisible.
+  final _parcelValueNotifier = ValueNotifier<double?>(null);
+
+  /// Champ quitté (ou « Continuer » grisé touché) : « Indiquez la valeur »
+  /// peut s'afficher. Jamais pendant la première frappe.
+  final _parcelValueTouchedNotifier = ValueNotifier<bool>(false);
+
+  /// Case de la carte douane, affichée seulement au-delà de 500 €.
+  final _customsAcceptedNotifier = ValueNotifier<bool>(false);
+
+  /// Case en rouge, après un appui sur « Continuer » grisé.
+  final _customsErrorNotifier = ValueNotifier<bool>(false);
+
+  /// Dernier « grande valeur » vu, pour décocher la case quand il bascule.
+  bool _wasHighValue = false;
+
+  /// Devise de la valeur, fixée à l'ouverture de l'étape : la sienne si elle
+  /// a déjà été saisie, sinon celle de la demande. Elle ne suit pas un
+  /// changement de devise du budget à l'étape 3.
+  late final SupportedCurrency _valueCurrency;
+
+  /// Contextes du champ et de la carte, pour y faire défiler.
+  BuildContext? _parcelValueContext;
+  BuildContext? _customsCardContext;
+
+  /// Plus de 500 € une fois converti : carte longue et case obligatoire.
+  bool get _isHighValue {
+    final value = _parcelValueNotifier.value;
+    return value != null && isHighValueParcel(value, _valueCurrency);
+  }
+
+  /// Case douane cochée sur un colis de grande valeur : ce qui part au back.
+  bool get _customsAcknowledged =>
+      _isHighValue && _customsAcceptedNotifier.value;
+
+  /// Valeur lisible et, au-delà de 500 €, case cochée.
+  bool get _isValueComplete =>
+      _parcelValueNotifier.value != null &&
+      (!_isHighValue || _customsAcceptedNotifier.value);
 
   void _sync({bool markTouched = false}) {
     if (markTouched) _touched = true;
@@ -157,14 +216,98 @@ class Step2DetailsState extends State<Step2Details> {
     if (s.description != null && s.description!.isNotEmpty) {
       _descriptionCtrl.text = s.description!;
     }
+    _valueCurrency =
+        s.parcelValueCurrency ??
+        resolveWizardCurrency(s, fallback: widget.fallbackCurrency);
+    if (s.parcelValue case final value?) {
+      _parcelValueCtrl.text = ParcelValueField.initialText(
+        value,
+        _valueCurrency,
+      );
+      _parcelValueNotifier.value = readParcelValue(
+        _parcelValueCtrl.text,
+        _valueCurrency,
+      );
+    }
+    _wasHighValue = _isHighValue;
+    // Édition d'une demande publiée signée, ou retour à l'étape : la case
+    // reprend l'état du bloc, seulement si la carte est affichée.
+    _customsAcceptedNotifier.value = _wasHighValue && s.customsRiskAcknowledged;
     unawaited(_loadCatalog());
     _weightCtrl.addListener(_onWeightChanged);
+    _parcelValueCtrl.addListener(_onParcelValueTextChanged);
+    _parcelValueNotifier.addListener(_onParcelValueChanged);
+    _customsAcceptedNotifier.addListener(_onCustomsAcceptedChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) widget.canContinueNotifier?.value = _isComplete;
     });
   }
 
   void _onWeightChanged() => _sync();
+
+  /// Met à jour « Continuer » sans reconstruire l'étape : la section de la
+  /// valeur a son propre builder.
+  void _syncGate() => widget.canContinueNotifier?.value = _isComplete;
+
+  void _onParcelValueTextChanged() {
+    _parcelValueNotifier.value = readParcelValue(
+      _parcelValueCtrl.text,
+      _valueCurrency,
+    );
+  }
+
+  /// Franchir 500 € dans un sens ou l'autre décoche la case : une signature
+  /// donnée pour un texte ne vaut pas pour l'autre.
+  void _onParcelValueChanged() {
+    final high = _isHighValue;
+    if (high != _wasHighValue) {
+      _wasHighValue = high;
+      _customsErrorNotifier.value = false;
+      _customsAcceptedNotifier.value = false;
+    }
+    _syncGate();
+  }
+
+  void _onCustomsAcceptedChanged() {
+    _customsErrorNotifier.value = false;
+    _syncGate();
+  }
+
+  /// Valeur absente : message sous le champ. Case non cochée au-delà de
+  /// 500 € : case en rouge. [scroll] amène l'utilisateur à ce qui manque.
+  void _revealValueOrAck({required bool scroll}) {
+    if (_parcelValueNotifier.value == null) {
+      _parcelValueTouchedNotifier.value = true;
+      if (scroll) _scrollTo(_parcelValueContext, alignment: 0.5);
+      return;
+    }
+    if (_isHighValue && !_customsAcceptedNotifier.value) {
+      _customsErrorNotifier.value = true;
+      // Bas de la carte en bas de l'écran : la case reste visible même quand
+      // la version longue dépasse la hauteur disponible.
+      if (scroll) _scrollTo(_customsCardContext, alignment: 1);
+    }
+  }
+
+  /// Appui sur « Continuer » grisé (coque de l'assistant). Poids et contenu
+  /// remplis : on amène à la valeur ou à la case qui manque, en rouge. Sinon
+  /// rien, comme avant : le bouton grisé ne parle que de la valeur.
+  void revealMissingRequirement() {
+    if (!_isWeightValid || _allCategories.isEmpty) return;
+    _revealValueOrAck(scroll: true);
+  }
+
+  void _scrollTo(BuildContext? target, {required double alignment}) {
+    if (target == null || !target.mounted) return;
+    unawaited(
+      Scrollable.ensureVisible(
+        target,
+        alignment: alignment,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
+      ),
+    );
+  }
 
   Future<void> _loadCatalog() async {
     final categories = await getIt<IContentCategoryRepository>()
@@ -176,8 +319,16 @@ class Step2DetailsState extends State<Step2Details> {
   @override
   void dispose() {
     _weightCtrl.removeListener(_onWeightChanged);
+    _parcelValueCtrl.removeListener(_onParcelValueTextChanged);
+    _parcelValueNotifier.removeListener(_onParcelValueChanged);
+    _customsAcceptedNotifier.removeListener(_onCustomsAcceptedChanged);
     _weightCtrl.dispose();
     _descriptionCtrl.dispose();
+    _parcelValueCtrl.dispose();
+    _parcelValueNotifier.dispose();
+    _parcelValueTouchedNotifier.dispose();
+    _customsAcceptedNotifier.dispose();
+    _customsErrorNotifier.dispose();
     super.dispose();
   }
 
@@ -200,11 +351,15 @@ class Step2DetailsState extends State<Step2Details> {
   Map<String, dynamic> get draftInput {
     final w = double.tryParse(_weightCtrl.text.trim().replaceAll(',', '.'));
     final desc = _descriptionCtrl.text.trim();
+    final value = _parcelValueNotifier.value;
     return {
       'weightKg': w,
       'parcelSize': w == null ? null : _sizeFromWeight(w).wireName,
       'categories': _allCategories,
       'description': desc.isEmpty ? null : desc,
+      'parcelValue': value,
+      'parcelValueCurrency': value == null ? null : _valueCurrency.code,
+      'customsRiskAcknowledged': _customsAcknowledged,
     };
   }
 
@@ -213,9 +368,13 @@ class Step2DetailsState extends State<Step2Details> {
     final s = context.read<PackageRequestFormBloc>().state;
     final w = double.tryParse(_weightCtrl.text.trim().replaceAll(',', '.'));
     final desc = _descriptionCtrl.text.trim();
+    final value = _parcelValueNotifier.value;
     return w != s.weightKg ||
         !listEquals(_allCategories, s.categories) ||
-        (desc.isEmpty ? null : desc) != s.description;
+        (desc.isEmpty ? null : desc) != s.description ||
+        value != s.parcelValue ||
+        (value != null && _valueCurrency != s.parcelValueCurrency) ||
+        _customsAcknowledged != s.customsRiskAcknowledged;
   }
 
   void submit() {
@@ -225,7 +384,9 @@ class Step2DetailsState extends State<Step2Details> {
     if (cats.isEmpty) {
       _catError = _CategoryError.required;
     }
-    if (!formOk || cats.isEmpty) {
+    final value = _parcelValueNotifier.value;
+    if (!_isValueComplete) _revealValueOrAck(scroll: false);
+    if (!formOk || cats.isEmpty || value == null || !_isValueComplete) {
       _sync(markTouched: true);
       return;
     }
@@ -237,6 +398,9 @@ class Step2DetailsState extends State<Step2Details> {
         parcelSize: _sizeFromWeight(w),
         categories: cats,
         description: desc.isEmpty ? null : desc,
+        parcelValue: value,
+        parcelValueCurrency: _valueCurrency,
+        customsRiskAcknowledged: _customsAcknowledged,
       ),
     );
   }
@@ -303,6 +467,64 @@ class Step2DetailsState extends State<Step2Details> {
                 '${weightRangeLabel(context.l10n)}.',
                 style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
               ),
+            ),
+            const SizedBox(height: DonySpacing.base),
+
+            // ── Valeur estimée et carte douane ─────────────────────────────
+            // Juste après le poids. Au-delà de 500 €, la carte s'affiche sous
+            // le champ pendant la frappe. Builder à part : une frappe ne
+            // reconstruit pas toute l'étape.
+            ListenableBuilder(
+              listenable: Listenable.merge([
+                _parcelValueNotifier,
+                _parcelValueTouchedNotifier,
+                _customsAcceptedNotifier,
+                _customsErrorNotifier,
+              ]),
+              builder: (context, _) {
+                final highValue = _isHighValue;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Builder(
+                      builder: (fieldContext) {
+                        _parcelValueContext = fieldContext;
+                        return ParcelValueField(
+                          key: const Key('request-parcel-value-section'),
+                          fieldKey: const Key('request-parcel-value-field'),
+                          controller: _parcelValueCtrl,
+                          currency: _valueCurrency,
+                          highValue: highValue,
+                          showRequiredError:
+                              _parcelValueTouchedNotifier.value &&
+                              _parcelValueNotifier.value == null,
+                          onFocusLost: () {
+                            if (mounted) {
+                              _parcelValueTouchedNotifier.value = true;
+                            }
+                          },
+                        );
+                      },
+                    ),
+                    if (highValue) ...[
+                      const SizedBox(height: DonySpacing.md),
+                      Builder(
+                        builder: (cardContext) {
+                          _customsCardContext = cardContext;
+                          return CustomsNoticeCard(
+                            highValue: true,
+                            currency: _valueCurrency,
+                            accepted: _customsAcceptedNotifier.value,
+                            onChanged: (v) =>
+                                _customsAcceptedNotifier.value = v,
+                            showError: _customsErrorNotifier.value,
+                          );
+                        },
+                      ),
+                    ],
+                  ],
+                );
+              },
             ),
             const SizedBox(height: DonySpacing.base),
 
