@@ -292,6 +292,36 @@ void main() {
   );
 
   testWidgets(
+    'ancien brouillon de la porte KYC à l\'étape 3, sans valeur : repris à '
+    'l\'étape 2 pour la saisir, puis l\'étape 3 s\'ouvre',
+    (tester) async {
+      await open(
+        tester,
+        extra: PackageRequestDraftResume({
+          ...draftData(step: 2),
+          'kycGate': true,
+          'totalBudgetEur': 60,
+        }),
+      );
+
+      expect(find.text('2 / 3'), findsOneWidget);
+      final continueButton = find.widgetWithText(DonyButton, 'Continuer');
+      expect(tester.widget<DonyButton>(continueButton).onPressed, isNull);
+
+      await tester.enterText(
+        find.byKey(const Key('request-parcel-value-field')),
+        '120',
+      );
+      await tester.pump();
+      expect(tester.widget<DonyButton>(continueButton).onPressed, isNotNull);
+
+      await tester.tap(continueButton);
+      await tester.pumpAndSettle();
+      expect(find.text('3 / 3'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     'étape 2 : « Continuer » grisé par la case douane, un appui la montre',
     (tester) async {
       await open(

@@ -70,6 +70,11 @@ abstract final class PackageRequestFormDraft {
   /// État du formulaire à la reprise. La date étant facultative, une date
   /// souhaitée passée est seulement retirée (avec sa souplesse) : la demande
   /// devient « Date flexible » sans renvoyer à la première étape.
+  ///
+  /// Un brouillon sans valeur du colis (enregistré avant la fonction, porte
+  /// KYC comprise) ne reprend jamais au-delà de l'étape 2 : la valeur y est
+  /// obligatoire, et repris à l'étape 3 il serait publié sans elle (le back
+  /// accepte encore son absence).
   static PackageRequestFormState decode(
     Map<String, dynamic> json, {
     DateTime? now,
@@ -77,7 +82,14 @@ abstract final class PackageRequestFormDraft {
     final today = _dateOnly(now ?? DateTime.now());
     var date = decodeDate(json['desiredDate']);
     var tolerance = (json['dateToleranceDays'] as num?)?.toInt();
-    final step = ((json['step'] as num?)?.toInt() ?? 0).clamp(0, 2);
+    final parcelValue = switch (json['parcelValue']) {
+      final num v => v.toDouble(),
+      _ => null,
+    };
+    final step = ((json['step'] as num?)?.toInt() ?? 0).clamp(
+      0,
+      parcelValue == null ? 1 : 2,
+    );
     if (date != null && date.isBefore(today)) {
       date = null;
       tolerance = null;
@@ -112,10 +124,7 @@ abstract final class PackageRequestFormDraft {
       currency: SupportedCurrency.fromCode(json['currency'] as String?),
       // Absentes d'un brouillon enregistré avant la valeur du colis : null et
       // case décochée. Lecture tolérante, comme le reste du brouillon.
-      parcelValue: switch (json['parcelValue']) {
-        final num v => v.toDouble(),
-        _ => null,
-      },
+      parcelValue: parcelValue,
       parcelValueCurrency: switch (json['parcelValueCurrency']) {
         final String code => SupportedCurrency.fromCode(code),
         _ => null,
