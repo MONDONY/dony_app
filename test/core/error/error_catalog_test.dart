@@ -2357,6 +2357,32 @@ void main() {
           l.errorInvalidDeclarationActionTitle,
           l.errorInvalidDeclarationActionMessage,
         ),
+        // yadony-back #811.
+        'delivery_dispute_decided_a_son_message': (
+          const ConflictException('x', code: 'delivery-dispute-decided'),
+          l.errorDeliveryDisputeDecidedTitle,
+          l.errorDeliveryDisputeDecidedMessage,
+        ),
+        'declaration_list_empty_a_son_message': (
+          const ValidationException('x', code: 'declaration-list-empty'),
+          l.errorDeclarationListEmptyTitle,
+          l.errorDeclarationListEmptyMessage,
+        ),
+        'noshow_already_reported_a_son_message': (
+          const ConflictException('x', code: 'noshow-already-reported'),
+          l.errorNoShowAlreadyReportedTitle,
+          l.errorNoShowAlreadyReportedMessage,
+        ),
+        'noshow_too_early_a_son_message': (
+          const ValidationException('x', code: 'noshow-too-early'),
+          l.errorNoShowTooEarlyTitle,
+          l.errorNoShowTooEarlyMessage,
+        ),
+        'noshow_contestation_closed_a_son_message': (
+          const ValidationException('x', code: 'noshow-contestation-closed'),
+          l.errorNoShowContestationClosedTitle,
+          l.errorNoShowContestationClosedMessage,
+        ),
       };
       for (final MapEntry(key: name, value: (error, title, message))
           in cases.entries) {
@@ -2367,6 +2393,21 @@ void main() {
           expect(p.message, isNot(contains('\u2014')));
         });
       }
+
+      // La livraison ne peut plus \u00eatre d\u00e9clar\u00e9e : le message dit quoi faire.
+      test('[${locale.languageCode}] delivery-dispute-decided oriente vers le '
+          'code de retrait et le support', () {
+        final p = ErrorCatalog.lookup(
+          const ConflictException('x', code: 'delivery-dispute-decided'),
+          l10n: l,
+        );
+        expect(p.severity, ErrorSeverity.warning);
+        expect(
+          p.message,
+          matches(RegExp('code de retrait|pickup code', caseSensitive: false)),
+        );
+        expect(p.message, matches(RegExp('support', caseSensitive: false)));
+      });
     }
   });
 }

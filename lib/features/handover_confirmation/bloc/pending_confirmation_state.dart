@@ -120,6 +120,7 @@ class PendingConfirmationState extends Equatable {
     this.error,
     this.listChanged = false,
     this.deliveryPhotoPath,
+    this.deliveryDecidedBidIds = const {},
   });
 
   final PendingAvailability availability;
@@ -146,6 +147,11 @@ class PendingConfirmationState extends Equatable {
   /// Photo de la livraison prise sur l'écran 6, pas encore envoyée.
   final String? deliveryPhotoPath;
 
+  /// Colis dont la déclaration de livraison a été refusée en 409
+  /// `delivery-dispute-decided` pendant la session : « J'ai livré » n'y est
+  /// plus proposé. Vidé à la déconnexion.
+  final Set<String> deliveryDecidedBidIds;
+
   /// La fenêtre recouvre l'app.
   bool get blocking => screen != null || step is PendingPhotos;
 
@@ -159,6 +165,7 @@ class PendingConfirmationState extends Equatable {
     AppException? Function()? error,
     bool? listChanged,
     String? Function()? deliveryPhotoPath,
+    Set<String>? deliveryDecidedBidIds,
   }) => PendingConfirmationState(
     availability: availability ?? this.availability,
     items: items ?? this.items,
@@ -171,6 +178,7 @@ class PendingConfirmationState extends Equatable {
     deliveryPhotoPath: deliveryPhotoPath != null
         ? deliveryPhotoPath()
         : this.deliveryPhotoPath,
+    deliveryDecidedBidIds: deliveryDecidedBidIds ?? this.deliveryDecidedBidIds,
   );
 
   @override
@@ -184,5 +192,6 @@ class PendingConfirmationState extends Equatable {
     error,
     listChanged,
     deliveryPhotoPath,
+    deliveryDecidedBidIds,
   ];
 }

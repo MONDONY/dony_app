@@ -53,9 +53,21 @@ class CancellationError extends CancellationState {
   final AppException error;
   CancellationError(this.error);
 
-  /// 409 `noshow-already-decided` : la déclaration d'absence a déjà été
-  /// levée (scan de départ) ou tranchée par l'équipe. L'écran relit le colis.
-  bool get noShowAlreadyDecided => error.code == 'noshow-already-decided';
+  /// Signalement ou contestation d'absence refusé parce que la fiche affichée
+  /// est périmée : déclaration déjà levée (scan de départ) ou tranchée par
+  /// l'équipe (409 `noshow-already-decided`), absence déjà signalée (409
+  /// `noshow-already-reported`), heure limite de remise pas encore passée
+  /// côté serveur (422 `noshow-too-early`) ou délai de contestation dépassé
+  /// (422 `noshow-contestation-closed`, yadony-back #811). L'écran relit le
+  /// colis.
+  bool get noShowOutOfDate => _noShowOutOfDateCodes.contains(error.code);
+
+  static const _noShowOutOfDateCodes = {
+    'noshow-already-decided',
+    'noshow-already-reported',
+    'noshow-too-early',
+    'noshow-contestation-closed',
+  };
 }
 
 /// L'expéditeur a gardé son colis sur le trajet reporté.
