@@ -2,6 +2,7 @@
 // la fiche colis (K3) : la date de départ du trajet (motif fixe branché par
 // langue, la locale 'fr_FR' codée en dur est devenue `locale`), la date limite
 // de dépôt (squelette yMd, non-régression), les sections et les adresses.
+import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/features/matching/data/models/address_data.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/bid_details_content.dart';
@@ -17,6 +18,10 @@ BidModel _bid({
   DateTime? departureDate,
   String? trackingNumber,
   String status = 'ACCEPTED',
+  double? parcelValue,
+  String? parcelValueCurrency,
+  bool highValueParcel = false,
+  String currency = 'EUR',
 }) => BidModel(
   id: 'bid-001',
   announcementId: 'ann-001',
@@ -27,6 +32,10 @@ BidModel _bid({
   handoverDeadline: handoverDeadline,
   departureDate: departureDate,
   trackingNumber: trackingNumber,
+  parcelValue: parcelValue,
+  parcelValueCurrency: parcelValueCurrency,
+  highValueParcel: highValueParcel,
+  currency: currency,
 );
 
 Widget _host(BidModel bid, {bool isSender = true}) => MaterialApp(
@@ -356,5 +365,24 @@ void main() {
     );
 
     expect(find.text('LIEN DE SUIVI'), findsNothing);
+  });
+
+  testWidgets('bid_details_shows_estimated_value_row_when_present', (
+    tester,
+  ) async {
+    // Devise de la valeur (XOF) différente de celle du trajet (EUR).
+    await tester.pumpWidget(
+      _host(_bid(parcelValue: 300000, parcelValueCurrency: 'XOF')),
+    );
+
+    expect(find.text('Valeur estimée'), findsOneWidget);
+    expect(find.text(formatPriceIn(300000, 'XOF')), findsOneWidget);
+    expect(find.text(formatPriceIn(300000, 'EUR')), findsNothing);
+  });
+
+  testWidgets('bid_details_hides_row_when_null', (tester) async {
+    await tester.pumpWidget(_host(_bid()));
+
+    expect(find.text('Valeur estimée'), findsNothing);
   });
 }

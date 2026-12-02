@@ -27,6 +27,9 @@ PackageRequestSearchItem _item({
   DateTime? matchedTripDepartureDate,
   int? uniqueViewerCount,
   bool flexibleDate = false,
+  double? parcelValue,
+  String? parcelValueCurrency,
+  bool highValueParcel = false,
 }) => PackageRequestSearchItem(
   id: 'pr1',
   departureCity: 'Paris',
@@ -45,6 +48,9 @@ PackageRequestSearchItem _item({
   matchedTripId: matchedTripId,
   matchedTripDepartureDate: matchedTripDepartureDate,
   uniqueViewerCount: uniqueViewerCount,
+  parcelValue: parcelValue,
+  parcelValueCurrency: parcelValueCurrency,
+  highValueParcel: highValueParcel,
   sender: SenderPublicProfile(
     id: 's1',
     displayName: 'Marie Diop',
@@ -481,5 +487,43 @@ void main() {
       find.textContaining('Flexible date', findRichText: true),
       findsWidgets,
     );
+  });
+
+  testWidgets('request_list_card_shows_badge_when_high', (tester) async {
+    await tester.pumpWidget(
+      wrap(PackageRequestListCard(item: _item(highValueParcel: true))),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Colis > 500 €'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('request_list_card sans drapeau : aucune pastille', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrap(
+        PackageRequestListCard(
+          item: _item(parcelValue: 900, parcelValueCurrency: 'EUR'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Colis > 500 €'), findsNothing);
+  });
+
+  testWidgets('request_list_card badge EN en compact à 360 dp', (tester) async {
+    useEnglish();
+    await tester.pumpWidget(
+      wrap(
+        PackageRequestListCard(
+          item: _item(highValueParcel: true),
+          compact: true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Parcel > €500'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
