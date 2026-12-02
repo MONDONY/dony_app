@@ -67,6 +67,44 @@ void main() {
     });
   });
 
+  test(
+    'lit side, announcementId et tripParcelCount du back (contrat a)',
+    () async {
+      api.on('GET', _path, {
+        'content': [
+          {
+            ..._row('dep', status: 'HANDED_OVER'),
+            'side': 'DEPARTURE',
+            'announcementId': '3f0c2a64-9d1e-4b7a-a2a1-0c9e8f7d6b5a',
+            'tripParcelCount': 2,
+          },
+          {..._row('arr', status: 'IN_TRANSIT'), 'side': 'ARRIVAL'},
+          // Ancien back : aucun des trois champs.
+          _row('old', status: 'HANDED_OVER'),
+        ],
+        'last': true,
+      });
+      final rows = (await repo.listStoreParcels(
+        's1',
+        tab: StoreParcelTab.toReceive,
+      )).content;
+
+      expect(rows[0].side, 'DEPARTURE');
+      expect(rows[0].announcementId, '3f0c2a64-9d1e-4b7a-a2a1-0c9e8f7d6b5a');
+      expect(rows[0].tripParcelCount, 2);
+      expect(rows[0].isArrivalSide, isFalse);
+      expect(rows[0].isToHandOver, isTrue);
+      expect(rows[1].side, 'ARRIVAL');
+      expect(rows[1].tripParcelCount, isNull);
+      expect(rows[1].isToHandOver, isFalse);
+      expect(rows[2].side, isNull);
+      expect(rows[2].announcementId, isNull);
+      expect(rows[2].tripParcelCount, isNull);
+      expect(rows[2].isArrivalSide, isTrue);
+      expect(rows[2].isToHandOver, isFalse);
+    },
+  );
+
   test('page sans champs : vide et dernière', () async {
     api.on('GET', _path, <String, Object?>{});
     final page = await repo.listStoreParcels(

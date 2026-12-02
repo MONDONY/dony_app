@@ -326,6 +326,34 @@ void main() {
     verifyNever(() => repo.acceptInvite(any()));
   });
 
+  testWidgets('refuser : refus envoyé au back avec le jeton, puis retour', (
+    tester,
+  ) async {
+    when(() => repo.previewInvite(_token)).thenAnswer((_) async => _traveler);
+    when(() => repo.refuseInvite(_token)).thenAnswer((_) async {});
+    await pump(tester);
+    await tester.tap(find.byKey(const Key('invite-refuse')));
+    await _settle(tester);
+    verify(() => repo.refuseInvite(_token)).called(1);
+    expect(find.text('accueil'), findsOneWidget);
+    expect(store.current, isNull);
+  });
+
+  testWidgets('refuser sur un ancien back (404) : refus local, retour', (
+    tester,
+  ) async {
+    when(() => repo.previewInvite(_token)).thenAnswer((_) async => _traveler);
+    when(
+      () => repo.refuseInvite(_token),
+    ).thenThrow(const StoresUnavailableException(status: 404));
+    await pump(tester);
+    await tester.tap(find.byKey(const Key('invite-refuse')));
+    await _settle(tester);
+    expect(find.text('accueil'), findsOneWidget);
+    expect(store.current, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final (locale, l) in [(AppL10n.fr, fr), (AppL10n.en, en)]) {
     testWidgets('360 dp, ${locale.languageCode} : boutons sur une ligne', (
       tester,

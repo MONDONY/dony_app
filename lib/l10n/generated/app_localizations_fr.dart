@@ -26365,6 +26365,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storeParcelStatusArrived => 'Au magasin';
 
   @override
+  String get storeParcelStatusToHandOver => 'Reçu, à remettre';
+
+  @override
   String storeParcelWeight(String weight) {
     return '$weight kg';
   }

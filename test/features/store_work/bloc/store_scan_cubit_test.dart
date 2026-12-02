@@ -1023,4 +1023,184 @@ void main() {
       queue.dispose();
     });
   });
+
+  // Contrats back « magasins et magasiniers » (correctifs a, b, e) : formes
+  // exactes de `StoreParcelResponse` et des refus de lecture du suivi.
+  group('contrats back : colis à remettre au voyageur (a)', () {
+    // Ligne telle que la rend `GET /company/stores/{id}/parcels` côté départ.
+    final handedOver = StoreParcelModel.fromJson(const {
+      'bidId': 'bid-6',
+      'trackingNumber': 'DON-66666',
+      'status': 'HANDED_OVER',
+      'side': 'DEPARTURE',
+      'announcementId': 'trip-6',
+      'tripParcelCount': 4,
+    });
+
+    void listToReceive(List<StoreParcelModel> rows, {String? query}) => when(
+      () => stores.listStoreParcels(
+        's1',
+        tab: StoreParcelTab.toReceive,
+        query: query ?? any(named: 'query'),
+        page: any(named: 'page'),
+        size: any(named: 'size'),
+      ),
+    ).thenAnswer((_) async => _page(rows));
+
+    blocTest<StoreScanCubit, StoreScanState>(
+      'departure_handed_over_by_number_opens_handover_without_reading_steps',
+      setUp: () => listToReceive([handedOver], query: 'DON-66666'),
+      build: build,
+      act: (c) => c.lookUp(number: 'don-66666', method: ScanMethod.manual),
+      verify: (c) {
+        expect(c.state.status, StoreScanStatus.ready);
+        expect(c.state.passage, StorePassage.handover);
+        expect(c.state.bidId, 'bid-6');
+        expect(c.state.canBatch, isTrue);
+        expect(c.state.batchCount, 4);
+        verifyNever(() => tracking.getEvents(any()));
+        verifyNever(() => tracking.searchByTrackingNumber(any()));
+        verify(
+          () => analytics.logEvent(
+            AnalyticsEvents.storeParcelIdentified,
+            properties: {
+              'method': 'manual',
+              'passage': 'handover',
+              'source': 'list',
+            },
+          ),
+        ).called(1);
+      },
+    );
+
+    blocTest<StoreScanCubit, StoreScanState>(
+      'departure_handed_over_by_qr_opens_handover_from_the_list',
+      setUp: () => listToReceive([handedOver]),
+      build: build,
+      act: (c) => c.lookUp(bidId: 'bid-6', method: ScanMethod.qr),
+      verify: (c) {
+        expect(c.state.passage, StorePassage.handover);
+        expect(c.state.canBatch, isTrue);
+        verifyNever(() => tracking.getEvents(any()));
+      },
+    );
+
+    test('lot proposé seulement avec le trajet et plus d’un colis', () async {
+      for (final json in <Map<String, Object?>>[
+        {'tripParcelCount': 1, 'announcementId': 'trip-6'},
+        {'tripParcelCount': 0, 'announcementId': 'trip-6'},
+        {'tripParcelCount': 4},
+        // Ancien back : aucun des trois champs.
+        <String, Object?>{},
+      ]) {
+        final row = StoreParcelModel.fromJson({
+          'bidId': 'bid-6',
+          'trackingNumber': 'DON-66666',
+          'status': 'HANDED_OVER',
+          'side': 'DEPARTURE',
+          ...json,
+        });
+        final c = build();
+        await c.lookUp(bidId: 'bid-6', method: ScanMethod.qr, known: [row]);
+        expect(c.state.passage, StorePassage.handover, reason: '$json');
+        expect(c.state.canBatch, isFalse, reason: '$json');
+        expect(c.confirm(batch: true)!.isBatch, isFalse, reason: '$json');
+        await c.close();
+      }
+    });
+
+    blocTest<StoreScanCubit, StoreScanState>(
+      'ancien back : colis remis sans side, côté arrivée (passage 3), '
+      'comme avant',
+      setUp: () => listToReceive([
+        StoreParcelModel.fromJson(const {
+          'bidId': 'bid-6',
+          'trackingNumber': 'DON-66666',
+          'status': 'HANDED_OVER',
+        }),
+      ]),
+      build: build,
+      act: (c) => c.lookUp(bidId: 'bid-6', method: ScanMethod.qr),
+      verify: (c) {
+        expect(c.state.passage, StorePassage.arrivalReceive);
+        expect(c.state.canBatch, isFalse);
+      },
+    );
+
+    test('batch_already_queued_is_not_queued_twice : lot déjà en file, ni '
+        'seconde entrée ni « Annuler »', () async {
+      final queue = _MockQueue();
+      when(() => queue.hasQueuedBatch('trip-6', any())).thenReturn(true);
+      final validations = SuiviValidationCubit(
+        queue,
+        _MockLocator(),
+        analytics,
+      );
+      final c = build();
+      await c.lookUp(
+        bidId: 'bid-6',
+        method: ScanMethod.qr,
+        known: [handedOver],
+      );
+      final id = c
+          .confirm(batch: true)!
+          .scheduleOn(validations, batchLabel: (n) => '$n colis');
+      expect(id, isNull);
+      expect(validations.state.pending, isEmpty);
+      expect(validations.state.outcome, isA<SuiviValidationAlreadyQueued>());
+      verifyNever(
+        () => queue.queueBatch(
+          announcementId: any(named: 'announcementId'),
+          kind: any(named: 'kind'),
+          notBefore: any(named: 'notBefore'),
+        ),
+      );
+      await validations.close();
+      await c.close();
+    });
+  });
+
+  group('contrats back : refus de la recherche par numéro (b, e)', () {
+    blocTest<StoreScanCubit, StoreScanState>(
+      'search 403 wrong-store avec expectedStoreName : Mauvais magasin avec '
+      'le nom',
+      setUp: () => when(() => tracking.searchByTrackingNumber(any())).thenThrow(
+        const ForbiddenException('x', 'wrong-store', {
+          'code': 'wrong-store',
+          'expectedStoreName': 'Paris 18e',
+        }),
+      ),
+      build: build,
+      act: (c) => c.lookUp(number: 'DON-AILLEURS', method: ScanMethod.manual),
+      verify: (c) {
+        expect(c.state.status, StoreScanStatus.wrongStore);
+        expect(c.state.expectedStoreName, 'Paris 18e');
+        expect(c.state.currentStoreName, 'Abidjan, Cocody');
+      },
+    );
+
+    blocTest<StoreScanCubit, StoreScanState>(
+      'search 403 storekeeper-kyc-required : vérifier son identité, jamais '
+      'Mauvais magasin',
+      setUp: () => when(
+        () => tracking.searchByTrackingNumber(any()),
+      ).thenThrow(const ForbiddenException('kyc', 'storekeeper-kyc-required')),
+      build: build,
+      act: (c) => c.lookUp(number: 'DON-KYC', method: ScanMethod.manual),
+      verify: (c) {
+        expect(c.state.status, StoreScanStatus.kycRequired);
+        expect(c.state.expectedStoreName, isNull);
+        verify(
+          () => analytics.logEvent(
+            AnalyticsEvents.storeParcelIdentifyFailed,
+            properties: {
+              'method': 'manual',
+              'reason': 'kyc_required',
+              'error_code': 'storekeeper-kyc-required',
+            },
+          ),
+        ).called(1);
+      },
+    );
+  });
 }

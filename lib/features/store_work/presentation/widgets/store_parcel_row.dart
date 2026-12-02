@@ -65,7 +65,7 @@ class StoreParcelRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              ?_statusPill(context, parcel.status),
+              ?_statusPill(context, parcel),
             ],
           ),
           if (details.isNotEmpty) ...[
@@ -85,10 +85,17 @@ class StoreParcelRow extends StatelessWidget {
       NumberFormat('#,##0.#', locale).format(kg);
 
   /// Pastille d'état ; aucune pour un statut inconnu (back plus récent).
-  static Widget? _statusPill(BuildContext context, String status) {
+  /// Côté départ, un colis remis au magasin se lit « Reçu, à remettre »
+  /// (au voyageur), distinct d'« Attendu » (pas encore déposé).
+  static Widget? _statusPill(BuildContext context, StoreParcelModel parcel) {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
-    final (label, bg, fg) = switch (status) {
+    final (label, bg, fg) = switch (parcel.status) {
+      _ when parcel.isToHandOver => (
+        l.storeParcelStatusToHandOver,
+        cs.successLight,
+        cs.success,
+      ),
       'ACCEPTED' => (l.storeParcelStatusExpected, cs.warningLight, cs.warning),
       'HANDED_OVER' || 'IN_TRANSIT' => (
         l.storeParcelStatusOnTheWay,

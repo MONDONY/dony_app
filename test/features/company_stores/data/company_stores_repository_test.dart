@@ -221,6 +221,38 @@ void main() {
     expect((await repo.myMemberships()).single.isStorekeeper, isTrue);
   });
 
+  test('refuse_invite_posts_by_token_refuse (contrat j)', () async {
+    api.on(
+      'POST',
+      '/company/invite-links/by-token/tok/refuse',
+      null,
+      status: 204,
+    );
+    await repo.refuseInvite('tok');
+    expect(api.last.method, 'POST');
+    expect(api.last.path, '/company/invite-links/by-token/tok/refuse');
+  });
+
+  test('refuse_invite_absent_or_flag_off_is_unavailable', () async {
+    // Ancien back (route inconnue) ou magasins éteints (`store-not-found`).
+    for (final body in <Object?>[
+      null,
+      {'code': 'not-found'},
+      {'code': 'store-not-found', 'status': 404},
+    ]) {
+      api.on(
+        'POST',
+        '/company/invite-links/by-token/tok/refuse',
+        body,
+        status: 404,
+      );
+      await expectLater(
+        repo.refuseInvite('tok'),
+        throwsA(isA<StoresUnavailableException>()),
+      );
+    }
+  });
+
   test('repository_maps_route_absent_404', () async {
     // Back sans la fonction : 404 sans code, ou `type …/not-found`.
     for (final body in <Object?>[

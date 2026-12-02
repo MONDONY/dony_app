@@ -216,13 +216,41 @@ class InviteAcceptCubit extends Cubit<InviteAcceptState> {
     }
   }
 
-  /// « Refuser » : rien n'est envoyé (un lien ne se refuse pas côté back),
-  /// le jeton est oublié.
+  /// « Refuser » : l'écran se ferme tout de suite (jeton de cet aperçu
+  /// oublié), puis le refus part au back (`POST …/by-token/{jeton}/refuse`,
+  /// 204), qui révoque le lien. Ancien back ou magasins éteints (404), lien
+  /// déjà invalide (410), panne ou réseau absent : le refus reste local,
+  /// comme avant, sans message d'erreur (le lien expire de lui-même). Le
+  /// jeton n'entre jamais dans l'état, une analytics ni un journal.
   Future<void> refuse() async {
-    if (state.accepting) return;
+    if (state.accepting || _refusing) return;
+    _refusing = true;
+    final token = _token;
+    final role = _role;
     await _forgetToken();
     emit(state.copyWith(status: InviteAcceptStatus.refused));
-    _log(AnalyticsEvents.companyInviteRefused, {'role': _role});
+    // Sans jeton lu (aperçu jamais chargé) : rien à envoyer.
+    final outcome = token == null ? 'local' : await _sendRefusal(token);
+    _log(AnalyticsEvents.companyInviteRefused, {
+      'role': role,
+      'outcome': outcome,
+    });
+  }
+
+  /// `true` dès le premier « Refuser » : un second toucher n'envoie rien.
+  bool _refusing = false;
+
+  /// Envoie le refus ; rend l'issue pour l'analytics (`sent`,
+  /// `unavailable`, `invalid`, `error`), jamais une erreur.
+  Future<String> _sendRefusal(String token) async {
+    try {
+      await _repository.refuseInvite(token);
+      return 'sent';
+    } on StoresUnavailableException {
+      return 'unavailable';
+    } catch (e) {
+      return _isInvalid(e) ? 'invalid' : 'error';
+    }
   }
 
   /// « Vérifier mon identité » de l'aperçu (identité non vérifiée) : la

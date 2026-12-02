@@ -394,4 +394,66 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  group('colis reçu au départ, à remettre au voyageur (contrat a)', () {
+    // Ligne côté départ telle que la rend le back (`side`, `announcementId`,
+    // `tripParcelCount`), destinataire jamais envoyé.
+    StoreParcelModel departure(String id, String status) =>
+        StoreParcelModel.fromJson({
+          'bidId': id,
+          'trackingNumber': 'DON-$id',
+          'content': 'Vêtements',
+          'weightKg': 6,
+          'senderShortName': 'Awa S.',
+          'status': status,
+          'departureDate': '2026-12-04',
+          'routeLabel': 'Paris → Abidjan',
+          'canNotifyRecipient': false,
+          'side': 'DEPARTURE',
+          'announcementId': 'trip-1',
+          'tripParcelCount': 3,
+        });
+
+    for (final locale in [AppL10n.fr, AppL10n.en]) {
+      testWidgets('departure_handed_over_row_reads_to_hand_over '
+          '(${locale.languageCode}, 360 dp)', (tester) async {
+        final l = locale == AppL10n.fr ? fr : en;
+        stub(
+          (_) async => StoreParcelPage(
+            content: [
+              departure('R1', 'HANDED_OVER'),
+              departure('A1', 'ACCEPTED'),
+            ],
+            page: 0,
+            last: true,
+            totalElements: 2,
+          ),
+        );
+        await pump(tester, locale: locale);
+
+        expect(find.text(l.storeParcelStatusToHandOver), findsOneWidget);
+        expect(find.text(l.storeParcelStatusExpected), findsOneWidget);
+        expect(find.text(l.storeParcelStatusOnTheWay), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('ancien back : colis remis sans side reste « En route »', (
+      tester,
+    ) async {
+      stub(
+        (_) async => StoreParcelPage(
+          content: [_row('R1', status: 'HANDED_OVER')],
+          page: 0,
+          last: true,
+          totalElements: 1,
+        ),
+      );
+      await pump(tester);
+
+      expect(find.text(fr.storeParcelStatusOnTheWay), findsOneWidget);
+      expect(find.text(fr.storeParcelStatusToHandOver), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  });
 }

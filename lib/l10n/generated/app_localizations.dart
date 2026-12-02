@@ -42036,6 +42036,12 @@ abstract class AppLocalizations {
   /// **'Au magasin'**
   String get storeParcelStatusArrived;
 
+  /// Pastille d'un colis reçu au magasin de départ, à remettre au voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu, à remettre'**
+  String get storeParcelStatusToHandOver;
+
   /// Poids d'un colis dans « Colis du magasin ».
   ///
   /// In fr, this message translates to:

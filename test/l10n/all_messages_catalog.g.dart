@@ -9039,6 +9039,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'storeParcelStatusExpected': (l) => l.storeParcelStatusExpected,
   'storeParcelStatusOnTheWay': (l) => l.storeParcelStatusOnTheWay,
   'storeParcelStatusArrived': (l) => l.storeParcelStatusArrived,
+  'storeParcelStatusToHandOver': (l) => l.storeParcelStatusToHandOver,
   'storeParcelWeight': (l) => l.storeParcelWeight(placeholderMarker('weight')),
   'storeParcelFrom': (l) => l.storeParcelFrom(placeholderMarker('name')),
   'storeParcelFor': (l) => l.storeParcelFor(placeholderMarker('name')),

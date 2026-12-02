@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/network/api_client.dart';
 import 'package:dony/core/network/retry_policy.dart';
 import 'package:dony/core/services/error_reporting_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -69,6 +70,20 @@ void main() {
             '/company/invite-links/by-token/$token',
           ),
           '/company/invite-links/by-token/:token',
+        );
+        expect(
+          ErrorReportingService.normalizeEndpoint(
+            '/company/invite-links/by-token/$token/refuse',
+          ),
+          '/company/invite-links/by-token/:token/refuse',
+        );
+        expect(
+          debugRequestPath('/company/invite-links/by-token/$token/refuse'),
+          '/company/invite-links/by-token/:token/refuse',
+        );
+        expect(
+          debugRequestPath('/company/invite-links/by-token/$token/accept'),
+          '/company/invite-links/by-token/:token/accept',
         );
       }
     });

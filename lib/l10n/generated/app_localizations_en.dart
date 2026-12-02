@@ -26173,6 +26173,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeParcelStatusArrived => 'At the store';
 
   @override
+  String get storeParcelStatusToHandOver => 'To hand over';
+
+  @override
   String storeParcelWeight(String weight) {
     return '$weight kg';
   }

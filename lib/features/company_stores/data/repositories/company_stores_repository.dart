@@ -87,6 +87,12 @@ class CompanyStoresRepository {
   Future<void> acceptInvite(String token) =>
       _call(() => _datasource.acceptInvite(token));
 
+  /// « Refuser » un lien. Route sans magasin précis : un ancien back (404
+  /// sans code) comme des magasins éteints (404 `store-not-found`) donnent
+  /// [StoresUnavailableException].
+  Future<void> refuseInvite(String token) =>
+      _call(() => _datasource.refuseInvite(token), storeNotFoundIsAbsent: true);
+
   Future<List<MembershipModel>> myMemberships() =>
       _call(_datasource.myMemberships);
 

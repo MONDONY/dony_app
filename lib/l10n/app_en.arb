@@ -12934,6 +12934,8 @@
   "@storeParcelStatusOnTheWay": {"description": "Pastille d'un colis remis ou en route vers le magasin d'arrivée."},
   "storeParcelStatusArrived": "At the store",
   "@storeParcelStatusArrived": {"description": "Pastille d'un colis arrivé au magasin d'arrivée."},
+  "storeParcelStatusToHandOver": "To hand over",
+  "@storeParcelStatusToHandOver": {"description": "Pastille d'un colis reçu au magasin de départ, à remettre au voyageur."},
   "storeParcelWeight": "{weight} kg",
   "@storeParcelWeight": {"description": "Poids d'un colis dans « Colis du magasin ».", "placeholders": {"weight": {"type": "String"}}},
   "storeParcelFrom": "from {name}",

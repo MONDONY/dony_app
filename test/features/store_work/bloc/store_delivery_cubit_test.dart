@@ -3,6 +3,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dio/dio.dart';
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/network/api_client.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/utils/contact_links.dart';
@@ -433,4 +434,42 @@ void main() {
       );
     });
   });
+
+  // Contrat back (correctif f) : 422 `code-incorrect` avec l'extension
+  // `remainingAttempts`, passé par la conversion de l'intercepteur.
+  blocTest<StoreDeliveryCubit, StoreDeliveryState>(
+    'remaining_attempts_from_back_body : extension du corps 422 lue, bornée',
+    setUp: () {
+      final options = RequestOptions(path: '/tracking/bid-1/confirm-delivery');
+      final raw = DioException(
+        requestOptions: options,
+        type: DioExceptionType.badResponse,
+        response: Response(
+          requestOptions: options,
+          statusCode: 422,
+          data: const {
+            'status': 422,
+            'detail': 'Code incorrect, 2 tentative(s) restante(s).',
+            'code': 'code-incorrect',
+            'remainingAttempts': 1,
+          },
+        ),
+      );
+      when(
+        () => tracking.confirmDelivery(
+          bidId: 'bid-1',
+          code: any(named: 'code'),
+        ),
+      ).thenThrow(raw.copyWith(error: mapHttpError(raw)));
+    },
+    build: build,
+    act: (c) async {
+      type(c, '111111');
+      await c.submit();
+    },
+    verify: (c) {
+      expect(c.state.status, StoreDeliveryStatus.wrongCode);
+      expect(c.state.remainingTries, 1);
+    },
+  );
 }

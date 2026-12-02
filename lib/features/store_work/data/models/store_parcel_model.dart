@@ -96,15 +96,21 @@ class StoreParcelModel {
   final bool canNotifyRecipient;
 
   /// Côté du magasin pour ce colis (`DEPARTURE` ou `ARRIVAL`). Facultatif :
-  /// le back actuel ne l'envoie pas, le côté se déduit alors du statut
-  /// (la liste ne montre un colis remis ou en route que côté arrivée).
+  /// un ancien back ne l'envoie pas, le côté se déduit alors du statut (sa
+  /// liste ne montre un colis remis ou en route que côté arrivée).
   final String? side;
 
-  /// Trajet du colis et nombre de ses colis au magasin : facultatifs, ils
-  /// ouvrent « Remettre les {n} colis » (lot du trajet) quand le back les
-  /// donne. Absents aujourd'hui : seul « Remettre ce colis » s'affiche.
+  /// Trajet du colis (`announcementId`) et, côté départ seulement, nombre
+  /// de ses colis reçus à remettre au voyageur (`tripParcelCount`, `0` s'il
+  /// n'y en a aucun) : ils ouvrent « Remettre les {n} colis » (lot du
+  /// trajet). Absents (ancien back) : seul « Remettre ce colis » s'affiche.
   final String? announcementId;
   final int? tripParcelCount;
+
+  /// Colis reçu au magasin de départ, à remettre au voyageur (passage 2) :
+  /// la liste « À recevoir » du départ le contient depuis le correctif (a)
+  /// du back. Ancien back (sans `side`) : jamais.
+  bool get isToHandOver => side == 'DEPARTURE' && status == 'HANDED_OVER';
 
   /// Ligne du côté arrivée : le colis est attendu ou présent au magasin
   /// d'arrivée.

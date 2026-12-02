@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dio/dio.dart';
 import 'package:dony/core/error/app_exception.dart';
@@ -387,6 +389,133 @@ void main() {
         ),
       ).called(1);
       expect(store.current, _token);
+      await cubit.close();
+    });
+  });
+
+  // Contrat back (correctif j) : `POST /company/invite-links/by-token/{jeton}
+  // /refuse`, 204 idempotent. Ancien back (404 sans code), drapeau éteint
+  // (404 `store-not-found`), lien déjà invalide (410) ou panne : le refus
+  // reste local, comme avant.
+  group('refus envoyé au back', () {
+    setUp(
+      () => when(
+        () => repo.previewInvite(_token),
+      ).thenAnswer((_) async => _preview),
+    );
+
+    test('refuse_posts_the_token_then_forgets_it', () async {
+      when(() => repo.refuseInvite(_token)).thenAnswer((_) async {});
+      final cubit = build();
+      await cubit.load();
+      await cubit.refuse();
+
+      verify(() => repo.refuseInvite(_token)).called(1);
+      expect(cubit.state.status, InviteAcceptStatus.refused);
+      expect(store.current, isNull);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.companyInviteRefused,
+          properties: {'role': 'storekeeper', 'outcome': 'sent'},
+        ),
+      ).called(1);
+      await cubit.close();
+    });
+
+    for (final (name, error, outcome) in <(String, Object, String)>[
+      (
+        'ancien back (404 sans code)',
+        const StoresUnavailableException(status: 404),
+        'unavailable',
+      ),
+      (
+        'lien déjà invalide (410)',
+        _http(410, const NetworkException('x', code: 'invite-link-invalid')),
+        'invalid',
+      ),
+      ('sans réseau', _http(0, const OfflineException()), 'error'),
+      (
+        'panne du back',
+        _http(503, const ServiceUnavailableException('down')),
+        'error',
+      ),
+    ]) {
+      test('refuse_is_local_when_back_cannot : $name', () async {
+        when(() => repo.refuseInvite(_token)).thenThrow(error);
+        final cubit = build();
+        await cubit.load();
+        await cubit.refuse();
+
+        expect(cubit.state.status, InviteAcceptStatus.refused);
+        expect(cubit.state.error, isNull);
+        expect(store.current, isNull);
+        verify(
+          () => analytics.logEvent(
+            AnalyticsEvents.companyInviteRefused,
+            properties: {'role': 'storekeeper', 'outcome': outcome},
+          ),
+        ).called(1);
+        await cubit.close();
+      });
+    }
+
+    test('sans aperçu lu : refus local, rien envoyé', () async {
+      final cubit = build();
+      await cubit.refuse();
+      expect(cubit.state.status, InviteAcceptStatus.refused);
+      verifyNever(() => repo.refuseInvite(any()));
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.companyInviteRefused,
+          properties: {'role': 'traveler', 'outcome': 'local'},
+        ),
+      ).called(1);
+      await cubit.close();
+    });
+
+    test('second toucher sur « Refuser » : un seul envoi', () async {
+      final gate = Completer<void>();
+      when(() => repo.refuseInvite(_token)).thenAnswer((_) => gate.future);
+      final cubit = build();
+      await cubit.load();
+      final first = cubit.refuse();
+      await cubit.refuse();
+      gate.complete();
+      await first;
+      verify(() => repo.refuseInvite(_token)).called(1);
+      await cubit.close();
+    });
+
+    test('refuse_sends_the_previewed_token_not_a_newer_one', () async {
+      const other = 'Bq9wX2yZ3aC4dE5fG6hI7jK8lM9nO0pQ1rS2tU3vW4x';
+      when(() => repo.refuseInvite(any())).thenAnswer((_) async {});
+      final cubit = build();
+      await cubit.load();
+      await store.save(other);
+      await cubit.refuse();
+      verify(() => repo.refuseInvite(_token)).called(1);
+      verifyNever(() => repo.refuseInvite(other));
+      expect(store.current, other);
+      await cubit.close();
+    });
+
+    test('token_never_appears_in_refuse_analytics_or_state', () async {
+      final captured = <Object?>[];
+      when(
+        () => analytics.logEvent(any(), properties: any(named: 'properties')),
+      ).thenAnswer((inv) async {
+        captured
+          ..add(inv.positionalArguments.first)
+          ..add(inv.namedArguments[#properties]);
+      });
+      when(
+        () => repo.refuseInvite(_token),
+      ).thenThrow(_http(500, const ServerException('boom')));
+      final cubit = build();
+      await cubit.load();
+      await cubit.refuse();
+      expect(captured.toString(), isNot(contains(_token)));
+      expect(cubit.state.toString(), isNot(contains(_token)));
       await cubit.close();
     });
   });

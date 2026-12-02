@@ -60,17 +60,20 @@ Contrat complet dans la story back (`story-magasins-magasiniers-back.md`, sectio
 
 Routes ajoutées en liste blanche (aucune ne porte de paramètre : le chargeur du back refuse `:`) : `/profile/stores`, `/profile/team`, `/announcements` (fiche `magasins-magasiniers`) ; `/profile/team`, `/profile/invitations`, `/work/carrier-trips` (fiche `societe-voyageurs`). Les routes paramétrées (`/work/stores/:storeId/parcels`, `/tracking/store/:storeId`) ne peuvent pas être des boutons « Y aller » : la fiche dit d'ouvrir Activités, bloc « Je travaille pour ». Les fiches ne servent qu'après le déploiement du back.
 
-## Dépendances back à faire avant allumage (recopiées de `progress.md`)
+## Dépendances back (correctifs a à j)
 
-- **Back follow-up (a)** STORE_PARCELS TO_RECEIVE doit inclure les colis HANDED_OVER du magasin de départ sans TRANSIT + `StoreParcelResponse` `side` / `announcementId` / `tripParcelCount` (sans cela, « Remettre les n colis » reste invisible).
-- **(b)** `GET /tracking/{bidId}/events` : 403 `wrong-store` + `expectedStoreName` pour un magasinier de la société du trajet (ou une route de recherche).
-- **(c)** `mark-arrived` doit garder les `arrivalInstructions` existantes quand le champ est nul ; **(d)** `/arrived` sur un trajet sans magasin d'arrivée reprend `request.arrivalInstructions` (l'app n'en envoie jamais : risque d'effacement) : le correctif (c) doit couvrir aussi `ArrivalBatchService`, AVANT d'allumer « Je suis arrivé ».
-- **(e)** 403 générique pour un magasinier non vérifié sur `events` : prévoir le code KYC.
-- **(f)** `code-incorrect` : extension `remainingAttempts`.
-- **(g)** `/me/carrier-assignments` (liste) n'est pas protégée par le drapeau des magasins alors que le détail l'est.
-- **(h)** Page `/i/{token}` : ajouter le bouton « Ouvrir dans Yadony » (`yadony://invite?token=`, jeton échappé, même exposition que l'URL). Tant que ce n'est pas fait, après l'installation il faut rouvrir le lien.
-- **(j)** Pas de route de refus du lien d'invitation (le refus est local).
-- **Web follow-up (i)** `yadony-web` : AASA et `assetlinks` doivent couvrir `/i/*` ; `app.public-base-url` = yadony.com.
+Faits côté back sur la branche `feature/magasins-magasiniers` (commits `b842db637` à `f7f46cd09`, rien fusionné ni déployé) et branchés dans l'app (rapport `app-wiring-report.md`) ; l'app tolère toujours l'ancien back (champ absent = comportement d'avant, testé) :
+
+- **(a) fait** : « À recevoir » du magasin de départ contient les colis `HANDED_OVER` sans `TRANSIT` ; chaque ligne porte `side` (`DEPARTURE`/`ARRIVAL`), `announcementId`, `tripParcelCount` (côté départ seulement). App : pastille « Reçu, à remettre » (au lieu d'« En route »), le scan ou le numéro ouvre « Remettre ce colis » sans lire les étapes, et « Remettre les {n} colis » en second bouton empilé quand `announcementId` est donné et `tripParcelCount` > 1 (lot `handover_batch`, file hors ligne, 10 s, dédoublonnage `hasQueuedBatch`).
+- **(b) fait** : `GET /tracking/{bidId}/events` et `GET /tracking/search` : 403 `wrong-store` + `expectedStoreName` (magasinier d'un autre magasin de la société) → « Mauvais magasin » avec le nom ; 403 générique → sans nom.
+- **(c), (d) faits** côté back : instructions de retrait gardées par `mark-arrived` et `/arrived` sans instructions (rien à faire dans l'app).
+- **(e) fait** : 403 `storekeeper-kyc-required` sur ces lectures → « Vérifier mon identité ».
+- **(f) fait** : `code-incorrect` porte `remainingAttempts`, lu en priorité (borné à 3, replis texte puis décompte local gardés).
+- **(g) fait** côté back : `/me/carrier-assignments` servie si magasins ou écrans du porteur allumés, 404 `announcement-not-found` les deux éteints.
+- **(h) fait** : page `/i/{token}` avec « Ouvrir dans Yadony » (`yadony://invite?token=`), déjà lu par `invite_deep_link.dart`.
+- **(j) fait** : « Refuser » de l'aperçu appelle `POST /company/invite-links/by-token/{jeton}/refuse` (204, lien révoqué) ; 404 (ancien back ou magasins éteints), 410 ou panne : refus local comme avant. Jeton masqué (`by-token/:token/refuse`) dans les journaux et Sentry.
+- **Reste à faire, web (i)** `yadony-web` : AASA et `assetlinks` doivent couvrir `/i/*` ; `app.public-base-url` = yadony.com.
+- **PR jumelles** : la PR app cite la PR back et se fusionne après elle.
 - Ordre d'allumage : le drapeau `carrier-ui` doit s'allumer avec celui des magasins (le champ « Voyageur du trajet » suit `GET /company/members`). Les étapes du suivi ne prennent `stepLabel` du back que pour les étapes de magasin : les autres libellés ne changent pour personne au déploiement du back.
 
 ## Points notés pour la relecture finale

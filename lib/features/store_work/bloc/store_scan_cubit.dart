@@ -234,8 +234,8 @@ class StorePassageRequest {
 ///
 /// L'app ne connaît pas `TrackingActorPolicy` : elle déduit le passage du
 /// côté du magasin (liste « À recevoir » : colis accepté = passage 1, colis
-/// remis ou en route = passage 3), sinon des étapes du colis, et laisse le
-/// back refuser. Jamais de téléphone ni de nom complet ; analytics sans
+/// remis côté départ = passage 2, remis ou en route côté arrivée = passage
+/// 3), sinon des étapes du colis, et laisse le back refuser. Jamais de téléphone ni de nom complet ; analytics sans
 /// numéro ni identifiant.
 class StoreScanCubit extends Cubit<StoreScanState> {
   StoreScanCubit(
@@ -393,9 +393,8 @@ class StoreScanCubit extends Cubit<StoreScanState> {
   /// étapes (colis arrivé, côté inconnu).
   static StorePassage? passageOf(StoreParcelModel parcel) {
     if (parcel.status == 'ACCEPTED') return StorePassage.departureReceive;
-    if (parcel.side == 'DEPARTURE' && parcel.status == 'HANDED_OVER') {
-      return StorePassage.handover;
-    }
+    // Reçu au départ, à remettre au voyageur : sans lire les étapes.
+    if (parcel.isToHandOver) return StorePassage.handover;
     if (parcel.isArrivalSide &&
         (parcel.status == 'HANDED_OVER' || parcel.status == 'IN_TRANSIT')) {
       return StorePassage.arrivalReceive;
@@ -608,9 +607,9 @@ class StoreScanCubit extends Cubit<StoreScanState> {
   }
 
   /// Le numéro dans les deux onglets, sinon par la recherche du suivi
-  /// (`GET /tracking/search`, lisible par un magasinier) : un colis remis au
-  /// magasin de départ (passage 2) n'est pas dans « À recevoir ». Le QR dans
-  /// « À recevoir ».
+  /// (`GET /tracking/search`, lisible par un magasinier) : un ancien back ne
+  /// met pas dans « À recevoir » le colis remis au magasin de départ
+  /// (passage 2). Le QR dans « À recevoir ».
   Future<StoreParcelModel?> _findInList(String bidId, String? number) async {
     if (number != null && number.isNotEmpty) {
       for (final tab in StoreParcelTab.values) {

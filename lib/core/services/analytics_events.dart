@@ -1669,7 +1669,8 @@ abstract final class AnalyticsEvents {
   /// « Vérifier mon identité » touché sur l'aperçu d'un lien (`role`).
   static const companyInviteVerifyTapped = 'company_invite_verify_tapped';
 
-  /// Lien refusé par la personne invitée (`role`).
+  /// Lien refusé par la personne invitée (`role`, `outcome` de l'envoi au
+  /// back : `sent`/`unavailable`/`invalid`/`error`, `local` sans jeton lu).
   static const companyInviteRefused = 'company_invite_refused';
 
   /// Aperçu ou acceptation en échec (`stage`, `error_code`).

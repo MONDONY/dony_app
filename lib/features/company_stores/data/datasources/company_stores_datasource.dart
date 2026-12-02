@@ -121,6 +121,11 @@ class CompanyStoresDatasource {
     await _apiClient.dio.post('/company/invite-links/by-token/$token/accept');
   }
 
+  /// Refus par la personne invitée : 204, idempotent (le lien ne sert plus).
+  Future<void> refuseInvite(String token) async {
+    await _apiClient.dio.post('/company/invite-links/by-token/$token/refuse');
+  }
+
   Future<List<MembershipModel>> myMemberships() async {
     final r = await _apiClient.dio.get('/me/memberships');
     return _maps(r.data).map(MembershipModel.fromJson).toList();

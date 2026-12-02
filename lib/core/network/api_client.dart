@@ -136,21 +136,21 @@ class ApiClient {
         InterceptorsWrapper(
           onRequest: (options, handler) {
             debugPrint(
-              '[HTTP] → ${options.method} ${_debugPath(options.uri.path)}',
+              '[HTTP] → ${options.method} ${debugRequestPath(options.uri.path)}',
             );
             handler.next(options);
           },
           onResponse: (response, handler) {
             debugPrint(
               '[HTTP] ← ${response.statusCode} '
-              '${_debugPath(response.requestOptions.uri.path)}',
+              '${debugRequestPath(response.requestOptions.uri.path)}',
             );
             handler.next(response);
           },
           onError: (err, handler) {
             debugPrint(
               '[HTTP] ✗ ${err.response?.statusCode ?? 'no-response'} '
-              '${_debugPath(err.requestOptions.uri.path)}',
+              '${debugRequestPath(err.requestOptions.uri.path)}',
             );
             handler.next(err);
           },
@@ -332,8 +332,9 @@ class _SentryErrorReportingInterceptor extends Interceptor {
 
 /// Chemin d'une requête pour la console de debug : le jeton d'une invitation
 /// d'équipe (`by-token/{jeton}`) est masqué, il ne doit apparaître dans aucun
-/// journal.
-String _debugPath(String path) =>
+/// journal (aperçu, `/accept`, `/refuse`).
+@visibleForTesting
+String debugRequestPath(String path) =>
     path.replaceAll(RegExp(r'by-token/[^/]+'), 'by-token/:token');
 
 /// Émet un breadcrumb Sentry par réponse/erreur HTTP. PII-free : uniquement
