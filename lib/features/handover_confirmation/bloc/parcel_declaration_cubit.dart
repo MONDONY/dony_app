@@ -39,6 +39,12 @@ enum ParcelDeclarationOffer {
 
   /// Voyageur, livraison déclarée en attente de l'expéditeur (sans bouton).
   waitingSender,
+
+  /// Voyageur, livraison dont un litige a déjà été tranché par l'équipe : à la
+  /// place de « J'ai livré », un bandeau (code de retrait ou support). Le
+  /// back refuse toute nouvelle déclaration (409 `delivery-dispute-decided`,
+  /// yadony-back #811).
+  deliveryDecided,
 }
 
 const _inTransitStatuses = {'HANDED_OVER', 'IN_TRANSIT', 'ARRIVED'};
@@ -55,12 +61,30 @@ BidDeclaration? currentDeclaration(BidModel bid, String stage) {
   return null;
 }
 
+/// Vrai quand la fiche de [bid] montre une livraison déjà tranchée par
+/// l'équipe : une déclaration de livraison close (`SUPERSEDED`) alors que le
+/// colis est encore en route. Seule la résolution d'un litige de livraison
+/// par l'admin produit cet état : un code de retrait, une décision « livré »
+/// ou un passage forcé livrent le colis, et une déclaration sans objet n'est
+/// close qu'une fois le colis sorti de la route. Les déclarations closes
+/// restent 7 jours sur la fiche ; au-delà, le refus 409 prend le relais.
+bool deliveryDisputeDecidedOn(BidModel bid) =>
+    _inTransitStatuses.contains(bid.status) &&
+    currentDeclaration(bid, BidDeclaration.stageDelivery) == null &&
+    bid.declarations.any(
+      (d) =>
+          d.stage == BidDeclaration.stageDelivery && d.status == 'SUPERSEDED',
+    );
+
 /// Bouton de déclaration à montrer sur la fiche de [bid], `null` sans rien.
 /// [available] : le service des déclarations répond (interrupteur du back).
+/// [deliveryDecided] : la déclaration de livraison de ce colis a déjà été
+/// refusée en 409 `delivery-dispute-decided` pendant la session.
 ParcelDeclarationOffer? parcelDeclarationOfferFor(
   BidModel bid, {
   required bool isSender,
   required bool available,
+  bool deliveryDecided = false,
 }) {
   if (!available) return null;
   final handover = currentDeclaration(bid, BidDeclaration.stageHandover);
@@ -97,8 +121,11 @@ ParcelDeclarationOffer? parcelDeclarationOfferFor(
       bid.deliveryNoShowStatus == null &&
       delivery?.status != 'DENIED' &&
       delivery?.status != 'CONTESTED') {
-    return isSender
-        ? ParcelDeclarationOffer.received
+    if (isSender) return ParcelDeclarationOffer.received;
+    // Litige de livraison déjà tranché : « J'ai livré » serait refusé. « Reçu »
+    // de l'expéditeur, lui, reste possible.
+    return deliveryDecided || deliveryDisputeDecidedOn(bid)
+        ? ParcelDeclarationOffer.deliveryDecided
         : ParcelDeclarationOffer.delivered;
   }
   return null;
@@ -312,6 +339,12 @@ class ParcelDeclarationCubit extends Cubit<ParcelDeclarationState> {
             error: () => e,
           ),
         );
+      }
+      // Livraison déjà tranchée par l'équipe : « J'ai livré » n'est plus
+      // proposé sur ce colis (après l'affichage du message).
+      if (action == DeclareAction.delivered &&
+          e.code == kDeliveryDisputeDecidedCode) {
+        _pending.add(PendingDeliveryDecidedNoted(bidId));
       }
     }
   }

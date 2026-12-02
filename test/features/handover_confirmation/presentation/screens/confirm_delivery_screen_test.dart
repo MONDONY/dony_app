@@ -14,6 +14,7 @@ PendingConfirmation _item({
   String? recipient = 'Fatou N.',
   String? place = 'Aéroport de Dakar',
   Duration? left = const Duration(hours: 47, minutes: 20),
+  String? paymentMethod,
 }) => fakePending(
   kind: PendingConfirmationKind.confirmDelivery,
   declaredAt: DateTime.utc(2026, 11, 28, 15, 40),
@@ -21,6 +22,15 @@ PendingConfirmation _item({
   declarationPhotoUrl: photo,
   recipientName: recipient,
   deliveryPlace: place,
+  paymentMethod: paymentMethod,
+);
+
+final _money = RegExp('paiement|versé|paid|payment', caseSensitive: false);
+
+/// Promesse d'un versement ou d'un blocage par Yadony.
+final _noPromise = RegExp(
+  'paiement|versé|bloqué|will be paid|payment|on hold',
+  caseSensitive: false,
 );
 
 void main() {
@@ -54,8 +64,8 @@ void main() {
     expect(find.textContaining('dans 47 h'), findsOneWidget);
   });
 
-  // D-4 : la liste ne dit pas le mode de paiement, et en espèces le voyageur
-  // est payé en main propre. Le compteur ne parle donc pas d'argent.
+  // D-4 : sans mode de paiement (back antérieur à #811), le compteur ne
+  // parle pas d'argent : vrai en carte, en mobile money et en espèces.
   for (final locale in [AppL10n.fr, AppL10n.en]) {
     testWidgets('compteur neutre sur le paiement (${locale.languageCode})', (
       tester,
@@ -65,11 +75,77 @@ void main() {
       final auto = l.pendingConfirmDeliveryAuto(47, 'Moussa');
       expect(find.text(auto), findsOneWidget);
       expect(auto, contains('Moussa'));
+      expect(auto, isNot(matches(_money)));
+    });
+  }
+
+  // yadony-back #811 : la ligne donne le mode de paiement, le compteur dit ce
+  // que la validation change à l'argent.
+  for (final locale in [AppL10n.fr, AppL10n.en]) {
+    final code = locale.languageCode;
+    final l = lookupAppLocalizations(locale);
+
+    for (final method in ['STRIPE', 'MOBILE_MONEY']) {
+      testWidgets('$method : compteur avec le versement ($code)', (
+        tester,
+      ) async {
+        await pump(tester, _item(paymentMethod: method), locale: locale);
+        final auto = l.pendingConfirmDeliveryAutoPaid(47, 'Moussa');
+        expect(find.text(auto), findsOneWidget);
+        expect(auto, matches(_money));
+        expect(auto, contains('Moussa'));
+        expect(
+          find.text(l.pendingConfirmDeliveryAuto(47, 'Moussa')),
+          findsNothing,
+        );
+        expectLabelsFit(tester);
+      });
+    }
+
+    testWidgets('CASH : espèces, aucun paiement promis ($code)', (
+      tester,
+    ) async {
+      await pump(tester, _item(paymentMethod: 'CASH'), locale: locale);
+      final auto = l.pendingConfirmDeliveryAutoCash(47, 'Moussa');
+      expect(find.text(auto), findsOneWidget);
+      // Ni versement ni blocage annoncés : payé en main propre.
+      expect(auto, isNot(matches(_noPromise)));
+      expect(auto, matches(RegExp('espèces|cash', caseSensitive: false)));
       expect(
-        auto,
-        isNot(
-          matches(RegExp('paiement|versé|paid|payment', caseSensitive: false)),
-        ),
+        find.text(l.pendingConfirmDeliveryAutoPaid(47, 'Moussa')),
+        findsNothing,
+      );
+      expectLabelsFit(tester);
+    });
+
+    testWidgets('mode ancien ou inconnu : compteur neutre ($code)', (
+      tester,
+    ) async {
+      await pump(tester, _item(paymentMethod: 'WAVE'), locale: locale);
+      expect(
+        find.text(l.pendingConfirmDeliveryAuto(47, 'Moussa')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('« moins d une heure » selon le mode ($code)', (tester) async {
+      await pump(
+        tester,
+        _item(paymentMethod: 'CASH', left: const Duration(minutes: 20)),
+        locale: locale,
+      );
+      expect(
+        find.text(l.pendingConfirmDeliveryAutoCash(0, 'Moussa')),
+        findsOneWidget,
+      );
+      await pump(
+        tester,
+        _item(paymentMethod: 'STRIPE', left: const Duration(minutes: 20)),
+        locale: locale,
+      );
+      expect(
+        find.text(l.pendingConfirmDeliveryAutoPaid(0, 'Moussa')),
+        findsOneWidget,
       );
     });
   }

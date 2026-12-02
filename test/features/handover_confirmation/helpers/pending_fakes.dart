@@ -42,6 +42,7 @@ PendingConfirmation fakePending({
   DateTime? arrivalDate,
   String? recipientName,
   String? deliveryPlace,
+  String? paymentMethod,
 }) => PendingConfirmation(
   declarationId: id,
   kind: kind,
@@ -63,6 +64,7 @@ PendingConfirmation fakePending({
   arrivalDate: arrivalDate,
   recipientName: recipientName,
   deliveryPlace: deliveryPlace,
+  paymentMethod: paymentMethod,
 );
 
 /// Réglages communs des doubles (`registerFallbackValue`, analytics muet).

@@ -170,6 +170,69 @@ void main() {
       )!;
       expect(item.counterpartInitials, 'MD');
     });
+
+    // yadony-back #811 : mode de paiement du colis sur chaque ligne.
+    test('mode de paiement lu sur tous les kind', () {
+      for (final kind in PendingConfirmationKind.values) {
+        final item = PendingConfirmation.fromJson(
+          _json(kind: kind.wire, extra: {'paymentMethod': 'CASH'}),
+        )!;
+        expect(item.paymentMethod, 'CASH', reason: kind.wire);
+        expect(item.payment, PendingPayment.cash, reason: kind.wire);
+      }
+      final lower = PendingConfirmation.fromJson(
+        _json(extra: {'paymentMethod': ' mobile_money '}),
+      )!;
+      expect(lower.paymentMethod, 'MOBILE_MONEY');
+      expect(lower.payment, PendingPayment.heldByYadony);
+    });
+
+    test('mode de paiement absent : ancien contrat, texte neutre', () {
+      final absent = PendingConfirmation.fromJson(_json())!;
+      expect(absent.paymentMethod, isNull);
+      expect(absent.payment, PendingPayment.unknown);
+      for (final empty in [null, '', '  ', 42]) {
+        final item = PendingConfirmation.fromJson(
+          _json(extra: {'paymentMethod': empty}),
+        )!;
+        expect(item.paymentMethod, isNull, reason: '$empty');
+        expect(item.payment, PendingPayment.unknown, reason: '$empty');
+      }
+    });
+
+    test('le mode de paiement compte dans l égalité', () {
+      final cash = PendingConfirmation.fromJson(
+        _json(extra: {'paymentMethod': 'CASH'}),
+      );
+      final card = PendingConfirmation.fromJson(
+        _json(extra: {'paymentMethod': 'STRIPE'}),
+      );
+      expect(cash, isNot(card));
+    });
+  });
+
+  group('PendingPayment.fromWire', () {
+    test('carte et mobile money passent par Yadony', () {
+      expect(PendingPayment.fromWire('STRIPE'), PendingPayment.heldByYadony);
+      expect(
+        PendingPayment.fromWire('MOBILE_MONEY'),
+        PendingPayment.heldByYadony,
+      );
+    });
+
+    test('espèces', () {
+      expect(PendingPayment.fromWire('CASH'), PendingPayment.cash);
+    });
+
+    test('modes anciens, inconnus ou absents : neutre', () {
+      for (final method in [null, 'WAVE', 'ORANGE_MONEY', 'PAYPAL', '']) {
+        expect(
+          PendingPayment.fromWire(method),
+          PendingPayment.unknown,
+          reason: '$method',
+        );
+      }
+    });
   });
 
   group('PendingConfirmationKind', () {

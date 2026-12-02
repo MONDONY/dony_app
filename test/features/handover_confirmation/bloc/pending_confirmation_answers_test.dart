@@ -370,6 +370,24 @@ void main() {
       await bloc.close();
     });
 
+    // yadony-back #811 : 422 d'une liste vide, traité comme une liste périmée.
+    test('confirm_all_liste_vide_revient_a_la_liste', () async {
+      when(() => repository.confirmAll(any(), any())).thenThrow(
+        const ValidationException('x', code: 'declaration-list-empty'),
+      );
+      final bloc = await started([
+        [d1, d2],
+        [d1, d2, d3],
+      ]);
+      bloc.add(const PendingStepRequested(PendingCertifyAll()));
+      await settle();
+      await answer(bloc, PendingAnswer.certifyAll);
+      expect(bloc.state.step, const PendingOverview());
+      expect(bloc.state.listChanged, isTrue);
+      expect(bloc.state.error, isNull);
+      await bloc.close();
+    });
+
     test('photo_envoyee_puis_rattachee', () async {
       when(
         () => media.pick(source: any(named: 'source')),
@@ -655,8 +673,44 @@ void main() {
       expect(bloc.state.error, error);
       expect(bloc.state.listChanged, isFalse);
       expect(bloc.state.screen, SinglePendingScreen(ask));
+      expect(bloc.state.deliveryDecidedBidIds, isEmpty);
       await bloc.close();
     });
+
+    // yadony-back #811 : livraison déjà tranchée par l'équipe.
+    test(
+      'delivery_dispute_decided_garde_le_message_et_retient_le_colis',
+      () async {
+        const error = ConflictException('x', code: kDeliveryDisputeDecidedCode);
+        when(
+          () => repository.declare(
+            any(),
+            any(),
+            photoKey: any(named: 'photoKey'),
+          ),
+        ).thenThrow(error);
+        final bloc = await started([
+          [ask],
+        ]);
+        await answer(bloc, PendingAnswer.delivered);
+        // Le message (code de retrait, support) reste sur l'écran.
+        expect(bloc.state.error, error);
+        expect(bloc.state.listChanged, isFalse);
+        expect(bloc.state.screen, SinglePendingScreen(ask));
+        expect(bloc.state.deliveryDecidedBidIds, {'b1'});
+        verify(
+          () => analytics.logEvent(
+            AnalyticsEvents.pendingConfirmationFailed,
+            properties: {
+              'kind': 'ask_traveler_delivery',
+              'answer': 'delivered',
+              'error_code': kDeliveryDisputeDecidedCode,
+            },
+          ),
+        ).called(1);
+        await bloc.close();
+      },
+    );
   });
 
   group('écran 7 : l expéditeur confirme la livraison', () {

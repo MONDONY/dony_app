@@ -12705,5 +12705,39 @@
   "parcelDeclarationCorrected": "Answer corrected: the handover is confirmed.",
   "@parcelDeclarationCorrected": {},
   "parcelDeclarationWithdrawn": "Declaration withdrawn.",
-  "@parcelDeclarationWithdrawn": {}
+  "@parcelDeclarationWithdrawn": {},
+  "pendingConfirmDeliveryAutoPaid": "{hours, plural, =0{Without an answer, the delivery will be confirmed automatically in less than an hour and {name} will be paid.} other{Without an answer, the delivery will be confirmed automatically in {hours} h and {name} will be paid.}}",
+  "@pendingConfirmDeliveryAutoPaid": {
+    "placeholders": {"hours": {"type": "int"}, "name": {"type": "String"}}
+  },
+  "pendingConfirmDeliveryAutoCash": "{hours, plural, =0{Parcel paid in cash: without an answer, the delivery reported by {name} will be confirmed automatically in less than an hour.} other{Parcel paid in cash: without an answer, the delivery reported by {name} will be confirmed automatically in {hours} h.}}",
+  "@pendingConfirmDeliveryAutoCash": {
+    "placeholders": {"hours": {"type": "int"}, "name": {"type": "String"}}
+  },
+  "pendingDeliveryDeniedBlockedPaid": "Your payment is on hold until this disagreement is settled.",
+  "@pendingDeliveryDeniedBlockedPaid": {},
+  "pendingDeliveryDeniedBlockedCash": "Parcel paid in cash: the delivery stays unconfirmed until this disagreement is settled.",
+  "@pendingDeliveryDeniedBlockedCash": {},
+  "errorDeliveryDisputeDecidedTitle": "Delivery already decided",
+  "@errorDeliveryDisputeDecidedTitle": {},
+  "errorDeliveryDisputeDecidedMessage": "The Yadony team has already decided a dispute on this delivery: it can no longer be declared. Use the recipient's pickup code or contact support.",
+  "@errorDeliveryDisputeDecidedMessage": {},
+  "errorDeclarationListEmptyTitle": "No parcel to confirm",
+  "@errorDeclarationListEmptyTitle": {},
+  "errorDeclarationListEmptyMessage": "The list of parcels to confirm is empty. Nothing was confirmed: refresh the screen.",
+  "@errorDeclarationListEmptyMessage": {},
+  "errorNoShowAlreadyReportedTitle": "Absence already reported",
+  "@errorNoShowAlreadyReportedTitle": {},
+  "errorNoShowAlreadyReportedMessage": "An absence has already been reported for this parcel.",
+  "@errorNoShowAlreadyReportedMessage": {},
+  "errorNoShowTooEarlyTitle": "Too early to report an absence",
+  "@errorNoShowTooEarlyTitle": {},
+  "errorNoShowTooEarlyMessage": "You can report an absence once the scheduled handover deadline has passed.",
+  "@errorNoShowTooEarlyMessage": {},
+  "errorNoShowContestationClosedTitle": "Contest period over",
+  "@errorNoShowContestationClosedTitle": {},
+  "errorNoShowContestationClosedMessage": "The deadline to contest this absence report has passed.",
+  "@errorNoShowContestationClosedMessage": {},
+  "parcelDeclarationDeliveryDecided": "The Yadony team has already decided a dispute on this delivery: you can no longer declare it. Use the recipient's pickup code or contact support.",
+  "@parcelDeclarationDeliveryDecided": {}
 }
