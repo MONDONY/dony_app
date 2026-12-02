@@ -5,7 +5,7 @@
 
 Une société GP Pro peut déclarer des magasins (lieu de dépôt au départ, lieu de retrait à l'arrivée), inviter des magasiniers et des voyageurs dans « Mon équipe », choisir un magasin de départ et d'arrivée par trajet. Le magasinier reçoit, remet et livre les colis au guichet ; le voyageur d'équipe ne scanne rien. PR back jumelle : `yadony-back` branche `feature/magasins-magasiniers` (sur la PR société #805), contrat décrit dans `docs/stories-done/story-magasins-magasiniers-back.md` du back. Cette PR app se fusionne APRÈS la PR back.
 
-Mots de l'interface (validés) : « Magasinier » / « magasinière », « Mes magasins », « Mon équipe », « Colis reçu », « Remettre ce colis », « Remettre les {n} colis », « Colis livré », « J'ai pris les colis », « Je suis arrivé », « À recevoir », « À livrer ». Les étapes affichées viennent du back (`stepLabel`), jamais reconstruites côté app quand il est présent.
+Mots de l'interface (validés) : « Magasinier » / « magasinière », « Mes magasins », « Mon équipe », « Colis reçu », « Remettre ce colis », « Remettre les {n} colis », « Colis livré », « J'ai pris les colis », « Je suis arrivé », « À recevoir », « À livrer ». Seules les étapes de magasin (`step` `STORE_ARRIVAL` ou `storeName` présent) prennent le libellé du back (`stepLabel`, avec le nom du magasin) ; toutes les autres étapes gardent les libellés de l'app d'avant les magasins, car le back envoie `stepLabel` à tous, drapeau éteint compris.
 
 ## Fichiers créés / modifiés
 
@@ -71,7 +71,7 @@ Routes ajoutées en liste blanche (aucune ne porte de paramètre : le chargeur d
 - **(h)** Page `/i/{token}` : ajouter le bouton « Ouvrir dans Yadony » (`yadony://invite?token=`, jeton échappé, même exposition que l'URL). Tant que ce n'est pas fait, après l'installation il faut rouvrir le lien.
 - **(j)** Pas de route de refus du lien d'invitation (le refus est local).
 - **Web follow-up (i)** `yadony-web` : AASA et `assetlinks` doivent couvrir `/i/*` ; `app.public-base-url` = yadony.com.
-- Ordre d'allumage : le drapeau `carrier-ui` doit s'allumer avec celui des magasins (le champ « Voyageur du trajet » suit `GET /company/members`). Les étapes du suivi prennent `stepLabel` du back pour tous les utilisateurs une fois le back déployé.
+- Ordre d'allumage : le drapeau `carrier-ui` doit s'allumer avec celui des magasins (le champ « Voyageur du trajet » suit `GET /company/members`). Les étapes du suivi ne prennent `stepLabel` du back que pour les étapes de magasin : les autres libellés ne changent pour personne au déploiement du back.
 
 ## Points notés pour la relecture finale
 

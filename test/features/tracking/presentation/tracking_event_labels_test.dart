@@ -16,6 +16,7 @@ void main() {
     String? photoUrl,
     String? step,
     String? serverStepLabel,
+    String? storeName,
   }) => TrackingEventModel(
     id: 'ev-1',
     bidId: 'bid-1',
@@ -29,6 +30,7 @@ void main() {
     photoUrl: photoUrl,
     step: step,
     serverStepLabel: serverStepLabel,
+    storeName: storeName,
   );
 
   group('TrackingEventL10n.stepLabel', () {
@@ -82,6 +84,46 @@ void main() {
       expect(event('DEPART').stepLabel(fr), 'Colis récupéré');
       // Étape inconnue sans libellé : l'ancien nom (`eventType`) sert.
       expect(event('TRANSIT', step: 'FUTURE_STEP').stepLabel(fr), 'En transit');
+    });
+
+    // Revue finale : le back envoie `stepLabel` à tous, drapeau éteint
+    // compris. Seules les étapes de magasin le prennent ; les autres gardent
+    // les libellés de l'app d'avant les magasins.
+    test('ordinary_step_ignores_server_label_fr_en', () {
+      for (final (type, frLabel, enLabel) in [
+        ('DEPART', 'Colis récupéré', 'Parcel collected'),
+        ('TRANSIT', 'En transit', 'In transit'),
+        ('ARRIVEE', 'Arrivée confirmée', 'Arrival confirmed'),
+      ]) {
+        final e = event(type, step: type, serverStepLabel: 'En route');
+        expect(e.stepLabel(fr), frLabel);
+        expect(e.stepLabel(en), enLabel);
+      }
+      // Étape inconnue d'un back plus récent : l'ancien nom, pas le libellé.
+      expect(
+        event(
+          'TRANSIT',
+          step: 'FUTURE_STEP',
+          serverStepLabel: 'Livré',
+        ).stepLabel(fr),
+        'En transit',
+      );
+    });
+
+    test('store_step_uses_server_label', () {
+      expect(
+        event(
+          'DEPART',
+          storeName: 'Magasin de Paris',
+          serverStepLabel: 'Au magasin · Magasin de Paris',
+        ).stepLabel(en),
+        'Au magasin · Magasin de Paris',
+      );
+      // Magasin sans libellé du back : libellé de l'app d'avant.
+      expect(
+        event('DEPART', storeName: 'Magasin de Paris').stepLabel(fr),
+        'Colis récupéré',
+      );
     });
 
     test('trackingStepLabel connaît STORE_ARRIVAL', () {

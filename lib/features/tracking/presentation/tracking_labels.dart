@@ -63,25 +63,29 @@ String travelerTrackingAge(AppLocalizations l, DateTime at, DateTime now) {
 /// `gpsLabel`, `gpsLat`, `gpsLon` restent des valeurs de donnée, seul
 /// l'affichage passe par cette extension.
 extension TrackingEventL10n on TrackingEventModel {
-  /// Libellé du back (`stepLabel`) quand il existe, sinon celui de l'app
-  /// d'après l'étape ; une étape inconnue retombe sur l'ancien nom
-  /// ([eventType]), connu de toutes les versions.
+  /// Libellé de l'étape. Le back envoie `stepLabel` pour toutes les étapes,
+  /// drapeau des magasins éteint compris : l'app ne le prend que pour une
+  /// étape de magasin ([step] `STORE_ARRIVAL` ou [storeName] connu), où il
+  /// porte le nom du magasin. Toutes les autres étapes gardent les libellés
+  /// de l'app d'avant les magasins, d'après [eventType] (une valeur inconnue
+  /// est rendue telle quelle).
   String stepLabel(AppLocalizations l) {
-    final fromServer = serverStepLabel;
-    if (fromServer != null && fromServer.trim().isNotEmpty) return fromServer;
-    return _knownStepLabel(l, step) ??
-        _knownStepLabel(l, eventType) ??
-        eventType;
+    if (_isStoreStep) {
+      final fromServer = serverStepLabel;
+      if (fromServer != null && fromServer.trim().isNotEmpty) return fromServer;
+      if (stepType == 'STORE_ARRIVAL') return l.trackingStepStoreArrival;
+    }
+    return switch (eventType) {
+      'DEPART' => l.trackingEventDepartureConfirmed,
+      'TRANSIT' => l.trackingEventInTransit,
+      'ARRIVEE' => l.trackingEventArrivalConfirmed,
+      'STORE_ARRIVAL' => l.trackingStepStoreArrival,
+      _ => eventType,
+    };
   }
 
-  static String? _knownStepLabel(AppLocalizations l, String? type) =>
-      switch (type) {
-        'DEPART' => l.trackingEventDepartureConfirmed,
-        'TRANSIT' => l.trackingEventInTransit,
-        'ARRIVEE' => l.trackingEventArrivalConfirmed,
-        'STORE_ARRIVAL' => l.trackingStepStoreArrival,
-        _ => null,
-      };
+  bool get _isStoreStep =>
+      stepType == 'STORE_ARRIVAL' || (storeName?.trim().isNotEmpty ?? false);
 
   String? locationLabel(AppLocalizations l) {
     final label = gpsLabel?.trim();
