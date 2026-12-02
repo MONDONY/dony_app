@@ -35,17 +35,35 @@ const Set<String> kStaleDeclarationCodes = {
   'parcel-already-delivered',
   'bid-not-accepted',
   'bid-not-deliverable',
+  // « J'ai tout reçu » parti avec une liste vide (yadony-back #811) : la
+  // fenêtre n'en envoie jamais, la liste affichée était donc périmée.
+  'declaration-list-empty',
 };
+
+/// Déclaration de livraison refusée (409, yadony-back #811) : l'équipe a déjà
+/// tranché un litige sur cette livraison. Le message dit d'utiliser le code
+/// de retrait ou le support ; le colis est retenu dans
+/// `PendingConfirmationState.deliveryDecidedBidIds`.
+const kDeliveryDisputeDecidedCode = 'delivery-dispute-decided';
 
 /// Une réponse prête à partir : son appel, le nombre de colis concernés et
 /// les propriétés d'analytics en plus.
 class _AnswerPlan {
-  const _AnswerPlan(this.run, {this.count = 1, this.extra = const {}});
+  const _AnswerPlan(
+    this.run, {
+    this.count = 1,
+    this.extra = const {},
+    this.bidId,
+  });
 
   /// Rend l'étape suivante (photos), ou `null` pour relire la liste.
   final Future<PendingStep?> Function() run;
   final int count;
   final Map<String, Object> extra;
+
+  /// Colis d'une déclaration de livraison (écran 6), pour retenir un refus
+  /// `delivery-dispute-decided`.
+  final String? bidId;
 }
 
 /// Code de l'erreur posée quand la photo de la livraison ne part pas : rien
@@ -82,6 +100,7 @@ class PendingConfirmationBloc
     on<PendingDeliveryPhotoRemoved>(_onDeliveryPhotoRemoved);
     on<PendingPhotosFinished>(_onPhotosFinished);
     on<PendingExitTapped>(_onExit);
+    on<PendingDeliveryDecidedNoted>(_onDeliveryDecided);
     _pushSub = foregroundPushes.listen(_onPush);
   }
 
@@ -186,8 +205,9 @@ class PendingConfirmationBloc
       case PendingFetchUnavailable():
         _shownKey = null;
         emit(
-          const PendingConfirmationState(
+          PendingConfirmationState(
             availability: PendingAvailability.unavailable,
+            deliveryDecidedBidIds: state.deliveryDecidedBidIds,
           ),
         );
       case PendingFetchLoaded(:final items):
@@ -363,6 +383,11 @@ class PendingConfirmationBloc
           },
         ),
       );
+      // Livraison déjà tranchée par l'équipe : le message reste sur l'écran
+      // (code de retrait, support) et le colis est retenu pour la fiche.
+      final decidedBid = e.code == kDeliveryDisputeDecidedCode
+          ? plan.bidId
+          : null;
       if (kStaleDeclarationCodes.contains(e.code)) {
         // Réponse périmée : la liste a changé, rien d'autre à dire.
         emit(
@@ -379,6 +404,9 @@ class PendingConfirmationBloc
             submitting: false,
             busyAnswer: () => null,
             error: () => e,
+            deliveryDecidedBidIds: decidedBid == null
+                ? null
+                : {...state.deliveryDecidedBidIds, decidedBid},
           ),
         );
       }
@@ -440,17 +468,21 @@ class PendingConfirmationBloc
       ):
         if (target == null) return null;
         final photo = state.deliveryPhotoPath;
-        return _AnswerPlan(() async {
-          final key = photo == null
-              ? null
-              : await _uploadDeliveryPhoto(target.bidId, photo);
-          await _repository.declare(
-            target.bidId,
-            DeclareAction.delivered,
-            photoKey: key,
-          );
-          return null;
-        }, extra: {'with_photo': photo != null});
+        return _AnswerPlan(
+          () async {
+            final key = photo == null
+                ? null
+                : await _uploadDeliveryPhoto(target.bidId, photo);
+            await _repository.declare(
+              target.bidId,
+              DeclareAction.delivered,
+              photoKey: key,
+            );
+            return null;
+          },
+          extra: {'with_photo': photo != null},
+          bidId: target.bidId,
+        );
       case (PendingAnswer.received, PendingConfirmationKind.confirmDelivery):
         if (target == null) return null;
         return _AnswerPlan(
@@ -646,6 +678,20 @@ class PendingConfirmationBloc
           'kind': kind?.analytics ?? 'none',
           'exit': event.exit.name,
         },
+      ),
+    );
+  }
+
+  /// Refus `delivery-dispute-decided` reçu hors de la fenêtre (fiche du
+  /// colis) : le colis est retenu pour la session.
+  void _onDeliveryDecided(
+    PendingDeliveryDecidedNoted event,
+    Emitter<PendingConfirmationState> emit,
+  ) {
+    if (state.deliveryDecidedBidIds.contains(event.bidId)) return;
+    emit(
+      state.copyWith(
+        deliveryDecidedBidIds: {...state.deliveryDecidedBidIds, event.bidId},
       ),
     );
   }

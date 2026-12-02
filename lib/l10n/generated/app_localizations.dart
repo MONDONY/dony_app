@@ -43859,6 +43859,96 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Déclaration retirée.'**
   String get parcelDeclarationWithdrawn;
+
+  /// Écran 7 (expéditeur) : compteur de la validation automatique pour un colis payé par carte ou mobile money (`paymentMethod` STRIPE ou MOBILE_MONEY, yadony-back #811) : Yadony verse le paiement au voyageur à la validation. {hours} = heures restantes, {name} = prénom du voyageur
+  ///
+  /// In fr, this message translates to:
+  /// **'{hours, plural, =0{Sans réponse, la livraison sera validée automatiquement dans moins d\'une heure et le paiement versé à {name}.} other{Sans réponse, la livraison sera validée automatiquement dans {hours} h et le paiement versé à {name}.}}'**
+  String pendingConfirmDeliveryAutoPaid(int hours, String name);
+
+  /// Écran 7 (expéditeur) : même compteur pour un colis payé en espèces (`paymentMethod` CASH) : payé en main propre, aucun versement ni blocage à promettre. {hours} = heures restantes, {name} = prénom du voyageur
+  ///
+  /// In fr, this message translates to:
+  /// **'{hours, plural, =0{Colis payé en espèces : sans réponse, la livraison déclarée par {name} sera validée automatiquement dans moins d\'une heure.} other{Colis payé en espèces : sans réponse, la livraison déclarée par {name} sera validée automatiquement dans {hours} h.}}'**
+  String pendingConfirmDeliveryAutoCash(int hours, String name);
+
+  /// Écran 8 (voyageur) : bandeau pour un colis payé par carte ou mobile money (`paymentMethod` STRIPE ou MOBILE_MONEY) : le versement attend la fin du désaccord
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre paiement est bloqué tant que ce désaccord n\'est pas réglé.'**
+  String get pendingDeliveryDeniedBlockedPaid;
+
+  /// Écran 8 (voyageur) : bandeau pour un colis payé en espèces (`paymentMethod` CASH) : payé en main propre, aucun paiement bloqué à annoncer
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis payé en espèces : la livraison n\'est pas validée tant que ce désaccord n\'est pas réglé.'**
+  String get pendingDeliveryDeniedBlockedCash;
+
+  /// Erreur delivery-dispute-decided (409, yadony-back #811) : l'équipe a déjà tranché un litige sur la livraison de ce colis, le voyageur ne peut plus la déclarer (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison déjà tranchée'**
+  String get errorDeliveryDisputeDecidedTitle;
+
+  /// Message de l'erreur delivery-dispute-decided : que faire à la place (code de retrait, support)
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'équipe Yadony a déjà tranché un litige sur cette livraison : elle ne peut plus être déclarée. Utilisez le code de retrait du destinataire ou contactez le support.'**
+  String get errorDeliveryDisputeDecidedMessage;
+
+  /// Erreur declaration-list-empty (422, « J'ai tout reçu » envoyé avec une liste vide, yadony-back #811) (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun colis à confirmer'**
+  String get errorDeclarationListEmptyTitle;
+
+  /// Message de l'erreur declaration-list-empty
+  ///
+  /// In fr, this message translates to:
+  /// **'La liste des colis à confirmer est vide. Rien n\'a été confirmé : rafraîchissez l\'écran.'**
+  String get errorDeclarationListEmptyMessage;
+
+  /// Erreur noshow-already-reported (409) : une absence est déjà signalée pour ce colis, par l'une ou l'autre partie (report-noshow, report-traveler-noshow). La fiche du colis est relue (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Absence déjà signalée'**
+  String get errorNoShowAlreadyReportedTitle;
+
+  /// Message de l'erreur noshow-already-reported
+  ///
+  /// In fr, this message translates to:
+  /// **'Une absence a déjà été signalée pour ce colis.'**
+  String get errorNoShowAlreadyReportedMessage;
+
+  /// Erreur noshow-too-early (422, yadony-back #811) : l'heure limite de remise n'est pas encore passée. La fiche du colis est relue (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop tôt pour signaler une absence'**
+  String get errorNoShowTooEarlyTitle;
+
+  /// Message de l'erreur noshow-too-early
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pourrez signaler une absence une fois passée l\'heure limite de remise prévue.'**
+  String get errorNoShowTooEarlyMessage;
+
+  /// Erreur noshow-contestation-closed (422, yadony-back #811) : l'expéditeur conteste une déclaration d'absence après le délai. La fiche du colis est relue (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai de contestation dépassé'**
+  String get errorNoShowContestationClosedTitle;
+
+  /// Message de l'erreur noshow-contestation-closed
+  ///
+  /// In fr, this message translates to:
+  /// **'Le délai pour contester cette déclaration d\'absence est dépassé.'**
+  String get errorNoShowContestationClosedMessage;
+
+  /// Fiche du colis (voyageur) : bandeau à la place de la carte « J'ai livré » quand un litige de livraison a déjà été tranché par l'équipe (delivery-dispute-decided, yadony-back #811). Suivi du lien « Contacter le support » (declaration_card.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'équipe Yadony a déjà tranché un litige sur cette livraison : vous ne pouvez plus la déclarer. Utilisez le code de retrait du destinataire ou contactez le support.'**
+  String get parcelDeclarationDeliveryDecided;
 }
 
 class _AppLocalizationsDelegate

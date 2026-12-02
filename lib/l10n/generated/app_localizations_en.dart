@@ -27372,4 +27372,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get parcelDeclarationWithdrawn => 'Declaration withdrawn.';
+
+  @override
+  String pendingConfirmDeliveryAutoPaid(int hours, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'Without an answer, the delivery will be confirmed automatically in $hours h and $name will be paid.',
+      zero:
+          'Without an answer, the delivery will be confirmed automatically in less than an hour and $name will be paid.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingConfirmDeliveryAutoCash(int hours, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'Parcel paid in cash: without an answer, the delivery reported by $name will be confirmed automatically in $hours h.',
+      zero:
+          'Parcel paid in cash: without an answer, the delivery reported by $name will be confirmed automatically in less than an hour.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pendingDeliveryDeniedBlockedPaid =>
+      'Your payment is on hold until this disagreement is settled.';
+
+  @override
+  String get pendingDeliveryDeniedBlockedCash =>
+      'Parcel paid in cash: the delivery stays unconfirmed until this disagreement is settled.';
+
+  @override
+  String get errorDeliveryDisputeDecidedTitle => 'Delivery already decided';
+
+  @override
+  String get errorDeliveryDisputeDecidedMessage =>
+      'The Yadony team has already decided a dispute on this delivery: it can no longer be declared. Use the recipient\'s pickup code or contact support.';
+
+  @override
+  String get errorDeclarationListEmptyTitle => 'No parcel to confirm';
+
+  @override
+  String get errorDeclarationListEmptyMessage =>
+      'The list of parcels to confirm is empty. Nothing was confirmed: refresh the screen.';
+
+  @override
+  String get errorNoShowAlreadyReportedTitle => 'Absence already reported';
+
+  @override
+  String get errorNoShowAlreadyReportedMessage =>
+      'An absence has already been reported for this parcel.';
+
+  @override
+  String get errorNoShowTooEarlyTitle => 'Too early to report an absence';
+
+  @override
+  String get errorNoShowTooEarlyMessage =>
+      'You can report an absence once the scheduled handover deadline has passed.';
+
+  @override
+  String get errorNoShowContestationClosedTitle => 'Contest period over';
+
+  @override
+  String get errorNoShowContestationClosedMessage =>
+      'The deadline to contest this absence report has passed.';
+
+  @override
+  String get parcelDeclarationDeliveryDecided =>
+      'The Yadony team has already decided a dispute on this delivery: you can no longer declare it. Use the recipient\'s pickup code or contact support.';
 }

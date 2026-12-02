@@ -556,6 +556,29 @@ abstract final class ErrorCatalog {
       severity: ErrorSeverity.info,
       icon: Icons.task_alt_rounded,
     ),
+    // Signalement d'absence à la remise (`report-noshow`,
+    // `report-traveler-noshow`) et sa contestation (`contest-noshow`) : refus
+    // métier qui répondaient 500 avant yadony-back #811. Chacun relit la fiche
+    // du colis (`CancellationError.noShowOutOfDate`). Le colis qui n'est plus
+    // `ACCEPTED` répond `bid-not-accepted`, déjà au catalogue.
+    'noshow-already-reported': _Entry(
+      title: (l) => l.errorNoShowAlreadyReportedTitle,
+      message: (l) => l.errorNoShowAlreadyReportedMessage,
+      severity: ErrorSeverity.info,
+      icon: Icons.task_alt_rounded,
+    ),
+    'noshow-too-early': _Entry(
+      title: (l) => l.errorNoShowTooEarlyTitle,
+      message: (l) => l.errorNoShowTooEarlyMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.schedule_rounded,
+    ),
+    'noshow-contestation-closed': _Entry(
+      title: (l) => l.errorNoShowContestationClosedTitle,
+      message: (l) => l.errorNoShowContestationClosedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.timer_off_outlined,
+    ),
     'already-bid': _Entry(
       title: (l) => l.errorAlreadyBidTitle,
       message: (l) => l.errorAlreadyBidMessage,
@@ -1335,6 +1358,26 @@ abstract final class ErrorCatalog {
       message: (l) => l.errorDeliveryDisputeOpenMessage,
       severity: ErrorSeverity.warning,
       icon: Icons.gavel_rounded,
+    ),
+    // 409 de « J'ai livré » quand l'équipe a déjà tranché un litige sur la
+    // livraison de ce colis (yadony-back #811) : plus aucune déclaration,
+    // la livraison passe par le code de retrait ou le support. La fiche du
+    // colis montre « Contacter le support » avec ce message et remplace
+    // « J'ai livré » par un bandeau (`ParcelDeclarationOffer.deliveryDecided`).
+    'delivery-dispute-decided': _Entry(
+      title: (l) => l.errorDeliveryDisputeDecidedTitle,
+      message: (l) => l.errorDeliveryDisputeDecidedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.gavel_rounded,
+    ),
+    // 422 de « J'ai tout reçu » envoyé avec une liste vide (yadony-back
+    // #811). La fenêtre n'envoie jamais de liste vide ; si cela arrive, elle
+    // le traite comme une liste périmée (`kStaleDeclarationCodes`).
+    'declaration-list-empty': _Entry(
+      title: (l) => l.errorDeclarationListEmptyTitle,
+      message: (l) => l.errorDeclarationListEmptyMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.refresh_rounded,
     ),
     'bid-not-deliverable': _Entry(
       title: (l) => l.errorBidNotDeliverableTitle,

@@ -9419,6 +9419,31 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'parcelDeclarationCorrectButton': (l) => l.parcelDeclarationCorrectButton,
   'parcelDeclarationCorrected': (l) => l.parcelDeclarationCorrected,
   'parcelDeclarationWithdrawn': (l) => l.parcelDeclarationWithdrawn,
+  'pendingConfirmDeliveryAutoPaid': (l) => l.pendingConfirmDeliveryAutoPaid(
+    intPlaceholderValue,
+    placeholderMarker('name'),
+  ),
+  'pendingConfirmDeliveryAutoCash': (l) => l.pendingConfirmDeliveryAutoCash(
+    intPlaceholderValue,
+    placeholderMarker('name'),
+  ),
+  'pendingDeliveryDeniedBlockedPaid': (l) => l.pendingDeliveryDeniedBlockedPaid,
+  'pendingDeliveryDeniedBlockedCash': (l) => l.pendingDeliveryDeniedBlockedCash,
+  'errorDeliveryDisputeDecidedTitle': (l) => l.errorDeliveryDisputeDecidedTitle,
+  'errorDeliveryDisputeDecidedMessage': (l) =>
+      l.errorDeliveryDisputeDecidedMessage,
+  'errorDeclarationListEmptyTitle': (l) => l.errorDeclarationListEmptyTitle,
+  'errorDeclarationListEmptyMessage': (l) => l.errorDeclarationListEmptyMessage,
+  'errorNoShowAlreadyReportedTitle': (l) => l.errorNoShowAlreadyReportedTitle,
+  'errorNoShowAlreadyReportedMessage': (l) =>
+      l.errorNoShowAlreadyReportedMessage,
+  'errorNoShowTooEarlyTitle': (l) => l.errorNoShowTooEarlyTitle,
+  'errorNoShowTooEarlyMessage': (l) => l.errorNoShowTooEarlyMessage,
+  'errorNoShowContestationClosedTitle': (l) =>
+      l.errorNoShowContestationClosedTitle,
+  'errorNoShowContestationClosedMessage': (l) =>
+      l.errorNoShowContestationClosedMessage,
+  'parcelDeclarationDeliveryDecided': (l) => l.parcelDeclarationDeliveryDecided,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui
@@ -10227,4 +10252,6 @@ const textParameters = <String, List<String>>{
   'parcelDeclarationWaitingTraveler': ['name'],
   'parcelDeclarationWaitingSender': ['name', 'moment'],
   'parcelDeclarationWaitingSenderNoAuto': ['name'],
+  'pendingConfirmDeliveryAutoPaid': ['name'],
+  'pendingConfirmDeliveryAutoCash': ['name'],
 };

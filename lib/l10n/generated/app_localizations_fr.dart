@@ -27555,4 +27555,78 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get parcelDeclarationWithdrawn => 'Déclaration retirée.';
+
+  @override
+  String pendingConfirmDeliveryAutoPaid(int hours, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'Sans réponse, la livraison sera validée automatiquement dans $hours h et le paiement versé à $name.',
+      zero:
+          'Sans réponse, la livraison sera validée automatiquement dans moins d\'une heure et le paiement versé à $name.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingConfirmDeliveryAutoCash(int hours, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'Colis payé en espèces : sans réponse, la livraison déclarée par $name sera validée automatiquement dans $hours h.',
+      zero:
+          'Colis payé en espèces : sans réponse, la livraison déclarée par $name sera validée automatiquement dans moins d\'une heure.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pendingDeliveryDeniedBlockedPaid =>
+      'Votre paiement est bloqué tant que ce désaccord n\'est pas réglé.';
+
+  @override
+  String get pendingDeliveryDeniedBlockedCash =>
+      'Colis payé en espèces : la livraison n\'est pas validée tant que ce désaccord n\'est pas réglé.';
+
+  @override
+  String get errorDeliveryDisputeDecidedTitle => 'Livraison déjà tranchée';
+
+  @override
+  String get errorDeliveryDisputeDecidedMessage =>
+      'L\'équipe Yadony a déjà tranché un litige sur cette livraison : elle ne peut plus être déclarée. Utilisez le code de retrait du destinataire ou contactez le support.';
+
+  @override
+  String get errorDeclarationListEmptyTitle => 'Aucun colis à confirmer';
+
+  @override
+  String get errorDeclarationListEmptyMessage =>
+      'La liste des colis à confirmer est vide. Rien n\'a été confirmé : rafraîchissez l\'écran.';
+
+  @override
+  String get errorNoShowAlreadyReportedTitle => 'Absence déjà signalée';
+
+  @override
+  String get errorNoShowAlreadyReportedMessage =>
+      'Une absence a déjà été signalée pour ce colis.';
+
+  @override
+  String get errorNoShowTooEarlyTitle => 'Trop tôt pour signaler une absence';
+
+  @override
+  String get errorNoShowTooEarlyMessage =>
+      'Vous pourrez signaler une absence une fois passée l\'heure limite de remise prévue.';
+
+  @override
+  String get errorNoShowContestationClosedTitle =>
+      'Délai de contestation dépassé';
+
+  @override
+  String get errorNoShowContestationClosedMessage =>
+      'Le délai pour contester cette déclaration d\'absence est dépassé.';
+
+  @override
+  String get parcelDeclarationDeliveryDecided =>
+      'L\'équipe Yadony a déjà tranché un litige sur cette livraison : vous ne pouvez plus la déclarer. Utilisez le code de retrait du destinataire ou contactez le support.';
 }

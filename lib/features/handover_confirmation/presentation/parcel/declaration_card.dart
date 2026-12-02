@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/error_presenter.dart';
@@ -15,6 +17,7 @@ import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 /// Bloc des confirmations de l'app (singleton), `null` hors de l'app montée
 /// (tests d'un écran isolé) : rien n'est alors proposé.
@@ -29,9 +32,15 @@ bool pendingConfirmationsAvailable() =>
     appPendingConfirmationBloc()?.state.availability ==
     PendingAvailability.available;
 
+/// Vrai quand la déclaration de livraison de [bidId] a été refusée en 409
+/// `delivery-dispute-decided` pendant la session.
+bool _deliveryDecidedNoted(PendingConfirmationState? state, String bidId) =>
+    state?.deliveryDecidedBidIds.contains(bidId) ?? false;
+
 /// Carte de déclaration de la fiche du colis : « J'ai donné mon colis »
 /// (expéditeur, colis accepté), « Reçu » (expéditeur) et « J'ai livré »
-/// (voyageur) une fois le trajet parti.
+/// (voyageur) une fois le trajet parti. Livraison déjà tranchée par
+/// l'équipe : un bandeau remplace « J'ai livré ».
 class DeclarationCard extends StatelessWidget {
   const DeclarationCard({
     super.key,
@@ -52,6 +61,10 @@ class DeclarationCard extends StatelessWidget {
         bid,
         isSender: isSender,
         available: pendingConfirmationsAvailable(),
+        deliveryDecided: _deliveryDecidedNoted(
+          appPendingConfirmationBloc()?.state,
+          bid.id,
+        ),
       ) !=
       null;
 
@@ -61,12 +74,15 @@ class DeclarationCard extends StatelessWidget {
     if (pending == null) return const SizedBox.shrink();
     return BlocBuilder<PendingConfirmationBloc, PendingConfirmationState>(
       bloc: pending,
-      buildWhen: (a, b) => a.availability != b.availability,
+      buildWhen: (a, b) =>
+          a.availability != b.availability ||
+          _deliveryDecidedNoted(a, bid.id) != _deliveryDecidedNoted(b, bid.id),
       builder: (context, state) {
         final offer = parcelDeclarationOfferFor(
           bid,
           isSender: isSender,
           available: state.availability == PendingAvailability.available,
+          deliveryDecided: _deliveryDecidedNoted(state, bid.id),
         );
         if (offer == null) return const SizedBox.shrink();
         return BlocProvider<ParcelDeclarationCubit>(
@@ -136,6 +152,7 @@ class _DeclarationCardBody extends StatelessWidget {
         }
       case ParcelDeclarationOffer.waitingTraveler:
       case ParcelDeclarationOffer.waitingSender:
+      case ParcelDeclarationOffer.deliveryDecided:
         break;
     }
   }
@@ -170,6 +187,9 @@ class _DeclarationCardBody extends StatelessWidget {
         message: waiting,
       );
     }
+    if (offer == ParcelDeclarationOffer.deliveryDecided) {
+      return const DeliveryDecidedBanner();
+    }
     final (title, body, label) = switch (offer) {
       ParcelDeclarationOffer.handedOver => (
         l.parcelDeclarationHandoverTitle,
@@ -199,7 +219,8 @@ class _DeclarationCardBody extends StatelessWidget {
         l.parcelDeclarationCorrectButton,
       ),
       ParcelDeclarationOffer.waitingTraveler ||
-      ParcelDeclarationOffer.waitingSender => ('', '', ''),
+      ParcelDeclarationOffer.waitingSender ||
+      ParcelDeclarationOffer.deliveryDecided => ('', '', ''),
     };
     return BlocConsumer<ParcelDeclarationCubit, ParcelDeclarationState>(
       listenWhen: (a, b) => a.status != b.status,
@@ -220,7 +241,20 @@ class _DeclarationCardBody extends StatelessWidget {
               type: DonySnackbarType.success,
             );
           case ParcelDeclarationStatus.failure:
-            ErrorPresenter.show(context, state.error);
+            // Livraison déjà tranchée : le message invite à contacter le
+            // support, le bouton y mène. Routeur lu tout de suite : la carte
+            // se change en bandeau juste après.
+            final router = state.error?.code == kDeliveryDisputeDecidedCode
+                ? GoRouter.maybeOf(context)
+                : null;
+            ErrorPresenter.show(
+              context,
+              state.error,
+              actionLabel: router == null ? null : l.supportContactCta,
+              onAction: router == null
+                  ? null
+                  : () => unawaited(router.push<void>('/support')),
+            );
           case ParcelDeclarationStatus.idle:
           case ParcelDeclarationStatus.submitting:
             break;
@@ -254,6 +288,31 @@ class _DeclarationCardBody extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// À la place de « J'ai livré » quand l'équipe a déjà tranché un litige sur
+/// la livraison (yadony-back #811) : la livraison passe par le code de
+/// retrait du destinataire ou par le support, que le lien ouvre.
+class DeliveryDecidedBanner extends StatelessWidget {
+  const DeliveryDecidedBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return DonyStatusBanner(
+      type: DonyStatusBannerType.warning,
+      icon: Icons.gavel_rounded,
+      message: l.parcelDeclarationDeliveryDecided,
+      action: Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton(
+          key: const ValueKey('delivery-decided-support'),
+          onPressed: () => unawaited(context.push<void>('/support')),
+          child: Text(l.supportContactCta, maxLines: 1, softWrap: false),
         ),
       ),
     );
