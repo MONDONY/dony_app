@@ -31,6 +31,20 @@ void main() {
     expect(isHighValueParcel(328000, SupportedCurrency.xof), isTrue);
   });
 
+  test('isHighValueParcel arrondit à 4 décimales comme le back (XOF)', () {
+    // 327 979 / 655,957 = 500,0008 € : grande valeur côté back.
+    expect(isHighValueParcel(327979, SupportedCurrency.xof), isTrue);
+    expect(isHighValueParcel(327980, SupportedCurrency.xof), isTrue);
+    expect(isHighValueParcel(327981, SupportedCurrency.xof), isTrue);
+    // 327 978 / 655,957 = 499,9993 €.
+    expect(isHighValueParcel(327978, SupportedCurrency.xof), isFalse);
+  });
+
+  test('isHighValueParcel arrondit à 4 décimales comme le back (XAF)', () {
+    expect(isHighValueParcel(327979, SupportedCurrency.xaf), isTrue);
+    expect(isHighValueParcel(327978, SupportedCurrency.xaf), isFalse);
+  });
+
   test(
     'isHighValueParcel retombe sur le taux du catalogue sans taux serveur',
     () {

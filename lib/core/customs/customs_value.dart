@@ -14,20 +14,20 @@ const double kCustomsValueThresholdEur = 500;
 /// 0,01 à 100 000 000, dans la devise de l'annonce ou de la demande).
 const double kParcelValueMax = 100000000;
 
-/// Équivalent en euros de [amount] exprimé en [currency].
+/// Équivalent en euros de [amount] exprimé en [currency], arrondi à 4
+/// décimales (HALF_UP) comme le back (`ExchangeRateService.toEurPivot`) : le
+/// seuil strict doit s'évaluer pareil des deux côtés (327 979 F CFA = 500,0008 €
+/// est une grande valeur, un arrondi au centime dirait 500,00 €).
 ///
-/// Taux serveur d'abord (même calcul que le back), repli sur le catalogue
-/// quand ils ne sont pas encore chargés, pour que le formulaire fonctionne
-/// hors ligne.
-double _toEur(double amount, SupportedCurrency currency) =>
-    convertWithServerRates(amount, from: currency, to: SupportedCurrency.eur) ??
-    convertCurrencyAmount(
-      amount,
-      from: currency,
-      fromUnitsPerEur: ActiveRates.unitsPerEurFor(currency),
-      to: SupportedCurrency.eur,
-      toUnitsPerEur: 1,
-    );
+/// Taux serveur d'abord, repli sur le catalogue quand ils ne sont pas encore
+/// chargés, pour que le formulaire fonctionne hors ligne. L'euro est pris tel
+/// quel (taux 1).
+double _toEur(double amount, SupportedCurrency currency) {
+  final rate =
+      ActiveRates.serverUnitsPerEurFor(currency) ??
+      ActiveRates.unitsPerEurFor(currency);
+  return roundHalfUp(amount / rate, 4);
+}
 
 /// Vrai quand la valeur déclarée dépasse **strictement** 500 € une fois
 /// convertie.
