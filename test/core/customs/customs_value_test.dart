@@ -85,6 +85,39 @@ void main() {
     expect(parseParcelValue('abc'), isNull);
   });
 
+  group('readParcelValue', () {
+    test('XOF : 350 000 est lu 350 000', () {
+      expect(readParcelValue('350 000', SupportedCurrency.xof), 350000.0);
+      expect(readParcelValue('350000', SupportedCurrency.xof), 350000.0);
+    });
+
+    test('XOF : toute décimale est refusée (« 350.000 » jamais lu 350)', () {
+      expect(readParcelValue('350.000', SupportedCurrency.xof), isNull);
+      expect(readParcelValue('350,5', SupportedCurrency.xof), isNull);
+    });
+
+    test('EUR : 1 200,50 est lu 1200,5', () {
+      expect(readParcelValue('1 200,50', SupportedCurrency.eur), 1200.5);
+      expect(readParcelValue('12.5', SupportedCurrency.eur), 12.5);
+    });
+
+    test(
+      'EUR : plus de deux décimales refusées (« 1,200 » jamais lu 1,20)',
+      () {
+        expect(readParcelValue('1,200', SupportedCurrency.eur), isNull);
+        expect(readParcelValue('0,001', SupportedCurrency.eur), isNull);
+      },
+    );
+
+    test('EUR : zéro, négatif, vide et illisible → null', () {
+      expect(readParcelValue('0', SupportedCurrency.eur), isNull);
+      expect(readParcelValue('0,00', SupportedCurrency.eur), isNull);
+      expect(readParcelValue('-5', SupportedCurrency.eur), isNull);
+      expect(readParcelValue('', SupportedCurrency.eur), isNull);
+      expect(readParcelValue('1.200,50', SupportedCurrency.eur), isNull);
+    });
+  });
+
   test('parseParcelValue_rejects_nan_and_infinity', () {
     // `double.tryParse` lit ces mots : jamais une valeur à envoyer.
     expect(parseParcelValue('NaN'), isNull);

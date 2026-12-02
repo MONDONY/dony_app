@@ -168,6 +168,22 @@ Future<void> _typeValue(WidgetTester tester, String value) async {
   await tester.pump();
 }
 
+EditableText _valueEditable(WidgetTester tester) => tester.widget<EditableText>(
+  find.descendant(of: _valueField, matching: find.byType(EditableText)),
+);
+
+/// Frappe touche par touche : chaque caractère s'ajoute au texte affiché et
+/// passe par le filtre du champ, comme au clavier.
+Future<void> _typeKeys(WidgetTester tester, String keys) async {
+  for (final key in keys.split('')) {
+    await tester.enterText(
+      _valueField,
+      '${_valueEditable(tester).controller.text}$key',
+    );
+    await tester.pump();
+  }
+}
+
 Future<void> _tickBox(WidgetTester tester) async {
   await tester.tap(_cardCheckbox);
   await tester.pump();
@@ -504,7 +520,7 @@ void main() {
     expect(event.customsRiskAcknowledged, isTrue);
   });
 
-  testWidgets('unreadable_value_shows_required_error_after_leaving_field', (
+  testWidgets('empty_value_shows_required_error_after_leaving_field', (
     tester,
   ) async {
     await _open(tester, _announcement());
@@ -513,22 +529,13 @@ void main() {
 
     // Lettres refusées à la saisie.
     await _typeValue(tester, 'abc');
-    expect(
-      tester
-          .widget<EditableText>(
-            find.descendant(
-              of: _valueField,
-              matching: find.byType(EditableText),
-            ),
-          )
-          .controller
-          .text,
-      isEmpty,
-    );
+    expect(_valueEditable(tester).controller.text, isEmpty);
 
-    // Séparateur de milliers en point : illisible, bouton grisé.
+    // Séparateur de milliers en point puis virgule : refusé d'un bloc, rien
+    // n'est lu, bouton grisé.
     await tester.tap(_valueField);
     await _typeValue(tester, '1.200,50');
+    expect(_valueEditable(tester).controller.text, isEmpty);
     expect(find.text('Indiquez la valeur estimée du colis.'), findsNothing);
     expect(_submitEnabled(tester), isFalse);
 
@@ -538,6 +545,72 @@ void main() {
 
     await _typeValue(tester, '1200,50');
     expect(find.text('Indiquez la valeur estimée du colis.'), findsNothing);
+  });
+
+  testWidgets('xof_dot_thousands_separator_is_dropped_never_read_as_350', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      _announcement(currency: 'XOF', methods: const {BidPaymentMethod.cash}),
+    );
+    await _fillForm(tester);
+
+    // Notation courante à Dakar ou Abidjan : le point est refusé à la frappe,
+    // les chiffres suivants s'ajoutent, groupés par trois.
+    await _typeKeys(tester, '350.000');
+    expect(_valueEditable(tester).controller.text, '350 000');
+    // 350 000 F CFA ≈ 534 € : carte longue, jamais la courte d'un colis à 350.
+    expect(find.text(_longLabel), findsOneWidget);
+    expect(find.text(_shortLabel), findsNothing);
+
+    await _tickBox(tester);
+    await tester.tap(_submit);
+    await tester.pumpAndSettle();
+    // Étape paiement : espèces, seul moyen du trajet.
+    await tester.tap(_submit);
+    await tester.pump();
+
+    final event = verify(
+      () => _currentBidBloc.add(captureAny()),
+    ).captured.whereType<BidCreateRequested>().single;
+    expect(event.parcelValue, 350000);
+    expect(event.customsRiskAcknowledged, isTrue);
+  });
+
+  testWidgets('eur_comma_thousands_is_blocked_at_two_decimals', (tester) async {
+    await _open(tester, _announcement());
+
+    // « 1,200 » tapé à l'anglaise : bloqué à deux décimales, l'utilisateur
+    // voit 1,20 et non une valeur lue en silence.
+    await _typeKeys(tester, '1,200');
+    expect(_valueEditable(tester).controller.text, '1,20');
+    expect(find.text(_shortLabel), findsOneWidget);
+
+    // Plafond du back (100 000 000) : rien au-delà.
+    await _typeValue(tester, '');
+    await _typeKeys(tester, '1000000000');
+    expect(_valueEditable(tester).controller.text, '100000000');
+  });
+
+  testWidgets('keyboard_is_integer_for_xof', (tester) async {
+    await _open(
+      tester,
+      _announcement(currency: 'XOF', methods: const {BidPaymentMethod.cash}),
+    );
+    // Pas de centimes en F CFA : ni point ni virgule au clavier.
+    expect(
+      _valueEditable(tester).keyboardType,
+      const TextInputType.numberWithOptions(),
+    );
+  });
+
+  testWidgets('keyboard_is_decimal_for_eur', (tester) async {
+    await _open(tester, _announcement());
+    expect(
+      _valueEditable(tester).keyboardType,
+      const TextInputType.numberWithOptions(decimal: true),
+    );
   });
 
   testWidgets('cash_create_sends_parcel_value_without_ack_below_threshold', (

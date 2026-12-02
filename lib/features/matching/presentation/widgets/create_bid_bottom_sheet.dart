@@ -833,16 +833,10 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   // ── Valeur du colis et carte douane ─────────────────────────────────────────
 
   void _onParcelValueTextChanged() {
-    _parcelValueNotifier.value = _readParcelValue(_parcelValueCtrl.text);
-  }
-
-  /// Valeur saisie arrondie au centime (le back refuse plus de deux
-  /// décimales), `null` si elle est illisible ou s'arrondit à zéro.
-  static double? _readParcelValue(String raw) {
-    final value = parseParcelValue(raw);
-    if (value == null) return null;
-    final rounded = (value * 100).roundToDouble() / 100;
-    return rounded > 0 ? rounded : null;
+    _parcelValueNotifier.value = readParcelValue(
+      _parcelValueCtrl.text,
+      _currency,
+    );
   }
 
   /// Franchir 500 € dans un sens ou l'autre décoche la case : une signature

@@ -1,4 +1,5 @@
 import 'package:dony/core/currency/supported_currency.dart';
+import 'package:dony/core/customs/customs_value.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -36,12 +37,56 @@ class ParcelValueField extends StatelessWidget {
   /// Le champ perd le focus : l'écran peut alors afficher l'erreur.
   final VoidCallback onFocusLost;
 
-  /// Chiffres, espaces (y compris insécables), virgule et point. C'est la
-  /// lecture (`parseParcelValue`) qui décide si le montant est lisible :
-  /// « 1.200,50 » se tape, puis se signale comme illisible.
-  static final _allowedChars = FilteringTextInputFormatter.allow(
-    RegExp('[0-9 ,.  ]'),
-  );
+  /// Chiffres de la partie entière : le plafond du back (100 000 000) en
+  /// compte neuf.
+  static const _maxDigits = 9;
+
+  /// Saisie adaptée à la devise, comme la recharge du portefeuille : entier
+  /// groupé par trois sans séparateur décimal pour une devise sans sous-unité
+  /// (F CFA), sinon un seul séparateur et au plus `minorUnit` décimales. Un
+  /// caractère refusé laisse la saisie inchangée : « 350.000 » ne devient
+  /// jamais 350, « 1,200 » s'arrête à « 1,20 ». Rien au-delà du plafond.
+  static TextInputFormatter _formatterFor(SupportedCurrency currency) {
+    if (currency.minorUnit == 0) {
+      final allowed = RegExp('^[0-9 \u00A0\u202F]*\$');
+      return TextInputFormatter.withFunction((oldValue, newValue) {
+        if (!allowed.hasMatch(newValue.text)) return oldValue;
+        final digits = newValue.text.replaceAll(RegExp('[^0-9]'), '');
+        if (!_withinMax(digits, digits)) return oldValue;
+        final grouped = _groupDigits(digits);
+        return TextEditingValue(
+          text: grouped,
+          selection: TextSelection.collapsed(offset: grouped.length),
+        );
+      });
+    }
+    final pattern = RegExp(
+      '^([0-9 \u00A0\u202F]*)([.,][0-9]{0,${currency.minorUnit}})?\$',
+    );
+    return TextInputFormatter.withFunction((oldValue, newValue) {
+      final match = pattern.firstMatch(newValue.text);
+      if (match == null) return oldValue;
+      final digits = match.group(1)!.replaceAll(RegExp('[^0-9]'), '');
+      return _withinMax(digits, newValue.text) ? newValue : oldValue;
+    });
+  }
+
+  /// Au plus [_maxDigits] chiffres entiers et jamais plus que [kParcelValueMax].
+  static bool _withinMax(String integerDigits, String text) {
+    if (integerDigits.length > _maxDigits) return false;
+    final value = parseParcelValue(text);
+    return value == null || value <= kParcelValueMax;
+  }
+
+  /// Chiffres groupés par trois (« 350 000 ») pour une devise sans centimes.
+  static String _groupDigits(String digits) {
+    final buffer = StringBuffer();
+    for (var i = 0; i < digits.length; i++) {
+      if (i > 0 && (digits.length - i) % 3 == 0) buffer.write(' ');
+      buffer.write(digits[i]);
+    }
+    return buffer.toString();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -60,8 +105,10 @@ class ParcelValueField extends StatelessWidget {
             key: const Key('bid-parcel-value-field'),
             controller: controller,
             label: l.parcelValueLabel,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [_allowedChars],
+            keyboardType: TextInputType.numberWithOptions(
+              decimal: currency.minorUnit > 0,
+            ),
+            inputFormatters: [_formatterFor(currency)],
             textInputAction: TextInputAction.done,
             errorText: showRequiredError ? l.parcelValueRequired : null,
             errorMaxLines: 2,

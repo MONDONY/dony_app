@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:dony/core/currency/active_rates.dart';
 import 'package:dony/core/currency/currency_conversion.dart';
 import 'package:dony/core/currency/supported_currency.dart';
@@ -7,6 +9,10 @@ import 'package:dony/l10n/l10n.dart';
 /// Seuil de valeur (en euros) au-delà duquel un colis peut être retenu par la
 /// douane. Strictement supérieur : 500 € pile reste un colis ordinaire.
 const double kCustomsValueThresholdEur = 500;
+
+/// Valeur estimée la plus haute acceptée par le back (`parcelValue`
+/// 0,01 à 100 000 000, dans la devise de l'annonce ou de la demande).
+const double kParcelValueMax = 100000000;
 
 /// Équivalent en euros de [amount] exprimé en [currency].
 ///
@@ -65,4 +71,26 @@ String customsThresholdLabel(
 double? parseParcelValue(String raw) {
   final value = parsePriceInput(raw.replaceAll(RegExp(r'[\s  ]+'), ''));
   return value != null && value.isFinite ? value : null;
+}
+
+/// Valeur saisie pour un colis en [currency] : lue par [parseParcelValue],
+/// sans jamais deviner un séparateur ambigu.
+///
+/// Une décimale de trop est refusée (`null`) plutôt que lue : en F CFA (pas de
+/// sous-unité), « 350.000 » n'est jamais 350 ; en euros, « 1,200 » n'est
+/// jamais 1,20 €. Le montant lu est arrondi à l'unité mineure de la devise.
+/// `null` aussi si vide, nul, négatif ou illisible.
+double? readParcelValue(String raw, SupportedCurrency currency) {
+  final compact = raw.replaceAll(RegExp(r'[\s\u00A0\u202F]+'), '');
+  final separator = compact.lastIndexOf(RegExp('[.,]'));
+  if (separator >= 0 &&
+      (currency.minorUnit == 0 ||
+          compact.length - separator - 1 > currency.minorUnit)) {
+    return null;
+  }
+  final value = parseParcelValue(compact);
+  if (value == null) return null;
+  final factor = math.pow(10, currency.minorUnit);
+  final rounded = (value * factor).roundToDouble() / factor;
+  return rounded > 0 ? rounded : null;
 }
