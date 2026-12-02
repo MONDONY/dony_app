@@ -135,31 +135,44 @@ class MembershipsCubit extends Cubit<MembershipsState> {
           carrierTripCounts: state.carrierTripCounts,
         ),
       );
-      if (withCounts) await _loadCarrierTrips();
       if (!withCounts) return;
       final keepers = state.storekeeperMemberships;
-      // Bloc visible : une ligne de magasinier, ou seulement des lignes
-      // « Mes trajets à faire » d'un voyageur d'équipe.
-      final carrierRows =
-          state.carrierTripCounts != null &&
-          state.travelerMemberships.isNotEmpty;
-      if (keepers.isEmpty && !carrierRows) return;
-      if (!_shownTracked) {
-        _shownTracked = true;
-        unawaited(
-          _analytics.logEvent(
-            AnalyticsEvents.storeWorkBlockShown,
-            properties: {'stores': keepers.length},
-          ),
-        );
-      }
-      final entries = await Future.wait([
-        for (final m in keepers) _countsOf(m.storeId!),
+      if (keepers.isNotEmpty) _trackShown(keepers.length);
+      // Sonde du détail (ligne « Mes trajets à faire ») et compteurs des
+      // magasins en parallèle : la sonde ne retarde pas les compteurs.
+      await Future.wait([
+        _loadCarrierTrips().then((_) {
+          // Bloc d'un voyageur d'équipe seul : visible une fois la ligne
+          // « Mes trajets à faire » confirmée.
+          if (state.carrierTripCounts != null &&
+              state.travelerMemberships.isNotEmpty) {
+            _trackShown(keepers.length);
+          }
+        }),
+        if (keepers.isNotEmpty) _loadCounts(keepers),
       ]);
-      emit(state.copyWith(counts: {for (final e in entries) e.$1: e.$2}));
     } finally {
       _loading = false;
     }
+  }
+
+  /// Bloc « Je travaille pour » affiché : mesuré une fois par écran.
+  void _trackShown(int stores) {
+    if (_shownTracked) return;
+    _shownTracked = true;
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.storeWorkBlockShown,
+        properties: {'stores': stores},
+      ),
+    );
+  }
+
+  Future<void> _loadCounts(List<MembershipModel> keepers) async {
+    final entries = await Future.wait([
+      for (final m in keepers) _countsOf(m.storeId!),
+    ]);
+    emit(state.copyWith(counts: {for (final e in entries) e.$1: e.$2}));
   }
 
   /// Voyageur d'équipe : nombre de trajets confiés par société, pour la

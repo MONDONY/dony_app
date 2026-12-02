@@ -33,7 +33,7 @@ class CarrierTripDetailScreen extends StatelessWidget {
           type: DonySnackbarType.success,
         );
       case SuiviValidationQueued():
-        // La note durable « Pas de réseau… » apparaît sous les colis : pas
+        // La note durable « Pas de réseau… » apparaît en haut : pas
         // de message passager du même texte.
         break;
       case SuiviValidationAlreadyQueued():
@@ -164,6 +164,16 @@ class _Loaded extends StatelessWidget {
         DonySpacing.xxl,
       ),
       children: [
+        // En tête de l'écran : visible sans défiler, même avec beaucoup de
+        // colis (le geste attend le réseau).
+        if (queued) ...[
+          Text(
+            l.carrierTripQueuedNote,
+            key: const Key('carrier-trip-queued'),
+            style: tt.bodyMedium?.copyWith(color: cs.warning),
+          ),
+          const SizedBox(height: DonySpacing.md),
+        ],
         DonyCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -245,14 +255,6 @@ class _Loaded extends StatelessWidget {
         if (departure != null && arrival != null) ...[
           const SizedBox(height: DonySpacing.lg),
           CarrierNoScanNote(text: l.carrierTripNoScan),
-        ],
-        if (queued) ...[
-          const SizedBox(height: DonySpacing.md),
-          Text(
-            l.carrierTripQueuedNote,
-            key: const Key('carrier-trip-queued'),
-            style: tt.bodyMedium?.copyWith(color: cs.warning),
-          ),
         ],
         if (state.showTake || state.showArrive) ...[
           const SizedBox(height: DonySpacing.md),

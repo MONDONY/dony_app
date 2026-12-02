@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_events.dart';
@@ -335,6 +337,49 @@ void main() {
       verify: (c) {
         expect(c.state.carrierTripCounts, {'c1': 0});
         verifyNever(() => repo.carrierTrip(any()));
+      },
+    );
+  });
+
+  group('reprise relecture T10', () {
+    const trip = CarrierTripModel(announcementId: 't1', companyId: 'c1');
+
+    test(
+      'probe_runs_in_parallel_of_counts : les compteurs n’attendent pas la sonde du détail',
+      () async {
+        final probe = Completer<CarrierTripDetailModel>();
+        when(
+          () => repo.myMemberships(),
+        ).thenAnswer((_) async => [_keeper, _traveler]);
+        when(() => repo.carrierTrips()).thenAnswer((_) async => [trip]);
+        when(() => repo.carrierTrip('t1')).thenAnswer((_) => probe.future);
+        when(() => repo.parcelCount('s1', any())).thenAnswer((_) async => 3);
+        final cubit = build();
+        final done = cubit.load();
+        await pumpEventQueue();
+        // Sonde toujours en vol : les compteurs sont déjà là.
+        expect(
+          cubit.state.counts['s1'],
+          const StoreParcelCounts(toReceive: 3, toDeliver: 3),
+        );
+        probe.complete(
+          CarrierTripDetailModel.fromJson(const {
+            'trip': {'announcementId': 't1', 'companyId': 'c1'},
+          }),
+        );
+        await done;
+        expect(cubit.state.carrierTripCounts, {'c1': 1});
+        expect(
+          cubit.state.counts['s1'],
+          const StoreParcelCounts(toReceive: 3, toDeliver: 3),
+        );
+        verify(
+          () => analytics.logEvent(
+            AnalyticsEvents.storeWorkBlockShown,
+            properties: {'stores': 1},
+          ),
+        ).called(1);
+        await cubit.close();
       },
     );
   });

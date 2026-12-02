@@ -367,6 +367,28 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets(
+      'queued_note_visible_without_scrolling : note en attente visible sans défiler',
+      (tester) async {
+        when(() => repo.carrierTrip('t1')).thenAnswer(
+          (_) async => CarrierTripDetailModel.fromJson(
+            _detailJson(statuses: List.filled(9, 'HANDED_OVER')),
+          ),
+        );
+        await pumpApp(tester, initial: '/work/carrier-trips/t1', height: 640);
+        await tester.tap(find.text(fr.carrierTripTookButton));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 11));
+        await tester.pump(const Duration(milliseconds: 500));
+        // Neuf colis : la liste dépasse l'écran, la note reste visible.
+        expect(
+          find.byKey(const Key('carrier-trip-queued')).hitTestable(),
+          findsOneWidget,
+        );
+        await tester.pumpAndSettle();
+      },
+    );
+
     for (final (locale, l) in [(AppL10n.fr, fr), (AppL10n.en, en)]) {
       testWidgets('boutons sur une ligne à 360 dp (${locale.languageCode})', (
         tester,
