@@ -146,6 +146,14 @@ class BidDetailsContent extends StatelessWidget {
           label: l.bidDetailPaymentMethodLabel,
           value: l.bidDetailPaymentMethodValue(bid.paymentMethod.name),
         ),
+        // Valeur estimée dans SA devise (jamais celle du trajet).
+        if (bid.parcelValue != null) ...[
+          const SizedBox(height: DonySpacing.sm),
+          InfoRow(
+            label: l.parcelValueRowLabel,
+            value: formatPriceIn(bid.parcelValue!, bid.parcelValueCurrency),
+          ),
+        ],
         if (bid.promoCode != null && bid.promoCode!.isNotEmpty) ...[
           const SizedBox(height: DonySpacing.sm),
           InfoRow(label: l.bidDetailPromoCodeLabel, value: bid.promoCode!),

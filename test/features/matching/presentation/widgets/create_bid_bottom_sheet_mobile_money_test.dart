@@ -181,6 +181,12 @@ Future<void> _enableSubmitButton(WidgetTester tester) async {
   FocusManager.instance.primaryFocus?.unfocus();
   await tester.pumpAndSettle();
   await tester.pump();
+  // Valeur estimée du colis, obligatoire (yadony-back #810).
+  await tester.enterText(
+    find.byKey(const Key('bid-parcel-value-field')),
+    '120',
+  );
+  await tester.pump();
   await tester.tap(find.byType(Checkbox).first);
   await tester.pump();
 }
@@ -276,6 +282,12 @@ Future<void> _fillNegotiationForm(WidgetTester tester) async {
   );
   await tester.pump(_kSettle);
 
+  // Valeur estimée du colis, obligatoire (yadony-back #810).
+  await tester.enterText(
+    find.byKey(const Key('bid-parcel-value-field')),
+    '120',
+  );
+  await tester.pump(_kSettle);
   await tester.ensureVisible(find.text('Je signe & j\'accepte'));
   await tester.tap(find.text('Je signe & j\'accepte'));
   await tester.pump(_kSettle);
@@ -305,6 +317,8 @@ void main() {
     registerFallbackValue(const PaymentInitial());
     registerFallbackValue(
       BidCreateRequested(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: '',
         weightKg: 0,
         description: '',
@@ -315,6 +329,8 @@ void main() {
     );
     registerFallbackValue(
       BidCheckoutRequested(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: '',
         weightKg: 0,
         description: '',
@@ -326,6 +342,8 @@ void main() {
     registerFallbackValue(const BidNegotiationFetchRequested('fallback'));
     registerFallbackValue(
       const BidNegotiationProposeRequested(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: '',
         weightKg: null,
         description: '',

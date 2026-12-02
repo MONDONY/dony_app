@@ -154,9 +154,25 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('package-content-item-add')));
       await tester.pumpAndSettle();
+      // Valeur estimée obligatoire (yadony-back #810).
+      await tester.enterText(
+        find.byKey(const Key('request-parcel-value-field')),
+        '80',
+      );
+      await tester.pump();
 
       key.currentState!.submit();
       await tester.pumpAndSettle();
+
+      // La soumission est partie : l'étape suivante est atteinte.
+      expect(
+        tester
+            .element(find.byType(Step2Details))
+            .read<PackageRequestFormBloc>()
+            .state
+            .categories,
+        ['Textile brodé'],
+      );
 
       expect(
         find.byKey(const Key('package-content-tag-Textile brodé')),

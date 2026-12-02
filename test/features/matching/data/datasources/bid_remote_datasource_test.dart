@@ -52,6 +52,8 @@ void main() {
       ).thenAnswer((_) async => _ok(_bidJson, '/announcements/ann-001/bids'));
 
       final result = await datasource.createBid(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'ann-001',
         weightKg: 5.0,
         description: 'Vêtements',
@@ -569,6 +571,8 @@ void main() {
       ).thenAnswer((_) async => _ok(checkoutJson, '/bids/checkout'));
 
       final result = await datasource.checkoutBid(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'ann-001',
         weightKg: 5.0,
         description: 'Vêtements',
@@ -591,6 +595,8 @@ void main() {
       });
 
       await datasource.checkoutBid(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'ann-001',
         weightKg: 5.0,
         description: 'Électronique',
@@ -618,6 +624,8 @@ void main() {
         });
 
         await datasource.checkoutBid(
+          parcelValue: 120,
+          customsRiskAcknowledged: false,
           announcementId: 'ann-001',
           weightKg: 5.0,
           description: 'Vêtements',
@@ -640,6 +648,8 @@ void main() {
       });
 
       await datasource.checkoutBid(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'ann-001',
         weightKg: 0,
         description: 'Vêtements',
@@ -664,6 +674,8 @@ void main() {
       });
 
       await datasource.checkoutBid(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'ann-001',
         weightKg: 3.0,
         description: 'Vêtements',
@@ -1006,6 +1018,8 @@ void main() {
       });
 
       await datasource.createBid(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'ann-001',
         weightKg: 5.0,
         description: 'Vêtements',
@@ -1033,6 +1047,8 @@ void main() {
       });
 
       await datasource.createBid(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'ann-001',
         weightKg: 5.0,
         description: 'Vêtements',
@@ -1057,6 +1073,8 @@ void main() {
       });
 
       await datasource.createBid(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'ann-001',
         weightKg: 5.0,
         description: 'Vêtements',
@@ -1082,6 +1100,8 @@ void main() {
       });
 
       await datasource.createBid(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'ann-001',
         weightKg: 0,
         description: 'Vêtements',
@@ -1109,6 +1129,8 @@ void main() {
       });
 
       await datasource.createBid(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'ann-001',
         weightKg: 4.0,
         description: 'Vêtements',
@@ -1118,6 +1140,70 @@ void main() {
       );
 
       expect((capturedBody as Map)['weightKg'], 4.0);
+    });
+  });
+
+  // ── Valeur du colis (yadony-back #810) ───────────────────────────────────────
+
+  group('valeur du colis', () {
+    test('createBid envoie parcelValue et customsRiskAcknowledged', () async {
+      dynamic capturedBody;
+      when(
+        () => mockDio.post(
+          '/announcements/ann-001/bids',
+          data: any(named: 'data'),
+        ),
+      ).thenAnswer((inv) async {
+        capturedBody = inv.namedArguments[const Symbol('data')];
+        return _ok(_bidJson, '/announcements/ann-001/bids');
+      });
+
+      await datasource.createBid(
+        announcementId: 'ann-001',
+        weightKg: 5.0,
+        description: 'Vêtements',
+        contentCategory: 'CLOTHING',
+        recipientName: 'Fatou',
+        recipientPhone: '+221',
+        parcelValue: 650.5,
+        customsRiskAcknowledged: true,
+      );
+
+      final body = capturedBody as Map;
+      expect(body['parcelValue'], 650.5);
+      expect(body['customsRiskAcknowledged'], isTrue);
+      expect(body['disclaimerSigned'], isTrue);
+    });
+
+    test('checkoutBid envoie parcelValue et customsRiskAcknowledged', () async {
+      dynamic capturedBody;
+      when(
+        () => mockDio.post('/bids/checkout', data: any(named: 'data')),
+      ).thenAnswer((inv) async {
+        capturedBody = inv.namedArguments[const Symbol('data')];
+        return _ok({
+          'bidId': 'bid-001',
+          'clientSecret': 'pi_secret_xxx',
+          'publishableKey': 'pk_test_xxx',
+          'expiresAt': '2030-01-01T00:00:00.000Z',
+        }, '/bids/checkout');
+      });
+
+      await datasource.checkoutBid(
+        announcementId: 'ann-001',
+        weightKg: 5.0,
+        description: 'Vêtements',
+        contentCategory: 'CLOTHING',
+        recipientName: 'Fatou',
+        recipientPhone: '+221',
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
+      );
+
+      final body = capturedBody as Map;
+      expect(body['parcelValue'], 120);
+      expect(body['customsRiskAcknowledged'], isFalse);
+      expect(body['disclaimerSigned'], isTrue);
     });
   });
 

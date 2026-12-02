@@ -122,6 +122,8 @@ void main() {
         'expiresAt': '2026-06-01T10:00:00Z',
       });
       final checkout = await ds.checkoutBid(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'ann-001',
         weightKg: 0,
         description: 'd',
@@ -149,6 +151,8 @@ void main() {
       () async {
         api.on('POST', '/announcements/ann-001/bids', _bidJson);
         final bid = await ds.createBid(
+          parcelValue: 120,
+          customsRiskAcknowledged: false,
           announcementId: 'ann-001',
           weightKg: 2,
           description: 'd',
@@ -181,6 +185,8 @@ void main() {
     test('createBid omet les optionnels absents et le promo vide', () async {
       api.on('POST', '/announcements/ann-001/bids', _bidJson);
       await ds.createBid(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'ann-001',
         weightKg: 0,
         description: 'd',

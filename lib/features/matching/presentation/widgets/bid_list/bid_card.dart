@@ -161,6 +161,11 @@ class BidCard extends StatelessWidget {
                         ? l.bidListCardFlatRateLabel
                         : '-',
                   ),
+                  if (bid.highValueParcel)
+                    _MetaPill(
+                      iconAsset: 'package',
+                      label: context.l10n.parcelValueBadge,
+                    ),
                   if (categories.isNotEmpty) ...[
                     _MetaPill(iconAsset: 'package', label: categories.first),
                     if (categories.length > 1)

@@ -381,6 +381,20 @@ class BidModel {
   @JsonKey(fromJson: BidDeclaration.listFromJson, toJson: _declarationsToJson)
   final List<BidDeclaration> declarations;
 
+  /// Valeur estimée du colis déclarée par l'expéditeur (yadony-back #810), à
+  /// afficher dans [parcelValueCurrency], jamais dans [currency]. Nulle pour
+  /// une demande ancienne ou sur un back antérieur.
+  final double? parcelValue;
+
+  /// Devise de [parcelValue] (celle de l'annonce à la création). Nulle avec
+  /// elle.
+  final String? parcelValueCurrency;
+
+  /// Colis de plus de 500 € selon le serveur, qui fait foi : l'app ne le
+  /// recalcule pas pour l'affichage. `false` sur un back antérieur.
+  @JsonKey(defaultValue: false)
+  final bool highValueParcel;
+
   const BidModel({
     required this.id,
     required this.announcementId,
@@ -475,6 +489,9 @@ class BidModel {
     this.departureStore,
     this.arrivalStore,
     this.declarations = const [],
+    this.parcelValue,
+    this.parcelValueCurrency,
+    this.highValueParcel = false,
   });
 
   factory BidModel.fromJson(Map<String, dynamic> json) =>

@@ -9538,7 +9538,7 @@ abstract class AppLocalizations {
   /// Texte de l'encart disclaimer douanier (create_bid_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
-  /// **'Pas d\'armes, drogues, liquides inflammables ou espèces. Le voyageur peut refuser au contrôle douanier.'**
+  /// **'Sont interdits : armes, drogues, liquides inflammables et espèces.'**
   String get bidCreateDisclaimerBody;
 
   /// Libellé de la case à cocher du disclaimer (create_bid_bottom_sheet.dart)
@@ -9546,6 +9546,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Je signe & j\'accepte'**
   String get bidCreateDisclaimerAcceptLabel;
+
+  /// Début en gras de l'encart douane d'un colis de plus de 500 €
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis de grande valeur.'**
+  String get customsHighValueLead;
+
+  /// Corps de l'encart douane d'un colis de grande valeur ; threshold = seuil formaté dans la devise de l'utilisateur
+  ///
+  /// In fr, this message translates to:
+  /// **'Au-delà de {threshold}, votre colis peut faire l\'objet d\'un contrôle douanier et, dans certains cas, d\'une saisie. Dans cette situation, les démarches auprès de la douane restent à votre charge. Yadony n\'a pas la possibilité d\'intervenir pour récupérer un colis saisi. Pour envoyer sereinement, déclarez la valeur réelle de votre colis et privilégiez les articles autorisés.'**
+  String customsHighValueBody(String threshold);
+
+  /// Libellé de la case à cocher de l'encart douane d'un colis de grande valeur
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai pris connaissance du risque de saisie douanière, je signe & j\'accepte'**
+  String get customsHighValueAcceptLabel;
+
+  /// Erreur affichée quand la case de l'encart douane n'est pas cochée
+  ///
+  /// In fr, this message translates to:
+  /// **'Cochez la case pour continuer.'**
+  String get customsAcceptRequiredError;
+
+  /// Connecteur du seuil douanier converti : « 328 000 F CFA (environ 500 €) » ; eur = seuil en euros formaté
+  ///
+  /// In fr, this message translates to:
+  /// **'(environ {eur})'**
+  String customsThresholdApprox(String eur);
+
+  /// Libellé du champ valeur estimée du colis
+  ///
+  /// In fr, this message translates to:
+  /// **'Valeur estimée du colis'**
+  String get parcelValueLabel;
+
+  /// Aide sous le champ valeur estimée du colis
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix d\'achat ou valeur de remplacement.'**
+  String get parcelValueHint;
+
+  /// Erreur du champ valeur estimée du colis vide ou invalide
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez la valeur estimée du colis.'**
+  String get parcelValueRequired;
+
+  /// Aide du champ valeur quand le colis dépasse le seuil douanier
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis de grande valeur, voir ci-dessous.'**
+  String get parcelValueHighHint;
+
+  /// Pastille signalant un colis de grande valeur
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis > 500 €'**
+  String get parcelValueBadge;
+
+  /// Libellé de la ligne valeur estimée dans les détails d'un colis
+  ///
+  /// In fr, this message translates to:
+  /// **'Valeur estimée'**
+  String get parcelValueRowLabel;
 
   /// Sous-titre du choix de paiement par carte (create_bid_bottom_sheet.dart)
   ///

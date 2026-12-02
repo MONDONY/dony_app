@@ -14,6 +14,8 @@ BidNegotiationProposeRequested _propose({
   BidPaymentMethod method = BidPaymentMethod.stripe,
   List<Map<String, dynamic>>? gridItems,
 }) => BidNegotiationProposeRequested(
+  parcelValue: 120,
+  customsRiskAcknowledged: false,
   announcementId: 'a-1',
   weightKg: weightKg,
   description: 'Vêtements',

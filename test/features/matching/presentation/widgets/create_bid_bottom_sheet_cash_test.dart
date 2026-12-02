@@ -259,6 +259,12 @@ Future<void> _enableSubmitButton(WidgetTester tester) async {
   FocusManager.instance.primaryFocus?.unfocus();
   await tester.pumpAndSettle();
   await tester.pump();
+  // Valeur estimée du colis, obligatoire (yadony-back #810).
+  await tester.enterText(
+    find.byKey(const Key('bid-parcel-value-field')),
+    '120',
+  );
+  await tester.pump();
   await tester.tap(find.byType(Checkbox).first);
   await tester.pump();
 }
@@ -300,6 +306,8 @@ void main() {
     registerFallbackValue(const PaymentInitial());
     registerFallbackValue(
       BidCreateRequested(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: '',
         weightKg: 0,
         description: '',
@@ -310,6 +318,8 @@ void main() {
     );
     registerFallbackValue(
       BidCheckoutRequested(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: '',
         weightKg: 0,
         description: '',
@@ -697,6 +707,12 @@ void main() {
         FocusManager.instance.primaryFocus?.unfocus();
         await tester.pumpAndSettle();
         await tester.pump();
+        // Valeur estimée du colis, obligatoire (yadony-back #810).
+        await tester.enterText(
+          find.byKey(const Key('bid-parcel-value-field')),
+          '120',
+        );
+        await tester.pump();
         await tester.tap(find.byType(Checkbox).first);
         await tester.pump();
 
@@ -731,6 +747,12 @@ void main() {
         FocusManager.instance.primaryFocus?.unfocus();
         await tester.pumpAndSettle();
         await tester.pump();
+        // Valeur estimée du colis, obligatoire (yadony-back #810).
+        await tester.enterText(
+          find.byKey(const Key('bid-parcel-value-field')),
+          '120',
+        );
+        await tester.pump();
         await tester.tap(find.byType(Checkbox).first);
         await tester.pump();
 
@@ -760,6 +782,12 @@ void main() {
         await tester.pumpAndSettle();
         FocusManager.instance.primaryFocus?.unfocus();
         await tester.pumpAndSettle();
+        await tester.pump();
+        // Valeur estimée du colis, obligatoire (yadony-back #810).
+        await tester.enterText(
+          find.byKey(const Key('bid-parcel-value-field')),
+          '120',
+        );
         await tester.pump();
         await tester.tap(find.byType(Checkbox).first);
         await tester.pump();
@@ -1077,6 +1105,12 @@ void main() {
 
       // Grille pure : pas de combobox contenu à remplir (déduit des
       // articles). Accepter le disclaimer — mais aucun article choisi.
+      // Valeur estimée du colis, obligatoire (yadony-back #810).
+      await tester.enterText(
+        find.byKey(const Key('bid-parcel-value-field')),
+        '120',
+      );
+      await tester.pump();
       await tester.tap(find.byType(Checkbox).first);
       await tester.pump();
 
@@ -1116,6 +1150,12 @@ void main() {
         await tester.tap(find.byKey(const Key('grid-sheet-confirm')));
         await tester.pumpAndSettle();
 
+        // Valeur estimée du colis, obligatoire (yadony-back #810).
+        await tester.enterText(
+          find.byKey(const Key('bid-parcel-value-field')),
+          '120',
+        );
+        await tester.pump();
         await tester.tap(find.byType(Checkbox).first);
         await tester.pump();
 
@@ -1148,6 +1188,12 @@ void main() {
         expect(find.text('CONTENU DU COLIS'), findsNothing);
         expect(find.text('DESCRIPTION (OPTIONNELLE)'), findsOneWidget);
 
+        // Valeur estimée du colis, obligatoire (yadony-back #810).
+        await tester.enterText(
+          find.byKey(const Key('bid-parcel-value-field')),
+          '120',
+        );
+        await tester.pump();
         await tester.tap(find.byType(Checkbox).first);
         await tester.pump();
         final btn = tester.widget<DonyButton>(
@@ -1195,6 +1241,12 @@ void main() {
         await pickGridItem(tester);
         tester.widget<Slider>(find.byType(Slider)).onChanged!(5);
         await tester.pump();
+        // Valeur estimée du colis, obligatoire (yadony-back #810).
+        await tester.enterText(
+          find.byKey(const Key('bid-parcel-value-field')),
+          '120',
+        );
+        await tester.pump();
         await tester.tap(find.byType(Checkbox).first);
         await tester.pump();
 
@@ -1210,6 +1262,12 @@ void main() {
         await _openSheet(tester, _mixedAnnouncement());
         await pickGridItem(tester);
         tester.widget<Slider>(find.byType(Slider)).onChanged!(5);
+        await tester.pump();
+        // Valeur estimée du colis, obligatoire (yadony-back #810).
+        await tester.enterText(
+          find.byKey(const Key('bid-parcel-value-field')),
+          '120',
+        );
         await tester.pump();
         await tester.tap(find.byType(Checkbox).first);
         await tester.pump();
@@ -1241,6 +1299,12 @@ void main() {
           'bouton grisé', (tester) async {
         await _openSheet(tester, _mixedAnnouncement());
         tester.widget<Slider>(find.byType(Slider)).onChanged!(5);
+        await tester.pump();
+        // Valeur estimée du colis, obligatoire (yadony-back #810).
+        await tester.enterText(
+          find.byKey(const Key('bid-parcel-value-field')),
+          '120',
+        );
         await tester.pump();
         await tester.tap(find.byType(Checkbox).first);
         await tester.pump();
@@ -1290,6 +1354,12 @@ void main() {
       await tester.pumpAndSettle();
       FocusManager.instance.primaryFocus?.unfocus();
       await tester.pumpAndSettle();
+      // Valeur estimée du colis, obligatoire (yadony-back #810).
+      await tester.enterText(
+        find.byKey(const Key('bid-parcel-value-field')),
+        '120',
+      );
+      await tester.pump();
       await tester.tap(find.byType(Checkbox).first);
       await tester.pump();
     }

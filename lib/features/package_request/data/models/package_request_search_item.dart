@@ -41,6 +41,9 @@ class PackageRequestSearchItem extends Equatable {
     this.uniqueViewerCount,
     this.grossPriceEur,
     this.myNegotiation,
+    this.parcelValue,
+    this.parcelValueCurrency,
+    this.highValueParcel = false,
   });
 
   final String id;
@@ -140,6 +143,17 @@ class PackageRequestSearchItem extends Equatable {
   /// (FLUTTER-NZ). `null` s'il ne négocie pas, ou sur un back antérieur.
   final MyNegotiationSummary? myNegotiation;
 
+  /// Valeur estimée du colis, dans [parcelValueCurrency] (yadony-back #810).
+  /// `null` pour un visiteur, une demande sans valeur, ou un back antérieur.
+  final double? parcelValue;
+
+  /// Devise de [parcelValue], distincte de celle du budget ([currency]).
+  final String? parcelValueCurrency;
+
+  /// Colis de plus de 500 € (équivalent) selon le serveur : à afficher tel
+  /// quel, jamais recalculé. `false` pour un visiteur ou un back antérieur.
+  final bool highValueParcel;
+
   factory PackageRequestSearchItem.fromJson(
     Map<String, dynamic> json,
   ) => PackageRequestSearchItem(
@@ -188,6 +202,9 @@ class PackageRequestSearchItem extends Equatable {
     uniqueViewerCount: (json['uniqueViewerCount'] as num?)?.toInt(),
     grossPriceEur: (json['grossPriceEur'] as num?)?.toDouble(),
     myNegotiation: MyNegotiationSummary.tryFromJson(json['myNegotiation']),
+    parcelValue: (json['parcelValue'] as num?)?.toDouble(),
+    parcelValueCurrency: json['parcelValueCurrency'] as String?,
+    highValueParcel: json['highValueParcel'] as bool? ?? false,
   );
 
   @override
@@ -223,6 +240,9 @@ class PackageRequestSearchItem extends Equatable {
     grossPriceEur,
     uniqueViewerCount,
     myNegotiation,
+    parcelValue,
+    parcelValueCurrency,
+    highValueParcel,
   ];
 }
 

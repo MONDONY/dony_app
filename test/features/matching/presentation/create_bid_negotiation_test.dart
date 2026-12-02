@@ -363,6 +363,12 @@ void main() {
     await tester.pump(_kSettle);
 
     // Disclaimer
+    // Valeur estimée du colis, obligatoire (yadony-back #810).
+    await tester.enterText(
+      find.byKey(const Key('bid-parcel-value-field')),
+      '120',
+    );
+    await tester.pump(_kSettle);
     await tester.ensureVisible(find.text('Je signe & j\'accepte'));
     await tester.tap(find.text('Je signe & j\'accepte'));
     await tester.pump(_kSettle);
@@ -511,6 +517,12 @@ void main() {
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Téléphone du destinataire'),
       '+221700000000',
+    );
+    await tester.pump(_kSettle);
+    // Valeur estimée du colis, obligatoire (yadony-back #810).
+    await tester.enterText(
+      find.byKey(const Key('bid-parcel-value-field')),
+      '120',
     );
     await tester.pump(_kSettle);
     await tester.ensureVisible(find.text('Je signe & j\'accepte'));

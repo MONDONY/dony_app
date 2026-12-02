@@ -199,6 +199,12 @@ Future<void> _enableSubmitButton(WidgetTester tester) async {
   FocusManager.instance.primaryFocus?.unfocus();
   await tester.pumpAndSettle();
   await tester.pump();
+  // Valeur estimée du colis, obligatoire (yadony-back #810).
+  await tester.enterText(
+    find.byKey(const Key('bid-parcel-value-field')),
+    '120',
+  );
+  await tester.pump();
   await tester.tap(find.byType(Checkbox).first);
   await tester.pump();
 }
@@ -227,6 +233,8 @@ void main() {
     registerFallbackValue(const PaymentInitial());
     registerFallbackValue(
       BidCheckoutRequested(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: '',
         weightKg: 0,
         description: '',

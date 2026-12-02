@@ -1,3 +1,4 @@
+import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/features/matching/data/models/transport_mode.dart';
@@ -73,6 +74,9 @@ void main() {
       saveAsDraft: any(named: 'saveAsDraft'),
       promoCode: any(named: 'promoCode'),
       currency: any(named: 'currency'),
+      parcelValue: any(named: 'parcelValue'),
+      parcelValueCurrency: any(named: 'parcelValueCurrency'),
+      customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
     ),
   );
 
@@ -92,6 +96,9 @@ void main() {
         weightKg: 5.0,
         parcelSize: ParcelSize.medium,
         categories: ['Vêtements', 'Livres'],
+        parcelValue: 120,
+        parcelValueCurrency: SupportedCurrency.eur,
+        customsRiskAcknowledged: false,
       ),
     );
     await Future<void>.delayed(Duration.zero);

@@ -27,6 +27,61 @@ Map<String, dynamic> _baseJson({Object? negotiable = _absent}) => {
 const Object _absent = Object();
 
 void main() {
+  group('valeur du colis (yadony-back #810)', () {
+    test('PackageRequestSearchItem_fromJson_reads_parcel_fields', () {
+      final item = PackageRequestSearchItem.fromJson({
+        ..._baseJson(),
+        'parcelValue': 750.5,
+        'parcelValueCurrency': 'EUR',
+        'highValueParcel': true,
+      });
+      expect(item.parcelValue, 750.5);
+      expect(item.parcelValueCurrency, 'EUR');
+      expect(item.highValueParcel, isTrue);
+    });
+
+    test('clés absentes (back antérieur) : null, null, false', () {
+      final item = PackageRequestSearchItem.fromJson(_baseJson());
+      expect(item.parcelValue, isNull);
+      expect(item.parcelValueCurrency, isNull);
+      expect(item.highValueParcel, isFalse);
+    });
+
+    test('visiteur : null explicite, null, false', () {
+      final item = PackageRequestSearchItem.fromJson({
+        ..._baseJson(),
+        'parcelValue': null,
+        'parcelValueCurrency': null,
+        'highValueParcel': false,
+      });
+      expect(item.parcelValue, isNull);
+      expect(item.parcelValueCurrency, isNull);
+      expect(item.highValueParcel, isFalse);
+    });
+
+    test('les trois champs entrent dans l égalité', () {
+      final base = PackageRequestSearchItem.fromJson(_baseJson());
+      expect(
+        PackageRequestSearchItem.fromJson({..._baseJson(), 'parcelValue': 10}),
+        isNot(base),
+      );
+      expect(
+        PackageRequestSearchItem.fromJson({
+          ..._baseJson(),
+          'parcelValueCurrency': 'XOF',
+        }),
+        isNot(base),
+      );
+      expect(
+        PackageRequestSearchItem.fromJson({
+          ..._baseJson(),
+          'highValueParcel': true,
+        }),
+        isNot(base),
+      );
+    });
+  });
+
   group('PackageRequestSearchItem', () {
     test('defaults negotiable to true when absent from JSON', () {
       final item = PackageRequestSearchItem.fromJson(_baseJson());
