@@ -192,7 +192,7 @@ class InviteLinksCubit extends Cubit<InviteLinksState> {
       }
       unawaited(
         _analytics.logEvent(
-          AnalyticsEvents.teamInviteLinkShared,
+          AnalyticsEvents.companyTeamInviteLinkShared,
           properties: {'role': role.analytics, 'channel': channel},
         ),
       );
@@ -203,7 +203,7 @@ class InviteLinksCubit extends Cubit<InviteLinksState> {
       final error = unwrapDioError(e);
       unawaited(
         _analytics.logEvent(
-          AnalyticsEvents.teamInviteLinkFailed,
+          AnalyticsEvents.companyTeamInviteLinkFailed,
           properties: {'error_code': error.code ?? 'unknown'},
         ),
       );

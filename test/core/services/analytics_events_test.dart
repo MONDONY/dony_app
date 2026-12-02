@@ -24,8 +24,8 @@ void main() {
       AnalyticsEvents.companyTeamInviteFailed,
       AnalyticsEvents.companyTeamActivityViewed,
       AnalyticsEvents.companyTeamActivityLoadFailed,
-      AnalyticsEvents.teamInviteLinkShared,
-      AnalyticsEvents.teamInviteLinkFailed,
+      AnalyticsEvents.companyTeamInviteLinkShared,
+      AnalyticsEvents.companyTeamInviteLinkFailed,
       AnalyticsEvents.taxInfoOpened,
       AnalyticsEvents.taxInfoSaved,
       AnalyticsEvents.taxInfoSaveFailed,
@@ -155,7 +155,15 @@ void main() {
   });
 
   test('nom exact du partage d\'un lien d\'invitation d\'équipe', () {
-    expect(AnalyticsEvents.teamInviteLinkShared, 'team_invite_link_shared');
+    // Préfixe `company_team_` comme les autres événements de l'équipe.
+    expect(
+      AnalyticsEvents.companyTeamInviteLinkShared,
+      'company_team_invite_link_shared',
+    );
+    expect(
+      AnalyticsEvents.companyTeamInviteLinkFailed,
+      'company_team_invite_link_failed',
+    );
   });
 
   test('nom exact de la remise bloquée par une absence contestée', () {

@@ -1793,11 +1793,11 @@ abstract final class AnalyticsEvents {
   /// Lien d'invitation créé puis partagé. Propriétés `role`
   /// (`traveler`/`storekeeper`) et `channel` (`whatsapp`, ou `share_sheet`
   /// quand WhatsApp ne s'ouvre pas). Jamais l'URL ni le jeton.
-  static const teamInviteLinkShared = 'team_invite_link_shared';
+  static const companyTeamInviteLinkShared = 'company_team_invite_link_shared';
 
   /// Lien d'invitation non créé (`invite-link-limit-reached`…). Propriété
   /// `error_code`.
-  static const teamInviteLinkFailed = 'team_invite_link_failed';
+  static const companyTeamInviteLinkFailed = 'company_team_invite_link_failed';
 
   /// Magasin choisi dans « Mes magasins » d'une feuille d'adresse du
   /// formulaire d'un trajet. Propriétés `side` (`departure`/`arrival`) et

@@ -134,7 +134,7 @@ void main() {
             ),
           ).captured;
           expect(captured, [
-            AnalyticsEvents.teamInviteLinkShared,
+            AnalyticsEvents.companyTeamInviteLinkShared,
             {'role': 'storekeeper', 'channel': 'whatsapp'},
           ]);
           // Ni l'URL ni le jeton, dans aucun événement.
@@ -160,7 +160,7 @@ void main() {
           expect(shared, [_message(_url, null)]);
           verify(
             () => analytics.logEvent(
-              AnalyticsEvents.teamInviteLinkShared,
+              AnalyticsEvents.companyTeamInviteLinkShared,
               properties: {'role': 'traveler', 'channel': 'share_sheet'},
             ),
           ).called(1);
@@ -216,7 +216,7 @@ void main() {
           verifyNever(() => launcher.open(any()));
           verify(
             () => analytics.logEvent(
-              AnalyticsEvents.teamInviteLinkFailed,
+              AnalyticsEvents.companyTeamInviteLinkFailed,
               properties: {'error_code': 'invite-link-limit-reached'},
             ),
           ).called(1);
