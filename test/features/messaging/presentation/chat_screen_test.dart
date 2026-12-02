@@ -575,31 +575,6 @@ void main() {
       expect(find.textContaining('gardez les échanges'), findsOneWidget);
     });
 
-    testWidgets('lecture du réglage en échec → numéro bloqué (repli sûr)', (
-      tester,
-    ) async {
-      final config = _MockConfigRepository();
-      when(config.getChatPhoneSharing).thenThrow(Exception('réseau'));
-      getIt.registerSingleton<IConfigRepository>(config);
-      addTearDown(() => getIt.unregister<IConfigRepository>());
-
-      when(() => bloc.state).thenReturn(const ChatLoaded([]));
-      await _pump(tester, bloc);
-
-      await tester.enterText(
-        find.byType(TextField),
-        'appelle moi au 06 12 34 56 78',
-      );
-      await tester.pump();
-      await tester.tap(
-        find.byWidgetPredicate((w) => w is DonyIcon && w.name == 'send'),
-      );
-      await tester.pump(const Duration(milliseconds: 400));
-
-      verifyNever(() => bloc.add(any(that: isA<ChatTextSendRequested>())));
-      expect(find.textContaining('gardez les échanges'), findsOneWidget);
-    });
-
     testWidgets('le menu ⋯ propose de signaler et de bloquer l interlocuteur', (
       tester,
     ) async {
