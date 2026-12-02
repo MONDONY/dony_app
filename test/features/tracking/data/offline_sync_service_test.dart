@@ -379,9 +379,15 @@ void main() {
 
           await service.syncAll();
           expect(service.pendingCount, 1);
+          // Attendre la fin du nouvel essai, pas seulement la file vide :
+          // l'entrée quitte la file pendant l'envoi, et le délai n'est remis
+          // à zéro qu'une fois `syncAll` terminé. Lire le délai entre les
+          // deux échouait sur un runner lent (CI de la PR #906).
           for (
             var i = 0;
-            i < 100 && _hiveService.offlineQueue.isNotEmpty;
+            i < 100 &&
+                (_hiveService.offlineQueue.isNotEmpty ||
+                    service.nextRetryDelay != null);
             i++
           ) {
             await Future<void>.delayed(const Duration(milliseconds: 10));
