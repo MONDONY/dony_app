@@ -15,7 +15,7 @@ import 'package:flutter/material.dart';
 /// l'écart des chips de filtre. Les testeurs lisaient « Trajets » / « Colis »,
 /// dessinés comme les chips voisines, comme deux filtres de plus et non comme
 /// l'interrupteur qui change ce que la liste contient. Chaque segment nomme
-/// donc l'intention (« J'envoie un colis », « Je voyage »).
+/// donc l'intention (« J'envoie », « Je voyage »).
 ///
 /// Une seule ligne par segment : le sous-titre (« Voyageurs disponibles »)
 /// prenait de la hauteur à la liste, il ne reste que pour le lecteur d'écran.

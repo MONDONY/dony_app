@@ -116,6 +116,31 @@ void main() {
       expect(find.text(l.listingMapUnavailable), findsOneWidget);
     });
 
+    // Recette « remise et livraison confirmées » (Redmi) : la carte, montée
+    // dès le démarrage sous la fenêtre des confirmations, faisait surgir la
+    // demande de position du système à chaque démarrage à froid.
+    testWidgets("à l'ouverture, la demande de position du système ne part "
+        'jamais', (tester) async {
+      final service = _service(granted: false);
+      await tester.pumpWidget(_map(service));
+      await tester.pumpAndSettle();
+
+      verify(() => service.checkPermission()).called(1);
+      verifyNever(() => service.requestPermission());
+      verifyNever(() => service.getCurrentPosition());
+      expect(find.text(l.listingMapLocationOff), findsOneWidget);
+    });
+
+    testWidgets("position déjà accordée : relevée à l'ouverture, sans "
+        'demande', (tester) async {
+      final service = _service(granted: true);
+      await tester.pumpWidget(_map(service));
+      await tester.pumpAndSettle();
+
+      verifyNever(() => service.requestPermission());
+      verify(() => service.getCurrentPosition()).called(1);
+    });
+
     testWidgets('« Près de moi » actif : pas de message sur la carte', (
       tester,
     ) async {

@@ -4169,7 +4169,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeModeSelectorSending.
   ///
   /// In fr, this message translates to:
-  /// **'J\'envoie un colis'**
+  /// **'J\'envoie'**
   String get homeModeSelectorSending;
 
   /// No description provided for @homeModeSelectorTraveling.
@@ -29029,7 +29029,7 @@ abstract class AppLocalizations {
   /// **'Publiez ici un trajet si vous voyagez, ou une demande d\'envoi si vous avez un colis.'**
   String get tourStepPlusBody;
 
-  /// Bulle du petit tour sur l'onglet « J'envoie un colis » de la recherche.
+  /// Bulle du petit tour sur l'onglet « J'envoie » de la recherche.
   ///
   /// In fr, this message translates to:
   /// **'Vous avez un colis : voici les voyageurs qui partent vers votre destination. Touchez un trajet pour le consulter et faire une demande.'**

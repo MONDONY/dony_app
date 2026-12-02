@@ -1071,7 +1071,7 @@
   "homeComposerAroundMe": "Autour de moi",
   "homeComposerLocating": "Localisation en cours…",
   "commonDateThisMonth": "Ce mois",
-  "homeModeSelectorSending": "J'envoie un colis",
+  "homeModeSelectorSending": "J'envoie",
   "homeModeSelectorTraveling": "Je voyage",
   "homeModeSelectorTravelersAvailable": "{count, plural, =1{{count} voyageur disponible} other{{count} voyageurs disponibles}}",
   "@homeModeSelectorTravelersAvailable": {
@@ -19981,7 +19981,7 @@
   "tourStepPlusBody": "Publiez ici un trajet si vous voyagez, ou une demande d'envoi si vous avez un colis.",
   "@tourStepPlusBody": {"description": "Bulle du petit tour sur le bouton + de la recherche."},
   "tourStepModeTripsBody": "Vous avez un colis : voici les voyageurs qui partent vers votre destination. Touchez un trajet pour le consulter et faire une demande.",
-  "@tourStepModeTripsBody": {"description": "Bulle du petit tour sur l'onglet « J'envoie un colis » de la recherche."},
+  "@tourStepModeTripsBody": {"description": "Bulle du petit tour sur l'onglet « J'envoie » de la recherche."},
   "tourStepModeParcelsBody": "Vous voyagez : voici les colis à emporter qui correspondent à vos trajets. Touchez un colis pour vous proposer.",
   "@tourStepModeParcelsBody": {"description": "Bulle du petit tour sur l'onglet « Je voyage » de la recherche."},
   "tourStepActivitiesBody": "Vos trajets, vos colis, les demandes reçues et les discussions de prix, au même endroit.",
