@@ -39,9 +39,15 @@ class MembershipsState extends Equatable {
     this.memberships = const [],
     this.counts = const {},
     this.carrierTripCounts,
+    this.retryable = false,
   });
 
   final MembershipsStatus status;
+
+  /// Dernière lecture en échec pour une raison passagère (hors ligne, délai,
+  /// 5xx), pas parce que la fonction manque : à relire au retour au premier
+  /// plan ([MembershipsCubit.retryIfFailed]).
+  final bool retryable;
 
   /// Appartenances acceptées (le back n'envoie que celles-là).
   final List<MembershipModel> memberships;
@@ -83,7 +89,13 @@ class MembershipsState extends Equatable {
   );
 
   @override
-  List<Object?> get props => [status, memberships, counts, carrierTripCounts];
+  List<Object?> get props => [
+    status,
+    memberships,
+    counts,
+    carrierTripCounts,
+    retryable,
+  ];
 }
 
 /// Appartenances de l'utilisateur à l'équipe d'une société (`GET
@@ -111,6 +123,14 @@ class MembershipsCubit extends Cubit<MembershipsState> {
   /// besoin que du magasin.
   Future<void> loadLight() => load(withCounts: false);
 
+  /// Relecture légère si la dernière a échoué pour une raison passagère
+  /// (onglet Suivi ouvert hors ligne, puis retour au premier plan) ; sans
+  /// effet sinon (lecture réussie, fonction absente).
+  Future<void> retryIfFailed() async {
+    if (!state.retryable) return;
+    await loadLight();
+  }
+
   /// Appartenances, puis compteurs des magasins et mesure d'affichage du
   /// bloc (Activités), sauf [withCounts] faux. Les compteurs déjà lus
   /// restent affichés pendant un rafraîchissement.
@@ -121,9 +141,14 @@ class MembershipsCubit extends Cubit<MembershipsState> {
       final List<MembershipModel> memberships;
       try {
         memberships = await _repository.myMemberships();
-      } catch (_) {
+      } catch (e) {
         if (state.status != MembershipsStatus.loaded) {
-          emit(const MembershipsState(status: MembershipsStatus.hidden));
+          emit(
+            MembershipsState(
+              status: MembershipsStatus.hidden,
+              retryable: e is! StoresUnavailableException,
+            ),
+          );
         }
         return;
       }

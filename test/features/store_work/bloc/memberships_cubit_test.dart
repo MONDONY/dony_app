@@ -94,6 +94,52 @@ void main() {
     ],
   );
 
+  // Revue finale : une lecture en échec (hors ligne au démarrage) se relit
+  // au retour au premier plan ; une fonction absente, jamais.
+  group('retryIfFailed', () {
+    const keeper = MembershipModel(
+      linkId: 'l1',
+      companyId: 'c1',
+      companyName: 'ETS KONE',
+      role: 'STOREKEEPER',
+      storeId: 's1',
+      storeName: 'Cocody',
+    );
+
+    test('échec réseau puis retour : relit et montre le magasin', () async {
+      when(() => repo.myMemberships()).thenThrow(Exception('offline'));
+      final c = build();
+      addTearDown(c.close);
+      await c.loadLight();
+      expect(c.state.retryable, isTrue);
+      when(() => repo.myMemberships()).thenAnswer((_) async => [keeper]);
+      await c.retryIfFailed();
+      expect(c.state.isVisible, isTrue);
+      expect(c.state.retryable, isFalse);
+    });
+
+    test('fonction absente (404) : aucune relecture', () async {
+      when(
+        () => repo.myMemberships(),
+      ).thenThrow(const StoresUnavailableException(status: 404));
+      final c = build();
+      addTearDown(c.close);
+      await c.loadLight();
+      expect(c.state.retryable, isFalse);
+      await c.retryIfFailed();
+      verify(() => repo.myMemberships()).called(1);
+    });
+
+    test('lecture réussie : aucune relecture', () async {
+      when(() => repo.myMemberships()).thenAnswer((_) async => []);
+      final c = build();
+      addTearDown(c.close);
+      await c.loadLight();
+      await c.retryIfFailed();
+      verify(() => repo.myMemberships()).called(1);
+    });
+  });
+
   blocTest<MembershipsCubit, MembershipsState>(
     'magasinier : magasins, compteurs et événement sans donnée personnelle',
     setUp: () {

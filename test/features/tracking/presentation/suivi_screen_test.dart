@@ -2873,6 +2873,33 @@ void main() {
       },
     );
 
+    // Revue finale : hors ligne au démarrage, la lecture des appartenances
+    // échoue ; au retour au premier plan, elle est relue et l'onglet du
+    // magasin apparaît.
+    testWidgets('magasinier hors ligne au démarrage : relu au premier plan', (
+      tester,
+    ) async {
+      when(() => storeRepo.myMemberships()).thenThrow(Exception('offline'));
+      await pump(tester, roles: ['SENDER']);
+      await settle(tester);
+      expect(find.byKey(const Key('store-receive-panel')), findsNothing);
+
+      when(() => storeRepo.myMemberships()).thenAnswer((_) async => [keeper]);
+      for (final s in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(s);
+      }
+      await settle(tester);
+      expect(find.byKey(const Key('store-receive-panel')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets(
       'voyageur et magasinier : « Scanner un colis » puis retour, l’onglet '
       'Suivi montre ses trajets',

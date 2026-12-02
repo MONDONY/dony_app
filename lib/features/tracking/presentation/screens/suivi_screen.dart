@@ -135,12 +135,14 @@ class SuiviScreen extends StatelessWidget {
         return BlocProvider<MembershipsCubit>(
           // Lecture légère : ni comptages ni mesure du bloc d'Activités.
           create: (_) => getIt<MembershipsCubit>()..loadLight(),
-          child: BlocBuilder<MembershipsCubit, MembershipsState>(
-            buildWhen: (a, b) => _firstStoreOf(a) != _firstStoreOf(b),
-            builder: (context, memberships) => _tab(
-              authState,
-              traveler: false,
-              store: _firstStoreOf(memberships),
+          child: _MembershipsRefresher(
+            child: BlocBuilder<MembershipsCubit, MembershipsState>(
+              buildWhen: (a, b) => _firstStoreOf(a) != _firstStoreOf(b),
+              builder: (context, memberships) => _tab(
+                authState,
+                traveler: false,
+                store: _firstStoreOf(memberships),
+              ),
             ),
           ),
         );
@@ -211,6 +213,44 @@ class SuiviScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Relit les appartenances au retour au premier plan quand la lecture du
+/// démarrage a échoué (hors ligne) : sans cela, un magasinier qui ouvre
+/// l'app sans réseau gardait l'onglet d'un expéditeur jusqu'au prochain
+/// lancement.
+class _MembershipsRefresher extends StatefulWidget {
+  const _MembershipsRefresher({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_MembershipsRefresher> createState() => _MembershipsRefresherState();
+}
+
+class _MembershipsRefresherState extends State<_MembershipsRefresher>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || !mounted) return;
+    final cubit = context.read<MembershipsCubit>();
+    if (!cubit.isClosed) unawaited(cubit.retryIfFailed());
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _SuiviBody extends StatefulWidget {
