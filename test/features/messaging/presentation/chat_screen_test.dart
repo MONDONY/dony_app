@@ -546,7 +546,7 @@ void main() {
         await tester.tap(
           find.byWidgetPredicate((w) => w is DonyIcon && w.name == 'send'),
         );
-        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump(const Duration(milliseconds: 400));
 
         verify(
           () => bloc.add(any(that: isA<ChatTextSendRequested>())),
@@ -569,7 +569,7 @@ void main() {
       await tester.tap(
         find.byWidgetPredicate((w) => w is DonyIcon && w.name == 'send'),
       );
-      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 400));
 
       verifyNever(() => bloc.add(any(that: isA<ChatTextSendRequested>())));
       expect(find.textContaining('gardez les échanges'), findsOneWidget);
@@ -594,7 +594,7 @@ void main() {
       await tester.tap(
         find.byWidgetPredicate((w) => w is DonyIcon && w.name == 'send'),
       );
-      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 400));
 
       verifyNever(() => bloc.add(any(that: isA<ChatTextSendRequested>())));
       expect(find.textContaining('gardez les échanges'), findsOneWidget);
