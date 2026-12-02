@@ -47,6 +47,26 @@ void main() {
     expect(answers, [PendingAnswer.contest, PendingAnswer.withdraw]);
   });
 
+  // D-4 : bandeau neutre, vrai en carte, en mobile money et en espèces.
+  for (final locale in [AppL10n.fr, AppL10n.en]) {
+    testWidgets('bandeau neutre sur le paiement (${locale.languageCode})', (
+      tester,
+    ) async {
+      await pumpPendingScreen(
+        tester,
+        DeliveryDeniedScreen(item: _item(), submitting: false),
+        bloc: mockPendingBloc(),
+        locale: locale,
+      );
+      final l = lookupAppLocalizations(locale);
+      expect(find.text(l.pendingDeliveryDeniedBlocked), findsOneWidget);
+      expect(
+        l.pendingDeliveryDeniedBlocked,
+        isNot(matches(RegExp('paiement|payment|paid', caseSensitive: false))),
+      );
+    });
+  }
+
   testWidgets('sans destinataire : repli', (tester) async {
     await pumpPendingScreen(
       tester,
