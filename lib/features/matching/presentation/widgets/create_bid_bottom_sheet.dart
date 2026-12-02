@@ -18,6 +18,7 @@ import 'package:dony/core/widgets/customs_notice_card.dart';
 import 'package:dony/core/widgets/dony_emoji.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/core/widgets/money_keyword_warning.dart';
+import 'package:dony/core/widgets/parcel_value_field.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/services/local_auth_service.dart';
@@ -40,7 +41,6 @@ import 'package:dony/features/matching/data/grid_item_declaration_matcher.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_quote_response.dart';
-import 'package:dony/features/matching/presentation/widgets/create_bid/parcel_value_field.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/photo_section.dart';
 import 'package:dony/features/matching/presentation/widgets/custom_items_section.dart';
 import 'package:dony/features/matching/presentation/widgets/grid_item_selection_sheet.dart';
@@ -2097,6 +2097,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
                         _parcelValueContext = fieldContext;
                         return ParcelValueField(
                           key: const Key('bid-parcel-value-section'),
+                          fieldKey: const Key('bid-parcel-value-field'),
                           controller: _parcelValueCtrl,
                           currency: _currency,
                           highValue: highValue,

@@ -6,9 +6,10 @@ import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Champ « Valeur estimée du colis » du formulaire de demande de kilos.
+/// Champ « Valeur estimée du colis », partagé par le formulaire de demande de
+/// kilos et l'étape 2 de la demande d'envoi.
 ///
-/// Montant dans la devise du trajet, son unité en suffixe. Sous le champ :
+/// Montant dans la devise de l'écran, son unité en suffixe. Sous le champ :
 /// l'aide habituelle, l'aide ambre « Colis de grande valeur, voir ci-dessous »
 /// au-dessus de 500 €, ou l'erreur « Indiquez la valeur » une fois le champ
 /// quitté sans montant lisible. Sans état : le contrôleur et les drapeaux
@@ -21,11 +22,12 @@ class ParcelValueField extends StatelessWidget {
     required this.highValue,
     required this.showRequiredError,
     required this.onFocusLost,
+    this.fieldKey,
   });
 
   final TextEditingController controller;
 
-  /// Devise du trajet : la valeur s'exprime dans cette devise, sans conversion.
+  /// Devise de la valeur : elle s'exprime dans cette devise, sans conversion.
   final SupportedCurrency currency;
 
   /// Colis de plus de 500 € : aide ambre à la place de l'aide habituelle.
@@ -36,6 +38,9 @@ class ParcelValueField extends StatelessWidget {
 
   /// Le champ perd le focus : l'écran peut alors afficher l'erreur.
   final VoidCallback onFocusLost;
+
+  /// Clé du champ de saisie lui-même (tests), propre à chaque écran.
+  final Key? fieldKey;
 
   /// Chiffres de la partie entière : le plafond du back (100 000 000) en
   /// compte neuf.
@@ -102,7 +107,7 @@ class ParcelValueField extends StatelessWidget {
             if (!focused) onFocusLost();
           },
           child: DonyTextField(
-            key: const Key('bid-parcel-value-field'),
+            key: fieldKey,
             controller: controller,
             label: l.parcelValueLabel,
             keyboardType: TextInputType.numberWithOptions(
