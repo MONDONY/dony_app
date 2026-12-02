@@ -4,6 +4,7 @@ import 'package:app_links/app_links.dart';
 import 'package:dony/app/announcement_deep_link.dart';
 import 'package:dony/app/deep_link_gate.dart';
 import 'package:dony/app/flight_alert_offers_deep_link.dart';
+import 'package:dony/app/invite_deep_link.dart';
 import 'package:dony/app/language_change_guard.dart';
 import 'package:dony/app/mobile_money_deep_link.dart';
 import 'package:dony/app/open_deep_link.dart';
@@ -34,6 +35,8 @@ import 'package:dony/features/calls/data/call_gateway.dart';
 import 'package:dony/features/calls/data/call_session_service.dart';
 import 'package:dony/features/calls/presentation/call_screen.dart';
 import 'package:dony/features/calls/presentation/widgets/active_call_banner.dart';
+import 'package:dony/features/company_stores/data/pending_invite_token_store.dart';
+import 'package:dony/features/company_stores/presentation/invite_routes.dart';
 import 'package:dony/features/connectivity/bloc/connectivity_cubit.dart';
 import 'package:dony/features/connectivity/presentation/widgets/connectivity_banner.dart';
 import 'package:dony/features/favorites/bloc/favorite_ids_cubit.dart';
@@ -171,6 +174,26 @@ class _DonyAppState extends State<DonyApp> {
     }
   }
 
+  /// Dernier état de session connu (`null` avant le premier événement).
+  bool? _wasSignedIn;
+
+  /// Lien d'invitation d'équipe ouvert sans compte : une fois connecté,
+  /// l'aperçu s'ouvre (la porte des liens retient la route jusqu'à la sortie
+  /// des écrans de connexion). Le jeton reste dans son store.
+  void _resumeInviteAfterSignIn(bool signedIn) {
+    final store = getIt<PendingInviteTokenStore>();
+    if (shouldResumeInviteAfterSignIn(
+      wasSignedIn: _wasSignedIn,
+      signedIn: signedIn,
+      hasPendingToken: store.current != null,
+      pendingRoute: _deepLinkGate.pendingRoute,
+      topLocation: topRouteLocation(appRouter),
+    )) {
+      _deepLinkGate.dispatch(kInviteRoute);
+    }
+    _wasSignedIn = signedIn;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -195,10 +218,12 @@ class _DonyAppState extends State<DonyApp> {
       // `!user.isAnonymous` : l'ouverture d'une session visiteur déclenche
       // aussi cet événement, et un visiteur n'a pas de compte serveur où
       // enregistrer un jeton FCM.
-      if (user != null && !user.isAnonymous) {
+      final signedIn = user != null && !user.isAnonymous;
+      if (signedIn) {
         unawaited(getIt<NotificationService>().requestPermission());
         getIt<NotificationService>().uploadCurrentToken();
       }
+      _resumeInviteAfterSignIn(signedIn);
     });
     _lifecycleListener = AppLifecycleListener(
       onResume: () {
@@ -242,6 +267,8 @@ class _DonyAppState extends State<DonyApp> {
     // Lit tout de suite le code parrain gardé d'un précédent lancement :
     // l'étape « Parrainage » de l'inscription le lit sans attendre.
     getIt<PendingReferralCodeStore>();
+    // Idem pour le jeton d'une invitation d'équipe (reprise après connexion).
+    getIt<PendingInviteTokenStore>();
     // Notification touchée avant que l'app n'écoute (lancement à froid).
     final pendingRoute = getIt<NotificationService>().takePendingRoute();
     if (pendingRoute != null) {
@@ -278,6 +305,7 @@ class _DonyAppState extends State<DonyApp> {
     resolveMobileMoneyAwaitingDeepLink,
     resolveFlightAlertOffersDeepLink,
     resolveParcelDeepLink,
+    resolveCompanyInvitationDeepLink,
   ];
 
   static const _allowedDeepLinkPaths = kAllowedDeepLinkPaths;
@@ -299,6 +327,21 @@ class _DonyAppState extends State<DonyApp> {
     // https : le lien universel des e-mails (`https://yadony.com/ouvrir`, par
     // handleOpenDeepLink) et ceux des affiches ; tout autre lien https sort ici.
     if (uri.scheme != 'yadony' && uri.scheme != 'https') {
+      return;
+    }
+
+    // Lien d'invitation d'équipe (`https://yadony.com/i/{jeton}` ou
+    // `yadony://invite?token=`) : le jeton est gardé dans son store, jamais
+    // dans la route ; sans compte, la porte retient l'aperçu jusqu'à la
+    // connexion.
+    final inviteUser = FirebaseAuth.instance.currentUser;
+    if (handleInviteDeepLink(
+      uri,
+      store: getIt<PendingInviteTokenStore>(),
+      analytics: getIt<AnalyticsService>(),
+      signedIn: inviteUser != null && !inviteUser.isAnonymous,
+      dispatch: _deepLinkGate.dispatch,
+    )) {
       return;
     }
 

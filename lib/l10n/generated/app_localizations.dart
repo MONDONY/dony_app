@@ -42851,6 +42851,174 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Les détails de ce trajet ne sont pas encore disponibles.'**
   String get carrierTripDetailsPending;
+
+  /// Invitation à rejoindre une équipe : titre avec le nom de la société.
+  ///
+  /// In fr, this message translates to:
+  /// **'{company} vous invite'**
+  String inviteTitle(String company);
+
+  /// Invitation sans nom de société connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une société vous invite'**
+  String get inviteTitleAnon;
+
+  /// Rôle proposé avec le magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasinier · {store}'**
+  String inviteRoleStorekeeperAt(String store);
+
+  /// Invitation : ce que fait un voyageur d'équipe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous transporterez les colis de ses trajets.'**
+  String get inviteBodyTraveler;
+
+  /// Invitation : ce que fait un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous recevrez et remettrez les colis au magasin.'**
+  String get inviteBodyStorekeeper;
+
+  /// Invitation par lien : la société confirme après l'acceptation.
+  ///
+  /// In fr, this message translates to:
+  /// **'La société confirmera ensuite votre arrivée.'**
+  String get inviteConfirmNote;
+
+  /// Invitation par lien : identité non vérifiée, elle sera demandée à l'acceptation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour accepter, vérifiez d\'abord votre identité.'**
+  String get inviteKycNotice;
+
+  /// Invitation de magasinier, identité non vérifiée : l'acceptation reste possible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez accepter. Votre identité sera demandée avant de scanner des colis.'**
+  String get invitationStorekeeperKycNotice;
+
+  /// Bouton principal : accepter l'invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter'**
+  String get inviteAccept;
+
+  /// Bouton secondaire : refuser l'invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get inviteRefuse;
+
+  /// Écran après l'acceptation d'un lien : la société doit confirmer.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de la société'**
+  String get inviteWaitingTitle;
+
+  /// Écran d'attente : explication.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous vous prévenons dès qu\'elle confirme.'**
+  String get inviteWaitingBody;
+
+  /// Étape 1 de l'écran d'attente.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte'**
+  String get inviteStepAccount;
+
+  /// Étape 2 de l'écran d'attente.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identité'**
+  String get inviteStepIdentity;
+
+  /// Étape 3 de l'écran d'attente : la société confirme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmation'**
+  String get inviteStepConfirmation;
+
+  /// État d'une étape terminée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fait'**
+  String get inviteStepDone;
+
+  /// État d'une étape qui attend la société.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get inviteStepPending;
+
+  /// Bouton de l'écran d'attente.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compris'**
+  String get inviteWaitingButton;
+
+  /// Lien d'invitation expiré, déjà utilisé ou annulé (même écran pour tous).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien ne marche plus'**
+  String get inviteInvalidTitle;
+
+  /// Lien invalide : dit quoi faire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandez un nouveau lien à la société.'**
+  String get inviteInvalidBody;
+
+  /// Bouton du lien invalide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour à l\'accueil'**
+  String get inviteInvalidButton;
+
+  /// Bannière de Moi : plusieurs invitations en attente.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 invitation d\'équipe} other{{count} invitations d\'équipe}}'**
+  String invitationBannerMany(int count);
+
+  /// Bannière de Moi : sous-titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez pour répondre'**
+  String get invitationBannerHint;
+
+  /// Écran des invitations d'équipe reçues.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitations'**
+  String get invitationsTitle;
+
+  /// Écran des invitations : état vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune invitation en attente.'**
+  String get invitationsEmpty;
+
+  /// Message après l'acceptation d'une invitation par pseudo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous faites partie de l\'équipe.'**
+  String get invitationAcceptedMessage;
+
+  /// Message après le refus d'une invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitation refusée.'**
+  String get invitationRefusedMessage;
+
+  /// Titre des écrans d'une invitation d'équipe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitation'**
+  String get inviteScreenTitle;
 }
 
 class _AppLocalizationsDelegate

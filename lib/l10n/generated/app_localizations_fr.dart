@@ -26880,4 +26880,105 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get carrierTripDetailsPending =>
       'Les détails de ce trajet ne sont pas encore disponibles.';
+
+  @override
+  String inviteTitle(String company) {
+    return '$company vous invite';
+  }
+
+  @override
+  String get inviteTitleAnon => 'Une société vous invite';
+
+  @override
+  String inviteRoleStorekeeperAt(String store) {
+    return 'Magasinier · $store';
+  }
+
+  @override
+  String get inviteBodyTraveler =>
+      'Vous transporterez les colis de ses trajets.';
+
+  @override
+  String get inviteBodyStorekeeper =>
+      'Vous recevrez et remettrez les colis au magasin.';
+
+  @override
+  String get inviteConfirmNote =>
+      'La société confirmera ensuite votre arrivée.';
+
+  @override
+  String get inviteKycNotice =>
+      'Pour accepter, vérifiez d\'abord votre identité.';
+
+  @override
+  String get invitationStorekeeperKycNotice =>
+      'Vous pouvez accepter. Votre identité sera demandée avant de scanner des colis.';
+
+  @override
+  String get inviteAccept => 'Accepter';
+
+  @override
+  String get inviteRefuse => 'Refuser';
+
+  @override
+  String get inviteWaitingTitle => 'En attente de la société';
+
+  @override
+  String get inviteWaitingBody => 'Nous vous prévenons dès qu\'elle confirme.';
+
+  @override
+  String get inviteStepAccount => 'Compte';
+
+  @override
+  String get inviteStepIdentity => 'Identité';
+
+  @override
+  String get inviteStepConfirmation => 'Confirmation';
+
+  @override
+  String get inviteStepDone => 'Fait';
+
+  @override
+  String get inviteStepPending => 'En attente';
+
+  @override
+  String get inviteWaitingButton => 'Compris';
+
+  @override
+  String get inviteInvalidTitle => 'Ce lien ne marche plus';
+
+  @override
+  String get inviteInvalidBody => 'Demandez un nouveau lien à la société.';
+
+  @override
+  String get inviteInvalidButton => 'Retour à l\'accueil';
+
+  @override
+  String invitationBannerMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count invitations d\'équipe',
+      one: '1 invitation d\'équipe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get invitationBannerHint => 'Touchez pour répondre';
+
+  @override
+  String get invitationsTitle => 'Invitations';
+
+  @override
+  String get invitationsEmpty => 'Aucune invitation en attente.';
+
+  @override
+  String get invitationAcceptedMessage => 'Vous faites partie de l\'équipe.';
+
+  @override
+  String get invitationRefusedMessage => 'Invitation refusée.';
+
+  @override
+  String get inviteScreenTitle => 'Invitation';
 }

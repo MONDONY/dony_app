@@ -1649,6 +1649,39 @@ abstract final class AnalyticsEvents {
   static const companyTeamActivityLoadFailed =
       'company_team_activity_load_failed';
 
+  // Invitation à rejoindre une équipe (T11). Jamais de jeton, de nom de
+  // société ni de magasin.
+  /// Lien d'invitation ouvert dans l'app (`signed_in`, `valid`).
+  static const companyInviteLinkOpened = 'company_invite_link_opened';
+
+  /// Aperçu d'un lien valide affiché (`role`).
+  static const companyInvitePreviewViewed = 'company_invite_preview_viewed';
+
+  /// Lien expiré, utilisé, annulé ou absent (`reason`).
+  static const companyInviteInvalid = 'company_invite_invalid';
+
+  /// Lien accepté (`role`).
+  static const companyInviteAccepted = 'company_invite_accepted';
+
+  /// Acceptation arrêtée par la vérification d'identité (`role`).
+  static const companyInviteKycRequired = 'company_invite_kyc_required';
+
+  /// Lien refusé par la personne invitée (`role`).
+  static const companyInviteRefused = 'company_invite_refused';
+
+  /// Aperçu ou acceptation en échec (`stage`, `error_code`).
+  static const companyInviteFailed = 'company_invite_failed';
+
+  /// Bannière « invitation d'équipe » de Moi affichée (`count`).
+  static const companyInvitationBannerShown = 'company_invitation_banner_shown';
+
+  /// Invitation par pseudo acceptée ou refusée (`answer`, `role`).
+  static const companyInvitationAnswered = 'company_invitation_answered';
+
+  /// Réponse à une invitation par pseudo en échec (`action`, `error_code`).
+  static const companyInvitationAnswerFailed =
+      'company_invitation_answer_failed';
+
   /// Bloc « Je travaille pour {société} » affiché dans Activités (magasinier
   /// d'au moins un magasin, ou voyageur d'équipe avec sa ligne « Mes
   /// trajets à faire »), une fois par écran. Propriété `stores` (0 pour un

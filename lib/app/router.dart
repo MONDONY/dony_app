@@ -39,12 +39,19 @@ import 'package:dony/features/calls/presentation/call_screen.dart';
 import 'package:dony/features/cancellation/bloc/cancellation_bloc.dart';
 import 'package:dony/features/cancellation/data/models/cancellation_model.dart';
 import 'package:dony/features/cancellation/presentation/screens/rematch_search_screen.dart';
+import 'package:dony/features/company_stores/bloc/company_invitations_cubit.dart';
+import 'package:dony/features/company_stores/bloc/invite_accept_cubit.dart';
 import 'package:dony/features/company_stores/bloc/member_activity_bloc.dart';
 import 'package:dony/features/company_stores/bloc/store_form_cubit.dart';
 import 'package:dony/features/company_stores/bloc/stores_bloc.dart';
 import 'package:dony/features/company_stores/bloc/team_bloc.dart';
 import 'package:dony/features/company_stores/data/models/store_model.dart';
 import 'package:dony/features/company_stores/data/models/team_member_model.dart';
+import 'package:dony/features/company_stores/presentation/invite_routes.dart';
+import 'package:dony/features/company_stores/presentation/screens/company_invitations_screen.dart';
+import 'package:dony/features/company_stores/presentation/screens/invite_invalid_screen.dart';
+import 'package:dony/features/company_stores/presentation/screens/invite_preview_screen.dart';
+import 'package:dony/features/company_stores/presentation/screens/invite_waiting_screen.dart';
 import 'package:dony/features/company_stores/presentation/screens/member_activity_screen.dart';
 import 'package:dony/features/company_stores/presentation/screens/store_form_screen.dart';
 import 'package:dony/features/company_stores/presentation/screens/stores_screen.dart';
@@ -1953,6 +1960,46 @@ final GoRouter appRouter = GoRouter(
     // sans la fonction (404) referme l'écran sans erreur. Les activités d'un
     // membre reçoivent le membre en `extra` (pour son prénom) ; sans lui
     // (lien direct), le titre reste « Activités ».
+    // Invitation à rejoindre une équipe par lien (écrans 20 à 25). Le
+    // jeton n'est JAMAIS dans ces routes : `/invite` le lit dans
+    // `PendingInviteTokenStore` (rempli par `handleInviteDeepLink`). Hors
+    // replay (`kReplaySensitivePathPrefixes`) et sans bulle de l'assistant.
+    GoRoute(
+      path: kInviteRoute,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<InviteAcceptCubit>()..load(),
+        child: InvitePreviewScreen(
+          kycVerified:
+              context.read<AuthBloc>().state.currentUser?.isKycVerified ??
+              false,
+        ),
+      ),
+    ),
+    // Après l'aperçu (`go`) : routes de premier niveau, pas enfants de
+    // `/invite`, sinon l'aperçu se reconstruirait dessous et relirait un
+    // jeton déjà effacé.
+    GoRoute(
+      path: kInviteWaitingRoute,
+      builder: (context, state) => const InviteWaitingScreen(),
+    ),
+    GoRoute(
+      path: kInviteInvalidRoute,
+      builder: (context, state) => const InviteInvalidScreen(),
+    ),
+    // Invitations par pseudo reçues (écran 10) : bannière de Moi ou
+    // notification `COMPANY_INVITATION` (`?linkId=` ouvre sa feuille).
+    GoRoute(
+      path: kCompanyInvitationsRoute,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<CompanyInvitationsCubit>()..load(),
+        child: CompanyInvitationsScreen(
+          openLinkId: state.uri.queryParameters[kCompanyInvitationLinkParam],
+          kycVerified:
+              context.read<AuthBloc>().state.currentUser?.isKycVerified ??
+              false,
+        ),
+      ),
+    ),
     GoRoute(
       path: '/profile/team',
       builder: (context, state) => BlocProvider(

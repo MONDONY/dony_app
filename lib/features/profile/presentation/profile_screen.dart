@@ -11,6 +11,7 @@ import 'package:dony/features/auth/bloc/auth_event.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:dony/features/billing/presentation/widgets/subscription_banner_host.dart';
+import 'package:dony/features/company_stores/presentation/widgets/company_invitation_banner.dart';
 import 'package:dony/features/gp_pro/bloc/gp_pro_status_signal.dart';
 import 'package:dony/features/profile/bloc/profile_refresh_signal.dart';
 import 'package:dony/features/profile/presentation/widgets/pending_deletion_banner.dart';
@@ -470,6 +471,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       // il s'additionnerait au padding déjà posé par le `SliverPadding` de
       // cet écran quand rien n'est affiché.
       SubscriptionBannerHost(isProAccount: isProAccount),
+      // Invitation d'équipe par pseudo en attente (écran 10) : porte son
+      // propre espacement bas, rien du tout sans invitation.
+      CompanyInvitationBannerHost(kycVerified: user.isKycVerified),
       if (user.isPendingDeletion && user.deletionRequestedAt != null) ...[
         PendingDeletionBanner(
           deletionRequestedAt: user.deletionRequestedAt!,

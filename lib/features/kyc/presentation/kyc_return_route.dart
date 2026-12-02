@@ -1,5 +1,6 @@
 import 'package:dony/features/activation/bloc/activation_cubit.dart';
 import 'package:dony/features/auth/presentation/screens/first_steps_screen.dart';
+import 'package:dony/features/company_stores/presentation/invite_routes.dart';
 
 /// Écran de vérification d'identité (statut, puis page du fournisseur).
 const String kKycVerifyRoute = '/kyc/verify';
@@ -34,6 +35,9 @@ const Set<String> kycReturnRoutes = {
   '/parcels/send-intro',
   kycResumeTripRoute,
   kycResumeParcelRoute,
+  // Invitation d'équipe arrêtée par la vérification (422 `kyc-required`) :
+  // l'aperçu se rouvre avec le jeton gardé, jamais dans l'URL.
+  kInviteRoute,
 };
 
 /// Query param de `/kyc/verify` : la vérification a été ouverte par-dessus

@@ -1,4 +1,5 @@
 import 'package:dony/features/auth/presentation/screens/first_steps_screen.dart';
+import 'package:dony/features/company_stores/presentation/invite_routes.dart';
 import 'package:dony/features/kyc/presentation/kyc_return_route.dart';
 
 // Résout la route GoRouter correspondant à un type + payload de notification —
@@ -334,6 +335,12 @@ String? resolveNotificationRoute(String? type, Map<String, dynamic> data) {
     'SUPPORT_MESSAGE' when _isUuid(field('ticketId')) =>
       '/support/tickets/${field('ticketId')}',
     'SUPPORT_MESSAGE' => '/support',
+
+    // Invitation par pseudo à rejoindre l'équipe d'une société (yadony-back
+    // #805) : l'écran des invitations ouvre la feuille de celle-ci.
+    'COMPANY_INVITATION' when _isUuid(field('linkId')) =>
+      '$kCompanyInvitationsRoute?$kCompanyInvitationLinkParam=${field('linkId')}',
+    'COMPANY_INVITATION' => kCompanyInvitationsRoute,
 
     // PROMO et types inconnus : aucune cible connue, reste sur l'inbox
     _ => null,

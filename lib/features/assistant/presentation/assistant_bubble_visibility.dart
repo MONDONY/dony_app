@@ -16,6 +16,8 @@ const _excludedPrefixes = <String>[
   '/tracking/validate',
   // Caméra du magasinier (mode magasin, route poussée).
   '/tracking/store',
+  // Invitation d'équipe par lien : une seule décision à prendre.
+  '/invite',
   // Paiement.
   '/payments/',
   '/payment/',

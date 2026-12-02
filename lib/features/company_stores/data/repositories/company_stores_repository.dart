@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:dony/features/company_stores/data/datasources/company_stores_datasource.dart';
 import 'package:dony/features/company_stores/data/models/carrier_candidate_model.dart';
+import 'package:dony/features/company_stores/data/models/company_invitation_model.dart';
 import 'package:dony/features/company_stores/data/models/invite_link_model.dart';
 import 'package:dony/features/company_stores/data/models/invite_preview_model.dart';
 import 'package:dony/features/company_stores/data/models/member_activity_model.dart';
@@ -88,6 +89,17 @@ class CompanyStoresRepository {
 
   Future<List<MembershipModel>> myMemberships() =>
       _call(_datasource.myMemberships);
+
+  /// Invitations par pseudo reçues. Route absente (back ancien) :
+  /// [StoresUnavailableException], la bannière de Moi ne s'affiche pas.
+  Future<List<CompanyInvitationModel>> listInvitations() =>
+      _call(_datasource.listInvitations);
+
+  Future<void> acceptInvitation(String linkId) =>
+      _call(() => _datasource.acceptInvitation(linkId));
+
+  Future<void> refuseInvitation(String linkId) =>
+      _call(() => _datasource.refuseInvitation(linkId));
 
   /// Personnes qui peuvent être « Voyageur du trajet » : membres voyageurs
   /// acceptés de l'équipe, dans l'ordre du back.

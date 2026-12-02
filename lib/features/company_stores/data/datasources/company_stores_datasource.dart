@@ -1,4 +1,5 @@
 import 'package:dony/core/network/api_client.dart';
+import 'package:dony/features/company_stores/data/models/company_invitation_model.dart';
 import 'package:dony/features/company_stores/data/models/invite_link_model.dart';
 import 'package:dony/features/company_stores/data/models/invite_preview_model.dart';
 import 'package:dony/features/company_stores/data/models/member_activity_model.dart';
@@ -123,6 +124,20 @@ class CompanyStoresDatasource {
   Future<List<MembershipModel>> myMemberships() async {
     final r = await _apiClient.dio.get('/me/memberships');
     return _maps(r.data).map(MembershipModel.fromJson).toList();
+  }
+
+  /// Invitations par pseudo reçues, encore sans réponse.
+  Future<List<CompanyInvitationModel>> listInvitations() async {
+    final r = await _apiClient.dio.get('/company/invitations');
+    return _maps(r.data).map(CompanyInvitationModel.fromJson).toList();
+  }
+
+  Future<void> acceptInvitation(String linkId) async {
+    await _apiClient.dio.post('/company/invitations/$linkId/accept');
+  }
+
+  Future<void> refuseInvitation(String linkId) async {
+    await _apiClient.dio.post('/company/invitations/$linkId/refuse');
   }
 
   /// « Voyageur du trajet » : associe, change ou retire (`carrierId` nul,

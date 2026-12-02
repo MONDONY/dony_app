@@ -1,0 +1,250 @@
+import 'package:dio/dio.dart';
+import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/features/company_stores/bloc/invite_accept_cubit.dart';
+import 'package:dony/features/company_stores/data/models/invite_preview_model.dart';
+import 'package:dony/features/company_stores/data/pending_invite_token_store.dart';
+import 'package:dony/features/company_stores/data/repositories/company_stores_repository.dart';
+import 'package:dony/features/company_stores/presentation/invite_routes.dart';
+import 'package:dony/features/company_stores/presentation/screens/invite_invalid_screen.dart';
+import 'package:dony/features/company_stores/presentation/screens/invite_preview_screen.dart';
+import 'package:dony/features/company_stores/presentation/screens/invite_waiting_screen.dart';
+import 'package:dony/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../matching/presentation/widgets/trip_owner/trip_card_harness.dart'
+    show loadAppFonts;
+
+class _MockRepository extends Mock implements CompanyStoresRepository {}
+
+class _MockAnalytics extends Mock implements AnalyticsService {}
+
+const _token = 'Zr7yJ3kQ0aB9cD8eF7gH6iJ5kL4mN3oP2qR1sT0uV9w';
+const _keeper = InvitePreviewModel(
+  companyName: 'ETS KONE',
+  role: 'STOREKEEPER',
+  storeName: 'Abidjan, Cocody',
+);
+const _traveler = InvitePreviewModel(companyName: 'Diallo Fret');
+
+DioException _http(int status, AppException error) => DioException(
+  requestOptions: RequestOptions(path: '/x'),
+  response: Response(
+    requestOptions: RequestOptions(path: '/x'),
+    statusCode: status,
+  ),
+  error: error,
+);
+
+/// L'aperçu lit le store (SharedPreferences) hors de l'horloge simulée :
+/// quelques images suffisent, sans attendre une animation sans fin.
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+void main() {
+  setUpAll(loadAppFonts);
+  final fr = lookupAppLocalizations(AppL10n.fr);
+  final en = lookupAppLocalizations(AppL10n.en);
+  late _MockRepository repo;
+  late _MockAnalytics analytics;
+  late PendingInviteTokenStore store;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    repo = _MockRepository();
+    analytics = _MockAnalytics();
+    when(
+      () => analytics.logEvent(any(), properties: any(named: 'properties')),
+    ).thenAnswer((_) async {});
+    store = PendingInviteTokenStore();
+    await store.save(_token);
+  });
+
+  Future<GoRouter> pump(
+    WidgetTester tester, {
+    Locale locale = AppL10n.fr,
+    double width = 390,
+    bool kycVerified = true,
+  }) async {
+    tester.view.physicalSize = Size(width, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final router = GoRouter(
+      initialLocation: '/home',
+      routes: [
+        GoRoute(
+          path: '/home',
+          builder: (context, _) => Scaffold(
+            body: TextButton(
+              onPressed: () => context.push(kInviteRoute),
+              child: const Text('accueil'),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: kInviteRoute,
+          builder: (_, _) => BlocProvider(
+            create: (_) => InviteAcceptCubit(repo, store, analytics)..load(),
+            child: InvitePreviewScreen(kycVerified: kycVerified),
+          ),
+        ),
+        GoRoute(
+          path: kInviteWaitingRoute,
+          builder: (_, _) => const InviteWaitingScreen(),
+        ),
+        GoRoute(
+          path: kInviteInvalidRoute,
+          builder: (_, _) => const InviteInvalidScreen(),
+        ),
+        GoRoute(
+          path: '/kyc/verify',
+          builder: (_, state) => Scaffold(body: Text('kyc ${state.uri}')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.light(),
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    );
+    await tester.tap(find.text('accueil'));
+    await _settle(tester);
+    return router;
+  }
+
+  testWidgets('aperçu : société, rôle et magasin, boutons empilés en bas', (
+    tester,
+  ) async {
+    when(() => repo.previewInvite(_token)).thenAnswer((_) async => _keeper);
+    await pump(tester);
+    expect(find.text(fr.inviteTitle('ETS KONE')), findsOneWidget);
+    expect(
+      find.text(fr.inviteRoleStorekeeperAt('Abidjan, Cocody')),
+      findsOneWidget,
+    );
+    expect(find.text(fr.inviteBodyStorekeeper), findsOneWidget);
+    expect(find.byKey(const Key('invite-kyc-notice')), findsNothing);
+    final accept = tester.getRect(find.byKey(const Key('invite-accept')));
+    final refuse = tester.getRect(find.byKey(const Key('invite-refuse')));
+    expect(accept.bottom, lessThanOrEqualTo(refuse.top));
+    // Jamais le jeton à l'écran.
+    expect(find.textContaining(_token), findsNothing);
+  });
+
+  testWidgets('identité non vérifiée : la note prévient avant d’accepter', (
+    tester,
+  ) async {
+    when(() => repo.previewInvite(_token)).thenAnswer((_) async => _traveler);
+    await pump(tester, kycVerified: false);
+    expect(find.text(fr.teamRoleTraveler), findsOneWidget);
+    expect(find.byKey(const Key('invite-kyc-notice')), findsOneWidget);
+  });
+
+  testWidgets(
+    'accept_shows_waiting_screen : trois étapes, confirmation en attente',
+    (tester) async {
+      when(() => repo.previewInvite(_token)).thenAnswer((_) async => _keeper);
+      when(() => repo.acceptInvite(_token)).thenAnswer((_) async {});
+      final router = await pump(tester);
+      await tester.tap(find.byKey(const Key('invite-accept')));
+      await _settle(tester);
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        kInviteWaitingRoute,
+      );
+      expect(find.text(fr.inviteWaitingTitle), findsOneWidget);
+      expect(find.text(fr.inviteStepAccount), findsOneWidget);
+      expect(find.text(fr.inviteStepIdentity), findsOneWidget);
+      expect(find.text(fr.inviteStepConfirmation), findsOneWidget);
+      expect(find.text(fr.inviteStepPending), findsOneWidget);
+      expect(store.current, isNull);
+      await tester.tap(find.byKey(const Key('invite-waiting-done')));
+      await _settle(tester);
+      expect(find.text('accueil'), findsOneWidget);
+    },
+  );
+
+  testWidgets('invalid_link_shows_generic_screen_for_all_410 (écran)', (
+    tester,
+  ) async {
+    when(() => repo.previewInvite(_token)).thenThrow(
+      _http(410, const NetworkException('x', code: 'invite-link-invalid')),
+    );
+    await pump(tester);
+    expect(find.text(fr.inviteInvalidTitle), findsOneWidget);
+    expect(find.text(fr.inviteInvalidBody), findsOneWidget);
+    expect(find.textContaining(_token), findsNothing);
+    await tester.tap(find.byKey(const Key('invite-invalid-home')));
+    await _settle(tester);
+    expect(find.text('accueil'), findsOneWidget);
+  });
+
+  testWidgets('kyc_required_routes_to_kyc_and_returns_to_invite (écran)', (
+    tester,
+  ) async {
+    when(() => repo.previewInvite(_token)).thenAnswer((_) async => _keeper);
+    when(() => repo.acceptInvite(_token)).thenThrow(
+      _http(422, const ValidationException('x', code: 'kyc-required')),
+    );
+    await pump(tester, kycVerified: false);
+    await tester.tap(find.byKey(const Key('invite-accept')));
+    await _settle(tester);
+    expect(find.text('kyc /kyc/verify?next=%2Finvite'), findsOneWidget);
+    expect(store.current, _token);
+  });
+
+  testWidgets('refuser : jeton oublié, retour', (tester) async {
+    when(() => repo.previewInvite(_token)).thenAnswer((_) async => _traveler);
+    await pump(tester);
+    await tester.tap(find.byKey(const Key('invite-refuse')));
+    await _settle(tester);
+    expect(find.text('accueil'), findsOneWidget);
+    expect(store.current, isNull);
+    verifyNever(() => repo.acceptInvite(any()));
+  });
+
+  for (final (locale, l) in [(AppL10n.fr, fr), (AppL10n.en, en)]) {
+    testWidgets('360 dp, ${locale.languageCode} : boutons sur une ligne', (
+      tester,
+    ) async {
+      when(() => repo.previewInvite(_token)).thenAnswer((_) async => _keeper);
+      await pump(tester, locale: locale, width: 360, kycVerified: false);
+      expect(tester.takeException(), isNull);
+      for (final label in [l.inviteAccept, l.inviteRefuse]) {
+        final button = find.widgetWithText(DonyButton, label);
+        expect(button, findsOneWidget, reason: label);
+        final fitted = find.descendant(
+          of: button,
+          matching: find.byWidgetPredicate(
+            (w) => w is FittedBox && w.fit == BoxFit.scaleDown,
+          ),
+        );
+        final text = find.descendant(of: button, matching: find.text(label));
+        if (fitted.evaluate().isNotEmpty) {
+          expect(
+            tester.getSize(fitted).width / tester.getSize(text).width,
+            closeTo(1, 0.001),
+            reason: label,
+          );
+        }
+        expect(tester.getSize(button).height, lessThan(64), reason: label);
+      }
+    });
+  }
+}

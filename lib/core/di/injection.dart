@@ -81,6 +81,8 @@ import 'package:dony/features/city/data/city_datasource.dart';
 import 'package:dony/features/city/data/city_repository.dart';
 import 'package:dony/features/city/data/recent_city_store.dart';
 import 'package:dony/features/company_stores/bloc/carrier_picker_cubit.dart';
+import 'package:dony/features/company_stores/bloc/company_invitations_cubit.dart';
+import 'package:dony/features/company_stores/bloc/invite_accept_cubit.dart';
 import 'package:dony/features/company_stores/bloc/invite_links_cubit.dart';
 import 'package:dony/features/company_stores/bloc/member_activity_bloc.dart';
 import 'package:dony/features/company_stores/bloc/store_form_cubit.dart';
@@ -89,6 +91,7 @@ import 'package:dony/features/company_stores/bloc/team_bloc.dart';
 import 'package:dony/features/company_stores/bloc/trip_stores_cubit.dart';
 import 'package:dony/features/company_stores/data/datasources/company_stores_datasource.dart';
 import 'package:dony/features/company_stores/data/models/store_model.dart';
+import 'package:dony/features/company_stores/data/pending_invite_token_store.dart';
 import 'package:dony/features/company_stores/data/repositories/company_stores_repository.dart';
 import 'package:dony/features/config/data/config_datasource.dart';
 import 'package:dony/features/config/data/config_repository.dart';
@@ -1125,6 +1128,25 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<CompanyStoresRepository>(),
       getIt<AnalyticsService>(),
       stores: stores,
+    ),
+  );
+  // Invitation à rejoindre une équipe : jeton d'un lien gardé 7 jours
+  // (jamais journalisé), aperçu et acceptation du lien, invitations par
+  // pseudo reçues (bannière de Moi).
+  getIt.registerLazySingleton<PendingInviteTokenStore>(
+    PendingInviteTokenStore.new,
+  );
+  getIt.registerFactory<InviteAcceptCubit>(
+    () => InviteAcceptCubit(
+      getIt<CompanyStoresRepository>(),
+      getIt<PendingInviteTokenStore>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  getIt.registerFactory<CompanyInvitationsCubit>(
+    () => CompanyInvitationsCubit(
+      getIt<CompanyStoresRepository>(),
+      getIt<AnalyticsService>(),
     ),
   );
   // Travail d'un membre d'équipe : appartenances (bloc « Je travaille

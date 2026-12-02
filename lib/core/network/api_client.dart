@@ -135,19 +135,22 @@ class ApiClient {
       _dio.interceptors.add(
         InterceptorsWrapper(
           onRequest: (options, handler) {
-            debugPrint('[HTTP] → ${options.method} ${options.uri.path}');
+            debugPrint(
+              '[HTTP] → ${options.method} ${_debugPath(options.uri.path)}',
+            );
             handler.next(options);
           },
           onResponse: (response, handler) {
             debugPrint(
-              '[HTTP] ← ${response.statusCode} ${response.requestOptions.uri.path}',
+              '[HTTP] ← ${response.statusCode} '
+              '${_debugPath(response.requestOptions.uri.path)}',
             );
             handler.next(response);
           },
           onError: (err, handler) {
             debugPrint(
               '[HTTP] ✗ ${err.response?.statusCode ?? 'no-response'} '
-              '${err.requestOptions.uri.path}',
+              '${_debugPath(err.requestOptions.uri.path)}',
             );
             handler.next(err);
           },
@@ -326,6 +329,12 @@ class _SentryErrorReportingInterceptor extends Interceptor {
     return 'network';
   }
 }
+
+/// Chemin d'une requête pour la console de debug : le jeton d'une invitation
+/// d'équipe (`by-token/{jeton}`) est masqué, il ne doit apparaître dans aucun
+/// journal.
+String _debugPath(String path) =>
+    path.replaceAll(RegExp(r'by-token/[^/]+'), 'by-token/:token');
 
 /// Émet un breadcrumb Sentry par réponse/erreur HTTP. PII-free : uniquement
 /// méthode, chemin (sans query string) et code de statut. Ces miettes forment
