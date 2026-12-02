@@ -130,8 +130,8 @@ AnnouncementModel _$AnnouncementModelFromJson(
   otherDates: json['otherDates'] == null
       ? const []
       : seriesDatesFromJson(json['otherDates']),
-  departureStore: _storeFromJson(json['departureStore']),
-  arrivalStore: _storeFromJson(json['arrivalStore']),
+  departureStore: storeFromJson(json['departureStore']),
+  arrivalStore: storeFromJson(json['arrivalStore']),
   carrier: _carrierFromJson(json['carrier']),
   carrierState: json['carrierState'] as String?,
 );
@@ -202,8 +202,8 @@ Map<String, dynamic> _$AnnouncementModelToJson(AnnouncementModel instance) =>
       'hidden': instance.hidden,
       'parcelsSummary': _parcelsSummaryToJson(instance.parcelsSummary),
       'otherDates': seriesDatesToJson(instance.otherDates),
-      'departureStore': _storeToJson(instance.departureStore),
-      'arrivalStore': _storeToJson(instance.arrivalStore),
+      'departureStore': storeToJson(instance.departureStore),
+      'arrivalStore': storeToJson(instance.arrivalStore),
       'carrier': _carrierToJson(instance.carrier),
       'carrierState': instance.carrierState,
     };

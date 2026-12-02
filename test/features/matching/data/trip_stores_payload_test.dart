@@ -324,6 +324,17 @@ void main() {
       expect(a.isCompanyTrip, isTrue);
     });
 
+    test('magasin incomplet (sans id ni nom) : annonce lue, magasin null', () {
+      final a = AnnouncementModel.fromJson({
+        ..._announcementJson,
+        'departureStore': {'addressLabel': '12 rue Marcadet'},
+        'arrivalStore': {'id': 's-cocody'},
+      });
+      expect(a.id, 'ann-1');
+      expect(a.departureStore, isNull);
+      expect(a.arrivalStore, isNull);
+    });
+
     test('ancien back : rien de tout cela, trajet ordinaire', () {
       final a = AnnouncementModel.fromJson(_announcementJson);
       expect(a.departureStore, isNull);

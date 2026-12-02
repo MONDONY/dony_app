@@ -338,11 +338,11 @@ class AnnouncementModel {
   /// Trajet de société : magasin de départ (nom, adresse, horaires, ouvert ou
   /// fermé), jamais de téléphone. `null` sans magasin, fonction éteinte ou
   /// back antérieur : le trajet se lit alors comme avant.
-  @JsonKey(fromJson: _storeFromJson, toJson: _storeToJson)
+  @JsonKey(fromJson: storeFromJson, toJson: storeToJson)
   final StoreModel? departureStore;
 
   /// Trajet de société : magasin d'arrivée, mêmes règles.
-  @JsonKey(fromJson: _storeFromJson, toJson: _storeToJson)
+  @JsonKey(fromJson: storeFromJson, toJson: storeToJson)
   final StoreModel? arrivalStore;
 
   /// Trajet de société : son « Voyageur du trajet », une fois choisi.
@@ -459,11 +459,6 @@ class AnnouncementModel {
   /// Trajet de société dont le serveur sert le « Voyageur du trajet ».
   bool get isCompanyTrip => carrierState != null;
 }
-
-StoreModel? _storeFromJson(Object? json) =>
-    json is Map<String, dynamic> ? StoreModel.fromJson(json) : null;
-
-Map<String, dynamic>? _storeToJson(StoreModel? store) => store?.toJson();
 
 TripCarrierModel? _carrierFromJson(Object? json) =>
     json is Map<String, dynamic> && json['id'] is String
