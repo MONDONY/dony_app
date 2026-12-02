@@ -118,10 +118,11 @@ class _ParcelToConfirm extends StatelessWidget {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final declaredAt = item.declaredAt;
+    final summary = localizedParcelSummary(l, item.parcelSummary);
     final subtitle = declaredAt == null
-        ? item.parcelSummary
+        ? summary
         : l.pendingParcelDeclaredOn(
-            item.parcelSummary,
+            summary,
             formatDeclarationDay(l.localeName, declaredAt),
           );
     return DecoratedBox(

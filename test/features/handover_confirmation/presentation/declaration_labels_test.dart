@@ -1,4 +1,5 @@
 import 'package:dony/features/handover_confirmation/presentation/declaration_labels.dart';
+import 'package:dony/l10n/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -41,5 +42,53 @@ void main() {
       autoConfirmHoursLeft(now.subtract(const Duration(hours: 3)), now),
       0,
     );
+  });
+
+  group('résumé du colis dans la langue de l app (D-5)', () {
+    final fr = lookupAppLocalizations(AppL10n.fr);
+    final en = lookupAppLocalizations(AppL10n.en);
+
+    test('catégories connues traduites, poids à la langue', () {
+      const raw = 'Vêtements & tissus, Chaussures · 2.5 kg';
+      expect(
+        localizedParcelSummary(en, raw),
+        'Clothing & fabrics, Shoes · 2.5 kg',
+      );
+      expect(
+        localizedParcelSummary(fr, raw),
+        'Vêtements & tissus, Chaussures · 2,5 kg',
+      );
+      expect(
+        localizedParcelSummary(en, 'Documents & administratif · 5 kg'),
+        'Documents & paperwork · 5 kg',
+      );
+    });
+
+    test('catégorie libre gardée telle quelle', () {
+      expect(
+        localizedParcelSummary(en, 'Pagnes wax, Livres · 3 kg'),
+        'Pagnes wax, Books · 3 kg',
+      );
+    });
+
+    test('contenu seul ou poids seul', () {
+      expect(
+        localizedParcelSummary(en, 'Documents & administratif'),
+        'Documents & paperwork',
+      );
+      expect(localizedParcelSummary(fr, '1.5 kg'), '1,5 kg');
+      expect(localizedParcelSummary(en, '   '), '');
+    });
+
+    test('format inattendu rendu tel quel, jamais vidé', () {
+      expect(localizedParcelSummary(en, 'Colis · lourd'), 'Colis · lourd');
+    });
+
+    test('déjà traduit : inchangé', () {
+      expect(
+        localizedParcelSummary(en, 'Clothing & fabrics · 5 kg'),
+        'Clothing & fabrics · 5 kg',
+      );
+    });
   });
 }
