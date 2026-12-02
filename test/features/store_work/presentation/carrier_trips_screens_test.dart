@@ -1,4 +1,5 @@
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/store_work/bloc/carrier_trip_detail_cubit.dart';
@@ -136,6 +137,24 @@ void main() {
         canShowRefusal: any(named: 'canShowRefusal'),
       ),
     ).thenAnswer((_) async => null);
+    // Bandeau des gestes non envoyés de « Mon trajet » (lu par getIt).
+    final changes = ValueNotifier<int>(0);
+    addTearDown(changes.dispose);
+    when(() => queue.queueChanges).thenReturn(changes);
+    when(() => queue.blockedEntryChanges).thenReturn(changes);
+    when(() => queue.blockedEntries).thenReturn(const []);
+    when(() => queue.pendingCount).thenReturn(0);
+    when(() => queue.awaitingDecisionCount).thenReturn(0);
+    if (getIt.isRegistered<OfflineSyncService>()) {
+      getIt.unregister<OfflineSyncService>();
+    }
+    getIt.registerSingleton<OfflineSyncService>(queue);
+  });
+
+  tearDown(() {
+    if (getIt.isRegistered<OfflineSyncService>()) {
+      getIt.unregister<OfflineSyncService>();
+    }
   });
 
   Future<void> pumpApp(
@@ -520,6 +539,49 @@ void main() {
         expect(find.text(label), findsOneWidget, reason: label);
       }
       expect(tester.takeException(), isNull);
+    });
+
+    // Revue finale : un lot refusé au rejeu (retiré de la file) doit se voir
+    // en tête de « Mon trajet », et mener à la file hors ligne.
+    testWidgets(
+      'lot refusé au rejeu : bandeau « 1 étape non envoyée · Voir »',
+      (tester) async {
+        when(() => queue.blockedEntries).thenReturn(const [
+          BlockedQueueEntry(
+            kind: QueueEntryKind.handoverBatch,
+            code: 'NOT_FOUND',
+            announcementId: 't1',
+          ),
+          // Refus d'un autre trajet : pas compté ici.
+          BlockedQueueEntry(
+            kind: QueueEntryKind.arrivedBatch,
+            code: 'NOT_FOUND',
+            announcementId: 'autre',
+          ),
+        ]);
+        when(() => repo.carrierTrip('t1')).thenAnswer(
+          (_) async => CarrierTripDetailModel.fromJson(_detailJson()),
+        );
+        await pumpApp(tester, initial: '/work/carrier-trips/t1');
+        expect(find.text(fr.suiviBlockedScans(1)), findsOneWidget);
+        expect(find.byKey(const Key('suivi-pending-scans')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('aucun refus : pas de bandeau', (tester) async {
+      when(() => queue.blockedEntries).thenReturn(const [
+        BlockedQueueEntry(
+          kind: QueueEntryKind.handoverBatch,
+          code: 'NOT_FOUND',
+          announcementId: 'autre',
+        ),
+      ]);
+      when(
+        () => repo.carrierTrip('t1'),
+      ).thenAnswer((_) async => CarrierTripDetailModel.fromJson(_detailJson()));
+      await pumpApp(tester, initial: '/work/carrier-trips/t1');
+      expect(find.byKey(const Key('suivi-pending-scans')), findsNothing);
     });
 
     testWidgets('trajet retiré (404) : message, pas d’erreur technique', (

@@ -739,14 +739,30 @@ class _RecentScans extends StatelessWidget {
 /// (retirés de la file, lots compris) restent signalés jusqu'à « Compris »
 /// dans l'écran de la file : sans cette ligne, rien n'y menait plus.
 class SuiviPendingScansBanner extends StatelessWidget {
-  const SuiviPendingScansBanner({super.key, required Set<String> this.bidIds});
+  const SuiviPendingScansBanner({super.key, required Set<String> this.bidIds})
+    : announcementId = null;
 
   /// Toute la file : onglet d'un magasinier, dont chaque entrée est un geste
   /// à son guichet (une remise au voyageur n'est plus dans sa liste).
-  const SuiviPendingScansBanner.all({super.key}) : bidIds = null;
+  const SuiviPendingScansBanner.all({super.key})
+    : bidIds = null,
+      announcementId = null;
+
+  /// Gestes refusés au rejeu pour ce trajet seulement (« Mon trajet » du
+  /// voyageur d'équipe) : un lot « J'ai pris les colis » ou « Je suis
+  /// arrivé » retiré de la file. Les gestes qui attendent le réseau ont
+  /// déjà leur note sur l'écran : ils ne sont pas comptés ici.
+  const SuiviPendingScansBanner.refusedForTrip(
+    String this.announcementId, {
+    super.key,
+  }) : bidIds = null;
 
   /// Colis comptés ; `null` : toute la file.
   final Set<String>? bidIds;
+
+  /// Trajet dont on montre seulement les gestes refusés ; `null` : sans
+  /// filtre de trajet.
+  final String? announcementId;
 
   @override
   Widget build(BuildContext context) {
@@ -758,10 +774,15 @@ class SuiviPendingScansBanner extends StatelessWidget {
       ]),
       builder: (context, _) {
         final ids = bidIds;
-        final count = ids == null
+        final trip = announcementId;
+        final count = trip != null
+            ? 0
+            : ids == null
             ? sync.pendingCount
             : sync.pendingCountFor(ids);
-        final blocked = sync.blockedEntries.length;
+        final blocked = trip == null
+            ? sync.blockedEntries.length
+            : sync.blockedEntries.where((e) => e.announcementId == trip).length;
         if (count == 0 && blocked == 0) return const SizedBox.shrink();
         final awaitingDecision = count == 0
             ? 0

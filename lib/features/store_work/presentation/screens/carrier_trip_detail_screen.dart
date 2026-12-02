@@ -6,6 +6,7 @@ import 'package:dony/features/store_work/data/models/carrier_trip_model.dart';
 import 'package:dony/features/store_work/presentation/widgets/carrier_trip_widgets.dart';
 import 'package:dony/features/tracking/bloc/suivi_validation_cubit.dart';
 import 'package:dony/features/tracking/data/models/offline_queue_entry.dart';
+import 'package:dony/features/tracking/presentation/widgets/suivi_validate_content.dart';
 import 'package:dony/features/tracking/presentation/widgets/suivi_validation_toast.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -164,6 +165,9 @@ class _Loaded extends StatelessWidget {
         DonySpacing.xxl,
       ),
       children: [
+        // Lot refusé au rejeu (retiré de la file) : sans ce bandeau, le
+        // voyageur ne le verrait jamais. Il ouvre la file hors ligne.
+        SuiviPendingScansBanner.refusedForTrip(trip.announcementId),
         // En tête de l'écran : visible sans défiler, même avec beaucoup de
         // colis (le geste attend le réseau).
         if (queued) ...[
