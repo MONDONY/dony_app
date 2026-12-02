@@ -79,7 +79,7 @@ Routes ajoutées en liste blanche (aucune ne porte de paramètre : le chargeur d
 - Le champ « Pour bien le trouver » de la maquette 3 est abandonné (le back n'a pas ce champ) ; fuseau du magasin déduit du pays (US/CA par longitude), approximatif près des frontières ; sélecteur de fuseau reporté.
 - `kCarrierWeeklyTripLimit = 3` miroir du défaut du back ; le serveur dit la vraie limite.
 - Lancement de la sonde de détail du premier trajet à chaque chargement d'Activités pour un voyageur d'équipe (une requête de plus) ; un voyageur d'équipe sans trajet avec drapeau éteint voit la ligne (voir back (g)).
-- `CompanyInvitationsScreen` lit `kycVerified` dans le routeur (bandeau seulement, non bloquant).
+- `CompanyInvitationsScreen` lit l'identité en direct à l'ouverture de chaque feuille (une feuille déjà ouverte garde la valeur lue à son ouverture).
 - Phrase de paiement de la maquette 26 et contrôle du magasin avant ARRIVED vers « livrer » : en attente du propriétaire.
 - Pas de bouton Itinéraire/Appeler mesuré (rien à envoyer).
 - Rollback du back avec un lot en file : l'ancienne app rejoue sans fin (se vide à la réinstallation).
