@@ -9158,6 +9158,36 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'storeRowDeliveredAt': (l) => l.storeRowDeliveredAt,
   'storeConfirmDeliveryQuestionGeneric': (l) =>
       l.storeConfirmDeliveryQuestionGeneric,
+  'carrierTripsTileTitle': (l) => l.carrierTripsTileTitle,
+  'carrierTripsTileSubtitle': (l) => l.carrierTripsTileSubtitle,
+  'carrierTripsTitle': (l) => l.carrierTripsTitle,
+  'carrierTripsForCompany': (l) =>
+      l.carrierTripsForCompany(placeholderMarker('company')),
+  'carrierTripsEmptyTitle': (l) => l.carrierTripsEmptyTitle,
+  'carrierTripsEmptyBody': (l) => l.carrierTripsEmptyBody,
+  'carrierTripRoute': (l) =>
+      l.carrierTripRoute(placeholderMarker('from'), placeholderMarker('to')),
+  'carrierTripParcels': (l) => l.carrierTripParcels(intPlaceholderValue),
+  'carrierTripDetailTitle': (l) => l.carrierTripDetailTitle,
+  'carrierTripParcelsHeader': (l) => l.carrierTripParcelsHeader,
+  'carrierTripNoParcels': (l) => l.carrierTripNoParcels,
+  'carrierTripPickUpAt': (l) =>
+      l.carrierTripPickUpAt(placeholderMarker('store')),
+  'carrierTripDropAt': (l) => l.carrierTripDropAt(placeholderMarker('store')),
+  'carrierTripNoScan': (l) => l.carrierTripNoScan,
+  'carrierTripTookButton': (l) => l.carrierTripTookButton,
+  'carrierTripArrivedButton': (l) => l.carrierTripArrivedButton,
+  'carrierTripButtonsNote': (l) => l.carrierTripButtonsNote,
+  'carrierTripQueuedNote': (l) => l.carrierTripQueuedNote,
+  'carrierTripActionSaved': (l) => l.carrierTripActionSaved,
+  'carrierTripActionFailed': (l) => l.carrierTripActionFailed,
+  'carrierTripStatusExpected': (l) => l.carrierTripStatusExpected,
+  'carrierTripStatusAtStore': (l) => l.carrierTripStatusAtStore,
+  'carrierTripStatusWithYou': (l) => l.carrierTripStatusWithYou,
+  'carrierTripStatusArrived': (l) => l.carrierTripStatusArrived,
+  'carrierTripStatusOther': (l) => l.carrierTripStatusOther,
+  'carrierTripNotFoundTitle': (l) => l.carrierTripNotFoundTitle,
+  'carrierTripNotFoundBody': (l) => l.carrierTripNotFoundBody,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui
@@ -9925,4 +9955,8 @@ const textParameters = <String, List<String>>{
   'storeNotifyTitle': ['name'],
   'storeNotifyLead': ['number'],
   'storeIssueQuestion': ['number'],
+  'carrierTripsForCompany': ['company'],
+  'carrierTripRoute': ['from', 'to'],
+  'carrierTripPickUpAt': ['store'],
+  'carrierTripDropAt': ['store'],
 };

@@ -4,6 +4,7 @@ import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/company_stores/data/models/team_member_model.dart';
 import 'package:dony/features/company_stores/data/stores_unavailable_exception.dart';
 import 'package:dony/features/store_work/bloc/memberships_cubit.dart';
+import 'package:dony/features/store_work/data/models/carrier_trip_model.dart';
 import 'package:dony/features/store_work/data/models/store_parcel_model.dart';
 import 'package:dony/features/store_work/data/repositories/store_work_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -214,4 +215,52 @@ void main() {
       ),
     ],
   );
+
+  group('trajets du voyageur d’équipe (T10)', () {
+    const trip = CarrierTripModel(announcementId: 't1', companyId: 'c1');
+
+    blocTest<MembershipsCubit, MembershipsState>(
+      'compteurs par société',
+      setUp: () {
+        when(() => repo.myMemberships()).thenAnswer((_) async => [_traveler]);
+        when(() => repo.carrierTrips()).thenAnswer((_) async => [trip, trip]);
+      },
+      build: build,
+      act: (c) => c.load(),
+      verify: (c) => expect(c.state.carrierTripCounts, {'c1': 2}),
+    );
+
+    blocTest<MembershipsCubit, MembershipsState>(
+      'flag_off_404_hides_row : route absente → null, rien d’affiché',
+      setUp: () {
+        when(() => repo.myMemberships()).thenAnswer((_) async => [_traveler]);
+        when(
+          () => repo.carrierTrips(),
+        ).thenThrow(const StoresUnavailableException(status: 404));
+      },
+      build: build,
+      act: (c) => c.load(),
+      verify: (c) => expect(c.state.carrierTripCounts, isNull),
+    );
+
+    blocTest<MembershipsCubit, MembershipsState>(
+      'magasinier seul : jamais de lecture des trajets',
+      setUp: () {
+        when(() => repo.myMemberships()).thenAnswer((_) async => [_keeper]);
+        when(() => repo.parcelCount(any(), any())).thenAnswer((_) async => 1);
+      },
+      build: build,
+      act: (c) => c.load(),
+      verify: (_) => verifyNever(() => repo.carrierTrips()),
+    );
+
+    blocTest<MembershipsCubit, MembershipsState>(
+      'onglet Suivi (loadLight) : pas de lecture des trajets',
+      setUp: () =>
+          when(() => repo.myMemberships()).thenAnswer((_) async => [_traveler]),
+      build: build,
+      act: (c) => c.loadLight(),
+      verify: (_) => verifyNever(() => repo.carrierTrips()),
+    );
+  });
 }

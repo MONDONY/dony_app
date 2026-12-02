@@ -336,6 +336,8 @@ import 'package:dony/features/settings/data/repositories/business_prefs_reposito
 import 'package:dony/features/settings/data/repositories/notification_prefs_repository.dart';
 import 'package:dony/features/settings/data/repositories/privacy_settings_repository.dart';
 import 'package:dony/features/settings/data/repositories/user_language_repository.dart';
+import 'package:dony/features/store_work/bloc/carrier_trip_detail_cubit.dart';
+import 'package:dony/features/store_work/bloc/carrier_trips_cubit.dart';
 import 'package:dony/features/store_work/bloc/memberships_cubit.dart';
 import 'package:dony/features/store_work/bloc/parcel_issue_cubit.dart';
 import 'package:dony/features/store_work/bloc/store_delivery_cubit.dart';
@@ -1158,6 +1160,22 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<TrackingRepository>(),
       getIt<AnalyticsService>(),
       storeId,
+    ),
+  );
+  // Voyageur d'équipe : « Mes trajets à faire » et « Mon trajet » (param :
+  // trajet). La file hors ligne est lue au premier geste, pas ici.
+  getIt.registerFactory<CarrierTripsCubit>(
+    () => CarrierTripsCubit(
+      getIt<StoreWorkRepository>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  getIt.registerFactoryParam<CarrierTripDetailCubit, String, void>(
+    (announcementId, _) => CarrierTripDetailCubit(
+      getIt<StoreWorkRepository>(),
+      getIt<OfflineSyncService>(),
+      getIt<AnalyticsService>(),
+      announcementId,
     ),
   );
   // Livraison au destinataire au magasin (passage 4) et problème au guichet.

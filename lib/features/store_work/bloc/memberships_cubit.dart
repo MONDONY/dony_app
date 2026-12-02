@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/company_stores/data/models/team_member_model.dart';
+import 'package:dony/features/company_stores/data/stores_unavailable_exception.dart';
 import 'package:dony/features/store_work/data/models/store_parcel_model.dart';
 import 'package:dony/features/store_work/data/repositories/store_work_repository.dart';
 import 'package:equatable/equatable.dart';
@@ -35,6 +36,7 @@ class MembershipsState extends Equatable {
     this.status = MembershipsStatus.initial,
     this.memberships = const [],
     this.counts = const {},
+    this.carrierTripCounts,
   });
 
   final MembershipsStatus status;
@@ -44,6 +46,11 @@ class MembershipsState extends Equatable {
 
   /// Compteurs par magasin (`storeId`).
   final Map<String, StoreParcelCounts> counts;
+
+  /// Trajets confiés au voyageur d'équipe, par société (`companyId`) ;
+  /// `null` : ligne « Mes trajets à faire » masquée (pas voyageur d'équipe,
+  /// back sans la route, lecture en échec).
+  final Map<String, int>? carrierTripCounts;
 
   /// Magasinier d'un magasin : une ligne « Je travaille pour » chacune.
   List<MembershipModel> get storekeeperMemberships => [
@@ -61,15 +68,20 @@ class MembershipsState extends Equatable {
   bool get isVisible =>
       status == MembershipsStatus.loaded && storekeeperMemberships.isNotEmpty;
 
-  MembershipsState copyWith({Map<String, StoreParcelCounts>? counts}) =>
-      MembershipsState(
-        status: status,
-        memberships: memberships,
-        counts: counts ?? this.counts,
-      );
+  MembershipsState copyWith({
+    Map<String, StoreParcelCounts>? counts,
+    Map<String, int>? Function()? carrierTripCounts,
+  }) => MembershipsState(
+    status: status,
+    memberships: memberships,
+    counts: counts ?? this.counts,
+    carrierTripCounts: carrierTripCounts != null
+        ? carrierTripCounts()
+        : this.carrierTripCounts,
+  );
 
   @override
-  List<Object?> get props => [status, memberships, counts];
+  List<Object?> get props => [status, memberships, counts, carrierTripCounts];
 }
 
 /// Appartenances de l'utilisateur à l'équipe d'une société (`GET
@@ -118,8 +130,10 @@ class MembershipsCubit extends Cubit<MembershipsState> {
           status: MembershipsStatus.loaded,
           memberships: memberships,
           counts: state.counts,
+          carrierTripCounts: state.carrierTripCounts,
         ),
       );
+      if (withCounts) await _loadCarrierTrips();
       final keepers = state.storekeeperMemberships;
       if (keepers.isEmpty || !withCounts) return;
       if (!_shownTracked) {
@@ -139,6 +153,38 @@ class MembershipsCubit extends Cubit<MembershipsState> {
       _loading = false;
     }
   }
+
+  /// Voyageur d'équipe : nombre de trajets confiés par société, pour la
+  /// ligne « Mes trajets à faire ». Route absente ou échec : ligne masquée
+  /// (un rafraîchissement en échec garde ce qui est affiché).
+  Future<void> _loadCarrierTrips() async {
+    if (state.travelerMemberships.isEmpty) {
+      emit(state.copyWith(carrierTripCounts: () => null));
+      return;
+    }
+    try {
+      final trips = await _repository.carrierTrips();
+      final counts = {
+        for (final m in state.travelerMemberships) m.companyId: 0,
+      };
+      for (final t in trips) {
+        counts[t.companyId] = (counts[t.companyId] ?? 0) + 1;
+      }
+      emit(state.copyWith(carrierTripCounts: () => counts));
+    } on StoresUnavailableException {
+      emit(state.copyWith(carrierTripCounts: () => null));
+    } catch (_) {
+      // Panne passagère : on garde la ligne déjà affichée.
+    }
+  }
+
+  /// Ligne « Mes trajets à faire » touchée.
+  void trackCarrierTripsOpened(String companyId) => unawaited(
+    _analytics.logEvent(
+      AnalyticsEvents.carrierTripsOpened,
+      properties: {'count': state.carrierTripCounts?[companyId] ?? 0},
+    ),
+  );
 
   Future<(String, StoreParcelCounts)> _countsOf(String storeId) async {
     Future<int?> count(StoreParcelTab tab) async {

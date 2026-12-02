@@ -26756,4 +26756,107 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storeConfirmDeliveryQuestionGeneric => 'Vous livrez ce colis ?';
+
+  @override
+  String get carrierTripsTileTitle => 'Mes trajets à faire';
+
+  @override
+  String get carrierTripsTileSubtitle => 'Confiés par la société';
+
+  @override
+  String get carrierTripsTitle => 'Mes trajets à faire';
+
+  @override
+  String carrierTripsForCompany(String company) {
+    return 'Pour $company';
+  }
+
+  @override
+  String get carrierTripsEmptyTitle => 'Aucun trajet pour l\'instant';
+
+  @override
+  String get carrierTripsEmptyBody =>
+      'Quand votre société vous confie un trajet, il apparaît ici.';
+
+  @override
+  String carrierTripRoute(String from, String to) {
+    return '$from vers $to';
+  }
+
+  @override
+  String carrierTripParcels(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count colis',
+      one: '1 colis',
+      zero: 'Aucun colis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get carrierTripDetailTitle => 'Mon trajet';
+
+  @override
+  String get carrierTripParcelsHeader => 'Les colis';
+
+  @override
+  String get carrierTripNoParcels => 'Aucun colis pour l\'instant.';
+
+  @override
+  String carrierTripPickUpAt(String store) {
+    return 'Prendre les colis : $store';
+  }
+
+  @override
+  String carrierTripDropAt(String store) {
+    return 'Les déposer : $store';
+  }
+
+  @override
+  String get carrierTripNoScan =>
+      'Vous ne scannez rien. Le magasin s\'en occupe.';
+
+  @override
+  String get carrierTripTookButton => 'J\'ai pris les colis';
+
+  @override
+  String get carrierTripArrivedButton => 'Je suis arrivé';
+
+  @override
+  String get carrierTripButtonsNote =>
+      'Ces boutons sont facultatifs. Le premier qui appuie compte : vous ou le magasinier.';
+
+  @override
+  String get carrierTripQueuedNote =>
+      'Pas de réseau. Ce sera envoyé dès son retour.';
+
+  @override
+  String get carrierTripActionSaved => 'C\'est noté.';
+
+  @override
+  String get carrierTripActionFailed => 'Pas envoyé';
+
+  @override
+  String get carrierTripStatusExpected => 'Attendu';
+
+  @override
+  String get carrierTripStatusAtStore => 'Au magasin';
+
+  @override
+  String get carrierTripStatusWithYou => 'Avec vous';
+
+  @override
+  String get carrierTripStatusArrived => 'Déposé';
+
+  @override
+  String get carrierTripStatusOther => 'En cours';
+
+  @override
+  String get carrierTripNotFoundTitle => 'Ce trajet n\'est plus à faire';
+
+  @override
+  String get carrierTripNotFoundBody =>
+      'Votre société l\'a peut-être retiré, ou il est terminé.';
 }

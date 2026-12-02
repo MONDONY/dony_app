@@ -1,8 +1,10 @@
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/company_stores/data/models/team_member_model.dart';
 import 'package:dony/features/company_stores/data/stores_unavailable_exception.dart';
 import 'package:dony/features/store_work/bloc/memberships_cubit.dart';
+import 'package:dony/features/store_work/data/models/carrier_trip_model.dart';
 import 'package:dony/features/store_work/data/models/store_parcel_model.dart';
 import 'package:dony/features/store_work/data/repositories/store_work_repository.dart';
 import 'package:dony/features/store_work/presentation/widgets/work_block.dart';
@@ -81,6 +83,10 @@ void main() {
                   : const WorkBlock(),
             ),
           ),
+        ),
+        GoRoute(
+          path: '/work/carrier-trips',
+          builder: (_, _) => const Text('carrier trips'),
         ),
         GoRoute(
           path: '/work/stores/:storeId/parcels',
@@ -211,5 +217,66 @@ void main() {
     expect(find.text(en.workBlockTitle('ETS KONE')), findsOneWidget);
     expect(find.text(en.workTileScanTitle), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  group('ligne « Mes trajets à faire » (T10)', () {
+    const trip = CarrierTripModel(announcementId: 't1', companyId: 'c1');
+
+    testWidgets('flag_off_404_hides_row : route absente → ligne absente', (
+      tester,
+    ) async {
+      when(() => repo.myMemberships()).thenAnswer((_) async => [_traveler]);
+      when(
+        () => repo.carrierTrips(),
+      ).thenThrow(const StoresUnavailableException(status: 404));
+      await pump(tester);
+      expect(find.byKey(const Key('work-block')), findsNothing);
+      expect(find.text(fr.carrierTripsTileTitle), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('magasinier + route absente : ses tuiles, sans la ligne', (
+      tester,
+    ) async {
+      when(
+        () => repo.myMemberships(),
+      ).thenAnswer((_) async => [_kone, _traveler]);
+      when(
+        () => repo.carrierTrips(),
+      ).thenThrow(const StoresUnavailableException(status: 404));
+      await pump(tester);
+      expect(find.byKey(const Key('work-row-s1')), findsOneWidget);
+      expect(find.text(fr.carrierTripsTileTitle), findsNothing);
+    });
+
+    for (final (locale, l) in [(AppL10n.fr, fr), (AppL10n.en, en)]) {
+      testWidgets('voyageur d’équipe : ligne et compteur '
+          '(${locale.languageCode})', (tester) async {
+        when(() => repo.myMemberships()).thenAnswer((_) async => [_traveler]);
+        when(() => repo.carrierTrips()).thenAnswer((_) async => [trip, trip]);
+        await pump(tester, locale: locale);
+        expect(find.byKey(const Key('work-row-company-c1')), findsOneWidget);
+        expect(find.text(l.carrierTripsTileTitle), findsOneWidget);
+        expect(find.text('2'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('aucun trajet : la ligne reste, elle mène à l’état vide', (
+      tester,
+    ) async {
+      when(() => repo.myMemberships()).thenAnswer((_) async => [_traveler]);
+      when(() => repo.carrierTrips()).thenAnswer((_) async => []);
+      await pump(tester);
+      await tester.tap(find.text(fr.carrierTripsTileTitle));
+      await tester.pumpAndSettle();
+      expect(find.text('carrier trips'), findsOneWidget);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.carrierTripsOpened,
+          properties: any(named: 'properties'),
+        ),
+      ).called(1);
+    });
   });
 }

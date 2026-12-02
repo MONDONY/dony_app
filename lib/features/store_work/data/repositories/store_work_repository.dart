@@ -2,6 +2,7 @@ import 'package:dony/features/company_stores/data/models/team_member_model.dart'
 import 'package:dony/features/company_stores/data/repositories/company_stores_repository.dart';
 import 'package:dony/features/company_stores/data/stores_unavailable_exception.dart';
 import 'package:dony/features/store_work/data/datasources/store_work_datasource.dart';
+import 'package:dony/features/store_work/data/models/carrier_trip_model.dart';
 import 'package:dony/features/store_work/data/models/store_parcel_model.dart';
 
 /// Travail d'un membre d'équipe : ses appartenances et les colis de son
@@ -43,4 +44,17 @@ class StoreWorkRepository {
   /// Nombre de colis d'un onglet (page d'un seul colis, `totalElements`).
   Future<int> parcelCount(String storeId, StoreParcelTab tab) async =>
       (await listStoreParcels(storeId, tab: tab, size: 1)).totalElements;
+
+  /// « Mes trajets à faire » du voyageur d'équipe. Route inconnue d'un back
+  /// plus ancien : [StoresUnavailableException] (ligne masquée).
+  Future<List<CarrierTripModel>> carrierTrips() =>
+      CompanyStoresRepository.guardFeature(_datasource.carrierTrips);
+
+  /// Détail d'un trajet confié. 404 `announcement-not-found` (trajet retiré,
+  /// terminé, fonction des magasins éteinte) : l'erreur remonte ; route
+  /// inconnue : [StoresUnavailableException].
+  Future<CarrierTripDetailModel> carrierTrip(String announcementId) =>
+      CompanyStoresRepository.guardFeature(
+        () => _datasource.carrierTrip(announcementId),
+      );
 }

@@ -1,0 +1,419 @@
+import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/features/store_work/bloc/carrier_trip_detail_cubit.dart';
+import 'package:dony/features/store_work/bloc/carrier_trips_cubit.dart';
+import 'package:dony/features/store_work/data/models/carrier_trip_model.dart';
+import 'package:dony/features/store_work/data/repositories/store_work_repository.dart';
+import 'package:dony/features/store_work/presentation/screens/carrier_trip_detail_screen.dart';
+import 'package:dony/features/store_work/presentation/screens/carrier_trips_screen.dart';
+import 'package:dony/features/tracking/bloc/suivi_validation_cubit.dart';
+import 'package:dony/features/tracking/data/models/offline_queue_entry.dart';
+import 'package:dony/features/tracking/data/offline_sync_service.dart';
+import 'package:dony/features/tracking/data/scan_locator.dart';
+import 'package:dony/features/tracking/data/scan_send_guard.dart';
+import 'package:dony/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../matching/presentation/widgets/trip_owner/trip_card_harness.dart'
+    show loadAppFonts;
+
+class _MockRepository extends Mock implements StoreWorkRepository {}
+
+class _MockAnalytics extends Mock implements AnalyticsService {}
+
+class _MockQueue extends Mock implements OfflineSyncService {}
+
+class _MockLocator extends Mock implements ScanLocator {}
+
+/// Réponse du back, avec des champs qu'il ne doit JAMAIS envoyer : ils sont
+/// injectés pour prouver que l'app ne les lit ni ne les affiche.
+Map<String, dynamic> _detailJson({
+  bool arrivalStore = true,
+  List<String> statuses = const ['HANDED_OVER', 'IN_TRANSIT'],
+}) => {
+  'trip': {
+    'announcementId': 't1',
+    'companyId': 'c1',
+    'companyName': 'ETS KONE',
+    'departureCity': 'Paris',
+    'arrivalCity': 'Abidjan',
+    'departureDate': '2026-12-03',
+    'status': 'ACTIVE',
+    'companyPhone': '+33611111111',
+    'price': 450,
+  },
+  'departureStore': {
+    'id': 's1',
+    'name': 'Paris 18e',
+    'addressLabel': '12 rue Marcadet',
+    'city': 'Paris',
+    'phoneE164': '+33622222222',
+  },
+  'arrivalStore': arrivalStore
+      ? {
+          'id': 's2',
+          'name': 'Abidjan, Cocody',
+          'city': 'Abidjan',
+          'phone': '+2250700000000',
+        }
+      : null,
+  'parcelCount': statuses.length,
+  'totalWeightKg': 18.5,
+  'totalPrice': 9999,
+  'parcels': [
+    for (final (i, s) in statuses.indexed)
+      {
+        'trackingNumber': 'DON-7K2P$i',
+        'content': 'Vêtements',
+        'weightKg': 6,
+        'deliveryArea': 'Cocody',
+        'status': s,
+        'senderName': 'Moussa Diallo',
+        'recipientName': 'Awa Traoré',
+        'recipientPhone': '+2250501020304',
+        'senderPhone': '+33633333333',
+        'amount': 7777,
+        'price': 8888,
+        'declaredValue': 6666,
+      },
+  ],
+};
+
+const _forbidden = [
+  'Moussa',
+  'Diallo',
+  'Awa',
+  'Traoré',
+  '+33',
+  '+225',
+  '0700000000',
+  '450',
+  '9999',
+  '7777',
+  '8888',
+  '6666',
+  '€',
+  'XOF',
+];
+
+void main() {
+  late _MockRepository repo;
+  late _MockAnalytics analytics;
+  late _MockQueue queue;
+  final fr = lookupAppLocalizations(AppL10n.fr);
+  final en = lookupAppLocalizations(AppL10n.en);
+
+  setUpAll(() async {
+    registerFallbackValue(QueueEntryKind.handoverBatch);
+    // Vraies polices : la largeur des libellés est celle de l'appareil.
+    await loadAppFonts();
+  });
+
+  setUp(() {
+    repo = _MockRepository();
+    analytics = _MockAnalytics();
+    queue = _MockQueue();
+    when(
+      () => analytics.logEvent(any(), properties: any(named: 'properties')),
+    ).thenAnswer((_) async {});
+    when(() => queue.hasQueuedBatch(any(), any())).thenReturn(false);
+    when(
+      () => queue.queueBatch(
+        announcementId: any(named: 'announcementId'),
+        kind: any(named: 'kind'),
+        notBefore: any(named: 'notBefore'),
+      ),
+    ).thenAnswer((_) async => 3);
+    when(
+      () => queue.sendScheduledBatch(
+        any(),
+        canShowRefusal: any(named: 'canShowRefusal'),
+      ),
+    ).thenAnswer((_) async => null);
+  });
+
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    required String initial,
+    Locale locale = AppL10n.fr,
+    double height = 800,
+  }) async {
+    tester.view.physicalSize = Size(360, height);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final router = GoRouter(
+      initialLocation: initial,
+      routes: [
+        GoRoute(
+          path: '/list',
+          builder: (_, _) => BlocProvider(
+            create: (_) => CarrierTripsCubit(repo, analytics)..load(),
+            child: const CarrierTripsScreen(),
+          ),
+        ),
+        GoRoute(
+          path: '/work/carrier-trips/:id',
+          builder: (_, state) => MultiBlocProvider(
+            providers: [
+              BlocProvider(
+                create: (_) => CarrierTripDetailCubit(
+                  repo,
+                  queue,
+                  analytics,
+                  state.pathParameters['id']!,
+                )..load(),
+              ),
+              BlocProvider(
+                create: (_) => SuiviValidationCubit(
+                  queue,
+                  _MockLocator(),
+                  analytics,
+                  guard: ScanSendGuard(),
+                ),
+              ),
+            ],
+            child: const CarrierTripDetailScreen(),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.light(),
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Iterable<String> allTexts(WidgetTester tester) sync* {
+    for (final w in tester.widgetList<Text>(find.byType(Text))) {
+      yield w.data ?? w.textSpan?.toPlainText() ?? '';
+    }
+    for (final w in tester.widgetList<RichText>(find.byType(RichText))) {
+      yield w.text.toPlainText();
+    }
+  }
+
+  group('liste « Mes trajets à faire »', () {
+    for (final (locale, l) in [(AppL10n.fr, fr), (AppL10n.en, en)]) {
+      testWidgets('trips_list_empty_state (${locale.languageCode})', (
+        tester,
+      ) async {
+        when(() => repo.carrierTrips()).thenAnswer((_) async => []);
+        await pumpApp(tester, initial: '/list', locale: locale);
+        expect(find.text(l.carrierTripsEmptyTitle), findsOneWidget);
+        expect(find.text(l.carrierTripsEmptyBody), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('un trajet par carte, groupé par société, ouvre le détail', (
+      tester,
+    ) async {
+      when(() => repo.carrierTrips()).thenAnswer(
+        (_) async => [
+          CarrierTripModel.fromJson(
+            _detailJson()['trip'] as Map<String, dynamic>,
+          ),
+        ],
+      );
+      when(
+        () => repo.carrierTrip('t1'),
+      ).thenAnswer((_) async => CarrierTripDetailModel.fromJson(_detailJson()));
+      await pumpApp(tester, initial: '/list');
+      expect(find.text(fr.carrierTripsForCompany('ETS KONE')), findsOneWidget);
+      expect(
+        find.text(fr.carrierTripRoute('Paris', 'Abidjan')),
+        findsOneWidget,
+      );
+      // La liste ne sait pas si le trajet a des magasins : pas de « Vous ne
+      // scannez rien » ici, seulement dans le détail.
+      expect(find.text(fr.carrierTripNoScan), findsNothing);
+      await tester.tap(find.text(fr.carrierTripRoute('Paris', 'Abidjan')));
+      await tester.pumpAndSettle();
+      expect(find.text(fr.carrierTripDetailTitle), findsOneWidget);
+    });
+
+    testWidgets('échec : message et « Réessayer »', (tester) async {
+      when(() => repo.carrierTrips()).thenThrow(Exception('boom'));
+      await pumpApp(tester, initial: '/list');
+      expect(find.text(fr.commonRetry), findsOneWidget);
+      when(() => repo.carrierTrips()).thenAnswer((_) async => []);
+      await tester.tap(find.text(fr.commonRetry));
+      await tester.pumpAndSettle();
+      expect(find.text(fr.carrierTripsEmptyTitle), findsOneWidget);
+    });
+  });
+
+  group('détail « Mon trajet »', () {
+    testWidgets('detail_shows_no_names_phones_or_amounts', (tester) async {
+      final json = _detailJson();
+      // Le JSON de test contient bien les champs interdits…
+      final raw = json.toString();
+      for (final word in ['Moussa', '+2250501020304', '7777']) {
+        expect(raw, contains(word));
+      }
+      when(
+        () => repo.carrierTrip('t1'),
+      ).thenAnswer((_) async => CarrierTripDetailModel.fromJson(json));
+      // Haut d'écran : toute la liste est construite, rien n'échappe au
+      // contrôle.
+      await pumpApp(tester, initial: '/work/carrier-trips/t1', height: 3000);
+
+      // … mais l'écran montre le trajet, les colis et les magasins…
+      expect(
+        find.text(fr.carrierTripRoute('Paris', 'Abidjan')),
+        findsOneWidget,
+      );
+      expect(find.text('DON-7K2P0'), findsOneWidget);
+      expect(find.text(fr.carrierTripNoScan), findsOneWidget);
+      expect(
+        find.text(fr.carrierTripPickUpAt('Paris 18e, 12 rue Marcadet')),
+        findsOneWidget,
+      );
+      // … et aucun nom, téléphone ni montant.
+      final texts = allTexts(tester).join('\n');
+      for (final word in _forbidden) {
+        expect(texts, isNot(contains(word)), reason: word);
+      }
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('arrived_button_calls_arrived_batch', (tester) async {
+      when(() => repo.carrierTrip('t1')).thenAnswer(
+        (_) async => CarrierTripDetailModel.fromJson(
+          _detailJson(statuses: const ['IN_TRANSIT']),
+        ),
+      );
+      await pumpApp(tester, initial: '/work/carrier-trips/t1');
+      expect(find.text(fr.carrierTripTookButton), findsNothing);
+      await tester.tap(find.text(fr.carrierTripArrivedButton));
+      await tester.pump();
+      verify(
+        () => queue.queueBatch(
+          announcementId: 't1',
+          kind: QueueEntryKind.arrivedBatch,
+          notBefore: any(named: 'notBefore'),
+        ),
+      ).called(1);
+      // Bandeau « Annuler » pendant 10 s, bouton retiré.
+      expect(find.text(fr.suiviUndo), findsOneWidget);
+      expect(find.text(fr.carrierTripArrivedButton), findsNothing);
+      await tester.pump(const Duration(seconds: 11));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('sans magasin d’arrivée : jamais « Je suis arrivé »', (
+      tester,
+    ) async {
+      when(() => repo.carrierTrip('t1')).thenAnswer(
+        (_) async => CarrierTripDetailModel.fromJson(
+          _detailJson(arrivalStore: false, statuses: const ['IN_TRANSIT']),
+        ),
+      );
+      await pumpApp(tester, initial: '/work/carrier-trips/t1');
+      expect(find.text(fr.carrierTripArrivedButton), findsNothing);
+      expect(find.byType(DonyButton), findsNothing);
+      verifyNever(
+        () => queue.queueBatch(
+          announcementId: any(named: 'announcementId'),
+          kind: any(named: 'kind'),
+          notBefore: any(named: 'notBefore'),
+        ),
+      );
+    });
+
+    testWidgets('« J’ai pris les colis » programme le lot de remise', (
+      tester,
+    ) async {
+      when(() => repo.carrierTrip('t1')).thenAnswer(
+        (_) async => CarrierTripDetailModel.fromJson(
+          _detailJson(statuses: const ['HANDED_OVER']),
+        ),
+      );
+      await pumpApp(tester, initial: '/work/carrier-trips/t1');
+      await tester.tap(find.text(fr.carrierTripTookButton));
+      await tester.pump();
+      verify(
+        () => queue.queueBatch(
+          announcementId: 't1',
+          kind: QueueEntryKind.handoverBatch,
+          notBefore: any(named: 'notBefore'),
+        ),
+      ).called(1);
+      await tester.pump(const Duration(seconds: 11));
+      await tester.pumpAndSettle();
+      // Sans réseau : le lot attend, le bouton ne revient pas.
+      expect(find.text(fr.carrierTripTookButton), findsNothing);
+      expect(find.text(fr.carrierTripQueuedNote), findsOneWidget);
+    });
+
+    for (final (locale, l) in [(AppL10n.fr, fr), (AppL10n.en, en)]) {
+      testWidgets('boutons sur une ligne à 360 dp (${locale.languageCode})', (
+        tester,
+      ) async {
+        when(() => repo.carrierTrip('t1')).thenAnswer(
+          (_) async => CarrierTripDetailModel.fromJson(_detailJson()),
+        );
+        await pumpApp(
+          tester,
+          initial: '/work/carrier-trips/t1',
+          locale: locale,
+        );
+        final took = find.widgetWithText(DonyButton, l.carrierTripTookButton);
+        final arrived = find.widgetWithText(
+          DonyButton,
+          l.carrierTripArrivedButton,
+        );
+        expect(took, findsOneWidget);
+        expect(arrived, findsOneWidget);
+        expect(tester.getSize(took).height, tester.getSize(arrived).height);
+        for (final label in [
+          l.carrierTripTookButton,
+          l.carrierTripArrivedButton,
+        ]) {
+          final textFinder = find.descendant(
+            of: find.byType(DonyButton),
+            matching: find.text(label),
+          );
+          final para = tester.renderObject<RenderParagraph>(textFinder);
+          expect(para.didExceedMaxLines, isFalse);
+          // Police normale : le FittedBox du bouton ne rapetisse rien.
+          final fitted = find.ancestor(
+            of: textFinder,
+            matching: find.byType(FittedBox),
+          );
+          if (fitted.evaluate().isNotEmpty) {
+            expect(
+              para.size.width,
+              lessThanOrEqualTo(tester.getSize(fitted.first).width + 0.5),
+            );
+          }
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('trajet retiré (404) : message, pas d’erreur technique', (
+      tester,
+    ) async {
+      when(
+        () => repo.carrierTrip('t1'),
+      ).thenThrow(const NotFoundException(apiCode: 'announcement-not-found'));
+      await pumpApp(tester, initial: '/work/carrier-trips/t1');
+      expect(find.text(fr.carrierTripNotFoundTitle), findsOneWidget);
+    });
+  });
+}

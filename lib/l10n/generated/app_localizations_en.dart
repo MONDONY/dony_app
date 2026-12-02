@@ -26570,4 +26570,107 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeConfirmDeliveryQuestionGeneric => 'Delivering this parcel?';
+
+  @override
+  String get carrierTripsTileTitle => 'My trips to do';
+
+  @override
+  String get carrierTripsTileSubtitle => 'Given by the company';
+
+  @override
+  String get carrierTripsTitle => 'My trips to do';
+
+  @override
+  String carrierTripsForCompany(String company) {
+    return 'For $company';
+  }
+
+  @override
+  String get carrierTripsEmptyTitle => 'No trips yet';
+
+  @override
+  String get carrierTripsEmptyBody =>
+      'When your company gives you a trip, it shows up here.';
+
+  @override
+  String carrierTripRoute(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String carrierTripParcels(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parcels',
+      one: '1 parcel',
+      zero: 'No parcels',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get carrierTripDetailTitle => 'My trip';
+
+  @override
+  String get carrierTripParcelsHeader => 'The parcels';
+
+  @override
+  String get carrierTripNoParcels => 'No parcels yet.';
+
+  @override
+  String carrierTripPickUpAt(String store) {
+    return 'Pick up the parcels: $store';
+  }
+
+  @override
+  String carrierTripDropAt(String store) {
+    return 'Drop them off: $store';
+  }
+
+  @override
+  String get carrierTripNoScan =>
+      'You don\'t scan anything. The store takes care of it.';
+
+  @override
+  String get carrierTripTookButton => 'I took the parcels';
+
+  @override
+  String get carrierTripArrivedButton => 'I have arrived';
+
+  @override
+  String get carrierTripButtonsNote =>
+      'These buttons are optional. The first tap counts: yours or the storekeeper\'s.';
+
+  @override
+  String get carrierTripQueuedNote =>
+      'No network. It will be sent once you\'re back online.';
+
+  @override
+  String get carrierTripActionSaved => 'Done.';
+
+  @override
+  String get carrierTripActionFailed => 'Not sent';
+
+  @override
+  String get carrierTripStatusExpected => 'Expected';
+
+  @override
+  String get carrierTripStatusAtStore => 'At the store';
+
+  @override
+  String get carrierTripStatusWithYou => 'With you';
+
+  @override
+  String get carrierTripStatusArrived => 'Dropped off';
+
+  @override
+  String get carrierTripStatusOther => 'In progress';
+
+  @override
+  String get carrierTripNotFoundTitle => 'This trip is no longer yours';
+
+  @override
+  String get carrierTripNotFoundBody =>
+      'Your company may have removed it, or it is over.';
 }

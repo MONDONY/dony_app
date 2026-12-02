@@ -247,11 +247,16 @@ import 'package:dony/features/settings/presentation/screens/notification_setting
 import 'package:dony/features/settings/presentation/screens/privacy_settings_screen.dart';
 import 'package:dony/features/settings/presentation/screens/security_settings_screen.dart';
 import 'package:dony/features/settings/presentation/settings_screen.dart';
+import 'package:dony/features/store_work/bloc/carrier_trip_detail_cubit.dart';
+import 'package:dony/features/store_work/bloc/carrier_trips_cubit.dart';
 import 'package:dony/features/store_work/bloc/store_delivery_cubit.dart';
 import 'package:dony/features/store_work/bloc/store_parcels_bloc.dart';
 import 'package:dony/features/store_work/data/models/store_parcel_model.dart';
+import 'package:dony/features/store_work/presentation/screens/carrier_trip_detail_screen.dart';
+import 'package:dony/features/store_work/presentation/screens/carrier_trips_screen.dart';
 import 'package:dony/features/store_work/presentation/screens/store_deliver_screen.dart';
 import 'package:dony/features/store_work/presentation/screens/store_parcels_screen.dart';
+import 'package:dony/features/store_work/presentation/widgets/work_block.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/stripe_account/presentation/screens/account_disabled_screen.dart';
 import 'package:dony/features/stripe_account/presentation/screens/account_rejected_screen.dart';
@@ -265,6 +270,7 @@ import 'package:dony/features/support/presentation/screens/support_ticket_detail
 import 'package:dony/features/tax_info/bloc/tax_info_cubit.dart';
 import 'package:dony/features/tax_info/presentation/screens/tax_info_screen.dart';
 import 'package:dony/features/tracking/bloc/suivi_cubit.dart';
+import 'package:dony/features/tracking/bloc/suivi_validation_cubit.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
 import 'package:dony/features/tracking/data/models/scan_method.dart';
 import 'package:dony/features/tracking/presentation/screens/offline_scan_queue_screen.dart';
@@ -795,6 +801,35 @@ final GoRouter appRouter = GoRouter(
         return BlocProvider(
           create: (_) => getIt<StoreDeliveryCubit>(param1: args),
           child: const StoreDeliverScreen(),
+        );
+      },
+    ),
+    // « Mes trajets à faire » du voyageur d'équipe (maquette 12), ouvert
+    // depuis la ligne du bloc « Je travaille pour » d'Activités.
+    GoRoute(
+      path: carrierTripsRoute,
+      name: carrierTripsRoute,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<CarrierTripsCubit>()..load(),
+        child: const CarrierTripsScreen(),
+      ),
+    ),
+    // « Mon trajet » (maquette 32) : colis sans nom, téléphone ni montant ;
+    // « J'ai pris les colis » et « Je suis arrivé » en lot (10 s pour
+    // « Annuler », file hors ligne).
+    GoRoute(
+      path: '$carrierTripsRoute/:announcementId',
+      name: '$carrierTripsRoute/:announcementId',
+      builder: (context, state) {
+        final id = state.pathParameters['announcementId'] ?? '';
+        return MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) => getIt<CarrierTripDetailCubit>(param1: id)..load(),
+            ),
+            BlocProvider(create: (_) => getIt<SuiviValidationCubit>()),
+          ],
+          child: const CarrierTripDetailScreen(),
         );
       },
     ),

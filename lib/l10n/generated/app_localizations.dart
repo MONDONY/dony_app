@@ -42665,6 +42665,168 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vous livrez ce colis ?'**
   String get storeConfirmDeliveryQuestionGeneric;
+
+  /// Ligne du bloc « Je travaille pour » d'un voyageur d'équipe (maquette 12).
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes trajets à faire'**
+  String get carrierTripsTileTitle;
+
+  /// Sous-titre de la ligne « Mes trajets à faire ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Confiés par la société'**
+  String get carrierTripsTileSubtitle;
+
+  /// Titre de l'écran des trajets confiés au voyageur (maquette 12).
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes trajets à faire'**
+  String get carrierTripsTitle;
+
+  /// En-tête d'un groupe de trajets : nom de la société.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour {company}'**
+  String carrierTripsForCompany(String company);
+
+  /// État vide de « Mes trajets à faire ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun trajet pour l\'instant'**
+  String get carrierTripsEmptyTitle;
+
+  /// État vide de « Mes trajets à faire » : d'où viennent les trajets.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand votre société vous confie un trajet, il apparaît ici.'**
+  String get carrierTripsEmptyBody;
+
+  /// Trajet : ville de départ et ville d'arrivée.
+  ///
+  /// In fr, this message translates to:
+  /// **'{from} vers {to}'**
+  String carrierTripRoute(String from, String to);
+
+  /// Nombre de colis d'un trajet confié.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun colis} =1{1 colis} other{{count} colis}}'**
+  String carrierTripParcels(int count);
+
+  /// Titre du détail d'un trajet confié (maquette 32).
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon trajet'**
+  String get carrierTripDetailTitle;
+
+  /// En-tête de la liste des colis du trajet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les colis'**
+  String get carrierTripParcelsHeader;
+
+  /// Liste des colis vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun colis pour l\'instant.'**
+  String get carrierTripNoParcels;
+
+  /// Magasin de départ du trajet (nom et adresse).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre les colis : {store}'**
+  String carrierTripPickUpAt(String store);
+
+  /// Magasin d'arrivée du trajet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les déposer : {store}'**
+  String carrierTripDropAt(String store);
+
+  /// Texte fixe du voyageur d'équipe, trajet avec magasins.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne scannez rien. Le magasin s\'en occupe.'**
+  String get carrierTripNoScan;
+
+  /// Bouton facultatif : le voyageur a pris les colis au magasin de départ.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai pris les colis'**
+  String get carrierTripTookButton;
+
+  /// Bouton facultatif : le voyageur est arrivé (magasin d'arrivée seulement).
+  ///
+  /// In fr, this message translates to:
+  /// **'Je suis arrivé'**
+  String get carrierTripArrivedButton;
+
+  /// Explication sous les boutons du voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces boutons sont facultatifs. Le premier qui appuie compte : vous ou le magasinier.'**
+  String get carrierTripButtonsNote;
+
+  /// Lot du voyageur en attente du réseau.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de réseau. Ce sera envoyé dès son retour.'**
+  String get carrierTripQueuedNote;
+
+  /// Lot du voyageur enregistré.
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est noté.'**
+  String get carrierTripActionSaved;
+
+  /// Titre du message d'échec d'un lot du voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas envoyé'**
+  String get carrierTripActionFailed;
+
+  /// Statut d'un colis pas encore au magasin de départ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attendu'**
+  String get carrierTripStatusExpected;
+
+  /// Statut d'un colis reçu au magasin de départ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au magasin'**
+  String get carrierTripStatusAtStore;
+
+  /// Statut d'un colis pris par le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec vous'**
+  String get carrierTripStatusWithYou;
+
+  /// Statut d'un colis arrivé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déposé'**
+  String get carrierTripStatusArrived;
+
+  /// Statut d'un colis inconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get carrierTripStatusOther;
+
+  /// Trajet retiré, terminé ou plus confié.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce trajet n\'est plus à faire'**
+  String get carrierTripNotFoundTitle;
+
+  /// Trajet introuvable : explication.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre société l\'a peut-être retiré, ou il est terminé.'**
+  String get carrierTripNotFoundBody;
 }
 
 class _AppLocalizationsDelegate

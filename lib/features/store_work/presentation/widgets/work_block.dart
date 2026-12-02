@@ -12,6 +12,41 @@ import 'package:go_router/go_router.dart';
 typedef WorkCarrierTileBuilder =
     Widget? Function(BuildContext context, MembershipModel membership);
 
+/// « Mes trajets à faire » du voyageur d'équipe.
+const carrierTripsRoute = '/work/carrier-trips';
+
+/// « Mon trajet » : un trajet confié au voyageur.
+String carrierTripRoute(String announcementId) =>
+    '$carrierTripsRoute/$announcementId';
+
+/// Ligne « Mes trajets à faire » (maquette 12) dans la ligne de la société
+/// [membership] : seulement si la route existe côté back
+/// ([MembershipsState.carrierTripCounts] non nul), avec le nombre de trajets
+/// confiés par cette société. Aucun trajet : la ligne reste et mène à
+/// l'état vide, qui explique d'où viendront les trajets.
+Widget? carrierTripsTile(BuildContext context, MembershipModel membership) {
+  final cubit = context.read<MembershipsCubit>();
+  final counts = cubit.state.carrierTripCounts;
+  if (counts == null) return null;
+  final l = context.l10n;
+  final cs = Theme.of(context).colorScheme;
+  final count = counts[membership.companyId] ?? 0;
+  return DonyActionTile(
+    key: Key('work-tile-carrier-${membership.companyId}'),
+    iconName: 'route',
+    label: l.carrierTripsTileTitle,
+    subtitle: l.carrierTripsTileSubtitle,
+    color: cs.primary,
+    badge: count > 0
+        ? _CountPill(count: count, title: l.carrierTripsTileTitle)
+        : null,
+    onTap: () {
+      cubit.trackCarrierTripsOpened(membership.companyId);
+      context.push(carrierTripsRoute);
+    },
+  );
+}
+
 /// Route de « Colis du magasin » sur l'onglet [tab].
 String storeParcelsRoute(String storeId, StoreParcelTab tab) =>
     '/work/stores/$storeId/parcels?tab=${tab.analyticsName}';
@@ -27,10 +62,10 @@ String storeScanRoute(String storeId) => '/tracking/store/$storeId';
 ///
 /// Lit le [MembershipsCubit] du contexte s'il y en a un ; rien n'apparaît
 /// sans équipe, sans magasin, sur un back sans la fonction ou en échec.
-/// [carrierTile] : emplacement de la ligne voyageur « Mes trajets à faire »,
-/// rempli par T10.
+/// [carrierTile] : ligne voyageur « Mes trajets à faire » ([carrierTripsTile]
+/// par défaut, `null` pour s'en passer).
 class WorkBlock extends StatelessWidget {
-  const WorkBlock({super.key, this.carrierTile});
+  const WorkBlock({super.key, this.carrierTile = carrierTripsTile});
 
   final WorkCarrierTileBuilder? carrierTile;
 

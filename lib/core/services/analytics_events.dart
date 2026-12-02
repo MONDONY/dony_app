@@ -1662,6 +1662,28 @@ abstract final class AnalyticsEvents {
   /// (`activities`/`store_parcels`).
   static const storeWorkScanOpened = 'store_work_scan_opened';
 
+  /// Ligne « Mes trajets à faire » du bloc touchée (voyageur d'équipe).
+  /// Propriété `count` (trajets confiés par cette société).
+  static const carrierTripsOpened = 'carrier_trips_opened';
+
+  /// « Mes trajets à faire » chargé. Propriété `count`.
+  static const carrierTripsViewed = 'carrier_trips_viewed';
+
+  /// « Mes trajets à faire » ou « Mon trajet » illisible. Propriétés
+  /// `screen` (`list`/`detail`), `error_code`.
+  static const carrierTripsLoadFailed = 'carrier_trips_load_failed';
+
+  /// « Mon trajet » chargé, une fois par écran. Propriétés `parcels`,
+  /// `departure_store`, `arrival_store` (booléens).
+  static const carrierTripOpened = 'carrier_trip_opened';
+
+  /// « J'ai pris les colis » / « Je suis arrivé » touché, lot programmé
+  /// (10 s pour « Annuler »). Propriété `action` (`took`/`arrived`).
+  static const carrierTripActionTapped = 'carrier_trip_action_tapped';
+
+  /// Lot du voyageur refusé à l'envoi. Propriétés `action`, `error_code`.
+  static const carrierTripActionFailed = 'carrier_trip_action_failed';
+
   /// « Colis du magasin » chargé. Propriétés `tab`, `count`, `has_more`.
   static const storeParcelsViewed = 'store_parcels_viewed';
 
