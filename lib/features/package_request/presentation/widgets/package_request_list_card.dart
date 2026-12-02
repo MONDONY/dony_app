@@ -372,12 +372,6 @@ class PackageRequestListCard extends StatelessWidget {
   }
 }
 
-// ── Score de compatibilité avec les trajets de l'utilisateur ─────────────────
-
-/// Ligne « 94 % · Ton trajet du 12 juil. » affichée sur les résultats d'une
-/// recherche filtrée « Pour mes trajets ». Le score vient du serveur, la carte
-/// ne le recalcule jamais. Absente dès que [PackageRequestSearchItem.matchScore]
-/// est nul : les autres feeds de demandes gardent leur rendu d'origine.
 /// Pastille « Colis > 500 € » : drapeau serveur, jamais recalculé ici.
 class _HighValuePill extends StatelessWidget {
   const _HighValuePill({required this.label});
@@ -410,6 +404,12 @@ class _HighValuePill extends StatelessWidget {
   }
 }
 
+// ── Score de compatibilité avec les trajets de l'utilisateur ─────────────────
+
+/// Ligne « 94 % · Ton trajet du 12 juil. » affichée sur les résultats d'une
+/// recherche filtrée « Pour mes trajets ». Le score vient du serveur, la carte
+/// ne le recalcule jamais. Absente dès que [PackageRequestSearchItem.matchScore]
+/// est nul : les autres feeds de demandes gardent leur rendu d'origine.
 class _MatchScoreRow extends StatelessWidget {
   const _MatchScoreRow({
     required this.item,

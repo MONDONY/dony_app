@@ -512,18 +512,40 @@ void main() {
     expect(find.text('Colis > 500 €'), findsNothing);
   });
 
-  testWidgets('request_list_card badge EN en compact à 360 dp', (tester) async {
-    useEnglish();
-    await tester.pumpWidget(
-      wrap(
-        PackageRequestListCard(
-          item: _item(highValueParcel: true),
-          compact: true,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Parcel > €500'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+  // Pastille « Colis > 500 € » à 360 dp de large, FR et EN, carte compacte et
+  // normale : aucune exception et pastille entièrement dans la carte.
+  for (final en in [false, true]) {
+    for (final compact in [false, true]) {
+      testWidgets('request_list_card badge ${en ? 'EN' : 'FR'} '
+          '${compact ? 'compact' : 'normal'} à 360 dp', (tester) async {
+        if (en) useEnglish();
+        tester.view.physicalSize = const Size(360, 1600);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(
+          wrap(
+            PackageRequestListCard(
+              item: _item(highValueParcel: true),
+              compact: compact,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final label = en ? 'Parcel > €500' : 'Colis > 500 €';
+        expect(find.text(label), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        final card = tester.getRect(find.byType(PackageRequestListCard));
+        final pill = tester.getRect(find.text(label));
+        expect(pill.left, greaterThanOrEqualTo(card.left));
+        expect(pill.right, lessThanOrEqualTo(card.right));
+        expect(pill.bottom, lessThanOrEqualTo(card.bottom));
+        // Une seule ligne : hauteur du texte inférieure à deux lignes.
+        expect(pill.height, lessThan(24));
+      });
+    }
+  }
 }
