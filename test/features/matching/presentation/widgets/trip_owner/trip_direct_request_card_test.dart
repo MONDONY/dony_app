@@ -912,7 +912,6 @@ void main() {
               'r1',
               net: 900,
               status: 'PAYMENT_ESCROWED',
-              highValueParcel: false,
             ),
           ],
           locale: locale,

@@ -642,6 +642,35 @@ void main() {
     expect(event.customsRiskAcknowledged, isFalse);
   });
 
+  testWidgets('ack_never_true_for_a_short_card_even_if_rates_change_later', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      _announcement(currency: 'XOF', methods: const {BidPaymentMethod.cash}),
+    );
+    await _fillForm(tester);
+    // 300 000 F CFA = 457 € : carte courte, signée.
+    await _typeValue(tester, '300 000');
+    expect(find.text(_shortLabel), findsOneWidget);
+    await _tickBox(tester);
+
+    // Le taux serveur bouge après la signature : la valeur passe au-dessus de
+    // 500 € sans que la carte montrée (courte) ait changé de sens.
+    ActiveRates.setServerRates({'XOF': 400});
+
+    await tester.tap(_submit);
+    await tester.pumpAndSettle();
+    await tester.tap(_submit);
+    await tester.pump();
+
+    final event = verify(
+      () => _currentBidBloc.add(captureAny()),
+    ).captured.whereType<BidCreateRequested>().single;
+    expect(event.parcelValue, 300000);
+    expect(event.customsRiskAcknowledged, isFalse);
+  });
+
   testWidgets('negotiation_propose_sends_parcel_value_and_ack', (tester) async {
     await _open(tester, _announcement(negotiable: true), negotiation: true);
     await _fillForm(tester);

@@ -118,9 +118,23 @@ class Step2DetailsState extends State<Step2Details> {
     return value != null && isHighValueParcel(value, _valueCurrency);
   }
 
+  /// Accusé déjà enregistré à l'ouverture (demande publiée de grande valeur
+  /// rouverte en édition) et valeur alors lue. Tant que la valeur n'a pas
+  /// bougé, l'accusé reste vrai même si les taux actuels de l'app la jugent
+  /// sous 500 € : le back l'a déjà jugée grande, un `false` ferait un 422.
+  bool _loadedAcknowledged = false;
+  double? _loadedValue;
+
+  /// Valeur et accusé inchangés depuis le chargement de la demande signée.
+  bool get _keepsLoadedAcknowledgement =>
+      _loadedAcknowledged &&
+      _loadedValue != null &&
+      _parcelValueNotifier.value == _loadedValue;
+
   /// Case douane cochée sur un colis de grande valeur : ce qui part au back.
   bool get _customsAcknowledged =>
-      _isHighValue && _customsAcceptedNotifier.value;
+      (_isHighValue && _customsAcceptedNotifier.value) ||
+      _keepsLoadedAcknowledgement;
 
   /// Valeur lisible et, au-delà de 500 €, case cochée.
   bool get _isValueComplete =>
@@ -230,6 +244,8 @@ class Step2DetailsState extends State<Step2Details> {
       );
     }
     _wasHighValue = _isHighValue;
+    _loadedAcknowledged = s.customsRiskAcknowledged;
+    _loadedValue = _parcelValueNotifier.value;
     // Édition d'une demande publiée signée, ou retour à l'étape : la case
     // reprend l'état du bloc, seulement si la carte est affichée.
     _customsAcceptedNotifier.value = _wasHighValue && s.customsRiskAcknowledged;

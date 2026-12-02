@@ -516,6 +516,70 @@ void main() {
     ).called(1);
   });
 
+  testWidgets(
+    'edit of a published high-value request: ack kept while value unchanged, '
+    'even if the app now computes "not high"',
+    (tester) async {
+      final gate = ValueNotifier<bool>(false);
+      addTearDown(gate.dispose);
+      // 327 978 F CFA = 499,9993 € avec les taux actuels : l'app la juge
+      // ordinaire, mais le back l'avait jugée grande (taux d'alors) et a
+      // enregistré l'accusé.
+      when(() => mockBloc.state).thenReturn(
+        const PackageRequestFormState(
+          currency: SupportedCurrency.xof,
+          weightKg: 5,
+          categories: ['Vêtements & tissus'],
+          parcelValue: 327978,
+          parcelValueCurrency: SupportedCurrency.xof,
+          customsRiskAcknowledged: true,
+        ),
+      );
+      final key = await pumpStep(tester, bloc: mockBloc, gate: gate);
+      await tester.pump();
+
+      expect(_card, findsNothing);
+      expect(gate.value, isTrue);
+      // Aucune fausse modification : pas de dialogue de sortie.
+      expect(key.currentState!.hasUnsubmittedInput, isFalse);
+      expect(key.currentState!.draftInput['customsRiskAcknowledged'], isTrue);
+
+      key.currentState!.submit();
+      await tester.pump();
+      verify(
+        () => mockBloc.add(
+          const FormStep2Submitted(
+            weightKg: 5,
+            parcelSize: ParcelSize.medium,
+            categories: ['Vêtements & tissus'],
+            parcelValue: 327978,
+            parcelValueCurrency: SupportedCurrency.xof,
+            customsRiskAcknowledged: true,
+          ),
+        ),
+      ).called(1);
+    },
+  );
+
+  testWidgets('edit of a published high-value request: ack dropped once the '
+      'value changes', (tester) async {
+    when(() => mockBloc.state).thenReturn(
+      const PackageRequestFormState(
+        currency: SupportedCurrency.xof,
+        weightKg: 5,
+        categories: ['Vêtements & tissus'],
+        parcelValue: 327978,
+        parcelValueCurrency: SupportedCurrency.xof,
+        customsRiskAcknowledged: true,
+      ),
+    );
+    final key = await pumpStep(tester, bloc: mockBloc);
+    await typeValue(tester, '300 000');
+
+    expect(key.currentState!.draftInput['customsRiskAcknowledged'], isFalse);
+    expect(key.currentState!.hasUnsubmittedInput, isTrue);
+  });
+
   testWidgets('prefill of a draft: high value, box to tick again', (
     tester,
   ) async {

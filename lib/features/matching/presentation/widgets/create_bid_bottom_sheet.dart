@@ -314,6 +314,13 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     return value != null && isHighValueParcel(value, _currency);
   }
 
+  /// Accusé de lecture à envoyer : la signature longue n'est enregistrée que
+  /// si la carte longue était celle montrée à la dernière édition de la valeur
+  /// ([_wasHighValue]). Un taux qui bouge ensuite ne transforme jamais une
+  /// signature de carte courte en signature longue.
+  bool get _customsRiskAcknowledged =>
+      _wasHighValue && _disclaimerNotifier.value;
+
   // ── Garde-fou de sortie ─────────────────────────────────────────────────────
   /// Signature du formulaire à l'ouverture. Nulle tant que les post-frames
   /// d'initialisation n'ont pas été purgés (cf. `_captureInitialSignature`).
@@ -1116,7 +1123,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
             .toList(),
         gridItems: _selectedGridItems(),
         parcelValue: parcelValue,
-        customsRiskAcknowledged: _isHighValue && _disclaimerNotifier.value,
+        customsRiskAcknowledged: _customsRiskAcknowledged,
       ),
     );
   }
@@ -1330,7 +1337,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
       promoCode: promoCode,
       photoKeys: _photosCubit.readyKeys,
       parcelValue: parcelValue,
-      customsRiskAcknowledged: _isHighValue && _disclaimerNotifier.value,
+      customsRiskAcknowledged: _customsRiskAcknowledged,
     );
 
     if (!_hasAlternativePaymentMethods) {
