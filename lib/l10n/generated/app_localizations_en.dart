@@ -2454,7 +2454,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonDateThisMonth => 'This month';
 
   @override
-  String get homeModeSelectorSending => 'I\'m sending a parcel';
+  String get homeModeSelectorSending => 'I\'m sending';
 
   @override
   String get homeModeSelectorTraveling => 'I\'m traveling';

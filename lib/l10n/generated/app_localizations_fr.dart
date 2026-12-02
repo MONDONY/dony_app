@@ -2467,7 +2467,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get commonDateThisMonth => 'Ce mois';
 
   @override
-  String get homeModeSelectorSending => 'J\'envoie un colis';
+  String get homeModeSelectorSending => 'J\'envoie';
 
   @override
   String get homeModeSelectorTraveling => 'Je voyage';
