@@ -100,6 +100,7 @@ BidModel answerBid(
   double? net,
   double? gross,
   String currency = 'EUR',
+  bool highValueParcel = false,
 }) => BidModel(
   id: id,
   announcementId: 'trip-1',
@@ -111,6 +112,7 @@ BidModel answerBid(
   totalAmountEur: net,
   totalSenderAmountEur: gross,
   currency: currency,
+  highValueParcel: highValueParcel,
   status: status,
   paymentMethod: method,
   createdAt: DateTime(2026, 10),

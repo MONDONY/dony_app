@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/features/city/bloc/city_search_bloc.dart';
@@ -175,6 +176,9 @@ void main() {
           weightKg: 5,
           parcelSize: ParcelSize.medium,
           categories: ['Vêtements'],
+          parcelValue: 120,
+          parcelValueCurrency: SupportedCurrency.eur,
+          customsRiskAcknowledged: false,
         ),
       )
       ..add(const FormStep3Submitted());

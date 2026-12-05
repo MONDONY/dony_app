@@ -52,6 +52,9 @@ class PackageRequest extends Equatable {
     this.convertedCurrency,
     this.grossPriceEur,
     this.commissionGridId,
+    this.parcelValue,
+    this.parcelValueCurrency,
+    this.highValueParcel = false,
   });
 
   final String id;
@@ -138,6 +141,20 @@ class PackageRequest extends Equatable {
   /// `null` pour une demande antérieure aux paliers ou un back antérieur.
   final String? commissionGridId;
 
+  /// Valeur estimée du colis déclarée par l'expéditeur, dans
+  /// [parcelValueCurrency] (yadony-back #810). `null` pour une demande
+  /// d'avant la fonction, pour un visiteur, ou sur un back antérieur.
+  final double? parcelValue;
+
+  /// Devise de [parcelValue], propre à la valeur : elle ne suit pas la
+  /// devise du budget ([currency]). `null` avec la valeur.
+  final String? parcelValueCurrency;
+
+  /// Colis de plus de 500 € (équivalent) selon le serveur, seule source à
+  /// afficher : ne jamais le recalculer côté app pour l'affichage. `false`
+  /// pour un visiteur ou sur un back antérieur.
+  final bool highValueParcel;
+
   /// Parse le tableau `photos` du wire en deux listes alignées (URLs
   /// présignées + clés S3) en un seul passage.
   static (List<String>, List<String>) _photosFromJson(List<dynamic>? raw) {
@@ -195,6 +212,9 @@ class PackageRequest extends Equatable {
       convertedCurrency: json['convertedCurrency'] as String?,
       grossPriceEur: (json['grossPriceEur'] as num?)?.toDouble(),
       commissionGridId: json['commissionGridId'] as String?,
+      parcelValue: (json['parcelValue'] as num?)?.toDouble(),
+      parcelValueCurrency: json['parcelValueCurrency'] as String?,
+      highValueParcel: json['highValueParcel'] as bool? ?? false,
     );
   }
 
@@ -229,5 +249,8 @@ class PackageRequest extends Equatable {
     convertedCurrency,
     grossPriceEur,
     commissionGridId,
+    parcelValue,
+    parcelValueCurrency,
+    highValueParcel,
   ];
 }

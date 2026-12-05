@@ -51,14 +51,34 @@ class FormStep2Submitted extends PackageRequestFormEvent {
     required this.parcelSize,
     this.categories = const [],
     this.description,
+    required this.parcelValue,
+    required this.parcelValueCurrency,
+    required this.customsRiskAcknowledged,
   });
   final double weightKg;
   final ParcelSize parcelSize;
   final List<String> categories;
   final String? description;
 
+  /// Valeur estimée du colis, dans [parcelValueCurrency] (yadony-back #810).
+  final double parcelValue;
+
+  /// Devise propre à la valeur, fixée à l'étape 2.
+  final SupportedCurrency parcelValueCurrency;
+
+  /// Case douane cochée : vrai seulement au-delà de 500 € (équivalent).
+  final bool customsRiskAcknowledged;
+
   @override
-  List<Object?> get props => [weightKg, parcelSize, categories, description];
+  List<Object?> get props => [
+    weightKg,
+    parcelSize,
+    categories,
+    description,
+    parcelValue,
+    parcelValueCurrency,
+    customsRiskAcknowledged,
+  ];
 }
 
 class FormStep3Submitted extends PackageRequestFormEvent {

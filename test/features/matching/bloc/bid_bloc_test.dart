@@ -64,6 +64,8 @@ void main() {
       build: () {
         when(
           () => mockRepo.checkoutBid(
+            parcelValue: any(named: 'parcelValue'),
+            customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
             announcementId: any(named: 'announcementId'),
             weightKg: any(named: 'weightKg'),
             description: any(named: 'description'),
@@ -77,6 +79,8 @@ void main() {
       },
       act: (bloc) => bloc.add(
         BidCheckoutRequested(
+          parcelValue: 120,
+          customsRiskAcknowledged: false,
           announcementId: 'ann-001',
           weightKg: 5.0,
           description: 'Vêtements',
@@ -98,6 +102,8 @@ void main() {
       build: () {
         when(
           () => mockRepo.checkoutBid(
+            parcelValue: any(named: 'parcelValue'),
+            customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
             announcementId: any(named: 'announcementId'),
             weightKg: any(named: 'weightKg'),
             description: any(named: 'description'),
@@ -112,6 +118,8 @@ void main() {
       },
       act: (bloc) => bloc.add(
         BidCheckoutRequested(
+          parcelValue: 120,
+          customsRiskAcknowledged: false,
           announcementId: 'ann-001',
           weightKg: 5.0,
           description: 'Électronique',
@@ -134,6 +142,8 @@ void main() {
         // by checking that two sequential calls each produce the same result.
         when(
           () => mockRepo.checkoutBid(
+            parcelValue: any(named: 'parcelValue'),
+            customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
             announcementId: any(named: 'announcementId'),
             weightKg: any(named: 'weightKg'),
             description: any(named: 'description'),
@@ -147,6 +157,8 @@ void main() {
       },
       act: (bloc) => bloc.add(
         BidCheckoutRequested(
+          parcelValue: 120,
+          customsRiskAcknowledged: false,
           announcementId: 'ann-001',
           weightKg: 5.0,
           description: 'Vêtements',
@@ -163,6 +175,8 @@ void main() {
       build: () {
         when(
           () => mockRepo.checkoutBid(
+            parcelValue: any(named: 'parcelValue'),
+            customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
             announcementId: any(named: 'announcementId'),
             weightKg: any(named: 'weightKg'),
             description: any(named: 'description'),
@@ -186,6 +200,8 @@ void main() {
       },
       act: (bloc) => bloc.add(
         BidCheckoutRequested(
+          parcelValue: 120,
+          customsRiskAcknowledged: false,
           announcementId: 'ann-001',
           weightKg: 5.0,
           description: 'Bijoux',
@@ -207,6 +223,8 @@ void main() {
       build: () {
         when(
           () => mockRepo.checkoutBid(
+            parcelValue: any(named: 'parcelValue'),
+            customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
             announcementId: any(named: 'announcementId'),
             weightKg: any(named: 'weightKg'),
             description: any(named: 'description'),
@@ -220,6 +238,8 @@ void main() {
       },
       act: (bloc) => bloc.add(
         BidCheckoutRequested(
+          parcelValue: 120,
+          customsRiskAcknowledged: false,
           announcementId: 'ann-001',
           weightKg: 5.0,
           description: 'Desc',
@@ -240,6 +260,8 @@ void main() {
       build: () {
         when(
           () => mockRepo.createBid(
+            parcelValue: any(named: 'parcelValue'),
+            customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
             announcementId: any(named: 'announcementId'),
             weightKg: any(named: 'weightKg'),
             description: any(named: 'description'),
@@ -253,6 +275,8 @@ void main() {
       },
       act: (bloc) => bloc.add(
         BidCreateRequested(
+          parcelValue: 120,
+          customsRiskAcknowledged: false,
           announcementId: 'ann-001',
           weightKg: 5.0,
           description: 'Vêtements',
@@ -272,6 +296,8 @@ void main() {
       build: () {
         when(
           () => mockRepo.createBid(
+            parcelValue: any(named: 'parcelValue'),
+            customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
             announcementId: any(named: 'announcementId'),
             weightKg: any(named: 'weightKg'),
             description: any(named: 'description'),
@@ -295,6 +321,8 @@ void main() {
       },
       act: (bloc) => bloc.add(
         BidCreateRequested(
+          parcelValue: 120,
+          customsRiskAcknowledged: false,
           announcementId: 'ann-001',
           weightKg: 5.0,
           description: 'Bijoux',
@@ -316,6 +344,8 @@ void main() {
       build: () {
         when(
           () => mockRepo.createBid(
+            parcelValue: any(named: 'parcelValue'),
+            customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
             announcementId: any(named: 'announcementId'),
             weightKg: any(named: 'weightKg'),
             description: any(named: 'description'),
@@ -329,6 +359,8 @@ void main() {
       },
       act: (bloc) => bloc.add(
         BidCreateRequested(
+          parcelValue: 120,
+          customsRiskAcknowledged: false,
           announcementId: 'ann-001',
           weightKg: 5.0,
           description: 'Desc',
@@ -345,6 +377,8 @@ void main() {
       build: () {
         when(
           () => mockRepo.createBid(
+            parcelValue: any(named: 'parcelValue'),
+            customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
             announcementId: any(named: 'announcementId'),
             weightKg: any(named: 'weightKg'),
             description: any(named: 'description'),
@@ -358,6 +392,8 @@ void main() {
       },
       act: (bloc) => bloc.add(
         BidCreateRequested(
+          parcelValue: 120,
+          customsRiskAcknowledged: false,
           announcementId: 'ann-001',
           weightKg: 5.0,
           description: 'Vêtements',
@@ -371,6 +407,8 @@ void main() {
       verify: (_) {
         verify(
           () => mockRepo.createBid(
+            parcelValue: any(named: 'parcelValue'),
+            customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
             announcementId: any(named: 'announcementId'),
             weightKg: any(named: 'weightKg'),
             description: any(named: 'description'),
@@ -378,6 +416,112 @@ void main() {
             recipientName: any(named: 'recipientName'),
             recipientPhone: any(named: 'recipientPhone'),
             photoKeys: ['bids/s/1.jpg'],
+          ),
+        ).called(1);
+      },
+    );
+  });
+
+  // ─── Valeur du colis (yadony-back #810) ──────────────────────────────────────
+
+  group('valeur du colis', () {
+    blocTest<BidBloc, BidState>(
+      'BidCreateRequested_sends_parcelValue_and_ack_to_repository',
+      build: () {
+        when(
+          () => mockRepo.createBid(
+            announcementId: any(named: 'announcementId'),
+            weightKg: any(named: 'weightKg'),
+            description: any(named: 'description'),
+            contentCategory: any(named: 'contentCategory'),
+            recipientName: any(named: 'recipientName'),
+            recipientPhone: any(named: 'recipientPhone'),
+            paymentMethod: BidPaymentMethod.cash,
+            parcelValue: any(named: 'parcelValue'),
+            customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
+          ),
+        ).thenAnswer((_) async => buildBid());
+        return buildBloc();
+      },
+      act: (bloc) => bloc.add(
+        BidCreateRequested(
+          announcementId: 'ann-001',
+          weightKg: 5.0,
+          description: 'Téléphone',
+          contentCategory: 'ELECTRONICS',
+          recipientName: 'Aminata Diallo',
+          recipientPhone: '+221701234567',
+          paymentMethod: BidPaymentMethod.cash,
+          parcelValue: 650.5,
+          customsRiskAcknowledged: true,
+        ),
+      ),
+      expect: () => [isA<BidLoading>(), isA<BidCreated>()],
+      verify: (_) {
+        verify(
+          () => mockRepo.createBid(
+            announcementId: 'ann-001',
+            weightKg: 5.0,
+            description: 'Téléphone',
+            contentCategory: 'ELECTRONICS',
+            recipientName: 'Aminata Diallo',
+            recipientPhone: '+221701234567',
+            paymentMethod: BidPaymentMethod.cash,
+            parcelValue: 650.5,
+            customsRiskAcknowledged: true,
+          ),
+        ).called(1);
+      },
+    );
+
+    blocTest<BidBloc, BidState>(
+      'BidCheckoutRequested_sends_parcelValue_and_ack_to_repository',
+      build: () {
+        when(
+          () => mockRepo.checkoutBid(
+            announcementId: any(named: 'announcementId'),
+            weightKg: any(named: 'weightKg'),
+            description: any(named: 'description'),
+            contentCategory: any(named: 'contentCategory'),
+            recipientName: any(named: 'recipientName'),
+            recipientPhone: any(named: 'recipientPhone'),
+            parcelValue: any(named: 'parcelValue'),
+            customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
+          ),
+        ).thenAnswer(
+          (_) async => BidCheckoutResponseModel(
+            bidId: 'bid-001',
+            clientSecret: 'pi_secret_xxx',
+            publishableKey: 'pk_test_xxx',
+            expiresAt: DateTime(2030),
+          ),
+        );
+        return buildBloc();
+      },
+      act: (bloc) => bloc.add(
+        BidCheckoutRequested(
+          announcementId: 'ann-001',
+          weightKg: 5.0,
+          description: 'Vêtements',
+          contentCategory: 'CLOTHING',
+          recipientName: 'Aminata Diallo',
+          recipientPhone: '+221701234567',
+          parcelValue: 120,
+          customsRiskAcknowledged: false,
+        ),
+      ),
+      expect: () => [isA<BidLoading>(), isA<BidCheckoutReady>()],
+      verify: (_) {
+        verify(
+          () => mockRepo.checkoutBid(
+            announcementId: 'ann-001',
+            weightKg: 5.0,
+            description: 'Vêtements',
+            contentCategory: 'CLOTHING',
+            recipientName: 'Aminata Diallo',
+            recipientPhone: '+221701234567',
+            parcelValue: 120,
+            customsRiskAcknowledged: false,
           ),
         ).called(1);
       },

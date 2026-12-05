@@ -266,6 +266,12 @@ class PackageRequestListCard extends StatelessWidget {
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                       ),
+                                      if (item.highValueParcel) ...[
+                                        const SizedBox(height: DonySpacing.xxs),
+                                        _HighValuePill(
+                                          label: l.parcelValueBadge,
+                                        ),
+                                      ],
                                       SizedBox(
                                         height: compact
                                             ? DonySpacing.xxs
@@ -363,6 +369,38 @@ class PackageRequestListCard extends StatelessWidget {
           duration: 280.ms,
         )
         .slideY(begin: 0.04, curve: Curves.easeOutCubic);
+  }
+}
+
+/// Pastille « Colis > 500 € » : drapeau serveur, jamais recalculé ici.
+class _HighValuePill extends StatelessWidget {
+  const _HighValuePill({required this.label});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: DonySpacing.sm,
+          vertical: DonySpacing.xxs,
+        ),
+        decoration: BoxDecoration(
+          color: cs.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(DonyRadius.sm),
+        ),
+        child: Text(
+          label,
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.ellipsis,
+          style: tt.labelMedium?.copyWith(color: cs.onSurfaceVariant),
+        ),
+      ),
+    );
   }
 }
 

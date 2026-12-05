@@ -5115,13 +5115,69 @@
   "@bidCreateDisclaimerTitle": {
     "description": "Titre de l'encart disclaimer douanier (create_bid_bottom_sheet.dart)"
   },
-  "bidCreateDisclaimerBody": "Pas d'armes, drogues, liquides inflammables ou espèces. Le voyageur peut refuser au contrôle douanier.",
+  "bidCreateDisclaimerBody": "Sont interdits : armes, drogues, liquides inflammables et espèces.",
   "@bidCreateDisclaimerBody": {
     "description": "Texte de l'encart disclaimer douanier (create_bid_bottom_sheet.dart)"
   },
   "bidCreateDisclaimerAcceptLabel": "Je signe & j'accepte",
   "@bidCreateDisclaimerAcceptLabel": {
     "description": "Libellé de la case à cocher du disclaimer (create_bid_bottom_sheet.dart)"
+  },
+  "customsHighValueLead": "Colis de grande valeur.",
+  "@customsHighValueLead": {
+    "description": "Début en gras de l'encart douane d'un colis de plus de 500 €"
+  },
+  "customsHighValueBody": "Au-delà de {threshold}, votre colis peut faire l'objet d'un contrôle douanier et, dans certains cas, d'une saisie. Dans cette situation, les démarches auprès de la douane restent à votre charge. Yadony n'a pas la possibilité d'intervenir pour récupérer un colis saisi. Pour envoyer sereinement, déclarez la valeur réelle de votre colis et privilégiez les articles autorisés.",
+  "@customsHighValueBody": {
+    "description": "Corps de l'encart douane d'un colis de grande valeur ; threshold = seuil formaté dans la devise de l'utilisateur",
+    "placeholders": {
+      "threshold": {
+        "type": "String",
+        "example": "500 €"
+      }
+    }
+  },
+  "customsHighValueAcceptLabel": "J'ai pris connaissance du risque de saisie douanière, je signe & j'accepte",
+  "@customsHighValueAcceptLabel": {
+    "description": "Libellé de la case à cocher de l'encart douane d'un colis de grande valeur"
+  },
+  "customsAcceptRequiredError": "Cochez la case pour continuer.",
+  "@customsAcceptRequiredError": {
+    "description": "Erreur affichée quand la case de l'encart douane n'est pas cochée"
+  },
+  "customsThresholdApprox": "(environ {eur})",
+  "@customsThresholdApprox": {
+    "description": "Connecteur du seuil douanier converti : « 328 000 F CFA (environ 500 €) » ; eur = seuil en euros formaté",
+    "placeholders": {
+      "eur": {
+        "type": "String",
+        "example": "500 €"
+      }
+    }
+  },
+  "parcelValueLabel": "Valeur estimée du colis",
+  "@parcelValueLabel": {
+    "description": "Libellé du champ valeur estimée du colis"
+  },
+  "parcelValueHint": "Prix d'achat ou valeur de remplacement.",
+  "@parcelValueHint": {
+    "description": "Aide sous le champ valeur estimée du colis"
+  },
+  "parcelValueRequired": "Indiquez la valeur estimée du colis.",
+  "@parcelValueRequired": {
+    "description": "Erreur du champ valeur estimée du colis vide ou invalide"
+  },
+  "parcelValueHighHint": "Colis de grande valeur, voir ci-dessous.",
+  "@parcelValueHighHint": {
+    "description": "Aide du champ valeur quand le colis dépasse le seuil douanier"
+  },
+  "parcelValueBadge": "Colis > 500 €",
+  "@parcelValueBadge": {
+    "description": "Pastille signalant un colis de grande valeur"
+  },
+  "parcelValueRowLabel": "Valeur estimée",
+  "@parcelValueRowLabel": {
+    "description": "Libellé de la ligne valeur estimée dans les détails d'un colis"
   },
   "bidCreateCardModeSubtitle": "Bloqué jusqu'à la livraison",
   "@bidCreateCardModeSubtitle": {

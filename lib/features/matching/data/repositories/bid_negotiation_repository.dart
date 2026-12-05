@@ -26,6 +26,8 @@ class BidNegotiationRepository {
     List<String>? photoKeys,
     List<Map<String, dynamic>>? customItems,
     List<Map<String, dynamic>>? gridItems,
+    required double parcelValue,
+    required bool customsRiskAcknowledged,
   }) => _datasource.propose(
     announcementId: announcementId,
     weightKg: weightKg,
@@ -40,6 +42,8 @@ class BidNegotiationRepository {
     photoKeys: photoKeys,
     customItems: customItems,
     gridItems: gridItems,
+    parcelValue: parcelValue,
+    customsRiskAcknowledged: customsRiskAcknowledged,
   );
 
   Future<BidNegotiation> counter(

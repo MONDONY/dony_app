@@ -65,6 +65,8 @@ void main() {
   test('createBid forwards photoKeys to datasource', () async {
     when(
       () => ds.createBid(
+        parcelValue: any(named: 'parcelValue'),
+        customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         announcementId: any(named: 'announcementId'),
         weightKg: any(named: 'weightKg'),
         description: any(named: 'description'),
@@ -80,6 +82,8 @@ void main() {
     ).thenAnswer((_) async => _bid());
 
     await repo.createBid(
+      parcelValue: 120,
+      customsRiskAcknowledged: false,
       announcementId: 'ann-001',
       weightKg: 5.0,
       description: 'Colis test',
@@ -91,6 +95,8 @@ void main() {
 
     verify(
       () => ds.createBid(
+        parcelValue: any(named: 'parcelValue'),
+        customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         announcementId: 'ann-001',
         weightKg: 5.0,
         description: 'Colis test',
@@ -105,6 +111,8 @@ void main() {
   test('checkoutBid forwards photoKeys to datasource', () async {
     when(
       () => ds.checkoutBid(
+        parcelValue: any(named: 'parcelValue'),
+        customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         announcementId: any(named: 'announcementId'),
         weightKg: any(named: 'weightKg'),
         description: any(named: 'description'),
@@ -122,6 +130,8 @@ void main() {
     // so we catch and verify the call was made with the right photoKeys arg.
     try {
       await repo.checkoutBid(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'ann-001',
         weightKg: 5.0,
         description: 'Colis test',
@@ -134,6 +144,8 @@ void main() {
 
     verify(
       () => ds.checkoutBid(
+        parcelValue: any(named: 'parcelValue'),
+        customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         announcementId: 'ann-001',
         weightKg: 5.0,
         description: 'Colis test',

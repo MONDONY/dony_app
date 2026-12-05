@@ -37,6 +37,10 @@ PackageRequestFormState _full() => PackageRequestFormState(
   targetPriceEur: 60,
   promoCode: 'BIENVENUE',
   currency: SupportedCurrency.eur,
+  // Saisie complète à l'étape 3 : la valeur du colis (obligatoire à l'étape
+  // 2) est forcément là.
+  parcelValue: 120,
+  parcelValueCurrency: SupportedCurrency.eur,
 );
 
 void main() {
@@ -66,6 +70,8 @@ void main() {
       expect(back.targetPriceEur, 60);
       expect(back.promoCode, 'BIENVENUE');
       expect(back.currency, SupportedCurrency.eur);
+      expect(back.parcelValue, 120);
+      expect(back.parcelValueCurrency, SupportedCurrency.eur);
     });
 
     test('la saisie de l\'étape en cours prime sur l\'état du bloc', () {
@@ -77,6 +83,114 @@ void main() {
 
       expect(back.departureCity, isNull);
       expect(back.arrivalCity, 'Abidjan');
+    });
+
+    test('draft_roundtrip_keeps_parcelValue_and_ack', () {
+      final json = PackageRequestFormDraft.encode(
+        _full().copyWith(
+          parcelValue: 450000,
+          parcelValueCurrency: SupportedCurrency.xof,
+          customsRiskAcknowledged: true,
+        ),
+      );
+      expect(json['parcelValue'], 450000.0);
+      expect(json['parcelValueCurrency'], 'XOF');
+      expect(json['customsRiskAcknowledged'], isTrue);
+
+      final back = PackageRequestFormDraft.decode(json, now: _now);
+      expect(back.parcelValue, 450000.0);
+      // Sa propre devise, distincte de celle du budget (EUR ici).
+      expect(back.parcelValueCurrency, SupportedCurrency.xof);
+      expect(back.currency, SupportedCurrency.eur);
+      expect(back.customsRiskAcknowledged, isTrue);
+    });
+
+    test('old_draft_without_parcelValue_decodes_to_null', () {
+      // Brouillon enregistré par une version sans la valeur du colis.
+      final json = PackageRequestFormDraft.encode(_full())
+        ..remove('parcelValue')
+        ..remove('parcelValueCurrency')
+        ..remove('customsRiskAcknowledged');
+      final back = PackageRequestFormDraft.decode(json, now: _now);
+      expect(back.parcelValue, isNull);
+      expect(back.parcelValueCurrency, isNull);
+      expect(back.customsRiskAcknowledged, isFalse);
+      // Enregistré à l'étape 3 : repris à l'étape 2 pour saisir la valeur.
+      expect(back.currentStep, 1);
+      // Le reste se relit comme avant.
+      expect(back.weightKg, 4.5);
+      expect(back.currency, SupportedCurrency.eur);
+    });
+
+    test('old_draft_without_parcelValue_resumes_at_step_2', () {
+      // Étape 3 sans valeur (brouillon d'avant la fonction, porte KYC
+      // comprise) : reprise à l'étape 2, où la valeur est obligatoire.
+      final old = PackageRequestFormDraft.decode({
+        'step': 2,
+        'kycGate': true,
+        'weightKg': 4,
+        'totalBudgetEur': 60,
+      }, now: _now);
+      expect(old.currentStep, 1);
+      // Le reste de la saisie est gardé.
+      expect(old.weightKg, 4);
+      expect(old.totalBudgetEur, 60);
+
+      // Étape 3 avec une valeur : l'étape est gardée.
+      final recent = PackageRequestFormDraft.decode({
+        'step': 2,
+        'parcelValue': 120,
+        'parcelValueCurrency': 'EUR',
+      }, now: _now);
+      expect(recent.currentStep, 2);
+
+      // Étapes 1 et 2 sans valeur : inchangées.
+      expect(
+        PackageRequestFormDraft.decode({'step': 1}, now: _now).currentStep,
+        1,
+      );
+      expect(
+        PackageRequestFormDraft.decode({'step': 0}, now: _now).currentStep,
+        0,
+      );
+      // Valeur illisible : comme absente.
+      expect(
+        PackageRequestFormDraft.decode({
+          'step': 2,
+          'parcelValue': 'beaucoup',
+        }, now: _now).currentStep,
+        1,
+      );
+    });
+
+    test('valeur du colis : la saisie de l\'étape 2 prime sur le bloc', () {
+      final json = PackageRequestFormDraft.encode(
+        _full().copyWith(
+          parcelValue: 900,
+          parcelValueCurrency: SupportedCurrency.eur,
+          customsRiskAcknowledged: true,
+        ),
+        stepInput: {
+          'parcelValue': 120.0,
+          'parcelValueCurrency': 'EUR',
+          'customsRiskAcknowledged': false,
+        },
+      );
+      final back = PackageRequestFormDraft.decode(json, now: _now);
+      expect(back.parcelValue, 120.0);
+      expect(back.parcelValueCurrency, SupportedCurrency.eur);
+      expect(back.customsRiskAcknowledged, isFalse);
+    });
+
+    test('valeur du colis : lecture tolérante des types inattendus', () {
+      final back = PackageRequestFormDraft.decode({
+        'parcelValue': 'beaucoup',
+        'parcelValueCurrency': 'ZZZ',
+        'customsRiskAcknowledged': 'oui',
+      }, now: _now);
+      expect(back.parcelValue, isNull);
+      expect(back.parcelValueCurrency, isNull);
+      expect(back.customsRiskAcknowledged, isFalse);
     });
 
     test('formulaire vide : valeurs par défaut', () {
@@ -109,6 +223,7 @@ void main() {
     test('lecture tolérante des valeurs inconnues', () {
       final back = PackageRequestFormDraft.decode({
         'step': 9,
+        'parcelValue': 120,
         'parcelSize': 'XXL',
         'acceptedPaymentMethods': ['CHEQUE', 1],
         'categories': ['A', 3],

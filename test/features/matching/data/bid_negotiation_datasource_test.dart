@@ -75,6 +75,8 @@ void main() {
     List<Map<String, dynamic>>? gridItems,
     List<String>? photoKeys,
     String? countryCode,
+    double parcelValue = 120,
+    bool customsRiskAcknowledged = false,
   }) {
     when(
       () => dio.post(
@@ -100,6 +102,8 @@ void main() {
       gridItems: gridItems,
       photoKeys: photoKeys,
       countryCode: countryCode,
+      parcelValue: parcelValue,
+      customsRiskAcknowledged: customsRiskAcknowledged,
     );
   }
 
@@ -128,6 +132,15 @@ void main() {
       expect(body['recipientPhone'], '+221770000000');
       expect(body['disclaimerSigned'], isTrue);
       expect(body['paymentMethod'], 'STRIPE');
+    });
+
+    test('le corps porte la valeur du colis et la reconnaissance du risque '
+        'douanier', () async {
+      await propose(parcelValue: 820, customsRiskAcknowledged: true);
+      final body = capturedBody();
+
+      expect(body['parcelValue'], 820);
+      expect(body['customsRiskAcknowledged'], isTrue);
     });
 
     test('le poids est omis quand il est nul', () async {
@@ -201,6 +214,8 @@ void main() {
         (_) async => _ok(_threadJson, '/announcements/ann-1/bids/negotiation'),
       );
       await datasource.propose(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'ann-1',
         weightKg: 1,
         description: 'd',
@@ -235,6 +250,8 @@ void main() {
 
       expect(
         () => datasource.propose(
+          parcelValue: 120,
+          customsRiskAcknowledged: false,
           announcementId: 'ann-1',
           weightKg: 1,
           description: 'd',
@@ -422,6 +439,8 @@ void main() {
       );
 
       final thread = await repository.propose(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'ann-1',
         weightKg: 4.5,
         description: 'd',

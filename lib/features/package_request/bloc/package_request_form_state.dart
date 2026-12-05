@@ -52,6 +52,9 @@ class PackageRequestFormState extends Equatable {
     this.currency,
     this.commissionGridId,
     this.draftRevision = 0,
+    this.parcelValue,
+    this.parcelValueCurrency,
+    this.customsRiskAcknowledged = false,
   });
 
   final int currentStep;
@@ -111,6 +114,19 @@ class PackageRequestFormState extends Equatable {
   /// les étapes, qui ne relisent l'état du bloc qu'à leur `initState`.
   final int draftRevision;
 
+  /// Valeur estimée du colis saisie à l'étape 2 (yadony-back #810), dans
+  /// [parcelValueCurrency]. `null` tant qu'elle n'est pas saisie.
+  final double? parcelValue;
+
+  /// Devise de [parcelValue], fixée à l'étape 2 : elle ne suit pas un
+  /// changement de devise du budget ([currency]) à l'étape 3, le back stocke
+  /// les deux séparément.
+  final SupportedCurrency? parcelValueCurrency;
+
+  /// Case « risque de saisie douanière » cochée, pour un colis de plus de
+  /// 500 € (équivalent). `false` sous le seuil.
+  final bool customsRiskAcknowledged;
+
   bool get isEditing => editingRequestId != null;
 
   PackageRequestFormState copyWith({
@@ -158,6 +174,12 @@ class PackageRequestFormState extends Equatable {
     SupportedCurrency? currency,
     String? commissionGridId,
     int? draftRevision,
+    double? parcelValue,
+    // Même pattern que clearTotalBudgetEur : une valeur effacée doit pouvoir
+    // revenir à null, pas retomber sur l'ancienne.
+    bool clearParcelValue = false,
+    SupportedCurrency? parcelValueCurrency,
+    bool? customsRiskAcknowledged,
   }) => PackageRequestFormState(
     currentStep: currentStep ?? this.currentStep,
     departureCity: departureCity ?? this.departureCity,
@@ -194,6 +216,10 @@ class PackageRequestFormState extends Equatable {
     currency: currency ?? this.currency,
     commissionGridId: commissionGridId ?? this.commissionGridId,
     draftRevision: draftRevision ?? this.draftRevision,
+    parcelValue: clearParcelValue ? null : (parcelValue ?? this.parcelValue),
+    parcelValueCurrency: parcelValueCurrency ?? this.parcelValueCurrency,
+    customsRiskAcknowledged:
+        customsRiskAcknowledged ?? this.customsRiskAcknowledged,
   );
 
   @override
@@ -226,5 +252,8 @@ class PackageRequestFormState extends Equatable {
     currency,
     commissionGridId,
     draftRevision,
+    parcelValue,
+    parcelValueCurrency,
+    customsRiskAcknowledged,
   ];
 }

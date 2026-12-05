@@ -171,6 +171,9 @@ void main() {
         pickupNeighborhood: any(named: 'pickupNeighborhood'),
         deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
         currency: any(named: 'currency'),
+        parcelValue: any(named: 'parcelValue'),
+        parcelValueCurrency: any(named: 'parcelValueCurrency'),
+        customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
       ),
     ).thenAnswer((_) async => fakeRequest);
 
@@ -197,6 +200,9 @@ void main() {
         deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
         saveAsDraft: true,
         currency: any(named: 'currency'),
+        parcelValue: any(named: 'parcelValue'),
+        parcelValueCurrency: any(named: 'parcelValueCurrency'),
+        customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
       ),
     ).thenAnswer((_) async => fakeDraftRequest);
 
@@ -219,6 +225,9 @@ void main() {
         pickupNeighborhood: any(named: 'pickupNeighborhood'),
         deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
         photoKeys: any(named: 'photoKeys'),
+        parcelValue: any(named: 'parcelValue'),
+        parcelValueCurrency: any(named: 'parcelValueCurrency'),
+        customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
       ),
     ).thenAnswer((_) async => editRequest);
 
@@ -429,6 +438,9 @@ void main() {
           weightKg: 5,
           parcelSize: ParcelSize.medium,
           categories: ['Vêtements'],
+          parcelValue: 120,
+          parcelValueCurrency: SupportedCurrency.eur,
+          customsRiskAcknowledged: false,
         ),
       )
       ..add(FormStep3Submitted(targetPriceEur: 25, saveAsDraft: saveAsDraft));
@@ -464,6 +476,9 @@ void main() {
           weightKg: 5,
           parcelSize: ParcelSize.medium,
           categories: ['Vêtements'],
+          parcelValue: 120,
+          parcelValueCurrency: SupportedCurrency.eur,
+          customsRiskAcknowledged: false,
         ),
       )
       ..add(const PackageRequestTotalBudgetChanged(25));
@@ -492,6 +507,9 @@ void main() {
         deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
         saveAsDraft: saveAsDraft,
         currency: any(named: 'currency'),
+        parcelValue: any(named: 'parcelValue'),
+        parcelValueCurrency: any(named: 'parcelValueCurrency'),
+        customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
       );
 
   List<dynamic> captureSaveAsDraftCalls() => verify(
@@ -513,6 +531,9 @@ void main() {
       deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
       currency: any(named: 'currency'),
       saveAsDraft: captureAny(named: 'saveAsDraft'),
+      parcelValue: any(named: 'parcelValue'),
+      parcelValueCurrency: any(named: 'parcelValueCurrency'),
+      customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
     ),
   ).captured;
 

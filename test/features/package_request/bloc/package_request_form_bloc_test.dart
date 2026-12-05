@@ -99,6 +99,9 @@ void main() {
           weightKg: 5,
           parcelSize: ParcelSize.small,
           categories: ['Vêtements'],
+          parcelValue: 120,
+          parcelValueCurrency: SupportedCurrency.eur,
+          customsRiskAcknowledged: false,
         ),
       ),
     expect: () => [
@@ -135,6 +138,9 @@ void main() {
           photoKeys: any(named: 'photoKeys'),
           pickupNeighborhood: any(named: 'pickupNeighborhood'),
           deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       ).thenAnswer((_) async => fakeRequest);
       return makeBloc(repo);
@@ -154,6 +160,9 @@ void main() {
           weightKg: 5,
           parcelSize: ParcelSize.small,
           categories: ['Vêtements'],
+          parcelValue: 120,
+          parcelValueCurrency: SupportedCurrency.eur,
+          customsRiskAcknowledged: false,
         ),
       )
       ..add(const FormStep3Submitted(targetPriceEur: 25)),
@@ -189,6 +198,9 @@ void main() {
           negotiable: true,
           acceptedPaymentMethods: kDefaultPackageRequestPaymentMethods,
           totalBudgetEur: 25,
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       ).called(1);
     },
@@ -218,6 +230,9 @@ void main() {
           pickupNeighborhood: any(named: 'pickupNeighborhood'),
           deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
           currency: any(named: 'currency'),
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       ).thenAnswer((_) async => fakeRequest);
       return makeBloc(repo);
@@ -237,6 +252,9 @@ void main() {
           weightKg: 5,
           parcelSize: ParcelSize.small,
           categories: ['Vêtements'],
+          parcelValue: 120,
+          parcelValueCurrency: SupportedCurrency.eur,
+          customsRiskAcknowledged: false,
         ),
       )
       ..add(const PackageRequestCurrencyChanged(SupportedCurrency.usd))
@@ -260,6 +278,9 @@ void main() {
           pickupNeighborhood: any(named: 'pickupNeighborhood'),
           deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
           currency: captureAny(named: 'currency'),
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       ).captured;
       expect(captured.single, 'USD');
@@ -288,6 +309,9 @@ void main() {
           pickupNeighborhood: any(named: 'pickupNeighborhood'),
           deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
           currency: any(named: 'currency'),
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       ).thenAnswer((_) async => fakeRequest);
       return makeBloc(repo);
@@ -307,6 +331,9 @@ void main() {
           weightKg: 5,
           parcelSize: ParcelSize.small,
           categories: ['Vêtements'],
+          parcelValue: 120,
+          parcelValueCurrency: SupportedCurrency.eur,
+          customsRiskAcknowledged: false,
         ),
       )
       ..add(const FormStep3Submitted(targetPriceEur: 25)),
@@ -329,6 +356,9 @@ void main() {
           pickupNeighborhood: any(named: 'pickupNeighborhood'),
           deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
           currency: captureAny(named: 'currency'),
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       ).captured;
       expect(captured.single, isNull);
@@ -370,6 +400,9 @@ void main() {
           pickupNeighborhood: any(named: 'pickupNeighborhood'),
           deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
           saveAsDraft: any(named: 'saveAsDraft'),
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       ).thenAnswer((_) async => fakeRequest);
       return makeBloc(repo);
@@ -395,6 +428,9 @@ void main() {
           pickupNeighborhood: any(named: 'pickupNeighborhood'),
           deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
           saveAsDraft: captureAny(named: 'saveAsDraft'),
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       ).captured;
       expect(captured.single, isTrue);
@@ -422,6 +458,9 @@ void main() {
           pickupNeighborhood: any(named: 'pickupNeighborhood'),
           deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
           saveAsDraft: any(named: 'saveAsDraft'),
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       ).thenAnswer((_) async => fakeRequest);
       return makeBloc(repo);
@@ -447,6 +486,9 @@ void main() {
           pickupNeighborhood: any(named: 'pickupNeighborhood'),
           deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
           saveAsDraft: captureAny(named: 'saveAsDraft'),
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       ).captured;
       expect(captured.single, isFalse);
@@ -474,6 +516,9 @@ void main() {
           pickupNeighborhood: any(named: 'pickupNeighborhood'),
           deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
           saveAsDraft: any(named: 'saveAsDraft'),
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       ).thenAnswer((_) async => fakeDraftRequest);
       when(() => repo.publish('r-1')).thenAnswer((_) async => fakeRequest);
@@ -518,6 +563,9 @@ void main() {
           pickupNeighborhood: any(named: 'pickupNeighborhood'),
           deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
           saveAsDraft: captureAny(named: 'saveAsDraft'),
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       ).captured;
       expect(captured.single, isFalse);
@@ -565,6 +613,9 @@ void main() {
           pickupNeighborhood: any(named: 'pickupNeighborhood'),
           deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
           saveAsDraft: any(named: 'saveAsDraft'),
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       );
     },
@@ -592,6 +643,9 @@ void main() {
           pickupNeighborhood: any(named: 'pickupNeighborhood'),
           deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
           saveAsDraft: any(named: 'saveAsDraft'),
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       ).thenThrow(
         const ValidationException(
@@ -649,6 +703,9 @@ void main() {
           pickupNeighborhood: any(named: 'pickupNeighborhood'),
           deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
           saveAsDraft: any(named: 'saveAsDraft'),
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       ).thenThrow(
         DioException(
@@ -722,6 +779,9 @@ void main() {
           pickupNeighborhood: any(named: 'pickupNeighborhood'),
           deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
           saveAsDraft: any(named: 'saveAsDraft'),
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       ).thenThrow(Exception('boom'));
       return makeBloc(repo);
@@ -909,6 +969,9 @@ void main() {
           photoUrl: any(named: 'photoUrl'),
           pickupNeighborhood: any(named: 'pickupNeighborhood'),
           deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       ).thenAnswer((_) async => editRequest);
       return PackageRequestFormBloc(
@@ -951,6 +1014,9 @@ void main() {
           photoUrl: any(named: 'photoUrl'),
           pickupNeighborhood: any(named: 'pickupNeighborhood'),
           deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       ).called(1);
       verifyNever(
@@ -970,6 +1036,9 @@ void main() {
           photoUrl: any(named: 'photoUrl'),
           pickupNeighborhood: any(named: 'pickupNeighborhood'),
           deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       );
     },
@@ -1032,6 +1101,9 @@ void main() {
           photoUrl: any(named: 'photoUrl'),
           pickupNeighborhood: any(named: 'pickupNeighborhood'),
           deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       ).thenAnswer((_) async => editDraftRequest);
       when(
@@ -1087,6 +1159,9 @@ void main() {
           photoUrl: any(named: 'photoUrl'),
           pickupNeighborhood: any(named: 'pickupNeighborhood'),
           deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       ).thenThrow(Exception('boom'));
       return makeBloc(repo);
@@ -1106,6 +1181,9 @@ void main() {
           weightKg: 5,
           parcelSize: ParcelSize.small,
           categories: ['Vêtements'],
+          parcelValue: 120,
+          parcelValueCurrency: SupportedCurrency.eur,
+          customsRiskAcknowledged: false,
         ),
       )
       ..add(const PackageRequestTotalBudgetChanged(25))
@@ -1380,6 +1458,9 @@ void main() {
           pickupNeighborhood: any(named: 'pickupNeighborhood'),
           deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
           promoCode: any(named: 'promoCode'),
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       ).thenAnswer((_) async => fakeRequest);
       return makeBloc(repo);
@@ -1413,6 +1494,9 @@ void main() {
           pickupNeighborhood: any(named: 'pickupNeighborhood'),
           deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
           promoCode: 'WELCOME6',
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       ).called(1);
     },
@@ -1510,6 +1594,9 @@ void main() {
         photoKeys: any(named: 'photoKeys'),
         pickupNeighborhood: any(named: 'pickupNeighborhood'),
         deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
+        parcelValue: any(named: 'parcelValue'),
+        parcelValueCurrency: any(named: 'parcelValueCurrency'),
+        customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
       ),
     ).thenAnswer((_) async => answer);
 
@@ -1534,6 +1621,9 @@ void main() {
             weightKg: 5,
             parcelSize: ParcelSize.small,
             categories: ['Vêtements'],
+            parcelValue: 120,
+            parcelValueCurrency: SupportedCurrency.eur,
+            customsRiskAcknowledged: false,
           ),
         )
         ..add(const FormStep3Submitted(targetPriceEur: 25)),
@@ -1551,6 +1641,9 @@ void main() {
             negotiable: true,
             acceptedPaymentMethods: kDefaultPackageRequestPaymentMethods,
             totalBudgetEur: 25,
+            parcelValue: any(named: 'parcelValue'),
+            parcelValueCurrency: any(named: 'parcelValueCurrency'),
+            customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
           ),
         ).called(1);
       },
@@ -1647,6 +1740,9 @@ void main() {
             photoUrl: any(named: 'photoUrl'),
             pickupNeighborhood: any(named: 'pickupNeighborhood'),
             deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
+            parcelValue: any(named: 'parcelValue'),
+            parcelValueCurrency: any(named: 'parcelValueCurrency'),
+            customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
           ),
         ).thenAnswer((_) async => flexibleRequest);
         return PackageRequestFormBloc(
@@ -1675,9 +1771,422 @@ void main() {
             photoUrl: any(named: 'photoUrl'),
             pickupNeighborhood: any(named: 'pickupNeighborhood'),
             deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
+            parcelValue: any(named: 'parcelValue'),
+            parcelValueCurrency: any(named: 'parcelValueCurrency'),
+            customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
           ),
         ).called(1);
       },
     );
+  });
+
+  // ── Valeur du colis et case douane (yadony-back #810) ──────────────────────
+  group('valeur du colis', () {
+    PackageRequest request({
+      PackageRequestStatus status = PackageRequestStatus.open,
+      String currency = 'EUR',
+      double? parcelValue,
+      String? parcelValueCurrency,
+      bool highValueParcel = false,
+    }) => PackageRequest(
+      id: 'r-value',
+      senderId: 's-1',
+      departureCity: 'Paris',
+      arrivalCity: 'Dakar',
+      desiredDate: DateTime(2026, 7, 20),
+      dateToleranceDays: 2,
+      weightKg: 6,
+      parcelSize: ParcelSize.medium,
+      transportMode: TransportMode.plane,
+      categories: const ['Vêtements'],
+      status: status,
+      createdAt: DateTime(2026, 5, 10),
+      targetPriceEur: 50,
+      currency: currency,
+      parcelValue: parcelValue,
+      parcelValueCurrency: parcelValueCurrency,
+      highValueParcel: highValueParcel,
+    );
+
+    PackageRequestFormBloc editBloc(PackageRequest r) => PackageRequestFormBloc(
+      repo,
+      analytics: makeDisabledAnalytics(MockAnalyticsBackend()),
+      editing: r,
+    );
+
+    void stubCreate() => when(
+      () => repo.create(
+        departureCity: any(named: 'departureCity'),
+        arrivalCity: any(named: 'arrivalCity'),
+        desiredDate: any(named: 'desiredDate'),
+        dateToleranceDays: any(named: 'dateToleranceDays'),
+        weightKg: any(named: 'weightKg'),
+        parcelSize: any(named: 'parcelSize'),
+        transportMode: any(named: 'transportMode'),
+        categories: any(named: 'categories'),
+        negotiable: any(named: 'negotiable'),
+        acceptedPaymentMethods: any(named: 'acceptedPaymentMethods'),
+        totalBudgetEur: any(named: 'totalBudgetEur'),
+        description: any(named: 'description'),
+        photoUrl: any(named: 'photoUrl'),
+        pickupNeighborhood: any(named: 'pickupNeighborhood'),
+        deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
+        photoKeys: any(named: 'photoKeys'),
+        saveAsDraft: any(named: 'saveAsDraft'),
+        promoCode: any(named: 'promoCode'),
+        currency: any(named: 'currency'),
+        parcelValue: any(named: 'parcelValue'),
+        parcelValueCurrency: any(named: 'parcelValueCurrency'),
+        customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
+      ),
+    ).thenAnswer((_) async => fakeRequest);
+
+    void stubUpdate(PackageRequest answer) => when(
+      () => repo.update(
+        any(),
+        departureCity: any(named: 'departureCity'),
+        arrivalCity: any(named: 'arrivalCity'),
+        desiredDate: any(named: 'desiredDate'),
+        dateToleranceDays: any(named: 'dateToleranceDays'),
+        weightKg: any(named: 'weightKg'),
+        parcelSize: any(named: 'parcelSize'),
+        transportMode: any(named: 'transportMode'),
+        categories: any(named: 'categories'),
+        negotiable: any(named: 'negotiable'),
+        acceptedPaymentMethods: any(named: 'acceptedPaymentMethods'),
+        totalBudgetEur: any(named: 'totalBudgetEur'),
+        description: any(named: 'description'),
+        photoUrl: any(named: 'photoUrl'),
+        pickupNeighborhood: any(named: 'pickupNeighborhood'),
+        deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
+        photoKeys: any(named: 'photoKeys'),
+        promoCode: any(named: 'promoCode'),
+        parcelValue: any(named: 'parcelValue'),
+        parcelValueCurrency: any(named: 'parcelValueCurrency'),
+        customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
+      ),
+    ).thenAnswer((_) async => answer);
+
+    blocTest<PackageRequestFormBloc, PackageRequestFormState>(
+      '_onStep2_stores_parcelValue_currency_and_ack',
+      build: () => makeBloc(repo),
+      seed: () => const PackageRequestFormState(currentStep: 1),
+      act: (bloc) => bloc.add(
+        const FormStep2Submitted(
+          weightKg: 5,
+          parcelSize: ParcelSize.medium,
+          categories: ['Vêtements'],
+          parcelValue: 450000,
+          parcelValueCurrency: SupportedCurrency.xof,
+          customsRiskAcknowledged: true,
+        ),
+      ),
+      expect: () => [
+        isA<PackageRequestFormState>()
+            .having((s) => s.currentStep, 'currentStep', 2)
+            .having((s) => s.weightKg, 'weightKg', 5)
+            .having((s) => s.parcelValue, 'parcelValue', 450000)
+            .having(
+              (s) => s.parcelValueCurrency,
+              'parcelValueCurrency',
+              SupportedCurrency.xof,
+            )
+            .having(
+              (s) => s.customsRiskAcknowledged,
+              'customsRiskAcknowledged',
+              isTrue,
+            ),
+      ],
+    );
+
+    blocTest<PackageRequestFormBloc, PackageRequestFormState>(
+      'étape 2 revalidée sous le seuil : la case retombe à false',
+      build: () => makeBloc(repo),
+      seed: () => const PackageRequestFormState(
+        currentStep: 1,
+        parcelValue: 900,
+        parcelValueCurrency: SupportedCurrency.eur,
+        customsRiskAcknowledged: true,
+      ),
+      act: (bloc) => bloc.add(
+        const FormStep2Submitted(
+          weightKg: 5,
+          parcelSize: ParcelSize.medium,
+          parcelValue: 300,
+          parcelValueCurrency: SupportedCurrency.eur,
+          customsRiskAcknowledged: false,
+        ),
+      ),
+      expect: () => [
+        isA<PackageRequestFormState>()
+            .having((s) => s.parcelValue, 'parcelValue', 300)
+            .having(
+              (s) => s.customsRiskAcknowledged,
+              'customsRiskAcknowledged',
+              isFalse,
+            ),
+      ],
+    );
+
+    blocTest<PackageRequestFormBloc, PackageRequestFormState>(
+      'create_sends_parcelValue_fields (la valeur garde sa propre devise)',
+      build: () {
+        stubCreate();
+        return makeBloc(repo);
+      },
+      act: (bloc) async {
+        bloc
+          ..add(
+            FormStep1Submitted(
+              departureCity: 'Paris',
+              arrivalCity: 'Dakar',
+              desiredDate: DateTime(2026, 6, 15),
+              dateToleranceDays: 2,
+              transportMode: TransportMode.plane,
+            ),
+          )
+          ..add(
+            const FormStep2Submitted(
+              weightKg: 5,
+              parcelSize: ParcelSize.small,
+              categories: ['Vêtements'],
+              parcelValue: 820,
+              parcelValueCurrency: SupportedCurrency.eur,
+              customsRiskAcknowledged: true,
+            ),
+          )
+          // Budget passé en F CFA à l'étape 3 : la valeur reste en euros.
+          ..add(const PackageRequestCurrencyChanged(SupportedCurrency.xof))
+          ..add(const FormStep3Submitted(targetPriceEur: 20000));
+      },
+      verify: (_) {
+        verify(
+          () => repo.create(
+            departureCity: any(named: 'departureCity'),
+            arrivalCity: any(named: 'arrivalCity'),
+            desiredDate: any(named: 'desiredDate'),
+            dateToleranceDays: any(named: 'dateToleranceDays'),
+            weightKg: any(named: 'weightKg'),
+            parcelSize: any(named: 'parcelSize'),
+            transportMode: any(named: 'transportMode'),
+            categories: any(named: 'categories'),
+            negotiable: any(named: 'negotiable'),
+            acceptedPaymentMethods: any(named: 'acceptedPaymentMethods'),
+            totalBudgetEur: any(named: 'totalBudgetEur'),
+            description: any(named: 'description'),
+            photoUrl: any(named: 'photoUrl'),
+            pickupNeighborhood: any(named: 'pickupNeighborhood'),
+            deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
+            photoKeys: any(named: 'photoKeys'),
+            saveAsDraft: any(named: 'saveAsDraft'),
+            promoCode: any(named: 'promoCode'),
+            // Budget en F CFA, valeur dans sa propre devise (euros).
+            currency: 'XOF',
+            parcelValue: 820,
+            parcelValueCurrency: 'EUR',
+            customsRiskAcknowledged: true,
+          ),
+        ).called(1);
+      },
+    );
+
+    blocTest<PackageRequestFormBloc, PackageRequestFormState>(
+      'update_sends_parcelValue_fields',
+      build: () {
+        final r = request(
+          parcelValue: 900,
+          parcelValueCurrency: 'EUR',
+          highValueParcel: true,
+        );
+        stubUpdate(r);
+        return editBloc(r);
+      },
+      act: (bloc) => bloc
+        ..add(
+          const FormStep2Submitted(
+            weightKg: 6,
+            parcelSize: ParcelSize.medium,
+            categories: ['Vêtements'],
+            parcelValue: 1200,
+            parcelValueCurrency: SupportedCurrency.eur,
+            customsRiskAcknowledged: true,
+          ),
+        )
+        ..add(const FormStep3Submitted()),
+      verify: (_) {
+        verify(
+          () => repo.update(
+            'r-value',
+            departureCity: any(named: 'departureCity'),
+            arrivalCity: any(named: 'arrivalCity'),
+            desiredDate: any(named: 'desiredDate'),
+            dateToleranceDays: any(named: 'dateToleranceDays'),
+            weightKg: any(named: 'weightKg'),
+            parcelSize: any(named: 'parcelSize'),
+            transportMode: any(named: 'transportMode'),
+            categories: any(named: 'categories'),
+            negotiable: any(named: 'negotiable'),
+            acceptedPaymentMethods: any(named: 'acceptedPaymentMethods'),
+            totalBudgetEur: any(named: 'totalBudgetEur'),
+            description: any(named: 'description'),
+            photoUrl: any(named: 'photoUrl'),
+            pickupNeighborhood: any(named: 'pickupNeighborhood'),
+            deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
+            photoKeys: any(named: 'photoKeys'),
+            promoCode: any(named: 'promoCode'),
+            parcelValue: 1200,
+            parcelValueCurrency: 'EUR',
+            customsRiskAcknowledged: true,
+          ),
+        ).called(1);
+      },
+    );
+
+    blocTest<PackageRequestFormBloc, PackageRequestFormState>(
+      'édition sans repasser par l\'étape 2 : la valeur relue repart telle '
+      'quelle, signature comprise',
+      build: () {
+        final r = request(
+          currency: 'XOF',
+          parcelValue: 450000,
+          parcelValueCurrency: 'XOF',
+          highValueParcel: true,
+        );
+        stubUpdate(r);
+        return editBloc(r);
+      },
+      act: (bloc) => bloc.add(const FormStep3Submitted()),
+      verify: (_) {
+        verify(
+          () => repo.update(
+            'r-value',
+            departureCity: any(named: 'departureCity'),
+            arrivalCity: any(named: 'arrivalCity'),
+            desiredDate: any(named: 'desiredDate'),
+            dateToleranceDays: any(named: 'dateToleranceDays'),
+            weightKg: any(named: 'weightKg'),
+            parcelSize: any(named: 'parcelSize'),
+            transportMode: any(named: 'transportMode'),
+            categories: any(named: 'categories'),
+            negotiable: any(named: 'negotiable'),
+            acceptedPaymentMethods: any(named: 'acceptedPaymentMethods'),
+            totalBudgetEur: any(named: 'totalBudgetEur'),
+            description: any(named: 'description'),
+            photoUrl: any(named: 'photoUrl'),
+            pickupNeighborhood: any(named: 'pickupNeighborhood'),
+            deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
+            photoKeys: any(named: 'photoKeys'),
+            promoCode: any(named: 'promoCode'),
+            parcelValue: 450000,
+            parcelValueCurrency: 'XOF',
+            customsRiskAcknowledged: true,
+          ),
+        ).called(1);
+      },
+    );
+
+    group('edit_reloads_parcelValue_from_request', () {
+      test('demande publiée de grande valeur : valeur, devise et case '
+          'cochée (signée côté serveur)', () {
+        final bloc = editBloc(
+          request(
+            parcelValue: 900,
+            parcelValueCurrency: 'EUR',
+            highValueParcel: true,
+          ),
+        );
+        expect(bloc.state.parcelValue, 900);
+        expect(bloc.state.parcelValueCurrency, SupportedCurrency.eur);
+        expect(bloc.state.customsRiskAcknowledged, isTrue);
+        bloc.close();
+      });
+
+      test('brouillon de grande valeur : case à recocher', () {
+        final bloc = editBloc(
+          request(
+            status: PackageRequestStatus.draft,
+            parcelValue: 900,
+            parcelValueCurrency: 'EUR',
+            highValueParcel: true,
+          ),
+        );
+        expect(bloc.state.parcelValue, 900);
+        expect(bloc.state.customsRiskAcknowledged, isFalse);
+        bloc.close();
+      });
+
+      test('demande publiée sous le seuil : case décochée', () {
+        final bloc = editBloc(
+          request(parcelValue: 300, parcelValueCurrency: 'EUR'),
+        );
+        expect(bloc.state.parcelValue, 300);
+        expect(bloc.state.customsRiskAcknowledged, isFalse);
+        bloc.close();
+      });
+
+      test(
+        'devise de la valeur absente : repli sur la devise de la demande',
+        () {
+          final bloc = editBloc(request(currency: 'XOF', parcelValue: 100000));
+          expect(bloc.state.parcelValueCurrency, SupportedCurrency.xof);
+          bloc.close();
+        },
+      );
+
+      test('devise de la valeur distincte de celle du budget', () {
+        final bloc = editBloc(
+          request(
+            currency: 'XOF',
+            parcelValue: 800,
+            parcelValueCurrency: 'EUR',
+            highValueParcel: true,
+          ),
+        );
+        expect(bloc.state.currency, SupportedCurrency.xof);
+        expect(bloc.state.parcelValueCurrency, SupportedCurrency.eur);
+        bloc.close();
+      });
+
+      test('demande d\'avant la fonction (back antérieur) : pas de valeur', () {
+        final bloc = editBloc(request());
+        expect(bloc.state.parcelValue, isNull);
+        expect(bloc.state.parcelValueCurrency, SupportedCurrency.eur);
+        expect(bloc.state.customsRiskAcknowledged, isFalse);
+        bloc.close();
+      });
+    });
+
+    test('dupliquer : valeur et devise reprises, case à recocher', () {
+      final bloc = PackageRequestFormBloc(
+        repo,
+        analytics: makeDisabledAnalytics(MockAnalyticsBackend()),
+        duplicating: PackageRequestDuplicate(
+          request(
+            parcelValue: 900,
+            parcelValueCurrency: 'EUR',
+            highValueParcel: true,
+          ),
+        ),
+      );
+      expect(bloc.state.parcelValue, 900);
+      expect(bloc.state.parcelValueCurrency, SupportedCurrency.eur);
+      expect(bloc.state.customsRiskAcknowledged, isFalse);
+      bloc.close();
+    });
+
+    test('copyWith : clearParcelValue efface la valeur, garde le reste', () {
+      const s = PackageRequestFormState(
+        parcelValue: 900,
+        parcelValueCurrency: SupportedCurrency.eur,
+        customsRiskAcknowledged: true,
+      );
+      expect(s.copyWith(weightKg: 3).parcelValue, 900);
+      final cleared = s.copyWith(clearParcelValue: true);
+      expect(cleared.parcelValue, isNull);
+      expect(cleared.parcelValueCurrency, SupportedCurrency.eur);
+      expect(s.copyWith(customsRiskAcknowledged: false), isNot(s));
+      expect(s.copyWith(parcelValue: 901), isNot(s));
+      expect(s.copyWith(parcelValueCurrency: SupportedCurrency.xof), isNot(s));
+    });
   });
 }
