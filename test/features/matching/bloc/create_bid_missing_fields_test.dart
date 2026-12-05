@@ -63,6 +63,31 @@ void main() {
       );
     });
 
+    test('ni tarif au kilo ni grille, 0 kg sans article → gridItems', () {
+      expect(
+        missingFieldsFor(
+          CreateBidStep.weight,
+          base.copyWith(kgPricing: false, gridOnly: false, weightKg: 0),
+        ),
+        [CreateBidField.gridItems],
+      );
+    });
+
+    test('ni tarif au kilo ni grille : un article hors grille suffit', () {
+      expect(
+        missingFieldsFor(
+          CreateBidStep.weight,
+          base.copyWith(
+            kgPricing: false,
+            gridOnly: false,
+            weightKg: 0,
+            hasCustomItems: true,
+          ),
+        ),
+        isEmpty,
+      );
+    });
+
     test('négociation sans prix → proposalPrice', () {
       expect(
         missingFieldsFor(
@@ -123,15 +148,22 @@ void main() {
       );
     });
 
-    test('rien de coché mais des articles hors grille (négociation) → rien', () {
-      expect(
-        missingFieldsFor(
-          CreateBidStep.parcel,
-          base.copyWith(contents: {}, negotiation: true, hasCustomItems: true),
-        ),
-        isEmpty,
-      );
-    });
+    test(
+      'rien de coché mais des articles hors grille (négociation) → rien',
+      () {
+        expect(
+          missingFieldsFor(
+            CreateBidStep.parcel,
+            base.copyWith(
+              contents: {},
+              negotiation: true,
+              hasCustomItems: true,
+            ),
+          ),
+          isEmpty,
+        );
+      },
+    );
 
     test('« Autre » seul et vide → otherContent', () {
       expect(

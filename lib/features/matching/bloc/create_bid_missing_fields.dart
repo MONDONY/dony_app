@@ -204,6 +204,11 @@ List<CreateBidField> missingFieldsFor(CreateBidStep step, CreateBidSnapshot s) {
           CreateBidField.weight,
         if (s.gridOnly && !s.hasGridItems && !s.hasCustomItems)
           CreateBidField.gridItems,
+        // Ni tarif au kilo ni grille : rien ne se réserve, sauf un article
+        // hors grille en proposition de prix. L'ancien formulaire exigeait
+        // aussi un poids tarifé ou un article.
+        if (!s.kgPricing && !s.gridOnly && !s.hasCustomItems)
+          CreateBidField.gridItems,
         if (s.negotiation && (s.proposalPrice == null || s.proposalPrice! <= 0))
           CreateBidField.proposalPrice,
       ];

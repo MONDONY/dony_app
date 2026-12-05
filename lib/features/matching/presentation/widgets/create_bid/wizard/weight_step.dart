@@ -265,7 +265,10 @@ class _WeightStepState extends State<WeightStep> {
           const SizedBox(height: DonySpacing.xl),
           MissingFieldFrame(
             active: widget.highlighted.contains(CreateBidField.weight),
-            message: l.bidWizardMissingWeight,
+            // Trajet mixte : un article suffit aussi, le message le dit.
+            message: _hasGrid
+                ? l.bidWizardMissingWeightOrItem
+                : l.bidWizardMissingWeight,
             attempt: widget.attempt,
             scrollTarget: first == CreateBidField.weight,
             focusNode: _weightFocus,
@@ -309,11 +312,33 @@ class _WeightStepState extends State<WeightStep> {
             ),
           ),
         ],
+        // Ni tarif au kilo ni grille : seul un article hors grille (en
+        // proposition de prix) décrit le colis, c'est lui qui est réclamé.
+        if (!_hasKgPricing && !_hasGrid && !widget.negotiation)
+          MissingFieldFrame(
+            active: widget.highlighted.contains(CreateBidField.gridItems),
+            message: l.bidWizardMissingItems,
+            attempt: widget.attempt,
+            scrollTarget: first == CreateBidField.gridItems,
+            child: const SizedBox(width: double.infinity),
+          ),
         if (widget.negotiation) ...[
           const SizedBox(height: DonySpacing.base),
-          CustomItemsSection(
-            notifier: widget.customItems,
-            currencyCode: _a.currency,
+          MissingFieldFrame(
+            active:
+                !_hasKgPricing &&
+                !_hasGrid &&
+                widget.highlighted.contains(CreateBidField.gridItems),
+            message: l.bidWizardMissingItems,
+            attempt: widget.attempt,
+            scrollTarget:
+                !_hasKgPricing &&
+                !_hasGrid &&
+                first == CreateBidField.gridItems,
+            child: CustomItemsSection(
+              notifier: widget.customItems,
+              currencyCode: _a.currency,
+            ),
           ),
           const SizedBox(height: DonySpacing.xl),
           MissingFieldFrame(

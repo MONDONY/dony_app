@@ -13711,5 +13711,36 @@
   "errorNoShowContestationClosedMessage": "The deadline to contest this absence report has passed.",
   "@errorNoShowContestationClosedMessage": {},
   "parcelDeclarationDeliveryDecided": "The Yadony team has already decided a dispute on this delivery: you can no longer declare it. Use the recipient's pickup code or contact support.",
-  "@parcelDeclarationDeliveryDecided": {}
+  "@parcelDeclarationDeliveryDecided": {},
+  "bidWizardMissingWeightOrItem": "Choose a weight or an item",
+  "@bidWizardMissingWeightOrItem": {},
+  "bidWizardTileItems": "{count, plural, =1{1 item} other{{count} items}}",
+  "@bidWizardTileItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bidWizardTileWeightAndItems": "{weight} + {items}",
+  "@bidWizardTileWeightAndItems": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "bidWizardSummaryProposal": "Your offer",
+  "@bidWizardSummaryProposal": {},
+  "bidWizardEditProposal": "Edit your offer: {amount}",
+  "@bidWizardEditProposal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }

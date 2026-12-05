@@ -25761,5 +25761,46 @@
   "parcelDeclarationDeliveryDecided": "L'équipe Yadony a déjà tranché un litige sur cette livraison : vous ne pouvez plus la déclarer. Utilisez le code de retrait du destinataire ou contactez le support.",
   "@parcelDeclarationDeliveryDecided": {
     "description": "Fiche du colis (voyageur) : bandeau à la place de la carte « J'ai livré » quand un litige de livraison a déjà été tranché par l'équipe (delivery-dispute-decided, yadony-back #811). Suivi du lien « Contacter le support » (declaration_card.dart)"
+  },
+  "bidWizardMissingWeightOrItem": "Choisissez un poids ou un article",
+  "@bidWizardMissingWeightOrItem": {
+    "description": "Message orange sous le poids quand « Suivant » est refusé sur un trajet mixte (kilo et articles) sans poids ni article (weight_step.dart)"
+  },
+  "bidWizardTileItems": "{count, plural, =1{1 article} other{{count} articles}}",
+  "@bidWizardTileItems": {
+    "description": "Écran 4 : valeur de la tuile Poids pour des articles (grille, et hors grille en proposition de prix)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bidWizardTileWeightAndItems": "{weight} + {items}",
+  "@bidWizardTileWeightAndItems": {
+    "description": "Écran 4 : tuile Poids d'un colis mixte, ex. « 5 kg + 2 articles »",
+    "placeholders": {
+      "weight": {
+        "type": "String",
+        "example": "5 kg"
+      },
+      "items": {
+        "type": "String",
+        "example": "2 articles"
+      }
+    }
+  },
+  "bidWizardSummaryProposal": "Votre proposition",
+  "@bidWizardSummaryProposal": {
+    "description": "Écran 4 en proposition de prix : libellé de la ligne du prix proposé, à la place du total ; la toucher ramène à l'écran 1 (summary_step.dart)"
+  },
+  "bidWizardEditProposal": "Modifier votre proposition : {amount}",
+  "@bidWizardEditProposal": {
+    "description": "Écran 4 en proposition de prix : libellé lu par le lecteur d'écran sur la ligne du prix proposé",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "45 €"
+      }
+    }
   }
 }

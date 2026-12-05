@@ -27754,4 +27754,32 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get parcelDeclarationDeliveryDecided =>
       'L\'équipe Yadony a déjà tranché un litige sur cette livraison : vous ne pouvez plus la déclarer. Utilisez le code de retrait du destinataire ou contactez le support.';
+
+  @override
+  String get bidWizardMissingWeightOrItem =>
+      'Choisissez un poids ou un article';
+
+  @override
+  String bidWizardTileItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count articles',
+      one: '1 article',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bidWizardTileWeightAndItems(String weight, String items) {
+    return '$weight + $items';
+  }
+
+  @override
+  String get bidWizardSummaryProposal => 'Votre proposition';
+
+  @override
+  String bidWizardEditProposal(String amount) {
+    return 'Modifier votre proposition : $amount';
+  }
 }

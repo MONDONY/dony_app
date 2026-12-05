@@ -1100,6 +1100,28 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     _recipientSection.maybeSaveManualEntry();
   }
 
+  /// Écran précédent (bouton ou retour système), jamais pendant l'envoi :
+  /// l'écran ne change pas sous une demande en cours.
+  void _previous() {
+    if (_payBusyNotifier.value) return;
+    _wizard.previous();
+  }
+
+  /// Tuile du récapitulatif (ou ligne du prix proposé), inactive pendant
+  /// l'envoi.
+  void _editFromSummary(CreateBidStep step) {
+    if (_payBusyNotifier.value) return;
+    _wizard.goTo(step);
+  }
+
+  /// Prix proposé formaté dans la devise du trajet, pour le récapitulatif.
+  String get _formattedProposal {
+    final proposal = _readProposal();
+    return proposal == null
+        ? _proposalCtrl.text
+        : formatPriceIn(proposal, widget.announcement.currency);
+  }
+
   /// Nouvel écran (Suivant, Précédent, tuile du récapitulatif) : il s'ouvre
   /// en haut. Le défilement vers le premier champ manquant ne change pas
   /// d'écran, il n'est donc jamais annulé ici.
@@ -1532,7 +1554,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
               scrollController: _scrollCtrl,
               routeLabel: _routeLabel(context),
               onClose: exit,
-              onBack: step == CreateBidStep.weight ? exit : _wizard.previous,
+              onBack: step == CreateBidStep.weight ? exit : _previous,
               body: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 220),
                 switchInCurve: Curves.easeOutCubic,
@@ -1556,7 +1578,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
                   : CreateBidNavBar(
                       step: step,
                       onNext: _onNext,
-                      onPrevious: _wizard.previous,
+                      onPrevious: _previous,
                       showMissingHint: state.highlighted.isNotEmpty,
                     ),
             );
@@ -1685,9 +1707,11 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
         method: _methodNotifier,
         negotiation: widget.negotiation,
         totalLabel: summaryTotalLabel(l, method),
-        // En négociation, aucun montant : le prix peut encore changer avant
-        // l'accord.
+        // En négociation, pas de total : la ligne « Votre proposition »
+        // montre le prix proposé, qui seul part avec la demande.
         totalAmount: widget.negotiation ? null : _formattedTotal,
+        proposalAmount: widget.negotiation ? _formattedProposal : null,
+        locked: _payBusyNotifier,
         priceDetail: _buildPriceDetail(),
         notices: SummaryNotices(
           method: method,
@@ -1697,7 +1721,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
           negotiation: widget.negotiation,
         ),
         onPromo: _openPromoSheet,
-        onEdit: _wizard.goTo,
+        onEdit: _editFromSummary,
       );
     },
   );
@@ -1714,7 +1738,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
         negotiation: widget.negotiation,
       ),
       onPay: _onPay,
-      onPrevious: _wizard.previous,
+      onPrevious: _previous,
       submitting: _payBusyNotifier,
     ),
   );
@@ -1722,10 +1746,21 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   /// Tuiles du récapitulatif : poids, colis et photos, destinataire, valeur.
   List<SummaryTile> _summaryTiles(AppLocalizations l) {
     final kg = _weightNotifier.value;
-    final items = _gridQuantitiesNotifier.value.values.fold<int>(
-      0,
-      (sum, q) => sum + q,
-    );
+    // Articles de grille, et en proposition de prix ceux hors grille.
+    final items =
+        _gridQuantitiesNotifier.value.values.fold<int>(0, (sum, q) => sum + q) +
+        (widget.negotiation
+            ? _customItemsNotifier.value.fold<int>(
+                0,
+                (sum, item) => sum + item.quantity,
+              )
+            : 0);
+    final kgLabel = '${formatWeightValue(l.localeName, kg)} kg';
+    final weightValue = kg > 0 && items > 0
+        ? l.bidWizardTileWeightAndItems(kgLabel, l.bidWizardTileItems(items))
+        : kg > 0
+        ? kgLabel
+        : l.bidWizardTileItems(items);
     final contents = [
       for (final c in _categoriesNotifier.value)
         contentCategoryDisplayName(l, c),
@@ -1739,9 +1774,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     return [
       SummaryTile(
         label: l.bidWizardTileWeight,
-        value: kg > 0
-            ? '${formatWeightValue(l.localeName, kg)} kg'
-            : l.bidCreateSelectedItems(items),
+        value: weightValue,
         step: CreateBidStep.weight,
       ),
       SummaryTile(

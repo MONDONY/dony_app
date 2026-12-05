@@ -80,6 +80,7 @@ AnnouncementModel _announcement({
   Set<BidPaymentMethod> methods = const {BidPaymentMethod.stripe},
   bool negotiable = false,
   DateTime? handoverDeadline,
+  List<AnnouncementGridItemModel> grid = const [],
 }) => AnnouncementModel(
   id: 'ann-1',
   travelerId: 'trav-1',
@@ -97,6 +98,7 @@ AnnouncementModel _announcement({
   acceptedPaymentMethods: methods,
   negotiable: negotiable,
   handoverDeadline: handoverDeadline,
+  priceGridItems: grid,
 );
 
 Widget _harness(AnnouncementModel announcement, {bool negotiation = false}) {
@@ -656,6 +658,114 @@ void main() {
     await next(tester);
     expect(find.text('Qui reçoit le colis ?'), findsOneWidget);
     expect(find.text('Touchez au moins un contenu'), findsNothing);
+  });
+
+  group('récapitulatif d\'une proposition de prix', () {
+    testWidgets('« Votre proposition » montre le prix proposé, pas de code '
+        'promo ; la ligne ramène à l\'écran 1', (tester) async {
+      await open(
+        tester,
+        announcement: _announcement(negotiable: true),
+        negotiation: true,
+      );
+      await tapVisible(tester, find.byKey(const Key('weight-chip-5')));
+      await tester.enterText(
+        find.byKey(const Key('negotiation-proposal-field')),
+        '33',
+      );
+      await tester.pumpAndSettle();
+      await next(tester);
+      await tapVisible(
+        tester,
+        find.byKey(const Key('parcel-content-chip-Vêtements')),
+      );
+      await next(tester);
+      await fillRecipient(tester);
+      await next(tester);
+      expect(find.text('Tout est bon ?'), findsOneWidget);
+
+      expect(find.text('Votre proposition'), findsOneWidget);
+      expect(
+        tester
+            .widget<Text>(find.byKey(const Key('summary-proposal-amount')))
+            .data,
+        contains('33'),
+      );
+      expect(find.byKey(const Key('summary-promo-link')), findsNothing);
+
+      await tapVisible(tester, find.byKey(const Key('summary-proposal-row')));
+      expect(
+        find.byKey(const Key('negotiation-proposal-field')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('articles hors grille seuls : tuile Poids « 1 article »', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        announcement: _announcement(negotiable: true),
+        negotiation: true,
+      );
+      await addCustomItem(tester);
+      await next(tester);
+      await next(tester);
+      await fillRecipient(tester);
+      await next(tester);
+      expect(find.text('Tout est bon ?'), findsOneWidget);
+
+      expect(find.text('1 article'), findsOneWidget);
+      expect(find.text('0 article sélectionné'), findsNothing);
+      expect(find.text('0 articles sélectionnés'), findsNothing);
+    });
+  });
+
+  testWidgets('trajet mixte : 5 kg et un article, tuile Poids « 5 kg + 1 '
+      'article »', (tester) async {
+    await open(
+      tester,
+      announcement: _announcement(
+        grid: const [
+          AnnouncementGridItemModel(
+            id: 'valise',
+            label: 'Valise',
+            unitPriceNet: 10,
+            unitPriceDisplay: 10,
+          ),
+        ],
+      ),
+    );
+    await tapVisible(tester, find.byKey(const Key('weight-chip-5')));
+    await tapVisible(tester, find.byKey(const Key('grid-item-add-valise')));
+    await next(tester);
+    await tapVisible(
+      tester,
+      find.byKey(const Key('parcel-content-chip-Vêtements')),
+    );
+    await next(tester);
+    await fillRecipient(tester);
+    await next(tester);
+    expect(find.text('Tout est bon ?'), findsOneWidget);
+
+    expect(find.text('5 kg + 1 article'), findsOneWidget);
+  });
+
+  testWidgets('envoi en cours : tuiles et « Précédent » ne changent plus '
+      'd\'écran', (tester) async {
+    await open(tester);
+    await toSummary(tester);
+    await pay(tester);
+    verify(() => bidBloc.add(any(that: isA<BidCheckoutRequested>()))).called(1);
+
+    await tester.tap(find.byKey(const Key('summary-tile-0')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('summary-previous-button')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Tout est bon ?'), findsOneWidget);
+    expect(find.text('Combien de kilos voulez-vous envoyer ?'), findsNothing);
   });
 
   testWidgets('prix proposé modifié seul : la croix demande confirmation', (

@@ -90,6 +90,8 @@ class SummaryStep extends StatefulWidget {
     required this.onPromo,
     required this.onEdit,
     this.negotiation = false,
+    this.proposalAmount,
+    this.locked,
   }) : assert(methods.isNotEmpty, 'SummaryStep: methods is empty');
 
   final List<SummaryTile> tiles;
@@ -116,6 +118,14 @@ class SummaryStep extends StatefulWidget {
   final Widget notices;
   final VoidCallback onPromo;
   final void Function(CreateBidStep step) onEdit;
+
+  /// Prix proposé, déjà formaté (proposition de prix seulement). Affiché à la
+  /// place du total, sur une ligne qui ramène à l'écran 1 pour le changer.
+  final String? proposalAmount;
+
+  /// Vrai pendant l'envoi : tuiles et ligne du prix proposé ne répondent
+  /// plus, l'écran ne change pas sous une demande en cours.
+  final ValueListenable<bool>? locked;
 
   @override
   State<SummaryStep> createState() => _SummaryStepState();
@@ -155,6 +165,16 @@ class _SummaryStepState extends State<SummaryStep> {
     super.dispose();
   }
 
+  /// Construit [builder] avec l'état « envoi en cours » ([SummaryStep.locked]).
+  Widget _locked(Widget Function(bool locked) builder) {
+    final locked = widget.locked;
+    if (locked == null) return builder(false);
+    return ValueListenableBuilder<bool>(
+      valueListenable: locked,
+      builder: (context, value, _) => builder(value),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -174,7 +194,12 @@ class _SummaryStepState extends State<SummaryStep> {
           ),
         ),
         const SizedBox(height: DonySpacing.base),
-        _TileGrid(tiles: widget.tiles, onEdit: widget.onEdit),
+        _locked(
+          (locked) => _TileGrid(
+            tiles: widget.tiles,
+            onEdit: locked ? null : widget.onEdit,
+          ),
+        ),
         const SizedBox(height: DonySpacing.lg),
         Text(
           l.bidWizardPayQuestion,
@@ -208,6 +233,15 @@ class _SummaryStepState extends State<SummaryStep> {
           },
         ),
         const SizedBox(height: DonySpacing.base),
+        if (widget.proposalAmount case final proposal?) ...[
+          _locked(
+            (locked) => _ProposalRow(
+              amount: proposal,
+              onTap: locked ? null : () => widget.onEdit(CreateBidStep.weight),
+            ),
+          ),
+          const SizedBox(height: DonySpacing.xs),
+        ],
         if (widget.totalAmount case final amount?) ...[
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -237,32 +271,36 @@ class _SummaryStepState extends State<SummaryStep> {
           const SizedBox(height: DonySpacing.xs),
         ],
         // Wrap : à grande taille de texte, « + Code promo » passe sous
-        // « Voir le détail » au lieu de déborder.
-        SizedBox(
-          width: double.infinity,
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            children: [
-              if (widget.totalAmount != null)
-                ValueListenableBuilder<bool>(
-                  valueListenable: _detailOpen,
-                  builder: (context, open, _) => _TextLink(
-                    key: const Key('summary-detail-link'),
-                    label: l.bidWizardPriceDetail,
-                    iconAsset: 'chevron-down',
-                    iconTurns: open ? 0.5 : 0,
-                    trailingIcon: true,
-                    onTap: () => _detailOpen.value = !open,
+        // « Voir le détail » au lieu de déborder. En proposition de prix,
+        // ni détail ni code promo : le code ne part jamais avec la
+        // proposition, et son devis réécrivait le prix proposé.
+        if (widget.totalAmount != null || !widget.negotiation)
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              children: [
+                if (widget.totalAmount != null)
+                  ValueListenableBuilder<bool>(
+                    valueListenable: _detailOpen,
+                    builder: (context, open, _) => _TextLink(
+                      key: const Key('summary-detail-link'),
+                      label: l.bidWizardPriceDetail,
+                      iconAsset: 'chevron-down',
+                      iconTurns: open ? 0.5 : 0,
+                      trailingIcon: true,
+                      onTap: () => _detailOpen.value = !open,
+                    ),
                   ),
-                ),
-              _TextLink(
-                key: const Key('summary-promo-link'),
-                label: l.bidWizardPromoLink,
-                onTap: widget.onPromo,
-              ),
-            ],
+                if (!widget.negotiation)
+                  _TextLink(
+                    key: const Key('summary-promo-link'),
+                    label: l.bidWizardPromoLink,
+                    onTap: widget.onPromo,
+                  ),
+              ],
+            ),
           ),
-        ),
         ValueListenableBuilder<bool>(
           valueListenable: _detailOpen,
           builder: (context, open, _) => AnimatedSize(
@@ -290,7 +328,9 @@ class _TileGrid extends StatelessWidget {
   const _TileGrid({required this.tiles, required this.onEdit});
 
   final List<SummaryTile> tiles;
-  final void Function(CreateBidStep step) onEdit;
+
+  /// `null` pendant l'envoi : les tuiles sont inactives.
+  final void Function(CreateBidStep step)? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -319,18 +359,21 @@ class _TileGrid extends StatelessWidget {
     return Column(mainAxisSize: MainAxisSize.min, children: rows);
   }
 
-  Widget _tile(int i) => _SummaryTileView(
-    key: Key('summary-tile-$i'),
-    tile: tiles[i],
-    onTap: () => onEdit(tiles[i].step),
-  );
+  Widget _tile(int i) {
+    final edit = onEdit;
+    return _SummaryTileView(
+      key: Key('summary-tile-$i'),
+      tile: tiles[i],
+      onTap: edit == null ? null : () => edit(tiles[i].step),
+    );
+  }
 }
 
 class _SummaryTileView extends StatelessWidget {
   const _SummaryTileView({super.key, required this.tile, required this.onTap});
 
   final SummaryTile tile;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -339,6 +382,7 @@ class _SummaryTileView extends StatelessWidget {
     final radius = BorderRadius.circular(18);
     return Semantics(
       button: true,
+      enabled: onTap != null,
       label: context.l10n.bidWizardEditTile(tile.label),
       value: tile.value,
       onTap: onTap,
@@ -395,6 +439,63 @@ class _SummaryTileView extends StatelessWidget {
                 ],
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Ligne « Votre proposition » du récapitulatif en proposition de prix : le
+/// prix proposé, et un crayon. La toucher ramène à l'écran 1 où il se
+/// change ([onTap] nul pendant l'envoi).
+class _ProposalRow extends StatelessWidget {
+  const _ProposalRow({required this.amount, required this.onTap});
+
+  final String amount;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      label: l.bidWizardEditProposal(amount),
+      onTap: onTap,
+      excludeSemantics: true,
+      child: InkWell(
+        key: const Key('summary-proposal-row'),
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(DonyRadius.sm),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l.bidWizardSummaryProposal,
+                  style: tt.bodyMedium?.copyWith(
+                    color: cs.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const SizedBox(width: DonySpacing.sm),
+              Text(
+                amount,
+                key: const Key('summary-proposal-amount'),
+                style: tt.headlineMedium?.copyWith(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              const SizedBox(width: DonySpacing.xs),
+              DonyIcon('pencil', size: 14, color: cs.primary),
+            ],
           ),
         ),
       ),
@@ -769,11 +870,16 @@ class SummaryBottomBar extends StatelessWidget {
           ),
         ),
         const SizedBox(height: DonySpacing.xs),
-        DonyButton(
-          key: const Key('summary-previous-button'),
-          label: context.l10n.bidWizardPrevious,
-          onPressed: onPrevious,
-          variant: DonyButtonVariant.ghost,
+        // Inactif pendant l'envoi : l'écran ne change pas sous une demande
+        // en cours.
+        ValueListenableBuilder<bool>(
+          valueListenable: submitting,
+          builder: (context, busy, _) => DonyButton(
+            key: const Key('summary-previous-button'),
+            label: context.l10n.bidWizardPrevious,
+            onPressed: busy ? null : onPrevious,
+            variant: DonyButtonVariant.ghost,
+          ),
         ),
       ],
     );

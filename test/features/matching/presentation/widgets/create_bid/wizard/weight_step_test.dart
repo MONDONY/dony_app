@@ -666,6 +666,50 @@ void main() {
       );
     });
 
+    testWidgets('trajet mixte (kilo et articles) : le message cite aussi les '
+        'articles', (tester) async {
+      await pump(
+        tester,
+        step(
+          announcement: _announcement(grid: _gridItems),
+          highlighted: {CreateBidField.weight},
+        ),
+      );
+
+      expect(find.text('Choisissez un poids ou un article'), findsOneWidget);
+      expect(
+        find.text('Choisissez le poids avec + ou un raccourci'),
+        findsNothing,
+      );
+    });
+
+    testWidgets('trajet mixte en anglais', (tester) async {
+      await pump(
+        tester,
+        step(
+          announcement: _announcement(grid: _gridItems),
+          highlighted: {CreateBidField.weight},
+          locale: AppL10n.en,
+        ),
+      );
+
+      expect(find.text('Choose a weight or an item'), findsOneWidget);
+    });
+
+    testWidgets('ni tarif au kilo ni grille, en proposition de prix : '
+        'l\'article hors grille est réclamé', (tester) async {
+      await pump(
+        tester,
+        step(
+          announcement: _announcement(pricePerKg: null),
+          negotiation: true,
+          highlighted: {CreateBidField.gridItems},
+        ),
+      );
+
+      expect(find.text('Choisissez au moins un article'), findsOneWidget);
+    });
+
     testWidgets('article manquant (grille seule)', (tester) async {
       await pump(
         tester,

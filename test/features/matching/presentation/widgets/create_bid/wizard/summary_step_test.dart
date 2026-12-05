@@ -4,6 +4,7 @@ import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/create_bid_wizard_scaffold.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/summary_step.dart';
 import 'package:dony/l10n/l10n.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -62,6 +63,8 @@ void main() {
     bool negotiation = false,
     Locale locale = AppL10n.fr,
     double textScale = 1,
+    String? proposalAmount,
+    ValueListenable<bool>? locked,
   }) => MaterialApp(
     theme: AppTheme.light(),
     locale: locale,
@@ -88,12 +91,14 @@ void main() {
               methods: methods,
               method: method,
               totalLabel: summaryTotalLabel(l, m),
-              totalAmount: '47,50 €',
+              totalAmount: proposalAmount == null ? '47,50 €' : null,
               priceDetail: const Text('détail du prix'),
               notices: const Text('les avis'),
               onPromo: () => promoTaps++,
               onEdit: edits.add,
               negotiation: negotiation,
+              proposalAmount: proposalAmount,
+              locked: locked,
             ),
           ),
           bottom: ValueListenableBuilder<BidPaymentMethod>(
@@ -330,6 +335,9 @@ void main() {
         label: 'Modifier Destinataire',
         value: 'Awa Diallo',
         isButton: true,
+        // Annoncée active : elle se désactive pendant l'envoi.
+        hasEnabledState: true,
+        isEnabled: true,
         hasTapAction: true,
       ),
     );
@@ -393,6 +401,70 @@ void main() {
     expect(find.text('Total par carte, frais inclus'), findsNothing);
     expect(find.text('Voir le détail'), findsNothing);
     expect(find.text('+ Code promo'), findsOneWidget);
+  });
+
+  group('proposition de prix', () {
+    testWidgets('« Votre proposition » à la place du total, pas de code '
+        'promo ; la ligne ramène à l\'écran 1', (tester) async {
+      await pump(tester, screen(negotiation: true, proposalAmount: '45,00 €'));
+
+      expect(find.text('Votre proposition'), findsOneWidget);
+      expect(find.text('45,00 €'), findsOneWidget);
+      expect(find.byKey(const Key('summary-total-amount')), findsNothing);
+      expect(find.byKey(const Key('summary-promo-link')), findsNothing);
+      expect(find.text('Voir le détail'), findsNothing);
+
+      await tester.tap(find.byKey(const Key('summary-proposal-row')));
+      await tester.pump();
+      expect(edits, [CreateBidStep.weight]);
+    });
+
+    testWidgets('en anglais : « Your offer »', (tester) async {
+      await pump(
+        tester,
+        screen(negotiation: true, proposalAmount: '€45.00', locale: AppL10n.en),
+      );
+      expect(find.text('Your offer'), findsOneWidget);
+    });
+
+    testWidgets('ligne du prix proposé : cible de 44 px', (tester) async {
+      await pump(tester, screen(negotiation: true, proposalAmount: '45,00 €'));
+      expect(
+        tester.getSize(find.byKey(const Key('summary-proposal-row'))).height,
+        greaterThanOrEqualTo(44),
+      );
+    });
+  });
+
+  testWidgets('envoi en cours : tuiles, ligne du prix proposé et « Précédent » '
+      'inactifs', (tester) async {
+    final locked = ValueNotifier<bool>(false);
+    addTearDown(locked.dispose);
+    await pump(
+      tester,
+      screen(negotiation: true, proposalAmount: '45,00 €', locked: locked),
+    );
+
+    locked.value = true;
+    submitting.value = true;
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('summary-tile-0')));
+    await tester.tap(find.byKey(const Key('summary-proposal-row')));
+    await tester.pump();
+    expect(edits, isEmpty);
+    final previous = tester.widget<DonyButton>(
+      find.byKey(const Key('summary-previous-button')),
+    );
+    expect(previous.onPressed, isNull);
+
+    // Envoi terminé (refus, erreur) : tout redevient actif.
+    locked.value = false;
+    submitting.value = false;
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('summary-tile-0')));
+    await tester.pump();
+    expect(edits, [CreateBidStep.weight]);
   });
 
   group('bouton', () {

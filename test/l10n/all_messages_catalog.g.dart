@@ -9481,6 +9481,15 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'errorNoShowContestationClosedMessage': (l) =>
       l.errorNoShowContestationClosedMessage,
   'parcelDeclarationDeliveryDecided': (l) => l.parcelDeclarationDeliveryDecided,
+  'bidWizardMissingWeightOrItem': (l) => l.bidWizardMissingWeightOrItem,
+  'bidWizardTileItems': (l) => l.bidWizardTileItems(intPlaceholderValue),
+  'bidWizardTileWeightAndItems': (l) => l.bidWizardTileWeightAndItems(
+    placeholderMarker('weight'),
+    placeholderMarker('items'),
+  ),
+  'bidWizardSummaryProposal': (l) => l.bidWizardSummaryProposal,
+  'bidWizardEditProposal': (l) =>
+      l.bidWizardEditProposal(placeholderMarker('amount')),
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui
@@ -10294,4 +10303,6 @@ const textParameters = <String, List<String>>{
   'bidWizardTileCustomsSigned': ['value'],
   'pendingConfirmDeliveryAutoPaid': ['name'],
   'pendingConfirmDeliveryAutoCash': ['name'],
+  'bidWizardTileWeightAndItems': ['weight', 'items'],
+  'bidWizardEditProposal': ['amount'],
 };

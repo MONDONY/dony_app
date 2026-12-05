@@ -27570,4 +27570,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get parcelDeclarationDeliveryDecided =>
       'The Yadony team has already decided a dispute on this delivery: you can no longer declare it. Use the recipient\'s pickup code or contact support.';
+
+  @override
+  String get bidWizardMissingWeightOrItem => 'Choose a weight or an item';
+
+  @override
+  String bidWizardTileItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bidWizardTileWeightAndItems(String weight, String items) {
+    return '$weight + $items';
+  }
+
+  @override
+  String get bidWizardSummaryProposal => 'Your offer';
+
+  @override
+  String bidWizardEditProposal(String amount) {
+    return 'Edit your offer: $amount';
+  }
 }

@@ -44177,6 +44177,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'L\'équipe Yadony a déjà tranché un litige sur cette livraison : vous ne pouvez plus la déclarer. Utilisez le code de retrait du destinataire ou contactez le support.'**
   String get parcelDeclarationDeliveryDecided;
+
+  /// Message orange sous le poids quand « Suivant » est refusé sur un trajet mixte (kilo et articles) sans poids ni article (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un poids ou un article'**
+  String get bidWizardMissingWeightOrItem;
+
+  /// Écran 4 : valeur de la tuile Poids pour des articles (grille, et hors grille en proposition de prix)
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 article} other{{count} articles}}'**
+  String bidWizardTileItems(int count);
+
+  /// Écran 4 : tuile Poids d'un colis mixte, ex. « 5 kg + 2 articles »
+  ///
+  /// In fr, this message translates to:
+  /// **'{weight} + {items}'**
+  String bidWizardTileWeightAndItems(String weight, String items);
+
+  /// Écran 4 en proposition de prix : libellé de la ligne du prix proposé, à la place du total ; la toucher ramène à l'écran 1 (summary_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre proposition'**
+  String get bidWizardSummaryProposal;
+
+  /// Écran 4 en proposition de prix : libellé lu par le lecteur d'écran sur la ligne du prix proposé
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier votre proposition : {amount}'**
+  String bidWizardEditProposal(String amount);
 }
 
 class _AppLocalizationsDelegate
