@@ -25,6 +25,7 @@ class CreateBidWizardScaffold extends StatelessWidget {
     required this.bottom,
     required this.onClose,
     required this.onBack,
+    this.scrollController,
   });
 
   final CreateBidStep step;
@@ -36,6 +37,10 @@ class CreateBidWizardScaffold extends StatelessWidget {
   final Widget bottom;
   final VoidCallback onClose;
   final VoidCallback onBack;
+
+  /// Défilement du corps. L'écran le possède pour remonter en haut à chaque
+  /// changement d'écran : sans lui, l'écran suivant s'ouvrait au milieu.
+  final ScrollController? scrollController;
 
   @override
   Widget build(BuildContext context) {
@@ -116,6 +121,7 @@ class CreateBidWizardScaffold extends StatelessWidget {
             CreateBidProgressBar(step: step),
             Expanded(
               child: SingleChildScrollView(
+                controller: scrollController,
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: const EdgeInsets.fromLTRB(

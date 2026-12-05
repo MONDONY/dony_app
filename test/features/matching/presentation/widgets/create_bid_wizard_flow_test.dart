@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
@@ -17,7 +19,9 @@ import 'package:dony/features/matching/bloc/bid_state.dart';
 import 'package:dony/features/matching/bloc/create_bid_wizard_cubit.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/matching/data/models/bid_quote_response.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/create_bid_progress_bar.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/create_bid_wizard_scaffold.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid_bottom_sheet.dart';
 import 'package:dony/features/payments/bloc/payment_bloc.dart';
 import 'package:dony/features/payments/wallet/bloc/wallet_bloc.dart';
@@ -211,8 +215,9 @@ void main() {
     WidgetTester tester, {
     AnnouncementModel? announcement,
     bool negotiation = false,
+    Size size = const Size(800, 1600),
   }) async {
-    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -395,6 +400,80 @@ void main() {
       find.byKey(const Key('weight-field')),
     );
     expect(field.controller!.text, '5');
+  });
+
+  group('défilement remis en haut à chaque écran', () {
+    ScrollController body(WidgetTester tester) => tester
+        .widget<SingleChildScrollView>(
+          find
+              .descendant(
+                of: find.byType(CreateBidWizardScaffold),
+                matching: find.byType(SingleChildScrollView),
+              )
+              .first,
+        )
+        .controller!;
+
+    testWidgets('écran 2 défilé, Suivant : l\'écran 3 s\'ouvre en haut', (
+      tester,
+    ) async {
+      await open(tester, size: const Size(360, 640));
+      await toParcel(tester);
+      await tapVisible(
+        tester,
+        find.byKey(const Key('parcel-content-chip-Vêtements')),
+      );
+      body(tester).jumpTo(body(tester).position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      expect(body(tester).offset, greaterThan(0));
+
+      await tester.tap(find.text('Suivant'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Qui reçoit le colis ?'), findsOneWidget);
+      expect(body(tester).offset, 0);
+    });
+
+    testWidgets('récapitulatif défilé, tuile Destinataire : l\'écran 3 '
+        's\'ouvre en haut', (tester) async {
+      await open(tester, size: const Size(360, 640));
+      await toSummary(tester);
+      final tile = find.byKey(const Key('summary-tile-2'));
+      // Sous le titre : la tuile reste à l'écran.
+      body(tester).jumpTo(30);
+      await tester.pumpAndSettle();
+      expect(body(tester).offset, greaterThan(0));
+
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Qui reçoit le colis ?'), findsOneWidget);
+      expect(body(tester).offset, 0);
+    });
+
+    testWidgets('« Suivant » refusé : le défilement vers le champ manquant '
+        'n\'est pas annulé', (tester) async {
+      await open(tester, size: const Size(360, 640));
+      await toRecipient(tester);
+      // Nom et téléphone remplis : seuls la valeur et la douane manquent,
+      // plus bas dans l'écran.
+      await tester.enterText(
+        find.byKey(const Key('recipient-step-name-field')),
+        'Awa Diop',
+      );
+      await tester.enterText(
+        find.byKey(const Key('recipient-step-phone-field')),
+        '+221771234567',
+      );
+      body(tester).jumpTo(0);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Suivant'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Qui reçoit le colis ?'), findsOneWidget);
+      expect(body(tester).offset, greaterThan(0));
+    });
   });
 
   testWidgets('écran 4, carte, Payer : BidCheckoutRequested avec les mêmes '
@@ -713,7 +792,8 @@ void main() {
       expect(quotes(), hasLength(1));
     });
 
-    testWidgets('quitter l\'écran 3 annule le devis de fond en attente', (
+    testWidgets('passage rapide jusqu\'au récapitulatif : le devis de fond '
+        'part quand même, le total affiché est celui du serveur', (
       tester,
     ) async {
       useTestCommissionGrid();
@@ -723,7 +803,79 @@ void main() {
       expect(find.text('Tout est bon ?'), findsOneWidget);
 
       await tester.pump(const Duration(seconds: 1));
-      verifyNever(() => bidBloc.add(any(that: isA<BidQuoteRequested>())));
+      final sent = quotes();
+      expect(sent, hasLength(1));
+      expect(sent.single.weightKg, 5);
+      expect(sent.single.backgroundKey, isNotNull);
+    });
+
+    testWidgets('retour rapide 3 → 1 → 4 : le devis part pour la saisie '
+        'finale', (tester) async {
+      useTestCommissionGrid();
+      await open(tester);
+      await rushToSummary(tester);
+      await tester.pump(const Duration(seconds: 1));
+      quotes();
+
+      // Tuile Poids, 6 kg, puis retour au récapitulatif sans attendre.
+      await tester.tap(find.byKey(const Key('summary-tile-0')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.enterText(find.byKey(const Key('weight-field')), '6');
+      await tester.pump();
+      for (var i = 0; i < 3; i++) {
+        await tester.tap(find.text('Suivant'));
+        await tester.pump();
+      }
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Tout est bon ?'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 1));
+      final sent = quotes();
+      expect(sent, hasLength(1));
+      expect(sent.single.weightKg, 6);
+    });
+
+    testWidgets('devis de fond reçu pendant l\'envoi : écarté, le total '
+        'reste celui du bouton', (tester) async {
+      useTestCommissionGrid();
+      final states = StreamController<BidState>.broadcast();
+      addTearDown(states.close);
+      when(() => bidBloc.stream).thenAnswer((_) => states.stream);
+      await open(tester);
+      await rushToSummary(tester);
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 1));
+      final key = quotes().single.backgroundKey;
+      final before = tester
+          .widget<Text>(find.byKey(const Key('summary-total-amount')))
+          .data;
+
+      await pay(tester);
+      verify(
+        () => bidBloc.add(any(that: isA<BidCheckoutRequested>())),
+      ).called(1);
+      states.add(
+        BidQuoteLoaded(
+          const BidQuoteResponse(
+            netEur: 40,
+            kgNetEur: 40,
+            rate: 0.04,
+            commissionEur: 1.6,
+            totalEur: 99,
+            promoApplied: false,
+          ),
+          backgroundKey: key,
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(
+        tester.widget<Text>(find.byKey(const Key('summary-total-amount'))).data,
+        before,
+      );
+      expect(find.textContaining('99'), findsNothing);
     });
   });
 

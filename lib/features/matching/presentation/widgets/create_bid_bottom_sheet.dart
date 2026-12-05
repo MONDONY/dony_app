@@ -205,6 +205,10 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   int _shownStepIndex = 0;
   bool _forward = true;
 
+  /// Défilement du corps des quatre écrans : remis en haut à chaque
+  /// changement d'écran ([_onStepChanged]).
+  final _scrollCtrl = ScrollController();
+
   // ── Saisie du parcours ──────────────────────────────────────────────────────
   final _recipientNameCtrl = TextEditingController();
   final _recipientPhoneCtrl = TextEditingController();
@@ -700,6 +704,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     _submittingNotifier.removeListener(_syncPayBusy);
     _quoteNotifier.removeListener(_syncPromoApplied);
     unawaited(_wizard.close());
+    _scrollCtrl.dispose();
     _customItemsNotifier.dispose();
     _submittingNotifier.dispose();
     _payBusyNotifier.dispose();
@@ -1082,15 +1087,24 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   /// « Suivant » des écrans 1 à 3. En quittant l'écran 3 : le numéro passe au
   /// format international, puis, si l'écran est complet, le destinataire
   /// saisi est enregistré tant que `RecipientSection` est encore montée (le
-  /// récapitulatif la démonte avant `BidCreated`/`BidCheckoutReady`), et plus
-  /// aucun devis de fond ne part.
+  /// récapitulatif la démonte avant `BidCreated`/`BidCheckoutReady`).
+  ///
+  /// Le devis de fond en attente n'est pas annulé ici : le récapitulatif doit
+  /// montrer le total que le serveur prélèvera. C'est l'envoi qui l'annule, et
+  /// [_onBidState] écarte un devis de fond reçu pendant l'envoi.
   void _onNext() {
     final leavingRecipient = _wizard.state.step == CreateBidStep.recipient;
     if (leavingRecipient) _applyRecipientPhoneFormat();
     final advanced = _wizard.next(_snapshot());
     if (!advanced || !leavingRecipient) return;
     _recipientSection.maybeSaveManualEntry();
-    _autoQuoteTimer?.cancel();
+  }
+
+  /// Nouvel écran (Suivant, Précédent, tuile du récapitulatif) : il s'ouvre
+  /// en haut. Le défilement vers le premier champ manquant ne change pas
+  /// d'écran, il n'est donc jamais annulé ici.
+  void _onStepChanged() {
+    if (_scrollCtrl.hasClients) _scrollCtrl.jumpTo(0);
   }
 
   /// Bouton de l'écran 4 : la date limite de dépôt a pu passer pendant la
@@ -1493,6 +1507,10 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
       ],
       child: MultiBlocListener(
         listeners: [
+          BlocListener<CreateBidWizardCubit, CreateBidWizardState>(
+            listenWhen: (prev, next) => prev.step != next.step,
+            listener: (_, _) => _onStepChanged(),
+          ),
           BlocListener<BidBloc, BidState>(listener: _onBidState),
           BlocListener<PaymentBloc, PaymentState>(listener: _onPaymentState),
           if (_negotiationBloc != null)
@@ -1511,6 +1529,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
             void exit() => unawaited(_handleExitRequest());
             return CreateBidWizardScaffold(
               step: step,
+              scrollController: _scrollCtrl,
               routeLabel: _routeLabel(context),
               onClose: exit,
               onBack: step == CreateBidStep.weight ? exit : _wizard.previous,
