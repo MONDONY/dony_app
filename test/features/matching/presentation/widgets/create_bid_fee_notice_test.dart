@@ -100,7 +100,7 @@ AnnouncementModel _announcement({
   negotiable: negotiable,
 );
 
-// ── Harness (site direct — étape « picker ») ───────────────────────────────────
+// ── Harness (site direct — récapitulatif) ───────────────────────────────────
 
 const _kSize = Size(800, 5000);
 
@@ -163,13 +163,10 @@ Future<void> _openSheet(
   await tester.pumpAndSettle();
 }
 
-// Sélectionne une catégorie + coche le disclaimer (canSubmit = true) et règle
-// le poids si un Slider est rendu — même logique que le fichier espèces.
 /// Écrans 1 à 3 remplis (5 kg, premier contenu, destinataire, valeur,
 /// douane) : le récapitulatif et son choix de paiement.
 Future<void> _goToPaymentPicker(WidgetTester tester) =>
     goToStep(tester, CreateBidStep.summary);
-
 
 // ── Harness (site négociation — formulaire puis étape paiement) ────────────────
 //
@@ -208,7 +205,7 @@ Future<void> _openNegotiation(
   await tester.pump(_kSettle);
 }
 
-/// Remplit le formulaire de proposition jusqu'au disclaimer, sans soumettre.
+/// Parcourt les écrans 1 à 3 jusqu'au récapitulatif, sans soumettre.
 Future<void> _fillNegotiationForm(WidgetTester tester) =>
     goToStep(tester, CreateBidStep.summary);
 
@@ -436,7 +433,7 @@ void main() {
         ),
       );
       await _goToPaymentPicker(tester);
-      // Étape de paiement atteinte (formulaire rempli à largeur normale),
+      // Récapitulatif atteint (écrans remplis à largeur normale),
       // puis téléphone étroit et texte doublé.
       tester.view.physicalSize = const Size(360, 5000);
       addTearDown(tester.platformDispatcher.clearAllTestValues);

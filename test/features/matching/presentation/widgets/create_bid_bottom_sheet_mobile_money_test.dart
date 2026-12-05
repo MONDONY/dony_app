@@ -172,7 +172,7 @@ Future<void> _openSheet(
 Future<void> _goToPaymentPicker(WidgetTester tester) =>
     goToStep(tester, CreateBidStep.summary);
 
-// ── Harness (site négociation — formulaire puis étape paiement) ────────────────
+// ── Harness (site négociation — parcours puis récapitulatif) ────────────────
 //
 // Copié/adapté de test/features/matching/presentation/create_bid_negotiation_test.dart
 // (helpers privés à ce fichier).

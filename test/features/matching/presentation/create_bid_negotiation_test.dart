@@ -471,7 +471,7 @@ void main() {
     expect(captured.single.paymentMethod, BidPaymentMethod.stripe);
   });
 
-  testWidgets('le formulaire de proposition n affiche plus le choix du mode', (
+  testWidgets('l ecran 1 de la proposition n affiche pas le choix du mode', (
     tester,
   ) async {
     await openBid(
