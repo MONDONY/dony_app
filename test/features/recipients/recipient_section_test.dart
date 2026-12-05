@@ -599,6 +599,20 @@ void main() {
       expect(find.text('champs groupés'), findsOneWidget);
     });
 
+    testWidgets('case cochée sans désignation proposée : champs affichés, '
+        'case remise à faux', (tester) async {
+      offerDesignation(false);
+      yadony.value = true;
+      await tester.pumpWidget(wizard());
+      await tester.pump();
+
+      expect(find.byKey(const Key('recipient-yadony-card')), findsNothing);
+      expect(find.text('champs groupés'), findsOneWidget);
+      expect(find.text('Choisir dans mes destinataires'), findsOneWidget);
+      expect(yadony.value, isFalse);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('le lien ouvre le carnet ; le destinataire choisi remplit les '
         'champs, qui restent affichés', (tester) async {
       offerDesignation(true);

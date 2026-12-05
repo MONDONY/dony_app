@@ -353,7 +353,18 @@ class _RecipientSectionState extends State<RecipientSection> {
           ]),
           builder: (context, _) {
             final username = widget.controller.username;
-            final checked = account.value || username != null;
+            final offered = _yadonyUserOffered;
+            // Désignation non proposée (back ancien, ou refus appris par la
+            // feuille) : la case n'existe pas, les champs reviennent. Une case
+            // restée cochée est remise à faux après l'image.
+            final checked = offered && (account.value || username != null);
+            if (!offered && account.value) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted && !_yadonyUserOffered && account.value) {
+                  account.value = false;
+                }
+              });
+            }
             final card = _YadonyAccountCard(
               key: const Key('recipient-yadony-card'),
               checked: checked,
@@ -362,7 +373,7 @@ class _RecipientSectionState extends State<RecipientSection> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (_yadonyUserOffered) ...[
+                if (offered) ...[
                   widget.wrapYadonyCard?.call(card) ?? card,
                   const SizedBox(height: DonySpacing.sm),
                 ],

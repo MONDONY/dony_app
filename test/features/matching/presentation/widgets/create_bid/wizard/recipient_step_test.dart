@@ -283,6 +283,8 @@ void main() {
 
       await tester.enterText(valueField, '120');
       await tester.pump();
+      // Décochée après l'image, jamais pendant le build.
+      await tester.pump();
 
       expect(customs.value, isFalse);
       expect(
@@ -297,6 +299,48 @@ void main() {
         isFalse,
       );
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('accessibilité', () {
+    testWidgets('chaque champ porte son libellé visible', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester, step());
+
+      expect(find.bySemanticsLabel('Prénom et nom'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Téléphone, il recevra le code de retrait'),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel('Valeur estimée du colis'), findsOneWidget);
+      handle.dispose();
+    });
+
+    EditableText editable(WidgetTester tester, Finder field) =>
+        tester.widget<EditableText>(
+          find.descendant(of: field, matching: find.byType(EditableText)),
+        );
+
+    testWidgets('toucher le bord gauche de la ligne de valeur donne le focus '
+        'au montant', (tester) async {
+      await pump(tester, step());
+      final label = find.text('Valeur estimée du colis');
+      await tester.tapAt(tester.getRect(label).centerLeft + const Offset(2, 0));
+      await tester.pump();
+
+      expect(editable(tester, valueField).focusNode.hasFocus, isTrue);
+    });
+
+    testWidgets('toucher le libellé d\'une ligne de contact donne le focus à '
+        'son champ', (tester) async {
+      await pump(tester, step());
+      await tester.tap(find.text('Prénom et nom'));
+      await tester.pump();
+      expect(editable(tester, nameField).focusNode.hasFocus, isTrue);
+
+      await tester.tap(find.text('Téléphone, il recevra le code de retrait'));
+      await tester.pump();
+      expect(editable(tester, phoneField).focusNode.hasFocus, isTrue);
     });
   });
 

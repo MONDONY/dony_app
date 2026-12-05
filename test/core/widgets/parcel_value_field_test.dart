@@ -158,6 +158,26 @@ void main() {
       expect(lost, 1);
     });
 
+    testWidgets('libellé sémantique et ligne entière touchable, même sans '
+        'FocusNode donné', (tester) async {
+      final handle = tester.ensureSemantics();
+      final ctrl = TextEditingController();
+      addTearDown(ctrl.dispose);
+      await tester.pumpWidget(host(controller: ctrl));
+
+      expect(find.bySemanticsLabel('Valeur estimée du colis'), findsOneWidget);
+      await tester.tap(find.text("Prix d'achat ou de remplacement"));
+      await tester.pump();
+      final editable = tester.widget<EditableText>(
+        find.descendant(
+          of: find.byKey(const Key('compact-field')),
+          matching: find.byType(EditableText),
+        ),
+      );
+      expect(editable.focusNode.hasFocus, isTrue);
+      handle.dispose();
+    });
+
     testWidgets('erreur demandée : message sous la ligne', (tester) async {
       final ctrl = TextEditingController();
       addTearDown(ctrl.dispose);

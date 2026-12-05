@@ -101,12 +101,15 @@ class _RecipientStepState extends State<RecipientStep> {
   void didUpdateWidget(RecipientStep oldWidget) {
     super.didUpdateWidget(oldWidget);
     // Une signature donnée pour un texte ne vaut pas pour l'autre. L'écran
-    // décoche déjà en écoutant la valeur : ici, rien ne change dans ce cas
-    // (un notifier déjà faux ne notifie pas).
-    if (widget.highValue != oldWidget.highValue &&
-        widget.customsAccepted.value) {
-      widget.customsAccepted.value = false;
-    }
+    // décoche déjà en écoutant la valeur : ici, rien ne change dans ce cas.
+    // Après l'image et non pendant le build : un écouteur hors de ce
+    // sous-arbre (barre du bas) se marquerait à reconstruire en plein build.
+    if (widget.highValue == oldWidget.highValue) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.customsAccepted.value) {
+        widget.customsAccepted.value = false;
+      }
+    });
   }
 
   @override
@@ -355,52 +358,65 @@ class _LabeledInput extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 56),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          DonySpacing.md,
-          6,
-          DonySpacing.md,
-          DonySpacing.xxs,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: tt.labelSmall?.copyWith(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: cs.onSurfaceVariant,
-              ),
-            ),
-            // Nom et numéro du destinataire : masqués dans les replays,
-            // comme tout `DonyTextField`.
-            DonyReplayMask(
-              child: TextField(
-                key: fieldKey,
-                controller: controller,
-                focusNode: focusNode,
-                keyboardType: keyboardType,
-                textCapitalization: textCapitalization,
-                textInputAction: TextInputAction.next,
-                style: tt.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
-                decoration: InputDecoration(
-                  isDense: true,
-                  filled: false,
-                  hintText: hint,
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 4),
+    // Toute la ligne est touchable : un appui sur le libellé ou dans la marge
+    // donne le focus au champ.
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: focusNode.requestFocus,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            DonySpacing.md,
+            6,
+            DonySpacing.md,
+            DonySpacing.xxs,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Le libellé est porté par le champ pour le lecteur d'écran.
+              ExcludeSemantics(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tt.labelSmall?.copyWith(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: cs.onSurfaceVariant,
+                  ),
                 ),
               ),
-            ),
-          ],
+              // Nom et numéro du destinataire : masqués dans les replays,
+              // comme tout `DonyTextField`.
+              DonyReplayMask(
+                child: Semantics(
+                  label: label,
+                  textField: true,
+                  child: TextField(
+                    key: fieldKey,
+                    controller: controller,
+                    focusNode: focusNode,
+                    keyboardType: keyboardType,
+                    textCapitalization: textCapitalization,
+                    textInputAction: TextInputAction.next,
+                    style: tt.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                    decoration: InputDecoration(
+                      isDense: true,
+                      filled: false,
+                      hintText: hint,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
