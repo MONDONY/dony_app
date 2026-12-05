@@ -469,14 +469,11 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   /// Catalogue proposé à l'expéditeur, sans jamais un type refusé par le
   /// voyageur : sans liste d'acceptés, tout le catalogue était proposé, refus
   /// compris, et le choix refusé s'effaçait aussitôt (Sentry FLUTTER-8C).
-  List<String> get _acceptedCategories {
-    final refusedLower = _refusedCategories.map((e) => e.toLowerCase()).toSet();
-    final accepted = widget.announcement.acceptedContentTypes;
-    final base = (accepted != null && accepted.isNotEmpty)
-        ? accepted
-        : _catalogNotifier.value.map((c) => c.label).toList();
-    return base.where((l) => !refusedLower.contains(l.toLowerCase())).toList();
-  }
+  List<String> get _acceptedCategories => acceptedContentLabels(
+    accepted: widget.announcement.acceptedContentTypes,
+    catalogLabels: _catalogNotifier.value.map((c) => c.label).toList(),
+    refused: _refusedCategories,
+  );
 
   List<String> get _refusedCategories =>
       widget.announcement.refusedTypes ?? const [];

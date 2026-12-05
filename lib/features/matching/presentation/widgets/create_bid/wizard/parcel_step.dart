@@ -11,6 +11,26 @@ import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+/// Contenus proposés à l'expéditeur, sans jamais un type refusé par le
+/// voyageur.
+///
+/// [accepted] est la liste des contenus acceptés par le voyageur ; absente ou
+/// vide, le repli est le catalogue ([catalogLabels]). Dans les deux cas, les
+/// types de [refused] sont retirés (comparaison insensible à la casse) et
+/// l'ordre est conservé. Sans ce filtre, tout le catalogue était proposé,
+/// refus compris, et le choix refusé s'effaçait aussitôt (Sentry FLUTTER-8C).
+List<String> acceptedContentLabels({
+  required List<String>? accepted,
+  required List<String> catalogLabels,
+  required List<String> refused,
+}) {
+  final refusedLower = refused.map((e) => e.toLowerCase()).toSet();
+  final base = (accepted != null && accepted.isNotEmpty)
+      ? accepted
+      : catalogLabels;
+  return base.where((l) => !refusedLower.contains(l.toLowerCase())).toList();
+}
+
 /// Écran 2 du parcours « Faire une demande » : la photo et le contenu.
 ///
 /// La photo vient de [PhotoSection] (lit le `BidPhotosCubit` du contexte). Le
@@ -306,7 +326,7 @@ class _ParcelStepState extends State<ParcelStep> {
   }
 }
 
-/// Puce de contenu à cocher : 40 px de haut, bords arrondis à 20. Blanche et
+/// Puce de contenu à cocher : 44 px de haut (cible tactile minimale), bords arrondis à 20. Blanche et
 /// bordée de gris au repos ; fond bleu clair, contour bleu et coche avant le
 /// libellé une fois cochée. Le contour est peint par-dessus (sans épaisseur de
 /// layout) : la puce ne bouge pas en changeant d'état.
@@ -328,10 +348,9 @@ class _ContentChip extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      toggled: selected,
       child: AnimatedContainer(
         duration: DonyDuration.micro,
-        constraints: const BoxConstraints(minHeight: 40),
+        constraints: const BoxConstraints(minHeight: 44),
         decoration: BoxDecoration(
           color: selected ? DonyColors.blue50 : DonyColors.neutral0,
           borderRadius: radius,

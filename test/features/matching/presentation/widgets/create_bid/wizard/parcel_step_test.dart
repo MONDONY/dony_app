@@ -179,7 +179,8 @@ void main() {
           .getSemantics(chip('Documents'))
           .getSemanticsData();
       expect(selected.flagsCollection.isSelected, Tristate.isTrue);
-      expect(selected.flagsCollection.isToggled, Tristate.isTrue);
+      // Un seul état lu : sélectionné, pas d'interrupteur en plus.
+      expect(selected.flagsCollection.isToggled, Tristate.none);
 
       await tester.tap(chip('Documents'));
       await tester.pump();
@@ -239,7 +240,7 @@ void main() {
           ),
         );
         expect(tester.takeException(), isNull);
-        expect(tester.getSize(chip('Documents')).height, 40);
+        expect(tester.getSize(chip('Documents')).height, 44);
       }
     });
   });
@@ -549,6 +550,56 @@ void main() {
         find.descendant(of: otherField, matching: find.byType(TextField)),
       );
       expect(field.focusNode!.hasFocus, isTrue);
+    });
+  });
+
+  group('acceptedContentLabels', () {
+    const catalog = ['Documents', 'Vêtements & tissus', 'Hi-fi'];
+
+    test('liste d\'acceptés fournie : renvoyée sans les refusés, casse '
+        'ignorée', () {
+      expect(
+        acceptedContentLabels(
+          accepted: const ['Vêtements', 'HI-FI', 'Livres'],
+          catalogLabels: catalog,
+          refused: const ['hi-fi'],
+        ),
+        ['Vêtements', 'Livres'],
+      );
+    });
+
+    test('liste nulle : repli sur le catalogue sans les refusés '
+        '(FLUTTER-8C)', () {
+      expect(
+        acceptedContentLabels(
+          accepted: null,
+          catalogLabels: catalog,
+          refused: const ['Hi-fi'],
+        ),
+        ['Documents', 'Vêtements & tissus'],
+      );
+    });
+
+    test('liste vide : repli sur le catalogue sans les refusés', () {
+      expect(
+        acceptedContentLabels(
+          accepted: const [],
+          catalogLabels: catalog,
+          refused: const ['DOCUMENTS'],
+        ),
+        ['Vêtements & tissus', 'Hi-fi'],
+      );
+    });
+
+    test('l\'ordre est conservé, rien de refusé : liste inchangée', () {
+      expect(
+        acceptedContentLabels(
+          accepted: const ['Z', 'A', 'M'],
+          catalogLabels: catalog,
+          refused: const [],
+        ),
+        ['Z', 'A', 'M'],
+      );
     });
   });
 }
