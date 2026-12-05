@@ -27,14 +27,15 @@ class SummaryTile {
   final CreateBidStep step;
 }
 
-/// Moyen choisi par défaut : la carte bancaire si le trajet l'accepte, sinon
-/// le premier moyen disponible. L'appelant garantit une liste non vide : un
-/// trajet propose toujours au moins un moyen de paiement.
+/// Moyen choisi par défaut, comme avant le parcours : la carte bancaire si le
+/// trajet l'accepte, sinon les espèces, sinon le premier moyen disponible
+/// (mobile money). L'appelant garantit une liste non vide : un trajet propose
+/// toujours au moins un moyen de paiement.
 BidPaymentMethod defaultSummaryMethod(List<BidPaymentMethod> methods) {
   assert(methods.isNotEmpty, 'defaultSummaryMethod: methods is empty');
-  return methods.contains(BidPaymentMethod.stripe)
-      ? BidPaymentMethod.stripe
-      : methods.first;
+  if (methods.contains(BidPaymentMethod.stripe)) return BidPaymentMethod.stripe;
+  if (methods.contains(BidPaymentMethod.cash)) return BidPaymentMethod.cash;
+  return methods.first;
 }
 
 /// Libellé du bouton du récapitulatif : « Payer {amount} » par carte (le

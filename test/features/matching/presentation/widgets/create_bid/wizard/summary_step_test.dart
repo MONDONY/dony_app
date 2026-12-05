@@ -270,13 +270,20 @@ void main() {
     expect(find.text('Envoyer ma demande'), findsOneWidget);
   });
 
-  test('defaultSummaryMethod : la carte si possible, sinon le premier', () {
+  test('defaultSummaryMethod : la carte si possible, sinon les espèces, '
+      'sinon le premier', () {
     expect(defaultSummaryMethod(_all), BidPaymentMethod.stripe);
+    // Espèces avant mobile money quand la carte manque, comme l'ancien
+    // formulaire (zone CFA : espèces + mobile money).
     expect(
       defaultSummaryMethod(const [
         BidPaymentMethod.mobileMoney,
         BidPaymentMethod.cash,
       ]),
+      BidPaymentMethod.cash,
+    );
+    expect(
+      defaultSummaryMethod(const [BidPaymentMethod.mobileMoney]),
       BidPaymentMethod.mobileMoney,
     );
     expect(
