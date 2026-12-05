@@ -8937,6 +8937,16 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'bidWizardWeightMore': (l) => l.bidWizardWeightMore,
   'bidWizardYourPrice': (l) =>
       l.bidWizardYourPrice(placeholderMarker('symbol')),
+  'bidWizardParcelTitle': (l) => l.bidWizardParcelTitle,
+  'bidWizardParcelSubtitle': (l) => l.bidWizardParcelSubtitle,
+  'bidWizardContentQuestion': (l) => l.bidWizardContentQuestion,
+  'bidWizardOtherChip': (l) => l.bidWizardOtherChip,
+  'bidWizardOtherLabel': (l) => l.bidWizardOtherLabel,
+  'bidWizardOtherHint': (l) => l.bidWizardOtherHint,
+  'bidWizardMissingPhoto': (l) => l.bidWizardMissingPhoto,
+  'bidWizardPhotoUploading': (l) => l.bidWizardPhotoUploading,
+  'bidWizardMissingContent': (l) => l.bidWizardMissingContent,
+  'bidWizardMissingOther': (l) => l.bidWizardMissingOther,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui

@@ -25849,4 +25849,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String bidWizardYourPrice(String symbol) {
     return 'Your price ($symbol)';
   }
+
+  @override
+  String get bidWizardParcelTitle => 'Show us your parcel';
+
+  @override
+  String get bidWizardParcelSubtitle =>
+      'The photo protects both sides if the parcel handed over does not match the description.';
+
+  @override
+  String get bidWizardContentQuestion => 'What is inside?';
+
+  @override
+  String get bidWizardOtherChip => 'Other';
+
+  @override
+  String get bidWizardOtherLabel => 'Describe the contents';
+
+  @override
+  String get bidWizardOtherHint => 'E.g. phone parts, toys';
+
+  @override
+  String get bidWizardMissingPhoto => 'Add a photo of the parcel';
+
+  @override
+  String get bidWizardPhotoUploading => 'Please wait, the photo is uploading';
+
+  @override
+  String get bidWizardMissingContent => 'Tap at least one content type';
+
+  @override
+  String get bidWizardMissingOther => 'Write what the parcel contains';
 }

@@ -26029,4 +26029,35 @@ class AppLocalizationsFr extends AppLocalizations {
   String bidWizardYourPrice(String symbol) {
     return 'Votre prix ($symbol)';
   }
+
+  @override
+  String get bidWizardParcelTitle => 'Montrez-nous votre colis';
+
+  @override
+  String get bidWizardParcelSubtitle =>
+      'La photo protège les deux parties si le colis remis ne correspond pas à la description.';
+
+  @override
+  String get bidWizardContentQuestion => 'Qu\'y a-t-il dedans ?';
+
+  @override
+  String get bidWizardOtherChip => 'Autre';
+
+  @override
+  String get bidWizardOtherLabel => 'Précisez le contenu';
+
+  @override
+  String get bidWizardOtherHint => 'Ex. pièces de téléphone, jouets';
+
+  @override
+  String get bidWizardMissingPhoto => 'Ajoutez une photo du colis';
+
+  @override
+  String get bidWizardPhotoUploading => 'Patientez, la photo s\'envoie';
+
+  @override
+  String get bidWizardMissingContent => 'Touchez au moins un contenu';
+
+  @override
+  String get bidWizardMissingOther => 'Écrivez ce que contient le colis';
 }

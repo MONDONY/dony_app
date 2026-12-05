@@ -24770,5 +24770,45 @@
         "type": "String"
       }
     }
+  },
+  "bidWizardParcelTitle": "Montrez-nous votre colis",
+  "@bidWizardParcelTitle": {
+    "description": "Titre de l'écran 2 du parcours « Faire une demande » (parcel_step.dart)"
+  },
+  "bidWizardParcelSubtitle": "La photo protège les deux parties si le colis remis ne correspond pas à la description.",
+  "@bidWizardParcelSubtitle": {
+    "description": "Sous-titre de l'écran 2, photo et contenu du colis (parcel_step.dart)"
+  },
+  "bidWizardContentQuestion": "Qu'y a-t-il dedans ?",
+  "@bidWizardContentQuestion": {
+    "description": "Question au-dessus des puces de contenu de l'écran 2 (parcel_step.dart)"
+  },
+  "bidWizardOtherChip": "Autre",
+  "@bidWizardOtherChip": {
+    "description": "Dernière puce de contenu : l'expéditeur précise lui-même ce que contient le colis (parcel_step.dart)"
+  },
+  "bidWizardOtherLabel": "Précisez le contenu",
+  "@bidWizardOtherLabel": {
+    "description": "Libellé du champ qui apparaît quand la puce « Autre » est cochée (parcel_step.dart)"
+  },
+  "bidWizardOtherHint": "Ex. pièces de téléphone, jouets",
+  "@bidWizardOtherHint": {
+    "description": "Exemple dans le champ « Précisez le contenu » (parcel_step.dart)"
+  },
+  "bidWizardMissingPhoto": "Ajoutez une photo du colis",
+  "@bidWizardMissingPhoto": {
+    "description": "Message orange sous la photo quand aucune photo n'est prête (parcel_step.dart)"
+  },
+  "bidWizardPhotoUploading": "Patientez, la photo s'envoie",
+  "@bidWizardPhotoUploading": {
+    "description": "Message orange sous la photo quand elle est encore en cours d'envoi (parcel_step.dart)"
+  },
+  "bidWizardMissingContent": "Touchez au moins un contenu",
+  "@bidWizardMissingContent": {
+    "description": "Message orange sous les puces quand aucun contenu n'est coché (parcel_step.dart)"
+  },
+  "bidWizardMissingOther": "Écrivez ce que contient le colis",
+  "@bidWizardMissingOther": {
+    "description": "Message orange sous le champ « Autre » vide (parcel_step.dart)"
   }
 }

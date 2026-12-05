@@ -41405,6 +41405,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Votre prix ({symbol})'**
   String bidWizardYourPrice(String symbol);
+
+  /// Titre de l'écran 2 du parcours « Faire une demande » (parcel_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Montrez-nous votre colis'**
+  String get bidWizardParcelTitle;
+
+  /// Sous-titre de l'écran 2, photo et contenu du colis (parcel_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'La photo protège les deux parties si le colis remis ne correspond pas à la description.'**
+  String get bidWizardParcelSubtitle;
+
+  /// Question au-dessus des puces de contenu de l'écran 2 (parcel_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Qu\'y a-t-il dedans ?'**
+  String get bidWizardContentQuestion;
+
+  /// Dernière puce de contenu : l'expéditeur précise lui-même ce que contient le colis (parcel_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get bidWizardOtherChip;
+
+  /// Libellé du champ qui apparaît quand la puce « Autre » est cochée (parcel_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Précisez le contenu'**
+  String get bidWizardOtherLabel;
+
+  /// Exemple dans le champ « Précisez le contenu » (parcel_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. pièces de téléphone, jouets'**
+  String get bidWizardOtherHint;
+
+  /// Message orange sous la photo quand aucune photo n'est prête (parcel_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez une photo du colis'**
+  String get bidWizardMissingPhoto;
+
+  /// Message orange sous la photo quand elle est encore en cours d'envoi (parcel_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Patientez, la photo s\'envoie'**
+  String get bidWizardPhotoUploading;
+
+  /// Message orange sous les puces quand aucun contenu n'est coché (parcel_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez au moins un contenu'**
+  String get bidWizardMissingContent;
+
+  /// Message orange sous le champ « Autre » vide (parcel_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez ce que contient le colis'**
+  String get bidWizardMissingOther;
 }
 
 class _AppLocalizationsDelegate

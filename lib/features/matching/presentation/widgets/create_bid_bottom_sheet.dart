@@ -42,6 +42,7 @@ import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_quote_response.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/photo_section.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/parcel_step.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/weight_step.dart';
 import 'package:dony/features/matching/presentation/widgets/custom_items_section.dart';
 import 'package:dony/features/matching/presentation/widgets/grid_item_selection_sheet.dart';
@@ -1972,7 +1973,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
                 if (suggestions.isEmpty) return const SizedBox.shrink();
                 return Padding(
                   padding: const EdgeInsets.only(bottom: DonySpacing.xxl),
-                  child: _GridSuggestionCard(
+                  child: GridSuggestionCard(
                     key: ValueKey('grid-suggestion-${suggestions.first.id}'),
                     item: suggestions.first,
                     currency: widget.announcement.currency,
@@ -2499,7 +2500,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
             runSpacing: DonySpacing.sm,
             children: [
               for (final cat in refused)
-                _RefusedChip(
+                RefusedContentChip(
                   label: contentCategoryDisplayName(context.l10n, cat),
                 ),
             ],
@@ -3160,56 +3161,6 @@ class _StepperButton extends StatelessWidget {
   }
 }
 
-// ── Disclaimer card ────────────────────────────────────────────────────────────
-
-/// Article de la grille du voyageur qui semble décrire le colis déclaré au
-/// kilo : l'expéditeur l'ajoute, ou répond qu'il n'en contient pas.
-class _GridSuggestionCard extends StatelessWidget {
-  const _GridSuggestionCard({
-    super.key,
-    required this.item,
-    required this.currency,
-    required this.onAdd,
-    required this.onDismiss,
-  });
-
-  final AnnouncementGridItemModel item;
-  final String currency;
-  final VoidCallback onAdd;
-  final VoidCallback onDismiss;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    return DonyStatusBanner(
-      type: DonyStatusBannerType.warning,
-      title: l.bidCreateGridSuggestionTitle(
-        item.label,
-        formatPriceIn(item.unitPriceDisplay, currency),
-      ),
-      message: l.bidCreateGridSuggestionBody,
-      action: Wrap(
-        spacing: DonySpacing.sm,
-        runSpacing: DonySpacing.sm,
-        children: [
-          DonyButton(
-            label: l.bidCreateGridSuggestionAdd(item.label),
-            iconAsset: 'plus',
-            fullWidth: false,
-            onPressed: onAdd,
-          ),
-          DonyButton(
-            label: l.bidCreateGridSuggestionDismiss,
-            variant: DonyButtonVariant.ghost,
-            fullWidth: false,
-            onPressed: onDismiss,
-          ),
-        ],
-      ),
-    ).animate().fadeIn(duration: 250.ms);
-  }
-}
-
 // ── Payment method selector ────────────────────────────────────────────────────
 
 class _PaymentMethodSelector extends StatelessWidget {
@@ -3822,34 +3773,4 @@ class _PriceBreakdown extends StatelessWidget {
 
   /// Libellé pourcentage : entier si rond, sinon 1 décimale virgule FR
   /// (ex. 0.05 → « 5 », 0.065 → « 6,5 »).
-}
-
-// ── Refused chip ───────────────────────────────────────────────────────────────
-
-class _RefusedChip extends StatelessWidget {
-  const _RefusedChip({required this.label});
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Container(
-      constraints: const BoxConstraints(minHeight: 36),
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: cs.outline.withValues(alpha: 0.3)),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: cs.onSurfaceVariant,
-          decoration: TextDecoration.lineThrough,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
 }

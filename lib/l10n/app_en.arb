@@ -12824,5 +12824,25 @@
         "type": "String"
       }
     }
-  }
+  },
+  "bidWizardParcelTitle": "Show us your parcel",
+  "@bidWizardParcelTitle": {},
+  "bidWizardParcelSubtitle": "The photo protects both sides if the parcel handed over does not match the description.",
+  "@bidWizardParcelSubtitle": {},
+  "bidWizardContentQuestion": "What is inside?",
+  "@bidWizardContentQuestion": {},
+  "bidWizardOtherChip": "Other",
+  "@bidWizardOtherChip": {},
+  "bidWizardOtherLabel": "Describe the contents",
+  "@bidWizardOtherLabel": {},
+  "bidWizardOtherHint": "E.g. phone parts, toys",
+  "@bidWizardOtherHint": {},
+  "bidWizardMissingPhoto": "Add a photo of the parcel",
+  "@bidWizardMissingPhoto": {},
+  "bidWizardPhotoUploading": "Please wait, the photo is uploading",
+  "@bidWizardPhotoUploading": {},
+  "bidWizardMissingContent": "Tap at least one content type",
+  "@bidWizardMissingContent": {},
+  "bidWizardMissingOther": "Write what the parcel contains",
+  "@bidWizardMissingOther": {}
 }
