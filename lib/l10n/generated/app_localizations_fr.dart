@@ -5651,6 +5651,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bidCreateFreeKgHint => 'Kilo libre : choisissez votre poids';
 
   @override
+  String get bidCreateNoCapacityAvailable => 'Aucune capacité disponible';
+
+  @override
   String get bidCreateDisclaimerTitle => 'Disclaimer douane.';
 
   @override

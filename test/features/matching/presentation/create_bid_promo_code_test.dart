@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/theme/app_theme.dart';
+import 'package:dony/core/design/widgets/dony_button.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/pricing/dony_pricing.dart';
@@ -327,7 +328,33 @@ void main() {
         tester.getSize(applyButton).width,
         greaterThanOrEqualTo(tester.getSize(promoField).width),
       );
+      // Libellé non réduit par le FittedBox : largeur affichée = naturelle.
+      expect(
+        tester.getRect(labelFinder).width,
+        moreOrLessEquals(tester.getSize(labelFinder).width, epsilon: 0.01),
+      );
       expect(tester.takeException(), isNull);
+
+      // Même hauteur qu'un DonyButton « OK » de même variante.
+      final applied = tester.widget<DonyButton>(applyButton);
+      final height = tester.getSize(applyButton).height;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(
+            body: Center(
+              child: DonyButton(
+                key: const Key('ref-ok'),
+                label: 'OK',
+                onPressed: () {},
+                variant: applied.variant,
+                flat: applied.flat,
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(height, tester.getSize(find.byKey(const Key('ref-ok'))).height);
     }
   });
 

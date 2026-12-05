@@ -842,22 +842,51 @@ void main() {
       updatedAt: DateTime(2026),
     );
 
-    testWidgets('availableKg = 0 (KG mode) → aucune puce, « + » inactif, '
-        '« Suivant » refusé', (tester) async {
+    testWidgets('availableKg = 0 (KG mode) → « Aucune capacité disponible », '
+        'ni − / + ni raccourcis, « Suivant » refusé (R21)', (tester) async {
       await _openSheet(tester, withCapacity(0));
 
-      expect(
-        find.text('Il reste 0 kg dans la valise du voyageur.'),
-        findsOneWidget,
-      );
+      expect(find.text('Aucune capacité disponible'), findsOneWidget);
+      expect(find.textContaining('Il reste'), findsNothing);
       expect(find.byKey(const Key('weight-chip-1')), findsNothing);
-      await tester.tap(find.byKey(const Key('weight-increment')));
-      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('weight-increment')), findsNothing);
+      expect(find.byKey(const Key('weight-decrement')), findsNothing);
       await wizardNext(tester);
-      expect(
-        find.text('Choisissez le poids avec + ou un raccourci'),
-        findsOneWidget,
+      expect(find.byType(WeightStep), findsOneWidget);
+    });
+
+    testWidgets('trajet mixte à 0 kg → un article suffit pour avancer (R21)', (
+      tester,
+    ) async {
+      final full = AnnouncementModel(
+        id: 'ann-mixed-full',
+        travelerId: 'trav-1',
+        departureCity: 'Paris',
+        arrivalCity: 'Dakar',
+        departureDate: DateTime(2026, 8, 15),
+        availableKg: 0,
+        totalKg: 10,
+        pricePerKg: 8,
+        status: 'ACTIVE',
+        pricingMode: 'MIXED',
+        priceGridItems: const [
+          AnnouncementGridItemModel(
+            id: 'item-1',
+            label: 'Téléphone',
+            unitPriceNet: 10,
+            unitPriceDisplay: 11.20,
+          ),
+        ],
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
       );
+      await _openSheet(tester, full);
+      expect(find.text('Aucune capacité disponible'), findsOneWidget);
+
+      await wizardTap(tester, find.byKey(const Key('grid-item-add-item-1')));
+      await wizardNext(tester);
+
+      expect(find.byType(ParcelStep), findsOneWidget);
     });
 
     testWidgets('availableKg = 1 (KG mode) → poids choisi de 0 à 1 kg', (

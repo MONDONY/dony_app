@@ -803,4 +803,59 @@ void main() {
       expect(box.right, lessThanOrEqualTo(360));
     });
   });
+
+  group('trajet plein (R21)', () {
+    testWidgets('au kilo à 0 kg : « Aucune capacité disponible », ni − / +, '
+        'ni raccourcis', (tester) async {
+      await pump(tester, step(announcement: _announcement(availableKg: 0)));
+
+      expect(find.text('Aucune capacité disponible'), findsOneWidget);
+      expect(find.textContaining('Il reste'), findsNothing);
+      expect(find.byKey(const Key('weight-increment')), findsNothing);
+      expect(find.byKey(const Key('weight-decrement')), findsNothing);
+      for (final kg in kWeightShortcuts) {
+        expect(find.byKey(Key('weight-chip-$kg')), findsNothing);
+      }
+      expect(field(tester), '0');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('en anglais : « No capacity available »', (tester) async {
+      await pump(
+        tester,
+        step(announcement: _announcement(availableKg: 0), locale: AppL10n.en),
+      );
+      expect(find.text('No capacity available'), findsOneWidget);
+    });
+
+    testWidgets('kilo libre à 0 kg : pas de message, − / + gardés', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        step(
+          announcement: _announcement(availableKg: 0, capacityUnit: 'KG_FREE'),
+        ),
+      );
+      expect(find.text('Aucune capacité disponible'), findsNothing);
+      expect(find.byKey(const Key('weight-increment')), findsOneWidget);
+    });
+
+    testWidgets('mixte à 0 kg : la liste d\'articles reste disponible', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        step(announcement: _announcement(availableKg: 0, grid: _gridItems)),
+      );
+
+      expect(find.text('Aucune capacité disponible'), findsOneWidget);
+      expect(find.byKey(const Key('weight-increment')), findsNothing);
+      expect(find.text('Ou choisissez des articles'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const Key('grid-item-add-phone')));
+      await tester.tap(find.byKey(const Key('grid-item-add-phone')));
+      await tester.pump();
+      expect(grid.value, {'phone': 1});
+    });
+  });
 }

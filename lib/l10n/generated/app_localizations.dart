@@ -9373,6 +9373,12 @@ abstract class AppLocalizations {
   /// **'Kilo libre : choisissez votre poids'**
   String get bidCreateFreeKgHint;
 
+  /// Sous-titre de l'écran 1 quand un trajet au kilo (hors kilo libre) n'a plus de place : remplace « Il reste X kg » (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune capacité disponible'**
+  String get bidCreateNoCapacityAvailable;
+
   /// Titre de l'encart disclaimer douanier (create_bid_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:

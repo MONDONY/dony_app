@@ -4977,6 +4977,10 @@
   "@bidCreateFreeKgHint": {
     "description": "Sous-titre du sélecteur de poids en kilo libre (create_bid_bottom_sheet.dart)"
   },
+  "bidCreateNoCapacityAvailable": "Aucune capacité disponible",
+  "@bidCreateNoCapacityAvailable": {
+    "description": "Sous-titre de l'écran 1 quand un trajet au kilo (hors kilo libre) n'a plus de place : remplace « Il reste X kg » (weight_step.dart)"
+  },
   "bidCreateDisclaimerTitle": "Disclaimer douane.",
   "@bidCreateDisclaimerTitle": {
     "description": "Titre de l'encart disclaimer douanier (create_bid_bottom_sheet.dart)"

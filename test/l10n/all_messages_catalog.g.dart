@@ -1957,6 +1957,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'bidCreateOfferPaidSubtitle': (l) => l.bidCreateOfferPaidSubtitle,
   'bidCreateWeightLabel': (l) => l.bidCreateWeightLabel,
   'bidCreateFreeKgHint': (l) => l.bidCreateFreeKgHint,
+  'bidCreateNoCapacityAvailable': (l) => l.bidCreateNoCapacityAvailable,
   'bidCreateDisclaimerTitle': (l) => l.bidCreateDisclaimerTitle,
   'bidCreateDisclaimerBody': (l) => l.bidCreateDisclaimerBody,
   'bidCreateDisclaimerAcceptLabel': (l) => l.bidCreateDisclaimerAcceptLabel,

@@ -33,13 +33,13 @@ import 'package:mocktail/mocktail.dart';
 import '../../../cancellation/cancellation_fee_test_support.dart';
 import 'create_bid_wizard_test_helpers.dart';
 
-// Tests du choix du mode « Mobile money » (pawaPay) dans l'offre de
-// l'expéditeur. Le numéro qui paiera ne se saisit plus ici : il se choisit sur
-// l'écran « Payer le colis » une fois l'offre acceptée. Harnais copié de
-// create_bid_bottom_sheet_cash_test.dart (helpers privés, non partageables
-// entre fichiers de test), avec un AuthBloc optionnel pour prouver que le
-// numéro du compte n'est plus repris, et un BidNegotiationBloc pour couvrir le
-// second site d'appel du sélecteur (mode négociation).
+// Ligne « Annulation : des frais peuvent s'appliquer… Voir le barème »
+// (`CancellationFeeScaleNotice`) au récapitulatif du parcours « Faire une
+// demande » (écran 4) : visible par carte et mobile money quand les frais
+// d'annulation sont en vigueur, absente en espèces, frais éteints, sans
+// configuration (back antérieur) et en proposition de prix. Vérifie aussi la
+// mise en page à 360 dp, texte x2, avec le bouton final. Harnais propre à ce
+// fichier (helpers privés), navigation par create_bid_wizard_test_helpers.dart.
 
 // ── Mocks ──────────────────────────────────────────────────────────────────────
 

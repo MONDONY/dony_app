@@ -111,6 +111,11 @@ class _WeightStepState extends State<WeightStep> {
   bool get _gridOnly => _hasGrid && !_hasKgPricing;
   bool get _kgFree => _a.isKgFree;
 
+  /// Trajet au kilo plein (hors kilo libre) : plus aucun kilo à réserver.
+  /// L'écran le dit au lieu d'un compteur bloqué ; la grille, s'il y en a
+  /// une, reste disponible.
+  bool get _noCapacity => !_kgFree && _a.availableKg <= 0;
+
   /// Poids maximum du « + » et de la saisie. Un kilo libre n'a pas de capacité
   /// fixe : aucun plafond. Sinon, le dernier demi-kilo entier sous la place
   /// restante (10,3 kg donne 10 kg), ou la place restante elle-même quand elle
@@ -248,6 +253,8 @@ class _WeightStepState extends State<WeightStep> {
           Text(
             _kgFree
                 ? l.bidCreateFreeKgHint
+                : _noCapacity
+                ? l.bidCreateNoCapacityAvailable
                 : l.bidWizardKgLeft(
                     formatWeightValue(l.localeName, _a.availableKg),
                   ),
@@ -356,66 +363,73 @@ class _WeightStepState extends State<WeightStep> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  _RoundStepButton(
-                    key: const Key('weight-decrement'),
-                    iconAsset: 'minus',
-                    semanticLabel: l.bidWizardWeightLess,
-                    filled: false,
-                    onPressed: kg > 0 ? () => _set(kg - kWeightStep) : null,
-                  ),
-                  const SizedBox(width: DonySpacing.sm),
-                  Expanded(child: _buildNumber(context)),
-                  const SizedBox(width: DonySpacing.sm),
-                  _RoundStepButton(
-                    key: const Key('weight-increment'),
-                    iconAsset: 'plus',
-                    semanticLabel: l.bidWizardWeightMore,
-                    filled: true,
-                    onPressed: kg < _maxKg
-                        ? () => _set(kg + kWeightStep)
-                        : null,
-                  ),
-                ],
-              ),
-              const SizedBox(height: DonySpacing.xl),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: DonySpacing.sm,
-                runSpacing: DonySpacing.sm,
-                children: [
-                  for (final shortcut in kWeightShortcuts)
-                    if (shortcut <= _maxKg)
-                      _WeightChip(
-                        key: Key('weight-chip-$shortcut'),
-                        label: formatWeightKg(l, shortcut.toDouble()),
-                        selected: kg == shortcut,
-                        onTap: () => _set(shortcut.toDouble()),
+              // Trajet plein : le chiffre reste (0), sans − / +, raccourcis ni aide.
+              if (_noCapacity)
+                _buildNumber(context)
+              else ...[
+                Row(
+                  children: [
+                    _RoundStepButton(
+                      key: const Key('weight-decrement'),
+                      iconAsset: 'minus',
+                      semanticLabel: l.bidWizardWeightLess,
+                      filled: false,
+                      onPressed: kg > 0 ? () => _set(kg - kWeightStep) : null,
+                    ),
+                    const SizedBox(width: DonySpacing.sm),
+                    Expanded(child: _buildNumber(context)),
+                    const SizedBox(width: DonySpacing.sm),
+                    _RoundStepButton(
+                      key: const Key('weight-increment'),
+                      iconAsset: 'plus',
+                      semanticLabel: l.bidWizardWeightMore,
+                      filled: true,
+                      onPressed: kg < _maxKg
+                          ? () => _set(kg + kWeightStep)
+                          : null,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: DonySpacing.xl),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: DonySpacing.sm,
+                  runSpacing: DonySpacing.sm,
+                  children: [
+                    for (final shortcut in kWeightShortcuts)
+                      if (shortcut <= _maxKg)
+                        _WeightChip(
+                          key: Key('weight-chip-$shortcut'),
+                          label: formatWeightKg(l, shortcut.toDouble()),
+                          selected: kg == shortcut,
+                          onTap: () => _set(shortcut.toDouble()),
+                        ),
+                  ],
+                ),
+                const SizedBox(height: DonySpacing.base),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: DonyIcon(
+                        'info',
+                        size: 16,
+                        color: cs.onSurfaceVariant,
                       ),
-                ],
-              ),
-              const SizedBox(height: DonySpacing.base),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: DonyIcon(
-                      'info',
-                      size: 16,
-                      color: cs.onSurfaceVariant,
                     ),
-                  ),
-                  const SizedBox(width: DonySpacing.sm),
-                  Expanded(
-                    child: Text(
-                      l.bidWizardWeightTip,
-                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    const SizedBox(width: DonySpacing.sm),
+                    Expanded(
+                      child: Text(
+                        l.bidWizardWeightTip,
+                        style: tt.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+              ],
             ],
           );
         },
