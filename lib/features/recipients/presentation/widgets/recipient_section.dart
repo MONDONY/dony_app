@@ -81,7 +81,7 @@ class RecipientSection extends StatefulWidget {
     @visibleForTesting this.openDesignateSheet,
   }) : assert(
          layout == RecipientSectionLayout.classic || yadonyAccount != null,
-         'La disposition wizard exige yadonyAccount',
+         'RecipientSectionLayout.wizard requires yadonyAccount',
        );
 
   final RecipientSectionController controller;

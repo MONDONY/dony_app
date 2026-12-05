@@ -29,11 +29,14 @@ class SummaryTile {
 }
 
 /// Moyen choisi par défaut : la carte bancaire si le trajet l'accepte, sinon
-/// le premier moyen disponible. Liste vide : la carte (rien à montrer).
-BidPaymentMethod defaultSummaryMethod(List<BidPaymentMethod> methods) =>
-    methods.isEmpty || methods.contains(BidPaymentMethod.stripe)
-    ? BidPaymentMethod.stripe
-    : methods.first;
+/// le premier moyen disponible. L'appelant garantit une liste non vide : un
+/// trajet propose toujours au moins un moyen de paiement.
+BidPaymentMethod defaultSummaryMethod(List<BidPaymentMethod> methods) {
+  assert(methods.isNotEmpty, 'defaultSummaryMethod: methods is empty');
+  return methods.contains(BidPaymentMethod.stripe)
+      ? BidPaymentMethod.stripe
+      : methods.first;
+}
 
 /// Libellé du bouton du récapitulatif : « Payer {amount} » par carte (le
 /// paiement part tout de suite), « Envoyer ma demande » en mobile money et en
@@ -75,7 +78,7 @@ String summaryTotalLabel(AppLocalizations l10n, BidPaymentMethod m) =>
 /// Le bouton de paiement n'est pas ici : il vit dans [SummaryBottomBar],
 /// posée dans la barre du bas du cadre du parcours.
 class SummaryStep extends StatefulWidget {
-  const SummaryStep({
+  SummaryStep({
     super.key,
     required this.tiles,
     required this.methods,
@@ -86,10 +89,17 @@ class SummaryStep extends StatefulWidget {
     required this.notices,
     required this.onPromo,
     required this.onEdit,
-  });
+    this.negotiation = false,
+  }) : assert(methods.isNotEmpty, 'SummaryStep: methods is empty');
 
   final List<SummaryTile> tiles;
+
+  /// Moyens acceptés par le trajet, jamais vide (garanti par l'appelant).
   final List<BidPaymentMethod> methods;
+
+  /// Proposition de prix : rien n'est bloqué avant l'accord du voyageur, la
+  /// carte bancaire choisie le dit.
+  final bool negotiation;
   final ValueNotifier<BidPaymentMethod> method;
 
   /// « Total par carte, frais inclus » ([summaryTotalLabel]).
@@ -130,10 +140,7 @@ class _SummaryStepState extends State<SummaryStep> {
   /// Ramène le choix sur un moyen disponible. Après l'image : écrire dans le
   /// notifier pendant la construction rebâtirait ses auditeurs en plein build.
   void _alignMethod() {
-    if (widget.methods.isEmpty ||
-        widget.methods.contains(widget.method.value)) {
-      return;
-    }
+    if (widget.methods.contains(widget.method.value)) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (!widget.methods.contains(widget.method.value)) {
@@ -192,6 +199,7 @@ class _SummaryStepState extends State<SummaryStep> {
                     key: Key('summary-pay-${m.name}'),
                     method: m,
                     selected: m == selected,
+                    negotiation: widget.negotiation,
                     onTap: () => widget.method.value = m,
                   ),
                 ],
@@ -327,6 +335,7 @@ class _SummaryTileView extends StatelessWidget {
     return Semantics(
       button: true,
       label: context.l10n.bidWizardEditTile(tile.label),
+      value: tile.value,
       onTap: onTap,
       excludeSemantics: true,
       child: Material(
@@ -396,11 +405,13 @@ class _PaymentChoiceCard extends StatelessWidget {
     super.key,
     required this.method,
     required this.selected,
+    required this.negotiation,
     required this.onTap,
   });
 
   final BidPaymentMethod method;
   final bool selected;
+  final bool negotiation;
   final VoidCallback onTap;
 
   @override
@@ -425,7 +436,8 @@ class _PaymentChoiceCard extends StatelessWidget {
         l.paymentMethodCard,
         'credit-card',
         l.bidWizardCardShort,
-        l.bidWizardCardLong,
+        // Proposition de prix : rien n'est débité ni bloqué avant l'accord.
+        negotiation ? l.bidCreateCardModeNegotiationBody : l.bidWizardCardLong,
       ),
     };
     final line = selected ? long : short;
@@ -434,11 +446,14 @@ class _PaymentChoiceCard extends StatelessWidget {
     return Semantics(
       inMutuallyExclusiveGroup: true,
       checked: selected,
+      container: true,
       label: '$title\n$line',
       onTap: onTap,
-      excludeSemantics: true,
+      // Titre et phrase sont déjà dans le libellé ; les opérateurs du mobile
+      // money restent lisibles, en nœuds enfants de la carte.
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
@@ -460,75 +475,77 @@ class _PaymentChoiceCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? cs.onPrimary.withValues(alpha: 0.16)
-                          : cs.primary.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(DonyRadius.md),
-                    ),
-                    child: DonyIcon(
-                      icon,
-                      size: 22,
-                      color: selected ? cs.onPrimary : cs.primary,
-                    ),
-                  ),
-                  const SizedBox(width: DonySpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: tt.titleLarge?.copyWith(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: onCard,
-                          ),
-                        ),
-                        const SizedBox(height: DonySpacing.xxs),
-                        Text(
-                          line,
-                          style: tt.bodySmall?.copyWith(
-                            fontSize: 13,
-                            height: 1.35,
-                            color: selected
-                                ? cs.onPrimary.withValues(alpha: 0.92)
-                                : cs.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: DonySpacing.md - 2),
-                  if (selected)
+              ExcludeSemantics(
+                child: Row(
+                  children: [
                     Container(
-                      key: const Key('summary-pay-check'),
-                      width: 28,
-                      height: 28,
+                      width: 44,
+                      height: 44,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: cs.onPrimary,
-                        shape: BoxShape.circle,
+                        color: selected
+                            ? cs.onPrimary.withValues(alpha: 0.16)
+                            : cs.primary.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(DonyRadius.md),
                       ),
-                      child: DonyIcon('check', size: 16, color: cs.primary),
-                    )
-                  else
-                    Container(
-                      width: 24,
-                      height: 24,
-                      margin: const EdgeInsets.all(2),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: cs.outline, width: 2),
+                      child: DonyIcon(
+                        icon,
+                        size: 22,
+                        color: selected ? cs.onPrimary : cs.primary,
                       ),
                     ),
-                ],
+                    const SizedBox(width: DonySpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            style: tt.titleLarge?.copyWith(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              color: onCard,
+                            ),
+                          ),
+                          const SizedBox(height: DonySpacing.xxs),
+                          Text(
+                            line,
+                            style: tt.bodySmall?.copyWith(
+                              fontSize: 13,
+                              height: 1.35,
+                              color: selected
+                                  ? cs.onPrimary.withValues(alpha: 0.92)
+                                  : cs.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: DonySpacing.md - 2),
+                    if (selected)
+                      Container(
+                        key: const Key('summary-pay-check'),
+                        width: 28,
+                        height: 28,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: cs.onPrimary,
+                          shape: BoxShape.circle,
+                        ),
+                        child: DonyIcon('check', size: 16, color: cs.primary),
+                      )
+                    else
+                      Container(
+                        width: 24,
+                        height: 24,
+                        margin: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: cs.outline, width: 2),
+                        ),
+                      ),
+                  ],
+                ),
               ),
               if (selected && method == BidPaymentMethod.mobileMoney) ...[
                 const SizedBox(height: DonySpacing.md - 2),
@@ -1100,35 +1117,40 @@ class _OperatorChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(
-        DonySpacing.xs + 2,
-        DonySpacing.xs + 1,
-        DonySpacing.sm + 2,
-        DonySpacing.xs + 1,
-      ),
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(DonyRadius.full),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 14,
-            height: 14,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: brand),
-          ),
-          const SizedBox(width: DonySpacing.xs + 2),
-          Text(
-            label,
-            style: tt.labelMedium?.copyWith(
-              color: cs.onSurface,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0,
+    // Un nœud par opérateur : lu seul, jamais fondu dans le libellé de la
+    // carte qui le contient.
+    return Semantics(
+      container: true,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(
+          DonySpacing.xs + 2,
+          DonySpacing.xs + 1,
+          DonySpacing.sm + 2,
+          DonySpacing.xs + 1,
+        ),
+        decoration: BoxDecoration(
+          color: cs.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(DonyRadius.full),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 14,
+              height: 14,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: brand),
             ),
-          ),
-        ],
+            const SizedBox(width: DonySpacing.xs + 2),
+            Text(
+              label,
+              style: tt.labelMedium?.copyWith(
+                color: cs.onSurface,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

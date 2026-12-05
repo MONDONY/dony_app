@@ -86,6 +86,7 @@ void main() {
               notices: const Text('les avis'),
               onPromo: () => promoTaps++,
               onEdit: edits.add,
+              negotiation: negotiation,
             ),
           ),
           bottom: ValueListenableBuilder<BidPaymentMethod>(
@@ -221,8 +222,14 @@ void main() {
 
   testWidgets('mobile money choisi : opérateurs dans sa carte, « Total par '
       'mobile money »', (tester) async {
+    final handle = tester.ensureSemantics();
     method.value = BidPaymentMethod.mobileMoney;
     await pump(tester, screen());
+
+    // Les opérateurs restent lisibles au lecteur d'écran.
+    expect(find.bySemanticsLabel('Orange Money'), findsOneWidget);
+    expect(find.bySemanticsLabel('MTN'), findsOneWidget);
+    handle.dispose();
 
     expect(
       find.descendant(
@@ -276,7 +283,22 @@ void main() {
       defaultSummaryMethod(const [BidPaymentMethod.cash]),
       BidPaymentMethod.cash,
     );
-    expect(defaultSummaryMethod(const []), BidPaymentMethod.stripe);
+    // L'appelant garantit une liste non vide.
+    expect(() => defaultSummaryMethod(const []), throwsAssertionError);
+    expect(
+      () => SummaryStep(
+        tiles: const [],
+        methods: const [],
+        method: method,
+        totalLabel: '',
+        totalAmount: null,
+        priceDetail: const SizedBox(),
+        notices: const SizedBox(),
+        onPromo: () {},
+        onEdit: (_) {},
+      ),
+      throwsAssertionError,
+    );
   });
 
   testWidgets('toucher la tuile Destinataire → onEdit(recipient)', (
@@ -292,6 +314,7 @@ void main() {
       tester.getSemantics(tile),
       matchesSemantics(
         label: 'Modifier Destinataire',
+        value: 'Awa Diallo',
         isButton: true,
         hasTapAction: true,
       ),
@@ -363,6 +386,18 @@ void main() {
       await pump(tester, screen(negotiation: true));
       expect(find.text('Envoyer ma proposition'), findsOneWidget);
       expect(find.text('Payer 47,50 €'), findsNothing);
+      // Rien n'est bloqué avant l'accord du voyageur : la carte le dit.
+      expect(
+        find.text(
+          'Payé par carte une fois votre prix accepté, puis bloqué par '
+          "Yadony jusqu'à la confirmation de la livraison.",
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('versé au voyageur à la livraison'),
+        findsNothing,
+      );
     });
 
     testWidgets('« Payer » puis « Précédent » appellent leurs actions ; '
