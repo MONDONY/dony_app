@@ -619,4 +619,22 @@ void main() {
       );
     });
   });
+
+  testWidgets('« Autre » : 150 caractères au plus, compteur visible', (
+    tester,
+  ) async {
+    otherSelected.value = true;
+    await pump(tester, step());
+
+    final field = tester.widget<TextField>(
+      find.descendant(of: otherField, matching: find.byType(TextField)),
+    );
+    expect(field.maxLength, 150);
+    expect(find.text('0/150'), findsOneWidget);
+
+    await tester.enterText(otherField, 'x' * 200);
+    await tester.pump();
+    expect(otherCtrl.text.length, 150);
+    expect(find.text('150/150'), findsOneWidget);
+  });
 }

@@ -4,6 +4,7 @@ import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/core/widgets/money_keyword_warning.dart';
 import 'package:dony/features/content_categories/presentation/content_category_labels.dart';
 import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
+import 'package:dony/features/matching/data/bid_content_category.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/photo_section.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/missing_field_frame.dart';
@@ -296,6 +297,9 @@ class _ParcelStepState extends State<ParcelStep> {
             focusNode: _otherFocus,
             label: l.bidWizardOtherLabel,
             hint: l.bidWizardOtherHint,
+            // Le contenu déclaré entier est plafonné par le back (500) : le
+            // texte libre en garde la plus grande part, compteur visible.
+            maxLength: kBidOtherContentMaxLength,
             textCapitalization: TextCapitalization.sentences,
           ),
         ),

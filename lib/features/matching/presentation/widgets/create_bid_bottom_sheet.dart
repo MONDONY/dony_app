@@ -30,6 +30,7 @@ import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
 import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
 import 'package:dony/features/matching/bloc/create_bid_wizard_cubit.dart';
+import 'package:dony/features/matching/data/bid_content_category.dart';
 import 'package:dony/features/matching/data/confirm_bid_payment.dart';
 import 'package:dony/features/matching/data/grid_item_declaration_matcher.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
@@ -421,14 +422,15 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   }
 
   /// Contenu déclaré : contenus cochés, texte de « Autre » comme catégorie
-  /// libre, et articles de grille choisis (FLUTTER-ET).
+  /// libre, et articles de grille choisis (FLUTTER-ET). Jamais plus de 500
+  /// caractères, la limite du back ([joinBidContentCategories]).
   String get _contentCategoryValue {
     final other = _otherText;
-    return {
+    return joinBidContentCategories({
       ..._categoriesNotifier.value,
       if (other != null) other.replaceAll(',', ' ').trim(),
       ..._gridDerivedCategories,
-    }.join(', ');
+    });
   }
 
   /// Description envoyée au voyageur : contenus cochés puis texte de
