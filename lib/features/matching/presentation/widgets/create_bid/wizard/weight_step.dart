@@ -458,9 +458,9 @@ class _WeightStepState extends State<WeightStep> {
           ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 40),
             child: IntrinsicWidth(
-              child: DonyReplayMask(
-                child: Semantics(
-                  label: context.l10n.bidCreateWeightLabel,
+              child: Semantics(
+                label: context.l10n.bidCreateWeightLabel,
+                child: DonyReplayMask(
                   child: TextField(
                     key: const Key('weight-field'),
                     controller: _weightCtrl,

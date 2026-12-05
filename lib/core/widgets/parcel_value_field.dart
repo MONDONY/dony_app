@@ -271,45 +271,47 @@ class _CompactValueRowState extends State<_CompactValueRow> {
                     child: Semantics(
                       label: l.parcelValueLabel,
                       textField: true,
-                      child: TextField(
-                        key: f.fieldKey,
-                        controller: f.controller,
-                        focusNode: focus,
-                        textAlign: TextAlign.right,
-                        keyboardType: TextInputType.numberWithOptions(
-                          decimal: f.currency.minorUnit > 0,
-                        ),
-                        inputFormatters: [
-                          ParcelValueField._formatterFor(f.currency),
-                        ],
-                        textInputAction: TextInputAction.done,
-                        style: amountStyle,
-                        decoration: InputDecoration(
-                          isDense: true,
-                          filled: true,
-                          fillColor: DonyColors.neutral100,
-                          hintText: '0',
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: DonySpacing.md,
-                            vertical: DonySpacing.md,
+                      child: DonyReplayMask(
+                        child: TextField(
+                          key: f.fieldKey,
+                          controller: f.controller,
+                          focusNode: focus,
+                          textAlign: TextAlign.right,
+                          keyboardType: TextInputType.numberWithOptions(
+                            decimal: f.currency.minorUnit > 0,
                           ),
-                          suffixText: ' ${f.currency.symbol}',
-                          suffixStyle: tt.bodyLarge?.copyWith(
-                            color: cs.onSurfaceVariant,
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: radius,
-                            borderSide: BorderSide.none,
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: radius,
-                            borderSide: BorderSide.none,
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: radius,
-                            borderSide: BorderSide(
-                              color: cs.primary,
-                              width: 1.5,
+                          inputFormatters: [
+                            ParcelValueField._formatterFor(f.currency),
+                          ],
+                          textInputAction: TextInputAction.done,
+                          style: amountStyle,
+                          decoration: InputDecoration(
+                            isDense: true,
+                            filled: true,
+                            fillColor: DonyColors.neutral100,
+                            hintText: '0',
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: DonySpacing.md,
+                              vertical: DonySpacing.md,
+                            ),
+                            suffixText: ' ${f.currency.symbol}',
+                            suffixStyle: tt.bodyLarge?.copyWith(
+                              color: cs.onSurfaceVariant,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: radius,
+                              borderSide: BorderSide.none,
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: radius,
+                              borderSide: BorderSide.none,
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: radius,
+                              borderSide: BorderSide(
+                                color: cs.primary,
+                                width: 1.5,
+                              ),
                             ),
                           ),
                         ),

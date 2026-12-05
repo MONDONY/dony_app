@@ -391,10 +391,10 @@ class _LabeledInput extends StatelessWidget {
               ),
               // Nom et numéro du destinataire : masqués dans les replays,
               // comme tout `DonyTextField`.
-              DonyReplayMask(
-                child: Semantics(
-                  label: label,
-                  textField: true,
+              Semantics(
+                label: label,
+                textField: true,
+                child: DonyReplayMask(
                   child: TextField(
                     key: fieldKey,
                     controller: controller,
