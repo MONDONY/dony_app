@@ -17,6 +17,7 @@ import 'package:dony/features/matching/bloc/bid_negotiation_state.dart';
 import 'package:dony/features/matching/bloc/bid_photo_upload.dart';
 import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
+import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid_bottom_sheet.dart';
@@ -31,8 +32,10 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'create_bid_wizard_test_helpers.dart';
+
 // Tests du choix du mode « Mobile money » (pawaPay) dans l'offre de
-// l'expéditeur. Le numéro qui paiera ne se saisit plus ici : il se choisit sur
+// l'expéditeur, au récapitulatif (écran 4 du parcours). Le numéro qui paiera ne se saisit plus ici : il se choisit sur
 // l'écran « Payer le colis » une fois l'offre acceptée. Harnais copié de
 // create_bid_bottom_sheet_cash_test.dart (helpers privés, non partageables
 // entre fichiers de test), avec un AuthBloc optionnel pour prouver que le
@@ -101,7 +104,7 @@ AnnouncementModel _announcement({
   negotiable: negotiable,
 );
 
-// ── Harness (site direct — étape « picker ») ───────────────────────────────────
+// ── Harness (site direct — récapitulatif) ───────────────────────────────────
 
 const _kSize = Size(800, 5000);
 
@@ -164,49 +167,10 @@ Future<void> _openSheet(
   await tester.pumpAndSettle();
 }
 
-// Sélectionne une catégorie + coche le disclaimer (canSubmit = true) et règle
-// le poids si un Slider est rendu — même logique que le fichier espèces.
-Future<void> _enableSubmitButton(WidgetTester tester) async {
-  final slider = find.byType(Slider);
-  if (slider.evaluate().isNotEmpty) {
-    tester.widget<Slider>(slider).onChanged!(5);
-    await tester.pump();
-  }
-  await tester.tap(find.byKey(const Key('bid-content-field')));
-  await tester.pumpAndSettle();
-  await tester.tap(
-    find.byKey(const Key('bid-content-item-Vêtements & tissus')),
-  );
-  await tester.pumpAndSettle();
-  FocusManager.instance.primaryFocus?.unfocus();
-  await tester.pumpAndSettle();
-  await tester.pump();
-  // Valeur estimée du colis, obligatoire (yadony-back #810).
-  await tester.enterText(
-    find.byKey(const Key('bid-parcel-value-field')),
-    '120',
-  );
-  await tester.pump();
-  await tester.tap(find.byType(Checkbox).first);
-  await tester.pump();
-}
-
-Future<void> _fillMandatoryFields(WidgetTester tester) async {
-  await tester.enterText(find.byType(TextField).at(1), 'Médicaments');
-  await tester.pump();
-  await tester.pump();
-  await tester.enterText(find.byType(TextField).at(2), 'Amadou Diallo');
-  await tester.pump();
-  await tester.enterText(find.byType(TextField).at(3), '+221 77 000 00 00');
-  await tester.pump();
-}
-
-Future<void> _goToPaymentPicker(WidgetTester tester) async {
-  await _enableSubmitButton(tester);
-  await _fillMandatoryFields(tester);
-  await tester.tap(find.text('Envoyer'));
-  await tester.pumpAndSettle();
-}
+/// Écrans 1 à 3 remplis (5 kg, premier contenu, destinataire, valeur,
+/// douane) : le récapitulatif et son choix de paiement.
+Future<void> _goToPaymentPicker(WidgetTester tester) =>
+    goToStep(tester, CreateBidStep.summary);
 
 // ── Harness (site négociation — formulaire puis étape paiement) ────────────────
 //
@@ -245,60 +209,15 @@ Future<void> _openNegotiation(
   await tester.pump(_kSettle);
 }
 
-/// Remplit le formulaire de proposition jusqu'au disclaimer, sans soumettre.
-Future<void> _fillNegotiationForm(WidgetTester tester) async {
-  await tester.drag(find.byType(Slider), const Offset(200, 0));
-  await tester.pump(_kSettle);
+/// Parcourt les écrans 1 à 3 jusqu'au récapitulatif, sans soumettre.
+Future<void> _fillNegotiationForm(WidgetTester tester) =>
+    goToStep(tester, CreateBidStep.summary);
 
-  await tester.ensureVisible(find.byKey(const Key('bid-content-field')));
-  await tester.tap(find.byKey(const Key('bid-content-field')));
-  await tester.pump(_kSettle);
-  await tester.pump(_kSettle);
-  await tester.enterText(
-    find.byKey(const Key('bid-content-field')),
-    'Chaussures',
-  );
-  await tester.pump(_kSettle);
-  await tester.pump(_kSettle);
-  await tester.tap(find.byKey(const Key('bid-content-item-Chaussures')));
-  await tester.pump(_kSettle);
-
-  await tester.enterText(
-    find.widgetWithText(
-      TextFormField,
-      'Médicaments pour diabète + 2 tee-shirts enfants',
-    ),
-    'Deux paires de chaussures',
-  );
-  await tester.pump(_kSettle);
-  await tester.enterText(
-    find.widgetWithText(TextFormField, 'Prénom et nom du destinataire'),
-    'Awa Diop',
-  );
-  await tester.pump(_kSettle);
-  await tester.enterText(
-    find.widgetWithText(TextFormField, 'Téléphone du destinataire'),
-    '+221700000000',
-  );
-  await tester.pump(_kSettle);
-
-  // Valeur estimée du colis, obligatoire (yadony-back #810).
-  await tester.enterText(
-    find.byKey(const Key('bid-parcel-value-field')),
-    '120',
-  );
-  await tester.pump(_kSettle);
-  await tester.ensureVisible(find.text('Je signe & j\'accepte'));
-  await tester.tap(find.text('Je signe & j\'accepte'));
-  await tester.pump(_kSettle);
-  await tester.pump(_kSettle);
-}
-
+/// « Envoyer ma proposition » du récapitulatif.
 Future<List<BidNegotiationProposeRequested>> _submitProposal(
   WidgetTester tester,
 ) async {
-  await tester.ensureVisible(find.byKey(const Key('bid-submit-btn')));
-  await tester.tap(find.byKey(const Key('bid-submit-btn')));
+  await wizardPay(tester);
   await tester.pump(_kSettle);
 
   return verify(
@@ -308,7 +227,8 @@ Future<List<BidNegotiationProposeRequested>> _submitProposal(
 
 // ── Tests ──────────────────────────────────────────────────────────────────────
 
-final RegExp mobileMoneyCtaLabel = RegExp(r'^Confirmer .* par mobile money$');
+/// Bouton final en mobile money (rien n'est payé dans l'app à cette étape).
+const _sendCta = 'Envoyer ma demande';
 
 void main() {
   setUpAll(() async {
@@ -406,9 +326,7 @@ void main() {
       () => _currentPhotosCubit.stream,
     ).thenAnswer((_) => const Stream.empty());
     when(() => _currentPhotosCubit.close()).thenAnswer((_) async {});
-    when(
-      () => _currentPhotosCubit.readyKeys,
-    ).thenReturn(const <String>['bids/photo-1.jpg']);
+    stubReadyPhoto(_currentPhotosCubit);
 
     _currentRecipientBloc = _MockRecipientBloc();
     when(() => _currentRecipientBloc.state).thenReturn(const RecipientState());
@@ -444,12 +362,9 @@ void main() {
         );
         await _goToPaymentPicker(tester);
 
-        expect(find.byKey(const Key('payment-method-stripe')), findsOneWidget);
-        expect(find.byKey(const Key('payment-method-cash')), findsOneWidget);
-        expect(
-          find.byKey(const Key('payment-method-mobile-money')),
-          findsNothing,
-        );
+        expect(find.byKey(const Key('summary-pay-stripe')), findsOneWidget);
+        expect(find.byKey(const Key('summary-pay-cash')), findsOneWidget);
+        expect(find.byKey(const Key('summary-pay-mobileMoney')), findsNothing);
       },
     );
 
@@ -469,19 +384,22 @@ void main() {
         await _goToPaymentPicker(tester);
 
         // Recette du 2026-09-09 : la carte n'existe pas en XOF, même déclarée.
-        expect(find.byKey(const Key('payment-method-stripe')), findsNothing);
+        expect(find.byKey(const Key('summary-pay-stripe')), findsNothing);
         expect(
-          find.byKey(const Key('payment-method-mobile-money')),
+          find.byKey(const Key('summary-pay-mobileMoney')),
           findsOneWidget,
         );
-        expect(find.byKey(const Key('payment-method-cash')), findsNothing);
+        expect(find.byKey(const Key('summary-pay-cash')), findsNothing);
         expect(find.text('Mobile money'), findsOneWidget);
-        expect(find.text('Orange Money, MTN, Moov'), findsOneWidget);
+        // Seul moyen, donc choisi : ses opérateurs s'affichent dans la carte.
+        expect(find.text('Orange Money'), findsOneWidget);
+        expect(find.text('MTN'), findsOneWidget);
+        expect(find.text('Moov'), findsOneWidget);
       },
     );
 
     testWidgets(
-      'annonce mobile-money-only → picker affiché, mobile money sélectionné '
+      'annonce mobile-money-only → récapitulatif, mobile money sélectionné '
       'par défaut, aucun champ numéro payeur',
       (tester) async {
         await _openSheet(
@@ -490,16 +408,16 @@ void main() {
         );
         await _goToPaymentPicker(tester);
 
-        expect(find.byKey(const Key('payment-method-stripe')), findsNothing);
-        expect(find.byKey(const Key('payment-method-cash')), findsNothing);
+        expect(find.byKey(const Key('summary-pay-stripe')), findsNothing);
+        expect(find.byKey(const Key('summary-pay-cash')), findsNothing);
         expect(
-          find.byKey(const Key('payment-method-mobile-money')),
+          find.byKey(const Key('summary-pay-mobileMoney')),
           findsOneWidget,
         );
         // Sélectionné par défaut (seule alternative) : le payeur se choisit
         // plus tard, sur l'écran « Payer le colis ».
         expect(find.byKey(const Key('payer-phone-field')), findsNothing);
-        expect(find.textContaining(mobileMoneyCtaLabel), findsOneWidget);
+        expect(find.text(_sendCta), findsOneWidget);
       },
     );
   });
@@ -528,10 +446,10 @@ void main() {
         );
         await _goToPaymentPicker(tester);
 
-        expect(find.byKey(const Key('payment-method-stripe')), findsNothing);
-        expect(find.byKey(const Key('payment-method-cash')), findsOneWidget);
+        expect(find.byKey(const Key('summary-pay-stripe')), findsNothing);
+        expect(find.byKey(const Key('summary-pay-cash')), findsOneWidget);
         expect(
-          find.byKey(const Key('payment-method-mobile-money')),
+          find.byKey(const Key('summary-pay-mobileMoney')),
           findsOneWidget,
         );
         expect(find.byKey(const Key('payer-phone-field')), findsNothing);
@@ -555,12 +473,9 @@ void main() {
         );
         await _goToPaymentPicker(tester);
 
-        expect(find.byKey(const Key('payment-method-stripe')), findsOneWidget);
-        expect(find.byKey(const Key('payment-method-cash')), findsOneWidget);
-        expect(
-          find.byKey(const Key('payment-method-mobile-money')),
-          findsNothing,
-        );
+        expect(find.byKey(const Key('summary-pay-stripe')), findsOneWidget);
+        expect(find.byKey(const Key('summary-pay-cash')), findsOneWidget);
+        expect(find.byKey(const Key('summary-pay-mobileMoney')), findsNothing);
       },
     );
   });
@@ -597,8 +512,7 @@ void main() {
         );
         await _goToPaymentPicker(tester);
 
-        await tester.tap(find.byKey(const Key('payment-method-mobile-money')));
-        await tester.pump();
+        await wizardChoosePayment(tester, 'mobileMoney');
 
         expect(find.byKey(const Key('payer-phone-field')), findsNothing);
         expect(find.text('Numéro qui paiera (facultatif)'), findsNothing);
@@ -611,7 +525,7 @@ void main() {
           findsNothing,
         );
         // Le mode reste décrit : corps, opérateurs et CTA sont toujours là.
-        expect(find.textContaining(mobileMoneyCtaLabel), findsOneWidget);
+        expect(find.text(_sendCta), findsOneWidget);
       },
     );
 
@@ -651,9 +565,7 @@ void main() {
   // ── 4. Libellé du bouton sticky ──────────────────────────────────────────
 
   group('Bouton de confirmation — libellé selon le mode', () {
-    testWidgets('mode mobile money → « Confirmer … par mobile money »', (
-      tester,
-    ) async {
+    testWidgets('mode mobile money → « Envoyer ma demande »', (tester) async {
       await _openSheet(
         tester,
         _announcement(
@@ -665,14 +577,13 @@ void main() {
       );
       await _goToPaymentPicker(tester);
 
-      await tester.tap(find.byKey(const Key('payment-method-mobile-money')));
-      await tester.pump();
+      await wizardChoosePayment(tester, 'mobileMoney');
 
-      expect(find.textContaining(mobileMoneyCtaLabel), findsOneWidget);
-      expect(find.textContaining('Bloquer'), findsNothing);
+      expect(find.text(_sendCta), findsOneWidget);
+      expect(find.textContaining('Payer '), findsNothing);
     });
 
-    testWidgets('mode STRIPE → toujours « Bloquer … & payer »', (tester) async {
+    testWidgets('mode STRIPE → toujours « Payer {total} »', (tester) async {
       await _openSheet(
         tester,
         _announcement(
@@ -682,8 +593,11 @@ void main() {
       );
       await _goToPaymentPicker(tester);
 
-      expect(find.textContaining('Bloquer'), findsWidgets);
-      expect(find.textContaining(mobileMoneyCtaLabel), findsNothing);
+      final total = tester
+          .widget<Text>(find.byKey(const Key('summary-total-amount')))
+          .data!;
+      expect(find.text('Payer $total'), findsOneWidget);
+      expect(find.text(_sendCta), findsNothing);
     });
   });
 
@@ -700,8 +614,7 @@ void main() {
         );
         await _goToPaymentPicker(tester);
 
-        await tester.tap(find.textContaining(mobileMoneyCtaLabel));
-        await tester.pump();
+        await wizardPay(tester);
 
         final captured = verify(
           () =>
@@ -726,15 +639,11 @@ void main() {
       );
       await _goToPaymentPicker(tester);
 
-      await tester.tap(find.byKey(const Key('payment-method-mobile-money')));
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('payment-method-cash')));
-      await tester.pump();
+      await wizardChoosePayment(tester, 'mobileMoney');
+      await wizardChoosePayment(tester, 'cash');
 
-      await tester.tap(
-        find.textContaining(RegExp(r'^Confirmer .* en espèces$')),
-      );
-      await tester.pump();
+      expect(find.text(_sendCta), findsOneWidget);
+      await wizardPay(tester);
 
       final captured = verify(
         () => _currentBidBloc.add(captureAny(that: isA<BidCreateRequested>())),
@@ -752,23 +661,20 @@ void main() {
   // ── 7. Second site d'appel — mode négociation ────────────────────────────
 
   group(
-    'Mode négociation — étape « Comment voulez-vous payer ? » (mobile money ouvert)',
+    'Mode négociation — récapitulatif « Comment voulez-vous payer ? » (mobile '
+    'money ouvert)',
     () {
       // Le back accepte le mobile money sur un fil de négociation depuis
       // yadony-back #331 : ces tests remplacent ceux de R13, qui vérifiaient
-      // son exclusion. Le choix du mode ne vit plus dans le formulaire mais à
-      // l'étape suivante, comme pour l'offre directe.
-      Future<void> goToNegotiationPicker(WidgetTester tester) async {
-        await _fillNegotiationForm(tester);
-        await tester.ensureVisible(find.byKey(const Key('bid-submit-btn')));
-        await tester.tap(find.byKey(const Key('bid-submit-btn')));
-        await tester.pump(_kSettle);
-      }
+      // son exclusion. Le choix du mode vit au récapitulatif (écran 4), comme
+      // pour l'offre directe.
+      Future<void> goToNegotiationPicker(WidgetTester tester) =>
+          _fillNegotiationForm(tester);
 
       testWidgets(
         // En zone euro le mobile money n'existe pas (isAllowedIn) : sans
-        // alternative à la carte, la proposition part sans étape paiement.
-        'annonce EUR STRIPE+MOBILE_MONEY → pas d étape paiement, carte',
+        // alternative à la carte, le récapitulatif ne propose que la carte.
+        'annonce EUR STRIPE+MOBILE_MONEY → carte seule au récapitulatif',
         (tester) async {
           await _openNegotiation(
             tester,
@@ -782,7 +688,7 @@ void main() {
             ),
           );
           expect(
-            find.byKey(const Key('payment-method-mobile-money')),
+            find.byKey(const Key('summary-pay-mobileMoney')),
             findsNothing,
           );
           await _fillNegotiationForm(tester);
@@ -794,7 +700,7 @@ void main() {
       );
 
       testWidgets(
-        'annonce XOF MOBILE_MONEY seul → étape paiement, mobile money par '
+        'annonce XOF MOBILE_MONEY seul → récapitulatif, mobile money par '
         'défaut, aucun numéro payeur saisi ni envoyé',
         (tester) async {
           await _openNegotiation(
@@ -804,15 +710,15 @@ void main() {
               negotiable: true,
             ),
           );
-          // Rien dans le formulaire.
+          // Rien à l'écran 1.
           expect(
-            find.byKey(const Key('payment-method-mobile-money')),
+            find.byKey(const Key('summary-pay-mobileMoney')),
             findsNothing,
           );
           await goToNegotiationPicker(tester);
 
           expect(
-            find.byKey(const Key('payment-method-mobile-money')),
+            find.byKey(const Key('summary-pay-mobileMoney')),
             findsOneWidget,
           );
           expect(find.byKey(const Key('payer-phone-field')), findsNothing);
@@ -839,10 +745,10 @@ void main() {
           );
           await goToNegotiationPicker(tester);
 
-          expect(find.byKey(const Key('payment-method-stripe')), findsNothing);
-          expect(find.byKey(const Key('payment-method-cash')), findsOneWidget);
+          expect(find.byKey(const Key('summary-pay-stripe')), findsNothing);
+          expect(find.byKey(const Key('summary-pay-cash')), findsOneWidget);
           expect(
-            find.byKey(const Key('payment-method-mobile-money')),
+            find.byKey(const Key('summary-pay-mobileMoney')),
             findsOneWidget,
           );
 

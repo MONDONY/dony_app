@@ -8,6 +8,7 @@ import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/bloc/bid_photo_upload.dart';
 import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
+import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid_bottom_sheet.dart';
 import 'package:dony/features/payments/bloc/payment_bloc.dart';
@@ -22,7 +23,9 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
-/// Lot 2 : avant le paiement, un encart d'information seulement si le voyageur
+import 'create_bid_wizard_test_helpers.dart';
+
+/// Lot 2 : avant le paiement (écran 4 du parcours), un encart d'information seulement si le voyageur
 /// de l'annonce est un particulier (le droit de la consommation ne s'applique
 /// pas à leur accord). Absent pour un professionnel et pour un statut inconnu
 /// (ancien back, voyageur qui n'a pas répondu). Il ne bloque rien.
@@ -125,7 +128,13 @@ Future<void> _open(
   await tester.pumpWidget(_harness(announcement, locale));
   await tester.tap(find.text('Ouvrir'));
   await tester.pumpAndSettle();
+  await goToStep(tester, CreateBidStep.summary);
 }
+
+/// L'encart du récapitulatif : titre en gras puis texte, dans un seul
+/// `Text.rich`.
+Finder _noticeText(String text) =>
+    find.textContaining(text, findRichText: true);
 
 void main() {
   final fr = lookupAppLocalizations(AppL10n.fr);
@@ -179,6 +188,7 @@ void main() {
     when(() => _photosCubit.stream).thenAnswer((_) => const Stream.empty());
     when(() => _photosCubit.close()).thenAnswer((_) async {});
     when(() => _photosCubit.readyKeys).thenReturn(const <String>[]);
+    stubReadyPhoto(_photosCubit);
 
     _recipientBloc = _MockRecipientBloc();
     when(
@@ -194,9 +204,9 @@ void main() {
   ) async {
     await _open(tester, _announcement(status: TravelerStatus.individual));
 
-    final title = find.text(fr.bidCreateIndividualTravelerTitle);
+    final title = _noticeText(fr.bidCreateIndividualTravelerTitle);
     expect(title, findsOneWidget);
-    expect(find.text(fr.bidCreateIndividualTravelerBody), findsOneWidget);
+    expect(_noticeText(fr.bidCreateIndividualTravelerBody), findsOneWidget);
     expect(
       fr.bidCreateIndividualTravelerTitle,
       'Ce voyageur est un particulier.',
@@ -206,7 +216,10 @@ void main() {
       'Le droit de la consommation ne s\'applique pas à votre accord avec lui.',
     );
     expect(
-      find.ancestor(of: title, matching: find.byType(DonyStatusBanner)),
+      find.ancestor(
+        of: title,
+        matching: find.byKey(const Key('summary-notice-individual')),
+      ),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
@@ -214,15 +227,16 @@ void main() {
 
   testWidgets('voyageur professionnel : pas d\'encart', (tester) async {
     await _open(tester, _announcement(status: TravelerStatus.professional));
-    expect(find.text(fr.bidCreateIndividualTravelerTitle), findsNothing);
-    expect(find.text(fr.bidCreateIndividualTravelerBody), findsNothing);
+    expect(_noticeText(fr.bidCreateIndividualTravelerTitle), findsNothing);
+    expect(_noticeText(fr.bidCreateIndividualTravelerBody), findsNothing);
+    expect(find.byKey(const Key('summary-notice-individual')), findsNothing);
   });
 
   testWidgets('statut inconnu (ancien back, non déclaré) : pas d\'encart', (
     tester,
   ) async {
     await _open(tester, _announcement());
-    expect(find.text(fr.bidCreateIndividualTravelerTitle), findsNothing);
+    expect(_noticeText(fr.bidCreateIndividualTravelerTitle), findsNothing);
   });
 
   testWidgets('sans profil voyageur dans l\'annonce : pas d\'encart', (
@@ -242,7 +256,7 @@ void main() {
       updatedAt: DateTime(2026),
     );
     await _open(tester, bare);
-    expect(find.text(fr.bidCreateIndividualTravelerTitle), findsNothing);
+    expect(_noticeText(fr.bidCreateIndividualTravelerTitle), findsNothing);
   });
 
   for (final locale in [AppL10n.fr, AppL10n.en]) {
@@ -256,7 +270,7 @@ void main() {
         locale: locale,
         width: 360,
       );
-      expect(find.text(l.bidCreateIndividualTravelerTitle), findsOneWidget);
+      expect(_noticeText(l.bidCreateIndividualTravelerTitle), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

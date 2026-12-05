@@ -13,8 +13,10 @@ import 'package:dony/features/matching/bloc/bid_negotiation_state.dart';
 import 'package:dony/features/matching/bloc/bid_photo_upload.dart';
 import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
+import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/summary_step.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid_bottom_sheet.dart';
 import 'package:dony/features/payments/bloc/payment_bloc.dart';
 import 'package:dony/features/payments/wallet/bloc/wallet_bloc.dart';
@@ -26,8 +28,10 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
-// Valeur estimée du colis et carte douane du formulaire « Faire une demande »
-// (yadony-back #810). Harnais copié de create_bid_fee_notice_test.dart (helpers
+import 'create_bid_wizard_test_helpers.dart';
+
+// Valeur estimée du colis et carte douane de l'écran 3 du parcours « Faire une
+// demande » (yadony-back #810). Harnais copié de create_bid_fee_notice_test.dart (helpers
 // privés, non partageables entre fichiers de test).
 
 class _MockBidBloc extends MockBloc<BidEvent, BidState> implements BidBloc {}
@@ -85,14 +89,12 @@ AnnouncementModel _announcement({
 
 const _kSize = Size(800, 5000);
 
-final _valueField = find.byKey(const Key('bid-parcel-value-field'));
-final _valueSection = find.byKey(const Key('bid-parcel-value-section'));
+final _valueField = find.byKey(const Key('recipient-step-value-field'));
 final _card = find.byType(CustomsNoticeCard);
 final _cardCheckbox = find.descendant(
   of: find.byType(CustomsNoticeCard),
   matching: find.byType(Checkbox),
 );
-final _submit = find.byKey(const Key('bid-submit-btn'));
 
 const _shortLabel = 'Je signe & j\'accepte';
 const _longLabel =
@@ -132,32 +134,18 @@ Future<void> _open(
     ),
   );
   await tester.pumpAndSettle();
+  // Écran 3 : 5 kg et premier contenu saisis aux écrans 1 et 2 (la photo
+  // est prête dans le cubit simulé).
+  await goToStep(tester, CreateBidStep.recipient);
 }
 
-/// Remplit tout le formulaire sauf la valeur et la case : poids, contenu,
-/// description, destinataire (la photo est prête dans le cubit simulé).
+/// Remplit l'écran 3 sauf la valeur et la case : nom et téléphone.
 Future<void> _fillForm(WidgetTester tester) async {
-  tester.widget<Slider>(find.byType(Slider).first).onChanged!(5);
-  await tester.pump();
-  await tester.tap(find.byKey(const Key('bid-content-field')));
-  await tester.pumpAndSettle();
-  await tester.tap(
-    find.byKey(const Key('bid-content-item-Vêtements & tissus')),
-  );
-  await tester.pumpAndSettle();
-  FocusManager.instance.primaryFocus?.unfocus();
-  await tester.pumpAndSettle();
-  await tester.enterText(
-    find.byKey(const Key('bid-description-field')),
-    'Deux pagnes',
-  );
-  await tester.enterText(
-    find.widgetWithText(TextFormField, 'Prénom et nom du destinataire'),
-    'Awa Diop',
-  );
-  await tester.enterText(
-    find.byKey(const Key('bid-recipient-phone-field')),
-    '+221700000000',
+  await fillRecipientStep(
+    tester,
+    phone: '+221700000000',
+    parcelValue: null,
+    acceptCustoms: false,
   );
   FocusManager.instance.primaryFocus?.unfocus();
   await tester.pumpAndSettle();
@@ -185,15 +173,38 @@ Future<void> _typeKeys(WidgetTester tester, String keys) async {
 }
 
 Future<void> _tickBox(WidgetTester tester) async {
+  await tester.ensureVisible(_cardCheckbox);
+  await tester.pumpAndSettle();
   await tester.tap(_cardCheckbox);
-  await tester.pump();
+  await tester.pumpAndSettle();
 }
 
 bool _boxChecked(WidgetTester tester) =>
     tester.widget<Checkbox>(_cardCheckbox).value ?? false;
 
-bool _submitEnabled(WidgetTester tester) =>
-    tester.widget<DonyButton>(_submit).onPressed != null;
+/// « Suivant » de l'écran 3 : `true` s'il mène au récapitulatif (puis
+/// « Précédent » y ramène, surlignages effacés), `false` s'il est refusé
+/// (champs manquants en orange, l'écran reste).
+Future<bool> _canContinue(WidgetTester tester) async {
+  await wizardNext(tester);
+  final advanced = find.byType(SummaryStep).evaluate().isNotEmpty;
+  if (advanced) {
+    await wizardTap(tester, find.byKey(const Key('summary-previous-button')));
+  }
+  return advanced;
+}
+
+/// « Suivant » jusqu'au récapitulatif, [method] choisi s'il est donné, puis
+/// le bouton final.
+Future<void> _continueAndPay(WidgetTester tester, {String? method}) async {
+  await wizardNext(tester);
+  expect(find.byType(SummaryStep), findsOneWidget);
+  if (method != null) await wizardChoosePayment(tester, method);
+  await wizardPay(tester);
+}
+
+const _valueMissing = 'Indiquez la valeur estimée du colis';
+const _tickMissing = 'Cochez la case pour continuer.';
 
 void main() {
   setUpAll(() async {
@@ -267,9 +278,7 @@ void main() {
       () => _currentPhotosCubit.stream,
     ).thenAnswer((_) => const Stream.empty());
     when(() => _currentPhotosCubit.close()).thenAnswer((_) async {});
-    when(
-      () => _currentPhotosCubit.readyKeys,
-    ).thenReturn(const <String>['bids/photo-1.jpg']);
+    stubReadyPhoto(_currentPhotosCubit);
 
     _currentRecipientBloc = _MockRecipientBloc();
     when(() => _currentRecipientBloc.state).thenReturn(const RecipientState());
@@ -292,46 +301,46 @@ void main() {
 
   tearDown(ActiveRates.resetForTest);
 
-  testWidgets('value_field_sits_just_above_disclaimer_card', (tester) async {
+  testWidgets('value_field_sits_between_recipient_and_disclaimer_card', (
+    tester,
+  ) async {
     await _open(tester, _announcement());
 
     final phone = tester.getRect(
-      find.byKey(const Key('bid-recipient-phone-field')),
+      find.byKey(const Key('recipient-step-phone-field')),
     );
-    final section = tester.getRect(_valueSection);
+    final value = tester.getRect(_valueField);
     final card = tester.getRect(_card);
-    // Après le destinataire, juste au-dessus de la carte : rien entre les deux
-    // que l'espacement de la section.
-    expect(section.top, greaterThan(phone.bottom));
-    expect(card.top - section.bottom, closeTo(DonySpacing.md, 0.5));
+    // Après le destinataire, juste au-dessus de la carte douane.
+    expect(value.top, greaterThan(phone.bottom));
+    expect(card.top, greaterThan(value.bottom));
     expect(find.text('Valeur estimée du colis'), findsOneWidget);
-    expect(
-      find.text('Prix d\'achat ou valeur de remplacement.'),
-      findsOneWidget,
-    );
+    expect(find.text('Prix d\'achat ou de remplacement'), findsOneWidget);
     // Unité de la devise du trajet en suffixe.
     expect(
-      find.descendant(of: _valueField, matching: find.text('€')),
+      find.descendant(of: _valueField, matching: find.textContaining('€')),
       findsOneWidget,
     );
   });
 
-  testWidgets('button_disabled_when_value_empty', (tester) async {
+  testWidgets('next_refused_when_value_empty', (tester) async {
     await _open(tester, _announcement());
     await _fillForm(tester);
     await _tickBox(tester);
 
     expect(_boxChecked(tester), isTrue);
-    expect(_submitEnabled(tester), isFalse);
+    expect(await _canContinue(tester), isFalse);
+    expect(find.text(_valueMissing), findsOneWidget);
 
     await _typeValue(tester, '120');
-    expect(_submitEnabled(tester), isTrue);
+    expect(find.text(_valueMissing), findsNothing);
+    expect(await _canContinue(tester), isTrue);
 
     await _typeValue(tester, '');
-    expect(_submitEnabled(tester), isFalse);
+    expect(await _canContinue(tester), isFalse);
   });
 
-  testWidgets('value_500_keeps_short_card_and_button_enabled_after_accept', (
+  testWidgets('value_500_keeps_short_card_and_next_allowed_after_accept', (
     tester,
   ) async {
     await _open(tester, _announcement());
@@ -340,15 +349,14 @@ void main() {
 
     expect(find.text(_shortLabel), findsOneWidget);
     expect(find.text(_longLabel), findsNothing);
-    expect(find.text('Colis de grande valeur, voir ci-dessous.'), findsNothing);
-    expect(_submitEnabled(tester), isFalse);
+    expect(await _canContinue(tester), isFalse);
 
     await _tickBox(tester);
-    expect(_submitEnabled(tester), isTrue);
+    expect(await _canContinue(tester), isTrue);
   });
 
   testWidgets(
-    'value_above_threshold_shows_long_card_and_disables_button_until_checked',
+    'value_above_threshold_shows_long_card_and_refuses_next_until_checked',
     (tester) async {
       await _open(tester, _announcement());
       await _fillForm(tester);
@@ -356,20 +364,11 @@ void main() {
 
       expect(find.text(_longLabel), findsOneWidget);
       expect(find.text(_shortLabel), findsNothing);
-      // Aide ambre sous le champ à la place de l'aide habituelle.
-      expect(
-        find.text('Colis de grande valeur, voir ci-dessous.'),
-        findsOneWidget,
-      );
-      expect(
-        find.text('Prix d\'achat ou valeur de remplacement.'),
-        findsNothing,
-      );
-      expect(_submitEnabled(tester), isFalse);
+      expect(await _canContinue(tester), isFalse);
 
       await _tickBox(tester);
       expect(_boxChecked(tester), isTrue);
-      expect(_submitEnabled(tester), isTrue);
+      expect(await _canContinue(tester), isTrue);
     },
   );
 
@@ -388,7 +387,7 @@ void main() {
     // pas pour la longue.
     await _typeValue(tester, '800');
     expect(_boxChecked(tester), isFalse);
-    expect(_submitEnabled(tester), isFalse);
+    expect(await _canContinue(tester), isFalse);
 
     await _tickBox(tester);
     expect(_boxChecked(tester), isTrue);
@@ -398,10 +397,10 @@ void main() {
     // Redescendre : décochée aussi.
     await _typeValue(tester, '300');
     expect(_boxChecked(tester), isFalse);
-    expect(_submitEnabled(tester), isFalse);
+    expect(await _canContinue(tester), isFalse);
   });
 
-  testWidgets('tap_on_disabled_button_scrolls_to_card_and_shows_error', (
+  testWidgets('next_with_unchecked_card_scrolls_to_card_and_shows_error', (
     tester,
   ) async {
     await _open(tester, _announcement());
@@ -411,63 +410,64 @@ void main() {
     await tester.pumpAndSettle();
 
     // Écran de téléphone : la carte sort de l'écran une fois remonté en haut.
-    tester.view.physicalSize = const Size(400, 800);
+    tester.view.physicalSize = const Size(400, 600);
     await tester.pumpAndSettle();
     Scrollable.of(tester.element(_card)).position.jumpTo(0);
     await tester.pumpAndSettle();
-    expect(tester.getRect(_card).top, greaterThan(800));
-    expect(find.text('Cochez la case pour continuer.'), findsNothing);
+    expect(tester.getRect(_card).top, greaterThan(600));
+    expect(find.text(_tickMissing), findsNothing);
 
-    await tester.tap(_submit);
+    await tester.tap(wizardNextButton);
     await tester.pumpAndSettle();
 
     final card = tester.getRect(_card);
     expect(card.top, greaterThanOrEqualTo(0));
-    expect(card.top, lessThan(800));
-    expect(find.text('Cochez la case pour continuer.'), findsOneWidget);
-    expect(tester.widget<Checkbox>(_cardCheckbox).isError, isTrue);
-    // Rien n'est envoyé.
+    // Visible au-dessus de la barre du bas.
+    expect(card.top, lessThan(tester.getRect(wizardNextButton).top));
+    expect(find.text(_tickMissing), findsOneWidget);
+    // Rien n'est envoyé, l'écran reste.
+    expect(find.byType(SummaryStep), findsNothing);
     verifyNever(
       () => _currentBidBloc.add(any(that: isA<BidCheckoutRequested>())),
     );
 
-    // Cocher efface l'erreur et débloque le bouton.
+    // Cocher efface l'erreur et débloque « Suivant ».
     await _tickBox(tester);
-    expect(find.text('Cochez la case pour continuer.'), findsNothing);
-    expect(_submitEnabled(tester), isTrue);
+    expect(find.text(_tickMissing), findsNothing);
+    tester.view.physicalSize = _kSize;
+    await tester.pumpAndSettle();
+    expect(await _canContinue(tester), isTrue);
   });
 
-  testWidgets(
-    'tap_on_disabled_button_without_value_shows_value_required_error',
-    (tester) async {
-      await _open(tester, _announcement());
-      await _fillForm(tester);
-      await _tickBox(tester);
-      expect(find.text('Indiquez la valeur estimée du colis.'), findsNothing);
+  testWidgets('next_without_value_shows_value_required_error', (tester) async {
+    await _open(tester, _announcement());
+    await _fillForm(tester);
+    await _tickBox(tester);
+    expect(find.text(_valueMissing), findsNothing);
 
-      await tester.tap(_submit);
-      await tester.pumpAndSettle();
+    await wizardNext(tester);
 
-      expect(find.text('Indiquez la valeur estimée du colis.'), findsOneWidget);
-      verifyNever(
-        () => _currentBidBloc.add(any(that: isA<BidCheckoutRequested>())),
-      );
-    },
-  );
+    expect(find.text(_valueMissing), findsOneWidget);
+    expect(find.byType(SummaryStep), findsNothing);
+    verifyNever(
+      () => _currentBidBloc.add(any(that: isA<BidCheckoutRequested>())),
+    );
+  });
 
-  testWidgets(
-    'disabled_button_tap_does_nothing_while_another_field_is_missing',
-    (tester) async {
-      await _open(tester, _announcement());
-      // Ni poids ni contenu : la carte n'est pas le seul blocage.
-      await _typeValue(tester, '800');
+  testWidgets('next_with_several_missing_fields_flags_each_of_them', (
+    tester,
+  ) async {
+    await _open(tester, _announcement());
+    // Ni nom ni téléphone : la carte n'est pas le seul blocage, tous les
+    // champs manquants sont signalés ensemble.
+    await _typeValue(tester, '800');
 
-      await tester.tap(_submit);
-      await tester.pumpAndSettle();
+    await wizardNext(tester);
 
-      expect(find.text('Cochez la case pour continuer.'), findsNothing);
-    },
-  );
+    expect(find.text('Indiquez le prénom et le nom'), findsOneWidget);
+    expect(find.text(_tickMissing), findsOneWidget);
+    expect(find.byType(SummaryStep), findsNothing);
+  });
 
   testWidgets('xof_announcement_shows_threshold_328000_fcfa_in_text', (
     tester,
@@ -478,7 +478,7 @@ void main() {
     );
     // Suffixe dans la devise du trajet.
     expect(
-      find.descendant(of: _valueField, matching: find.text('F CFA')),
+      find.descendant(of: _valueField, matching: find.textContaining('F CFA')),
       findsOneWidget,
     );
 
@@ -508,10 +508,7 @@ void main() {
     expect(find.text(_longLabel), findsOneWidget);
     await _tickBox(tester);
 
-    // L'envoi met le bouton en chargement (indicateur sans fin) : pas de
-    // pumpAndSettle après lui.
-    await tester.tap(_submit);
-    await tester.pump();
+    await _continueAndPay(tester);
 
     final event = verify(
       () => _currentBidBloc.add(captureAny()),
@@ -520,7 +517,7 @@ void main() {
     expect(event.customsRiskAcknowledged, isTrue);
   });
 
-  testWidgets('empty_value_shows_required_error_after_leaving_field', (
+  testWidgets('invalid_value_input_is_filtered_and_flagged_on_next', (
     tester,
   ) async {
     await _open(tester, _announcement());
@@ -532,19 +529,21 @@ void main() {
     expect(_valueEditable(tester).controller.text, isEmpty);
 
     // Séparateur de milliers en point puis virgule : refusé d'un bloc, rien
-    // n'est lu, bouton grisé.
+    // n'est lu.
     await tester.tap(_valueField);
     await _typeValue(tester, '1.200,50');
     expect(_valueEditable(tester).controller.text, isEmpty);
-    expect(find.text('Indiquez la valeur estimée du colis.'), findsNothing);
-    expect(_submitEnabled(tester), isFalse);
+    expect(find.text(_valueMissing), findsNothing);
 
+    // Le parcours ne signale le champ qu'au « Suivant » refusé.
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
-    expect(find.text('Indiquez la valeur estimée du colis.'), findsOneWidget);
+    expect(find.text(_valueMissing), findsNothing);
+    await wizardNext(tester);
+    expect(find.text(_valueMissing), findsOneWidget);
 
     await _typeValue(tester, '1200,50');
-    expect(find.text('Indiquez la valeur estimée du colis.'), findsNothing);
+    expect(find.text(_valueMissing), findsNothing);
   });
 
   testWidgets('xof_dot_thousands_separator_is_dropped_never_read_as_350', (
@@ -565,11 +564,8 @@ void main() {
     expect(find.text(_shortLabel), findsNothing);
 
     await _tickBox(tester);
-    await tester.tap(_submit);
-    await tester.pumpAndSettle();
-    // Étape paiement : espèces, seul moyen du trajet.
-    await tester.tap(_submit);
-    await tester.pump();
+    // Récapitulatif : espèces, seul moyen du trajet.
+    await _continueAndPay(tester);
 
     final event = verify(
       () => _currentBidBloc.add(captureAny()),
@@ -625,14 +621,9 @@ void main() {
     await _fillForm(tester);
     await _typeValue(tester, '120');
     await _tickBox(tester);
-    await tester.tap(_submit);
-    await tester.pumpAndSettle();
 
-    // Étape « Comment veux-tu payer ? » : espèces.
-    await tester.tap(find.byKey(const Key('payment-method-cash')));
-    await tester.pumpAndSettle();
-    await tester.tap(_submit);
-    await tester.pump();
+    // Récapitulatif « Comment voulez-vous payer ? » : espèces.
+    await _continueAndPay(tester, method: 'cash');
 
     final event = verify(
       () => _currentBidBloc.add(captureAny()),
@@ -659,10 +650,7 @@ void main() {
     // 500 € sans que la carte montrée (courte) ait changé de sens.
     ActiveRates.setServerRates({'XOF': 400});
 
-    await tester.tap(_submit);
-    await tester.pumpAndSettle();
-    await tester.tap(_submit);
-    await tester.pump();
+    await _continueAndPay(tester);
 
     final event = verify(
       () => _currentBidBloc.add(captureAny()),
@@ -676,8 +664,7 @@ void main() {
     await _fillForm(tester);
     await _typeValue(tester, '900');
     await _tickBox(tester);
-    await tester.tap(_submit);
-    await tester.pump();
+    await _continueAndPay(tester);
 
     final event = verify(
       () => _currentNegotiationBloc.add(captureAny()),
