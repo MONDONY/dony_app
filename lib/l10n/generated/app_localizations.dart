@@ -9241,48 +9241,6 @@ abstract class AppLocalizations {
   /// **'Envoyer ma proposition'**
   String get bidCreateSendProposalButton;
 
-  /// Bouton de confirmation du paiement en espèces (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Confirmer {amount} en espèces'**
-  String bidCreateConfirmCashButton(String amount);
-
-  /// Bouton de confirmation du paiement mobile money (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Confirmer {amount} par mobile money'**
-  String bidCreateConfirmMobileMoneyButton(String amount);
-
-  /// Bouton de confirmation du paiement par carte (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Bloquer {amount} & payer'**
-  String bidCreateLockAndPayButton(String amount);
-
-  /// Erreur de validation, description du colis manquante (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Description obligatoire'**
-  String get bidCreateDescriptionRequiredError;
-
-  /// Erreur de validation, nom du destinataire manquant (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Nom du destinataire obligatoire'**
-  String get bidCreateRecipientNameRequiredError;
-
-  /// Erreur de validation, téléphone du destinataire manquant (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Téléphone du destinataire obligatoire'**
-  String get bidCreateRecipientPhoneRequiredError;
-
-  /// Erreur de validation, prix proposé manquant en mode négociation (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Indiquez le prix que vous proposez'**
-  String get bidCreatePriceRequiredError;
-
   /// Confirmation après envoi d'une première proposition (create_bid_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
@@ -9319,65 +9277,11 @@ abstract class AppLocalizations {
   /// **'Voir mon envoi'**
   String get bidCreateSeeMyShipmentButton;
 
-  /// Titre de la section articles de la grille tarifaire (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'ARTICLES'**
-  String get bidCreateArticlesSectionLabel;
-
   /// Nombre d'articles sélectionnés dans la carte grille (create_bid_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
   /// **'{count, plural, =1{{count} article sélectionné} other{{count} articles sélectionnés}}'**
   String bidCreateSelectedItems(int count);
-
-  /// Sous-total des articles sélectionnés (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Sous-total : {amount}'**
-  String bidCreateSubtotalLabel(String amount);
-
-  /// Libellé du bouton d'ouverture de la sélection d'articles (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Choisir mes articles'**
-  String get bidCreateChooseItemsLabel;
-
-  /// Rappel qu'au moins un article doit être sélectionné (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Requis : au moins 1 article'**
-  String get bidCreateItemsRequiredHint;
-
-  /// Titre de la section photos du formulaire d'offre (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'PHOTOS DU COLIS'**
-  String get bidCreatePhotosSectionLabel;
-
-  /// Titre de la section description quand seuls des articles de la grille sont choisis : la description devient facultative (FLUTTER-B7)
-  ///
-  /// In fr, this message translates to:
-  /// **'DESCRIPTION (OPTIONNELLE)'**
-  String get bidCreateDescriptionSectionLabelOptional;
-
-  /// Titre de la section description du formulaire d'offre (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'DESCRIPTION (AU VOYAGEUR)'**
-  String get bidCreateDescriptionSectionLabel;
-
-  /// Exemple affiché dans le champ description (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Médicaments pour diabète + 2 tee-shirts enfants'**
-  String get bidCreateDescriptionHint;
-
-  /// Titre de la section destinataire du formulaire d'offre (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'DESTINATAIRE'**
-  String get bidCreateRecipientSectionLabel;
 
   /// Libellé du champ nom du destinataire (create_bid_bottom_sheet.dart)
   ///
@@ -9421,65 +9325,17 @@ abstract class AppLocalizations {
   /// **'Code appliqué'**
   String get bidCreatePromoAppliedDefaultLabel;
 
-  /// Titre de la section prix proposé en mode négociation (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'VOTRE PROPOSITION'**
-  String get bidCreateYourProposalSectionLabel;
-
-  /// Libellé du champ de prix proposé en mode négociation (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Prix proposé ({symbol})'**
-  String bidCreateProposedPriceLabel(String symbol);
-
-  /// Rappel du prix suggéré sous le champ de proposition (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Suggéré : {amount}'**
-  String bidCreateSuggestedPriceLabel(String amount);
-
   /// Titre de la section mode de paiement en mode négociation (create_bid_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
   /// **'MODE DE PAIEMENT'**
   String get bidCreatePaymentMethodSectionLabel;
 
-  /// Explication du choix figé du mode de paiement en négociation (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Si le voyageur accepte votre prix, vous réglerez de cette façon.'**
-  String get bidCreatePaymentMethodHint;
-
-  /// Titre de la section contenu du colis (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'CONTENU DU COLIS'**
-  String get bidCreateContentSectionLabel;
-
-  /// Note explicative sous le sélecteur de contenu (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Ces suggestions sont les contenus acceptés par le voyageur. Si le contenu de votre colis n\'y figure pas, ajoutez-le : ce sera au voyageur de décider s\'il accepte votre colis ou non.'**
-  String get bidCreateContentHintText;
-
   /// Titre de la section des contenus refusés par le voyageur (create_bid_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
   /// **'REFUSÉ PAR LE VOYAGEUR'**
   String get bidCreateRefusedByTravelerSectionLabel;
-
-  /// Titre de l'étape de choix du mode de paiement (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Comment voulez-vous payer ?'**
-  String get bidCreateHowToPayTitle;
-
-  /// Sous-titre de l'étape de choix du mode de paiement (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Choisissez le mode de paiement pour cette demande.'**
-  String get bidCreateChoosePaymentSubtitle;
 
   /// Erreur affichée si l'authentification avant paiement échoue (create_bid_bottom_sheet.dart)
   ///
@@ -9511,23 +9367,11 @@ abstract class AppLocalizations {
   /// **'Poids du colis'**
   String get bidCreateWeightLabel;
 
-  /// Libellé de la section poids, trajet mixte grille + kilo (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Poids du colis (optionnel)'**
-  String get bidCreateWeightLabelOptional;
-
   /// Sous-titre du sélecteur de poids en kilo libre (create_bid_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
   /// **'Kilo libre : choisissez votre poids'**
   String get bidCreateFreeKgHint;
-
-  /// Message quand le trajet n'a plus de capacité kilo (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucune capacité disponible'**
-  String get bidCreateNoCapacityAvailable;
 
   /// Titre de l'encart disclaimer douanier (create_bid_bottom_sheet.dart)
   ///
@@ -9613,65 +9457,17 @@ abstract class AppLocalizations {
   /// **'Valeur estimée'**
   String get parcelValueRowLabel;
 
-  /// Sous-titre du choix de paiement par carte (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Bloqué jusqu\'à la livraison'**
-  String get bidCreateCardModeSubtitle;
-
   /// Sous-titre du choix de paiement mobile money, noms de marque (create_bid_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
   /// **'Orange Money, MTN, Moov'**
   String get bidCreateMobileMoneySubtitle;
 
-  /// Sous-titre du choix de paiement en espèces (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'En main propre, à la remise'**
-  String get bidCreateCashModeSubtitle;
-
-  /// Tag du montant bloqué chez Yadony (carte, mobile money) (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Séquestre'**
-  String get bidCreateEscrowTag;
-
-  /// Tag du montant remis directement au voyageur (espèces) (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'En main propre'**
-  String get bidCreateHandToHandTag;
-
-  /// Explication du mode carte dans la carte de paiement ouverte (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Bloqué par Yadony dès maintenant, versé au voyageur quand le destinataire confirme la livraison.'**
-  String get bidCreateCardModeBody;
-
   /// Explication du mode carte à l'étape paiement d'une proposition de prix : rien n'est débité avant l'accord (create_bid_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
   /// **'Payé par carte une fois votre prix accepté, puis bloqué par Yadony jusqu\'à la confirmation de la livraison.'**
   String get bidCreateCardModeNegotiationBody;
-
-  /// Explication du mode mobile money dans la carte de paiement ouverte (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Après l\'accord du voyageur, vous recevez une demande de paiement sur votre téléphone. Le montant est bloqué par Yadony jusqu\'à la livraison.'**
-  String get bidCreateMobileMoneyModeBody;
-
-  /// Explication du mode espèces dans la carte de paiement ouverte (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous remettez la somme au voyageur le jour où vous lui confiez le colis.'**
-  String get bidCreateCashModeBody;
-
-  /// Rappel de garantie sous le mode carte et mobile money (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Remboursé si le colis n\'arrive pas'**
-  String get bidCreateRefundAssurance;
 
   /// Avertissement affiché sous le mode espèces (create_bid_bottom_sheet.dart)
   ///
@@ -27967,18 +27763,6 @@ abstract class AppLocalizations {
   /// **'Copier le message'**
   String get chatCopyMessageAction;
 
-  /// Formulaire de demande sur un trajet au kilo : aide affichée au-dessus du bouton tant qu'aucun poids n'est saisi (create_bid_bottom_sheet.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Indiquez le poids estimé, par ex. 0,5 kg pour un téléphone.'**
-  String get bidCreateWeightRequiredHint;
-
-  /// Formulaire de demande sur un trajet mixte (kilo + grille) : aide au-dessus du bouton quand un poids est saisi mais ni catégorie ni article (FLUTTER-ET, create_bid_bottom_sheet.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Précisez le contenu du colis : choisissez une catégorie ou des articles.'**
-  String get bidCreateContentRequiredHint;
-
   /// Bouton de la sheet résumé du profil expéditeur, ouvre le profil public complet (abonnement, avis) (FLUTTER-EB, sender_public_profile_sheet.dart).
   ///
   /// In fr, this message translates to:
@@ -28026,18 +27810,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Indiquez si votre colis contient « {item} ».'**
   String bidCreateGridSuggestionPendingHint(String item);
-
-  /// Aide au-dessus du bouton : photo obligatoire (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Ajoutez au moins une photo du colis.'**
-  String get bidCreatePhotoRequiredHint;
-
-  /// Aide sous le titre des photos (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Au moins une photo : elle protège les deux parties si le colis remis ne correspond pas à la déclaration.'**
-  String get bidCreatePhotosRequiredHelp;
 
   /// Mention sous l'avertissement douane (create_bid_bottom_sheet.dart)
   ///

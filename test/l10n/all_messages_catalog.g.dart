@@ -1928,19 +1928,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'listingPriceEstimateSuffix': (l) =>
       l.listingPriceEstimateSuffix(placeholderMarker('amount')),
   'bidCreateSendProposalButton': (l) => l.bidCreateSendProposalButton,
-  'bidCreateConfirmCashButton': (l) =>
-      l.bidCreateConfirmCashButton(placeholderMarker('amount')),
-  'bidCreateConfirmMobileMoneyButton': (l) =>
-      l.bidCreateConfirmMobileMoneyButton(placeholderMarker('amount')),
-  'bidCreateLockAndPayButton': (l) =>
-      l.bidCreateLockAndPayButton(placeholderMarker('amount')),
-  'bidCreateDescriptionRequiredError': (l) =>
-      l.bidCreateDescriptionRequiredError,
-  'bidCreateRecipientNameRequiredError': (l) =>
-      l.bidCreateRecipientNameRequiredError,
-  'bidCreateRecipientPhoneRequiredError': (l) =>
-      l.bidCreateRecipientPhoneRequiredError,
-  'bidCreatePriceRequiredError': (l) => l.bidCreatePriceRequiredError,
   'bidCreateProposalSentMessage': (l) => l.bidCreateProposalSentMessage,
   'bidCreateOfferSentTitle': (l) => l.bidCreateOfferSentTitle,
   'bidCreateCashSuccessSubtitle': (l) => l.bidCreateCashSuccessSubtitle,
@@ -1948,19 +1935,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.bidCreateMobileMoneySuccessSubtitle,
   'bidCreateReviewPendingSubtitle': (l) => l.bidCreateReviewPendingSubtitle,
   'bidCreateSeeMyShipmentButton': (l) => l.bidCreateSeeMyShipmentButton,
-  'bidCreateArticlesSectionLabel': (l) => l.bidCreateArticlesSectionLabel,
   'bidCreateSelectedItems': (l) =>
       l.bidCreateSelectedItems(intPlaceholderValue),
-  'bidCreateSubtotalLabel': (l) =>
-      l.bidCreateSubtotalLabel(placeholderMarker('amount')),
-  'bidCreateChooseItemsLabel': (l) => l.bidCreateChooseItemsLabel,
-  'bidCreateItemsRequiredHint': (l) => l.bidCreateItemsRequiredHint,
-  'bidCreatePhotosSectionLabel': (l) => l.bidCreatePhotosSectionLabel,
-  'bidCreateDescriptionSectionLabelOptional': (l) =>
-      l.bidCreateDescriptionSectionLabelOptional,
-  'bidCreateDescriptionSectionLabel': (l) => l.bidCreateDescriptionSectionLabel,
-  'bidCreateDescriptionHint': (l) => l.bidCreateDescriptionHint,
-  'bidCreateRecipientSectionLabel': (l) => l.bidCreateRecipientSectionLabel,
   'bidCreateRecipientNameLabel': (l) => l.bidCreateRecipientNameLabel,
   'bidCreateRecipientNameHint': (l) => l.bidCreateRecipientNameHint,
   'bidCreateRecipientPhoneLabel': (l) => l.bidCreateRecipientPhoneLabel,
@@ -1969,21 +1945,10 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'bidCreatePromoCodeHint': (l) => l.bidCreatePromoCodeHint,
   'bidCreatePromoAppliedDefaultLabel': (l) =>
       l.bidCreatePromoAppliedDefaultLabel,
-  'bidCreateYourProposalSectionLabel': (l) =>
-      l.bidCreateYourProposalSectionLabel,
-  'bidCreateProposedPriceLabel': (l) =>
-      l.bidCreateProposedPriceLabel(placeholderMarker('symbol')),
-  'bidCreateSuggestedPriceLabel': (l) =>
-      l.bidCreateSuggestedPriceLabel(placeholderMarker('amount')),
   'bidCreatePaymentMethodSectionLabel': (l) =>
       l.bidCreatePaymentMethodSectionLabel,
-  'bidCreatePaymentMethodHint': (l) => l.bidCreatePaymentMethodHint,
-  'bidCreateContentSectionLabel': (l) => l.bidCreateContentSectionLabel,
-  'bidCreateContentHintText': (l) => l.bidCreateContentHintText,
   'bidCreateRefusedByTravelerSectionLabel': (l) =>
       l.bidCreateRefusedByTravelerSectionLabel,
-  'bidCreateHowToPayTitle': (l) => l.bidCreateHowToPayTitle,
-  'bidCreateChoosePaymentSubtitle': (l) => l.bidCreateChoosePaymentSubtitle,
   'bidCreatePaymentNotConfirmedError': (l) =>
       l.bidCreatePaymentNotConfirmedError,
   'bidCreateShipmentToLabel': (l) =>
@@ -1991,9 +1956,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'bidCreateOfferPaidTitle': (l) => l.bidCreateOfferPaidTitle,
   'bidCreateOfferPaidSubtitle': (l) => l.bidCreateOfferPaidSubtitle,
   'bidCreateWeightLabel': (l) => l.bidCreateWeightLabel,
-  'bidCreateWeightLabelOptional': (l) => l.bidCreateWeightLabelOptional,
   'bidCreateFreeKgHint': (l) => l.bidCreateFreeKgHint,
-  'bidCreateNoCapacityAvailable': (l) => l.bidCreateNoCapacityAvailable,
   'bidCreateDisclaimerTitle': (l) => l.bidCreateDisclaimerTitle,
   'bidCreateDisclaimerBody': (l) => l.bidCreateDisclaimerBody,
   'bidCreateDisclaimerAcceptLabel': (l) => l.bidCreateDisclaimerAcceptLabel,
@@ -2010,16 +1973,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'parcelValueHighHint': (l) => l.parcelValueHighHint,
   'parcelValueBadge': (l) => l.parcelValueBadge,
   'parcelValueRowLabel': (l) => l.parcelValueRowLabel,
-  'bidCreateCardModeSubtitle': (l) => l.bidCreateCardModeSubtitle,
   'bidCreateMobileMoneySubtitle': (l) => l.bidCreateMobileMoneySubtitle,
-  'bidCreateCashModeSubtitle': (l) => l.bidCreateCashModeSubtitle,
-  'bidCreateEscrowTag': (l) => l.bidCreateEscrowTag,
-  'bidCreateHandToHandTag': (l) => l.bidCreateHandToHandTag,
-  'bidCreateCardModeBody': (l) => l.bidCreateCardModeBody,
   'bidCreateCardModeNegotiationBody': (l) => l.bidCreateCardModeNegotiationBody,
-  'bidCreateMobileMoneyModeBody': (l) => l.bidCreateMobileMoneyModeBody,
-  'bidCreateCashModeBody': (l) => l.bidCreateCashModeBody,
-  'bidCreateRefundAssurance': (l) => l.bidCreateRefundAssurance,
   'bidCreateCashEscrowWarning': (l) => l.bidCreateCashEscrowWarning,
   'bidCreateArticlesLineLabel': (l) => l.bidCreateArticlesLineLabel,
   'bidCreatePromoDiscountLabel': (l) => l.bidCreatePromoDiscountLabel,
@@ -5996,8 +5951,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'receptionViewSenderProfile': (l) =>
       l.receptionViewSenderProfile(placeholderMarker('name')),
   'chatCopyMessageAction': (l) => l.chatCopyMessageAction,
-  'bidCreateWeightRequiredHint': (l) => l.bidCreateWeightRequiredHint,
-  'bidCreateContentRequiredHint': (l) => l.bidCreateContentRequiredHint,
   'requestSenderViewProfileButton': (l) => l.requestSenderViewProfileButton,
   'callNotificationTitle': (l) => l.callNotificationTitle,
   'callStatusConnecting': (l) => l.callStatusConnecting,
@@ -6011,8 +5964,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'bidCreateGridSuggestionDismiss': (l) => l.bidCreateGridSuggestionDismiss,
   'bidCreateGridSuggestionPendingHint': (l) =>
       l.bidCreateGridSuggestionPendingHint(placeholderMarker('item')),
-  'bidCreatePhotoRequiredHint': (l) => l.bidCreatePhotoRequiredHint,
-  'bidCreatePhotosRequiredHelp': (l) => l.bidCreatePhotosRequiredHelp,
   'bidCreateHandoverCheckNotice': (l) => l.bidCreateHandoverCheckNotice,
   'callStatusRinging': (l) => l.callStatusRinging,
   'callMinimize': (l) => l.callMinimize,
@@ -9637,12 +9588,6 @@ const textParameters = <String, List<String>>{
   'listingRouteDeparturesFrom': ['city'],
   'listingRouteArrivalsTo': ['city'],
   'listingPriceEstimateSuffix': ['amount'],
-  'bidCreateConfirmCashButton': ['amount'],
-  'bidCreateConfirmMobileMoneyButton': ['amount'],
-  'bidCreateLockAndPayButton': ['amount'],
-  'bidCreateSubtotalLabel': ['amount'],
-  'bidCreateProposedPriceLabel': ['symbol'],
-  'bidCreateSuggestedPriceLabel': ['amount'],
   'bidCreateShipmentToLabel': ['city'],
   'customsHighValueBody': ['threshold'],
   'customsThresholdApprox': ['eur'],
