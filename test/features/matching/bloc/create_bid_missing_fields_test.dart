@@ -133,6 +133,31 @@ void main() {
       );
     });
 
+    test('R11 : « Autre » nomme un contenu refusé → otherContent, même avec '
+        'un contenu coché', () {
+      expect(
+        missingFieldsFor(
+          CreateBidStep.parcel,
+          base.copyWith(
+            otherSelected: true,
+            otherText: 'Alcool',
+            otherRefused: true,
+          ),
+        ),
+        [CreateBidField.otherContent],
+      );
+    });
+
+    test('R11 : refus ignoré quand « Autre » n\'est pas coché', () {
+      expect(
+        missingFieldsFor(
+          CreateBidStep.parcel,
+          base.copyWith(otherText: 'Alcool', otherRefused: true),
+        ),
+        isEmpty,
+      );
+    });
+
     test('« Autre » vide mais Vêtements coché → rien', () {
       expect(
         missingFieldsFor(

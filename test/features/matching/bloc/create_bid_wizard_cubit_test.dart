@@ -271,4 +271,43 @@ void main() {
     );
     cubit.close();
   });
+
+  group('opened', () {
+    blocTest<CreateBidWizardCubit, CreateBidWizardState>(
+      'logue step_viewed {step: 1} sans changer d\'état',
+      build: () => CreateBidWizardCubit(analytics),
+      act: (c) => c.opened(),
+      expect: () => <CreateBidWizardState>[],
+      verify: (_) {
+        verify(
+          () => analytics.logEvent(
+            AnalyticsEvents.bidCreateStepViewed,
+            properties: {'step': 1},
+          ),
+        ).called(1);
+      },
+    );
+
+    blocTest<CreateBidWizardCubit, CreateBidWizardState>(
+      'sans analytics : avance sans rien mesurer',
+      build: () => CreateBidWizardCubit(null),
+      act: (c) {
+        c.opened();
+        expect(c.next(complete), isTrue);
+        c.next(const CreateBidSnapshot.empty());
+      },
+      expect: () => [
+        const CreateBidWizardState(
+          step: CreateBidStep.parcel,
+          highlighted: {},
+          attempt: 0,
+        ),
+        const CreateBidWizardState(
+          step: CreateBidStep.parcel,
+          highlighted: {CreateBidField.photo, CreateBidField.content},
+          attempt: 1,
+        ),
+      ],
+    );
+  });
 }

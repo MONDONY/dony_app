@@ -57,7 +57,13 @@ class ParcelStep extends StatefulWidget {
     required this.onDismissSuggestion,
     required this.highlighted,
     required this.attempt,
+    this.otherMessage,
   });
+
+  /// Message du cadre orange de « Autre » choisi par l'écran (texte qui nomme
+  /// un contenu refusé par le voyageur). `null` : « Écrivez ce que contient
+  /// le colis ».
+  final String? otherMessage;
 
   /// Contenus acceptés par le voyageur (libellés envoyés au back), dans
   /// l'ordre d'affichage.
@@ -279,7 +285,7 @@ class _ParcelStepState extends State<ParcelStep> {
       children: [
         MissingFieldFrame(
           active: widget.highlighted.contains(CreateBidField.otherContent),
-          message: l.bidWizardMissingOther,
+          message: widget.otherMessage ?? l.bidWizardMissingOther,
           attempt: widget.attempt,
           scrollTarget: first == CreateBidField.otherContent,
           focusNode: _otherFocus,

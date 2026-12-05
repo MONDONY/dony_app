@@ -54,6 +54,7 @@ class CreateBidSnapshot {
     required this.recipientPhoneValid,
     required this.parcelValue,
     required this.customsAccepted,
+    this.otherRefused = false,
   });
 
   /// Formulaire vide : au kilo, rien saisi.
@@ -77,7 +78,8 @@ class CreateBidSnapshot {
       recipientPhone = '',
       recipientPhoneValid = false,
       parcelValue = null,
-      customsAccepted = false;
+      customsAccepted = false,
+      otherRefused = false;
 
   /// Formulaire entièrement rempli, au kilo, 5 kg. Sert de point de départ aux
   /// tests, qui dégradent un champ à la fois.
@@ -102,7 +104,8 @@ class CreateBidSnapshot {
       recipientPhone = '+221770000000',
       recipientPhoneValid = true,
       parcelValue = 50,
-      customsAccepted = true;
+      customsAccepted = true,
+      otherRefused = false;
 
   final bool kgPricing;
   final bool gridOnly;
@@ -124,6 +127,10 @@ class CreateBidSnapshot {
   final bool recipientPhoneValid;
   final double? parcelValue;
   final bool customsAccepted;
+
+  /// Le texte de « Autre » nomme un contenu refusé par le voyageur : le back
+  /// refuserait la demande au moment de payer (règle FLUTTER-8C).
+  final bool otherRefused;
 
   /// Les champs nullables ([proposalPrice], [recipientUsername],
   /// [parcelValue]) acceptent un `null` explicite pour effacer la valeur.
@@ -148,6 +155,7 @@ class CreateBidSnapshot {
     bool? recipientPhoneValid,
     Object? parcelValue = _keep,
     bool? customsAccepted,
+    bool? otherRefused,
   }) {
     return CreateBidSnapshot(
       kgPricing: kgPricing ?? this.kgPricing,
@@ -178,6 +186,7 @@ class CreateBidSnapshot {
           ? this.parcelValue
           : (parcelValue as num?)?.toDouble(),
       customsAccepted: customsAccepted ?? this.customsAccepted,
+      otherRefused: otherRefused ?? this.otherRefused,
     );
   }
 }
@@ -205,7 +214,10 @@ List<CreateBidField> missingFieldsFor(CreateBidStep step, CreateBidSnapshot s) {
           CreateBidField.photoUploading,
         if (s.contents.isEmpty && !s.otherSelected && !s.hasGridItems)
           CreateBidField.content,
-        if (s.contents.isEmpty && s.otherSelected && s.otherText.trim().isEmpty)
+        if ((s.contents.isEmpty &&
+                s.otherSelected &&
+                s.otherText.trim().isEmpty) ||
+            (s.otherSelected && s.otherRefused))
           CreateBidField.otherContent,
         if (s.pendingGridSuggestion) CreateBidField.gridSuggestion,
       ];

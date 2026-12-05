@@ -27786,6 +27786,40 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bidWizardApplyPromo => 'Appliquer';
 
   @override
+  String get bidWizardTileWeight => 'Poids';
+
+  @override
+  String get bidWizardTileParcel => 'Colis';
+
+  @override
+  String get bidWizardTileRecipient => 'Destinataire';
+
+  @override
+  String get bidWizardTileValue => 'Valeur';
+
+  @override
+  String bidWizardTilePhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '1 photo',
+      zero: 'aucune photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bidWizardTileParcelValue(String contents, String photos) {
+    return '$contents, avec $photos';
+  }
+
+  @override
+  String bidWizardTileCustomsSigned(String value) {
+    return '$value, douane signée';
+  }
+
+  @override
   String pendingConfirmDeliveryAutoPaid(int hours, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       hours,

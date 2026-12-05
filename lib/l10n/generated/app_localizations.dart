@@ -44268,6 +44268,48 @@ abstract class AppLocalizations {
   /// **'Appliquer'**
   String get bidWizardApplyPromo;
 
+  /// Écran 4 : libellé de la tuile du poids (ramène à l'écran 1)
+  ///
+  /// In fr, this message translates to:
+  /// **'Poids'**
+  String get bidWizardTileWeight;
+
+  /// Écran 4 : libellé de la tuile du colis, contenu et photos (ramène à l'écran 2)
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis'**
+  String get bidWizardTileParcel;
+
+  /// Écran 4 : libellé de la tuile du destinataire (ramène à l'écran 3)
+  ///
+  /// In fr, this message translates to:
+  /// **'Destinataire'**
+  String get bidWizardTileRecipient;
+
+  /// Écran 4 : libellé de la tuile de la valeur estimée du colis (ramène à l'écran 3)
+  ///
+  /// In fr, this message translates to:
+  /// **'Valeur'**
+  String get bidWizardTileValue;
+
+  /// Écran 4 : nombre de photos prêtes, dans la valeur de la tuile du colis
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{aucune photo} =1{1 photo} other{{count} photos}}'**
+  String bidWizardTilePhotos(int count);
+
+  /// Écran 4 : valeur de la tuile du colis. {contents} = contenus cochés, {photos} = bidWizardTilePhotos
+  ///
+  /// In fr, this message translates to:
+  /// **'{contents}, avec {photos}'**
+  String bidWizardTileParcelValue(String contents, String photos);
+
+  /// Écran 4 : valeur de la tuile Valeur, case de la douane signée. {value} = valeur estimée formatée dans la devise du trajet
+  ///
+  /// In fr, this message translates to:
+  /// **'{value}, douane signée'**
+  String bidWizardTileCustomsSigned(String value);
+
   /// Écran 7 (expéditeur) : compteur de la validation automatique pour un colis payé par carte ou mobile money (`paymentMethod` STRIPE ou MOBILE_MONEY, yadony-back #811) : Yadony verse le paiement au voyageur à la validation. {hours} = heures restantes, {name} = prénom du voyageur
   ///
   /// In fr, this message translates to:

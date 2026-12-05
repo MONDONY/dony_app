@@ -41,7 +41,14 @@ class CreateBidWizardCubit extends Cubit<CreateBidWizardState> {
         ),
       );
 
-  final AnalyticsService _analytics;
+  /// `null` quand l'analytics n'est pas enregistrée (tests d'écran) : rien
+  /// n'est mesuré.
+  final AnalyticsService? _analytics;
+
+  /// Ouverture du parcours : le premier écran est mesuré une fois, par
+  /// l'écran qui l'affiche. Les écrans suivants le sont par [next],
+  /// [previous] et [goTo].
+  void opened() => _logStepViewed(state.step);
 
   /// « Continuer ». Avance si l'écran est complet et renvoie `true`. Sinon
   /// reste sur l'écran, surligne les champs manquants, incrémente `attempt`
@@ -73,7 +80,7 @@ class CreateBidWizardCubit extends Cubit<CreateBidWizardState> {
     );
     for (final field in missing) {
       unawaited(
-        _analytics.logEvent(
+        _analytics?.logEvent(
           AnalyticsEvents.bidCreateMissingField,
           properties: {'step': step.index + 1, 'field': field.name},
         ),
@@ -119,7 +126,7 @@ class CreateBidWizardCubit extends Cubit<CreateBidWizardState> {
 
   void _logStepViewed(CreateBidStep step) {
     unawaited(
-      _analytics.logEvent(
+      _analytics?.logEvent(
         AnalyticsEvents.bidCreateStepViewed,
         properties: {'step': step.index + 1},
       ),

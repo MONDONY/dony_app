@@ -65,6 +65,7 @@ void main() {
     void Function(AnnouncementGridItemModel)? onDismiss,
     Set<CreateBidField> highlighted = const {},
     int attempt = 0,
+    String? otherMessage,
     Locale locale = AppL10n.fr,
     double width = 360,
   }) => MaterialApp(
@@ -92,6 +93,7 @@ void main() {
                 onDismissSuggestion: onDismiss ?? (_) {},
                 highlighted: highlighted,
                 attempt: attempt,
+                otherMessage: otherMessage,
               ),
             ),
           ),
@@ -423,6 +425,21 @@ void main() {
         tester.getTopLeft(message).dy,
         greaterThan(tester.getBottomLeft(otherField).dy),
       );
+    });
+
+    testWidgets('otherContent + otherMessage → message choisi par l\'écran '
+        '(contenu refusé, R11)', (tester) async {
+      otherSelected.value = true;
+      await pump(
+        tester,
+        step(
+          highlighted: const {CreateBidField.otherContent},
+          otherMessage: 'Refusé par le voyageur',
+        ),
+      );
+
+      expect(find.text('Refusé par le voyageur'), findsOneWidget);
+      expect(find.text('Écrivez ce que contient le colis'), findsNothing);
     });
 
     testWidgets('gridSuggestion → message sous la carte de suggestion', (

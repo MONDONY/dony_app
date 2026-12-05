@@ -1,0 +1,554 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/injection.dart';
+import 'package:dony/features/content_categories/data/content_category_model.dart';
+import 'package:dony/features/content_categories/data/content_category_repository.dart';
+import 'package:dony/features/matching/bloc/bid_bloc.dart';
+import 'package:dony/features/matching/bloc/bid_event.dart';
+import 'package:dony/features/matching/bloc/bid_negotiation_bloc.dart';
+import 'package:dony/features/matching/bloc/bid_negotiation_event.dart';
+import 'package:dony/features/matching/bloc/bid_negotiation_state.dart';
+import 'package:dony/features/matching/bloc/bid_photo_upload.dart';
+import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
+import 'package:dony/features/matching/bloc/bid_state.dart';
+import 'package:dony/features/matching/data/models/announcement_model.dart';
+import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/create_bid_progress_bar.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid_bottom_sheet.dart';
+import 'package:dony/features/payments/bloc/payment_bloc.dart';
+import 'package:dony/features/payments/wallet/bloc/wallet_bloc.dart';
+import 'package:dony/features/recipients/bloc/recipient_bloc.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../../helpers/error_reporting_test_doubles.dart';
+
+/// Parcours « Faire une demande » en quatre écrans, branché dans le vrai
+/// `CreateBidScreen` : avancer, champs manquants, retour sans perte, tuiles
+/// du récapitulatif, et les mêmes événements BLoC qu'avant le parcours.
+
+class _MockBidBloc extends MockBloc<BidEvent, BidState> implements BidBloc {}
+
+class _MockPaymentBloc extends MockBloc<PaymentEvent, PaymentState>
+    implements PaymentBloc {}
+
+class _MockWalletBloc extends MockBloc<WalletEvent, WalletState>
+    implements WalletBloc {}
+
+class _MockBidPhotosCubit extends MockCubit<List<BidPhotoUpload>>
+    implements BidPhotosCubit {}
+
+class _MockRecipientBloc extends MockBloc<RecipientEvent, RecipientState>
+    implements RecipientBloc {}
+
+class _MockNegotiationBloc
+    extends MockBloc<BidNegotiationEvent, BidNegotiationState>
+    implements BidNegotiationBloc {}
+
+class _FakeBidEvent extends Fake implements BidEvent {}
+
+class _FakeRecipientEvent extends Fake implements RecipientEvent {}
+
+class _FakeContentCategoryRepository implements IContentCategoryRepository {
+  @override
+  Future<List<ContentCategory>> getCategories() async => fallbackCatalog;
+}
+
+const _readyPhoto = BidPhotoUpload(
+  localId: 'p0',
+  localPath: '/tmp/none.jpg',
+  status: BidPhotoUploadStatus.ready,
+  remoteKey: 'bids/photo-1.jpg',
+);
+
+AnnouncementModel _announcement({
+  Set<BidPaymentMethod> methods = const {BidPaymentMethod.stripe},
+  bool negotiable = false,
+}) => AnnouncementModel(
+  id: 'ann-1',
+  travelerId: 'trav-1',
+  departureCity: 'Paris',
+  arrivalCity: 'Dakar',
+  departureDate: DateTime(2026, 12, 20),
+  availableKg: 10,
+  totalKg: 10,
+  pricePerKg: 8,
+  status: 'ACTIVE',
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+  acceptedContentTypes: const ['Vêtements', 'Chaussures'],
+  refusedTypes: const ['Alcool'],
+  acceptedPaymentMethods: methods,
+  negotiable: negotiable,
+);
+
+Widget _harness(AnnouncementModel announcement, {bool negotiation = false}) {
+  final router = GoRouter(
+    initialLocation: '/',
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (ctx, state) => Scaffold(
+          body: Builder(
+            builder: (inner) => TextButton(
+              onPressed: () => inner.push('/create'),
+              child: const Text('Ouvrir'),
+            ),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/create',
+        builder: (_, state) => CreateBidScreen(
+          announcement: announcement,
+          negotiation: negotiation,
+        ),
+      ),
+    ],
+  );
+  return MaterialApp.router(
+    routerConfig: router,
+    theme: AppTheme.light(),
+    localizationsDelegates: const [
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    supportedLocales: const [Locale('fr', 'FR'), Locale('en')],
+  );
+}
+
+void main() {
+  late _MockBidBloc bidBloc;
+  late _MockNegotiationBloc negotiationBloc;
+  late _MockBidPhotosCubit photosCubit;
+
+  setUpAll(() async {
+    await initializeDateFormatting('fr');
+    registerFallbackValue(_FakeBidEvent());
+    registerFallbackValue(_FakeRecipientEvent());
+    registerFallbackValue(const BidNegotiationFetchRequested('fallback'));
+  });
+
+  setUp(() {
+    registerNoopErrorReporting();
+    DonySnackbar.clearDedup();
+
+    bidBloc = _MockBidBloc();
+    when(() => bidBloc.state).thenReturn(BidInitial());
+    when(() => bidBloc.stream).thenAnswer((_) => const Stream.empty());
+    when(() => bidBloc.close()).thenAnswer((_) async {});
+
+    final paymentBloc = _MockPaymentBloc();
+    when(() => paymentBloc.state).thenReturn(const PaymentInitial());
+    when(() => paymentBloc.stream).thenAnswer((_) => const Stream.empty());
+    when(() => paymentBloc.close()).thenAnswer((_) async {});
+
+    final walletBloc = _MockWalletBloc();
+    when(() => walletBloc.state).thenReturn(WalletInitial());
+    when(() => walletBloc.stream).thenAnswer((_) => const Stream.empty());
+    when(() => walletBloc.close()).thenAnswer((_) async {});
+
+    photosCubit = _MockBidPhotosCubit();
+    when(() => photosCubit.state).thenReturn(const [_readyPhoto]);
+    when(() => photosCubit.stream).thenAnswer((_) => const Stream.empty());
+    when(() => photosCubit.close()).thenAnswer((_) async {});
+    when(() => photosCubit.readyKeys).thenReturn(const ['bids/photo-1.jpg']);
+    when(() => photosCubit.canAddMore).thenReturn(true);
+
+    final recipientBloc = _MockRecipientBloc();
+    when(() => recipientBloc.state).thenReturn(const RecipientState());
+    when(() => recipientBloc.stream).thenAnswer((_) => const Stream.empty());
+    when(() => recipientBloc.close()).thenAnswer((_) async {});
+
+    negotiationBloc = _MockNegotiationBloc();
+    when(() => negotiationBloc.state).thenReturn(const BidNegotiationInitial());
+    when(() => negotiationBloc.stream).thenAnswer((_) => const Stream.empty());
+    when(() => negotiationBloc.close()).thenAnswer((_) async {});
+
+    void register<T extends Object>(T Function() factory) {
+      if (getIt.isRegistered<T>()) getIt.unregister<T>();
+      getIt.registerFactory<T>(factory);
+    }
+
+    register<BidBloc>(() => bidBloc);
+    register<PaymentBloc>(() => paymentBloc);
+    register<WalletBloc>(() => walletBloc);
+    register<BidPhotosCubit>(() => photosCubit);
+    register<RecipientBloc>(() => recipientBloc);
+    register<BidNegotiationBloc>(() => negotiationBloc);
+    register<IContentCategoryRepository>(_FakeContentCategoryRepository.new);
+  });
+
+  tearDown(() {
+    void unregister<T extends Object>() {
+      if (getIt.isRegistered<T>()) getIt.unregister<T>();
+    }
+
+    unregister<BidBloc>();
+    unregister<PaymentBloc>();
+    unregister<WalletBloc>();
+    unregister<BidPhotosCubit>();
+    unregister<RecipientBloc>();
+    unregister<BidNegotiationBloc>();
+    unregister<IContentCategoryRepository>();
+  });
+
+  Future<void> open(
+    WidgetTester tester, {
+    AnnouncementModel? announcement,
+    bool negotiation = false,
+  }) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _harness(announcement ?? _announcement(), negotiation: negotiation),
+    );
+    await tester.tap(find.text('Ouvrir'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  /// Le bouton de paiement passe en chargement (animation sans fin) : pas de
+  /// pumpAndSettle après le tap.
+  Future<void> pay(WidgetTester tester) async {
+    final button = find.byKey(const Key('summary-pay-button'));
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await tester.pump();
+    await tester.pump();
+  }
+
+  Future<void> next(WidgetTester tester) =>
+      tapVisible(tester, find.text('Suivant'));
+
+  Future<void> toParcel(WidgetTester tester) async {
+    await tapVisible(tester, find.byKey(const Key('weight-chip-5')));
+    await next(tester);
+  }
+
+  Future<void> toRecipient(WidgetTester tester) async {
+    await toParcel(tester);
+    await tapVisible(
+      tester,
+      find.byKey(const Key('parcel-content-chip-Vêtements')),
+    );
+    await next(tester);
+  }
+
+  Future<void> fillRecipient(WidgetTester tester) async {
+    await tester.enterText(
+      find.byKey(const Key('recipient-step-name-field')),
+      'Awa Diop',
+    );
+    await tester.enterText(
+      find.byKey(const Key('recipient-step-phone-field')),
+      '+221771234567',
+    );
+    await tester.enterText(
+      find.byKey(const Key('recipient-step-value-field')),
+      '120',
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.byType(Checkbox).last);
+  }
+
+  Future<void> toSummary(WidgetTester tester) async {
+    await toRecipient(tester);
+    await fillRecipient(tester);
+    await next(tester);
+    expect(find.text('Tout est bon ?'), findsOneWidget);
+  }
+
+  testWidgets('Suivant sur l\'écran 1 à 0 kg : reste, message en orange, '
+      '« Complétez ce qui est en orange »', (tester) async {
+    await open(tester);
+    expect(find.text('Combien de kilos voulez-vous envoyer ?'), findsOneWidget);
+
+    await next(tester);
+
+    expect(find.text('Combien de kilos voulez-vous envoyer ?'), findsOneWidget);
+    expect(
+      find.text('Choisissez le poids avec + ou un raccourci'),
+      findsOneWidget,
+    );
+    expect(find.text('Complétez ce qui est en orange'), findsOneWidget);
+  });
+
+  testWidgets('5 kg, Suivant : « Montrez-nous votre colis », barre à 50 %', (
+    tester,
+  ) async {
+    await open(tester);
+    await toParcel(tester);
+
+    expect(find.text('Montrez-nous votre colis'), findsOneWidget);
+    expect(
+      tester
+          .widget<FractionallySizedBox>(
+            find.descendant(
+              of: find.byType(CreateBidProgressBar),
+              matching: find.byType(FractionallySizedBox),
+            ),
+          )
+          .widthFactor,
+      0.5,
+    );
+  });
+
+  testWidgets('photo prête + Vêtements : écran 3 ; nom vide, Suivant : '
+      'message du nom', (tester) async {
+    await open(tester);
+    await toRecipient(tester);
+
+    expect(find.text('Qui reçoit le colis ?'), findsOneWidget);
+    await next(tester);
+    expect(find.text('Qui reçoit le colis ?'), findsOneWidget);
+    expect(find.text('Indiquez le prénom et le nom'), findsOneWidget);
+    expect(find.text('Complétez ce qui est en orange'), findsOneWidget);
+  });
+
+  testWidgets('R11 : « Autre » = contenu refusé par le voyageur, l\'écran 2 '
+      'refuse Suivant avec un message en orange', (tester) async {
+    await open(tester);
+    await toParcel(tester);
+
+    await tapVisible(
+      tester,
+      find.byKey(const Key('parcel-content-chip-other')),
+    );
+    await tester.enterText(
+      find.byKey(const Key('parcel-other-field')),
+      'alcool',
+    );
+    await tester.pumpAndSettle();
+    await next(tester);
+
+    expect(find.text('Montrez-nous votre colis'), findsOneWidget);
+    expect(find.textContaining('Ce voyageur n\'accepte pas'), findsOneWidget);
+
+    // Le texte corrigé débloque l'écran.
+    await tester.enterText(
+      find.byKey(const Key('parcel-other-field')),
+      'Jouets',
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Ce voyageur n\'accepte pas'), findsNothing);
+    await next(tester);
+    expect(find.text('Qui reçoit le colis ?'), findsOneWidget);
+  });
+
+  testWidgets('retour Android sur l\'écran 3 : écran 2, puis Suivant : le nom '
+      'et le téléphone saisis sont toujours là', (tester) async {
+    await open(tester);
+    await toRecipient(tester);
+    await tester.enterText(
+      find.byKey(const Key('recipient-step-name-field')),
+      'Awa Diop',
+    );
+    await tester.enterText(
+      find.byKey(const Key('recipient-step-phone-field')),
+      '+221771234567',
+    );
+    await tester.pumpAndSettle();
+
+    final handled = await tester.binding.handlePopRoute();
+    expect(handled, isTrue);
+    await tester.pumpAndSettle();
+    expect(find.text('Montrez-nous votre colis'), findsOneWidget);
+
+    await next(tester);
+    expect(find.text('Qui reçoit le colis ?'), findsOneWidget);
+    expect(find.text('Awa Diop'), findsOneWidget);
+    expect(find.text('+221771234567'), findsOneWidget);
+  });
+
+  testWidgets('écran 4, tuile Poids : écran 1 avec la valeur gardée', (
+    tester,
+  ) async {
+    await open(tester);
+    await toSummary(tester);
+
+    await tapVisible(tester, find.byKey(const Key('summary-tile-0')));
+    expect(find.text('Combien de kilos voulez-vous envoyer ?'), findsOneWidget);
+    final field = tester.widget<TextField>(
+      find.byKey(const Key('weight-field')),
+    );
+    expect(field.controller!.text, '5');
+  });
+
+  testWidgets('écran 4, carte, Payer : BidCheckoutRequested avec les mêmes '
+      'champs qu\'avant le parcours', (tester) async {
+    await open(tester);
+    await toSummary(tester);
+
+    await pay(tester);
+
+    final events = verify(() => bidBloc.add(captureAny())).captured;
+    final checkout = events.whereType<BidCheckoutRequested>().single;
+    expect(checkout.announcementId, 'ann-1');
+    expect(checkout.weightKg, 5);
+    expect(checkout.description, 'Vêtements');
+    expect(checkout.contentCategory, 'Vêtements');
+    expect(checkout.recipientName, 'Awa Diop');
+    expect(checkout.recipientPhone, '+221771234567');
+    expect(checkout.recipientUsername, isNull);
+    expect(checkout.parcelValue, 120);
+    expect(checkout.customsRiskAcknowledged, isFalse);
+    expect(checkout.photoKeys, ['bids/photo-1.jpg']);
+  });
+
+  testWidgets('écran 4, espèces, Envoyer ma demande : BidCreateRequested en '
+      'espèces', (tester) async {
+    await open(
+      tester,
+      announcement: _announcement(
+        methods: const {BidPaymentMethod.stripe, BidPaymentMethod.cash},
+      ),
+    );
+    await toSummary(tester);
+
+    await tapVisible(tester, find.byKey(const Key('summary-pay-cash')));
+    expect(find.text('Envoyer ma demande'), findsOneWidget);
+    await pay(tester);
+
+    final events = verify(() => bidBloc.add(captureAny())).captured;
+    final create = events.whereType<BidCreateRequested>().single;
+    expect(create.paymentMethod, BidPaymentMethod.cash);
+    expect(create.weightKg, 5);
+    expect(create.description, 'Vêtements');
+    expect(create.parcelValue, 120);
+    expect(create.photoKeys, ['bids/photo-1.jpg']);
+  });
+
+  testWidgets('négociation : prix prérempli, Envoyer ma proposition : '
+      'BidNegotiationProposeRequested', (tester) async {
+    await open(
+      tester,
+      announcement: _announcement(negotiable: true),
+      negotiation: true,
+    );
+    await toSummary(tester);
+
+    expect(find.text('Envoyer ma proposition'), findsOneWidget);
+    await pay(tester);
+
+    final events = verify(() => negotiationBloc.add(captureAny())).captured;
+    final propose = events.whereType<BidNegotiationProposeRequested>().single;
+    expect(propose.weightKg, 5);
+    expect(propose.description, 'Vêtements');
+    expect(propose.recipientName, 'Awa Diop');
+    expect(propose.parcelValue, 120);
+    expect(propose.proposedTotalEur, greaterThan(0));
+    expect(propose.paymentMethod, BidPaymentMethod.stripe);
+  });
+
+  testWidgets('écran 1 : 5 kg, carte prix avec total et prix au kilo frais '
+      'inclus', (tester) async {
+    await open(tester);
+    await tapVisible(tester, find.byKey(const Key('weight-chip-5')));
+
+    expect(find.byKey(const Key('weight-price-total')), findsOneWidget);
+    expect(
+      find.textContaining('/ kg, frais de service inclus'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Précédent sur l\'écran 2 : écran 1, poids gardé', (
+    tester,
+  ) async {
+    await open(tester);
+    await toParcel(tester);
+
+    await tapVisible(tester, find.text('Précédent'));
+    expect(find.text('Combien de kilos voulez-vous envoyer ?'), findsOneWidget);
+    final field = tester.widget<TextField>(
+      find.byKey(const Key('weight-field')),
+    );
+    expect(field.controller!.text, '5');
+  });
+
+  testWidgets('R11 : mot entier d\'un contenu refusé dans « Autre » bloque '
+      'aussi', (tester) async {
+    await open(tester);
+    await toParcel(tester);
+    await tapVisible(
+      tester,
+      find.byKey(const Key('parcel-content-chip-Vêtements')),
+    );
+    await tapVisible(
+      tester,
+      find.byKey(const Key('parcel-content-chip-other')),
+    );
+    await tester.enterText(
+      find.byKey(const Key('parcel-other-field')),
+      'Une bouteille d\'Alcool',
+    );
+    await tester.pumpAndSettle();
+    await next(tester);
+
+    expect(find.text('Montrez-nous votre colis'), findsOneWidget);
+    expect(find.textContaining('Ce voyageur n\'accepte pas'), findsOneWidget);
+  });
+
+  testWidgets('écran 4 : tuiles poids, colis, destinataire, valeur signée', (
+    tester,
+  ) async {
+    await open(tester);
+    await toSummary(tester);
+
+    expect(find.text('5 kg'), findsOneWidget);
+    expect(find.text('Vêtements, avec 1 photo'), findsOneWidget);
+    expect(find.text('Awa Diop'), findsOneWidget);
+    expect(find.textContaining('douane signée'), findsOneWidget);
+    // Même total sur la ligne du récapitulatif et sur le bouton.
+    final total = tester
+        .widget<Text>(find.byKey(const Key('summary-total-amount')))
+        .data!;
+    expect(find.text('Payer $total'), findsOneWidget);
+  });
+
+  testWidgets('écran 4, + Code promo : la feuille demande un devis avec le '
+      'code', (tester) async {
+    await open(tester);
+    await toSummary(tester);
+
+    await tapVisible(tester, find.byKey(const Key('summary-promo-link')));
+    await tester.enterText(find.byKey(const Key('promo-code-field')), 'YA10');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('promo-code-apply')));
+    await tester.pumpAndSettle();
+
+    final events = verify(() => bidBloc.add(captureAny())).captured;
+    final quote = events
+        .whereType<BidQuoteRequested>()
+        .where((e) => e.promoCode != null)
+        .single;
+    expect(quote.promoCode, 'YA10');
+    expect(quote.weightKg, 5);
+  });
+
+  testWidgets('croix sur l\'écran 2 avec un brouillon modifié : la '
+      'confirmation de sortie s\'affiche', (tester) async {
+    await open(tester);
+    await toParcel(tester);
+
+    await tester.tap(find.byTooltip('Fermer'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Quitter sans enregistrer ?'), findsOneWidget);
+    expect(find.text('Montrez-nous votre colis'), findsOneWidget);
+  });
+}

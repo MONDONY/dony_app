@@ -25843,6 +25843,37 @@
   "@bidWizardApplyPromo": {
     "description": "Feuille du code promo : bouton qui applique le code"
   },
+  "bidWizardTileWeight": "Poids",
+  "@bidWizardTileWeight": {
+    "description": "Écran 4 : libellé de la tuile du poids (ramène à l'écran 1)"
+  },
+  "bidWizardTileParcel": "Colis",
+  "@bidWizardTileParcel": {
+    "description": "Écran 4 : libellé de la tuile du colis, contenu et photos (ramène à l'écran 2)"
+  },
+  "bidWizardTileRecipient": "Destinataire",
+  "@bidWizardTileRecipient": {
+    "description": "Écran 4 : libellé de la tuile du destinataire (ramène à l'écran 3)"
+  },
+  "bidWizardTileValue": "Valeur",
+  "@bidWizardTileValue": {
+    "description": "Écran 4 : libellé de la tuile de la valeur estimée du colis (ramène à l'écran 3)"
+  },
+  "bidWizardTilePhotos": "{count, plural, =0{aucune photo} =1{1 photo} other{{count} photos}}",
+  "@bidWizardTilePhotos": {
+    "description": "Écran 4 : nombre de photos prêtes, dans la valeur de la tuile du colis",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "bidWizardTileParcelValue": "{contents}, avec {photos}",
+  "@bidWizardTileParcelValue": {
+    "description": "Écran 4 : valeur de la tuile du colis. {contents} = contenus cochés, {photos} = bidWizardTilePhotos",
+    "placeholders": {"contents": {"type": "String"}, "photos": {"type": "String"}}
+  },
+  "bidWizardTileCustomsSigned": "{value}, douane signée",
+  "@bidWizardTileCustomsSigned": {
+    "description": "Écran 4 : valeur de la tuile Valeur, case de la douane signée. {value} = valeur estimée formatée dans la devise du trajet",
+    "placeholders": {"value": {"type": "String"}}
+  },
   "pendingConfirmDeliveryAutoPaid": "{hours, plural, =0{Sans réponse, la livraison sera validée automatiquement dans moins d'une heure et le paiement versé à {name}.} other{Sans réponse, la livraison sera validée automatiquement dans {hours} h et le paiement versé à {name}.}}",
   "@pendingConfirmDeliveryAutoPaid": {
     "description": "Écran 7 (expéditeur) : compteur de la validation automatique pour un colis payé par carte ou mobile money (`paymentMethod` STRIPE ou MOBILE_MONEY, yadony-back #811) : Yadony verse le paiement au voyageur à la validation. {hours} = heures restantes, {name} = prénom du voyageur",

@@ -9493,6 +9493,17 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'bidWizardPromoLink': (l) => l.bidWizardPromoLink,
   'bidWizardPriceDetail': (l) => l.bidWizardPriceDetail,
   'bidWizardApplyPromo': (l) => l.bidWizardApplyPromo,
+  'bidWizardTileWeight': (l) => l.bidWizardTileWeight,
+  'bidWizardTileParcel': (l) => l.bidWizardTileParcel,
+  'bidWizardTileRecipient': (l) => l.bidWizardTileRecipient,
+  'bidWizardTileValue': (l) => l.bidWizardTileValue,
+  'bidWizardTilePhotos': (l) => l.bidWizardTilePhotos(intPlaceholderValue),
+  'bidWizardTileParcelValue': (l) => l.bidWizardTileParcelValue(
+    placeholderMarker('contents'),
+    placeholderMarker('photos'),
+  ),
+  'bidWizardTileCustomsSigned': (l) =>
+      l.bidWizardTileCustomsSigned(placeholderMarker('value')),
   'pendingConfirmDeliveryAutoPaid': (l) => l.pendingConfirmDeliveryAutoPaid(
     intPlaceholderValue,
     placeholderMarker('name'),
@@ -10333,6 +10344,8 @@ const textParameters = <String, List<String>>{
   'bidWizardYourPrice': ['symbol'],
   'bidWizardEditTile': ['label'],
   'bidWizardPayButton': ['amount'],
+  'bidWizardTileParcelValue': ['contents', 'photos'],
+  'bidWizardTileCustomsSigned': ['value'],
   'pendingConfirmDeliveryAutoPaid': ['name'],
   'pendingConfirmDeliveryAutoCash': ['name'],
 };

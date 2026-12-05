@@ -13821,6 +13821,26 @@
   "@bidWizardPriceDetail": {},
   "bidWizardApplyPromo": "Apply",
   "@bidWizardApplyPromo": {},
+  "bidWizardTileWeight": "Weight",
+  "@bidWizardTileWeight": {},
+  "bidWizardTileParcel": "Parcel",
+  "@bidWizardTileParcel": {},
+  "bidWizardTileRecipient": "Recipient",
+  "@bidWizardTileRecipient": {},
+  "bidWizardTileValue": "Value",
+  "@bidWizardTileValue": {},
+  "bidWizardTilePhotos": "{count, plural, =0{no photo} =1{1 photo} other{{count} photos}}",
+  "@bidWizardTilePhotos": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "bidWizardTileParcelValue": "{contents}, with {photos}",
+  "@bidWizardTileParcelValue": {
+    "placeholders": {"contents": {"type": "String"}, "photos": {"type": "String"}}
+  },
+  "bidWizardTileCustomsSigned": "{value}, customs signed",
+  "@bidWizardTileCustomsSigned": {
+    "placeholders": {"value": {"type": "String"}}
+  },
   "pendingConfirmDeliveryAutoPaid": "{hours, plural, =0{Without an answer, the delivery will be confirmed automatically in less than an hour and {name} will be paid.} other{Without an answer, the delivery will be confirmed automatically in {hours} h and {name} will be paid.}}",
   "@pendingConfirmDeliveryAutoPaid": {
     "placeholders": {"hours": {"type": "int"}, "name": {"type": "String"}}
