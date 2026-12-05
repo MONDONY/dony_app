@@ -27544,6 +27544,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bidWizardMissingValue => 'Enter the estimated parcel value';
 
   @override
+  String get bidWizardSummaryTitle => 'All good?';
+
+  @override
+  String bidWizardEditTile(String label) {
+    return 'Edit $label';
+  }
+
+  @override
+  String get bidWizardPayQuestion => 'How do you want to pay?';
+
+  @override
+  String get bidWizardCardShort => 'Money protected by Yadony';
+
+  @override
+  String get bidWizardCardLong =>
+      'Held by Yadony, paid to the traveler on delivery. Refunded if the parcel doesn\'t arrive.';
+
+  @override
+  String get bidWizardMobileMoneyShort => 'Once the traveler agrees';
+
+  @override
+  String get bidWizardMobileMoneyLong =>
+      'You get the payment request on your phone when the traveler accepts.';
+
+  @override
+  String get bidWizardCashShort => 'Hand to hand, no protection';
+
+  @override
+  String get bidWizardCashLong =>
+      'You pay the traveler when you hand over the parcel. Yadony can\'t refund you.';
+
+  @override
+  String get bidWizardTotalCard => 'Card total, fees included';
+
+  @override
+  String get bidWizardTotalMobileMoney => 'Mobile money total';
+
+  @override
+  String get bidWizardTotalCash => 'Cash total';
+
+  @override
+  String bidWizardPayButton(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get bidWizardSendButton => 'Send my request';
+
+  @override
+  String get bidWizardPromoLink => '+ Promo code';
+
+  @override
+  String get bidWizardPriceDetail => 'See details';
+
+  @override
+  String get bidWizardApplyPromo => 'Apply';
+
+  @override
   String pendingConfirmDeliveryAutoPaid(int hours, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       hours,

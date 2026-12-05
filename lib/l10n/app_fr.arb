@@ -25773,6 +25773,76 @@
   "@bidWizardMissingValue": {
     "description": "Message orange : valeur estimée du colis vide"
   },
+  "bidWizardSummaryTitle": "Tout est bon ?",
+  "@bidWizardSummaryTitle": {
+    "description": "Écran 4 du parcours « Faire une demande » : titre du récapitulatif"
+  },
+  "bidWizardEditTile": "Modifier {label}",
+  "@bidWizardEditTile": {
+    "description": "Écran 4 : nom lu par le lecteur d'écran sur une tuile du récapitulatif. {label} = libellé de la tuile (Poids, Colis…)",
+    "placeholders": {"label": {"type": "String"}}
+  },
+  "bidWizardPayQuestion": "Comment voulez-vous payer ?",
+  "@bidWizardPayQuestion": {
+    "description": "Écran 4 : titre du choix du moyen de paiement"
+  },
+  "bidWizardCardShort": "Argent protégé par Yadony",
+  "@bidWizardCardShort": {
+    "description": "Écran 4 : phrase courte de la carte « Carte » non choisie"
+  },
+  "bidWizardCardLong": "Bloqué par Yadony, versé au voyageur à la livraison. Remboursé si le colis n'arrive pas.",
+  "@bidWizardCardLong": {
+    "description": "Écran 4 : explication complète de la carte « Carte » choisie"
+  },
+  "bidWizardMobileMoneyShort": "Après l'accord du voyageur",
+  "@bidWizardMobileMoneyShort": {
+    "description": "Écran 4 : phrase courte de la carte « Mobile money » non choisie"
+  },
+  "bidWizardMobileMoneyLong": "Vous recevez la demande de paiement sur votre téléphone quand le voyageur accepte.",
+  "@bidWizardMobileMoneyLong": {
+    "description": "Écran 4 : explication complète de la carte « Mobile money » choisie"
+  },
+  "bidWizardCashShort": "En main propre, sans protection",
+  "@bidWizardCashShort": {
+    "description": "Écran 4 : phrase courte de la carte « Espèces » non choisie"
+  },
+  "bidWizardCashLong": "Vous payez le voyageur à la remise du colis. Yadony ne peut pas vous rembourser.",
+  "@bidWizardCashLong": {
+    "description": "Écran 4 : explication complète de la carte « Espèces » choisie"
+  },
+  "bidWizardTotalCard": "Total par carte, frais inclus",
+  "@bidWizardTotalCard": {
+    "description": "Écran 4 : libellé du total quand la carte bancaire est choisie"
+  },
+  "bidWizardTotalMobileMoney": "Total par mobile money",
+  "@bidWizardTotalMobileMoney": {
+    "description": "Écran 4 : libellé du total quand le mobile money est choisi"
+  },
+  "bidWizardTotalCash": "Total en espèces",
+  "@bidWizardTotalCash": {
+    "description": "Écran 4 : libellé du total quand les espèces sont choisies"
+  },
+  "bidWizardPayButton": "Payer {amount}",
+  "@bidWizardPayButton": {
+    "description": "Écran 4 : bouton de paiement par carte. {amount} = total frais inclus, formaté dans la devise du trajet",
+    "placeholders": {"amount": {"type": "String"}}
+  },
+  "bidWizardSendButton": "Envoyer ma demande",
+  "@bidWizardSendButton": {
+    "description": "Écran 4 : bouton d'envoi en mobile money ou en espèces (rien n'est payé ici)"
+  },
+  "bidWizardPromoLink": "+ Code promo",
+  "@bidWizardPromoLink": {
+    "description": "Écran 4 : lien qui ouvre la feuille du code promo"
+  },
+  "bidWizardPriceDetail": "Voir le détail",
+  "@bidWizardPriceDetail": {
+    "description": "Écran 4 : lien qui déplie le détail du prix (prix du voyageur + frais de service)"
+  },
+  "bidWizardApplyPromo": "Appliquer",
+  "@bidWizardApplyPromo": {
+    "description": "Feuille du code promo : bouton qui applique le code"
+  },
   "pendingConfirmDeliveryAutoPaid": "{hours, plural, =0{Sans réponse, la livraison sera validée automatiquement dans moins d'une heure et le paiement versé à {name}.} other{Sans réponse, la livraison sera validée automatiquement dans {hours} h et le paiement versé à {name}.}}",
   "@pendingConfirmDeliveryAutoPaid": {
     "description": "Écran 7 (expéditeur) : compteur de la validation automatique pour un colis payé par carte ou mobile money (`paymentMethod` STRIPE ou MOBILE_MONEY, yadony-back #811) : Yadony verse le paiement au voyageur à la validation. {hours} = heures restantes, {name} = prénom du voyageur",

@@ -27728,6 +27728,64 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bidWizardMissingValue => 'Indiquez la valeur estimée du colis';
 
   @override
+  String get bidWizardSummaryTitle => 'Tout est bon ?';
+
+  @override
+  String bidWizardEditTile(String label) {
+    return 'Modifier $label';
+  }
+
+  @override
+  String get bidWizardPayQuestion => 'Comment voulez-vous payer ?';
+
+  @override
+  String get bidWizardCardShort => 'Argent protégé par Yadony';
+
+  @override
+  String get bidWizardCardLong =>
+      'Bloqué par Yadony, versé au voyageur à la livraison. Remboursé si le colis n\'arrive pas.';
+
+  @override
+  String get bidWizardMobileMoneyShort => 'Après l\'accord du voyageur';
+
+  @override
+  String get bidWizardMobileMoneyLong =>
+      'Vous recevez la demande de paiement sur votre téléphone quand le voyageur accepte.';
+
+  @override
+  String get bidWizardCashShort => 'En main propre, sans protection';
+
+  @override
+  String get bidWizardCashLong =>
+      'Vous payez le voyageur à la remise du colis. Yadony ne peut pas vous rembourser.';
+
+  @override
+  String get bidWizardTotalCard => 'Total par carte, frais inclus';
+
+  @override
+  String get bidWizardTotalMobileMoney => 'Total par mobile money';
+
+  @override
+  String get bidWizardTotalCash => 'Total en espèces';
+
+  @override
+  String bidWizardPayButton(String amount) {
+    return 'Payer $amount';
+  }
+
+  @override
+  String get bidWizardSendButton => 'Envoyer ma demande';
+
+  @override
+  String get bidWizardPromoLink => '+ Code promo';
+
+  @override
+  String get bidWizardPriceDetail => 'Voir le détail';
+
+  @override
+  String get bidWizardApplyPromo => 'Appliquer';
+
+  @override
   String pendingConfirmDeliveryAutoPaid(int hours, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       hours,

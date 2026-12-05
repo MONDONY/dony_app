@@ -1,0 +1,543 @@
+import 'package:dony/core/design/design_system.dart';
+import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
+import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/create_bid_wizard_scaffold.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/summary_step.dart';
+import 'package:dony/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../../../helpers/app_fonts.dart';
+import '../../../../../../helpers/l10n_test_helpers.dart';
+
+const _all = [
+  BidPaymentMethod.stripe,
+  BidPaymentMethod.mobileMoney,
+  BidPaymentMethod.cash,
+];
+
+void main() {
+  late ValueNotifier<BidPaymentMethod> method;
+  late ValueNotifier<bool> submitting;
+  late List<CreateBidStep> edits;
+  late int promoTaps;
+  late int payTaps;
+  late int previousTaps;
+
+  setUp(() {
+    method = ValueNotifier(BidPaymentMethod.stripe);
+    submitting = ValueNotifier(false);
+    edits = [];
+    promoTaps = 0;
+    payTaps = 0;
+    previousTaps = 0;
+    addTearDown(() {
+      method.dispose();
+      submitting.dispose();
+    });
+  });
+
+  List<SummaryTile> tiles(AppLocalizations l) => const [
+    SummaryTile(label: 'Poids', value: '5 kg', step: CreateBidStep.weight),
+    SummaryTile(
+      label: 'Colis',
+      value: 'Vêtements · 2 photos',
+      step: CreateBidStep.parcel,
+    ),
+    SummaryTile(
+      label: 'Destinataire',
+      value: 'Awa Diallo',
+      step: CreateBidStep.recipient,
+    ),
+    SummaryTile(
+      label: 'Valeur',
+      value: '120 € · douane signée',
+      step: CreateBidStep.recipient,
+    ),
+  ];
+
+  /// Comme l'écran : le libellé du total et celui du bouton suivent le moyen.
+  Widget screen({
+    List<BidPaymentMethod> methods = _all,
+    bool negotiation = false,
+    Locale locale = AppL10n.fr,
+  }) => MaterialApp(
+    theme: AppTheme.light(),
+    locale: locale,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Builder(
+      builder: (context) {
+        final l = context.l10n;
+        return CreateBidWizardScaffold(
+          step: CreateBidStep.summary,
+          routeLabel: 'Paris → Dakar',
+          onClose: () {},
+          onBack: () {},
+          body: ValueListenableBuilder<BidPaymentMethod>(
+            valueListenable: method,
+            builder: (context, m, _) => SummaryStep(
+              tiles: tiles(l),
+              methods: methods,
+              method: method,
+              totalLabel: summaryTotalLabel(l, m),
+              totalAmount: '47,50 €',
+              priceDetail: const Text('détail du prix'),
+              notices: const Text('les avis'),
+              onPromo: () => promoTaps++,
+              onEdit: edits.add,
+            ),
+          ),
+          bottom: ValueListenableBuilder<BidPaymentMethod>(
+            valueListenable: method,
+            builder: (context, m, _) => SummaryBottomBar(
+              ctaLabel: summaryCtaLabel(
+                l,
+                m,
+                '47,50 €',
+                negotiation: negotiation,
+              ),
+              onPay: () => payTaps++,
+              onPrevious: () => previousTaps++,
+              submitting: submitting,
+            ),
+          ),
+        );
+      },
+    ),
+  );
+
+  Future<void> pump(
+    WidgetTester tester,
+    Widget w, {
+    Size size = const Size(390, 1400),
+  }) async {
+    tester.view.physicalSize = size * 3;
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(w);
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+  }
+
+  Finder card(BidPaymentMethod m) => find.byKey(Key('summary-pay-${m.name}'));
+
+  Color? cardColor(WidgetTester tester, BidPaymentMethod m) {
+    final box = tester.widget<AnimatedContainer>(
+      find.descendant(of: card(m), matching: find.byType(AnimatedContainer)),
+    );
+    return (box.decoration! as BoxDecoration).color;
+  }
+
+  testWidgets('3 moyens → 3 cartes ; carte choisie par défaut : fond '
+      'cs.primary, coche, texte long', (tester) async {
+    await pump(tester, screen());
+
+    expect(find.text('Tout est bon ?'), findsOneWidget);
+    expect(find.text('Comment voulez-vous payer ?'), findsOneWidget);
+    for (final m in _all) {
+      expect(card(m), findsOneWidget);
+    }
+    final primary = AppTheme.light().colorScheme.primary;
+    expect(cardColor(tester, BidPaymentMethod.stripe), primary);
+    expect(cardColor(tester, BidPaymentMethod.cash), isNot(primary));
+    expect(
+      find.descendant(
+        of: card(BidPaymentMethod.stripe),
+        matching: find.byKey(const Key('summary-pay-check')),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('summary-pay-check')), findsOneWidget);
+    expect(
+      find.text(
+        'Bloqué par Yadony, versé au voyageur à la livraison. Remboursé si '
+        "le colis n'arrive pas.",
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Argent protégé par Yadony'), findsNothing);
+    expect(find.text("Après l'accord du voyageur"), findsOneWidget);
+    expect(find.text('En main propre, sans protection'), findsOneWidget);
+    expect(find.text('Total par carte, frais inclus'), findsOneWidget);
+    expect(find.text('47,50 €'), findsOneWidget);
+    expect(find.text('Payer 47,50 €'), findsOneWidget);
+    expect(find.text('Précédent'), findsOneWidget);
+  });
+
+  testWidgets('les cartes forment un groupe radio pour le lecteur '
+      "d'écran", (tester) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester, screen());
+
+    expect(
+      tester.getSemantics(card(BidPaymentMethod.stripe)),
+      matchesSemantics(
+        label:
+            'Carte\nBloqué par Yadony, versé au voyageur à la livraison. '
+            "Remboursé si le colis n'arrive pas.",
+        isInMutuallyExclusiveGroup: true,
+        hasCheckedState: true,
+        isChecked: true,
+        hasTapAction: true,
+      ),
+    );
+    expect(
+      tester.getSemantics(card(BidPaymentMethod.cash)),
+      matchesSemantics(
+        label: 'Espèces\nEn main propre, sans protection',
+        isInMutuallyExclusiveGroup: true,
+        hasCheckedState: true,
+        hasTapAction: true,
+      ),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('toucher « Espèces » → elle passe en bleu, texte long espèces, '
+      '« Total en espèces », bouton « Envoyer ma demande »', (tester) async {
+    await pump(tester, screen());
+
+    await tester.tap(card(BidPaymentMethod.cash));
+    await pump(tester, screen());
+
+    expect(method.value, BidPaymentMethod.cash);
+    final primary = AppTheme.light().colorScheme.primary;
+    expect(cardColor(tester, BidPaymentMethod.cash), primary);
+    expect(cardColor(tester, BidPaymentMethod.stripe), isNot(primary));
+    expect(
+      find.text(
+        'Vous payez le voyageur à la remise du colis. Yadony ne peut pas '
+        'vous rembourser.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Argent protégé par Yadony'), findsOneWidget);
+    expect(find.text('Total en espèces'), findsOneWidget);
+    expect(find.text('Envoyer ma demande'), findsOneWidget);
+    expect(find.text('Payer 47,50 €'), findsNothing);
+  });
+
+  testWidgets('mobile money choisi : opérateurs dans sa carte, « Total par '
+      'mobile money »', (tester) async {
+    method.value = BidPaymentMethod.mobileMoney;
+    await pump(tester, screen());
+
+    expect(
+      find.descendant(
+        of: card(BidPaymentMethod.mobileMoney),
+        matching: find.byType(OperatorChips),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Orange Money'), findsOneWidget);
+    expect(
+      find.text(
+        'Vous recevez la demande de paiement sur votre téléphone quand le '
+        'voyageur accepte.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Total par mobile money'), findsOneWidget);
+    expect(find.text('Envoyer ma demande'), findsOneWidget);
+  });
+
+  testWidgets('trajet espèces seules → une seule carte, déjà choisie', (
+    tester,
+  ) async {
+    // L'écran part de la carte bancaire : le récapitulatif ramène le choix
+    // sur le seul moyen disponible.
+    await pump(tester, screen(methods: const [BidPaymentMethod.cash]));
+
+    expect(card(BidPaymentMethod.cash), findsOneWidget);
+    expect(card(BidPaymentMethod.stripe), findsNothing);
+    expect(card(BidPaymentMethod.mobileMoney), findsNothing);
+    expect(method.value, BidPaymentMethod.cash);
+    expect(
+      cardColor(tester, BidPaymentMethod.cash),
+      AppTheme.light().colorScheme.primary,
+    );
+    expect(find.byKey(const Key('summary-pay-check')), findsOneWidget);
+    expect(find.text('Total en espèces'), findsOneWidget);
+    expect(find.text('Envoyer ma demande'), findsOneWidget);
+  });
+
+  test('defaultSummaryMethod : la carte si possible, sinon le premier', () {
+    expect(defaultSummaryMethod(_all), BidPaymentMethod.stripe);
+    expect(
+      defaultSummaryMethod(const [
+        BidPaymentMethod.mobileMoney,
+        BidPaymentMethod.cash,
+      ]),
+      BidPaymentMethod.mobileMoney,
+    );
+    expect(
+      defaultSummaryMethod(const [BidPaymentMethod.cash]),
+      BidPaymentMethod.cash,
+    );
+    expect(defaultSummaryMethod(const []), BidPaymentMethod.stripe);
+  });
+
+  testWidgets('toucher la tuile Destinataire → onEdit(recipient)', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester, screen());
+
+    expect(find.text('Awa Diallo'), findsOneWidget);
+    expect(find.text('Vêtements · 2 photos'), findsOneWidget);
+    final tile = find.byKey(const Key('summary-tile-2'));
+    expect(
+      tester.getSemantics(tile),
+      matchesSemantics(
+        label: 'Modifier Destinataire',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    expect(tester.getSize(tile).height, 74);
+
+    await tester.tap(tile);
+    await tester.pump();
+    expect(edits, [CreateBidStep.recipient]);
+
+    await tester.tap(find.byKey(const Key('summary-tile-0')));
+    await tester.pump();
+    expect(edits.last, CreateBidStep.weight);
+    handle.dispose();
+  });
+
+  testWidgets('« Voir le détail » déplie le détail du prix ; « + Code '
+      'promo » appelle onPromo', (tester) async {
+    await pump(tester, screen());
+
+    expect(find.text('détail du prix'), findsNothing);
+    await tester.tap(find.text('Voir le détail'));
+    await pump(tester, screen());
+    expect(find.text('détail du prix'), findsOneWidget);
+    await tester.tap(find.text('Voir le détail'));
+    await pump(tester, screen());
+    expect(find.text('détail du prix'), findsNothing);
+
+    await tester.tap(find.text('+ Code promo'));
+    await tester.pump();
+    expect(promoTaps, 1);
+    expect(find.text('les avis'), findsOneWidget);
+  });
+
+  testWidgets('sans montant (négociation) : pas de ligne de total', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      MaterialApp(
+        theme: AppTheme.light(),
+        locale: AppL10n.fr,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: SummaryStep(
+              tiles: const [],
+              methods: _all,
+              method: method,
+              totalLabel: 'Total par carte, frais inclus',
+              totalAmount: null,
+              priceDetail: const Text('détail du prix'),
+              notices: const SizedBox.shrink(),
+              onPromo: () {},
+              onEdit: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Total par carte, frais inclus'), findsNothing);
+    expect(find.text('Voir le détail'), findsNothing);
+    expect(find.text('+ Code promo'), findsOneWidget);
+  });
+
+  group('bouton', () {
+    testWidgets('négociation → « Envoyer ma proposition »', (tester) async {
+      await pump(tester, screen(negotiation: true));
+      expect(find.text('Envoyer ma proposition'), findsOneWidget);
+      expect(find.text('Payer 47,50 €'), findsNothing);
+    });
+
+    testWidgets('« Payer » puis « Précédent » appellent leurs actions ; '
+        'envoi en cours : chargement, bouton inactif', (tester) async {
+      await pump(tester, screen());
+
+      await tester.tap(find.text('Payer 47,50 €'));
+      await tester.tap(find.text('Précédent'));
+      await tester.pump();
+      expect(payTaps, 1);
+      expect(previousTaps, 1);
+
+      submitting.value = true;
+      await tester.pump();
+      final pay = tester.widget<DonyButton>(
+        find.byKey(const Key('summary-pay-button')),
+      );
+      expect(pay.isLoading, isTrue);
+      expect(pay.onPressed, isNull);
+    });
+
+    test('summaryCtaLabel', () {
+      final fr = lookupAppLocalizations(AppL10n.fr);
+      expect(
+        summaryCtaLabel(
+          fr,
+          BidPaymentMethod.stripe,
+          '47,50 €',
+          negotiation: false,
+        ),
+        'Payer 47,50 €',
+      );
+      expect(
+        summaryCtaLabel(
+          fr,
+          BidPaymentMethod.mobileMoney,
+          '47,50 €',
+          negotiation: false,
+        ),
+        'Envoyer ma demande',
+      );
+      expect(
+        summaryCtaLabel(
+          fr,
+          BidPaymentMethod.cash,
+          '47,50 €',
+          negotiation: false,
+        ),
+        'Envoyer ma demande',
+      );
+      expect(
+        summaryCtaLabel(
+          fr,
+          BidPaymentMethod.stripe,
+          '47,50 €',
+          negotiation: true,
+        ),
+        'Envoyer ma proposition',
+      );
+      expect(
+        summaryTotalLabel(fr, BidPaymentMethod.stripe),
+        'Total par carte, frais inclus',
+      );
+    });
+
+    for (final (locale, labels) in [
+      (AppL10n.fr, ['Payer 47,50 €', 'Envoyer ma demande', 'Précédent']),
+      (AppL10n.en, ['Pay €47.50', 'Send my request', 'Previous']),
+    ]) {
+      testWidgets('360 dp, ${locale.languageCode} : libellés sur une ligne, '
+          'sans réduction', (tester) async {
+        if (locale == AppL10n.en) enableEnglish();
+        await loadAppFonts();
+        for (final label in labels.take(2)) {
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: AppTheme.light(),
+              locale: locale,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(
+                body: Center(
+                  child: SizedBox(
+                    width: 320,
+                    child: SummaryBottomBar(
+                      ctaLabel: label,
+                      onPay: () {},
+                      onPrevious: () {},
+                      submitting: ValueNotifier(false),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          expect(tester.takeException(), isNull);
+          expect(find.text(label), findsOneWidget);
+          expect(find.text(labels[2]), findsOneWidget);
+          for (final button in find.byType(DonyButton).evaluate()) {
+            final fitted = find.descendant(
+              of: find.byWidget(button.widget),
+              matching: find.byType(FittedBox),
+            );
+            final text = find.descendant(
+              of: find.byWidget(button.widget),
+              matching: find.byType(Text),
+            );
+            expect(
+              tester.getSize(text).width,
+              lessThanOrEqualTo(tester.getSize(fitted).width),
+            );
+            expect(tester.getSize(find.byWidget(button.widget)).height, 52);
+          }
+        }
+      });
+    }
+  });
+
+  testWidgets('390 × 844, 3 moyens, carte choisie : tuiles et cartes de '
+      'paiement visibles sans défiler', (tester) async {
+    await loadAppFonts();
+    tester.view.padding = const FakeViewPadding(top: 47 * 3, bottom: 34 * 3);
+    await pump(tester, screen(), size: const Size(390, 844));
+
+    expect(tester.takeException(), isNull);
+    final barTop = tester
+        .getTopLeft(find.byKey(const Key('bid-wizard-bottom-bar')))
+        .dy;
+    expect(
+      tester.getBottomLeft(card(BidPaymentMethod.cash)).dy,
+      lessThan(barTop),
+    );
+    expect(
+      tester.getBottomLeft(find.byKey(const Key('summary-tile-3'))).dy,
+      lessThan(barTop),
+    );
+  });
+
+  testWidgets('en anglais : titres et textes', (tester) async {
+    enableEnglish();
+    await pump(tester, screen(locale: AppL10n.en));
+
+    expect(find.text('All good?'), findsOneWidget);
+    expect(find.text('How do you want to pay?'), findsOneWidget);
+    expect(find.text('Card total, fees included'), findsOneWidget);
+    expect(find.text('Pay 47,50 €'), findsOneWidget);
+    expect(find.text('+ Promo code'), findsOneWidget);
+  });
+
+  testWidgets('SummaryNotices : voyageur particulier, contrôle à la remise, '
+      'avertissement espèces seulement en espèces', (tester) async {
+    Future<void> show(BidPaymentMethod m, {required bool individual}) => pump(
+      tester,
+      MaterialApp(
+        theme: AppTheme.light(),
+        locale: AppL10n.fr,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SummaryNotices(
+            method: m,
+            individualTraveler: individual,
+            negotiation: false,
+          ),
+        ),
+      ),
+    );
+
+    await show(BidPaymentMethod.cash, individual: true);
+    expect(find.byKey(const Key('summary-notice-individual')), findsOneWidget);
+    expect(find.byKey(const Key('summary-notice-handover')), findsOneWidget);
+    expect(find.byType(CashEscrowWarning), findsOneWidget);
+
+    await show(BidPaymentMethod.stripe, individual: false);
+    expect(find.byKey(const Key('summary-notice-individual')), findsNothing);
+    expect(find.byType(CashEscrowWarning), findsNothing);
+  });
+}

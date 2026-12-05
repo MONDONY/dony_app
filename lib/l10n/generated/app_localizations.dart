@@ -44166,6 +44166,108 @@ abstract class AppLocalizations {
   /// **'Indiquez la valeur estimée du colis'**
   String get bidWizardMissingValue;
 
+  /// Écran 4 du parcours « Faire une demande » : titre du récapitulatif
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout est bon ?'**
+  String get bidWizardSummaryTitle;
+
+  /// Écran 4 : nom lu par le lecteur d'écran sur une tuile du récapitulatif. {label} = libellé de la tuile (Poids, Colis…)
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier {label}'**
+  String bidWizardEditTile(String label);
+
+  /// Écran 4 : titre du choix du moyen de paiement
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment voulez-vous payer ?'**
+  String get bidWizardPayQuestion;
+
+  /// Écran 4 : phrase courte de la carte « Carte » non choisie
+  ///
+  /// In fr, this message translates to:
+  /// **'Argent protégé par Yadony'**
+  String get bidWizardCardShort;
+
+  /// Écran 4 : explication complète de la carte « Carte » choisie
+  ///
+  /// In fr, this message translates to:
+  /// **'Bloqué par Yadony, versé au voyageur à la livraison. Remboursé si le colis n\'arrive pas.'**
+  String get bidWizardCardLong;
+
+  /// Écran 4 : phrase courte de la carte « Mobile money » non choisie
+  ///
+  /// In fr, this message translates to:
+  /// **'Après l\'accord du voyageur'**
+  String get bidWizardMobileMoneyShort;
+
+  /// Écran 4 : explication complète de la carte « Mobile money » choisie
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous recevez la demande de paiement sur votre téléphone quand le voyageur accepte.'**
+  String get bidWizardMobileMoneyLong;
+
+  /// Écran 4 : phrase courte de la carte « Espèces » non choisie
+  ///
+  /// In fr, this message translates to:
+  /// **'En main propre, sans protection'**
+  String get bidWizardCashShort;
+
+  /// Écran 4 : explication complète de la carte « Espèces » choisie
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous payez le voyageur à la remise du colis. Yadony ne peut pas vous rembourser.'**
+  String get bidWizardCashLong;
+
+  /// Écran 4 : libellé du total quand la carte bancaire est choisie
+  ///
+  /// In fr, this message translates to:
+  /// **'Total par carte, frais inclus'**
+  String get bidWizardTotalCard;
+
+  /// Écran 4 : libellé du total quand le mobile money est choisi
+  ///
+  /// In fr, this message translates to:
+  /// **'Total par mobile money'**
+  String get bidWizardTotalMobileMoney;
+
+  /// Écran 4 : libellé du total quand les espèces sont choisies
+  ///
+  /// In fr, this message translates to:
+  /// **'Total en espèces'**
+  String get bidWizardTotalCash;
+
+  /// Écran 4 : bouton de paiement par carte. {amount} = total frais inclus, formaté dans la devise du trajet
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer {amount}'**
+  String bidWizardPayButton(String amount);
+
+  /// Écran 4 : bouton d'envoi en mobile money ou en espèces (rien n'est payé ici)
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer ma demande'**
+  String get bidWizardSendButton;
+
+  /// Écran 4 : lien qui ouvre la feuille du code promo
+  ///
+  /// In fr, this message translates to:
+  /// **'+ Code promo'**
+  String get bidWizardPromoLink;
+
+  /// Écran 4 : lien qui déplie le détail du prix (prix du voyageur + frais de service)
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le détail'**
+  String get bidWizardPriceDetail;
+
+  /// Feuille du code promo : bouton qui applique le code
+  ///
+  /// In fr, this message translates to:
+  /// **'Appliquer'**
+  String get bidWizardApplyPromo;
+
   /// Écran 7 (expéditeur) : compteur de la validation automatique pour un colis payé par carte ou mobile money (`paymentMethod` STRIPE ou MOBILE_MONEY, yadony-back #811) : Yadony verse le paiement au voyageur à la validation. {hours} = heures restantes, {name} = prénom du voyageur
   ///
   /// In fr, this message translates to:
