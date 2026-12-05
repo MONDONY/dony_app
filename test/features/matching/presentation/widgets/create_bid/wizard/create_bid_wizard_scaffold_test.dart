@@ -4,6 +4,7 @@ import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/cr
 import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/create_bid_wizard_scaffold.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../../../helpers/l10n_test_helpers.dart';
@@ -165,6 +166,58 @@ void main() {
       tester.widget<Scaffold>(find.byType(Scaffold)).resizeToAvoidBottomInset,
       isTrue,
     );
+  });
+
+  testWidgets('la croix s\'active par l\'action sémantique « tap »', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    var closed = 0;
+    await tester.pumpWidget(scaffold(onClose: () => closed++));
+
+    final close = find.semantics.byLabel('Fermer');
+    expect(close, findsOneWidget);
+    expect(
+      find.semantics.byAction(SemanticsAction.tap).evaluate().isNotEmpty,
+      isTrue,
+    );
+    tester.semantics.tap(close);
+
+    expect(closed, 1);
+    handle.dispose();
+  });
+
+  double bottomGap(WidgetTester tester) =>
+      tester.getRect(find.byKey(const Key('bid-wizard-bottom-bar'))).bottom -
+      tester.getRect(find.text('pied')).bottom;
+
+  testWidgets('sans clavier, la barre garde la zone sûre du bas', (
+    tester,
+  ) async {
+    final dpr = tester.view.devicePixelRatio;
+    tester.view.viewPadding = FakeViewPadding(bottom: 34 * dpr);
+    tester.view.padding = FakeViewPadding(bottom: 34 * dpr);
+    addTearDown(tester.view.resetViewPadding);
+    addTearDown(tester.view.resetPadding);
+    await tester.pumpWidget(scaffold());
+
+    expect(bottomGap(tester), DonySpacing.md + 34);
+  });
+
+  testWidgets('clavier ouvert : aucune marge basse en plus de la barre', (
+    tester,
+  ) async {
+    final dpr = tester.view.devicePixelRatio;
+    tester.view.viewPadding = FakeViewPadding(bottom: 34 * dpr);
+    tester.view.viewInsets = FakeViewPadding(bottom: 300 * dpr);
+    // Comme la plateforme : padding = viewPadding - viewInsets, plancher à 0.
+    tester.view.padding = FakeViewPadding.zero;
+    addTearDown(tester.view.resetViewPadding);
+    addTearDown(tester.view.resetViewInsets);
+    addTearDown(tester.view.resetPadding);
+    await tester.pumpWidget(scaffold());
+
+    expect(bottomGap(tester), DonySpacing.md);
   });
 
   testWidgets('en anglais : titre « Make a request » et croix « Close »', (

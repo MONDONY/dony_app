@@ -41,7 +41,9 @@ class CreateBidWizardScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final bottomInset = MediaQuery.of(context).viewPadding.bottom;
+    // `paddingOf` et non `viewPadding` : clavier ouvert, la zone sûre du bas
+    // est déjà couverte, `viewPadding` garderait ~34 px de vide au-dessus.
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return PopScope(
       canPop: false,
@@ -67,6 +69,9 @@ class CreateBidWizardScaffold extends StatelessWidget {
                     Semantics(
                       button: true,
                       label: context.l10n.commonClose,
+                      // `excludeSemantics` retire l'action tap de l'IconButton :
+                      // on la redonne ici pour que le lecteur d'écran active la croix.
+                      onTap: onClose,
                       excludeSemantics: true,
                       child: IconButton(
                         tooltip: context.l10n.commonClose,

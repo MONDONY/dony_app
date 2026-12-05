@@ -13,11 +13,12 @@ import 'package:flutter/services.dart';
 /// gras, 13 px) est une zone « live » : le lecteur d'écran l'annonce dès qu'il
 /// apparaît.
 ///
-/// À chaque passage à actif, ou à chaque nouvel [attempt] alors que le champ
-/// reste actif (nouveau « Suivant » refusé), le téléphone vibre. Seul le
-/// premier champ manquant de l'écran passe [scrollTarget] : lui seul ramène
-/// le champ dans l'écran et lui donne [focusNode], pour qu'un écran à
-/// plusieurs champs manquants ne se dispute pas le défilement.
+/// Seul le premier champ manquant de l'écran passe [scrollTarget] : à chaque
+/// passage à actif, ou à chaque nouvel [attempt] alors que le champ reste
+/// actif (nouveau « Suivant » refusé), lui seul fait vibrer le téléphone, ramène
+/// le champ dans l'écran et lui donne [focusNode]. Les autres cadres actifs
+/// affichent contour et message sans vibrer ni défiler : un écran à plusieurs
+/// champs manquants ne vibre qu'une fois et ne se dispute pas le défilement.
 class MissingFieldFrame extends StatefulWidget {
   const MissingFieldFrame({
     super.key,
@@ -63,8 +64,10 @@ class _MissingFieldFrameState extends State<MissingFieldFrame> {
     final retried = widget.active && widget.attempt != oldWidget.attempt;
     if (!becameActive && !retried) return;
 
-    HapticFeedback.mediumImpact();
+    // Une seule vibration par « Suivant » refusé : seul le premier champ
+    // manquant (scrollTarget) la déclenche, pas chaque cadre actif.
     if (!widget.scrollTarget) return;
+    HapticFeedback.mediumImpact();
     // Après l'image : le message vient d'être ajouté, la hauteur finale du
     // cadre est connue quand on défile.
     WidgetsBinding.instance.addPostFrameCallback((_) {

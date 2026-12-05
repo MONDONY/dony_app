@@ -97,33 +97,41 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('actif : un retour haptique moyen part au passage à actif', (
-    tester,
-  ) async {
-    await tester.pumpWidget(app(frame()));
-    expect(haptics, isEmpty);
+  testWidgets(
+    'scrollTarget : un retour haptique moyen part au passage à actif',
+    (tester) async {
+      await tester.pumpWidget(app(frame(scrollTarget: true)));
+      expect(haptics, isEmpty);
 
-    await tester.pumpWidget(app(frame(active: true)));
-    await tester.pump();
-    expect(haptics, ['HapticFeedbackType.mediumImpact']);
-  });
+      await tester.pumpWidget(app(frame(active: true, scrollTarget: true)));
+      await tester.pump();
+      expect(haptics, ['HapticFeedbackType.mediumImpact']);
+    },
+  );
 
-  testWidgets('un nouvel essai en restant actif rejoue le retour haptique', (
-    tester,
-  ) async {
-    await tester.pumpWidget(app(frame(active: true, attempt: 1)));
-    await tester.pump();
-    haptics.clear();
+  testWidgets(
+    'scrollTarget : un nouvel essai en restant actif rejoue le retour haptique',
+    (tester) async {
+      await tester.pumpWidget(
+        app(frame(active: true, attempt: 1, scrollTarget: true)),
+      );
+      await tester.pump();
+      haptics.clear();
 
-    // Même essai : rien.
-    await tester.pumpWidget(app(frame(active: true, attempt: 1)));
-    await tester.pump();
-    expect(haptics, isEmpty);
+      // Même essai : rien.
+      await tester.pumpWidget(
+        app(frame(active: true, attempt: 1, scrollTarget: true)),
+      );
+      await tester.pump();
+      expect(haptics, isEmpty);
 
-    await tester.pumpWidget(app(frame(active: true, attempt: 2)));
-    await tester.pump();
-    expect(haptics, ['HapticFeedbackType.mediumImpact']);
-  });
+      await tester.pumpWidget(
+        app(frame(active: true, attempt: 2, scrollTarget: true)),
+      );
+      await tester.pump();
+      expect(haptics, ['HapticFeedbackType.mediumImpact']);
+    },
+  );
 
   testWidgets('un essai qui change alors qu\'inactif ne fait rien', (
     tester,
@@ -176,7 +184,7 @@ void main() {
     expect(rect.top, lessThan(screen.height * 0.4));
   });
 
-  testWidgets('sans scrollTarget : pas de défilement ni de focus', (
+  testWidgets('sans scrollTarget : ni défilement, ni focus, ni vibration', (
     tester,
   ) async {
     final node = FocusNode();
@@ -210,8 +218,8 @@ void main() {
       greaterThanOrEqualTo(2000),
     );
     expect(node.hasFocus, isFalse);
-    // Le retour haptique, lui, part quand même.
-    expect(haptics, ['HapticFeedbackType.mediumImpact']);
+    // Pas de vibration non plus : une seule par « Suivant » refusé.
+    expect(haptics, isEmpty);
   });
 
   testWidgets('scrollTarget + focusNode : le champ prend le focus', (
