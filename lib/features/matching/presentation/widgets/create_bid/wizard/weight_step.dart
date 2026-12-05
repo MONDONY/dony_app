@@ -1,8 +1,5 @@
 import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
-import 'package:dony/core/pricing/commission_calculator.dart';
-import 'package:dony/core/pricing/commission_pricing.dart';
-import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/core/utils/format_weight.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
@@ -67,6 +64,7 @@ class WeightStep extends StatefulWidget {
     required this.proposalCtrl,
     required this.negotiation,
     required this.priceLabel,
+    required this.perKgLabel,
     required this.highlighted,
     required this.attempt,
   });
@@ -80,6 +78,11 @@ class WeightStep extends StatefulWidget {
 
   /// Total frais de service inclus, déjà formaté.
   final String? priceLabel;
+
+  /// Prix au kilo frais de service inclus, déjà formaté par l'écran avec la
+  /// même source que [priceLabel]. `null` : la ligne « / kg » n'est pas
+  /// affichée.
+  final String? perKgLabel;
 
   /// Champs manquants à entourer d'orange (vide avant le premier « Suivant »).
   final Set<CreateBidField> highlighted;
@@ -189,14 +192,21 @@ class _WeightStepState extends State<WeightStep> {
     return lower > _maxKg ? _maxKg : lower;
   }
 
-  void _set(double kg) => widget.weight.value = snapWeight(_clamp(kg));
+  /// Arrondit au demi-kilo, puis borne : le résultat ne dépasse jamais
+  /// [_maxKg] (une capacité de 0,3 kg donne 0,3, pas 0,5).
+  void _set(double kg) => widget.weight.value = _clamp(snapWeight(kg));
 
   void _onTyped(String raw) {
     if (raw.trim().isEmpty) return;
     final parsed = parseWeight(raw);
     if (parsed == null) return;
     // Pas d'arrondi au demi-kilo : 2,7 est un poids valide (DECIMAL(5,2)).
-    widget.weight.value = _clamp(parsed);
+    final value = _clamp(parsed);
+    widget.weight.value = value;
+    // Au-delà du plafond, le chiffre revient tout de suite à la valeur bornée.
+    // Le notifier ne prévient pas quand elle ne change pas (déjà au plafond) :
+    // le texte est donc recadré ici, sans attendre la perte de focus.
+    if (value != parsed) _writeText(value);
   }
 
   /// Premier champ signalé dans l'ordre d'affichage : lui seul défile, prend
@@ -255,16 +265,18 @@ class _WeightStepState extends State<WeightStep> {
             radius: BorderRadius.circular(24),
             child: _buildWeightCard(context),
           ),
-          if (label != null) ...[
-            const SizedBox(height: DonySpacing.base),
+          if (label != null)
+            // Carte au kilo : seulement avec un poids. En mixte, des articles
+            // de grille seuls ne l'affichent pas.
             ValueListenableBuilder<double>(
               valueListenable: widget.weight,
-              builder: (context, _, _) => _PriceCard(
-                total: label,
-                perKg: formatPriceIn(_grossPerKg(), _a.currency),
-              ),
+              builder: (context, kg, _) => kg > 0
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: DonySpacing.base),
+                      child: _PriceCard(total: label, perKg: widget.perKgLabel),
+                    )
+                  : const SizedBox.shrink(),
             ),
-          ],
         ] else
           const SizedBox(height: DonySpacing.xl),
         if (_hasGrid) ...[
@@ -320,25 +332,6 @@ class _WeightStepState extends State<WeightStep> {
         const SizedBox(height: DonySpacing.base),
       ],
     );
-  }
-
-  /// Prix d'un kilo, frais de service compris (celui du poids choisi, ou d'un
-  /// kilo tant qu'aucun poids n'est choisi). Sous grille de commission, les
-  /// frais se calculent sur le total : le prix au kilo en est la part.
-  double _grossPerKg() {
-    final net = _a.pricePerKg ?? 0;
-    final kg = widget.weight.value > 0 ? widget.weight.value : 1.0;
-    final gross = commissionGridActive
-        ? senderPriceForNet(
-            exactProductHalfUp(
-              kg,
-              net,
-              SupportedCurrency.fromCodeOrDefault(_a.currency).minorUnit,
-            ),
-            _a.currency,
-          ).gross
-        : flatRateGross(kg * net);
-    return gross / kg;
   }
 
   Widget _buildWeightCard(BuildContext context) {
@@ -452,24 +445,27 @@ class _WeightStepState extends State<WeightStep> {
             constraints: const BoxConstraints(minWidth: 40),
             child: IntrinsicWidth(
               child: DonyReplayMask(
-                child: TextField(
-                  key: const Key('weight-field'),
-                  controller: _weightCtrl,
-                  focusNode: _weightFocus,
-                  onChanged: _onTyped,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  inputFormatters: [WeightInputFormatter()],
-                  textAlign: TextAlign.center,
-                  style: numberStyle,
-                  cursorColor: cs.primary,
-                  decoration: const InputDecoration(
-                    isDense: true,
-                    contentPadding: EdgeInsets.zero,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
+                child: Semantics(
+                  label: context.l10n.bidCreateWeightLabel,
+                  child: TextField(
+                    key: const Key('weight-field'),
+                    controller: _weightCtrl,
+                    focusNode: _weightFocus,
+                    onChanged: _onTyped,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: [WeightInputFormatter()],
+                    textAlign: TextAlign.center,
+                    style: numberStyle,
+                    cursorColor: cs.primary,
+                    decoration: const InputDecoration(
+                      isDense: true,
+                      contentPadding: EdgeInsets.zero,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                    ),
                   ),
                 ),
               ),
@@ -618,7 +614,7 @@ class _PriceCard extends StatelessWidget {
   const _PriceCard({required this.total, required this.perKg});
 
   final String total;
-  final String perKg;
+  final String? perKg;
 
   @override
   Widget build(BuildContext context) {
@@ -642,11 +638,13 @@ class _PriceCard extends StatelessWidget {
                   l.bidWizardPriceForWeight,
                   style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                 ),
-                const SizedBox(height: DonySpacing.xs),
-                Text(
-                  l.bidWizardPricePerKgIncl(perKg),
-                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                ),
+                if (perKg != null) ...[
+                  const SizedBox(height: DonySpacing.xs),
+                  Text(
+                    l.bidWizardPricePerKgIncl(perKg!),
+                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  ),
+                ],
               ],
             ),
           ),

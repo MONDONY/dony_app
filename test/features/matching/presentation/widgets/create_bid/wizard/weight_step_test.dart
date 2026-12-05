@@ -1,6 +1,4 @@
 import 'package:dony/core/design/design_system.dart';
-import 'package:dony/core/pricing/commission_pricing.dart';
-import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/weight_step.dart';
@@ -83,6 +81,7 @@ void main() {
     AnnouncementModel? announcement,
     bool negotiation = false,
     String? priceLabel,
+    String? perKgLabel,
     Set<CreateBidField> highlighted = const {},
     int attempt = 0,
     Locale locale = AppL10n.fr,
@@ -106,6 +105,7 @@ void main() {
               proposalCtrl: proposal,
               negotiation: negotiation,
               priceLabel: priceLabel,
+              perKgLabel: perKgLabel,
               highlighted: highlighted,
               attempt: attempt,
             ),
@@ -189,6 +189,19 @@ void main() {
       await tapPlus(tester);
 
       expect(weight.value, 10);
+    });
+
+    testWidgets('capacité de 0,3 kg : « + » ne dépasse jamais la capacité', (
+      tester,
+    ) async {
+      await pump(tester, step(announcement: _announcement(availableKg: 0.3)));
+
+      await tapPlus(tester);
+
+      expect(weight.value, 0.3);
+      expect(field(tester), '0,3');
+      await tapPlus(tester);
+      expect(weight.value, 0.3);
     });
 
     testWidgets('un poids changé hors du champ met le chiffre à jour', (
@@ -381,6 +394,18 @@ void main() {
       expect(field(tester), '10');
     });
 
+    testWidgets('déjà au plafond : saisir 42 recadre le champ à 10 tout de '
+        'suite', (tester) async {
+      weight.value = 10;
+      await pump(tester, step());
+
+      await tester.enterText(find.byKey(const Key('weight-field')), '42');
+      await tester.pump();
+
+      expect(weight.value, 10);
+      expect(field(tester), '10');
+    });
+
     testWidgets('kilo libre : « + » dépasse availableKg', (tester) async {
       weight.value = 1;
       await pump(
@@ -419,7 +444,11 @@ void main() {
     });
 
     testWidgets('en anglais', (tester) async {
-      await pump(tester, step(locale: AppL10n.en, priceLabel: r'$12.00'));
+      weight.value = 1;
+      await pump(
+        tester,
+        step(locale: AppL10n.en, priceLabel: r'$12.60', perKgLabel: r'$12.60'),
+      );
 
       expect(find.text('How many kilos do you want to send?'), findsOneWidget);
       expect(find.text('Price for this weight'), findsOneWidget);
@@ -430,7 +459,7 @@ void main() {
       tester,
     ) async {
       weight.value = 2;
-      await pump(tester, step(priceLabel: '25,20 €'));
+      await pump(tester, step(priceLabel: '25,20 €', perKgLabel: '12,60 €'));
 
       expect(find.text('Prix pour ce poids'), findsOneWidget);
       expect(find.text('25,20 €'), findsOneWidget);
@@ -439,17 +468,57 @@ void main() {
       expect(find.textContaining('Minimum'), findsNothing);
     });
 
-    testWidgets('prix au kilo = prix du voyageur avec les frais', (
+    testWidgets('le prix au kilo est celui que l\'écran a calculé', (
       tester,
     ) async {
       weight.value = 2;
+      await pump(tester, step(priceLabel: '25,20 €', perKgLabel: '12,60 €'));
+
+      expect(
+        find.text('12,60 € / kg, frais de service inclus'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('sans prix au kilo : la carte garde son total, sans ligne '
+        '« / kg »', (tester) async {
+      weight.value = 2;
       await pump(tester, step(priceLabel: '25,20 €'));
 
-      final perKg = formatPriceIn(
-        commissionGridActive ? 12.0 : flatRateGross(12),
-        'EUR',
+      expect(find.text('25,20 €'), findsOneWidget);
+      expect(find.textContaining('/ kg'), findsNothing);
+    });
+
+    testWidgets('poids à 0 : pas de carte, même avec un total (articles de '
+        'grille seuls en mixte)', (tester) async {
+      grid.value = {'phone': 1};
+      await pump(
+        tester,
+        step(
+          announcement: _announcement(grid: _gridItems),
+          priceLabel: '10,50 €',
+          perKgLabel: '12,60 €',
+        ),
       );
-      expect(find.text('$perKg / kg, frais de service inclus'), findsOneWidget);
+
+      expect(find.text('Prix pour ce poids'), findsNothing);
+      expect(find.text('10,50 €'), findsNothing);
+
+      weight.value = 1;
+      await tester.pump();
+
+      expect(find.text('Prix pour ce poids'), findsOneWidget);
+      expect(find.text('10,50 €'), findsOneWidget);
+    });
+
+    testWidgets('le champ du poids a un libellé pour le lecteur d\'écran', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester, step());
+
+      expect(find.bySemanticsLabel('Poids du colis'), findsOneWidget);
+      handle.dispose();
     });
 
     testWidgets('pas de poids : pas de carte prix', (tester) async {
@@ -705,6 +774,7 @@ void main() {
             locale: locale,
             announcement: _announcement(availableKg: 40, grid: _gridItems),
             priceLabel: '1 234,56 €',
+            perKgLabel: '1 234,56 €',
             negotiation: true,
             highlighted: {CreateBidField.weight, CreateBidField.proposalPrice},
           ),
