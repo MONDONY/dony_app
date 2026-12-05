@@ -1,0 +1,231 @@
+import 'package:flutter/foundation.dart';
+
+/// Les quatre écrans plein écran de la demande de kilos. `index + 1` est le
+/// numéro d'étape annoncé au lecteur d'écran et envoyé à l'analytics.
+enum CreateBidStep { weight, parcel, recipient, summary }
+
+/// Champ qu'un écran peut signaler comme manquant, dans l'ordre d'affichage.
+enum CreateBidField {
+  // Écran 1 : poids et prix
+  weight,
+  gridItems,
+  proposalPrice,
+  // Écran 2 : colis
+  photo,
+  photoUploading,
+  content,
+  otherContent,
+  gridSuggestion,
+  // Écran 3 : destinataire et valeur
+  recipientAccount,
+  recipientName,
+  recipientPhone,
+  recipientPhoneInvalid,
+  parcelValue,
+  customs,
+}
+
+/// Valeur sentinelle de [CreateBidSnapshot.copyWith] : distingue « champ
+/// omis » (on garde la valeur) de « null explicite » (on efface la valeur).
+const Object _keep = Object();
+
+/// Photographie immuable de ce que l'utilisateur a saisi dans le parcours.
+/// Aucune dépendance à l'UI : le widget la construit, [missingFieldsFor] la lit.
+@immutable
+class CreateBidSnapshot {
+  const CreateBidSnapshot({
+    required this.kgPricing,
+    required this.gridOnly,
+    required this.negotiation,
+    required this.weightKg,
+    required this.hasGridItems,
+    required this.hasCustomItems,
+    required this.proposalPrice,
+    required this.readyPhotos,
+    required this.uploadingPhotos,
+    required this.contents,
+    required this.otherSelected,
+    required this.otherText,
+    required this.pendingGridSuggestion,
+    required this.recipientIsYadonyUser,
+    required this.recipientUsername,
+    required this.recipientName,
+    required this.recipientPhone,
+    required this.recipientPhoneValid,
+    required this.parcelValue,
+    required this.customsAccepted,
+  });
+
+  /// Formulaire vide : au kilo, rien saisi.
+  const CreateBidSnapshot.empty()
+    : kgPricing = true,
+      gridOnly = false,
+      negotiation = false,
+      weightKg = 0,
+      hasGridItems = false,
+      hasCustomItems = false,
+      proposalPrice = null,
+      readyPhotos = 0,
+      uploadingPhotos = 0,
+      contents = const {},
+      otherSelected = false,
+      otherText = '',
+      pendingGridSuggestion = false,
+      recipientIsYadonyUser = false,
+      recipientUsername = null,
+      recipientName = '',
+      recipientPhone = '',
+      recipientPhoneValid = false,
+      parcelValue = null,
+      customsAccepted = false;
+
+  /// Formulaire entièrement rempli, au kilo, 5 kg. Sert de point de départ aux
+  /// tests, qui dégradent un champ à la fois.
+  @visibleForTesting
+  const CreateBidSnapshot.complete()
+    : kgPricing = true,
+      gridOnly = false,
+      negotiation = false,
+      weightKg = 5,
+      hasGridItems = false,
+      hasCustomItems = false,
+      proposalPrice = 20,
+      readyPhotos = 1,
+      uploadingPhotos = 0,
+      contents = const {'clothes'},
+      otherSelected = false,
+      otherText = '',
+      pendingGridSuggestion = false,
+      recipientIsYadonyUser = false,
+      recipientUsername = null,
+      recipientName = 'Awa Diop',
+      recipientPhone = '+221770000000',
+      recipientPhoneValid = true,
+      parcelValue = 50,
+      customsAccepted = true;
+
+  final bool kgPricing;
+  final bool gridOnly;
+  final bool negotiation;
+  final double weightKg;
+  final bool hasGridItems;
+  final bool hasCustomItems;
+  final double? proposalPrice;
+  final int readyPhotos;
+  final int uploadingPhotos;
+  final Set<String> contents;
+  final bool otherSelected;
+  final String otherText;
+  final bool pendingGridSuggestion;
+  final bool recipientIsYadonyUser;
+  final String? recipientUsername;
+  final String recipientName;
+  final String recipientPhone;
+  final bool recipientPhoneValid;
+  final double? parcelValue;
+  final bool customsAccepted;
+
+  /// Les champs nullables ([proposalPrice], [recipientUsername],
+  /// [parcelValue]) acceptent un `null` explicite pour effacer la valeur.
+  CreateBidSnapshot copyWith({
+    bool? kgPricing,
+    bool? gridOnly,
+    bool? negotiation,
+    double? weightKg,
+    bool? hasGridItems,
+    bool? hasCustomItems,
+    Object? proposalPrice = _keep,
+    int? readyPhotos,
+    int? uploadingPhotos,
+    Set<String>? contents,
+    bool? otherSelected,
+    String? otherText,
+    bool? pendingGridSuggestion,
+    bool? recipientIsYadonyUser,
+    Object? recipientUsername = _keep,
+    String? recipientName,
+    String? recipientPhone,
+    bool? recipientPhoneValid,
+    Object? parcelValue = _keep,
+    bool? customsAccepted,
+  }) {
+    return CreateBidSnapshot(
+      kgPricing: kgPricing ?? this.kgPricing,
+      gridOnly: gridOnly ?? this.gridOnly,
+      negotiation: negotiation ?? this.negotiation,
+      weightKg: weightKg ?? this.weightKg,
+      hasGridItems: hasGridItems ?? this.hasGridItems,
+      hasCustomItems: hasCustomItems ?? this.hasCustomItems,
+      proposalPrice: identical(proposalPrice, _keep)
+          ? this.proposalPrice
+          : (proposalPrice as num?)?.toDouble(),
+      readyPhotos: readyPhotos ?? this.readyPhotos,
+      uploadingPhotos: uploadingPhotos ?? this.uploadingPhotos,
+      contents: contents ?? this.contents,
+      otherSelected: otherSelected ?? this.otherSelected,
+      otherText: otherText ?? this.otherText,
+      pendingGridSuggestion:
+          pendingGridSuggestion ?? this.pendingGridSuggestion,
+      recipientIsYadonyUser:
+          recipientIsYadonyUser ?? this.recipientIsYadonyUser,
+      recipientUsername: identical(recipientUsername, _keep)
+          ? this.recipientUsername
+          : recipientUsername as String?,
+      recipientName: recipientName ?? this.recipientName,
+      recipientPhone: recipientPhone ?? this.recipientPhone,
+      recipientPhoneValid: recipientPhoneValid ?? this.recipientPhoneValid,
+      parcelValue: identical(parcelValue, _keep)
+          ? this.parcelValue
+          : (parcelValue as num?)?.toDouble(),
+      customsAccepted: customsAccepted ?? this.customsAccepted,
+    );
+  }
+}
+
+/// Champs manquants d'un écran, dans l'ordre où ils apparaissent. Vide quand
+/// l'écran est complet ; le récapitulatif ne bloque jamais.
+List<CreateBidField> missingFieldsFor(CreateBidStep step, CreateBidSnapshot s) {
+  switch (step) {
+    case CreateBidStep.weight:
+      return [
+        if (s.kgPricing &&
+            s.weightKg <= 0 &&
+            !s.hasGridItems &&
+            !s.hasCustomItems)
+          CreateBidField.weight,
+        if (s.gridOnly && !s.hasGridItems && !s.hasCustomItems)
+          CreateBidField.gridItems,
+        if (s.negotiation && (s.proposalPrice == null || s.proposalPrice! <= 0))
+          CreateBidField.proposalPrice,
+      ];
+    case CreateBidStep.parcel:
+      return [
+        if (s.readyPhotos == 0 && s.uploadingPhotos == 0) CreateBidField.photo,
+        if (s.readyPhotos == 0 && s.uploadingPhotos > 0)
+          CreateBidField.photoUploading,
+        if (s.contents.isEmpty && !s.otherSelected && !s.hasGridItems)
+          CreateBidField.content,
+        if (s.contents.isEmpty && s.otherSelected && s.otherText.trim().isEmpty)
+          CreateBidField.otherContent,
+        if (s.pendingGridSuggestion) CreateBidField.gridSuggestion,
+      ];
+    case CreateBidStep.recipient:
+      return [
+        if (s.recipientIsYadonyUser) ...[
+          if ((s.recipientUsername ?? '').trim().isEmpty)
+            CreateBidField.recipientAccount,
+        ] else ...[
+          if (s.recipientName.trim().isEmpty) CreateBidField.recipientName,
+          if (s.recipientPhone.trim().isEmpty)
+            CreateBidField.recipientPhone
+          else if (!s.recipientPhoneValid)
+            CreateBidField.recipientPhoneInvalid,
+        ],
+        if (s.parcelValue == null || s.parcelValue! <= 0)
+          CreateBidField.parcelValue,
+        if (!s.customsAccepted) CreateBidField.customs,
+      ];
+    case CreateBidStep.summary:
+      return const [];
+  }
+}
