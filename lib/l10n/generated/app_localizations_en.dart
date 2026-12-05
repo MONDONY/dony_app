@@ -25786,4 +25786,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get parcelDeclarationWithdrawn => 'Declaration withdrawn.';
+
+  @override
+  String get bidWizardTitle => 'Make a request';
+
+  @override
+  String bidWizardProgressLabel(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get bidWizardNext => 'Next';
+
+  @override
+  String get bidWizardPrevious => 'Previous';
+
+  @override
+  String get bidWizardMissingHint => 'Fill in what is in orange';
 }

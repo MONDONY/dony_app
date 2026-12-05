@@ -8916,6 +8916,12 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'parcelDeclarationCorrectButton': (l) => l.parcelDeclarationCorrectButton,
   'parcelDeclarationCorrected': (l) => l.parcelDeclarationCorrected,
   'parcelDeclarationWithdrawn': (l) => l.parcelDeclarationWithdrawn,
+  'bidWizardTitle': (l) => l.bidWizardTitle,
+  'bidWizardProgressLabel': (l) =>
+      l.bidWizardProgressLabel(intPlaceholderValue, intPlaceholderValue),
+  'bidWizardNext': (l) => l.bidWizardNext,
+  'bidWizardPrevious': (l) => l.bidWizardPrevious,
+  'bidWizardMissingHint': (l) => l.bidWizardMissingHint,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui

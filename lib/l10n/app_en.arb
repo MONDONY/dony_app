@@ -12761,5 +12761,24 @@
   "parcelDeclarationCorrected": "Answer corrected: the handover is confirmed.",
   "@parcelDeclarationCorrected": {},
   "parcelDeclarationWithdrawn": "Declaration withdrawn.",
-  "@parcelDeclarationWithdrawn": {}
+  "@parcelDeclarationWithdrawn": {},
+  "bidWizardTitle": "Make a request",
+  "@bidWizardTitle": {},
+  "bidWizardProgressLabel": "Step {current} of {total}",
+  "@bidWizardProgressLabel": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "bidWizardNext": "Next",
+  "@bidWizardNext": {},
+  "bidWizardPrevious": "Previous",
+  "@bidWizardPrevious": {},
+  "bidWizardMissingHint": "Fill in what is in orange",
+  "@bidWizardMissingHint": {}
 }

@@ -1,0 +1,146 @@
+import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/widgets/dony_icon.dart';
+import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/create_bid_progress_bar.dart';
+import 'package:dony/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+
+/// Cadre commun des quatre écrans du parcours « Faire une demande » : en-tête
+/// (croix, titre, trajet), barre de progression, corps qui défile et barre du
+/// bas collée sous lui.
+///
+/// Le retour système n'est jamais laissé au navigateur : il appelle [onBack]
+/// (écran précédent, ou sortie au premier écran) pour que la saisie ne
+/// disparaisse pas d'un geste.
+///
+/// La barre du bas est dans `body`, pas dans `bottomNavigationBar` : Flutter ne
+/// remonte pas fiablement `bottomNavigationBar` au-dessus du clavier (même
+/// choix que l'écran « Faire une demande » d'origine).
+class CreateBidWizardScaffold extends StatelessWidget {
+  const CreateBidWizardScaffold({
+    super.key,
+    required this.step,
+    required this.routeLabel,
+    required this.body,
+    required this.bottom,
+    required this.onClose,
+    required this.onBack,
+  });
+
+  final CreateBidStep step;
+
+  /// Trajet de l'annonce, sous le titre (« Paris → Dakar »).
+  final String routeLabel;
+
+  final Widget body;
+  final Widget bottom;
+  final VoidCallback onClose;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final bottomInset = MediaQuery.of(context).viewPadding.bottom;
+
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) onBack();
+      },
+      child: Scaffold(
+        backgroundColor: cs.surface,
+        resizeToAvoidBottomInset: true,
+        body: Column(
+          children: [
+            SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  DonySpacing.sm,
+                  DonySpacing.xs,
+                  DonySpacing.sm,
+                  DonySpacing.sm,
+                ),
+                child: Row(
+                  children: [
+                    Semantics(
+                      button: true,
+                      label: context.l10n.commonClose,
+                      excludeSemantics: true,
+                      child: IconButton(
+                        tooltip: context.l10n.commonClose,
+                        onPressed: onClose,
+                        constraints: const BoxConstraints.tightFor(
+                          width: 44,
+                          height: 44,
+                        ),
+                        icon: DonyIcon('x', size: 22, color: cs.onSurface),
+                      ),
+                    ),
+                    const SizedBox(width: DonySpacing.xs),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            context.l10n.bidWizardTitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: tt.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.3,
+                            ),
+                          ),
+                          Text(
+                            routeLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: tt.bodySmall?.copyWith(
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const DonyFeedbackButton(),
+                  ],
+                ),
+              ),
+            ),
+            CreateBidProgressBar(step: step),
+            Expanded(
+              child: SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: const EdgeInsets.fromLTRB(
+                  DonySpacing.lg,
+                  DonySpacing.xl,
+                  DonySpacing.lg,
+                  DonySpacing.xxl,
+                ),
+                child: body,
+              ),
+            ),
+            DecoratedBox(
+              key: const Key('bid-wizard-bottom-bar'),
+              decoration: BoxDecoration(
+                color: cs.surface,
+                border: Border(top: BorderSide(color: cs.outlineVariant)),
+              ),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  DonySpacing.lg,
+                  DonySpacing.md,
+                  DonySpacing.lg,
+                  bottomInset + DonySpacing.md,
+                ),
+                child: SizedBox(width: double.infinity, child: bottom),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

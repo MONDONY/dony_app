@@ -41297,6 +41297,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Déclaration retirée.'**
   String get parcelDeclarationWithdrawn;
+
+  /// Titre de l'en-tête des quatre écrans du parcours « Faire une demande » (create_bid_wizard_scaffold.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Faire une demande'**
+  String get bidWizardTitle;
+
+  /// Libellé lu par le lecteur d'écran sur la barre de progression du parcours « Faire une demande » (create_bid_progress_bar.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape {current} sur {total}'**
+  String bidWizardProgressLabel(int current, int total);
+
+  /// Bouton plein de la barre du bas du parcours « Faire une demande » : passe à l'écran suivant (create_bid_nav_bar.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivant'**
+  String get bidWizardNext;
+
+  /// Bouton à contour de la barre du bas du parcours « Faire une demande » : revient à l'écran précédent (create_bid_nav_bar.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Précédent'**
+  String get bidWizardPrevious;
+
+  /// Ligne au-dessus des boutons quand « Suivant » a été refusé faute de champs obligatoires, marqués en orange (create_bid_nav_bar.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Complétez ce qui est en orange'**
+  String get bidWizardMissingHint;
 }
 
 class _AppLocalizationsDelegate

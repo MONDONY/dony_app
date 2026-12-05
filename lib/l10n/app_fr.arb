@@ -24675,5 +24675,33 @@
   "parcelDeclarationWithdrawn": "Déclaration retirée.",
   "@parcelDeclarationWithdrawn": {
     "description": "Message après le retrait d'une déclaration de remise depuis la fiche du colis"
+  },
+  "bidWizardTitle": "Faire une demande",
+  "@bidWizardTitle": {
+    "description": "Titre de l'en-tête des quatre écrans du parcours « Faire une demande » (create_bid_wizard_scaffold.dart)"
+  },
+  "bidWizardProgressLabel": "Étape {current} sur {total}",
+  "@bidWizardProgressLabel": {
+    "description": "Libellé lu par le lecteur d'écran sur la barre de progression du parcours « Faire une demande » (create_bid_progress_bar.dart)",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "bidWizardNext": "Suivant",
+  "@bidWizardNext": {
+    "description": "Bouton plein de la barre du bas du parcours « Faire une demande » : passe à l'écran suivant (create_bid_nav_bar.dart)"
+  },
+  "bidWizardPrevious": "Précédent",
+  "@bidWizardPrevious": {
+    "description": "Bouton à contour de la barre du bas du parcours « Faire une demande » : revient à l'écran précédent (create_bid_nav_bar.dart)"
+  },
+  "bidWizardMissingHint": "Complétez ce qui est en orange",
+  "@bidWizardMissingHint": {
+    "description": "Ligne au-dessus des boutons quand « Suivant » a été refusé faute de champs obligatoires, marqués en orange (create_bid_nav_bar.dart)"
   }
 }
