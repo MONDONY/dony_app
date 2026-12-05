@@ -508,5 +508,38 @@ void main() {
         expect(tester.takeException(), isNull);
       }
     });
+
+    testWidgets('texte à 200 %, 360 dp : ligne de valeur, encart douane et '
+        'lien du carnet sans débordement', (tester) async {
+      tester.view.physicalSize = const Size(360 * 3, 3000 * 3);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      for (final locale in [AppL10n.fr, AppL10n.en]) {
+        await tester.pumpWidget(step(locale: locale));
+        expect(
+          MediaQuery.textScalerOf(
+            tester.element(find.byType(RecipientStep)),
+          ).scale(10),
+          20,
+        );
+        await tester.enterText(
+          find.byKey(const Key('recipient-step-value-field')),
+          '800',
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(tester.takeException(), isNull);
+      }
+    });
+
+    testWidgets('« Choisir dans mes destinataires » : cible de 44 px', (
+      tester,
+    ) async {
+      await pump(tester, step());
+      final link = find.byKey(const Key('recipient-section-pick-saved'));
+      expect(link, findsOneWidget);
+      expect(tester.getSize(link).height, greaterThanOrEqualTo(44));
+    });
   });
 }

@@ -396,8 +396,9 @@ class _RecipientSectionState extends State<RecipientSection> {
                       onPressed: _openPicker,
                       // Lien sous la carte : pas de marge de 48 px autour,
                       // l'écran 3 doit montrer l'encart douane sans défiler.
+                      // 44 px de haut : cible tactile minimale.
                       style: TextButton.styleFrom(
-                        minimumSize: const Size(0, 40),
+                        minimumSize: const Size(0, 44),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         padding: const EdgeInsets.symmetric(
                           horizontal: DonySpacing.xs,

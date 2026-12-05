@@ -298,16 +298,21 @@ class _TileGrid extends StatelessWidget {
     final rows = <Widget>[];
     for (var i = 0; i < tiles.length; i += 2) {
       if (i > 0) rows.add(const SizedBox(height: gap));
+      // Hauteur de la plus haute des deux tuiles : à grande taille de texte,
+      // une tuile grandit et sa voisine la suit.
       rows.add(
-        Row(
-          children: [
-            Expanded(child: _tile(i)),
-            const SizedBox(width: gap),
-            // Tuile seule sur sa ligne : elle garde sa demi-largeur.
-            Expanded(
-              child: i + 1 < tiles.length ? _tile(i + 1) : const SizedBox(),
-            ),
-          ],
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: _tile(i)),
+              const SizedBox(width: gap),
+              // Tuile seule sur sa ligne : elle garde sa demi-largeur.
+              Expanded(
+                child: i + 1 < tiles.length ? _tile(i + 1) : const SizedBox(),
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -347,14 +352,17 @@ class _SummaryTileView extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          child: SizedBox(
-            height: 74,
+          // 74 px au moins, plus haute à grande taille de texte : une hauteur
+          // fixe faisait déborder la valeur.
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 74),
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: DonySpacing.md + 2,
                 vertical: DonySpacing.md,
               ),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

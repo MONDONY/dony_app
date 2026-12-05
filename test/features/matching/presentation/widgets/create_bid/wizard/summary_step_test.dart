@@ -61,9 +61,16 @@ void main() {
     List<BidPaymentMethod> methods = _all,
     bool negotiation = false,
     Locale locale = AppL10n.fr,
+    double textScale = 1,
   }) => MaterialApp(
     theme: AppTheme.light(),
     locale: locale,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(
+        context,
+      ).copyWith(textScaler: TextScaler.linear(textScale)),
+      child: child!,
+    ),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Builder(
@@ -542,6 +549,31 @@ void main() {
       lessThan(barTop),
     );
   });
+
+  for (final locale in [AppL10n.fr, AppL10n.en]) {
+    testWidgets('texte à 200 %, ${locale.languageCode} : tuiles et cartes de '
+        'paiement sans débordement', (tester) async {
+      await pump(
+        tester,
+        screen(locale: locale, textScale: 2),
+        size: const Size(360, 2400),
+      );
+      expect(tester.takeException(), isNull);
+      // Les tuiles grandissent au lieu de couper leur valeur.
+      final tile = tester.getSize(find.byKey(const Key('summary-tile-0')));
+      expect(tile.height, greaterThan(74));
+      // Les deux tuiles d'une même ligne gardent la même hauteur.
+      expect(
+        tester.getSize(find.byKey(const Key('summary-tile-1'))).height,
+        tile.height,
+      );
+      // Les moyens choisis ou non restent touchables.
+      await tester.tap(card(BidPaymentMethod.cash));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(method.value, BidPaymentMethod.cash);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('en anglais : titres et textes', (tester) async {
     enableEnglish();
