@@ -24703,5 +24703,72 @@
   "bidWizardMissingHint": "Complétez ce qui est en orange",
   "@bidWizardMissingHint": {
     "description": "Ligne au-dessus des boutons quand « Suivant » a été refusé faute de champs obligatoires, marqués en orange (create_bid_nav_bar.dart)"
+  },
+  "bidWizardWeightTitle": "Combien de kilos voulez-vous envoyer ?",
+  "@bidWizardWeightTitle": {
+    "description": "Titre de l'écran 1 du parcours « Faire une demande » sur un trajet au kilo (weight_step.dart)"
+  },
+  "bidWizardItemsTitle": "Quels articles envoyez-vous ?",
+  "@bidWizardItemsTitle": {
+    "description": "Titre de l'écran 1 sur un trajet à grille seule : les articles remplacent le poids (weight_step.dart)"
+  },
+  "bidWizardKgLeft": "Il reste {kg} kg dans la valise du voyageur.",
+  "@bidWizardKgLeft": {
+    "description": "Sous-titre de l'écran 1 : capacité restante du trajet, poids déjà mis en forme (weight_step.dart)",
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "bidWizardWeightTip": "Repère : un téléphone pèse environ 0,5 kg, une paire de chaussures environ 1 kg.",
+  "@bidWizardWeightTip": {
+    "description": "Aide sous les raccourcis de poids de l'écran 1 (weight_step.dart)"
+  },
+  "bidWizardPriceForWeight": "Prix pour ce poids",
+  "@bidWizardPriceForWeight": {
+    "description": "Titre de la carte de prix bleu clair de l'écran 1 (weight_step.dart)"
+  },
+  "bidWizardPricePerKgIncl": "{price} / kg, frais de service inclus",
+  "@bidWizardPricePerKgIncl": {
+    "description": "Ligne sous le titre de la carte de prix de l'écran 1 : prix au kilo avec les frais de service, jamais « minimum » (weight_step.dart)",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "bidWizardOrChooseItems": "Ou choisissez des articles",
+  "@bidWizardOrChooseItems": {
+    "description": "Titre de la liste d'articles sous le poids, sur un trajet mixte kilo et grille (weight_step.dart)"
+  },
+  "bidWizardMissingWeight": "Choisissez le poids avec + ou un raccourci",
+  "@bidWizardMissingWeight": {
+    "description": "Message orange sous le poids quand « Suivant » est refusé faute de poids (weight_step.dart)"
+  },
+  "bidWizardMissingItems": "Choisissez au moins un article",
+  "@bidWizardMissingItems": {
+    "description": "Message orange sous la liste d'articles quand « Suivant » est refusé faute d'article, trajet à grille seule (weight_step.dart)"
+  },
+  "bidWizardMissingProposal": "Indiquez le prix que vous proposez",
+  "@bidWizardMissingProposal": {
+    "description": "Message orange sous le champ « Votre prix » vide en proposition de prix (weight_step.dart)"
+  },
+  "bidWizardWeightLess": "Retirer 0,5 kg",
+  "@bidWizardWeightLess": {
+    "description": "Lecture d'écran du bouton moins du poids (weight_step.dart)"
+  },
+  "bidWizardWeightMore": "Ajouter 0,5 kg",
+  "@bidWizardWeightMore": {
+    "description": "Lecture d'écran du bouton plus du poids (weight_step.dart)"
+  },
+  "bidWizardYourPrice": "Votre prix ({symbol})",
+  "@bidWizardYourPrice": {
+    "description": "Libellé du champ de prix proposé en négociation, avec le symbole de la devise du trajet (weight_step.dart)",
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -25982,4 +25982,51 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get bidWizardMissingHint => 'Complétez ce qui est en orange';
+
+  @override
+  String get bidWizardWeightTitle => 'Combien de kilos voulez-vous envoyer ?';
+
+  @override
+  String get bidWizardItemsTitle => 'Quels articles envoyez-vous ?';
+
+  @override
+  String bidWizardKgLeft(String kg) {
+    return 'Il reste $kg kg dans la valise du voyageur.';
+  }
+
+  @override
+  String get bidWizardWeightTip =>
+      'Repère : un téléphone pèse environ 0,5 kg, une paire de chaussures environ 1 kg.';
+
+  @override
+  String get bidWizardPriceForWeight => 'Prix pour ce poids';
+
+  @override
+  String bidWizardPricePerKgIncl(String price) {
+    return '$price / kg, frais de service inclus';
+  }
+
+  @override
+  String get bidWizardOrChooseItems => 'Ou choisissez des articles';
+
+  @override
+  String get bidWizardMissingWeight =>
+      'Choisissez le poids avec + ou un raccourci';
+
+  @override
+  String get bidWizardMissingItems => 'Choisissez au moins un article';
+
+  @override
+  String get bidWizardMissingProposal => 'Indiquez le prix que vous proposez';
+
+  @override
+  String get bidWizardWeightLess => 'Retirer 0,5 kg';
+
+  @override
+  String get bidWizardWeightMore => 'Ajouter 0,5 kg';
+
+  @override
+  String bidWizardYourPrice(String symbol) {
+    return 'Votre prix ($symbol)';
+  }
 }

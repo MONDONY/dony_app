@@ -41327,6 +41327,84 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Complétez ce qui est en orange'**
   String get bidWizardMissingHint;
+
+  /// Titre de l'écran 1 du parcours « Faire une demande » sur un trajet au kilo (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Combien de kilos voulez-vous envoyer ?'**
+  String get bidWizardWeightTitle;
+
+  /// Titre de l'écran 1 sur un trajet à grille seule : les articles remplacent le poids (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Quels articles envoyez-vous ?'**
+  String get bidWizardItemsTitle;
+
+  /// Sous-titre de l'écran 1 : capacité restante du trajet, poids déjà mis en forme (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Il reste {kg} kg dans la valise du voyageur.'**
+  String bidWizardKgLeft(String kg);
+
+  /// Aide sous les raccourcis de poids de l'écran 1 (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Repère : un téléphone pèse environ 0,5 kg, une paire de chaussures environ 1 kg.'**
+  String get bidWizardWeightTip;
+
+  /// Titre de la carte de prix bleu clair de l'écran 1 (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix pour ce poids'**
+  String get bidWizardPriceForWeight;
+
+  /// Ligne sous le titre de la carte de prix de l'écran 1 : prix au kilo avec les frais de service, jamais « minimum » (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{price} / kg, frais de service inclus'**
+  String bidWizardPricePerKgIncl(String price);
+
+  /// Titre de la liste d'articles sous le poids, sur un trajet mixte kilo et grille (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Ou choisissez des articles'**
+  String get bidWizardOrChooseItems;
+
+  /// Message orange sous le poids quand « Suivant » est refusé faute de poids (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez le poids avec + ou un raccourci'**
+  String get bidWizardMissingWeight;
+
+  /// Message orange sous la liste d'articles quand « Suivant » est refusé faute d'article, trajet à grille seule (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez au moins un article'**
+  String get bidWizardMissingItems;
+
+  /// Message orange sous le champ « Votre prix » vide en proposition de prix (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez le prix que vous proposez'**
+  String get bidWizardMissingProposal;
+
+  /// Lecture d'écran du bouton moins du poids (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer 0,5 kg'**
+  String get bidWizardWeightLess;
+
+  /// Lecture d'écran du bouton plus du poids (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter 0,5 kg'**
+  String get bidWizardWeightMore;
+
+  /// Libellé du champ de prix proposé en négociation, avec le symbole de la devise du trajet (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre prix ({symbol})'**
+  String bidWizardYourPrice(String symbol);
 }
 
 class _AppLocalizationsDelegate

@@ -8922,6 +8922,21 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'bidWizardNext': (l) => l.bidWizardNext,
   'bidWizardPrevious': (l) => l.bidWizardPrevious,
   'bidWizardMissingHint': (l) => l.bidWizardMissingHint,
+  'bidWizardWeightTitle': (l) => l.bidWizardWeightTitle,
+  'bidWizardItemsTitle': (l) => l.bidWizardItemsTitle,
+  'bidWizardKgLeft': (l) => l.bidWizardKgLeft(placeholderMarker('kg')),
+  'bidWizardWeightTip': (l) => l.bidWizardWeightTip,
+  'bidWizardPriceForWeight': (l) => l.bidWizardPriceForWeight,
+  'bidWizardPricePerKgIncl': (l) =>
+      l.bidWizardPricePerKgIncl(placeholderMarker('price')),
+  'bidWizardOrChooseItems': (l) => l.bidWizardOrChooseItems,
+  'bidWizardMissingWeight': (l) => l.bidWizardMissingWeight,
+  'bidWizardMissingItems': (l) => l.bidWizardMissingItems,
+  'bidWizardMissingProposal': (l) => l.bidWizardMissingProposal,
+  'bidWizardWeightLess': (l) => l.bidWizardWeightLess,
+  'bidWizardWeightMore': (l) => l.bidWizardWeightMore,
+  'bidWizardYourPrice': (l) =>
+      l.bidWizardYourPrice(placeholderMarker('symbol')),
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui
@@ -9687,4 +9702,7 @@ const textParameters = <String, List<String>>{
   'parcelDeclarationWaitingTraveler': ['name'],
   'parcelDeclarationWaitingSender': ['name', 'moment'],
   'parcelDeclarationWaitingSenderNoAuto': ['name'],
+  'bidWizardKgLeft': ['kg'],
+  'bidWizardPricePerKgIncl': ['price'],
+  'bidWizardYourPrice': ['symbol'],
 };

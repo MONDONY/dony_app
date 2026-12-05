@@ -42,6 +42,7 @@ import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_quote_response.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/photo_section.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/weight_step.dart';
 import 'package:dony/features/matching/presentation/widgets/custom_items_section.dart';
 import 'package:dony/features/matching/presentation/widgets/grid_item_selection_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/reimbursement_info_banner.dart';
@@ -60,7 +61,6 @@ import 'package:dony/features/video_modal/data/models/video_modal_moment.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -95,31 +95,6 @@ class _BtnConfig {
   /// bouton : paiement en ligne (carte, mobile money) d'un colis qui se
   /// crée ici, jamais en espèces ni en négociation.
   final bool feeNotice;
-}
-
-/// Pas de saisie du poids : un téléphone (environ 300 g) se déclare 0,5 kg
-/// au lieu d'un kilo entier (Sentry FLUTTER-7Q). Le back accepte les
-/// décimales (`DECIMAL(5,2)`, strictement positif).
-const double _kWeightStep = 0.5;
-
-/// Arrondit au pas de [_kWeightStep] : le slider discrétisé et les additions
-/// successives du stepper produisent sinon des restes binaires (1,5000000002).
-double _snapWeight(double kg) => (kg / _kWeightStep).round() * _kWeightStep;
-
-/// Lit un poids saisi au clavier, virgule ou point comme séparateur.
-double? _parseWeight(String raw) =>
-    double.tryParse(raw.trim().replaceAll(',', '.'));
-
-/// Saisie décimale du poids : chiffres, un seul séparateur (virgule ou
-/// point) et deux décimales au plus, comme la colonne `DECIMAL(5,2)` du back.
-class _WeightInputFormatter extends TextInputFormatter {
-  static final _pattern = RegExp(r'^\d{0,3}([.,]\d{0,2})?$');
-
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) => _pattern.hasMatch(newValue.text) ? newValue : oldValue;
 }
 
 class _CollectedFormData {
@@ -2813,6 +2788,11 @@ class _ContentHint extends StatelessWidget {
 
 // ── Weight section with slider ─────────────────────────────────────────────────
 
+// Ancien sélecteur de poids (curseur, kilo libre), gardé tant que l'écran en
+// un seul formulaire existe : le parcours en quatre écrans le remplace par
+// `WeightStep` (wizard/weight_step.dart), qui porte les helpers partagés
+// (`kWeightStep`, `snapWeight`, `parseWeight`, `WeightInputFormatter`).
+
 class _WeightSection extends StatefulWidget {
   const _WeightSection({
     required this.weightKg,
@@ -2876,7 +2856,7 @@ class _WeightSectionState extends State<_WeightSection> {
     super.didUpdateWidget(oldWidget);
     final ctrl = _kgCtrl;
     if (ctrl != null && !(_kgFocus?.hasFocus ?? false)) {
-      final current = _parseWeight(ctrl.text);
+      final current = parseWeight(ctrl.text);
       if (current == null || current != widget.weightKg) {
         final text = _fieldText(widget.weightKg);
         ctrl.value = TextEditingValue(
@@ -2897,14 +2877,14 @@ class _WeightSectionState extends State<_WeightSection> {
 
   void _setWeight(double value) {
     final clamped = value < _min ? _min : value;
-    widget.onChanged(_snapWeight(clamped));
+    widget.onChanged(snapWeight(clamped));
   }
 
   void _onFocusChanged() {
     if (_kgFocus?.hasFocus ?? false) return;
     final ctrl = _kgCtrl;
     if (ctrl == null) return;
-    final parsed = _parseWeight(ctrl.text);
+    final parsed = parseWeight(ctrl.text);
     final value = parsed == null ? _min : (parsed < _min ? _min : parsed);
     if (value != widget.weightKg) widget.onChanged(value);
     final text = _fieldText(value);
@@ -2919,7 +2899,7 @@ class _WeightSectionState extends State<_WeightSection> {
   void _onFieldChanged(String raw) {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) return;
-    final parsed = _parseWeight(trimmed);
+    final parsed = parseWeight(trimmed);
     if (parsed == null) return;
     final value = parsed < _min ? _min : parsed;
     widget.onChanged(value);
@@ -2957,7 +2937,7 @@ class _WeightSectionState extends State<_WeightSection> {
               key: const Key('weight-decrement'),
               iconAsset: 'minus',
               onPressed: canDecrement
-                  ? () => _setWeight(weightKg - _kWeightStep)
+                  ? () => _setWeight(weightKg - kWeightStep)
                   : null,
             ),
             const SizedBox(width: DonySpacing.base),
@@ -2976,7 +2956,7 @@ class _WeightSectionState extends State<_WeightSection> {
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        inputFormatters: [_WeightInputFormatter()],
+                        inputFormatters: [WeightInputFormatter()],
                         textAlign: TextAlign.center,
                         style: tt.displayLarge?.copyWith(color: cs.onSurface),
                         cursorColor: cs.primary,
@@ -3007,7 +2987,7 @@ class _WeightSectionState extends State<_WeightSection> {
             _StepperButton(
               key: const Key('weight-increment'),
               iconAsset: 'plus',
-              onPressed: () => _setWeight(weightKg + _kWeightStep),
+              onPressed: () => _setWeight(weightKg + kWeightStep),
             ),
           ],
         ),
@@ -3049,9 +3029,9 @@ class _WeightSectionState extends State<_WeightSection> {
     // Un cran tous les 0,5 kg. Le slider s'arrête au dernier demi-kilo
     // entier sous la capacité (10,3 kg → 10 kg) pour que chaque cran tombe
     // juste ; une capacité inférieure au pas reste en continu.
-    final divisions = ((maxKg - sliderMin) / _kWeightStep).floor();
+    final divisions = ((maxKg - sliderMin) / kWeightStep).floor();
     final sliderMax = divisions > 0
-        ? sliderMin + divisions * _kWeightStep
+        ? sliderMin + divisions * kWeightStep
         : maxKg;
     final l = context.l10n;
     return Column(
@@ -3117,7 +3097,7 @@ class _WeightSectionState extends State<_WeightSection> {
             value: weightKg.clamp(sliderMin, sliderMax),
             max: sliderMax,
             divisions: divisions > 0 ? divisions : null,
-            onChanged: (v) => onChanged(divisions > 0 ? _snapWeight(v) : v),
+            onChanged: (v) => onChanged(divisions > 0 ? snapWeight(v) : v),
           ),
         ),
         Row(

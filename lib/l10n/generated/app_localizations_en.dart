@@ -25803,4 +25803,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bidWizardMissingHint => 'Fill in what is in orange';
+
+  @override
+  String get bidWizardWeightTitle => 'How many kilos do you want to send?';
+
+  @override
+  String get bidWizardItemsTitle => 'Which items are you sending?';
+
+  @override
+  String bidWizardKgLeft(String kg) {
+    return '$kg kg left in the traveler\'s suitcase.';
+  }
+
+  @override
+  String get bidWizardWeightTip =>
+      'Rule of thumb: a phone weighs about 0.5 kg, a pair of shoes about 1 kg.';
+
+  @override
+  String get bidWizardPriceForWeight => 'Price for this weight';
+
+  @override
+  String bidWizardPricePerKgIncl(String price) {
+    return '$price / kg, service fee included';
+  }
+
+  @override
+  String get bidWizardOrChooseItems => 'Or choose items';
+
+  @override
+  String get bidWizardMissingWeight => 'Choose the weight with + or a shortcut';
+
+  @override
+  String get bidWizardMissingItems => 'Choose at least one item';
+
+  @override
+  String get bidWizardMissingProposal => 'Enter the price you are offering';
+
+  @override
+  String get bidWizardWeightLess => 'Remove 0.5 kg';
+
+  @override
+  String get bidWizardWeightMore => 'Add 0.5 kg';
+
+  @override
+  String bidWizardYourPrice(String symbol) {
+    return 'Your price ($symbol)';
+  }
 }

@@ -12780,5 +12780,49 @@
   "bidWizardPrevious": "Previous",
   "@bidWizardPrevious": {},
   "bidWizardMissingHint": "Fill in what is in orange",
-  "@bidWizardMissingHint": {}
+  "@bidWizardMissingHint": {},
+  "bidWizardWeightTitle": "How many kilos do you want to send?",
+  "@bidWizardWeightTitle": {},
+  "bidWizardItemsTitle": "Which items are you sending?",
+  "@bidWizardItemsTitle": {},
+  "bidWizardKgLeft": "{kg} kg left in the traveler's suitcase.",
+  "@bidWizardKgLeft": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "bidWizardWeightTip": "Rule of thumb: a phone weighs about 0.5 kg, a pair of shoes about 1 kg.",
+  "@bidWizardWeightTip": {},
+  "bidWizardPriceForWeight": "Price for this weight",
+  "@bidWizardPriceForWeight": {},
+  "bidWizardPricePerKgIncl": "{price} / kg, service fee included",
+  "@bidWizardPricePerKgIncl": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "bidWizardOrChooseItems": "Or choose items",
+  "@bidWizardOrChooseItems": {},
+  "bidWizardMissingWeight": "Choose the weight with + or a shortcut",
+  "@bidWizardMissingWeight": {},
+  "bidWizardMissingItems": "Choose at least one item",
+  "@bidWizardMissingItems": {},
+  "bidWizardMissingProposal": "Enter the price you are offering",
+  "@bidWizardMissingProposal": {},
+  "bidWizardWeightLess": "Remove 0.5 kg",
+  "@bidWizardWeightLess": {},
+  "bidWizardWeightMore": "Add 0.5 kg",
+  "@bidWizardWeightMore": {},
+  "bidWizardYourPrice": "Your price ({symbol})",
+  "@bidWizardYourPrice": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      }
+    }
+  }
 }

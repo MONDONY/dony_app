@@ -1,0 +1,669 @@
+import 'package:dony/core/currency/supported_currency.dart';
+import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/pricing/commission_calculator.dart';
+import 'package:dony/core/pricing/commission_pricing.dart';
+import 'package:dony/core/pricing/dony_pricing.dart';
+import 'package:dony/core/utils/format_weight.dart';
+import 'package:dony/core/widgets/dony_icon.dart';
+import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
+import 'package:dony/features/matching/data/models/announcement_model.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/missing_field_frame.dart';
+import 'package:dony/features/matching/presentation/widgets/custom_items_section.dart';
+import 'package:dony/features/matching/presentation/widgets/grid_item_selection_sheet.dart';
+import 'package:dony/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+/// Pas de saisie du poids : un téléphone (environ 300 g) se déclare 0,5 kg
+/// au lieu d'un kilo entier (Sentry FLUTTER-7Q). Le back accepte les
+/// décimales (`DECIMAL(5,2)`, strictement positif).
+const double kWeightStep = 0.5;
+
+/// Raccourcis de poids, en kilos. Ceux qui dépassent la place restante du
+/// voyageur sont masqués.
+const List<int> kWeightShortcuts = [1, 3, 5, 23, 32];
+
+/// Arrondit au pas de [kWeightStep] : les additions successives produisent
+/// sinon des restes binaires (1,5000000002).
+double snapWeight(double kg) => (kg / kWeightStep).round() * kWeightStep;
+
+/// Lit un poids saisi au clavier, virgule ou point comme séparateur.
+double? parseWeight(String raw) =>
+    double.tryParse(raw.trim().replaceAll(',', '.'));
+
+/// Saisie décimale du poids : chiffres, un seul séparateur (virgule ou
+/// point) et deux décimales au plus, comme la colonne `DECIMAL(5,2)` du back.
+class WeightInputFormatter extends TextInputFormatter {
+  static final _pattern = RegExp(r'^\d{0,3}([.,]\d{0,2})?$');
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) => _pattern.hasMatch(newValue.text) ? newValue : oldValue;
+}
+
+/// Écran 1 du parcours « Faire une demande » : le poids.
+///
+/// Selon le trajet : un gros chiffre entre « − » et « + » avec des raccourcis
+/// (trajet au kilo), les compteurs d'articles de la grille à la place du poids
+/// (grille seule) ou à la suite du poids (mixte). En proposition de prix
+/// ([negotiation]), le champ « Votre prix » et les articles hors grille
+/// complètent l'écran.
+///
+/// L'écran ne possède aucun état métier : les notifiers et le contrôleur du
+/// prix viennent de `CreateBidScreen`, qui calcule aussi [priceLabel] (total
+/// frais de service inclus, `null` tant qu'il n'y a pas de poids) et la liste
+/// [highlighted] des champs à signaler en orange. Dans l'écran, seul le
+/// premier champ signalé (dans l'ordre d'affichage) défile, prend le focus et
+/// fait vibrer.
+class WeightStep extends StatefulWidget {
+  const WeightStep({
+    super.key,
+    required this.announcement,
+    required this.weight,
+    required this.gridQuantities,
+    required this.customItems,
+    required this.proposalCtrl,
+    required this.negotiation,
+    required this.priceLabel,
+    required this.highlighted,
+    required this.attempt,
+  });
+
+  final AnnouncementModel announcement;
+  final ValueNotifier<double> weight;
+  final ValueNotifier<Map<String, int>> gridQuantities;
+  final ValueNotifier<List<BidCustomItemDraft>> customItems;
+  final TextEditingController proposalCtrl;
+  final bool negotiation;
+
+  /// Total frais de service inclus, déjà formaté.
+  final String? priceLabel;
+
+  /// Champs manquants à entourer d'orange (vide avant le premier « Suivant »).
+  final Set<CreateBidField> highlighted;
+
+  /// Compteur d'essais de « Suivant », transmis aux cadres orange.
+  final int attempt;
+
+  @override
+  State<WeightStep> createState() => _WeightStepState();
+}
+
+class _WeightStepState extends State<WeightStep> {
+  // Contrôleur et focus du gros chiffre : bookkeeping local d'un champ de
+  // saisie, aucun état métier (le poids vit dans `widget.weight`).
+  final _weightCtrl = TextEditingController();
+  final _weightFocus = FocusNode();
+  final _proposalFocus = FocusNode();
+
+  String _localeName = 'fr';
+  bool _textInitialized = false;
+
+  AnnouncementModel get _a => widget.announcement;
+
+  bool get _hasKgPricing => (_a.pricePerKg ?? 0) > 0;
+  bool get _hasGrid => _a.priceGridItems.isNotEmpty;
+  bool get _gridOnly => _hasGrid && !_hasKgPricing;
+  bool get _kgFree => _a.isKgFree;
+
+  /// Poids maximum du « + » et de la saisie. Un kilo libre n'a pas de capacité
+  /// fixe : aucun plafond. Sinon, le dernier demi-kilo entier sous la place
+  /// restante (10,3 kg donne 10 kg), ou la place restante elle-même quand elle
+  /// est inférieure au pas.
+  double get _maxKg {
+    if (_kgFree) return double.infinity;
+    final avail = _a.availableKg;
+    final stepped = (avail / kWeightStep).floor() * kWeightStep;
+    return stepped > 0 ? stepped : avail;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.weight.addListener(_onWeightChanged);
+    _weightFocus.addListener(_onWeightFocusChanged);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _localeName = context.l10n.localeName;
+    if (!_textInitialized) {
+      _textInitialized = true;
+      _weightCtrl.text = formatWeightValue(_localeName, widget.weight.value);
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant WeightStep oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.weight != widget.weight) {
+      oldWidget.weight.removeListener(_onWeightChanged);
+      widget.weight.addListener(_onWeightChanged);
+      _writeText(widget.weight.value);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.weight.removeListener(_onWeightChanged);
+    _weightFocus.removeListener(_onWeightFocusChanged);
+    _weightFocus.dispose();
+    _proposalFocus.dispose();
+    _weightCtrl.dispose();
+    super.dispose();
+  }
+
+  void _writeText(double kg) {
+    final text = formatWeightValue(_localeName, kg);
+    if (_weightCtrl.text == text) return;
+    _weightCtrl.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+
+  /// Le poids a changé (bouton, raccourci, saisie ou écran parent) : le gros
+  /// chiffre suit, sauf quand il montre déjà cette valeur (frappe en cours,
+  /// « 2, » vaut 2).
+  void _onWeightChanged() {
+    final typed = parseWeight(_weightCtrl.text);
+    if (typed != null && typed == widget.weight.value) return;
+    _writeText(widget.weight.value);
+  }
+
+  void _onWeightFocusChanged() {
+    if (_weightFocus.hasFocus) return;
+    // Focus perdu : un champ vide ou illisible vaut 0, et le texte reprend sa
+    // forme canonique (« 1.5 » devient « 1,5 »).
+    final parsed = parseWeight(_weightCtrl.text) ?? 0;
+    final value = _clamp(parsed);
+    if (value != widget.weight.value) widget.weight.value = value;
+    _writeText(value);
+  }
+
+  double _clamp(double kg) {
+    final lower = kg < 0 ? 0.0 : kg;
+    return lower > _maxKg ? _maxKg : lower;
+  }
+
+  void _set(double kg) => widget.weight.value = snapWeight(_clamp(kg));
+
+  void _onTyped(String raw) {
+    if (raw.trim().isEmpty) return;
+    final parsed = parseWeight(raw);
+    if (parsed == null) return;
+    // Pas d'arrondi au demi-kilo : 2,7 est un poids valide (DECIMAL(5,2)).
+    widget.weight.value = _clamp(parsed);
+  }
+
+  /// Premier champ signalé dans l'ordre d'affichage : lui seul défile, prend
+  /// le focus et fait vibrer.
+  CreateBidField? get _firstMissing {
+    final shown = <CreateBidField>[
+      if (_hasKgPricing) CreateBidField.weight,
+      if (_hasGrid) CreateBidField.gridItems,
+      if (widget.negotiation) CreateBidField.proposalPrice,
+    ];
+    for (final field in shown) {
+      if (widget.highlighted.contains(field)) return field;
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final first = _firstMissing;
+    final label = widget.priceLabel;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          _gridOnly ? l.bidWizardItemsTitle : l.bidWizardWeightTitle,
+          style: TextStyle(
+            fontFamily: DonyTypography.fontDisplay,
+            fontSize: 30,
+            fontWeight: FontWeight.w800,
+            height: 1.15,
+            color: cs.onSurface,
+          ),
+        ),
+        if (_hasKgPricing) ...[
+          const SizedBox(height: DonySpacing.sm),
+          Text(
+            _kgFree
+                ? l.bidCreateFreeKgHint
+                : l.bidWizardKgLeft(
+                    formatWeightValue(l.localeName, _a.availableKg),
+                  ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
+          ),
+          const SizedBox(height: DonySpacing.xl),
+          MissingFieldFrame(
+            active: widget.highlighted.contains(CreateBidField.weight),
+            message: l.bidWizardMissingWeight,
+            attempt: widget.attempt,
+            scrollTarget: first == CreateBidField.weight,
+            focusNode: _weightFocus,
+            radius: BorderRadius.circular(24),
+            child: _buildWeightCard(context),
+          ),
+          if (label != null) ...[
+            const SizedBox(height: DonySpacing.base),
+            ValueListenableBuilder<double>(
+              valueListenable: widget.weight,
+              builder: (context, _, _) => _PriceCard(
+                total: label,
+                perKg: formatPriceIn(_grossPerKg(), _a.currency),
+              ),
+            ),
+          ],
+        ] else
+          const SizedBox(height: DonySpacing.xl),
+        if (_hasGrid) ...[
+          SizedBox(height: _hasKgPricing ? DonySpacing.xl : 0),
+          if (_hasKgPricing) ...[
+            Text(
+              l.bidWizardOrChooseItems,
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: DonySpacing.md),
+          ],
+          MissingFieldFrame(
+            active: widget.highlighted.contains(CreateBidField.gridItems),
+            message: l.bidWizardMissingItems,
+            attempt: widget.attempt,
+            scrollTarget: first == CreateBidField.gridItems,
+            child: GridItemSelectionContent(
+              items: _a.priceGridItems,
+              quantitiesNotifier: widget.gridQuantities,
+              currency: _a.currency,
+            ),
+          ),
+        ],
+        if (widget.negotiation) ...[
+          const SizedBox(height: DonySpacing.base),
+          CustomItemsSection(
+            notifier: widget.customItems,
+            currencyCode: _a.currency,
+          ),
+          const SizedBox(height: DonySpacing.xl),
+          MissingFieldFrame(
+            active: widget.highlighted.contains(CreateBidField.proposalPrice),
+            message: l.bidWizardMissingProposal,
+            attempt: widget.attempt,
+            scrollTarget: first == CreateBidField.proposalPrice,
+            focusNode: _proposalFocus,
+            radius: BorderRadius.circular(DonyRadius.md),
+            child: DonyTextField(
+              key: const Key('negotiation-proposal-field'),
+              controller: widget.proposalCtrl,
+              focusNode: _proposalFocus,
+              label: l.bidWizardYourPrice(
+                SupportedCurrency.symbolOf(_a.currency),
+              ),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+            ),
+          ),
+        ],
+        const SizedBox(height: DonySpacing.base),
+      ],
+    );
+  }
+
+  /// Prix d'un kilo, frais de service compris (celui du poids choisi, ou d'un
+  /// kilo tant qu'aucun poids n'est choisi). Sous grille de commission, les
+  /// frais se calculent sur le total : le prix au kilo en est la part.
+  double _grossPerKg() {
+    final net = _a.pricePerKg ?? 0;
+    final kg = widget.weight.value > 0 ? widget.weight.value : 1.0;
+    final gross = commissionGridActive
+        ? senderPriceForNet(
+            exactProductHalfUp(
+              kg,
+              net,
+              SupportedCurrency.fromCodeOrDefault(_a.currency).minorUnit,
+            ),
+            _a.currency,
+          ).gross
+        : flatRateGross(kg * net);
+    return gross / kg;
+  }
+
+  Widget _buildWeightCard(BuildContext context) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(
+        DonySpacing.base,
+        DonySpacing.xl,
+        DonySpacing.base,
+        DonySpacing.base,
+      ),
+      decoration: BoxDecoration(
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: cs.outline),
+      ),
+      child: ValueListenableBuilder<double>(
+        valueListenable: widget.weight,
+        builder: (context, kg, _) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  _RoundStepButton(
+                    key: const Key('weight-decrement'),
+                    iconAsset: 'minus',
+                    semanticLabel: l.bidWizardWeightLess,
+                    filled: false,
+                    onPressed: kg > 0 ? () => _set(kg - kWeightStep) : null,
+                  ),
+                  const SizedBox(width: DonySpacing.sm),
+                  Expanded(child: _buildNumber(context)),
+                  const SizedBox(width: DonySpacing.sm),
+                  _RoundStepButton(
+                    key: const Key('weight-increment'),
+                    iconAsset: 'plus',
+                    semanticLabel: l.bidWizardWeightMore,
+                    filled: true,
+                    onPressed: kg < _maxKg
+                        ? () => _set(kg + kWeightStep)
+                        : null,
+                  ),
+                ],
+              ),
+              const SizedBox(height: DonySpacing.xl),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: DonySpacing.sm,
+                runSpacing: DonySpacing.sm,
+                children: [
+                  for (final shortcut in kWeightShortcuts)
+                    if (shortcut <= _maxKg)
+                      _WeightChip(
+                        key: Key('weight-chip-$shortcut'),
+                        label: formatWeightKg(l, shortcut.toDouble()),
+                        selected: kg == shortcut,
+                        onTap: () => _set(shortcut.toDouble()),
+                      ),
+                ],
+              ),
+              const SizedBox(height: DonySpacing.base),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: DonyIcon(
+                      'info',
+                      size: 16,
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(width: DonySpacing.sm),
+                  Expanded(
+                    child: Text(
+                      l.bidWizardWeightTip,
+                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  /// Gros chiffre : c'est un champ de saisie, toucher le nombre ouvre le
+  /// clavier décimal. Réduit seulement dans les cas extrêmes (« 999,99 »).
+  Widget _buildNumber(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final numberStyle = TextStyle(
+      fontFamily: DonyTypography.fontDisplay,
+      fontSize: 68,
+      fontWeight: FontWeight.w800,
+      height: 1,
+      color: cs.onSurface,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 40),
+            child: IntrinsicWidth(
+              child: DonyReplayMask(
+                child: TextField(
+                  key: const Key('weight-field'),
+                  controller: _weightCtrl,
+                  focusNode: _weightFocus,
+                  onChanged: _onTyped,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  inputFormatters: [WeightInputFormatter()],
+                  textAlign: TextAlign.center,
+                  style: numberStyle,
+                  cursorColor: cs.primary,
+                  decoration: const InputDecoration(
+                    isDense: true,
+                    contentPadding: EdgeInsets.zero,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: DonySpacing.xs),
+          Padding(
+            padding: const EdgeInsets.only(bottom: DonySpacing.sm),
+            child: Text(
+              'kg',
+              style: TextStyle(
+                fontFamily: DonyTypography.fontDisplay,
+                fontSize: 24,
+                fontWeight: FontWeight.w700,
+                color: cs.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Bouton rond de 56 pt : contour pour « − », plein pour « + ».
+class _RoundStepButton extends StatelessWidget {
+  const _RoundStepButton({
+    super.key,
+    required this.iconAsset,
+    required this.semanticLabel,
+    required this.filled,
+    required this.onPressed,
+  });
+
+  final String iconAsset;
+  final String semanticLabel;
+  final bool filled;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final enabled = onPressed != null;
+    final Color background;
+    final Color foreground;
+    final BorderSide side;
+    if (!enabled) {
+      background = cs.surfaceContainerLow;
+      foreground = cs.onSurfaceVariant;
+      side = BorderSide(color: cs.outline);
+    } else if (filled) {
+      background = cs.primary;
+      foreground = cs.onPrimary;
+      side = BorderSide(color: cs.primary, width: 2);
+    } else {
+      background = cs.surface;
+      foreground = cs.primary;
+      side = BorderSide(color: cs.primary, width: 2);
+    }
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: semanticLabel,
+      excludeSemantics: true,
+      onTap: onPressed,
+      child: Material(
+        color: background,
+        shape: CircleBorder(side: side),
+        child: InkWell(
+          onTap: onPressed,
+          customBorder: const CircleBorder(),
+          child: SizedBox(
+            width: 56,
+            height: 56,
+            child: Center(
+              child: DonyIcon(iconAsset, size: 26, color: foreground),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Raccourci de poids : contour bleu et fond bleu clair quand il est choisi.
+class _WeightChip extends StatelessWidget {
+  const _WeightChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(DonyRadius.full),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: selected ? cs.primaryContainer : cs.surface,
+            borderRadius: BorderRadius.circular(DonyRadius.full),
+            border: Border.all(
+              color: selected ? cs.primary : cs.outline,
+              width: selected ? 2 : 1,
+            ),
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: kDonyMinTapTarget,
+              minWidth: kDonyMinTapTarget,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: DonySpacing.base),
+              child: Center(
+                widthFactor: 1,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: selected ? cs.primary : cs.onSurface,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Carte bleu clair : prix pour ce poids, frais de service compris. Un seul
+/// prix, jamais le mot « minimum ».
+class _PriceCard extends StatelessWidget {
+  const _PriceCard({required this.total, required this.perKg});
+
+  final String total;
+  final String perKg;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Container(
+      key: const Key('weight-price-card'),
+      padding: const EdgeInsets.all(DonySpacing.base),
+      decoration: BoxDecoration(
+        color: cs.primaryContainer,
+        borderRadius: BorderRadius.circular(DonyRadius.card),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l.bidWizardPriceForWeight,
+                  style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: DonySpacing.xs),
+                Text(
+                  l.bidWizardPricePerKgIncl(perKg),
+                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: DonySpacing.md),
+          Text(
+            total,
+            key: const Key('weight-price-total'),
+            style: TextStyle(
+              fontFamily: DonyTypography.fontDisplay,
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              color: cs.onSurface,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
