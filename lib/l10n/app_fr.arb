@@ -25725,6 +25725,54 @@
   "@bidWizardMissingOther": {
     "description": "Message orange sous le champ « Autre » vide (parcel_step.dart)"
   },
+  "bidWizardRecipientTitle": "Qui reçoit le colis ?",
+  "@bidWizardRecipientTitle": {
+    "description": "Titre de l'écran 3 du parcours Faire une demande (recipient_step.dart)"
+  },
+  "bidWizardYadonyAccount": "Le destinataire a un compte Yadony",
+  "@bidWizardYadonyAccount": {
+    "description": "Case en carte de l'écran 3 : destinataire choisi par son identifiant Yadony (recipient_section.dart, disposition wizard)"
+  },
+  "bidWizardYadonyAccountOff": "Cochez pour le choisir par son identifiant.",
+  "@bidWizardYadonyAccountOff": {
+    "description": "Sous-texte de la case compte Yadony, non cochée"
+  },
+  "bidWizardYadonyAccountOn": "Il suit le colis dans son app et confirme la réception.",
+  "@bidWizardYadonyAccountOn": {
+    "description": "Sous-texte de la case compte Yadony, cochée"
+  },
+  "bidWizardNameLabel": "Prénom et nom",
+  "@bidWizardNameLabel": {
+    "description": "Petit libellé au-dessus du champ nom du destinataire, écran 3"
+  },
+  "bidWizardPhoneLabel": "Téléphone, il recevra le code de retrait",
+  "@bidWizardPhoneLabel": {
+    "description": "Petit libellé au-dessus du champ téléphone du destinataire, écran 3"
+  },
+  "bidWizardPickSavedRecipient": "Choisir dans mes destinataires",
+  "@bidWizardPickSavedRecipient": {
+    "description": "Lien sous la carte nom et téléphone : ouvre le carnet de destinataires"
+  },
+  "bidWizardValueSub": "Prix d'achat ou de remplacement",
+  "@bidWizardValueSub": {
+    "description": "Sous-libellé de la ligne Valeur estimée du colis, variante compacte (parcel_value_field.dart)"
+  },
+  "bidWizardMissingAccount": "Choisissez le compte du destinataire",
+  "@bidWizardMissingAccount": {
+    "description": "Message orange : case compte Yadony cochée sans compte choisi"
+  },
+  "bidWizardMissingName": "Indiquez le prénom et le nom",
+  "@bidWizardMissingName": {
+    "description": "Message orange : nom du destinataire vide"
+  },
+  "bidWizardMissingPhone": "Indiquez le numéro de téléphone",
+  "@bidWizardMissingPhone": {
+    "description": "Message orange : téléphone du destinataire vide"
+  },
+  "bidWizardMissingValue": "Indiquez la valeur estimée du colis",
+  "@bidWizardMissingValue": {
+    "description": "Message orange : valeur estimée du colis vide"
+  },
   "pendingConfirmDeliveryAutoPaid": "{hours, plural, =0{Sans réponse, la livraison sera validée automatiquement dans moins d'une heure et le paiement versé à {name}.} other{Sans réponse, la livraison sera validée automatiquement dans {hours} h et le paiement versé à {name}.}}",
   "@pendingConfirmDeliveryAutoPaid": {
     "description": "Écran 7 (expéditeur) : compteur de la validation automatique pour un colis payé par carte ou mobile money (`paymentMethod` STRIPE ou MOBILE_MONEY, yadony-back #811) : Yadony verse le paiement au voyageur à la validation. {hours} = heures restantes, {name} = prénom du voyageur",

@@ -44094,6 +44094,78 @@ abstract class AppLocalizations {
   /// **'Écrivez ce que contient le colis'**
   String get bidWizardMissingOther;
 
+  /// Titre de l'écran 3 du parcours Faire une demande (recipient_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui reçoit le colis ?'**
+  String get bidWizardRecipientTitle;
+
+  /// Case en carte de l'écran 3 : destinataire choisi par son identifiant Yadony (recipient_section.dart, disposition wizard)
+  ///
+  /// In fr, this message translates to:
+  /// **'Le destinataire a un compte Yadony'**
+  String get bidWizardYadonyAccount;
+
+  /// Sous-texte de la case compte Yadony, non cochée
+  ///
+  /// In fr, this message translates to:
+  /// **'Cochez pour le choisir par son identifiant.'**
+  String get bidWizardYadonyAccountOff;
+
+  /// Sous-texte de la case compte Yadony, cochée
+  ///
+  /// In fr, this message translates to:
+  /// **'Il suit le colis dans son app et confirme la réception.'**
+  String get bidWizardYadonyAccountOn;
+
+  /// Petit libellé au-dessus du champ nom du destinataire, écran 3
+  ///
+  /// In fr, this message translates to:
+  /// **'Prénom et nom'**
+  String get bidWizardNameLabel;
+
+  /// Petit libellé au-dessus du champ téléphone du destinataire, écran 3
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone, il recevra le code de retrait'**
+  String get bidWizardPhoneLabel;
+
+  /// Lien sous la carte nom et téléphone : ouvre le carnet de destinataires
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir dans mes destinataires'**
+  String get bidWizardPickSavedRecipient;
+
+  /// Sous-libellé de la ligne Valeur estimée du colis, variante compacte (parcel_value_field.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix d\'achat ou de remplacement'**
+  String get bidWizardValueSub;
+
+  /// Message orange : case compte Yadony cochée sans compte choisi
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez le compte du destinataire'**
+  String get bidWizardMissingAccount;
+
+  /// Message orange : nom du destinataire vide
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez le prénom et le nom'**
+  String get bidWizardMissingName;
+
+  /// Message orange : téléphone du destinataire vide
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez le numéro de téléphone'**
+  String get bidWizardMissingPhone;
+
+  /// Message orange : valeur estimée du colis vide
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez la valeur estimée du colis'**
+  String get bidWizardMissingValue;
+
   /// Écran 7 (expéditeur) : compteur de la validation automatique pour un colis payé par carte ou mobile money (`paymentMethod` STRIPE ou MOBILE_MONEY, yadony-back #811) : Yadony verse le paiement au voyageur à la validation. {hours} = heures restantes, {name} = prénom du voyageur
   ///
   /// In fr, this message translates to:

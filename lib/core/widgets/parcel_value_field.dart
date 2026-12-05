@@ -23,6 +23,8 @@ class ParcelValueField extends StatelessWidget {
     required this.showRequiredError,
     required this.onFocusLost,
     this.fieldKey,
+    this.compact = false,
+    this.focusNode,
   });
 
   final TextEditingController controller;
@@ -41,6 +43,16 @@ class ParcelValueField extends StatelessWidget {
 
   /// Clé du champ de saisie lui-même (tests), propre à chaque écran.
   final Key? fieldKey;
+
+  /// Une seule ligne de 56 px : libellé et « Prix d'achat ou de
+  /// remplacement » à gauche, montant aligné à droite dans une case grise
+  /// avec la devise en suffixe (écran 3 du parcours « Faire une demande »).
+  /// Ni aide ni avertissement sous la ligne : l'encart douane, juste dessous,
+  /// porte la grande valeur. Faux par défaut : l'ancien champ, inchangé.
+  final bool compact;
+
+  /// Focus du champ de saisie (l'écran le donne au premier champ manquant).
+  final FocusNode? focusNode;
 
   /// Chiffres de la partie entière : le plafond du back (100 000 000) en
   /// compte neuf.
@@ -109,6 +121,7 @@ class ParcelValueField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (compact) return _buildCompact(context);
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
@@ -123,6 +136,7 @@ class ParcelValueField extends StatelessWidget {
           child: DonyTextField(
             key: fieldKey,
             controller: controller,
+            focusNode: focusNode,
             label: l.parcelValueLabel,
             keyboardType: TextInputType.numberWithOptions(
               decimal: currency.minorUnit > 0,
@@ -169,6 +183,109 @@ class ParcelValueField extends StatelessWidget {
             ),
           ),
         ],
+      ],
+    );
+  }
+
+  Widget _buildCompact(BuildContext context) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final radius = BorderRadius.circular(DonyRadius.md);
+    final amountStyle = tt.titleMedium?.copyWith(
+      fontWeight: FontWeight.w700,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l.parcelValueLabel,
+                      style: tt.bodyMedium?.copyWith(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: cs.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: DonySpacing.xxs),
+                    Text(
+                      l.bidWizardValueSub,
+                      style: tt.bodySmall?.copyWith(
+                        fontSize: 12,
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: DonySpacing.md),
+              SizedBox(
+                width: 140,
+                child: Focus(
+                  onFocusChange: (focused) {
+                    if (!focused) onFocusLost();
+                  },
+                  child: TextField(
+                    key: fieldKey,
+                    controller: controller,
+                    focusNode: focusNode,
+                    textAlign: TextAlign.right,
+                    keyboardType: TextInputType.numberWithOptions(
+                      decimal: currency.minorUnit > 0,
+                    ),
+                    inputFormatters: [_formatterFor(currency)],
+                    textInputAction: TextInputAction.done,
+                    style: amountStyle,
+                    decoration: InputDecoration(
+                      isDense: true,
+                      filled: true,
+                      fillColor: DonyColors.neutral100,
+                      hintText: '0',
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: DonySpacing.md,
+                        vertical: DonySpacing.md,
+                      ),
+                      suffixText: ' ${currency.symbol}',
+                      suffixStyle: tt.bodyLarge?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: radius,
+                        borderSide: BorderSide.none,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: radius,
+                        borderSide: BorderSide.none,
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: radius,
+                        borderSide: BorderSide(color: cs.primary, width: 1.5),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (showRequiredError)
+          Padding(
+            padding: const EdgeInsets.only(top: DonySpacing.xs),
+            child: Text(
+              l.parcelValueRequired,
+              style: tt.bodySmall?.copyWith(color: cs.error),
+            ),
+          ),
       ],
     );
   }

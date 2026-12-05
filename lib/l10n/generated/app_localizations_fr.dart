@@ -27690,6 +27690,44 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bidWizardMissingOther => 'Écrivez ce que contient le colis';
 
   @override
+  String get bidWizardRecipientTitle => 'Qui reçoit le colis ?';
+
+  @override
+  String get bidWizardYadonyAccount => 'Le destinataire a un compte Yadony';
+
+  @override
+  String get bidWizardYadonyAccountOff =>
+      'Cochez pour le choisir par son identifiant.';
+
+  @override
+  String get bidWizardYadonyAccountOn =>
+      'Il suit le colis dans son app et confirme la réception.';
+
+  @override
+  String get bidWizardNameLabel => 'Prénom et nom';
+
+  @override
+  String get bidWizardPhoneLabel => 'Téléphone, il recevra le code de retrait';
+
+  @override
+  String get bidWizardPickSavedRecipient => 'Choisir dans mes destinataires';
+
+  @override
+  String get bidWizardValueSub => 'Prix d\'achat ou de remplacement';
+
+  @override
+  String get bidWizardMissingAccount => 'Choisissez le compte du destinataire';
+
+  @override
+  String get bidWizardMissingName => 'Indiquez le prénom et le nom';
+
+  @override
+  String get bidWizardMissingPhone => 'Indiquez le numéro de téléphone';
+
+  @override
+  String get bidWizardMissingValue => 'Indiquez la valeur estimée du colis';
+
+  @override
   String pendingConfirmDeliveryAutoPaid(int hours, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       hours,

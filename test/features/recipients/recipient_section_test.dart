@@ -3,6 +3,7 @@ import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/recipients/bloc/recipient_bloc.dart';
 import 'package:dony/features/recipients/data/models/recipient.dart';
+import 'package:dony/features/recipients/data/repositories/recipient_invitation_repository.dart';
 import 'package:dony/features/recipients/presentation/widgets/recipient_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +17,9 @@ class MockRecipientBloc extends MockBloc<RecipientEvent, RecipientState>
 class FakeRecipientEvent extends Fake implements RecipientEvent {}
 
 class MockAnalyticsService extends Mock implements AnalyticsService {}
+
+class MockInvitationRepo extends Mock
+    implements RecipientInvitationRepository {}
 
 const _r1 = Recipient(
   id: 'r-1',
@@ -515,5 +519,109 @@ void main() {
     await tester.pump();
 
     expect(find.text('Choose a recipient'), findsOneWidget);
+  });
+
+  group('disposition wizard', () {
+    late ValueNotifier<bool> yadony;
+
+    setUp(() => yadony = ValueNotifier<bool>(false));
+    tearDown(() {
+      yadony.dispose();
+      if (getIt.isRegistered<RecipientInvitationRepository>()) {
+        getIt.unregister<RecipientInvitationRepository>();
+      }
+    });
+
+    void offerDesignation(bool offered) {
+      final repo = MockInvitationRepo();
+      when(() => repo.parcelDesignationOffered).thenReturn(offered);
+      getIt.registerSingleton<RecipientInvitationRepository>(repo);
+    }
+
+    Widget wizard() => MaterialApp(
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: RecipientSection(
+            controller: controller,
+            nameCtrl: nameCtrl,
+            phoneCtrl: phoneCtrl,
+            allowYadonyUser: true,
+            layout: RecipientSectionLayout.wizard,
+            yadonyAccount: yadony,
+            wrapYadonyCard: (card) =>
+                KeyedSubtree(key: const Key('yadony-frame'), child: card),
+            createBloc: () => sectionBloc,
+            openDesignateSheet: (_) async => null,
+            children: const [Text('champs groupés')],
+          ),
+        ),
+      ),
+    );
+
+    testWidgets('carte Yadony habillée par l\'hôte, au-dessus des champs et '
+        'du lien vers le carnet', (tester) async {
+      offerDesignation(true);
+      await tester.pumpWidget(wizard());
+      await tester.pump();
+
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('yadony-frame')),
+          matching: find.byKey(const Key('recipient-yadony-card')),
+        ),
+        findsOneWidget,
+      );
+      final cardY = tester
+          .getTopLeft(find.byKey(const Key('recipient-yadony-card')))
+          .dy;
+      final fieldsY = tester.getTopLeft(find.text('champs groupés')).dy;
+      final linkY = tester
+          .getTopLeft(find.text('Choisir dans mes destinataires'))
+          .dy;
+      expect(cardY, lessThan(fieldsY));
+      expect(fieldsY, lessThan(linkY));
+      // Ni l'ancien bouton du carnet ni celui du compte Yadony.
+      expect(find.text('Choisir un destinataire'), findsNothing);
+      expect(
+        find.byKey(const Key('recipient-section-yadony-user')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('désignation non offerte par le back : pas de carte Yadony', (
+      tester,
+    ) async {
+      offerDesignation(false);
+      await tester.pumpWidget(wizard());
+      await tester.pump();
+
+      expect(find.byKey(const Key('recipient-yadony-card')), findsNothing);
+      expect(find.text('champs groupés'), findsOneWidget);
+    });
+
+    testWidgets('le lien ouvre le carnet ; le destinataire choisi remplit les '
+        'champs, qui restent affichés', (tester) async {
+      offerDesignation(true);
+      final pickerBloc = MockRecipientBloc();
+      when(() => pickerBloc.state).thenReturn(
+        const RecipientState(
+          status: RecipientStatus.success,
+          recipients: [_r1],
+        ),
+      );
+      getIt.registerFactory<RecipientBloc>(() => pickerBloc);
+
+      await tester.pumpWidget(wizard());
+      await tester.pump();
+      await tester.tap(find.text('Choisir dans mes destinataires'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Confirmer ce destinataire'));
+      await tester.pumpAndSettle();
+
+      expect(nameCtrl.text, _r1.fullName);
+      expect(phoneCtrl.text, _r1.phoneE164);
+      expect(find.text('champs groupés'), findsOneWidget);
+      expect(find.text('Changer'), findsNothing);
+    });
   });
 }

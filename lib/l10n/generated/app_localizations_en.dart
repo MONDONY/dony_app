@@ -27506,6 +27506,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bidWizardMissingOther => 'Write what the parcel contains';
 
   @override
+  String get bidWizardRecipientTitle => 'Who is receiving the parcel?';
+
+  @override
+  String get bidWizardYadonyAccount => 'The recipient has a Yadony account';
+
+  @override
+  String get bidWizardYadonyAccountOff =>
+      'Tick to choose them by their username.';
+
+  @override
+  String get bidWizardYadonyAccountOn =>
+      'They follow the parcel in their app and confirm receipt.';
+
+  @override
+  String get bidWizardNameLabel => 'First and last name';
+
+  @override
+  String get bidWizardPhoneLabel => 'Phone, they will get the pickup code';
+
+  @override
+  String get bidWizardPickSavedRecipient => 'Choose from my recipients';
+
+  @override
+  String get bidWizardValueSub => 'Purchase or replacement price';
+
+  @override
+  String get bidWizardMissingAccount => 'Choose the recipient\'s account';
+
+  @override
+  String get bidWizardMissingName => 'Enter the first and last name';
+
+  @override
+  String get bidWizardMissingPhone => 'Enter the phone number';
+
+  @override
+  String get bidWizardMissingValue => 'Enter the estimated parcel value';
+
+  @override
   String pendingConfirmDeliveryAutoPaid(int hours, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       hours,
