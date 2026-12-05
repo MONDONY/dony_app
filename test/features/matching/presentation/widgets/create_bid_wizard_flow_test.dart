@@ -1,6 +1,9 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/pricing/commission_grid_store.dart';
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/content_categories/data/content_category_model.dart';
 import 'package:dony/features/content_categories/data/content_category_repository.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
@@ -11,6 +14,7 @@ import 'package:dony/features/matching/bloc/bid_negotiation_state.dart';
 import 'package:dony/features/matching/bloc/bid_photo_upload.dart';
 import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
+import 'package:dony/features/matching/bloc/create_bid_wizard_cubit.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/create_bid_progress_bar.dart';
@@ -25,6 +29,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/commission_grid_test_doubles.dart';
 import '../../../../helpers/error_reporting_test_doubles.dart';
 
 /// Parcours « Faire une demande » en quatre écrans, branché dans le vrai
@@ -51,6 +56,8 @@ class _MockNegotiationBloc
 
 class _FakeBidEvent extends Fake implements BidEvent {}
 
+class _MockAnalytics extends Mock implements AnalyticsService {}
+
 class _FakeRecipientEvent extends Fake implements RecipientEvent {}
 
 class _FakeContentCategoryRepository implements IContentCategoryRepository {
@@ -68,6 +75,7 @@ const _readyPhoto = BidPhotoUpload(
 AnnouncementModel _announcement({
   Set<BidPaymentMethod> methods = const {BidPaymentMethod.stripe},
   bool negotiable = false,
+  DateTime? handoverDeadline,
 }) => AnnouncementModel(
   id: 'ann-1',
   travelerId: 'trav-1',
@@ -84,6 +92,7 @@ AnnouncementModel _announcement({
   refusedTypes: const ['Alcool'],
   acceptedPaymentMethods: methods,
   negotiable: negotiable,
+  handoverDeadline: handoverDeadline,
 );
 
 Widget _harness(AnnouncementModel announcement, {bool negotiation = false}) {
@@ -599,5 +608,147 @@ void main() {
 
     expect(find.text('Quitter sans enregistrer ?'), findsOneWidget);
     expect(find.text('Montrez-nous votre colis'), findsOneWidget);
+  });
+
+  group('analytics du parcours', () {
+    late _MockAnalytics analytics;
+
+    setUp(() {
+      analytics = _MockAnalytics();
+      when(
+        () => analytics.logEvent(any(), properties: any(named: 'properties')),
+      ).thenAnswer((_) async {});
+      if (getIt.isRegistered<CreateBidWizardCubit>()) {
+        getIt.unregister<CreateBidWizardCubit>();
+      }
+      getIt.registerFactory<CreateBidWizardCubit>(
+        () => CreateBidWizardCubit(analytics),
+      );
+    });
+
+    tearDown(() {
+      if (getIt.isRegistered<CreateBidWizardCubit>()) {
+        getIt.unregister<CreateBidWizardCubit>();
+      }
+    });
+
+    testWidgets('ouverture : bid_create_step_viewed {step: 1} émis une seule '
+        'fois', (tester) async {
+      await open(tester);
+      // Quelques images de plus : rien n'est réémis.
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.bidCreateStepViewed,
+          properties: {'step': 1},
+        ),
+      ).called(1);
+
+      // L'écran 2 est mesuré par le cubit, l'écran 1 n'est pas remesuré.
+      await toParcel(tester);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.bidCreateStepViewed,
+          properties: {'step': 2},
+        ),
+      ).called(1);
+      verifyNever(
+        () => analytics.logEvent(
+          AnalyticsEvents.bidCreateStepViewed,
+          properties: {'step': 1},
+        ),
+      );
+    });
+  });
+
+  group('devis de fond (grille de commission)', () {
+    setUp(CommissionGridStore.reset);
+
+    /// Écrans 1 à 3 parcourus sans laisser passer l'attente du devis
+    /// automatique (400 ms) : aucune image n'avance l'horloge.
+    Future<void> rushToSummary(WidgetTester tester) async {
+      Future<void> tapNow(Finder finder) async {
+        await tester.tap(finder);
+        await tester.pump();
+      }
+
+      await tester.enterText(find.byKey(const Key('weight-field')), '5');
+      await tester.pump();
+      await tapNow(find.text('Suivant'));
+      await tapNow(find.byKey(const Key('parcel-content-chip-Vêtements')));
+      await tapNow(find.text('Suivant'));
+      await tester.enterText(
+        find.byKey(const Key('recipient-step-name-field')),
+        'Awa Diop',
+      );
+      await tester.enterText(
+        find.byKey(const Key('recipient-step-phone-field')),
+        '+221771234567',
+      );
+      await tester.enterText(
+        find.byKey(const Key('recipient-step-value-field')),
+        '120',
+      );
+      await tester.pump();
+      await tapNow(find.byType(Checkbox).last);
+      await tapNow(find.text('Suivant'));
+    }
+
+    List<BidQuoteRequested> quotes() => verify(
+      () => bidBloc.add(captureAny(that: isA<BidQuoteRequested>())),
+    ).captured.cast<BidQuoteRequested>();
+
+    testWidgets('sans quitter l\'écran, le devis part après l\'attente', (
+      tester,
+    ) async {
+      useTestCommissionGrid();
+      await open(tester);
+      await tester.enterText(find.byKey(const Key('weight-field')), '5');
+      await tester.pump();
+      verifyNever(() => bidBloc.add(any(that: isA<BidQuoteRequested>())));
+
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(quotes(), hasLength(1));
+    });
+
+    testWidgets('quitter l\'écran 3 annule le devis de fond en attente', (
+      tester,
+    ) async {
+      useTestCommissionGrid();
+      await open(tester);
+      await rushToSummary(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Tout est bon ?'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 1));
+      verifyNever(() => bidBloc.add(any(that: isA<BidQuoteRequested>())));
+    });
+  });
+
+  testWidgets('date limite de remise passée : le bouton final affiche '
+      'l\'erreur et n\'envoie rien', (tester) async {
+    await open(
+      tester,
+      announcement: _announcement(
+        handoverDeadline: DateTime.now().toUtc().subtract(
+          const Duration(minutes: 1),
+        ),
+      ),
+    );
+    await toSummary(tester);
+
+    await pay(tester);
+
+    expect(
+      find.text(
+        'La date limite de remise des colis de ce trajet est passée. '
+        'La demande ne peut plus être acceptée, payée ni renégociée.',
+      ),
+      findsOneWidget,
+    );
+    verifyNever(() => bidBloc.add(any(that: isA<BidCheckoutRequested>())));
+    verifyNever(() => bidBloc.add(any(that: isA<BidCreateRequested>())));
   });
 }
