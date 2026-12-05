@@ -556,6 +556,29 @@ abstract final class ErrorCatalog {
       severity: ErrorSeverity.info,
       icon: Icons.task_alt_rounded,
     ),
+    // Signalement d'absence à la remise (`report-noshow`,
+    // `report-traveler-noshow`) et sa contestation (`contest-noshow`) : refus
+    // métier qui répondaient 500 avant yadony-back #811. Chacun relit la fiche
+    // du colis (`CancellationError.noShowOutOfDate`). Le colis qui n'est plus
+    // `ACCEPTED` répond `bid-not-accepted`, déjà au catalogue.
+    'noshow-already-reported': _Entry(
+      title: (l) => l.errorNoShowAlreadyReportedTitle,
+      message: (l) => l.errorNoShowAlreadyReportedMessage,
+      severity: ErrorSeverity.info,
+      icon: Icons.task_alt_rounded,
+    ),
+    'noshow-too-early': _Entry(
+      title: (l) => l.errorNoShowTooEarlyTitle,
+      message: (l) => l.errorNoShowTooEarlyMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.schedule_rounded,
+    ),
+    'noshow-contestation-closed': _Entry(
+      title: (l) => l.errorNoShowContestationClosedTitle,
+      message: (l) => l.errorNoShowContestationClosedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.timer_off_outlined,
+    ),
     'already-bid': _Entry(
       title: (l) => l.errorAlreadyBidTitle,
       message: (l) => l.errorAlreadyBidMessage,
@@ -980,6 +1003,229 @@ abstract final class ErrorCatalog {
       icon: Icons.event_busy_rounded,
     ),
 
+    // ─── Magasins, magasiniers et équipe d'une société ─────────────────
+    'company-required': _Entry(
+      title: (l) => l.errorCompanyRequiredTitle,
+      message: (l) => l.errorCompanyRequiredMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.business_outlined,
+    ),
+    'store-limit-reached': _Entry(
+      title: (l) => l.errorStoreLimitReachedTitle,
+      message: (l) => l.errorStoreLimitReachedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.storefront_outlined,
+    ),
+    'store-in-use': _Entry(
+      title: (l) => l.errorStoreInUseTitle,
+      message: (l) => l.errorStoreInUseMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.storefront_outlined,
+    ),
+    'store-hours-invalid': _Entry(
+      title: (l) => l.errorStoreHoursInvalidTitle,
+      message: (l) => l.errorStoreHoursInvalidMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.schedule_rounded,
+    ),
+    'store-phone-invalid': _Entry(
+      title: (l) => l.errorStorePhoneInvalidTitle,
+      message: (l) => l.errorStorePhoneInvalidMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.phone_outlined,
+    ),
+    'store-timezone-invalid': _Entry(
+      title: (l) => l.errorStoreTimezoneInvalidTitle,
+      message: (l) => l.errorStoreTimezoneInvalidMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.public_rounded,
+    ),
+    'store-not-active': _Entry(
+      title: (l) => l.errorStoreNotActiveTitle,
+      message: (l) => l.errorStoreNotActiveMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.storefront_outlined,
+    ),
+    'store-required-for-storekeeper': _Entry(
+      title: (l) => l.errorStoreRequiredForStorekeeperTitle,
+      message: (l) => l.errorStoreRequiredForStorekeeperMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.storefront_outlined,
+    ),
+    'store-not-allowed-for-traveler': _Entry(
+      title: (l) => l.errorStoreNotAllowedForTravelerTitle,
+      message: (l) => l.errorStoreNotAllowedForTravelerMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.storefront_outlined,
+    ),
+    'company-member-exists': _Entry(
+      title: (l) => l.errorCompanyMemberExistsTitle,
+      message: (l) => l.errorCompanyMemberExistsMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.group_outlined,
+    ),
+    'company-member-self': _Entry(
+      title: (l) => l.errorCompanyMemberSelfTitle,
+      message: (l) => l.errorCompanyMemberSelfMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.person_outline_rounded,
+    ),
+    // Le back cite le délai ({0} jours) : le texte n'en dépend pas.
+    'company-invitation-cooldown': _Entry(
+      title: (l) => l.errorCompanyInvitationCooldownTitle,
+      message: (l) => l.errorCompanyInvitationCooldownMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.schedule_rounded,
+    ),
+    'company-invitation-limit': _Entry(
+      title: (l) => l.errorCompanyInvitationLimitTitle,
+      message: (l) => l.errorCompanyInvitationLimitMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.group_outlined,
+    ),
+    'company-member-state': _Entry(
+      title: (l) => l.errorCompanyMemberStateTitle,
+      message: (l) => l.errorCompanyMemberStateMessage,
+      severity: ErrorSeverity.info,
+      icon: Icons.group_outlined,
+    ),
+    'company-member-not-found': _Entry(
+      title: (l) => l.errorCompanyMemberNotFoundTitle,
+      message: (l) => l.errorCompanyMemberNotFoundMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.group_off_outlined,
+    ),
+    'invite-link-invalid': _Entry(
+      title: (l) => l.errorInviteLinkInvalidTitle,
+      message: (l) => l.errorInviteLinkInvalidMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.link_off_rounded,
+    ),
+    'invite-link-limit-reached': _Entry(
+      title: (l) => l.errorInviteLinkLimitReachedTitle,
+      message: (l) => l.errorInviteLinkLimitReachedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.link_rounded,
+    ),
+    'invite-self': _Entry(
+      title: (l) => l.errorInviteSelfTitle,
+      message: (l) => l.errorInviteSelfMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.person_outline_rounded,
+    ),
+    'kyc-required': _Entry(
+      title: (l) => l.errorKycRequiredTitle,
+      message: (l) => l.errorKycRequiredMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.badge_outlined,
+    ),
+    'storekeeper-kyc-required': _Entry(
+      title: (l) => l.errorStorekeeperKycRequiredTitle,
+      message: (l) => l.errorStorekeeperKycRequiredMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.badge_outlined,
+    ),
+    'wrong-store': _Entry(
+      title: (l) => l.errorWrongStoreTitle,
+      message: (l) => l.errorWrongStoreMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.storefront_outlined,
+    ),
+    'recipient-not-notifiable': _Entry(
+      title: (l) => l.errorRecipientNotNotifiableTitle,
+      message: (l) => l.errorRecipientNotNotifiableMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.notifications_off_outlined,
+    ),
+    'store-selection-conflict': _Entry(
+      title: (l) => l.errorStoreSelectionConflictTitle,
+      message: (l) => l.errorStoreSelectionConflictMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.storefront_outlined,
+    ),
+    'departure-store-locked': _Entry(
+      title: (l) => l.errorDepartureStoreLockedTitle,
+      message: (l) => l.errorDepartureStoreLockedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.lock_outline_rounded,
+    ),
+    'arrival-store-locked': _Entry(
+      title: (l) => l.errorArrivalStoreLockedTitle,
+      message: (l) => l.errorArrivalStoreLockedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.lock_outline_rounded,
+    ),
+    'stores-company-only': _Entry(
+      title: (l) => l.errorStoresCompanyOnlyTitle,
+      message: (l) => l.errorStoresCompanyOnlyMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.business_outlined,
+    ),
+    // ─── Voyageur d'un trajet de société (« Voyageur du trajet ») ────────
+    'not-a-company': _Entry(
+      title: (l) => l.errorCompanyRequiredTitle,
+      message: (l) => l.errorCompanyRequiredMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.business_outlined,
+    ),
+    'trip-already-started': _Entry(
+      title: (l) => l.errorTripAlreadyStartedTitle,
+      message: (l) => l.errorTripAlreadyStartedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.flight_takeoff_rounded,
+    ),
+    'carrier-locked-parcel-remitted': _Entry(
+      title: (l) => l.errorCarrierLockedTitle,
+      message: (l) => l.errorCarrierLockedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.lock_outline_rounded,
+    ),
+    'carrier-not-member': _Entry(
+      title: (l) => l.errorCarrierNotMemberTitle,
+      message: (l) => l.errorCarrierNotMemberMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.group_off_outlined,
+    ),
+    'carrier-kyc-required': _Entry(
+      title: (l) => l.errorCarrierKycRequiredTitle,
+      message: (l) => l.errorCarrierKycRequiredMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.badge_outlined,
+    ),
+    // Le back dit la limite et la semaine (texte traduit) : voir
+    // `_serverDetailCodes`. Le texte ci-dessous ne sert qu'en repli, neutre :
+    // le code vaut aussi pour le plafond d'un voyageur ordinaire.
+    'weekly-limit-reached': _Entry(
+      title: (l) => l.errorWeeklyLimitReachedTitle,
+      message: (l) => l.errorWeeklyLimitReachedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.event_busy_rounded,
+    ),
+    'no-arrival-store': _Entry(
+      title: (l) => l.errorNoArrivalStoreTitle,
+      message: (l) => l.errorNoArrivalStoreMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.storefront_outlined,
+    ),
+    'parcel-issue-forbidden': _Entry(
+      title: (l) => l.errorParcelIssueForbiddenTitle,
+      message: (l) => l.errorParcelIssueForbiddenMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.report_problem_outlined,
+    ),
+    'parcel-issue-not-available': _Entry(
+      title: (l) => l.errorParcelIssueNotAvailableTitle,
+      message: (l) => l.errorParcelIssueNotAvailableMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.report_problem_outlined,
+    ),
+    'parcel-issue-reason-invalid': _Entry(
+      title: (l) => l.errorParcelIssueReasonInvalidTitle,
+      message: (l) => l.errorParcelIssueReasonInvalidMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.report_problem_outlined,
+    ),
+
     // ─── Colis / Bids ────────────────────────────────────────────────
     'bid-not-found': _Entry(
       title: (l) => l.errorBidNotFoundTitle,
@@ -1112,6 +1358,26 @@ abstract final class ErrorCatalog {
       message: (l) => l.errorDeliveryDisputeOpenMessage,
       severity: ErrorSeverity.warning,
       icon: Icons.gavel_rounded,
+    ),
+    // 409 de « J'ai livré » quand l'équipe a déjà tranché un litige sur la
+    // livraison de ce colis (yadony-back #811) : plus aucune déclaration,
+    // la livraison passe par le code de retrait ou le support. La fiche du
+    // colis montre « Contacter le support » avec ce message et remplace
+    // « J'ai livré » par un bandeau (`ParcelDeclarationOffer.deliveryDecided`).
+    'delivery-dispute-decided': _Entry(
+      title: (l) => l.errorDeliveryDisputeDecidedTitle,
+      message: (l) => l.errorDeliveryDisputeDecidedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.gavel_rounded,
+    ),
+    // 422 de « J'ai tout reçu » envoyé avec une liste vide (yadony-back
+    // #811). La fenêtre n'envoie jamais de liste vide ; si cela arrive, elle
+    // le traite comme une liste périmée (`kStaleDeclarationCodes`).
+    'declaration-list-empty': _Entry(
+      title: (l) => l.errorDeclarationListEmptyTitle,
+      message: (l) => l.errorDeclarationListEmptyMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.refresh_rounded,
     ),
     'bid-not-deliverable': _Entry(
       title: (l) => l.errorBidNotDeliverableTitle,
@@ -2139,6 +2405,10 @@ abstract final class ErrorCatalog {
     // rédige le motif (traduit selon Accept-Language), l'app n'invente pas de
     // texte sur les remboursements.
     'deposit-paid-no-refund',
+    // Voyageur du trajet à son plafond de la semaine : le back traduit son
+    // `detail` (Accept-Language) avec la limite et le jour où elle se
+    // libère, plus utile que le texte fixe.
+    'weekly-limit-reached',
     // `commission/confirm-failed` EXCLU (relecture finale du lot K) :
     // `ConfirmAcceptanceResponse.fail(...)` (`CashCommissionService`, back)
     // rédige une phrase ("PaymentIntent status: ...", "Erreur Stripe : ...")
@@ -2181,6 +2451,14 @@ abstract final class ErrorCatalog {
           return ErrorPresentation(
             title: p.title,
             message: _supplementAmountOutOfRangeMessage(error, l) ?? p.message,
+            severity: p.severity,
+            icon: p.icon,
+          );
+        }
+        if (error.code == 'wrong-store') {
+          return ErrorPresentation(
+            title: p.title,
+            message: _wrongStoreMessage(error, l) ?? p.message,
             severity: p.severity,
             icon: p.icon,
           );
@@ -2233,6 +2511,16 @@ abstract final class ErrorCatalog {
     return l.errorBidBelowMinPriceMessage(
       CurrencyFormatter.format(amount, currency),
     );
+  }
+
+  /// « Ce colis doit aller au magasin {nom} », depuis `expectedStoreName` du
+  /// ProblemDetail 403 `wrong-store`. `null` sans nom lisible : le texte
+  /// générique du catalogue reste.
+  static String? _wrongStoreMessage(AppException error, AppLocalizations l) {
+    if (error is! ForbiddenException) return null;
+    final name = error.extensions?['expectedStoreName'];
+    if (name is! String || name.trim().isEmpty) return null;
+    return l.errorWrongStoreNamedMessage(name.trim());
   }
 
   /// « Le montant doit être compris entre {min} et {max} », depuis les

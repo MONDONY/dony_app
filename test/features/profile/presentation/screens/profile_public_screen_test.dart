@@ -9,6 +9,8 @@ import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_event.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
+import 'package:dony/features/company_stores/data/models/store_model.dart';
+import 'package:dony/features/company_stores/presentation/widgets/store_place_card.dart';
 import 'package:dony/features/profile/bloc/open_listings_cubit.dart';
 import 'package:dony/features/profile/bloc/profile_public_bloc.dart';
 import 'package:dony/features/profile/bloc/profile_public_event.dart';
@@ -85,6 +87,7 @@ const _profile = ProfilePublicModel(
 ProfilePublicModel profileWith({
   String? bio,
   List<String> languages = const [],
+  List<StoreModel> stores = const [],
 }) {
   return ProfilePublicModel(
     userId: _userId,
@@ -99,6 +102,7 @@ ProfilePublicModel profileWith({
     badges: const [],
     bio: bio,
     languages: languages,
+    stores: stores,
   );
 }
 
@@ -803,6 +807,107 @@ void main() {
 
     expect(find.text('À PROPOS', skipOffstage: false), findsNothing);
     expect(find.text('LANGUES', skipOffstage: false), findsNothing);
+  });
+
+  group('magasins de la société', () {
+    const stores = [
+      StoreModel(
+        id: 's1',
+        name: 'Boutique Paris 10',
+        addressLabel: '5 rue du Faubourg, 75010 Paris',
+        lat: 48.87,
+        lng: 2.36,
+        openNow: true,
+        nextChangeLabel: "jusqu'à 19h",
+        // Même si un téléphone arrivait jusqu'ici, il n'est jamais montré.
+        phoneE164: '+33142000000',
+      ),
+      StoreModel(
+        id: 's2',
+        name: 'Boutique Bamako',
+        addressLabel: 'ACI 2000, Bamako',
+        lat: 12.63,
+        lng: -8.0,
+        nextChangeLabel: 'ouvre lundi, 9h',
+      ),
+    ];
+
+    testWidgets('profile_public_shows_stores_section_without_phone', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrapLoaded(profile: profileWith(stores: stores)),
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+
+      expect(find.text('MAGASINS', skipOffstage: false), findsOneWidget);
+      expect(
+        find.byType(StorePlaceCard, skipOffstage: false),
+        findsNWidgets(2),
+      );
+      expect(
+        find.text('Boutique Paris 10', skipOffstage: false),
+        findsOneWidget,
+      );
+      expect(
+        find.text("Ouvert · jusqu'à 19h", skipOffstage: false),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Fermé · ouvre lundi, 9h', skipOffstage: false),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('store-place-route'), skipOffstage: false),
+        findsNWidgets(2),
+      );
+      expect(
+        find.text(
+          "Le téléphone d'un magasin apparaît dans la fiche de votre colis, "
+          'une fois votre envoi confirmé.',
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+      );
+      // Jamais de téléphone sur le profil public.
+      expect(
+        find.byKey(const Key('store-place-call'), skipOffstage: false),
+        findsNothing,
+      );
+      expect(find.text('Appeler', skipOffstage: false), findsNothing);
+      expect(find.textContaining('+33', skipOffstage: false), findsNothing);
+    });
+
+    testWidgets('profile_public_unchanged_without_stores', (tester) async {
+      await tester.pumpWidget(_wrapLoaded(profile: profileWith()));
+      await tester.pump(const Duration(milliseconds: 600));
+
+      expect(find.text('MAGASINS', skipOffstage: false), findsNothing);
+      expect(find.byType(StorePlaceCard, skipOffstage: false), findsNothing);
+      expect(
+        find.textContaining('Le téléphone d\'un magasin', skipOffstage: false),
+        findsNothing,
+      );
+    });
+
+    testWidgets('anglais : STORES et Directions', (tester) async {
+      useEnglish();
+      await tester.pumpWidget(
+        _wrapLoaded(profile: profileWith(stores: stores)),
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+
+      expect(find.text('STORES', skipOffstage: false), findsOneWidget);
+      expect(find.text('Directions', skipOffstage: false), findsNWidgets(2));
+      expect(
+        find.text(
+          "A store's phone number appears on your parcel page, once your "
+          'shipment is confirmed.',
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+      );
+    });
   });
 
   testWidgets(

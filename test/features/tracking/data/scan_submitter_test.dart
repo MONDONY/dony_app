@@ -409,4 +409,52 @@ void main() {
       expect((result as ScanSubmitSent).event, _event);
     },
   );
+
+  // T6 : la livraison au destinataire (code) n'entre jamais en file.
+  group('confirm_delivery_is_never_queued', () {
+    void verifyNeverQueued() => verifyNever(
+      () => offline.queueScan(
+        bidId: any(named: 'bidId'),
+        eventType: any(named: 'eventType'),
+        gpsLat: any(named: 'gpsLat'),
+        gpsLon: any(named: 'gpsLon'),
+        gpsLabel: any(named: 'gpsLabel'),
+        photoPath: any(named: 'photoPath'),
+        photoKey: any(named: 'photoKey'),
+      ),
+    );
+
+    test('hors ligne : erreur hors ligne, rien en file', () async {
+      online = false;
+      await expectLater(
+        build().submit(bidId: 'bid-1', eventType: 'ARRIVEE'),
+        throwsA(isA<OfflineException>()),
+      );
+      verifyNeverQueued();
+    });
+
+    test('panne réseau en route : l\'erreur remonte, rien en file', () async {
+      postFails(const SocketException('down'));
+      await expectLater(
+        build().submit(bidId: 'bid-1', eventType: 'ARRIVEE'),
+        throwsA(anything),
+      );
+      verifyNeverQueued();
+    });
+  });
+
+  test(
+    'STORE_ARRIVAL hors ligne : gardé en file comme les autres étapes',
+    () async {
+      online = false;
+      final result = await build().submit(
+        bidId: 'bid-1',
+        eventType: 'STORE_ARRIVAL',
+      );
+      expect(result, isA<ScanSubmitQueued>());
+      verify(
+        () => offline.queueScan(bidId: 'bid-1', eventType: 'STORE_ARRIVAL'),
+      ).called(1);
+    },
+  );
 }

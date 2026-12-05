@@ -4,6 +4,8 @@ import 'package:dony/core/widgets/dony_emoji.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
+import 'package:dony/features/company_stores/data/models/store_model.dart';
+import 'package:dony/features/company_stores/presentation/widgets/store_place_card.dart';
 import 'package:dony/features/incident_report/data/repositories/incident_report_repository.dart';
 import 'package:dony/features/matching/presentation/widgets/block_user_action.dart';
 import 'package:dony/features/package_request/presentation/widgets/request_detail/request_photo_viewer.dart';
@@ -396,6 +398,14 @@ class _LoadedView extends StatelessWidget {
             child: _FlatSection(
               child: _GpProSection(profile: profile),
             ).animate().fadeIn(delay: 75.ms, duration: 300.ms),
+          ),
+
+        // ── Magasins d'une société : adresse, horaires, ouvert ou fermé ───────
+        if (profile.stores.isNotEmpty)
+          SliverToBoxAdapter(
+            child: _FlatSection(
+              child: _StoresSection(stores: profile.stores),
+            ).animate().fadeIn(delay: 78.ms, duration: 300.ms),
           ),
 
         // ── À propos section ──────────────────────────────────────────────────
@@ -979,6 +989,57 @@ class _AboutSection extends StatelessWidget {
         Text(
           bio,
           style: tt.bodyMedium?.copyWith(color: cs.onSurface, height: 1.55),
+        ),
+      ],
+    );
+  }
+}
+
+// ─── Magasins d'une société ───────────────────────────────────────────────────
+
+/// Les magasins d'une société, du plus ancien au plus récent comme les sert le
+/// back : une carte par magasin avec « Itinéraire ». Jamais d'appel : le profil
+/// public ne porte pas de téléphone.
+class _StoresSection extends StatelessWidget {
+  const _StoresSection({required this.stores});
+  final List<StoreModel> stores;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Column(
+      key: const Key('profile-stores'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _SectionLabel(context.l10n.profilePublicStoresSectionLabel),
+        const SizedBox(height: DonySpacing.xs),
+        for (var i = 0; i < stores.length; i++) ...[
+          if (i > 0) Divider(height: 1, color: cs.surfaceContainerHighest),
+          StorePlaceCard(
+            store: stores[i],
+            showCall: false,
+            padding: const EdgeInsets.symmetric(vertical: DonySpacing.md),
+          ),
+        ],
+        const SizedBox(height: DonySpacing.xs),
+        // Encart gris de la maquette 9 : où trouver le téléphone d'un magasin.
+        Container(
+          key: const Key('profile-stores-phone-note'),
+          padding: const EdgeInsets.symmetric(
+            horizontal: DonySpacing.md,
+            vertical: DonySpacing.sm + DonySpacing.xxs,
+          ),
+          decoration: BoxDecoration(
+            color: cs.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(DonyRadius.sm),
+          ),
+          child: Text(
+            context.l10n.profilePublicStoresPhoneNote,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: cs.onSurfaceVariant,
+              height: 1.45,
+            ),
+          ),
         ),
       ],
     );

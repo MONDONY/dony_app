@@ -1,4 +1,6 @@
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/features/tracking/data/models/batch_result.dart';
+import 'package:dony/features/tracking/data/models/offline_queue_entry.dart';
 import 'package:dony/features/tracking/data/models/tracking_event_model.dart';
 import 'package:dony/features/tracking/data/tracking_repository.dart';
 
@@ -21,6 +23,7 @@ class ScanSendGuard {
 
   final DateTime Function() _now;
   final _sending = <String, Future<TrackingEventModel>>{};
+  final _sendingBatches = <String, Future<BatchResult>>{};
 
   /// Codes 409 par lesquels le back dit que l'étape existe déjà.
   static const alreadyRecordedCodes = {
@@ -32,6 +35,56 @@ class ScanSendGuard {
       error is ConflictException && alreadyRecordedCodes.contains(error.code);
 
   static String _key(String bidId, String eventType) => '$bidId|$eventType';
+
+  /// Clé d'un lot : trajet + geste (une remise et une arrivée du même trajet
+  /// sont deux envois distincts).
+  static String _batchKey(String announcementId, QueueEntryKind kind) =>
+      '$announcementId|${kind.wire}';
+
+  /// `true` pendant l'envoi de ce lot de ce trajet.
+  bool isBatchSending(String announcementId, QueueEntryKind kind) =>
+      _sendingBatches.containsKey(_batchKey(announcementId, kind));
+
+  /// Comme [postStepOnce], pour un lot du trajet : un second envoi du même
+  /// lot attend le premier et rend son résultat. Le back rend les lots
+  /// rejouables (200 avec `alreadyDone`) ; un 409 « déjà enregistré » vaut
+  /// succès sans rien de neuf.
+  Future<BatchResult> postBatchOnce({
+    required String announcementId,
+    required QueueEntryKind kind,
+    required Future<BatchResult> Function() post,
+  }) async {
+    final key = _batchKey(announcementId, kind);
+    for (;;) {
+      final running = _sendingBatches[key];
+      if (running == null) break;
+      try {
+        return await running;
+      } catch (_) {
+        if (identical(_sendingBatches[key], running)) {
+          _sendingBatches.remove(key)?.ignore();
+        }
+      }
+    }
+    Future<BatchResult> tolerant() async {
+      try {
+        return await post();
+      } catch (error) {
+        if (!isAlreadyRecorded(unwrapDioError(error))) rethrow;
+        return const BatchResult(done: 0, alreadyDone: 0);
+      }
+    }
+
+    final sending = tolerant();
+    _sendingBatches[key] = sending;
+    try {
+      return await sending;
+    } finally {
+      if (identical(_sendingBatches[key], sending)) {
+        _sendingBatches.remove(key)?.ignore();
+      }
+    }
+  }
 
   /// `true` pendant l'envoi de cette étape de ce colis.
   bool isSending(String bidId, String eventType) =>
@@ -89,8 +142,10 @@ class ScanSendGuard {
   ) async {
     if (repository != null) {
       try {
+        // Le vrai type ([TrackingEventModel.stepType]) : un `STORE_ARRIVAL`
+        // est servi en `TRANSIT` dans `eventType`.
         for (final event in await repository.getEvents(bidId)) {
-          if (event.eventType == eventType) return event;
+          if (event.stepType == eventType) return event;
         }
       } catch (_) {
         // Relecture facultative : l'étape est enregistrée de toute façon.

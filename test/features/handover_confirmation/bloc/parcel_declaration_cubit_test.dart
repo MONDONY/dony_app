@@ -5,6 +5,7 @@ import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/features/handover_confirmation/bloc/parcel_declaration_cubit.dart';
 import 'package:dony/features/handover_confirmation/bloc/parcel_declaration_state.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_event.dart';
+import 'package:dony/features/handover_confirmation/data/models/bid_declaration.dart';
 import 'package:dony/features/handover_confirmation/data/models/declaration_actions.dart';
 import 'package:dony/features/handover_confirmation/data/models/declaration_result.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -263,6 +264,168 @@ void main() {
       ).thenThrow(Exception('refus'));
       await cubit.takeDeliveryPhoto();
       expect(cubit.state.photoPath, isNull);
+    });
+
+    // yadony-back #811 : livraison dont un litige a déjà été tranché.
+    group('litige de livraison tranché', () {
+      const superseded = BidDeclaration(
+        id: 'x1',
+        stage: 'DELIVERY',
+        status: 'SUPERSEDED',
+        declaredBy: 'TRAVELER',
+      );
+
+      test('refus 409 retenu : bandeau au lieu de « J ai livré »', () {
+        final bid = fakeBid(status: 'ARRIVED', departureAt: departed);
+        expect(
+          parcelDeclarationOfferFor(
+            bid,
+            isSender: false,
+            available: true,
+            deliveryDecided: true,
+          ),
+          ParcelDeclarationOffer.deliveryDecided,
+        );
+        // « Reçu » de l'expéditeur reste possible.
+        expect(
+          parcelDeclarationOfferFor(
+            bid,
+            isSender: true,
+            available: true,
+            deliveryDecided: true,
+          ),
+          ParcelDeclarationOffer.received,
+        );
+      });
+
+      test('fiche du colis : déclaration close alors que le colis est en '
+          'route', () {
+        for (final status in ['HANDED_OVER', 'IN_TRANSIT', 'ARRIVED']) {
+          final bid = fakeBid(
+            status: status,
+            departureAt: departed,
+            declarations: const [superseded],
+          );
+          expect(deliveryDisputeDecidedOn(bid), isTrue, reason: status);
+          expect(
+            parcelDeclarationOfferFor(bid, isSender: false, available: true),
+            ParcelDeclarationOffer.deliveryDecided,
+            reason: status,
+          );
+          expect(
+            parcelDeclarationOfferFor(bid, isSender: true, available: true),
+            ParcelDeclarationOffer.received,
+            reason: status,
+          );
+        }
+      });
+
+      test('sans déclaration close, ou close autrement : « J ai livré »', () {
+        for (final declarations in [
+          const <BidDeclaration>[],
+          const [
+            BidDeclaration(
+              id: 'x1',
+              stage: 'DELIVERY',
+              status: 'WITHDRAWN',
+              declaredBy: 'TRAVELER',
+            ),
+          ],
+          const [
+            BidDeclaration(
+              id: 'x1',
+              stage: 'HANDOVER',
+              status: 'SUPERSEDED',
+              declaredBy: 'SENDER',
+            ),
+          ],
+        ]) {
+          final bid = fakeBid(
+            status: 'IN_TRANSIT',
+            departureAt: departed,
+            declarations: declarations,
+          );
+          expect(deliveryDisputeDecidedOn(bid), isFalse);
+          expect(
+            parcelDeclarationOfferFor(bid, isSender: false, available: true),
+            ParcelDeclarationOffer.delivered,
+          );
+        }
+      });
+
+      test('question en cours : elle prime sur une ancienne déclaration', () {
+        final bid = fakeBid(
+          status: 'ARRIVED',
+          departureAt: departed,
+          declarations: const [
+            BidDeclaration(
+              id: 'x2',
+              stage: 'DELIVERY',
+              status: 'ASKED',
+              declaredBy: 'TRAVELER',
+            ),
+            superseded,
+          ],
+        );
+        expect(deliveryDisputeDecidedOn(bid), isFalse);
+      });
+
+      test('colis livré ou service éteint : rien', () {
+        expect(
+          deliveryDisputeDecidedOn(
+            fakeBid(
+              status: 'DELIVERED',
+              departureAt: departed,
+              declarations: const [superseded],
+            ),
+          ),
+          isFalse,
+        );
+        expect(
+          parcelDeclarationOfferFor(
+            fakeBid(status: 'ARRIVED', departureAt: departed),
+            isSender: false,
+            available: false,
+            deliveryDecided: true,
+          ),
+          isNull,
+        );
+      });
+
+      test(
+        'refus 409 de « J ai livré » : colis retenu, échec mesuré',
+        () async {
+          when(() => repository.declare(any(), any())).thenThrow(
+            const ConflictException('x', code: 'delivery-dispute-decided'),
+          );
+          await cubit.declareDelivered('b1');
+          expect(cubit.state.status, ParcelDeclarationStatus.failure);
+          expect(cubit.state.error?.code, 'delivery-dispute-decided');
+          final event =
+              verify(() => pending.add(captureAny())).captured.single
+                  as PendingDeliveryDecidedNoted;
+          expect(event.bidId, 'b1');
+          verify(
+            () => analytics.logEvent(
+              AnalyticsEvents.parcelDeclarationFailed,
+              properties: {
+                'action': 'delivered',
+                'surface': 'parcel',
+                'error_code': 'delivery-dispute-decided',
+              },
+            ),
+          ).called(1);
+        },
+      );
+
+      test('autre refus de « J ai livré » : rien de retenu', () async {
+        when(() => repository.declare(any(), any())).thenThrow(
+          const ConflictException('x', code: 'delivery-dispute-open'),
+        );
+        await cubit.declareDelivered('b1');
+        expect(cubit.state.status, ParcelDeclarationStatus.failure);
+        verifyNever(() => pending.add(any()));
+      });
     });
 
     test('declarer_recu_envoie_received', () async {

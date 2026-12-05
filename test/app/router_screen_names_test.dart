@@ -103,4 +103,66 @@ void main() {
     expect(ordered[amendment].name, amendmentPath);
     expect(amendment, lessThan(detail));
   });
+
+  test('« Mes magasins » : liste, création et modification, hors shell, '
+      'nommées par leur chemin complet', () {
+    final names = <String, String?>{};
+    void visit(List<RouteBase> routes, String parent, {required bool top}) {
+      for (final route in routes) {
+        if (route is GoRoute) {
+          final full = route.path.startsWith('/')
+              ? route.path
+              : '${parent == '/' ? '' : parent}/${route.path}';
+          // Seules les routes hors shell sont relevées : plein écran.
+          if (top) names[full] = route.name ?? full;
+          visit(route.routes, full, top: top);
+        }
+      }
+    }
+
+    visit(appRouter.configuration.routes, '/', top: true);
+
+    for (final path in const [
+      '/profile/stores',
+      '/profile/stores/new',
+      '/profile/stores/:id/edit',
+      '/profile/team',
+      '/profile/team/:linkId/activity',
+    ]) {
+      expect(names[path], path, reason: path);
+    }
+  });
+
+  test('mode magasin : name exact « /tracking/store/:storeId »', () {
+    GoRoute? found;
+    void visit(List<RouteBase> routes) {
+      for (final route in routes) {
+        if (route is GoRoute && route.path == '/tracking/store/:storeId') {
+          found = route;
+        }
+        visit(route.routes);
+      }
+    }
+
+    visit(appRouter.configuration.routes);
+
+    expect(found, isNotNull);
+    expect(found!.name == '/tracking/store/:storeId', isTrue);
+  });
+
+  test('livraison au magasin : name exact (T9)', () {
+    const path = '/tracking/store/:storeId/deliver/:bidId';
+    GoRoute? found;
+    void visit(List<RouteBase> routes) {
+      for (final route in routes) {
+        if (route is GoRoute && route.path == path) found = route;
+        visit(route.routes);
+      }
+    }
+
+    visit(appRouter.configuration.routes);
+
+    expect(found, isNotNull);
+    expect(found!.name, path);
+  });
 }

@@ -5,9 +5,13 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/error/report_severity.dart';
+import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/services/error_reporting_service.dart';
 import 'package:dony/core/storage/hive_service.dart';
+import 'package:dony/features/tracking/data/blocked_queue_notices.dart';
+import 'package:dony/features/tracking/data/models/batch_result.dart';
+import 'package:dony/features/tracking/data/models/offline_queue_entry.dart';
 import 'package:dony/features/tracking/data/models/scan_method.dart';
 import 'package:dony/features/tracking/data/models/tracking_event_model.dart';
 import 'package:dony/features/tracking/data/scan_locator.dart';
@@ -90,6 +94,10 @@ class OfflineSyncService {
   /// ont été clos entre-temps, dans `user_prefs`. Propre au compte : vidée
   /// avec la box à la déconnexion (`AuthBloc._clearHiveAccountData`).
   static const closedScansKey = 'tracking_closed_before_sync';
+
+  /// Clé des gestes refusés pour de bon au rejeu, dans `user_prefs`
+  /// ([BlockedQueueNotices]).
+  static const blockedEntriesKey = BlockedQueueNotices.key;
 
   StreamSubscription<List<ConnectivityResult>>? _sub;
   bool _syncing = false;
@@ -191,6 +199,13 @@ class OfflineSyncService {
         raw[retryLaterCodeField] == senderNoShowPendingCode,
   );
 
+  /// Toute la file (onglet d'un magasinier, [awaitingDecisionCountFor] sans
+  /// filtre de colis) : sans ce compte, ces remises y étaient annoncées
+  /// « en attente de réseau ».
+  int get awaitingDecisionCount => _countWaiting(
+    (raw) => raw[retryLaterCodeField] == senderNoShowPendingCode,
+  );
+
   int _countWaiting(bool Function(Map raw) test) {
     final box = _hive.offlineQueue;
     final now = _now();
@@ -266,6 +281,111 @@ class OfflineSyncService {
     }
     return key;
   }
+
+  /// Étape de la livraison au destinataire (code à 6 chiffres) : jamais en
+  /// file. Elle passe par `confirm-delivery`, en ligne seulement ; les deux
+  /// seuls producteurs de la file ([ScanSubmitter], [SuiviValidationCubit])
+  /// la refusent.
+  static const arrivalStep = 'ARRIVEE';
+
+  /// Met en file un lot du trajet (« Remettre les N colis », « Je suis
+  /// arrivé ») et rend sa clé : une seule entrée par trajet et par geste,
+  /// celle déjà en file est rendue telle quelle. [notBefore] : comme
+  /// [queueScan] (délai d'annulation).
+  Future<int> queueBatch({
+    required String announcementId,
+    required QueueEntryKind kind,
+    DateTime? notBefore,
+  }) async {
+    assert(kind.isBatch, 'queueBatch: batch kinds only');
+    final box = _hive.offlineQueue;
+    for (final key in box.keys) {
+      final raw = box.get(key);
+      if (raw == null || _inFlight.contains(key)) continue;
+      final entry = OfflineQueueEntry.fromRaw(raw);
+      if (entry.kind == kind && entry.announcementId == announcementId) {
+        return key as int;
+      }
+    }
+    return box.add(<String, dynamic>{
+      OfflineQueueEntry.kindField: kind.wire,
+      OfflineQueueEntry.announcementIdField: announcementId,
+      'offlineTimestamp': _now().toUtc().toIso8601String(),
+      'notBefore': ?notBefore?.toUtc().toIso8601String(),
+    });
+  }
+
+  /// `true` quand ce lot de ce trajet est déjà en file (en attente, dans sa
+  /// fenêtre d'annulation ou en cours d'envoi) : un second geste identique
+  /// n'est ni programmé ni annulable, pour ne jamais effacer ni laisser
+  /// filer la première entrée.
+  bool hasQueuedBatch(String announcementId, QueueEntryKind kind) {
+    final box = _hive.offlineQueue;
+    for (final key in box.keys) {
+      final raw = box.get(key);
+      if (raw == null) continue;
+      final entry = OfflineQueueEntry.fromRaw(raw);
+      if (entry.kind == kind && entry.announcementId == announcementId) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Gestes retirés de la file parce que le back les a refusés pour de bon
+  /// au rejeu, du plus ancien au plus récent.
+  List<BlockedQueueEntry> get blockedEntries => _blocked.list();
+
+  /// Notifie chaque geste refusé ajouté ou message fermé.
+  Listenable get blockedEntryChanges => _blocked.changes;
+
+  /// L'utilisateur a lu le message : il disparaît.
+  Future<void> dismissBlocked(BlockedQueueEntry entry) =>
+      _blocked.dismiss(entry);
+
+  BlockedQueueNotices get _blocked => BlockedQueueNotices(_hive.userPrefs);
+
+  /// Garde la trace d'un geste refusé pour de bon, quand personne n'a pu lire
+  /// le motif (rejeu de la file, onglet quitté) : 403 `wrong-store` ou
+  /// `storekeeper-kyc-required` pour toute entrée ; tout 403 ou 404 pour une
+  /// arrivée au magasin ou un lot. Un scan d'avant les magasins refusé
+  /// autrement reste retiré sans message, comme avant.
+  Future<void> _recordBlocked(
+    Map<String, dynamic> raw,
+    AppException cause,
+  ) async {
+    final entry = OfflineQueueEntry.fromRaw(raw);
+    final kind = entry.kind ?? QueueEntryKind.scan;
+    final storeCode =
+        cause is ForbiddenException && storeRefusalCodes.contains(cause.code);
+    final storeGesture = kind.isBatch || entry.eventType == storeArrivalStep;
+    final refused = cause is ForbiddenException || cause is NotFoundException;
+    // Un lot refusé pour de bon (403, 404, 409, 422) est toujours signalé :
+    // il porte plusieurs colis, jamais retiré en silence.
+    if (!storeCode && !kind.isBatch && !(storeGesture && refused)) return;
+    await _blocked.add(
+      BlockedQueueEntry(
+        kind: kind,
+        code: cause.code ?? 'unknown',
+        bidId: entry.bidId,
+        announcementId: entry.announcementId,
+        eventType: entry.eventType,
+        at: _now().toUtc().toIso8601String(),
+      ),
+    );
+    unawaited(
+      _analytics?.logEvent(
+        AnalyticsEvents.trackingQueueEntryBlocked,
+        properties: {'kind': kind.wire, 'error_code': cause.code ?? 'unknown'},
+      ),
+    );
+  }
+
+  /// Étape du colis reçu au magasin d'arrivée.
+  static const storeArrivalStep = 'STORE_ARRIVAL';
+
+  /// Refus d'un magasinier (403) qui ne changeront pas au rejeu.
+  static const storeRefusalCodes = {'wrong-store', 'storekeeper-kyc-required'};
 
   /// Retire l'entrée [key] de la file : elle ne partira pas (« Annuler »).
   Future<void> discard(int key) => _delete(key, _hive.offlineQueue.get(key));
@@ -421,6 +541,11 @@ class OfflineSyncService {
     bool canShowRefusal = true,
   }) async {
     final raw = _hive.offlineQueue.get(key);
+    // Un lot part par [sendScheduledBatch], jamais comme un scan.
+    if (raw != null &&
+        OfflineQueueEntry.fromRaw(raw).kind != QueueEntryKind.scan) {
+      return null;
+    }
     // Réservée avant la moindre attente : un syncAll concurrent la saute.
     if (raw == null || !_inFlight.add(key)) return null;
     var entry = Map<String, dynamic>.from(raw);
@@ -468,6 +593,50 @@ class OfflineSyncService {
     }
   }
 
+  /// Comme [sendScheduled], pour un lot du trajet mis en file par
+  /// [queueBatch] : envoyé tout de suite, retiré au succès. Rend le résultat,
+  /// ou `null` quand l'entrée reste en file (réseau, 5xx : son échéance est
+  /// levée et [syncAll] la reprend), n'existe plus, n'est pas un lot ou part
+  /// déjà. Un refus définitif la retire et remonte ; sans affichage
+  /// ([canShowRefusal] faux), il est aussi gardé pour l'écran de la file.
+  Future<BatchResult?> sendScheduledBatch(
+    int key, {
+    bool canShowRefusal = true,
+  }) async {
+    final raw = _hive.offlineQueue.get(key);
+    if (raw == null || OfflineQueueEntry.fromRaw(raw).kind?.isBatch != true) {
+      return null;
+    }
+    if (!_inFlight.add(key)) return null;
+    final entry = Map<String, dynamic>.from(raw);
+    try {
+      return await _sendBatch(
+        key,
+        entry,
+        deferred: false,
+        canShowRefusal: canShowRefusal,
+      );
+    } catch (error, stackTrace) {
+      final cause = unwrapDioError(error);
+      // Refusé pour l'instant : affichable, déjà retiré et le motif remonte ;
+      // sinon _sendBatch l'a gardé en file avec son échéance.
+      if (isRetryLaterTrackingRejection(cause)) {
+        if (canShowRefusal) rethrow;
+        return null;
+      }
+      if (isDefinitiveRejection(cause)) rethrow;
+      _reportUnexpected(error, stackTrace, failedCount: 1);
+      _scheduleRetry();
+      _inFlight.remove(key);
+      if (_hive.offlineQueue.containsKey(key)) {
+        await _hive.offlineQueue.put(key, entry..remove('notBefore'));
+      }
+      return null;
+    } finally {
+      _inFlight.remove(key);
+    }
+  }
+
   Future<void> syncAll() async {
     if (_syncing || _hive.offlineQueue.isEmpty) return;
     _syncing = true;
@@ -491,9 +660,20 @@ class OfflineSyncService {
           }
           continue;
         }
+        final kind = OfflineQueueEntry.fromRaw(raw).kind;
+        // Nature inconnue (entrée d'une version plus récente) : laissée.
+        if (kind == null) continue;
         if (!_inFlight.add(key)) continue;
         try {
-          await _send(key, Map<String, dynamic>.from(raw), deferred: true);
+          if (kind.isBatch) {
+            await _sendBatch(
+              key,
+              Map<String, dynamic>.from(raw),
+              deferred: true,
+            );
+          } else {
+            await _send(key, Map<String, dynamic>.from(raw), deferred: true);
+          }
         } catch (error, stackTrace) {
           final cause = unwrapDioError(error);
           // Refusée pour l'instant : déjà repoussée par _send, elle repart à
@@ -635,6 +815,60 @@ class OfflineSyncService {
             cause.code == 'bid-not-accepted') {
           await _reportClosedScan(bidId);
         }
+        // Magasinier d'un autre magasin, identité à vérifier, lien retiré :
+        // prévenu dans l'écran de la file quand personne n'a lu le motif.
+        if (deferred || !canShowRefusal) await _recordBlocked(entry, cause);
+      }
+      rethrow;
+    }
+  }
+
+  /// Envoie un lot du trajet (pas de photo) ; l'entrée quitte la file au
+  /// succès ou au refus définitif. Toute erreur remonte.
+  Future<BatchResult> _sendBatch(
+    Object? key,
+    Map<String, dynamic> entry, {
+    required bool deferred,
+    bool canShowRefusal = false,
+  }) async {
+    final queued = OfflineQueueEntry.fromRaw(entry);
+    final kind = queued.kind!;
+    final announcementId = queued.announcementId ?? '';
+    final offlineTimestamp = deferred
+        ? DateTime.tryParse(queued.offlineTimestamp ?? '')
+        : null;
+    try {
+      final result = await _guard.postBatchOnce(
+        announcementId: announcementId,
+        kind: kind,
+        post: () => kind == QueueEntryKind.handoverBatch
+            ? _repository.handOverToCarrier(
+                announcementId,
+                offlineTimestamp: offlineTimestamp,
+              )
+            : _repository.arrived(
+                announcementId,
+                offlineTimestamp: offlineTimestamp,
+              ),
+      );
+      await _delete(key, entry);
+      return result;
+    } catch (error) {
+      final cause = unwrapDioError(error);
+      // Refusé pour l'instant (supplément, modification, absence en attente
+      // sur un colis du trajet) : comme un scan, gardé en file et renvoyé
+      // plus tard ([_postpone]), sauf si l'écran affiche le motif.
+      if (isRetryLaterTrackingRejection(cause)) {
+        if (canShowRefusal) {
+          await _delete(key, entry);
+        } else {
+          await _postpone(key, entry, code: cause.code);
+        }
+        rethrow;
+      }
+      if (isDefinitiveRejection(cause)) {
+        await _delete(key, entry);
+        if (deferred || !canShowRefusal) await _recordBlocked(entry, cause);
       }
       rethrow;
     }

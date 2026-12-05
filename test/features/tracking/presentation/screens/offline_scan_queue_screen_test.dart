@@ -295,4 +295,173 @@ void main() {
       expect(find.byKey(const Key('offline-queue-retry')), findsNothing);
     });
   });
+
+  // T6 : étape du magasin, lots du trajet, gestes refusés au rejeu.
+  group('OfflineScanQueueScreen — magasins (T6)', () {
+    setUp(() async {
+      if (!Hive.isBoxOpen(HiveService.userPrefsBox)) {
+        await Hive.openBox(HiveService.userPrefsBox);
+      }
+      await Hive.box(HiveService.userPrefsBox).clear();
+      final now = DateTime.now().toUtc().toIso8601String();
+      await Hive.box<Map>(HiveService.offlineQueueBox).addAll([
+        {
+          'bidId': 'C123000000',
+          'eventType': 'STORE_ARRIVAL',
+          'offlineTimestamp': now,
+        },
+        {
+          'kind': 'handover_batch',
+          'announcementId': 'ab12cd34',
+          'offlineTimestamp': now,
+        },
+        {
+          'kind': 'arrived_batch',
+          'announcementId': 'ef56gh78',
+          'offlineTimestamp': now,
+        },
+      ]);
+    });
+
+    testWidgets('nomme l\'arrivée au magasin et les lots', (tester) async {
+      await tester.pumpWidget(_buildApp());
+      await tester.pump();
+      expect(find.text("FILE D'ATTENTE (3)"), findsOneWidget);
+      expect(find.text('Arrivé au magasin'), findsOneWidget);
+      expect(find.textContaining('Colis reçu au magasin'), findsOneWidget);
+      expect(find.textContaining('colis #C123'), findsOneWidget);
+      expect(find.textContaining('trajet #AB12'), findsOneWidget);
+      expect(find.text('Remise'), findsOneWidget);
+      expect(find.textContaining('Colis remis au voyageur'), findsOneWidget);
+      expect(find.textContaining('trajet #EF56'), findsOneWidget);
+      expect(find.text('Arrivée'), findsOneWidget);
+      expect(find.textContaining('Colis arrivés'), findsOneWidget);
+      expect(find.textContaining('Colis arrivés au magasin'), findsNothing);
+      expect(find.text('file'), findsNothing);
+    });
+
+    testWidgets('geste refusé au rejeu : « Ce colis n\'est plus pour vous », '
+        'fermé par « Compris »', (tester) async {
+      await tester.runAsync(
+        () => Hive.box(HiveService.userPrefsBox).put(
+          OfflineSyncService.blockedEntriesKey,
+          [
+            {
+              'kind': 'scan',
+              'code': 'wrong-store',
+              'bidId': 'C123000000',
+              'eventType': 'STORE_ARRIVAL',
+              'at': DateTime.now().toUtc().toIso8601String(),
+            },
+          ],
+        ),
+      );
+      await tester.pumpWidget(_buildApp());
+      await tester.pump();
+
+      expect(find.text('Non envoyés'), findsOneWidget);
+      expect(find.text("Ce colis n'est plus pour vous"), findsOneWidget);
+      final dismiss = find.byKey(const Key('offline-queue-blocked-dismiss-0'));
+      await tester.ensureVisible(dismiss);
+      await tester.runAsync(() async {
+        await tester.tap(dismiss);
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await tester.pump();
+
+      expect(find.text("Ce colis n'est plus pour vous"), findsNothing);
+      expect(find.text('Non envoyés'), findsNothing);
+    });
+
+    testWidgets('identité à vérifier : texte qui dit quoi faire, bouton vers '
+        'la vérification', (tester) async {
+      await tester.runAsync(
+        () => Hive.box(HiveService.userPrefsBox).put(
+          OfflineSyncService.blockedEntriesKey,
+          [
+            {
+              'kind': 'scan',
+              'code': 'storekeeper-kyc-required',
+              'bidId': 'C123000000',
+              'eventType': 'STORE_ARRIVAL',
+              'at': '2026-12-01T10:00:00Z',
+            },
+          ],
+        ),
+      );
+      final visited = <String>[];
+      await tester.pumpWidget(
+        MaterialApp.router(
+          theme: AppTheme.light(),
+          routerConfig: GoRouter(
+            routes: [
+              GoRoute(
+                path: '/',
+                builder: (_, _) => const OfflineScanQueueScreen(),
+              ),
+              GoRoute(
+                path: '/kyc/verify',
+                builder: (_, state) {
+                  visited.add(state.uri.toString());
+                  return const SizedBox();
+                },
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(
+        find.text('Vérifiez votre identité dans Moi, puis réessayez.'),
+        findsOneWidget,
+      );
+      final verify = find.byKey(const Key('offline-queue-blocked-kyc-0'));
+      await tester.ensureVisible(verify);
+      await tester.tap(verify);
+      await tester.pumpAndSettle();
+      expect(visited, ['/kyc/verify?back=1']);
+    });
+
+    testWidgets('anglais à 360 dp : libellés traduits, rien ne déborde', (
+      tester,
+    ) async {
+      useEnglish();
+      tester.view.physicalSize = const Size(720, 1640);
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      await tester.runAsync(
+        () => Hive.box(HiveService.userPrefsBox).put(
+          OfflineSyncService.blockedEntriesKey,
+          [
+            {
+              'kind': 'arrived_batch',
+              'code': 'storekeeper-kyc-required',
+              'announcementId': 'ef56gh78',
+              'at': '2026-12-01T10:00:00Z',
+            },
+            {
+              'kind': 'handover_batch',
+              'code': 'store-not-found',
+              'announcementId': 'ab12cd34',
+              'at': '2026-12-01T10:00:00Z',
+            },
+          ],
+        ),
+      );
+      await tester.pumpWidget(_buildApp());
+      await tester.pump();
+
+      expect(find.text('Arrived at the store'), findsOneWidget);
+      expect(find.text('Handover'), findsOneWidget);
+      expect(find.textContaining('trip #AB12'), findsWidgets);
+      expect(find.text('Not sent'), findsOneWidget);
+      expect(
+        find.text('Verify your identity in Profile, then try again.'),
+        findsOneWidget,
+      );
+      expect(find.text('This step is no longer possible'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
 }

@@ -51,8 +51,14 @@ class DeliveredSheetBody extends StatelessWidget {
     return BlocConsumer<ParcelDeclarationCubit, ParcelDeclarationState>(
       listenWhen: (a, b) => a.status != b.status,
       // Livraison déclarée : la feuille se ferme, la carte affiche le message.
+      // Livraison déjà tranchée par l'équipe (409 `delivery-dispute-decided`) :
+      // aucune déclaration possible, la feuille se ferme aussi et la carte
+      // montre le message, avec le support.
       listener: (context, state) {
-        if (state.status == ParcelDeclarationStatus.success) {
+        final decided =
+            state.status == ParcelDeclarationStatus.failure &&
+            state.error?.code == kDeliveryDisputeDecidedCode;
+        if (state.status == ParcelDeclarationStatus.success || decided) {
           Navigator.of(context).pop();
         }
       },

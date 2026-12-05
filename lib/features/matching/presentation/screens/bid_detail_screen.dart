@@ -640,9 +640,10 @@ class _BidDetailViewState extends State<_BidDetailView>
                   context.read<CancellationBloc>(),
                 );
             if (!shownAbove) ErrorPresenter.show(context, state.error);
-            // Déclaration d'absence déjà levée par le scan de départ ou
-            // tranchée par l'équipe : la fiche affichée est périmée.
-            if (state.noShowAlreadyDecided) {
+            // Déclaration d'absence déjà levée, tranchée ou signalée, heure
+            // limite ou délai de contestation vus autrement par le serveur :
+            // la fiche affichée est périmée.
+            if (state.noShowOutOfDate) {
               context.read<BidBloc>().add(BidDetailRequested(_bid.id));
             }
           }

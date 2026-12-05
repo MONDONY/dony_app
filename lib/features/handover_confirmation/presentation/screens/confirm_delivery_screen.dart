@@ -130,7 +130,9 @@ class ConfirmDeliveryScreen extends StatelessWidget {
         if (autoAt != null) ...[
           const SizedBox(height: DonySpacing.md),
           Text(
-            l.pendingConfirmDeliveryAuto(
+            _autoConfirmText(
+              l,
+              item.payment,
               autoConfirmHoursLeft(autoAt, now),
               name,
             ),
@@ -141,6 +143,21 @@ class ConfirmDeliveryScreen extends StatelessWidget {
     );
   }
 }
+
+/// Compteur de la validation automatique selon le mode de paiement : carte et
+/// mobile money annoncent le versement au voyageur, les espèces (payées en
+/// main propre) n'annoncent aucun paiement, un mode inconnu garde le texte
+/// neutre.
+String _autoConfirmText(
+  AppLocalizations l,
+  PendingPayment payment,
+  int hours,
+  String name,
+) => switch (payment) {
+  PendingPayment.heldByYadony => l.pendingConfirmDeliveryAutoPaid(hours, name),
+  PendingPayment.cash => l.pendingConfirmDeliveryAutoCash(hours, name),
+  PendingPayment.unknown => l.pendingConfirmDeliveryAuto(hours, name),
+};
 
 class _PlaceLine extends StatelessWidget {
   const _PlaceLine({required this.place});

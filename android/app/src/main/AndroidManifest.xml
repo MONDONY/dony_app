@@ -181,6 +181,34 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="yadony" android:host="referral"/>
             </intent-filter>
+            <!-- Invitation à rejoindre une équipe : bouton « Ouvrir dans
+                 Yadony » de la page /i/{jeton} (yadony://invite?token=…) et
+                 notification d'une invitation par pseudo
+                 (yadony://invitation?linkId=…). Validés par app.dart
+                 (invite_deep_link.dart) ; le jeton n'entre jamais dans une
+                 route. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="yadony" android:host="invite"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="yadony" android:host="invitation"/>
+            </intent-filter>
+            <!-- Lien d'invitation partagé par WhatsApp (https://yadony.com/i/{jeton}) :
+                 s'ouvre dans l'app sans passer par le site. Même autoVerify /
+                 assetlinks.json que /ouvrir ; yadony-web doit couvrir /i/*
+                 (assetlinks et apple-app-site-association). -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="yadony.com" android:pathPrefix="/i/"/>
+            </intent-filter>
             <!-- Bouton « Ouvrir Yadony » des e-mails de notification :
                  yadony://open?type=…&bidId=… (bouton de la page de repli du site). -->
             <intent-filter>

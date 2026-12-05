@@ -223,6 +223,56 @@ void main() {
       await bloc.close();
     });
 
+    // yadony-back #811 : refus `delivery-dispute-decided` reçu sur la fiche.
+    blocTest<PendingConfirmationBloc, PendingConfirmationState>(
+      'livraison_tranchee_retenue_une_fois',
+      build: build,
+      act: (bloc) => bloc
+        ..add(const PendingDeliveryDecidedNoted('b1'))
+        ..add(const PendingDeliveryDecidedNoted('b1'))
+        ..add(const PendingDeliveryDecidedNoted('b2')),
+      expect: () => const [
+        PendingConfirmationState(deliveryDecidedBidIds: {'b1'}),
+        PendingConfirmationState(deliveryDecidedBidIds: {'b1', 'b2'}),
+      ],
+      verify: (_) => verifyNever(repository.fetchPending),
+    );
+
+    blocTest<PendingConfirmationBloc, PendingConfirmationState>(
+      'livraison_tranchee_oubliee_au_reset',
+      build: build,
+      act: (bloc) => bloc
+        ..add(const PendingDeliveryDecidedNoted('b1'))
+        ..add(const PendingConfirmationsResetRequested()),
+      expect: () => const [
+        PendingConfirmationState(deliveryDecidedBidIds: {'b1'}),
+        PendingConfirmationState(),
+      ],
+    );
+
+    test('livraison_tranchee_gardee_par_une_lecture', () async {
+      final bloc = build();
+      bloc.add(const PendingDeliveryDecidedNoted('b1'));
+      await settle();
+      stubPending(repository, [fakePending()]);
+      bloc.add(const PendingConfirmationsSessionStarted());
+      await settle();
+      expect(bloc.state.availability, PendingAvailability.available);
+      expect(bloc.state.deliveryDecidedBidIds, {'b1'});
+      when(
+        repository.fetchPending,
+      ).thenAnswer((_) async => const PendingFetchUnavailable());
+      bloc.add(
+        const PendingConfirmationsRefreshRequested(
+          PendingRefreshTrigger.resume,
+        ),
+      );
+      await settle();
+      expect(bloc.state.availability, PendingAvailability.unavailable);
+      expect(bloc.state.deliveryDecidedBidIds, {'b1'});
+      await bloc.close();
+    });
+
     test('aucune_lecture_de_colis', () async {
       stubPending(repository, [
         fakePending(kind: PendingConfirmationKind.confirmDelivery),

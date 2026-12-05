@@ -868,6 +868,8 @@ Widget _suiviHarness(List<String> roles, {SuiviMode? mode}) {
   when(() => offlineSync.lostPhotoChanges).thenReturn(ChangeNotifier());
   when(() => offlineSync.lostPhotosFor(any())).thenReturn(const []);
   when(() => offlineSync.closedScanChanges).thenReturn(ChangeNotifier());
+  when(() => offlineSync.blockedEntryChanges).thenReturn(ChangeNotifier());
+  when(() => offlineSync.blockedEntries).thenReturn(const []);
   when(() => offlineSync.closedScansFor(any())).thenReturn(const []);
 
   void register<T extends Object>(T Function() factory) {

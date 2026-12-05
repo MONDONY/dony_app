@@ -1,6 +1,9 @@
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
+import 'package:dony/features/company_stores/data/models/store_model.dart';
+import 'package:dony/features/company_stores/presentation/store_labels.dart';
 import 'package:dony/features/matching/data/models/address_data.dart';
+import 'package:dony/features/matching/data/models/store_address_data.dart';
 import 'package:dony/features/matching/presentation/widgets/delivery_address_picker_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/pickup_address_picker_sheet.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -16,6 +19,9 @@ class AddressSelectorField extends StatelessWidget {
     this.value,
     this.dense = false,
     this.caption,
+    this.stores = const [],
+    this.locked = false,
+    this.lockedMessage,
   });
 
   final AddressSelectorType type;
@@ -30,6 +36,15 @@ class AddressSelectorField extends StatelessWidget {
   /// quand aucun titre de section ne le fait.
   final String? caption;
 
+  /// Magasins de la société, proposés en tête de la feuille (« Mes
+  /// magasins »). Vide pour tout autre compte.
+  final List<StoreModel> stores;
+
+  /// Le serveur refuse de changer ce côté (un colis y est déjà passé) : la
+  /// carte ne s'ouvre plus et [lockedMessage] dit pourquoi.
+  final bool locked;
+  final String? lockedMessage;
+
   bool get _isRemise => type == AddressSelectorType.remise;
 
   @override
@@ -42,7 +57,7 @@ class AddressSelectorField extends StatelessWidget {
         : cs.secondaryContainer;
 
     if (value != null) {
-      return _FilledCard(
+      final card = _FilledCard(
         value: value!,
         dense: dense,
         caption: caption,
@@ -50,7 +65,32 @@ class AddressSelectorField extends StatelessWidget {
         containerColor: containerColor,
         tt: tt,
         cs: cs,
-        onTap: () => _openSheet(context),
+        onTap: locked ? null : () => _openSheet(context),
+      );
+      final message = lockedMessage;
+      if (!locked || message == null) return card;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          card,
+          const SizedBox(height: DonySpacing.sm),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: DonyIcon('lock', size: 16, color: cs.onSurfaceVariant),
+              ),
+              const SizedBox(width: DonySpacing.sm),
+              Expanded(
+                child: Text(
+                  message,
+                  style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                ),
+              ),
+            ],
+          ),
+        ],
       );
     }
 
@@ -72,9 +112,17 @@ class AddressSelectorField extends StatelessWidget {
   Future<void> _openSheet(BuildContext context) async {
     final AddressData? result;
     if (_isRemise) {
-      result = await PickupAddressPickerSheet.show(context, current: value);
+      result = await PickupAddressPickerSheet.show(
+        context,
+        current: value,
+        stores: stores,
+      );
     } else {
-      result = await DeliveryAddressPickerSheet.show(context, current: value);
+      result = await DeliveryAddressPickerSheet.show(
+        context,
+        current: value,
+        stores: stores,
+      );
     }
     if (result != null && context.mounted) {
       onChanged(result);
@@ -174,10 +222,22 @@ class _FilledCard extends StatelessWidget {
   final Color containerColor;
   final TextTheme tt;
   final ColorScheme cs;
-  final VoidCallback onTap;
+
+  /// `null` : carte figée (magasin qui ne peut plus changer).
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final value = this.value;
+    // Magasin choisi : son nom en titre, puis son adresse et ses horaires
+    // (maquette 6), au lieu de la seule adresse.
+    final store = value is StoreAddressData ? value.store : null;
+    final details = store == null
+        ? const <String>[]
+        : [
+            if (store.addressLabel.trim().isNotEmpty) store.addressLabel.trim(),
+            ...storeHoursSummary(context.l10n, store.openingHours),
+          ];
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -195,7 +255,11 @@ class _FilledCard extends StatelessWidget {
                 color: containerColor,
                 borderRadius: BorderRadius.circular(DonyRadius.md),
               ),
-              child: DonyIcon('map-pin', color: color, size: 20),
+              child: DonyIcon(
+                store == null ? 'map-pin' : 'store',
+                color: color,
+                size: 20,
+              ),
             ),
             const SizedBox(width: DonySpacing.md),
             Expanded(
@@ -213,11 +277,20 @@ class _FilledCard extends StatelessWidget {
                       ),
                     ),
                   Text(
-                    value.label,
+                    store?.name ?? value.label,
                     style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                     maxLines: dense ? 1 : 2,
                     overflow: TextOverflow.ellipsis,
                   ),
+                  for (final line in details)
+                    Text(
+                      line,
+                      maxLines: dense ? 1 : 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: tt.bodyMedium?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
                 ],
               ),
             ),

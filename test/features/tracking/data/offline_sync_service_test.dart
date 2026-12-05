@@ -8,6 +8,8 @@ import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/services/error_reporting_service.dart';
 import 'package:dony/core/storage/hive_service.dart';
+import 'package:dony/features/tracking/data/models/batch_result.dart';
+import 'package:dony/features/tracking/data/models/offline_queue_entry.dart';
 import 'package:dony/features/tracking/data/models/scan_method.dart';
 import 'package:dony/features/tracking/data/models/tracking_event_model.dart';
 import 'package:dony/features/tracking/data/offline_sync_service.dart';
@@ -17,7 +19,7 @@ import 'package:dony/features/tracking/data/tracking_photo_upload.dart';
 import 'package:dony/features/tracking/data/tracking_queue_photo_store.dart';
 import 'package:dony/features/tracking/data/tracking_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockTrackingRepository extends Mock implements TrackingRepository {}
@@ -377,17 +379,36 @@ void main() {
           service.retryBase = const Duration(milliseconds: 30);
           await service.queueScan(bidId: 'bid-2', eventType: 'DEPART');
 
+          int postCalls() => calls;
           await service.syncAll();
           expect(service.pendingCount, 1);
-          for (
-            var i = 0;
-            i < 100 && _hiveService.offlineQueue.isNotEmpty;
-            i++
-          ) {
-            await Future<void>.delayed(const Duration(milliseconds: 10));
+          // Attente explicite du retrait de l'entrée par le nouvel essai
+          // programmé (minuterie de 30 ms), au lieu d'un nombre fixe de
+          // sondages de 10 ms : sous la charge de la suite complète, 1 s de
+          // sondage ne suffisait pas toujours (test instable relevé en T5).
+          // Le délai de garde ne sert qu'à faire échouer le test, jamais à le
+          // faire passer : sans nouvel essai, l'entrée ne part pas.
+          final emptied = Completer<void>();
+          void onChange() {
+            if (_hiveService.offlineQueue.isEmpty && !emptied.isCompleted) {
+              emptied.complete();
+            }
           }
 
+          final queue = _hiveService.offlineQueue.listenable();
+          queue.addListener(onChange);
+          addTearDown(() => queue.removeListener(onChange));
+          onChange();
+          await emptied.future.timeout(const Duration(seconds: 30));
+          // Le nouvel essai a fini son tour (délai remis à zéro après le
+          // retrait de l'entrée).
+          await Future.doWhile(() async {
+            await Future<void>.delayed(Duration.zero);
+            return service.nextRetryDelay != null;
+          }).timeout(const Duration(seconds: 30));
+
           expect(_hiveService.offlineQueue.isEmpty, isTrue);
+          expect(postCalls(), 2);
           expect(service.nextRetryDelay, isNull);
         },
       );
@@ -1973,6 +1994,9 @@ void main() {
         );
         expect(timed.awaitingDecisionCountFor({'bid-1'}), 1);
         expect(timed.awaitingDecisionCountFor({'bid-2'}), 0);
+        // T9 (critère c) : toute la file (onglet d'un magasinier) compte
+        // aussi les remises en attente de décision.
+        expect(timed.awaitingDecisionCount, 1);
       },
     );
 
@@ -2144,6 +2168,602 @@ void main() {
       expect(_hiveService.offlineQueue.isEmpty, isTrue);
       expect(service.closedScansFor({'bid-1'}), isEmpty);
     });
+  });
+
+  // T6 : magasins et magasiniers. Risque n°1 : la file existante.
+  group('magasins : STORE_ARRIVAL, lots et refus définitifs (T6)', () {
+    void stubPost(Future<TrackingEventModel> Function() answer) => when(
+      () => mockRepo.postScan(
+        bidId: any(named: 'bidId'),
+        eventType: any(named: 'eventType'),
+        gpsLat: any(named: 'gpsLat'),
+        gpsLon: any(named: 'gpsLon'),
+        gpsLabel: any(named: 'gpsLabel'),
+        photoUrl: any(named: 'photoUrl'),
+        scanMethod: any(named: 'scanMethod'),
+        trackingNumber: any(named: 'trackingNumber'),
+        offlineTimestamp: any(named: 'offlineTimestamp'),
+      ),
+    ).thenAnswer((_) => answer());
+
+    void stubHandover(Future<BatchResult> Function() answer) => when(
+      () => mockRepo.handOverToCarrier(
+        any(),
+        offlineTimestamp: any(named: 'offlineTimestamp'),
+      ),
+    ).thenAnswer((_) => answer());
+
+    void stubArrived(Future<BatchResult> Function() answer) => when(
+      () => mockRepo.arrived(
+        any(),
+        offlineTimestamp: any(named: 'offlineTimestamp'),
+      ),
+    ).thenAnswer((_) => answer());
+
+    DioException refused(AppException error) => DioException(
+      requestOptions: RequestOptions(path: '/tracking/events'),
+      error: error,
+    );
+
+    setUp(() async {
+      await _hiveService.userPrefs.delete(OfflineSyncService.blockedEntriesKey);
+    });
+
+    test('legacy_hive_entry_without_kind_replays_as_scan', () async {
+      stubPost(() async => _fakeEvent());
+      // Entrée écrite par l'app d'avant les magasins : aucune clé `kind`.
+      await _hiveService.offlineQueue.add({
+        'bidId': 'bid-legacy',
+        'eventType': 'DEPART',
+        'gpsLat': 14.7,
+        'gpsLon': -17.4,
+        'gpsLabel': 'Dakar',
+        'scanMethod': 'QR',
+        'trackingNumber': 'DON-123',
+        'offlineTimestamp': '2026-11-30T08:00:00.000Z',
+      });
+
+      await service.syncAll();
+
+      expect(_hiveService.offlineQueue.isEmpty, isTrue);
+      verify(
+        () => mockRepo.postScan(
+          bidId: 'bid-legacy',
+          eventType: 'DEPART',
+          gpsLat: 14.7,
+          gpsLon: -17.4,
+          gpsLabel: 'Dakar',
+          scanMethod: ScanMethod.qr,
+          trackingNumber: 'DON-123',
+          offlineTimestamp: DateTime.utc(2026, 11, 30, 8),
+        ),
+      ).called(1);
+      verifyNever(
+        () => mockRepo.handOverToCarrier(
+          any(),
+          offlineTimestamp: any(named: 'offlineTimestamp'),
+        ),
+      );
+      verifyNever(
+        () => mockRepo.arrived(
+          any(),
+          offlineTimestamp: any(named: 'offlineTimestamp'),
+        ),
+      );
+      expect(service.blockedEntries, isEmpty);
+    });
+
+    test(
+      'scan ordinaire : forme de l\'entrée inchangée, aucune clé neuve',
+      () async {
+        await service.queueScan(
+          bidId: 'bid-1',
+          eventType: 'DEPART',
+          scanMethod: ScanMethod.qr,
+        );
+        final entry = Map<String, dynamic>.from(
+          _hiveService.offlineQueue.values.single,
+        );
+        expect(entry.keys.toSet(), {
+          'bidId',
+          'eventType',
+          'scanMethod',
+          'offlineTimestamp',
+        });
+        expect(OfflineQueueEntry.fromRaw(entry).kind, QueueEntryKind.scan);
+      },
+    );
+
+    test('store_arrival_is_queued_offline_with_offline_timestamp', () async {
+      final at = DateTime.utc(2026, 12, 1, 9, 15);
+      final timed = OfflineSyncService(_hiveService, mockRepo, null, () => at);
+      addTearDown(timed.dispose);
+      stubPost(() async => _fakeEvent());
+
+      await timed.queueScan(
+        bidId: 'bid-9',
+        eventType: 'STORE_ARRIVAL',
+        scanMethod: ScanMethod.qr,
+      );
+      final entry = Map<String, dynamic>.from(
+        _hiveService.offlineQueue.values.single,
+      );
+      expect(entry['eventType'], 'STORE_ARRIVAL');
+      expect(entry['offlineTimestamp'], '2026-12-01T09:15:00.000Z');
+      expect(entry.containsKey('kind'), isFalse);
+
+      await timed.syncAll();
+
+      expect(_hiveService.offlineQueue.isEmpty, isTrue);
+      verify(
+        () => mockRepo.postScan(
+          bidId: 'bid-9',
+          eventType: 'STORE_ARRIVAL',
+          scanMethod: ScanMethod.qr,
+          offlineTimestamp: at,
+        ),
+      ).called(1);
+    });
+
+    test('batch_is_one_queue_entry_and_replays_once', () async {
+      final at = DateTime.utc(2026, 12, 1, 7);
+      final timed = OfflineSyncService(_hiveService, mockRepo, null, () => at);
+      addTearDown(timed.dispose);
+      stubHandover(() async => const BatchResult(done: 3, alreadyDone: 0));
+
+      final k1 = await timed.queueBatch(
+        announcementId: 'trip-1',
+        kind: QueueEntryKind.handoverBatch,
+      );
+      final k2 = await timed.queueBatch(
+        announcementId: 'trip-1',
+        kind: QueueEntryKind.handoverBatch,
+      );
+
+      expect(k2, k1);
+      expect(_hiveService.offlineQueue.length, 1);
+      final entry = Map<String, dynamic>.from(
+        _hiveService.offlineQueue.values.single,
+      );
+      expect(entry, {
+        'kind': 'handover_batch',
+        'announcementId': 'trip-1',
+        'offlineTimestamp': '2026-12-01T07:00:00.000Z',
+      });
+      expect(timed.pendingCount, 1);
+      // Un lot n'est pas un colis : jamais compté pour un colis donné.
+      expect(timed.pendingCountFor({'trip-1'}), 0);
+
+      await timed.syncAll();
+      await timed.syncAll();
+
+      expect(_hiveService.offlineQueue.isEmpty, isTrue);
+      verify(
+        () => mockRepo.handOverToCarrier('trip-1', offlineTimestamp: at),
+      ).called(1);
+      verifyNever(
+        () => mockRepo.postScan(
+          bidId: any(named: 'bidId'),
+          eventType: any(named: 'eventType'),
+          offlineTimestamp: any(named: 'offlineTimestamp'),
+        ),
+      );
+    });
+
+    test(
+      'lot « Je suis arrivé » en file : rejoué une fois par /arrived',
+      () async {
+        stubArrived(() async => const BatchResult(done: 2, alreadyDone: 1));
+        await service.queueBatch(
+          announcementId: 'trip-2',
+          kind: QueueEntryKind.arrivedBatch,
+        );
+        // Deux gestes différents du même trajet : deux entrées.
+        stubHandover(() async => const BatchResult(done: 1, alreadyDone: 0));
+        await service.queueBatch(
+          announcementId: 'trip-2',
+          kind: QueueEntryKind.handoverBatch,
+        );
+        expect(_hiveService.offlineQueue.length, 2);
+
+        await service.syncAll();
+
+        expect(_hiveService.offlineQueue.isEmpty, isTrue);
+        verify(
+          () => mockRepo.arrived(
+            'trip-2',
+            offlineTimestamp: any(named: 'offlineTimestamp'),
+          ),
+        ).called(1);
+      },
+    );
+
+    test('lot en panne réseau : gardé, nouvel essai programmé', () async {
+      stubArrived(() async => throw Exception('network'));
+      await service.queueBatch(
+        announcementId: 'trip-3',
+        kind: QueueEntryKind.arrivedBatch,
+      );
+
+      await service.syncAll();
+
+      expect(_hiveService.offlineQueue.length, 1);
+      expect(service.nextRetryDelay, isNotNull);
+      expect(service.blockedEntries, isEmpty);
+    });
+
+    test(
+      'wrong_store_on_replay_removes_entry_and_records_blocked_notice',
+      () async {
+        stubPost(
+          () async => throw refused(
+            const ForbiddenException('x', 'wrong-store', {
+              'code': 'wrong-store',
+              'expectedStoreName': 'Magasin de Thiès',
+            }),
+          ),
+        );
+        await service.queueScan(bidId: 'bid-7', eventType: 'STORE_ARRIVAL');
+        var calls = 0;
+        void listener() => calls++;
+        service.blockedEntryChanges.addListener(listener);
+        addTearDown(() => service.blockedEntryChanges.removeListener(listener));
+
+        await service.syncAll();
+        await Future<void>.delayed(Duration.zero);
+
+        expect(_hiveService.offlineQueue.isEmpty, isTrue);
+        final blocked = service.blockedEntries.single;
+        expect(blocked.code, 'wrong-store');
+        expect(blocked.reason, BlockedReason.wrongStore);
+        expect(blocked.kind, QueueEntryKind.scan);
+        expect(blocked.bidId, 'bid-7');
+        expect(blocked.eventType, 'STORE_ARRIVAL');
+        expect(calls, greaterThan(0));
+        // Vie privée : seulement des identifiants techniques, aucun nom.
+        final stored =
+            _hiveService.userPrefs.get(OfflineSyncService.blockedEntriesKey)
+                as List;
+        expect(
+          (stored.single as Map).keys.toSet(),
+          everyElement(
+            isIn([
+              'kind',
+              'code',
+              'bidId',
+              'announcementId',
+              'eventType',
+              'at',
+            ]),
+          ),
+        );
+        expect(stored.toString(), isNot(contains('Thiès')));
+
+        // Rien ne boucle : un nouveau passage n'envoie plus rien.
+        await service.syncAll();
+        verify(
+          () => mockRepo.postScan(
+            bidId: 'bid-7',
+            eventType: 'STORE_ARRIVAL',
+            offlineTimestamp: any(named: 'offlineTimestamp'),
+          ),
+        ).called(1);
+
+        await service.dismissBlocked(blocked);
+        expect(service.blockedEntries, isEmpty);
+      },
+    );
+
+    test(
+      'lot refusé (403 storekeeper-kyc-required, 404) : retiré, signalé',
+      () async {
+        stubArrived(
+          () async => throw refused(
+            const ForbiddenException('x', 'storekeeper-kyc-required'),
+          ),
+        );
+        stubHandover(
+          () async => throw refused(
+            const NotFoundException(apiCode: 'store-not-found'),
+          ),
+        );
+        await service.queueBatch(
+          announcementId: 'trip-4',
+          kind: QueueEntryKind.arrivedBatch,
+        );
+        await service.queueBatch(
+          announcementId: 'trip-5',
+          kind: QueueEntryKind.handoverBatch,
+        );
+
+        await service.syncAll();
+
+        expect(_hiveService.offlineQueue.isEmpty, isTrue);
+        final blocked = service.blockedEntries;
+        expect(blocked.map((b) => b.reason), [
+          BlockedReason.kycRequired,
+          BlockedReason.gone,
+        ]);
+        expect(blocked.first.announcementId, 'trip-4');
+        expect(blocked.first.kind, QueueEntryKind.arrivedBatch);
+        expect(blocked.last.kind, QueueEntryKind.handoverBatch);
+      },
+    );
+
+    test('scan d\'avant les magasins refusé en 404 : retiré comme avant, sans '
+        'nouveau message', () async {
+      stubPost(() async => throw refused(const NotFoundException()));
+      await service.queueScan(bidId: 'bid-1', eventType: 'DEPART');
+
+      await service.syncAll();
+
+      expect(_hiveService.offlineQueue.isEmpty, isTrue);
+      expect(service.blockedEntries, isEmpty);
+    });
+
+    test(
+      'envoi direct affiché (onglet Suivi) : motif remonté, pas de trace',
+      () async {
+        stubPost(
+          () async =>
+              throw refused(const ForbiddenException('x', 'wrong-store')),
+        );
+        final key = await service.queueScan(
+          bidId: 'bid-1',
+          eventType: 'STORE_ARRIVAL',
+          notBefore: DateTime.now().add(const Duration(seconds: 12)),
+        );
+
+        await expectLater(service.sendScheduled(key), throwsA(anything));
+
+        expect(_hiveService.offlineQueue.isEmpty, isTrue);
+        expect(service.blockedEntries, isEmpty);
+      },
+    );
+
+    test(
+      'envoi direct d\'un lot programmé : immédiat, retiré, résultat rendu',
+      () async {
+        stubHandover(() async => const BatchResult(done: 4, alreadyDone: 0));
+        final key = await service.queueBatch(
+          announcementId: 'trip-6',
+          kind: QueueEntryKind.handoverBatch,
+          notBefore: DateTime.now().add(const Duration(seconds: 12)),
+        );
+        // Une entrée de lot n'est jamais envoyée comme un scan.
+        expect(await service.sendScheduled(key), isNull);
+        expect(_hiveService.offlineQueue.length, 1);
+
+        final result = await service.sendScheduledBatch(key);
+
+        expect(result?.done, 4);
+        expect(_hiveService.offlineQueue.isEmpty, isTrue);
+        verify(() => mockRepo.handOverToCarrier('trip-6')).called(1);
+      },
+    );
+
+    test(
+      'lot programmé quitté sans affichage, refusé : retiré et signalé',
+      () async {
+        stubArrived(
+          () async =>
+              throw refused(const ForbiddenException('x', 'wrong-store')),
+        );
+        final key = await service.queueBatch(
+          announcementId: 'trip-7',
+          kind: QueueEntryKind.arrivedBatch,
+          notBefore: DateTime.now().add(const Duration(seconds: 12)),
+        );
+
+        await expectLater(
+          service.sendScheduledBatch(key, canShowRefusal: false),
+          throwsA(anything),
+        );
+
+        expect(_hiveService.offlineQueue.isEmpty, isTrue);
+        expect(service.blockedEntries.single.announcementId, 'trip-7');
+      },
+    );
+
+    // Relecture T6, round 1.
+    test('syncAll pendant la fenêtre : rien ne part', () async {
+      var now = DateTime.utc(2026, 12, 1, 7);
+      final timed = OfflineSyncService(_hiveService, mockRepo, null, () => now);
+      addTearDown(timed.dispose);
+      stubHandover(() async => const BatchResult(done: 1, alreadyDone: 0));
+      await timed.queueBatch(
+        announcementId: 'trip-w',
+        kind: QueueEntryKind.handoverBatch,
+        notBefore: now.add(const Duration(seconds: 12)),
+      );
+
+      await timed.syncAll();
+      now = now.add(const Duration(seconds: 11));
+      await timed.syncAll();
+
+      expect(_hiveService.offlineQueue.length, 1);
+      verifyNever(
+        () => mockRepo.handOverToCarrier(
+          any(),
+          offlineTimestamp: any(named: 'offlineTimestamp'),
+        ),
+      );
+
+      now = now.add(const Duration(seconds: 2));
+      await timed.syncAll();
+      expect(_hiveService.offlineQueue.isEmpty, isTrue);
+      verify(
+        () => mockRepo.handOverToCarrier(
+          'trip-w',
+          offlineTimestamp: any(named: 'offlineTimestamp'),
+        ),
+      ).called(1);
+    });
+
+    test(
+      'hasQueuedBatch : vrai pour le même trajet et le même geste',
+      () async {
+        expect(
+          service.hasQueuedBatch('trip-h', QueueEntryKind.handoverBatch),
+          isFalse,
+        );
+        await service.queueBatch(
+          announcementId: 'trip-h',
+          kind: QueueEntryKind.handoverBatch,
+        );
+        expect(
+          service.hasQueuedBatch('trip-h', QueueEntryKind.handoverBatch),
+          isTrue,
+        );
+        expect(
+          service.hasQueuedBatch('trip-h', QueueEntryKind.arrivedBatch),
+          isFalse,
+        );
+        expect(
+          service.hasQueuedBatch('trip-x', QueueEntryKind.handoverBatch),
+          isFalse,
+        );
+      },
+    );
+
+    test('lot refusé pour l\'instant au rejeu : gardé, renvoyé 5 min plus '
+        'tard, sans trace ni rapport', () async {
+      final at = DateTime.utc(2026, 12, 1, 7);
+      final reporter = _MockReporter();
+      final timed = OfflineSyncService(
+        _hiveService,
+        mockRepo,
+        reporter,
+        () => at,
+      );
+      addTearDown(timed.dispose);
+      stubHandover(
+        () async => throw refused(
+          const ConflictException('x', code: 'handover-supplement-pending'),
+        ),
+      );
+      final key = await timed.queueBatch(
+        announcementId: 'trip-r',
+        kind: QueueEntryKind.handoverBatch,
+      );
+
+      await timed.syncAll();
+
+      final entry = Map<String, dynamic>.from(
+        _hiveService.offlineQueue.get(key)!,
+      );
+      expect(entry['notBefore'], '2026-12-01T07:05:00.000Z');
+      expect(entry[OfflineSyncService.retryLaterField], isTrue);
+      expect(timed.blockedEntries, isEmpty);
+      expect(timed.nextRetryDelay, isNull);
+      verifyNever(
+        () => reporter.report(
+          any(),
+          operation: any(named: 'operation'),
+          stackTrace: any(named: 'stackTrace'),
+          context: any(named: 'context'),
+        ),
+      );
+    });
+
+    test(
+      'lot refusé pour l\'instant, onglet affiché : retiré, motif remonté',
+      () async {
+        stubHandover(
+          () async => throw refused(
+            const ConflictException('x', code: 'handover-amendment-pending'),
+          ),
+        );
+        final key = await service.queueBatch(
+          announcementId: 'trip-r2',
+          kind: QueueEntryKind.handoverBatch,
+          notBefore: DateTime.now().add(const Duration(seconds: 12)),
+        );
+
+        await expectLater(service.sendScheduledBatch(key), throwsA(anything));
+
+        expect(_hiveService.offlineQueue.isEmpty, isTrue);
+        expect(service.blockedEntries, isEmpty);
+      },
+    );
+
+    test('lot refusé pour l\'instant, onglet quitté : gardé en file', () async {
+      stubArrived(
+        () async => throw refused(
+          const ConflictException('x', code: 'handover-supplement-pending'),
+        ),
+      );
+      final key = await service.queueBatch(
+        announcementId: 'trip-r3',
+        kind: QueueEntryKind.arrivedBatch,
+        notBefore: DateTime.now().add(const Duration(seconds: 12)),
+      );
+
+      final result = await service.sendScheduledBatch(
+        key,
+        canShowRefusal: false,
+      );
+
+      expect(result, isNull);
+      expect(_hiveService.offlineQueue.length, 1);
+    });
+
+    test(
+      'lot refusé pour de bon (422, autre 409) : retiré et signalé',
+      () async {
+        stubArrived(
+          () async => throw refused(
+            const ValidationException('x', code: 'trip-not-departed'),
+          ),
+        );
+        stubHandover(
+          () async => throw refused(
+            const ConflictException('x', code: 'trip-cancelled'),
+          ),
+        );
+        await service.queueBatch(
+          announcementId: 'trip-v',
+          kind: QueueEntryKind.arrivedBatch,
+        );
+        await service.queueBatch(
+          announcementId: 'trip-c',
+          kind: QueueEntryKind.handoverBatch,
+        );
+
+        await service.syncAll();
+
+        expect(_hiveService.offlineQueue.isEmpty, isTrue);
+        expect(service.blockedEntries.map((b) => b.code), [
+          'trip-not-departed',
+          'trip-cancelled',
+        ]);
+        expect(
+          service.blockedEntries.map((b) => b.reason),
+          everyElement(BlockedReason.gone),
+        );
+      },
+    );
+
+    test(
+      'kind inconnu (version future) : entrée laissée, rien envoyé',
+      () async {
+        await _hiveService.offlineQueue.add({
+          'kind': 'future_kind',
+          'announcementId': 'trip-8',
+          'offlineTimestamp': '2026-12-01T07:00:00.000Z',
+        });
+
+        await service.syncAll();
+
+        expect(_hiveService.offlineQueue.length, 1);
+        verifyNever(
+          () => mockRepo.handOverToCarrier(
+            any(),
+            offlineTimestamp: any(named: 'offlineTimestamp'),
+          ),
+        );
+      },
+    );
   });
 
   group('dispose', () {

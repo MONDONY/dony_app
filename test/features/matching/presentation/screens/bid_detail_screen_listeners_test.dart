@@ -372,6 +372,38 @@ void main() {
       await tester.pumpAndSettle(const Duration(seconds: 5));
     });
 
+    // yadony-back #811 : refus du signalement ou de la contestation d'une
+    // absence, qui répondaient 500. La fiche affichée est périmée.
+    final outOfDate = <(AppException, String)>[
+      (
+        const ConflictException('x', code: 'noshow-already-reported'),
+        _l.errorNoShowAlreadyReportedMessage,
+      ),
+      (
+        const ValidationException('x', code: 'noshow-too-early'),
+        _l.errorNoShowTooEarlyMessage,
+      ),
+      (
+        const ValidationException('x', code: 'noshow-contestation-closed'),
+        _l.errorNoShowContestationClosedMessage,
+      ),
+    ];
+    for (final (error, message) in outOfDate) {
+      testWidgets('${error.code} : message puis relecture du colis', (
+        tester,
+      ) async {
+        await pump(tester, _bid(status: 'COMPLETED'));
+        expect(detailRequests(), 1);
+
+        cancellationStates.add(CancellationError(error));
+        await settle(tester);
+
+        expect(find.text(message), findsOneWidget);
+        expect(detailRequests(), 1, reason: 'relecture après le message');
+        await tester.pumpAndSettle(const Duration(seconds: 5));
+      });
+    }
+
     testWidgets('autre erreur : pas de relecture du colis', (tester) async {
       await pump(tester, _bid(status: 'COMPLETED'));
       expect(detailRequests(), 1);

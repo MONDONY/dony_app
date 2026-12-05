@@ -15,6 +15,62 @@ DioException _http(int status, {Map<String, Object?>? body}) {
 
 void main() {
   group('mapHttpError', () {
+    // Corps exacts des refus du back « magasins et magasiniers » (correctifs
+    // b, e, f) : `code` et propriétés à plat dans le ProblemDetail.
+    test('403 wrong-store : code et expectedStoreName lus', () {
+      final e = mapHttpError(
+        _http(
+          403,
+          body: {
+            'type': 'https://api.yadony.com/problems/wrong-store',
+            'title': 'Mauvais magasin',
+            'status': 403,
+            'detail': 'Ce colis est attendu au magasin Paris 18e.',
+            'code': 'wrong-store',
+            'expectedStoreName': 'Paris 18e',
+          },
+        ),
+      );
+      expect(e, isA<ForbiddenException>());
+      expect(e.code, 'wrong-store');
+      expect(
+        (e as ForbiddenException).extensions?['expectedStoreName'],
+        'Paris 18e',
+      );
+    });
+
+    test('403 storekeeper-kyc-required : code lu', () {
+      final e = mapHttpError(
+        _http(
+          403,
+          body: {
+            'status': 403,
+            'detail': 'Vérifiez votre identité.',
+            'code': 'storekeeper-kyc-required',
+          },
+        ),
+      );
+      expect(e, isA<ForbiddenException>());
+      expect(e.code, 'storekeeper-kyc-required');
+    });
+
+    test('422 code-incorrect : remainingAttempts lu en extension', () {
+      final e = mapHttpError(
+        _http(
+          422,
+          body: {
+            'status': 422,
+            'detail': 'Code incorrect, 2 tentative(s) restante(s).',
+            'code': 'code-incorrect',
+            'remainingAttempts': 2,
+          },
+        ),
+      );
+      expect(e, isA<ValidationException>());
+      expect(e.code, 'code-incorrect');
+      expect((e as ValidationException).extensions?['remainingAttempts'], 2);
+    });
+
     test(
       '400 → ValidationException, refus définitif pour la file hors-ligne',
       () {

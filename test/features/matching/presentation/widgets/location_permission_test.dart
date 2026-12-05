@@ -124,6 +124,66 @@ void main() {
     });
   });
 
+  // Lecture sans demande : la carte de la recherche, montée dès le démarrage,
+  // faisait surgir la demande du système à chaque démarrage à froid.
+  group('checkLocationAccess', () {
+    late MockLocationService svc;
+
+    setUp(() {
+      svc = MockLocationService();
+      when(() => svc.isLocationServiceEnabled()).thenAnswer((_) async => true);
+    });
+
+    test(
+      'localisation coupée : serviceDisabled, sans rien lire de plus',
+      () async {
+        when(
+          () => svc.isLocationServiceEnabled(),
+        ).thenAnswer((_) async => false);
+
+        expect(await checkLocationAccess(svc), LocationAccess.serviceDisabled);
+        verifyNever(() => svc.checkPermission());
+        verifyNever(() => svc.requestPermission());
+      },
+    );
+
+    test('déjà accordée : granted', () async {
+      for (final permission in [
+        LocationPermission.whileInUse,
+        LocationPermission.always,
+      ]) {
+        when(() => svc.checkPermission()).thenAnswer((_) async => permission);
+        expect(await checkLocationAccess(svc), LocationAccess.granted);
+      }
+      verifyNever(() => svc.requestPermission());
+    });
+
+    test(
+      'jamais demandée : denied, et la demande du système ne part pas',
+      () async {
+        when(
+          () => svc.checkPermission(),
+        ).thenAnswer((_) async => LocationPermission.denied);
+
+        expect(await checkLocationAccess(svc), LocationAccess.denied);
+        verifyNever(() => svc.requestPermission());
+      },
+    );
+
+    test('refus définitif et état indéterminé', () async {
+      when(
+        () => svc.checkPermission(),
+      ).thenAnswer((_) async => LocationPermission.deniedForever);
+      expect(await checkLocationAccess(svc), LocationAccess.deniedForever);
+
+      when(
+        () => svc.checkPermission(),
+      ).thenAnswer((_) async => LocationPermission.unableToDetermine);
+      expect(await checkLocationAccess(svc), LocationAccess.denied);
+      verifyNever(() => svc.requestPermission());
+    });
+  });
+
   group('LocationDeniedSheet widget', () {
     testWidgets(
       'renders serviceDisabled title and key when access=serviceDisabled',

@@ -340,6 +340,8 @@ class ErrorReportingService {
       .split('?')
       .first
       .replaceAll(RegExp(r'[0-9a-fA-F]{8}-[0-9a-fA-F-]{27,}'), ':id')
+      // Jeton d'invitation d'équipe : toujours masqué, chiffre ou non.
+      .replaceAll(RegExp(r'by-token/[^/]+'), 'by-token/:token')
       // Segment opaque long contenant un chiffre (jeton de suivi, code) :
       // jamais un mot de route, qui n'a pas de chiffre.
       .replaceAll(RegExp(r'/(?=[A-Za-z_-]*\d)[A-Za-z0-9_-]{20,}'), '/:token')

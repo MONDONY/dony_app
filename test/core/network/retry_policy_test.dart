@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/network/api_client.dart';
 import 'package:dony/core/network/retry_policy.dart';
 import 'package:dony/core/services/error_reporting_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -56,6 +57,37 @@ void main() {
   });
 
   group('ErrorReportingService', () {
+    test('normalizeEndpoint masque le jeton d\'invitation, chiffre ou non', () {
+      for (final token in ['abcdefghijklmnop', 'Zk-9_aAbBcCdDeEfFgG', 'x']) {
+        expect(
+          ErrorReportingService.normalizeEndpoint(
+            '/company/invite-links/by-token/$token/accept',
+          ),
+          '/company/invite-links/by-token/:token/accept',
+        );
+        expect(
+          ErrorReportingService.normalizeEndpoint(
+            '/company/invite-links/by-token/$token',
+          ),
+          '/company/invite-links/by-token/:token',
+        );
+        expect(
+          ErrorReportingService.normalizeEndpoint(
+            '/company/invite-links/by-token/$token/refuse',
+          ),
+          '/company/invite-links/by-token/:token/refuse',
+        );
+        expect(
+          debugRequestPath('/company/invite-links/by-token/$token/refuse'),
+          '/company/invite-links/by-token/:token/refuse',
+        );
+        expect(
+          debugRequestPath('/company/invite-links/by-token/$token/accept'),
+          '/company/invite-links/by-token/:token/accept',
+        );
+      }
+    });
+
     test('normalizeEndpoint masque jetons et numéros', () {
       expect(
         ErrorReportingService.normalizeEndpoint(

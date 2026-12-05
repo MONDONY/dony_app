@@ -3,9 +3,11 @@ import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/matching/data/models/trip_leg_draft.dart';
 import 'package:dony/features/matching/data/models/trip_reschedule_result.dart';
 import 'package:dony/features/matching/data/models/trip_stops.dart';
+import 'package:dony/features/matching/data/models/trip_store_update.dart';
 
 export 'package:dony/features/matching/data/models/transport_mode.dart';
 export 'package:dony/features/matching/data/models/trip_stops.dart';
+export 'package:dony/features/matching/data/models/trip_store_update.dart';
 
 abstract class AnnouncementEvent {}
 
@@ -52,6 +54,12 @@ class AnnouncementCreateRequested extends AnnouncementEvent {
   /// Formulaire rempli par « Créer avec l'IA » (propriété analytics `from_ai`).
   final bool fromAi;
 
+  /// Trajet de société : magasins choisis dans « Mes magasins » et
+  /// « Voyageur du trajet ». `null` : rien de choisi, corps d'avant.
+  final String? departureStoreId;
+  final String? arrivalStoreId;
+  final String? carrierId;
+
   AnnouncementCreateRequested({
     required this.idempotencyKey,
     required this.departureCity,
@@ -79,6 +87,9 @@ class AnnouncementCreateRequested extends AnnouncementEvent {
     this.saveAsDraft = false,
     this.currency,
     this.fromAi = false,
+    this.departureStoreId,
+    this.arrivalStoreId,
+    this.carrierId,
   });
 }
 
@@ -263,6 +274,9 @@ class AnnouncementUpdateRequested extends AnnouncementEvent {
   /// `null` : le serveur garde la devise actuelle.
   final String? currency;
 
+  /// Magasins changés ou retirés ; [TripStoreUpdate.none] : inchangés.
+  final TripStoreUpdate stores;
+
   AnnouncementUpdateRequested({
     required this.id,
     required this.departureCity,
@@ -288,6 +302,7 @@ class AnnouncementUpdateRequested extends AnnouncementEvent {
     required this.handoverDeadline,
     this.negotiable = false,
     this.currency,
+    this.stores = TripStoreUpdate.none,
   });
 }
 

@@ -44,6 +44,29 @@ enum PendingConfirmationKind {
   String get analytics => wire.toLowerCase();
 }
 
+/// Ce que la livraison change à l'argent du colis, d'après son mode de
+/// paiement (`paymentMethod`, yadony-back #811). Choisit le texte des écrans
+/// 7 et 8.
+enum PendingPayment {
+  /// Carte (`STRIPE`) ou mobile money (`MOBILE_MONEY`) : Yadony garde le
+  /// paiement et le verse au voyageur une fois la livraison validée.
+  heldByYadony,
+
+  /// Espèces (`CASH`) : payé en main propre, Yadony ne bloque ni ne verse
+  /// rien.
+  cash,
+
+  /// Mode absent (back antérieur à #811), ancien (`WAVE`, `ORANGE_MONEY`,
+  /// plus jamais traités) ou inconnu : texte neutre, vrai dans tous les cas.
+  unknown;
+
+  static PendingPayment fromWire(String? method) => switch (method) {
+    'STRIPE' || 'MOBILE_MONEY' => heldByYadony,
+    'CASH' => cash,
+    _ => unknown,
+  };
+}
+
 /// Une ligne de la liste « à confirmer ». Dates en UTC. Tout champ peut
 /// manquer face à un back ancien : un champ d'écran absent masque sa ligne.
 class PendingConfirmation extends Equatable {
@@ -69,6 +92,7 @@ class PendingConfirmation extends Equatable {
     this.arrivalDate,
     this.recipientName,
     this.deliveryPlace,
+    this.paymentMethod,
   }) : _counterpartInitials = counterpartInitials;
 
   final String declarationId;
@@ -115,6 +139,14 @@ class PendingConfirmation extends Equatable {
   /// `ASK_TRAVELER_DELIVERY`, `CONFIRM_DELIVERY` : point de livraison.
   final String? deliveryPlace;
 
+  /// Tous les `kind` : mode de paiement du colis tel que le back l'écrit
+  /// (`STRIPE`, `CASH`, `MOBILE_MONEY`…), `null` face à un back antérieur à
+  /// yadony-back #811.
+  final String? paymentMethod;
+
+  /// Effet de la livraison sur l'argent du colis (textes des écrans 7 et 8).
+  PendingPayment get payment => PendingPayment.fromWire(paymentMethod);
+
   /// Initiales de la contrepartie : celles du back, sinon calculées.
   String get counterpartInitials => _counterpartInitials.isNotEmpty
       ? _counterpartInitials
@@ -152,6 +184,7 @@ class PendingConfirmation extends Equatable {
       arrivalDate: _day(json['arrivalDate']),
       recipientName: _text(json['recipientName']),
       deliveryPlace: _text(json['deliveryPlace']),
+      paymentMethod: _text(json['paymentMethod'])?.toUpperCase(),
     );
   }
 
@@ -178,6 +211,7 @@ class PendingConfirmation extends Equatable {
     arrivalDate,
     recipientName,
     deliveryPlace,
+    paymentMethod,
   ];
 }
 

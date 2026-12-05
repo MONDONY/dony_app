@@ -9,6 +9,7 @@ import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/services/firebase_session_probe.dart';
 import 'package:dony/core/services/replay_privacy.dart';
 import 'package:dony/core/storage/hive_service.dart';
+import 'package:dony/core/utils/maybe_read.dart';
 import 'package:dony/features/activation/bloc/intent_cubit.dart';
 import 'package:dony/features/app_update/presentation/screens/force_update_screen.dart';
 import 'package:dony/features/assistant/bloc/assistant_bloc.dart';
@@ -38,6 +39,24 @@ import 'package:dony/features/calls/presentation/call_screen.dart';
 import 'package:dony/features/cancellation/bloc/cancellation_bloc.dart';
 import 'package:dony/features/cancellation/data/models/cancellation_model.dart';
 import 'package:dony/features/cancellation/presentation/screens/rematch_search_screen.dart';
+import 'package:dony/features/company_stores/bloc/company_invitations_cubit.dart';
+import 'package:dony/features/company_stores/bloc/invite_accept_cubit.dart';
+import 'package:dony/features/company_stores/bloc/member_activity_bloc.dart';
+import 'package:dony/features/company_stores/bloc/store_form_cubit.dart';
+import 'package:dony/features/company_stores/bloc/stores_bloc.dart';
+import 'package:dony/features/company_stores/bloc/team_bloc.dart';
+import 'package:dony/features/company_stores/data/models/store_model.dart';
+import 'package:dony/features/company_stores/data/models/team_member_model.dart';
+import 'package:dony/features/company_stores/presentation/invite_routes.dart';
+import 'package:dony/features/company_stores/presentation/screens/company_invitations_screen.dart';
+import 'package:dony/features/company_stores/presentation/screens/invite_invalid_screen.dart';
+import 'package:dony/features/company_stores/presentation/screens/invite_preview_screen.dart';
+import 'package:dony/features/company_stores/presentation/screens/invite_waiting_screen.dart';
+import 'package:dony/features/company_stores/presentation/screens/member_activity_screen.dart';
+import 'package:dony/features/company_stores/presentation/screens/store_form_screen.dart';
+import 'package:dony/features/company_stores/presentation/screens/stores_screen.dart';
+import 'package:dony/features/company_stores/presentation/screens/team_screen.dart';
+import 'package:dony/features/company_stores/presentation/widgets/member_tile.dart';
 import 'package:dony/features/connect_onboarding/bloc/connect_onboarding_bloc.dart';
 import 'package:dony/features/connect_onboarding/presentation/screens/connect_onboarding_intro_screen.dart';
 import 'package:dony/features/corridor_alerts/data/models/alert_direction.dart';
@@ -235,6 +254,17 @@ import 'package:dony/features/settings/presentation/screens/notification_setting
 import 'package:dony/features/settings/presentation/screens/privacy_settings_screen.dart';
 import 'package:dony/features/settings/presentation/screens/security_settings_screen.dart';
 import 'package:dony/features/settings/presentation/settings_screen.dart';
+import 'package:dony/features/store_work/bloc/carrier_trip_detail_cubit.dart';
+import 'package:dony/features/store_work/bloc/carrier_trips_cubit.dart';
+import 'package:dony/features/store_work/bloc/store_delivery_cubit.dart';
+import 'package:dony/features/store_work/bloc/store_parcels_bloc.dart';
+import 'package:dony/features/store_work/data/models/carrier_trip_model.dart';
+import 'package:dony/features/store_work/data/models/store_parcel_model.dart';
+import 'package:dony/features/store_work/presentation/screens/carrier_trip_detail_screen.dart';
+import 'package:dony/features/store_work/presentation/screens/carrier_trips_screen.dart';
+import 'package:dony/features/store_work/presentation/screens/store_deliver_screen.dart';
+import 'package:dony/features/store_work/presentation/screens/store_parcels_screen.dart';
+import 'package:dony/features/store_work/presentation/widgets/work_block.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/stripe_account/presentation/screens/account_disabled_screen.dart';
 import 'package:dony/features/stripe_account/presentation/screens/account_rejected_screen.dart';
@@ -248,6 +278,7 @@ import 'package:dony/features/support/presentation/screens/support_ticket_detail
 import 'package:dony/features/tax_info/bloc/tax_info_cubit.dart';
 import 'package:dony/features/tax_info/presentation/screens/tax_info_screen.dart';
 import 'package:dony/features/tracking/bloc/suivi_cubit.dart';
+import 'package:dony/features/tracking/bloc/suivi_validation_cubit.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
 import 'package:dony/features/tracking/data/models/scan_method.dart';
 import 'package:dony/features/tracking/presentation/screens/offline_scan_queue_screen.dart';
@@ -750,6 +781,94 @@ final GoRouter appRouter = GoRouter(
         requestedMode: SuiviMode.valider,
         tripId: state.uri.queryParameters['trip'],
       ),
+    ),
+    // Mode Valider d'un magasinier sur son magasin, poussé depuis « Scanner
+    // un colis » (Activités, « Colis du magasin ») : le retour ramène d'où
+    // l'on vient et l'onglet Suivi n'est jamais modifié.
+    GoRoute(
+      path: '/tracking/store/:storeId',
+      name: '/tracking/store/:storeId',
+      builder: (context, state) => SuiviScreen(
+        requestedMode: SuiviMode.valider,
+        storeId: state.pathParameters['storeId'],
+      ),
+    ),
+    // « Livrer le colis » au magasin d'arrivée (passage 4, maquettes 19, 26,
+    // 27), poussé depuis l'onglet du magasin ou « À livrer » (`extra` :
+    // StoreDeliveryArgs, sans téléphone). Jamais en file hors ligne.
+    GoRoute(
+      path: '/tracking/store/:storeId/deliver/:bidId',
+      name: '/tracking/store/:storeId/deliver/:bidId',
+      builder: (context, state) {
+        final storeId = state.pathParameters['storeId'] ?? '';
+        final bidId = state.pathParameters['bidId'] ?? '';
+        final extra = state.extra;
+        final args = extra is StoreDeliveryArgs
+            ? extra
+            : StoreDeliveryArgs(storeId: storeId, bidId: bidId, number: '');
+        return BlocProvider(
+          create: (_) => getIt<StoreDeliveryCubit>(param1: args),
+          child: const StoreDeliverScreen(),
+        );
+      },
+    ),
+    // « Mes trajets à faire » du voyageur d'équipe (maquette 12), ouvert
+    // depuis la ligne du bloc « Je travaille pour » d'Activités.
+    GoRoute(
+      path: carrierTripsRoute,
+      name: carrierTripsRoute,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<CarrierTripsCubit>()..load(),
+        child: const CarrierTripsScreen(),
+      ),
+    ),
+    // « Mon trajet » (maquette 32) : colis sans nom, téléphone ni montant ;
+    // « J'ai pris les colis » et « Je suis arrivé » en lot (10 s pour
+    // « Annuler », file hors ligne).
+    GoRoute(
+      path: '$carrierTripsRoute/:announcementId',
+      name: '$carrierTripsRoute/:announcementId',
+      builder: (context, state) {
+        final id = state.pathParameters['announcementId'] ?? '';
+        final extra = state.extra;
+        return MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) => getIt<CarrierTripDetailCubit>(
+                param1: id,
+                param2: extra is CarrierTripModel ? extra : null,
+              )..load(),
+            ),
+            BlocProvider(create: (_) => getIt<SuiviValidationCubit>()),
+          ],
+          child: const CarrierTripDetailScreen(),
+        );
+      },
+    ),
+    // « Colis du magasin » d'un magasinier (maquette 31), ouvert depuis le
+    // bloc « Je travaille pour » d'Activités (`extra` : son appartenance).
+    GoRoute(
+      path: '/work/stores/:storeId/parcels',
+      builder: (context, state) {
+        final storeId = state.pathParameters['storeId'] ?? '';
+        final extra = state.extra;
+        final membership = extra is MembershipModel ? extra : null;
+        return BlocProvider(
+          create: (_) => getIt<StoreParcelsBloc>(
+            param1: StoreParcelsArgs(
+              storeId,
+              initialTab: StoreParcelTab.fromQuery(
+                state.uri.queryParameters['tab'],
+              ),
+            ),
+          )..add(const StoreParcelsRequested(trackView: true)),
+          child: StoreParcelsScreen(
+            storeId: storeId,
+            storeName: membership?.storeName,
+            companyName: membership?.companyName,
+          ),
+        );
+      },
     ),
     GoRoute(
       path: '/tracking/scan/qr-picker',
@@ -1794,6 +1913,121 @@ final GoRouter appRouter = GoRouter(
       ),
     ),
 
+    // ── Mes magasins d'une société (hors shell, plein écran) ──────────
+    // Ouvert par la ligne « Mes magasins » de la section GP Pro de Moi. Un
+    // back sans les magasins (404) referme l'écran sans erreur.
+    GoRoute(
+      path: '/profile/stores',
+      builder: (context, state) => BlocProvider(
+        create: (_) =>
+            getIt<StoresBloc>()
+              ..add(const StoresListRequested(trackView: true)),
+        child: const StoresScreen(),
+      ),
+      routes: [
+        GoRoute(
+          path: 'new',
+          name: '/profile/stores/new',
+          builder: (context, state) => BlocProvider(
+            create: (_) => getIt<StoreFormCubit>(
+              param1: (storeId: null, initial: null),
+              param2: _storeDefaultCountry(context),
+            ),
+            child: const StoreFormScreen(),
+          ),
+        ),
+        GoRoute(
+          path: ':id/edit',
+          name: '/profile/stores/:id/edit',
+          builder: (context, state) {
+            final extra = state.extra;
+            final initial = extra is StoreModel ? extra : null;
+            return BlocProvider(
+              // Sans le magasin (lien direct), il est relu dans la liste.
+              create: (_) => getIt<StoreFormCubit>(
+                param1: (storeId: state.pathParameters['id'], initial: initial),
+                param2: _storeDefaultCountry(context),
+              )..load(),
+              child: const StoreFormScreen(),
+            );
+          },
+        ),
+      ],
+    ),
+
+    // ── Mon équipe d'une société (hors shell, plein écran) ────────────
+    // Ouvert par la ligne « Mon équipe » de la section GP Pro de Moi. Un back
+    // sans la fonction (404) referme l'écran sans erreur. Les activités d'un
+    // membre reçoivent le membre en `extra` (pour son prénom) ; sans lui
+    // (lien direct), le titre reste « Activités ».
+    // Invitation à rejoindre une équipe par lien (écrans 20 à 25). Le
+    // jeton n'est JAMAIS dans ces routes : `/invite` le lit dans
+    // `PendingInviteTokenStore` (rempli par `handleInviteDeepLink`). Hors
+    // replay (`kReplaySensitivePathPrefixes`) et sans bulle de l'assistant.
+    GoRoute(
+      path: kInviteRoute,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<InviteAcceptCubit>()..load(),
+        // Identité lue en direct par l'écran (retour de la vérification).
+        child: const InvitePreviewScreen(),
+      ),
+    ),
+    // Après l'aperçu (`go`) : routes de premier niveau, pas enfants de
+    // `/invite`, sinon l'aperçu se reconstruirait dessous et relirait un
+    // jeton déjà effacé.
+    GoRoute(
+      path: kInviteWaitingRoute,
+      builder: (context, state) => const InviteWaitingScreen(),
+    ),
+    GoRoute(
+      path: kInviteInvalidRoute,
+      builder: (context, state) => InviteInvalidScreen(
+        unavailable:
+            state.uri.queryParameters[kInviteInvalidReasonParam] ==
+            kInviteInvalidReasonUnavailable,
+      ),
+    ),
+    // Invitations par pseudo reçues (écran 10) : bannière de Moi ou
+    // notification `COMPANY_INVITATION` (`?linkId=` ouvre sa feuille).
+    GoRoute(
+      path: kCompanyInvitationsRoute,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<CompanyInvitationsCubit>()..load(),
+        child: CompanyInvitationsScreen(
+          openLinkId: state.uri.queryParameters[kCompanyInvitationLinkParam],
+          // Identité lue en direct par l'écran (retour de la vérification).
+        ),
+      ),
+    ),
+    GoRoute(
+      path: '/profile/team',
+      builder: (context, state) => BlocProvider(
+        create: (_) =>
+            getIt<TeamBloc>()..add(const TeamListRequested(trackView: true)),
+        child: const TeamScreen(),
+      ),
+      routes: [
+        GoRoute(
+          path: ':linkId/activity',
+          name: '/profile/team/:linkId/activity',
+          builder: (context, state) {
+            final extra = state.extra;
+            final member = extra is TeamMemberModel ? extra : null;
+            return BlocProvider(
+              create: (_) => getIt<MemberActivityBloc>(
+                param1: state.pathParameters['linkId'],
+              )..add(const MemberActivityRequested(trackView: true)),
+              child: MemberActivityScreen(
+                memberName: member == null
+                    ? null
+                    : memberDisplayName(member, context.l10n),
+              ),
+            );
+          },
+        ),
+      ],
+    ),
+
     // ── Informations fiscales, déclaration DAC7 (hors shell) ──────────
     // Ouvert par la bannière du Profil, les notifications TAX_INFO_REQUEST et
     // TAX_STATEMENT et le lien `yadony://profile/tax-info`. `?scope=residence`
@@ -2364,6 +2598,19 @@ List<GoRoute> buildMobileMoneyAwaitingRoutes() => [
     ),
   ),
 ];
+
+/// Pays proposé dans « Nouveau magasin » avant que l'adresse le donne : celui
+/// de la société, sinon du profil, sinon la France.
+String _storeDefaultCountry(BuildContext context) {
+  final user = maybeRead<AuthBloc>(context)?.state.currentUser;
+  for (final code in [user?.businessCountry, user?.country]) {
+    final normalized = code?.trim().toUpperCase();
+    if (normalized != null && RegExp(r'^[A-Z]{2}$').hasMatch(normalized)) {
+      return normalized;
+    }
+  }
+  return 'FR';
+}
 
 Widget _mobileMoneyAwaitingPage(MobileMoneyScope scope) {
   return MultiBlocProvider(

@@ -33,6 +33,9 @@ class AnnouncementPayload extends Equatable {
     this.negotiable = false,
     this.saveAsDraft = false,
     this.currency,
+    this.departureStoreId,
+    this.arrivalStoreId,
+    this.carrierId,
   });
 
   final String departureCity;
@@ -61,6 +64,17 @@ class AnnouncementPayload extends Equatable {
   final bool negotiable;
   final bool saveAsDraft;
   final String? currency;
+
+  /// Trajet de société : magasin de départ et d'arrivée (« Mes magasins »).
+  /// Absents = pas de magasin ; le corps reste alors celui d'avant. L'adresse
+  /// du côté part quand même (le back l'exige et la remplace par celle du
+  /// magasin) : c'est celle du magasin choisi, jamais une adresse libre.
+  final String? departureStoreId;
+  final String? arrivalStoreId;
+
+  /// Trajet de société : « Voyageur du trajet » choisi dès la création
+  /// (membre accepté de l'équipe). Absent = pas encore choisi.
+  final String? carrierId;
 
   Map<String, dynamic> toJson() => {
     'departureCity': departureCity,
@@ -91,6 +105,9 @@ class AnnouncementPayload extends Equatable {
     // Optionnelle : absente, l'API retombe sur la devise du portefeuille du
     // créateur (cf. plan devise-par-annonce, tâche 5).
     'currency': ?currency,
+    'departureStoreId': ?departureStoreId,
+    'arrivalStoreId': ?arrivalStoreId,
+    'carrierId': ?carrierId,
   };
 
   @override

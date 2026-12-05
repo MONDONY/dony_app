@@ -4169,7 +4169,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeModeSelectorSending.
   ///
   /// In fr, this message translates to:
-  /// **'J\'envoie un colis'**
+  /// **'J\'envoie'**
   String get homeModeSelectorSending;
 
   /// No description provided for @homeModeSelectorTraveling.
@@ -17593,6 +17593,12 @@ abstract class AppLocalizations {
   /// **'Arrivée'**
   String get trackingStepArrival;
 
+  /// Libellé de l'étape de suivi STORE_ARRIVAL (colis reçu au magasin d'arrivée) quand le back ne donne pas stepLabel (tracking_labels.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivé au magasin'**
+  String get trackingStepStoreArrival;
+
   /// Chip de confirmation d'une lecture QR (scan_confirm_screen.dart) : step reçoit le code brut (DEPART/TRANSIT/ARRIVEE), pas le libellé.
   ///
   /// In fr, this message translates to:
@@ -17952,6 +17958,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'colis {code}'**
   String scanOfflineParcelCode(String code);
+
+  /// Description de l'étape STORE_ARRIVAL dans la file hors-ligne (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis reçu au magasin'**
+  String get scanOfflineDescStoreArrival;
+
+  /// Pastille d'un lot « Remettre les colis » en file hors-ligne (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Remise'**
+  String get scanOfflineBatchHandoverLabel;
+
+  /// Description d'un lot « Remettre les colis » en file hors-ligne (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis remis au voyageur'**
+  String get scanOfflineDescHandoverBatch;
+
+  /// Pastille d'un lot « Je suis arrivé » en file hors-ligne (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivée'**
+  String get scanOfflineBatchArrivedLabel;
+
+  /// Description d'un lot « Je suis arrivé » en file hors-ligne (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis arrivés'**
+  String get scanOfflineDescArrivedBatch;
+
+  /// Code court d'un trajet pour un lot de la file hors-ligne (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'trajet {code}'**
+  String scanOfflineTripCode(String code);
+
+  /// Titre de la section des gestes refusés au rejeu dans la file hors-ligne (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Non envoyés'**
+  String get scanOfflineBlockedTitle;
+
+  /// Geste refusé au rejeu : 403 wrong-store, le colis n'est plus pour ce magasin (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis n\'est plus pour vous'**
+  String get scanOfflineBlockedWrongStore;
+
+  /// Geste refusé au rejeu : 403 storekeeper-kyc-required (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre identité dans Moi, puis réessayez.'**
+  String get scanOfflineBlockedKyc;
+
+  /// Geste refusé au rejeu : 404 ou lien retiré (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette étape n\'est plus possible'**
+  String get scanOfflineBlockedGone;
+
+  /// Bouton qui ferme le message d'un geste refusé dans la file hors-ligne (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Compris'**
+  String get scanOfflineBlockedDismiss;
 
   /// labelText du champ numéro du mode Suivre de l'onglet Suivi (suivi_track_panel.dart, _TrackNumberField).
   ///
@@ -25759,6 +25831,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 remise attend la décision de l\'équipe Yadony.} other{{count} remises attendent la décision de l\'équipe Yadony.}}'**
   String suiviPendingScansAwaitingDecision(int count);
 
+  /// Bannière de la feuille Valider (SuiviPendingScansBanner) : gestes de la file hors ligne refusés pour de bon au rejeu, à voir dans l'écran de la file.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 étape non envoyée · Voir} other{{count} étapes non envoyées · Voir}}'**
+  String suiviBlockedScans(int count);
+
+  /// Message court (suivi_screen.dart) : lot « Remettre les colis » ou « Je suis arrivé » déjà en file pour ce trajet, rien de programmé ni d'annulable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà en attente d\'envoi. Rien à refaire.'**
+  String get suiviBatchAlreadyQueued;
+
   /// Titre de la feuille d'un colis lu sur un autre trajet (suivi_parcel_sheets.dart).
   ///
   /// In fr, this message translates to:
@@ -29095,7 +29179,7 @@ abstract class AppLocalizations {
   /// **'Publiez ici un trajet si vous voyagez, ou une demande d\'envoi si vous avez un colis.'**
   String get tourStepPlusBody;
 
-  /// Bulle du petit tour sur l'onglet « J'envoie un colis » de la recherche.
+  /// Bulle du petit tour sur l'onglet « J'envoie » de la recherche.
   ///
   /// In fr, this message translates to:
   /// **'Vous avez un colis : voici les voyageurs qui partent vers votre destination. Touchez un trajet pour le consulter et faire une demande.'**
@@ -40506,6 +40590,2550 @@ abstract class AppLocalizations {
   /// **'Impossible d\'ouvrir ce trajet pour le moment.'**
   String get seriesDateOpenError;
 
+  /// Titre de l'erreur company-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservé aux sociétés'**
+  String get errorCompanyRequiredTitle;
+
+  /// Message de l'erreur company-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette fonction est réservée aux comptes société.'**
+  String get errorCompanyRequiredMessage;
+
+  /// Titre de l'erreur store-limit-reached (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Limite de magasins atteinte'**
+  String get errorStoreLimitReachedTitle;
+
+  /// Message de l'erreur store-limit-reached (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas ajouter d\'autre magasin. Archivez-en un ou contactez le support.'**
+  String get errorStoreLimitReachedMessage;
+
+  /// Titre de l'erreur store-in-use (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin encore utilisé'**
+  String get errorStoreInUseTitle;
+
+  /// Message de l'erreur store-in-use (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce magasin est le départ ou l\'arrivée d\'un trajet en cours. Archivez-le une fois ce trajet terminé.'**
+  String get errorStoreInUseMessage;
+
+  /// Titre de l'erreur store-hours-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Horaires incorrects'**
+  String get errorStoreHoursInvalidTitle;
+
+  /// Message de l'erreur store-hours-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez les horaires : l\'ouverture doit être avant la fermeture, sans chevauchement.'**
+  String get errorStoreHoursInvalidMessage;
+
+  /// Titre de l'erreur store-phone-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro incorrect'**
+  String get errorStorePhoneInvalidTitle;
+
+  /// Message de l'erreur store-phone-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez le numéro avec l\'indicatif du pays, par exemple +33 6 12 34 56 78.'**
+  String get errorStorePhoneInvalidMessage;
+
+  /// Titre de l'erreur store-timezone-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Fuseau horaire incorrect'**
+  String get errorStoreTimezoneInvalidTitle;
+
+  /// Message de l'erreur store-timezone-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez de nouveau le pays et la ville du magasin.'**
+  String get errorStoreTimezoneInvalidMessage;
+
+  /// Titre de l'erreur store-not-active (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin archivé'**
+  String get errorStoreNotActiveTitle;
+
+  /// Message de l'erreur store-not-active (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce magasin n\'est plus actif. Choisissez-en un autre.'**
+  String get errorStoreNotActiveMessage;
+
+  /// Titre de l'erreur store-required-for-storekeeper (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un magasin'**
+  String get errorStoreRequiredForStorekeeperTitle;
+
+  /// Message de l'erreur store-required-for-storekeeper (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Un magasinier doit être rattaché à un magasin.'**
+  String get errorStoreRequiredForStorekeeperMessage;
+
+  /// Titre de l'erreur store-not-allowed-for-traveler (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de magasin ici'**
+  String get errorStoreNotAllowedForTravelerTitle;
+
+  /// Message de l'erreur store-not-allowed-for-traveler (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Un voyageur n\'est pas rattaché à un magasin. Retirez le magasin choisi.'**
+  String get errorStoreNotAllowedForTravelerMessage;
+
+  /// Titre de l'erreur company-member-exists (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà dans l\'équipe'**
+  String get errorCompanyMemberExistsTitle;
+
+  /// Message de l'erreur company-member-exists (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne fait déjà partie de votre équipe ou a déjà une invitation.'**
+  String get errorCompanyMemberExistsMessage;
+
+  /// Titre de l'erreur invite-link-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien expiré'**
+  String get errorInviteLinkInvalidTitle;
+
+  /// Message de l'erreur invite-link-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien n\'est plus valable. Demandez-en un nouveau à la société.'**
+  String get errorInviteLinkInvalidMessage;
+
+  /// Titre de l'erreur invite-link-limit-reached (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de liens'**
+  String get errorInviteLinkLimitReachedTitle;
+
+  /// Message de l'erreur invite-link-limit-reached (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déjà trop de liens actifs. Annulez-en un avant d\'en créer un autre.'**
+  String get errorInviteLinkLimitReachedMessage;
+
+  /// Titre de l'erreur invite-self (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est votre compte'**
+  String get errorInviteSelfTitle;
+
+  /// Message de l'erreur invite-self (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas vous inviter vous-même.'**
+  String get errorInviteSelfMessage;
+
+  /// Titre de l'erreur kyc-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Identité à vérifier'**
+  String get errorKycRequiredTitle;
+
+  /// Message de l'erreur kyc-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre identité pour continuer.'**
+  String get errorKycRequiredMessage;
+
+  /// Titre de l'erreur storekeeper-kyc-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Identité à vérifier'**
+  String get errorStorekeeperKycRequiredTitle;
+
+  /// Message de l'erreur storekeeper-kyc-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre identité pour recevoir et remettre des colis.'**
+  String get errorStorekeeperKycRequiredMessage;
+
+  /// Titre de l'erreur wrong-store (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre magasin'**
+  String get errorWrongStoreTitle;
+
+  /// Message de l'erreur wrong-store (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis doit aller dans un autre magasin.'**
+  String get errorWrongStoreMessage;
+
+  /// Titre de l'erreur recipient-not-notifiable (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Destinataire à prévenir autrement'**
+  String get errorRecipientNotNotifiableTitle;
+
+  /// Message de l'erreur recipient-not-notifiable (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce destinataire ne peut pas être prévenu par WhatsApp depuis le magasin.'**
+  String get errorRecipientNotNotifiableMessage;
+
+  /// Titre de l'erreur store-selection-conflict (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin à revoir'**
+  String get errorStoreSelectionConflictTitle;
+
+  /// Message de l'erreur store-selection-conflict (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le magasin choisi ne va pas avec ce trajet. Choisissez-le de nouveau.'**
+  String get errorStoreSelectionConflictMessage;
+
+  /// Titre de l'erreur departure-store-locked (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin de départ figé'**
+  String get errorDepartureStoreLockedTitle;
+
+  /// Message de l'erreur departure-store-locked (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Un colis est déjà remis : le magasin de départ ne peut plus changer.'**
+  String get errorDepartureStoreLockedMessage;
+
+  /// Titre de l'erreur arrival-store-locked (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin d\'arrivée figé'**
+  String get errorArrivalStoreLockedTitle;
+
+  /// Message de l'erreur arrival-store-locked (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Un colis est déjà arrivé à ce magasin, vous ne pouvez plus le changer.'**
+  String get errorArrivalStoreLockedMessage;
+
+  /// Titre de l'erreur stores-company-only (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservé aux sociétés'**
+  String get errorStoresCompanyOnlyTitle;
+
+  /// Message de l'erreur stores-company-only (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Seules les sociétés peuvent choisir un magasin pour leurs trajets.'**
+  String get errorStoresCompanyOnlyMessage;
+
+  /// Titre de l'erreur no-arrival-store (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de magasin d\'arrivée'**
+  String get errorNoArrivalStoreTitle;
+
+  /// Message de l'erreur no-arrival-store (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce trajet n\'a pas de magasin d\'arrivée. Remettez le colis au destinataire.'**
+  String get errorNoArrivalStoreMessage;
+
+  /// Titre de l'erreur parcel-issue-forbidden (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Action non autorisée'**
+  String get errorParcelIssueForbiddenTitle;
+
+  /// Message de l'erreur parcel-issue-forbidden (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas signaler un problème sur ce colis.'**
+  String get errorParcelIssueForbiddenMessage;
+
+  /// Titre de l'erreur parcel-issue-not-available (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Signalement impossible'**
+  String get errorParcelIssueNotAvailableTitle;
+
+  /// Message de l'erreur parcel-issue-not-available (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis ne peut plus être signalé pour le moment.'**
+  String get errorParcelIssueNotAvailableMessage;
+
+  /// Titre de l'erreur parcel-issue-reason-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif à choisir'**
+  String get errorParcelIssueReasonInvalidTitle;
+
+  /// Message de l'erreur parcel-issue-reason-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un motif dans la liste.'**
+  String get errorParcelIssueReasonInvalidMessage;
+
+  /// Message de 403 wrong-store quand le back nomme le magasin attendu (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis doit aller au magasin {store}.'**
+  String errorWrongStoreNamedMessage(String store);
+
+  /// Titre de l'écran « Mes magasins » et libellé de la ligne de la section GP Pro de Moi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes magasins'**
+  String get companyStoresTitle;
+
+  /// Sous-titre de la ligne « Mes magasins » (section GP Pro de Moi) : nombre de magasins actifs.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Ajoutez votre premier magasin} =1{1 magasin, ses horaires} other{{count} magasins, leurs horaires}}'**
+  String companyStoresRowSubtitle(int count);
+
+  /// Bouton principal collé en bas de « Mes magasins ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un magasin'**
+  String get companyStoresAdd;
+
+  /// Titre de l'état vide de « Mes magasins ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun magasin pour l\'instant'**
+  String get companyStoresEmptyTitle;
+
+  /// Texte de l'état vide de « Mes magasins » : dit quoi faire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez le lieu où vos clients déposent ou récupèrent leurs colis.'**
+  String get companyStoresEmptyDescription;
+
+  /// Pastille d'un magasin ouvert à l'instant, sans libellé du serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvert'**
+  String get storeStatusOpen;
+
+  /// Pastille d'un magasin fermé à l'instant, sans libellé du serveur ; aussi un jour fermé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermé'**
+  String get storeStatusClosed;
+
+  /// Pastille d'un magasin ouvert, suivie du libellé du serveur (« jusqu'à 18h »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvert · {next}'**
+  String storeStatusOpenNext(String next);
+
+  /// Pastille d'un magasin fermé, suivie du libellé du serveur (« ouvre lundi, 9h »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermé · {next}'**
+  String storeStatusClosedNext(String next);
+
+  /// Pastille du nombre de magasiniers d'un magasin (seulement si le serveur le donne).
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun magasinier} =1{1 magasinier} other{{count} magasiniers}}'**
+  String storeStorekeepers(int count);
+
+  /// Infobulle et nom accessible du menu ⋮ d'une carte de magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Options du magasin'**
+  String get storeOptions;
+
+  /// Entrée du menu d'une carte de magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archiver'**
+  String get storeArchive;
+
+  /// Titre de la confirmation d'archivage d'un magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archiver {name} ?'**
+  String storeArchiveTitle(String name);
+
+  /// Texte de la confirmation d'archivage d'un magasin (conséquences).
+  ///
+  /// In fr, this message translates to:
+  /// **'Il ne sera plus proposé pour vos trajets, et ses magasiniers quitteront votre équipe.'**
+  String get storeArchiveMessage;
+
+  /// Bouton de confirmation de l'archivage d'un magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archiver'**
+  String get storeArchiveConfirm;
+
+  /// Message après l'archivage d'un magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin archivé'**
+  String get storeArchived;
+
+  /// Résumé des horaires : les sept jours ont les mêmes horaires.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les jours'**
+  String get storeHoursEveryDay;
+
+  /// Résumé des horaires : suite de jours (« lundi au samedi »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{from} au {to}'**
+  String storeHoursDayRange(String from, String to);
+
+  /// Résumé des horaires : jours puis heures (« Lundi au samedi, 8h à 18h »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{days}, {hours}'**
+  String storeHoursLine(String days, String hours);
+
+  /// Une plage d'ouverture (« 8h à 18h »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{open} à {close}'**
+  String storeHoursRange(String open, String close);
+
+  /// Résumé des horaires d'un magasin qui n'ouvre aucun jour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermé tous les jours'**
+  String get storeHoursClosedAllWeek;
+
+  /// Motif intl DateFormat, pas un texte : heure pile d'un magasin (« 8h », « 8 AM ») (store_labels.dart, storeTimeLabel).
+  ///
+  /// In fr, this message translates to:
+  /// **'H\'h\''**
+  String get storeTimePatternHour;
+
+  /// Motif intl DateFormat, pas un texte : heure et minutes d'un magasin (« 17h30 », « 5:30 PM ») (store_labels.dart, storeTimeLabel).
+  ///
+  /// In fr, this message translates to:
+  /// **'H\'h\'mm'**
+  String get storeTimePatternHourMinutes;
+
+  /// Heure d'un magasin à minuit (ouverture ou fermeture).
+  ///
+  /// In fr, this message translates to:
+  /// **'minuit'**
+  String get storeTimeMidnight;
+
+  /// Titre du formulaire de création d'un magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau magasin'**
+  String get storeFormNewTitle;
+
+  /// Titre du formulaire de modification d'un magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le magasin'**
+  String get storeFormEditTitle;
+
+  /// Champ obligatoire du nom du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du magasin'**
+  String get storeFormNameLabel;
+
+  /// Exemple dans le champ du nom du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Magasin de Paris 18e'**
+  String get storeFormNameHint;
+
+  /// Erreur : nom du magasin vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donnez un nom au magasin.'**
+  String get storeFormNameMissing;
+
+  /// Champ obligatoire de l'adresse du magasin (recherche).
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse du magasin'**
+  String get storeFormAddressLabel;
+
+  /// Aide dans le champ de l'adresse du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tapez la rue ou le quartier'**
+  String get storeFormAddressHint;
+
+  /// Erreur : adresse du magasin vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez l\'adresse du magasin.'**
+  String get storeFormAddressMissing;
+
+  /// Erreur : adresse tapée mais jamais choisie dans les suggestions (pas de position).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez l\'adresse dans la liste pour la placer sur la carte.'**
+  String get storeFormAddressNotLocated;
+
+  /// Adresse choisie dans les suggestions mais pas placée sur la carte : pas de réseau (résolution échouée hors ligne).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de réseau. Réessayez de choisir l\'adresse.'**
+  String get storeFormAddressOffline;
+
+  /// Adresse choisie dans les suggestions mais pas placée sur la carte : échec du serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'adresse n\'a pas pu être placée sur la carte. Réessayez.'**
+  String get storeFormAddressResolveFailed;
+
+  /// Champ obligatoire de la ville du magasin, rempli par l'adresse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville'**
+  String get storeFormCityLabel;
+
+  /// Erreur : ville du magasin vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez la ville.'**
+  String get storeFormCityMissing;
+
+  /// Champ du pays du magasin, rempli par l'adresse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pays'**
+  String get storeFormCountryLabel;
+
+  /// Titre de la feuille de choix du pays du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pays du magasin'**
+  String get storeFormCountryPickerTitle;
+
+  /// Champ facultatif du téléphone du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone du magasin (facultatif)'**
+  String get storeFormPhoneLabel;
+
+  /// Exemple dans le champ du téléphone du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. +225 07 00 00 00 00'**
+  String get storeFormPhoneHint;
+
+  /// Aide sous le téléphone du magasin : qui le voit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les expéditeurs qui ont un colis chez vous voient ce numéro.'**
+  String get storeFormPhoneHelp;
+
+  /// Erreur : téléphone du magasin impossible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce numéro ne semble pas correct. Écrivez-le avec l\'indicatif, par exemple +225 07 00 00 00 00.'**
+  String get storeFormPhoneInvalid;
+
+  /// Bouton principal collé en bas du formulaire de magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get storeFormSave;
+
+  /// Message après la création ou la modification d'un magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin enregistré'**
+  String get storeFormSaved;
+
+  /// Message quand « Enregistrer » est touché avec des champs à corriger.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez les champs en rouge.'**
+  String get storeFormFixErrors;
+
+  /// Formulaire ouvert pour un magasin archivé ou inconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce magasin n\'existe plus.'**
+  String get storeFormNotFound;
+
+  /// Titre des jours d'ouverture (puces Lun à Dim) du formulaire de magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jours d\'ouverture'**
+  String get storeHoursDaysTitle;
+
+  /// Titre des horaires du formulaire de magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Horaires'**
+  String get storeHoursTimesTitle;
+
+  /// Interrupteur du formulaire de magasin : mêmes horaires pour tous les jours ouverts, sinon jour par jour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mêmes horaires tous les jours'**
+  String get storeHoursSameEveryDay;
+
+  /// Champ de l'heure d'ouverture d'une plage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvre à'**
+  String get storeHoursOpensAt;
+
+  /// Champ de l'heure de fermeture d'une plage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ferme à'**
+  String get storeHoursClosesAt;
+
+  /// Lien qui ajoute une plage d'ouverture (pause de midi), 3 au plus par jour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter d\'autres horaires'**
+  String get storeHoursAddRange;
+
+  /// Nom accessible du bouton qui retire une plage d'ouverture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer ces horaires'**
+  String get storeHoursRemoveRange;
+
+  /// Erreur : aucun jour d'ouverture coché.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez au moins un jour d\'ouverture.'**
+  String get storeHoursNoOpenDay;
+
+  /// Erreur : une plage ouvre après (ou à) sa fermeture.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'heure d\'ouverture doit être avant l\'heure de fermeture.'**
+  String get storeHoursOpenBeforeClose;
+
+  /// Erreur : deux plages d'un même jour se chevauchent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces horaires se chevauchent. Changez une des heures.'**
+  String get storeHoursOverlap;
+
+  /// Erreur : plus de 3 plages sur un jour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas plus de 3 horaires par jour.'**
+  String get storeHoursTooMany;
+
+  /// Titre de l'erreur company-member-self (error_catalog.dart) : la société s'invite elle-même par pseudo.
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est votre compte'**
+  String get errorCompanyMemberSelfTitle;
+
+  /// Message de l'erreur company-member-self (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas vous inviter vous-même. Saisissez le pseudo d\'une autre personne.'**
+  String get errorCompanyMemberSelfMessage;
+
+  /// Titre de l'erreur company-invitation-cooldown (error_catalog.dart) : réinvitation trop tôt après un refus, un départ ou un retrait.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un peu trop tôt'**
+  String get errorCompanyInvitationCooldownTitle;
+
+  /// Message de l'erreur company-invitation-cooldown (error_catalog.dart). Sans le nombre de jours du back.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne a quitté l\'équipe ou refusé il y a peu. Réessayez dans quelques jours.'**
+  String get errorCompanyInvitationCooldownMessage;
+
+  /// Titre de l'erreur company-invitation-limit (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop d\'invitations en attente'**
+  String get errorCompanyInvitationLimitTitle;
+
+  /// Message de l'erreur company-invitation-limit (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Attendez des réponses, ou annulez une invitation, avant d\'en envoyer d\'autres.'**
+  String get errorCompanyInvitationLimitMessage;
+
+  /// Titre de l'erreur company-member-state (error_catalog.dart) : demande déjà confirmée ou refusée ailleurs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà traité'**
+  String get errorCompanyMemberStateTitle;
+
+  /// Message de l'erreur company-member-state (error_catalog.dart). L'écran relit l'équipe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette demande a déjà reçu une réponse. La liste est mise à jour.'**
+  String get errorCompanyMemberStateMessage;
+
+  /// Titre de l'erreur company-member-not-found (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus dans l\'équipe'**
+  String get errorCompanyMemberNotFoundTitle;
+
+  /// Message de l'erreur company-member-not-found (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne ne fait plus partie de votre équipe.'**
+  String get errorCompanyMemberNotFoundMessage;
+
+  /// Message court (avec « Réessayer ») quand la relecture d'une liste déjà affichée échoue : « Mes magasins », « Mon équipe ».
+  ///
+  /// In fr, this message translates to:
+  /// **'La liste n\'a pas pu être mise à jour.'**
+  String get companyListRefreshFailed;
+
+  /// Titre de l'écran « Mon équipe » et libellé de la ligne de la section GP Pro de Moi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon équipe'**
+  String get companyTeamTitle;
+
+  /// Bouton principal collé en bas de « Mon équipe », et titre de la feuille d'invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une personne'**
+  String get companyTeamAdd;
+
+  /// Sous-titre de la ligne « Mon équipe » de Moi quand l'équipe est vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitez vos voyageurs et magasiniers'**
+  String get companyTeamRowEmpty;
+
+  /// Sous-titre de la ligne « Mon équipe » : nombre de voyageurs.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 voyageur} other{{count} voyageurs}}'**
+  String companyTeamRowTravelers(int count);
+
+  /// Sous-titre de la ligne « Mon équipe » : nombre de magasiniers.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 magasinier} other{{count} magasiniers}}'**
+  String companyTeamRowStorekeepers(int count);
+
+  /// Sous-titre de la ligne « Mon équipe » quand il y a des voyageurs et des magasiniers (ex. « 3 voyageurs et 2 magasiniers »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{travelers} et {storekeepers}'**
+  String companyTeamRowBoth(String travelers, String storekeepers);
+
+  /// Pastille de la ligne « Mon équipe » : personnes qui ont accepté un lien et attendent la confirmation de la société.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} à confirmer'**
+  String companyTeamRowPending(int count);
+
+  /// Titre de la section « À confirmer » de « Mon équipe » (en haut).
+  ///
+  /// In fr, this message translates to:
+  /// **'À confirmer ({count})'**
+  String companyTeamSectionPending(int count);
+
+  /// Titre de la section des voyageurs de « Mon équipe ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyageurs ({count})'**
+  String companyTeamSectionTravelers(int count);
+
+  /// Titre de la section des magasiniers de « Mon équipe ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasiniers ({count})'**
+  String companyTeamSectionStorekeepers(int count);
+
+  /// Titre de la section des liens d'invitation encore valables de « Mon équipe ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Liens envoyés ({count})'**
+  String companyTeamSectionLinks(int count);
+
+  /// Note en bas de la liste de « Mon équipe ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque personne a son propre compte Yadony. Vous l\'invitez par WhatsApp ou avec son pseudo.'**
+  String get companyTeamFooter;
+
+  /// Titre de l'état vide de « Mon équipe ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre équipe est vide'**
+  String get companyTeamEmptyTitle;
+
+  /// Texte de l'état vide de « Mon équipe » : dit quoi faire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitez vos voyageurs et vos magasiniers par WhatsApp : touchez « Ajouter une personne ».'**
+  String get companyTeamEmptyDescription;
+
+  /// Rôle d'un membre de l'équipe : voyageur (transporte les colis).
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyageur'**
+  String get teamRoleTraveler;
+
+  /// Rôle d'un membre de l'équipe : magasinier (reçoit et remet les colis au magasin).
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasinier'**
+  String get teamRoleStorekeeper;
+
+  /// Carte « À confirmer » : la personne a accepté un lien d'invitation, avec son rôle.
+  ///
+  /// In fr, this message translates to:
+  /// **'A accepté votre lien · {role}'**
+  String teamPendingAccepted(String role);
+
+  /// Carte « À confirmer » d'un magasinier : rôle et magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'A accepté votre lien · {role}, {store}'**
+  String teamPendingAcceptedStore(String role, String store);
+
+  /// Carte « À confirmer » d'un magasinier dont le magasin a été archivé : dit quoi faire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Son magasin n\'est plus actif. Choisissez-en un autre.'**
+  String get teamPendingStoreInactive;
+
+  /// Bouton principal d'une carte « À confirmer ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer'**
+  String get teamConfirm;
+
+  /// Bouton secondaire d'une carte « À confirmer ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get teamReject;
+
+  /// Sous-titre d'un membre invité par pseudo qui n'a pas encore répondu ; aussi message après une invitation par pseudo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitation envoyée'**
+  String get teamMemberInvited;
+
+  /// Pastille d'un membre invité par pseudo qui n'a pas encore répondu.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get teamMemberPendingPill;
+
+  /// Nom de repli d'un membre sans prénom ni pseudo connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Membre'**
+  String get teamMemberUnknown;
+
+  /// Choix du menu d'un membre : ouvre ses activités (colis reçus, remis, livrés).
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir ses activités'**
+  String get teamOptionActivity;
+
+  /// Choix du menu d'un magasinier, et lien d'une carte « À confirmer » dont le magasin est archivé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer de magasin'**
+  String get teamOptionChangeStore;
+
+  /// Choix du menu d'un membre : le retirer de l'équipe (demande confirmation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer de l\'équipe'**
+  String get teamOptionRemove;
+
+  /// Choix du menu d'un membre invité qui n'a pas répondu (demande confirmation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler l\'invitation'**
+  String get teamOptionCancelInvite;
+
+  /// Titre de la confirmation de retrait d'un membre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer {name} de l\'équipe ?'**
+  String teamRemoveTitle(String name);
+
+  /// Texte de la confirmation de retrait d'un membre : conséquences.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne ne pourra plus agir pour votre société. Vous pourrez l\'inviter de nouveau plus tard.'**
+  String get teamRemoveMessage;
+
+  /// Bouton de confirmation du retrait d'un membre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get teamRemoveConfirm;
+
+  /// Titre de la confirmation d'annulation d'une invitation par pseudo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler l\'invitation de {name} ?'**
+  String teamCancelInviteTitle(String name);
+
+  /// Texte de la confirmation d'annulation d'une invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne ne pourra plus l\'accepter.'**
+  String get teamCancelInviteMessage;
+
+  /// Bouton de confirmation de l'annulation d'une invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, annuler'**
+  String get teamCancelInviteConfirm;
+
+  /// Message après la confirmation d'une personne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouté à l\'équipe'**
+  String get teamDoneConfirmed;
+
+  /// Message après le refus d'une personne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande refusée'**
+  String get teamDoneRejected;
+
+  /// Message après le retrait d'un membre ou l'annulation d'une invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retiré de l\'équipe'**
+  String get teamDoneRemoved;
+
+  /// Message après le changement de magasin d'un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin changé'**
+  String get teamDoneStoreChanged;
+
+  /// Message après l'annulation d'un lien d'invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien annulé'**
+  String get teamDoneLinkRevoked;
+
+  /// Titre de la feuille de choix du magasin d'un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir son magasin'**
+  String get teamStorePickerTitle;
+
+  /// Ligne d'un lien d'invitation envoyé pour un voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien voyageur'**
+  String get teamLinkTraveler;
+
+  /// Ligne d'un lien d'invitation envoyé pour un magasinier, avec son magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien magasinier · {store}'**
+  String teamLinkStorekeeper(String store);
+
+  /// Sous-titre d'un lien d'invitation : date de fin de validité (ex. « 8 déc. »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Valable jusqu\'au {date}'**
+  String teamLinkExpires(String date);
+
+  /// Bouton texte d'un lien d'invitation : l'annule (il ne marchera plus).
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get teamLinkRevoke;
+
+  /// Titre du choix du rôle dans la feuille « Ajouter une personne ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Son rôle'**
+  String get teamAddRoleTitle;
+
+  /// Explication du rôle voyageur dans la feuille « Ajouter une personne ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Il transporte les colis.'**
+  String get teamAddRoleTravelerHint;
+
+  /// Explication du rôle magasinier dans la feuille « Ajouter une personne ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Il reçoit les colis et les remet aux destinataires.'**
+  String get teamAddRoleStorekeeperHint;
+
+  /// Rôle magasinier indisponible : la société n'a aucun magasin actif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez d\'abord un magasin.'**
+  String get teamAddNoStoreHint;
+
+  /// Titre du choix du magasin d'un magasinier dans la feuille « Ajouter une personne ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Son magasin'**
+  String get teamAddStoreTitle;
+
+  /// Erreur : magasinier sans magasin choisi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez son magasin.'**
+  String get teamAddStoreMissing;
+
+  /// Titre de l'encart d'explication du lien WhatsApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment ça marche'**
+  String get teamAddHowTitle;
+
+  /// Étape 1 de l'encart « Comment ça marche ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous envoyez un lien par WhatsApp.'**
+  String get teamAddHowStep1;
+
+  /// Étape 2 de l'encart « Comment ça marche ».
+  ///
+  /// In fr, this message translates to:
+  /// **'La personne installe Yadony et crée son compte.'**
+  String get teamAddHowStep2;
+
+  /// Étape 3 de l'encart « Comment ça marche ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Elle accepte, puis vous la confirmez ici.'**
+  String get teamAddHowStep3;
+
+  /// Bouton principal de la feuille « Ajouter une personne » : crée le lien et ouvre WhatsApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer par WhatsApp'**
+  String get teamAddWhatsApp;
+
+  /// Bouton secondaire de la feuille « Ajouter une personne » : inviter avec un pseudo Yadony.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher par pseudo'**
+  String get teamAddByUsername;
+
+  /// Champ du pseudo de la personne à inviter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Son pseudo Yadony'**
+  String get teamAddUsernameLabel;
+
+  /// Aide sous le champ du pseudo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par pseudo, la personne rejoint l\'équipe dès qu\'elle accepte.'**
+  String get teamAddUsernameHelp;
+
+  /// Erreur sous le champ : pseudo inconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun compte avec ce pseudo. Vérifiez l\'orthographe.'**
+  String get teamAddUsernameNotFound;
+
+  /// Bouton principal de l'invitation par pseudo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer l\'invitation'**
+  String get teamAddInvite;
+
+  /// Lien qui revient à l'envoi par WhatsApp depuis l'invitation par pseudo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer plutôt par WhatsApp'**
+  String get teamAddBackToWhatsApp;
+
+  /// Message après l'envoi d'un lien d'invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien envoyé. La personne apparaîtra dans « À confirmer ».'**
+  String get teamSharedDone;
+
+  /// Message WhatsApp prêt à envoyer avec un lien d'invitation voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour, {company} vous invite à rejoindre son équipe sur Yadony, comme voyageur. Ouvrez ce lien pour accepter : {url}\nIl ne marche qu\'une fois : ne le transférez pas.'**
+  String teamInviteMessageTraveler(String company, String url);
+
+  /// Message WhatsApp prêt à envoyer avec un lien d'invitation magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour, {company} vous invite à rejoindre son équipe sur Yadony, comme magasinier au magasin {store}. Ouvrez ce lien pour accepter : {url}\nIl ne marche qu\'une fois : ne le transférez pas.'**
+  String teamInviteMessageStorekeeper(String company, String store, String url);
+
+  /// Message WhatsApp d'un lien voyageur quand le nom de la société est inconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour, voici votre invitation à rejoindre une équipe sur Yadony, comme voyageur. Ouvrez ce lien pour accepter : {url}\nIl ne marche qu\'une fois : ne le transférez pas.'**
+  String teamInviteMessageTravelerAnon(String url);
+
+  /// Message WhatsApp d'un lien magasinier quand le nom de la société est inconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour, voici votre invitation à rejoindre une équipe sur Yadony, comme magasinier au magasin {store}. Ouvrez ce lien pour accepter : {url}\nIl ne marche qu\'une fois : ne le transférez pas.'**
+  String teamInviteMessageStorekeeperAnon(String store, String url);
+
+  /// Titre de l'écran des activités d'un membre, sans son prénom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activités'**
+  String get teamActivityTitle;
+
+  /// Titre de l'écran des activités d'un membre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activités de {name}'**
+  String teamActivityTitleNamed(String name);
+
+  /// Titre de l'état vide des activités d'un membre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune activité pour l\'instant'**
+  String get teamActivityEmptyTitle;
+
+  /// Texte de l'état vide des activités d'un membre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les colis reçus, remis ou livrés par cette personne apparaîtront ici.'**
+  String get teamActivityEmptyDescription;
+
+  /// Bouton en bas des activités d'un membre : charge les suivantes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir plus'**
+  String get teamActivityMore;
+
+  /// Message quand la page suivante des activités échoue.
+  ///
+  /// In fr, this message translates to:
+  /// **'La suite n\'a pas pu être chargée.'**
+  String get teamActivityMoreFailed;
+
+  /// Numéro de suivi d'un colis dans les activités d'un membre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis {number}'**
+  String teamActivityParcel(String number);
+
+  /// Libellé d'une étape quand le back n'en donne pas (ancien back).
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape du suivi'**
+  String get teamActivityStepFallback;
+
+  /// Titre du champ et de la feuille du voyageur d'un trajet de société (maquettes 6 et 30).
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyageur du trajet'**
+  String get tripCarrierTitle;
+
+  /// Aide sous le titre « Voyageur du trajet » de l'étape Lieux et capacité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui transporte les colis. Vous pouvez le choisir plus tard.'**
+  String get tripCarrierHelp;
+
+  /// Ligne du champ « Voyageur du trajet » quand personne n'est choisi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir un voyageur'**
+  String get tripCarrierChoose;
+
+  /// Choix « Aucun voyageur » de la feuille du voyageur du trajet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun voyageur'**
+  String get tripCarrierNone;
+
+  /// Explication du choix « Aucun voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Je transporte moi-même'**
+  String get tripCarrierNoneSubtitle;
+
+  /// Encadré de la feuille du voyageur du trajet : jusqu'à quand on peut changer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez changer jusqu\'au départ. Dès qu\'un colis est remis au voyageur, ce n\'est plus possible.'**
+  String get tripCarrierChangeNote;
+
+  /// Ligne « Voyageur du trajet » de l'écran du trajet quand personne n'est encore choisi.
+  ///
+  /// In fr, this message translates to:
+  /// **'À choisir'**
+  String get tripCarrierPending;
+
+  /// Ligne « Voyageur du trajet » de l'écran du trajet quand la société transporte elle-même.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous transportez les colis'**
+  String get tripCarrierSelf;
+
+  /// Feuille du voyageur du trajet quand l'équipe n'a aucun voyageur accepté.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez d\'abord un voyageur dans Mon équipe.'**
+  String get tripCarrierEmptyTeam;
+
+  /// Message après l'enregistrement du voyageur du trajet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyageur du trajet enregistré.'**
+  String get tripCarrierSaved;
+
+  /// Sous-titre de l'entrée « Voyageur du trajet » du menu de l'écran du trajet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui transporte les colis'**
+  String get tripCarrierMenuSubtitle;
+
+  /// Message sous le magasin de départ quand le serveur refuse de le changer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un colis est déjà passé par ce magasin : il ne peut plus changer.'**
+  String get tripStoreLockedDeparture;
+
+  /// Message sous le magasin d'arrivée quand le serveur refuse de le changer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un colis est déjà arrivé à ce magasin : il ne peut plus changer.'**
+  String get tripStoreLockedArrival;
+
+  /// Titre de l'erreur trip-already-started (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trajet déjà parti'**
+  String get errorTripAlreadyStartedTitle;
+
+  /// Message de l'erreur trip-already-started (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le trajet est parti : son voyageur ne peut plus changer.'**
+  String get errorTripAlreadyStartedMessage;
+
+  /// Titre de l'erreur carrier-locked-parcel-remitted (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyageur déjà en route'**
+  String get errorCarrierLockedTitle;
+
+  /// Message de l'erreur carrier-locked-parcel-remitted (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Un colis lui est déjà remis : le voyageur du trajet ne peut plus changer.'**
+  String get errorCarrierLockedMessage;
+
+  /// Titre de l'erreur carrier-not-member (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas dans votre équipe'**
+  String get errorCarrierNotMemberTitle;
+
+  /// Message de l'erreur carrier-not-member (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne n\'est plus dans votre équipe. Choisissez un autre voyageur.'**
+  String get errorCarrierNotMemberMessage;
+
+  /// Titre de l'erreur carrier-kyc-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Identité à vérifier'**
+  String get errorCarrierKycRequiredTitle;
+
+  /// Message de l'erreur carrier-kyc-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur du trajet doit d\'abord vérifier son identité.'**
+  String get errorCarrierKycRequiredMessage;
+
+  /// Titre de l'erreur weekly-limit-reached (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de trajets cette semaine'**
+  String get errorWeeklyLimitReachedTitle;
+
+  /// Message de repli neutre de l'erreur weekly-limit-reached (error_catalog.dart) : le code sert aussi au plafond d'un voyageur ordinaire. Le texte traduit du serveur est affiché quand il existe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Limite de trajets de la semaine atteinte.'**
+  String get errorWeeklyLimitReachedMessage;
+
+  /// Note de la feuille du voyageur du trajet : plafond de trajets par semaine d'un voyageur (3 par défaut côté back).
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Un voyageur peut avoir 1 trajet par semaine au plus.} other{Un voyageur peut avoir {count} trajets par semaine au plus.}}'**
+  String tripCarrierWeeklyLimit(int count);
+
+  /// Feuille « Voyageur du trajet » quand l'équipe n'a pas pu être lue (réseau) : au-dessus de « Réessayer ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre équipe n\'a pas pu être chargée. Vérifiez votre connexion, puis réessayez.'**
+  String get tripCarrierLoadFailed;
+
+  /// Reprise d'un brouillon de trajet dont le magasin n'existe plus (archivé) ou n'a pas pu être lu : l'adresse reste, sans lien au magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le magasin de votre brouillon n\'a pas été retrouvé : son adresse est gardée. Choisissez-le de nouveau si besoin.'**
+  String get tripDraftStoreMissing;
+
+  /// Bouton d'une carte de magasin (fiche colis, profil public) : ouvre le magasin dans l'app de cartes. Une seule ligne, 14 px au moins.
+  ///
+  /// In fr, this message translates to:
+  /// **'Itinéraire'**
+  String get storePlaceRoute;
+
+  /// Bouton d'une carte de magasin sur la fiche colis de l'expéditeur : ouvre le composeur. Affiché seulement si le serveur a donné le téléphone du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler'**
+  String get storePlaceCall;
+
+  /// Titre de section du profil public d'une société : ses magasins, avec horaires et ouvert ou fermé. Même style que « À PROPOS ».
+  ///
+  /// In fr, this message translates to:
+  /// **'MAGASINS'**
+  String get profilePublicStoresSectionLabel;
+
+  /// Note en bas de la feuille Lieux d'un colis (maquette 8) : explique pourquoi les horaires et le téléphone sont montrés.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les horaires et le téléphone du magasin ne s\'affichent que pour vous, car vous avez un colis chez cette société.'**
+  String get storePlacesPrivateNote;
+
+  /// Encart gris sous les magasins du profil public d'une société (maquette 9) : dit où trouver le téléphone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le téléphone d\'un magasin apparaît dans la fiche de votre colis, une fois votre envoi confirmé.'**
+  String get profilePublicStoresPhoneNote;
+
+  /// Titre d'une ligne du bloc d'Activités d'un magasinier (maquette 11), nom de la société.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je travaille pour {company}'**
+  String workBlockTitle(String company);
+
+  /// Titre de la ligne quand la société n'a pas de nom lisible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je travaille pour une société'**
+  String get workBlockTitleFallback;
+
+  /// Tuile du bloc « Je travaille pour » : ouvre « Colis du magasin », onglet À recevoir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis à recevoir'**
+  String get workTileToReceiveTitle;
+
+  /// Sous-titre de la tuile « Colis à recevoir ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Attendus au magasin'**
+  String get workTileToReceiveSubtitle;
+
+  /// Tuile du bloc « Je travaille pour » : ouvre « Colis du magasin », onglet À livrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis à livrer'**
+  String get workTileToDeliverTitle;
+
+  /// Sous-titre de la tuile « Colis à livrer ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Le destinataire vient'**
+  String get workTileToDeliverSubtitle;
+
+  /// Tuile du bloc « Je travaille pour » : ouvre l'onglet Suivi sur ce magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scanner un colis'**
+  String get workTileScanTitle;
+
+  /// Sous-titre de la tuile « Scanner un colis ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Recevoir ou remettre'**
+  String get workTileScanSubtitle;
+
+  /// Lecteur d'écran : titre de la tuile et nombre de colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'{title} : {count}'**
+  String workTileCountSemantics(String title, int count);
+
+  /// Titre de l'écran « Colis du magasin » (maquette 31).
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis du magasin'**
+  String get storeParcelsTitle;
+
+  /// Sous-titre de « Colis du magasin » : magasin et société.
+  ///
+  /// In fr, this message translates to:
+  /// **'{store} · {company}'**
+  String storeParcelsSubtitle(String store, String company);
+
+  /// Onglet de « Colis du magasin » : colis attendus.
+  ///
+  /// In fr, this message translates to:
+  /// **'À recevoir'**
+  String get storeParcelsTabToReceive;
+
+  /// Onglet de « Colis du magasin » : colis arrivés, à remettre au destinataire.
+  ///
+  /// In fr, this message translates to:
+  /// **'À livrer'**
+  String get storeParcelsTabToDeliver;
+
+  /// Champ de recherche de « Colis du magasin » (le back cherche le numéro et le prénom).
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro ou prénom'**
+  String get storeParcelsSearchHint;
+
+  /// Bouton du bas de « Colis du magasin » : ouvre l'onglet Suivi sur ce magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scanner un colis'**
+  String get storeParcelsScan;
+
+  /// État vide de l'onglet À recevoir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun colis attendu'**
+  String get storeParcelsEmptyToReceiveTitle;
+
+  /// Texte de l'état vide de l'onglet À recevoir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les colis des trajets de votre société apparaîtront ici.'**
+  String get storeParcelsEmptyToReceiveBody;
+
+  /// État vide de l'onglet À livrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun colis à livrer'**
+  String get storeParcelsEmptyToDeliverTitle;
+
+  /// Texte de l'état vide de l'onglet À livrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les colis arrivés au magasin apparaîtront ici.'**
+  String get storeParcelsEmptyToDeliverBody;
+
+  /// Recherche sans résultat dans « Colis du magasin ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun colis trouvé'**
+  String get storeParcelsNoMatchTitle;
+
+  /// Texte sous « Aucun colis trouvé ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez le numéro ou le prénom.'**
+  String get storeParcelsNoMatchBody;
+
+  /// Bouton qui charge la page suivante de « Colis du magasin ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir plus'**
+  String get storeParcelsMore;
+
+  /// Message quand la page suivante de « Colis du magasin » échoue.
+  ///
+  /// In fr, this message translates to:
+  /// **'La suite n\'a pas pu se charger. Réessayez.'**
+  String get storeParcelsMoreFailed;
+
+  /// Erreur 403 wrong-store sur la liste d'un magasin (pas de nom de magasin attendu).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne travaillez plus pour ce magasin. Demandez à votre société.'**
+  String get storeParcelsWrongStore;
+
+  /// Pastille d'un colis accepté, attendu au magasin de départ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attendu'**
+  String get storeParcelStatusExpected;
+
+  /// Pastille d'un colis remis ou en route vers le magasin d'arrivée.
+  ///
+  /// In fr, this message translates to:
+  /// **'En route'**
+  String get storeParcelStatusOnTheWay;
+
+  /// Pastille d'un colis arrivé au magasin d'arrivée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au magasin'**
+  String get storeParcelStatusArrived;
+
+  /// Pastille d'un colis reçu au magasin de départ, à remettre au voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu, à remettre'**
+  String get storeParcelStatusToHandOver;
+
+  /// Poids d'un colis dans « Colis du magasin ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{weight} kg'**
+  String storeParcelWeight(String weight);
+
+  /// Expéditeur d'un colis, prénom et initiale.
+  ///
+  /// In fr, this message translates to:
+  /// **'de {name}'**
+  String storeParcelFrom(String name);
+
+  /// Destinataire d'un colis côté arrivée, prénom et initiale.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour {name}'**
+  String storeParcelFor(String name);
+
+  /// Date de départ et trajet d'un colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Départ {date}, {route}'**
+  String storeParcelDeparture(String date, String route);
+
+  /// Date de départ d'un colis sans trajet lisible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Départ {date}'**
+  String storeParcelDepartureNoRoute(String date);
+
+  /// Titre de la feuille Valider de l'onglet Suivi d'un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis à recevoir'**
+  String get storeReceivePanelTitle;
+
+  /// État vide de la feuille Valider d'un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scannez le QR du colis quand il arrive.'**
+  String get storeReceivePanelEmptyBody;
+
+  /// Titre des feuilles d'un colis scanné par un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis scanné'**
+  String get storeScanSheetTitle;
+
+  /// Frise du colis au magasin, étape 1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au départ'**
+  String get storeStepDeparture;
+
+  /// Frise du colis au magasin, étape 2.
+  ///
+  /// In fr, this message translates to:
+  /// **'En route'**
+  String get storeStepOnTheWay;
+
+  /// Frise du colis au magasin, étape 3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivé'**
+  String get storeStepArrived;
+
+  /// Frise du colis au magasin, étape 4.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livré'**
+  String get storeStepDelivered;
+
+  /// Lecture d'écran de la frise du colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape {current} sur 4 : {label}'**
+  String storeStepperSemantics(int current, String label);
+
+  /// Consigne du passage 1 (colis reçu au magasin de départ).
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'expéditeur vous remet ce colis. Vérifiez-le, puis confirmez.'**
+  String get storeReceiveDepartureLead;
+
+  /// Consigne du passage 3 (colis reçu au magasin d'arrivée).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur vous remet ce colis. Vérifiez-le, puis confirmez.'**
+  String get storeReceiveArrivalLead;
+
+  /// Note du passage 1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis reste au magasin jusqu\'au départ du voyageur.'**
+  String get storeReceiveDepartureNote;
+
+  /// Note du passage 3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand vous confirmez, le destinataire reçoit l\'adresse et les horaires du magasin.'**
+  String get storeReceiveArrivalNote;
+
+  /// Bouton vert des passages 1 et 3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis reçu'**
+  String get storeParcelReceived;
+
+  /// Consigne du passage 2 (remise au voyageur).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur vient chercher ce colis. Confirmez que vous le lui remettez.'**
+  String get storeHandoverLead;
+
+  /// Autres colis du même trajet au magasin, passage 2.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 autre colis de ce trajet est au magasin.} other{{count} autres colis de ce trajet sont au magasin.}}'**
+  String storeHandoverOthers(int count);
+
+  /// Bouton principal du passage 2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remettre ce colis'**
+  String get storeHandoverOne;
+
+  /// Bouton du lot du trajet, passage 2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remettre les {count} colis'**
+  String storeHandoverAll(int count);
+
+  /// Bandeau d'annulation d'un lot remis au voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} colis'**
+  String storeBatchLabel(int count);
+
+  /// Ligne de la carte d'un colis scanné.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trajet'**
+  String get storeRowRoute;
+
+  /// Ligne de la carte d'un colis scanné (prénom et initiale).
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyé par'**
+  String get storeRowSender;
+
+  /// Ligne de la carte d'un colis scanné (prénom et initiale).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour'**
+  String get storeRowRecipient;
+
+  /// Ligne de la carte d'un colis scanné.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenu'**
+  String get storeRowContent;
+
+  /// Ligne de « Colis déjà reçu ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu le'**
+  String get storeRowReceivedAt;
+
+  /// Ligne de « Colis déjà reçu » (prénom et initiale).
+  ///
+  /// In fr, this message translates to:
+  /// **'Par'**
+  String get storeRowBy;
+
+  /// Ligne de « Colis déjà reçu ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin'**
+  String get storeRowStore;
+
+  /// Ligne de « Mauvais magasin ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis va à'**
+  String get storeRowGoesTo;
+
+  /// Ligne de « Mauvais magasin ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes à'**
+  String get storeRowYouAreAt;
+
+  /// Titre de l'écran 28.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis déjà reçu'**
+  String get storeAlreadyTitle;
+
+  /// Message de l'écran 28.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis est déjà au magasin. Rien à faire.'**
+  String get storeAlreadyLead;
+
+  /// Bouton de l'écran 28 : étapes du colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le colis'**
+  String get storeViewParcel;
+
+  /// Titre de l'écran 29.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mauvais magasin'**
+  String get storeWrongTitle;
+
+  /// Message de l'écran 29.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis n\'est pas pour votre magasin.'**
+  String get storeWrongLead;
+
+  /// Consigne de l'écran 29.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ne le prenez pas. Rendez-le à la personne qui vous l\'a donné.'**
+  String get storeWrongNote;
+
+  /// Titre du refus storekeeper-kyc-required.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre identité'**
+  String get storeKycTitle;
+
+  /// Message du refus storekeeper-kyc-required.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour recevoir ou remettre des colis, votre identité doit être vérifiée.'**
+  String get storeKycBody;
+
+  /// Colis scanné ou saisi inconnu du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis introuvable'**
+  String get storeNotFoundTitle;
+
+  /// Colis scanné ou saisi inconnu du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis n\'est pas dans votre magasin. Vérifiez le numéro.'**
+  String get storeNotFoundBody;
+
+  /// QR scanné inconnu du magasin (sans numéro à vérifier).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis n\'est pas dans votre magasin.'**
+  String get storeNotFoundQrBody;
+
+  /// Bandeau hors ligne de l'onglet Suivi d'un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de réseau'**
+  String get storeOfflineTitle;
+
+  /// Ce qui marche sans réseau pour un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez recevoir les colis de votre liste : ils partiront au retour du réseau. Pour remettre un colis au voyageur, il faut du réseau.'**
+  String get storeOfflineBody;
+
+  /// Colis scanné sans réseau, inconnu de la liste.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis n\'est pas dans votre liste. Réessayez quand vous aurez du réseau.'**
+  String get storeOfflineUnknownBody;
+
+  /// Lecture d'un colis scanné en échec.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis non lu'**
+  String get storeFailureTitle;
+
+  /// Titre de la saisie du numéro sous la caméra d'un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le QR ne marche pas ?'**
+  String get storeNumberTitle;
+
+  /// Libellé du champ du numéro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro du colis'**
+  String get storeNumberLabel;
+
+  /// Exemple de numéro de colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'DON-…'**
+  String get storeNumberHint;
+
+  /// Bouton de la saisie du numéro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher le colis'**
+  String get storeNumberSearch;
+
+  /// Lien vers « Colis du magasin » pour chercher par prénom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher par nom'**
+  String get storeSearchByName;
+
+  /// Titre de l'écran de livraison au magasin (passage 4, maquette 19).
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrer le colis'**
+  String get storeDeliverTitle;
+
+  /// Écran de livraison : prénom et initiale du destinataire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour {name}'**
+  String storeDeliverFor(String name);
+
+  /// Consigne de l'écran de livraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandez à {name} son code à 6 chiffres.'**
+  String storeDeliverAskCode(String name);
+
+  /// Consigne de l'écran de livraison, sans prénom connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandez au destinataire son code à 6 chiffres.'**
+  String get storeDeliverAskCodeNoName;
+
+  /// Bouton principal de l'écran de livraison au magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis livré'**
+  String get storeDeliverButton;
+
+  /// Aide sous le bouton « Colis livré », code incomplet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le bouton s\'activera dès que les 6 chiffres seront entrés.'**
+  String get storeDeliverButtonHint;
+
+  /// Règle des essais sous le bouton « Colis livré » (maquette 27, 3 essais comme le back).
+  ///
+  /// In fr, this message translates to:
+  /// **'Après 3 essais, le code est bloqué. L\'expéditeur doit en créer un nouveau.'**
+  String get storeDeliverTriesRule;
+
+  /// Encadré d'un code faux à la livraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code incorrect'**
+  String get storeDeliverWrongTitle;
+
+  /// Encadré d'un code faux : essais restants.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Il vous reste 1 essai. Redemandez le code au destinataire ou à l\'expéditeur.} other{Il vous reste {count} essais. Redemandez le code au destinataire ou à l\'expéditeur.}}'**
+  String storeDeliverWrongBody(int count);
+
+  /// Encadré d'un code bloqué après 3 essais.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code bloqué'**
+  String get storeDeliverBlockedTitle;
+
+  /// Encadré d'un code bloqué : quoi faire.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'expéditeur doit créer un nouveau code dans l\'app. Revenez ensuite avec le nouveau code.'**
+  String get storeDeliverBlockedBody;
+
+  /// Encadré sans réseau : la livraison n'est jamais mise en file.
+  ///
+  /// In fr, this message translates to:
+  /// **'La livraison demande le réseau. Réessayez une fois connecté.'**
+  String get storeDeliverOfflineBody;
+
+  /// Lecture d'écran de la touche d'effacement du pavé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer'**
+  String get storeDeliverKeypadDelete;
+
+  /// Lecture d'écran des cases du code.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code saisi : {count} chiffres sur 6'**
+  String storeDeliverCodeSemantics(int count);
+
+  /// Écran de réussite de la livraison au magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis livré'**
+  String get storeDeliveredTitle;
+
+  /// Écran de réussite de la livraison au magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'{number} est livré. C\'est terminé.'**
+  String storeDeliveredBody(String number);
+
+  /// Titre de la feuille de confirmation avant « Colis livré » (maquette 26).
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer la livraison'**
+  String get storeConfirmDeliveryTitle;
+
+  /// Feuille de confirmation : numéro et prénom + initiale du destinataire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous livrez {number} à {name} ?'**
+  String storeConfirmDeliveryQuestion(String number, String name);
+
+  /// Feuille de confirmation sans prénom connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous livrez {number} ?'**
+  String storeConfirmDeliveryQuestionNoName(String number);
+
+  /// Feuille de confirmation : phrase d'irréversibilité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pourrez plus annuler.'**
+  String get storeConfirmDeliveryWarning;
+
+  /// Bouton principal de la feuille de confirmation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, livrer le colis'**
+  String get storeConfirmDeliveryYes;
+
+  /// Bouton secondaire de la feuille de confirmation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non, revenir'**
+  String get storeConfirmDeliveryNo;
+
+  /// Bouton qui ouvre WhatsApp vers le destinataire sans compte (maquette 18).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévenir par WhatsApp'**
+  String get storeNotifyButton;
+
+  /// Feuille après « Colis reçu » au magasin d'arrivée (maquette 18).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévenir {name}'**
+  String storeNotifyTitle(String name);
+
+  /// Feuille maquette 18 sans prénom connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévenir le destinataire'**
+  String get storeNotifyTitleNoName;
+
+  /// Feuille maquette 18 : le colis vient d'être reçu.
+  ///
+  /// In fr, this message translates to:
+  /// **'{number} est au magasin.'**
+  String storeNotifyLead(String number);
+
+  /// Feuille maquette 18 : explication du message WhatsApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le destinataire n\'a pas l\'app Yadony. Le message lui dit où et quand venir, avec son code.'**
+  String get storeNotifyBody;
+
+  /// Bouton secondaire de la feuille maquette 18.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus tard'**
+  String get storeNotifyLater;
+
+  /// Message quand WhatsApp ne s'ouvre pas.
+  ///
+  /// In fr, this message translates to:
+  /// **'WhatsApp ne s\'ouvre pas. Vérifiez qu\'il est installé.'**
+  String get storeNotifyNotOpened;
+
+  /// Message quand le back refuse le lien (destinataire avec compte, colis livré).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce destinataire ne peut plus être prévenu d\'ici.'**
+  String get storeNotifyUnavailable;
+
+  /// Message quand le lien WhatsApp ne peut pas être demandé hors ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de réseau. Réessayez une fois connecté.'**
+  String get storeNotifyOffline;
+
+  /// Message d'échec de « Prévenir par WhatsApp ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Le message n\'a pas pu être préparé. Réessayez.'**
+  String get storeNotifyFailed;
+
+  /// Titre de la feuille du problème au guichet (maquette 13), et lien des écrans « Colis reçu ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler un problème'**
+  String get storeIssueTitle;
+
+  /// Question de la feuille du problème au guichet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Que se passe-t-il avec {number} ?'**
+  String storeIssueQuestion(String number);
+
+  /// Motif PARCEL_DAMAGED.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis abîmé'**
+  String get storeIssueDamaged;
+
+  /// Motif PARCEL_OPENED.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis ouvert'**
+  String get storeIssueOpened;
+
+  /// Motif WRONG_PARCEL.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mauvais colis'**
+  String get storeIssueWrongParcel;
+
+  /// Motif PARCEL_MISSING.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis manquant'**
+  String get storeIssueMissing;
+
+  /// Bloc photo facultative du problème au guichet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre une photo'**
+  String get storeIssuePhoto;
+
+  /// Sous « Prendre une photo ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatif, mais ça aide.'**
+  String get storeIssuePhotoHint;
+
+  /// Bloc photo une fois la photo prise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo ajoutée'**
+  String get storeIssuePhotoAdded;
+
+  /// Lien pour retirer la photo prise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la photo'**
+  String get storeIssuePhotoRemove;
+
+  /// Photo illisible ou appareil refusé.
+  ///
+  /// In fr, this message translates to:
+  /// **'La photo n\'a pas pu être prise. Vous pouvez envoyer sans.'**
+  String get storeIssuePhotoFailed;
+
+  /// Au-dessus du bouton « Envoyer » du problème au guichet.
+  ///
+  /// In fr, this message translates to:
+  /// **'La société et l\'expéditeur seront prévenus.'**
+  String get storeIssueNotice;
+
+  /// Message après un signalement créé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème signalé. La société et l\'expéditeur sont prévenus.'**
+  String get storeIssueSent;
+
+  /// Signalement identique déjà ouvert (200) : pas de second message de succès.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce problème est déjà signalé. Rien à refaire.'**
+  String get storeIssueAlready;
+
+  /// Rejeu 200 d'une remise au voyageur (TRANSIT).
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà remis'**
+  String get storeHandedOverTitle;
+
+  /// Rejeu 200 d'une remise au voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis est déjà remis au voyageur. Rien à faire.'**
+  String get storeHandedOverLead;
+
+  /// Ligne de la carte « Déjà remis ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Remis le'**
+  String get storeRowHandedOverAt;
+
+  /// Colis scanné déjà livré au destinataire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis déjà livré'**
+  String get storeDeliveredAlreadyTitle;
+
+  /// Colis scanné déjà livré.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis est déjà livré au destinataire. Rien à faire.'**
+  String get storeDeliveredAlreadyLead;
+
+  /// Ligne de la carte « Colis déjà livré ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Livré le'**
+  String get storeRowDeliveredAt;
+
+  /// Feuille de confirmation sans numéro de colis connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous livrez ce colis ?'**
+  String get storeConfirmDeliveryQuestionGeneric;
+
+  /// Ligne du bloc « Je travaille pour » d'un voyageur d'équipe (maquette 12).
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes trajets à faire'**
+  String get carrierTripsTileTitle;
+
+  /// Sous-titre de la ligne « Mes trajets à faire ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Confiés par la société'**
+  String get carrierTripsTileSubtitle;
+
+  /// Titre de l'écran des trajets confiés au voyageur (maquette 12).
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes trajets à faire'**
+  String get carrierTripsTitle;
+
+  /// En-tête d'un groupe de trajets : nom de la société.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour {company}'**
+  String carrierTripsForCompany(String company);
+
+  /// État vide de « Mes trajets à faire ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun trajet pour l\'instant'**
+  String get carrierTripsEmptyTitle;
+
+  /// État vide de « Mes trajets à faire » : d'où viennent les trajets.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand votre société vous confie un trajet, il apparaît ici.'**
+  String get carrierTripsEmptyBody;
+
+  /// Trajet : ville de départ et ville d'arrivée.
+  ///
+  /// In fr, this message translates to:
+  /// **'{from} vers {to}'**
+  String carrierTripRoute(String from, String to);
+
+  /// Nombre de colis d'un trajet confié.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun colis} =1{1 colis} other{{count} colis}}'**
+  String carrierTripParcels(int count);
+
+  /// Titre du détail d'un trajet confié (maquette 32).
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon trajet'**
+  String get carrierTripDetailTitle;
+
+  /// En-tête de la liste des colis du trajet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les colis'**
+  String get carrierTripParcelsHeader;
+
+  /// Liste des colis vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun colis pour l\'instant.'**
+  String get carrierTripNoParcels;
+
+  /// Magasin de départ du trajet (nom et adresse).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre les colis : {store}'**
+  String carrierTripPickUpAt(String store);
+
+  /// Magasin d'arrivée du trajet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les déposer : {store}'**
+  String carrierTripDropAt(String store);
+
+  /// Texte fixe du voyageur d'équipe, trajet avec magasins.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne scannez rien. Le magasin s\'en occupe.'**
+  String get carrierTripNoScan;
+
+  /// Bouton facultatif : le voyageur a pris les colis au magasin de départ.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai pris les colis'**
+  String get carrierTripTookButton;
+
+  /// Bouton facultatif : le voyageur est arrivé (magasin d'arrivée seulement).
+  ///
+  /// In fr, this message translates to:
+  /// **'Je suis arrivé'**
+  String get carrierTripArrivedButton;
+
+  /// Explication sous les boutons du voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces boutons sont facultatifs. Le premier qui appuie compte : vous ou le magasinier.'**
+  String get carrierTripButtonsNote;
+
+  /// Lot du voyageur en attente du réseau.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de réseau. Ce sera envoyé dès son retour.'**
+  String get carrierTripQueuedNote;
+
+  /// Lot du voyageur enregistré.
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est noté.'**
+  String get carrierTripActionSaved;
+
+  /// Titre du message d'échec d'un lot du voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas envoyé'**
+  String get carrierTripActionFailed;
+
+  /// Statut d'un colis pas encore au magasin de départ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attendu'**
+  String get carrierTripStatusExpected;
+
+  /// Statut d'un colis reçu au magasin de départ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au magasin'**
+  String get carrierTripStatusAtStore;
+
+  /// Statut d'un colis pris par le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec vous'**
+  String get carrierTripStatusWithYou;
+
+  /// Statut d'un colis arrivé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déposé'**
+  String get carrierTripStatusArrived;
+
+  /// Statut d'un colis inconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get carrierTripStatusOther;
+
+  /// Trajet retiré, terminé ou plus confié.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce trajet n\'est plus à faire'**
+  String get carrierTripNotFoundTitle;
+
+  /// Trajet introuvable : explication.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre société l\'a peut-être retiré, ou il est terminé.'**
+  String get carrierTripNotFoundBody;
+
+  /// Encadré d'un code faux, prénom du destinataire connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Il vous reste 1 essai. Redemandez le code à {name}.} other{Il vous reste {count} essais. Redemandez le code à {name}.}}'**
+  String storeDeliverWrongBodyNamed(int count, String name);
+
+  /// Écran de réussite de la livraison, sans numéro connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis est livré. C\'est terminé.'**
+  String get storeDeliveredBodyGeneric;
+
+  /// Signalement au guichet, sans numéro connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Que se passe-t-il avec ce colis ?'**
+  String get storeIssueQuestionGeneric;
+
+  /// « Mon trajet » : le back n'ouvre pas encore les détails (fonction des magasins éteinte).
+  ///
+  /// In fr, this message translates to:
+  /// **'Les détails de ce trajet ne sont pas encore disponibles.'**
+  String get carrierTripDetailsPending;
+
+  /// Invitation à rejoindre une équipe : titre avec le nom de la société.
+  ///
+  /// In fr, this message translates to:
+  /// **'{company} vous invite'**
+  String inviteTitle(String company);
+
+  /// Invitation sans nom de société connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une société vous invite'**
+  String get inviteTitleAnon;
+
+  /// Rôle proposé avec le magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasinier · {store}'**
+  String inviteRoleStorekeeperAt(String store);
+
+  /// Invitation : ce que fait un voyageur d'équipe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous transporterez les colis de ses trajets.'**
+  String get inviteBodyTraveler;
+
+  /// Invitation : ce que fait un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous recevrez et remettrez les colis au magasin.'**
+  String get inviteBodyStorekeeper;
+
+  /// Invitation par lien : la société confirme après l'acceptation.
+  ///
+  /// In fr, this message translates to:
+  /// **'La société confirmera ensuite votre arrivée.'**
+  String get inviteConfirmNote;
+
+  /// Invitation de magasinier, identité non vérifiée : l'acceptation reste possible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez accepter. Votre identité sera demandée avant de scanner des colis.'**
+  String get invitationStorekeeperKycNotice;
+
+  /// Bouton principal : accepter l'invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter'**
+  String get inviteAccept;
+
+  /// Bouton secondaire : refuser l'invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get inviteRefuse;
+
+  /// Écran après l'acceptation d'un lien : la société doit confirmer.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de la société'**
+  String get inviteWaitingTitle;
+
+  /// Écran d'attente : explication.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous vous prévenons dès qu\'elle confirme.'**
+  String get inviteWaitingBody;
+
+  /// Étape 1 de l'écran d'attente.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte'**
+  String get inviteStepAccount;
+
+  /// Étape 2 de l'écran d'attente.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identité'**
+  String get inviteStepIdentity;
+
+  /// Étape 3 de l'écran d'attente : la société confirme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmation'**
+  String get inviteStepConfirmation;
+
+  /// État d'une étape terminée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fait'**
+  String get inviteStepDone;
+
+  /// État d'une étape qui attend la société.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get inviteStepPending;
+
+  /// Bouton de l'écran d'attente.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compris'**
+  String get inviteWaitingButton;
+
+  /// Lien d'invitation expiré, déjà utilisé ou annulé (même écran pour tous).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien ne marche plus'**
+  String get inviteInvalidTitle;
+
+  /// Lien invalide : dit quoi faire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un lien d\'invitation sert une seule fois et dure 7 jours. Demandez un nouveau lien à la société.'**
+  String get inviteInvalidBody;
+
+  /// Bouton du lien invalide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour à l\'accueil'**
+  String get inviteInvalidButton;
+
+  /// Bannière de Moi : plusieurs invitations en attente.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 invitation d\'équipe} other{{count} invitations d\'équipe}}'**
+  String invitationBannerMany(int count);
+
+  /// Bannière de Moi : sous-titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez pour répondre'**
+  String get invitationBannerHint;
+
+  /// Écran des invitations d'équipe reçues.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitations'**
+  String get invitationsTitle;
+
+  /// Écran des invitations : état vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune invitation en attente.'**
+  String get invitationsEmpty;
+
+  /// Message après l'acceptation d'une invitation par pseudo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous faites partie de l\'équipe.'**
+  String get invitationAcceptedMessage;
+
+  /// Message après le refus d'une invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitation refusée.'**
+  String get invitationRefusedMessage;
+
+  /// Titre des écrans d'une invitation d'équipe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitation'**
+  String get inviteScreenTitle;
+
+  /// Aperçu d'un lien, identité non vérifiée : titre de l'encadré (maquette Lien-identite).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez d\'abord votre identité'**
+  String get inviteKycTitle;
+
+  /// Aperçu d'un lien, identité non vérifiée : ce qui se passe ensuite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Après la vérification, vous revenez ici et vous touchez Accepter.'**
+  String get inviteKycBody;
+
+  /// Bouton principal de l'aperçu quand l'identité n'est pas vérifiée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier mon identité'**
+  String get inviteVerifyIdentity;
+
+  /// Bouton secondaire de l'aperçu quand l'identité n'est pas vérifiée : l'invitation reste gardée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus tard'**
+  String get inviteLater;
+
+  /// Lien d'invitation alors que le back ne propose pas la fonction (404).
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitation indisponible'**
+  String get inviteUnavailableTitle;
+
+  /// Lien d'invitation, fonction absente : texte neutre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette invitation n\'est pas disponible pour le moment.'**
+  String get inviteUnavailableBody;
+
+  /// Écran du lien invalide : où trouver une invitation par pseudo (maquette Lien-expire).
+  ///
+  /// In fr, this message translates to:
+  /// **'Invité par pseudo ? Ouvrez Moi.'**
+  String get inviteInvalidUsernameNote;
+
+  /// Aperçu d'un lien, identité non vérifiée : pourquoi (encadré ambre, maquette Lien-identite).
+  ///
+  /// In fr, this message translates to:
+  /// **'Une personne qui reçoit des colis doit avoir une identité vérifiée. Cela prend quelques minutes, avec une pièce d\'identité et un selfie.'**
+  String get inviteKycWhy;
+
   /// Lien de sortie de la fenêtre des confirmations : ouvre la conversation du colis avec l'autre partie (confirmation_exits.dart). {name} = prénom coupé par buttonFirstName
   ///
   /// In fr, this message translates to:
@@ -41465,6 +44093,96 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Écrivez ce que contient le colis'**
   String get bidWizardMissingOther;
+
+  /// Écran 7 (expéditeur) : compteur de la validation automatique pour un colis payé par carte ou mobile money (`paymentMethod` STRIPE ou MOBILE_MONEY, yadony-back #811) : Yadony verse le paiement au voyageur à la validation. {hours} = heures restantes, {name} = prénom du voyageur
+  ///
+  /// In fr, this message translates to:
+  /// **'{hours, plural, =0{Sans réponse, la livraison sera validée automatiquement dans moins d\'une heure et le paiement versé à {name}.} other{Sans réponse, la livraison sera validée automatiquement dans {hours} h et le paiement versé à {name}.}}'**
+  String pendingConfirmDeliveryAutoPaid(int hours, String name);
+
+  /// Écran 7 (expéditeur) : même compteur pour un colis payé en espèces (`paymentMethod` CASH) : payé en main propre, aucun versement ni blocage à promettre. {hours} = heures restantes, {name} = prénom du voyageur
+  ///
+  /// In fr, this message translates to:
+  /// **'{hours, plural, =0{Colis payé en espèces : sans réponse, la livraison déclarée par {name} sera validée automatiquement dans moins d\'une heure.} other{Colis payé en espèces : sans réponse, la livraison déclarée par {name} sera validée automatiquement dans {hours} h.}}'**
+  String pendingConfirmDeliveryAutoCash(int hours, String name);
+
+  /// Écran 8 (voyageur) : bandeau pour un colis payé par carte ou mobile money (`paymentMethod` STRIPE ou MOBILE_MONEY) : le versement attend la fin du désaccord
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre paiement est bloqué tant que ce désaccord n\'est pas réglé.'**
+  String get pendingDeliveryDeniedBlockedPaid;
+
+  /// Écran 8 (voyageur) : bandeau pour un colis payé en espèces (`paymentMethod` CASH) : payé en main propre, aucun paiement bloqué à annoncer
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis payé en espèces : la livraison n\'est pas validée tant que ce désaccord n\'est pas réglé.'**
+  String get pendingDeliveryDeniedBlockedCash;
+
+  /// Erreur delivery-dispute-decided (409, yadony-back #811) : l'équipe a déjà tranché un litige sur la livraison de ce colis, le voyageur ne peut plus la déclarer (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison déjà tranchée'**
+  String get errorDeliveryDisputeDecidedTitle;
+
+  /// Message de l'erreur delivery-dispute-decided : que faire à la place (code de retrait, support)
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'équipe Yadony a déjà tranché un litige sur cette livraison : elle ne peut plus être déclarée. Utilisez le code de retrait du destinataire ou contactez le support.'**
+  String get errorDeliveryDisputeDecidedMessage;
+
+  /// Erreur declaration-list-empty (422, « J'ai tout reçu » envoyé avec une liste vide, yadony-back #811) (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun colis à confirmer'**
+  String get errorDeclarationListEmptyTitle;
+
+  /// Message de l'erreur declaration-list-empty
+  ///
+  /// In fr, this message translates to:
+  /// **'La liste des colis à confirmer est vide. Rien n\'a été confirmé : rafraîchissez l\'écran.'**
+  String get errorDeclarationListEmptyMessage;
+
+  /// Erreur noshow-already-reported (409) : une absence est déjà signalée pour ce colis, par l'une ou l'autre partie (report-noshow, report-traveler-noshow). La fiche du colis est relue (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Absence déjà signalée'**
+  String get errorNoShowAlreadyReportedTitle;
+
+  /// Message de l'erreur noshow-already-reported
+  ///
+  /// In fr, this message translates to:
+  /// **'Une absence a déjà été signalée pour ce colis.'**
+  String get errorNoShowAlreadyReportedMessage;
+
+  /// Erreur noshow-too-early (422, yadony-back #811) : l'heure limite de remise n'est pas encore passée. La fiche du colis est relue (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop tôt pour signaler une absence'**
+  String get errorNoShowTooEarlyTitle;
+
+  /// Message de l'erreur noshow-too-early
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pourrez signaler une absence une fois passée l\'heure limite de remise prévue.'**
+  String get errorNoShowTooEarlyMessage;
+
+  /// Erreur noshow-contestation-closed (422, yadony-back #811) : l'expéditeur conteste une déclaration d'absence après le délai. La fiche du colis est relue (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai de contestation dépassé'**
+  String get errorNoShowContestationClosedTitle;
+
+  /// Message de l'erreur noshow-contestation-closed
+  ///
+  /// In fr, this message translates to:
+  /// **'Le délai pour contester cette déclaration d\'absence est dépassé.'**
+  String get errorNoShowContestationClosedMessage;
+
+  /// Fiche du colis (voyageur) : bandeau à la place de la carte « J'ai livré » quand un litige de livraison a déjà été tranché par l'équipe (delivery-dispute-decided, yadony-back #811). Suivi du lien « Contacter le support » (declaration_card.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'équipe Yadony a déjà tranché un litige sur cette livraison : vous ne pouvez plus la déclarer. Utilisez le code de retrait du destinataire ou contactez le support.'**
+  String get parcelDeclarationDeliveryDecided;
 }
 
 class _AppLocalizationsDelegate
