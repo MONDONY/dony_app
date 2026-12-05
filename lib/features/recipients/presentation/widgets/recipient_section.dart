@@ -141,7 +141,11 @@ class _RecipientSectionState extends State<RecipientSection> {
 
   @override
   void dispose() {
-    widget.controller._saveHook = null;
+    // Pendant une transition (AnimatedSwitcher), la section suivante a pu
+    // poser son hook avant que celle-ci parte : ne retirer que le sien.
+    if (widget.controller._saveHook == _maybeSave) {
+      widget.controller._saveHook = null;
+    }
     widget.nameCtrl.removeListener(_onFieldChanged);
     widget.phoneCtrl.removeListener(_onFieldChanged);
     widget.cityCtrl?.removeListener(_onFieldChanged);

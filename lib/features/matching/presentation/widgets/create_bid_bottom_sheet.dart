@@ -290,6 +290,9 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
         .join(','),
     _methodNotifier.value,
     _photosCubit.state.length,
+    _yadonyAccountNotifier.value,
+    _proposalCtrl.text,
+    _customItemsNotifier.value.map((item) => item.toJson()).join(';'),
   ].join('|');
 
   // ── Code promo ──────────────────────────────────────────────────────────────
@@ -647,6 +650,9 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     _disclaimerNotifier,
     _gridQuantitiesNotifier,
     _methodNotifier,
+    _yadonyAccountNotifier,
+    _proposalCtrl,
+    _customItemsNotifier,
   ];
 
   /// Les photos vivent dans un `Cubit`, pas un `Listenable` : on suit son flux.

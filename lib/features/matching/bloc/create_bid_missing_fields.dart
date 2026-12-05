@@ -212,7 +212,12 @@ List<CreateBidField> missingFieldsFor(CreateBidStep step, CreateBidSnapshot s) {
         if (s.readyPhotos == 0 && s.uploadingPhotos == 0) CreateBidField.photo,
         if (s.readyPhotos == 0 && s.uploadingPhotos > 0)
           CreateBidField.photoUploading,
-        if (s.contents.isEmpty && !s.otherSelected && !s.hasGridItems)
+        // Des articles de grille, ou hors grille en proposition de prix,
+        // disent déjà ce que contient le colis.
+        if (s.contents.isEmpty &&
+            !s.otherSelected &&
+            !s.hasGridItems &&
+            !s.hasCustomItems)
           CreateBidField.content,
         if ((s.contents.isEmpty &&
                 s.otherSelected &&

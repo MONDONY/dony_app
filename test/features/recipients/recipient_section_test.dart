@@ -321,6 +321,46 @@ void main() {
     },
   );
 
+  testWidgets('deux sections sur le même controller : le dispose de la '
+      'première ne retire pas le hook de la seconde', (tester) async {
+    when(
+      () => sectionBloc.state,
+    ).thenReturn(const RecipientState(loaded: true));
+    RecipientSection section(Key key) => RecipientSection(
+      key: key,
+      controller: controller,
+      nameCtrl: nameCtrl,
+      phoneCtrl: phoneCtrl,
+      cityCtrl: cityCtrl,
+      fallbackCity: 'Dakar',
+      createBloc: () => sectionBloc,
+      children: const [SizedBox.shrink()],
+    );
+    Widget host(List<Widget> children) => MaterialApp(
+      home: Scaffold(
+        body: SingleChildScrollView(child: Column(children: children)),
+      ),
+    );
+
+    // Première section, puis la seconde montée à côté (transition), puis la
+    // première démontée.
+    await tester.pumpWidget(host([section(const Key('a'))]));
+    await tester.pumpWidget(
+      host([section(const Key('a')), section(const Key('b'))]),
+    );
+    await tester.pumpWidget(host([section(const Key('b'))]));
+    await tester.pump();
+
+    nameCtrl.text = 'Fatou Ndiaye';
+    phoneCtrl.text = '+221771112233';
+    await tester.pump();
+
+    controller.maybeSaveManualEntry();
+
+    final captured = verify(() => sectionBloc.add(captureAny())).captured;
+    expect(captured.whereType<RecipientCreated>(), hasLength(1));
+  });
+
   testWidgets(
     'maybeSaveManualEntry uses fallbackCountry over phone-derived country',
     (tester) async {

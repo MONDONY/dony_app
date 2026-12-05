@@ -123,6 +123,16 @@ void main() {
       );
     });
 
+    test('rien de coché mais des articles hors grille (négociation) → rien', () {
+      expect(
+        missingFieldsFor(
+          CreateBidStep.parcel,
+          base.copyWith(contents: {}, negotiation: true, hasCustomItems: true),
+        ),
+        isEmpty,
+      );
+    });
+
     test('« Autre » seul et vide → otherContent', () {
       expect(
         missingFieldsFor(

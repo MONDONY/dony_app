@@ -540,6 +540,55 @@ void main() {
     expect(quote.weightKg, 5);
   });
 
+  Future<void> addCustomItem(WidgetTester tester) async {
+    await tapVisible(tester, find.byKey(const Key('custom-item-add')));
+    await tester.enterText(
+      find.byKey(const Key('custom-item-label')),
+      'Sac de riz',
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.enterText(find.byKey(const Key('custom-item-amount')), '9');
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.tap(find.byKey(const Key('custom-item-submit')));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('négociation : un article hors grille, rien de coché, Suivant '
+      'à l\'écran 2 : écran 3 (le contenu est déjà dit)', (tester) async {
+    await open(
+      tester,
+      announcement: _announcement(negotiable: true),
+      negotiation: true,
+    );
+    await addCustomItem(tester);
+    await next(tester);
+    expect(find.text('Montrez-nous votre colis'), findsOneWidget);
+
+    await next(tester);
+    expect(find.text('Qui reçoit le colis ?'), findsOneWidget);
+    expect(find.text('Touchez au moins un contenu'), findsNothing);
+  });
+
+  testWidgets('prix proposé modifié seul : la croix demande confirmation', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      announcement: _announcement(negotiable: true),
+      negotiation: true,
+    );
+    await tester.enterText(
+      find.byKey(const Key('negotiation-proposal-field')),
+      '12',
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Fermer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Quitter sans enregistrer ?'), findsOneWidget);
+  });
+
   testWidgets('croix sur l\'écran 2 avec un brouillon modifié : la '
       'confirmation de sortie s\'affiche', (tester) async {
     await open(tester);
