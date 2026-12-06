@@ -74,12 +74,6 @@ class _AnswerPlan {
 /// Yadony (données `announcementId` et `count`, jamais de `bidId`).
 const kExternalDeliveryQuestionPushType = 'EXTERNAL_DELIVERY_QUESTION';
 
-/// Réponse refusée parce que le colis hors Yadony a déjà changé d'étape
-/// (409) : la ligne est périmée, la liste est relue (même traitement que
-/// [kStaleDeclarationCodes]).
-const kExternalParcelInvalidTransitionCode =
-    'external-parcel-invalid-transition';
-
 /// Code de l'erreur posée quand la photo de la livraison ne part pas : rien
 /// n'est déclaré, l'écran propose « Envoyer sans photo ».
 const kDeliveryPhotoFailedCode = 'delivery-photo-failed';
@@ -384,7 +378,11 @@ class PendingConfirmationBloc
           submitting: false,
           busyAnswer: () => null,
           step: const PendingOverview(),
-          deliveryPhotoPath: answer == PendingAnswer.delivered
+          // La photo n'existe que pour « J'ai livré » du voyageur ; un colis
+          // hors Yadony n'en a pas.
+          deliveryPhotoPath:
+              answer == PendingAnswer.delivered &&
+                  kind == PendingConfirmationKind.askTravelerDelivery
               ? () => null
               : null,
         ),

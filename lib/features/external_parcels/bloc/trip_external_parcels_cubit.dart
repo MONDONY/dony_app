@@ -10,9 +10,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 part 'trip_external_parcels_state.dart';
 
-/// Code du 409 rendu quand le geste n'est plus permis (colis déjà avancé).
-const kExternalParcelInvalidTransition = 'external-parcel-invalid-transition';
-
 /// Colis hors Yadony d'un trajet, vus par son voyageur : liste, gestes
 /// (« J'ai livré »…). Créé et chargé seulement quand le détail du trajet dit
 /// que la fonction est allumée (`tripExternalParcelsOn`).
@@ -121,7 +118,7 @@ class TripExternalParcelsCubit extends Cubit<TripExternalParcelsState> {
       if (isClosed) return;
       emit(state.copyWith(clearBusy: true, error: e));
       final id = _announcementId;
-      if (e.code == kExternalParcelInvalidTransition && id != null) {
+      if (e.code == kExternalParcelInvalidTransitionCode && id != null) {
         await _refreshKeepingError(id);
       }
     }

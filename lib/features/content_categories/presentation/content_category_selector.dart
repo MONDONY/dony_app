@@ -8,6 +8,7 @@ import 'package:dony/features/content_categories/presentation/content_category_l
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Sélecteur multiple de types de contenu — combobox à liste déroulante.
 ///
@@ -29,6 +30,7 @@ class ContentCategorySelector extends StatefulWidget {
     this.keyPrefix = 'content-combo',
     this.singleSelection = false,
     this.alwaysAllowCustom = false,
+    this.maxLength,
   });
 
   final IContentCategoryRepository repository;
@@ -49,6 +51,9 @@ class ContentCategorySelector extends StatefulWidget {
 
   /// Voir [ContentCategoryComboBox.alwaysAllowCustom].
   final bool alwaysAllowCustom;
+
+  /// Voir [ContentCategoryComboBox.maxLength].
+  final int? maxLength;
 
   @override
   State<ContentCategorySelector> createState() =>
@@ -83,6 +88,7 @@ class _ContentCategorySelectorState extends State<ContentCategorySelector> {
       keyPrefix: widget.keyPrefix,
       singleSelection: widget.singleSelection,
       alwaysAllowCustom: widget.alwaysAllowCustom,
+      maxLength: widget.maxLength,
     );
   }
 }
@@ -116,6 +122,7 @@ class ContentCategoryComboBox extends StatefulWidget {
     this.keyPrefix = 'content-combo',
     this.singleSelection = false,
     this.alwaysAllowCustom = false,
+    this.maxLength,
   });
 
   final List<ContentCategory> catalog;
@@ -145,6 +152,11 @@ class ContentCategoryComboBox extends StatefulWidget {
   /// filtrée vide. Utile là où l'expéditeur doit pouvoir saisir un contenu
   /// libre hors de la liste proposée (ex: formulaire d'envoi d'un colis).
   final bool alwaysAllowCustom;
+
+  /// Nombre maximal de caractères d'un contenu saisi librement (`null` : pas
+  /// de plafond). Le formulaire « Nouveau colis » le fixe à 40, la limite du
+  /// serveur.
+  final int? maxLength;
 
   @override
   State<ContentCategoryComboBox> createState() =>
@@ -583,6 +595,9 @@ class _ContentCategoryComboBoxState extends State<ContentCategoryComboBox>
                 style: tt.bodyMedium?.copyWith(color: cs.onSurface),
                 textCapitalization: TextCapitalization.sentences,
                 textInputAction: TextInputAction.done,
+                inputFormatters: widget.maxLength == null
+                    ? null
+                    : [LengthLimitingTextInputFormatter(widget.maxLength)],
                 onSubmitted: (_) => _focusNode.unfocus(),
                 decoration: InputDecoration(
                   hintText:

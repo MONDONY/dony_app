@@ -140,6 +140,10 @@ class ExternalParcelClaimCubit extends Cubit<ExternalParcelClaimState> {
           ExternalParcelClaimStatus.notYours,
         RateLimitException() => ExternalParcelClaimStatus.tooMany,
         NotFoundException() => ExternalParcelClaimStatus.unavailable,
+        // Back sans la route : l'intercepteur rend un 405 en NetworkException
+        // de code '405', traité comme un 404.
+        NetworkException(code: '405') => // i18n-ignore : code HTTP comparé
+        ExternalParcelClaimStatus.unavailable,
         _ => ExternalParcelClaimStatus.failure,
       };
       emit(

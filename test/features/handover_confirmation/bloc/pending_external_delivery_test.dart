@@ -8,6 +8,7 @@ import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_ev
 import 'package:dony/features/handover_confirmation/bloc/pending_screen.dart';
 import 'package:dony/features/handover_confirmation/data/models/pending_confirmation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../helpers/pending_fakes.dart';
@@ -38,12 +39,14 @@ void main() {
   Future<PendingConfirmationBloc> started(
     List<List<PendingConfirmation>> lists, {
     bool live = true,
+    MockDonyMediaService? media,
   }) async {
     stubPendingSequence(repository, lists);
     final bloc = buildPendingBloc(
       repository: repository,
       analytics: analytics,
       externalRepository: external,
+      media: media,
       pushes: pushes.stream,
       live: live,
     );
@@ -240,6 +243,42 @@ void main() {
     await answer(bloc, PendingAnswer.received);
     verifyNever(() => external.answerDelivery(any(), any()));
     verifyNever(() => repository.respond(any(), any()));
+    await bloc.close();
+  });
+
+  test('« Livré » hors Yadony n efface pas la photo de l écran 6', () async {
+    final media = MockDonyMediaService();
+    when(
+      () => media.pick(source: any(named: 'source')),
+    ).thenAnswer((_) async => XFile('/tmp/livraison.jpg'));
+    final traveler = fakePending(
+      kind: PendingConfirmationKind.askTravelerDelivery,
+      bidId: 'b1',
+    );
+    final bloc = await started([
+      [traveler],
+      [ask],
+      const [],
+    ], media: media);
+    // Photo prise pour la livraison d'un colis Yadony (écran 6)...
+    bloc.add(const PendingPhotoRequested());
+    await settle();
+    expect(bloc.state.deliveryPhotoPath, '/tmp/livraison.jpg');
+    // ... puis la question du colis hors Yadony arrive et reçoit « Livré ».
+    pushes.add({'type': 'EXTERNAL_DELIVERY_QUESTION'});
+    await settle();
+    await settle();
+    expect(
+      bloc.state.screen!.kind,
+      PendingConfirmationKind.askExternalDelivery,
+    );
+
+    await answer(bloc, PendingAnswer.delivered);
+
+    verify(
+      () => external.answerDelivery('e1', ExternalDeliveryAnswer.delivered),
+    ).called(1);
+    expect(bloc.state.deliveryPhotoPath, '/tmp/livraison.jpg');
     await bloc.close();
   });
 

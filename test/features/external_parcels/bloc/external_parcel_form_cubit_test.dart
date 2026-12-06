@@ -447,6 +447,34 @@ void main() {
       });
     });
 
+    test(
+      'nature de plus de 40 caractères : erreur sous la nature, aucun appel',
+      () async {
+        final c = await filled();
+        c.categoryChanged('N' * (kExternalParcelMaxCategoryLength + 1));
+
+        await c.submit();
+
+        expect(c.state.fieldErrors, {
+          ExternalParcelField.category: ExternalParcelFieldError.invalid,
+        });
+        verifyNever(() => repository.create(any(), any()));
+      },
+    );
+
+    test('nature de exactement 40 caractères : acceptée', () async {
+      when(
+        () => repository.create(any(), any()),
+      ).thenAnswer((_) async => _created());
+      final c = await filled();
+      c.categoryChanged('N' * kExternalParcelMaxCategoryLength);
+
+      await c.submit();
+
+      expect(c.state.fieldErrors, isEmpty);
+      verify(() => repository.create(any(), any())).called(1);
+    });
+
     test('photo encore en envoi : erreur « en cours », aucun appel', () async {
       final upload = Completer<String>();
       when(

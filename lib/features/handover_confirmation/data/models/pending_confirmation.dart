@@ -100,7 +100,14 @@ class PendingConfirmation extends Equatable {
     this.recipientName,
     this.deliveryPlace,
     this.paymentMethod,
-  }) : _counterpartInitials = counterpartInitials;
+  }) : assert(
+         kind == PendingConfirmationKind.askExternalDelivery
+             ? externalParcelId != null
+             : declarationId != null && bidId != null,
+         'Une ligne hors Yadony veut externalParcelId ; toute autre veut '
+         'declarationId et bidId.',
+       ),
+       _counterpartInitials = counterpartInitials;
 
   /// Déclaration visée, `null` pour un colis hors Yadony.
   final String? declarationId;

@@ -257,6 +257,27 @@ void main() {
     );
 
     blocTest<ExternalParcelClaimCubit, ExternalParcelClaimState>(
+      '405 (back sans la route) : unavailable, comme un 404',
+      build: () {
+        when(
+          () => repository.claimByNumber(any()),
+        ).thenThrow(const NetworkException('Method Not Allowed', code: '405'));
+        return build();
+      },
+      act: (c) => c.claimNumber('DON-77B1MN3P'),
+      expect: () => [
+        const ExternalParcelClaimState(
+          status: ExternalParcelClaimStatus.claiming,
+          number: 'DON-77B1MN3P',
+        ),
+        const ExternalParcelClaimState(
+          status: ExternalParcelClaimStatus.unavailable,
+          number: 'DON-77B1MN3P',
+        ),
+      ],
+    );
+
+    blocTest<ExternalParcelClaimCubit, ExternalParcelClaimState>(
       'autre erreur (hors ligne, 5xx, autre 403) : failure avec l\'erreur',
       build: () {
         when(

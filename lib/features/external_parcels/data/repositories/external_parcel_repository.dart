@@ -6,6 +6,12 @@ import 'package:dony/features/external_parcels/data/models/external_parcel_draft
 import 'package:dony/features/external_parcels/data/models/external_parcel_share.dart';
 import 'package:dony/features/external_parcels/data/models/my_external_parcel.dart';
 
+/// Code du 409 rendu quand le geste n'est plus permis : le colis a déjà
+/// changé d'étape (livré, rendu ou annulé). Défini ici, une seule fois, pour
+/// le voyageur (cartes du trajet) et la fenêtre des confirmations.
+const kExternalParcelInvalidTransitionCode =
+    'external-parcel-invalid-transition';
+
 /// Colis hors Yadony : suivi par le voyageur, rattachement et suivi par
 /// l'expéditeur ou le destinataire.
 ///

@@ -34,9 +34,15 @@ class ExternalParcelFormScreen extends StatefulWidget {
     super.key,
     required this.announcementId,
     this.categoryRepository,
+    this.shareOpener,
   });
 
   final String announcementId;
+
+  /// Ouvre la feuille de partage du colis enregistré ; [openExternalParcelShare]
+  /// par défaut (remplacé en test).
+  final Future<void> Function(BuildContext context, ExternalParcel parcel)?
+  shareOpener;
 
   /// Catalogue des natures de colis ; celui de l'application par défaut.
   final IContentCategoryRepository? categoryRepository;
@@ -74,8 +80,27 @@ class _ExternalParcelFormScreenState extends State<ExternalParcelFormScreen> {
     BuildContext context,
     ExternalParcel created,
   ) async {
-    await openExternalParcelShare(context, created, arrival: false);
-    if (context.mounted) context.pop(true);
+    try {
+      final opener = widget.shareOpener;
+      if (opener != null) {
+        await opener(context, created);
+      } else {
+        await openExternalParcelShare(context, created, arrival: false);
+      }
+    } catch (error, stack) {
+      // Signalée, pas avalée : le colis est enregistré, l'écran se ferme quand
+      // même (`finally`).
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'external_parcels',
+          context: ErrorDescription('while opening the share sheet'),
+        ),
+      );
+    } finally {
+      if (context.mounted) context.pop(true);
+    }
   }
 
   void _scrollToFirstError(Map<ExternalParcelField, String> errors) {
@@ -342,6 +367,7 @@ class _ExternalParcelFormScreenState extends State<ExternalParcelFormScreen> {
               widget.categoryRepository ?? getIt<IContentCategoryRepository>(),
           keyPrefix: 'external-parcel-category',
           singleSelection: true,
+          maxLength: kExternalParcelMaxCategoryLength,
           hint: l.externalParcelFormCategoryHint,
           selected: category == null ? const [] : [category],
           onChanged: (sel) => context

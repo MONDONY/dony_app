@@ -21,6 +21,9 @@ const kExternalParcelMinKg = 0.1;
 /// Poids au-delà duquel le serveur refuse (quatre chiffres avant la virgule).
 const kExternalParcelMaxKg = 10000.0;
 
+/// Longueur maximale de la nature du colis (`@Size(max = 40)` côté serveur).
+const kExternalParcelMaxCategoryLength = 40;
+
 /// Paramètres de [ExternalParcelFormCubit] pour l'injection (`getIt(param1:)`).
 class ExternalParcelFormArgs {
   const ExternalParcelFormArgs(this.announcementId, {this.defaultCountry});
@@ -295,8 +298,11 @@ class ExternalParcelFormCubit extends Cubit<ExternalParcelFormState> {
     } else if (_parseWeight(weight) == null) {
       errors[ExternalParcelField.weight] = ExternalParcelFieldError.invalid;
     }
-    if ((state.category ?? '').trim().isEmpty) {
+    final category = (state.category ?? '').trim();
+    if (category.isEmpty) {
       errors[ExternalParcelField.category] = ExternalParcelFieldError.required;
+    } else if (category.length > kExternalParcelMaxCategoryLength) {
+      errors[ExternalParcelField.category] = ExternalParcelFieldError.invalid;
     }
     if (state.senderName.trim().isEmpty) {
       errors[ExternalParcelField.senderName] =

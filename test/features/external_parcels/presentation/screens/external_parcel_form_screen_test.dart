@@ -122,6 +122,7 @@ void main() {
     double scale = 1.0,
     double width = 360,
     double height = 740,
+    Future<void> Function(BuildContext, ExternalParcel)? shareOpener,
   }) async {
     await loadAppFonts();
     tester.view.physicalSize = Size(width, height);
@@ -140,6 +141,7 @@ void main() {
             child: ExternalParcelFormScreen(
               announcementId: _tripId,
               categoryRepository: _Categories(),
+              shareOpener: shareOpener,
             ),
           ),
         ),
@@ -287,6 +289,24 @@ void main() {
         expect(find.text('+33'), findsNWidgets(2));
       },
     );
+  });
+
+  group('nature du colis', () {
+    testWidgets('la saisie libre est plafonnée à 40 caractères', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      final field = find.byKey(const Key('external-parcel-category-field'));
+      await tester.ensureVisible(field);
+      await tester.pumpAndSettle();
+
+      await tester.enterText(field, 'A' * 55);
+      await tester.pump();
+
+      final text = tester.widget<TextField>(field).controller!.text;
+      expect(text.length, kExternalParcelMaxCategoryLength);
+      expect(text.length, 40);
+    });
   });
 
   group('validation', () {
@@ -541,6 +561,26 @@ void main() {
         expect(find.text("Prévenir l'expéditeur"), findsNothing);
       },
     );
+
+    testWidgets('feuille de partage en échec : l écran se ferme quand même '
+        'sur true, l erreur est signalée', (tester) async {
+      stubPhoto();
+      when(
+        () => repository.create(any(), any()),
+      ).thenAnswer((_) async => _created());
+      final result = await pumpForm(
+        tester,
+        shareOpener: (_, _) async => throw StateError('feuille cassée'),
+      );
+      await choosePhoto(tester);
+      await fillFields(tester);
+
+      await submit(tester);
+
+      expect(await result, isTrue);
+      expect(find.text('accueil'), findsOneWidget);
+      expect(tester.takeException(), isA<StateError>());
+    });
 
     testWidgets('lien copié depuis la feuille : mesuré en moment creation, '
         'puis fermeture sur true', (tester) async {

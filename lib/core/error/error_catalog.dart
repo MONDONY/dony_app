@@ -1533,9 +1533,11 @@ abstract final class ErrorCatalog {
       severity: ErrorSeverity.warning,
       icon: Icons.inventory_2_outlined,
     ),
-    // Fonction éteinte côté serveur (404 sans autre contexte) : la plupart des
-    // écrans la masquent sans rien dire, ce message sert à ceux qui ont déjà
-    // ouvert un formulaire (colis hors Yadony).
+    // Fonction éteinte côté serveur (404 `feature-disabled`) : la plupart des
+    // écrans la masquent sans rien dire ; ce message sert à ceux qui ont déjà
+    // ouvert un formulaire (colis hors Yadony) et aux boutons de déclaration
+    // (`declaration_card`, `chat_handover_link`, `confirmation_frame`), qui
+    // affichent désormais « Fonction indisponible » au lieu de « Introuvable ».
     'feature-disabled': _Entry(
       title: (l) => l.errorFeatureDisabledTitle,
       message: (l) => l.errorFeatureDisabledMessage,

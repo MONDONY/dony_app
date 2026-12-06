@@ -23,6 +23,55 @@ Map<String, dynamic> _json({
 };
 
 void main() {
+  group('invariant du constructeur', () {
+    test('ligne hors Yadony sans externalParcelId : refusée', () {
+      expect(
+        () => PendingConfirmation(
+          kind: PendingConfirmationKind.askExternalDelivery,
+        ),
+        throwsA(isA<AssertionError>()),
+      );
+    });
+
+    test('autre kind sans declarationId ou sans bidId : refusé', () {
+      expect(
+        // Non const : l'assertion se vérifie à l'exécution.
+        // ignore: prefer_const_constructors
+        () => PendingConfirmation(
+          kind: PendingConfirmationKind.confirmDelivery,
+          bidId: 'b1',
+        ),
+        throwsA(isA<AssertionError>()),
+      );
+      expect(
+        // ignore: prefer_const_constructors
+        () => PendingConfirmation(
+          kind: PendingConfirmationKind.confirmDelivery,
+          declarationId: 'd1',
+        ),
+        throwsA(isA<AssertionError>()),
+      );
+    });
+
+    test('lignes cohérentes : acceptées', () {
+      expect(
+        const PendingConfirmation(
+          kind: PendingConfirmationKind.askExternalDelivery,
+          externalParcelId: 'e1',
+        ).rowKey,
+        'e1',
+      );
+      expect(
+        const PendingConfirmation(
+          kind: PendingConfirmationKind.confirmDelivery,
+          declarationId: 'd1',
+          bidId: 'b1',
+        ).rowKey,
+        'd1',
+      );
+    });
+  });
+
   group('PendingConfirmation.fromJson', () {
     test('kind_inconnu_rend_null', () {
       expect(
