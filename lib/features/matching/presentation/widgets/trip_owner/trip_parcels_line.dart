@@ -33,7 +33,8 @@ const _neverShownStatuses = {'DRAFT', 'REMOVED_BY_ADMIN'};
 ///   ([tripEmbarkedParcels]) ; liste pas encore chargée : les colis comptés
 ///   par le détail (`confirmedParcelCount`, `parcelsSummary`). Les colis
 ///   remis d'un trajet annulé suivent la procédure de retour : la ligne
-///   reste leur chemin.
+///   reste leur chemin. Un trajet qui a des colis hors Yadony
+///   (`externalParcelCount` > 0) garde sa ligne, liste chargée ou non.
 ///
 /// Limite connue (choix du 31/10) : tant que la liste est chargée et vide,
 /// la ligne n'apparaît pas sur un trajet terminé ou annulé, même si
@@ -44,10 +45,14 @@ const _neverShownStatuses = {'DRAFT', 'REMOVED_BY_ADMIN'};
 bool tripParcelsLineShown(AnnouncementModel trip, List<BidModel>? bids) {
   if (_neverShownStatuses.contains(trip.status)) return false;
   if (_alwaysShownStatuses.contains(trip.status)) return true;
+  if (_externalCount(trip) > 0) return true;
   final embarked = tripEmbarkedParcels(bids);
   if (embarked != null) return embarked.isNotEmpty;
   return trip.confirmedParcelCount > 0 || (trip.parcelsSummary?.count ?? 0) > 0;
 }
+
+/// Colis hors Yadony du trajet, 0 quand le back ne les sert pas.
+int _externalCount(AnnouncementModel trip) => trip.externalParcelCount ?? 0;
 
 /// Segments du sous-titre de la ligne Colis : comme ceux du résumé du sheet
 /// ([tripParcelsSummarySegments]) mais sans le mot « colis » du premier
@@ -70,14 +75,17 @@ typedef TripParcelsLineContent = ({
 
   /// Titre en gras : « N colis » (« Aucun colis », « Colis » sans liste),
   /// suivi de « · {gain estimé} » quand le gain est positif ET que la liste
-  /// chargée contient au moins un colis (jamais « Aucun colis · 42 € »).
+  /// chargée contient au moins un colis (jamais « Aucun colis · 42 € »). Les
+  /// colis hors Yadony comptent dans « N colis », pas dans le gain.
   String title,
 
   /// Sous-titre court, sans répéter « colis » (le titre le dit) : segments
   /// non vides (« 4 en route · 2 à récupérer · 1 arrivé · 2 livrés ») ;
   /// sans colis, « Les colis acceptés
   /// apparaîtront ici. » ; `null` sans liste ou quand aucun segment ne
-  /// s'applique (colis seulement en attente de paiement ou clôturés).
+  /// s'applique (colis seulement en attente de paiement ou clôturés). Colis
+  /// hors Yadony : dernier segment « N hors Yadony », même sans colis Yadony
+  /// ni liste.
   String? subtitle,
 
   /// Colis dont l'avatar s'affiche (au plus [kTripParcelsLineFaces]), ceux
@@ -105,25 +113,35 @@ TripParcelsLineContent? tripParcelsLineFor({
   if (!tripParcelsLineShown(trip, bids)) return null;
   final embarked = tripEmbarkedParcels(bids);
   final gain = tripGainOf(trip, bids);
+  final external = _externalCount(trip);
+  // Hors Yadony : comptés dans le titre, jamais dans le gain (aucun prix ni
+  // paiement sur ces colis) ni dans les avatars.
   final base = embarked == null
       ? l.tripOwnerParcelsTile
-      : l.tripParcelsLineTitle(embarked.length);
+      : l.tripParcelsLineTitle(embarked.length + external);
   // Le gain ne s'affiche que s'il y a un colis dans la liste chargée : un net
   // servi par le détail à côté d'une liste vide serait incohérent.
   final showGain = gain.hasGain && (embarked == null || embarked.isNotEmpty);
   final title = showGain
       ? '$base · ${CurrencyFormatter.format(gain.total, SupportedCurrency.fromCodeOrDefault(gain.currency))}'
       : base;
+  final externalSegment = external > 0
+      ? l.tripParcelsLineExternal(external)
+      : null;
   String? subtitle;
   if (embarked != null) {
     if (embarked.isEmpty) {
-      subtitle = l.tripOwnerParcelsEmptyDescription;
+      subtitle = externalSegment ?? l.tripOwnerParcelsEmptyDescription;
     } else {
       final segments = tripParcelsLineSegments(l, tripParcelsCounts(embarked));
-      subtitle = segments.isEmpty
-          ? null
-          : segments.map((s) => '${s.$1} ${s.$2}').join(' · ');
+      final parts = [
+        ...segments.map((s) => '${s.$1} ${s.$2}'),
+        ?externalSegment,
+      ];
+      subtitle = parts.isEmpty ? null : parts.join(' · ');
     }
+  } else {
+    subtitle = externalSegment;
   }
   return (
     count: embarked?.length,

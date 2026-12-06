@@ -5657,6 +5657,12 @@ abstract class AppLocalizations {
   /// **'Partager l\'affiche'**
   String get tripPosterShareButton;
 
+  /// Écran du trajet vu par son voyageur : bouton plein du pied collant, ouvre le formulaire d'un colis hors Yadony (trip_owner_sticky_bar.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un colis'**
+  String get tripFooterAddExternalParcel;
+
   /// Bouton de copie de la légende de l'affiche (trip_poster_screen.dart)
   ///
   /// In fr, this message translates to:
@@ -8790,6 +8796,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Réservé'**
   String get listingSuitcaseGaugeReserved;
+
+  /// Légende de la jauge de valises : kilos pris par des colis hors Yadony du voyageur, en orange, entre Restant et Réservé (trip_suitcase_gauge.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors Yadony'**
+  String get listingSuitcaseGaugeExternal;
 
   /// Badge compact identité vérifiée du voyageur (traveler_announcement_bottom_sheet.dart, traveler_card.dart)
   ///
@@ -38237,6 +38249,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, =1{1 attend votre geste} other{{count} attendent votre geste}}'**
   String tripParcelsLineAwaiting(int count);
+
+  /// Écran du trajet (propriétaire), ligne Colis : colis hors Yadony enregistrés par le voyageur, dernier segment du sous-titre (trip_parcels_line.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 hors Yadony} other{{count} hors Yadony}}'**
+  String tripParcelsLineExternal(int count);
 
   /// Sheet « Colis » de l'écran du trajet : lecture d'écran du point orange d'un colis qui attend un geste du voyageur (trip_parcel_rows.dart).
   ///

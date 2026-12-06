@@ -1186,6 +1186,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'tripPosterLinkCopiedMessage': (l) => l.tripPosterLinkCopiedMessage,
   'tripPosterInstructions': (l) => l.tripPosterInstructions,
   'tripPosterShareButton': (l) => l.tripPosterShareButton,
+  'tripFooterAddExternalParcel': (l) => l.tripFooterAddExternalParcel,
   'tripPosterCopyCaptionButton': (l) => l.tripPosterCopyCaptionButton,
   'tripPosterCopyLinkButton': (l) => l.tripPosterCopyLinkButton,
   'tripPosterSaveButton': (l) => l.tripPosterSaveButton,
@@ -1836,6 +1837,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'listingSuitcaseFull': (l) => l.listingSuitcaseFull,
   'listingSuitcaseGaugeRemaining': (l) => l.listingSuitcaseGaugeRemaining,
   'listingSuitcaseGaugeReserved': (l) => l.listingSuitcaseGaugeReserved,
+  'listingSuitcaseGaugeExternal': (l) => l.listingSuitcaseGaugeExternal,
   'listingIdentityBadge': (l) => l.listingIdentityBadge,
   'listingCategoriesAcceptedTitle': (l) => l.listingCategoriesAcceptedTitle,
   'listingTravelerMessageTitle': (l) => l.listingTravelerMessageTitle,
@@ -8261,6 +8263,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.tripTodoPickupCodeButton(intPlaceholderValue),
   'tripParcelsLineAwaiting': (l) =>
       l.tripParcelsLineAwaiting(intPlaceholderValue),
+  'tripParcelsLineExternal': (l) =>
+      l.tripParcelsLineExternal(intPlaceholderValue),
   'tripParcelAwaitingSemantics': (l) => l.tripParcelAwaitingSemantics,
   'videoModalPrimaryFallback': (l) => l.videoModalPrimaryFallback,
   'videoModalSecondaryFallback': (l) => l.videoModalSecondaryFallback,

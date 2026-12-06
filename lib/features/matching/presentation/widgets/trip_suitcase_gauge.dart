@@ -16,6 +16,8 @@ class TripSuitcaseGauge extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final l = context.l10n;
     final remaining = capacity.remainingPerSuitcase;
+    final external = capacity.externalPerSuitcase;
+    final hasExternal = capacity.externalKg > 0;
     final labelStyle = tt.labelMedium?.copyWith(
       color: cs.onSurfaceVariant,
       fontFeatures: const [FontFeature.tabularFigures()],
@@ -30,6 +32,7 @@ class TripSuitcaseGauge extends StatelessWidget {
           _SuitcaseRow(
             index: i + 1,
             freeKg: remaining[i],
+            externalKg: external[i],
             sizeKg: capacity.unitKg,
           ),
         ],
@@ -39,6 +42,12 @@ class TripSuitcaseGauge extends StatelessWidget {
             _LegendDot(color: cs.primary),
             const SizedBox(width: DonySpacing.xs),
             Text(l.listingSuitcaseGaugeRemaining, style: labelStyle),
+            if (hasExternal) ...[
+              const SizedBox(width: DonySpacing.base),
+              _LegendDot(color: _externalColor(cs)),
+              const SizedBox(width: DonySpacing.xs),
+              Text(l.listingSuitcaseGaugeExternal, style: labelStyle),
+            ],
             const SizedBox(width: DonySpacing.base),
             _LegendDot(color: cs.outline),
             const SizedBox(width: DonySpacing.xs),
@@ -50,15 +59,25 @@ class TripSuitcaseGauge extends StatelessWidget {
   }
 }
 
+/// Orange uni des kilos hors Yadony (accent de la marque, sa variante claire en
+/// thème sombre), distinct du bleu des kilos libres et du gris du réservé.
+Color _externalColor(ColorScheme cs) => cs.brightness == Brightness.light
+    ? DonyColors.terra500
+    : DonyColors.terraDark500;
+
 class _SuitcaseRow extends StatelessWidget {
   const _SuitcaseRow({
     required this.index,
     required this.freeKg,
+    required this.externalKg,
     required this.sizeKg,
   });
 
   final int index;
   final double freeKg;
+
+  /// Kilos hors Yadony de la valise, à la suite des kilos libres.
+  final double externalKg;
   final int sizeKg;
 
   @override
@@ -68,6 +87,7 @@ class _SuitcaseRow extends StatelessWidget {
     final l = context.l10n;
     final isFull = freeKg <= 0;
     final fraction = (freeKg / sizeKg).clamp(0.0, 1.0);
+    final externalFraction = ((freeKg + externalKg) / sizeKg).clamp(0.0, 1.0);
 
     return Row(
       children: [
@@ -92,6 +112,21 @@ class _SuitcaseRow extends StatelessWidget {
                 child: Stack(
                   children: [
                     Positioned.fill(child: ColoredBox(color: cs.outline)),
+                    // Kilos hors Yadony en orange, à la suite du bleu : la
+                    // bande va du bord gauche à la fin de la part orange et
+                    // le bleu la recouvre (pas de décalage à calculer).
+                    if (externalKg > 0)
+                      Positioned.fill(
+                        child: FractionallySizedBox(
+                          alignment: AlignmentDirectional.centerStart,
+                          widthFactor: externalFraction,
+                          heightFactor: 1,
+                          child: ColoredBox(
+                            key: Key('trip-suitcase-external-$index'),
+                            color: _externalColor(cs),
+                          ),
+                        ),
+                      ),
                     // Kilos libres en bleu, calés à gauche sur toute la
                     // hauteur de la piste. Sans `heightFactor`, le Stack
                     // passait des contraintes lâches et la barre, sans

@@ -7,23 +7,27 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../a11y/contrast_helpers.dart';
 
-TripCapacity _capacity({required double total, required double available}) =>
-    TripCapacity.fromAnnouncement(
-      AnnouncementModel(
-        id: 'a1',
-        travelerId: 't1',
-        departureCity: 'Paris',
-        arrivalCity: 'Dakar',
-        departureDate: DateTime(2026, 6, 15),
-        availableKg: available,
-        totalKg: total,
-        capacityUnit: 'SUITCASE_23KG',
-        pricePerKg: 12,
-        status: 'ACTIVE',
-        createdAt: DateTime(2026, 5),
-        updatedAt: DateTime(2026, 5),
-      ),
-    )!;
+TripCapacity _capacity({
+  required double total,
+  required double available,
+  double? externalKg,
+}) => TripCapacity.fromAnnouncement(
+  AnnouncementModel(
+    id: 'a1',
+    travelerId: 't1',
+    departureCity: 'Paris',
+    arrivalCity: 'Dakar',
+    departureDate: DateTime(2026, 6, 15),
+    availableKg: available,
+    totalKg: total,
+    capacityUnit: 'SUITCASE_23KG',
+    pricePerKg: 12,
+    status: 'ACTIVE',
+    externalParcelKg: externalKg,
+    createdAt: DateTime(2026, 5),
+    updatedAt: DateTime(2026, 5),
+  ),
+)!;
 
 void main() {
   Future<void> pump(WidgetTester tester, TripCapacity capacity) =>
@@ -102,6 +106,71 @@ void main() {
         // Élément graphique (WCAG 1.4.11) : 3:1 au moins.
         expectContrast(cs.primary, cs.outline, 3, '${theme.brightness}');
       }
+    });
+  });
+  group('part « Hors Yadony »', () {
+    testWidgets('sans kilo hors Yadony : légende inchangée', (tester) async {
+      await pump(tester, _capacity(total: 46, available: 32));
+      await tester.pumpAndSettle();
+      expect(find.text('Hors Yadony'), findsNothing);
+      expect(find.byKey(const Key('trip-suitcase-external-1')), findsNothing);
+      expect(find.text('Restant'), findsOneWidget);
+      expect(find.text('Réservé'), findsOneWidget);
+    });
+
+    testWidgets('kilos hors Yadony à zéro : légende inchangée', (tester) async {
+      await pump(tester, _capacity(total: 46, available: 32, externalKg: 0));
+      await tester.pumpAndSettle();
+      expect(find.text('Hors Yadony'), findsNothing);
+    });
+
+    testWidgets('légende Restant, Hors Yadony, Réservé', (tester) async {
+      await pump(tester, _capacity(total: 46, available: 32, externalKg: 6));
+      await tester.pumpAndSettle();
+      expect(find.text('Restant'), findsOneWidget);
+      expect(find.text('Hors Yadony'), findsOneWidget);
+      expect(find.text('Réservé'), findsOneWidget);
+    });
+
+    testWidgets('segment orange uni, entre le bleu et le gris', (tester) async {
+      // V1 : 9 libres, 6 hors Yadony, 8 réservés Yadony.
+      await pump(tester, _capacity(total: 46, available: 32, externalKg: 6));
+      await tester.pumpAndSettle();
+      final w = tester.getSize(find.byKey(const Key('trip-suitcase-track-1')));
+      final external = find.byKey(const Key('trip-suitcase-external-1'));
+      expect(tester.getSize(external).height, 12);
+      expect(tester.getSize(external).width, closeTo(w.width * 15 / 23, 0.01));
+      final box = tester.widget<ColoredBox>(external);
+      expect(box.color, DonyColors.terra500);
+      // Deuxième valise : aucun kilo hors Yadony.
+      expect(find.byKey(const Key('trip-suitcase-external-2')), findsNothing);
+    });
+
+    testWidgets('thème sombre : orange du thème sombre', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark(),
+          home: Scaffold(
+            body: TripSuitcaseGauge(
+              capacity: _capacity(total: 46, available: 32, externalKg: 6),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final box = tester.widget<ColoredBox>(
+        find.byKey(const Key('trip-suitcase-external-1')),
+      );
+      expect(box.color, DonyColors.terraDark500);
+    });
+
+    test('orange lisible sur la piste grise, thème clair', () {
+      expectContrast(
+        DonyColors.terra500,
+        AppTheme.light().colorScheme.outline,
+        1.5,
+        'clair',
+      );
     });
   });
 }

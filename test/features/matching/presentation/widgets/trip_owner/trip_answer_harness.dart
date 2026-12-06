@@ -70,6 +70,8 @@ AnnouncementModel answerTrip({
   int confirmedParcelCount = 0,
   double availableKg = 20,
   String currency = 'EUR',
+  int? externalParcelCount,
+  double? externalParcelKg,
 }) => AnnouncementModel(
   id: 'trip-1',
   travelerId: 'trav-1',
@@ -85,6 +87,8 @@ AnnouncementModel answerTrip({
   tripGroupId: tripGroupId,
   confirmedParcelCount: confirmedParcelCount,
   currency: currency,
+  externalParcelCount: externalParcelCount,
+  externalParcelKg: externalParcelKg,
   createdAt: DateTime(2026, 10),
   updatedAt: DateTime(2026, 10),
 );

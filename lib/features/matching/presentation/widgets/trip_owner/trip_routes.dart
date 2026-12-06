@@ -37,6 +37,24 @@ void openTripPoster(BuildContext context, AnnouncementModel a) {
   );
 }
 
+/// Ouvre le formulaire d'un colis hors Yadony de [trip]
+/// (`/announcements/:id/external-parcels/new`), une seule fois même sur un
+/// double appui ([pushOncePerScreen]), puis relit le détail du trajet si le
+/// colis a été enregistré (`pop(true)`) : les compteurs et la jauge changent.
+Future<void> openTripAddExternalParcel(
+  BuildContext context,
+  AnnouncementModel trip,
+) async {
+  final bloc = maybeRead<AnnouncementBloc>(context);
+  final pushed = await pushOncePerScreen<bool>(
+    context,
+    '/announcements/${trip.id}/external-parcels/new',
+  );
+  if ((pushed?.result ?? false) && context.mounted) {
+    bloc?.add(AnnouncementDetailRequested(trip.id));
+  }
+}
+
 /// Activité › Demandes, onglet « À traiter », restreint au trajet [tripId]
 /// (`/demandes?filter=aTraiter&announcement=<id>`).
 String tripRequestsLocation(String tripId) => Uri(

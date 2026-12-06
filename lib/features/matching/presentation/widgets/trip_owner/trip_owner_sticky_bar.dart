@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/features/external_parcels/presentation/utils/trip_external_parcels.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_arrival.dart';
@@ -35,6 +36,11 @@ enum TripFooterButton {
 
   /// « Partager l'affiche » : trajet ouvert aux demandes.
   sharePoster,
+
+  /// « Ajouter un colis » : colis hors Yadony du voyageur
+  /// ([canAddExternalParcel]). « Modifier » et « Partager l'affiche » restent
+  /// dans le menu ⋮.
+  addExternalParcel,
 }
 
 /// Pied collant : un bouton principal, et parfois un second (à gauche sur la
@@ -57,10 +63,13 @@ typedef TripFooter = ({TripFooterButton primary, TripFooterButton? secondary});
 ///    ([tripPendingRequestCount]) qui ne sont pas une action « À traiter »
 ///    (cartes pas encore payées, date limite de dépôt passée, liste pas
 ///    encore chargée) : « Voir les demandes (N) » ;
-/// 3. ACTIVE : « Modifier » | « Partager l'affiche », « Modifier » seulement
+/// 3. colis hors Yadony permis ([canAddExternalParcel] : fonction allumée,
+///    trajet ACTIVE, FULL ou IN_PROGRESS) : « Ajouter un colis », seul ;
+///    « Modifier » et « Partager l'affiche » restent dans le menu ⋮ ;
+/// 4. ACTIVE : « Modifier » | « Partager l'affiche », « Modifier » seulement
 ///    si le trajet est modifiable ([canEditTrip] : des colis acceptés le
 ///    ferment, l'affiche reste) ;
-/// 4. sinon (FULL, COMPLETED, CANCELLED, REMOVED_BY_ADMIN, IN_PROGRESS sans
+/// 5. sinon (FULL, COMPLETED, CANCELLED, REMOVED_BY_ADMIN, IN_PROGRESS sans
 ///    rien à traiter, statut inconnu) : aucun pied.
 ///
 /// [bids] : colis du trajet chargés par l'écran (`BidListLoaded`), `null`
@@ -102,6 +111,9 @@ TripFooter? tripFooterFor({
   if (requestsWaiting) {
     return (primary: TripFooterButton.seeRequests, secondary: null);
   }
+  if (canAddExternalParcel(trip)) {
+    return (primary: TripFooterButton.addExternalParcel, secondary: null);
+  }
   if (canShareTripPoster(trip)) {
     return (primary: TripFooterButton.sharePoster, secondary: edit);
   }
@@ -123,7 +135,9 @@ TripFooter? tripFooterFor({
 ///   footer`), le geste de sa grosse carte ;
 /// - « Modifier » : [openTripEdit] (relecture si l'édition enregistre) ;
 /// - « Voir les demandes (N) » : [openTripRequests] (relecture au retour) ;
-/// - « Partager l'affiche » : [openTripPoster].
+/// - « Partager l'affiche » : [openTripPoster] ;
+/// - « Ajouter un colis » : [openTripAddExternalParcel] (relecture si le colis
+///   est enregistré).
 ///
 /// La file « À traiter » est recalculée ici sur les mêmes données que le
 /// corps ([TripTodoLiveData.todo] : trajet, colis, [departed], [stripe],
@@ -296,6 +310,7 @@ class TripOwnerStickyBar extends StatelessWidget {
     TripFooterButton.edit => l.commonEdit,
     TripFooterButton.seeRequests => l.listingSeeRequestsButton(pending),
     TripFooterButton.sharePoster => l.tripPosterShareButton,
+    TripFooterButton.addExternalParcel => l.tripFooterAddExternalParcel,
   };
 
   Widget _button(
@@ -311,12 +326,15 @@ class TripOwnerStickyBar extends StatelessWidget {
           : 'trip-footer-${button.name}',
     ),
     label: label,
-    // Icône seulement sur « Prévenir les destinataires », toujours seul : à
-    // 1/3 ou 2/3 de ligne, elle ferait rétrécir le libellé.
-    iconAsset:
-        button == TripFooterButton.todo && todo?.kind == TripTodoKind.notify
-        ? 'message-circle'
-        : null,
+    // Icône seulement sur les boutons toujours seuls (« Prévenir les
+    // destinataires », « Ajouter un colis ») : à 1/3 ou 2/3 de ligne, elle
+    // ferait rétrécir le libellé.
+    iconAsset: switch (button) {
+      TripFooterButton.todo when todo?.kind == TripTodoKind.notify =>
+        'message-circle',
+      TripFooterButton.addExternalParcel => 'plus',
+      _ => null,
+    },
     variant: primary ? DonyButtonVariant.primary : DonyButtonVariant.secondary,
     flat: true,
     onPressed: onPressed,
@@ -344,6 +362,8 @@ class TripOwnerStickyBar extends StatelessWidget {
         unawaited(openTripRequests(context, trip.id));
       case TripFooterButton.sharePoster:
         openTripPoster(context, trip);
+      case TripFooterButton.addExternalParcel:
+        unawaited(openTripAddExternalParcel(context, trip));
     }
   }
 }

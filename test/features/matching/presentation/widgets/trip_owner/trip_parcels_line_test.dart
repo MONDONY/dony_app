@@ -10,6 +10,7 @@ import 'package:dony/features/matching/data/models/trip_parcels_summary.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_parcels_line.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_parcel_rows.dart'
     show tripParcelsActionFirst, tripParcelsCounts, tripParcelsSummarySegments;
+import 'package:dony/l10n/generated/app_localizations.dart';
 import 'package:dony/l10n/generated/app_localizations_en.dart';
 import 'package:dony/l10n/generated/app_localizations_fr.dart';
 import 'package:flutter/material.dart';
@@ -438,6 +439,113 @@ void main() {
     });
   });
 
+  group('tripParcelsLineFor : colis hors Yadony', () {
+    TripParcelsLineContent? line(
+      List<BidModel>? bids, {
+      int? external,
+      String status = 'ACTIVE',
+      AppLocalizations? l,
+    }) => tripParcelsLineFor(
+      trip: answerTrip(status: status, externalParcelCount: external),
+      bids: bids,
+      l: l ?? _fr,
+    );
+
+    test('1 colis Yadony + 2 hors Yadony : 3 colis, gain des seuls Yadony', () {
+      final content = line([
+        answerBid('t', status: 'IN_TRANSIT', net: 5),
+      ], external: 2)!;
+      expect(content.title, '3 colis · ${_eur(5)}');
+      expect(content.subtitle, '1 en route · 2 hors Yadony');
+      expect(content.count, 1, reason: 'les avatars ne montrent que Yadony');
+    });
+
+    test('colis à récupérer : la précision reste, l\'ajout suit', () {
+      expect(
+        line([answerBid('a', status: 'ACCEPTED')], external: 1)!.subtitle,
+        '1 à récupérer · 1 hors Yadony',
+      );
+    });
+
+    test(
+      '0 colis Yadony + 2 hors Yadony : carte « 2 colis », sans montant',
+      () {
+        final content = line(const [], external: 2)!;
+        expect(content.title, '2 colis');
+        expect(content.subtitle, '2 hors Yadony');
+        expect(content.faces, isEmpty);
+      },
+    );
+
+    test('compteur à zéro ou absent : rendu d\'avant à l\'identique', () {
+      for (final external in [null, 0]) {
+        expect(line(const [], external: external)!.title, 'Aucun colis');
+        expect(
+          line(const [], external: external)!.subtitle,
+          'Les colis acceptés apparaîtront ici.',
+        );
+        expect(
+          line([
+            answerBid('t', status: 'IN_TRANSIT', net: 5),
+          ], external: external)!.title,
+          '1 colis · ${_eur(5)}',
+        );
+      }
+    });
+
+    test('liste pas chargée : titre « Colis », hors Yadony déjà dit', () {
+      final content = line(null, external: 2)!;
+      expect(content.title, 'Colis');
+      expect(content.subtitle, '2 hors Yadony');
+      expect(line(null, external: 0)!.subtitle, isNull);
+    });
+
+    test('anglais', () {
+      final content = line(
+        [answerBid('t', status: 'IN_TRANSIT', net: 5)],
+        external: 1,
+        l: _en,
+      )!;
+      expect(content.title, '2 parcels · ${_eur(5)}');
+      expect(content.subtitle, '1 in transit · 1 outside Yadony');
+    });
+
+    test('trajet terminé ou annulé : la ligne reste pour ses colis hors '
+        'Yadony', () {
+      for (final status in ['COMPLETED', 'CANCELLED']) {
+        expect(
+          tripParcelsLineShown(
+            answerTrip(status: status, externalParcelCount: 1),
+            const [],
+          ),
+          isTrue,
+          reason: status,
+        );
+        expect(
+          tripParcelsLineShown(
+            answerTrip(status: status, externalParcelCount: 0),
+            const [],
+          ),
+          isFalse,
+          reason: status,
+        );
+      }
+    });
+
+    test('brouillon et trajet retiré : jamais de ligne', () {
+      for (final status in ['DRAFT', 'REMOVED_BY_ADMIN']) {
+        expect(
+          tripParcelsLineShown(
+            answerTrip(status: status, externalParcelCount: 2),
+            const [],
+          ),
+          isFalse,
+          reason: status,
+        );
+      }
+    });
+  });
+
   group('TripParcelsLine', () {
     late int opened;
 
@@ -593,6 +701,22 @@ void main() {
       );
       expect(find.text('1 parcel · ${_eur(30)}'), findsOneWidget);
       expect(find.text('1 in transit'), findsOneWidget);
+    });
+
+    testWidgets('colis hors Yadony : carte « 2 colis », icône, sous-titre', (
+      tester,
+    ) async {
+      await pumpTripCard(
+        tester,
+        TripParcelsLine(
+          trip: answerTrip(externalParcelCount: 2),
+          bids: const [],
+          onOpen: () => opened++,
+        ),
+      );
+      expect(find.text('2 colis'), findsOneWidget);
+      expect(find.text('2 hors Yadony'), findsOneWidget);
+      expect(find.byKey(const Key('trip-parcels-line-icon')), findsOneWidget);
     });
 
     for (final locale in const [Locale('fr'), Locale('en')]) {

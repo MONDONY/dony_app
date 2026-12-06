@@ -2057,6 +2057,8 @@
   "@tripPosterShareButton": {
     "description": "Bouton de partage de l'affiche (trip_poster_screen.dart)"
   },
+  "tripFooterAddExternalParcel": "Ajouter un colis",
+  "@tripFooterAddExternalParcel": {"description": "Écran du trajet vu par son voyageur : bouton plein du pied collant, ouvre le formulaire d'un colis hors Yadony (trip_owner_sticky_bar.dart)"},
   "tripPosterCopyCaptionButton": "Copier la légende",
   "@tripPosterCopyCaptionButton": {
     "description": "Bouton de copie de la légende de l'affiche (trip_poster_screen.dart)"
@@ -4473,6 +4475,8 @@
   "@listingSuitcaseGaugeRemaining": {"description": "Légende de la jauge de valises : kilos libres (trip_suitcase_gauge.dart)"},
   "listingSuitcaseGaugeReserved": "Réservé",
   "@listingSuitcaseGaugeReserved": {"description": "Légende de la jauge de valises : kilos pris par des colis (trip_suitcase_gauge.dart)"},
+  "listingSuitcaseGaugeExternal": "Hors Yadony",
+  "@listingSuitcaseGaugeExternal": {"description": "Légende de la jauge de valises : kilos pris par des colis hors Yadony du voyageur, en orange, entre Restant et Réservé (trip_suitcase_gauge.dart)"},
   "listingIdentityBadge": "Identité",
   "@listingIdentityBadge": {
     "description": "Badge compact identité vérifiée du voyageur (traveler_announcement_bottom_sheet.dart, traveler_card.dart)"
@@ -23182,6 +23186,8 @@
   "@tripTodoPickupCodeButton": {"description": "Écran du trajet (propriétaire), « À traiter » : bouton de l'action « code de retrait à renouveler », ouvre la liste des colis concernés (trip_todo_labels.dart).", "placeholders": {"count": {"type": "int"}}},
   "tripParcelsLineAwaiting": "{count, plural, =1{1 attend votre geste} other{{count} attendent votre geste}}",
   "@tripParcelsLineAwaiting": {"description": "Écran du trajet (propriétaire), ligne Colis : colis distincts qui attendent un geste du voyageur, en orange sous le résumé (trip_parcels_line.dart).", "placeholders": {"count": {"type": "int"}}},
+  "tripParcelsLineExternal": "{count, plural, =1{1 hors Yadony} other{{count} hors Yadony}}",
+  "@tripParcelsLineExternal": {"description": "Écran du trajet (propriétaire), ligne Colis : colis hors Yadony enregistrés par le voyageur, dernier segment du sous-titre (trip_parcels_line.dart).", "placeholders": {"count": {"type": "int"}}},
   "tripParcelAwaitingSemantics": "Attend votre geste",
   "@tripParcelAwaitingSemantics": {"description": "Sheet « Colis » de l'écran du trajet : lecture d'écran du point orange d'un colis qui attend un geste du voyageur (trip_parcel_rows.dart)."},
   "videoModalPrimaryFallback": "Voir la vidéo",

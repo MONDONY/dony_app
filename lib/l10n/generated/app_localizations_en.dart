@@ -3334,6 +3334,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripPosterShareButton => 'Share the poster';
 
   @override
+  String get tripFooterAddExternalParcel => 'Add a parcel';
+
+  @override
   String get tripPosterCopyCaptionButton => 'Copy the caption';
 
   @override
@@ -5225,6 +5228,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listingSuitcaseGaugeReserved => 'Reserved';
+
+  @override
+  String get listingSuitcaseGaugeExternal => 'Outside Yadony';
 
   @override
   String get listingIdentityBadge => 'Verified';
@@ -23754,6 +23760,17 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count need your action',
       one: '1 needs your action',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripParcelsLineExternal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count outside Yadony',
+      one: '1 outside Yadony',
     );
     return '$_temp0';
   }
