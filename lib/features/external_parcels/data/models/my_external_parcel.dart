@@ -66,8 +66,8 @@ class MyExternalParcel extends Equatable {
     return MyExternalParcel(
       id: id,
       trackingNumber: trackingNumber,
-      role: ExternalParcelRole.fromWire(json['role'] as String?),
-      status: ExternalParcelStatus.fromWire(json['status'] as String?),
+      role: ExternalParcelRole.fromWire(parcelText(json['role'])),
+      status: ExternalParcelStatus.fromWire(parcelText(json['status'])),
       departureCity: parcelText(json['departureCity']) ?? '',
       arrivalCity: parcelText(json['arrivalCity']) ?? '',
       departureAt: parcelDate(json['departureAt']),

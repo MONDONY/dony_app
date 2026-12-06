@@ -3,6 +3,7 @@ import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/features/external_parcels/data/datasources/external_parcel_datasource.dart';
 import 'package:dony/features/external_parcels/data/models/external_parcel.dart';
 import 'package:dony/features/external_parcels/data/models/external_parcel_draft.dart';
+import 'package:dony/features/external_parcels/data/models/my_external_parcel.dart';
 import 'package:dony/features/external_parcels/data/repositories/external_parcel_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -51,6 +52,14 @@ const _draft = ExternalParcelDraft(
   recipientName: 'Moussa',
   recipientPhone: '+221771234567',
 );
+
+/// Datasource dont le décodage plante sur un type inattendu.
+class _TypeErrorDatasource extends ExternalParcelDatasource {
+  _TypeErrorDatasource(RecordingApi api) : super(api.client);
+
+  @override
+  Future<List<MyExternalParcel>> mine() async => throw TypeError();
+}
 
 void main() {
   late RecordingApi api;
@@ -221,13 +230,70 @@ void main() {
     expect(api.last.path, '/me/external-parcels');
   });
 
-  test('réponse inattendue sur un colis unique : FormatException', () async {
-    api.on('POST', '/external-parcels/p1/arrive', {'foo': 'bar'});
-
-    expect(
-      () => repo.transition('p1', ExternalParcelAction.arrive),
-      throwsFormatException,
+  group('réponse illisible', () {
+    void expectInvalidPayload(Future<Object?> Function() call) => expect(
+      call,
+      throwsA(
+        isA<NetworkException>().having(
+          (e) => e.code,
+          'code',
+          ExternalParcelRepository.invalidPayloadCode,
+        ),
+      ),
     );
+
+    test('colis unique sans id : AppException invalid_payload', () {
+      api.on('POST', '/external-parcels/p1/arrive', {'foo': 'bar'});
+
+      expectInvalidPayload(
+        () => repo.transition('p1', ExternalParcelAction.arrive),
+      );
+    });
+
+    test('clé de photo absente : AppException invalid_payload', () {
+      api.on('POST', '/external-parcels/photos', {'url': 'x'});
+
+      expectInvalidPayload(() => repo.uploadPhoto('a1', 'pubspec.yaml'));
+    });
+
+    test('TypeError du datasource : AppException invalid_payload', () {
+      final failing = ExternalParcelRepository(_TypeErrorDatasource(api));
+
+      expectInvalidPayload(failing.mine);
+    });
+
+    test('corps non objet sur un rattachement : invalid_payload', () {
+      api.on('POST', '/me/external-parcels/claim', 'pas un objet');
+
+      expectInvalidPayload(() => repo.claimByNumber('DON-HY-1'));
+    });
+
+    test('share sans trackingUrl : AppException invalid_payload', () {
+      api.on('GET', '/external-parcels/p1/share', {'senderMessage': 'x'});
+
+      expectInvalidPayload(() => repo.share('p1'));
+    });
+
+    test('share avec un corps non objet : AppException invalid_payload', () {
+      api.on('GET', '/external-parcels/p1/share', ['x']);
+
+      expectInvalidPayload(() => repo.share('p1'));
+    });
+  });
+
+  test('statut et rôle numériques ne font pas planter le décodage', () async {
+    api.on('POST', '/external-parcels/p1/arrive', {..._parcel(), 'status': 3});
+    api.on('POST', '/me/external-parcels/claim', {
+      ..._mine(),
+      'role': 1,
+      'status': 2,
+    });
+
+    final p = await repo.transition('p1', ExternalParcelAction.arrive);
+    final m = await repo.claimByNumber('DON-HY-1');
+
+    expect(p.status, ExternalParcelStatus.unknown);
+    expect(m.status, ExternalParcelStatus.unknown);
   });
 
   group('erreurs', () {
@@ -243,6 +309,30 @@ void main() {
       await expectLater(
         repo.claimByNumber('DON-HY-1'),
         throwsA(same(original)),
+      );
+    });
+
+    test('404 feature-disabled de l\'intercepteur : même instance', () async {
+      const original = NotFoundException(apiCode: 'feature-disabled');
+      api.dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (o, h) =>
+              h.reject(DioException(requestOptions: o, error: original)),
+        ),
+      );
+
+      await expectLater(
+        repo.listForTrip('a1'),
+        throwsA(
+          allOf(
+            same(original),
+            isA<NotFoundException>().having(
+              (e) => e.code,
+              'code',
+              'feature-disabled',
+            ),
+          ),
+        ),
       );
     });
 

@@ -91,7 +91,7 @@ class ExternalParcel extends Equatable {
       id: id,
       announcementId: parcelText(json['announcementId']) ?? '',
       trackingNumber: trackingNumber,
-      status: ExternalParcelStatus.fromWire(json['status'] as String?),
+      status: ExternalParcelStatus.fromWire(parcelText(json['status'])),
       weightKg: parcelWeight(json['weightKg']),
       contentCategory: parcelText(json['contentCategory']) ?? '',
       photoUrl: parcelText(json['photoUrl']),

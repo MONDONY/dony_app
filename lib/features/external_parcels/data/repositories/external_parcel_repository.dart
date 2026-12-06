@@ -9,14 +9,19 @@ import 'package:dony/features/external_parcels/data/models/my_external_parcel.da
 /// Colis hors Yadony : suivi par le voyageur, rattachement et suivi par
 /// l'expéditeur ou le destinataire.
 ///
-/// Toute erreur HTTP ressort en [AppException] : celle posée par
-/// l'intercepteur (`mapHttpError`) est relayée telle quelle (codes
-/// `external-parcel-not-yours`, `external-parcel-invalid-transition`,
-/// `weight-exceeds-capacity`…), jamais réécrite.
+/// Seules des [AppException] sortent d'ici : celle posée par l'intercepteur
+/// (`mapHttpError`) est relayée telle quelle (codes `external-parcel-not-yours`,
+/// `external-parcel-invalid-transition`, `weight-exceeds-capacity`,
+/// `feature-disabled`…), jamais réécrite. Une réponse illisible
+/// ([FormatException], [TypeError]) devient une [NetworkException] de code
+/// [invalidPayloadCode].
 class ExternalParcelRepository {
   ExternalParcelRepository(this._datasource);
 
   final ExternalParcelDatasource _datasource;
+
+  /// Code de l'erreur rendue pour une réponse du back illisible.
+  static const invalidPayloadCode = 'invalid_payload';
 
   /// Envoie la photo du colis et rend la `key` à joindre à la création.
   Future<String> uploadPhoto(String announcementId, String path) =>
@@ -62,6 +67,17 @@ class ExternalParcelRepository {
       return await call();
     } on DioException catch (e) {
       throw unwrapDioError(e);
+    } on AppException {
+      rethrow;
+    } on FormatException {
+      throw _invalidPayload();
+    } on TypeError {
+      throw _invalidPayload();
     }
   }
+
+  static AppException _invalidPayload() => const NetworkException(
+    'Unexpected server response',
+    code: invalidPayloadCode,
+  );
 }

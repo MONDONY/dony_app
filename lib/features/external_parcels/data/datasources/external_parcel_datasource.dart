@@ -52,9 +52,10 @@ class ExternalParcelDatasource {
       '/external-parcels/$parcelId/share',
     );
     final data = r.data;
-    return ExternalParcelShare.fromJson(
-      data is Map ? Map<String, dynamic>.from(data) : const {},
-    );
+    if (data is! Map || parcelText(data['trackingUrl']) == null) {
+      throw const FormatException('Invalid share');
+    }
+    return ExternalParcelShare.fromJson(Map<String, dynamic>.from(data));
   }
 
   Future<ExternalParcel> transition(
