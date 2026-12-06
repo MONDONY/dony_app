@@ -16,7 +16,7 @@ import 'package:intl/intl.dart';
 String externalShipmentStepText(AppLocalizations l, ExternalParcelStep step) =>
     switch (step.type) {
       'CREATED' => l.externalParcelStepAtDeparture,
-      'HANDED_OVER' => l.externalParcelStepWithTraveler,
+      'HANDED_TO_TRAVELER' => l.externalParcelStepWithTraveler,
       'ARRIVED' => l.externalParcelStepArrived,
       'DELIVERED' => l.externalParcelStepDelivered,
       'RETURNED' => l.externalParcelStepReturned,

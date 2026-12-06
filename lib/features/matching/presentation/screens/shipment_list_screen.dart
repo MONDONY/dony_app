@@ -105,18 +105,20 @@ class _ShipmentListContentState extends State<_ShipmentListContent>
     unawaited(_external?.load(force: true));
   }
 
-  /// Les colis hors Yadony pour [builder] : liste vide sans cubit ou tant que
-  /// la fonction est éteinte ou en cours de lecture.
+  /// L'état des colis hors Yadony pour [builder] : `null` sans cubit (écran
+  /// monté hors de Mes colis), sinon l'état courant du cubit.
   Widget _withExternal(
-    Widget Function(BuildContext context, List<MyExternalParcel> parcels)
+    Widget Function(BuildContext context, MyExternalParcelsState? external)
     builder,
   ) {
     final cubit = _external;
-    if (cubit == null) return builder(context, const []);
+    if (cubit == null) return builder(context, null);
     return BlocBuilder<MyExternalParcelsCubit, MyExternalParcelsState>(
       bloc: cubit,
-      buildWhen: (a, b) => a.parcels != b.parcels,
-      builder: (context, state) => builder(context, state.parcels),
+      // Le statut change aussi l'écran : « en lecture » n'est pas « vide », et
+      // une lecture en échec n'est pas une absence de colis.
+      buildWhen: (a, b) => a.parcels != b.parcels || a.status != b.status,
+      builder: (context, state) => builder(context, state),
     );
   }
 
@@ -165,10 +167,12 @@ class _ShipmentListContentState extends State<_ShipmentListContent>
       child: _withExternal(
         (
           context,
-          externals,
+          externalState,
         ) => BlocBuilder<ShipmentFilterCubit, ShipmentFilterState>(
           builder: (context, filter) => BlocBuilder<BidBloc, BidState>(
             builder: (context, bidState) {
+              final externals =
+                  externalState?.parcels ?? const <MyExternalParcel>[];
               final hasData = bidState is BidListLoaded;
               final rawBids = hasData ? bidState.bids : <BidModel>[];
               // Un colis hors Yadony suffit à ne pas montrer l'état vide.
@@ -186,6 +190,17 @@ class _ShipmentListContentState extends State<_ShipmentListContent>
                       applyExternalShipmentFilters(externals, filter, now),
                     )
                   : <ShipmentEntry>[];
+              // Aucun colis Yadony et la lecture hors Yadony n'a encore rien
+              // rendu : ce n'est pas « aucun colis », on charge.
+              final externalPending =
+                  hasData &&
+                  rawBids.isEmpty &&
+                  externalState?.status == MyExternalParcelsStatus.loading;
+              // Lecture hors Yadony en échec sans aucune liste : l'état vide
+              // n'affirme pas que rien n'existe.
+              final externalFailed =
+                  externalState?.status == MyExternalParcelsStatus.failure &&
+                  externals.isEmpty;
               final awaitingPaymentCount = rawBids
                   .where((b) => b.status == 'AWAITING_PAYMENT')
                   .length;
@@ -204,12 +219,17 @@ class _ShipmentListContentState extends State<_ShipmentListContent>
                     ).message,
                   ),
                 );
+              } else if (externalPending) {
+                body = const _LoadingView();
               } else if (rawEmpty) {
                 // Raw (unfiltered) list empty → full empty state with CTA
                 // Déjà défilant : le geste de rafraîchissement suffit.
                 body = RefreshIndicator(
                   onRefresh: _pullToRefresh,
                   child: _RawEmptyView(
+                    externalLoadFailed: externalFailed,
+                    onRetryExternal: () =>
+                        unawaited(_external?.load(force: true)),
                     onSearchTrip: () async {
                       final params = await SearchFormBottomSheet.show(context);
                       if (params != null && context.mounted) {
@@ -564,12 +584,34 @@ class _RefreshableFill extends StatelessWidget {
 }
 
 class _RawEmptyView extends StatelessWidget {
-  const _RawEmptyView({required this.onSearchTrip});
+  const _RawEmptyView({
+    required this.onSearchTrip,
+    this.externalLoadFailed = false,
+    this.onRetryExternal,
+  });
 
   final VoidCallback onSearchTrip;
 
+  /// La lecture des colis hors Yadony a échoué : un message discret et
+  /// « Réessayer » s'ajoutent sous l'état vide.
+  final bool externalLoadFailed;
+  final VoidCallback? onRetryExternal;
+
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final empty =
+        DonyEmptyState(
+              title: context.l10n.shipmentEmptyTitle,
+              description: context.l10n.shipmentEmptyDescription,
+              mascotte: DonyMascotteType.assis,
+              actionLabel: context.l10n.shipmentEmptySearchTripAction,
+              onAction: onSearchTrip,
+            )
+            .animate()
+            .fadeIn(duration: 300.ms)
+            .slideY(begin: 0.04, curve: Curves.easeOutCubic);
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -578,17 +620,31 @@ class _RawEmptyView extends StatelessWidget {
           child: Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: DonySpacing.xxl),
-              child:
-                  DonyEmptyState(
-                        title: context.l10n.shipmentEmptyTitle,
-                        description: context.l10n.shipmentEmptyDescription,
-                        mascotte: DonyMascotteType.assis,
-                        actionLabel: context.l10n.shipmentEmptySearchTripAction,
-                        onAction: onSearchTrip,
-                      )
-                      .animate()
-                      .fadeIn(duration: 300.ms)
-                      .slideY(begin: 0.04, curve: Curves.easeOutCubic),
+              child: externalLoadFailed
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        empty,
+                        const SizedBox(height: DonySpacing.base),
+                        Text(
+                          context.l10n.externalShipmentLoadFailed,
+                          key: const Key('external-shipment-load-failed'),
+                          textAlign: TextAlign.center,
+                          style: tt.bodySmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: DonySpacing.sm),
+                        DonyButton(
+                          key: const Key('external-shipment-load-retry'),
+                          label: context.l10n.commonRetry,
+                          variant: DonyButtonVariant.secondary,
+                          fullWidth: false,
+                          onPressed: onRetryExternal,
+                        ),
+                      ],
+                    )
+                  : empty,
             ),
           ),
         ),

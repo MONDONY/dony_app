@@ -9530,6 +9530,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'externalShipmentOpenTracking': (l) => l.externalShipmentOpenTracking,
   'externalShipmentTrackingOpenFailed': (l) =>
       l.externalShipmentTrackingOpenFailed,
+  'externalShipmentLoadFailed': (l) => l.externalShipmentLoadFailed,
   'errorExternalParcelTransitionTitle': (l) =>
       l.errorExternalParcelTransitionTitle,
   'errorExternalParcelTransitionMessage': (l) =>

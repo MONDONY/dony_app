@@ -13792,6 +13792,8 @@
   "@externalShipmentOpenTracking": {"description": "Bouton du pied de la feuille de détail d'un colis hors Yadony : ouvre la page de suivi dans le navigateur (external_parcel_detail_sheet.dart)."},
   "externalShipmentTrackingOpenFailed": "Couldn't open tracking",
   "@externalShipmentTrackingOpenFailed": {"description": "Message court quand la page de suivi d'un colis hors Yadony ne s'ouvre pas (external_parcel_detail_sheet.dart)."},
+  "externalShipmentLoadFailed": "Your off Yadony parcels couldn't be loaded.",
+  "@externalShipmentLoadFailed": {"description": "Mes colis sans aucun colis Yadony : la lecture des colis hors Yadony a échoué, message discret sous l'état vide, avec « Réessayer » (shipment_list_screen.dart)."},
   "errorExternalParcelTransitionTitle": "Parcel already updated",
   "@errorExternalParcelTransitionTitle": {"description": "Titre de l'erreur 409 external-parcel-invalid-transition : le colis hors Yadony a déjà changé d'étape (error_catalog.dart)."},
   "errorExternalParcelTransitionMessage": "This parcel moved to another step in the meantime. The list has just been refreshed.",

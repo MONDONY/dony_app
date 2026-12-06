@@ -421,6 +421,163 @@ void main() {
     });
   });
 
+  group('lecture hors Yadony pas encore arrivée, sans colis Yadony', () {
+    /// Monte la liste avec un cubit dont la première lecture reste en attente.
+    Future<Completer<List<MyExternalParcel>>> pumpPending(
+      WidgetTester tester,
+    ) async {
+      bids(const []);
+      final pending = Completer<List<MyExternalParcel>>();
+      when(() => repository.mine()).thenAnswer((_) => pending.future);
+      tester.view.physicalSize = const Size(800, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final cubit = MyExternalParcelsCubit(repository, enabledAnalytics());
+      addTearDown(cubit.close);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MultiBlocProvider(
+            providers: [
+              BlocProvider<BidBloc>.value(value: bidBloc),
+              BlocProvider<PaymentBloc>.value(value: paymentBloc),
+              BlocProvider<MyExternalParcelsCubit>.value(value: cubit),
+            ],
+            child: const ShipmentListScreen(),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      return pending;
+    }
+
+    testWidgets('chargement, jamais l\'écran vide, puis la liste reçue', (
+      tester,
+    ) async {
+      final pending = await pumpPending(tester);
+
+      expect(find.byType(DonyUserCardSkeleton), findsWidgets);
+      expect(find.text('Rechercher un trajet'), findsNothing);
+      expect(find.byType(ExternalShipmentCard), findsNothing);
+
+      pending.complete([_external('x1')]);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(DonyUserCardSkeleton), findsNothing);
+      expect(find.byType(ExternalShipmentCard), findsOneWidget);
+      expect(find.text('Rechercher un trajet'), findsNothing);
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('puis 404 : l\'écran vide habituel s\'affiche', (tester) async {
+      final pending = await pumpPending(tester);
+      expect(find.byType(DonyUserCardSkeleton), findsWidgets);
+
+      pending.completeError(const NotFoundException());
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(DonyUserCardSkeleton), findsNothing);
+      expect(find.text('Rechercher un trajet'), findsOneWidget);
+      // Fonction éteinte : ni message d'échec ni bouton « Réessayer ».
+      expect(find.text('Réessayer'), findsNothing);
+      expect(
+        find.byKey(const Key('external-shipment-load-failed')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('puis lecture vide : l\'écran vide habituel s\'affiche', (
+      tester,
+    ) async {
+      final pending = await pumpPending(tester);
+
+      pending.complete(const []);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(DonyUserCardSkeleton), findsNothing);
+      expect(find.text('Rechercher un trajet'), findsOneWidget);
+    });
+  });
+
+  group('échec de lecture sans liste et sans colis Yadony', () {
+    testWidgets('le même état vide, un message discret et « Réessayer » qui '
+        'relance la lecture', (tester) async {
+      bids(const []);
+      var calls = 0;
+      when(() => repository.mine()).thenAnswer((_) async {
+        calls++;
+        if (calls == 1) throw const NetworkException('hors ligne');
+        return [_external('x1')];
+      });
+
+      await pump(tester);
+
+      expect(find.text('Rechercher un trajet'), findsOneWidget);
+      expect(
+        find.byKey(const Key('external-shipment-load-failed')),
+        findsOneWidget,
+      );
+      expect(
+        find.text("Vos colis hors Yadony n'ont pas pu être chargés."),
+        findsOneWidget,
+      );
+      expect(find.byType(SnackBar), findsNothing);
+
+      await tester.tap(find.byKey(const Key('external-shipment-load-retry')));
+      await tester.pumpAndSettle();
+
+      expect(calls, 2);
+      expect(find.byType(ExternalShipmentCard), findsOneWidget);
+      expect(
+        find.byKey(const Key('external-shipment-load-failed')),
+        findsNothing,
+      );
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('avec des colis Yadony, l\'échec reste silencieux', (
+      tester,
+    ) async {
+      bids([_bid('ACCEPTED', 'Bamako')]);
+      when(
+        () => repository.mine(),
+      ).thenThrow(const NetworkException('hors ligne'));
+
+      await pump(tester);
+
+      expect(find.text('Bamako'), findsOneWidget);
+      expect(
+        find.byKey(const Key('external-shipment-load-failed')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('360 dp en français et en anglais : message et bouton '
+        'sans débordement', (tester) async {
+      AppL10n.debugEnglishEnabled = true;
+      addTearDown(() => AppL10n.debugEnglishEnabled = null);
+      bids(const []);
+      when(
+        () => repository.mine(),
+      ).thenThrow(const NetworkException('hors ligne'));
+
+      for (final locale in const [Locale('fr'), Locale('en')]) {
+        await pump(tester, locale: locale, width: 360);
+        expect(
+          find.byKey(const Key('external-shipment-load-failed')),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull, reason: locale.languageCode);
+      }
+    });
+  });
+
   group('relecture', () {
     testWidgets('lue à l\'ouverture', (tester) async {
       bids([_bid('ACCEPTED', 'Bamako')]);

@@ -196,6 +196,35 @@ void main() {
       expect(out.map((p) => p.id), ['created', 'in']);
     });
 
+    test('base création : l\'étape de date minimale, quel que soit l\'ordre '
+        'reçu', () {
+      // Étapes dans le désordre : la première de la liste n'est pas la plus
+      // ancienne. La plus ancienne (6 août) sort de la période, la liste
+      // reçue en premier (9 décembre) y serait.
+      final shuffled = _parcel(
+        'shuffled',
+        departureAt: DateTime.utc(2026, 12, 11),
+        steps: [
+          ExternalParcelStep(
+            type: 'ARRIVED',
+            label: 'Arrivé',
+            occurredAt: DateTime.utc(2026, 12, 9, 8),
+          ),
+          ExternalParcelStep(
+            type: 'CREATED',
+            label: 'Enregistré',
+            occurredAt: DateTime.utc(2026, 8, 6),
+          ),
+        ],
+      );
+      final out = applyExternalShipmentFilters(
+        [shuffled],
+        week(basis: ShipmentPeriodBasis.creation),
+        _now,
+      );
+      expect(out, isEmpty);
+    });
+
     test('sans filtre de période, un colis sans date reste', () {
       final out = applyExternalShipmentFilters(
         [noDate],
@@ -259,6 +288,31 @@ void main() {
         [_parcel('x', departureAt: d)],
       );
       expect(out.map((e) => e.key), ['b', 'x']);
+    });
+
+    test('à rang et date égaux, les colis hors Yadony se départagent par '
+        'identifiant, quel que soit l\'ordre reçu', () {
+      final d = DateTime(2026, 12, 15);
+      final a = mergeShipmentEntries(const [], [
+        _parcel('b', departureAt: d),
+        _parcel('a', departureAt: d),
+        _parcel('c', departureAt: d),
+      ]);
+      final b = mergeShipmentEntries(const [], [
+        _parcel('c', departureAt: d),
+        _parcel('a', departureAt: d),
+        _parcel('b', departureAt: d),
+      ]);
+      expect(a.map((e) => e.key), ['a', 'b', 'c']);
+      expect(b.map((e) => e.key), ['a', 'b', 'c']);
+      expect(
+        applyExternalShipmentFilters(
+          [_parcel('z', departureAt: d), _parcel('y', departureAt: d)],
+          const ShipmentFilterState(),
+          _now,
+        ).map((p) => p.id),
+        ['y', 'z'],
+      );
     });
 
     test('sans colis Yadony : les colis hors Yadony triés', () {

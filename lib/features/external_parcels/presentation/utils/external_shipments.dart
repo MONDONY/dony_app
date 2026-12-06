@@ -49,7 +49,13 @@ DateTime _sortDate(MyExternalParcel p) =>
 /// sert de repli. `null` : aucune des deux, le colis sort d'une période
 /// choisie.
 DateTime? _periodDate(MyExternalParcel p, ShipmentPeriodBasis basis) {
-  final registered = p.steps.isEmpty ? null : p.steps.first.occurredAt;
+  // Le contrat ne garantit pas l'ordre des étapes : la plus ancienne est
+  // l'enregistrement.
+  final registered = p.steps.isEmpty
+      ? null
+      : p.steps
+            .map((e) => e.occurredAt)
+            .reduce((a, b) => a.isBefore(b) ? a : b);
   final date = basis == ShipmentPeriodBasis.departure
       ? p.departureAt ?? registered
       : registered ?? p.departureAt;
@@ -100,7 +106,10 @@ List<MyExternalParcel> _sorted(Iterable<MyExternalParcel> parcels) =>
       final pa = _priority(a);
       final pb = _priority(b);
       if (pa != pb) return pb.compareTo(pa);
-      return _sortDate(a).compareTo(_sortDate(b));
+      final byDate = _sortDate(a).compareTo(_sortDate(b));
+      // Dernier critère stable : l'identifiant, pour que l'ordre ne dépende
+      // pas de celui de la réponse.
+      return byDate != 0 ? byDate : a.id.compareTo(b.id);
     });
 
 /// Une ligne de Mes colis : un colis Yadony ou un colis hors Yadony.

@@ -44364,6 +44364,12 @@ abstract class AppLocalizations {
   /// **'Impossible d\'ouvrir le suivi'**
   String get externalShipmentTrackingOpenFailed;
 
+  /// Mes colis sans aucun colis Yadony : la lecture des colis hors Yadony a échoué, message discret sous l'état vide, avec « Réessayer » (shipment_list_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos colis hors Yadony n\'ont pas pu être chargés.'**
+  String get externalShipmentLoadFailed;
+
   /// Titre de l'erreur 409 external-parcel-invalid-transition : le colis hors Yadony a déjà changé d'étape (error_catalog.dart).
   ///
   /// In fr, this message translates to:

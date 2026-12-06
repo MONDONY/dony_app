@@ -27886,6 +27886,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d\'ouvrir le suivi';
 
   @override
+  String get externalShipmentLoadFailed =>
+      'Vos colis hors Yadony n\'ont pas pu être chargés.';
+
+  @override
   String get errorExternalParcelTransitionTitle => 'Colis déjà mis à jour';
 
   @override

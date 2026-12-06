@@ -27700,6 +27700,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get externalShipmentTrackingOpenFailed => 'Couldn\'t open tracking';
 
   @override
+  String get externalShipmentLoadFailed =>
+      'Your off Yadony parcels couldn\'t be loaded.';
+
+  @override
   String get errorExternalParcelTransitionTitle => 'Parcel already updated';
 
   @override

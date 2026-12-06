@@ -52,7 +52,7 @@ MyExternalParcel _parcel({
           occurredAt: _registered,
         ),
         ExternalParcelStep(
-          type: 'HANDED_OVER',
+          type: 'HANDED_TO_TRAVELER',
           label: 'Libellé du serveur 2',
           occurredAt: _handed,
         ),
@@ -156,6 +156,43 @@ void main() {
     expect(find.text('Libellé du serveur 1'), findsNothing);
     expect(find.text(fmt.format(_registered.toLocal())), findsOneWidget);
     expect(find.text(fmt.format(_handed.toLocal())), findsOneWidget);
+  });
+
+  testWidgets('les six types d\'étape du back ont leur libellé de l\'app', (
+    tester,
+  ) async {
+    ExternalParcelStep step(String type, int day) => ExternalParcelStep(
+      type: type,
+      label: 'Serveur $type',
+      occurredAt: DateTime.utc(2026, 12, day, 9),
+    );
+    await open(
+      tester,
+      _parcel(
+        steps: [
+          step('CREATED', 1),
+          step('HANDED_TO_TRAVELER', 2),
+          step('ARRIVED', 3),
+          step('DELIVERED', 4),
+          step('RETURNED', 5),
+          step('CANCELLED', 6),
+          // Ancien nom, inconnu du back : le libellé du serveur.
+          step('HANDED_OVER', 7),
+        ],
+      ),
+    );
+    for (final label in [
+      'Enregistré',
+      'Remis au voyageur',
+      'Arrivé',
+      'Livré',
+      "Rendu à l'expéditeur",
+      'Annulé',
+      'Serveur HANDED_OVER',
+    ]) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+    expect(find.textContaining('Serveur HANDED_TO'), findsNothing);
   });
 
   testWidgets('aucune étape : message', (tester) async {
