@@ -124,6 +124,7 @@ import 'package:dony/features/external_parcels/bloc/external_parcel_share_cubit.
 import 'package:dony/features/external_parcels/bloc/my_external_parcels_cubit.dart';
 import 'package:dony/features/external_parcels/bloc/trip_external_parcels_cubit.dart';
 import 'package:dony/features/external_parcels/data/datasources/external_parcel_datasource.dart';
+import 'package:dony/features/external_parcels/data/pending_external_claim_store.dart';
 import 'package:dony/features/external_parcels/data/repositories/external_parcel_repository.dart';
 import 'package:dony/features/favorites/bloc/favorite_ids_cubit.dart';
 import 'package:dony/features/favorites/bloc/favorite_requests_cubit.dart';
@@ -1196,6 +1197,11 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<ExternalParcelRepository>(),
       getIt<AnalyticsService>(),
     ),
+  );
+  // Jeton d'un lien de suivi de colis hors Yadony (`/c/{jeton}`) : gardé le
+  // temps de se connecter, consommé une fois par Suivi, jamais journalisé.
+  getIt.registerLazySingleton<PendingExternalClaimStore>(
+    PendingExternalClaimStore.new,
   );
   // Rattachement d'un colis hors Yadony au compte (numéro saisi dans Suivi,
   // ou lien de suivi) : un cubit par ouverture de l'écran Suivi.

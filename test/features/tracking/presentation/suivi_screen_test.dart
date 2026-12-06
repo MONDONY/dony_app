@@ -22,6 +22,7 @@ import 'package:dony/features/connectivity/bloc/connectivity_state.dart';
 import 'package:dony/features/external_parcels/bloc/external_parcel_claim_cubit.dart';
 import 'package:dony/features/external_parcels/data/models/external_parcel.dart';
 import 'package:dony/features/external_parcels/data/models/my_external_parcel.dart';
+import 'package:dony/features/external_parcels/data/pending_external_claim_store.dart';
 import 'package:dony/features/external_parcels/data/repositories/external_parcel_repository.dart';
 import 'package:dony/features/external_parcels/presentation/widgets/external_shipment_card.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
@@ -70,6 +71,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
     implements AuthBloc {}
@@ -186,6 +188,7 @@ void main() {
   late _MockTrackingRepo trackingRepo;
   late _MockReceptionRepo receptionRepo;
   late _MockExternalRepo externalRepo;
+  late PendingExternalClaimStore claimStore;
   late EnvoisRefreshNotifier envoisRefresh;
   late _MockInvitationRepo invitationRepo;
   late _MockAnalytics analytics;
@@ -267,6 +270,8 @@ void main() {
     trackingRepo = _MockTrackingRepo();
     receptionRepo = _MockReceptionRepo();
     externalRepo = _MockExternalRepo();
+    SharedPreferences.setMockInitialValues({});
+    claimStore = PendingExternalClaimStore();
     envoisRefresh = EnvoisRefreshNotifier();
     // Personne ne reçoit de colis par défaut : la section reste masquée.
     when(() => receptionRepo.getReceptions()).thenAnswer((_) async => []);
@@ -372,7 +377,8 @@ void main() {
         when(() => bloc.state).thenReturn(TrackingEventsLoaded(const []));
         return bloc;
       })
-      ..registerSingleton<OfflineSyncService>(offlineSync);
+      ..registerSingleton<OfflineSyncService>(offlineSync)
+      ..registerSingleton<PendingExternalClaimStore>(claimStore);
   });
 
   tearDown(() {
@@ -2586,6 +2592,136 @@ void main() {
     });
   });
 
+  group('lien de suivi d\'un colis hors Yadony (jeton du store)', () {
+    const token = 'Zr7yJ3kQ0aB9cD8eF7gH6iJ5kL4mN3oP2qR1sT0uV9w';
+
+    MyExternalParcel linkedParcel() => MyExternalParcel(
+      id: 'ext-9',
+      trackingNumber: 'DON-LIEN0001',
+      role: ExternalParcelRole.recipient,
+      status: ExternalParcelStatus.withTraveler,
+      departureCity: 'Marseille',
+      arrivalCity: 'Conakry',
+      departureAt: DateTime.utc(2026, 12, 20),
+      weightKg: 12,
+      contentCategory: 'VETEMENTS',
+      photoUrl: null,
+      counterpartFirstName: 'Khady',
+      travelerFirstName: 'Ibrahima',
+      trackingUrl: 'https://yadony.com/t/abc',
+      steps: const [],
+    );
+
+    testWidgets('jeton gardé avant l\'ouverture : rattaché une fois, effacé', (
+      tester,
+    ) async {
+      await claimStore.save(token);
+      when(
+        () => externalRepo.claimByToken(token),
+      ).thenAnswer((_) async => linkedParcel());
+      await pump(tester, roles: ['SENDER']);
+      await settle(tester);
+
+      verify(() => externalRepo.claimByToken(token)).called(1);
+      expect(claimStore.current, isNull);
+      expect(text('Ajouté à vos colis'), findsOneWidget);
+      expect(find.byType(ExternalShipmentCard), findsOneWidget);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.externalParcelClaimed,
+          properties: {'via': 'link'},
+        ),
+      ).called(1);
+    });
+
+    testWidgets('sans jeton : aucun rattachement', (tester) async {
+      await pump(tester, roles: ['SENDER']);
+      await settle(tester);
+      verifyNever(() => externalRepo.claimByToken(any()));
+      expect(find.byKey(const Key('external-claim-card')), findsNothing);
+    });
+
+    testWidgets('lien reçu pendant que Suivi est ouvert : consommé aussitôt', (
+      tester,
+    ) async {
+      when(
+        () => externalRepo.claimByToken(token),
+      ).thenAnswer((_) async => linkedParcel());
+      await pump(tester, roles: ['SENDER']);
+      await settle(tester);
+      verifyNever(() => externalRepo.claimByToken(any()));
+
+      await claimStore.save(token);
+      await settle(tester);
+
+      verify(() => externalRepo.claimByToken(token)).called(1);
+      expect(claimStore.current, isNull);
+      expect(text('Ajouté à vos colis'), findsOneWidget);
+    });
+
+    testWidgets('un second lien après le premier est rattaché à son tour', (
+      tester,
+    ) async {
+      const second = 'Aa7yJ3kQ0aB9cD8eF7gH6iJ5kL4mN3oP2qR1sT0uV9w';
+      when(
+        () => externalRepo.claimByToken(any()),
+      ).thenAnswer((_) async => linkedParcel());
+      await claimStore.save(token);
+      await pump(tester, roles: ['SENDER']);
+      await settle(tester);
+      await claimStore.save(second);
+      await settle(tester);
+      verify(() => externalRepo.claimByToken(token)).called(1);
+      verify(() => externalRepo.claimByToken(second)).called(1);
+      expect(claimStore.current, isNull);
+    });
+
+    testWidgets('refus du serveur : refus affiché, jeton effacé, pas de '
+        'nouvel essai', (tester) async {
+      await claimStore.save(token);
+      when(() => externalRepo.claimByToken(token)).thenThrow(
+        const ForbiddenException('refus', 'external-parcel-not-yours'),
+      );
+      await pump(tester, roles: ['SENDER']);
+      await settle(tester);
+      await settle(tester);
+
+      verify(() => externalRepo.claimByToken(token)).called(1);
+      expect(claimStore.current, isNull);
+      expect(find.byKey(const Key('external-claim-card')), findsOneWidget);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.externalParcelClaimFailed,
+          properties: {
+            'error_code': 'external-parcel-not-yours',
+            'via': 'link',
+          },
+        ),
+      ).called(1);
+    });
+
+    testWidgets('voyageur en mode Valider : le jeton attend le mode Suivre', (
+      tester,
+    ) async {
+      stubDefaultTrips();
+      await claimStore.save(token);
+      when(
+        () => externalRepo.claimByToken(token),
+      ).thenAnswer((_) async => linkedParcel());
+      await pump(tester, location: '/?mode=valider');
+      await settle(tester);
+      verifyNever(() => externalRepo.claimByToken(any()));
+      expect(claimStore.current, token);
+
+      await tester.tap(find.byKey(const Key('suivi-mode-suivre')));
+      await settle(tester);
+
+      verify(() => externalRepo.claimByToken(token)).called(1);
+      expect(claimStore.current, isNull);
+      expect(text('Ajouté à vos colis'), findsOneWidget);
+    });
+  });
+
   group('provenance et aide', () {
     testWidgets('derniers scans : étape suivie de QR ou numéro', (
       tester,
@@ -3247,6 +3383,9 @@ void _unregisterAll() {
   }
   if (getIt.isRegistered<ExternalParcelClaimCubit>()) {
     getIt.unregister<ExternalParcelClaimCubit>();
+  }
+  if (getIt.isRegistered<PendingExternalClaimStore>()) {
+    getIt.unregister<PendingExternalClaimStore>();
   }
   if (getIt.isRegistered<ScanHubCubit>()) getIt.unregister<ScanHubCubit>();
   if (getIt.isRegistered<SuiviValidationCubit>()) {

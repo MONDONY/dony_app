@@ -2028,4 +2028,9 @@ abstract final class AnalyticsEvents {
   /// pour 429, `feature-disabled` pour 404, `AppException.code` sinon,
   /// `unknown` sans code) et `via`. Jamais le numéro DON ni le jeton.
   static const externalParcelClaimFailed = 'external_parcel_claim_failed';
+
+  /// Lien de suivi d'un colis hors Yadony ouvert dans l'app
+  /// (`https://yadony.com/c/{jeton}` ou `yadony://external-parcel?token=`).
+  /// Propriétés `signed_in` et `valid` (jeton au bon format). Jamais le jeton.
+  static const externalParcelLinkOpened = 'external_parcel_link_opened';
 }

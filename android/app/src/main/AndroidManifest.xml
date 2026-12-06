@@ -209,6 +209,26 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https" android:host="yadony.com" android:pathPrefix="/i/"/>
             </intent-filter>
+            <!-- Colis hors Yadony : bouton « Ouvrir dans Yadony » de la page
+                 publique /c/{jeton} (yadony://external-parcel?token=…). Validé
+                 par app.dart (external_parcel_deep_link.dart) ; le jeton n'entre
+                 jamais dans une route. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="yadony" android:host="external-parcel"/>
+            </intent-filter>
+            <!-- Même page en App Link vérifié (https://yadony.com/c/{jeton}) :
+                 s'ouvre dans l'app sans passer par le site. Même autoVerify /
+                 assetlinks.json que /ouvrir ; yadony-web doit couvrir /c/*
+                 (assetlinks et apple-app-site-association). -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="yadony.com" android:pathPrefix="/c/"/>
+            </intent-filter>
             <!-- Bouton « Ouvrir Yadony » des e-mails de notification :
                  yadony://open?type=…&bidId=… (bouton de la page de repli du site). -->
             <intent-filter>
