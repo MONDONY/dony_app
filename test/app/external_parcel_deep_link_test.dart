@@ -1,6 +1,7 @@
 import 'package:dony/app/deep_link_gate.dart';
 import 'package:dony/app/external_parcel_deep_link.dart';
 import 'package:dony/app/invite_deep_link.dart';
+import 'package:dony/app/router.dart' show resolveAuthRedirect;
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/features/external_parcels/data/pending_external_claim_store.dart';
 import 'package:dony/features/tracking/bloc/suivi_cubit.dart';
@@ -197,27 +198,184 @@ void main() {
   });
 
   group('ExternalClaimSessionWatcher', () {
-    test('déconnexion : le jeton gardé est effacé', () async {
+    late PendingExternalClaimStore store;
+    late List<String> dispatched;
+    String? pending;
+
+    ExternalClaimSessionWatcher watcher() => ExternalClaimSessionWatcher(
+      store,
+      pendingRoute: () => pending,
+      dispatch: dispatched.add,
+    );
+
+    setUp(() async {
       SharedPreferences.setMockInitialValues({});
-      final store = PendingExternalClaimStore();
+      store = PendingExternalClaimStore();
+      await store.ready;
+      dispatched = [];
+      pending = null;
+    });
+
+    test('déconnexion : le jeton gardé est effacé', () async {
       await store.save(_token);
-      final watcher = ExternalClaimSessionWatcher(store);
-      watcher.onAuthChanged(signedIn: true);
+      final w = watcher()..onAuthChanged(signedIn: true);
       expect(store.current, _token);
-      watcher.onAuthChanged(signedIn: false);
+      w.onAuthChanged(signedIn: false);
+      expect(store.current, isNull);
+      expect(dispatched, isEmpty);
+    });
+
+    test('connexion avec un jeton en attente : Suivre est rouvert', () async {
+      await store.save(_token);
+      final w = watcher()..onAuthChanged(signedIn: false);
+      expect(dispatched, isEmpty);
+      w.onAuthChanged(signedIn: true);
+      expect(dispatched, [kExternalParcelLinkRoute]);
+      expect(dispatched.single, isNot(contains(_token)));
+      // Le jeton reste dans le store : Suivi le consomme.
+      expect(store.current, _token);
+    });
+
+    test('connexion sans jeton : rien ne se passe', () {
+      watcher()
+        ..onAuthChanged(signedIn: false)
+        ..onAuthChanged(signedIn: true);
+      expect(dispatched, isEmpty);
+    });
+
+    test(
+      'démarrage connecté ou déjà retenu par la porte : pas de reprise',
+      () async {
+        await store.save(_token);
+        // Premier état connu : connecté (démarrage), pas une connexion.
+        watcher().onAuthChanged(signedIn: true);
+        expect(dispatched, isEmpty);
+        // Route déjà retenue par la porte : pas de doublon.
+        pending = kExternalParcelLinkRoute;
+        watcher()
+          ..onAuthChanged(signedIn: false)
+          ..onAuthChanged(signedIn: true);
+        expect(dispatched, isEmpty);
+      },
+    );
+
+    test('une seule reprise par connexion', () async {
+      await store.save(_token);
+      watcher()
+        ..onAuthChanged(signedIn: false)
+        ..onAuthChanged(signedIn: true)
+        ..onAuthChanged(signedIn: true);
+      expect(dispatched, [kExternalParcelLinkRoute]);
+    });
+  });
+
+  group('visiteur sur /home : lien /c/ puis connexion', () {
+    late PendingExternalClaimStore store;
+    late MockAnalyticsBackend backend;
+    late GoRouter router;
+    late DeepLinkGate gate;
+    late ExternalClaimSessionWatcher watcher;
+    var signedIn = false;
+    var suiviBuilds = 0;
+    final claimed = <String?>[];
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      store = PendingExternalClaimStore();
+      await store.ready;
+      backend = MockAnalyticsBackend();
+      signedIn = false;
+      suiviBuilds = 0;
+      claimed.clear();
+      router = GoRouter(
+        initialLocation: '/home',
+        // Même garde que l'application : un visiteur est renvoyé vers la
+        // connexion hors des pages publiques.
+        redirect: (_, state) => resolveAuthRedirect(
+          matchedLocation: state.matchedLocation,
+          path: state.uri.path,
+          hasRealSession: signedIn,
+        ),
+        routes: [
+          GoRoute(path: '/home', builder: (_, _) => const Text('accueil')),
+          GoRoute(
+            path: '/auth/method',
+            builder: (_, _) => const Text('connexion'),
+          ),
+          GoRoute(
+            path: '/tracking',
+            builder: (_, state) {
+              suiviBuilds++;
+              // Ce que fait Suivi à l'ouverture en mode Suivre.
+              claimed.add(store.take());
+              return Text('suivi ${state.uri.queryParameters['mode']}');
+            },
+          ),
+        ],
+      );
+      gate = DeepLinkGate(
+        currentLocation: () =>
+            router.routerDelegate.currentConfiguration.uri.path,
+        navigate: (route) => navigateToDeepLinkRoute(router, route),
+      );
+      router.routerDelegate.addListener(gate.onLocationChanged);
+      watcher = ExternalClaimSessionWatcher(
+        store,
+        pendingRoute: () => gate.pendingRoute,
+        dispatch: gate.dispatch,
+      )..onAuthChanged(signedIn: false);
+    });
+
+    tearDown(() => router.dispose());
+
+    testWidgets('Suivi s\'ouvre après la connexion et le jeton part une fois', (
+      tester,
+    ) async {
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+      expect(find.text('accueil'), findsOneWidget);
+
+      // Lien ouvert par le visiteur : /home n'est pas une porte, le `go` est
+      // renvoyé vers la connexion par le routeur, la route est perdue.
+      final analytics = makeEnabledAnalytics(backend);
+      await analytics.onConfigured();
+      handleExternalParcelDeepLink(
+        Uri.parse('https://yadony.com/c/$_token'),
+        store: store,
+        analytics: analytics,
+        signedIn: false,
+        dispatch: gate.dispatch,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('connexion'), findsOneWidget);
+      expect(suiviBuilds, 0);
+      expect(store.current, _token);
+
+      // Connexion : la session change, l'écran de connexion est quitté.
+      signedIn = true;
+      watcher.onAuthChanged(signedIn: true);
+      expect(gate.pendingRoute, kExternalParcelLinkRoute);
+      router.go('/home');
+      await tester.pumpAndSettle();
+
+      expect(find.text('suivi suivre'), findsOneWidget);
+      expect(suiviBuilds, 1);
+      expect(claimed, [_token]);
       expect(store.current, isNull);
     });
 
-    test('connexion ou démarrage déconnecté : le jeton reste', () async {
-      SharedPreferences.setMockInitialValues({});
-      final store = PendingExternalClaimStore();
-      await store.save(_token);
-      final watcher = ExternalClaimSessionWatcher(store);
-      // Premier état connu : déconnecté (lien reçu avant la connexion).
-      watcher.onAuthChanged(signedIn: false);
-      expect(store.current, _token);
+    testWidgets('sans jeton en attente, la connexion n\'ouvre rien', (
+      tester,
+    ) async {
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+      signedIn = true;
       watcher.onAuthChanged(signedIn: true);
-      expect(store.current, _token);
+      router.go('/home');
+      await tester.pumpAndSettle();
+      expect(gate.pendingRoute, isNull);
+      expect(find.text('accueil'), findsOneWidget);
+      expect(suiviBuilds, 0);
     });
   });
 

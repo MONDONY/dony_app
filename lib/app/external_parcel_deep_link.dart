@@ -77,13 +77,40 @@ bool handleExternalParcelDeepLink(
   return true;
 }
 
-/// Suit la session pour le jeton gardé : à la déconnexion (connecté puis
-/// déconnecté) il est effacé, le compte suivant ne rattache jamais le colis
-/// d'un lien ouvert par l'autre.
+/// Vrai quand une connexion vient d'aboutir ([wasSignedIn] faux, [signedIn]
+/// vrai) avec un jeton en attente et que la route de Suivi n'est pas déjà
+/// retenue par la porte ([pendingRoute]). Couvre le visiteur sur une page
+/// publique (`/home`) : la porte n'a rien retenu, car ce n'est pas une porte,
+/// et le routeur a renvoyé le `go` vers la connexion, route perdue.
+/// [wasSignedIn] nul : premier état connu (démarrage), pas une connexion.
+bool shouldResumeExternalClaimAfterSignIn({
+  required bool? wasSignedIn,
+  required bool signedIn,
+  required bool hasPendingToken,
+  required String? pendingRoute,
+}) =>
+    wasSignedIn == false &&
+    signedIn &&
+    hasPendingToken &&
+    pendingRoute != kExternalParcelLinkRoute;
+
+/// Suit la session pour le jeton gardé :
+/// - déconnexion (connecté puis déconnecté) : le jeton est effacé, le compte
+///   suivant ne rattache jamais le colis d'un lien ouvert par l'autre ;
+/// - connexion avec un jeton en attente : Suivre se rouvre par la porte des
+///   liens ([shouldResumeExternalClaimAfterSignIn]), qui attend la sortie des
+///   écrans de connexion ; Suivi consomme alors le jeton.
 class ExternalClaimSessionWatcher {
-  ExternalClaimSessionWatcher(this._store);
+  ExternalClaimSessionWatcher(
+    this._store, {
+    required String? Function() pendingRoute,
+    required void Function(String route) dispatch,
+  }) : _pendingRoute = pendingRoute,
+       _dispatch = dispatch;
 
   final PendingExternalClaimStore _store;
+  final String? Function() _pendingRoute;
+  final void Function(String route) _dispatch;
 
   /// Dernier état connu (`null` avant le premier événement).
   bool? _wasSignedIn;
@@ -91,6 +118,13 @@ class ExternalClaimSessionWatcher {
   void onAuthChanged({required bool signedIn}) {
     if (_wasSignedIn == true && !signedIn) {
       unawaited(_store.clear());
+    } else if (shouldResumeExternalClaimAfterSignIn(
+      wasSignedIn: _wasSignedIn,
+      signedIn: signedIn,
+      hasPendingToken: _store.current != null,
+      pendingRoute: _pendingRoute(),
+    )) {
+      _dispatch(kExternalParcelLinkRoute);
     }
     _wasSignedIn = signedIn;
   }

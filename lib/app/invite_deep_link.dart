@@ -1,15 +1,12 @@
 import 'dart:async';
 
 import 'package:dony/app/deep_link_gate.dart' show topRouteLocation;
-import 'package:dony/app/external_parcel_deep_link.dart'
-    show kExternalParcelLinkRoute;
+import 'package:dony/app/deep_link_tab_routes.dart' show isDeepLinkTabRoute;
 import 'package:dony/app/open_deep_link.dart' show openLinkHosts;
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/company_stores/data/pending_invite_token_store.dart';
 import 'package:dony/features/company_stores/presentation/invite_routes.dart';
-import 'package:dony/features/notifications/notification_route_resolver.dart'
-    show isShellTabRoute;
 import 'package:go_router/go_router.dart';
 
 final RegExp _uuidPattern = RegExp(
@@ -101,12 +98,12 @@ bool inviteReplacesTop(String route, String topLocation) =>
 
 /// Navigation d'un lien profond (`_navigateToRoute` de `app.dart`) : un
 /// second aperçu d'invitation remplace le premier ([inviteReplacesTop]),
-/// un onglet du shell passe par `go` (dont Suivre d'un lien de colis hors
-/// Yadony, qui porte un `?mode=`), tout le reste est empilé.
+/// un onglet du shell passe par `go` ([isDeepLinkTabRoute]), tout le reste
+/// est empilé.
 void navigateToDeepLinkRoute(GoRouter router, String route) {
   if (inviteReplacesTop(route, topRouteLocation(router))) {
     unawaited(router.pushReplacement(route));
-  } else if (isShellTabRoute(route) || route == kExternalParcelLinkRoute) {
+  } else if (isDeepLinkTabRoute(route)) {
     router.go(route);
   } else {
     unawaited(router.push(route));

@@ -2700,9 +2700,8 @@ void main() {
       ).called(1);
     });
 
-    testWidgets('voyageur en mode Valider : le jeton attend le mode Suivre', (
-      tester,
-    ) async {
+    testWidgets('voyageur en mode Valider : un jeton force le mode Suivre, '
+        'sans suivi_mode_changed', (tester) async {
       stubDefaultTrips();
       await claimStore.save(token);
       when(
@@ -2710,16 +2709,41 @@ void main() {
       ).thenAnswer((_) async => linkedParcel());
       await pump(tester, location: '/?mode=valider');
       await settle(tester);
-      verifyNever(() => externalRepo.claimByToken(any()));
-      expect(claimStore.current, token);
-
-      await tester.tap(find.byKey(const Key('suivi-mode-suivre')));
-      await settle(tester);
 
       verify(() => externalRepo.claimByToken(token)).called(1);
       expect(claimStore.current, isNull);
       expect(text('Ajouté à vos colis'), findsOneWidget);
+      verifyNever(
+        () => analytics.logEvent(
+          AnalyticsEvents.suiviModeChanged,
+          properties: any(named: 'properties'),
+        ),
+      );
     });
+
+    testWidgets(
+      'mode Valider choisi après l\'ouverture, puis un nouveau lien : '
+      'bascule en Suivre et rattache',
+      (tester) async {
+        stubDefaultTrips();
+        when(
+          () => externalRepo.claimByToken(token),
+        ).thenAnswer((_) async => linkedParcel());
+        await pump(tester, location: '/?mode=suivre');
+        await settle(tester);
+        await tester.tap(find.byKey(const Key('suivi-mode-valider')));
+        await settle(tester);
+        verifyNever(() => externalRepo.claimByToken(any()));
+
+        await claimStore.save(token);
+        await settle(tester);
+
+        verify(() => externalRepo.claimByToken(token)).called(1);
+        expect(claimStore.current, isNull);
+        expect(text('Ajouté à vos colis'), findsOneWidget);
+        expect(find.byKey(const Key('suivi-number-field')), findsOneWidget);
+      },
+    );
   });
 
   group('provenance et aide', () {

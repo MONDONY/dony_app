@@ -224,9 +224,14 @@ class _DonyAppState extends State<DonyApp> {
     dispatch: _deepLinkGate.dispatch,
   );
 
-  /// Jeton d'un lien de suivi de colis hors Yadony : effacé à la déconnexion.
+  /// Jeton d'un lien de suivi de colis hors Yadony : effacé à la déconnexion,
+  /// Suivre rouvert après une connexion.
   late final ExternalClaimSessionWatcher _externalClaimSession =
-      ExternalClaimSessionWatcher(getIt<PendingExternalClaimStore>());
+      ExternalClaimSessionWatcher(
+        getIt<PendingExternalClaimStore>(),
+        pendingRoute: () => _deepLinkGate.pendingRoute,
+        dispatch: _deepLinkGate.dispatch,
+      );
 
   @override
   void initState() {

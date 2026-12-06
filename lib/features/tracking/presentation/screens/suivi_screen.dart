@@ -364,17 +364,24 @@ class _SuiviBodyState extends State<_SuiviBody> {
       ..ensureVisualUpdate();
   }
 
-  /// Le jeton ne part qu'à l'ouverture de Suivi en mode Suivre, onglet
-  /// visible, et seulement quand aucun rattachement n'est en cours : il est
-  /// pris dans le store (une seule fois) puis envoyé au serveur. Un jeton
-  /// qui attend (autre mode, rattachement en cours) est repris au prochain
-  /// changement de mode ou de résultat.
+  /// Le jeton ne part que onglet visible, en mode Suivre et sans rattachement
+  /// en cours : il est pris dans le store (une seule fois) puis envoyé au
+  /// serveur. Un jeton qui arrive alors que l'écran est en mode Valider (ou
+  /// n'a pas encore de mode) FORCE le mode Suivre, comme une navigation
+  /// (`applyRequestedMode`, sans `suivi_mode_changed` : cet événement ne
+  /// mesure que les choix de l'utilisateur) ; le jeton part au changement de
+  /// mode, une fois le résultat précédent remis à zéro. Un rattachement en
+  /// cours le garde en attente jusqu'à son résultat.
   void _claimPendingLink() {
     final store = _claimStore;
     if (!mounted || store == null || !_visible || store.current == null) {
       return;
     }
-    if (context.read<SuiviCubit>().state.mode != SuiviMode.suivre) return;
+    final suivi = context.read<SuiviCubit>();
+    if (suivi.state.mode != SuiviMode.suivre) {
+      suivi.applyRequestedMode(SuiviMode.suivre);
+      return;
+    }
     final claim = context.read<ExternalParcelClaimCubit>();
     if (claim.state.status == ExternalParcelClaimStatus.claiming) return;
     final token = store.take();
