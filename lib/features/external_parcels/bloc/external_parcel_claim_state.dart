@@ -4,10 +4,6 @@ part of 'external_parcel_claim_cubit.dart';
 enum ExternalParcelClaimStatus {
   /// Rien à proposer.
   idle,
-
-  /// Le numéro saisi n'est pas un colis Yadony : « Ajouter à mes colis » est
-  /// proposé. Rien du colis n'est connu ni montré à ce stade.
-  offered,
   claiming,
 
   /// Rattaché : le colis (de [ExternalParcelClaimState.parcel]) est dans Mes

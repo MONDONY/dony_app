@@ -27670,13 +27670,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get externalClaimOffer =>
-      'This number is not a parcel booked on Yadony. If it was handed to you outside Yadony, add it to your parcels.';
-
-  @override
-  String get externalClaimAction => 'Add to my parcels';
-
-  @override
   String get externalClaimNotYours =>
       'This parcel is not linked to your number. Ask the traveler to check the number entered.';
 

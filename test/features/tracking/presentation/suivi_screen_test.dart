@@ -815,7 +815,7 @@ void main() {
       expect(find.byKey(const Key('tracking-open-parcel')), findsNothing);
     });
 
-    group('numéro DON inconnu : « Ajouter à mes colis »', () {
+    group('numéro DON inconnu : rattachement tenté directement', () {
       DioException notFound() => DioException(
         requestOptions: RequestOptions(path: '/tracking/search'),
         error: const NotFoundException(),
@@ -848,54 +848,45 @@ void main() {
         await settle(tester);
       }
 
-      testWidgets('propose le rattachement sans rien montrer du colis', (
-        tester,
-      ) async {
+      /// Le message « introuvable » d'avant le lot (404 de la recherche sur
+      /// un texte sans rattachement possible).
+      String oldNotFoundMessage(WidgetTester tester) => tester
+          .widget<Text>(find.byKey(const Key('suivi-search-error')))
+          .data!;
+
+      testWidgets('le rattachement part sans proposition ni bouton, puis le '
+          'colis rattaché, Mes colis relu, lien vers /envois', (tester) async {
         when(
           () => trackingRepo.searchByTrackingNumber('DON-77B1MN3P'),
         ).thenThrow(notFound());
+        final pending = Completer<MyExternalParcel>();
+        when(
+          () => externalRepo.claimByNumber('DON-77B1MN3P'),
+        ).thenAnswer((_) => pending.future);
+        var refreshed = 0;
+        envoisRefresh.addListener(() => refreshed++);
         await pump(tester, roles: ['SENDER']);
 
         await search(tester, 'don-77b1mn3p');
 
-        expect(find.byKey(const Key('external-claim-offer')), findsOneWidget);
+        // Pendant le rattachement : un indicateur, aucun texte ni bouton qui
+        // annonce la fonction ; l'ancienne erreur n'est pas affichée non plus.
+        verify(() => externalRepo.claimByNumber('DON-77B1MN3P')).called(1);
         expect(
-          text(
-            'Ce numéro n\'est pas un colis réservé sur Yadony. S\'il vous a '
-            'été confié hors Yadony, ajoutez-le à vos colis.',
-          ),
+          find.byKey(const Key('external-claim-claiming')),
           findsOneWidget,
         );
-        expect(find.byKey(const Key('external-claim-action')), findsOneWidget);
-        // Pas d'erreur « introuvable », pas de colis, aucun appel de
-        // rattachement tant que le bouton n'est pas touché.
+        expect(find.textContaining('Ajouter'), findsNothing);
         expect(find.byKey(const Key('suivi-search-error')), findsNothing);
         expect(find.byType(ExternalShipmentCard), findsNothing);
-        expect(text('Marseille'), findsNothing);
-        verifyNever(() => externalRepo.claimByNumber(any()));
-      });
 
-      testWidgets('« Ajouter à mes colis » : colis rattaché, Mes colis relu, '
-          'lien vers /envois', (tester) async {
-        when(
-          () => trackingRepo.searchByTrackingNumber('DON-77B1MN3P'),
-        ).thenThrow(notFound());
-        when(
-          () => externalRepo.claimByNumber('DON-77B1MN3P'),
-        ).thenAnswer((_) async => claimedParcel());
-        var refreshed = 0;
-        envoisRefresh.addListener(() => refreshed++);
-        await pump(tester, roles: ['SENDER']);
-        await search(tester, 'DON-77B1MN3P');
-
-        await tester.tap(find.byKey(const Key('external-claim-action')));
+        pending.complete(claimedParcel());
         await settle(tester);
 
         expect(text('Ajouté à vos colis'), findsOneWidget);
         expect(find.byType(ExternalShipmentCard), findsOneWidget);
         expect(text('Marseille'), findsOneWidget);
         expect(text('Conakry'), findsOneWidget);
-        expect(find.byKey(const Key('external-claim-action')), findsNothing);
         expect(refreshed, 1);
         verify(
           () => analytics.logEvent(
@@ -921,10 +912,9 @@ void main() {
           const ForbiddenException('refus', 'external-parcel-not-yours'),
         );
         await pump(tester, roles: ['SENDER']);
+
         await search(tester, 'DON-77B1MN3P');
 
-        await tester.tap(find.byKey(const Key('external-claim-action')));
-        await settle(tester);
         expect(
           text(
             'Ce colis n\'est pas lié à votre numéro. Demandez au voyageur de '
@@ -948,11 +938,31 @@ void main() {
           'DON-77B1MN3',
         );
         await settle(tester, rounds: 1);
-        expect(find.byKey(const Key('external-claim-offer')), findsNothing);
+        expect(find.byKey(const Key('external-claim-card')), findsNothing);
       });
 
-      testWidgets('fonction éteinte (404 du rattachement) : le message '
-          '« introuvable » d\'avant', (tester) async {
+      testWidgets('429 : message de patience', (tester) async {
+        when(
+          () => trackingRepo.searchByTrackingNumber('DON-77B1MN3P'),
+        ).thenThrow(notFound());
+        when(
+          () => externalRepo.claimByNumber(any()),
+        ).thenThrow(const RateLimitException());
+        await pump(tester, roles: ['SENDER']);
+        await search(tester, 'DON-77B1MN3P');
+        expect(
+          text('Trop d\'essais. Réessayez dans quelques minutes.'),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('drapeau éteint (404 du rattachement) : rendu identique à '
+          'l\'ancien « introuvable », aucun texte nouveau', (tester) async {
+        // Référence : le message d'un 404 sur un texte non DON (jamais de
+        // rattachement), puis le même écran pour un numéro DON.
+        when(
+          () => trackingRepo.searchByTrackingNumber('ABC123'),
+        ).thenThrow(notFound());
         when(
           () => trackingRepo.searchByTrackingNumber('DON-77B1MN3P'),
         ).thenThrow(notFound());
@@ -960,31 +970,42 @@ void main() {
           () => externalRepo.claimByNumber(any()),
         ).thenThrow(const NotFoundException(apiCode: 'feature-disabled'));
         await pump(tester, roles: ['SENDER']);
-        await search(tester, 'DON-77B1MN3P');
 
-        await tester.tap(find.byKey(const Key('external-claim-action')));
-        await settle(tester);
+        await search(tester, 'abc123');
+        final reference = oldNotFoundMessage(tester);
+
+        await search(tester, 'DON-77B1MN3P');
+        expect(oldNotFoundMessage(tester), reference);
         expect(find.byKey(const Key('suivi-search-error')), findsOneWidget);
-        expect(find.byKey(const Key('external-claim-action')), findsNothing);
+        // Rien d'autre que l'ancien message : ni carte, ni indicateur, ni
+        // bouton, ni texte du lot.
+        expect(find.byKey(const Key('external-claim-card')), findsNothing);
+        expect(find.byKey(const Key('external-claim-claiming')), findsNothing);
+        expect(find.textContaining('Ajout'), findsNothing);
+        expect(find.textContaining('colis hors'), findsNothing);
+        expect(find.byType(ExternalShipmentCard), findsNothing);
       });
 
       testWidgets('404 sur un texte qui n\'est pas un numéro DON : erreur '
-          'habituelle, aucune proposition', (tester) async {
+          'habituelle, aucun rattachement', (tester) async {
         when(
           () => trackingRepo.searchByTrackingNumber('ABC123'),
         ).thenThrow(notFound());
         await pump(tester, roles: ['SENDER']);
         await search(tester, 'abc123');
         expect(find.byKey(const Key('suivi-search-error')), findsOneWidget);
-        expect(find.byKey(const Key('external-claim-offer')), findsNothing);
+        verifyNever(() => externalRepo.claimByNumber(any()));
       });
 
-      testWidgets('nouvelle recherche : la proposition précédente disparaît', (
+      testWidgets('nouvelle recherche : le résultat précédent disparaît', (
         tester,
       ) async {
         when(
           () => trackingRepo.searchByTrackingNumber('DON-77B1MN3P'),
         ).thenThrow(notFound());
+        when(
+          () => externalRepo.claimByNumber(any()),
+        ).thenAnswer((_) async => claimedParcel());
         when(
           () => trackingRepo.searchByTrackingNumber('DON-ABC123'),
         ).thenAnswer(
@@ -1000,11 +1021,33 @@ void main() {
         );
         await pump(tester, roles: ['SENDER']);
         await search(tester, 'DON-77B1MN3P');
-        expect(find.byKey(const Key('external-claim-offer')), findsOneWidget);
+        expect(text('Ajouté à vos colis'), findsOneWidget);
 
         await search(tester, 'DON-ABC123');
         expect(text('Suivi en lecture seule'), findsOneWidget);
-        expect(find.byKey(const Key('external-claim-offer')), findsNothing);
+        expect(text('Ajouté à vos colis'), findsNothing);
+      });
+
+      testWidgets('changement de mode : le résultat périmé ne revient pas au '
+          'retour', (tester) async {
+        stubDefaultTrips();
+        when(
+          () => trackingRepo.searchByTrackingNumber('DON-77B1MN3P'),
+        ).thenThrow(notFound());
+        when(() => externalRepo.claimByNumber(any())).thenThrow(
+          const ForbiddenException('refus', 'external-parcel-not-yours'),
+        );
+        await pump(tester, location: '/?mode=suivre');
+        await search(tester, 'DON-77B1MN3P');
+        expect(find.byKey(const Key('external-claim-card')), findsOneWidget);
+
+        // Valider puis retour à Suivre : champ vide, aucun refus affiché.
+        await tester.tap(find.byKey(const Key('suivi-mode-valider')));
+        await settle(tester);
+        await tester.tap(find.byKey(const Key('suivi-mode-suivre')));
+        await settle(tester);
+        expect(find.byKey(const Key('suivi-number-field')), findsOneWidget);
+        expect(find.byKey(const Key('external-claim-card')), findsNothing);
       });
     });
 

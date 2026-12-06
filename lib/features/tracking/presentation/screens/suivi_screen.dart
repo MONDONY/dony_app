@@ -498,9 +498,10 @@ class _SuiviBodyState extends State<_SuiviBody> {
           cubit.releaseScan();
         }
       case SuiviOfferExternalClaim(:final number):
-        // Numéro inconnu de la recherche : la proposition s'affiche sous le
-        // champ, rien d'autre ne s'ouvre.
-        context.read<ExternalParcelClaimCubit>().offer(number);
+        // Numéro `DON-…` inconnu de la recherche : peut-être un colis confié
+        // hors Yadony. Le rattachement est tenté tout de suite, sans rien
+        // proposer : fonction éteinte, l'écran garde son message d'avant.
+        unawaited(context.read<ExternalParcelClaimCubit>().claimNumber(number));
       case SuiviShowTimeline(
         :final bidId,
         :final bid,
@@ -838,6 +839,13 @@ class _SuiviBodyState extends State<_SuiviBody> {
         BlocListener<SuiviCubit, SuiviState>(
           listenWhen: (a, b) => a.effectId != b.effectId && b.effect != null,
           listener: (_, state) => unawaited(_handleEffect(state.effect!)),
+        ),
+        // Changement de mode : le résultat d'un rattachement (refus, colis
+        // ajouté) ne doit pas réapparaître au retour, champ vidé.
+        BlocListener<SuiviCubit, SuiviState>(
+          listenWhen: (a, b) => a.mode != b.mode,
+          listener: (context, _) =>
+              context.read<ExternalParcelClaimCubit>().reset(),
         ),
         BlocListener<SuiviCubit, SuiviState>(
           listenWhen: (a, b) => a.busy != b.busy,

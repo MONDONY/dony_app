@@ -15,9 +15,10 @@ part 'external_parcel_claim_state.dart';
 /// (`POST /me/external-parcels/claim`), par le numéro saisi dans Suivi ou par
 /// le jeton d'un lien de suivi.
 ///
-/// Fourni par l'écran Suivi (`SuiviScreen`) : le panneau « Suivre un colis »
-/// y montre la proposition et le résultat, et l'ouverture de Suivi depuis un
-/// lien appelle [claimToken].
+/// Fourni par l'écran Suivi (`SuiviScreen`) : un 404 de la recherche sur un
+/// numéro `DON-…` lance [claimNumber] sans rien proposer (fonction éteinte :
+/// rien de nouveau à l'écran), le panneau « Suivre un colis » montre le
+/// résultat, et l'ouverture de Suivi depuis un lien appelle [claimToken].
 ///
 /// Le serveur ne révèle rien avant le rattachement : tous les refus sont un
 /// 403 `external-parcel-not-yours`. Ce cubit n'expose donc ni trajet ni
@@ -35,18 +36,7 @@ class ExternalParcelClaimCubit extends Cubit<ExternalParcelClaimState> {
   /// Code du 403 posé par le serveur sur tous les refus de rattachement.
   static const notYoursCode = 'external-parcel-not-yours';
 
-  /// Un numéro de suivi saisi n'a pas été retrouvé : propose de l'ajouter.
-  void offer(String number) {
-    if (isClosed || state.status == ExternalParcelClaimStatus.claiming) return;
-    emit(
-      ExternalParcelClaimState(
-        status: ExternalParcelClaimStatus.offered,
-        number: number,
-      ),
-    );
-  }
-
-  /// Efface la proposition ou le refus (saisie modifiée). Un colis rattaché,
+  /// Efface le refus ou la panne (saisie modifiée). Un colis rattaché,
   /// ou un rattachement en cours, reste affiché.
   void clear() {
     if (isClosed) return;
@@ -55,7 +45,6 @@ class ExternalParcelClaimCubit extends Cubit<ExternalParcelClaimState> {
       case ExternalParcelClaimStatus.claimed:
       case ExternalParcelClaimStatus.claiming:
         return;
-      case ExternalParcelClaimStatus.offered:
       case ExternalParcelClaimStatus.notYours:
       case ExternalParcelClaimStatus.tooMany:
       case ExternalParcelClaimStatus.unavailable:

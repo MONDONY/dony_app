@@ -145,8 +145,9 @@ final class SuiviStoreParcelScanned extends SuiviEffect {
 }
 
 /// Le numéro `DON-…` saisi en mode Suivre n'est pas un colis réservé sur
-/// Yadony (404 de la recherche) : l'écran propose de l'ajouter aux colis de
-/// l'utilisateur (colis confié hors Yadony), sans rien dire du colis.
+/// Yadony (404 de la recherche) : l'écran tente de le rattacher aux colis de
+/// l'utilisateur (colis confié hors Yadony), sans rien proposer ni dire du
+/// colis.
 final class SuiviOfferExternalClaim extends SuiviEffect {
   const SuiviOfferExternalClaim(this.number);
 

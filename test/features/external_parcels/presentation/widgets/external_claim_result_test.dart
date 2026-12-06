@@ -1,5 +1,6 @@
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/error/error_presenter.dart';
 import 'package:dony/features/external_parcels/bloc/external_parcel_claim_cubit.dart';
 import 'package:dony/features/external_parcels/data/models/external_parcel.dart';
 import 'package:dony/features/external_parcels/data/models/my_external_parcel.dart';
@@ -44,7 +45,6 @@ ExternalParcelClaimState _state(
 Future<void> _pump(
   WidgetTester tester,
   ExternalParcelClaimState state, {
-  VoidCallback? onClaim,
   VoidCallback? onOpenParcels,
   Locale locale = const Locale('fr'),
 }) async {
@@ -62,7 +62,6 @@ Future<void> _pump(
           padding: const EdgeInsets.all(16),
           child: ExternalClaimResult(
             state: state,
-            onClaim: onClaim ?? () {},
             onOpenParcels: onOpenParcels ?? () {},
           ),
         ),
@@ -81,53 +80,18 @@ void main() {
 
   testWidgets('idle : rien n\'est affiché', (tester) async {
     await _pump(tester, const ExternalParcelClaimState());
-    expect(find.byKey(const Key('external-claim-offer')), findsNothing);
+    expect(find.byKey(const Key('external-claim-card')), findsNothing);
     expect(find.byType(DonyButton), findsNothing);
   });
 
-  testWidgets('proposition : texte et bouton seulement, rien du colis', (
-    tester,
-  ) async {
-    var claimed = 0;
-    await _pump(
-      tester,
-      _state(ExternalParcelClaimStatus.offered),
-      onClaim: () => claimed++,
-    );
-    expect(
-      find.text(
-        'Ce numéro n\'est pas un colis réservé sur Yadony. S\'il vous a été '
-        'confié hors Yadony, ajoutez-le à vos colis.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('Ajouter à mes colis'), findsOneWidget);
-    // Avant le rattachement : ni trajet, ni résumé, ni pastille, ni numéro.
+  testWidgets('rattachement en cours : un petit indicateur, aucun texte ni '
+      'bouton', (tester) async {
+    await _pump(tester, _state(ExternalParcelClaimStatus.claiming));
+    expect(find.byKey(const Key('external-claim-claiming')), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(Text), findsNothing);
+    expect(find.byType(DonyButton), findsNothing);
     expect(find.byType(ExternalShipmentCard), findsNothing);
-    expect(find.byType(ExternalBadge), findsNothing);
-    expect(find.textContaining('Paris'), findsNothing);
-    expect(find.textContaining('Dakar'), findsNothing);
-    expect(find.textContaining('DON-'), findsNothing);
-
-    await tester.tap(find.byKey(const Key('external-claim-action')));
-    expect(claimed, 1);
-  });
-
-  testWidgets('rattachement en cours : bouton en chargement, sans appui', (
-    tester,
-  ) async {
-    var claimed = 0;
-    await _pump(
-      tester,
-      _state(ExternalParcelClaimStatus.claiming),
-      onClaim: () => claimed++,
-    );
-    expect(
-      tester.widget<DonyButton>(find.byType(DonyButton)).isLoading,
-      isTrue,
-    );
-    await tester.tap(find.byKey(const Key('external-claim-action')));
-    expect(claimed, 0);
   });
 
   testWidgets('refus : message de la maquette HY7, pas de bouton', (
@@ -143,9 +107,10 @@ void main() {
     );
     expect(find.byType(DonyButton), findsNothing);
     expect(find.byType(ExternalShipmentCard), findsNothing);
+    expect(find.textContaining('Ajouter'), findsNothing);
   });
 
-  testWidgets('trop d\'essais : message, le bouton reste pour plus tard', (
+  testWidgets('trop d\'essais : message de patience, pas de bouton', (
     tester,
   ) async {
     await _pump(tester, _state(ExternalParcelClaimStatus.tooMany));
@@ -153,10 +118,10 @@ void main() {
       find.text('Trop d\'essais. Réessayez dans quelques minutes.'),
       findsOneWidget,
     );
-    expect(find.byKey(const Key('external-claim-action')), findsOneWidget);
+    expect(find.byType(DonyButton), findsNothing);
   });
 
-  testWidgets('panne : message d\'erreur du catalogue, bouton pour réessayer', (
+  testWidgets('panne : message d\'erreur du catalogue, pas de bouton', (
     tester,
   ) async {
     await _pump(
@@ -167,17 +132,27 @@ void main() {
       ),
     );
     expect(find.byKey(const Key('external-claim-error')), findsOneWidget);
-    expect(find.byKey(const Key('external-claim-action')), findsOneWidget);
+    expect(find.byType(DonyButton), findsNothing);
   });
 
-  testWidgets('fonction éteinte : le message d\'avant (numéro introuvable)', (
-    tester,
-  ) async {
-    await _pump(tester, _state(ExternalParcelClaimStatus.unavailable));
-    expect(find.byKey(const Key('suivi-search-error')), findsOneWidget);
-    expect(find.byType(DonyButton), findsNothing);
-    expect(find.byKey(const Key('external-claim-offer')), findsNothing);
-  });
+  testWidgets(
+    'fonction éteinte : exactement l\'ancien message « introuvable », '
+    'aucun texte nouveau',
+    (tester) async {
+      await _pump(tester, _state(ExternalParcelClaimStatus.unavailable));
+      final shown = find.byKey(const Key('suivi-search-error'));
+      expect(shown, findsOneWidget);
+      final l = lookupAppLocalizations(const Locale('fr'));
+      expect(
+        tester.widget<Text>(shown).data,
+        ErrorPresenter.resolve(const NotFoundException(), l10n: l).message,
+      );
+      // Rien d'autre que ce message : ni carte, ni bouton, ni texte du lot.
+      expect(find.byType(Text), findsOneWidget);
+      expect(find.byType(DonyButton), findsNothing);
+      expect(find.byKey(const Key('external-claim-card')), findsNothing);
+    },
+  );
 
   testWidgets('rattaché : « Ajouté à vos colis », carte du colis, lien Mes '
       'colis', (tester) async {
@@ -209,38 +184,19 @@ void main() {
     expect(find.byKey(const Key('external-claim-see-parcels')), findsOneWidget);
   });
 
-  group('une ligne à 360 dp, FR et EN', () {
+  group('360 dp, FR et EN', () {
     for (final locale in const [Locale('fr'), Locale('en')]) {
-      testWidgets('${locale.languageCode} : bouton sur une ligne, sans '
-          'débordement', (tester) async {
-        await _pump(
-          tester,
-          _state(ExternalParcelClaimStatus.offered),
-          locale: locale,
-        );
-        expect(tester.takeException(), isNull);
-        final button = find.byKey(const Key('external-claim-action'));
-        final label = find.descendant(of: button, matching: find.byType(Text));
-        expect(label, findsOneWidget);
-        final style = tester.widget<Text>(label).style;
-        // Une ligne, à la taille du thème : le libellé tient sans rétrécir.
-        expect(
-          tester.getSize(label).height,
-          lessThanOrEqualTo((style?.fontSize ?? 15) * 1.6),
-        );
-        expect(tester.getSize(button).height, lessThanOrEqualTo(56));
-        expect(
-          tester.getSize(label).width,
-          lessThanOrEqualTo(tester.getSize(button).width),
-        );
-      });
-
       testWidgets('${locale.languageCode} : tous les états rendent sans '
           'exception', (tester) async {
         for (final state in [
+          _state(ExternalParcelClaimStatus.claiming),
           _state(ExternalParcelClaimStatus.notYours),
           _state(ExternalParcelClaimStatus.tooMany),
           _state(ExternalParcelClaimStatus.unavailable),
+          _state(
+            ExternalParcelClaimStatus.failure,
+            error: const OfflineException(),
+          ),
           _state(ExternalParcelClaimStatus.claimed, parcel: _parcel()),
         ]) {
           await _pump(tester, state, locale: locale);

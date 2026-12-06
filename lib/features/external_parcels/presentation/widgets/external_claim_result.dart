@@ -10,22 +10,19 @@ import 'package:flutter/material.dart';
 /// Résultat du rattachement d'un colis hors Yadony sous le champ de Suivi
 /// › Suivre un colis (maquette HY7).
 ///
-/// Avant le rattachement, la carte ne montre ni trajet ni résumé du colis :
-/// le serveur ne dit jamais si un numéro existe, la proposition n'en laisse
-/// rien deviner. Le texte et le bouton « Ajouter à mes colis » suffisent.
-/// Le colis (trajet, nature, poids, frise) n'apparaît qu'une fois rattaché.
+/// Le rattachement est tenté tout de suite après un 404 de la recherche sur un
+/// numéro `DON-…` : aucune proposition, aucun bouton, aucun texte qui annonce
+/// la fonction tant qu'elle n'a pas abouti (éteinte côté serveur, le rendu est
+/// celui d'avant). Le serveur ne dit jamais si un numéro existe : le colis
+/// (trajet, nature, poids, frise) n'apparaît qu'une fois rattaché.
 class ExternalClaimResult extends StatelessWidget {
   const ExternalClaimResult({
     super.key,
     required this.state,
-    required this.onClaim,
     required this.onOpenParcels,
   });
 
   final ExternalParcelClaimState state;
-
-  /// « Ajouter à mes colis » touché.
-  final VoidCallback onClaim;
 
   /// Ouvre Mes colis (`/envois`) : lien et carte du colis rattaché.
   final VoidCallback onOpenParcels;
@@ -46,7 +43,7 @@ class ExternalClaimResult extends StatelessWidget {
         style: tt.bodySmall?.copyWith(color: cs.error),
       ),
       ExternalParcelClaimStatus.notYours => _Card(
-        key: const Key('external-claim-offer'),
+        key: const Key('external-claim-card'),
         children: [
           Text(
             l.externalClaimNotYours,
@@ -59,55 +56,37 @@ class ExternalClaimResult extends StatelessWidget {
         state: state,
         onOpenParcels: onOpenParcels,
       ),
-      ExternalParcelClaimStatus.offered ||
-      ExternalParcelClaimStatus.claiming ||
-      ExternalParcelClaimStatus.tooMany ||
-      ExternalParcelClaimStatus.failure => _Card(
-        key: const Key('external-claim-offer'),
-        children: [
-          Text(
-            l.externalClaimOffer,
-            style: tt.bodyMedium?.copyWith(
-              color: cs.onSurfaceVariant,
-              height: 1.45,
-            ),
+      // Rattachement en cours : un petit indicateur discret, jamais un texte
+      // qui annonce la fonction (elle peut être éteinte côté serveur).
+      ExternalParcelClaimStatus.claiming => const Padding(
+        key: Key('external-claim-claiming'),
+        padding: EdgeInsets.symmetric(vertical: DonySpacing.sm),
+        child: Center(
+          child: SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2),
           ),
-          if (state.status == ExternalParcelClaimStatus.tooMany) ...[
-            const SizedBox(height: DonySpacing.sm),
-            Text(
-              l.externalClaimTooMany,
-              key: const Key('external-claim-too-many'),
-              style: tt.bodySmall?.copyWith(color: cs.error),
-            ),
-          ],
-          if (state.status == ExternalParcelClaimStatus.failure) ...[
-            const SizedBox(height: DonySpacing.sm),
-            Text(
-              ErrorPresenter.resolve(
-                state.error ?? const NetworkException(''),
-                l10n: l,
-              ).message,
-              key: const Key('external-claim-error'),
-              style: tt.bodySmall?.copyWith(color: cs.error),
-            ),
-          ],
-          const SizedBox(height: DonySpacing.md),
-          DonyButton(
-            key: const Key('external-claim-action'),
-            label: l.externalClaimAction,
-            iconAsset: 'package',
-            isLoading: state.status == ExternalParcelClaimStatus.claiming,
-            onPressed: state.status == ExternalParcelClaimStatus.claiming
-                ? null
-                : onClaim,
-          ),
-        ],
+        ),
+      ),
+      ExternalParcelClaimStatus.tooMany => Text(
+        l.externalClaimTooMany,
+        key: const Key('external-claim-too-many'),
+        style: tt.bodySmall?.copyWith(color: cs.error),
+      ),
+      ExternalParcelClaimStatus.failure => Text(
+        ErrorPresenter.resolve(
+          state.error ?? const NetworkException(''),
+          l10n: l,
+        ).message,
+        key: const Key('external-claim-error'),
+        style: tt.bodySmall?.copyWith(color: cs.error),
       ),
     };
   }
 }
 
-/// Carte de la proposition : même surface que les cartes de l'onglet.
+/// Carte du refus : même surface que les cartes de l'onglet.
 class _Card extends StatelessWidget {
   const _Card({super.key, required this.children});
 

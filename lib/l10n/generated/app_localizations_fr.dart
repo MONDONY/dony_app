@@ -27854,13 +27854,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get externalClaimOffer =>
-      'Ce numéro n\'est pas un colis réservé sur Yadony. S\'il vous a été confié hors Yadony, ajoutez-le à vos colis.';
-
-  @override
-  String get externalClaimAction => 'Ajouter à mes colis';
-
-  @override
   String get externalClaimNotYours =>
       'Ce colis n\'est pas lié à votre numéro. Demandez au voyageur de vérifier le numéro saisi.';
 

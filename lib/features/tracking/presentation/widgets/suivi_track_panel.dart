@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/error/error_presenter.dart';
@@ -60,8 +58,8 @@ class SuiviTrackPanel extends StatelessWidget {
                 style: tt.bodySmall?.copyWith(color: cs.error),
               ),
             ],
-            // Numéro `DON-…` inconnu de la recherche : « Ajouter à mes colis »
-            // (colis confié hors Yadony), puis le colis rattaché.
+            // Numéro `DON-…` inconnu de la recherche : rattachement tenté
+            // (colis confié hors Yadony), résultat sous le champ.
             BlocBuilder<ExternalParcelClaimCubit, ExternalParcelClaimState>(
               builder: (context, claim) =>
                   claim.status == ExternalParcelClaimStatus.idle
@@ -70,11 +68,6 @@ class SuiviTrackPanel extends StatelessWidget {
                       padding: const EdgeInsets.only(top: DonySpacing.md),
                       child: ExternalClaimResult(
                         state: claim,
-                        onClaim: () => unawaited(
-                          context.read<ExternalParcelClaimCubit>().claimNumber(
-                            claim.number ?? '',
-                          ),
-                        ),
                         onOpenParcels: () => context.push<void>('/envois'),
                       ),
                     ),

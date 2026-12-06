@@ -61,33 +61,21 @@ void main() {
     c.close();
   });
 
-  group('offer / clear', () {
-    blocTest<ExternalParcelClaimCubit, ExternalParcelClaimState>(
-      'offer garde le numéro proposé, sans rien lire ni afficher du colis',
-      build: build,
-      act: (c) => c.offer('DON-77B1MN3P'),
-      expect: () => [
-        const ExternalParcelClaimState(
-          status: ExternalParcelClaimStatus.offered,
-          number: 'DON-77B1MN3P',
-        ),
-      ],
-      verify: (_) {
-        verifyNever(() => repository.claimByNumber(any()));
-        verifyNever(() => repository.claimByToken(any()));
-      },
-    );
-
-    blocTest<ExternalParcelClaimCubit, ExternalParcelClaimState>(
-      'clear efface la proposition',
-      build: build,
-      seed: () => const ExternalParcelClaimState(
-        status: ExternalParcelClaimStatus.offered,
-        number: 'DON-77B1MN3P',
-      ),
-      act: (c) => c.clear(),
-      expect: () => [const ExternalParcelClaimState()],
-    );
+  group('clear / reset', () {
+    for (final status in [
+      ExternalParcelClaimStatus.notYours,
+      ExternalParcelClaimStatus.tooMany,
+      ExternalParcelClaimStatus.unavailable,
+      ExternalParcelClaimStatus.failure,
+    ]) {
+      blocTest<ExternalParcelClaimCubit, ExternalParcelClaimState>(
+        'clear efface ${status.name} (saisie modifiée)',
+        build: build,
+        seed: () => ExternalParcelClaimState(status: status, number: 'DON-1'),
+        act: (c) => c.clear(),
+        expect: () => [const ExternalParcelClaimState()],
+      );
+    }
 
     blocTest<ExternalParcelClaimCubit, ExternalParcelClaimState>(
       'clear sur un état déjà vide n\'émet rien',
@@ -104,6 +92,46 @@ void main() {
         parcel: _parcel(),
       ),
       act: (c) => c.clear(),
+      expect: () => <ExternalParcelClaimState>[],
+    );
+
+    blocTest<ExternalParcelClaimCubit, ExternalParcelClaimState>(
+      'reset efface aussi un colis rattaché (nouvelle recherche, autre mode)',
+      build: build,
+      seed: () => ExternalParcelClaimState(
+        status: ExternalParcelClaimStatus.claimed,
+        parcel: _parcel(),
+      ),
+      act: (c) => c.reset(),
+      expect: () => [const ExternalParcelClaimState()],
+    );
+
+    blocTest<ExternalParcelClaimCubit, ExternalParcelClaimState>(
+      'reset efface un refus',
+      build: build,
+      seed: () => const ExternalParcelClaimState(
+        status: ExternalParcelClaimStatus.notYours,
+        number: 'DON-1',
+      ),
+      act: (c) => c.reset(),
+      expect: () => [const ExternalParcelClaimState()],
+    );
+
+    blocTest<ExternalParcelClaimCubit, ExternalParcelClaimState>(
+      'reset n\'interrompt pas un rattachement en cours et ignore un état vide',
+      build: build,
+      seed: () => const ExternalParcelClaimState(
+        status: ExternalParcelClaimStatus.claiming,
+        number: 'DON-1',
+      ),
+      act: (c) => c.reset(),
+      expect: () => <ExternalParcelClaimState>[],
+    );
+
+    blocTest<ExternalParcelClaimCubit, ExternalParcelClaimState>(
+      'reset sur un état vide n\'émet rien',
+      build: build,
+      act: (c) => c.reset(),
       expect: () => <ExternalParcelClaimState>[],
     );
   });

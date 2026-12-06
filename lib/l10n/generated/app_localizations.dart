@@ -44316,18 +44316,6 @@ abstract class AppLocalizations {
   /// **'Pour {name}'**
   String externalShipmentFor(String name);
 
-  /// Suivi › Suivre un colis : proposition sous le champ quand le numéro DON saisi est inconnu de la recherche (colis peut-être confié hors Yadony). Ne dit rien du colis (external_claim_result.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Ce numéro n\'est pas un colis réservé sur Yadony. S\'il vous a été confié hors Yadony, ajoutez-le à vos colis.'**
-  String get externalClaimOffer;
-
-  /// Bouton plein largeur de la proposition de rattachement d'un colis hors Yadony (external_claim_result.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Ajouter à mes colis'**
-  String get externalClaimAction;
-
   /// Refus de rattachement (403 external-parcel-not-yours) : le serveur ne dit jamais si le numéro existe (external_claim_result.dart).
   ///
   /// In fr, this message translates to:
