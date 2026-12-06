@@ -44310,6 +44310,60 @@ abstract class AppLocalizations {
   /// **'Hors Yadony'**
   String get externalParcelFilterExternal;
 
+  /// Ligne d'une carte de Mes colis, colis hors Yadony dont le lecteur est l'expéditeur : prénom du destinataire (external_shipment_card.dart, external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour {name}'**
+  String externalShipmentFor(String name);
+
+  /// Ligne d'une carte de Mes colis, colis hors Yadony dont le lecteur est le destinataire : prénom de l'expéditeur (external_shipment_card.dart, external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'De {name}'**
+  String externalShipmentFrom(String name);
+
+  /// Feuille de détail d'un colis hors Yadony : prénom du voyageur (external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Transporté par {name}'**
+  String externalShipmentCarriedBy(String name);
+
+  /// Titre de la feuille de détail d'un colis hors Yadony ouverte depuis Mes colis (external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis hors Yadony'**
+  String get externalShipmentDetailTitle;
+
+  /// Trajet d'un colis hors Yadony dans sa feuille de détail : ville de départ puis d'arrivée (external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'{from} → {to}'**
+  String externalShipmentRoute(String from, String to);
+
+  /// Titre de la liste des étapes datées dans la feuille de détail d'un colis hors Yadony (external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Étapes'**
+  String get externalShipmentStepsTitle;
+
+  /// Feuille de détail d'un colis hors Yadony : aucune étape reçue du serveur (external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune étape enregistrée pour le moment.'**
+  String get externalShipmentNoSteps;
+
+  /// Bouton du pied de la feuille de détail d'un colis hors Yadony : ouvre la page de suivi dans le navigateur (external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir le suivi'**
+  String get externalShipmentOpenTracking;
+
+  /// Message court quand la page de suivi d'un colis hors Yadony ne s'ouvre pas (external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir le suivi'**
+  String get externalShipmentTrackingOpenFailed;
+
   /// Titre de l'erreur 409 external-parcel-invalid-transition : le colis hors Yadony a déjà changé d'étape (error_catalog.dart).
   ///
   /// In fr, this message translates to:

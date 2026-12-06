@@ -120,6 +120,7 @@ import 'package:dony/features/disputes/data/datasources/dispute_remote_datasourc
 import 'package:dony/features/disputes/data/repositories/dispute_repository.dart';
 import 'package:dony/features/external_parcels/bloc/external_parcel_form_cubit.dart';
 import 'package:dony/features/external_parcels/bloc/external_parcel_share_cubit.dart';
+import 'package:dony/features/external_parcels/bloc/my_external_parcels_cubit.dart';
 import 'package:dony/features/external_parcels/bloc/trip_external_parcels_cubit.dart';
 import 'package:dony/features/external_parcels/data/datasources/external_parcel_datasource.dart';
 import 'package:dony/features/external_parcels/data/repositories/external_parcel_repository.dart';
@@ -1183,6 +1184,14 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   );
   getIt.registerFactory<TripExternalParcelsCubit>(
     () => TripExternalParcelsCubit(
+      getIt<ExternalParcelRepository>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  // Colis hors Yadony rattachés au compte, pour Mes colis : un cubit par
+  // ouverture de l'écran.
+  getIt.registerFactory<MyExternalParcelsCubit>(
+    () => MyExternalParcelsCubit(
       getIt<ExternalParcelRepository>(),
       getIt<AnalyticsService>(),
     ),

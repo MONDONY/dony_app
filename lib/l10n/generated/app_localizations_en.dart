@@ -27665,6 +27665,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get externalParcelFilterExternal => 'Off Yadony';
 
   @override
+  String externalShipmentFor(String name) {
+    return 'For $name';
+  }
+
+  @override
+  String externalShipmentFrom(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String externalShipmentCarriedBy(String name) {
+    return 'Carried by $name';
+  }
+
+  @override
+  String get externalShipmentDetailTitle => 'Off Yadony parcel';
+
+  @override
+  String externalShipmentRoute(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String get externalShipmentStepsTitle => 'Steps';
+
+  @override
+  String get externalShipmentNoSteps => 'No step recorded yet.';
+
+  @override
+  String get externalShipmentOpenTracking => 'Open tracking';
+
+  @override
+  String get externalShipmentTrackingOpenFailed => 'Couldn\'t open tracking';
+
+  @override
   String get errorExternalParcelTransitionTitle => 'Parcel already updated';
 
   @override

@@ -5,7 +5,13 @@ import 'package:dony/core/di/envois_refresh_notifier.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/di/pending_search_notifier.dart';
 import 'package:dony/core/error/error_presenter.dart';
+import 'package:dony/core/utils/maybe_read.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
+import 'package:dony/features/external_parcels/bloc/my_external_parcels_cubit.dart';
+import 'package:dony/features/external_parcels/data/models/my_external_parcel.dart';
+import 'package:dony/features/external_parcels/presentation/utils/external_shipments.dart';
+import 'package:dony/features/external_parcels/presentation/widgets/external_parcel_detail_sheet.dart';
+import 'package:dony/features/external_parcels/presentation/widgets/external_shipment_card.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
@@ -51,6 +57,10 @@ class _ShipmentListContent extends StatefulWidget {
 class _ShipmentListContentState extends State<_ShipmentListContent>
     with WidgetsBindingObserver {
   late final EnvoisRefreshNotifier _refreshNotifier;
+
+  /// Colis hors Yadony rattachés au compte, fournis par Mes colis. `null` :
+  /// écran monté sans lui, la liste reste celle des colis Yadony.
+  MyExternalParcelsCubit? _external;
   final _searchController = TextEditingController();
   Timer? _debounce;
 
@@ -66,6 +76,8 @@ class _ShipmentListContentState extends State<_ShipmentListContent>
     context.read<BidBloc>().add(
       const BidMyListAutoRefreshRequested(force: true),
     );
+    _external = maybeRead<MyExternalParcelsCubit>(context);
+    unawaited(_external?.load());
   }
 
   void _onTabRefreshRequested() {
@@ -73,6 +85,7 @@ class _ShipmentListContentState extends State<_ShipmentListContent>
       context.read<BidBloc>().add(
         const BidMyListAutoRefreshRequested(force: true),
       );
+      unawaited(_external?.load());
     }
   }
 
@@ -84,9 +97,34 @@ class _ShipmentListContentState extends State<_ShipmentListContent>
     if (state == AppLifecycleState.resumed) _onTabRefreshRequested();
   }
 
-  Future<void> _pullToRefresh() async => context.read<BidBloc>().add(
-    const BidMyListAutoRefreshRequested(force: true),
-  );
+  Future<void> _pullToRefresh() async {
+    context.read<BidBloc>().add(
+      const BidMyListAutoRefreshRequested(force: true),
+    );
+    // Le geste volontaire relit aussi une fonction jugée indisponible.
+    unawaited(_external?.load(force: true));
+  }
+
+  /// Les colis hors Yadony pour [builder] : liste vide sans cubit ou tant que
+  /// la fonction est éteinte ou en cours de lecture.
+  Widget _withExternal(
+    Widget Function(BuildContext context, List<MyExternalParcel> parcels)
+    builder,
+  ) {
+    final cubit = _external;
+    if (cubit == null) return builder(context, const []);
+    return BlocBuilder<MyExternalParcelsCubit, MyExternalParcelsState>(
+      bloc: cubit,
+      buildWhen: (a, b) => a.parcels != b.parcels,
+      builder: (context, state) => builder(context, state.parcels),
+    );
+  }
+
+  void _openExternal(BuildContext context, MyExternalParcel parcel) {
+    final cubit = _external;
+    if (cubit == null) return;
+    unawaited(openExternalParcelDetail(context, parcel, cubit: cubit));
+  }
 
   void _onQueryChanged(String q) {
     _debounce?.cancel();
@@ -124,95 +162,112 @@ class _ShipmentListContentState extends State<_ShipmentListContent>
   Widget build(BuildContext context) {
     return MultiBlocListener(
       listeners: [BlocListener<BidBloc, BidState>(listener: _onBidState)],
-      child: BlocBuilder<ShipmentFilterCubit, ShipmentFilterState>(
-        builder: (context, filter) => BlocBuilder<BidBloc, BidState>(
-          builder: (context, bidState) {
-            final hasData = bidState is BidListLoaded;
-            final rawBids = hasData ? bidState.bids : <BidModel>[];
-            final rawEmpty = hasData && rawBids.isEmpty;
-            final filtered = hasData
-                ? applyShipmentFilters(rawBids, filter, DateTime.now())
-                : <BidModel>[];
-            final awaitingPaymentCount = rawBids
-                .where((b) => b.status == 'AWAITING_PAYMENT')
-                .length;
+      child: _withExternal(
+        (
+          context,
+          externals,
+        ) => BlocBuilder<ShipmentFilterCubit, ShipmentFilterState>(
+          builder: (context, filter) => BlocBuilder<BidBloc, BidState>(
+            builder: (context, bidState) {
+              final hasData = bidState is BidListLoaded;
+              final rawBids = hasData ? bidState.bids : <BidModel>[];
+              // Un colis hors Yadony suffit à ne pas montrer l'état vide.
+              final rawEmpty = hasData && rawBids.isEmpty && externals.isEmpty;
+              final now = DateTime.now();
+              final filtered = hasData
+                  ? applyShipmentFilters(rawBids, filter, now)
+                  : <BidModel>[];
+              // Sans colis hors Yadony (fonction éteinte, lecture en
+              // cours ou en échec), la liste est celle des colis Yadony,
+              // dans le même ordre.
+              final entries = hasData
+                  ? mergeShipmentEntries(
+                      filtered,
+                      applyExternalShipmentFilters(externals, filter, now),
+                    )
+                  : <ShipmentEntry>[];
+              final awaitingPaymentCount = rawBids
+                  .where((b) => b.status == 'AWAITING_PAYMENT')
+                  .length;
 
-            Widget body;
-            if (!hasData &&
-                (bidState is BidLoading || bidState is BidInitial)) {
-              body = const _LoadingView();
-            } else if (!hasData && bidState is BidError) {
-              body = _RefreshableFill(
-                onRefresh: _pullToRefresh,
-                child: _ErrorView(
-                  message: ErrorPresenter.resolve(
-                    bidState.error,
-                    l10n: context.l10n,
-                  ).message,
-                ),
-              );
-            } else if (rawEmpty) {
-              // Raw (unfiltered) list empty → full empty state with CTA
-              // Déjà défilant : le geste de rafraîchissement suffit.
-              body = RefreshIndicator(
-                onRefresh: _pullToRefresh,
-                child: _RawEmptyView(
-                  onSearchTrip: () async {
-                    final params = await SearchFormBottomSheet.show(context);
-                    if (params != null && context.mounted) {
-                      getIt<PendingSearchNotifier>().setPending(params);
-                      context.go('/home');
-                    }
-                  },
-                ),
-              );
-            } else if (filtered.isEmpty) {
-              body = _RefreshableFill(
-                onRefresh: _pullToRefresh,
-                child: _FilteredEmptyView(
-                  onReset: () => context.read<ShipmentFilterCubit>().reset(),
-                ),
-              );
-            } else {
-              body = _ShipmentListView(
-                bids: filtered,
-                hPadding: DonyLayout.hPadding(context),
-                onRefresh: _pullToRefresh,
-                onDelete: (bid) =>
-                    context.read<BidBloc>().add(BidDeleteRequested(bid.id)),
-              );
-            }
-
-            if (hasData && bidState.isRefreshing) {
-              body = Stack(
-                children: [
-                  body,
-                  LinearProgressIndicator(
-                    color: Theme.of(context).colorScheme.primary,
-                    minHeight: 2,
+              Widget body;
+              if (!hasData &&
+                  (bidState is BidLoading || bidState is BidInitial)) {
+                body = const _LoadingView();
+              } else if (!hasData && bidState is BidError) {
+                body = _RefreshableFill(
+                  onRefresh: _pullToRefresh,
+                  child: _ErrorView(
+                    message: ErrorPresenter.resolve(
+                      bidState.error,
+                      l10n: context.l10n,
+                    ).message,
                   ),
-                ],
-              );
-            }
+                );
+              } else if (rawEmpty) {
+                // Raw (unfiltered) list empty → full empty state with CTA
+                // Déjà défilant : le geste de rafraîchissement suffit.
+                body = RefreshIndicator(
+                  onRefresh: _pullToRefresh,
+                  child: _RawEmptyView(
+                    onSearchTrip: () async {
+                      final params = await SearchFormBottomSheet.show(context);
+                      if (params != null && context.mounted) {
+                        getIt<PendingSearchNotifier>().setPending(params);
+                        context.go('/home');
+                      }
+                    },
+                  ),
+                );
+              } else if (entries.isEmpty) {
+                body = _RefreshableFill(
+                  onRefresh: _pullToRefresh,
+                  child: _FilteredEmptyView(
+                    onReset: () => context.read<ShipmentFilterCubit>().reset(),
+                  ),
+                );
+              } else {
+                body = _ShipmentListView(
+                  entries: entries,
+                  hPadding: DonyLayout.hPadding(context),
+                  onRefresh: _pullToRefresh,
+                  onDelete: (bid) =>
+                      context.read<BidBloc>().add(BidDeleteRequested(bid.id)),
+                  onOpenExternal: (parcel) => _openExternal(context, parcel),
+                );
+              }
 
-            return Scaffold(
-              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-              body: Column(
-                children: [
-                  // Hide filter bar when RAW bid list is empty
-                  if (!rawEmpty)
-                    _ShipmentFilterBar(
-                      controller: _searchController,
-                      onQueryChanged: _onQueryChanged,
-                      resultCount: filtered.length,
-                      hasData: hasData,
-                      awaitingPaymentCount: awaitingPaymentCount,
+              if (hasData && bidState.isRefreshing) {
+                body = Stack(
+                  children: [
+                    body,
+                    LinearProgressIndicator(
+                      color: Theme.of(context).colorScheme.primary,
+                      minHeight: 2,
                     ),
-                  Expanded(child: body),
-                ],
-              ),
-            );
-          },
+                  ],
+                );
+              }
+
+              return Scaffold(
+                backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+                body: Column(
+                  children: [
+                    // Hide filter bar when RAW bid list is empty
+                    if (!rawEmpty)
+                      _ShipmentFilterBar(
+                        controller: _searchController,
+                        onQueryChanged: _onQueryChanged,
+                        resultCount: entries.length,
+                        hasData: hasData,
+                        awaitingPaymentCount: awaitingPaymentCount,
+                      ),
+                    Expanded(child: body),
+                  ],
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -365,16 +420,18 @@ class _ShipmentFilterBar extends StatelessWidget {
 // ── List view ─────────────────────────────────────────────────────────────────
 
 class _ShipmentListView extends StatelessWidget {
-  final List<BidModel> bids;
+  final List<ShipmentEntry> entries;
   final double hPadding;
   final Future<void> Function()? onRefresh;
   final void Function(BidModel)? onDelete;
+  final void Function(MyExternalParcel)? onOpenExternal;
 
   const _ShipmentListView({
-    required this.bids,
+    required this.entries,
     required this.hPadding,
     this.onRefresh,
     this.onDelete,
+    this.onOpenExternal,
   });
 
   @override
@@ -387,12 +444,23 @@ class _ShipmentListView extends StatelessWidget {
         hPadding,
         100 + MediaQuery.paddingOf(context).bottom,
       ),
-      itemCount: bids.length,
+      itemCount: entries.length,
       separatorBuilder: (context, index) {
         return const SizedBox(height: DonySpacing.md);
       },
       itemBuilder: (ctx, i) {
-        final bid = bids[i];
+        final entry = entries[i];
+        if (entry is ExternalShipmentEntry) {
+          // Un colis hors Yadony ne se supprime pas d'un glissement : il n'y a
+          // rien à effacer côté Yadony.
+          return ExternalShipmentCard(
+            key: ValueKey('external_${entry.key}'),
+            parcel: entry.parcel,
+            index: i,
+            onTap: () => onOpenExternal?.call(entry.parcel),
+          );
+        }
+        final bid = (entry as BidShipmentEntry).bid;
         final card = ShipmentCard(
           bid: bid,
           index: i,

@@ -2000,4 +2000,21 @@ abstract final class AnalyticsEvents {
   /// l'enregistrement) ou `arrival` (colis arrivé). Jamais le numéro ni le
   /// texte du message.
   static const externalParcelShared = 'external_parcel_shared';
+
+  /// Lecture de « Mes colis hors Yadony » (`GET /me/external-parcels`) en
+  /// échec, pour l'expéditeur ou le destinataire rattaché. Propriété
+  /// `error_code` (`AppException.code`, `unknown` sans code). Jamais émis sur
+  /// un 404 (fonction éteinte ou back sans le lot : état « indisponible »,
+  /// silencieux).
+  static const externalParcelListFailed = 'external_parcel_list_failed';
+
+  /// Feuille de détail d'un colis hors Yadony ouverte depuis Mes colis.
+  /// Propriétés `role` (`sender`/`recipient`) et `status` (statut du colis).
+  /// Jamais le nom, le numéro DON ni les villes.
+  static const externalParcelDetailOpened = 'external_parcel_detail_opened';
+
+  /// « Ouvrir le suivi » touché dans cette feuille. Propriétés `role` et
+  /// `opened` : le navigateur s'est ouvert sur le lien de suivi (faux : lien
+  /// absent ou refusé par le système).
+  static const externalParcelTrackingOpened = 'external_parcel_tracking_opened';
 }

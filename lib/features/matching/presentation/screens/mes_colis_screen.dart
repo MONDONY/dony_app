@@ -4,6 +4,7 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/features/external_parcels/bloc/my_external_parcels_cubit.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/presentation/screens/shipment_list_screen.dart';
 import 'package:dony/features/matching/presentation/widgets/activity_header_widgets.dart';
@@ -56,6 +57,10 @@ class MesColisScreen extends StatelessWidget {
         // ShipmentListScreen lit le BidBloc depuis son parent et déclenche
         // lui-même son chargement : pas d'event à ajouter ici.
         BlocProvider(create: (_) => getIt<BidBloc>()),
+        // Colis hors Yadony rattachés au compte : lus et affichés par la liste
+        // d'envois, qui se relit sur les mêmes déclencheurs que le BidBloc.
+        // Fonction éteinte (404) : la liste reste telle qu'avant.
+        BlocProvider(create: (_) => getIt<MyExternalParcelsCubit>()),
         // Singletons partagés avec le hub Activités : `.value` (ne pas les
         // fermer au pop, la tuile « Mes colis » en dépend).
         BlocProvider.value(value: getIt<PackageRequestBloc>()),

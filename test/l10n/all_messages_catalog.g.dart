@@ -9514,6 +9514,22 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'externalParcelNumber': (l) =>
       l.externalParcelNumber(placeholderMarker('number')),
   'externalParcelFilterExternal': (l) => l.externalParcelFilterExternal,
+  'externalShipmentFor': (l) =>
+      l.externalShipmentFor(placeholderMarker('name')),
+  'externalShipmentFrom': (l) =>
+      l.externalShipmentFrom(placeholderMarker('name')),
+  'externalShipmentCarriedBy': (l) =>
+      l.externalShipmentCarriedBy(placeholderMarker('name')),
+  'externalShipmentDetailTitle': (l) => l.externalShipmentDetailTitle,
+  'externalShipmentRoute': (l) => l.externalShipmentRoute(
+    placeholderMarker('from'),
+    placeholderMarker('to'),
+  ),
+  'externalShipmentStepsTitle': (l) => l.externalShipmentStepsTitle,
+  'externalShipmentNoSteps': (l) => l.externalShipmentNoSteps,
+  'externalShipmentOpenTracking': (l) => l.externalShipmentOpenTracking,
+  'externalShipmentTrackingOpenFailed': (l) =>
+      l.externalShipmentTrackingOpenFailed,
   'errorExternalParcelTransitionTitle': (l) =>
       l.errorExternalParcelTransitionTitle,
   'errorExternalParcelTransitionMessage': (l) =>
@@ -10404,6 +10420,10 @@ const textParameters = <String, List<String>>{
   'bidWizardEditProposal': ['amount'],
   'externalParcelTitle': ['category', 'weight'],
   'externalParcelNumber': ['number'],
+  'externalShipmentFor': ['name'],
+  'externalShipmentFrom': ['name'],
+  'externalShipmentCarriedBy': ['name'],
+  'externalShipmentRoute': ['from', 'to'],
   'externalParcelFormWeightRemaining': ['weight'],
   'externalParcelShareHint': ['name'],
 };

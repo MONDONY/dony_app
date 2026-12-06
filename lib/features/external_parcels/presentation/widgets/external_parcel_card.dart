@@ -35,15 +35,16 @@ String? externalParcelStepLabel(AppLocalizations l, ExternalParcelStatus s) =>
     };
 
 /// Couleur de l'étape (point et texte de la puce).
-Color _stepColor(ColorScheme cs, ExternalParcelStatus s) => switch (s) {
-  ExternalParcelStatus.atDepartureStore => cs.primary,
-  ExternalParcelStatus.withTraveler => cs.warning,
-  ExternalParcelStatus.arrived => cs.info,
-  ExternalParcelStatus.delivered => cs.success,
-  ExternalParcelStatus.returned => cs.onSurfaceVariant,
-  ExternalParcelStatus.cancelled => cs.error,
-  ExternalParcelStatus.unknown => cs.onSurfaceVariant,
-};
+Color externalParcelStepColor(ColorScheme cs, ExternalParcelStatus s) =>
+    switch (s) {
+      ExternalParcelStatus.atDepartureStore => cs.primary,
+      ExternalParcelStatus.withTraveler => cs.warning,
+      ExternalParcelStatus.arrived => cs.info,
+      ExternalParcelStatus.delivered => cs.success,
+      ExternalParcelStatus.returned => cs.onSurfaceVariant,
+      ExternalParcelStatus.cancelled => cs.error,
+      ExternalParcelStatus.unknown => cs.onSurfaceVariant,
+    };
 
 /// Carte d'un colis hors Yadony du trajet : photo, nature et poids,
 /// destinataire, numéro, pastille « HORS YADONY » et étape. Aucun prix : ce
@@ -150,7 +151,7 @@ class ExternalParcelCard extends StatelessWidget {
                   if (step != null)
                     _StepChip(
                       label: step,
-                      color: _stepColor(cs, parcel.status),
+                      color: externalParcelStepColor(cs, parcel.status),
                     ),
                 ],
               ),

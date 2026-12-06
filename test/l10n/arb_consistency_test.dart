@@ -125,6 +125,7 @@ const _sameInBothLanguages = <String>{
   'assistantCharCount', // « {count}/500 » : chiffres seuls
   'inquiryAskTileBadge', // « {limit} messages » : même mot en anglais
   'moneyChannelMobileMoney', // nom de service, FLUTTER-P3
+  'externalShipmentRoute', // « {from} → {to} » : le trajet, sans mot
   'flightsRouteTitle', // « {origin} → {destination} » : le trajet, sans mot
   'flightsStopsDirect', // « Direct » se dit pareil
   'tripTodoUrgentLabel', // « Urgent » se dit pareil (« À traiter » du trajet)
