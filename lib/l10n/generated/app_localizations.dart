@@ -44321,6 +44321,246 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce colis a changé d\'étape entre-temps. La liste vient d\'être actualisée.'**
   String get errorExternalParcelTransitionMessage;
+
+  /// Titre de l'écran « Nouveau colis » : le voyageur enregistre un colis hors Yadony sur son trajet (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau colis'**
+  String get externalParcelFormTitle;
+
+  /// Titre de la section photo du formulaire « Nouveau colis » (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo du colis'**
+  String get externalParcelFormPhotoSection;
+
+  /// Titre de la section poids et nature du formulaire « Nouveau colis » (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis'**
+  String get externalParcelFormParcelSection;
+
+  /// Titre de la section expéditeur du formulaire « Nouveau colis » (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Expéditeur'**
+  String get externalParcelFormSenderSection;
+
+  /// Titre de la section destinataire du formulaire « Nouveau colis » (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Destinataire'**
+  String get externalParcelFormRecipientSection;
+
+  /// Titre de la case photo vide du formulaire « Nouveau colis » (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une photo'**
+  String get externalParcelFormPhotoAdd;
+
+  /// Sous-titre de la case photo vide du formulaire « Nouveau colis » (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prenez le colis en photo ou choisissez-en une.'**
+  String get externalParcelFormPhotoAddHint;
+
+  /// Action sur la photo déjà choisie du formulaire « Nouveau colis » (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer la photo'**
+  String get externalParcelFormPhotoChange;
+
+  /// Texte posé sur la photo pendant son envoi au serveur (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi de la photo…'**
+  String get externalParcelFormPhotoUploading;
+
+  /// Choix de la feuille de source de la photo : appareil photo (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre une photo'**
+  String get externalParcelFormTakePhoto;
+
+  /// Choix de la feuille de source de la photo : galerie (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir dans la galerie'**
+  String get externalParcelFormPickPhoto;
+
+  /// Libellé du champ poids du formulaire « Nouveau colis » ; astérisque ajouté par le champ (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Poids du colis (kg)'**
+  String get externalParcelFormWeightLabel;
+
+  /// Exemple de poids affiché en filigrane du champ poids (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'12,5'**
+  String get externalParcelFormWeightHint;
+
+  /// Place restante du trajet, sous le champ poids, quand le serveur refuse un poids trop lourd ; {weight} est déjà formaté avec son unité, ex. « 4,5 kg » (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Il reste {weight} sur ce trajet'**
+  String externalParcelFormWeightRemaining(String weight);
+
+  /// Libellé du sélecteur de nature du colis ; astérisque ajouté à l'écran (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Nature du colis'**
+  String get externalParcelFormCategoryLabel;
+
+  /// Indication du sélecteur de nature du colis (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Que contient le colis ?'**
+  String get externalParcelFormCategoryHint;
+
+  /// Libellé du champ nom de l'expéditeur (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de l\'expéditeur'**
+  String get externalParcelFormSenderNameLabel;
+
+  /// Libellé du champ téléphone de l'expéditeur (phone_with_dial_code_field.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone de l\'expéditeur'**
+  String get externalParcelFormSenderPhoneLabel;
+
+  /// Libellé du champ nom du destinataire (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du destinataire'**
+  String get externalParcelFormRecipientNameLabel;
+
+  /// Libellé du champ téléphone du destinataire (phone_with_dial_code_field.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone du destinataire'**
+  String get externalParcelFormRecipientPhoneLabel;
+
+  /// Bouton du bas du formulaire « Nouveau colis » : enregistre le colis (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer le colis'**
+  String get externalParcelFormSubmit;
+
+  /// Erreur sous la photo : aucune photo choisie (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez la photo du colis.'**
+  String get externalParcelFormPhotoRequired;
+
+  /// Erreur sous la photo : fichier trop lourd (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette photo est trop lourde. Choisissez-en une autre.'**
+  String get externalParcelFormPhotoTooLarge;
+
+  /// Erreur sous la photo : fichier qui n'est pas une image, ou photo refusée par le serveur (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce fichier n\'est pas une photo utilisable. Choisissez-en une autre.'**
+  String get externalParcelFormPhotoInvalid;
+
+  /// Erreur sous la photo : l'envoi au serveur a échoué (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'La photo n\'a pas pu être envoyée. Réessayez.'**
+  String get externalParcelFormPhotoUploadFailed;
+
+  /// Erreur sous la photo : enregistrement demandé pendant l'envoi de la photo (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'La photo est en cours d\'envoi. Patientez un instant.'**
+  String get externalParcelFormPhotoUploadingWait;
+
+  /// Erreur sous le poids : champ vide (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez le poids du colis.'**
+  String get externalParcelFormWeightRequired;
+
+  /// Erreur sous le poids : valeur qui n'est pas un poids accepté (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez un poids d\'au moins 0,1 kg.'**
+  String get externalParcelFormWeightInvalid;
+
+  /// Erreur sous le poids : le serveur refuse un poids supérieur à la place restante (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce poids dépasse la place disponible sur ce trajet.'**
+  String get externalParcelFormWeightExceeds;
+
+  /// Erreur sous la nature du colis : aucune nature choisie (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez la nature du colis.'**
+  String get externalParcelFormCategoryRequired;
+
+  /// Erreur sous la nature du colis : refusée par le serveur (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette nature n\'est pas reconnue. Choisissez-en une autre.'**
+  String get externalParcelFormCategoryInvalid;
+
+  /// Erreur sous un champ nom (expéditeur ou destinataire) : champ vide (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez un nom.'**
+  String get externalParcelFormNameRequired;
+
+  /// Erreur sous un champ téléphone (expéditeur ou destinataire) : champ vide (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez un numéro de téléphone.'**
+  String get externalParcelFormPhoneRequired;
+
+  /// Erreur sous un champ téléphone (expéditeur ou destinataire) : numéro refusé (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce numéro n\'est pas valide.'**
+  String get externalParcelFormPhoneInvalid;
+
+  /// Titre de l'erreur 422 external-parcel-trip-not-eligible : le trajet ne peut pas recevoir de colis hors Yadony (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trajet non éligible'**
+  String get errorExternalParcelNotEligibleTitle;
+
+  /// Message de l'erreur 422 external-parcel-trip-not-eligible (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce trajet ne peut pas recevoir de colis hors Yadony : il doit être ouvert, vendu au kilo et sans colis dédié.'**
+  String get errorExternalParcelNotEligibleMessage;
+
+  /// Titre de l'erreur 422 external-parcel-trip-limit (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de colis sur ce trajet'**
+  String get errorExternalParcelLimitTitle;
+
+  /// Message de l'erreur 422 external-parcel-trip-limit : 50 colis par trajet (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce trajet porte déjà le maximum de colis hors Yadony. Vous ne pouvez plus en ajouter.'**
+  String get errorExternalParcelLimitMessage;
+
+  /// Titre de l'erreur 404 feature-disabled : fonction éteinte côté serveur (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Fonction indisponible'**
+  String get errorFeatureDisabledTitle;
+
+  /// Message de l'erreur 404 feature-disabled (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette fonction n\'est pas disponible pour le moment. Réessayez plus tard.'**
+  String get errorFeatureDisabledMessage;
 }
 
 class _AppLocalizationsDelegate

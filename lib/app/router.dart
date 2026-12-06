@@ -4,6 +4,7 @@ import 'package:dony/app/main_shell.dart';
 import 'package:dony/core/config/flights_flag.dart';
 import 'package:dony/core/config/pro_flag.dart';
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/phone/phone_country.dart';
 import 'package:dony/core/services/analytics_route_filter.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/services/firebase_session_probe.dart';
@@ -71,7 +72,9 @@ import 'package:dony/features/disputes/bloc/dispute_list_event.dart';
 import 'package:dony/features/disputes/data/models/dispute_model.dart';
 import 'package:dony/features/disputes/presentation/dispute_detail_screen.dart';
 import 'package:dony/features/disputes/presentation/dispute_list_screen.dart';
+import 'package:dony/features/external_parcels/bloc/external_parcel_form_cubit.dart';
 import 'package:dony/features/external_parcels/bloc/trip_external_parcels_cubit.dart';
+import 'package:dony/features/external_parcels/presentation/screens/external_parcel_form_screen.dart';
 import 'package:dony/features/external_parcels/presentation/widgets/trip_external_parcels_scope.dart';
 import 'package:dony/features/favorites/bloc/favorite_requests_cubit.dart';
 import 'package:dony/features/favorites/bloc/favorite_trips_cubit.dart';
@@ -1583,6 +1586,31 @@ final GoRouter appRouter = GoRouter(
           externalParcels: extra?['externalParcels'] == true,
           initialTabIndex: extra?['initialTabIndex'] as int? ?? 0,
           title: extra?['title'] as String? ?? context.l10n.shellRequestsTitle,
+        );
+      },
+    ),
+
+    // ── Nouveau colis hors Yadony (hors shell — plein écran) ─────────────
+    // Ouvert par « Ajouter un colis » de l'écran du trajet (`openTripAddExternalParcel`),
+    // qui relit le trajet au retour : le formulaire rend `pop(true)` après
+    // l'enregistrement. L'indicatif proposé aux téléphones est celui du compte.
+    GoRoute(
+      path: '/announcements/:id/external-parcels/new',
+      builder: (context, state) {
+        final id = state.pathParameters['id']!;
+        final countryCode = countryFromPhone(
+          context.read<AuthBloc>().state.currentUser?.phoneNumber,
+        );
+        return BlocProvider(
+          create: (_) => getIt<ExternalParcelFormCubit>(
+            param1: ExternalParcelFormArgs(
+              id,
+              defaultCountry: countryCode == null
+                  ? null
+                  : phoneCountryForCode(countryCode),
+            ),
+          ),
+          child: ExternalParcelFormScreen(announcementId: id),
         );
       },
     ),

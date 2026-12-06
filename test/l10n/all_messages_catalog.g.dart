@@ -9518,6 +9518,58 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.errorExternalParcelTransitionTitle,
   'errorExternalParcelTransitionMessage': (l) =>
       l.errorExternalParcelTransitionMessage,
+  'externalParcelFormTitle': (l) => l.externalParcelFormTitle,
+  'externalParcelFormPhotoSection': (l) => l.externalParcelFormPhotoSection,
+  'externalParcelFormParcelSection': (l) => l.externalParcelFormParcelSection,
+  'externalParcelFormSenderSection': (l) => l.externalParcelFormSenderSection,
+  'externalParcelFormRecipientSection': (l) =>
+      l.externalParcelFormRecipientSection,
+  'externalParcelFormPhotoAdd': (l) => l.externalParcelFormPhotoAdd,
+  'externalParcelFormPhotoAddHint': (l) => l.externalParcelFormPhotoAddHint,
+  'externalParcelFormPhotoChange': (l) => l.externalParcelFormPhotoChange,
+  'externalParcelFormPhotoUploading': (l) => l.externalParcelFormPhotoUploading,
+  'externalParcelFormTakePhoto': (l) => l.externalParcelFormTakePhoto,
+  'externalParcelFormPickPhoto': (l) => l.externalParcelFormPickPhoto,
+  'externalParcelFormWeightLabel': (l) => l.externalParcelFormWeightLabel,
+  'externalParcelFormWeightHint': (l) => l.externalParcelFormWeightHint,
+  'externalParcelFormWeightRemaining': (l) =>
+      l.externalParcelFormWeightRemaining(placeholderMarker('weight')),
+  'externalParcelFormCategoryLabel': (l) => l.externalParcelFormCategoryLabel,
+  'externalParcelFormCategoryHint': (l) => l.externalParcelFormCategoryHint,
+  'externalParcelFormSenderNameLabel': (l) =>
+      l.externalParcelFormSenderNameLabel,
+  'externalParcelFormSenderPhoneLabel': (l) =>
+      l.externalParcelFormSenderPhoneLabel,
+  'externalParcelFormRecipientNameLabel': (l) =>
+      l.externalParcelFormRecipientNameLabel,
+  'externalParcelFormRecipientPhoneLabel': (l) =>
+      l.externalParcelFormRecipientPhoneLabel,
+  'externalParcelFormSubmit': (l) => l.externalParcelFormSubmit,
+  'externalParcelFormPhotoRequired': (l) => l.externalParcelFormPhotoRequired,
+  'externalParcelFormPhotoTooLarge': (l) => l.externalParcelFormPhotoTooLarge,
+  'externalParcelFormPhotoInvalid': (l) => l.externalParcelFormPhotoInvalid,
+  'externalParcelFormPhotoUploadFailed': (l) =>
+      l.externalParcelFormPhotoUploadFailed,
+  'externalParcelFormPhotoUploadingWait': (l) =>
+      l.externalParcelFormPhotoUploadingWait,
+  'externalParcelFormWeightRequired': (l) => l.externalParcelFormWeightRequired,
+  'externalParcelFormWeightInvalid': (l) => l.externalParcelFormWeightInvalid,
+  'externalParcelFormWeightExceeds': (l) => l.externalParcelFormWeightExceeds,
+  'externalParcelFormCategoryRequired': (l) =>
+      l.externalParcelFormCategoryRequired,
+  'externalParcelFormCategoryInvalid': (l) =>
+      l.externalParcelFormCategoryInvalid,
+  'externalParcelFormNameRequired': (l) => l.externalParcelFormNameRequired,
+  'externalParcelFormPhoneRequired': (l) => l.externalParcelFormPhoneRequired,
+  'externalParcelFormPhoneInvalid': (l) => l.externalParcelFormPhoneInvalid,
+  'errorExternalParcelNotEligibleTitle': (l) =>
+      l.errorExternalParcelNotEligibleTitle,
+  'errorExternalParcelNotEligibleMessage': (l) =>
+      l.errorExternalParcelNotEligibleMessage,
+  'errorExternalParcelLimitTitle': (l) => l.errorExternalParcelLimitTitle,
+  'errorExternalParcelLimitMessage': (l) => l.errorExternalParcelLimitMessage,
+  'errorFeatureDisabledTitle': (l) => l.errorFeatureDisabledTitle,
+  'errorFeatureDisabledMessage': (l) => l.errorFeatureDisabledMessage,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui
@@ -10336,4 +10388,5 @@ const textParameters = <String, List<String>>{
   'bidWizardEditProposal': ['amount'],
   'externalParcelTitle': ['category', 'weight'],
   'externalParcelNumber': ['number'],
+  'externalParcelFormWeightRemaining': ['weight'],
 };

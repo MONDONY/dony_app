@@ -27854,4 +27854,140 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errorExternalParcelTransitionMessage =>
       'Ce colis a changé d\'étape entre-temps. La liste vient d\'être actualisée.';
+
+  @override
+  String get externalParcelFormTitle => 'Nouveau colis';
+
+  @override
+  String get externalParcelFormPhotoSection => 'Photo du colis';
+
+  @override
+  String get externalParcelFormParcelSection => 'Colis';
+
+  @override
+  String get externalParcelFormSenderSection => 'Expéditeur';
+
+  @override
+  String get externalParcelFormRecipientSection => 'Destinataire';
+
+  @override
+  String get externalParcelFormPhotoAdd => 'Ajouter une photo';
+
+  @override
+  String get externalParcelFormPhotoAddHint =>
+      'Prenez le colis en photo ou choisissez-en une.';
+
+  @override
+  String get externalParcelFormPhotoChange => 'Changer la photo';
+
+  @override
+  String get externalParcelFormPhotoUploading => 'Envoi de la photo…';
+
+  @override
+  String get externalParcelFormTakePhoto => 'Prendre une photo';
+
+  @override
+  String get externalParcelFormPickPhoto => 'Choisir dans la galerie';
+
+  @override
+  String get externalParcelFormWeightLabel => 'Poids du colis (kg)';
+
+  @override
+  String get externalParcelFormWeightHint => '12,5';
+
+  @override
+  String externalParcelFormWeightRemaining(String weight) {
+    return 'Il reste $weight sur ce trajet';
+  }
+
+  @override
+  String get externalParcelFormCategoryLabel => 'Nature du colis';
+
+  @override
+  String get externalParcelFormCategoryHint => 'Que contient le colis ?';
+
+  @override
+  String get externalParcelFormSenderNameLabel => 'Nom de l\'expéditeur';
+
+  @override
+  String get externalParcelFormSenderPhoneLabel => 'Téléphone de l\'expéditeur';
+
+  @override
+  String get externalParcelFormRecipientNameLabel => 'Nom du destinataire';
+
+  @override
+  String get externalParcelFormRecipientPhoneLabel =>
+      'Téléphone du destinataire';
+
+  @override
+  String get externalParcelFormSubmit => 'Enregistrer le colis';
+
+  @override
+  String get externalParcelFormPhotoRequired => 'Ajoutez la photo du colis.';
+
+  @override
+  String get externalParcelFormPhotoTooLarge =>
+      'Cette photo est trop lourde. Choisissez-en une autre.';
+
+  @override
+  String get externalParcelFormPhotoInvalid =>
+      'Ce fichier n\'est pas une photo utilisable. Choisissez-en une autre.';
+
+  @override
+  String get externalParcelFormPhotoUploadFailed =>
+      'La photo n\'a pas pu être envoyée. Réessayez.';
+
+  @override
+  String get externalParcelFormPhotoUploadingWait =>
+      'La photo est en cours d\'envoi. Patientez un instant.';
+
+  @override
+  String get externalParcelFormWeightRequired => 'Indiquez le poids du colis.';
+
+  @override
+  String get externalParcelFormWeightInvalid =>
+      'Indiquez un poids d\'au moins 0,1 kg.';
+
+  @override
+  String get externalParcelFormWeightExceeds =>
+      'Ce poids dépasse la place disponible sur ce trajet.';
+
+  @override
+  String get externalParcelFormCategoryRequired =>
+      'Choisissez la nature du colis.';
+
+  @override
+  String get externalParcelFormCategoryInvalid =>
+      'Cette nature n\'est pas reconnue. Choisissez-en une autre.';
+
+  @override
+  String get externalParcelFormNameRequired => 'Indiquez un nom.';
+
+  @override
+  String get externalParcelFormPhoneRequired =>
+      'Indiquez un numéro de téléphone.';
+
+  @override
+  String get externalParcelFormPhoneInvalid => 'Ce numéro n\'est pas valide.';
+
+  @override
+  String get errorExternalParcelNotEligibleTitle => 'Trajet non éligible';
+
+  @override
+  String get errorExternalParcelNotEligibleMessage =>
+      'Ce trajet ne peut pas recevoir de colis hors Yadony : il doit être ouvert, vendu au kilo et sans colis dédié.';
+
+  @override
+  String get errorExternalParcelLimitTitle => 'Trop de colis sur ce trajet';
+
+  @override
+  String get errorExternalParcelLimitMessage =>
+      'Ce trajet porte déjà le maximum de colis hors Yadony. Vous ne pouvez plus en ajouter.';
+
+  @override
+  String get errorFeatureDisabledTitle => 'Fonction indisponible';
+
+  @override
+  String get errorFeatureDisabledMessage =>
+      'Cette fonction n\'est pas disponible pour le moment. Réessayez plus tard.';
 }

@@ -1982,4 +1982,14 @@ abstract final class AnalyticsEvents {
   /// Geste refusé ou impossible. Propriétés `action`, `error_code`
   /// (`AppException.code`, `unknown` sans code).
   static const externalParcelActionFailed = 'external_parcel_action_failed';
+
+  /// Colis hors Yadony enregistré par le voyageur (formulaire « Nouveau
+  /// colis »). Propriété `weight_bucket` : tranche de poids (`<5`, `5-10`,
+  /// `10-20`, `20+`), jamais le poids exact, ni nom ni téléphone.
+  static const externalParcelCreated = 'external_parcel_created';
+
+  /// Enregistrement impossible. Propriétés `error_code` (`AppException.code`,
+  /// `unknown` sans code) et `stage` : `photo` (envoi de la photo) ou `create`
+  /// (création du colis).
+  static const externalParcelCreateFailed = 'external_parcel_create_failed';
 }

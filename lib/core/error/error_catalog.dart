@@ -1518,6 +1518,30 @@ abstract final class ErrorCatalog {
       severity: ErrorSeverity.warning,
       icon: Icons.sync_problem_rounded,
     ),
+    // Colis hors Yadony, création (422 du back) : trajet qui ne peut pas en
+    // recevoir (fermé, au volume ou dédié) et plafond de colis par trajet. Le
+    // formulaire garde la saisie et affiche ces messages au-dessus du bouton.
+    'external-parcel-trip-not-eligible': _Entry(
+      title: (l) => l.errorExternalParcelNotEligibleTitle,
+      message: (l) => l.errorExternalParcelNotEligibleMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.block_rounded,
+    ),
+    'external-parcel-trip-limit': _Entry(
+      title: (l) => l.errorExternalParcelLimitTitle,
+      message: (l) => l.errorExternalParcelLimitMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.inventory_2_outlined,
+    ),
+    // Fonction éteinte côté serveur (404 sans autre contexte) : la plupart des
+    // écrans la masquent sans rien dire, ce message sert à ceux qui ont déjà
+    // ouvert un formulaire (colis hors Yadony).
+    'feature-disabled': _Entry(
+      title: (l) => l.errorFeatureDisabledTitle,
+      message: (l) => l.errorFeatureDisabledMessage,
+      severity: ErrorSeverity.info,
+      icon: Icons.flag_outlined,
+    ),
     'code-expired': _Entry(
       title: (l) => l.errorCodeExpiredTitle,
       message: (l) => l.errorCodeExpiredMessage,

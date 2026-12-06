@@ -27670,4 +27670,137 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorExternalParcelTransitionMessage =>
       'This parcel moved to another step in the meantime. The list has just been refreshed.';
+
+  @override
+  String get externalParcelFormTitle => 'New parcel';
+
+  @override
+  String get externalParcelFormPhotoSection => 'Parcel photo';
+
+  @override
+  String get externalParcelFormParcelSection => 'Parcel';
+
+  @override
+  String get externalParcelFormSenderSection => 'Sender';
+
+  @override
+  String get externalParcelFormRecipientSection => 'Recipient';
+
+  @override
+  String get externalParcelFormPhotoAdd => 'Add a photo';
+
+  @override
+  String get externalParcelFormPhotoAddHint =>
+      'Take a photo of the parcel or pick one.';
+
+  @override
+  String get externalParcelFormPhotoChange => 'Change photo';
+
+  @override
+  String get externalParcelFormPhotoUploading => 'Uploading the photo…';
+
+  @override
+  String get externalParcelFormTakePhoto => 'Take a photo';
+
+  @override
+  String get externalParcelFormPickPhoto => 'Choose from gallery';
+
+  @override
+  String get externalParcelFormWeightLabel => 'Parcel weight (kg)';
+
+  @override
+  String get externalParcelFormWeightHint => '12.5';
+
+  @override
+  String externalParcelFormWeightRemaining(String weight) {
+    return '$weight left on this trip';
+  }
+
+  @override
+  String get externalParcelFormCategoryLabel => 'Parcel type';
+
+  @override
+  String get externalParcelFormCategoryHint => 'What is in the parcel?';
+
+  @override
+  String get externalParcelFormSenderNameLabel => 'Sender\'s name';
+
+  @override
+  String get externalParcelFormSenderPhoneLabel => 'Sender\'s phone';
+
+  @override
+  String get externalParcelFormRecipientNameLabel => 'Recipient\'s name';
+
+  @override
+  String get externalParcelFormRecipientPhoneLabel => 'Recipient\'s phone';
+
+  @override
+  String get externalParcelFormSubmit => 'Save parcel';
+
+  @override
+  String get externalParcelFormPhotoRequired => 'Add a photo of the parcel.';
+
+  @override
+  String get externalParcelFormPhotoTooLarge =>
+      'This photo is too large. Choose another one.';
+
+  @override
+  String get externalParcelFormPhotoInvalid =>
+      'This file is not a usable photo. Choose another one.';
+
+  @override
+  String get externalParcelFormPhotoUploadFailed =>
+      'The photo could not be uploaded. Try again.';
+
+  @override
+  String get externalParcelFormPhotoUploadingWait =>
+      'The photo is still uploading. Wait a moment.';
+
+  @override
+  String get externalParcelFormWeightRequired => 'Enter the parcel weight.';
+
+  @override
+  String get externalParcelFormWeightInvalid =>
+      'Enter a weight of at least 0.1 kg.';
+
+  @override
+  String get externalParcelFormWeightExceeds =>
+      'This weight is more than the space left on this trip.';
+
+  @override
+  String get externalParcelFormCategoryRequired => 'Choose the parcel type.';
+
+  @override
+  String get externalParcelFormCategoryInvalid =>
+      'This type is not recognized. Choose another one.';
+
+  @override
+  String get externalParcelFormNameRequired => 'Enter a name.';
+
+  @override
+  String get externalParcelFormPhoneRequired => 'Enter a phone number.';
+
+  @override
+  String get externalParcelFormPhoneInvalid => 'This number is not valid.';
+
+  @override
+  String get errorExternalParcelNotEligibleTitle => 'Trip not eligible';
+
+  @override
+  String get errorExternalParcelNotEligibleMessage =>
+      'This trip cannot take parcels outside Yadony: it must be open, sold by the kilo and not dedicated to one parcel.';
+
+  @override
+  String get errorExternalParcelLimitTitle => 'Too many parcels on this trip';
+
+  @override
+  String get errorExternalParcelLimitMessage =>
+      'This trip already carries the maximum number of parcels outside Yadony. You cannot add more.';
+
+  @override
+  String get errorFeatureDisabledTitle => 'Feature unavailable';
+
+  @override
+  String get errorFeatureDisabledMessage =>
+      'This feature is not available right now. Try again later.';
 }
