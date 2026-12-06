@@ -9516,6 +9516,12 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'externalParcelFilterExternal': (l) => l.externalParcelFilterExternal,
   'externalShipmentFor': (l) =>
       l.externalShipmentFor(placeholderMarker('name')),
+  'externalClaimOffer': (l) => l.externalClaimOffer,
+  'externalClaimAction': (l) => l.externalClaimAction,
+  'externalClaimNotYours': (l) => l.externalClaimNotYours,
+  'externalClaimTooMany': (l) => l.externalClaimTooMany,
+  'externalClaimAdded': (l) => l.externalClaimAdded,
+  'externalClaimSeeParcels': (l) => l.externalClaimSeeParcels,
   'externalShipmentFrom': (l) =>
       l.externalShipmentFrom(placeholderMarker('name')),
   'externalShipmentCarriedBy': (l) =>

@@ -2017,4 +2017,15 @@ abstract final class AnalyticsEvents {
   /// `opened` : le navigateur s'est ouvert sur le lien de suivi (faux : lien
   /// absent ou refusé par le système).
   static const externalParcelTrackingOpened = 'external_parcel_tracking_opened';
+
+  /// Colis hors Yadony rattaché au compte (`POST /me/external-parcels/claim`
+  /// accepté), depuis le numéro saisi dans Suivi ou depuis un lien de suivi.
+  /// Propriété `via` : `number` / `link`. Jamais le numéro DON ni le jeton.
+  static const externalParcelClaimed = 'external_parcel_claimed';
+
+  /// Rattachement refusé ou impossible. Propriétés `error_code`
+  /// (`external-parcel-not-yours` pour tous les refus du serveur, `RATE_LIMITED`
+  /// pour 429, `feature-disabled` pour 404, `AppException.code` sinon,
+  /// `unknown` sans code) et `via`. Jamais le numéro DON ni le jeton.
+  static const externalParcelClaimFailed = 'external_parcel_claim_failed';
 }

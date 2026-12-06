@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dio/dio.dart';
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/envois_refresh_notifier.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_events.dart';
@@ -18,6 +19,11 @@ import 'package:dony/features/company_stores/data/models/team_member_model.dart'
 import 'package:dony/features/company_stores/data/stores_unavailable_exception.dart';
 import 'package:dony/features/connectivity/bloc/connectivity_cubit.dart';
 import 'package:dony/features/connectivity/bloc/connectivity_state.dart';
+import 'package:dony/features/external_parcels/bloc/external_parcel_claim_cubit.dart';
+import 'package:dony/features/external_parcels/data/models/external_parcel.dart';
+import 'package:dony/features/external_parcels/data/models/my_external_parcel.dart';
+import 'package:dony/features/external_parcels/data/repositories/external_parcel_repository.dart';
+import 'package:dony/features/external_parcels/presentation/widgets/external_shipment_card.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
@@ -80,6 +86,8 @@ class _MockBidRepo extends Mock implements BidRepository {}
 class _MockTrackingRepo extends Mock implements TrackingRepository {}
 
 class _MockReceptionRepo extends Mock implements ReceptionRepository {}
+
+class _MockExternalRepo extends Mock implements ExternalParcelRepository {}
 
 class _MockInvitationRepo extends Mock
     implements RecipientInvitationRepository {}
@@ -177,6 +185,8 @@ void main() {
   late _MockBidRepo bidRepo;
   late _MockTrackingRepo trackingRepo;
   late _MockReceptionRepo receptionRepo;
+  late _MockExternalRepo externalRepo;
+  late EnvoisRefreshNotifier envoisRefresh;
   late _MockInvitationRepo invitationRepo;
   late _MockAnalytics analytics;
   late _MockOfflineSync offlineSync;
@@ -256,6 +266,8 @@ void main() {
     bidRepo = _MockBidRepo();
     trackingRepo = _MockTrackingRepo();
     receptionRepo = _MockReceptionRepo();
+    externalRepo = _MockExternalRepo();
+    envoisRefresh = EnvoisRefreshNotifier();
     // Personne ne reçoit de colis par défaut : la section reste masquée.
     when(() => receptionRepo.getReceptions()).thenAnswer((_) async => []);
     // Aucune demande d'expéditeur par défaut : le bandeau reste masqué.
@@ -346,6 +358,9 @@ void main() {
       ..registerFactory<IncomingInvitationsCubit>(
         () => IncomingInvitationsCubit(invitationRepo, analytics),
       )
+      ..registerFactory<ExternalParcelClaimCubit>(
+        () => ExternalParcelClaimCubit(externalRepo, analytics, envoisRefresh),
+      )
       ..registerFactory<ScanHubCubit>(
         () => ScanHubCubit(annRepo, bidRepo, analytics, trackingRepo),
       )
@@ -362,6 +377,7 @@ void main() {
 
   tearDown(() {
     queue.dispose();
+    envoisRefresh.dispose();
     _unregisterAll();
   });
 
@@ -447,6 +463,7 @@ void main() {
         stub('/announcements/trips'),
         stub('/bids/:id'),
         stub('/recipient-invitations'),
+        stub('/envois'),
         stub('/receptions/:bidId'),
         stub(
           '/tracking/scan/qr-picker',
@@ -796,6 +813,199 @@ void main() {
       expect(route('Lyon', 'Abidjan'), findsWidgets);
       // Colis d'un tiers retrouvé par numéro : pas de « Voir le colis ».
       expect(find.byKey(const Key('tracking-open-parcel')), findsNothing);
+    });
+
+    group('numéro DON inconnu : « Ajouter à mes colis »', () {
+      DioException notFound() => DioException(
+        requestOptions: RequestOptions(path: '/tracking/search'),
+        error: const NotFoundException(),
+        type: DioExceptionType.badResponse,
+      );
+
+      MyExternalParcel claimedParcel() => MyExternalParcel(
+        id: 'ext-1',
+        trackingNumber: 'DON-77B1MN3P',
+        role: ExternalParcelRole.recipient,
+        status: ExternalParcelStatus.withTraveler,
+        departureCity: 'Marseille',
+        arrivalCity: 'Conakry',
+        departureAt: DateTime.utc(2026, 12, 20),
+        weightKg: 12,
+        contentCategory: 'VETEMENTS',
+        photoUrl: null,
+        counterpartFirstName: 'Khady',
+        travelerFirstName: 'Ibrahima',
+        trackingUrl: 'https://yadony.com/t/abc',
+        steps: const [],
+      );
+
+      Future<void> search(WidgetTester tester, String number) async {
+        await tester.enterText(
+          find.byKey(const Key('suivi-number-field')),
+          number,
+        );
+        await tester.tap(find.byKey(const Key('suivi-number-submit')));
+        await settle(tester);
+      }
+
+      testWidgets('propose le rattachement sans rien montrer du colis', (
+        tester,
+      ) async {
+        when(
+          () => trackingRepo.searchByTrackingNumber('DON-77B1MN3P'),
+        ).thenThrow(notFound());
+        await pump(tester, roles: ['SENDER']);
+
+        await search(tester, 'don-77b1mn3p');
+
+        expect(find.byKey(const Key('external-claim-offer')), findsOneWidget);
+        expect(
+          text(
+            'Ce numéro n\'est pas un colis réservé sur Yadony. S\'il vous a '
+            'été confié hors Yadony, ajoutez-le à vos colis.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('external-claim-action')), findsOneWidget);
+        // Pas d'erreur « introuvable », pas de colis, aucun appel de
+        // rattachement tant que le bouton n'est pas touché.
+        expect(find.byKey(const Key('suivi-search-error')), findsNothing);
+        expect(find.byType(ExternalShipmentCard), findsNothing);
+        expect(text('Marseille'), findsNothing);
+        verifyNever(() => externalRepo.claimByNumber(any()));
+      });
+
+      testWidgets('« Ajouter à mes colis » : colis rattaché, Mes colis relu, '
+          'lien vers /envois', (tester) async {
+        when(
+          () => trackingRepo.searchByTrackingNumber('DON-77B1MN3P'),
+        ).thenThrow(notFound());
+        when(
+          () => externalRepo.claimByNumber('DON-77B1MN3P'),
+        ).thenAnswer((_) async => claimedParcel());
+        var refreshed = 0;
+        envoisRefresh.addListener(() => refreshed++);
+        await pump(tester, roles: ['SENDER']);
+        await search(tester, 'DON-77B1MN3P');
+
+        await tester.tap(find.byKey(const Key('external-claim-action')));
+        await settle(tester);
+
+        expect(text('Ajouté à vos colis'), findsOneWidget);
+        expect(find.byType(ExternalShipmentCard), findsOneWidget);
+        expect(text('Marseille'), findsOneWidget);
+        expect(text('Conakry'), findsOneWidget);
+        expect(find.byKey(const Key('external-claim-action')), findsNothing);
+        expect(refreshed, 1);
+        verify(
+          () => analytics.logEvent(
+            AnalyticsEvents.externalParcelClaimed,
+            properties: {'via': 'number'},
+          ),
+        ).called(1);
+
+        final link = find.byKey(const Key('external-claim-see-parcels'));
+        await tester.ensureVisible(link);
+        await tester.tap(link);
+        await settle(tester);
+        expect(visited, contains('/envois'));
+      });
+
+      testWidgets('refus : message de la maquette, saisie modifiée → effacé', (
+        tester,
+      ) async {
+        when(
+          () => trackingRepo.searchByTrackingNumber('DON-77B1MN3P'),
+        ).thenThrow(notFound());
+        when(() => externalRepo.claimByNumber(any())).thenThrow(
+          const ForbiddenException('refus', 'external-parcel-not-yours'),
+        );
+        await pump(tester, roles: ['SENDER']);
+        await search(tester, 'DON-77B1MN3P');
+
+        await tester.tap(find.byKey(const Key('external-claim-action')));
+        await settle(tester);
+        expect(
+          text(
+            'Ce colis n\'est pas lié à votre numéro. Demandez au voyageur de '
+            'vérifier le numéro saisi.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.byType(ExternalShipmentCard), findsNothing);
+        verify(
+          () => analytics.logEvent(
+            AnalyticsEvents.externalParcelClaimFailed,
+            properties: {
+              'error_code': 'external-parcel-not-yours',
+              'via': 'number',
+            },
+          ),
+        ).called(1);
+
+        await tester.enterText(
+          find.byKey(const Key('suivi-number-field')),
+          'DON-77B1MN3',
+        );
+        await settle(tester, rounds: 1);
+        expect(find.byKey(const Key('external-claim-offer')), findsNothing);
+      });
+
+      testWidgets('fonction éteinte (404 du rattachement) : le message '
+          '« introuvable » d\'avant', (tester) async {
+        when(
+          () => trackingRepo.searchByTrackingNumber('DON-77B1MN3P'),
+        ).thenThrow(notFound());
+        when(
+          () => externalRepo.claimByNumber(any()),
+        ).thenThrow(const NotFoundException(apiCode: 'feature-disabled'));
+        await pump(tester, roles: ['SENDER']);
+        await search(tester, 'DON-77B1MN3P');
+
+        await tester.tap(find.byKey(const Key('external-claim-action')));
+        await settle(tester);
+        expect(find.byKey(const Key('suivi-search-error')), findsOneWidget);
+        expect(find.byKey(const Key('external-claim-action')), findsNothing);
+      });
+
+      testWidgets('404 sur un texte qui n\'est pas un numéro DON : erreur '
+          'habituelle, aucune proposition', (tester) async {
+        when(
+          () => trackingRepo.searchByTrackingNumber('ABC123'),
+        ).thenThrow(notFound());
+        await pump(tester, roles: ['SENDER']);
+        await search(tester, 'abc123');
+        expect(find.byKey(const Key('suivi-search-error')), findsOneWidget);
+        expect(find.byKey(const Key('external-claim-offer')), findsNothing);
+      });
+
+      testWidgets('nouvelle recherche : la proposition précédente disparaît', (
+        tester,
+      ) async {
+        when(
+          () => trackingRepo.searchByTrackingNumber('DON-77B1MN3P'),
+        ).thenThrow(notFound());
+        when(
+          () => trackingRepo.searchByTrackingNumber('DON-ABC123'),
+        ).thenAnswer(
+          (_) async => const TrackingSearchModel(
+            trackingNumber: 'DON-ABC123',
+            bidId: 'bid-9',
+            departureCity: 'Lyon',
+            arrivalCity: 'Abidjan',
+            currentStep: 'IN_TRANSIT',
+            stepLabel: 'En transit',
+            paymentStatus: 'ESCROWED',
+          ),
+        );
+        await pump(tester, roles: ['SENDER']);
+        await search(tester, 'DON-77B1MN3P');
+        expect(find.byKey(const Key('external-claim-offer')), findsOneWidget);
+
+        await search(tester, 'DON-ABC123');
+        expect(text('Suivi en lecture seule'), findsOneWidget);
+        expect(find.byKey(const Key('external-claim-offer')), findsNothing);
+      });
     });
 
     testWidgets(
@@ -2991,6 +3201,9 @@ void _unregisterAll() {
   }
   if (getIt.isRegistered<IncomingInvitationsCubit>()) {
     getIt.unregister<IncomingInvitationsCubit>();
+  }
+  if (getIt.isRegistered<ExternalParcelClaimCubit>()) {
+    getIt.unregister<ExternalParcelClaimCubit>();
   }
   if (getIt.isRegistered<ScanHubCubit>()) getIt.unregister<ScanHubCubit>();
   if (getIt.isRegistered<SuiviValidationCubit>()) {

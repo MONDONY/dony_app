@@ -144,6 +144,16 @@ final class SuiviStoreParcelScanned extends SuiviEffect {
   final String bidId;
 }
 
+/// Le numéro `DON-…` saisi en mode Suivre n'est pas un colis réservé sur
+/// Yadony (404 de la recherche) : l'écran propose de l'ajouter aux colis de
+/// l'utilisateur (colis confié hors Yadony), sans rien dire du colis.
+final class SuiviOfferExternalClaim extends SuiviEffect {
+  const SuiviOfferExternalClaim(this.number);
+
+  /// Numéro saisi, normalisé (majuscules, sans espaces de bord).
+  final String number;
+}
+
 /// Parcours d'un colis en lecture seule.
 final class SuiviShowTimeline extends SuiviEffect {
   const SuiviShowTimeline({
@@ -787,14 +797,29 @@ class SuiviCubit extends Cubit<SuiviState> {
         ),
       );
     } catch (e) {
+      final error = unwrapDioError(e);
+      // Numéro inconnu de la recherche : peut-être un colis confié hors
+      // Yadony. Seul un 404 sur un numéro `DON-…` le propose ; le 403 d'un
+      // colis réservé d'autrui garde son message.
+      if (error is NotFoundException && _looksLikeDonNumber(number)) {
+        emit(
+          state._copy(
+            searchStatus: SuiviLoadStatus.idle,
+            effect: SuiviOfferExternalClaim(number),
+          ),
+        );
+        return;
+      }
       emit(
-        state._copy(
-          searchStatus: SuiviLoadStatus.error,
-          searchError: unwrapDioError(e),
-        ),
+        state._copy(searchStatus: SuiviLoadStatus.error, searchError: error),
       );
     }
   }
+
+  /// `DON-…` (ou `DON …`, que le serveur normalise aussi), en majuscules.
+  static final _donNumber = RegExp(r'^DON[-\s]+[A-Z0-9]');
+
+  static bool _looksLikeDonNumber(String number) => _donNumber.hasMatch(number);
 
   void _openTimeline(
     String bidId, {

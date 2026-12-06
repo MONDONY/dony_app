@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/error/error_presenter.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
+import 'package:dony/features/external_parcels/bloc/external_parcel_claim_cubit.dart';
+import 'package:dony/features/external_parcels/presentation/widgets/external_claim_result.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/shipment_card.dart';
 import 'package:dony/features/receptions/bloc/receptions_cubit.dart';
@@ -14,6 +18,7 @@ import 'package:dony/features/tracking/presentation/widgets/shipment_progress_ba
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 /// Contenu du mode « Suivre un colis » : numéro de suivi, lecteur QR plein
 /// écran (utilisateur sans caméra dans l'onglet), « Colis à recevoir » et
@@ -55,6 +60,25 @@ class SuiviTrackPanel extends StatelessWidget {
                 style: tt.bodySmall?.copyWith(color: cs.error),
               ),
             ],
+            // Numéro `DON-…` inconnu de la recherche : « Ajouter à mes colis »
+            // (colis confié hors Yadony), puis le colis rattaché.
+            BlocBuilder<ExternalParcelClaimCubit, ExternalParcelClaimState>(
+              builder: (context, claim) =>
+                  claim.status == ExternalParcelClaimStatus.idle
+                  ? const SizedBox.shrink()
+                  : Padding(
+                      padding: const EdgeInsets.only(top: DonySpacing.md),
+                      child: ExternalClaimResult(
+                        state: claim,
+                        onClaim: () => unawaited(
+                          context.read<ExternalParcelClaimCubit>().claimNumber(
+                            claim.number ?? '',
+                          ),
+                        ),
+                        onOpenParcels: () => context.push<void>('/envois'),
+                      ),
+                    ),
+            ),
             if (scan != null) ...[
               const SizedBox(height: DonySpacing.md),
               DonyButton(
@@ -145,6 +169,8 @@ class _TrackNumberFieldState extends State<_TrackNumberField> {
   void _submit() {
     if (_controller.text.trim().isEmpty) return;
     _focusNode.unfocus();
+    // Nouvelle recherche : le résultat d'un rattachement précédent s'efface.
+    context.read<ExternalParcelClaimCubit>().reset();
     context.read<SuiviCubit>().trackNumber(_controller.text);
   }
 
@@ -169,7 +195,10 @@ class _TrackNumberFieldState extends State<_TrackNumberField> {
                 textInputAction: TextInputAction.search,
                 onSubmitted: (_) => _submit(),
                 // L'erreur d'une recherche précédente ne survit pas à la saisie.
-                onChanged: (_) => context.read<SuiviCubit>().clearSearchError(),
+                onChanged: (_) {
+                  context.read<SuiviCubit>().clearSearchError();
+                  context.read<ExternalParcelClaimCubit>().clear();
+                },
                 style: tt.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
                 decoration: InputDecoration(
                   labelText: l.trackingSearchNumberLabel,

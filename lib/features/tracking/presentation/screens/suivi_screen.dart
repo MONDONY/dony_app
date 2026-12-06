@@ -9,6 +9,7 @@ import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/assistant/presentation/assistant_bubble_blockers.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
+import 'package:dony/features/external_parcels/bloc/external_parcel_claim_cubit.dart';
 import 'package:dony/features/kyc/presentation/kyc_return_route.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/receptions/bloc/receptions_cubit.dart';
@@ -177,6 +178,11 @@ class SuiviScreen extends StatelessWidget {
           // Demandes d'expéditeurs (lot 4) : bandeau muet en échec.
           BlocProvider<IncomingInvitationsCubit>(
             create: (_) => getIt<IncomingInvitationsCubit>()..load(),
+          ),
+          // Rattachement d'un colis hors Yadony : proposition sous le champ du
+          // mode Suivre, et point d'entrée d'un lien de suivi (`claimToken`).
+          BlocProvider<ExternalParcelClaimCubit>(
+            create: (_) => getIt<ExternalParcelClaimCubit>(),
           ),
           if (canValidate) ...[
             BlocProvider<ScanHubCubit>(
@@ -491,6 +497,10 @@ class _SuiviBodyState extends State<_SuiviBody> {
         } else {
           cubit.releaseScan();
         }
+      case SuiviOfferExternalClaim(:final number):
+        // Numéro inconnu de la recherche : la proposition s'affiche sous le
+        // champ, rien d'autre ne s'ouvre.
+        context.read<ExternalParcelClaimCubit>().offer(number);
       case SuiviShowTimeline(
         :final bidId,
         :final bid,

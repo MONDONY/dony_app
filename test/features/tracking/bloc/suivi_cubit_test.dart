@@ -654,6 +654,101 @@ void main() {
       expect(c.state.busy, isFalse);
     });
 
+    group('numéro DON inconnu (404) : proposition « Ajouter à mes colis »', () {
+      DioException notFound() => DioException(
+        requestOptions: RequestOptions(path: '/tracking/search'),
+        error: const NotFoundException(),
+        type: DioExceptionType.badResponse,
+      );
+
+      test('404 sur un numéro DON : effet SuiviOfferExternalClaim', () async {
+        when(
+          () => trackingRepo.searchByTrackingNumber('DON-77B1MN3P'),
+        ).thenThrow(notFound());
+        final c = build()..start(canValidate: false);
+        await c.trackNumber(' don-77b1mn3p ');
+        final effect = c.state.effect;
+        expect(effect, isA<SuiviOfferExternalClaim>());
+        expect((effect! as SuiviOfferExternalClaim).number, 'DON-77B1MN3P');
+        // Ni erreur affichée ni écran occupé : la proposition suffit.
+        expect(c.state.searchStatus, SuiviLoadStatus.idle);
+        expect(c.state.searchError, isNull);
+        expect(c.state.busy, isFalse);
+      });
+
+      test('numéro avec espace (« don 77b1mn3p ») : proposé aussi', () async {
+        when(
+          () => trackingRepo.searchByTrackingNumber('DON 77B1MN3P'),
+        ).thenThrow(notFound());
+        final c = build()..start(canValidate: false);
+        await c.trackNumber('don 77b1mn3p');
+        expect(c.state.effect, isA<SuiviOfferExternalClaim>());
+      });
+
+      test('404 sur un texte qui n\'est pas un numéro DON : erreur', () async {
+        when(
+          () => trackingRepo.searchByTrackingNumber('ABC123'),
+        ).thenThrow(notFound());
+        final c = build()..start(canValidate: false);
+        await c.trackNumber('abc123');
+        expect(c.state.effect, isNull);
+        expect(c.state.searchStatus, SuiviLoadStatus.error);
+        expect(c.state.searchError, isA<NotFoundException>());
+      });
+
+      test(
+        '403 (colis d\'autrui) : le message actuel, pas de proposition',
+        () async {
+          when(
+            () => trackingRepo.searchByTrackingNumber('DON-77B1MN3P'),
+          ).thenThrow(
+            DioException(
+              requestOptions: RequestOptions(path: '/tracking/search'),
+              error: const ForbiddenException('interdit'),
+              type: DioExceptionType.badResponse,
+            ),
+          );
+          final c = build()..start(canValidate: false);
+          await c.trackNumber('DON-77B1MN3P');
+          expect(c.state.effect, isNull);
+          expect(c.state.searchError, isA<ForbiddenException>());
+        },
+      );
+
+      test('numéro trouvé : comportement actuel (parcours)', () async {
+        when(
+          () => trackingRepo.searchByTrackingNumber('DON-77B1MN3P'),
+        ).thenAnswer(
+          (_) async => const TrackingSearchModel(
+            trackingNumber: 'DON-77B1MN3P',
+            bidId: 'bid-9',
+            departureCity: 'Paris',
+            arrivalCity: 'Dakar',
+            currentStep: 'IN_TRANSIT',
+            stepLabel: 'En transit',
+            paymentStatus: 'ESCROWED',
+          ),
+        );
+        final c = build()..start(canValidate: false);
+        await c.trackNumber('DON-77B1MN3P');
+        expect(c.state.effect, isA<SuiviShowTimeline>());
+      });
+
+      test('la mesure de la recherche part, sans le numéro', () async {
+        when(
+          () => trackingRepo.searchByTrackingNumber('DON-77B1MN3P'),
+        ).thenThrow(notFound());
+        final c = build()..start(canValidate: false);
+        await c.trackNumber('DON-77B1MN3P');
+        verify(
+          () => analytics.logEvent(
+            AnalyticsEvents.suiviTrackSubmitted,
+            properties: {'source': 'number'},
+          ),
+        ).called(1);
+      });
+    });
+
     test('traitement en cours : scans ignorés jusqu\'à releaseScan', () {
       final c = build()
         ..start(canValidate: true, requested: SuiviMode.valider)

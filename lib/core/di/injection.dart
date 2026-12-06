@@ -118,6 +118,7 @@ import 'package:dony/features/delivery_addresses/data/repositories/delivery_addr
 import 'package:dony/features/disputes/bloc/dispute_list_bloc.dart';
 import 'package:dony/features/disputes/data/datasources/dispute_remote_datasource.dart';
 import 'package:dony/features/disputes/data/repositories/dispute_repository.dart';
+import 'package:dony/features/external_parcels/bloc/external_parcel_claim_cubit.dart';
 import 'package:dony/features/external_parcels/bloc/external_parcel_form_cubit.dart';
 import 'package:dony/features/external_parcels/bloc/external_parcel_share_cubit.dart';
 import 'package:dony/features/external_parcels/bloc/my_external_parcels_cubit.dart';
@@ -1194,6 +1195,15 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
     () => MyExternalParcelsCubit(
       getIt<ExternalParcelRepository>(),
       getIt<AnalyticsService>(),
+    ),
+  );
+  // Rattachement d'un colis hors Yadony au compte (numéro saisi dans Suivi,
+  // ou lien de suivi) : un cubit par ouverture de l'écran Suivi.
+  getIt.registerFactory<ExternalParcelClaimCubit>(
+    () => ExternalParcelClaimCubit(
+      getIt<ExternalParcelRepository>(),
+      getIt<AnalyticsService>(),
+      getIt<EnvoisRefreshNotifier>(),
     ),
   );
   // Formulaire « Nouveau colis » : un cubit par ouverture de l'écran, pour le
