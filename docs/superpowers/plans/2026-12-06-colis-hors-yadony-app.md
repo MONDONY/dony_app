@@ -54,7 +54,7 @@
 
 ---
 
-## Tâche B1 (dépôt yadony-back, PR jumelle, à fusionner AVANT l'app) : rattachement par jeton + fiche assistant
+## Task B1 (dépôt yadony-back, PR jumelle, à fusionner AVANT l'app) : rattachement par jeton + fiche assistant
 
 Worktree back : `dony-back/.claude/worktrees/colis-hors-yadony-app`, branche `feature/colis-hors-yadony-app` depuis `origin/main`.
 
@@ -76,7 +76,7 @@ Worktree back : `dony-back/.claude/worktrees/colis-hors-yadony-app`, branche `fe
 
 ---
 
-## Tâche 1 : couche données `external_parcels`
+## Task 1 : couche données `external_parcels`
 
 **Files:**
 - Create: `lib/features/external_parcels/data/models/external_parcel.dart` (`ExternalParcel`, `ExternalParcelStatus`)
@@ -106,7 +106,7 @@ Worktree back : `dony-back/.claude/worktrees/colis-hors-yadony-app`, branche `fe
 
 ---
 
-## Tâche 2 : fiche du trajet, compteurs, jauge, carte « Colis » et bouton du bas
+## Task 2 : fiche du trajet, compteurs, jauge, carte « Colis » et bouton du bas
 
 **Files:**
 - Modify: `lib/features/matching/data/models/announcement_model.dart` (+ `.g.dart` par build_runner)
@@ -139,7 +139,7 @@ Worktree back : `dony-back/.claude/worktrees/colis-hors-yadony-app`, branche `fe
 
 ---
 
-## Tâche 3 : colis hors Yadony dans la feuille « Colis dans le trajet » et la liste « Colis »
+## Task 3 : colis hors Yadony dans la feuille « Colis dans le trajet » et la liste « Colis »
 
 **Files:**
 - Create: `lib/features/external_parcels/bloc/trip_external_parcels_cubit.dart` (+ state)
@@ -168,7 +168,7 @@ Worktree back : `dony-back/.claude/worktrees/colis-hors-yadony-app`, branche `fe
 
 ---
 
-## Tâche 4 : formulaire « Nouveau colis »
+## Task 4 : formulaire « Nouveau colis »
 
 **Files:**
 - Create: `lib/features/external_parcels/bloc/external_parcel_form_cubit.dart` (+ state)
@@ -194,7 +194,7 @@ Worktree back : `dony-back/.claude/worktrees/colis-hors-yadony-app`, branche `fe
 
 ---
 
-## Tâche 5 : partage (WhatsApp, SMS du téléphone, copier le lien)
+## Task 5 : partage (WhatsApp, SMS du téléphone, copier le lien)
 
 **Files:**
 - Create: `lib/features/external_parcels/bloc/external_parcel_share_cubit.dart`
@@ -216,7 +216,7 @@ Worktree back : `dony-back/.claude/worktrees/colis-hors-yadony-app`, branche `fe
 
 ---
 
-## Tâche 6 : question bloquante « Avez-vous livré ? » (`ASK_EXTERNAL_DELIVERY`)
+## Task 6 : question bloquante « Avez-vous livré ? » (`ASK_EXTERNAL_DELIVERY`)
 
 **Files:**
 - Modify: `lib/features/handover_confirmation/data/models/pending_confirmation.dart`
@@ -247,7 +247,7 @@ Worktree back : `dony-back/.claude/worktrees/colis-hors-yadony-app`, branche `fe
 
 ---
 
-## Tâche 7 : notifications push et boîte de réception
+## Task 7 : notifications push et boîte de réception
 
 **Files:**
 - Modify: `lib/features/notifications/notification_route_resolver.dart`
@@ -264,7 +264,7 @@ Worktree back : `dony-back/.claude/worktrees/colis-hors-yadony-app`, branche `fe
 
 ---
 
-## Tâche 8 : Mes colis
+## Task 8 : Mes colis
 
 **Files:**
 - Create: `lib/features/external_parcels/bloc/my_external_parcels_cubit.dart`
@@ -287,7 +287,7 @@ Worktree back : `dony-back/.claude/worktrees/colis-hors-yadony-app`, branche `fe
 
 ---
 
-## Tâche 9 : Suivi, « Ajouter à mes colis »
+## Task 9 : Suivi, « Ajouter à mes colis »
 
 **Files:**
 - Create: `lib/features/external_parcels/bloc/external_parcel_claim_cubit.dart`
@@ -310,7 +310,7 @@ Note : un 404 de `/tracking/search` doit renvoyer à la proposition seulement si
 
 ---
 
-## Tâche 10 : lien `/c/{token}` et `yadony://external-parcel?token=`
+## Task 10 : lien `/c/{token}` et `yadony://external-parcel?token=`
 
 **Files:**
 - Create: `lib/app/external_parcel_deep_link.dart`
@@ -331,7 +331,7 @@ Hors de ce dépôt, à signaler dans la PR : AASA de yadony-web avec `/c/*` et r
 
 ---
 
-## Tâche 11 : finitions et vérification
+## Task 11 : finitions et vérification
 
 **Files:**
 - Modify: `dony_app/CLAUDE.md` (table des événements analytics : `external_parcel_created`, `external_parcel_shared`, `external_parcel_action`, `external_parcel_claimed`, écrans `external-parcel/new`, `external-parcel/share`, `confirmations/external-delivery`)
