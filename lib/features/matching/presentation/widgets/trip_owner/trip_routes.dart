@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dony/core/utils/maybe_read.dart';
+import 'package:dony/features/external_parcels/bloc/trip_external_parcels_cubit.dart';
 import 'package:dony/features/matching/bloc/announcement_bloc.dart';
 import 'package:dony/features/matching/bloc/announcement_event.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
@@ -46,12 +47,17 @@ Future<void> openTripAddExternalParcel(
   AnnouncementModel trip,
 ) async {
   final bloc = maybeRead<AnnouncementBloc>(context);
+  final external = maybeRead<TripExternalParcelsCubit>(context);
   final pushed = await pushOncePerScreen<bool>(
     context,
     '/announcements/${trip.id}/external-parcels/new',
   );
   if ((pushed?.result ?? false) && context.mounted) {
     bloc?.add(AnnouncementDetailRequested(trip.id));
+    // Colis enregistré : la feuille et la liste doivent le montrer.
+    if (external != null && !external.isClosed) {
+      unawaited(external.load(trip.id));
+    }
   }
 }
 
@@ -86,6 +92,11 @@ Future<void> openTripParcelsList(
     'title': context.l10n.tripOwnerParcelsTile,
     if (externalParcels) 'externalParcels': true,
   },
+  // La liste a son propre cubit : « J'ai livré » y change des colis hors
+  // Yadony que celui de l'écran du trajet ne connaît pas encore.
+  externalParcels: externalParcels
+      ? maybeRead<TripExternalParcelsCubit>(context)
+      : null,
 );
 
 /// Ouvre la fiche du colis [bidId] du trajet [tripId], puis relit les colis
@@ -136,6 +147,7 @@ Future<void> _pushThenReload(
   String tripId,
   String location, {
   Object? extra,
+  TripExternalParcelsCubit? externalParcels,
 }) async {
   final route = ModalRoute.of(context);
   // Blocs lus avant la navigation : le contexte peut être démonté au retour.
@@ -154,4 +166,7 @@ Future<void> _pushThenReload(
   // réponse, ni message d'erreur ou sortie de l'écran si elle échoue.
   bids?.add(BidListRequested(tripId, silent: true));
   announcement?.add(AnnouncementDetailRequested(tripId, silent: true));
+  if (externalParcels != null && !externalParcels.isClosed) {
+    unawaited(externalParcels.load(tripId));
+  }
 }

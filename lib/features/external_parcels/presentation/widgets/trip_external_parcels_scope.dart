@@ -14,8 +14,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// l'état de départ, vide, et `null` : l'écran garde son rendu d'avant.
 ///
 /// L'erreur d'un geste (« J'ai livré » refusé, colis déjà avancé) est
-/// présentée ici, une fois ; un échec de lecture reste silencieux, la liste des
-/// colis Yadony s'affiche sans.
+/// présentée ici, une fois, même après une lecture en échec ; un échec de
+/// lecture reste silencieux (le cubit ne change pas `errorVersion`), la liste
+/// des colis Yadony s'affiche sans.
 class TripExternalParcelsBuilder extends StatelessWidget {
   const TripExternalParcelsBuilder({super.key, required this.builder});
 
@@ -36,8 +37,7 @@ class TripExternalParcelsBuilder extends StatelessWidget {
       bloc: cubit,
       listenWhen: (previous, current) =>
           current.error != null &&
-          current.errorVersion != previous.errorVersion &&
-          current.status != TripExternalParcelsStatus.failure,
+          current.errorVersion != previous.errorVersion,
       listener: (context, state) => ErrorPresenter.show(context, state.error),
       builder: (context, state) => builder(context, state, cubit),
     );
@@ -45,10 +45,14 @@ class TripExternalParcelsBuilder extends StatelessWidget {
 }
 
 /// Charge les colis hors Yadony d'un trajet quand son détail dit que la
-/// fonction est allumée ([tripExternalParcelsOn]) : à la première lecture du
-/// détail, puis à chaque relecture où le compteur ne correspond plus à la liste
-/// (colis ajouté depuis le formulaire). Fonction éteinte : rien n'est demandé.
-/// 404 ([TripExternalParcelsStatus.unavailable]) : on n'insiste pas.
+/// fonction est allumée ([tripExternalParcelsOn]) : à la première fiche, puis
+/// quand `externalParcelCount` ou `externalParcelKg` change d'une fiche à la
+/// suivante. Jamais sur l'égalité entre ce compteur et la longueur de la
+/// liste : le compteur exclut les colis annulés, la liste les contient. Les
+/// retours de la liste des colis et du formulaire relisent à part
+/// (`openTripParcelsList`, `openTripAddExternalParcel`). Fonction éteinte :
+/// rien n'est demandé. 404 ([TripExternalParcelsStatus.unavailable]) : on
+/// n'insiste pas.
 ///
 /// Se place sous le `AnnouncementBloc` et le [TripExternalParcelsCubit] de
 /// l'écran du trajet.
@@ -68,6 +72,10 @@ class TripExternalParcelsLoader extends StatefulWidget {
 }
 
 class _TripExternalParcelsLoaderState extends State<TripExternalParcelsLoader> {
+  /// Compteurs de la dernière fiche vue (fonction allumée), `null` avant la
+  /// première.
+  ({int? count, double? kg})? _seen;
+
   @override
   void initState() {
     super.initState();
@@ -83,14 +91,18 @@ class _TripExternalParcelsLoaderState extends State<TripExternalParcelsLoader> {
     if (trip == null || !tripExternalParcelsOn(trip)) return;
     final cubit = maybeRead<TripExternalParcelsCubit>(context);
     if (cubit == null) return;
-    final s = cubit.state;
-    final stale =
-        s.status == TripExternalParcelsStatus.loaded &&
-        s.parcels.length != trip.externalParcelCount;
+    final previous = _seen;
+    final current = (
+      count: trip.externalParcelCount,
+      kg: trip.externalParcelKg,
+    );
+    _seen = current;
+    final changed = previous != null && previous != current;
+    final status = cubit.state.status;
     final shouldLoad =
-        s.status == TripExternalParcelsStatus.idle ||
-        s.status == TripExternalParcelsStatus.failure ||
-        stale;
+        status == TripExternalParcelsStatus.idle ||
+        status == TripExternalParcelsStatus.failure ||
+        changed;
     if (shouldLoad) cubit.load(widget.announcementId);
   }
 

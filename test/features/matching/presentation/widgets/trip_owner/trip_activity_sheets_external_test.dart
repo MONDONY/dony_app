@@ -11,6 +11,7 @@ import 'package:dony/features/external_parcels/data/repositories/external_parcel
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/activity_header_widgets.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_activity_sheets.dart';
+import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,6 +50,7 @@ ExternalParcel _external(
 void main() {
   late AnswerHarness h;
   late _MockRepository repository;
+  TripExternalParcelsCubit? lastCubit;
 
   setUpAll(() async {
     AnswerHarness.registerFallbacks();
@@ -94,6 +96,7 @@ void main() {
       addTearDown(cubit.close);
       await cubit.load('trip-1');
     }
+    lastCubit = cubit;
     final trip = answerTrip(
       confirmedParcelCount: 2,
       externalParcelCount: externalCount ?? (external?.length),
@@ -465,6 +468,90 @@ void main() {
       );
       await _settle(tester);
       expect(pushed.single.extra, {'title': 'Colis'});
+    });
+  });
+
+  group('fraîcheur du cubit de l\'écran du trajet', () {
+    void listNowReturns(ExternalParcelStatus status) => when(
+      () => repository.listForTrip('trip-1'),
+    ).thenAnswer((_) async => [_external('e1', status: status)]);
+
+    testWidgets('retour de la liste des colis : la liste est relue, la '
+        'livraison faite là-bas est vue', (tester) async {
+      await open(
+        tester,
+        external: [_external('e1', status: ExternalParcelStatus.arrived)],
+      );
+      clearInteractions(repository);
+      listNowReturns(ExternalParcelStatus.delivered);
+
+      await tester.tap(
+        find.byKey(const Key('trip-activity-parcels-open-list')),
+      );
+      await _settle(tester);
+      await tester.tap(find.text('back'));
+      await _settle(tester);
+
+      verify(() => repository.listForTrip('trip-1')).called(1);
+      expect(
+        lastCubit!.state.parcels.single.status,
+        ExternalParcelStatus.delivered,
+      );
+    });
+
+    testWidgets('fonction éteinte : le retour de la liste ne lit rien', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.tap(
+        find.byKey(const Key('trip-activity-parcels-open-list')),
+      );
+      await _settle(tester);
+      await tester.tap(find.text('back'));
+      await _settle(tester);
+      verifyNever(() => repository.listForTrip(any()));
+    });
+
+    Future<void> pumpForm(WidgetTester tester) async {
+      when(
+        () => repository.listForTrip('trip-1'),
+      ).thenAnswer((_) async => [_external('e1')]);
+      final cubit = TripExternalParcelsCubit(repository, h.analytics);
+      addTearDown(cubit.close);
+      await cubit.load('trip-1');
+      clearInteractions(repository);
+      final trip = answerTrip(externalParcelCount: 1);
+      await h.pump(
+        tester,
+        trip: trip,
+        bids: yadony,
+        wrap: (child) => BlocProvider<TripExternalParcelsCubit>.value(
+          value: cubit,
+          child: child,
+        ),
+        body: (context) => TextButton(
+          onPressed: () => openTripAddExternalParcel(context, trip),
+          child: const Text('open-form'),
+        ),
+      );
+      await tester.tap(find.text('open-form'));
+      await _settle(tester);
+    }
+
+    testWidgets('retour « colis enregistré » du formulaire : relit', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      await tester.tap(find.text('back-true'));
+      await _settle(tester);
+      verify(() => repository.listForTrip('trip-1')).called(1);
+    });
+
+    testWidgets('retour sans enregistrement : ne relit pas', (tester) async {
+      await pumpForm(tester);
+      await tester.tap(find.text('back'));
+      await _settle(tester);
+      verifyNever(() => repository.listForTrip(any()));
     });
   });
 

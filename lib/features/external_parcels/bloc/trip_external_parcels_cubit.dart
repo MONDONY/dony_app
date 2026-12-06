@@ -24,18 +24,36 @@ class TripExternalParcelsCubit extends Cubit<TripExternalParcelsState> {
   final AnalyticsService _analytics;
 
   String? _announcementId;
+  bool _loading = false;
+  bool _again = false;
 
   /// Lit (ou relit) les colis du trajet [announcementId]. Une relecture garde
-  /// la dernière liste affichée pendant le chargement et en cas d'échec.
+  /// la dernière liste affichée pendant le chargement et en cas d'échec. Une
+  /// demande reçue pendant une lecture n'en lance pas une seconde en parallèle :
+  /// la lecture en cours est refaite une fois à sa fin, pour ne jamais garder
+  /// une liste plus ancienne que la dernière demande.
   Future<void> load(String announcementId) async {
     _announcementId = announcementId;
-    emit(
-      state.copyWith(
-        status: TripExternalParcelsStatus.loading,
-        clearError: true,
-      ),
-    );
-    await _read(announcementId);
+    if (isClosed) return;
+    if (_loading) {
+      _again = true;
+      return;
+    }
+    _loading = true;
+    try {
+      do {
+        _again = false;
+        emit(
+          state.copyWith(
+            status: TripExternalParcelsStatus.loading,
+            clearError: true,
+          ),
+        );
+        await _read(announcementId);
+      } while (_again && !isClosed);
+    } finally {
+      _loading = false;
+    }
   }
 
   Future<void> _read(String announcementId) async {
@@ -57,7 +75,15 @@ class TripExternalParcelsCubit extends Cubit<TripExternalParcelsState> {
       );
     } on AppException catch (e) {
       if (isClosed) return;
-      emit(state.copyWith(status: TripExternalParcelsStatus.failure, error: e));
+      // Échec de lecture : l'erreur est gardée mais jamais présentée (la liste
+      // des colis Yadony s'affiche sans), donc sans nouvelle version d'erreur.
+      emit(
+        state.copyWith(
+          status: TripExternalParcelsStatus.failure,
+          error: e,
+          notify: false,
+        ),
+      );
     }
   }
 

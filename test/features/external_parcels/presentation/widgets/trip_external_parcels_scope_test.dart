@@ -23,26 +23,31 @@ class _MockAnnouncementBloc
     extends MockBloc<AnnouncementEvent, AnnouncementState>
     implements AnnouncementBloc {}
 
-AnnouncementModel _trip({int? external}) => AnnouncementModel(
-  id: 'trip-1',
-  travelerId: 'trav-1',
-  departureCity: 'Paris',
-  arrivalCity: 'Dakar',
-  departureDate: DateTime(2026, 11, 12),
-  availableKg: 20,
-  totalKg: 20,
-  pricePerKg: 7,
-  status: 'ACTIVE',
-  externalParcelCount: external,
-  createdAt: DateTime(2026, 10),
-  updatedAt: DateTime(2026, 10),
-);
+AnnouncementModel _trip({int? external, double? externalKg}) =>
+    AnnouncementModel(
+      id: 'trip-1',
+      travelerId: 'trav-1',
+      departureCity: 'Paris',
+      arrivalCity: 'Dakar',
+      departureDate: DateTime(2026, 11, 12),
+      availableKg: 20,
+      totalKg: 20,
+      pricePerKg: 7,
+      status: 'ACTIVE',
+      externalParcelCount: external,
+      externalParcelKg: externalKg,
+      createdAt: DateTime(2026, 10),
+      updatedAt: DateTime(2026, 10),
+    );
 
-ExternalParcel _parcel(String id) => ExternalParcel(
+ExternalParcel _parcel(
+  String id, {
+  ExternalParcelStatus status = ExternalParcelStatus.arrived,
+}) => ExternalParcel(
   id: id,
   announcementId: 'trip-1',
   trackingNumber: 'DON-HY-$id',
-  status: ExternalParcelStatus.arrived,
+  status: status,
   weightKg: 1,
   contentCategory: 'VETEMENTS',
   photoUrl: null,
@@ -62,6 +67,8 @@ Widget _app(Widget child) => MaterialApp(
 );
 
 void main() {
+  setUp(DonySnackbar.clearDedup);
+
   group('TripExternalParcelsBuilder', () {
     testWidgets('sans cubit : état vide et cubit nul', (tester) async {
       TripExternalParcelsState? seen;
@@ -154,7 +161,6 @@ void main() {
           const TripExternalParcelsState(
             status: TripExternalParcelsStatus.failure,
             error: OfflineException(),
-            errorVersion: 1,
           ),
         ]),
         initialState: const TripExternalParcelsState(
@@ -179,6 +185,48 @@ void main() {
       );
       expect(find.text(offline.title), findsNothing);
       expect(find.text(offline.message), findsNothing);
+    });
+  });
+
+  group('erreur d\'un geste après une lecture en échec', () {
+    testWidgets('est montrée', (tester) async {
+      final cubit = _MockCubit();
+      whenListen(
+        cubit,
+        Stream.fromIterable([
+          // Lecture en échec : rien à présenter (version inchangée).
+          const TripExternalParcelsState(
+            status: TripExternalParcelsStatus.failure,
+            error: OfflineException(),
+          ),
+          // Puis un geste refusé : le statut reste « failure », version +1.
+          const TripExternalParcelsState(
+            status: TripExternalParcelsStatus.failure,
+            error: ConflictException(
+              'x',
+              code: 'external-parcel-invalid-transition',
+            ),
+            errorVersion: 1,
+          ),
+        ]),
+        initialState: const TripExternalParcelsState(
+          status: TripExternalParcelsStatus.loading,
+        ),
+      );
+      await tester.pumpWidget(
+        _app(
+          BlocProvider<TripExternalParcelsCubit>.value(
+            value: cubit,
+            child: TripExternalParcelsBuilder(
+              builder: (_, _, _) => const SizedBox(),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('Colis déjà mis à jour'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 6));
     });
   });
 
@@ -256,12 +304,12 @@ void main() {
       verify(() => cubit.load('trip-1')).called(1);
     });
 
-    testWidgets('compteur qui change (colis ajouté) : relit la liste', (
+    testWidgets('compteur qui change entre deux fiches : relit la liste', (
       tester,
     ) async {
       await mount(
         tester,
-        initial: AnnouncementLoading(),
+        initial: AnnouncementDetailLoaded(_trip(external: 1)),
         later: Stream.value(AnnouncementDetailLoaded(_trip(external: 2))),
         parcels: TripExternalParcelsState(
           status: TripExternalParcelsStatus.loaded,
@@ -271,18 +319,61 @@ void main() {
       verify(() => cubit.load('trip-1')).called(1);
     });
 
-    testWidgets('liste déjà à jour ou en cours de lecture : ne relit pas', (
+    testWidgets('kilos qui changent entre deux fiches : relit la liste', (
       tester,
     ) async {
       await mount(
         tester,
-        initial: AnnouncementLoading(),
-        later: Stream.value(AnnouncementDetailLoaded(_trip(external: 1))),
+        initial: AnnouncementDetailLoaded(_trip(external: 1, externalKg: 4)),
+        later: Stream.value(
+          AnnouncementDetailLoaded(_trip(external: 1, externalKg: 9)),
+        ),
         parcels: TripExternalParcelsState(
           status: TripExternalParcelsStatus.loaded,
           parcels: [_parcel('a')],
         ),
       );
+      verify(() => cubit.load('trip-1')).called(1);
+    });
+
+    testWidgets('mêmes compteurs de fiche en fiche : ne relit pas', (
+      tester,
+    ) async {
+      await mount(
+        tester,
+        initial: AnnouncementDetailLoaded(_trip(external: 1)),
+        later: Stream.fromIterable([
+          AnnouncementDetailLoaded(_trip(external: 1)),
+          AnnouncementDetailLoaded(_trip(external: 1)),
+        ]),
+        parcels: TripExternalParcelsState(
+          status: TripExternalParcelsStatus.loaded,
+          parcels: [_parcel('a')],
+        ),
+      );
+      verifyNever(() => cubit.load(any()));
+    });
+
+    testWidgets('un colis annulé (la liste en a plus que le compteur) ne '
+        'relance aucune lecture en boucle', (tester) async {
+      // Le compteur du back exclut les colis annulés : 1 compté, 2 listés.
+      await mount(
+        tester,
+        initial: AnnouncementDetailLoaded(_trip(external: 1, externalKg: 4)),
+        later: Stream.fromIterable([
+          AnnouncementDetailLoaded(_trip(external: 1, externalKg: 4)),
+          AnnouncementDetailLoaded(_trip(external: 1, externalKg: 4)),
+          AnnouncementDetailLoaded(_trip(external: 1, externalKg: 4)),
+        ]),
+        parcels: TripExternalParcelsState(
+          status: TripExternalParcelsStatus.loaded,
+          parcels: [
+            _parcel('a'),
+            _parcel('b', status: ExternalParcelStatus.cancelled),
+          ],
+        ),
+      );
+      await tester.pump();
       verifyNever(() => cubit.load(any()));
     });
 

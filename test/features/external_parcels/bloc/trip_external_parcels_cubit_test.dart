@@ -132,6 +132,89 @@ void main() {
     );
   });
 
+  group('versions d\'erreur', () {
+    test('une lecture en échec ne crée aucune erreur à présenter', () async {
+      when(
+        () => repository.listForTrip('trip-1'),
+      ).thenThrow(const OfflineException());
+      final cubit = build();
+      addTearDown(cubit.close);
+      await cubit.load('trip-1');
+      expect(cubit.state.status, TripExternalParcelsStatus.failure);
+      expect(cubit.state.error, isA<OfflineException>());
+      expect(cubit.state.errorVersion, 0);
+    });
+
+    test(
+      'l\'erreur d\'un geste après une lecture en échec est à présenter',
+      () async {
+        var reads = 0;
+        when(() => repository.listForTrip('trip-1')).thenAnswer((_) async {
+          if (reads++ == 0) throw const OfflineException();
+          return [_parcel('a')];
+        });
+        when(
+          () => repository.transition('a', ExternalParcelAction.deliver),
+        ).thenThrow(const OfflineException());
+        final cubit = build();
+        addTearDown(cubit.close);
+        await cubit.load('trip-1');
+        await cubit.load('trip-1');
+        expect(cubit.state.status, TripExternalParcelsStatus.loaded);
+        await cubit.act('a', ExternalParcelAction.deliver);
+        expect(cubit.state.errorVersion, 1);
+        await cubit.act('a', ExternalParcelAction.deliver);
+        expect(cubit.state.errorVersion, 2);
+      },
+    );
+  });
+
+  group('load en parallèle', () {
+    test('une demande pendant une lecture la fait refaire une fois, sans '
+        'lecture parallèle', () async {
+      final gates = <Completer<List<ExternalParcel>>>[];
+      var inFlight = 0;
+      var maxInFlight = 0;
+      when(() => repository.listForTrip('trip-1')).thenAnswer((_) async {
+        inFlight++;
+        if (inFlight > maxInFlight) maxInFlight = inFlight;
+        final gate = Completer<List<ExternalParcel>>();
+        gates.add(gate);
+        final result = await gate.future;
+        inFlight--;
+        return result;
+      });
+      final cubit = build();
+      addTearDown(cubit.close);
+
+      final first = cubit.load('trip-1');
+      await Future<void>.delayed(Duration.zero);
+      final second = cubit.load('trip-1');
+      final third = cubit.load('trip-1');
+      await second;
+      await third;
+      expect(gates, hasLength(1));
+
+      gates[0].complete([_parcel('old')]);
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      expect(gates, hasLength(2));
+      gates[1].complete([_parcel('new')]);
+      await first;
+
+      expect(maxInFlight, 1);
+      expect(cubit.state.parcels.single.id, 'new');
+      expect(cubit.state.status, TripExternalParcelsStatus.loaded);
+    });
+
+    test('fermé : load ne fait rien', () async {
+      final cubit = build();
+      await cubit.close();
+      await cubit.load('trip-1');
+      verifyNever(() => repository.listForTrip(any()));
+    });
+  });
+
   group('act', () {
     test('deliver : busyId posé pendant l\'appel, colis remplacé, busyId nul, '
         'événement sans donnée personnelle', () async {

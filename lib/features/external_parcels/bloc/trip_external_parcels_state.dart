@@ -28,8 +28,10 @@ class TripExternalParcelsState extends Equatable {
   /// Colis dont un geste est en cours.
   final String? busyId;
 
-  /// Dernière erreur d'un geste ou d'une lecture ; à présenter une fois
-  /// ([errorVersion] change à chaque nouvelle erreur, même identique).
+  /// Dernière erreur d'un geste ou d'une lecture. Celle d'un geste est à
+  /// présenter une fois : [errorVersion] change à chaque nouvelle erreur de
+  /// geste, même identique. Une erreur de lecture ne le change pas (jamais
+  /// présentée).
   final Object? error;
   final int errorVersion;
 
@@ -47,12 +49,15 @@ class TripExternalParcelsState extends Equatable {
     bool clearBusy = false,
     Object? error,
     bool clearError = false,
+
+    /// Faux : [error] est gardée sans nouvelle version à présenter.
+    bool notify = true,
   }) => TripExternalParcelsState(
     status: status ?? this.status,
     parcels: parcels ?? this.parcels,
     busyId: clearBusy ? null : busyId ?? this.busyId,
     error: clearError ? null : error ?? this.error,
-    errorVersion: error != null ? errorVersion + 1 : errorVersion,
+    errorVersion: error != null && notify ? errorVersion + 1 : errorVersion,
   );
 
   @override

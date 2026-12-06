@@ -306,6 +306,7 @@ class AnswerHarness {
         GoRoute(path: '/', builder: (context, _) => screen(context)),
         GoRoute(path: '/bids/:bidId', builder: stub),
         GoRoute(path: '/announcements/:id/bids', builder: stub),
+        GoRoute(path: '/announcements/:id/external-parcels/new', builder: stub),
         GoRoute(path: '/announcements/:id/trip', builder: stub),
         GoRoute(path: '/payments/wallet/topup/method', builder: stub),
         GoRoute(path: '/payments/commission-method', builder: stub),
