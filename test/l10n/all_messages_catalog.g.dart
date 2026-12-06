@@ -1187,6 +1187,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'tripPosterInstructions': (l) => l.tripPosterInstructions,
   'tripPosterShareButton': (l) => l.tripPosterShareButton,
   'tripFooterAddExternalParcel': (l) => l.tripFooterAddExternalParcel,
+  'tripMenuAddExternalParcelSubtitle': (l) =>
+      l.tripMenuAddExternalParcelSubtitle,
   'tripPosterCopyCaptionButton': (l) => l.tripPosterCopyCaptionButton,
   'tripPosterCopyLinkButton': (l) => l.tripPosterCopyLinkButton,
   'tripPosterSaveButton': (l) => l.tripPosterSaveButton,
@@ -1838,6 +1840,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'listingSuitcaseGaugeRemaining': (l) => l.listingSuitcaseGaugeRemaining,
   'listingSuitcaseGaugeReserved': (l) => l.listingSuitcaseGaugeReserved,
   'listingSuitcaseGaugeExternal': (l) => l.listingSuitcaseGaugeExternal,
+  'listingSuitcaseExternalSemantics': (l) =>
+      l.listingSuitcaseExternalSemantics(placeholderMarker('weight')),
   'listingIdentityBadge': (l) => l.listingIdentityBadge,
   'listingCategoriesAcceptedTitle': (l) => l.listingCategoriesAcceptedTitle,
   'listingTravelerMessageTitle': (l) => l.listingTravelerMessageTitle,
@@ -9590,6 +9594,7 @@ const textParameters = <String, List<String>>{
   'listingApproxPrice': ['price'],
   'listingKgAvailableLabel': ['kg'],
   'listingSuitcaseRemaining': ['free'],
+  'listingSuitcaseExternalSemantics': ['weight'],
   'listingHabitualOperatorNotAcceptedCard': ['operator'],
   'listingHabitualOperatorNotAcceptedCash': ['operator'],
   'listingDateTodayLabel': ['date'],

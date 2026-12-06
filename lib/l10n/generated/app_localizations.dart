@@ -5663,6 +5663,12 @@ abstract class AppLocalizations {
   /// **'Ajouter un colis'**
   String get tripFooterAddExternalParcel;
 
+  /// Menu ⋮ de l'écran du trajet vu par son voyageur : sous-titre de l'entrée « Ajouter un colis » (colis hors Yadony, trip_owner_options_sheet.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis confié en main propre'**
+  String get tripMenuAddExternalParcelSubtitle;
+
   /// Bouton de copie de la légende de l'affiche (trip_poster_screen.dart)
   ///
   /// In fr, this message translates to:
@@ -8802,6 +8808,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Hors Yadony'**
   String get listingSuitcaseGaugeExternal;
+
+  /// Lecteur d'écran : kilos hors Yadony d'une valise de la jauge, lus après les kilos libres (trip_suitcase_gauge.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{weight} hors Yadony'**
+  String listingSuitcaseExternalSemantics(String weight);
 
   /// Badge compact identité vérifiée du voyageur (traveler_announcement_bottom_sheet.dart, traveler_card.dart)
   ///

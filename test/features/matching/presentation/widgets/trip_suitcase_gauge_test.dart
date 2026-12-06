@@ -2,6 +2,7 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/presentation/utils/trip_capacity.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_suitcase_gauge.dart';
+import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -141,7 +142,7 @@ void main() {
       expect(tester.getSize(external).height, 12);
       expect(tester.getSize(external).width, closeTo(w.width * 15 / 23, 0.01));
       final box = tester.widget<ColoredBox>(external);
-      expect(box.color, DonyColors.terra500);
+      expect(box.color, DonyColors.terra600);
       // Deuxième valise : aucun kilo hors Yadony.
       expect(find.byKey(const Key('trip-suitcase-external-2')), findsNothing);
     });
@@ -164,13 +165,85 @@ void main() {
       expect(box.color, DonyColors.terraDark500);
     });
 
-    test('orange lisible sur la piste grise, thème clair', () {
+    test('orange lisible sur la piste grise, à 3:1 (WCAG 1.4.11)', () {
+      // `terra500` (accent) ne fait que 2,75:1 sur la piste : `terra600`.
       expectContrast(
-        DonyColors.terra500,
+        DonyColors.terra600,
         AppTheme.light().colorScheme.outline,
-        1.5,
+        3,
         'clair',
       );
+      expectContrast(
+        DonyColors.terraDark500,
+        AppTheme.dark().colorScheme.outline,
+        3,
+        'sombre',
+      );
     });
+
+    testWidgets('lecteur d\'écran : kilos hors Yadony lus après les libres', (
+      tester,
+    ) async {
+      // V1 : 9 libres sur 23, 6 hors Yadony ; V2 : sans kilo hors Yadony.
+      await pump(tester, _capacity(total: 46, available: 32, externalKg: 6));
+      await tester.pumpAndSettle();
+      expect(
+        find.bySemanticsLabel('9 / 23 kg. 6 kg hors Yadony'),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel('23 / 23 kg'), findsWidgets);
+      expect(find.bySemanticsLabel(RegExp('hors Yadony')), findsOneWidget);
+    });
+
+    for (final locale in const [Locale('fr'), Locale('en')]) {
+      for (final scale in const [1.0, 1.3]) {
+        testWidgets(
+          '${locale.languageCode} à 360 dp × $scale : légende sans débordement',
+          (tester) async {
+            tester.view.physicalSize = const Size(360, 800);
+            tester.view.devicePixelRatio = 1;
+            addTearDown(tester.view.reset);
+            await tester.pumpWidget(
+              MaterialApp(
+                locale: locale,
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                builder: (context, child) => MediaQuery(
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(textScaler: TextScaler.linear(scale)),
+                  child: child!,
+                ),
+                home: Scaffold(
+                  body: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: TripSuitcaseGauge(
+                      capacity: _capacity(
+                        total: 46,
+                        available: 32,
+                        externalKg: 6,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+            await tester.pumpAndSettle();
+            expect(tester.takeException(), isNull);
+            final external = locale.languageCode == 'en'
+                ? 'Outside Yadony'
+                : 'Hors Yadony';
+            expect(find.text(external), findsOneWidget);
+            final gauge = tester.getRect(
+              find.byKey(const Key('trip-suitcase-gauge')),
+            );
+            expect(
+              tester.getRect(find.text(external)).right,
+              lessThanOrEqualTo(gauge.right),
+            );
+          },
+        );
+      }
+    }
   });
 }

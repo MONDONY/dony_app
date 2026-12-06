@@ -3358,6 +3358,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tripFooterAddExternalParcel => 'Ajouter un colis';
 
   @override
+  String get tripMenuAddExternalParcelSubtitle => 'Colis confié en main propre';
+
+  @override
   String get tripPosterCopyCaptionButton => 'Copier la légende';
 
   @override
@@ -5261,6 +5264,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get listingSuitcaseGaugeExternal => 'Hors Yadony';
+
+  @override
+  String listingSuitcaseExternalSemantics(String weight) {
+    return '$weight hors Yadony';
+  }
 
   @override
   String get listingIdentityBadge => 'Identité';

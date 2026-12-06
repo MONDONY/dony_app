@@ -2059,6 +2059,8 @@
   },
   "tripFooterAddExternalParcel": "Ajouter un colis",
   "@tripFooterAddExternalParcel": {"description": "Écran du trajet vu par son voyageur : bouton plein du pied collant, ouvre le formulaire d'un colis hors Yadony (trip_owner_sticky_bar.dart)"},
+  "tripMenuAddExternalParcelSubtitle": "Colis confié en main propre",
+  "@tripMenuAddExternalParcelSubtitle": {"description": "Menu ⋮ de l'écran du trajet vu par son voyageur : sous-titre de l'entrée « Ajouter un colis » (colis hors Yadony, trip_owner_options_sheet.dart)"},
   "tripPosterCopyCaptionButton": "Copier la légende",
   "@tripPosterCopyCaptionButton": {
     "description": "Bouton de copie de la légende de l'affiche (trip_poster_screen.dart)"
@@ -4477,6 +4479,8 @@
   "@listingSuitcaseGaugeReserved": {"description": "Légende de la jauge de valises : kilos pris par des colis (trip_suitcase_gauge.dart)"},
   "listingSuitcaseGaugeExternal": "Hors Yadony",
   "@listingSuitcaseGaugeExternal": {"description": "Légende de la jauge de valises : kilos pris par des colis hors Yadony du voyageur, en orange, entre Restant et Réservé (trip_suitcase_gauge.dart)"},
+  "listingSuitcaseExternalSemantics": "{weight} hors Yadony",
+  "@listingSuitcaseExternalSemantics": {"description": "Lecteur d'écran : kilos hors Yadony d'une valise de la jauge, lus après les kilos libres (trip_suitcase_gauge.dart)", "placeholders": {"weight": {"type": "String"}}},
   "listingIdentityBadge": "Identité",
   "@listingIdentityBadge": {
     "description": "Badge compact identité vérifiée du voyageur (traveler_announcement_bottom_sheet.dart, traveler_card.dart)"

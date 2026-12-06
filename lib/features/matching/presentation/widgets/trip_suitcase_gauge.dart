@@ -1,4 +1,5 @@
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/utils/format_weight.dart';
 import 'package:dony/features/matching/presentation/utils/trip_capacity.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -37,21 +38,28 @@ class TripSuitcaseGauge extends StatelessWidget {
           ),
         ],
         const SizedBox(height: DonySpacing.sm),
-        Row(
+        // Wrap : en anglais (« Outside Yadony »), à 360 dp et à grande échelle
+        // de texte, trois légendes ne tiennent pas sur une ligne.
+        Wrap(
+          spacing: DonySpacing.base,
+          runSpacing: DonySpacing.xs,
           children: [
-            _LegendDot(color: cs.primary),
-            const SizedBox(width: DonySpacing.xs),
-            Text(l.listingSuitcaseGaugeRemaining, style: labelStyle),
-            if (hasExternal) ...[
-              const SizedBox(width: DonySpacing.base),
-              _LegendDot(color: _externalColor(cs)),
-              const SizedBox(width: DonySpacing.xs),
-              Text(l.listingSuitcaseGaugeExternal, style: labelStyle),
-            ],
-            const SizedBox(width: DonySpacing.base),
-            _LegendDot(color: cs.outline),
-            const SizedBox(width: DonySpacing.xs),
-            Text(l.listingSuitcaseGaugeReserved, style: labelStyle),
+            _LegendItem(
+              color: cs.primary,
+              label: l.listingSuitcaseGaugeRemaining,
+              style: labelStyle,
+            ),
+            if (hasExternal)
+              _LegendItem(
+                color: _externalColor(cs),
+                label: l.listingSuitcaseGaugeExternal,
+                style: labelStyle,
+              ),
+            _LegendItem(
+              color: cs.outline,
+              label: l.listingSuitcaseGaugeReserved,
+              style: labelStyle,
+            ),
           ],
         ),
       ],
@@ -59,10 +67,12 @@ class TripSuitcaseGauge extends StatelessWidget {
   }
 }
 
-/// Orange uni des kilos hors Yadony (accent de la marque, sa variante claire en
-/// thème sombre), distinct du bleu des kilos libres et du gris du réservé.
+/// Orange uni des kilos hors Yadony, distinct du bleu des kilos libres et du
+/// gris du réservé. `terra600` (et non l'accent `terra500`, 2,75:1 sur la
+/// piste grise) pour atteindre les 3:1 d'un élément graphique (WCAG 1.4.11) ;
+/// `terraDark500` en thème sombre.
 Color _externalColor(ColorScheme cs) => cs.brightness == Brightness.light
-    ? DonyColors.terra500
+    ? DonyColors.terra600
     : DonyColors.terraDark500;
 
 class _SuitcaseRow extends StatelessWidget {
@@ -100,10 +110,13 @@ class _SuitcaseRow extends StatelessWidget {
         ),
         Expanded(
           child: Semantics(
-            label: l.listingSuitcaseRemaining(
-              freeKg.toStringAsFixed(0),
-              sizeKg,
-            ),
+            label: [
+              l.listingSuitcaseRemaining(freeKg.toStringAsFixed(0), sizeKg),
+              if (externalKg > 0)
+                l.listingSuitcaseExternalSemantics(
+                  formatWeightKg(l, externalKg),
+                ),
+            ].join('. '),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(DonyRadius.full),
               child: SizedBox(
@@ -166,6 +179,29 @@ class _SuitcaseRow extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Pastille de couleur et son libellé : un bloc que le `Wrap` ne coupe pas.
+class _LegendItem extends StatelessWidget {
+  const _LegendItem({
+    required this.color,
+    required this.label,
+    required this.style,
+  });
+
+  final Color color;
+  final String label;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      _LegendDot(color: color),
+      const SizedBox(width: DonySpacing.xs),
+      Flexible(child: Text(label, style: style)),
+    ],
+  );
 }
 
 class _LegendDot extends StatelessWidget {
