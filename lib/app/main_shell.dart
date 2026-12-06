@@ -251,6 +251,10 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
           // négociation : rafraîchir les compteurs de l'onglet aussi.
           _loadActivityIndicators();
         }
+        if (refresh.envois) {
+          // Mes colis : un colis hors Yadony vient de changer d'étape.
+          getIt<EnvoisRefreshNotifier>().requestRefresh();
+        }
         if (refresh.profile) {
           final authBloc = context.read<AuthBloc>();
           if (!authBloc.isClosed) {

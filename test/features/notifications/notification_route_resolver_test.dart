@@ -1119,4 +1119,59 @@ void main() {
       );
     });
   });
+
+  // Colis hors Yadony (lot 2 app) : la question de livraison ouvre l'écran du
+  // trajet du voyageur, où il voit ses colis ; les mises à jour du colis
+  // (expéditeur ou destinataire) ouvrent Mes colis.
+  group('resolveNotificationRoute — colis hors Yadony', () {
+    const trip = '3fa85f64-5717-4562-b3fc-2c963f66afa6';
+    const parcel = '9b2c1d3e-5717-4562-b3fc-2c963f66afa7';
+
+    test('question_de_livraison_ouvre_le_trajet', () {
+      expect(
+        resolveNotificationRoute('EXTERNAL_DELIVERY_QUESTION', {
+          'announcementId': trip,
+          'count': '2',
+        }),
+        '/announcements/$trip/trip',
+      );
+    });
+
+    test('question_de_livraison_sans_uuid_valide_rend_null', () {
+      expect(
+        resolveNotificationRoute('EXTERNAL_DELIVERY_QUESTION', {
+          'announcementId': '../admin',
+        }),
+        isNull,
+      );
+      expect(
+        resolveNotificationRoute('EXTERNAL_DELIVERY_QUESTION', {}),
+        isNull,
+      );
+    });
+
+    for (final type in [
+      'EXTERNAL_PARCEL_UPDATE',
+      'EXTERNAL_PARCEL_RECIPIENT_UPDATE',
+    ]) {
+      test('${type}_ouvre_mes_colis', () {
+        expect(
+          resolveNotificationRoute(type, {
+            'type': type,
+            'externalParcelId': parcel,
+            'step': 'ARRIVED',
+          }),
+          '/envois',
+        );
+      });
+
+      test('${type}_sans_identifiant_valide_rend_null', () {
+        expect(
+          resolveNotificationRoute(type, {'externalParcelId': '../admin'}),
+          isNull,
+        );
+        expect(resolveNotificationRoute(type, {}), isNull);
+      });
+    }
+  });
 }

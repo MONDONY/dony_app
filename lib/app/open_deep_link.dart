@@ -26,6 +26,7 @@ const _idKeys = [
   'packageRequestId',
   'conversationId',
   'alertId',
+  'externalParcelId',
 ];
 
 /// Type de notification porté par un lien « Ouvrir Yadony » d'e-mail, ou `null`
