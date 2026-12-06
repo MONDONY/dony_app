@@ -7,8 +7,10 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/features/external_parcels/bloc/external_parcel_share_cubit.dart';
 import 'package:dony/features/external_parcels/bloc/trip_external_parcels_cubit.dart';
 import 'package:dony/features/external_parcels/data/models/external_parcel.dart';
+import 'package:dony/features/external_parcels/data/models/external_parcel_share.dart';
 import 'package:dony/features/external_parcels/data/repositories/external_parcel_repository.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_event.dart';
@@ -266,7 +268,7 @@ void main() {
         external: [_external('e1', status: ExternalParcelStatus.arrived)],
       );
       expect(find.text("J'ai livré"), findsOneWidget);
-      expect(find.text('Prévenir'), findsNothing);
+      expect(find.text('Prévenir'), findsOneWidget);
       await tester.tap(find.byKey(const Key('external-parcel-deliver-e1')));
       await tester.pumpAndSettle();
       expect(find.text("J'ai livré"), findsNothing);
@@ -281,6 +283,51 @@ void main() {
     testWidgets('un colis en route : aucun bouton', (tester) async {
       await pump(tester, external: [_external('e1')]);
       expect(find.text("J'ai livré"), findsNothing);
+      expect(find.text('Prévenir'), findsNothing);
+    });
+
+    testWidgets('« Prévenir » ouvre la feuille de partage du destinataire', (
+      tester,
+    ) async {
+      when(() => repository.share('e1')).thenAnswer(
+        (_) async => const ExternalParcelShare(
+          trackingUrl: 'https://yadony.com/t/abc',
+          appUrl: 'https://yadony.com/app',
+          senderMessage: 'Bonjour Awa',
+          recipientArrivalMessage: 'Bonjour Moussa, votre colis est arrivé.',
+          senderPhone: '+33612345678',
+          recipientPhone: '+221771234567',
+        ),
+      );
+      await pump(
+        tester,
+        external: [_external('e1', status: ExternalParcelStatus.arrived)],
+      );
+      final analytics = makeEnabledAnalytics(backend);
+      await analytics.onConfigured();
+      getIt.registerFactoryParam<
+        ExternalParcelShareCubit,
+        ExternalParcelShareArgs,
+        void
+      >(
+        (args, _) => ExternalParcelShareCubit(
+          repository,
+          analytics,
+          parcelId: args.parcelId,
+          arrival: args.arrival,
+        ),
+      );
+      addTearDown(getIt.reset);
+
+      await tester.tap(find.byKey(const Key('external-parcel-notify-e1')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Prévenir le destinataire'), findsOneWidget);
+      expect(
+        find.text('Bonjour Moussa, votre colis est arrivé.'),
+        findsOneWidget,
+      );
+      verify(() => repository.share('e1')).called(1);
     });
   });
 

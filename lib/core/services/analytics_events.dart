@@ -1992,4 +1992,12 @@ abstract final class AnalyticsEvents {
   /// `unknown` sans code) et `stage` : `photo` (envoi de la photo) ou `create`
   /// (création du colis).
   static const externalParcelCreateFailed = 'external_parcel_create_failed';
+
+  /// Geste de partage d'un colis hors Yadony (feuille « Prévenir »).
+  /// Propriétés `channel` : `whatsapp` (conversation avec le numéro),
+  /// `whatsapp_share` (WhatsApp sans numéro exploitable), `sms` (application
+  /// SMS du téléphone), `copy` (lien copié) ; `moment` : `creation` (après
+  /// l'enregistrement) ou `arrival` (colis arrivé). Jamais le numéro ni le
+  /// texte du message.
+  static const externalParcelShared = 'external_parcel_shared';
 }

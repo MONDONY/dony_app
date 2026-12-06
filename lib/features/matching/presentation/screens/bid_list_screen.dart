@@ -7,6 +7,7 @@ import 'package:dony/features/external_parcels/bloc/trip_external_parcels_cubit.
 import 'package:dony/features/external_parcels/data/models/external_parcel.dart';
 import 'package:dony/features/external_parcels/presentation/utils/external_parcel_search.dart';
 import 'package:dony/features/external_parcels/presentation/widgets/external_parcel_card.dart';
+import 'package:dony/features/external_parcels/presentation/widgets/external_parcel_share_sheet.dart';
 import 'package:dony/features/external_parcels/presentation/widgets/trip_external_parcels_scope.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_event.dart';
@@ -533,6 +534,11 @@ class _AcceptedListState extends State<_AcceptedList> {
                               displayedExternal[i].id,
                               ExternalParcelAction.deliver,
                             ),
+                      onNotify: () => openExternalParcelShare(
+                        context,
+                        displayedExternal[i],
+                        arrival: true,
+                      ),
                     ),
                   ),
                 ),

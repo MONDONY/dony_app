@@ -82,6 +82,7 @@ void main() {
     Locale locale = const Locale('fr'),
     Size size = const Size(400, 900),
     Object? listError,
+    ValueChanged<ExternalParcel>? onNotifyExternal,
   }) async {
     TripExternalParcelsCubit? cubit;
     if (external != null || listError != null) {
@@ -119,6 +120,7 @@ void main() {
           trip,
           TripActivity.parcels,
           bids: bids ?? yadony,
+          onNotifyExternal: onNotifyExternal,
         ),
         child: const Text('open-activity'),
       ),
@@ -331,7 +333,7 @@ void main() {
 
   group('« J\'ai livré »', () {
     testWidgets('un colis arrivé porte le bouton ; « Prévenir » reste masqué '
-        'tant que la feuille de partage n\'existe pas', (tester) async {
+        'sans geste de partage', (tester) async {
       await open(
         tester,
         external: [_external('e1', status: ExternalParcelStatus.arrived)],
@@ -343,6 +345,24 @@ void main() {
     testWidgets('un colis en route : aucun bouton', (tester) async {
       await open(tester, external: [_external('e1')]);
       expect(find.text("J'ai livré"), findsNothing);
+    });
+
+    testWidgets('« Prévenir » d\'un colis arrivé appelle le geste de partage '
+        'avec ce colis', (tester) async {
+      final notified = <ExternalParcel>[];
+      await open(
+        tester,
+        external: [
+          _external('e1', status: ExternalParcelStatus.arrived),
+          _external('e2'),
+        ],
+        onNotifyExternal: notified.add,
+      );
+      // Seul le colis arrivé porte « Prévenir ».
+      expect(find.text('Prévenir'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('external-parcel-notify-e1')));
+      await _settle(tester);
+      expect(notified.map((p) => p.id), ['e1']);
     });
 
     testWidgets('le tap livre : carte mise à jour, bouton retiré, événement '

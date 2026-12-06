@@ -44561,6 +44561,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Cette fonction n\'est pas disponible pour le moment. Réessayez plus tard.'**
   String get errorFeatureDisabledMessage;
+
+  /// Titre de la feuille de partage d'un colis hors Yadony juste après son enregistrement : le voyageur prévient l'expéditeur (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévenir l\'expéditeur'**
+  String get externalParcelShareTitleSender;
+
+  /// Titre de la feuille de partage d'un colis hors Yadony arrivé : le voyageur prévient le destinataire (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévenir le destinataire'**
+  String get externalParcelShareTitleRecipient;
+
+  /// Phrase au-dessus du message prêt de la feuille de partage ; {name} est le nom de l'expéditeur ou du destinataire saisi par le voyageur (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Message prêt pour {name}. Yadony n\'envoie rien : il part depuis votre téléphone.'**
+  String externalParcelShareHint(String name);
+
+  /// Bouton qui ouvre WhatsApp sur le message prêt (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'WhatsApp'**
+  String get externalParcelShareWhatsApp;
+
+  /// Bouton qui ouvre l'application SMS du téléphone sur le message prêt (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'SMS'**
+  String get externalParcelShareSms;
+
+  /// Bouton qui copie le lien de suivi du colis dans le presse-papiers (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier le lien'**
+  String get externalParcelShareCopyLink;
+
+  /// Confirmation affichée après la copie du lien de suivi (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien copié'**
+  String get externalParcelShareLinkCopied;
+
+  /// Message quand WhatsApp ou l'application SMS ne s'ouvre pas, ou que le numéro est inutilisable (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir l\'app'**
+  String get externalParcelShareOpenFailed;
+
+  /// Titre quand le serveur a effacé les contacts d'un colis clos depuis longtemps (410 external-parcel-anonymized) : rien à envoyer (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Contacts effacés'**
+  String get externalParcelShareGoneTitle;
+
+  /// Explication de l'état « contacts effacés » de la feuille de partage (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis est clos depuis longtemps : les coordonnées ont été effacées, il n\'y a plus personne à prévenir.'**
+  String get externalParcelShareGoneBody;
 }
 
 class _AppLocalizationsDelegate

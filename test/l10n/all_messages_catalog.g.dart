@@ -9570,6 +9570,18 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'errorExternalParcelLimitMessage': (l) => l.errorExternalParcelLimitMessage,
   'errorFeatureDisabledTitle': (l) => l.errorFeatureDisabledTitle,
   'errorFeatureDisabledMessage': (l) => l.errorFeatureDisabledMessage,
+  'externalParcelShareTitleSender': (l) => l.externalParcelShareTitleSender,
+  'externalParcelShareTitleRecipient': (l) =>
+      l.externalParcelShareTitleRecipient,
+  'externalParcelShareHint': (l) =>
+      l.externalParcelShareHint(placeholderMarker('name')),
+  'externalParcelShareWhatsApp': (l) => l.externalParcelShareWhatsApp,
+  'externalParcelShareSms': (l) => l.externalParcelShareSms,
+  'externalParcelShareCopyLink': (l) => l.externalParcelShareCopyLink,
+  'externalParcelShareLinkCopied': (l) => l.externalParcelShareLinkCopied,
+  'externalParcelShareOpenFailed': (l) => l.externalParcelShareOpenFailed,
+  'externalParcelShareGoneTitle': (l) => l.externalParcelShareGoneTitle,
+  'externalParcelShareGoneBody': (l) => l.externalParcelShareGoneBody,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui
@@ -10389,4 +10401,5 @@ const textParameters = <String, List<String>>{
   'externalParcelTitle': ['category', 'weight'],
   'externalParcelNumber': ['number'],
   'externalParcelFormWeightRemaining': ['weight'],
+  'externalParcelShareHint': ['name'],
 };

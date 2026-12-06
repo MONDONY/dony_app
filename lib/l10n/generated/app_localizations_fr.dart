@@ -27990,4 +27990,37 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errorFeatureDisabledMessage =>
       'Cette fonction n\'est pas disponible pour le moment. Réessayez plus tard.';
+
+  @override
+  String get externalParcelShareTitleSender => 'Prévenir l\'expéditeur';
+
+  @override
+  String get externalParcelShareTitleRecipient => 'Prévenir le destinataire';
+
+  @override
+  String externalParcelShareHint(String name) {
+    return 'Message prêt pour $name. Yadony n\'envoie rien : il part depuis votre téléphone.';
+  }
+
+  @override
+  String get externalParcelShareWhatsApp => 'WhatsApp';
+
+  @override
+  String get externalParcelShareSms => 'SMS';
+
+  @override
+  String get externalParcelShareCopyLink => 'Copier le lien';
+
+  @override
+  String get externalParcelShareLinkCopied => 'Lien copié';
+
+  @override
+  String get externalParcelShareOpenFailed => 'Impossible d\'ouvrir l\'app';
+
+  @override
+  String get externalParcelShareGoneTitle => 'Contacts effacés';
+
+  @override
+  String get externalParcelShareGoneBody =>
+      'Ce colis est clos depuis longtemps : les coordonnées ont été effacées, il n\'y a plus personne à prévenir.';
 }

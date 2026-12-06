@@ -1,18 +1,22 @@
 import 'dart:async';
 
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/phone/phone_country.dart';
 import 'package:dony/core/services/media_service.dart';
 import 'package:dony/features/content_categories/data/content_category_model.dart';
 import 'package:dony/features/content_categories/data/content_category_repository.dart';
 import 'package:dony/features/external_parcels/bloc/external_parcel_form_cubit.dart';
+import 'package:dony/features/external_parcels/bloc/external_parcel_share_cubit.dart';
 import 'package:dony/features/external_parcels/data/models/external_parcel.dart';
 import 'package:dony/features/external_parcels/data/models/external_parcel_draft.dart';
+import 'package:dony/features/external_parcels/data/models/external_parcel_share.dart';
 import 'package:dony/features/external_parcels/data/repositories/external_parcel_repository.dart';
 import 'package:dony/features/external_parcels/presentation/screens/external_parcel_form_screen.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -82,9 +86,35 @@ void main() {
       analytics,
       announcementId: _tripId,
     );
+    // Feuille « Prévenir l'expéditeur » ouverte après l'enregistrement.
+    when(() => repository.share('p1')).thenAnswer(
+      (_) async => const ExternalParcelShare(
+        trackingUrl: 'https://yadony.com/t/abc',
+        appUrl: 'https://yadony.com/app',
+        senderMessage: 'Bonjour Awa, le colis est enregistré.',
+        recipientArrivalMessage: 'Bonjour Moussa',
+        senderPhone: '+33612345678',
+        recipientPhone: '+221771234567',
+      ),
+    );
+    getIt.registerFactoryParam<
+      ExternalParcelShareCubit,
+      ExternalParcelShareArgs,
+      void
+    >(
+      (args, _) => ExternalParcelShareCubit(
+        repository,
+        analytics,
+        parcelId: args.parcelId,
+        arrival: args.arrival,
+      ),
+    );
   });
 
-  tearDown(() => cubit.close());
+  tearDown(() async {
+    await cubit.close();
+    await getIt.reset();
+  });
 
   Future<Future<bool?>> pumpForm(
     WidgetTester tester, {
@@ -463,8 +493,57 @@ void main() {
   });
 
   group('enregistrement', () {
-    testWidgets('succès : le colis part avec les saisies, l écran se ferme '
-        'sur true', (tester) async {
+    testWidgets(
+      'succès : le colis part avec les saisies, la feuille « Prévenir '
+      'l\'expéditeur » s\'ouvre, sa fermeture ferme l\'écran sur true',
+      (tester) async {
+        stubPhoto();
+        when(
+          () => repository.create(any(), any()),
+        ).thenAnswer((_) async => _created());
+        final result = await pumpForm(tester);
+        var done = false;
+        unawaited(result.then((_) => done = true));
+        await choosePhoto(tester);
+        await fillFields(tester);
+
+        await submit(tester);
+
+        final draft =
+            verify(
+                  () => repository.create(_tripId, captureAny()),
+                ).captured.single
+                as ExternalParcelDraft;
+        expect(draft.photoKey, 'photo-key');
+        expect(draft.weightKg, 12.5);
+        expect(draft.contentCategory, 'Vêtements & tissus');
+        expect(draft.senderPhone, '+33612345678');
+        expect(draft.recipientPhone, '+33771234567');
+        // Feuille de partage au-dessus du formulaire : l'écran reste ouvert.
+        expect(find.text("Prévenir l'expéditeur"), findsOneWidget);
+        expect(
+          find.text('Bonjour Awa, le colis est enregistré.'),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('external-parcel-share-whatsapp')),
+          findsOneWidget,
+        );
+        verify(() => repository.share('p1')).called(1);
+        expect(done, isFalse);
+
+        await tester.tap(find.byTooltip('Fermer'));
+        await tester.pumpAndSettle();
+
+        expect(await result, isTrue);
+        expect(find.text('accueil'), findsOneWidget);
+        expect(find.text('Nouveau colis'), findsNothing);
+        expect(find.text("Prévenir l'expéditeur"), findsNothing);
+      },
+    );
+
+    testWidgets('lien copié depuis la feuille : mesuré en moment creation, '
+        'puis fermeture sur true', (tester) async {
       stubPhoto();
       when(
         () => repository.create(any(), any()),
@@ -472,20 +551,38 @@ void main() {
       final result = await pumpForm(tester);
       await choosePhoto(tester);
       await fillFields(tester);
-
       await submit(tester);
 
-      final draft =
-          verify(() => repository.create(_tripId, captureAny())).captured.single
-              as ExternalParcelDraft;
-      expect(draft.photoKey, 'photo-key');
-      expect(draft.weightKg, 12.5);
-      expect(draft.contentCategory, 'Vêtements & tissus');
-      expect(draft.senderPhone, '+33612345678');
-      expect(draft.recipientPhone, '+33771234567');
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = (call.arguments as Map)['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await tester.tap(find.byKey(const Key('external-parcel-share-copy')));
+      await tester.pump();
+      expect(copied, 'https://yadony.com/t/abc');
+      verify(
+        () => backend.capture('external_parcel_shared', {
+          'channel': 'copy',
+          'moment': 'creation',
+        }),
+      ).called(1);
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+
+      await tester.tap(find.byTooltip('Fermer'));
+      await tester.pumpAndSettle();
       expect(await result, isTrue);
-      expect(find.text('accueil'), findsOneWidget);
-      expect(find.text('Nouveau colis'), findsNothing);
     });
 
     testWidgets('pendant l envoi : bouton en chargement, un seul appel', (

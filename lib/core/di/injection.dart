@@ -119,6 +119,7 @@ import 'package:dony/features/disputes/bloc/dispute_list_bloc.dart';
 import 'package:dony/features/disputes/data/datasources/dispute_remote_datasource.dart';
 import 'package:dony/features/disputes/data/repositories/dispute_repository.dart';
 import 'package:dony/features/external_parcels/bloc/external_parcel_form_cubit.dart';
+import 'package:dony/features/external_parcels/bloc/external_parcel_share_cubit.dart';
 import 'package:dony/features/external_parcels/bloc/trip_external_parcels_cubit.dart';
 import 'package:dony/features/external_parcels/data/datasources/external_parcel_datasource.dart';
 import 'package:dony/features/external_parcels/data/repositories/external_parcel_repository.dart';
@@ -1199,6 +1200,20 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<AnalyticsService>(),
       announcementId: args.announcementId,
       defaultCountry: args.defaultCountry,
+    ),
+  );
+  // Feuille de partage (« Prévenir ») : un cubit par ouverture, pour le colis
+  // donné.
+  getIt.registerFactoryParam<
+    ExternalParcelShareCubit,
+    ExternalParcelShareArgs,
+    void
+  >(
+    (args, _) => ExternalParcelShareCubit(
+      getIt<ExternalParcelRepository>(),
+      getIt<AnalyticsService>(),
+      parcelId: args.parcelId,
+      arrival: args.arrival,
     ),
   );
   getIt.registerFactory<MembershipsCubit>(

@@ -147,6 +147,8 @@ const _sameInBothLanguages = <String>{
   'homeComposerPaymentMobileMoney', // « Mobile money » se dit pareil (FLUTTER-G0)
   'travelerContactWhatsApp', // « WhatsApp » : nom de l'application
   'travelerContactSms', // « SMS » se dit pareil
+  'externalParcelShareWhatsApp', // « WhatsApp » : nom de l'application
+  'externalParcelShareSms', // « SMS » se dit pareil
   'travelerContactInAppMessage', // « Message » se dit pareil
   'chatEditFieldLabel', // « Message » se dit pareil (FLUTTER-MG)
   'authEmailStepLabel', // « Email » se dit pareil

@@ -27803,4 +27803,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorFeatureDisabledMessage =>
       'This feature is not available right now. Try again later.';
+
+  @override
+  String get externalParcelShareTitleSender => 'Notify the sender';
+
+  @override
+  String get externalParcelShareTitleRecipient => 'Notify the recipient';
+
+  @override
+  String externalParcelShareHint(String name) {
+    return 'Message ready for $name. Yadony sends nothing: it goes out from your phone.';
+  }
+
+  @override
+  String get externalParcelShareWhatsApp => 'WhatsApp';
+
+  @override
+  String get externalParcelShareSms => 'SMS';
+
+  @override
+  String get externalParcelShareCopyLink => 'Copy link';
+
+  @override
+  String get externalParcelShareLinkCopied => 'Link copied';
+
+  @override
+  String get externalParcelShareOpenFailed => 'Couldn\'t open the app';
+
+  @override
+  String get externalParcelShareGoneTitle => 'Contacts erased';
+
+  @override
+  String get externalParcelShareGoneBody =>
+      'This parcel was closed a while ago: the contact details have been erased, so there is nobody left to notify.';
 }

@@ -9,6 +9,8 @@ import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/content_categories/data/content_category_repository.dart';
 import 'package:dony/features/content_categories/presentation/content_category_selector.dart';
 import 'package:dony/features/external_parcels/bloc/external_parcel_form_cubit.dart';
+import 'package:dony/features/external_parcels/data/models/external_parcel.dart';
+import 'package:dony/features/external_parcels/presentation/widgets/external_parcel_share_sheet.dart';
 import 'package:dony/features/external_parcels/presentation/widgets/phone_with_dial_code_field.dart';
 import 'package:dony/features/matching/presentation/widgets/create_announcement/_shared_widgets.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -23,7 +25,9 @@ import 'package:image_picker/image_picker.dart';
 /// expéditeur et destinataire sont obligatoires ; aucun prix.
 ///
 /// Lit [ExternalParcelFormCubit] depuis le provider ambiant. Après
-/// l'enregistrement, l'écran se ferme sur `pop(true)` : le trajet se relit.
+/// l'enregistrement, la feuille « Prévenir l'expéditeur » s'ouvre
+/// ([openExternalParcelShare]) ; à sa fermeture, l'écran se ferme sur
+/// `pop(true)` : le trajet se relit.
 /// Les contrôleurs de texte vivent ici et sont libérés par `dispose`.
 class ExternalParcelFormScreen extends StatefulWidget {
   const ExternalParcelFormScreen({
@@ -64,6 +68,16 @@ class _ExternalParcelFormScreenState extends State<ExternalParcelFormScreen> {
     super.dispose();
   }
 
+  /// Colis enregistré : propose de prévenir l'expéditeur, puis ferme l'écran
+  /// sur `true` (le trajet se relit), que la feuille soit utilisée ou non.
+  Future<void> _afterCreated(
+    BuildContext context,
+    ExternalParcel created,
+  ) async {
+    await openExternalParcelShare(context, created, arrival: false);
+    if (context.mounted) context.pop(true);
+  }
+
   void _scrollToFirstError(Map<ExternalParcelField, String> errors) {
     for (final field in ExternalParcelField.values) {
       if (!errors.containsKey(field)) continue;
@@ -88,7 +102,7 @@ class _ExternalParcelFormScreenState extends State<ExternalParcelFormScreen> {
       listeners: [
         BlocListener<ExternalParcelFormCubit, ExternalParcelFormState>(
           listenWhen: (a, b) => a.created == null && b.created != null,
-          listener: (context, state) => context.pop(true),
+          listener: (context, state) => _afterCreated(context, state.created!),
         ),
         BlocListener<ExternalParcelFormCubit, ExternalParcelFormState>(
           listenWhen: (a, b) =>
