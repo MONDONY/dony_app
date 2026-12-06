@@ -118,6 +118,8 @@ import 'package:dony/features/delivery_addresses/data/repositories/delivery_addr
 import 'package:dony/features/disputes/bloc/dispute_list_bloc.dart';
 import 'package:dony/features/disputes/data/datasources/dispute_remote_datasource.dart';
 import 'package:dony/features/disputes/data/repositories/dispute_repository.dart';
+import 'package:dony/features/external_parcels/data/datasources/external_parcel_datasource.dart';
+import 'package:dony/features/external_parcels/data/repositories/external_parcel_repository.dart';
 import 'package:dony/features/favorites/bloc/favorite_ids_cubit.dart';
 import 'package:dony/features/favorites/bloc/favorite_requests_cubit.dart';
 import 'package:dony/features/favorites/bloc/favorite_trips_cubit.dart';
@@ -1167,6 +1169,14 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<StoreWorkDatasource>(),
       getIt<CompanyStoresRepository>(),
     ),
+  );
+  // Colis hors Yadony : suivi voyageur et rattachement expéditeur ou
+  // destinataire.
+  getIt.registerLazySingleton<ExternalParcelDatasource>(
+    () => ExternalParcelDatasource(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton<ExternalParcelRepository>(
+    () => ExternalParcelRepository(getIt<ExternalParcelDatasource>()),
   );
   getIt.registerFactory<MembershipsCubit>(
     () => MembershipsCubit(
