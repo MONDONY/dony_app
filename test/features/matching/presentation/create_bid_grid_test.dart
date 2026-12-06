@@ -17,6 +17,7 @@ import 'package:dony/features/matching/bloc/bid_negotiation_state.dart';
 import 'package:dony/features/matching/bloc/bid_photo_upload.dart';
 import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
+import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
 import 'package:dony/features/matching/data/models/address_data.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
@@ -33,6 +34,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/commission_grid_test_doubles.dart';
+import 'widgets/create_bid_wizard_test_helpers.dart';
 
 // ── Mocks ─────────────────────────────────────────────────────────────────────
 
@@ -136,9 +138,7 @@ void main() {
       const Stream<List<BidPhotoUpload>>.empty(),
       initialState: const <BidPhotoUpload>[],
     );
-    when(
-      () => photosCubit.readyKeys,
-    ).thenReturn(const <String>['bids/photo-1.jpg']);
+    stubReadyPhoto(photosCubit);
     whenListen(
       recipientBloc,
       const Stream<RecipientState>.empty(),
@@ -235,12 +235,54 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Poids saisi à l'écran 1.
   Future<void> setWeight(WidgetTester tester, double kg) async {
-    tester.widget<Slider>(find.byType(Slider)).onChanged!(kg);
-    await tester.pumpAndSettle();
+    await enterWeight(tester, kg);
     // Laisse passer l'attente du devis automatique (sous grille), pour ne
     // laisser aucun minuteur en fin de test.
     await tester.pump(const Duration(milliseconds: 500));
+  }
+
+  /// De l'écran 1 au récapitulatif (le poids est déjà saisi), détail du prix
+  /// déplié : c'est là que vit `PriceBreakdown`.
+  Future<void> toSummaryDetail(WidgetTester tester) async {
+    await goToStep(tester, CreateBidStep.summary, weightKg: null);
+    await wizardTap(tester, find.byKey(const Key('summary-detail-link')));
+  }
+
+  /// Ouvre l'écran, saisit [kg] et va au détail du prix du récapitulatif.
+  Future<void> openAt(
+    WidgetTester tester,
+    double kg, {
+    AnnouncementModel? announcement,
+  }) async {
+    await openSheet(tester, announcement: announcement);
+    await setWeight(tester, kg);
+    await toSummaryDetail(tester);
+  }
+
+  /// Depuis le récapitulatif (feuille du code promo fermée au besoin) :
+  /// « Précédent » jusqu'à l'écran 1 (les tuiles du haut peuvent être sous
+  /// un message), nouveau poids, retour au détail du prix.
+  Future<void> changeWeight(WidgetTester tester, double kg) async {
+    if (find.byKey(const Key('promo-code-field')).evaluate().isNotEmpty) {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+    // Un message d'erreur (code refusé) peut couvrir la barre du bas : on le
+    // laisse s'effacer.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await wizardTap(tester, find.byKey(const Key('summary-previous-button')));
+    await wizardTap(tester, wizardPreviousButton);
+    await wizardTap(tester, wizardPreviousButton);
+    expect(find.byType(wizardStepWidgetType(CreateBidStep.weight)), findsOne);
+    await setWeight(tester, kg);
+    for (var i = 0; i < 3; i++) {
+      await wizardNext(tester);
+    }
+    expect(find.byType(wizardStepWidgetType(CreateBidStep.summary)), findsOne);
+    await wizardTap(tester, find.byKey(const Key('summary-detail-link')));
   }
 
   /// Demandes de devis envoyées au BLoC depuis le dernier `verify`.
@@ -248,15 +290,15 @@ void main() {
     () => bidBloc.add(captureAny(that: isA<BidQuoteRequested>())),
   ).captured.cast<BidQuoteRequested>();
 
+  final promoField = find.byKey(const Key('promo-code-field'));
+
+  /// « + Code promo » du récapitulatif, code saisi, « Appliquer ». La feuille
+  /// reste ouverte pour montrer la réponse.
   Future<void> applyPromo(WidgetTester tester, String code) async {
-    final promoField = find.ancestor(
-      of: find.text('Ex: WELCOME10'),
-      matching: find.byType(TextFormField),
-    );
-    await tester.ensureVisible(promoField);
+    await wizardTap(tester, find.byKey(const Key('summary-promo-link')));
     await tester.enterText(promoField, code);
     await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Appliquer'));
+    await tester.tap(find.byKey(const Key('promo-code-apply')));
     await tester.pump();
   }
 
@@ -275,8 +317,7 @@ void main() {
       'sous grille, 2 kg : lignes 5,00 €, frais 1,00 € (minimum), total 6,00 €',
       (tester) async {
         useTestCommissionGrid();
-        await openSheet(tester);
-        await setWeight(tester, 2);
+        await openAt(tester, 2);
 
         // Ligne au net : 2 kg × 2,50 € = 5,00 €.
         expect(find.textContaining('2 kg × 2,50'), findsOneWidget);
@@ -292,8 +333,7 @@ void main() {
       tester,
     ) async {
       useTestCommissionGrid();
-      await openSheet(tester);
-      await setWeight(tester, 8);
+      await openAt(tester, 8);
 
       expect(find.textContaining('8 kg × 2,50'), findsOneWidget);
       expect(find.textContaining('20,00'), findsOneWidget);
@@ -307,8 +347,7 @@ void main() {
       '21,00 € et « (minimum) »',
       (tester) async {
         useTestCommissionGrid();
-        await openSheet(tester);
-        await setWeight(tester, 8);
+        await openAt(tester, 8);
         await applyPromo(tester, 'WELCOME10');
 
         bidStream.add(
@@ -338,8 +377,7 @@ void main() {
       'code promo appliqué : total du devis, prix barré net + frais avant code',
       (tester) async {
         useTestCommissionGrid();
-        await openSheet(tester);
-        await setWeight(tester, 8);
+        await openAt(tester, 8);
         await applyPromo(tester, 'WELCOME10');
 
         bidStream.add(
@@ -379,8 +417,7 @@ void main() {
       '(frais minimum) », pas de prix barré',
       (tester) async {
         useTestCommissionGrid();
-        await openSheet(tester);
-        await setWeight(tester, 2);
+        await openAt(tester, 2);
         await applyPromo(tester, 'WELCOME10');
 
         bidStream.add(
@@ -401,11 +438,16 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        // Dans la feuille du code promo, en information (coche verte).
         final message = find.text('Ce code ne change rien sur ce montant');
         expect(message, findsOneWidget);
         // Information, pas erreur : jamais la couleur d'erreur.
         final style = tester.widget<Text>(message).style;
         expect(style?.color, isNot(const Color(0xFFE53935)));
+        expect(
+          style?.color,
+          isNot(Theme.of(tester.element(message)).colorScheme.error),
+        );
         expect(
           find.byWidgetPredicate(
             (w) =>
@@ -414,19 +456,15 @@ void main() {
           findsNothing,
         );
         // Le code reste saisi : il partira avec l'offre.
-        final field = tester.widget<TextFormField>(
-          find.ancestor(
-            of: find.text('WELCOME10'),
-            matching: find.byType(TextFormField),
-          ),
-        );
+        final field = tester.widget<TextFormField>(promoField);
         expect(field.controller?.text, 'WELCOME10');
         expect(squash(textOf(tester, totalKey)), '6,00 €');
       },
     );
 
     testWidgets(
-      'mode négociation : la suggestion vaut net + frais de la grille',
+      'mode négociation : le prix proposé prérempli vaut net + frais de la '
+      'grille',
       (tester) async {
         useTestCommissionGrid();
         await openSheet(
@@ -442,12 +480,9 @@ void main() {
             matching: find.byType(EditableText),
           ),
         );
-        // 20,00 € net + 1,40 € de frais.
+        // 20,00 € net + 1,40 € de frais. (La ligne « Suggéré » de l'ancien
+        // formulaire n'existe plus : le champ prérempli la remplace.)
         expect(proposal.controller.text, '21.40');
-        expect(
-          squash(textOf(tester, const Key('negotiation-suggested-hint'))),
-          contains('21,40 €'),
-        );
       },
     );
   });
@@ -457,11 +492,11 @@ void main() {
       tester,
     ) async {
       useTestCommissionGrid();
-      await openSheet(
+      await openAt(
         tester,
+        8.5,
         announcement: _announcement(pricePerKg: 1.15, pricePerKgDisplay: 1.15),
       );
-      await setWeight(tester, 8.5);
 
       // En double, 8.5 × 1.15 = 9.774999… : arrondi naïf à 9,77 €. Le back
       // calcule en décimal exact (9,775) puis HALF_UP : 9,78 €.
@@ -478,7 +513,7 @@ void main() {
         useTestCommissionGrid();
         await openSheet(tester);
 
-        tester.widget<Slider>(find.byType(Slider)).onChanged!(8);
+        await tester.enterText(find.byKey(const Key('weight-field')), '8');
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
         verifyNever(() => bidBloc.add(any(that: isA<BidQuoteRequested>())));
@@ -493,6 +528,7 @@ void main() {
         expect(key, isNotNull);
 
         // Calcul local en attendant le devis.
+        await toSummaryDetail(tester);
         expect(squash(textOf(tester, totalKey)), '21,40 €');
 
         // Le devis porte le taux spécial de l'expéditeur, inconnu de l'app.
@@ -520,8 +556,7 @@ void main() {
       'code appliqué, changement de poids : devis de fond émis avec le code',
       (tester) async {
         useTestCommissionGrid();
-        await openSheet(tester);
-        await setWeight(tester, 8);
+        await openAt(tester, 8);
         await applyPromo(tester, 'WELCOME10');
         bidStream.add(
           BidQuoteLoaded(
@@ -539,7 +574,7 @@ void main() {
         await tester.pumpAndSettle();
         capturedQuotes();
 
-        await setWeight(tester, 5);
+        await changeWeight(tester, 5);
         final sent = capturedQuotes();
         expect(sent, hasLength(1));
         expect(sent.single.promoCode, 'WELCOME10');
@@ -572,8 +607,7 @@ void main() {
       'affiché, le suivant part sans code',
       (tester) async {
         useTestCommissionGrid();
-        await openSheet(tester);
-        await setWeight(tester, 8);
+        await openAt(tester, 8);
         await applyPromo(tester, 'WELCOME10');
         bidStream.add(
           BidQuoteLoaded(
@@ -590,7 +624,7 @@ void main() {
         await tester.pumpAndSettle();
         capturedQuotes();
 
-        await setWeight(tester, 5);
+        await changeWeight(tester, 5);
         final key = capturedQuotes().single.backgroundKey;
         bidStream.add(
           BidQuoteBackgroundPromoRejected(
@@ -624,7 +658,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(squash(textOf(tester, totalKey)), '13,50 €');
 
-        await setWeight(tester, 6);
+        await changeWeight(tester, 6);
         expect(capturedQuotes().single.promoCode, isNull);
       },
     );
@@ -634,8 +668,7 @@ void main() {
       'devis de fond sans code',
       (tester) async {
         useTestCommissionGrid();
-        await openSheet(tester);
-        await setWeight(tester, 8);
+        await openAt(tester, 8);
         await applyPromo(tester, 'WELCOME10');
         bidStream.add(
           BidQuoteLoaded(
@@ -661,7 +694,7 @@ void main() {
           '',
         );
         await tester.pump();
-        await setWeight(tester, 5);
+        await changeWeight(tester, 5);
         final sent = capturedQuotes();
         expect(sent, hasLength(1));
         expect(sent.single.promoCode, isNull);
@@ -673,8 +706,7 @@ void main() {
       'code refusé : message promo gardé et devis de fond sans code affiché',
       (tester) async {
         useTestCommissionGrid();
-        await openSheet(tester);
-        await setWeight(tester, 8);
+        await openAt(tester, 8);
         capturedQuotes();
         await applyPromo(tester, 'PARRAIN42');
         capturedQuotes();
@@ -721,11 +753,10 @@ void main() {
 
     testWidgets('un devis automatique périmé est ignoré', (tester) async {
       useTestCommissionGrid();
-      await openSheet(tester);
-      await setWeight(tester, 8);
+      await openAt(tester, 8);
       final staleKey = capturedQuotes().single.backgroundKey;
 
-      await setWeight(tester, 2);
+      await changeWeight(tester, 2);
       bidStream.add(
         BidQuoteLoaded(
           const BidQuoteResponse(
@@ -749,8 +780,7 @@ void main() {
       'devis automatique en échec : calcul local gardé, aucun message',
       (tester) async {
         useTestCommissionGrid();
-        await openSheet(tester);
-        await setWeight(tester, 8);
+        await openAt(tester, 8);
         final key = capturedQuotes().single.backgroundKey;
 
         bidStream.add(BidQuoteBackgroundFailed(key));
@@ -769,11 +799,11 @@ void main() {
     testWidgets(
       'sans grille : répartition au prorata inchangée, aucune ligne de frais',
       (tester) async {
-        await openSheet(
+        await openAt(
           tester,
+          5,
           announcement: _announcement(pricePerKg: 10, pricePerKgDisplay: null),
         );
-        await setWeight(tester, 5);
         await tester.pump(const Duration(seconds: 1));
         // Sans grille, aucun devis automatique : seul le code promo en demande.
         verifyNever(() => bidBloc.add(any(that: isA<BidQuoteRequested>())));

@@ -17,6 +17,7 @@ import 'package:dony/features/matching/bloc/bid_negotiation_state.dart';
 import 'package:dony/features/matching/bloc/bid_photo_upload.dart';
 import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
+import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid_bottom_sheet.dart';
@@ -32,6 +33,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
+
+import 'widgets/create_bid_wizard_test_helpers.dart';
 
 class _MockBidBloc extends MockBloc<BidEvent, BidState> implements BidBloc {}
 
@@ -148,9 +151,7 @@ void main() {
       const Stream<List<BidPhotoUpload>>.empty(),
       initialState: const <BidPhotoUpload>[],
     );
-    when(
-      () => photosCubit.readyKeys,
-    ).thenReturn(const <String>['bids/photo-1.jpg']);
+    stubReadyPhoto(photosCubit);
     whenListen(
       recipientBloc,
       const Stream<RecipientState>.empty(),
@@ -321,70 +322,38 @@ void main() {
     await tester.pump(_kSettle);
   }
 
-  /// Remplit le formulaire de proposition jusqu'au disclaimer, sans soumettre.
-  Future<void> fillNegotiationForm(WidgetTester tester) async {
-    // Trajet kilo pur (pas de grille) : le poids est obligatoire pour
-    // pouvoir soumettre (cf. `_syncFormButtonState`).
-    await tester.drag(find.byType(Slider), const Offset(200, 0));
-    await tester.pump(_kSettle);
+  /// Parcourt les écrans 1 à 3 (5 kg, premier contenu, destinataire, valeur,
+  /// douane) jusqu'au récapitulatif, sans soumettre.
+  Future<void> fillNegotiationForm(WidgetTester tester) =>
+      goToStep(tester, CreateBidStep.summary);
 
-    // Contenu du colis
-    await tester.ensureVisible(find.byKey(const Key('bid-content-field')));
-    await tester.tap(find.byKey(const Key('bid-content-field')));
-    await tester.pump(_kSettle);
-    await tester.pump(_kSettle);
-    await tester.enterText(
-      find.byKey(const Key('bid-content-field')),
-      'Chaussures',
-    );
-    await tester.pump(_kSettle);
-    await tester.pump(_kSettle);
-    await tester.tap(find.byKey(const Key('bid-content-item-Chaussures')));
-    await tester.pump(_kSettle);
-
-    // Description et destinataire
-    await tester.enterText(
-      find.widgetWithText(
-        TextFormField,
-        'Médicaments pour diabète + 2 tee-shirts enfants',
-      ),
-      'Deux paires de chaussures',
-    );
-    await tester.pump(_kSettle);
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Prénom et nom du destinataire'),
-      'Awa Diop',
-    );
-    await tester.pump(_kSettle);
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Téléphone du destinataire'),
-      '+221700000000',
-    );
-    await tester.pump(_kSettle);
-
-    // Disclaimer
-    // Valeur estimée du colis, obligatoire (yadony-back #810).
-    await tester.enterText(
-      find.byKey(const Key('bid-parcel-value-field')),
-      '120',
-    );
-    await tester.pump(_kSettle);
-    await tester.ensureVisible(find.text('Je signe & j\'accepte'));
-    await tester.tap(find.text('Je signe & j\'accepte'));
-    await tester.pump(_kSettle);
-    await tester.pump(_kSettle);
-  }
-
+  /// « Envoyer ma proposition » de l'écran 4.
   Future<List<BidNegotiationProposeRequested>> submitProposal(
     WidgetTester tester,
   ) async {
-    await tester.ensureVisible(find.byKey(const Key('bid-submit-btn')));
-    await tester.tap(find.byKey(const Key('bid-submit-btn')));
+    await wizardPay(tester);
     await tester.pump(_kSettle);
 
     return verify(
       () => negotiationBloc.add(captureAny()),
     ).captured.whereType<BidNegotiationProposeRequested>().toList();
+  }
+
+  Future<void> addCustomItem(WidgetTester tester) async {
+    await tester.ensureVisible(find.byKey(const Key('custom-item-add')));
+    await tester.tap(find.byKey(const Key('custom-item-add')));
+    await tester.pump(_kSettle);
+    await tester.enterText(
+      find.byKey(const Key('custom-item-label')),
+      'Sac de riz',
+    );
+    await tester.pump(_kSettle);
+    await tester.enterText(find.byKey(const Key('custom-item-amount')), '10');
+    await tester.pump(_kSettle);
+    await tester.pump(_kSettle);
+    await tester.tap(find.byKey(const Key('custom-item-submit')));
+    await tester.pump(_kSettle);
+    await tester.pump(_kSettle);
   }
 
   String proposalText(WidgetTester tester) => tester
@@ -413,12 +382,10 @@ void main() {
       await openBid(tester, negotiation: true);
 
       expect(find.byType(CustomItemsSection), findsOneWidget);
+      // La ligne « Suggéré » de l'ancien formulaire n'existe plus : le champ
+      // arrive prérempli avec le total suggéré.
       expect(
         find.byKey(const Key('negotiation-proposal-field')),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(const Key('negotiation-suggested-hint')),
         findsOneWidget,
       );
     },
@@ -431,8 +398,7 @@ void main() {
 
     // Trajet kilo pur (pas de grille) : le poids part à 0 et doit être
     // choisi explicitement avant qu'un total suggéré positif existe.
-    await tester.drag(find.byType(Slider), const Offset(200, 0));
-    await tester.pump(_kSettle);
+    await enterWeight(tester, 5);
 
     final initial = double.parse(proposalText(tester).replaceAll(',', '.'));
     expect(initial, greaterThan(0));
@@ -444,20 +410,7 @@ void main() {
     await openBid(tester, negotiation: true);
     final initial = double.parse(proposalText(tester).replaceAll(',', '.'));
 
-    await tester.ensureVisible(find.byKey(const Key('custom-item-add')));
-    await tester.tap(find.byKey(const Key('custom-item-add')));
-    await tester.pump(_kSettle);
-    await tester.enterText(
-      find.byKey(const Key('custom-item-label')),
-      'Sac de riz',
-    );
-    await tester.pump(_kSettle);
-    await tester.enterText(find.byKey(const Key('custom-item-amount')), '10');
-    await tester.pump(_kSettle);
-    await tester.pump(_kSettle);
-    await tester.tap(find.byKey(const Key('custom-item-submit')));
-    await tester.pump(_kSettle);
-    await tester.pump(_kSettle);
+    await addCustomItem(tester);
 
     final updated = double.parse(proposalText(tester).replaceAll(',', '.'));
     expect(updated, closeTo(initial + 10, 0.01));
@@ -486,49 +439,15 @@ void main() {
   ) async {
     await openBid(tester, negotiation: true, gridOnly: true);
 
-    await tester.ensureVisible(find.byKey(const Key('custom-item-add')));
-    await tester.tap(find.byKey(const Key('custom-item-add')));
-    await tester.pump(_kSettle);
-    await tester.enterText(
-      find.byKey(const Key('custom-item-label')),
-      'Sac de riz',
+    // Écran 1 : l'article hors grille tient lieu de poids ; écran 2 : il dit
+    // déjà le contenu, rien à cocher.
+    await addCustomItem(tester);
+    await goToStep(
+      tester,
+      CreateBidStep.summary,
+      weightKg: null,
+      fillParcel: (_) async {},
     );
-    await tester.pump(_kSettle);
-    await tester.enterText(find.byKey(const Key('custom-item-amount')), '10');
-    await tester.pump(_kSettle);
-    await tester.pump(_kSettle);
-    await tester.tap(find.byKey(const Key('custom-item-submit')));
-    await tester.pump(_kSettle);
-    await tester.pump(_kSettle);
-
-    await tester.enterText(
-      find.widgetWithText(
-        TextFormField,
-        'Médicaments pour diabète + 2 tee-shirts enfants',
-      ),
-      'Un sac de riz de 10 kg',
-    );
-    await tester.pump(_kSettle);
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Prénom et nom du destinataire'),
-      'Awa Diop',
-    );
-    await tester.pump(_kSettle);
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Téléphone du destinataire'),
-      '+221700000000',
-    );
-    await tester.pump(_kSettle);
-    // Valeur estimée du colis, obligatoire (yadony-back #810).
-    await tester.enterText(
-      find.byKey(const Key('bid-parcel-value-field')),
-      '120',
-    );
-    await tester.pump(_kSettle);
-    await tester.ensureVisible(find.text('Je signe & j\'accepte'));
-    await tester.tap(find.text('Je signe & j\'accepte'));
-    await tester.pump(_kSettle);
-    await tester.pump(_kSettle);
 
     final captured = await submitProposal(tester);
     expect(captured, hasLength(1));
@@ -536,19 +455,23 @@ void main() {
     expect(captured.single.customItems, hasLength(1));
   });
 
-  testWidgets('sans alternative, la proposition part sans etape paiement', (
+  testWidgets('sans alternative, la proposition part par carte sans choix', (
     tester,
   ) async {
     await openBid(tester, negotiation: true);
     await fillNegotiationForm(tester);
 
+    // Trajet carte seule : une seule carte de paiement au récapitulatif.
+    expect(find.byKey(const Key('summary-pay-stripe')), findsOneWidget);
+    expect(find.byKey(const Key('summary-pay-cash')), findsNothing);
+    expect(find.byKey(const Key('summary-pay-mobileMoney')), findsNothing);
+
     final captured = await submitProposal(tester);
     expect(captured, hasLength(1));
-    expect(find.byKey(const Key('payment-method-stripe')), findsNothing);
-    expect(find.byKey(const Key('payment-method-cash')), findsNothing);
+    expect(captured.single.paymentMethod, BidPaymentMethod.stripe);
   });
 
-  testWidgets('le formulaire de proposition n affiche plus le choix du mode', (
+  testWidgets('l ecran 1 de la proposition n affiche pas le choix du mode', (
     tester,
   ) async {
     await openBid(
@@ -557,14 +480,14 @@ void main() {
       acceptedPaymentMethods: {BidPaymentMethod.stripe, BidPaymentMethod.cash},
     );
 
-    // Comme l'offre directe : le mode se choisit à l'étape suivante.
-    expect(find.byKey(const Key('payment-method-stripe')), findsNothing);
-    expect(find.byKey(const Key('payment-method-cash')), findsNothing);
-    expect(find.text('Continuer'), findsOneWidget);
+    // Comme l'offre directe : le mode se choisit au récapitulatif (écran 4).
+    expect(find.byKey(const Key('summary-pay-stripe')), findsNothing);
+    expect(find.byKey(const Key('summary-pay-cash')), findsNothing);
+    expect(find.text('Suivant'), findsOneWidget);
   });
 
   testWidgets(
-    'sur un trajet carte + especes, Continuer ouvre l etape paiement et la '
+    'sur un trajet carte + especes, le recapitulatif propose les deux et la '
     'proposition porte le mode choisi',
     (tester) async {
       await openBid(
@@ -577,20 +500,16 @@ void main() {
       );
       await fillNegotiationForm(tester);
 
-      // « Continuer » n'envoie rien : il mène à « Comment voulez-vous payer ? ».
-      await tester.ensureVisible(find.byKey(const Key('bid-submit-btn')));
-      await tester.tap(find.byKey(const Key('bid-submit-btn')));
-      await tester.pump(_kSettle);
-      expect(find.text('Comment voulez-vous payer ?'), findsOneWidget);
-      expect(
-        find.text(
-          'Si le voyageur accepte votre prix, vous réglerez de cette façon.',
+      // Rien n'est envoyé en arrivant au récapitulatif.
+      verifyNever(
+        () => negotiationBloc.add(
+          any(that: isA<BidNegotiationProposeRequested>()),
         ),
-        findsOneWidget,
       );
+      expect(find.text('Comment voulez-vous payer ?'), findsOneWidget);
+      expect(find.text('Envoyer ma proposition'), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('payment-method-cash')));
-      await tester.pump(_kSettle);
+      await wizardChoosePayment(tester, 'cash');
 
       final captured = await submitProposal(tester);
       expect(captured, hasLength(1));
@@ -611,9 +530,6 @@ void main() {
       );
       await fillNegotiationForm(tester);
 
-      await tester.ensureVisible(find.byKey(const Key('bid-submit-btn')));
-      await tester.tap(find.byKey(const Key('bid-submit-btn')));
-      await tester.pump(_kSettle);
       // Rien n'est débité à cette étape : la carte le dit.
       expect(
         find.text(
@@ -644,13 +560,9 @@ void main() {
       );
       await fillNegotiationForm(tester);
 
-      await tester.ensureVisible(find.byKey(const Key('bid-submit-btn')));
-      await tester.tap(find.byKey(const Key('bid-submit-btn')));
-      await tester.pump(_kSettle);
       // Pas de carte en zone CFA ; le mobile money n'est plus exclu.
-      expect(find.byKey(const Key('payment-method-stripe')), findsNothing);
-      await tester.tap(find.byKey(const Key('payment-method-mobile-money')));
-      await tester.pump(_kSettle);
+      expect(find.byKey(const Key('summary-pay-stripe')), findsNothing);
+      await wizardChoosePayment(tester, 'mobileMoney');
 
       final captured = await submitProposal(tester);
       expect(captured, hasLength(1));

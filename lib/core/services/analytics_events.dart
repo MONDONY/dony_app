@@ -177,6 +177,15 @@ abstract final class AnalyticsEvents {
   static const reimbursementConditionsOpened =
       'reimbursement_conditions_opened';
 
+  // Demande de kilos en quatre écrans (`CreateBidWizardCubit`)
+  /// Écran du parcours affiché. Propriété `step` : 1 à 4.
+  static const bidCreateStepViewed = 'bid_create_step_viewed';
+
+  /// « Continuer » refusé faute d'un champ obligatoire, un événement par
+  /// champ. Propriétés `step` (1 à 4) et `field` (nom de `CreateBidField`).
+  /// Jamais de valeur saisie.
+  static const bidCreateMissingField = 'bid_create_missing_field';
+
   // Signalements d'incident
   static const incidentPhotoAdded = 'incident_photo_added';
   static const incidentReported = 'incident_reported';

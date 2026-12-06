@@ -5539,33 +5539,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bidCreateSendProposalButton => 'Send my proposal';
 
   @override
-  String bidCreateConfirmCashButton(String amount) {
-    return 'Confirm $amount in cash';
-  }
-
-  @override
-  String bidCreateConfirmMobileMoneyButton(String amount) {
-    return 'Confirm $amount by mobile money';
-  }
-
-  @override
-  String bidCreateLockAndPayButton(String amount) {
-    return 'Lock $amount & pay';
-  }
-
-  @override
-  String get bidCreateDescriptionRequiredError => 'Description required';
-
-  @override
-  String get bidCreateRecipientNameRequiredError => 'Recipient name required';
-
-  @override
-  String get bidCreateRecipientPhoneRequiredError => 'Recipient phone required';
-
-  @override
-  String get bidCreatePriceRequiredError => 'Enter the price you\'re proposing';
-
-  @override
   String get bidCreateProposalSentMessage =>
       'Proposal sent, the traveler will get back to you.';
 
@@ -5588,9 +5561,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bidCreateSeeMyShipmentButton => 'View my shipment';
 
   @override
-  String get bidCreateArticlesSectionLabel => 'ITEMS';
-
-  @override
   String bidCreateSelectedItems(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -5600,35 +5570,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String bidCreateSubtotalLabel(String amount) {
-    return 'Subtotal: $amount';
-  }
-
-  @override
-  String get bidCreateChooseItemsLabel => 'Choose my items';
-
-  @override
-  String get bidCreateItemsRequiredHint => 'Required: at least 1 item';
-
-  @override
-  String get bidCreatePhotosSectionLabel => 'PARCEL PHOTOS';
-
-  @override
-  String get bidCreateDescriptionSectionLabelOptional =>
-      'DESCRIPTION (OPTIONAL)';
-
-  @override
-  String get bidCreateDescriptionSectionLabel =>
-      'DESCRIPTION (TO THE TRAVELER)';
-
-  @override
-  String get bidCreateDescriptionHint =>
-      'Diabetes medication + 2 children\'s t-shirts';
-
-  @override
-  String get bidCreateRecipientSectionLabel => 'RECIPIENT';
 
   @override
   String get bidCreateRecipientNameLabel => 'Recipient\'s first and last name';
@@ -5652,42 +5593,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bidCreatePromoAppliedDefaultLabel => 'Code applied';
 
   @override
-  String get bidCreateYourProposalSectionLabel => 'YOUR PROPOSAL';
-
-  @override
-  String bidCreateProposedPriceLabel(String symbol) {
-    return 'Proposed price ($symbol)';
-  }
-
-  @override
-  String bidCreateSuggestedPriceLabel(String amount) {
-    return 'Suggested: $amount';
-  }
-
-  @override
   String get bidCreatePaymentMethodSectionLabel => 'PAYMENT METHOD';
-
-  @override
-  String get bidCreatePaymentMethodHint =>
-      'If the traveler accepts your price, you\'ll pay this way.';
-
-  @override
-  String get bidCreateContentSectionLabel => 'PARCEL CONTENT';
-
-  @override
-  String get bidCreateContentHintText =>
-      'These suggestions are the contents accepted by the traveler. If your parcel\'s content isn\'t listed, add it: it\'ll be up to the traveler to decide whether to accept your parcel or not.';
 
   @override
   String get bidCreateRefusedByTravelerSectionLabel =>
       'REFUSED BY THE TRAVELER';
-
-  @override
-  String get bidCreateHowToPayTitle => 'How do you want to pay?';
-
-  @override
-  String get bidCreateChoosePaymentSubtitle =>
-      'Choose the payment method for this request.';
 
   @override
   String get bidCreatePaymentNotConfirmedError =>
@@ -5707,9 +5617,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bidCreateWeightLabel => 'Parcel weight';
-
-  @override
-  String get bidCreateWeightLabelOptional => 'Parcel weight (optional)';
 
   @override
   String get bidCreateFreeKgHint => 'Flexible kg: choose your weight';
@@ -5766,39 +5673,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get parcelValueRowLabel => 'Estimated value';
 
   @override
-  String get bidCreateCardModeSubtitle => 'Locked until delivery';
-
-  @override
   String get bidCreateMobileMoneySubtitle => 'Orange Money, MTN, Moov';
-
-  @override
-  String get bidCreateCashModeSubtitle => 'Hand to hand, at drop-off';
-
-  @override
-  String get bidCreateEscrowTag => 'Payment on hold';
-
-  @override
-  String get bidCreateHandToHandTag => 'Hand to hand';
-
-  @override
-  String get bidCreateCardModeBody =>
-      'Locked by Yadony right away, paid to the traveler once the recipient confirms delivery.';
 
   @override
   String get bidCreateCardModeNegotiationBody =>
       'Paid by card once your price is agreed, then locked by Yadony until delivery is confirmed.';
-
-  @override
-  String get bidCreateMobileMoneyModeBody =>
-      'Once the traveler agrees, you\'ll get a payment request on your phone. The amount is locked by Yadony until delivery.';
-
-  @override
-  String get bidCreateCashModeBody =>
-      'You hand the amount to the traveler on the day you give them the parcel.';
-
-  @override
-  String get bidCreateRefundAssurance =>
-      'Refunded if the parcel doesn\'t arrive';
 
   @override
   String get bidCreateCashEscrowWarning =>
@@ -16995,14 +16874,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatCopyMessageAction => 'Copy message';
 
   @override
-  String get bidCreateWeightRequiredHint =>
-      'Enter the estimated weight, e.g. 0.5 kg for a phone.';
-
-  @override
-  String get bidCreateContentRequiredHint =>
-      'Specify what\'s in the parcel: pick a category or items.';
-
-  @override
   String get requestSenderViewProfileButton => 'View profile';
 
   @override
@@ -17032,14 +16903,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String bidCreateGridSuggestionPendingHint(String item) {
     return 'Say whether your parcel contains \"$item\".';
   }
-
-  @override
-  String get bidCreatePhotoRequiredHint =>
-      'Add at least one photo of the parcel.';
-
-  @override
-  String get bidCreatePhotosRequiredHelp =>
-      'At least one photo: it protects both sides if the parcel handed over doesn\'t match the declaration.';
 
   @override
   String get bidCreateHandoverCheckNotice =>
@@ -27412,6 +27275,230 @@ class AppLocalizationsEn extends AppLocalizations {
   String get parcelDeclarationWithdrawn => 'Declaration withdrawn.';
 
   @override
+  String get bidWizardTitle => 'Make a request';
+
+  @override
+  String bidWizardProgressLabel(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get bidWizardNext => 'Next';
+
+  @override
+  String get bidWizardPrevious => 'Previous';
+
+  @override
+  String get bidWizardMissingHint => 'Fill in what is in orange';
+
+  @override
+  String get bidWizardWeightTitle => 'How many kilos do you want to send?';
+
+  @override
+  String get bidWizardItemsTitle => 'Which items are you sending?';
+
+  @override
+  String bidWizardKgLeft(String kg) {
+    return '$kg kg left in the traveler\'s suitcase.';
+  }
+
+  @override
+  String get bidWizardWeightTip =>
+      'Rule of thumb: a phone weighs about 0.5 kg, a pair of shoes about 1 kg.';
+
+  @override
+  String get bidWizardPriceForWeight => 'Price for this weight';
+
+  @override
+  String bidWizardPricePerKgIncl(String price) {
+    return '$price / kg, service fee included';
+  }
+
+  @override
+  String get bidWizardOrChooseItems => 'Or choose items';
+
+  @override
+  String get bidWizardMissingWeight => 'Choose the weight with + or a shortcut';
+
+  @override
+  String get bidWizardMissingItems => 'Choose at least one item';
+
+  @override
+  String get bidWizardMissingProposal => 'Enter the price you are offering';
+
+  @override
+  String get bidWizardWeightLess => 'Remove 0.5 kg';
+
+  @override
+  String get bidWizardWeightMore => 'Add 0.5 kg';
+
+  @override
+  String bidWizardYourPrice(String symbol) {
+    return 'Your price ($symbol)';
+  }
+
+  @override
+  String get bidWizardParcelTitle => 'Show us your parcel';
+
+  @override
+  String get bidWizardParcelSubtitle =>
+      'The photo protects both sides if the parcel handed over does not match the description.';
+
+  @override
+  String get bidWizardContentQuestion => 'What is inside?';
+
+  @override
+  String get bidWizardOtherChip => 'Other';
+
+  @override
+  String get bidWizardOtherLabel => 'Describe the contents';
+
+  @override
+  String get bidWizardOtherHint => 'E.g. phone parts, toys';
+
+  @override
+  String get bidWizardMissingPhoto => 'Add a photo of the parcel';
+
+  @override
+  String get bidWizardPhotoUploading => 'Please wait, the photo is uploading';
+
+  @override
+  String get bidWizardMissingContent => 'Tap at least one content type';
+
+  @override
+  String get bidWizardMissingOther => 'Write what the parcel contains';
+
+  @override
+  String get bidWizardRecipientTitle => 'Who is receiving the parcel?';
+
+  @override
+  String get bidWizardYadonyAccount => 'The recipient has a Yadony account';
+
+  @override
+  String get bidWizardYadonyAccountOff =>
+      'Tick to choose them by their username.';
+
+  @override
+  String get bidWizardYadonyAccountOn =>
+      'They follow the parcel in their app and confirm receipt.';
+
+  @override
+  String get bidWizardNameLabel => 'First and last name';
+
+  @override
+  String get bidWizardPhoneLabel => 'Phone, they will get the pickup code';
+
+  @override
+  String get bidWizardPickSavedRecipient => 'Choose from my recipients';
+
+  @override
+  String get bidWizardValueSub => 'Purchase or replacement price';
+
+  @override
+  String get bidWizardMissingAccount => 'Choose the recipient\'s account';
+
+  @override
+  String get bidWizardMissingName => 'Enter the first and last name';
+
+  @override
+  String get bidWizardMissingPhone => 'Enter the phone number';
+
+  @override
+  String get bidWizardMissingValue => 'Enter the estimated parcel value';
+
+  @override
+  String get bidWizardSummaryTitle => 'All good?';
+
+  @override
+  String bidWizardEditTile(String label) {
+    return 'Edit $label';
+  }
+
+  @override
+  String get bidWizardPayQuestion => 'How do you want to pay?';
+
+  @override
+  String get bidWizardCardShort => 'Money protected by Yadony';
+
+  @override
+  String get bidWizardCardLong =>
+      'Held by Yadony, paid to the traveler on delivery. Refunded if the parcel doesn\'t arrive.';
+
+  @override
+  String get bidWizardMobileMoneyShort => 'Once the traveler agrees';
+
+  @override
+  String get bidWizardMobileMoneyLong =>
+      'You get the payment request on your phone when the traveler accepts.';
+
+  @override
+  String get bidWizardCashShort => 'Hand to hand, no protection';
+
+  @override
+  String get bidWizardCashLong =>
+      'You pay the traveler when you hand over the parcel. Yadony can\'t refund you.';
+
+  @override
+  String get bidWizardTotalCard => 'Card total, fees included';
+
+  @override
+  String get bidWizardTotalMobileMoney => 'Mobile money total';
+
+  @override
+  String get bidWizardTotalCash => 'Cash total';
+
+  @override
+  String bidWizardPayButton(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get bidWizardSendButton => 'Send my request';
+
+  @override
+  String get bidWizardPromoLink => '+ Promo code';
+
+  @override
+  String get bidWizardPriceDetail => 'See details';
+
+  @override
+  String get bidWizardApplyPromo => 'Apply';
+
+  @override
+  String get bidWizardTileWeight => 'Weight';
+
+  @override
+  String get bidWizardTileParcel => 'Parcel';
+
+  @override
+  String get bidWizardTileRecipient => 'Recipient';
+
+  @override
+  String get bidWizardTileValue => 'Value';
+
+  @override
+  String bidWizardTilePhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '1 photo',
+      zero: 'no photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bidWizardTileParcelValue(String contents, String photos) {
+    return '$contents, with $photos';
+  }
+
+  @override
+  String bidWizardTileCustomsSigned(String value) {
+    return '$value, customs signed';
+  }
+
+  @override
   String pendingConfirmDeliveryAutoPaid(int hours, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       hours,
@@ -27483,4 +27570,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get parcelDeclarationDeliveryDecided =>
       'The Yadony team has already decided a dispute on this delivery: you can no longer declare it. Use the recipient\'s pickup code or contact support.';
+
+  @override
+  String get bidWizardMissingWeightOrItem => 'Choose a weight or an item';
+
+  @override
+  String bidWizardTileItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bidWizardTileWeightAndItems(String weight, String items) {
+    return '$weight + $items';
+  }
+
+  @override
+  String get bidWizardSummaryProposal => 'Your offer';
+
+  @override
+  String bidWizardEditProposal(String amount) {
+    return 'Edit your offer: $amount';
+  }
 }

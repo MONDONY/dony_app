@@ -107,6 +107,7 @@ const _sameInBothLanguages = <String>{
   'tripPublishItemPriceExample', // « {label} · {price} » : article et montant seuls
   'storeParcelsSubtitle', // « {store} · {company} » : deux noms propres
   'storeParcelWeight', // « {weight} kg » : nombre et unité
+  'bidWizardTileWeightAndItems', // « {weight} + {items} » : deux valeurs
   'storeNumberHint', // « DON-… » : format du numéro de colis, sans mot
   'profileSectionGpPro', // « GP PRO » : nom du statut, même mot
   'travelerStatusOptionGpPro', // « GP Pro » : nom du statut, même mot

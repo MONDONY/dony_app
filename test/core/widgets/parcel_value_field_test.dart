@@ -88,4 +88,113 @@ void main() {
       expect(find.byKey(const Key('bid-parcel-value-field')), findsNothing);
     });
   });
+
+  group('compact', () {
+    Widget host({
+      required TextEditingController controller,
+      bool compact = true,
+      bool showRequiredError = false,
+      VoidCallback? onFocusLost,
+    }) => MaterialApp(
+      theme: AppTheme.light(),
+      home: Scaffold(
+        body: Column(
+          children: [
+            ParcelValueField(
+              compact: compact,
+              controller: controller,
+              currency: SupportedCurrency.xof,
+              highValue: true,
+              showRequiredError: showRequiredError,
+              onFocusLost: onFocusLost ?? () {},
+              fieldKey: const Key('compact-field'),
+            ),
+            const TextField(key: Key('other')),
+          ],
+        ),
+      ),
+    );
+
+    testWidgets('une ligne : libellé à gauche, montant aligné à droite avec '
+        'la devise, sans aide dessous', (tester) async {
+      final ctrl = TextEditingController();
+      addTearDown(ctrl.dispose);
+      await tester.pumpWidget(host(controller: ctrl));
+
+      final field = find.byKey(const Key('compact-field'));
+      expect(tester.widget(field), isA<TextField>());
+      expect(tester.widget<TextField>(field).textAlign, TextAlign.right);
+      expect(find.text('Valeur estimée du colis'), findsOneWidget);
+      expect(find.text("Prix d'achat ou de remplacement"), findsOneWidget);
+      // Grande valeur : l'encart douane le dit, pas une aide sous la ligne.
+      expect(
+        find.text('Colis de grande valeur, voir ci-dessous.'),
+        findsNothing,
+      );
+      expect(
+        tester.getTopLeft(find.text('Valeur estimée du colis')).dx,
+        lessThan(tester.getTopLeft(field).dx),
+      );
+      expect(
+        tester.getCenter(find.text('Valeur estimée du colis')).dy,
+        lessThan(tester.getBottomLeft(field).dy),
+      );
+      expect(find.byType(DonyTextField), findsNothing);
+    });
+
+    testWidgets('même saisie que le champ classique (groupée par trois en F '
+        'CFA) et perte du focus signalée', (tester) async {
+      final ctrl = TextEditingController();
+      addTearDown(ctrl.dispose);
+      var lost = 0;
+      await tester.pumpWidget(
+        host(controller: ctrl, onFocusLost: () => lost++),
+      );
+
+      await tester.enterText(find.byKey(const Key('compact-field')), '450000');
+      expect(ctrl.text, '450 000');
+      await tester.tap(find.byKey(const Key('other')));
+      await tester.pump();
+      expect(lost, 1);
+    });
+
+    testWidgets('libellé sémantique et ligne entière touchable, même sans '
+        'FocusNode donné', (tester) async {
+      final handle = tester.ensureSemantics();
+      final ctrl = TextEditingController();
+      addTearDown(ctrl.dispose);
+      await tester.pumpWidget(host(controller: ctrl));
+
+      expect(find.bySemanticsLabel('Valeur estimée du colis'), findsOneWidget);
+      await tester.tap(find.text("Prix d'achat ou de remplacement"));
+      await tester.pump();
+      final editable = tester.widget<EditableText>(
+        find.descendant(
+          of: find.byKey(const Key('compact-field')),
+          matching: find.byType(EditableText),
+        ),
+      );
+      expect(editable.focusNode.hasFocus, isTrue);
+      handle.dispose();
+    });
+
+    testWidgets('erreur demandée : message sous la ligne', (tester) async {
+      final ctrl = TextEditingController();
+      addTearDown(ctrl.dispose);
+      await tester.pumpWidget(host(controller: ctrl, showRequiredError: true));
+      expect(find.text('Indiquez la valeur estimée du colis.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('par défaut : l\'ancien champ', (tester) async {
+      final ctrl = TextEditingController();
+      addTearDown(ctrl.dispose);
+      await tester.pumpWidget(host(controller: ctrl, compact: false));
+      expect(
+        tester.widget(find.byKey(const Key('compact-field'))),
+        isA<DonyTextField>(),
+      );
+      expect(find.text("Prix d'achat ou de remplacement"), findsNothing);
+    });
+  });
 }

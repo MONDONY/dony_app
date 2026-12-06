@@ -25,6 +25,7 @@ import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/bloc/bid_photo_upload.dart';
 import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
+import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
 import 'package:dony/features/matching/bloc/habitual_operator_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_mobile_money_networks_cubit.dart';
 import 'package:dony/features/matching/data/models/address_data.dart';
@@ -35,6 +36,7 @@ import 'package:dony/features/matching/data/models/mobile_money_network.dart';
 import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
 import 'package:dony/features/matching/data/repositories/bid_negotiation_repository.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/weight_step.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid_bottom_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/traveler_announcement_bottom_sheet.dart';
 import 'package:dony/features/messaging/bloc/ask_question/ask_question_cubit.dart';
@@ -62,6 +64,11 @@ import '../../../../helpers/commission_grid_test_doubles.dart';
 import '../../../../helpers/l10n_test_helpers.dart';
 import '../../../../helpers/mock_analytics_backend.dart';
 import '../../../video_modal/moment_test_support.dart';
+import 'create_bid_wizard_test_helpers.dart';
+
+/// Formulaire « Faire une demande » ouvert : premier écran du parcours
+/// (poids et prix).
+final _bidFormOpened = find.byType(WeightStep);
 
 // ─── Mocks ───────────────────────────────────────────────────────────────────
 
@@ -1043,7 +1050,7 @@ void main() {
       await tester.tap(find.text('Faire une demande'));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('bid-submit-btn')), findsOneWidget);
+      expect(_bidFormOpened, findsOneWidget);
       expect(find.text("Vérification d'identité"), findsNothing);
     });
 
@@ -1062,7 +1069,7 @@ void main() {
       await tester.tap(find.text('Faire une demande'));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('bid-submit-btn')), findsOneWidget);
+      expect(_bidFormOpened, findsOneWidget);
       expect(find.text("Vérification d'identité"), findsNothing);
     });
 
@@ -1081,7 +1088,7 @@ void main() {
       await tester.tap(find.text('Faire une demande'));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('bid-submit-btn')), findsOneWidget);
+      expect(_bidFormOpened, findsOneWidget);
       expect(find.text("Vérification d'identité"), findsNothing);
     });
 
@@ -1100,7 +1107,7 @@ void main() {
       await tester.tap(find.text('Faire une demande'));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('bid-submit-btn')), findsOneWidget);
+      expect(_bidFormOpened, findsOneWidget);
       expect(find.text("Vérification d'identité"), findsNothing);
       // Le formulaire « Faire une demande » porte le scarabée de signalement.
       expect(find.byType(DonyFeedbackButton), findsOneWidget);
@@ -1124,7 +1131,7 @@ void main() {
       await tester.tap(find.text('Faire une demande'));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('bid-submit-btn')), findsOneWidget);
+      expect(_bidFormOpened, findsOneWidget);
       expect(find.text("Vérification d'identité"), findsNothing);
     });
 
@@ -1145,7 +1152,13 @@ void main() {
         await tester.tap(find.text('Faire une demande'));
         await tester.pumpAndSettle();
 
-        expect(find.byKey(const Key('bid-submit-btn')), findsOneWidget);
+        expect(_bidFormOpened, findsOneWidget);
+        expect(find.text("Vérification d'identité"), findsNothing);
+
+        // Tout le parcours se remplit sans vérification : elle n'est demandée
+        // qu'au bouton final du récapitulatif.
+        await goToStep(tester, CreateBidStep.summary);
+        expect(find.byKey(const Key('summary-pay-button')), findsOneWidget);
         expect(find.text("Vérification d'identité"), findsNothing);
       },
     );
@@ -1207,7 +1220,7 @@ void main() {
         await tapMakeRequest(tester);
 
         expect(find.text('Bid détail'), findsOneWidget);
-        expect(find.byKey(const Key('bid-submit-btn')), findsNothing);
+        expect(_bidFormOpened, findsNothing);
         expect(
           find.text('Vous avez déjà un colis sur ce trajet'),
           findsOneWidget,
@@ -1231,7 +1244,7 @@ void main() {
         await tapMakeRequest(tester);
 
         expect(find.text('Fil négo'), findsOneWidget);
-        expect(find.byKey(const Key('bid-submit-btn')), findsNothing);
+        expect(_bidFormOpened, findsNothing);
         expect(
           find.text('Vous avez déjà une discussion de prix sur ce trajet'),
           findsOneWidget,
@@ -1260,7 +1273,7 @@ void main() {
 
         await tapMakeRequest(tester);
 
-        expect(find.byKey(const Key('bid-submit-btn')), findsOneWidget);
+        expect(_bidFormOpened, findsOneWidget);
       });
 
       testWidgets('colis sur un autre trajet → formulaire ouvert', (
@@ -1276,7 +1289,7 @@ void main() {
 
         await tapMakeRequest(tester);
 
-        expect(find.byKey(const Key('bid-submit-btn')), findsOneWidget);
+        expect(_bidFormOpened, findsOneWidget);
       });
 
       testWidgets('serveur injoignable → formulaire ouvert, le back reste '
@@ -1292,7 +1305,7 @@ void main() {
 
         await tapMakeRequest(tester);
 
-        expect(find.byKey(const Key('bid-submit-btn')), findsOneWidget);
+        expect(_bidFormOpened, findsOneWidget);
       });
     });
   });

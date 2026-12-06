@@ -22,6 +22,7 @@ import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/bloc/bid_photo_upload.dart';
 import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
+import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid_bottom_sheet.dart';
@@ -35,6 +36,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
+
+import 'create_bid_wizard_test_helpers.dart';
 
 class _MockBidBloc extends MockBloc<BidEvent, BidState> implements BidBloc {}
 
@@ -93,8 +96,6 @@ AnnouncementModel _announcement({
   traveler: TravelerProfile(id: 'trav-1', acceptsUnverified: acceptsUnverified),
 );
 
-final RegExp _cashCta = RegExp(r'^Confirmer .* en espèces$');
-
 void main() {
   late _MockBidBloc bidBloc;
   late _MockPaymentBloc paymentBloc;
@@ -147,7 +148,7 @@ void main() {
     when(() => photos.state).thenReturn(const <BidPhotoUpload>[]);
     when(() => photos.stream).thenAnswer((_) => const Stream.empty());
     when(() => photos.close()).thenAnswer((_) async {});
-    when(() => photos.readyKeys).thenReturn(const <String>['bids/p.jpg']);
+    stubReadyPhoto(photos);
 
     recipients = _MockRecipientBloc();
     when(() => recipients.state).thenReturn(const RecipientState());
@@ -284,35 +285,29 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Remplit le formulaire puis passe à l'étape du paiement.
-  Future<void> fillAndContinue(WidgetTester tester) async {
-    tester.widget<Slider>(find.byType(Slider)).onChanged!(5);
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('bid-content-field')));
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const Key('bid-content-item-Vêtements & tissus')),
-    );
-    await tester.pumpAndSettle();
-    FocusManager.instance.primaryFocus?.unfocus();
-    await tester.pumpAndSettle();
-    // Valeur estimée du colis, obligatoire (yadony-back #810).
-    await tester.enterText(
-      find.byKey(const Key('bid-parcel-value-field')),
-      '120',
-    );
-    await tester.pump();
-    await tester.tap(find.byType(Checkbox).first);
-    await tester.pump();
-    await tester.enterText(find.byType(TextField).at(1), 'Médicaments');
-    await tester.pump();
-    await tester.enterText(find.byType(TextField).at(2), 'Amadou Diallo');
-    await tester.pump();
-    await tester.enterText(find.byType(TextField).at(3), '+221 77 000 00 00');
-    await tester.pump();
-    await tester.tap(find.text('Envoyer'));
-    await tester.pumpAndSettle();
-  }
+  /// Parcourt les écrans 1 à 3 (5 kg, « Autre » : « Médicaments »,
+  /// destinataire, valeur, douane) jusqu'au récapitulatif.
+  Future<void> fillAndContinue(WidgetTester tester) => goToStep(
+    tester,
+    CreateBidStep.summary,
+    fillParcel: (tester) async {
+      await wizardTap(
+        tester,
+        find.byKey(const Key('parcel-content-chip-other')),
+      );
+      await tester.enterText(
+        find.byKey(const Key('parcel-other-field')),
+        'Médicaments',
+      );
+      await tester.pumpAndSettle();
+    },
+    recipientName: 'Amadou Diallo',
+    recipientPhone: '+221 77 000 00 00',
+  );
+
+  /// Bouton final du récapitulatif (trajet en espèces : « Envoyer ma
+  /// demande »).
+  final payButton = find.byKey(const Key('summary-pay-button'));
 
   /// Après un envoi : le bouton tourne sans fin (aucune réponse simulée),
   /// `pumpAndSettle` ne rendrait jamais la main.
@@ -338,11 +333,11 @@ void main() {
       'qu\'à l\'envoi, sans rien envoyer', (tester) async {
     serverStatus('NOT_STARTED');
     await open(tester, announcement: _announcement());
-    expect(find.byKey(const Key('bid-submit-btn')), findsOne);
+    expect(wizardNextButton, findsOne);
     expect(find.text(gateTitle), findsNothing);
 
     await fillAndContinue(tester);
-    await tester.tap(find.textContaining(_cashCta));
+    await tester.tap(payButton);
     await tester.pumpAndSettle();
 
     expect(find.text(gateTitle), findsOne);
@@ -359,10 +354,8 @@ void main() {
     // « Plus tard » : retour au formulaire, toujours rempli.
     await tester.tap(find.text('Plus tard'));
     await tester.pumpAndSettle();
-    expect(find.textContaining(_cashCta), findsOne);
-    final button = tester.widget<DonyButton>(
-      find.byKey(const Key('bid-submit-btn')),
-    );
+    expect(find.text('Envoyer ma demande'), findsOne);
+    final button = tester.widget<DonyButton>(payButton);
     expect(button.isLoading, isFalse);
     expect(button.onPressed, isNotNull);
   });
@@ -372,7 +365,7 @@ void main() {
     serverStatus('NOT_STARTED');
     await open(tester, announcement: _announcement());
     await fillAndContinue(tester);
-    await tester.tap(find.textContaining(_cashCta));
+    await tester.tap(payButton);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Vérifier mon identité'));
@@ -428,7 +421,7 @@ void main() {
     serverStatus('NOT_STARTED');
     await open(tester, announcement: _announcement());
     await fillAndContinue(tester);
-    await tester.tap(find.textContaining(_cashCta));
+    await tester.tap(payButton);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Vérifier mon identité'));
     await tester.pump();
@@ -444,9 +437,7 @@ void main() {
 
     expect(find.text('Quitter le statut'), findsNothing);
     verifyNever(() => bidBloc.add(any(that: isA<BidCreateRequested>())));
-    final button = tester.widget<DonyButton>(
-      find.byKey(const Key('bid-submit-btn')),
-    );
+    final button = tester.widget<DonyButton>(payButton);
     expect(button.isLoading, isFalse);
   });
 
@@ -455,7 +446,7 @@ void main() {
     serverStatus('NOT_STARTED');
     await open(tester, announcement: _announcement());
     await fillAndContinue(tester);
-    await tester.tap(find.textContaining(_cashCta));
+    await tester.tap(payButton);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Vérifier mon identité'));
     await tester.pump();
@@ -483,7 +474,7 @@ void main() {
     serverStatus('PENDING');
     await open(tester, announcement: _announcement(), cachedStatus: 'PENDING');
     await fillAndContinue(tester);
-    await tester.tap(find.textContaining(_cashCta));
+    await tester.tap(payButton);
     await tester.pumpAndSettle();
     expect(find.text('Vérification en cours'), findsOne);
     verifyNever(() => bidBloc.add(any(that: isA<BidCreateRequested>())));
@@ -494,7 +485,7 @@ void main() {
     serverStatus('VERIFIED');
     await open(tester, announcement: _announcement());
     await fillAndContinue(tester);
-    await tester.tap(find.textContaining(_cashCta));
+    await tester.tap(payButton);
     await settleSending(tester);
     expect(find.text(gateTitle), findsNothing);
     verify(() => bidBloc.add(any(that: createWith()))).called(1);
@@ -505,7 +496,7 @@ void main() {
     serverStatus('NOT_STARTED');
     await open(tester, announcement: _announcement(acceptsUnverified: true));
     await fillAndContinue(tester);
-    await tester.tap(find.textContaining(_cashCta));
+    await tester.tap(payButton);
     await settleSending(tester);
     expect(find.text(gateTitle), findsNothing);
     verifyNever(() => authRepository.getProfile());
@@ -515,7 +506,7 @@ void main() {
   testWidgets('expéditeur vérifié : envoi direct', (tester) async {
     await open(tester, announcement: _announcement(), cachedStatus: 'VERIFIED');
     await fillAndContinue(tester);
-    await tester.tap(find.textContaining(_cashCta));
+    await tester.tap(payButton);
     await settleSending(tester);
     verifyNever(() => authRepository.getProfile());
     verify(() => bidBloc.add(any(that: createWith()))).called(1);
@@ -527,7 +518,7 @@ void main() {
     // Le cache dit vérifié : la demande part, le serveur la refuse.
     await open(tester, announcement: _announcement(), cachedStatus: 'VERIFIED');
     await fillAndContinue(tester);
-    await tester.tap(find.textContaining(_cashCta));
+    await tester.tap(payButton);
     await tester.pump();
     bidStates.add(
       BidError(
@@ -547,7 +538,7 @@ void main() {
     serverStatus('VERIFIED');
     await open(tester, announcement: _announcement(), cachedStatus: 'VERIFIED');
     await fillAndContinue(tester);
-    await tester.tap(find.textContaining(_cashCta));
+    await tester.tap(payButton);
     await tester.pump();
     bidStates.add(
       BidError(const ForbiddenException('refus', 'contact-kyc-required')),
@@ -561,24 +552,20 @@ void main() {
   ) async {
     await open(tester, announcement: _announcement(), cachedStatus: 'VERIFIED');
     await fillAndContinue(tester);
-    await tester.tap(find.textContaining(_cashCta));
+    await tester.tap(payButton);
     await tester.pump();
 
-    final button = tester.widget<DonyButton>(
-      find.byKey(const Key('bid-submit-btn')),
-    );
+    final button = tester.widget<DonyButton>(payButton);
     expect(button.isLoading, isTrue);
     expect(button.onPressed, isNull);
-    await tester.tap(find.byKey(const Key('bid-submit-btn')));
+    await tester.tap(payButton);
     await tester.pump();
     verify(() => bidBloc.add(any(that: isA<BidCreateRequested>()))).called(1);
 
     // Refus du serveur : le bouton revient pour réessayer.
     bidStates.add(BidError(const ServerException('panne')));
     await tester.pumpAndSettle();
-    final after = tester.widget<DonyButton>(
-      find.byKey(const Key('bid-submit-btn')),
-    );
+    final after = tester.widget<DonyButton>(payButton);
     expect(after.isLoading, isFalse);
     expect(after.onPressed, isNotNull);
   });

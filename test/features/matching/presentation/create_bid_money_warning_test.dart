@@ -10,6 +10,7 @@ import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/bloc/bid_photo_upload.dart';
 import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
+import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid_bottom_sheet.dart';
 import 'package:dony/features/payments/bloc/payment_bloc.dart';
@@ -21,6 +22,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/l10n_test_helpers.dart';
+import 'widgets/create_bid_wizard_test_helpers.dart';
 
 // ── Mocks ─────────────────────────────────────────────────────────────────────
 
@@ -67,8 +69,9 @@ AnnouncementModel _announcement() => AnnouncementModel(
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
-/// Bandeau « Envoi d'argent interdit » sous la description du colis, dans la
-/// demande sur un trajet (CreateBidScreen).
+/// Bandeau « Envoi d'argent interdit » sous le texte de « Autre » (écran 2 du
+/// parcours, qui remplace la description du colis), dans la demande sur un
+/// trajet (CreateBidScreen).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -113,9 +116,7 @@ void main() {
       const Stream<List<BidPhotoUpload>>.empty(),
       initialState: const <BidPhotoUpload>[],
     );
-    when(
-      () => photosCubit.readyKeys,
-    ).thenReturn(const <String>['bids/photo-1.jpg']);
+    stubReadyPhoto(photosCubit);
 
     void register<T extends Object>(T mock) {
       if (getIt.isRegistered<T>()) getIt.unregister<T>();
@@ -189,9 +190,13 @@ void main() {
     await tester.pumpWidget(testApp(_announcement()));
     await tester.tap(find.byKey(const Key('open')));
     await tester.pumpAndSettle();
+    // Écran 2 du parcours, contenu « Autre » : son texte libre remplace
+    // l'ancien champ description.
+    await goToStep(tester, CreateBidStep.parcel);
+    await wizardTap(tester, find.byKey(const Key('parcel-content-chip-other')));
   }
 
-  final description = find.byKey(const Key('bid-description-field'));
+  final description = find.byKey(const Key('parcel-other-field'));
   final banner = find.byKey(MoneyKeywordWarning.bannerKey);
 
   Future<void> typeDescription(WidgetTester tester, String text) async {
@@ -212,7 +217,7 @@ void main() {
         expect(find.text("Envoi d'argent interdit"), findsOneWidget);
         expect(tester.takeException(), isNull);
 
-        // Le bandeau suit directement le champ description.
+        // Le bandeau suit directement le champ de « Autre ».
         expect(
           tester.getTopLeft(banner).dy,
           greaterThan(tester.getBottomLeft(description).dy),

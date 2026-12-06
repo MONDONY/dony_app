@@ -123,7 +123,7 @@ class GridItemSelectionSheet {
           );
         },
       ),
-      child: _GridItemSelectionContent(
+      child: GridItemSelectionContent(
         items: items,
         quantitiesNotifier: quantitiesNotifier,
         currency: currency,
@@ -134,8 +134,12 @@ class GridItemSelectionSheet {
   }
 }
 
-class _GridItemSelectionContent extends StatelessWidget {
-  const _GridItemSelectionContent({
+/// Liste des articles de la grille avec leur compteur − / +, sans la feuille
+/// qui l'entoure : la feuille de sélection et l'écran « poids » de la demande
+/// (`WeightStep`, trajet à grille) montrent les mêmes lignes.
+class GridItemSelectionContent extends StatelessWidget {
+  const GridItemSelectionContent({
+    super.key,
     required this.items,
     required this.quantitiesNotifier,
     this.currency = 'EUR',

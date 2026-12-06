@@ -12,6 +12,7 @@ import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/bloc/bid_photo_upload.dart';
 import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
+import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid_bottom_sheet.dart';
@@ -28,25 +29,17 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
-/// Task 13 — wiring test for `RecipientSection` inside `CreateBidBottomSheet`
-/// (`CreateBidScreen` defined in `create_bid_bottom_sheet.dart`).
+import 'create_bid_wizard_test_helpers.dart';
+
+/// Câblage de `RecipientSection` dans `CreateBidScreen`, écran 3 du parcours
+/// en quatre écrans (`create_bid_bottom_sheet.dart`).
 ///
-/// The deep behaviour of `RecipientSection` itself (3-state picker, toggle
-/// visibility, manual-entry save payload) is already covered by
-/// `recipient_section_test.dart`. Here we only assert the WIRING.
-///
-/// Unlike the single-step hosts (`CreateBidScreen` in `screens/`,
-/// `CompleteDetailsScreen`), this host is a *multi-step* form: when the
-/// announcement offers alternative payment methods (cash/wave/orange money),
-/// tapping "Envoyer" swaps the form step out for a payment-picker step via
-/// `AnimatedSwitcher`, which disposes `RecipientSection` (and clears its
-/// save hook) before `BidCreated`/`BidCheckoutReady` ever arrive. So the
-/// save call is wired into `_goToPicker()` — right after validation passes,
-/// while `RecipientSection` is still guaranteed mounted — instead of the
-/// `BidCheckoutReady` BLoC listener branch used by the single-step hosts.
-/// These tests specifically cover both the direct-Stripe path (no step
-/// switch) and the alternative-payment-methods path (step switch) to prove
-/// the save fires correctly in both.
+/// Le comportement propre de `RecipientSection` (choix, bascule, contenu
+/// enregistré) est couvert par `recipient_section_test.dart`. Ici, seulement
+/// le CÂBLAGE : le récapitulatif (écran 4) démonte `RecipientSection` avant
+/// `BidCreated`/`BidCheckoutReady`, donc l'enregistrement du destinataire
+/// saisi part en quittant l'écran 3 (`_onNext`), tant que la section est
+/// encore montée. Les tests couvrent la carte seule et la carte + espèces.
 
 // ── Mocks ────────────────────────────────────────────────────────────────────
 
@@ -181,47 +174,32 @@ Future<void> _openSheet(
   await tester.pumpAndSettle();
 }
 
-Future<void> _enableSubmitButton(WidgetTester tester) async {
-  // Trajet kilo pur (fixture `_announcement()`) : le poids part à 0 depuis
-  // le fix "poids obligatoire" — il faut le régler pour que le CTA
-  // s'active.
-  final slider = find.byType(Slider);
-  if (slider.evaluate().isNotEmpty) {
-    tester.widget<Slider>(slider).onChanged!(5);
-    await tester.pump();
-  }
-  await tester.tap(find.byKey(const Key('bid-content-field')));
-  await tester.pumpAndSettle();
-  await tester.tap(
-    find.byKey(const Key('bid-content-item-Vêtements & tissus')),
-  );
-  await tester.pumpAndSettle();
-  FocusManager.instance.primaryFocus?.unfocus();
-  await tester.pumpAndSettle();
-  await tester.pump();
-  // Valeur estimée du colis, obligatoire (yadony-back #810).
-  await tester.enterText(
-    find.byKey(const Key('bid-parcel-value-field')),
-    '120',
-  );
-  await tester.pump();
-  await tester.tap(find.byType(Checkbox).first);
-  await tester.pump();
-}
+/// Écrans 1 et 2 remplis (5 kg, premier contenu) : l'écran 3 s'affiche.
+Future<void> _toRecipientStep(WidgetTester tester) =>
+    goToStep(tester, CreateBidStep.recipient);
 
-// at(0) = input inline contenu (ignoré) ; at(1)=description, at(2)=valeur,
-// at(3)=nom, at(4)=tel.
+/// Remplit l'écran 3 (nom, numéro, valeur, douane). Le numéro est saisi en
+/// dernier : il garde le focus.
 Future<void> _fillMandatoryFields(
   WidgetTester tester, {
   String phone = '+221771112233',
 }) async {
-  await tester.enterText(find.byType(TextField).at(1), 'Médicaments');
+  await fillRecipientStep(tester, name: 'Amadou Diallo', phone: null);
+  await tester.enterText(_phoneField, phone);
   await tester.pump();
-  await tester.pump();
-  await tester.enterText(find.byType(TextField).at(2), 'Amadou Diallo');
-  await tester.pump();
-  await tester.enterText(find.byType(TextField).at(3), phone);
-  await tester.pump();
+}
+
+final _phoneField = find.byKey(const Key('recipient-step-phone-field'));
+
+/// Tout rempli, « Suivant » jusqu'au récapitulatif.
+Future<void> _toSummary(
+  WidgetTester tester, {
+  String phone = '+221771112233',
+}) async {
+  await _toRecipientStep(tester);
+  await _fillMandatoryFields(tester, phone: phone);
+  await wizardNext(tester);
+  expect(find.text('Tout est bon ?'), findsOneWidget);
 }
 
 // ── Tests ────────────────────────────────────────────────────────────────────
@@ -293,9 +271,7 @@ void main() {
       () => _currentPhotosCubit.stream,
     ).thenAnswer((_) => const Stream.empty());
     when(() => _currentPhotosCubit.close()).thenAnswer((_) async {});
-    when(
-      () => _currentPhotosCubit.readyKeys,
-    ).thenReturn(const <String>['bids/photo-1.jpg']);
+    stubReadyPhoto(_currentPhotosCubit);
 
     _currentRecipientBloc = _MockRecipientBloc();
     when(
@@ -309,33 +285,32 @@ void main() {
   });
 
   group('Rendu — RecipientSection', () {
-    testWidgets(
-      'affiche le bouton "Choisir un destinataire" et les 2 champs inchangés',
-      (tester) async {
-        await _openSheet(tester, _announcement());
+    testWidgets('écran 3 : « Choisir dans mes destinataires » et les deux '
+        'champs du contact', (tester) async {
+      await _openSheet(tester, _announcement());
+      await _toRecipientStep(tester);
 
-        expect(find.text('Choisir un destinataire'), findsOneWidget);
-        expect(find.text('Prénom et nom du destinataire'), findsOneWidget);
-        expect(find.text('Téléphone du destinataire'), findsOneWidget);
-      },
-    );
+      expect(find.text('Choisir dans mes destinataires'), findsOneWidget);
+      expect(find.text('Prénom et nom'), findsOneWidget);
+      expect(
+        find.text('Téléphone, il recevra le code de retrait'),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('recipient-step-name-field')),
+        findsOneWidget,
+      );
+      expect(_phoneField, findsOneWidget);
+    });
   });
 
-  group('Sauvegarde destinataire — mode direct (Stripe seul)', () {
-    testWidgets('soumission valide → RecipientCreated dispatché avec '
+  group('Sauvegarde destinataire — carte seule', () {
+    testWidgets('quitter l\'écran 3 complet → RecipientCreated dispatché avec '
         'fallbackCity/fallbackCountry de l\'annonce', (tester) async {
       await _openSheet(tester, _announcement());
+      await _toSummary(tester);
 
-      await _enableSubmitButton(tester);
-      await _fillMandatoryFields(tester);
-
-      // Stripe-only announcement → no alternative payment methods → tapping
-      // "Envoyer" goes straight through _goToPicker() → _confirmPayment()
-      // without a step switch (sticky button still reads "Envoyer" here,
-      // "Bloquer …" only appears once on the payment-picker step).
-      await tester.tap(find.text('Envoyer'));
-      await tester.pump();
-
+      // Enregistré en quittant l'écran 3, avant tout envoi.
       final createdEvents = verify(
         () => _currentRecipientBloc.add(captureAny()),
       ).captured.whereType<RecipientCreated>();
@@ -347,36 +322,32 @@ void main() {
       // +221).
       expect(createdEvents.single.city, 'Dakar');
       expect(createdEvents.single.country, 'CI');
+      verifyNever(
+        () => _currentBidBloc.add(any(that: isA<BidCheckoutRequested>())),
+      );
 
-      // The existing submit flow still happens, unaffected.
+      // L'envoi suit, sans nouvel enregistrement.
+      await wizardPay(tester);
       verify(
         () => _currentBidBloc.add(any(that: isA<BidCheckoutRequested>())),
       ).called(1);
+      verifyNever(
+        () => _currentRecipientBloc.add(any(that: isA<RecipientCreated>())),
+      );
     });
   });
 
-  group('Sauvegarde destinataire — étape paiement (cash disponible)', () {
-    testWidgets('annonce avec cash → soumission valide bascule vers le picker '
-        'ET sauvegarde quand même le destinataire (widget déjà démonté)', (
-      tester,
-    ) async {
+  group('Sauvegarde destinataire — carte + espèces', () {
+    testWidgets('annonce avec cash → récapitulatif avec le choix du paiement '
+        'ET destinataire déjà enregistré (section démontée)', (tester) async {
       await _openSheet(tester, _announcement(cashEnabled: true));
+      await _toSummary(tester);
 
-      await _enableSubmitButton(tester);
-      await _fillMandatoryFields(tester);
-
-      // Tapping "Envoyer" here switches the step to the payment picker
-      // (AnimatedSwitcher unmounts RecipientSection) instead of dispatching
-      // the bid directly.
-      await tester.tap(find.text('Envoyer'));
-      await tester.pumpAndSettle();
-
-      // We are now on the payment-picker step.
+      // Récapitulatif : le choix du moyen de paiement.
       expect(find.text('Comment voulez-vous payer ?'), findsOneWidget);
+      expect(find.byKey(const Key('summary-pay-cash')), findsOneWidget);
+      expect(find.byKey(const Key('recipient-step-name-field')), findsNothing);
 
-      // Despite RecipientSection being unmounted by now, the recipient was
-      // already saved synchronously during _goToPicker(), before the step
-      // switch.
       final createdEvents = verify(
         () => _currentRecipientBloc.add(captureAny()),
       ).captured.whereType<RecipientCreated>();
@@ -384,10 +355,12 @@ void main() {
       expect(createdEvents.single.city, 'Dakar');
       expect(createdEvents.single.country, 'CI');
 
-      // The BidBloc submission itself hasn't fired yet at this point (user
-      // still needs to confirm a payment method on the picker step).
+      // Rien n'est envoyé tant que le bouton final n'est pas touché.
       verifyNever(
         () => _currentBidBloc.add(any(that: isA<BidCheckoutRequested>())),
+      );
+      verifyNever(
+        () => _currentBidBloc.add(any(that: isA<BidCreateRequested>())),
       );
     });
   });
@@ -428,9 +401,9 @@ void main() {
       getIt.unregister<DesignateYadonyUserCubit>();
     });
 
+    /// Case « Le destinataire a un compte Yadony », recherche, « Choisir ».
     Future<void> designate(WidgetTester tester) async {
-      await tester.tap(find.byKey(const Key('recipient-section-yadony-user')));
-      await tester.pumpAndSettle();
+      await wizardTap(tester, find.byKey(const Key('recipient-yadony-card')));
       await tester.enterText(
         find.byKey(const Key('designate-yadony-user-field')),
         'awa.diallo',
@@ -441,20 +414,22 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('identifiant choisi : le colis part sans nom ni numéro', (
-      tester,
-    ) async {
+    testWidgets('identifiant choisi : l\'événement porte recipientUsername, '
+        'nom et numéro à null', (tester) async {
       await _openSheet(tester, _announcement());
-      await _enableSubmitButton(tester);
-      await tester.enterText(find.byType(TextField).at(1), 'Médicaments');
-      await tester.pump();
+      await _toRecipientStep(tester);
       await designate(tester);
 
       expect(find.text('@awa.diallo'), findsOneWidget);
       expect(find.text('En attente de confirmation'), findsOneWidget);
+      // Ni nom ni numéro à saisir : les champs du contact ont disparu.
+      expect(find.byKey(const Key('recipient-step-name-field')), findsNothing);
 
-      await tester.tap(find.text('Envoyer'));
-      await tester.pump();
+      await fillRecipientStep(tester, name: null, phone: null);
+      await wizardNext(tester);
+      expect(find.text('Indiquez le prénom et le nom'), findsNothing);
+      expect(find.text('Tout est bon ?'), findsOneWidget);
+      await wizardPay(tester);
 
       final event =
           verify(
@@ -469,7 +444,6 @@ void main() {
       verifyNever(
         () => _currentRecipientBloc.add(any(that: isA<RecipientCreated>())),
       );
-      expect(find.text('Nom du destinataire obligatoire'), findsNothing);
     });
 
     testWidgets('back sans désignation de colis : pas de choix', (
@@ -477,6 +451,8 @@ void main() {
     ) async {
       when(() => repo.parcelDesignationOffered).thenReturn(false);
       await _openSheet(tester, _announcement());
+      await _toRecipientStep(tester);
+      expect(find.byKey(const Key('recipient-yadony-card')), findsNothing);
       expect(
         find.byKey(const Key('recipient-section-yadony-user')),
         findsNothing,
@@ -485,28 +461,26 @@ void main() {
   });
 
   group('Pas de sauvegarde sur échec de validation', () {
-    testWidgets('nom destinataire vide → aucun dispatch RecipientCreated', (
-      tester,
-    ) async {
+    testWidgets('nom destinataire vide → « Suivant » refusé, aucun dispatch '
+        'RecipientCreated', (tester) async {
       await _openSheet(tester, _announcement());
-
-      await _enableSubmitButton(tester);
-      await tester.enterText(find.byType(TextField).at(1), 'Médicaments');
-      await tester.pump();
-      await tester.pump();
+      await _toRecipientStep(tester);
       // Nom et téléphone laissés vides.
+      await fillRecipientStep(tester, name: null, phone: null);
 
-      await tester.tap(find.text('Envoyer'));
-      await tester.pump();
+      await wizardNext(tester);
 
-      expect(find.text('Nom du destinataire obligatoire'), findsOneWidget);
+      expect(find.text('Indiquez le prénom et le nom'), findsOneWidget);
+      expect(find.text('Qui reçoit le colis ?'), findsOneWidget);
       verifyNever(
         () => _currentRecipientBloc.add(any(that: isA<RecipientCreated>())),
       );
     });
 
-    testWidgets('date limite passée formulaire ouvert → message clair, '
-        'aucune demande envoyée (PROD-1R)', (tester) async {
+    testWidgets('date limite passée formulaire ouvert → le bouton final '
+        'affiche un message clair, aucune demande envoyée (PROD-1R)', (
+      tester,
+    ) async {
       await _openSheet(
         tester,
         _announcement(
@@ -515,11 +489,9 @@ void main() {
           ),
         ),
       );
+      await _toSummary(tester);
 
-      await _enableSubmitButton(tester);
-      await _fillMandatoryFields(tester);
-      await tester.tap(find.text('Envoyer'));
-      await tester.pump();
+      await wizardPay(tester);
 
       expect(
         find.text(
@@ -531,6 +503,9 @@ void main() {
       verifyNever(
         () => _currentBidBloc.add(any(that: isA<BidCheckoutRequested>())),
       );
+      verifyNever(
+        () => _currentBidBloc.add(any(that: isA<BidCreateRequested>())),
+      );
     });
 
     testWidgets('BidError après soumission → pas de nouveau dispatch', (
@@ -541,11 +516,8 @@ void main() {
       when(() => _currentBidBloc.stream).thenAnswer((_) => ctrl.stream);
 
       await _openSheet(tester, _announcement());
-
-      await _enableSubmitButton(tester);
-      await _fillMandatoryFields(tester);
-      await tester.tap(find.text('Envoyer'));
-      await tester.pump();
+      await _toSummary(tester);
+      await wizardPay(tester);
 
       // Clear the interaction from the valid submission above so we can
       // assert no *additional* dispatch happens on error.
@@ -562,35 +534,29 @@ void main() {
   });
 
   group('Numéro du destinataire au format international (lot 4)', () {
-    Finder phoneField() => find.byKey(const Key('bid-recipient-phone-field'));
-
-    DonyButton sendButton(WidgetTester tester) =>
-        tester.widget<DonyButton>(find.widgetWithText(DonyButton, 'Envoyer'));
+    String phoneText(WidgetTester tester) =>
+        tester.widget<TextField>(_phoneField).controller!.text;
 
     testWidgets("perte de focus : l'indicatif du pays d'arrivée est ajouté", (
       tester,
     ) async {
       await _openSheet(tester, _announcement());
+      await _toRecipientStep(tester);
       // Côte d'Ivoire : le zéro initial fait partie du numéro.
-      await _fillMandatoryFields(tester, phone: '07 48 84 08 74');
+      await tester.enterText(_phoneField, '07 48 84 08 74');
+      await tester.pump();
       FocusManager.instance.primaryFocus?.unfocus();
       await tester.pump();
 
-      final field = tester.widget<TextField>(
-        find.descendant(of: phoneField(), matching: find.byType(TextField)),
-      );
-      expect(field.controller!.text, '+2250748840874');
+      expect(phoneText(tester), '+2250748840874');
     });
 
     testWidgets('envoi sans perte de focus : numéro préfixé envoyé', (
       tester,
     ) async {
       await _openSheet(tester, _announcement());
-      await _enableSubmitButton(tester);
-      await _fillMandatoryFields(tester, phone: '07 48 84 08 74');
-
-      await tester.tap(find.text('Envoyer'));
-      await tester.pump();
+      await _toSummary(tester, phone: '07 48 84 08 74');
+      await wizardPay(tester);
 
       final checkout = verify(
         () => _currentBidBloc.add(captureAny()),
@@ -604,11 +570,8 @@ void main() {
 
     testWidgets('00 devient + avant envoi', (tester) async {
       await _openSheet(tester, _announcement());
-      await _enableSubmitButton(tester);
-      await _fillMandatoryFields(tester, phone: '00221 77 111 22 33');
-
-      await tester.tap(find.text('Envoyer'));
-      await tester.pump();
+      await _toSummary(tester, phone: '00221 77 111 22 33');
+      await wizardPay(tester);
 
       final checkout = verify(
         () => _currentBidBloc.add(captureAny()),
@@ -616,14 +579,13 @@ void main() {
       expect(checkout.recipientPhone, '+221771112233');
     });
 
-    testWidgets('numéro invalide : erreur sous le champ et envoi bloqué', (
-      tester,
-    ) async {
+    testWidgets('numéro invalide : « Suivant » refusé avec l\'erreur, puis '
+        'corrigé, l\'écran avance', (tester) async {
       await _openSheet(tester, _announcement());
-      await _enableSubmitButton(tester);
+      await _toRecipientStep(tester);
       await _fillMandatoryFields(tester, phone: '12');
-      FocusManager.instance.primaryFocus?.unfocus();
-      await tester.pump();
+
+      await wizardNext(tester);
 
       expect(
         find.text(
@@ -632,13 +594,14 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(sendButton(tester).onPressed, isNull);
+      expect(find.text('Qui reçoit le colis ?'), findsOneWidget);
 
-      // Corrigé : l'erreur disparaît et l'envoi se débloque.
-      await tester.enterText(phoneField(), '+221771112233');
-      await tester.pump();
+      // Corrigé : l'erreur disparaît et l'écran avance.
+      await tester.enterText(_phoneField, '+221771112233');
+      await tester.pumpAndSettle();
       expect(find.textContaining('Numéro invalide'), findsNothing);
-      expect(sendButton(tester).onPressed, isNotNull);
+      await wizardNext(tester);
+      expect(find.text('Tout est bon ?'), findsOneWidget);
     });
   });
 }

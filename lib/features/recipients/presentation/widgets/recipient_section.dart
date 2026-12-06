@@ -47,6 +47,19 @@ class RecipientSectionController {
   void dispose() => designatedUsername.dispose();
 }
 
+/// Disposition de [RecipientSection].
+enum RecipientSectionLayout {
+  /// Boutons « Choisir un destinataire » et « Un utilisateur Yadony » en tête,
+  /// puis les champs : formulaires historiques.
+  classic,
+
+  /// Écran 3 du parcours « Faire une demande » : grande case « Le
+  /// destinataire a un compte Yadony » en carte, puis soit le compte choisi,
+  /// soit les champs (groupés par l'hôte dans `children`) et le lien
+  /// « Choisir dans mes destinataires » dessous.
+  wizard,
+}
+
 /// Bloc « Destinataire » partagé par les formulaires d'envoi :
 /// bouton « Choisir un destinataire » (état initial) → carte sélectionnée
 /// (état 2) → saisie manuelle avec toggle « Enregistrer » (état 3).
@@ -61,9 +74,15 @@ class RecipientSection extends StatefulWidget {
     this.fallbackCountry,
     required this.children,
     this.allowYadonyUser = false,
+    this.layout = RecipientSectionLayout.classic,
+    this.yadonyAccount,
+    this.wrapYadonyCard,
     @visibleForTesting this.createBloc,
     @visibleForTesting this.openDesignateSheet,
-  });
+  }) : assert(
+         layout == RecipientSectionLayout.classic || yadonyAccount != null,
+         'RecipientSectionLayout.wizard requires yadonyAccount',
+       );
 
   final RecipientSectionController controller;
   final TextEditingController nameCtrl;
@@ -77,6 +96,17 @@ class RecipientSection extends StatefulWidget {
   /// demande d'envoi passe par le carnet). Le choix n'est offert que si le
   /// back connecté sait désigner un destinataire de colis.
   final bool allowYadonyUser;
+
+  /// Disposition : `classic` par défaut, l'ancien rendu.
+  final RecipientSectionLayout layout;
+
+  /// Case « Le destinataire a un compte Yadony » (disposition `wizard`) :
+  /// cochée, la recherche de compte s'ouvre ; décochée, le compte choisi est
+  /// effacé. L'hôte la possède pour savoir quoi exiger avant « Suivant ».
+  final ValueNotifier<bool>? yadonyAccount;
+
+  /// Habille la carte de la case Yadony (cadre orange du champ manquant).
+  final Widget Function(Widget card)? wrapYadonyCard;
 
   /// Override de test pour l'instanciation du bloc — par défaut `getIt`.
   @visibleForTesting
@@ -111,7 +141,11 @@ class _RecipientSectionState extends State<RecipientSection> {
 
   @override
   void dispose() {
-    widget.controller._saveHook = null;
+    // Pendant une transition (AnimatedSwitcher), la section suivante a pu
+    // poser son hook avant que celle-ci parte : ne retirer que le sien.
+    if (widget.controller._saveHook == _maybeSave) {
+      widget.controller._saveHook = null;
+    }
     widget.nameCtrl.removeListener(_onFieldChanged);
     widget.phoneCtrl.removeListener(_onFieldChanged);
     widget.cityCtrl?.removeListener(_onFieldChanged);
@@ -139,16 +173,16 @@ class _RecipientSectionState extends State<RecipientSection> {
       getIt.isRegistered<RecipientInvitationRepository>() &&
       getIt<RecipientInvitationRepository>().parcelDesignationOffered;
 
-  Future<void> _openDesignate() async {
+  Future<DesignatedUser?> _openDesignate() async {
     final user =
         await (widget.openDesignateSheet ?? DesignateYadonyUserSheet.show)(
           context,
         );
-    if (!mounted) return;
+    if (!mounted) return null;
     // La feuille a pu apprendre que le back ne désigne pas : le choix est
     // relu, qu'un compte ait été choisi ou non.
     setState(() {});
-    if (user == null) return;
+    if (user == null) return null;
     // Le nom et le numéro saisis n'ont plus cours : le colis part avec
     // l'identifiant seul.
     _suppressListener = true;
@@ -157,6 +191,29 @@ class _RecipientSectionState extends State<RecipientSection> {
     _suppressListener = false;
     widget.controller.designatedUsername.value = user.username;
     setState(() => _selected = null);
+    return user;
+  }
+
+  /// Case Yadony touchée (disposition `wizard`). Cochée : la recherche
+  /// s'ouvre, et la case se décoche si elle se ferme sans choix. Décochée :
+  /// le compte choisi est effacé, les champs nom et téléphone reviennent.
+  Future<void> _toggleYadonyAccount() async {
+    final account = widget.yadonyAccount!;
+    if (account.value || widget.controller.username != null) {
+      account.value = false;
+      _clearDesignated();
+      return;
+    }
+    account.value = true;
+    await _chooseYadonyAccount();
+  }
+
+  Future<void> _chooseYadonyAccount() async {
+    final user = await _openDesignate();
+    if (!mounted || user != null) return;
+    if (widget.controller.username == null) {
+      widget.yadonyAccount!.value = false;
+    }
   }
 
   void _clearDesignated() {
@@ -229,6 +286,9 @@ class _RecipientSectionState extends State<RecipientSection> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.layout == RecipientSectionLayout.wizard) {
+      return _buildWizard(context);
+    }
     return BlocProvider.value(
       value: _bloc,
       child: BlocBuilder<RecipientBloc, RecipientState>(
@@ -282,6 +342,213 @@ class _RecipientSectionState extends State<RecipientSection> {
           );
         },
       ),
+    );
+  }
+
+  Widget _buildWizard(BuildContext context) {
+    final account = widget.yadonyAccount!;
+    return BlocProvider.value(
+      value: _bloc,
+      child: BlocBuilder<RecipientBloc, RecipientState>(
+        builder: (context, state) => ListenableBuilder(
+          listenable: Listenable.merge([
+            account,
+            widget.controller.designatedUsername,
+          ]),
+          builder: (context, _) {
+            final username = widget.controller.username;
+            final offered = _yadonyUserOffered;
+            // Désignation non proposée (back ancien, ou refus appris par la
+            // feuille) : la case n'existe pas, les champs reviennent. Une case
+            // restée cochée est remise à faux après l'image.
+            final checked = offered && (account.value || username != null);
+            if (!offered && account.value) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted && !_yadonyUserOffered && account.value) {
+                  account.value = false;
+                }
+              });
+            }
+            final card = _YadonyAccountCard(
+              key: const Key('recipient-yadony-card'),
+              checked: checked,
+              onTap: _toggleYadonyAccount,
+            );
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (offered) ...[
+                  widget.wrapYadonyCard?.call(card) ?? card,
+                  const SizedBox(height: DonySpacing.sm),
+                ],
+                if (username != null)
+                  DesignatedUserCard(
+                    key: const Key('recipient-section-designated'),
+                    username: username,
+                    onChange: _chooseYadonyAccount,
+                  )
+                else if (!checked) ...[
+                  ...widget.children,
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      key: const Key('recipient-section-pick-saved'),
+                      onPressed: _openPicker,
+                      // Lien sous la carte : pas de marge de 48 px autour,
+                      // l'écran 3 doit montrer l'encart douane sans défiler.
+                      // 44 px de haut : cible tactile minimale.
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(0, 44),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: DonySpacing.xs,
+                        ),
+                      ),
+                      icon: DonyIcon(
+                        'contact',
+                        size: 16,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      label: Text(
+                        context.l10n.bidWizardPickSavedRecipient,
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ],
+                if (username == null && (_selected?.linkedOnYadony ?? false))
+                  const _LinkedOnYadonyNote(),
+                if (_toggleVisible)
+                  SwitchListTile(
+                    value: _save,
+                    onChanged: (v) => setState(() => _save = v),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(context.l10n.recipientSectionSaveToggleTitle),
+                    subtitle: Text(
+                      context.l10n.recipientSectionSaveToggleSubtitle,
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// Grande case « Le destinataire a un compte Yadony », toute la carte est
+/// touchable. Blanche et bordée de gris décochée ; fond bleu clair et contour
+/// bleu de 2 px cochée. Le contour est peint par-dessus : la carte ne bouge
+/// pas en changeant d'état.
+class _YadonyAccountCard extends StatelessWidget {
+  const _YadonyAccountCard({
+    super.key,
+    required this.checked,
+    required this.onTap,
+  });
+
+  final bool checked;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    const radius = BorderRadius.all(Radius.circular(DonyRadius.card));
+    return Semantics(
+      checked: checked,
+      button: true,
+      child: AnimatedContainer(
+        duration: DonyDuration.micro,
+        decoration: BoxDecoration(
+          color: checked ? DonyColors.blue50 : DonyColors.neutral0,
+          borderRadius: radius,
+        ),
+        foregroundDecoration: BoxDecoration(
+          borderRadius: radius,
+          border: Border.all(
+            color: checked ? DonyColors.primary : DonyColors.neutral300,
+            width: checked ? 2 : 1.5,
+          ),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: DonySpacing.base,
+                vertical: DonySpacing.md,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _CheckSquare(checked: checked),
+                  const SizedBox(width: DonySpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l.bidWizardYadonyAccount,
+                          style: tt.bodyMedium?.copyWith(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: cs.onSurface,
+                          ),
+                        ),
+                        const SizedBox(height: DonySpacing.xxs),
+                        Text(
+                          checked
+                              ? l.bidWizardYadonyAccountOn
+                              : l.bidWizardYadonyAccountOff,
+                          style: tt.bodySmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Case de 24 px : bleue pleine avec une coche blanche, ou blanche bordée.
+class _CheckSquare extends StatelessWidget {
+  const _CheckSquare({required this.checked});
+
+  final bool checked;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      duration: DonyDuration.micro,
+      width: 24,
+      height: 24,
+      decoration: BoxDecoration(
+        color: checked ? DonyColors.primary : DonyColors.neutral0,
+        borderRadius: BorderRadius.circular(DonyRadius.xs + 2),
+        border: Border.all(
+          color: checked ? DonyColors.primary : DonyColors.neutral300,
+          width: 1.5,
+        ),
+      ),
+      child: checked
+          ? const Center(
+              child: DonyIcon('check', size: 16, color: DonyColors.neutral0),
+            )
+          : null,
     );
   }
 }

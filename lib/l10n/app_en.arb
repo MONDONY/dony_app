@@ -1615,49 +1615,6 @@
   "@bidCreateSendProposalButton": {
     "description": "Bouton d'envoi de la première proposition en mode négociation (create_bid_bottom_sheet.dart)"
   },
-  "bidCreateConfirmCashButton": "Confirm {amount} in cash",
-  "@bidCreateConfirmCashButton": {
-    "description": "Bouton de confirmation du paiement en espèces (create_bid_bottom_sheet.dart)",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "bidCreateConfirmMobileMoneyButton": "Confirm {amount} by mobile money",
-  "@bidCreateConfirmMobileMoneyButton": {
-    "description": "Bouton de confirmation du paiement mobile money (create_bid_bottom_sheet.dart)",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "bidCreateLockAndPayButton": "Lock {amount} & pay",
-  "@bidCreateLockAndPayButton": {
-    "description": "Bouton de confirmation du paiement par carte (create_bid_bottom_sheet.dart)",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "bidCreateDescriptionRequiredError": "Description required",
-  "@bidCreateDescriptionRequiredError": {
-    "description": "Erreur de validation, description du colis manquante (create_bid_bottom_sheet.dart)"
-  },
-  "bidCreateRecipientNameRequiredError": "Recipient name required",
-  "@bidCreateRecipientNameRequiredError": {
-    "description": "Erreur de validation, nom du destinataire manquant (create_bid_bottom_sheet.dart)"
-  },
-  "bidCreateRecipientPhoneRequiredError": "Recipient phone required",
-  "@bidCreateRecipientPhoneRequiredError": {
-    "description": "Erreur de validation, téléphone du destinataire manquant (create_bid_bottom_sheet.dart)"
-  },
-  "bidCreatePriceRequiredError": "Enter the price you're proposing",
-  "@bidCreatePriceRequiredError": {
-    "description": "Erreur de validation, prix proposé manquant en mode négociation (create_bid_bottom_sheet.dart)"
-  },
   "bidCreateProposalSentMessage": "Proposal sent, the traveler will get back to you.",
   "@bidCreateProposalSentMessage": {
     "description": "Confirmation après envoi d'une première proposition (create_bid_bottom_sheet.dart)"
@@ -1682,10 +1639,6 @@
   "@bidCreateSeeMyShipmentButton": {
     "description": "CTA de l'écran de succès vers le détail de l'envoi (create_bid_bottom_sheet.dart)"
   },
-  "bidCreateArticlesSectionLabel": "ITEMS",
-  "@bidCreateArticlesSectionLabel": {
-    "description": "Titre de la section articles de la grille tarifaire (create_bid_bottom_sheet.dart)"
-  },
   "bidCreateSelectedItems": "{count, plural, =1{{count} item selected} other{{count} items selected}}",
   "@bidCreateSelectedItems": {
     "description": "Nombre d'articles sélectionnés dans la carte grille (create_bid_bottom_sheet.dart)",
@@ -1694,40 +1647,6 @@
         "type": "int"
       }
     }
-  },
-  "bidCreateSubtotalLabel": "Subtotal: {amount}",
-  "@bidCreateSubtotalLabel": {
-    "description": "Sous-total des articles sélectionnés (create_bid_bottom_sheet.dart)",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "bidCreateChooseItemsLabel": "Choose my items",
-  "@bidCreateChooseItemsLabel": {
-    "description": "Libellé du bouton d'ouverture de la sélection d'articles (create_bid_bottom_sheet.dart)"
-  },
-  "bidCreateItemsRequiredHint": "Required: at least 1 item",
-  "@bidCreateItemsRequiredHint": {
-    "description": "Rappel qu'au moins un article doit être sélectionné (create_bid_bottom_sheet.dart)"
-  },
-  "bidCreatePhotosSectionLabel": "PARCEL PHOTOS",
-  "@bidCreatePhotosSectionLabel": {
-    "description": "Titre de la section photos du formulaire d'offre (create_bid_bottom_sheet.dart)"
-  },
-  "bidCreateDescriptionSectionLabelOptional": "DESCRIPTION (OPTIONAL)",
-  "bidCreateDescriptionSectionLabel": "DESCRIPTION (TO THE TRAVELER)",
-  "@bidCreateDescriptionSectionLabel": {
-    "description": "Titre de la section description du formulaire d'offre (create_bid_bottom_sheet.dart)"
-  },
-  "bidCreateDescriptionHint": "Diabetes medication + 2 children's t-shirts",
-  "@bidCreateDescriptionHint": {
-    "description": "Exemple affiché dans le champ description (create_bid_bottom_sheet.dart)"
-  },
-  "bidCreateRecipientSectionLabel": "RECIPIENT",
-  "@bidCreateRecipientSectionLabel": {
-    "description": "Titre de la section destinataire du formulaire d'offre (create_bid_bottom_sheet.dart)"
   },
   "bidCreateRecipientNameLabel": "Recipient's first and last name",
   "@bidCreateRecipientNameLabel": {
@@ -1757,55 +1676,13 @@
   "@bidCreatePromoAppliedDefaultLabel": {
     "description": "Confirmation de repli quand le devis n'a pas de libellé de promo (create_bid_bottom_sheet.dart)"
   },
-  "bidCreateYourProposalSectionLabel": "YOUR PROPOSAL",
-  "@bidCreateYourProposalSectionLabel": {
-    "description": "Titre de la section prix proposé en mode négociation (create_bid_bottom_sheet.dart)"
-  },
-  "bidCreateProposedPriceLabel": "Proposed price ({symbol})",
-  "@bidCreateProposedPriceLabel": {
-    "description": "Libellé du champ de prix proposé en mode négociation (create_bid_bottom_sheet.dart)",
-    "placeholders": {
-      "symbol": {
-        "type": "String"
-      }
-    }
-  },
-  "bidCreateSuggestedPriceLabel": "Suggested: {amount}",
-  "@bidCreateSuggestedPriceLabel": {
-    "description": "Rappel du prix suggéré sous le champ de proposition (create_bid_bottom_sheet.dart)",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "bidCreatePaymentMethodSectionLabel": "PAYMENT METHOD",
   "@bidCreatePaymentMethodSectionLabel": {
     "description": "Titre de la section mode de paiement en mode négociation (create_bid_bottom_sheet.dart)"
   },
-  "bidCreatePaymentMethodHint": "If the traveler accepts your price, you'll pay this way.",
-  "@bidCreatePaymentMethodHint": {
-    "description": "Explication du choix figé du mode de paiement en négociation (create_bid_bottom_sheet.dart)"
-  },
-  "bidCreateContentSectionLabel": "PARCEL CONTENT",
-  "@bidCreateContentSectionLabel": {
-    "description": "Titre de la section contenu du colis (create_bid_bottom_sheet.dart)"
-  },
-  "bidCreateContentHintText": "These suggestions are the contents accepted by the traveler. If your parcel's content isn't listed, add it: it'll be up to the traveler to decide whether to accept your parcel or not.",
-  "@bidCreateContentHintText": {
-    "description": "Note explicative sous le sélecteur de contenu (create_bid_bottom_sheet.dart)"
-  },
   "bidCreateRefusedByTravelerSectionLabel": "REFUSED BY THE TRAVELER",
   "@bidCreateRefusedByTravelerSectionLabel": {
     "description": "Titre de la section des contenus refusés par le voyageur (create_bid_bottom_sheet.dart)"
-  },
-  "bidCreateHowToPayTitle": "How do you want to pay?",
-  "@bidCreateHowToPayTitle": {
-    "description": "Titre de l'étape de choix du mode de paiement (create_bid_bottom_sheet.dart)"
-  },
-  "bidCreateChoosePaymentSubtitle": "Choose the payment method for this request.",
-  "@bidCreateChoosePaymentSubtitle": {
-    "description": "Sous-titre de l'étape de choix du mode de paiement (create_bid_bottom_sheet.dart)"
   },
   "bidCreatePaymentNotConfirmedError": "Payment not confirmed, try again",
   "@bidCreatePaymentNotConfirmedError": {
@@ -1832,17 +1709,13 @@
   "@bidCreateWeightLabel": {
     "description": "Libellé de la section poids, trajet kilo pur (create_bid_bottom_sheet.dart)"
   },
-  "bidCreateWeightLabelOptional": "Parcel weight (optional)",
-  "@bidCreateWeightLabelOptional": {
-    "description": "Libellé de la section poids, trajet mixte grille + kilo (create_bid_bottom_sheet.dart)"
-  },
   "bidCreateFreeKgHint": "Flexible kg: choose your weight",
   "@bidCreateFreeKgHint": {
     "description": "Sous-titre du sélecteur de poids en kilo libre (create_bid_bottom_sheet.dart)"
   },
   "bidCreateNoCapacityAvailable": "No capacity available",
   "@bidCreateNoCapacityAvailable": {
-    "description": "Message quand le trajet n'a plus de capacité kilo (create_bid_bottom_sheet.dart)"
+    "description": "Sous-titre de l'écran 1 quand un trajet au kilo (hors kilo libre) n'a plus de place : remplace « Il reste X kg » (weight_step.dart)"
   },
   "bidCreateDisclaimerTitle": "Customs disclaimer.",
   "@bidCreateDisclaimerTitle": {
@@ -1912,45 +1785,13 @@
   "@parcelValueRowLabel": {
     "description": "Libellé de la ligne valeur estimée dans les détails d'un colis"
   },
-  "bidCreateCardModeSubtitle": "Locked until delivery",
-  "@bidCreateCardModeSubtitle": {
-    "description": "Sous-titre du choix de paiement par carte (create_bid_bottom_sheet.dart)"
-  },
   "bidCreateMobileMoneySubtitle": "Orange Money, MTN, Moov",
   "@bidCreateMobileMoneySubtitle": {
     "description": "Sous-titre du choix de paiement mobile money, noms de marque (create_bid_bottom_sheet.dart)"
   },
-  "bidCreateCashModeSubtitle": "Hand to hand, at drop-off",
-  "@bidCreateCashModeSubtitle": {
-    "description": "Sous-titre du choix de paiement en espèces (create_bid_bottom_sheet.dart)"
-  },
-  "bidCreateEscrowTag": "Payment on hold",
-  "@bidCreateEscrowTag": {
-    "description": "Tag du montant bloqué chez Yadony (carte, mobile money) (create_bid_bottom_sheet.dart)"
-  },
-  "bidCreateHandToHandTag": "Hand to hand",
-  "@bidCreateHandToHandTag": {
-    "description": "Tag du montant remis directement au voyageur (espèces) (create_bid_bottom_sheet.dart)"
-  },
-  "bidCreateCardModeBody": "Locked by Yadony right away, paid to the traveler once the recipient confirms delivery.",
-  "@bidCreateCardModeBody": {
-    "description": "Explication du mode carte dans la carte de paiement ouverte (create_bid_bottom_sheet.dart)"
-  },
   "bidCreateCardModeNegotiationBody": "Paid by card once your price is agreed, then locked by Yadony until delivery is confirmed.",
   "@bidCreateCardModeNegotiationBody": {
     "description": "Explication du mode carte à l'étape paiement d'une proposition de prix : rien n'est débité avant l'accord (create_bid_bottom_sheet.dart)"
-  },
-  "bidCreateMobileMoneyModeBody": "Once the traveler agrees, you'll get a payment request on your phone. The amount is locked by Yadony until delivery.",
-  "@bidCreateMobileMoneyModeBody": {
-    "description": "Explication du mode mobile money dans la carte de paiement ouverte (create_bid_bottom_sheet.dart)"
-  },
-  "bidCreateCashModeBody": "You hand the amount to the traveler on the day you give them the parcel.",
-  "@bidCreateCashModeBody": {
-    "description": "Explication du mode espèces dans la carte de paiement ouverte (create_bid_bottom_sheet.dart)"
-  },
-  "bidCreateRefundAssurance": "Refunded if the parcel doesn't arrive",
-  "@bidCreateRefundAssurance": {
-    "description": "Rappel de garantie sous le mode carte et mobile money (create_bid_bottom_sheet.dart)"
   },
   "bidCreateCashEscrowWarning": "Cash payment: no payment on hold, you pay the traveler directly, with no refund guarantee from Yadony.",
   "@bidCreateCashEscrowWarning": {
@@ -9388,15 +9229,11 @@
   "receptionViewSenderProfile": "View {name}'s profile",
   "@receptionViewSenderProfile": {"placeholders": {"name": {"type": "String"}}},
   "chatCopyMessageAction": "Copy message",
-  "bidCreateWeightRequiredHint": "Enter the estimated weight, e.g. 0.5 kg for a phone.",
-  "bidCreateContentRequiredHint": "Specify what's in the parcel: pick a category or items.",
   "bidCreateGridSuggestionTitle": "This traveler charges \"{item}\" per item ({price})",
   "bidCreateGridSuggestionBody": "If your parcel contains one, add it and remove its weight from the declared kilos. Otherwise, at handover, the traveler can refuse the parcel.",
   "bidCreateGridSuggestionAdd": "Add \"{item}\"",
   "bidCreateGridSuggestionDismiss": "My parcel has none",
   "bidCreateGridSuggestionPendingHint": "Say whether your parcel contains \"{item}\".",
-  "bidCreatePhotoRequiredHint": "Add at least one photo of the parcel.",
-  "bidCreatePhotosRequiredHelp": "At least one photo: it protects both sides if the parcel handed over doesn't match the declaration.",
   "bidCreateHandoverCheckNotice": "At handover, the traveler checks the parcel. If it doesn't match your declaration, they can refuse it: you are then refunded.",
   "requestSenderViewProfileButton": "View profile",
   "callNotificationTitle": "Yadony call in progress",
@@ -13676,6 +13513,171 @@
   "@parcelDeclarationCorrected": {},
   "parcelDeclarationWithdrawn": "Declaration withdrawn.",
   "@parcelDeclarationWithdrawn": {},
+  "bidWizardTitle": "Make a request",
+  "@bidWizardTitle": {},
+  "bidWizardProgressLabel": "Step {current} of {total}",
+  "@bidWizardProgressLabel": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "bidWizardNext": "Next",
+  "@bidWizardNext": {},
+  "bidWizardPrevious": "Previous",
+  "@bidWizardPrevious": {},
+  "bidWizardMissingHint": "Fill in what is in orange",
+  "@bidWizardMissingHint": {},
+  "bidWizardWeightTitle": "How many kilos do you want to send?",
+  "@bidWizardWeightTitle": {},
+  "bidWizardItemsTitle": "Which items are you sending?",
+  "@bidWizardItemsTitle": {},
+  "bidWizardKgLeft": "{kg} kg left in the traveler's suitcase.",
+  "@bidWizardKgLeft": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "bidWizardWeightTip": "Rule of thumb: a phone weighs about 0.5 kg, a pair of shoes about 1 kg.",
+  "@bidWizardWeightTip": {},
+  "bidWizardPriceForWeight": "Price for this weight",
+  "@bidWizardPriceForWeight": {},
+  "bidWizardPricePerKgIncl": "{price} / kg, service fee included",
+  "@bidWizardPricePerKgIncl": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "bidWizardOrChooseItems": "Or choose items",
+  "@bidWizardOrChooseItems": {},
+  "bidWizardMissingWeight": "Choose the weight with + or a shortcut",
+  "@bidWizardMissingWeight": {},
+  "bidWizardMissingItems": "Choose at least one item",
+  "@bidWizardMissingItems": {},
+  "bidWizardMissingProposal": "Enter the price you are offering",
+  "@bidWizardMissingProposal": {},
+  "bidWizardWeightLess": "Remove 0.5 kg",
+  "@bidWizardWeightLess": {},
+  "bidWizardWeightMore": "Add 0.5 kg",
+  "@bidWizardWeightMore": {},
+  "bidWizardYourPrice": "Your price ({symbol})",
+  "@bidWizardYourPrice": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "bidWizardParcelTitle": "Show us your parcel",
+  "@bidWizardParcelTitle": {},
+  "bidWizardParcelSubtitle": "The photo protects both sides if the parcel handed over does not match the description.",
+  "@bidWizardParcelSubtitle": {},
+  "bidWizardContentQuestion": "What is inside?",
+  "@bidWizardContentQuestion": {},
+  "bidWizardOtherChip": "Other",
+  "@bidWizardOtherChip": {},
+  "bidWizardOtherLabel": "Describe the contents",
+  "@bidWizardOtherLabel": {},
+  "bidWizardOtherHint": "E.g. phone parts, toys",
+  "@bidWizardOtherHint": {},
+  "bidWizardMissingPhoto": "Add a photo of the parcel",
+  "@bidWizardMissingPhoto": {},
+  "bidWizardPhotoUploading": "Please wait, the photo is uploading",
+  "@bidWizardPhotoUploading": {},
+  "bidWizardMissingContent": "Tap at least one content type",
+  "@bidWizardMissingContent": {},
+  "bidWizardMissingOther": "Write what the parcel contains",
+  "@bidWizardMissingOther": {},
+  "bidWizardRecipientTitle": "Who is receiving the parcel?",
+  "@bidWizardRecipientTitle": {},
+  "bidWizardYadonyAccount": "The recipient has a Yadony account",
+  "@bidWizardYadonyAccount": {},
+  "bidWizardYadonyAccountOff": "Tick to choose them by their username.",
+  "@bidWizardYadonyAccountOff": {},
+  "bidWizardYadonyAccountOn": "They follow the parcel in their app and confirm receipt.",
+  "@bidWizardYadonyAccountOn": {},
+  "bidWizardNameLabel": "First and last name",
+  "@bidWizardNameLabel": {},
+  "bidWizardPhoneLabel": "Phone, they will get the pickup code",
+  "@bidWizardPhoneLabel": {},
+  "bidWizardPickSavedRecipient": "Choose from my recipients",
+  "@bidWizardPickSavedRecipient": {},
+  "bidWizardValueSub": "Purchase or replacement price",
+  "@bidWizardValueSub": {},
+  "bidWizardMissingAccount": "Choose the recipient's account",
+  "@bidWizardMissingAccount": {},
+  "bidWizardMissingName": "Enter the first and last name",
+  "@bidWizardMissingName": {},
+  "bidWizardMissingPhone": "Enter the phone number",
+  "@bidWizardMissingPhone": {},
+  "bidWizardMissingValue": "Enter the estimated parcel value",
+  "@bidWizardMissingValue": {},
+  "bidWizardSummaryTitle": "All good?",
+  "@bidWizardSummaryTitle": {},
+  "bidWizardEditTile": "Edit {label}",
+  "@bidWizardEditTile": {
+    "placeholders": {"label": {"type": "String"}}
+  },
+  "bidWizardPayQuestion": "How do you want to pay?",
+  "@bidWizardPayQuestion": {},
+  "bidWizardCardShort": "Money protected by Yadony",
+  "@bidWizardCardShort": {},
+  "bidWizardCardLong": "Held by Yadony, paid to the traveler on delivery. Refunded if the parcel doesn't arrive.",
+  "@bidWizardCardLong": {},
+  "bidWizardMobileMoneyShort": "Once the traveler agrees",
+  "@bidWizardMobileMoneyShort": {},
+  "bidWizardMobileMoneyLong": "You get the payment request on your phone when the traveler accepts.",
+  "@bidWizardMobileMoneyLong": {},
+  "bidWizardCashShort": "Hand to hand, no protection",
+  "@bidWizardCashShort": {},
+  "bidWizardCashLong": "You pay the traveler when you hand over the parcel. Yadony can't refund you.",
+  "@bidWizardCashLong": {},
+  "bidWizardTotalCard": "Card total, fees included",
+  "@bidWizardTotalCard": {},
+  "bidWizardTotalMobileMoney": "Mobile money total",
+  "@bidWizardTotalMobileMoney": {},
+  "bidWizardTotalCash": "Cash total",
+  "@bidWizardTotalCash": {},
+  "bidWizardPayButton": "Pay {amount}",
+  "@bidWizardPayButton": {
+    "placeholders": {"amount": {"type": "String"}}
+  },
+  "bidWizardSendButton": "Send my request",
+  "@bidWizardSendButton": {},
+  "bidWizardPromoLink": "+ Promo code",
+  "@bidWizardPromoLink": {},
+  "bidWizardPriceDetail": "See details",
+  "@bidWizardPriceDetail": {},
+  "bidWizardApplyPromo": "Apply",
+  "@bidWizardApplyPromo": {},
+  "bidWizardTileWeight": "Weight",
+  "@bidWizardTileWeight": {},
+  "bidWizardTileParcel": "Parcel",
+  "@bidWizardTileParcel": {},
+  "bidWizardTileRecipient": "Recipient",
+  "@bidWizardTileRecipient": {},
+  "bidWizardTileValue": "Value",
+  "@bidWizardTileValue": {},
+  "bidWizardTilePhotos": "{count, plural, =0{no photo} =1{1 photo} other{{count} photos}}",
+  "@bidWizardTilePhotos": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "bidWizardTileParcelValue": "{contents}, with {photos}",
+  "@bidWizardTileParcelValue": {
+    "placeholders": {"contents": {"type": "String"}, "photos": {"type": "String"}}
+  },
+  "bidWizardTileCustomsSigned": "{value}, customs signed",
+  "@bidWizardTileCustomsSigned": {
+    "placeholders": {"value": {"type": "String"}}
+  },
   "pendingConfirmDeliveryAutoPaid": "{hours, plural, =0{Without an answer, the delivery will be confirmed automatically in less than an hour and {name} will be paid.} other{Without an answer, the delivery will be confirmed automatically in {hours} h and {name} will be paid.}}",
   "@pendingConfirmDeliveryAutoPaid": {
     "placeholders": {"hours": {"type": "int"}, "name": {"type": "String"}}
@@ -13709,5 +13711,36 @@
   "errorNoShowContestationClosedMessage": "The deadline to contest this absence report has passed.",
   "@errorNoShowContestationClosedMessage": {},
   "parcelDeclarationDeliveryDecided": "The Yadony team has already decided a dispute on this delivery: you can no longer declare it. Use the recipient's pickup code or contact support.",
-  "@parcelDeclarationDeliveryDecided": {}
+  "@parcelDeclarationDeliveryDecided": {},
+  "bidWizardMissingWeightOrItem": "Choose a weight or an item",
+  "@bidWizardMissingWeightOrItem": {},
+  "bidWizardTileItems": "{count, plural, =1{1 item} other{{count} items}}",
+  "@bidWizardTileItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bidWizardTileWeightAndItems": "{weight} + {items}",
+  "@bidWizardTileWeightAndItems": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "bidWizardSummaryProposal": "Your offer",
+  "@bidWizardSummaryProposal": {},
+  "bidWizardEditProposal": "Edit your offer: {amount}",
+  "@bidWizardEditProposal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }
