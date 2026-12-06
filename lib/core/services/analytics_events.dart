@@ -1971,4 +1971,15 @@ abstract final class AnalyticsEvents {
   /// Déclaration refusée ou impossible. Propriétés `action`, `surface`,
   /// `error_code`.
   static const parcelDeclarationFailed = 'parcel_declaration_failed';
+
+  // Colis hors Yadony (colis confié en main propre, suivi par le voyageur)
+
+  /// Geste du voyageur sur un colis hors Yadony, accepté par le serveur.
+  /// Propriété `action` : `handover`/`arrive`/`deliver`/`return`/`cancel`.
+  /// Jamais le nom, le téléphone ni le numéro du colis.
+  static const externalParcelAction = 'external_parcel_action';
+
+  /// Geste refusé ou impossible. Propriétés `action`, `error_code`
+  /// (`AppException.code`, `unknown` sans code).
+  static const externalParcelActionFailed = 'external_parcel_action_failed';
 }

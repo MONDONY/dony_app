@@ -17,6 +17,7 @@ import 'package:dony/features/billing/presentation/pro_limit_dialog.dart';
 import 'package:dony/features/cancellation/bloc/cancellation_bloc.dart';
 import 'package:dony/features/cancellation/bloc/cancellation_state.dart';
 import 'package:dony/features/cancellation/presentation/widgets/cancellation_bottom_sheet.dart';
+import 'package:dony/features/external_parcels/presentation/utils/trip_external_parcels.dart';
 import 'package:dony/features/matching/bloc/announcement_bloc.dart';
 import 'package:dony/features/matching/bloc/announcement_event.dart';
 import 'package:dony/features/matching/bloc/announcement_state.dart';
@@ -583,7 +584,12 @@ class _TripOwnerDetailScreenState extends State<TripOwnerDetailScreen> {
       iconAsset: 'package',
     );
     if (confirmed == true && context.mounted) {
-      await openTripParcelsList(context, announcementId);
+      final trip = _current;
+      await openTripParcelsList(
+        context,
+        announcementId,
+        externalParcels: trip != null && tripExternalParcelsOn(trip),
+      );
     }
   }
 

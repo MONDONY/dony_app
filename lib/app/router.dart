@@ -71,6 +71,8 @@ import 'package:dony/features/disputes/bloc/dispute_list_event.dart';
 import 'package:dony/features/disputes/data/models/dispute_model.dart';
 import 'package:dony/features/disputes/presentation/dispute_detail_screen.dart';
 import 'package:dony/features/disputes/presentation/dispute_list_screen.dart';
+import 'package:dony/features/external_parcels/bloc/trip_external_parcels_cubit.dart';
+import 'package:dony/features/external_parcels/presentation/widgets/trip_external_parcels_scope.dart';
 import 'package:dony/features/favorites/bloc/favorite_requests_cubit.dart';
 import 'package:dony/features/favorites/bloc/favorite_trips_cubit.dart';
 import 'package:dony/features/favorites/presentation/favorites_screen.dart';
@@ -1578,6 +1580,7 @@ final GoRouter appRouter = GoRouter(
         final extra = state.extra as Map<String, dynamic>?;
         return BidListScreen(
           announcementId: id,
+          externalParcels: extra?['externalParcels'] == true,
           initialTabIndex: extra?['initialTabIndex'] as int? ?? 0,
           title: extra?['title'] as String? ?? context.l10n.shellRequestsTitle,
         );
@@ -1618,8 +1621,15 @@ final GoRouter appRouter = GoRouter(
             // lieux » et proposition d'annuler les étapes suivantes. Créé à
             // l'ouverture par l'écran (le provider est paresseux).
             BlocProvider(create: (_) => getIt<TripGroupCubit>()..load(id)),
+            // Colis hors Yadony du trajet : créé au repos, il ne lit rien tant
+            // que la fiche du trajet ne dit pas que la fonction est allumée
+            // (`TripExternalParcelsLoader`).
+            BlocProvider(create: (_) => getIt<TripExternalParcelsCubit>()),
           ],
-          child: TripOwnerDetailScreen(announcementId: id, initial: extra),
+          child: TripExternalParcelsLoader(
+            announcementId: id,
+            child: TripOwnerDetailScreen(announcementId: id, initial: extra),
+          ),
         );
       },
     ),

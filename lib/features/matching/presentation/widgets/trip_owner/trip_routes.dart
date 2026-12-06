@@ -71,14 +71,22 @@ Future<void> openTripRequests(BuildContext context, String tripId) =>
 
 /// Ouvre la liste des colis du trajet [tripId] (`/announcements/:id/bids`,
 /// titre « Colis »), puis relit ses colis et le trajet au retour : la liste
-/// accepte, refuse et fait avancer les colis.
-Future<void> openTripParcelsList(BuildContext context, String tripId) =>
-    _pushThenReload(
-      context,
-      tripId,
-      '/announcements/$tripId/bids',
-      extra: <String, dynamic>{'title': context.l10n.tripOwnerParcelsTile},
-    );
+/// accepte, refuse et fait avancer les colis. [externalParcels] : la fonction
+/// « colis hors Yadony » est allumée pour ce trajet ([tripExternalParcelsOn]),
+/// la liste montre aussi ses colis hors Yadony ; sinon la clé n'est pas posée.
+Future<void> openTripParcelsList(
+  BuildContext context,
+  String tripId, {
+  bool externalParcels = false,
+}) => _pushThenReload(
+  context,
+  tripId,
+  '/announcements/$tripId/bids',
+  extra: <String, dynamic>{
+    'title': context.l10n.tripOwnerParcelsTile,
+    if (externalParcels) 'externalParcels': true,
+  },
+);
 
 /// Ouvre la fiche du colis [bidId] du trajet [tripId], puis relit les colis
 /// et le trajet au retour (remise, refus, arrivée faits sur la fiche).

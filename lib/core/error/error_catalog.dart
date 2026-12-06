@@ -1510,6 +1510,14 @@ abstract final class ErrorCatalog {
       severity: ErrorSeverity.warning,
       icon: Icons.lock_clock_rounded,
     ),
+    // Colis hors Yadony : le geste n'est plus permis (colis déjà avancé, par
+    // exemple livré depuis un autre appareil). La liste est relue.
+    'external-parcel-invalid-transition': _Entry(
+      title: (l) => l.errorExternalParcelTransitionTitle,
+      message: (l) => l.errorExternalParcelTransitionMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.sync_problem_rounded,
+    ),
     'code-expired': _Entry(
       title: (l) => l.errorCodeExpiredTitle,
       message: (l) => l.errorCodeExpiredMessage,

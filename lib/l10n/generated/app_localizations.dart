@@ -44237,6 +44237,90 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Modifier votre proposition : {amount}'**
   String bidWizardEditProposal(String amount);
+
+  /// Pastille orange d'un colis hors Yadony (colis confié en main propre, hors paiement Yadony) sur sa carte, dans la feuille « Colis » du trajet et la liste des colis (external_badge.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'HORS YADONY'**
+  String get externalParcelBadge;
+
+  /// Étape d'un colis hors Yadony : enregistré par le voyageur, pas encore remis (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistré'**
+  String get externalParcelStepAtDeparture;
+
+  /// Étape d'un colis hors Yadony : remis au voyageur (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Remis au voyageur'**
+  String get externalParcelStepWithTraveler;
+
+  /// Étape d'un colis hors Yadony : arrivé à destination (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivé'**
+  String get externalParcelStepArrived;
+
+  /// Étape d'un colis hors Yadony : livré au destinataire (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Livré'**
+  String get externalParcelStepDelivered;
+
+  /// Étape d'un colis hors Yadony : rendu à l'expéditeur (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendu à l\'expéditeur'**
+  String get externalParcelStepReturned;
+
+  /// Étape d'un colis hors Yadony : annulé (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulé'**
+  String get externalParcelStepCancelled;
+
+  /// Bouton d'une carte de colis hors Yadony arrivé : le voyageur déclare l'avoir livré (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai livré'**
+  String get externalParcelDelivered;
+
+  /// Bouton d'une carte de colis hors Yadony arrivé : prévenir l'expéditeur et le destinataire (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévenir'**
+  String get externalParcelNotify;
+
+  /// Titre d'une carte de colis hors Yadony : nature et poids ; {weight} est déjà formaté (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'{category} · {weight} kg'**
+  String externalParcelTitle(String category, String weight);
+
+  /// Numéro de suivi d'un colis hors Yadony sur sa carte ; {number} est le numéro DON (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'N° {number}'**
+  String externalParcelNumber(String number);
+
+  /// Puce de filtre du sheet « Colis » du trajet : seulement les colis hors Yadony (trip_activity_sheets.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors Yadony'**
+  String get externalParcelFilterExternal;
+
+  /// Titre de l'erreur 409 external-parcel-invalid-transition : le colis hors Yadony a déjà changé d'étape (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis déjà mis à jour'**
+  String get errorExternalParcelTransitionTitle;
+
+  /// Message de l'erreur 409 external-parcel-invalid-transition : la liste vient d'être relue (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis a changé d\'étape entre-temps. La liste vient d\'être actualisée.'**
+  String get errorExternalParcelTransitionMessage;
 }
 
 class _AppLocalizationsDelegate

@@ -27623,4 +27623,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String bidWizardEditProposal(String amount) {
     return 'Edit your offer: $amount';
   }
+
+  @override
+  String get externalParcelBadge => 'OFF YADONY';
+
+  @override
+  String get externalParcelStepAtDeparture => 'Registered';
+
+  @override
+  String get externalParcelStepWithTraveler => 'Handed to the traveler';
+
+  @override
+  String get externalParcelStepArrived => 'Arrived';
+
+  @override
+  String get externalParcelStepDelivered => 'Delivered';
+
+  @override
+  String get externalParcelStepReturned => 'Returned to sender';
+
+  @override
+  String get externalParcelStepCancelled => 'Cancelled';
+
+  @override
+  String get externalParcelDelivered => 'Delivered';
+
+  @override
+  String get externalParcelNotify => 'Notify';
+
+  @override
+  String externalParcelTitle(String category, String weight) {
+    return '$category · $weight kg';
+  }
+
+  @override
+  String externalParcelNumber(String number) {
+    return 'No. $number';
+  }
+
+  @override
+  String get externalParcelFilterExternal => 'Off Yadony';
+
+  @override
+  String get errorExternalParcelTransitionTitle => 'Parcel already updated';
+
+  @override
+  String get errorExternalParcelTransitionMessage =>
+      'This parcel moved to another step in the meantime. The list has just been refreshed.';
 }

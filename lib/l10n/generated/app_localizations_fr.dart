@@ -27807,4 +27807,51 @@ class AppLocalizationsFr extends AppLocalizations {
   String bidWizardEditProposal(String amount) {
     return 'Modifier votre proposition : $amount';
   }
+
+  @override
+  String get externalParcelBadge => 'HORS YADONY';
+
+  @override
+  String get externalParcelStepAtDeparture => 'Enregistré';
+
+  @override
+  String get externalParcelStepWithTraveler => 'Remis au voyageur';
+
+  @override
+  String get externalParcelStepArrived => 'Arrivé';
+
+  @override
+  String get externalParcelStepDelivered => 'Livré';
+
+  @override
+  String get externalParcelStepReturned => 'Rendu à l\'expéditeur';
+
+  @override
+  String get externalParcelStepCancelled => 'Annulé';
+
+  @override
+  String get externalParcelDelivered => 'J\'ai livré';
+
+  @override
+  String get externalParcelNotify => 'Prévenir';
+
+  @override
+  String externalParcelTitle(String category, String weight) {
+    return '$category · $weight kg';
+  }
+
+  @override
+  String externalParcelNumber(String number) {
+    return 'N° $number';
+  }
+
+  @override
+  String get externalParcelFilterExternal => 'Hors Yadony';
+
+  @override
+  String get errorExternalParcelTransitionTitle => 'Colis déjà mis à jour';
+
+  @override
+  String get errorExternalParcelTransitionMessage =>
+      'Ce colis a changé d\'étape entre-temps. La liste vient d\'être actualisée.';
 }

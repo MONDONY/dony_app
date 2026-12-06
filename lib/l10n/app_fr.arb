@@ -25812,5 +25812,33 @@
         "example": "45 €"
       }
     }
-  }
+  },
+  "externalParcelBadge": "HORS YADONY",
+  "@externalParcelBadge": {"description": "Pastille orange d'un colis hors Yadony (colis confié en main propre, hors paiement Yadony) sur sa carte, dans la feuille « Colis » du trajet et la liste des colis (external_badge.dart)."},
+  "externalParcelStepAtDeparture": "Enregistré",
+  "@externalParcelStepAtDeparture": {"description": "Étape d'un colis hors Yadony : enregistré par le voyageur, pas encore remis (external_parcel_card.dart)."},
+  "externalParcelStepWithTraveler": "Remis au voyageur",
+  "@externalParcelStepWithTraveler": {"description": "Étape d'un colis hors Yadony : remis au voyageur (external_parcel_card.dart)."},
+  "externalParcelStepArrived": "Arrivé",
+  "@externalParcelStepArrived": {"description": "Étape d'un colis hors Yadony : arrivé à destination (external_parcel_card.dart)."},
+  "externalParcelStepDelivered": "Livré",
+  "@externalParcelStepDelivered": {"description": "Étape d'un colis hors Yadony : livré au destinataire (external_parcel_card.dart)."},
+  "externalParcelStepReturned": "Rendu à l'expéditeur",
+  "@externalParcelStepReturned": {"description": "Étape d'un colis hors Yadony : rendu à l'expéditeur (external_parcel_card.dart)."},
+  "externalParcelStepCancelled": "Annulé",
+  "@externalParcelStepCancelled": {"description": "Étape d'un colis hors Yadony : annulé (external_parcel_card.dart)."},
+  "externalParcelDelivered": "J'ai livré",
+  "@externalParcelDelivered": {"description": "Bouton d'une carte de colis hors Yadony arrivé : le voyageur déclare l'avoir livré (external_parcel_card.dart)."},
+  "externalParcelNotify": "Prévenir",
+  "@externalParcelNotify": {"description": "Bouton d'une carte de colis hors Yadony arrivé : prévenir l'expéditeur et le destinataire (external_parcel_card.dart)."},
+  "externalParcelTitle": "{category} · {weight} kg",
+  "@externalParcelTitle": {"description": "Titre d'une carte de colis hors Yadony : nature et poids ; {weight} est déjà formaté (external_parcel_card.dart).", "placeholders": {"category": {"type": "String"}, "weight": {"type": "String"}}},
+  "externalParcelNumber": "N° {number}",
+  "@externalParcelNumber": {"description": "Numéro de suivi d'un colis hors Yadony sur sa carte ; {number} est le numéro DON (external_parcel_card.dart).", "placeholders": {"number": {"type": "String"}}},
+  "externalParcelFilterExternal": "Hors Yadony",
+  "@externalParcelFilterExternal": {"description": "Puce de filtre du sheet « Colis » du trajet : seulement les colis hors Yadony (trip_activity_sheets.dart)."},
+  "errorExternalParcelTransitionTitle": "Colis déjà mis à jour",
+  "@errorExternalParcelTransitionTitle": {"description": "Titre de l'erreur 409 external-parcel-invalid-transition : le colis hors Yadony a déjà changé d'étape (error_catalog.dart)."},
+  "errorExternalParcelTransitionMessage": "Ce colis a changé d'étape entre-temps. La liste vient d'être actualisée.",
+  "@errorExternalParcelTransitionMessage": {"description": "Message de l'erreur 409 external-parcel-invalid-transition : la liste vient d'être relue (error_catalog.dart)."}
 }

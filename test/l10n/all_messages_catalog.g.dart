@@ -9498,6 +9498,26 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'bidWizardSummaryProposal': (l) => l.bidWizardSummaryProposal,
   'bidWizardEditProposal': (l) =>
       l.bidWizardEditProposal(placeholderMarker('amount')),
+  'externalParcelBadge': (l) => l.externalParcelBadge,
+  'externalParcelStepAtDeparture': (l) => l.externalParcelStepAtDeparture,
+  'externalParcelStepWithTraveler': (l) => l.externalParcelStepWithTraveler,
+  'externalParcelStepArrived': (l) => l.externalParcelStepArrived,
+  'externalParcelStepDelivered': (l) => l.externalParcelStepDelivered,
+  'externalParcelStepReturned': (l) => l.externalParcelStepReturned,
+  'externalParcelStepCancelled': (l) => l.externalParcelStepCancelled,
+  'externalParcelDelivered': (l) => l.externalParcelDelivered,
+  'externalParcelNotify': (l) => l.externalParcelNotify,
+  'externalParcelTitle': (l) => l.externalParcelTitle(
+    placeholderMarker('category'),
+    placeholderMarker('weight'),
+  ),
+  'externalParcelNumber': (l) =>
+      l.externalParcelNumber(placeholderMarker('number')),
+  'externalParcelFilterExternal': (l) => l.externalParcelFilterExternal,
+  'errorExternalParcelTransitionTitle': (l) =>
+      l.errorExternalParcelTransitionTitle,
+  'errorExternalParcelTransitionMessage': (l) =>
+      l.errorExternalParcelTransitionMessage,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui
@@ -10314,4 +10334,6 @@ const textParameters = <String, List<String>>{
   'pendingConfirmDeliveryAutoCash': ['name'],
   'bidWizardTileWeightAndItems': ['weight', 'items'],
   'bidWizardEditProposal': ['amount'],
+  'externalParcelTitle': ['category', 'weight'],
+  'externalParcelNumber': ['number'],
 };

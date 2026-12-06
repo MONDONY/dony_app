@@ -118,6 +118,7 @@ import 'package:dony/features/delivery_addresses/data/repositories/delivery_addr
 import 'package:dony/features/disputes/bloc/dispute_list_bloc.dart';
 import 'package:dony/features/disputes/data/datasources/dispute_remote_datasource.dart';
 import 'package:dony/features/disputes/data/repositories/dispute_repository.dart';
+import 'package:dony/features/external_parcels/bloc/trip_external_parcels_cubit.dart';
 import 'package:dony/features/external_parcels/data/datasources/external_parcel_datasource.dart';
 import 'package:dony/features/external_parcels/data/repositories/external_parcel_repository.dart';
 import 'package:dony/features/favorites/bloc/favorite_ids_cubit.dart';
@@ -1177,6 +1178,12 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   );
   getIt.registerLazySingleton<ExternalParcelRepository>(
     () => ExternalParcelRepository(getIt<ExternalParcelDatasource>()),
+  );
+  getIt.registerFactory<TripExternalParcelsCubit>(
+    () => TripExternalParcelsCubit(
+      getIt<ExternalParcelRepository>(),
+      getIt<AnalyticsService>(),
+    ),
   );
   getIt.registerFactory<MembershipsCubit>(
     () => MembershipsCubit(
