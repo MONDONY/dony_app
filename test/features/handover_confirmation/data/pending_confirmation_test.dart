@@ -40,6 +40,63 @@ void main() {
       expect(PendingConfirmation.fromJson(_json()..remove('bidId')), isNull);
     });
 
+    test('ligne hors Yadony complète décodée', () {
+      final item = PendingConfirmation.fromJson({
+        'kind': 'ASK_EXTERNAL_DELIVERY',
+        'declarationId': null,
+        'bidId': null,
+        'externalParcelId': 'e1',
+        'announcementId': 'a1',
+        'tripLabel': 'Paris → Dakar, 28 nov.',
+        'counterpartName': 'Awa S.',
+        'recipientName': 'Fatou N.',
+        'parcelSummary': 'Vêtements · 12 kg',
+        'trackingNumber': 'DON-HY-4F2K9',
+        'declaredAt': null,
+        'snoozedUntil': '2026-12-06T18:00:00',
+      })!;
+      expect(item.kind, PendingConfirmationKind.askExternalDelivery);
+      expect(item.kind.isQuestion, isTrue);
+      expect(item.kind.analytics, 'ask_external_delivery');
+      expect(item.declarationId, isNull);
+      expect(item.bidId, isNull);
+      expect(item.externalParcelId, 'e1');
+      expect(item.counterpartName, 'Awa S.');
+      expect(item.recipientName, 'Fatou N.');
+      expect(item.parcelSummary, 'Vêtements · 12 kg');
+      expect(item.trackingNumber, 'DON-HY-4F2K9');
+      expect(item.tripLabel, 'Paris → Dakar, 28 nov.');
+      expect(item.announcementId, 'a1');
+      expect(item.snoozedUntil, DateTime.utc(2026, 12, 6, 18));
+      expect(item.declaredAt, isNull);
+      expect(item.rowKey, 'e1');
+    });
+
+    test('ligne hors Yadony sans externalParcelId rend null', () {
+      expect(
+        PendingConfirmation.fromJson({
+          'kind': 'ASK_EXTERNAL_DELIVERY',
+          'declarationId': null,
+          'bidId': null,
+        }),
+        isNull,
+      );
+      // Les identifiants d'un colis Yadony ne remplacent pas celui du colis
+      // hors Yadony.
+      expect(
+        PendingConfirmation.fromJson({
+          'kind': 'ASK_EXTERNAL_DELIVERY',
+          'declarationId': 'd1',
+          'bidId': 'b1',
+        }),
+        isNull,
+      );
+    });
+
+    test('ligne Yadony : rowKey est la déclaration', () {
+      expect(PendingConfirmation.fromJson(_json())!.rowKey, 'd1');
+    });
+
     test('champs_facultatifs_absents_acceptes', () {
       final item = PendingConfirmation.fromJson({
         'declarationId': 'd1',
@@ -175,7 +232,10 @@ void main() {
     test('mode de paiement lu sur tous les kind', () {
       for (final kind in PendingConfirmationKind.values) {
         final item = PendingConfirmation.fromJson(
-          _json(kind: kind.wire, extra: {'paymentMethod': 'CASH'}),
+          _json(
+            kind: kind.wire,
+            extra: {'paymentMethod': 'CASH', 'externalParcelId': 'e1'},
+          ),
         )!;
         expect(item.paymentMethod, 'CASH', reason: kind.wire);
         expect(item.payment, PendingPayment.cash, reason: kind.wire);

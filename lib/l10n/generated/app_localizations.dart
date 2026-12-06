@@ -44621,6 +44621,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce colis est clos depuis longtemps : les coordonnées ont été effacées, il n\'y a plus personne à prévenir.'**
   String get externalParcelShareGoneBody;
+
+  /// Titre de la question bloquante d'un colis hors Yadony arrivé : le voyageur dit s'il l'a livré (external_delivery_screen.dart, fenêtre des confirmations, kind ASK_EXTERNAL_DELIVERY).
+  ///
+  /// In fr, this message translates to:
+  /// **'Avez-vous livré ce colis ?'**
+  String get externalDeliveryTitle;
+
+  /// Bouton principal de la question « Avez-vous livré ce colis ? » d'un colis hors Yadony : le colis est livré (external_delivery_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Livré'**
+  String get externalDeliveryYes;
+
+  /// Bouton secondaire de la question d'un colis hors Yadony : pas encore livré, la question revient plus tard (external_delivery_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore'**
+  String get externalDeliveryNotYet;
+
+  /// Bouton de la question d'un colis hors Yadony : le colis a été rendu à son expéditeur (external_delivery_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendu à l\'expéditeur'**
+  String get externalDeliveryReturned;
 }
 
 class _AppLocalizationsDelegate

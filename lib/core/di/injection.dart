@@ -1830,6 +1830,7 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<HandoverDeclarationRepository>(),
       getIt<DonyMediaService>(),
       getIt<AnalyticsService>(),
+      getIt<ExternalParcelRepository>(),
       foregroundPushes: getIt<NotificationService>().foregroundPushStream,
     ),
   );

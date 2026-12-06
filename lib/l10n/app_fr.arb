@@ -25940,5 +25940,13 @@
   "externalParcelShareGoneTitle": "Contacts effacés",
   "@externalParcelShareGoneTitle": {"description": "Titre quand le serveur a effacé les contacts d'un colis clos depuis longtemps (410 external-parcel-anonymized) : rien à envoyer (external_parcel_share_sheet.dart)."},
   "externalParcelShareGoneBody": "Ce colis est clos depuis longtemps : les coordonnées ont été effacées, il n'y a plus personne à prévenir.",
-  "@externalParcelShareGoneBody": {"description": "Explication de l'état « contacts effacés » de la feuille de partage (external_parcel_share_sheet.dart)."}
+  "@externalParcelShareGoneBody": {"description": "Explication de l'état « contacts effacés » de la feuille de partage (external_parcel_share_sheet.dart)."},
+  "externalDeliveryTitle": "Avez-vous livré ce colis ?",
+  "@externalDeliveryTitle": {"description": "Titre de la question bloquante d'un colis hors Yadony arrivé : le voyageur dit s'il l'a livré (external_delivery_screen.dart, fenêtre des confirmations, kind ASK_EXTERNAL_DELIVERY)."},
+  "externalDeliveryYes": "Livré",
+  "@externalDeliveryYes": {"description": "Bouton principal de la question « Avez-vous livré ce colis ? » d'un colis hors Yadony : le colis est livré (external_delivery_screen.dart)."},
+  "externalDeliveryNotYet": "Pas encore",
+  "@externalDeliveryNotYet": {"description": "Bouton secondaire de la question d'un colis hors Yadony : pas encore livré, la question revient plus tard (external_delivery_screen.dart)."},
+  "externalDeliveryReturned": "Rendu à l'expéditeur",
+  "@externalDeliveryReturned": {"description": "Bouton de la question d'un colis hors Yadony : le colis a été rendu à son expéditeur (external_delivery_screen.dart)."}
 }

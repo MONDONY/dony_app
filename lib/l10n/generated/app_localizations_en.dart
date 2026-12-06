@@ -27836,4 +27836,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get externalParcelShareGoneBody =>
       'This parcel was closed a while ago: the contact details have been erased, so there is nobody left to notify.';
+
+  @override
+  String get externalDeliveryTitle => 'Did you deliver this parcel?';
+
+  @override
+  String get externalDeliveryYes => 'Delivered';
+
+  @override
+  String get externalDeliveryNotYet => 'Not yet';
+
+  @override
+  String get externalDeliveryReturned => 'Returned to sender';
 }

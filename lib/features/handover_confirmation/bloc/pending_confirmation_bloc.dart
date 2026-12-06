@@ -5,6 +5,8 @@ import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/services/app_log.dart';
 import 'package:dony/core/services/media_service.dart';
+import 'package:dony/features/external_parcels/data/models/external_parcel.dart';
+import 'package:dony/features/external_parcels/data/repositories/external_parcel_repository.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_event.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_state.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_screen.dart';
@@ -38,6 +40,8 @@ const Set<String> kStaleDeclarationCodes = {
   // « J'ai tout reçu » parti avec une liste vide (yadony-back #811) : la
   // fenêtre n'en envoie jamais, la liste affichée était donc périmée.
   'declaration-list-empty',
+  // Colis hors Yadony déjà livré, rendu ou annulé entre-temps.
+  kExternalParcelInvalidTransitionCode,
 };
 
 /// Déclaration de livraison refusée (409, yadony-back #811) : l'équipe a déjà
@@ -66,6 +70,16 @@ class _AnswerPlan {
   final String? bidId;
 }
 
+/// Type de la notification « Avez-vous livré ce colis ? » d'un colis hors
+/// Yadony (données `announcementId` et `count`, jamais de `bidId`).
+const kExternalDeliveryQuestionPushType = 'EXTERNAL_DELIVERY_QUESTION';
+
+/// Réponse refusée parce que le colis hors Yadony a déjà changé d'étape
+/// (409) : la ligne est périmée, la liste est relue (même traitement que
+/// [kStaleDeclarationCodes]).
+const kExternalParcelInvalidTransitionCode =
+    'external-parcel-invalid-transition';
+
 /// Code de l'erreur posée quand la photo de la livraison ne part pas : rien
 /// n'est déclaré, l'écran propose « Envoyer sans photo ».
 const kDeliveryPhotoFailedCode = 'delivery-photo-failed';
@@ -82,7 +96,8 @@ class PendingConfirmationBloc
   PendingConfirmationBloc(
     this._repository,
     this._media,
-    this._analytics, {
+    this._analytics,
+    this._external, {
     required Stream<Map<String, dynamic>> foregroundPushes,
     bool live = kHandoverConfirmationsLive,
     Set<PendingConfirmationKind> supported = kSupportedPendingKinds,
@@ -107,6 +122,7 @@ class PendingConfirmationBloc
   final HandoverDeclarationRepository _repository;
   final DonyMediaService _media;
   final AnalyticsService _analytics;
+  final ExternalParcelRepository _external;
   final bool _live;
   final Set<PendingConfirmationKind> _supported;
   final DateTime Function() _now;
@@ -155,6 +171,7 @@ class PendingConfirmationBloc
     final bidId = data['bidId'];
     final concerned =
         data['type'] == kHandoverConfirmationPushType ||
+        data['type'] == kExternalDeliveryQuestionPushType ||
         (bidId is String && state.items.any((i) => i.bidId == bidId));
     if (concerned) {
       add(
@@ -227,7 +244,7 @@ class PendingConfirmationBloc
     var step = state.step;
     var listChanged = state.listChanged;
     if (step is! PendingPhotos && step is! PendingOverview) {
-      final ids = {for (final i in screen?.items ?? const []) i.declarationId};
+      final ids = {for (final i in screen?.items ?? const []) i.rowKey};
       final stillThere = switch (step) {
         PendingConfirmOne(:final declarationId) => ids.contains(declarationId),
         PendingDenyOne(:final declarationId) => ids.contains(declarationId),
@@ -259,9 +276,8 @@ class PendingConfirmationBloc
     }
   }
 
-  static String? _keyOf(PendingScreen? screen) => screen == null
-      ? null
-      : '${screen.kind.wire}:${screen.declarationIds.join(',')}';
+  static String? _keyOf(PendingScreen? screen) =>
+      screen == null ? null : '${screen.kind.wire}:${screen.rowKeys.join(',')}';
 
   void _logShown(PendingScreen screen) {
     unawaited(
@@ -284,6 +300,7 @@ class PendingConfirmationBloc
     PendingConfirmationKind.askTravelerDelivery => 'ask-delivery',
     PendingConfirmationKind.confirmDelivery => 'confirm-delivery',
     PendingConfirmationKind.deliveryDenied => 'delivery-denied',
+    PendingConfirmationKind.askExternalDelivery => 'external-delivery',
   };
 
   void _onStep(
@@ -431,14 +448,14 @@ class PendingConfirmationBloc
         if (target == null) return null;
         return _AnswerPlan(
           () => _repository
-              .declare(target.bidId, DeclareAction.handedOver)
+              .declare(target.bidId!, DeclareAction.handedOver)
               .then(done),
         );
       case (PendingAnswer.received, PendingConfirmationKind.confirmHandover):
         if (target == null) return null;
         return _AnswerPlan(() async {
           await _repository.respond(
-            target.declarationId,
+            target.declarationId!,
             RespondAction.confirm,
           );
           return PendingPhotos([PhotoTarget.of(target)]);
@@ -447,7 +464,7 @@ class PendingConfirmationBloc
         if (target == null) return null;
         return _AnswerPlan(
           () => _repository
-              .respond(target.declarationId, RespondAction.deny)
+              .respond(target.declarationId!, RespondAction.deny)
               .then(done),
         );
       case (PendingAnswer.certifyAll, PendingConfirmationKind.confirmHandover):
@@ -458,7 +475,7 @@ class PendingConfirmationBloc
         final shown = screen.items;
         return _AnswerPlan(() async {
           await _repository.confirmAll(screen.announcementId, [
-            for (final i in shown) i.declarationId,
+            for (final i in shown) i.declarationId!,
           ]);
           return PendingPhotos([for (final i in shown) PhotoTarget.of(i)]);
         }, count: shown.length);
@@ -472,9 +489,9 @@ class PendingConfirmationBloc
           () async {
             final key = photo == null
                 ? null
-                : await _uploadDeliveryPhoto(target.bidId, photo);
+                : await _uploadDeliveryPhoto(target.bidId!, photo);
             await _repository.declare(
-              target.bidId,
+              target.bidId!,
               DeclareAction.delivered,
               photoKey: key,
             );
@@ -487,14 +504,14 @@ class PendingConfirmationBloc
         if (target == null) return null;
         return _AnswerPlan(
           () => _repository
-              .respond(target.declarationId, RespondAction.confirm)
+              .respond(target.declarationId!, RespondAction.confirm)
               .then(done),
         );
       case (PendingAnswer.notReceived, PendingConfirmationKind.confirmDelivery):
         if (target == null) return null;
         return _AnswerPlan(
           () => _repository
-              .respond(target.declarationId, RespondAction.deny)
+              .respond(target.declarationId!, RespondAction.deny)
               .then(done),
         );
       case (
@@ -504,7 +521,7 @@ class PendingConfirmationBloc
         if (target == null) return null;
         return _AnswerPlan(
           () => _repository
-              .respond(target.declarationId, RespondAction.acknowledge)
+              .respond(target.declarationId!, RespondAction.acknowledge)
               .then(done),
         );
       case (
@@ -515,21 +532,40 @@ class PendingConfirmationBloc
         if (target == null) return null;
         return _AnswerPlan(
           () => _repository
-              .respond(target.declarationId, RespondAction.withdraw)
+              .respond(target.declarationId!, RespondAction.withdraw)
               .then(done),
         );
       case (PendingAnswer.contest, PendingConfirmationKind.deliveryDenied):
         if (target == null) return null;
         return _AnswerPlan(
           () => _repository
-              .respond(target.declarationId, RespondAction.contest)
+              .respond(target.declarationId!, RespondAction.contest)
               .then(done),
+        );
+      case (
+            PendingAnswer.delivered,
+            PendingConfirmationKind.askExternalDelivery,
+          ) ||
+          (PendingAnswer.notYet, PendingConfirmationKind.askExternalDelivery) ||
+          (PendingAnswer.returned, PendingConfirmationKind.askExternalDelivery):
+        // Colis hors Yadony : aucune déclaration, la réponse part sur le
+        // colis lui-même. « Pas encore » est reporté par le back
+        // (`snoozedUntil`).
+        final parcelId = target?.externalParcelId;
+        if (parcelId == null) return null;
+        final reply = switch (answer) {
+          PendingAnswer.delivered => ExternalDeliveryAnswer.delivered,
+          PendingAnswer.returned => ExternalDeliveryAnswer.returned,
+          _ => ExternalDeliveryAnswer.notYet,
+        };
+        return _AnswerPlan(
+          () => _external.answerDelivery(parcelId, reply).then(done),
         );
       case (PendingAnswer.notYet, _) when kind.isQuestion:
         if (target == null) return null;
         return _AnswerPlan(
           () => _repository
-              .respond(target.declarationId, RespondAction.notYet)
+              .respond(target.declarationId!, RespondAction.notYet)
               .then(done),
         );
       default:
@@ -564,7 +600,7 @@ class PendingConfirmationBloc
 
   static PendingConfirmation? _itemOf(PendingScreen screen, String id) {
     for (final item in screen.items) {
-      if (item.declarationId == id) return item;
+      if (item.rowKey == id) return item;
     }
     return null;
   }

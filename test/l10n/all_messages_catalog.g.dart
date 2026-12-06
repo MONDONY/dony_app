@@ -9582,6 +9582,10 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'externalParcelShareOpenFailed': (l) => l.externalParcelShareOpenFailed,
   'externalParcelShareGoneTitle': (l) => l.externalParcelShareGoneTitle,
   'externalParcelShareGoneBody': (l) => l.externalParcelShareGoneBody,
+  'externalDeliveryTitle': (l) => l.externalDeliveryTitle,
+  'externalDeliveryYes': (l) => l.externalDeliveryYes,
+  'externalDeliveryNotYet': (l) => l.externalDeliveryNotYet,
+  'externalDeliveryReturned': (l) => l.externalDeliveryReturned,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui

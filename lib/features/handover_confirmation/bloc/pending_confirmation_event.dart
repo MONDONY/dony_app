@@ -13,7 +13,8 @@ enum PendingAnswer {
   acknowledge('acknowledge'),
   withdraw('withdraw'),
   contest('contest'),
-  delivered('delivered');
+  delivered('delivered'),
+  returned('returned');
 
   const PendingAnswer(this.analytics);
 

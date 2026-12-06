@@ -28023,4 +28023,16 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get externalParcelShareGoneBody =>
       'Ce colis est clos depuis longtemps : les coordonnées ont été effacées, il n\'y a plus personne à prévenir.';
+
+  @override
+  String get externalDeliveryTitle => 'Avez-vous livré ce colis ?';
+
+  @override
+  String get externalDeliveryYes => 'Livré';
+
+  @override
+  String get externalDeliveryNotYet => 'Pas encore';
+
+  @override
+  String get externalDeliveryReturned => 'Rendu à l\'expéditeur';
 }

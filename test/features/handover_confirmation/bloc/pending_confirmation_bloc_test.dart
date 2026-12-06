@@ -460,6 +460,7 @@ void main() {
           'ask-delivery',
           'confirm-delivery',
           'delivery-denied',
+          'external-delivery',
         ],
       );
     });
