@@ -234,7 +234,7 @@ void main() {
     void expectInvalidPayload(Future<Object?> Function() call) => expect(
       call,
       throwsA(
-        isA<NetworkException>().having(
+        isA<ServerException>().having(
           (e) => e.code,
           'code',
           ExternalParcelRepository.invalidPayloadCode,

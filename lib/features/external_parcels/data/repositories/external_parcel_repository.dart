@@ -13,8 +13,9 @@ import 'package:dony/features/external_parcels/data/models/my_external_parcel.da
 /// (`mapHttpError`) est relayée telle quelle (codes `external-parcel-not-yours`,
 /// `external-parcel-invalid-transition`, `weight-exceeds-capacity`,
 /// `feature-disabled`…), jamais réécrite. Une réponse illisible
-/// ([FormatException], [TypeError]) devient une [NetworkException] de code
-/// [invalidPayloadCode].
+/// ([FormatException], [TypeError]) devient une [ServerException] de code
+/// [invalidPayloadCode] (la réponse est arrivée : jamais présentée comme une
+/// panne de connexion).
 class ExternalParcelRepository {
   ExternalParcelRepository(this._datasource);
 
@@ -76,8 +77,6 @@ class ExternalParcelRepository {
     }
   }
 
-  static AppException _invalidPayload() => const NetworkException(
-    'Unexpected server response',
-    code: invalidPayloadCode,
-  );
+  static AppException _invalidPayload() =>
+      const ServerException('Unexpected server response', invalidPayloadCode);
 }
