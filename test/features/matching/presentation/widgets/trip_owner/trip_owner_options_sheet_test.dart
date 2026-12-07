@@ -672,6 +672,25 @@ void main() {
       expect(reload, isA<AnnouncementDetailRequested>());
     });
 
+    testWidgets('Ajouter un colis : sans entrée sur un trajet au kilo sans '
+        'kilo libre, avec une entrée en capacité libre', (tester) async {
+      await openMenu(
+        tester,
+        trip: ownerTrip(externalParcelCount: 0, availableKg: 0),
+      );
+      expect(entry(TripMenuEntry.addExternalParcel), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await openMenu(
+        tester,
+        trip: ownerTrip(
+          externalParcelCount: 0,
+          availableKg: 0,
+          capacityUnit: 'KG_FREE',
+        ),
+      );
+      expect(entry(TripMenuEntry.addExternalParcel), findsOneWidget);
+    });
+
     testWidgets('Ajouter un colis : sans entrée si la fonction est éteinte', (
       tester,
     ) async {

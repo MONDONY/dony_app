@@ -256,6 +256,21 @@ void main() {
         todo: _todoFor(trip, bids),
       );
 
+      test(
+        'trajet au kilo sans kilo libre : pas de bouton (l\'affiche reprend)',
+        () {
+          final full = ownerTrip(externalParcelCount: 0, availableKg: 0);
+          expect(footer(full, const [])?.primary, isNot(addParcel.primary));
+          // Un trajet en capacité libre garde le bouton, même sans kilo restant.
+          final free = ownerTrip(
+            externalParcelCount: 0,
+            availableKg: 0,
+            capacityUnit: 'KG_FREE',
+          );
+          expect(footer(free, const []), addParcel);
+        },
+      );
+
       test('trajet ouvert, FULL ou parti, fonction allumée : bouton seul', () {
         for (final status in ['ACTIVE', 'FULL', 'IN_PROGRESS']) {
           expect(

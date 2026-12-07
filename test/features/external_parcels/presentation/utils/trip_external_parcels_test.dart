@@ -8,13 +8,14 @@ AnnouncementModel _trip({
   double? externalKg,
   String capacityUnit = 'SUITCASE_23KG',
   double reservedKg = 0,
+  double availableKg = 20,
 }) => AnnouncementModel(
   id: 'a1',
   travelerId: 't1',
   departureCity: 'Paris',
   arrivalCity: 'Dakar',
   departureDate: DateTime(2026, 12, 20),
-  availableKg: 20,
+  availableKg: availableKg,
   totalKg: 46,
   capacityUnit: capacityUnit,
   reservedKg: reservedKg,
@@ -58,6 +59,30 @@ void main() {
     test('vrai en kilo libre ou en kilos exacts', () {
       expect(canAddExternalParcel(_trip(capacityUnit: 'KG_FREE')), isTrue);
       expect(canAddExternalParcel(_trip(capacityUnit: 'KG_EXACT')), isTrue);
+    });
+
+    test('faux sur un trajet au kilo sans aucun kilo libre', () {
+      expect(canAddExternalParcel(_trip(availableKg: 0)), isFalse);
+      expect(
+        canAddExternalParcel(_trip(availableKg: 0, capacityUnit: 'KG_EXACT')),
+        isFalse,
+      );
+      expect(
+        canAddExternalParcel(_trip(availableKg: 0, status: 'FULL')),
+        isFalse,
+      );
+    });
+
+    test('faux sous le plus petit colis accepté (0,1 kg), vrai à 0,1 kg', () {
+      expect(canAddExternalParcel(_trip(availableKg: 0.05)), isFalse);
+      expect(canAddExternalParcel(_trip(availableKg: 0.1)), isTrue);
+    });
+
+    test('un trajet en capacité libre reste permis sans kilo restant', () {
+      expect(
+        canAddExternalParcel(_trip(availableKg: 0, capacityUnit: 'KG_FREE')),
+        isTrue,
+      );
     });
 
     test('faux sur un trajet dédié (capacité réservée à une négociation)', () {

@@ -1,3 +1,5 @@
+import 'package:dony/features/external_parcels/bloc/external_parcel_form_cubit.dart'
+    show kExternalParcelMinKg;
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 
 /// Statuts d'un trajet où le voyageur peut enregistrer un colis hors Yadony
@@ -14,8 +16,13 @@ bool tripExternalParcelsOn(AnnouncementModel trip) =>
 /// Le voyageur peut-il ajouter un colis hors Yadony à [trip] ?
 ///
 /// Fonction allumée ([tripExternalParcelsOn]), trajet ACTIVE, FULL ou
-/// IN_PROGRESS, et pas un trajet dédié (capacité réservée à une négociation,
-/// [AnnouncementModel.isDedicated]).
+/// IN_PROGRESS, pas un trajet dédié (capacité réservée à une négociation,
+/// [AnnouncementModel.isDedicated]), et, pour un trajet au kilo, au moins de
+/// quoi loger le plus petit colis ([kExternalParcelMinKg]) : le poids d'un
+/// colis ne peut pas dépasser [AnnouncementModel.availableKg] (déjà net des
+/// colis hors Yadony), le back répondrait 422 `weight-exceeds-capacity` à
+/// tout essai. Un trajet en capacité libre (`KG_FREE`, [AnnouncementModel.isKgFree])
+/// n'a pas de limite : il reste permis.
 ///
 /// L'app ne lit aucun champ de volume (trajet au m³) : ce cas n'est pas
 /// filtré ici, le back le refuse (422 `external-parcel-trip-not-eligible`),
@@ -23,4 +30,5 @@ bool tripExternalParcelsOn(AnnouncementModel trip) =>
 bool canAddExternalParcel(AnnouncementModel trip) =>
     tripExternalParcelsOn(trip) &&
     _externalParcelStatuses.contains(trip.status) &&
-    !trip.isDedicated;
+    !trip.isDedicated &&
+    (trip.isKgFree || trip.availableKg >= kExternalParcelMinKg);
