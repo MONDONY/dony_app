@@ -38,6 +38,48 @@ void main() {
       );
     });
 
+    test('EXTERNAL_DELIVERY_QUESTION : la ligne ouvre le trajet du voyageur, '
+        'même avec le deeplink public du back', () {
+      final n = NotificationModel(
+        id: 'n1',
+        type: 'EXTERNAL_DELIVERY_QUESTION',
+        title: 't',
+        body: 'b',
+        data: const {'announcementId': annId, 'count': '1'},
+        read: false,
+        createdAt: DateTime(2026),
+        deeplink: 'yadony://traveler/$annId',
+      );
+      expect(routeForNotification(n), '/announcements/$annId/trip');
+    });
+
+    test('EXTERNAL_DELIVERY_QUESTION sans identifiant : le deeplink garde la '
+        'main', () {
+      final n = NotificationModel(
+        id: 'n1',
+        type: 'EXTERNAL_DELIVERY_QUESTION',
+        title: 't',
+        body: 'b',
+        data: const {},
+        read: false,
+        createdAt: DateTime(2026),
+        deeplink: 'yadony://traveler/$annId',
+      );
+      expect(routeForNotification(n), '/traveler/$annId');
+    });
+
+    test('EXTERNAL_PARCEL_UPDATE : la ligne ouvre Mes colis', () {
+      expect(
+        routeForNotification(
+          _notif(
+            'EXTERNAL_PARCEL_UPDATE',
+            data: {'externalParcelId': bidId, 'step': 'ARRIVED'},
+          ),
+        ),
+        '/envois',
+      );
+    });
+
     test('REFERRAL_WELCOME : la notification ouvre l\'envoi de colis', () {
       expect(
         routeForNotification(_notif('REFERRAL_WELCOME')),

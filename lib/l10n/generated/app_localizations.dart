@@ -5657,6 +5657,18 @@ abstract class AppLocalizations {
   /// **'Partager l\'affiche'**
   String get tripPosterShareButton;
 
+  /// Écran du trajet vu par son voyageur : bouton plein du pied collant, ouvre le formulaire d'un colis hors Yadony (trip_owner_sticky_bar.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un colis'**
+  String get tripFooterAddExternalParcel;
+
+  /// Menu ⋮ de l'écran du trajet vu par son voyageur : sous-titre de l'entrée « Ajouter un colis » (colis hors Yadony, trip_owner_options_sheet.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis confié en main propre'**
+  String get tripMenuAddExternalParcelSubtitle;
+
   /// Bouton de copie de la légende de l'affiche (trip_poster_screen.dart)
   ///
   /// In fr, this message translates to:
@@ -8790,6 +8802,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Réservé'**
   String get listingSuitcaseGaugeReserved;
+
+  /// Légende de la jauge de valises : kilos pris par des colis hors Yadony du voyageur, en orange, entre Restant et Réservé (trip_suitcase_gauge.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors Yadony'**
+  String get listingSuitcaseGaugeExternal;
+
+  /// Lecteur d'écran : kilos hors Yadony d'une valise de la jauge, lus après les kilos libres (trip_suitcase_gauge.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{weight} hors Yadony'**
+  String listingSuitcaseExternalSemantics(String weight);
 
   /// Badge compact identité vérifiée du voyageur (traveler_announcement_bottom_sheet.dart, traveler_card.dart)
   ///
@@ -38238,6 +38262,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 attend votre geste} other{{count} attendent votre geste}}'**
   String tripParcelsLineAwaiting(int count);
 
+  /// Écran du trajet (propriétaire), ligne Colis : colis hors Yadony enregistrés par le voyageur, dernier segment du sous-titre (trip_parcels_line.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 hors Yadony} other{{count} hors Yadony}}'**
+  String tripParcelsLineExternal(int count);
+
   /// Sheet « Colis » de l'écran du trajet : lecture d'écran du point orange d'un colis qui attend un geste du voyageur (trip_parcel_rows.dart).
   ///
   /// In fr, this message translates to:
@@ -44207,6 +44237,564 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Modifier votre proposition : {amount}'**
   String bidWizardEditProposal(String amount);
+
+  /// Pastille orange d'un colis hors Yadony (colis confié en main propre, hors paiement Yadony) sur sa carte, dans la feuille « Colis » du trajet et la liste des colis (external_badge.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'HORS YADONY'**
+  String get externalParcelBadge;
+
+  /// Étape d'un colis hors Yadony : enregistré par le voyageur, pas encore remis (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistré'**
+  String get externalParcelStepAtDeparture;
+
+  /// Étape d'un colis hors Yadony : remis au voyageur (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Remis au voyageur'**
+  String get externalParcelStepWithTraveler;
+
+  /// Étape d'un colis hors Yadony : arrivé à destination (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivé'**
+  String get externalParcelStepArrived;
+
+  /// Étape d'un colis hors Yadony : livré au destinataire (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Livré'**
+  String get externalParcelStepDelivered;
+
+  /// Étape d'un colis hors Yadony : rendu à l'expéditeur (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendu à l\'expéditeur'**
+  String get externalParcelStepReturned;
+
+  /// Étape d'un colis hors Yadony : annulé (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulé'**
+  String get externalParcelStepCancelled;
+
+  /// Bouton d'une carte de colis hors Yadony arrivé : le voyageur déclare l'avoir livré (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai livré'**
+  String get externalParcelDelivered;
+
+  /// Bouton d'une carte de colis hors Yadony arrivé : prévenir l'expéditeur et le destinataire (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévenir'**
+  String get externalParcelNotify;
+
+  /// Titre d'une carte de colis hors Yadony : nature et poids ; {weight} est déjà formaté (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'{category} · {weight} kg'**
+  String externalParcelTitle(String category, String weight);
+
+  /// Numéro de suivi d'un colis hors Yadony sur sa carte ; {number} est le numéro DON (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'N° {number}'**
+  String externalParcelNumber(String number);
+
+  /// Puce de filtre du sheet « Colis » du trajet : seulement les colis hors Yadony (trip_activity_sheets.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors Yadony'**
+  String get externalParcelFilterExternal;
+
+  /// Ligne d'une carte de Mes colis, colis hors Yadony dont le lecteur est l'expéditeur : prénom du destinataire (external_shipment_card.dart, external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour {name}'**
+  String externalShipmentFor(String name);
+
+  /// Refus de rattachement par numéro saisi (403 external-parcel-not-yours) : texte neutre, le serveur ne dit jamais si le numéro existe ; convient aussi à une faute de frappe sur un numéro de colis Yadony payé (external_claim_result.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun colis trouvé avec ce numéro pour votre compte. Vérifiez le numéro, ou demandez au voyageur de vérifier votre téléphone.'**
+  String get externalClaimNotYours;
+
+  /// Refus de rattachement par lien de suivi (403 external-parcel-not-yours) : aucun numéro saisi, le colis n'est pas lié au téléphone du compte (external_claim_result.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis n\'est pas lié à votre numéro de téléphone. Demandez au voyageur de le vérifier.'**
+  String get externalClaimNotYoursLink;
+
+  /// Rattachement d'un colis hors Yadony refusé par limitation de débit (429) (external_claim_result.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop d\'essais. Réessayez dans quelques minutes.'**
+  String get externalClaimTooMany;
+
+  /// Titre du résultat après le rattachement d'un colis hors Yadony à Mes colis (external_claim_result.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouté à vos colis'**
+  String get externalClaimAdded;
+
+  /// Lien du résultat de rattachement vers Mes colis (/envois) (external_claim_result.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir mes colis'**
+  String get externalClaimSeeParcels;
+
+  /// Ligne d'une carte de Mes colis, colis hors Yadony dont le lecteur est le destinataire : prénom de l'expéditeur (external_shipment_card.dart, external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'De {name}'**
+  String externalShipmentFrom(String name);
+
+  /// Feuille de détail d'un colis hors Yadony : prénom du voyageur (external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Transporté par {name}'**
+  String externalShipmentCarriedBy(String name);
+
+  /// Titre de la feuille de détail d'un colis hors Yadony ouverte depuis Mes colis (external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis hors Yadony'**
+  String get externalShipmentDetailTitle;
+
+  /// Trajet d'un colis hors Yadony dans sa feuille de détail : ville de départ puis d'arrivée (external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'{from} → {to}'**
+  String externalShipmentRoute(String from, String to);
+
+  /// Titre de la liste des étapes datées dans la feuille de détail d'un colis hors Yadony (external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Étapes'**
+  String get externalShipmentStepsTitle;
+
+  /// Feuille de détail d'un colis hors Yadony : aucune étape reçue du serveur (external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune étape enregistrée pour le moment.'**
+  String get externalShipmentNoSteps;
+
+  /// Bouton du pied de la feuille de détail d'un colis hors Yadony : ouvre la page de suivi dans le navigateur (external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir le suivi'**
+  String get externalShipmentOpenTracking;
+
+  /// Message court quand la page de suivi d'un colis hors Yadony ne s'ouvre pas (external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir le suivi'**
+  String get externalShipmentTrackingOpenFailed;
+
+  /// Mes colis sans aucun colis Yadony : la lecture des colis hors Yadony a échoué, message discret sous l'état vide, avec « Réessayer » (shipment_list_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos colis hors Yadony n\'ont pas pu être chargés.'**
+  String get externalShipmentLoadFailed;
+
+  /// Titre de l'erreur 409 external-parcel-invalid-transition : le colis hors Yadony a déjà changé d'étape (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis déjà mis à jour'**
+  String get errorExternalParcelTransitionTitle;
+
+  /// Message de l'erreur 409 external-parcel-invalid-transition : la liste vient d'être relue (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis a changé d\'étape entre-temps. La liste vient d\'être actualisée.'**
+  String get errorExternalParcelTransitionMessage;
+
+  /// Titre de l'écran « Nouveau colis » : le voyageur enregistre un colis hors Yadony sur son trajet (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau colis'**
+  String get externalParcelFormTitle;
+
+  /// Titre de la section photo du formulaire « Nouveau colis » (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo du colis'**
+  String get externalParcelFormPhotoSection;
+
+  /// Titre de la section poids et nature du formulaire « Nouveau colis » (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis'**
+  String get externalParcelFormParcelSection;
+
+  /// Titre de la section expéditeur du formulaire « Nouveau colis » (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Expéditeur'**
+  String get externalParcelFormSenderSection;
+
+  /// Titre de la section destinataire du formulaire « Nouveau colis » (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Destinataire'**
+  String get externalParcelFormRecipientSection;
+
+  /// Titre de la case photo vide du formulaire « Nouveau colis » (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une photo'**
+  String get externalParcelFormPhotoAdd;
+
+  /// Sous-titre de la case photo vide du formulaire « Nouveau colis » (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prenez le colis en photo ou choisissez-en une.'**
+  String get externalParcelFormPhotoAddHint;
+
+  /// Action sur la photo déjà choisie du formulaire « Nouveau colis » (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer la photo'**
+  String get externalParcelFormPhotoChange;
+
+  /// Texte posé sur la photo pendant son envoi au serveur (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi de la photo…'**
+  String get externalParcelFormPhotoUploading;
+
+  /// Choix de la feuille de source de la photo : appareil photo (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre une photo'**
+  String get externalParcelFormTakePhoto;
+
+  /// Choix de la feuille de source de la photo : galerie (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir dans la galerie'**
+  String get externalParcelFormPickPhoto;
+
+  /// Libellé du champ poids du formulaire « Nouveau colis » ; astérisque ajouté par le champ (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Poids du colis (kg)'**
+  String get externalParcelFormWeightLabel;
+
+  /// Exemple de poids affiché en filigrane du champ poids (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'12,5'**
+  String get externalParcelFormWeightHint;
+
+  /// Place restante du trajet, sous le champ poids, quand le serveur refuse un poids trop lourd ; {weight} est déjà formaté avec son unité, ex. « 4,5 kg » (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Il reste {weight} sur ce trajet'**
+  String externalParcelFormWeightRemaining(String weight);
+
+  /// Libellé du sélecteur de nature du colis ; astérisque ajouté à l'écran (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Nature du colis'**
+  String get externalParcelFormCategoryLabel;
+
+  /// Indication du sélecteur de nature du colis (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Que contient le colis ?'**
+  String get externalParcelFormCategoryHint;
+
+  /// Libellé du champ nom de l'expéditeur (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de l\'expéditeur'**
+  String get externalParcelFormSenderNameLabel;
+
+  /// Libellé du champ téléphone de l'expéditeur (phone_with_dial_code_field.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone de l\'expéditeur'**
+  String get externalParcelFormSenderPhoneLabel;
+
+  /// Libellé du champ nom du destinataire (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du destinataire'**
+  String get externalParcelFormRecipientNameLabel;
+
+  /// Libellé du champ téléphone du destinataire (phone_with_dial_code_field.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone du destinataire'**
+  String get externalParcelFormRecipientPhoneLabel;
+
+  /// Bouton du bas du formulaire « Nouveau colis » : enregistre le colis (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer le colis'**
+  String get externalParcelFormSubmit;
+
+  /// Erreur sous la photo : aucune photo choisie (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez la photo du colis.'**
+  String get externalParcelFormPhotoRequired;
+
+  /// Erreur sous la photo : fichier trop lourd (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette photo est trop lourde. Choisissez-en une autre.'**
+  String get externalParcelFormPhotoTooLarge;
+
+  /// Erreur sous la photo : fichier qui n'est pas une image, ou photo refusée par le serveur (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce fichier n\'est pas une photo utilisable. Choisissez-en une autre.'**
+  String get externalParcelFormPhotoInvalid;
+
+  /// Erreur sous la photo : l'envoi au serveur a échoué (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'La photo n\'a pas pu être envoyée. Réessayez.'**
+  String get externalParcelFormPhotoUploadFailed;
+
+  /// Erreur sous la photo : enregistrement demandé pendant l'envoi de la photo (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'La photo est en cours d\'envoi. Patientez un instant.'**
+  String get externalParcelFormPhotoUploadingWait;
+
+  /// Erreur sous le poids : champ vide (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez le poids du colis.'**
+  String get externalParcelFormWeightRequired;
+
+  /// Erreur sous le poids : valeur qui n'est pas un poids accepté (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez un poids d\'au moins 0,1 kg.'**
+  String get externalParcelFormWeightInvalid;
+
+  /// Erreur sous le poids : le serveur refuse un poids supérieur à la place restante (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce poids dépasse la place disponible sur ce trajet.'**
+  String get externalParcelFormWeightExceeds;
+
+  /// Erreur sous la nature du colis : aucune nature choisie (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez la nature du colis.'**
+  String get externalParcelFormCategoryRequired;
+
+  /// Erreur sous la nature du colis : refusée par le serveur (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette nature n\'est pas reconnue. Choisissez-en une autre.'**
+  String get externalParcelFormCategoryInvalid;
+
+  /// Erreur sous un champ nom (expéditeur ou destinataire) : champ vide (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez un nom.'**
+  String get externalParcelFormNameRequired;
+
+  /// Erreur sous un champ téléphone (expéditeur ou destinataire) : champ vide (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez un numéro de téléphone.'**
+  String get externalParcelFormPhoneRequired;
+
+  /// Erreur sous un champ téléphone (expéditeur ou destinataire) : numéro refusé (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce numéro n\'est pas valide.'**
+  String get externalParcelFormPhoneInvalid;
+
+  /// Titre de l'erreur 422 external-parcel-trip-not-eligible : le trajet ne peut pas recevoir de colis hors Yadony (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trajet non éligible'**
+  String get errorExternalParcelNotEligibleTitle;
+
+  /// Message de l'erreur 422 external-parcel-trip-not-eligible (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce trajet ne peut pas recevoir de colis hors Yadony : il doit être ouvert, vendu au kilo et sans colis dédié.'**
+  String get errorExternalParcelNotEligibleMessage;
+
+  /// Titre de l'erreur 422 external-parcel-trip-limit (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de colis sur ce trajet'**
+  String get errorExternalParcelLimitTitle;
+
+  /// Message de l'erreur 422 external-parcel-trip-limit : 50 colis par trajet (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce trajet porte déjà le maximum de colis hors Yadony. Vous ne pouvez plus en ajouter.'**
+  String get errorExternalParcelLimitMessage;
+
+  /// Titre de l'erreur 404 feature-disabled : fonction éteinte côté serveur (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Fonction indisponible'**
+  String get errorFeatureDisabledTitle;
+
+  /// Message de l'erreur 404 feature-disabled (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette fonction n\'est pas disponible pour le moment. Réessayez plus tard.'**
+  String get errorFeatureDisabledMessage;
+
+  /// Titre de la feuille de partage d'un colis hors Yadony juste après son enregistrement : le voyageur prévient l'expéditeur (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévenir l\'expéditeur'**
+  String get externalParcelShareTitleSender;
+
+  /// Titre de la feuille de partage d'un colis hors Yadony arrivé : le voyageur prévient le destinataire (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévenir le destinataire'**
+  String get externalParcelShareTitleRecipient;
+
+  /// Phrase au-dessus du message prêt de la feuille de partage ; {name} est le nom de l'expéditeur ou du destinataire saisi par le voyageur (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Message prêt pour {name}. Yadony n\'envoie rien : il part depuis votre téléphone.'**
+  String externalParcelShareHint(String name);
+
+  /// Bouton qui ouvre WhatsApp sur le message prêt (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'WhatsApp'**
+  String get externalParcelShareWhatsApp;
+
+  /// Bouton qui ouvre l'application SMS du téléphone sur le message prêt (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'SMS'**
+  String get externalParcelShareSms;
+
+  /// Bouton qui copie le lien de suivi du colis dans le presse-papiers (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier le lien'**
+  String get externalParcelShareCopyLink;
+
+  /// Confirmation affichée après la copie du lien de suivi (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien copié'**
+  String get externalParcelShareLinkCopied;
+
+  /// Message quand WhatsApp ou l'application SMS ne s'ouvre pas, ou que le numéro est inutilisable (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir l\'app'**
+  String get externalParcelShareOpenFailed;
+
+  /// Titre quand le serveur a effacé les contacts d'un colis clos depuis longtemps (410 external-parcel-anonymized) : rien à envoyer (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Contacts effacés'**
+  String get externalParcelShareGoneTitle;
+
+  /// Explication de l'état « contacts effacés » de la feuille de partage (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis est clos depuis longtemps : les coordonnées ont été effacées, il n\'y a plus personne à prévenir.'**
+  String get externalParcelShareGoneBody;
+
+  /// Titre de la question bloquante d'un colis hors Yadony arrivé : le voyageur dit s'il l'a livré (external_delivery_screen.dart, fenêtre des confirmations, kind ASK_EXTERNAL_DELIVERY).
+  ///
+  /// In fr, this message translates to:
+  /// **'Avez-vous livré ce colis ?'**
+  String get externalDeliveryTitle;
+
+  /// Bouton principal de la question « Avez-vous livré ce colis ? » d'un colis hors Yadony : le colis est livré (external_delivery_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Livré'**
+  String get externalDeliveryYes;
+
+  /// Bouton secondaire de la question d'un colis hors Yadony : pas encore livré, la question revient plus tard (external_delivery_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore'**
+  String get externalDeliveryNotYet;
+
+  /// Bouton de la question d'un colis hors Yadony : le colis a été rendu à son expéditeur (external_delivery_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendu à l\'expéditeur'**
+  String get externalDeliveryReturned;
+
+  /// Titre de la feuille de détail d'un colis hors Yadony, vue du voyageur (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Détail du colis'**
+  String get externalParcelOwnerDetailTitle;
+
+  /// Bouton de la feuille de détail : le voyageur a rendu le colis à son expéditeur (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendu à l\'expéditeur'**
+  String get externalParcelReturnAction;
+
+  /// Bouton de la feuille de détail : annuler le colis avant le départ du trajet, ses kilos sont rendus (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler le colis'**
+  String get externalParcelCancelAction;
+
+  /// Titre du dialogue de confirmation du rendu à l'expéditeur (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendre ce colis à l\'expéditeur ?'**
+  String get externalParcelReturnConfirmTitle;
+
+  /// Corps du dialogue de confirmation du rendu à l'expéditeur (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis sera marqué comme rendu à son expéditeur. Vous ne pourrez plus le modifier.'**
+  String get externalParcelReturnConfirmBody;
+
+  /// Bouton de confirmation du dialogue de rendu à l'expéditeur (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, rendu'**
+  String get externalParcelReturnConfirmYes;
+
+  /// Titre du dialogue de confirmation de l'annulation d'un colis hors Yadony (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler ce colis ?'**
+  String get externalParcelCancelConfirmTitle;
+
+  /// Corps du dialogue de confirmation de l'annulation d'un colis hors Yadony (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis sera annulé et ses kilos redeviendront disponibles sur le trajet. Cette action est définitive.'**
+  String get externalParcelCancelConfirmBody;
+
+  /// Bouton de confirmation du dialogue d'annulation d'un colis hors Yadony (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler le colis'**
+  String get externalParcelCancelConfirmYes;
+
+  /// Note sous le détail d'un colis hors Yadony quand l'annulation n'est plus possible parce que le trajet est parti (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le trajet est parti : ce colis ne peut plus être annulé, seulement livré ou rendu.'**
+  String get externalParcelCancelUnavailable;
 }
 
 class _AppLocalizationsDelegate

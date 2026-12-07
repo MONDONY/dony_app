@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/envois_refresh_notifier.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/services/firebase_session_probe.dart';
@@ -21,6 +22,8 @@ import 'package:dony/features/city/data/city_model.dart';
 import 'package:dony/features/city/data/city_repository.dart';
 import 'package:dony/features/content_categories/data/content_category_model.dart';
 import 'package:dony/features/content_categories/data/content_category_repository.dart';
+import 'package:dony/features/external_parcels/bloc/external_parcel_claim_cubit.dart';
+import 'package:dony/features/external_parcels/data/repositories/external_parcel_repository.dart';
 import 'package:dony/features/favorites/bloc/favorite_ids_cubit.dart';
 import 'package:dony/features/home/presentation/home_screen.dart';
 import 'package:dony/features/kyc/bloc/kyc_bloc.dart';
@@ -775,6 +778,8 @@ class _SuiviMockInvitationRepo extends Mock
 
 class _SuiviMockTrackingRepo extends Mock implements TrackingRepository {}
 
+class _SuiviMockExternalRepo extends Mock implements ExternalParcelRepository {}
+
 class _SuiviMockOfflineSync extends Mock implements OfflineSyncService {}
 
 AnnouncementModel _suiviTrip(String id) => AnnouncementModel(
@@ -933,6 +938,13 @@ Widget _suiviHarness(List<String> roles, {SuiviMode? mode}) {
     () => IncomingInvitationsCubit(
       invitationRepo,
       makeDisabledAnalytics(MockAnalyticsBackend()),
+    ),
+  );
+  register<ExternalParcelClaimCubit>(
+    () => ExternalParcelClaimCubit(
+      _SuiviMockExternalRepo(),
+      makeDisabledAnalytics(MockAnalyticsBackend()),
+      EnvoisRefreshNotifier(),
     ),
   );
   register<OfflineSyncService>(() => offlineSync);

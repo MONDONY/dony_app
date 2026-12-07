@@ -290,6 +290,19 @@ String? resolveNotificationRoute(String? type, Map<String, dynamic> data) {
     'automation_loyal_sender' when _isUuid(announcementId) =>
       '/traveler/$announcementId',
 
+    // Colis hors Yadony (lot 2 app). Question « Avez-vous livré ? » : l'écran
+    // Trajet du voyageur, où il voit ses colis (le deeplink du back vise la
+    // fiche publique `traveler/{trajet}`, voir `routeForNotification`). La
+    // fenêtre des confirmations s'ouvre d'elle-même par-dessus.
+    'EXTERNAL_DELIVERY_QUESTION' when _isUuid(announcementId) =>
+      '/announcements/$announcementId/trip',
+    // Étape franchie d'un colis hors Yadony (voyageur → expéditeur, ou →
+    // destinataire) : Mes colis, qui liste les deux rôles. Le back ne pose
+    // aucun deeplink ; l'identifiant du colis est validé, pas intégré.
+    'EXTERNAL_PARCEL_UPDATE' || 'EXTERNAL_PARCEL_RECIPIENT_UPDATE'
+        when _isUuid(field('externalParcelId')) =>
+      '/envois',
+
     'ACCOUNT_SUSPENDED' => '/account/disabled',
     // Relance d'un onboarding Connect abandonné : la seule action utile est de
     // le reprendre, on ouvre donc directement l'écran d'inscription.

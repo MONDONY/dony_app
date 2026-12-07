@@ -11,6 +11,7 @@ class TripCapacity {
     required this.count,
     required this.unitKg,
     required this.availableKg,
+    required this.externalKg,
   });
 
   /// Nombre de valises offertes.
@@ -21,6 +22,11 @@ class TripCapacity {
 
   /// Kilos encore libres sur l'ensemble du trajet.
   final double availableKg;
+
+  /// Kilos des colis hors Yadony, pris dans la part réservée : le back les
+  /// compte déjà dans le réservé (`totalKg - availableKg`), la jauge ne fait
+  /// que les colorer à part. Zéro quand le back ne les sert pas.
+  final double externalKg;
 
   /// Lecture de [a], ou `null` quand il ne se découpe pas en valises entières.
   static TripCapacity? fromAnnouncement(AnnouncementModel a) {
@@ -36,10 +42,15 @@ class TripCapacity {
     if (count < 1 || (a.totalKg - count * unit).abs() >= 0.5) {
       return null;
     }
+    final total = count * unit.toDouble();
+    final available = a.availableKg.clamp(0, total).toDouble();
     return TripCapacity._(
       count: count,
       unitKg: unit,
-      availableKg: a.availableKg.clamp(0, count * unit.toDouble()).toDouble(),
+      availableKg: available,
+      externalKg: (a.externalParcelKg ?? 0)
+          .clamp(0, total - available)
+          .toDouble(),
     );
   }
 
@@ -53,6 +64,17 @@ class TripCapacity {
       final used = reserved < unitKg ? reserved : unitKg.toDouble();
       reserved -= used;
       return unitKg - used;
+    });
+  }
+
+  /// Kilos hors Yadony de chaque valise : dans la part réservée, ils passent
+  /// avant les colis Yadony (première valise d'abord).
+  List<double> get externalPerSuitcase {
+    var external = externalKg;
+    return List<double>.generate(count, (_) {
+      final taken = external < unitKg ? external : unitKg.toDouble();
+      external -= taken;
+      return taken;
     });
   }
 }

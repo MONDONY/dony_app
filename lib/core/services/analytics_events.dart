@@ -1971,4 +1971,66 @@ abstract final class AnalyticsEvents {
   /// Déclaration refusée ou impossible. Propriétés `action`, `surface`,
   /// `error_code`.
   static const parcelDeclarationFailed = 'parcel_declaration_failed';
+
+  // Colis hors Yadony (colis confié en main propre, suivi par le voyageur)
+
+  /// Geste du voyageur sur un colis hors Yadony, accepté par le serveur.
+  /// Propriété `action` : `handover`/`arrive`/`deliver`/`return`/`cancel`.
+  /// Jamais le nom, le téléphone ni le numéro du colis.
+  static const externalParcelAction = 'external_parcel_action';
+
+  /// Geste refusé ou impossible. Propriétés `action`, `error_code`
+  /// (`AppException.code`, `unknown` sans code).
+  static const externalParcelActionFailed = 'external_parcel_action_failed';
+
+  /// Colis hors Yadony enregistré par le voyageur (formulaire « Nouveau
+  /// colis »). Propriété `weight_bucket` : tranche de poids (`<5`, `5-10`,
+  /// `10-20`, `20+`), jamais le poids exact, ni nom ni téléphone.
+  static const externalParcelCreated = 'external_parcel_created';
+
+  /// Enregistrement impossible. Propriétés `error_code` (`AppException.code`,
+  /// `unknown` sans code) et `stage` : `photo` (envoi de la photo) ou `create`
+  /// (création du colis).
+  static const externalParcelCreateFailed = 'external_parcel_create_failed';
+
+  /// Geste de partage d'un colis hors Yadony (feuille « Prévenir »).
+  /// Propriétés `channel` : `whatsapp` (conversation avec le numéro),
+  /// `whatsapp_share` (WhatsApp sans numéro exploitable), `sms` (application
+  /// SMS du téléphone), `copy` (lien copié) ; `moment` : `creation` (après
+  /// l'enregistrement) ou `arrival` (colis arrivé). Jamais le numéro ni le
+  /// texte du message.
+  static const externalParcelShared = 'external_parcel_shared';
+
+  /// Lecture de « Mes colis hors Yadony » (`GET /me/external-parcels`) en
+  /// échec, pour l'expéditeur ou le destinataire rattaché. Propriété
+  /// `error_code` (`AppException.code`, `unknown` sans code). Jamais émis sur
+  /// un 404 (fonction éteinte ou back sans le lot : état « indisponible »,
+  /// silencieux).
+  static const externalParcelListFailed = 'external_parcel_list_failed';
+
+  /// Feuille de détail d'un colis hors Yadony ouverte depuis Mes colis.
+  /// Propriétés `role` (`sender`/`recipient`) et `status` (statut du colis).
+  /// Jamais le nom, le numéro DON ni les villes.
+  static const externalParcelDetailOpened = 'external_parcel_detail_opened';
+
+  /// « Ouvrir le suivi » touché dans cette feuille. Propriétés `role` et
+  /// `opened` : le navigateur s'est ouvert sur le lien de suivi (faux : lien
+  /// absent ou refusé par le système).
+  static const externalParcelTrackingOpened = 'external_parcel_tracking_opened';
+
+  /// Colis hors Yadony rattaché au compte (`POST /me/external-parcels/claim`
+  /// accepté), depuis le numéro saisi dans Suivi ou depuis un lien de suivi.
+  /// Propriété `via` : `number` / `link`. Jamais le numéro DON ni le jeton.
+  static const externalParcelClaimed = 'external_parcel_claimed';
+
+  /// Rattachement refusé ou impossible. Propriétés `error_code`
+  /// (`external-parcel-not-yours` pour tous les refus du serveur, `RATE_LIMITED`
+  /// pour 429, `feature-disabled` pour 404, `AppException.code` sinon,
+  /// `unknown` sans code) et `via`. Jamais le numéro DON ni le jeton.
+  static const externalParcelClaimFailed = 'external_parcel_claim_failed';
+
+  /// Lien de suivi d'un colis hors Yadony ouvert dans l'app
+  /// (`https://yadony.com/c/{jeton}` ou `yadony://external-parcel?token=`).
+  /// Propriétés `signed_in` et `valid` (jeton au bon format). Jamais le jeton.
+  static const externalParcelLinkOpened = 'external_parcel_link_opened';
 }

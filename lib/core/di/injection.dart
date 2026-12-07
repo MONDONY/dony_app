@@ -118,6 +118,14 @@ import 'package:dony/features/delivery_addresses/data/repositories/delivery_addr
 import 'package:dony/features/disputes/bloc/dispute_list_bloc.dart';
 import 'package:dony/features/disputes/data/datasources/dispute_remote_datasource.dart';
 import 'package:dony/features/disputes/data/repositories/dispute_repository.dart';
+import 'package:dony/features/external_parcels/bloc/external_parcel_claim_cubit.dart';
+import 'package:dony/features/external_parcels/bloc/external_parcel_form_cubit.dart';
+import 'package:dony/features/external_parcels/bloc/external_parcel_share_cubit.dart';
+import 'package:dony/features/external_parcels/bloc/my_external_parcels_cubit.dart';
+import 'package:dony/features/external_parcels/bloc/trip_external_parcels_cubit.dart';
+import 'package:dony/features/external_parcels/data/datasources/external_parcel_datasource.dart';
+import 'package:dony/features/external_parcels/data/pending_external_claim_store.dart';
+import 'package:dony/features/external_parcels/data/repositories/external_parcel_repository.dart';
 import 'package:dony/features/favorites/bloc/favorite_ids_cubit.dart';
 import 'package:dony/features/favorites/bloc/favorite_requests_cubit.dart';
 import 'package:dony/features/favorites/bloc/favorite_trips_cubit.dart';
@@ -1168,6 +1176,71 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<CompanyStoresRepository>(),
     ),
   );
+  // Colis hors Yadony : suivi voyageur et rattachement expéditeur ou
+  // destinataire.
+  getIt.registerLazySingleton<ExternalParcelDatasource>(
+    () => ExternalParcelDatasource(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton<ExternalParcelRepository>(
+    () => ExternalParcelRepository(getIt<ExternalParcelDatasource>()),
+  );
+  getIt.registerFactory<TripExternalParcelsCubit>(
+    () => TripExternalParcelsCubit(
+      getIt<ExternalParcelRepository>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  // Colis hors Yadony rattachés au compte, pour Mes colis : un cubit par
+  // ouverture de l'écran.
+  getIt.registerFactory<MyExternalParcelsCubit>(
+    () => MyExternalParcelsCubit(
+      getIt<ExternalParcelRepository>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  // Jeton d'un lien de suivi de colis hors Yadony (`/c/{jeton}`) : gardé le
+  // temps de se connecter, consommé une fois par Suivi, jamais journalisé.
+  getIt.registerLazySingleton<PendingExternalClaimStore>(
+    PendingExternalClaimStore.new,
+  );
+  // Rattachement d'un colis hors Yadony au compte (numéro saisi dans Suivi,
+  // ou lien de suivi) : un cubit par ouverture de l'écran Suivi.
+  getIt.registerFactory<ExternalParcelClaimCubit>(
+    () => ExternalParcelClaimCubit(
+      getIt<ExternalParcelRepository>(),
+      getIt<AnalyticsService>(),
+      getIt<EnvoisRefreshNotifier>(),
+    ),
+  );
+  // Formulaire « Nouveau colis » : un cubit par ouverture de l'écran, pour le
+  // trajet et le pays d'indicatif donnés.
+  getIt.registerFactoryParam<
+    ExternalParcelFormCubit,
+    ExternalParcelFormArgs,
+    void
+  >(
+    (args, _) => ExternalParcelFormCubit(
+      getIt<ExternalParcelRepository>(),
+      getIt<DonyMediaService>(),
+      getIt<AnalyticsService>(),
+      announcementId: args.announcementId,
+      defaultCountry: args.defaultCountry,
+    ),
+  );
+  // Feuille de partage (« Prévenir ») : un cubit par ouverture, pour le colis
+  // donné.
+  getIt.registerFactoryParam<
+    ExternalParcelShareCubit,
+    ExternalParcelShareArgs,
+    void
+  >(
+    (args, _) => ExternalParcelShareCubit(
+      getIt<ExternalParcelRepository>(),
+      getIt<AnalyticsService>(),
+      parcelId: args.parcelId,
+      arrival: args.arrival,
+    ),
+  );
   getIt.registerFactory<MembershipsCubit>(
     () => MembershipsCubit(
       getIt<StoreWorkRepository>(),
@@ -1782,6 +1855,7 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<HandoverDeclarationRepository>(),
       getIt<DonyMediaService>(),
       getIt<AnalyticsService>(),
+      getIt<ExternalParcelRepository>(),
       foregroundPushes: getIt<NotificationService>().foregroundPushStream,
     ),
   );

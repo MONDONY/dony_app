@@ -3334,6 +3334,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripPosterShareButton => 'Share the poster';
 
   @override
+  String get tripFooterAddExternalParcel => 'Add a parcel';
+
+  @override
+  String get tripMenuAddExternalParcelSubtitle =>
+      'Parcel handed to you directly';
+
+  @override
   String get tripPosterCopyCaptionButton => 'Copy the caption';
 
   @override
@@ -5225,6 +5232,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listingSuitcaseGaugeReserved => 'Reserved';
+
+  @override
+  String get listingSuitcaseGaugeExternal => 'Outside Yadony';
+
+  @override
+  String listingSuitcaseExternalSemantics(String weight) {
+    return '$weight outside Yadony';
+  }
 
   @override
   String get listingIdentityBadge => 'Verified';
@@ -23759,6 +23774,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String tripParcelsLineExternal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count outside Yadony',
+      one: '1 outside Yadony',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get tripParcelAwaitingSemantics => 'Needs your action';
 
   @override
@@ -27597,4 +27623,320 @@ class AppLocalizationsEn extends AppLocalizations {
   String bidWizardEditProposal(String amount) {
     return 'Edit your offer: $amount';
   }
+
+  @override
+  String get externalParcelBadge => 'OUTSIDE YADONY';
+
+  @override
+  String get externalParcelStepAtDeparture => 'Registered';
+
+  @override
+  String get externalParcelStepWithTraveler => 'Handed to the traveler';
+
+  @override
+  String get externalParcelStepArrived => 'Arrived';
+
+  @override
+  String get externalParcelStepDelivered => 'Delivered';
+
+  @override
+  String get externalParcelStepReturned => 'Returned to sender';
+
+  @override
+  String get externalParcelStepCancelled => 'Cancelled';
+
+  @override
+  String get externalParcelDelivered => 'I delivered it';
+
+  @override
+  String get externalParcelNotify => 'Notify';
+
+  @override
+  String externalParcelTitle(String category, String weight) {
+    return '$category · $weight kg';
+  }
+
+  @override
+  String externalParcelNumber(String number) {
+    return 'No. $number';
+  }
+
+  @override
+  String get externalParcelFilterExternal => 'Outside Yadony';
+
+  @override
+  String externalShipmentFor(String name) {
+    return 'For $name';
+  }
+
+  @override
+  String get externalClaimNotYours =>
+      'No parcel found with this number for your account. Check the number, or ask the traveler to check your phone number.';
+
+  @override
+  String get externalClaimNotYoursLink =>
+      'This parcel is not linked to your phone number. Ask the traveler to check it.';
+
+  @override
+  String get externalClaimTooMany =>
+      'Too many attempts. Try again in a few minutes.';
+
+  @override
+  String get externalClaimAdded => 'Added to your parcels';
+
+  @override
+  String get externalClaimSeeParcels => 'View my parcels';
+
+  @override
+  String externalShipmentFrom(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String externalShipmentCarriedBy(String name) {
+    return 'Carried by $name';
+  }
+
+  @override
+  String get externalShipmentDetailTitle => 'Outside Yadony parcel';
+
+  @override
+  String externalShipmentRoute(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String get externalShipmentStepsTitle => 'Steps';
+
+  @override
+  String get externalShipmentNoSteps => 'No step recorded yet.';
+
+  @override
+  String get externalShipmentOpenTracking => 'Open tracking';
+
+  @override
+  String get externalShipmentTrackingOpenFailed => 'Couldn\'t open tracking';
+
+  @override
+  String get externalShipmentLoadFailed =>
+      'Your outside Yadony parcels couldn\'t be loaded.';
+
+  @override
+  String get errorExternalParcelTransitionTitle => 'Parcel already updated';
+
+  @override
+  String get errorExternalParcelTransitionMessage =>
+      'This parcel moved to another step in the meantime. The list has just been refreshed.';
+
+  @override
+  String get externalParcelFormTitle => 'New parcel';
+
+  @override
+  String get externalParcelFormPhotoSection => 'Parcel photo';
+
+  @override
+  String get externalParcelFormParcelSection => 'Parcel';
+
+  @override
+  String get externalParcelFormSenderSection => 'Sender';
+
+  @override
+  String get externalParcelFormRecipientSection => 'Recipient';
+
+  @override
+  String get externalParcelFormPhotoAdd => 'Add a photo';
+
+  @override
+  String get externalParcelFormPhotoAddHint =>
+      'Take a photo of the parcel or pick one.';
+
+  @override
+  String get externalParcelFormPhotoChange => 'Change photo';
+
+  @override
+  String get externalParcelFormPhotoUploading => 'Uploading the photo…';
+
+  @override
+  String get externalParcelFormTakePhoto => 'Take a photo';
+
+  @override
+  String get externalParcelFormPickPhoto => 'Choose from gallery';
+
+  @override
+  String get externalParcelFormWeightLabel => 'Parcel weight (kg)';
+
+  @override
+  String get externalParcelFormWeightHint => '12.5';
+
+  @override
+  String externalParcelFormWeightRemaining(String weight) {
+    return '$weight left on this trip';
+  }
+
+  @override
+  String get externalParcelFormCategoryLabel => 'Parcel type';
+
+  @override
+  String get externalParcelFormCategoryHint => 'What is in the parcel?';
+
+  @override
+  String get externalParcelFormSenderNameLabel => 'Sender\'s name';
+
+  @override
+  String get externalParcelFormSenderPhoneLabel => 'Sender\'s phone';
+
+  @override
+  String get externalParcelFormRecipientNameLabel => 'Recipient\'s name';
+
+  @override
+  String get externalParcelFormRecipientPhoneLabel => 'Recipient\'s phone';
+
+  @override
+  String get externalParcelFormSubmit => 'Save parcel';
+
+  @override
+  String get externalParcelFormPhotoRequired => 'Add a photo of the parcel.';
+
+  @override
+  String get externalParcelFormPhotoTooLarge =>
+      'This photo is too large. Choose another one.';
+
+  @override
+  String get externalParcelFormPhotoInvalid =>
+      'This file is not a usable photo. Choose another one.';
+
+  @override
+  String get externalParcelFormPhotoUploadFailed =>
+      'The photo could not be uploaded. Try again.';
+
+  @override
+  String get externalParcelFormPhotoUploadingWait =>
+      'The photo is still uploading. Wait a moment.';
+
+  @override
+  String get externalParcelFormWeightRequired => 'Enter the parcel weight.';
+
+  @override
+  String get externalParcelFormWeightInvalid =>
+      'Enter a weight of at least 0.1 kg.';
+
+  @override
+  String get externalParcelFormWeightExceeds =>
+      'This weight is more than the space left on this trip.';
+
+  @override
+  String get externalParcelFormCategoryRequired => 'Choose the parcel type.';
+
+  @override
+  String get externalParcelFormCategoryInvalid =>
+      'This type is not recognized. Choose another one.';
+
+  @override
+  String get externalParcelFormNameRequired => 'Enter a name.';
+
+  @override
+  String get externalParcelFormPhoneRequired => 'Enter a phone number.';
+
+  @override
+  String get externalParcelFormPhoneInvalid => 'This number is not valid.';
+
+  @override
+  String get errorExternalParcelNotEligibleTitle => 'Trip not eligible';
+
+  @override
+  String get errorExternalParcelNotEligibleMessage =>
+      'This trip cannot take parcels outside Yadony: it must be open, sold by the kilo and not dedicated to one parcel.';
+
+  @override
+  String get errorExternalParcelLimitTitle => 'Too many parcels on this trip';
+
+  @override
+  String get errorExternalParcelLimitMessage =>
+      'This trip already carries the maximum number of parcels outside Yadony. You cannot add more.';
+
+  @override
+  String get errorFeatureDisabledTitle => 'Feature unavailable';
+
+  @override
+  String get errorFeatureDisabledMessage =>
+      'This feature is not available right now. Try again later.';
+
+  @override
+  String get externalParcelShareTitleSender => 'Notify the sender';
+
+  @override
+  String get externalParcelShareTitleRecipient => 'Notify the recipient';
+
+  @override
+  String externalParcelShareHint(String name) {
+    return 'Message ready for $name. Yadony sends nothing: it goes out from your phone.';
+  }
+
+  @override
+  String get externalParcelShareWhatsApp => 'WhatsApp';
+
+  @override
+  String get externalParcelShareSms => 'SMS';
+
+  @override
+  String get externalParcelShareCopyLink => 'Copy link';
+
+  @override
+  String get externalParcelShareLinkCopied => 'Link copied';
+
+  @override
+  String get externalParcelShareOpenFailed => 'Couldn\'t open the app';
+
+  @override
+  String get externalParcelShareGoneTitle => 'Contacts erased';
+
+  @override
+  String get externalParcelShareGoneBody =>
+      'This parcel was closed a while ago: the contact details have been erased, so there is nobody left to notify.';
+
+  @override
+  String get externalDeliveryTitle => 'Did you deliver this parcel?';
+
+  @override
+  String get externalDeliveryYes => 'Delivered';
+
+  @override
+  String get externalDeliveryNotYet => 'Not yet';
+
+  @override
+  String get externalDeliveryReturned => 'Returned to sender';
+
+  @override
+  String get externalParcelOwnerDetailTitle => 'Parcel details';
+
+  @override
+  String get externalParcelReturnAction => 'Returned to sender';
+
+  @override
+  String get externalParcelCancelAction => 'Cancel parcel';
+
+  @override
+  String get externalParcelReturnConfirmTitle =>
+      'Return this parcel to the sender?';
+
+  @override
+  String get externalParcelReturnConfirmBody =>
+      'The parcel will be marked as returned to its sender. You won\'t be able to change it afterwards.';
+
+  @override
+  String get externalParcelReturnConfirmYes => 'Yes, returned';
+
+  @override
+  String get externalParcelCancelConfirmTitle => 'Cancel this parcel?';
+
+  @override
+  String get externalParcelCancelConfirmBody =>
+      'The parcel will be cancelled and its kilos will be available again on the trip. This can\'t be undone.';
+
+  @override
+  String get externalParcelCancelConfirmYes => 'Cancel parcel';
+
+  @override
+  String get externalParcelCancelUnavailable =>
+      'The trip has left: this parcel can no longer be cancelled, only delivered or returned.';
 }

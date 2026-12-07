@@ -76,6 +76,8 @@ AnnouncementModel _$AnnouncementModelFromJson(
   uniqueViewerCount: (json['uniqueViewerCount'] as num?)?.toInt(),
   pendingBidCount: (json['pendingBidCount'] as num?)?.toInt() ?? 0,
   confirmedParcelCount: (json['confirmedParcelCount'] as num?)?.toInt() ?? 0,
+  externalParcelCount: (json['externalParcelCount'] as num?)?.toInt(),
+  externalParcelKg: (json['externalParcelKg'] as num?)?.toDouble(),
   traveler: json['traveler'] == null
       ? null
       : TravelerProfile.fromJson(json['traveler'] as Map<String, dynamic>),
@@ -163,6 +165,8 @@ Map<String, dynamic> _$AnnouncementModelToJson(AnnouncementModel instance) =>
       'uniqueViewerCount': instance.uniqueViewerCount,
       'pendingBidCount': instance.pendingBidCount,
       'confirmedParcelCount': instance.confirmedParcelCount,
+      'externalParcelCount': instance.externalParcelCount,
+      'externalParcelKg': instance.externalParcelKg,
       'traveler': instance.traveler,
       'description': instance.description,
       'arrivalInstructions': instance.arrivalInstructions,

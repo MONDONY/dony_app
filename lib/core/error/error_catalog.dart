@@ -1510,6 +1510,40 @@ abstract final class ErrorCatalog {
       severity: ErrorSeverity.warning,
       icon: Icons.lock_clock_rounded,
     ),
+    // Colis hors Yadony : le geste n'est plus permis (colis déjà avancé, par
+    // exemple livré depuis un autre appareil). La liste est relue.
+    'external-parcel-invalid-transition': _Entry(
+      title: (l) => l.errorExternalParcelTransitionTitle,
+      message: (l) => l.errorExternalParcelTransitionMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.sync_problem_rounded,
+    ),
+    // Colis hors Yadony, création (422 du back) : trajet qui ne peut pas en
+    // recevoir (fermé, au volume ou dédié) et plafond de colis par trajet. Le
+    // formulaire garde la saisie et affiche ces messages au-dessus du bouton.
+    'external-parcel-trip-not-eligible': _Entry(
+      title: (l) => l.errorExternalParcelNotEligibleTitle,
+      message: (l) => l.errorExternalParcelNotEligibleMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.block_rounded,
+    ),
+    'external-parcel-trip-limit': _Entry(
+      title: (l) => l.errorExternalParcelLimitTitle,
+      message: (l) => l.errorExternalParcelLimitMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.inventory_2_outlined,
+    ),
+    // Fonction éteinte côté serveur (404 `feature-disabled`) : la plupart des
+    // écrans la masquent sans rien dire ; ce message sert à ceux qui ont déjà
+    // ouvert un formulaire (colis hors Yadony) et aux boutons de déclaration
+    // (`declaration_card`, `chat_handover_link`, `confirmation_frame`), qui
+    // affichent désormais « Fonction indisponible » au lieu de « Introuvable ».
+    'feature-disabled': _Entry(
+      title: (l) => l.errorFeatureDisabledTitle,
+      message: (l) => l.errorFeatureDisabledMessage,
+      severity: ErrorSeverity.info,
+      icon: Icons.flag_outlined,
+    ),
     'code-expired': _Entry(
       title: (l) => l.errorCodeExpiredTitle,
       message: (l) => l.errorCodeExpiredMessage,

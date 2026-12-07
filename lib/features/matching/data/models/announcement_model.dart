@@ -189,6 +189,17 @@ class AnnouncementModel {
   /// Exposé par `GET /announcements/my`. `0` si absent.
   @JsonKey(defaultValue: 0)
   final int confirmedParcelCount;
+
+  /// Colis hors Yadony enregistrés par le voyageur sur ce trajet. Servi à
+  /// l'équipe du trajet seulement, et quand la fonction est allumée : absent
+  /// (`null`, sans valeur par défaut) = fonction éteinte ou lecteur hors
+  /// équipe, rien de « hors Yadony » ne s'affiche. `0` = allumée, aucun colis.
+  final int? externalParcelCount;
+
+  /// Kilos de ces colis hors Yadony. Déjà retirés de [availableKg] côté back
+  /// (réservés) : ne jamais les retirer une seconde fois. Même règle
+  /// d'absence que [externalParcelCount].
+  final double? externalParcelKg;
   final TravelerProfile? traveler;
   final String? description;
 
@@ -381,6 +392,8 @@ class AnnouncementModel {
     this.uniqueViewerCount,
     this.pendingBidCount = 0,
     this.confirmedParcelCount = 0,
+    this.externalParcelCount,
+    this.externalParcelKg,
     this.traveler,
     this.description,
     this.arrivalInstructions,

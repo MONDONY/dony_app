@@ -1186,6 +1186,9 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'tripPosterLinkCopiedMessage': (l) => l.tripPosterLinkCopiedMessage,
   'tripPosterInstructions': (l) => l.tripPosterInstructions,
   'tripPosterShareButton': (l) => l.tripPosterShareButton,
+  'tripFooterAddExternalParcel': (l) => l.tripFooterAddExternalParcel,
+  'tripMenuAddExternalParcelSubtitle': (l) =>
+      l.tripMenuAddExternalParcelSubtitle,
   'tripPosterCopyCaptionButton': (l) => l.tripPosterCopyCaptionButton,
   'tripPosterCopyLinkButton': (l) => l.tripPosterCopyLinkButton,
   'tripPosterSaveButton': (l) => l.tripPosterSaveButton,
@@ -1836,6 +1839,9 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'listingSuitcaseFull': (l) => l.listingSuitcaseFull,
   'listingSuitcaseGaugeRemaining': (l) => l.listingSuitcaseGaugeRemaining,
   'listingSuitcaseGaugeReserved': (l) => l.listingSuitcaseGaugeReserved,
+  'listingSuitcaseGaugeExternal': (l) => l.listingSuitcaseGaugeExternal,
+  'listingSuitcaseExternalSemantics': (l) =>
+      l.listingSuitcaseExternalSemantics(placeholderMarker('weight')),
   'listingIdentityBadge': (l) => l.listingIdentityBadge,
   'listingCategoriesAcceptedTitle': (l) => l.listingCategoriesAcceptedTitle,
   'listingTravelerMessageTitle': (l) => l.listingTravelerMessageTitle,
@@ -8261,6 +8267,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.tripTodoPickupCodeButton(intPlaceholderValue),
   'tripParcelsLineAwaiting': (l) =>
       l.tripParcelsLineAwaiting(intPlaceholderValue),
+  'tripParcelsLineExternal': (l) =>
+      l.tripParcelsLineExternal(intPlaceholderValue),
   'tripParcelAwaitingSemantics': (l) => l.tripParcelAwaitingSemantics,
   'videoModalPrimaryFallback': (l) => l.videoModalPrimaryFallback,
   'videoModalSecondaryFallback': (l) => l.videoModalSecondaryFallback,
@@ -9490,6 +9498,126 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'bidWizardSummaryProposal': (l) => l.bidWizardSummaryProposal,
   'bidWizardEditProposal': (l) =>
       l.bidWizardEditProposal(placeholderMarker('amount')),
+  'externalParcelBadge': (l) => l.externalParcelBadge,
+  'externalParcelStepAtDeparture': (l) => l.externalParcelStepAtDeparture,
+  'externalParcelStepWithTraveler': (l) => l.externalParcelStepWithTraveler,
+  'externalParcelStepArrived': (l) => l.externalParcelStepArrived,
+  'externalParcelStepDelivered': (l) => l.externalParcelStepDelivered,
+  'externalParcelStepReturned': (l) => l.externalParcelStepReturned,
+  'externalParcelStepCancelled': (l) => l.externalParcelStepCancelled,
+  'externalParcelDelivered': (l) => l.externalParcelDelivered,
+  'externalParcelNotify': (l) => l.externalParcelNotify,
+  'externalParcelTitle': (l) => l.externalParcelTitle(
+    placeholderMarker('category'),
+    placeholderMarker('weight'),
+  ),
+  'externalParcelNumber': (l) =>
+      l.externalParcelNumber(placeholderMarker('number')),
+  'externalParcelFilterExternal': (l) => l.externalParcelFilterExternal,
+  'externalShipmentFor': (l) =>
+      l.externalShipmentFor(placeholderMarker('name')),
+  'externalClaimNotYours': (l) => l.externalClaimNotYours,
+  'externalClaimNotYoursLink': (l) => l.externalClaimNotYoursLink,
+  'externalClaimTooMany': (l) => l.externalClaimTooMany,
+  'externalClaimAdded': (l) => l.externalClaimAdded,
+  'externalClaimSeeParcels': (l) => l.externalClaimSeeParcels,
+  'externalShipmentFrom': (l) =>
+      l.externalShipmentFrom(placeholderMarker('name')),
+  'externalShipmentCarriedBy': (l) =>
+      l.externalShipmentCarriedBy(placeholderMarker('name')),
+  'externalShipmentDetailTitle': (l) => l.externalShipmentDetailTitle,
+  'externalShipmentRoute': (l) => l.externalShipmentRoute(
+    placeholderMarker('from'),
+    placeholderMarker('to'),
+  ),
+  'externalShipmentStepsTitle': (l) => l.externalShipmentStepsTitle,
+  'externalShipmentNoSteps': (l) => l.externalShipmentNoSteps,
+  'externalShipmentOpenTracking': (l) => l.externalShipmentOpenTracking,
+  'externalShipmentTrackingOpenFailed': (l) =>
+      l.externalShipmentTrackingOpenFailed,
+  'externalShipmentLoadFailed': (l) => l.externalShipmentLoadFailed,
+  'errorExternalParcelTransitionTitle': (l) =>
+      l.errorExternalParcelTransitionTitle,
+  'errorExternalParcelTransitionMessage': (l) =>
+      l.errorExternalParcelTransitionMessage,
+  'externalParcelFormTitle': (l) => l.externalParcelFormTitle,
+  'externalParcelFormPhotoSection': (l) => l.externalParcelFormPhotoSection,
+  'externalParcelFormParcelSection': (l) => l.externalParcelFormParcelSection,
+  'externalParcelFormSenderSection': (l) => l.externalParcelFormSenderSection,
+  'externalParcelFormRecipientSection': (l) =>
+      l.externalParcelFormRecipientSection,
+  'externalParcelFormPhotoAdd': (l) => l.externalParcelFormPhotoAdd,
+  'externalParcelFormPhotoAddHint': (l) => l.externalParcelFormPhotoAddHint,
+  'externalParcelFormPhotoChange': (l) => l.externalParcelFormPhotoChange,
+  'externalParcelFormPhotoUploading': (l) => l.externalParcelFormPhotoUploading,
+  'externalParcelFormTakePhoto': (l) => l.externalParcelFormTakePhoto,
+  'externalParcelFormPickPhoto': (l) => l.externalParcelFormPickPhoto,
+  'externalParcelFormWeightLabel': (l) => l.externalParcelFormWeightLabel,
+  'externalParcelFormWeightHint': (l) => l.externalParcelFormWeightHint,
+  'externalParcelFormWeightRemaining': (l) =>
+      l.externalParcelFormWeightRemaining(placeholderMarker('weight')),
+  'externalParcelFormCategoryLabel': (l) => l.externalParcelFormCategoryLabel,
+  'externalParcelFormCategoryHint': (l) => l.externalParcelFormCategoryHint,
+  'externalParcelFormSenderNameLabel': (l) =>
+      l.externalParcelFormSenderNameLabel,
+  'externalParcelFormSenderPhoneLabel': (l) =>
+      l.externalParcelFormSenderPhoneLabel,
+  'externalParcelFormRecipientNameLabel': (l) =>
+      l.externalParcelFormRecipientNameLabel,
+  'externalParcelFormRecipientPhoneLabel': (l) =>
+      l.externalParcelFormRecipientPhoneLabel,
+  'externalParcelFormSubmit': (l) => l.externalParcelFormSubmit,
+  'externalParcelFormPhotoRequired': (l) => l.externalParcelFormPhotoRequired,
+  'externalParcelFormPhotoTooLarge': (l) => l.externalParcelFormPhotoTooLarge,
+  'externalParcelFormPhotoInvalid': (l) => l.externalParcelFormPhotoInvalid,
+  'externalParcelFormPhotoUploadFailed': (l) =>
+      l.externalParcelFormPhotoUploadFailed,
+  'externalParcelFormPhotoUploadingWait': (l) =>
+      l.externalParcelFormPhotoUploadingWait,
+  'externalParcelFormWeightRequired': (l) => l.externalParcelFormWeightRequired,
+  'externalParcelFormWeightInvalid': (l) => l.externalParcelFormWeightInvalid,
+  'externalParcelFormWeightExceeds': (l) => l.externalParcelFormWeightExceeds,
+  'externalParcelFormCategoryRequired': (l) =>
+      l.externalParcelFormCategoryRequired,
+  'externalParcelFormCategoryInvalid': (l) =>
+      l.externalParcelFormCategoryInvalid,
+  'externalParcelFormNameRequired': (l) => l.externalParcelFormNameRequired,
+  'externalParcelFormPhoneRequired': (l) => l.externalParcelFormPhoneRequired,
+  'externalParcelFormPhoneInvalid': (l) => l.externalParcelFormPhoneInvalid,
+  'errorExternalParcelNotEligibleTitle': (l) =>
+      l.errorExternalParcelNotEligibleTitle,
+  'errorExternalParcelNotEligibleMessage': (l) =>
+      l.errorExternalParcelNotEligibleMessage,
+  'errorExternalParcelLimitTitle': (l) => l.errorExternalParcelLimitTitle,
+  'errorExternalParcelLimitMessage': (l) => l.errorExternalParcelLimitMessage,
+  'errorFeatureDisabledTitle': (l) => l.errorFeatureDisabledTitle,
+  'errorFeatureDisabledMessage': (l) => l.errorFeatureDisabledMessage,
+  'externalParcelShareTitleSender': (l) => l.externalParcelShareTitleSender,
+  'externalParcelShareTitleRecipient': (l) =>
+      l.externalParcelShareTitleRecipient,
+  'externalParcelShareHint': (l) =>
+      l.externalParcelShareHint(placeholderMarker('name')),
+  'externalParcelShareWhatsApp': (l) => l.externalParcelShareWhatsApp,
+  'externalParcelShareSms': (l) => l.externalParcelShareSms,
+  'externalParcelShareCopyLink': (l) => l.externalParcelShareCopyLink,
+  'externalParcelShareLinkCopied': (l) => l.externalParcelShareLinkCopied,
+  'externalParcelShareOpenFailed': (l) => l.externalParcelShareOpenFailed,
+  'externalParcelShareGoneTitle': (l) => l.externalParcelShareGoneTitle,
+  'externalParcelShareGoneBody': (l) => l.externalParcelShareGoneBody,
+  'externalDeliveryTitle': (l) => l.externalDeliveryTitle,
+  'externalDeliveryYes': (l) => l.externalDeliveryYes,
+  'externalDeliveryNotYet': (l) => l.externalDeliveryNotYet,
+  'externalDeliveryReturned': (l) => l.externalDeliveryReturned,
+  'externalParcelOwnerDetailTitle': (l) => l.externalParcelOwnerDetailTitle,
+  'externalParcelReturnAction': (l) => l.externalParcelReturnAction,
+  'externalParcelCancelAction': (l) => l.externalParcelCancelAction,
+  'externalParcelReturnConfirmTitle': (l) => l.externalParcelReturnConfirmTitle,
+  'externalParcelReturnConfirmBody': (l) => l.externalParcelReturnConfirmBody,
+  'externalParcelReturnConfirmYes': (l) => l.externalParcelReturnConfirmYes,
+  'externalParcelCancelConfirmTitle': (l) => l.externalParcelCancelConfirmTitle,
+  'externalParcelCancelConfirmBody': (l) => l.externalParcelCancelConfirmBody,
+  'externalParcelCancelConfirmYes': (l) => l.externalParcelCancelConfirmYes,
+  'externalParcelCancelUnavailable': (l) => l.externalParcelCancelUnavailable,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui
@@ -9586,6 +9714,7 @@ const textParameters = <String, List<String>>{
   'listingApproxPrice': ['price'],
   'listingKgAvailableLabel': ['kg'],
   'listingSuitcaseRemaining': ['free'],
+  'listingSuitcaseExternalSemantics': ['weight'],
   'listingHabitualOperatorNotAcceptedCard': ['operator'],
   'listingHabitualOperatorNotAcceptedCash': ['operator'],
   'listingDateTodayLabel': ['date'],
@@ -10305,4 +10434,12 @@ const textParameters = <String, List<String>>{
   'pendingConfirmDeliveryAutoCash': ['name'],
   'bidWizardTileWeightAndItems': ['weight', 'items'],
   'bidWizardEditProposal': ['amount'],
+  'externalParcelTitle': ['category', 'weight'],
+  'externalParcelNumber': ['number'],
+  'externalShipmentFor': ['name'],
+  'externalShipmentFrom': ['name'],
+  'externalShipmentCarriedBy': ['name'],
+  'externalShipmentRoute': ['from', 'to'],
+  'externalParcelFormWeightRemaining': ['weight'],
+  'externalParcelShareHint': ['name'],
 };

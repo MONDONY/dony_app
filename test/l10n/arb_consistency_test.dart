@@ -107,6 +107,7 @@ const _sameInBothLanguages = <String>{
   'tripPublishItemPriceExample', // « {label} · {price} » : article et montant seuls
   'storeParcelsSubtitle', // « {store} · {company} » : deux noms propres
   'storeParcelWeight', // « {weight} kg » : nombre et unité
+  'externalParcelTitle', // « {category} · {weight} kg » : nature et poids déjà traduits
   'bidWizardTileWeightAndItems', // « {weight} + {items} » : deux valeurs
   'storeNumberHint', // « DON-… » : format du numéro de colis, sans mot
   'profileSectionGpPro', // « GP PRO » : nom du statut, même mot
@@ -124,6 +125,7 @@ const _sameInBothLanguages = <String>{
   'assistantCharCount', // « {count}/500 » : chiffres seuls
   'inquiryAskTileBadge', // « {limit} messages » : même mot en anglais
   'moneyChannelMobileMoney', // nom de service, FLUTTER-P3
+  'externalShipmentRoute', // « {from} → {to} » : le trajet, sans mot
   'flightsRouteTitle', // « {origin} → {destination} » : le trajet, sans mot
   'flightsStopsDirect', // « Direct » se dit pareil
   'tripTodoUrgentLabel', // « Urgent » se dit pareil (« À traiter » du trajet)
@@ -146,6 +148,8 @@ const _sameInBothLanguages = <String>{
   'homeComposerPaymentMobileMoney', // « Mobile money » se dit pareil (FLUTTER-G0)
   'travelerContactWhatsApp', // « WhatsApp » : nom de l'application
   'travelerContactSms', // « SMS » se dit pareil
+  'externalParcelShareWhatsApp', // « WhatsApp » : nom de l'application
+  'externalParcelShareSms', // « SMS » se dit pareil
   'travelerContactInAppMessage', // « Message » se dit pareil
   'chatEditFieldLabel', // « Message » se dit pareil (FLUTTER-MG)
   'authEmailStepLabel', // « Email » se dit pareil

@@ -21,7 +21,11 @@ enum PendingConfirmationKind {
   confirmDelivery('CONFIRM_DELIVERY'),
 
   /// Écran 8 : le voyageur conteste ou retire sa livraison démentie.
-  deliveryDenied('DELIVERY_DENIED');
+  deliveryDenied('DELIVERY_DENIED'),
+
+  /// Écran HY8 : le voyageur dit s'il a livré un colis hors Yadony arrivé
+  /// (ni déclaration ni offre : la ligne porte `externalParcelId`).
+  askExternalDelivery('ASK_EXTERNAL_DELIVERY');
 
   const PendingConfirmationKind(this.wire);
 
@@ -38,7 +42,9 @@ enum PendingConfirmationKind {
   /// Question (« Avez-vous remis ? », « Avez-vous livré ? ») : seule une
   /// question peut être reportée par « Pas encore ».
   bool get isQuestion =>
-      this == askSenderHandover || this == askTravelerDelivery;
+      this == askSenderHandover ||
+      this == askTravelerDelivery ||
+      this == askExternalDelivery;
 
   /// Nom pour l'analytics (`ask_sender_handover`…).
   String get analytics => wire.toLowerCase();
@@ -71,9 +77,10 @@ enum PendingPayment {
 /// manquer face à un back ancien : un champ d'écran absent masque sa ligne.
 class PendingConfirmation extends Equatable {
   const PendingConfirmation({
-    required this.declarationId,
     required this.kind,
-    required this.bidId,
+    this.declarationId,
+    this.bidId,
+    this.externalParcelId,
     this.announcementId = '',
     this.tripLabel = '',
     this.counterpartName = '',
@@ -93,11 +100,25 @@ class PendingConfirmation extends Equatable {
     this.recipientName,
     this.deliveryPlace,
     this.paymentMethod,
-  }) : _counterpartInitials = counterpartInitials;
+  }) : assert(
+         kind == PendingConfirmationKind.askExternalDelivery
+             ? externalParcelId != null
+             : declarationId != null && bidId != null,
+         'ASK_EXTERNAL_DELIVERY needs externalParcelId; any other kind needs '
+         'declarationId and bidId.',
+       ),
+       _counterpartInitials = counterpartInitials;
 
-  final String declarationId;
+  /// Déclaration visée, `null` pour un colis hors Yadony.
+  final String? declarationId;
   final PendingConfirmationKind kind;
-  final String bidId;
+
+  /// Offre visée, `null` pour un colis hors Yadony.
+  final String? bidId;
+
+  /// `ASK_EXTERNAL_DELIVERY` : colis hors Yadony visé (aucun autre `kind` n'en
+  /// porte).
+  final String? externalParcelId;
   final String announcementId;
   final String tripLabel;
   final String counterpartName;
@@ -144,6 +165,10 @@ class PendingConfirmation extends Equatable {
   /// yadony-back #811.
   final String? paymentMethod;
 
+  /// Identifiant de la ligne pour l'écran : la déclaration, ou le colis hors
+  /// Yadony quand la ligne n'en a pas.
+  String get rowKey => declarationId ?? externalParcelId ?? '';
+
   /// Effet de la livraison sur l'argent du colis (textes des écrans 7 et 8).
   PendingPayment get payment => PendingPayment.fromWire(paymentMethod);
 
@@ -156,16 +181,26 @@ class PendingConfirmation extends Equatable {
   String get recipientInitials => initialsOf(recipientName);
 
   /// `null` quand le `kind` est inconnu (back plus récent que l'app) ou qu'un
-  /// identifiant manque : la ligne est alors ignorée.
+  /// identifiant manque : la ligne est alors ignorée. Un colis hors Yadony
+  /// n'a que son `externalParcelId` ; tout autre `kind` veut `declarationId`
+  /// et `bidId`.
   static PendingConfirmation? fromJson(Map<String, dynamic> json) {
     final kind = PendingConfirmationKind.fromWire(json['kind'] as String?);
+    if (kind == null) return null;
     final declarationId = _text(json['declarationId']);
     final bidId = _text(json['bidId']);
-    if (kind == null || declarationId == null || bidId == null) return null;
+    final externalParcelId = _text(json['externalParcelId']);
+    if (kind == PendingConfirmationKind.askExternalDelivery) {
+      if (externalParcelId == null) return null;
+    } else if (declarationId == null || bidId == null) {
+      return null;
+    }
+    final external = kind == PendingConfirmationKind.askExternalDelivery;
     return PendingConfirmation(
-      declarationId: declarationId,
       kind: kind,
-      bidId: bidId,
+      declarationId: external ? null : declarationId,
+      bidId: external ? null : bidId,
+      externalParcelId: external ? externalParcelId : null,
       announcementId: _text(json['announcementId']) ?? '',
       tripLabel: _text(json['tripLabel']) ?? '',
       counterpartName: _text(json['counterpartName']) ?? '',
@@ -193,6 +228,7 @@ class PendingConfirmation extends Equatable {
     declarationId,
     kind,
     bidId,
+    externalParcelId,
     announcementId,
     tripLabel,
     counterpartName,

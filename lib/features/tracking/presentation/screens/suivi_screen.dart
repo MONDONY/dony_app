@@ -9,6 +9,8 @@ import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/assistant/presentation/assistant_bubble_blockers.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
+import 'package:dony/features/external_parcels/bloc/external_parcel_claim_cubit.dart';
+import 'package:dony/features/external_parcels/data/pending_external_claim_store.dart';
 import 'package:dony/features/kyc/presentation/kyc_return_route.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/receptions/bloc/receptions_cubit.dart';
@@ -178,6 +180,11 @@ class SuiviScreen extends StatelessWidget {
           BlocProvider<IncomingInvitationsCubit>(
             create: (_) => getIt<IncomingInvitationsCubit>()..load(),
           ),
+          // Rattachement d'un colis hors Yadony : proposition sous le champ du
+          // mode Suivre, et point d'entrée d'un lien de suivi (`claimToken`).
+          BlocProvider<ExternalParcelClaimCubit>(
+            create: (_) => getIt<ExternalParcelClaimCubit>(),
+          ),
           if (canValidate) ...[
             BlocProvider<ScanHubCubit>(
               create: (_) => store != null
@@ -276,6 +283,10 @@ class _SuiviBodyState extends State<_SuiviBody> {
   final _cameraPaused = ValueNotifier<bool>(false);
   final _torch = QrTorch();
 
+  /// Jeton d'un lien de suivi de colis hors Yadony (`/c/{jeton}`), absent
+  /// des tests et des builds où le store n'est pas enregistré.
+  PendingExternalClaimStore? _claimStore;
+
   /// Colis dont le QR vient d'être lu : coche verte et « QR reconnu »
   /// affichées un instant avant d'enchaîner. Sans ce retour, l'écran photo
   /// remplaçait la caméra aussitôt et le voyageur croyait que la lecture
@@ -296,6 +307,13 @@ class _SuiviBodyState extends State<_SuiviBody> {
   void initState() {
     super.initState();
     _sheetController.addListener(_onSheetMoved);
+    // Lien de suivi arrivé avant l'ouverture de l'onglet ou pendant qu'il est
+    // ouvert : le store prévient, le jeton est consommé une seule fois.
+    _claimStore = getIt.isRegistered<PendingExternalClaimStore>()
+        ? getIt<PendingExternalClaimStore>()
+        : null;
+    _claimStore?.addListener(_scheduleClaimPendingLink);
+    _scheduleClaimPendingLink();
     // App en arrière-plan : une validation en attente part tout de suite
     // plutôt que d'attendre un délai que personne ne regarde.
     _lifecycle = AppLifecycleListener(
@@ -329,7 +347,45 @@ class _SuiviBodyState extends State<_SuiviBody> {
     // données datent de sa première ouverture (trajet publié, demande
     // acceptée ailleurs depuis). Recette Redmi : « Rien à valider » restait
     // affiché jusqu'au redémarrage de l'app.
-    if (_visible && !wasVisible) _refresh();
+    if (_visible && !wasVisible) {
+      _refresh();
+      // Lien reçu pendant que l'onglet était caché ou recouvert.
+      _scheduleClaimPendingLink();
+    }
+  }
+
+  /// Rattache le colis du lien de suivi en attente, une fois l'écran prêt
+  /// (après la frame : l'appelant peut être un `build` ou un `notify`).
+  void _scheduleClaimPendingLink() {
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) => _claimPendingLink())
+      // Sans frame en cours (écran au repos), le rappel attendrait la
+      // prochaine interaction.
+      ..ensureVisualUpdate();
+  }
+
+  /// Le jeton ne part que onglet visible, en mode Suivre et sans rattachement
+  /// en cours : il est pris dans le store (une seule fois) puis envoyé au
+  /// serveur. Un jeton qui arrive alors que l'écran est en mode Valider (ou
+  /// n'a pas encore de mode) FORCE le mode Suivre, comme une navigation
+  /// (`applyRequestedMode`, sans `suivi_mode_changed` : cet événement ne
+  /// mesure que les choix de l'utilisateur) ; le jeton part au changement de
+  /// mode, une fois le résultat précédent remis à zéro. Un rattachement en
+  /// cours le garde en attente jusqu'à son résultat.
+  void _claimPendingLink() {
+    final store = _claimStore;
+    if (!mounted || store == null || !_visible || store.current == null) {
+      return;
+    }
+    final suivi = context.read<SuiviCubit>();
+    if (suivi.state.mode != SuiviMode.suivre) {
+      suivi.applyRequestedMode(SuiviMode.suivre);
+      return;
+    }
+    final claim = context.read<ExternalParcelClaimCubit>();
+    if (claim.state.status == ExternalParcelClaimStatus.claiming) return;
+    final token = store.take();
+    if (token != null) unawaited(claim.claimToken(token));
   }
 
   /// Rafraîchissement silencieux au retour sur l'onglet ou dans l'app.
@@ -364,6 +420,7 @@ class _SuiviBodyState extends State<_SuiviBody> {
 
   @override
   void dispose() {
+    _claimStore?.removeListener(_scheduleClaimPendingLink);
     _lifecycle.dispose();
     _numberFocus.dispose();
     _sheetController.removeListener(_onSheetMoved);
@@ -491,6 +548,11 @@ class _SuiviBodyState extends State<_SuiviBody> {
         } else {
           cubit.releaseScan();
         }
+      case SuiviOfferExternalClaim(:final number):
+        // Numéro `DON-…` inconnu de la recherche : peut-être un colis confié
+        // hors Yadony. Le rattachement est tenté tout de suite, sans rien
+        // proposer : fonction éteinte, l'écran garde son message d'avant.
+        unawaited(context.read<ExternalParcelClaimCubit>().claimNumber(number));
       case SuiviShowTimeline(
         :final bidId,
         :final bid,
@@ -828,6 +890,23 @@ class _SuiviBodyState extends State<_SuiviBody> {
         BlocListener<SuiviCubit, SuiviState>(
           listenWhen: (a, b) => a.effectId != b.effectId && b.effect != null,
           listener: (_, state) => unawaited(_handleEffect(state.effect!)),
+        ),
+        // Changement de mode : le résultat d'un rattachement (refus, colis
+        // ajouté) ne doit pas réapparaître au retour, champ vidé.
+        BlocListener<SuiviCubit, SuiviState>(
+          listenWhen: (a, b) => a.mode != b.mode,
+          listener: (context, _) {
+            context.read<ExternalParcelClaimCubit>().reset();
+            // Après la remise à zéro : un lien en attente passe en Suivre.
+            _scheduleClaimPendingLink();
+          },
+        ),
+        // Un rattachement qui se termine libère le lien arrivé entre-temps.
+        BlocListener<ExternalParcelClaimCubit, ExternalParcelClaimState>(
+          listenWhen: (a, b) =>
+              a.status != b.status &&
+              a.status == ExternalParcelClaimStatus.claiming,
+          listener: (_, _) => _scheduleClaimPendingLink(),
         ),
         BlocListener<SuiviCubit, SuiviState>(
           listenWhen: (a, b) => a.busy != b.busy,

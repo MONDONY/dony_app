@@ -10,6 +10,8 @@ class ParcelLine extends StatelessWidget {
     required this.tripLabel,
     required this.summary,
     this.trackingNumber,
+    this.badge,
+    this.recipient,
   });
 
   final String tripLabel;
@@ -17,6 +19,12 @@ class ParcelLine extends StatelessWidget {
   /// `parcelSummary` du back, traduit ici ([localizedParcelSummary]).
   final String summary;
   final String? trackingNumber;
+
+  /// Pastille au-dessus du résumé (« HORS YADONY »).
+  final Widget? badge;
+
+  /// Destinataire (« Prénom N. »), affiché « Pour … » sous le résumé.
+  final String? recipient;
 
   @override
   Widget build(BuildContext context) {
@@ -41,8 +49,17 @@ class ParcelLine extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (badge != null) ...[
+                    Align(alignment: Alignment.centerLeft, child: badge),
+                    const SizedBox(height: DonySpacing.xs),
+                  ],
                   if (summary.isNotEmpty)
                     Text(summary, style: theme.textTheme.titleSmall),
+                  if (recipient != null)
+                    Text(
+                      context.l10n.pendingDeliveryFor(recipient!),
+                      style: muted,
+                    ),
                   if (tripLabel.isNotEmpty) Text(tripLabel, style: muted),
                   if (trackingNumber != null)
                     Text(

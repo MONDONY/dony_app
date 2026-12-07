@@ -4,6 +4,7 @@ import 'package:app_links/app_links.dart';
 import 'package:dony/app/announcement_deep_link.dart';
 import 'package:dony/app/bid_detail_deep_link.dart';
 import 'package:dony/app/deep_link_gate.dart';
+import 'package:dony/app/external_parcel_deep_link.dart';
 import 'package:dony/app/flight_alert_offers_deep_link.dart';
 import 'package:dony/app/invite_deep_link.dart';
 import 'package:dony/app/language_change_guard.dart';
@@ -39,6 +40,7 @@ import 'package:dony/features/calls/presentation/widgets/active_call_banner.dart
 import 'package:dony/features/company_stores/data/pending_invite_token_store.dart';
 import 'package:dony/features/connectivity/bloc/connectivity_cubit.dart';
 import 'package:dony/features/connectivity/presentation/widgets/connectivity_banner.dart';
+import 'package:dony/features/external_parcels/data/pending_external_claim_store.dart';
 import 'package:dony/features/favorites/bloc/favorite_ids_cubit.dart';
 import 'package:dony/features/favorites/data/favorites_migration.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_bloc.dart';
@@ -222,6 +224,15 @@ class _DonyAppState extends State<DonyApp> {
     dispatch: _deepLinkGate.dispatch,
   );
 
+  /// Jeton d'un lien de suivi de colis hors Yadony : effacé à la déconnexion,
+  /// Suivre rouvert après une connexion.
+  late final ExternalClaimSessionWatcher _externalClaimSession =
+      ExternalClaimSessionWatcher(
+        getIt<PendingExternalClaimStore>(),
+        pendingRoute: () => _deepLinkGate.pendingRoute,
+        dispatch: _deepLinkGate.dispatch,
+      );
+
   @override
   void initState() {
     super.initState();
@@ -252,6 +263,7 @@ class _DonyAppState extends State<DonyApp> {
         getIt<NotificationService>().uploadCurrentToken();
       }
       _inviteSession.onAuthChanged(signedIn: signedIn);
+      _externalClaimSession.onAuthChanged(signedIn: signedIn);
     });
     _lifecycleListener = AppLifecycleListener(
       onResume: () {
@@ -305,6 +317,9 @@ class _DonyAppState extends State<DonyApp> {
     getIt<PendingReferralCodeStore>();
     // Idem pour le jeton d'une invitation d'équipe (reprise après connexion).
     getIt<PendingInviteTokenStore>();
+    // Idem pour le jeton d'un lien de suivi de colis hors Yadony : lu au
+    // démarrage, consommé par Suivi une fois connecté.
+    getIt<PendingExternalClaimStore>();
     // Notification touchée avant que l'app n'écoute (lancement à froid).
     final pendingRoute = getIt<NotificationService>().takePendingRoute();
     if (pendingRoute != null) {
@@ -359,6 +374,20 @@ class _DonyAppState extends State<DonyApp> {
     if (handleInviteDeepLink(
       uri,
       store: getIt<PendingInviteTokenStore>(),
+      analytics: getIt<AnalyticsService>(),
+      signedIn: inviteUser != null && !inviteUser.isAnonymous,
+      dispatch: _deepLinkGate.dispatch,
+    )) {
+      return;
+    }
+
+    // Lien de suivi d'un colis hors Yadony (`https://yadony.com/c/{jeton}` ou
+    // `yadony://external-parcel?token=`) : jeton gardé dans son store, jamais
+    // dans la route ; Suivi › Suivre le consomme une fois, sans compte la
+    // porte retient la route jusqu'à la connexion.
+    if (handleExternalParcelDeepLink(
+      uri,
+      store: getIt<PendingExternalClaimStore>(),
       analytics: getIt<AnalyticsService>(),
       signedIn: inviteUser != null && !inviteUser.isAnonymous,
       dispatch: _deepLinkGate.dispatch,

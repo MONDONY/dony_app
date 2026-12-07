@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/utils/maybe_read.dart';
+import 'package:dony/features/external_parcels/presentation/widgets/external_parcel_share_sheet.dart';
 import 'package:dony/features/matching/bloc/trip_audience_cubit.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
@@ -262,7 +263,17 @@ class _TripOwnerBodyState extends State<TripOwnerBody> {
 
   /// Sheet [activity] (ligne Colis), sur les derniers colis connus.
   void _openActivity(TripTodoLiveData live, TripActivity activity) => _open(
-    () => openTripActivitySheet(context, live.trip, activity, bids: live.bids),
+    () => openTripActivitySheet(
+      context,
+      live.trip,
+      activity,
+      bids: live.bids,
+      // « Prévenir » d'un colis hors Yadony arrivé : feuille de partage.
+      onNotifyExternal: (parcel) {
+        if (!mounted) return;
+        unawaited(openExternalParcelShare(context, parcel, arrival: true));
+      },
+    ),
   );
 
   /// Tuile « Votre trajet » : ouvre la feuille de lecture, avec son bouton

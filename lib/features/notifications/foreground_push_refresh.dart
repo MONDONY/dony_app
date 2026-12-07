@@ -9,6 +9,7 @@ class ForegroundPushRefresh {
     required this.activityIndicators,
     this.profile = false,
     this.referral = false,
+    this.envois = false,
   });
 
   /// Le fil et le compteur de la cloche (`NotificationsLoadRequested`).
@@ -25,6 +26,10 @@ class ForegroundPushRefresh {
   /// L'écran Parrainage (`ReferralLoadRequested`) : une récompense vient de
   /// se débloquer, sa carte doit apparaître sans relancer l'écran.
   final bool referral;
+
+  /// Mes colis (`EnvoisRefreshNotifier`) : un colis hors Yadony vient de
+  /// changer d'étape, la liste doit le montrer sans relancer l'écran.
+  final bool envois;
 
   /// [type] est le champ `type` des données de la push, `null` s'il manque :
   /// on recharge alors tout, faute de savoir.
@@ -55,6 +60,15 @@ class ForegroundPushRefresh {
       notificationFeed: true,
       activityIndicators: false,
       referral: true,
+    ),
+    // Colis hors Yadony : ni demande ni négociation, donc pas de compteur
+    // d'activité ; Mes colis suit. La question de livraison n'a pas de cas
+    // propre : la fenêtre des confirmations écoute déjà les pushs.
+    'EXTERNAL_PARCEL_UPDATE' ||
+    'EXTERNAL_PARCEL_RECIPIENT_UPDATE' => const ForegroundPushRefresh(
+      notificationFeed: true,
+      activityIndicators: false,
+      envois: true,
     ),
     _ => const ForegroundPushRefresh(
       notificationFeed: true,

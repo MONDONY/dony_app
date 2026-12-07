@@ -141,6 +141,22 @@ void main() {
     expect(find.text(l.parcelDeclarationSent('Moussa')), findsOneWidget);
   });
 
+  testWidgets('404 feature-disabled : « Fonction indisponible », pas '
+      '« Introuvable »', (tester) async {
+    when(
+      () => repository.declare(any(), any(), photoKey: any(named: 'photoKey')),
+    ).thenThrow(const NotFoundException(apiCode: 'feature-disabled'));
+    await pump(tester);
+    final l = lookupAppLocalizations(AppL10n.fr);
+    await tester.tap(find.text(l.parcelDeclarationHandoverButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.pendingAskHandoverYes));
+    await tester.pumpAndSettle();
+    expect(l.errorFeatureDisabledTitle, 'Fonction indisponible');
+    expect(find.text(l.errorFeatureDisabledMessage), findsOneWidget);
+    expect(find.text(l.errorNotFoundMessage), findsNothing);
+  });
+
   for (final locale in [AppL10n.fr, AppL10n.en]) {
     testWidgets('libellés sur une ligne à 360 dp (${locale.languageCode})', (
       tester,

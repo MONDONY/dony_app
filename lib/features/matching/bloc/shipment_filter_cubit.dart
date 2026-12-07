@@ -160,13 +160,20 @@ DateTimeRange? rangeForPreset(
 
 DateTime _endOfDay(DateTime d) => DateTime(d.year, d.month, d.day, 23, 59, 59);
 
+/// Rang d'un statut dans la liste (le plus avancé d'abord) ; inconnu : 0.
+/// Partagé avec les colis hors Yadony, rangés dans la même liste.
+int shipmentStatusPriority(String status) => _statusPriority[status] ?? 0;
+
+/// Date de départ servant à l'ordre de la liste ; sans date, en dernier.
+DateTime shipmentSortDate(DateTime? departure) => departure ?? DateTime(9999);
+
 List<BidModel> _sortShipments(List<BidModel> bids) {
   bids.sort((a, b) {
-    final pa = _statusPriority[a.status] ?? 0;
-    final pb = _statusPriority[b.status] ?? 0;
+    final pa = shipmentStatusPriority(a.status);
+    final pb = shipmentStatusPriority(b.status);
     if (pa != pb) return pb.compareTo(pa);
-    final da = a.departureDate ?? DateTime(9999);
-    final db = b.departureDate ?? DateTime(9999);
+    final da = shipmentSortDate(a.departureDate);
+    final db = shipmentSortDate(b.departureDate);
     return da.compareTo(db);
   });
   return bids;

@@ -75,8 +75,8 @@ class PhotoTarget extends Equatable {
   });
 
   factory PhotoTarget.of(PendingConfirmation item) => PhotoTarget(
-    declarationId: item.declarationId,
-    bidId: item.bidId,
+    declarationId: item.declarationId!,
+    bidId: item.bidId!,
     counterpartName: item.counterpartName,
     parcelSummary: item.parcelSummary,
   );
