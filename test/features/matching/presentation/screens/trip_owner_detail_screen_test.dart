@@ -23,6 +23,9 @@ import 'package:dony/features/cancellation/bloc/cancellation_event.dart';
 import 'package:dony/features/cancellation/bloc/cancellation_state.dart';
 import 'package:dony/features/cancellation/data/models/cancellation_model.dart';
 import 'package:dony/features/cancellation/presentation/widgets/cancellation_bottom_sheet.dart';
+import 'package:dony/features/external_parcels/bloc/trip_external_parcels_cubit.dart';
+import 'package:dony/features/external_parcels/data/models/external_parcel.dart';
+import 'package:dony/features/external_parcels/data/repositories/external_parcel_repository.dart';
 import 'package:dony/features/matching/bloc/announcement_bloc.dart';
 import 'package:dony/features/matching/bloc/announcement_event.dart';
 import 'package:dony/features/matching/bloc/announcement_state.dart';
@@ -102,6 +105,9 @@ class _MockTripDepartCubit extends MockCubit<TripDepartState>
 class _MockAnnouncementRepository extends Mock
     implements AnnouncementRepository {}
 
+class _MockExternalRepository extends Mock
+    implements ExternalParcelRepository {}
+
 // ── Fixture builder ───────────────────────────────────────────────────────────
 
 const _ownerId = 'trav-001';
@@ -166,6 +172,7 @@ Future<void> _pump(
   required _MockAuthBloc authBloc,
   StripeAccountState? stripeState,
   TripGroupCubit Function()? tripGroup,
+  TripExternalParcelsCubit? externalParcels,
 }) async {
   tester.view.physicalSize = const Size(800, 1600);
   tester.view.devicePixelRatio = 1.0;
@@ -194,6 +201,10 @@ Future<void> _pump(
             // sa première lecture, jamais un cubit déjà chargé.
             if (tripGroup != null)
               BlocProvider<TripGroupCubit>(create: (_) => tripGroup()),
+            if (externalParcels != null)
+              BlocProvider<TripExternalParcelsCubit>.value(
+                value: externalParcels,
+              ),
           ],
           child: const TripOwnerDetailScreen(announcementId: 'ann-trip-001'),
         ),
@@ -998,6 +1009,127 @@ void main() {
         _makeBid(status: 'HANDED_OVER'),
       ]);
       expect(find.byKey(const Key('trip-footer-todo-arrive')), findsOneWidget);
+    });
+  });
+
+  // Trajet qui ne porte que des colis hors Yadony : « Arrivé à destination »
+  // se propose dès qu'un d'eux est à bord, lu du cubit fourni par la route.
+  group('colis hors Yadony à bord', () {
+    late _MockExternalRepository repository;
+
+    setUp(() {
+      repository = _MockExternalRepository();
+    });
+
+    ExternalParcel external(String id, ExternalParcelStatus status) =>
+        ExternalParcel(
+          id: id,
+          announcementId: 'ann-trip-001',
+          trackingNumber: 'DON-HY-$id',
+          status: status,
+          weightKg: 5,
+          contentCategory: 'VETEMENTS',
+          photoUrl: null,
+          senderName: 'Awa Diop',
+          senderPhone: '+33612345678',
+          recipientName: 'Moussa Ba',
+          recipientPhone: '+221771234567',
+          createdAt: DateTime.utc(2026, 12, 6),
+        );
+
+    Future<(TripExternalParcelsCubit, StreamController<AnnouncementState>)>
+    pumpExternal(
+      WidgetTester tester, {
+      required List<ExternalParcelStatus> statuses,
+      bool provideCubit = true,
+      String tripStatus = 'IN_PROGRESS',
+    }) async {
+      final parcels = [
+        for (final (i, st) in statuses.indexed) external('e$i', st),
+      ];
+      when(
+        () => repository.listForTrip('ann-trip-001'),
+      ).thenAnswer((_) async => parcels);
+      final cubit = TripExternalParcelsCubit(repository, analytics);
+      addTearDown(cubit.close);
+      if (provideCubit) await cubit.load('ann-trip-001');
+      final a = _makeAnnouncement(status: tripStatus);
+      final annCtrl = StreamController<AnnouncementState>.broadcast();
+      addTearDown(annCtrl.close);
+      when(() => annBloc.state).thenReturn(AnnouncementDetailLoaded(a));
+      whenListen(
+        annBloc,
+        annCtrl.stream,
+        initialState: AnnouncementDetailLoaded(a),
+      );
+      when(() => authBloc.state).thenReturn(const AuthAuthenticated(_owner));
+      whenListen(
+        authBloc,
+        const Stream<AuthState>.empty(),
+        initialState: const AuthAuthenticated(_owner),
+      );
+      await _pump(
+        tester,
+        annBloc: annBloc,
+        bidBloc: bidBloc,
+        cancelBloc: cancelBloc,
+        authBloc: authBloc,
+        externalParcels: provideCubit ? cubit : null,
+      );
+      await tester.pumpAndSettle();
+      return (cubit, annCtrl);
+    }
+
+    testWidgets('0 colis Yadony, 1 hors Yadony à bord : le pied propose '
+        '« Arrivé à destination »', (tester) async {
+      await pumpExternal(tester, statuses: [ExternalParcelStatus.withTraveler]);
+      expect(find.byKey(const Key('trip-footer-todo-arrive')), findsOneWidget);
+    });
+
+    testWidgets('cubit non fourni (fonction éteinte) : aucun pied d\'arrivée', (
+      tester,
+    ) async {
+      await pumpExternal(
+        tester,
+        statuses: [ExternalParcelStatus.withTraveler],
+        provideCubit: false,
+      );
+      expect(find.byKey(const Key('trip-footer-todo-arrive')), findsNothing);
+    });
+
+    testWidgets('trajet ACTIVE : jamais', (tester) async {
+      await pumpExternal(
+        tester,
+        statuses: [ExternalParcelStatus.withTraveler],
+        tripStatus: 'ACTIVE',
+      );
+      expect(find.byKey(const Key('trip-footer-todo-arrive')), findsNothing);
+    });
+
+    testWidgets('« arrivé » réussi : la liste hors Yadony est relue, l\'action '
+        'disparaît et « Prévenir » n\'ouvre aucune feuille vide', (
+      tester,
+    ) async {
+      final (cubit, annCtrl) = await pumpExternal(
+        tester,
+        statuses: [ExternalParcelStatus.withTraveler],
+      );
+      verify(() => repository.listForTrip('ann-trip-001')).called(1);
+
+      // Le back a passé les colis à ARRIVED : la relecture le montre.
+      when(
+        () => repository.listForTrip('ann-trip-001'),
+      ).thenAnswer((_) async => [external('e0', ExternalParcelStatus.arrived)]);
+      annCtrl.add(
+        AnnouncementTripArrived(_makeAnnouncement(status: 'IN_PROGRESS')),
+      );
+      await tester.pumpAndSettle();
+
+      verify(() => repository.listForTrip('ann-trip-001')).called(1);
+      expect(cubit.state.parcels.single.status, ExternalParcelStatus.arrived);
+      expect(find.byKey(const Key('trip-footer-todo-arrive')), findsNothing);
+      // Aucun colis Yadony : la feuille « Prévenir » ne s'ouvre pas.
+      expect(find.text('Prévenir les destinataires'), findsNothing);
     });
   });
 

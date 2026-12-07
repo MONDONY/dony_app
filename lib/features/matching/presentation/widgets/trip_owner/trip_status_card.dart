@@ -34,14 +34,18 @@ enum TripStatusCardKind {
 /// ([tripHasParcelsOnBoard] faux, ce que le pied traduit par « Prévenir les
 /// destinataires »), la carte dit que les colis attendent leurs
 /// destinataires. Sinon, ou tant que la liste n'a pas répondu : aucune.
+/// [externalOnBoard] : colis hors Yadony encore à bord (l'arrivée n'est pas
+/// finie, [tripCanMarkArrived]) : aucune carte non plus.
 TripStatusCardKind? tripStatusCardKindFor(
   String status, {
   List<BidModel>? bids,
+  int externalOnBoard = 0,
 }) => switch (status) {
   'DRAFT' => TripStatusCardKind.draft,
   'FULL' => TripStatusCardKind.full,
   'IN_PROGRESS'
       when bids != null &&
+          externalOnBoard <= 0 &&
           tripHasArrivedParcel(bids) &&
           !tripHasParcelsOnBoard(bids) =>
     TripStatusCardKind.arrived,

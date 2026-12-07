@@ -699,6 +699,85 @@ void main() {
     });
   });
 
+  group('colis hors Yadony à bord : « Arrivé à destination »', () {
+    Future<TripExternalParcelsCubit> externalCubit(
+      List<ExternalParcelStatus> statuses,
+    ) async {
+      final repository = _MockExternalRepository();
+      when(() => repository.listForTrip('trip-1')).thenAnswer(
+        (_) async => [
+          for (final (i, st) in statuses.indexed)
+            ExternalParcel(
+              id: 'e$i',
+              announcementId: 'trip-1',
+              trackingNumber: 'DON-HY-$i',
+              status: st,
+              weightKg: 12,
+              contentCategory: 'VETEMENTS',
+              photoUrl: null,
+              senderName: 'Awa Diop',
+              senderPhone: '+33612345678',
+              recipientName: 'Moussa Ba',
+              recipientPhone: '+221771234567',
+              createdAt: DateTime.utc(2026, 12, 6),
+            ),
+        ],
+      );
+      final cubit = TripExternalParcelsCubit(repository, h.analytics);
+      addTearDown(cubit.close);
+      await cubit.load('trip-1');
+      return cubit;
+    }
+
+    testWidgets('trajet parti, aucun colis Yadony, un colis hors Yadony à '
+        'bord : l\'action est en tête de « À traiter »', (tester) async {
+      final external = await externalCubit([ExternalParcelStatus.withTraveler]);
+      await pump(
+        tester,
+        trip: _trip(status: 'IN_PROGRESS', externalParcelCount: 1),
+        externalParcels: external,
+      );
+      expect(shown(key('trip-todo-next-arrive')), isTrue);
+    });
+
+    testWidgets('cubit non fourni (fonction éteinte) : aucune action', (
+      tester,
+    ) async {
+      await pump(tester, trip: _trip(status: 'IN_PROGRESS'));
+      expect(shown(key('trip-todo-next-arrive')), isFalse);
+    });
+
+    testWidgets('colis hors Yadony pas à bord : aucune action', (tester) async {
+      final external = await externalCubit([
+        ExternalParcelStatus.atDepartureStore,
+        ExternalParcelStatus.arrived,
+      ]);
+      await pump(
+        tester,
+        trip: _trip(status: 'IN_PROGRESS', externalParcelCount: 2),
+        externalParcels: external,
+      );
+      expect(shown(key('trip-todo-next-arrive')), isFalse);
+    });
+
+    testWidgets('colis Yadony arrivés, un hors Yadony encore à bord : pas de '
+        'carte « arrivé », l\'arrivée reste à faire', (tester) async {
+      final external = await externalCubit([ExternalParcelStatus.withTraveler]);
+      await pump(
+        tester,
+        trip: _trip(
+          status: 'IN_PROGRESS',
+          summary: _summary,
+          externalParcelCount: 1,
+        ),
+        bids: _parcels(1, 'ARRIVED'),
+        externalParcels: external,
+      );
+      expect(key('trip-status-card-arrived'), findsNothing);
+      expect(shown(key('trip-todo-next-arrive')), isTrue);
+    });
+  });
+
   group('colis hors Yadony arrivé : « Prévenir »', () {
     testWidgets('la ligne Colis ouvre la feuille ; « Prévenir » ouvre la '
         'feuille de partage du destinataire', (tester) async {
