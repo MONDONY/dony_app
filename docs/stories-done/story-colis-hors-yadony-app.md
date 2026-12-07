@@ -112,8 +112,8 @@ Tout voyageur peut enregistrer un colis qu'on lui a confié en main propre, sans
 
 Widget tests de chaque écran (chargement, erreur, succès, 360 dp, FR et EN pour chaque bouton), bloc_test de chaque cubit et du bloc des confirmations, tests de la datasource, du repository, du lien profond et du magasin du jeton. Résultat de la suite complète et couverture : section suivante.
 
-## Vérification (07/12/2026)
+## Vérification (07/12/2026, après la relecture finale)
 
 - `flutter analyze` : aucune remarque. `dart format --set-exit-if-changed lib/ test/ tool/` : rien. `dart run tool/check_hardcoded_strings.dart` : 0.
-- `flutter test --coverage --exclude-tags golden` : 25 853 tests verts, 1 ignoré (déjà ignoré avant le lot), 0 échec.
-- Couverture globale : 94,65 % (147 095 lignes couvertes sur 155 408), calculée comme le job `coverage` de la CI (awk sur `coverage/lcov.info`, une ligne est couverte dès qu'elle est exécutée), plancher 90 %. Fichiers du lot : de 95,8 % (formulaire) à 100 % ; seuls `external_parcel_draft.dart` (50 %, sérialisation) et `trip_external_parcels_state.dart` (71 %) sont plus bas.
+- `flutter test --coverage --exclude-tags golden` : 25 912 tests verts, 1 ignoré (déjà ignoré avant le lot), 0 échec (durée 50 min 53 s).
+- Couverture globale : 94,65 % (147 298 lignes couvertes sur 155 627), calculée comme le job `coverage` de la CI (awk sur `coverage/lcov.info`, une ligne est couverte dès qu'elle est exécutée), plancher 90 %. Fichiers du lot : de 89,9 % (feuille de détail du voyageur) à 100 %.
