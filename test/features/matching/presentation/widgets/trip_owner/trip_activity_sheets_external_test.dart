@@ -453,7 +453,7 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(card('e1'), findsOneWidget);
         expect(
-          find.text(locale.languageCode == 'fr' ? 'HORS YADONY' : 'OFF YADONY'),
+          find.text(locale.languageCode == 'fr' ? 'HORS YADONY' : 'OUTSIDE YADONY'),
           findsOneWidget,
         );
       });
@@ -465,7 +465,7 @@ void main() {
         external: [_external('e1')],
         locale: const Locale('en'),
       );
-      expect(find.text('OFF YADONY'), findsOneWidget);
+      expect(find.text('OUTSIDE YADONY'), findsOneWidget);
       expect(find.text('Handed to the traveler'), findsOneWidget);
     });
   });

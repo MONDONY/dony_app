@@ -224,7 +224,7 @@ void main() {
     });
   }
 
-  testWidgets('anglais : « For Khady », badge « OFF YADONY »', (tester) async {
+  testWidgets('anglais : « For Khady », badge « OUTSIDE YADONY »', (tester) async {
     AppL10n.debugEnglishEnabled = true;
     addTearDown(() => AppL10n.debugEnglishEnabled = null);
     await _pump(
@@ -233,6 +233,6 @@ void main() {
       locale: const Locale('en'),
     );
     expect(find.text('For Khady'), findsOneWidget);
-    expect(find.text('OFF YADONY'), findsOneWidget);
+    expect(find.text('OUTSIDE YADONY'), findsOneWidget);
   });
 }

@@ -27625,7 +27625,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get externalParcelBadge => 'OFF YADONY';
+  String get externalParcelBadge => 'OUTSIDE YADONY';
 
   @override
   String get externalParcelStepAtDeparture => 'Registered';
@@ -27646,7 +27646,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get externalParcelStepCancelled => 'Cancelled';
 
   @override
-  String get externalParcelDelivered => 'Delivered';
+  String get externalParcelDelivered => 'I delivered it';
 
   @override
   String get externalParcelNotify => 'Notify';
@@ -27662,7 +27662,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get externalParcelFilterExternal => 'Off Yadony';
+  String get externalParcelFilterExternal => 'Outside Yadony';
 
   @override
   String externalShipmentFor(String name) {
@@ -27698,7 +27698,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get externalShipmentDetailTitle => 'Off Yadony parcel';
+  String get externalShipmentDetailTitle => 'Outside Yadony parcel';
 
   @override
   String externalShipmentRoute(String from, String to) {
@@ -27719,7 +27719,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get externalShipmentLoadFailed =>
-      'Your off Yadony parcels couldn\'t be loaded.';
+      'Your outside Yadony parcels couldn\'t be loaded.';
 
   @override
   String get errorExternalParcelTransitionTitle => 'Parcel already updated';

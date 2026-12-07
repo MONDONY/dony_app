@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/utils/format_weight.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/core/widgets/highlighted_text.dart';
 import 'package:dony/features/content_categories/data/content_category_model.dart';
@@ -73,8 +74,6 @@ class ExternalParcelCard extends StatelessWidget {
   final VoidCallback? onNotify;
   final VoidCallback? onTap;
 
-  static String _weight(double kg) => kg.toStringAsFixed(kg % 1 == 0 ? 0 : 1);
-
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -82,7 +81,7 @@ class ExternalParcelCard extends StatelessWidget {
     final l = context.l10n;
     final title = l.externalParcelTitle(
       externalParcelCategoryName(l, parcel.contentCategory),
-      _weight(parcel.weightKg),
+      formatWeightValue(l.localeName, parcel.weightKg),
     );
     final step = externalParcelStepLabel(l, parcel.status);
     final showActions =

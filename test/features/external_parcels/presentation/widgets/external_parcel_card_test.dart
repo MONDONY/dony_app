@@ -7,6 +7,8 @@ import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../helpers/app_fonts.dart';
+
 ExternalParcel _parcel({
   ExternalParcelStatus status = ExternalParcelStatus.arrived,
   String? photoUrl = 'https://cdn.example/p.jpg',
@@ -50,6 +52,10 @@ Future<void> _pump(
 }
 
 void main() {
+  // Vraies polices : la police de repli (un carré par caractère) fausserait la
+  // mesure des libellés de bouton à 360 dp.
+  setUpAll(loadAppFonts);
+
   testWidgets('montre photo, nature et poids, destinataire, badge et étape, '
       'sans aucun montant', (tester) async {
     await _pump(
@@ -78,7 +84,41 @@ void main() {
         busy: false,
       ),
     );
+    // Séparateur décimal de la langue, comme Mes colis.
+    expect(find.text('Tissus · 4,5 kg'), findsOneWidget);
+  });
+
+  testWidgets('poids décimal en anglais : point, jamais toStringAsFixed', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      ExternalParcelCard(
+        parcel: _parcel(category: 'Tissus', weightKg: 4.5),
+        busy: false,
+      ),
+      locale: const Locale('en'),
+    );
     expect(find.text('Tissus · 4.5 kg'), findsOneWidget);
+  });
+
+  testWidgets('poids entier et deux décimales', (tester) async {
+    await _pump(
+      tester,
+      ExternalParcelCard(
+        parcel: _parcel(category: 'Tissus', weightKg: 12),
+        busy: false,
+      ),
+    );
+    expect(find.text('Tissus · 12 kg'), findsOneWidget);
+    await _pump(
+      tester,
+      ExternalParcelCard(
+        parcel: _parcel(category: 'Tissus', weightKg: 0.25),
+        busy: false,
+      ),
+    );
+    expect(find.text('Tissus · 0,25 kg'), findsOneWidget);
   });
 
   testWidgets('sans photo : un repère à la place, sans erreur', (tester) async {
@@ -242,6 +282,18 @@ void main() {
             // Une seule ligne : hauteur d'une ligne de texte de bouton.
             expect(box.size.height, lessThan(24));
           }
+          // Aucun libellé rétréci par le FittedBox du bouton : chaque texte
+          // garde la hauteur de sa police (même hauteur pour les deux).
+          double rendered(String t) {
+            final f = find.text(t);
+            return (tester.getBottomRight(f) - tester.getTopLeft(f)).dy;
+          }
+
+          expect(
+            rendered(l.externalParcelDelivered),
+            closeTo(rendered(l.externalParcelNotify), 0.5),
+            reason: 'libellé rétréci dans ${locale.languageCode}',
+          );
           // Pas de FittedBox qui rétrécit : les deux boutons ont même taille.
           final dh = tester.getSize(
             find.byKey(const Key('external-parcel-deliver-p1')),
@@ -298,7 +350,7 @@ void main() {
     tester,
   ) async {
     await _pump(tester, const ExternalBadge(), locale: const Locale('en'));
-    expect(find.text('OFF YADONY'), findsOneWidget);
+    expect(find.text('OUTSIDE YADONY'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

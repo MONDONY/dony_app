@@ -376,7 +376,7 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       expect(
-        find.text(locale.languageCode == 'fr' ? 'HORS YADONY' : 'OFF YADONY'),
+        find.text(locale.languageCode == 'fr' ? 'HORS YADONY' : 'OUTSIDE YADONY'),
         findsOneWidget,
       );
     });
