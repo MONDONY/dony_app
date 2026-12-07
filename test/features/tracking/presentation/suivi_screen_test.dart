@@ -923,8 +923,8 @@ void main() {
 
         expect(
           text(
-            'Ce colis n\'est pas lié à votre numéro. Demandez au voyageur de '
-            'vérifier le numéro saisi.',
+            'Aucun colis trouvé avec ce numéro pour votre compte. Vérifiez le '
+            'numéro, ou demandez au voyageur de vérifier votre téléphone.',
           ),
           findsOneWidget,
         );

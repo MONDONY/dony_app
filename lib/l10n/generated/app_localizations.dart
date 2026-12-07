@@ -44316,11 +44316,17 @@ abstract class AppLocalizations {
   /// **'Pour {name}'**
   String externalShipmentFor(String name);
 
-  /// Refus de rattachement (403 external-parcel-not-yours) : le serveur ne dit jamais si le numéro existe (external_claim_result.dart).
+  /// Refus de rattachement par numéro saisi (403 external-parcel-not-yours) : texte neutre, le serveur ne dit jamais si le numéro existe ; convient aussi à une faute de frappe sur un numéro de colis Yadony payé (external_claim_result.dart).
   ///
   /// In fr, this message translates to:
-  /// **'Ce colis n\'est pas lié à votre numéro. Demandez au voyageur de vérifier le numéro saisi.'**
+  /// **'Aucun colis trouvé avec ce numéro pour votre compte. Vérifiez le numéro, ou demandez au voyageur de vérifier votre téléphone.'**
   String get externalClaimNotYours;
+
+  /// Refus de rattachement par lien de suivi (403 external-parcel-not-yours) : aucun numéro saisi, le colis n'est pas lié au téléphone du compte (external_claim_result.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis n\'est pas lié à votre numéro de téléphone. Demandez au voyageur de le vérifier.'**
+  String get externalClaimNotYoursLink;
 
   /// Rattachement d'un colis hors Yadony refusé par limitation de débit (429) (external_claim_result.dart).
   ///

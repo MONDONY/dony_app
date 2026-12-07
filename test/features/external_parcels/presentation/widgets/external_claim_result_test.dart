@@ -35,8 +35,10 @@ ExternalParcelClaimState _state(
   ExternalParcelClaimStatus status, {
   MyExternalParcel? parcel,
   AppException? error,
+  ExternalParcelClaimVia via = ExternalParcelClaimVia.number,
 }) => ExternalParcelClaimState(
   status: status,
+  via: via,
   number: 'DON-77B1MN3P',
   parcel: parcel,
   error: error,
@@ -94,20 +96,73 @@ void main() {
     expect(find.byType(ExternalShipmentCard), findsNothing);
   });
 
-  testWidgets('refus : message de la maquette HY7, pas de bouton', (
-    tester,
-  ) async {
+  testWidgets('refus par numéro : texte neutre, pas de bouton', (tester) async {
     await _pump(tester, _state(ExternalParcelClaimStatus.notYours));
     expect(
       find.text(
-        'Ce colis n\'est pas lié à votre numéro. Demandez au voyageur de '
-        'vérifier le numéro saisi.',
+        'Aucun colis trouvé avec ce numéro pour votre compte. Vérifiez le '
+        'numéro, ou demandez au voyageur de vérifier votre téléphone.',
       ),
       findsOneWidget,
     );
     expect(find.byType(DonyButton), findsNothing);
     expect(find.byType(ExternalShipmentCard), findsNothing);
     expect(find.textContaining('Ajouter'), findsNothing);
+  });
+
+  testWidgets('refus par lien : texte sans « numéro saisi »', (tester) async {
+    await _pump(
+      tester,
+      _state(
+        ExternalParcelClaimStatus.notYours,
+        via: ExternalParcelClaimVia.link,
+      ),
+    );
+    expect(
+      find.text(
+        'Ce colis n\'est pas lié à votre numéro de téléphone. Demandez au '
+        'voyageur de le vérifier.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('saisi'), findsNothing);
+    expect(find.byType(DonyButton), findsNothing);
+  });
+
+  testWidgets('refus EN, numéro et lien : une phrase, sans débordement à '
+      '360 dp', (tester) async {
+    AppL10n.debugEnglishEnabled = true;
+    addTearDown(() => AppL10n.debugEnglishEnabled = null);
+    await _pump(
+      tester,
+      _state(ExternalParcelClaimStatus.notYours),
+      locale: const Locale('en'),
+    );
+    expect(
+      find.text(
+        'No parcel found with this number for your account. Check the '
+        'number, or ask the traveler to check your phone number.',
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await _pump(
+      tester,
+      _state(
+        ExternalParcelClaimStatus.notYours,
+        via: ExternalParcelClaimVia.link,
+      ),
+      locale: const Locale('en'),
+    );
+    expect(
+      find.text(
+        'This parcel is not linked to your phone number. Ask the traveler '
+        'to check it.',
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('trop d\'essais : message de patience, pas de bouton', (

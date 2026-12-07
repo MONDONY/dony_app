@@ -46,7 +46,11 @@ class ExternalClaimResult extends StatelessWidget {
         key: const Key('external-claim-card'),
         children: [
           Text(
-            l.externalClaimNotYours,
+            // Texte neutre : il couvre aussi la faute de frappe sur un numéro
+            // de colis Yadony payé. Un lien ouvert n'a pas de « numéro saisi ».
+            state.via == ExternalParcelClaimVia.link
+                ? l.externalClaimNotYoursLink
+                : l.externalClaimNotYours,
             key: const Key('external-claim-not-yours'),
             style: tt.bodyMedium?.copyWith(color: cs.error, height: 1.45),
           ),

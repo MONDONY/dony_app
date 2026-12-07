@@ -27671,7 +27671,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get externalClaimNotYours =>
-      'This parcel is not linked to your number. Ask the traveler to check the number entered.';
+      'No parcel found with this number for your account. Check the number, or ask the traveler to check your phone number.';
+
+  @override
+  String get externalClaimNotYoursLink =>
+      'This parcel is not linked to your phone number. Ask the traveler to check it.';
 
   @override
   String get externalClaimTooMany =>
