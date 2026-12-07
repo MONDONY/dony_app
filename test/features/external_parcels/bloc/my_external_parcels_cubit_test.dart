@@ -71,6 +71,7 @@ void main() {
         MyExternalParcelsState(
           status: MyExternalParcelsStatus.loaded,
           parcels: [_parcel('a'), _parcel('b')],
+          hasLoaded: true,
         ),
       ],
     );
@@ -127,6 +128,7 @@ void main() {
         MyExternalParcelsState(
           status: MyExternalParcelsStatus.loaded,
           parcels: [_parcel('a')],
+          hasLoaded: true,
         ),
       ],
     );
@@ -150,10 +152,12 @@ void main() {
         MyExternalParcelsState(
           status: MyExternalParcelsStatus.loaded,
           parcels: [_parcel('a')],
+          hasLoaded: true,
         ),
         MyExternalParcelsState(
           status: MyExternalParcelsStatus.failure,
           parcels: [_parcel('a')],
+          hasLoaded: true,
         ),
       ],
       verify: (_) => verify(
@@ -161,6 +165,20 @@ void main() {
           'error_code': 'invalid_payload',
         }),
       ).called(1),
+    );
+
+    blocTest<MyExternalParcelsCubit, MyExternalParcelsState>(
+      'échec sans liste reçue avant : hasLoaded reste faux',
+      build: () {
+        when(
+          () => repository.mine(),
+        ).thenThrow(const NetworkException('hors ligne'));
+        return build();
+      },
+      act: (c) => c.load(),
+      expect: () => [
+        const MyExternalParcelsState(status: MyExternalParcelsStatus.failure),
+      ],
     );
 
     blocTest<MyExternalParcelsCubit, MyExternalParcelsState>(
@@ -210,53 +228,6 @@ void main() {
       await c.load();
       verifyNever(() => repository.mine());
     });
-  });
-
-  group('add', () {
-    blocTest<MyExternalParcelsCubit, MyExternalParcelsState>(
-      'ajoute un colis rattaché et passe en loaded',
-      build: build,
-      act: (c) => c.add(_parcel('a')),
-      expect: () => [
-        MyExternalParcelsState(
-          status: MyExternalParcelsStatus.loaded,
-          parcels: [_parcel('a')],
-        ),
-      ],
-    );
-
-    blocTest<MyExternalParcelsCubit, MyExternalParcelsState>(
-      'sans doublon : le même id est remplacé en place',
-      build: build,
-      seed: () => MyExternalParcelsState(
-        status: MyExternalParcelsStatus.loaded,
-        parcels: [_parcel('a'), _parcel('b')],
-      ),
-      act: (c) => c.add(_parcel('a', status: ExternalParcelStatus.arrived)),
-      expect: () => [
-        MyExternalParcelsState(
-          status: MyExternalParcelsStatus.loaded,
-          parcels: [
-            _parcel('a', status: ExternalParcelStatus.arrived),
-            _parcel('b'),
-          ],
-        ),
-      ],
-    );
-
-    blocTest<MyExternalParcelsCubit, MyExternalParcelsState>(
-      'sur un cubit indisponible, le colis ajouté rend la liste visible',
-      build: build,
-      seed: () => const MyExternalParcelsState(
-        status: MyExternalParcelsStatus.unavailable,
-      ),
-      act: (c) => c.add(_parcel('a')),
-      verify: (c) {
-        expect(c.state.status, MyExternalParcelsStatus.loaded);
-        expect(c.state.isUnavailable, isFalse);
-        expect(c.state.parcels, hasLength(1));
-      },
-    );
   });
 
   group('mesures', () {

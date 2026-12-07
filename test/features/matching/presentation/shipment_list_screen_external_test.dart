@@ -505,18 +505,51 @@ void main() {
     });
   });
 
-  group('échec de lecture sans liste et sans colis Yadony', () {
-    testWidgets('le même état vide, un message discret et « Réessayer » qui '
-        'relance la lecture', (tester) async {
+  group('échec de lecture sans colis Yadony', () {
+    testWidgets('jamais de liste reçue (drapeau éteint, délai dépassé, 5xx) : '
+        "l'ancien état vide, sans message ni « Réessayer »", (tester) async {
+      bids(const []);
+      when(
+        () => repository.mine(),
+      ).thenThrow(const NetworkException('hors ligne'));
+
+      await pump(tester);
+
+      expect(find.text('Rechercher un trajet'), findsOneWidget);
+      expect(
+        find.byKey(const Key('external-shipment-load-failed')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const Key('external-shipment-load-retry')),
+        findsNothing,
+      );
+      expect(
+        find.text("Vos colis hors Yadony n'ont pas pu être chargés."),
+        findsNothing,
+      );
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('après une liste déjà reçue : un message discret et '
+        '« Réessayer » qui relance la lecture', (tester) async {
       bids(const []);
       var calls = 0;
       when(() => repository.mine()).thenAnswer((_) async {
         calls++;
-        if (calls == 1) throw const NetworkException('hors ligne');
+        if (calls == 1) return const <MyExternalParcel>[];
+        if (calls == 2) throw const NetworkException('hors ligne');
         return [_external('x1')];
       });
 
       await pump(tester);
+      expect(
+        find.byKey(const Key('external-shipment-load-failed')),
+        findsNothing,
+      );
+
+      notifier.requestRefresh();
+      await tester.pumpAndSettle();
 
       expect(find.text('Rechercher un trajet'), findsOneWidget);
       expect(
@@ -532,7 +565,7 @@ void main() {
       await tester.tap(find.byKey(const Key('external-shipment-load-retry')));
       await tester.pumpAndSettle();
 
-      expect(calls, 2);
+      expect(calls, 3);
       expect(find.byType(ExternalShipmentCard), findsOneWidget);
       expect(
         find.byKey(const Key('external-shipment-load-failed')),
@@ -563,18 +596,27 @@ void main() {
       AppL10n.debugEnglishEnabled = true;
       addTearDown(() => AppL10n.debugEnglishEnabled = null);
       bids(const []);
-      when(
-        () => repository.mine(),
-      ).thenThrow(const NetworkException('hors ligne'));
 
       for (final locale in const [Locale('fr'), Locale('en')]) {
+        var calls = 0;
+        when(() => repository.mine()).thenAnswer((_) async {
+          calls++;
+          if (calls == 1) return const <MyExternalParcel>[];
+          throw const NetworkException('hors ligne');
+        });
+        // Écran neuf à chaque langue : l'ancien garderait son cubit fermé.
+        await tester.pumpWidget(const SizedBox());
         await pump(tester, locale: locale, width: 360);
+        notifier.requestRefresh();
+        await tester.pumpAndSettle();
         expect(
           find.byKey(const Key('external-shipment-load-failed')),
           findsOneWidget,
         );
         expect(tester.takeException(), isNull, reason: locale.languageCode);
       }
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
     });
   });
 

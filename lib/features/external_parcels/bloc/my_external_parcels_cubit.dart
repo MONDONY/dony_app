@@ -65,6 +65,7 @@ class MyExternalParcelsCubit extends Cubit<MyExternalParcelsState> {
         MyExternalParcelsState(
           status: MyExternalParcelsStatus.loaded,
           parcels: parcels,
+          hasLoaded: true,
         ),
       );
     } on NotFoundException {
@@ -86,27 +87,10 @@ class MyExternalParcelsCubit extends Cubit<MyExternalParcelsState> {
         MyExternalParcelsState(
           status: MyExternalParcelsStatus.failure,
           parcels: state.parcels,
+          hasLoaded: state.hasLoaded,
         ),
       );
     }
-  }
-
-  /// Ajoute un colis tout juste rattaché (le même `id` est remplacé, jamais
-  /// doublé), sans attendre la relecture de la liste.
-  void add(MyExternalParcel parcel) {
-    final parcels = [...state.parcels];
-    final i = parcels.indexWhere((p) => p.id == parcel.id);
-    if (i >= 0) {
-      parcels[i] = parcel;
-    } else {
-      parcels.add(parcel);
-    }
-    emit(
-      MyExternalParcelsState(
-        status: MyExternalParcelsStatus.loaded,
-        parcels: parcels,
-      ),
-    );
   }
 
   /// Vue d'intention : la feuille de détail s'ouvre. Rôle et statut

@@ -196,10 +196,14 @@ class _ShipmentListContentState extends State<_ShipmentListContent>
                   hasData &&
                   rawBids.isEmpty &&
                   externalState?.status == MyExternalParcelsStatus.loading;
-              // Lecture hors Yadony en échec sans aucune liste : l'état vide
-              // n'affirme pas que rien n'existe.
+              // Lecture hors Yadony en échec après une liste déjà reçue, sans
+              // aucun colis : l'état vide n'affirme pas que rien n'existe.
+              // Sans liste reçue de la session (compte sans colis hors
+              // Yadony, drapeau éteint, délai dépassé, 5xx), l'état vide est
+              // celui d'avant, sans message ni « Réessayer ».
               final externalFailed =
                   externalState?.status == MyExternalParcelsStatus.failure &&
+                  externalState!.hasLoaded &&
                   externals.isEmpty;
               final awaitingPaymentCount = rawBids
                   .where((b) => b.status == 'AWAITING_PAYMENT')
