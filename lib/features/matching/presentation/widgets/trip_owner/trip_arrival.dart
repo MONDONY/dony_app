@@ -56,10 +56,12 @@ const _travellingStatuses = {'ACTIVE', 'FULL', 'IN_PROGRESS'};
 /// ([recipientsToNotify]). Règle de l'action « À traiter » « Prévenir les
 /// destinataires » (`TripTodoKind.notify`), donc du pied qui la suit.
 ///
-/// [externalOnBoard] : colis hors Yadony encore à bord. Tant qu'il en reste,
-/// l'arrivée n'est pas finie : « Arrivé à destination » passe d'abord
-/// ([tripCanMarkArrived]), les deux actions ne sont jamais proposées
-/// ensemble. La feuille « Prévenir » ne connaît que les colis Yadony : sans
+/// [externalOnBoard] : colis hors Yadony encore à bord. Sur un trajet
+/// IN_PROGRESS, tant qu'il en reste, l'arrivée n'est pas finie : « Arrivé à
+/// destination » passe d'abord ([tripCanMarkArrived], qui n'existe que sur
+/// IN_PROGRESS), les deux actions ne sont jamais proposées ensemble. Sur un
+/// trajet ACTIVE ou FULL « Arrivé » n'existe pas : « Prévenir » reste
+/// proposé, sinon plus aucune action. La feuille « Prévenir » ne connaît que les colis Yadony : sans
 /// colis Yadony arrivé, l'action n'existe pas (rien d'une feuille vide).
 bool tripRecipientsToNotifyDue(
   String tripStatus,
@@ -68,7 +70,7 @@ bool tripRecipientsToNotifyDue(
 }) =>
     _travellingStatuses.contains(tripStatus) &&
     !tripHasParcelsOnBoard(bids) &&
-    externalOnBoard <= 0 &&
+    !(tripStatus == 'IN_PROGRESS' && externalOnBoard > 0) &&
     tripHasArrivedParcel(bids) &&
     recipientsToNotify(bids).isNotEmpty;
 
