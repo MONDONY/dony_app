@@ -1,4 +1,6 @@
 import 'package:dony/core/utils/maybe_read.dart';
+import 'package:dony/features/external_parcels/bloc/trip_external_parcels_cubit.dart';
+import 'package:dony/features/external_parcels/presentation/utils/trip_external_parcels.dart';
 import 'package:dony/features/matching/bloc/announcement_bloc.dart';
 import 'package:dony/features/matching/bloc/announcement_state.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
@@ -23,6 +25,7 @@ class TripTodoBlocs {
     required this.bids,
     required this.stripe,
     required this.depart,
+    this.externalParcels,
   });
 
   /// Les blocs fournis au-dessus de [context] (`maybeRead`).
@@ -31,12 +34,17 @@ class TripTodoBlocs {
     bids: maybeRead<BidBloc>(context),
     stripe: maybeRead<StripeAccountBloc>(context),
     depart: maybeRead<TripDepartCubit>(context),
+    externalParcels: maybeRead<TripExternalParcelsCubit>(context),
   );
 
   final AnnouncementBloc? announcement;
   final BidBloc? bids;
   final StripeAccountBloc? stripe;
   final TripDepartCubit? depart;
+
+  /// Colis hors Yadony du trajet, fourni quand l'écran le porte (fonction
+  /// allumée). Absent : aucun colis hors Yadony à bord.
+  final TripExternalParcelsCubit? externalParcels;
 }
 
 /// Dernières données connues de « À traiter » du trajet.
@@ -46,6 +54,7 @@ class TripTodoLiveData {
     required this.bids,
     required this.departed,
     required this.stripe,
+    this.externalOnBoard = 0,
   });
 
   /// Dernier trajet relu par l'écran, à défaut celui de départ.
@@ -58,6 +67,11 @@ class TripTodoLiveData {
   final List<BidModel>? bids;
   final bool departed;
   final StripeAccountState stripe;
+
+  /// Colis hors Yadony à bord du trajet (`withTraveler`), derniers connus du
+  /// [TripExternalParcelsCubit] ; 0 sans le cubit (fonction éteinte), tant
+  /// que sa liste n'a pas répondu, ou sur un back qui ne la sert pas.
+  final int externalOnBoard;
 
   bool get cardReady => tripCardPaymentsReady(stripe);
 
@@ -73,6 +87,7 @@ class TripTodoLiveData {
     now: tripTodoNow(),
     departed: departed,
     stripe: stripe,
+    externalOnBoard: externalOnBoard,
   );
 }
 
@@ -126,15 +141,30 @@ class TripTodoLive extends StatelessWidget {
                       followBloc<TripDepartCubit, TripDepartState, bool>(
                         present: blocs.depart != null,
                         select: (s) => s.departed,
-                        builder: (context, departed) => builder(
-                          context,
-                          TripTodoLiveData(
-                            trip: current ?? trip,
-                            bids: bids ?? initialBids,
-                            departed: departed ?? false,
-                            stripe: stripe ?? const StripeAccountInitial(),
-                          ),
-                        ),
+                        builder: (context, departed) =>
+                            followBloc<
+                              TripExternalParcelsCubit,
+                              TripExternalParcelsState,
+                              int
+                            >(
+                              present: blocs.externalParcels != null,
+                              // Liste connue (ou qui ne viendra pas) : une
+                              // relecture ou un échec garde le dernier compte.
+                              select: (s) => s.settled
+                                  ? tripExternalOnBoardCount(s.parcels)
+                                  : null,
+                              builder: (context, externalOnBoard) => builder(
+                                context,
+                                TripTodoLiveData(
+                                  trip: current ?? trip,
+                                  bids: bids ?? initialBids,
+                                  departed: departed ?? false,
+                                  stripe:
+                                      stripe ?? const StripeAccountInitial(),
+                                  externalOnBoard: externalOnBoard ?? 0,
+                                ),
+                              ),
+                            ),
                       ),
                 ),
           ),

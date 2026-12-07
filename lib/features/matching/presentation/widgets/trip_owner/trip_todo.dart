@@ -290,7 +290,9 @@ TripTodoItem? _collect(
 /// - #37 [TripTodoKind.depart], #34 [TripTodoKind.addCard] : règles de
 ///   [tripTodoTilesFor] ; « Je pars » disparaît dès que « Arrivé à
 ///   destination » est proposé ;
-/// - #38 [TripTodoKind.arrive] : [tripCanMarkArrived] ;
+/// - #38 [TripTodoKind.arrive] : [tripCanMarkArrived] ; [externalOnBoard]
+///   (colis hors Yadony à bord, 0 sans la fonction) suffit seul sur un trajet
+///   IN_PROGRESS ;
 /// - #25 [TripTodoKind.deliver] : étape de remise et trajet parti
 ///   ([DeliveryWindow]) ;
 /// - #24 [TripTodoKind.notify] : arrivée marquée et destinataires à prévenir
@@ -310,6 +312,7 @@ List<TripTodoItem> tripTodoFor({
   required DateTime now,
   required bool departed,
   required StripeAccountState stripe,
+  int externalOnBoard = 0,
 }) {
   if (!isOwner) return const [];
   final tiles = tripTodoTilesFor(
@@ -321,7 +324,9 @@ List<TripTodoItem> tripTodoFor({
   );
   DateTime? afterGrace(BidModel b) =>
       b.handoverDeadline?.add(tripTravelerNoShowGrace);
-  final arrive = bids != null && tripCanMarkArrived(trip.status, bids);
+  final arrive =
+      bids != null &&
+      tripCanMarkArrived(trip.status, bids, externalOnBoard: externalOnBoard);
   final items = <TripTodoItem>[
     if (bids != null) ...[
       if (_requestsAcceptable(trip, now))
@@ -379,7 +384,11 @@ List<TripTodoItem> tripTodoFor({
         when: BilletTalon.travelerMustRequestPickupCode,
       ),
       ?_collect(TripTodoKind.deliver, bids, when: (b) => _canDeliver(b, now)),
-      if (tripRecipientsToNotifyDue(trip.status, bids))
+      if (tripRecipientsToNotifyDue(
+        trip.status,
+        bids,
+        externalOnBoard: externalOnBoard,
+      ))
         TripTodoItem(
           kind: TripTodoKind.notify,
           count: 1,

@@ -17,6 +17,7 @@ import 'package:dony/features/billing/presentation/pro_limit_dialog.dart';
 import 'package:dony/features/cancellation/bloc/cancellation_bloc.dart';
 import 'package:dony/features/cancellation/bloc/cancellation_state.dart';
 import 'package:dony/features/cancellation/presentation/widgets/cancellation_bottom_sheet.dart';
+import 'package:dony/features/external_parcels/bloc/trip_external_parcels_cubit.dart';
 import 'package:dony/features/external_parcels/presentation/utils/trip_external_parcels.dart';
 import 'package:dony/features/matching/bloc/announcement_bloc.dart';
 import 'package:dony/features/matching/bloc/announcement_event.dart';
@@ -375,6 +376,7 @@ class _TripOwnerDetailScreenState extends State<TripOwnerDetailScreen> {
               isOwner: isOwner,
               departed: live.departed,
               stripe: live.stripe,
+              externalOnBoard: live.externalOnBoard,
             ),
           ),
         ),
@@ -397,6 +399,15 @@ class _TripOwnerDetailScreenState extends State<TripOwnerDetailScreen> {
       // Pas silencieuse : un échec doit abandonner l'ouverture automatique
       // de « Prévenir les destinataires » (BidError).
       context.read<BidBloc>().add(BidListRequested(id));
+      // Le lot « arrivé » passe aussi les colis hors Yadony à ARRIVED : sans
+      // relecture, « Arrivé à destination » resterait proposé pour eux.
+      // Rien à relire quand la fonction est éteinte (cubit resté au repos).
+      final external = maybeRead<TripExternalParcelsCubit>(context);
+      if (external != null &&
+          !external.isClosed &&
+          external.state.status != TripExternalParcelsStatus.idle) {
+        unawaited(external.load(id));
+      }
     } else if (state is AnnouncementRescheduled) {
       _current = state.announcement;
       context.read<BidBloc>().add(BidListRequested(id, silent: true));

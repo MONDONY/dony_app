@@ -70,6 +70,21 @@ void main() {
           TripStatusCardKind.arrived,
         );
       });
+      test('colis Yadony arrivés mais un colis hors Yadony encore à bord : '
+          'aucune carte (l\'arrivée n\'est pas finie)', () {
+        expect(
+          tripStatusCardKindFor(
+            'IN_PROGRESS',
+            bids: [_bid('b1', 'ARRIVED')],
+            externalOnBoard: 1,
+          ),
+          isNull,
+        );
+        expect(
+          tripStatusCardKindFor('IN_PROGRESS', bids: [_bid('b1', 'ARRIVED')]),
+          TripStatusCardKind.arrived,
+        );
+      });
       test('un colis arrivé, un autre encore en route : aucune carte', () {
         expect(kind([_bid('b1', 'ARRIVED'), _bid('b2', 'IN_TRANSIT')]), isNull);
         expect(

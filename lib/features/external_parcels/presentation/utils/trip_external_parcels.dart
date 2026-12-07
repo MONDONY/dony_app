@@ -60,3 +60,9 @@ bool canCancelExternalParcel(
     (status == ExternalParcelStatus.atDepartureStore ||
         status == ExternalParcelStatus.withTraveler) &&
     externalTripNotDeparted(tripStatus);
+
+/// Colis hors Yadony à bord du trajet : remis au voyageur, pas encore arrivés
+/// (`withTraveler`). Ils portent « Arrivé à destination » quand aucun colis
+/// Yadony n'est à bord (`tripCanMarkArrived`).
+int tripExternalOnBoardCount(Iterable<ExternalParcel> parcels) =>
+    parcels.where((p) => p.status == ExternalParcelStatus.withTraveler).length;

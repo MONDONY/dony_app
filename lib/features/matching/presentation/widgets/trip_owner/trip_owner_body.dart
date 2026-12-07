@@ -179,7 +179,8 @@ class _TripOwnerBodyState extends State<TripOwnerBody> {
 
     return [
       ('header', TripOwnerHeader(a: trip, todoCount: tripTodoCount(items))),
-      if (_statusCard(trip, bids) case final card?) ('status', card),
+      if (_statusCard(trip, bids, live.externalOnBoard) case final card?)
+        ('status', card),
       // Trajet de société : qui transporte les colis (maquette 30).
       if (trip.isCompanyTrip)
         (
@@ -242,8 +243,16 @@ class _TripOwnerBodyState extends State<TripOwnerBody> {
   /// est annoncé possible sur la même règle que l'entrée « Reporter » du menu
   /// : reportable ([tripCanReschedule]) et pas verrouillé
   /// ([tripRescheduleBlockFor]).
-  static Widget? _statusCard(AnnouncementModel trip, List<BidModel>? bids) {
-    final kind = tripStatusCardKindFor(trip.status, bids: bids);
+  static Widget? _statusCard(
+    AnnouncementModel trip,
+    List<BidModel>? bids, [
+    int externalOnBoard = 0,
+  ]) {
+    final kind = tripStatusCardKindFor(
+      trip.status,
+      bids: bids,
+      externalOnBoard: externalOnBoard,
+    );
     if (kind == null) return null;
     return TripStatusCard(
       kind: kind,

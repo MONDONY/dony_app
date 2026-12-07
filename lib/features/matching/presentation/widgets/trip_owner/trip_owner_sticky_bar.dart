@@ -81,12 +81,18 @@ typedef TripFooter = ({TripFooterButton primary, TripFooterButton? secondary});
 /// ([tripBidsAfterAnswers], même règle que la carte et la case Demandes).
 ///
 /// [isOwner] faux : aucun pied, comme « À traiter » et « Votre trajet ».
+///
+/// [externalOnBoard] : colis hors Yadony à bord (`TripTodoLiveData`), 0 sans
+/// la fonction. Il compte dans l'étape d'arrivée ([tripCanMarkArrived],
+/// [tripRecipientsToNotifyDue]) comme dans la file « À traiter » dont [todo]
+/// est tirée.
 TripFooter? tripFooterFor({
   required AnnouncementModel trip,
   required List<BidModel>? bids,
   required bool isOwner,
   Set<String> answered = const {},
   List<TripTodoItem> todo = const [],
+  int externalOnBoard = 0,
 }) {
   if (!isOwner) return null;
   final canEdit = canEditTrip(trip, tripHasBids(trip, bids));
@@ -100,8 +106,16 @@ TripFooter? tripFooterFor({
   if (tripFooterTodo(todo) != null) {
     final arrivalStep =
         bids != null &&
-        (tripCanMarkArrived(trip.status, bids) ||
-            tripRecipientsToNotifyDue(trip.status, bids));
+        (tripCanMarkArrived(
+              trip.status,
+              bids,
+              externalOnBoard: externalOnBoard,
+            ) ||
+            tripRecipientsToNotifyDue(
+              trip.status,
+              bids,
+              externalOnBoard: externalOnBoard,
+            ));
     final keepsEdit =
         !arrivalStep &&
         (trip.status == 'DRAFT' ||
@@ -151,6 +165,7 @@ class TripOwnerStickyBar extends StatelessWidget {
     required this.isOwner,
     this.departed = false,
     this.stripe = const StripeAccountInitial(),
+    this.externalOnBoard = 0,
   });
 
   final AnnouncementModel trip;
@@ -164,6 +179,10 @@ class TripOwnerStickyBar extends StatelessWidget {
 
   /// Compte de paiement par carte (`StripeAccountBloc`).
   final StripeAccountState stripe;
+
+  /// Colis hors Yadony à bord (`TripTodoLiveData.externalOnBoard`, lu du
+  /// `TripExternalParcelsCubit` par l'écran) : 0 sans la fonction.
+  final int externalOnBoard;
 
   @override
   Widget build(BuildContext context) {
@@ -183,6 +202,7 @@ class TripOwnerStickyBar extends StatelessWidget {
       bids: bids,
       departed: departed,
       stripe: stripe,
+      externalOnBoard: externalOnBoard,
     );
     final todo = isOwner
         ? live.todo(answered: answered)
@@ -193,6 +213,7 @@ class TripOwnerStickyBar extends StatelessWidget {
       isOwner: isOwner,
       answered: answered,
       todo: todo,
+      externalOnBoard: externalOnBoard,
     );
     if (footer == null) return const SizedBox.shrink();
     final pending = tripPendingRequestCount(
