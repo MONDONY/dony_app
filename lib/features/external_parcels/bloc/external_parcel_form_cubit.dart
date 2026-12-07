@@ -180,9 +180,11 @@ class ExternalParcelFormCubit extends Cubit<ExternalParcelFormState> {
   );
 
   /// Enregistre le colis. Champs manquants ou faux : erreurs sous chaque champ,
-  /// aucun appel. Un seul envoi à la fois.
+  /// aucun appel. Un seul envoi à la fois, et un seul colis par formulaire :
+  /// un appui pendant l'envoi, ou après l'enregistrement (la feuille de
+  /// partage est ouverte), n'en crée pas un second.
   Future<void> submit() async {
-    if (state.submitting || isClosed) return;
+    if (state.submitting || state.created != null || isClosed) return;
     final errors = _validate();
     if (errors.isNotEmpty) {
       emit(

@@ -812,6 +812,132 @@ void main() {
     });
   });
 
+  group('sortie du formulaire', () {
+    testWidgets('formulaire vide : la flèche ferme sans dialogue', (
+      tester,
+    ) async {
+      final result = await pumpForm(tester);
+
+      await tester.tap(find.byTooltip('Retour'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Quitter sans enregistrer ?'), findsNothing);
+      expect(await result, isNull);
+      expect(find.text('accueil'), findsOneWidget);
+    });
+
+    testWidgets('saisie entamée : le dialogue de sortie s\'ouvre, « Continuer '
+        'la saisie » garde l\'écran et la saisie', (tester) async {
+      await pumpForm(tester);
+      await tester.enterText(
+        find.byKey(const Key('external-parcel-sender-name')),
+        'Awa',
+      );
+
+      await tester.tap(find.byTooltip('Retour'));
+      await tester.pumpAndSettle();
+      expect(find.text('Quitter sans enregistrer ?'), findsOneWidget);
+
+      await tester.tap(find.text('Continuer la saisie'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Quitter sans enregistrer ?'), findsNothing);
+      expect(find.text('Nouveau colis'), findsOneWidget);
+      expect(cubit.state.senderName, 'Awa');
+    });
+
+    testWidgets('saisie entamée : « Quitter » ferme l\'écran', (tester) async {
+      final result = await pumpForm(tester);
+      await tester.enterText(
+        find.byKey(const Key('external-parcel-weight')),
+        '3',
+      );
+
+      await tester.tap(find.byTooltip('Retour'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Quitter'));
+      await tester.pumpAndSettle();
+
+      expect(await result, isNull);
+      expect(find.text('accueil'), findsOneWidget);
+    });
+
+    testWidgets('retour système avec une saisie : même dialogue, écran gardé '
+        'sur « Continuer la saisie »', (tester) async {
+      await pumpForm(tester);
+      await tester.enterText(
+        find.byKey(const Key('external-parcel-recipient-name')),
+        'Moussa',
+      );
+
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Quitter sans enregistrer ?'), findsOneWidget);
+
+      await tester.tap(find.text('Continuer la saisie'));
+      await tester.pumpAndSettle();
+      expect(find.text('Nouveau colis'), findsOneWidget);
+    });
+
+    testWidgets('retour système sans saisie : l\'écran se ferme', (
+      tester,
+    ) async {
+      final result = await pumpForm(tester);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(await result, isNull);
+      expect(find.text('accueil'), findsOneWidget);
+    });
+
+    testWidgets('pendant l\'envoi : flèche et retour système sont ignorés, '
+        'sans dialogue', (tester) async {
+      stubPhoto();
+      final gate = Completer<ExternalParcel>();
+      when(
+        () => repository.create(any(), any()),
+      ).thenAnswer((_) => gate.future);
+      await pumpForm(tester);
+      await choosePhoto(tester);
+      await fillFields(tester);
+      await tester.ensureVisible(
+        find.byKey(const Key('external-parcel-submit')),
+      );
+      await tester.tap(find.byKey(const Key('external-parcel-submit')));
+      await tester.pump();
+      expect(cubit.state.submitting, isTrue);
+
+      await tester.tap(find.byTooltip('Retour'));
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+
+      expect(find.text('Quitter sans enregistrer ?'), findsNothing);
+      expect(find.text('Nouveau colis'), findsOneWidget);
+
+      gate.complete(_created());
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('dialogue EN : textes anglais', (tester) async {
+      enableEnglish();
+      await pumpForm(tester, locale: const Locale('en'));
+      await tester.enterText(
+        find.byKey(const Key('external-parcel-sender-name')),
+        'Awa',
+      );
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Leave without saving?'), findsOneWidget);
+      expect(find.text('Keep editing'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('mise en page à 360 dp', () {
     for (final (name, locale, scale) in [
       ('FR 1,0', const Locale('fr'), 1.0),

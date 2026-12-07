@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dony/core/design/design_system.dart';
@@ -103,6 +104,19 @@ class _ExternalParcelFormScreenState extends State<ExternalParcelFormScreen> {
     }
   }
 
+  /// Quitter l'écran (flèche de l'app bar ou retour système). Bloqué pendant
+  /// l'envoi : le colis est en train d'être enregistré. Une saisie entamée
+  /// passe par le dialogue de sortie de l'app (rien n'est gardé en brouillon).
+  Future<void> _requestExit(BuildContext context) async {
+    final state = context.read<ExternalParcelFormCubit>().state;
+    if (state.submitting) return;
+    if (state.hasInput && state.created == null) {
+      final leave = await DonyDialog.confirmDiscard(context);
+      if (leave != true || !context.mounted) return;
+    }
+    context.pop();
+  }
+
   void _scrollToFirstError(Map<ExternalParcelField, String> errors) {
     for (final field in ExternalParcelField.values) {
       if (!errors.containsKey(field)) continue;
@@ -135,145 +149,170 @@ class _ExternalParcelFormScreenState extends State<ExternalParcelFormScreen> {
           listener: (context, state) => _scrollToFirstError(state.fieldErrors),
         ),
       ],
-      child: DonyPageScaffold(
-        title: l.externalParcelFormTitle,
-        padding: EdgeInsets.fromLTRB(
-          DonyLayout.hPadding(context),
-          DonySpacing.base,
-          DonyLayout.hPadding(context),
-          DonySpacing.lg,
+      child: BlocBuilder<ExternalParcelFormCubit, ExternalParcelFormState>(
+        buildWhen: (a, b) =>
+            a.submitting != b.submitting ||
+            a.hasInput != b.hasInput ||
+            (a.created == null) != (b.created == null),
+        builder: (context, guard) => PopScope(
+          // Retour système et geste iOS interceptés tant que l'envoi court ou
+          // qu'une saisie serait perdue ; l'écran se ferme seul après
+          // l'enregistrement (`pop(true)`), que la garde ne retient pas.
+          canPop:
+              !guard.submitting && !(guard.hasInput && guard.created == null),
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) unawaited(_requestExit(context));
+          },
+          child: _scaffold(context, l, cubit),
         ),
-        stickyBottom: _SubmitBar(onSubmit: cubit.submit),
-        body: BlocBuilder<ExternalParcelFormCubit, ExternalParcelFormState>(
-          builder: (context, state) => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _section(
-                label: l.externalParcelFormPhotoSection,
-                child: KeyedSubtree(
-                  key: _fieldKeys[ExternalParcelField.photo],
-                  child: _PhotoBlock(
-                    photo: state.photo,
-                    errorText: _photoError(
-                      l,
-                      state.fieldErrors[ExternalParcelField.photo],
-                    ),
-                    onTap: () => _chooseSource(context),
+      ),
+    );
+  }
+
+  Widget _scaffold(
+    BuildContext context,
+    AppLocalizations l,
+    ExternalParcelFormCubit cubit,
+  ) {
+    return DonyPageScaffold(
+      onBack: () => unawaited(_requestExit(context)),
+      title: l.externalParcelFormTitle,
+      padding: EdgeInsets.fromLTRB(
+        DonyLayout.hPadding(context),
+        DonySpacing.base,
+        DonyLayout.hPadding(context),
+        DonySpacing.lg,
+      ),
+      stickyBottom: _SubmitBar(onSubmit: cubit.submit),
+      body: BlocBuilder<ExternalParcelFormCubit, ExternalParcelFormState>(
+        builder: (context, state) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _section(
+              label: l.externalParcelFormPhotoSection,
+              child: KeyedSubtree(
+                key: _fieldKeys[ExternalParcelField.photo],
+                child: _PhotoBlock(
+                  photo: state.photo,
+                  errorText: _photoError(
+                    l,
+                    state.fieldErrors[ExternalParcelField.photo],
                   ),
+                  onTap: () => _chooseSource(context),
                 ),
               ),
-              const SizedBox(height: DonySpacing.lg),
-              _section(
-                label: l.externalParcelFormParcelSection,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    KeyedSubtree(
-                      key: _fieldKeys[ExternalParcelField.weight],
-                      child: _weightField(context, state),
-                    ),
-                    const SizedBox(height: DonySpacing.base),
-                    KeyedSubtree(
-                      key: _fieldKeys[ExternalParcelField.category],
-                      child: _categoryField(context, state),
-                    ),
-                  ],
-                ),
+            ),
+            const SizedBox(height: DonySpacing.lg),
+            _section(
+              label: l.externalParcelFormParcelSection,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  KeyedSubtree(
+                    key: _fieldKeys[ExternalParcelField.weight],
+                    child: _weightField(context, state),
+                  ),
+                  const SizedBox(height: DonySpacing.base),
+                  KeyedSubtree(
+                    key: _fieldKeys[ExternalParcelField.category],
+                    child: _categoryField(context, state),
+                  ),
+                ],
               ),
-              const SizedBox(height: DonySpacing.lg),
-              _section(
-                label: l.externalParcelFormSenderSection,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    KeyedSubtree(
-                      key: _fieldKeys[ExternalParcelField.senderName],
-                      child: DonyTextField(
-                        key: const Key('external-parcel-sender-name'),
-                        controller: _senderName,
-                        label: l.externalParcelFormSenderNameLabel,
-                        requiredLabel: true,
-                        textCapitalization: TextCapitalization.words,
-                        textInputAction: TextInputAction.next,
-                        inputFormatters: [LengthLimitingTextInputFormatter(80)],
-                        errorText: _nameError(
-                          l,
-                          state.fieldErrors[ExternalParcelField.senderName],
-                        ),
-                        onChanged: cubit.senderNameChanged,
+            ),
+            const SizedBox(height: DonySpacing.lg),
+            _section(
+              label: l.externalParcelFormSenderSection,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  KeyedSubtree(
+                    key: _fieldKeys[ExternalParcelField.senderName],
+                    child: DonyTextField(
+                      key: const Key('external-parcel-sender-name'),
+                      controller: _senderName,
+                      label: l.externalParcelFormSenderNameLabel,
+                      requiredLabel: true,
+                      textCapitalization: TextCapitalization.words,
+                      textInputAction: TextInputAction.next,
+                      inputFormatters: [LengthLimitingTextInputFormatter(80)],
+                      errorText: _nameError(
+                        l,
+                        state.fieldErrors[ExternalParcelField.senderName],
+                      ),
+                      onChanged: cubit.senderNameChanged,
+                    ),
+                  ),
+                  const SizedBox(height: DonySpacing.base),
+                  KeyedSubtree(
+                    key: _fieldKeys[ExternalParcelField.senderPhone],
+                    child: PhoneWithDialCodeField(
+                      keyPrefix: 'external-parcel-sender-phone',
+                      controller: _senderPhone,
+                      country: state.senderCountry,
+                      label: l.externalParcelFormSenderPhoneLabel,
+                      textInputAction: TextInputAction.next,
+                      errorText: _phoneError(
+                        l,
+                        state.fieldErrors[ExternalParcelField.senderPhone],
+                      ),
+                      onCountrySelected: cubit.senderCountrySelected,
+                      onChanged: (v) => cubit.senderPhoneChanged(
+                        state.senderCountry.dialCode,
+                        v,
                       ),
                     ),
-                    const SizedBox(height: DonySpacing.base),
-                    KeyedSubtree(
-                      key: _fieldKeys[ExternalParcelField.senderPhone],
-                      child: PhoneWithDialCodeField(
-                        keyPrefix: 'external-parcel-sender-phone',
-                        controller: _senderPhone,
-                        country: state.senderCountry,
-                        label: l.externalParcelFormSenderPhoneLabel,
-                        textInputAction: TextInputAction.next,
-                        errorText: _phoneError(
-                          l,
-                          state.fieldErrors[ExternalParcelField.senderPhone],
-                        ),
-                        onCountrySelected: cubit.senderCountrySelected,
-                        onChanged: (v) => cubit.senderPhoneChanged(
-                          state.senderCountry.dialCode,
-                          v,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              const SizedBox(height: DonySpacing.lg),
-              _section(
-                label: l.externalParcelFormRecipientSection,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    KeyedSubtree(
-                      key: _fieldKeys[ExternalParcelField.recipientName],
-                      child: DonyTextField(
-                        key: const Key('external-parcel-recipient-name'),
-                        controller: _recipientName,
-                        label: l.externalParcelFormRecipientNameLabel,
-                        requiredLabel: true,
-                        textCapitalization: TextCapitalization.words,
-                        textInputAction: TextInputAction.next,
-                        inputFormatters: [LengthLimitingTextInputFormatter(80)],
-                        errorText: _nameError(
-                          l,
-                          state.fieldErrors[ExternalParcelField.recipientName],
-                        ),
-                        onChanged: cubit.recipientNameChanged,
+            ),
+            const SizedBox(height: DonySpacing.lg),
+            _section(
+              label: l.externalParcelFormRecipientSection,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  KeyedSubtree(
+                    key: _fieldKeys[ExternalParcelField.recipientName],
+                    child: DonyTextField(
+                      key: const Key('external-parcel-recipient-name'),
+                      controller: _recipientName,
+                      label: l.externalParcelFormRecipientNameLabel,
+                      requiredLabel: true,
+                      textCapitalization: TextCapitalization.words,
+                      textInputAction: TextInputAction.next,
+                      inputFormatters: [LengthLimitingTextInputFormatter(80)],
+                      errorText: _nameError(
+                        l,
+                        state.fieldErrors[ExternalParcelField.recipientName],
+                      ),
+                      onChanged: cubit.recipientNameChanged,
+                    ),
+                  ),
+                  const SizedBox(height: DonySpacing.base),
+                  KeyedSubtree(
+                    key: _fieldKeys[ExternalParcelField.recipientPhone],
+                    child: PhoneWithDialCodeField(
+                      keyPrefix: 'external-parcel-recipient-phone',
+                      controller: _recipientPhone,
+                      country: state.recipientCountry,
+                      label: l.externalParcelFormRecipientPhoneLabel,
+                      textInputAction: TextInputAction.done,
+                      errorText: _phoneError(
+                        l,
+                        state.fieldErrors[ExternalParcelField.recipientPhone],
+                      ),
+                      onCountrySelected: cubit.recipientCountrySelected,
+                      onChanged: (v) => cubit.recipientPhoneChanged(
+                        state.recipientCountry.dialCode,
+                        v,
                       ),
                     ),
-                    const SizedBox(height: DonySpacing.base),
-                    KeyedSubtree(
-                      key: _fieldKeys[ExternalParcelField.recipientPhone],
-                      child: PhoneWithDialCodeField(
-                        keyPrefix: 'external-parcel-recipient-phone',
-                        controller: _recipientPhone,
-                        country: state.recipientCountry,
-                        label: l.externalParcelFormRecipientPhoneLabel,
-                        textInputAction: TextInputAction.done,
-                        errorText: _phoneError(
-                          l,
-                          state.fieldErrors[ExternalParcelField.recipientPhone],
-                        ),
-                        onCountrySelected: cubit.recipientCountrySelected,
-                        onChanged: (v) => cubit.recipientPhoneChanged(
-                          state.recipientCountry.dialCode,
-                          v,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

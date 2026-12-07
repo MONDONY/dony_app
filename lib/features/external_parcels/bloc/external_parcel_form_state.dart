@@ -107,6 +107,18 @@ class ExternalParcelFormState extends Equatable {
   /// fonction éteinte, réseau, serveur), à présenter par le catalogue d'erreurs.
   final Object? error;
 
+  /// Le formulaire contient une saisie (photo, poids, nature, nom ou numéro,
+  /// même seul) : quitter l'écran la perdrait. L'indicatif choisi seul ne
+  /// compte pas.
+  bool get hasInput =>
+      photo != null ||
+      weight.trim().isNotEmpty ||
+      (category?.trim().isNotEmpty ?? false) ||
+      senderName.trim().isNotEmpty ||
+      senderLocal.trim().isNotEmpty ||
+      recipientName.trim().isNotEmpty ||
+      recipientLocal.trim().isNotEmpty;
+
   ExternalParcelFormState copyWith({
     ExternalParcelPhoto? photo,
     bool clearPhoto = false,

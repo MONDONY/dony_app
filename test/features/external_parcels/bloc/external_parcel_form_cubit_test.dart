@@ -242,6 +242,40 @@ void main() {
     });
   });
 
+  group('hasInput (garde de sortie)', () {
+    test('formulaire neuf : aucune saisie', () {
+      expect(build().state.hasInput, isFalse);
+    });
+
+    test('un indicatif choisi seul, ou des espaces, ne comptent pas', () {
+      final c = build()
+        ..senderCountrySelected(phoneCountryForCode('SN')!)
+        ..weightChanged('  ')
+        ..senderNameChanged(' ');
+      expect(c.state.hasInput, isFalse);
+    });
+
+    test('chaque champ, même seul, compte comme une saisie', () async {
+      stubUpload();
+      final photo = build();
+      await photo.pickPhoto(ImageSource.gallery);
+      expect(photo.state.hasInput, isTrue);
+
+      void check(void Function(ExternalParcelFormCubit c) fill) {
+        final c = build();
+        fill(c);
+        expect(c.state.hasInput, isTrue);
+      }
+
+      check((c) => c.weightChanged('3'));
+      check((c) => c.categoryChanged('Vêtements'));
+      check((c) => c.senderNameChanged('Awa'));
+      check((c) => c.senderPhoneChanged('+33', '6'));
+      check((c) => c.recipientNameChanged('Moussa'));
+      check((c) => c.recipientPhoneChanged('+221', '7'));
+    });
+  });
+
   group('saisie', () {
     test(
       'le poids avec une virgule vaut le même poids avec un point',
@@ -607,6 +641,23 @@ void main() {
 
       verify(() => repository.create(any(), any())).called(1);
     });
+
+    test(
+      'un appui après l enregistrement ne crée pas un second colis',
+      () async {
+        when(
+          () => repository.create(any(), any()),
+        ).thenAnswer((_) async => _created());
+        final c = await filled();
+
+        await c.submit();
+        expect(c.state.created, isNotNull);
+        await c.submit();
+        await c.submit();
+
+        verify(() => repository.create(any(), any())).called(1);
+      },
+    );
 
     test(
       '422 weight-exceeds-capacity : place restante, saisies gardées',
