@@ -15,8 +15,14 @@ const String kExternalParcelLinkRoute = '/tracking?mode=suivre';
 const String _webPathPrefix = 'c';
 
 /// [uri] a la forme d'un lien de suivi de colis hors Yadony, valide ou non :
-/// `https://yadony.com/c/…` (page publique, App Link / lien universel) ou
-/// `yadony://external-parcel?…` (bouton « Ouvrir dans Yadony » de la page).
+/// `yadony://external-parcel?…` (bouton « Ouvrir dans Yadony » de la page
+/// publique, seule entrée déclarée au système) ou `https://yadony.com/c/…`.
+///
+/// Le lien web n'est PAS un App Link vérifié (ni le manifeste Android ni
+/// l'AASA ne le déclarent : l'app serait ouverte sur chaque lien de suivi,
+/// même pour qui n'est pas le bon destinataire, au lieu de la page publique).
+/// Il reste reconnu ici parce que cela ne coûte rien et sert quand le lien
+/// arrive autrement (collé, ouvert par une autre app).
 bool isExternalParcelLink(Uri uri) {
   if (uri.scheme == 'yadony') return uri.host == 'external-parcel';
   return uri.scheme == 'https' &&
@@ -25,8 +31,8 @@ bool isExternalParcelLink(Uri uri) {
       uri.pathSegments.first == _webPathPrefix;
 }
 
-/// Hôtes du site, `www.` compris (le lien universel ne couvre que
-/// `yadony.com`, mais un lien collé `www.yadony.com/c/…` reste le nôtre).
+/// Hôtes du site, `www.` compris (un lien collé `www.yadony.com/c/…` reste
+/// le nôtre).
 bool _isYadonyHost(String host) {
   final bare = host.startsWith('www.') ? host.substring(4) : host;
   return openLinkHosts.contains(bare);
