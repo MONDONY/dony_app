@@ -589,6 +589,7 @@ class _TripOwnerDetailScreenState extends State<TripOwnerDetailScreen> {
         context,
         announcementId,
         externalParcels: trip != null && tripExternalParcelsOn(trip),
+        tripStatus: trip?.status,
       );
     }
   }

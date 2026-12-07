@@ -28094,4 +28094,38 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get externalDeliveryReturned => 'Rendu à l\'expéditeur';
+
+  @override
+  String get externalParcelOwnerDetailTitle => 'Détail du colis';
+
+  @override
+  String get externalParcelReturnAction => 'Rendu à l\'expéditeur';
+
+  @override
+  String get externalParcelCancelAction => 'Annuler le colis';
+
+  @override
+  String get externalParcelReturnConfirmTitle =>
+      'Rendre ce colis à l\'expéditeur ?';
+
+  @override
+  String get externalParcelReturnConfirmBody =>
+      'Le colis sera marqué comme rendu à son expéditeur. Vous ne pourrez plus le modifier.';
+
+  @override
+  String get externalParcelReturnConfirmYes => 'Oui, rendu';
+
+  @override
+  String get externalParcelCancelConfirmTitle => 'Annuler ce colis ?';
+
+  @override
+  String get externalParcelCancelConfirmBody =>
+      'Le colis sera annulé et ses kilos redeviendront disponibles sur le trajet. Cette action est définitive.';
+
+  @override
+  String get externalParcelCancelConfirmYes => 'Annuler le colis';
+
+  @override
+  String get externalParcelCancelUnavailable =>
+      'Le trajet est parti : ce colis ne peut plus être annulé, seulement livré ou rendu.';
 }

@@ -248,6 +248,67 @@ void main() {
       ).called(1);
     });
 
+    test('rendu et annulation : le serveur accepte, act rend true, mesure '
+        'avec l\'action (return, cancel), colis remplacé', () async {
+      when(
+        () => repository.listForTrip('trip-1'),
+      ).thenAnswer((_) async => [_parcel('a'), _parcel('b')]);
+      when(
+        () => repository.transition('a', ExternalParcelAction.returnToSender),
+      ).thenAnswer(
+        (_) async => _parcel('a', status: ExternalParcelStatus.returned),
+      );
+      when(
+        () => repository.transition('b', ExternalParcelAction.cancel),
+      ).thenAnswer(
+        (_) async => _parcel('b', status: ExternalParcelStatus.cancelled),
+      );
+      final cubit = build();
+      addTearDown(cubit.close);
+      await cubit.load('trip-1');
+
+      expect(await cubit.act('a', ExternalParcelAction.returnToSender), isTrue);
+      expect(await cubit.act('b', ExternalParcelAction.cancel), isTrue);
+
+      expect(cubit.state.parcels.map((p) => p.status), [
+        ExternalParcelStatus.returned,
+        ExternalParcelStatus.cancelled,
+      ]);
+      verify(
+        () => backend.capture(AnalyticsEvents.externalParcelAction, {
+          'action': 'return',
+        }),
+      ).called(1);
+      verify(
+        () => backend.capture(AnalyticsEvents.externalParcelAction, {
+          'action': 'cancel',
+        }),
+      ).called(1);
+    });
+
+    test('act rend false : geste refusé, geste déjà en cours', () async {
+      when(
+        () => repository.listForTrip('trip-1'),
+      ).thenAnswer((_) async => [_parcel('a'), _parcel('b')]);
+      final gate = Completer<ExternalParcel>();
+      when(
+        () => repository.transition('a', ExternalParcelAction.deliver),
+      ).thenAnswer((_) => gate.future);
+      when(
+        () => repository.transition('b', ExternalParcelAction.cancel),
+      ).thenThrow(const OfflineException());
+      final cubit = build();
+      addTearDown(cubit.close);
+      await cubit.load('trip-1');
+
+      final first = cubit.act('a', ExternalParcelAction.deliver);
+      expect(await cubit.act('b', ExternalParcelAction.cancel), isFalse);
+      gate.complete(_parcel('a', status: ExternalParcelStatus.delivered));
+      expect(await first, isTrue);
+      expect(await cubit.act('b', ExternalParcelAction.cancel), isFalse);
+      expect(cubit.state.error, isA<OfflineException>());
+    });
+
     test('409 transition invalide : la liste est relue et l\'erreur gardée '
         'pour un message', () async {
       var reads = 0;
@@ -347,22 +408,5 @@ void main() {
         await expectLater(pending, completes);
       },
     );
-  });
-
-  group('replace', () {
-    test('remplace un colis connu, ajoute un colis inconnu', () async {
-      when(
-        () => repository.listForTrip('trip-1'),
-      ).thenAnswer((_) async => [_parcel('a')]);
-      final cubit = build();
-      addTearDown(cubit.close);
-      await cubit.load('trip-1');
-
-      cubit.replace(_parcel('a', status: ExternalParcelStatus.delivered));
-      expect(cubit.state.parcels.single.status, ExternalParcelStatus.delivered);
-
-      cubit.replace(_parcel('c'));
-      expect(cubit.state.parcels.map((p) => p.id), ['a', 'c']);
-    });
   });
 }

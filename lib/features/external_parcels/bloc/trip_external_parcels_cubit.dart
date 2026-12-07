@@ -87,12 +87,17 @@ class TripExternalParcelsCubit extends Cubit<TripExternalParcelsState> {
   /// Fait avancer le colis [parcelId] ([action]). Un seul geste à la fois.
   /// 409 : le colis a déjà changé, la liste est relue et l'erreur gardée pour
   /// un message ; toute autre erreur est gardée, la liste reste.
-  Future<void> act(String parcelId, ExternalParcelAction action) async {
-    if (state.busyId != null) return;
+  ///
+  /// Rend `true` quand le serveur a accepté le geste (le colis de la liste est
+  /// remplacé par sa réponse) : l'appelant relit alors le trajet quand les
+  /// kilos ont pu changer (rendu, annulation). `false` : geste ignoré (un
+  /// autre est en cours, cubit fermé) ou refusé.
+  Future<bool> act(String parcelId, ExternalParcelAction action) async {
+    if (state.busyId != null) return false;
     emit(state.copyWith(busyId: parcelId, clearError: true));
     try {
       final updated = await _repository.transition(parcelId, action);
-      if (isClosed) return;
+      if (isClosed) return false;
       unawaited(
         _analytics.logEvent(
           AnalyticsEvents.externalParcelAction,
@@ -105,6 +110,7 @@ class TripExternalParcelsCubit extends Cubit<TripExternalParcelsState> {
           clearBusy: true,
         ),
       );
+      return true;
     } on AppException catch (e) {
       unawaited(
         _analytics.logEvent(
@@ -115,12 +121,13 @@ class TripExternalParcelsCubit extends Cubit<TripExternalParcelsState> {
           },
         ),
       );
-      if (isClosed) return;
+      if (isClosed) return false;
       emit(state.copyWith(clearBusy: true, error: e));
       final id = _announcementId;
       if (e.code == kExternalParcelInvalidTransitionCode && id != null) {
         await _refreshKeepingError(id);
       }
+      return false;
     }
   }
 
@@ -134,12 +141,6 @@ class TripExternalParcelsCubit extends Cubit<TripExternalParcelsState> {
     } on AppException {
       // La liste d'avant reste affichée.
     }
-  }
-
-  /// Pose [parcel] dans la liste : remplace le colis du même identifiant, ou
-  /// l'ajoute (colis tout juste enregistré, réponse d'un autre geste).
-  void replace(ExternalParcel parcel) {
-    emit(state.copyWith(parcels: _replaced(state.parcels, parcel)));
   }
 
   static List<ExternalParcel> _replaced(

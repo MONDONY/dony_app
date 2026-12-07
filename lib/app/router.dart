@@ -1584,6 +1584,7 @@ final GoRouter appRouter = GoRouter(
         return BidListScreen(
           announcementId: id,
           externalParcels: extra?['externalParcels'] == true,
+          tripStatus: extra?['tripStatus'] as String?,
           initialTabIndex: extra?['initialTabIndex'] as int? ?? 0,
           title: extra?['title'] as String? ?? context.l10n.shellRequestsTitle,
         );

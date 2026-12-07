@@ -8,6 +8,8 @@ import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/features/external_parcels/bloc/trip_external_parcels_cubit.dart';
 import 'package:dony/features/external_parcels/data/models/external_parcel.dart';
 import 'package:dony/features/external_parcels/data/repositories/external_parcel_repository.dart';
+import 'package:dony/features/external_parcels/presentation/widgets/external_parcel_card.dart';
+import 'package:dony/features/matching/bloc/announcement_event.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/activity_header_widgets.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_activity_sheets.dart';
@@ -453,7 +455,9 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(card('e1'), findsOneWidget);
         expect(
-          find.text(locale.languageCode == 'fr' ? 'HORS YADONY' : 'OUTSIDE YADONY'),
+          find.text(
+            locale.languageCode == 'fr' ? 'HORS YADONY' : 'OUTSIDE YADONY',
+          ),
           findsOneWidget,
         );
       });
@@ -470,6 +474,127 @@ void main() {
     });
   });
 
+  group('détail du colis (toucher la carte)', () {
+    testWidgets('la carte ouvre la feuille de détail du colis', (tester) async {
+      await open(tester, external: [_external('e1')]);
+      await tester.tap(card('e1'));
+      await _settle(tester);
+      expect(find.text('Détail du colis'), findsOneWidget);
+      expect(find.text('Awa Diop'), findsOneWidget);
+      expect(find.text('+221771234567'), findsOneWidget);
+    });
+
+    testWidgets('trajet ACTIVE : annuler le colis, le trajet est relu', (
+      tester,
+    ) async {
+      when(
+        () => repository.transition('e1', ExternalParcelAction.cancel),
+      ).thenAnswer(
+        (_) async => _external('e1', status: ExternalParcelStatus.cancelled),
+      );
+      await open(tester, external: [_external('e1')]);
+      await tester.tap(card('e1'));
+      await _settle(tester);
+      expect(
+        find.byKey(const Key('external-parcel-owner-cancel')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('external-parcel-owner-cancel')));
+      await _settle(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Annuler le colis'));
+      await _settle(tester);
+
+      verify(
+        () => repository.transition('e1', ExternalParcelAction.cancel),
+      ).called(1);
+      expect(find.text('Détail du colis'), findsNothing);
+      expect(find.text('Annulé'), findsOneWidget);
+      verify(
+        () => h.annBloc.add(any(that: isA<AnnouncementDetailRequested>())),
+      ).called(greaterThanOrEqualTo(1));
+    });
+
+    testWidgets('rendre le colis : le trajet est relu', (tester) async {
+      when(
+        () => repository.transition('e1', ExternalParcelAction.returnToSender),
+      ).thenAnswer(
+        (_) async => _external('e1', status: ExternalParcelStatus.returned),
+      );
+      await open(tester, external: [_external('e1')]);
+      await tester.tap(card('e1'));
+      await _settle(tester);
+
+      await tester.tap(find.byKey(const Key('external-parcel-owner-return')));
+      await _settle(tester);
+      await tester.tap(find.text('Oui, rendu'));
+      await _settle(tester);
+
+      expect(find.text('Rendu à l\'expéditeur'), findsOneWidget);
+      verify(
+        () => h.annBloc.add(any(that: isA<AnnouncementDetailRequested>())),
+      ).called(greaterThanOrEqualTo(1));
+    });
+
+    testWidgets('trajet parti (IN_PROGRESS) : pas d\'annulation, la note '
+        'l\'explique', (tester) async {
+      TripExternalParcelsCubit? cubit;
+      when(
+        () => repository.listForTrip('trip-1'),
+      ).thenAnswer((_) async => [_external('e1')]);
+      cubit = TripExternalParcelsCubit(repository, h.analytics);
+      addTearDown(cubit.close);
+      await cubit.load('trip-1');
+      final trip = answerTrip(
+        status: 'IN_PROGRESS',
+        confirmedParcelCount: 2,
+        externalParcelCount: 1,
+      );
+      await h.pump(
+        tester,
+        trip: trip,
+        bids: yadony,
+        wrap: (child) => BlocProvider<TripExternalParcelsCubit>.value(
+          value: cubit!,
+          child: child,
+        ),
+        body: (context) => TextButton(
+          onPressed: () => openTripActivitySheet(
+            context,
+            trip,
+            TripActivity.parcels,
+            bids: yadony,
+          ),
+          child: const Text('open-activity'),
+        ),
+      );
+      await tester.tap(find.text('open-activity'));
+      await _settle(tester);
+      await tester.tap(card('e1'));
+      await _settle(tester);
+
+      expect(
+        find.byKey(const Key('external-parcel-owner-cancel')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const Key('external-parcel-owner-cancel-unavailable')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('external-parcel-owner-return')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('sans cubit (fonction éteinte) : aucune carte à toucher', (
+      tester,
+    ) async {
+      await open(tester);
+      expect(find.byType(ExternalParcelCard), findsNothing);
+    });
+  });
+
   group('« Ouvrir la liste des colis »', () {
     testWidgets('fonction allumée : la liste est prévenue', (tester) async {
       final pushed = await open(tester, external: [_external('e1')]);
@@ -478,7 +603,13 @@ void main() {
       );
       await _settle(tester);
       expect(pushed.single.location, '/announcements/trip-1/bids');
-      expect(pushed.single.extra, {'title': 'Colis', 'externalParcels': true});
+      // Le statut du trajet part avec la liste : le détail d'un colis hors
+      // Yadony n'y propose l'annulation qu'avant le départ.
+      expect(pushed.single.extra, {
+        'title': 'Colis',
+        'externalParcels': true,
+        'tripStatus': 'ACTIVE',
+      });
     });
 
     testWidgets('fonction éteinte : extra inchangé', (tester) async {

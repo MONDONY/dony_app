@@ -224,7 +224,9 @@ void main() {
     });
   }
 
-  testWidgets('anglais : « For Khady », badge « OUTSIDE YADONY »', (tester) async {
+  testWidgets('anglais : « For Khady », badge « OUTSIDE YADONY »', (
+    tester,
+  ) async {
     AppL10n.debugEnglishEnabled = true;
     addTearDown(() => AppL10n.debugEnglishEnabled = null);
     await _pump(

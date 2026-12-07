@@ -115,7 +115,10 @@ TripParcelsLineContent? tripParcelsLineFor({
   final gain = tripGainOf(trip, bids);
   final external = _externalCount(trip);
   // Hors Yadony : comptés dans le titre, jamais dans le gain (aucun prix ni
-  // paiement sur ces colis) ni dans les avatars.
+  // paiement sur ces colis) ni dans les avatars. `externalParcelCount` exclut
+  // les colis annulés, alors que la liste de la feuille « Colis » les contient
+  // (carte « Annulé ») : le titre « N colis » peut donc être plus petit que le
+  // nombre de cartes. Voulu : un colis annulé n'est plus un colis du trajet.
   final base = embarked == null
       ? l.tripOwnerParcelsTile
       : l.tripParcelsLineTitle(embarked.length + external);

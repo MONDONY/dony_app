@@ -376,14 +376,20 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       expect(
-        find.text(locale.languageCode == 'fr' ? 'HORS YADONY' : 'OUTSIDE YADONY'),
+        find.text(
+          locale.languageCode == 'fr' ? 'HORS YADONY' : 'OUTSIDE YADONY',
+        ),
         findsOneWidget,
       );
     });
   }
 
   group('BidListScreen : lecture selon la fiche du trajet', () {
-    Future<void> mount(WidgetTester tester, {required bool on}) async {
+    Future<void> mount(
+      WidgetTester tester, {
+      required bool on,
+      String? tripStatus,
+    }) async {
       await getIt.reset();
       final analytics = makeEnabledAnalytics(backend);
       await analytics.onConfigured();
@@ -411,7 +417,11 @@ void main() {
           locale: const Locale('fr'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: BidListScreen(announcementId: 'ann-1', externalParcels: on),
+          home: BidListScreen(
+            announcementId: 'ann-1',
+            externalParcels: on,
+            tripStatus: tripStatus,
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -422,6 +432,65 @@ void main() {
       await mount(tester, on: true);
       verify(() => repository.listForTrip('ann-1')).called(1);
       expect(card('e1'), findsOneWidget);
+    });
+
+    testWidgets('toucher la carte : détail du colis, annulation permise sur '
+        'un trajet ACTIVE, geste par le cubit de la liste', (tester) async {
+      when(
+        () => repository.transition('e1', ExternalParcelAction.cancel),
+      ).thenAnswer(
+        (_) async => _external('e1', status: ExternalParcelStatus.cancelled),
+      );
+      await mount(tester, on: true, tripStatus: 'ACTIVE');
+
+      await tester.tap(card('e1'));
+      await tester.pumpAndSettle();
+      expect(find.text('Détail du colis'), findsOneWidget);
+      expect(
+        find.byKey(const Key('external-parcel-owner-cancel')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('external-parcel-owner-cancel')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Annuler le colis'));
+      await tester.pumpAndSettle();
+
+      verify(
+        () => repository.transition('e1', ExternalParcelAction.cancel),
+      ).called(1);
+      expect(find.text('Détail du colis'), findsNothing);
+      expect(find.text('Annulé'), findsOneWidget);
+    });
+
+    testWidgets('statut du trajet absent ou parti : rendu seulement, jamais '
+        'd\'annulation', (tester) async {
+      await mount(tester, on: true, tripStatus: 'IN_PROGRESS');
+      await tester.tap(card('e1'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('external-parcel-owner-cancel')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const Key('external-parcel-owner-return')),
+        findsOneWidget,
+      );
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+
+      await tester.pumpWidget(const SizedBox());
+      await mount(tester, on: true);
+      await tester.tap(card('e1'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('external-parcel-owner-cancel')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const Key('external-parcel-owner-cancel-unavailable')),
+        findsNothing,
+      );
     });
 
     testWidgets('par défaut : rien n\'est lu, liste d\'avant', (tester) async {

@@ -1,3 +1,4 @@
+import 'package:dony/features/external_parcels/data/models/external_parcel.dart';
 import 'package:dony/features/external_parcels/presentation/utils/trip_external_parcels.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -87,6 +88,86 @@ void main() {
 
     test('faux sur un trajet dédié (capacité réservée à une négociation)', () {
       expect(canAddExternalParcel(_trip(reservedKg: 10)), isFalse);
+    });
+  });
+
+  group('canReturnExternalParcel', () {
+    test('enregistré, remis au voyageur ou arrivé', () {
+      for (final s in [
+        ExternalParcelStatus.atDepartureStore,
+        ExternalParcelStatus.withTraveler,
+        ExternalParcelStatus.arrived,
+      ]) {
+        expect(canReturnExternalParcel(s), isTrue, reason: s.name);
+      }
+    });
+
+    test('jamais sur un colis clos ou de statut inconnu', () {
+      for (final s in [
+        ExternalParcelStatus.delivered,
+        ExternalParcelStatus.returned,
+        ExternalParcelStatus.cancelled,
+        ExternalParcelStatus.unknown,
+      ]) {
+        expect(canReturnExternalParcel(s), isFalse, reason: s.name);
+      }
+    });
+  });
+
+  group('canCancelExternalParcel', () {
+    test('enregistré ou remis, trajet pas encore parti (ACTIVE, FULL)', () {
+      for (final s in [
+        ExternalParcelStatus.atDepartureStore,
+        ExternalParcelStatus.withTraveler,
+      ]) {
+        for (final trip in ['ACTIVE', 'FULL']) {
+          expect(
+            canCancelExternalParcel(s, tripStatus: trip),
+            isTrue,
+            reason: '${s.name} / $trip',
+          );
+        }
+      }
+    });
+
+    test('jamais une fois le trajet parti ou terminé', () {
+      for (final trip in ['IN_PROGRESS', 'COMPLETED', 'CANCELLED', 'DRAFT']) {
+        expect(
+          canCancelExternalParcel(
+            ExternalParcelStatus.withTraveler,
+            tripStatus: trip,
+          ),
+          isFalse,
+          reason: trip,
+        );
+      }
+    });
+
+    test('statut du trajet inconnu : pas d\'annulation', () {
+      expect(
+        canCancelExternalParcel(
+          ExternalParcelStatus.withTraveler,
+          tripStatus: null,
+        ),
+        isFalse,
+      );
+      expect(externalTripNotDeparted(null), isFalse);
+    });
+
+    test('jamais sur un colis arrivé, livré, rendu, annulé ou inconnu', () {
+      for (final s in [
+        ExternalParcelStatus.arrived,
+        ExternalParcelStatus.delivered,
+        ExternalParcelStatus.returned,
+        ExternalParcelStatus.cancelled,
+        ExternalParcelStatus.unknown,
+      ]) {
+        expect(
+          canCancelExternalParcel(s, tripStatus: 'ACTIVE'),
+          isFalse,
+          reason: s.name,
+        );
+      }
     });
   });
 }

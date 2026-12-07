@@ -105,10 +105,7 @@ void main() {
   testWidgets('poids entier et deux décimales', (tester) async {
     await _pump(
       tester,
-      ExternalParcelCard(
-        parcel: _parcel(category: 'Tissus', weightKg: 12),
-        busy: false,
-      ),
+      ExternalParcelCard(parcel: _parcel(category: 'Tissus'), busy: false),
     );
     expect(find.text('Tissus · 12 kg'), findsOneWidget);
     await _pump(

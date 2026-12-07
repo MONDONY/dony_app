@@ -44735,6 +44735,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Rendu à l\'expéditeur'**
   String get externalDeliveryReturned;
+
+  /// Titre de la feuille de détail d'un colis hors Yadony, vue du voyageur (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Détail du colis'**
+  String get externalParcelOwnerDetailTitle;
+
+  /// Bouton de la feuille de détail : le voyageur a rendu le colis à son expéditeur (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendu à l\'expéditeur'**
+  String get externalParcelReturnAction;
+
+  /// Bouton de la feuille de détail : annuler le colis avant le départ du trajet, ses kilos sont rendus (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler le colis'**
+  String get externalParcelCancelAction;
+
+  /// Titre du dialogue de confirmation du rendu à l'expéditeur (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendre ce colis à l\'expéditeur ?'**
+  String get externalParcelReturnConfirmTitle;
+
+  /// Corps du dialogue de confirmation du rendu à l'expéditeur (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis sera marqué comme rendu à son expéditeur. Vous ne pourrez plus le modifier.'**
+  String get externalParcelReturnConfirmBody;
+
+  /// Bouton de confirmation du dialogue de rendu à l'expéditeur (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, rendu'**
+  String get externalParcelReturnConfirmYes;
+
+  /// Titre du dialogue de confirmation de l'annulation d'un colis hors Yadony (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler ce colis ?'**
+  String get externalParcelCancelConfirmTitle;
+
+  /// Corps du dialogue de confirmation de l'annulation d'un colis hors Yadony (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis sera annulé et ses kilos redeviendront disponibles sur le trajet. Cette action est définitive.'**
+  String get externalParcelCancelConfirmBody;
+
+  /// Bouton de confirmation du dialogue d'annulation d'un colis hors Yadony (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler le colis'**
+  String get externalParcelCancelConfirmYes;
+
+  /// Note sous le détail d'un colis hors Yadony quand l'annulation n'est plus possible parce que le trajet est parti (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le trajet est parti : ce colis ne peut plus être annulé, seulement livré ou rendu.'**
+  String get externalParcelCancelUnavailable;
 }
 
 class _AppLocalizationsDelegate

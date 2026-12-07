@@ -27905,4 +27905,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get externalDeliveryReturned => 'Returned to sender';
+
+  @override
+  String get externalParcelOwnerDetailTitle => 'Parcel details';
+
+  @override
+  String get externalParcelReturnAction => 'Returned to sender';
+
+  @override
+  String get externalParcelCancelAction => 'Cancel parcel';
+
+  @override
+  String get externalParcelReturnConfirmTitle =>
+      'Return this parcel to the sender?';
+
+  @override
+  String get externalParcelReturnConfirmBody =>
+      'The parcel will be marked as returned to its sender. You won\'t be able to change it afterwards.';
+
+  @override
+  String get externalParcelReturnConfirmYes => 'Yes, returned';
+
+  @override
+  String get externalParcelCancelConfirmTitle => 'Cancel this parcel?';
+
+  @override
+  String get externalParcelCancelConfirmBody =>
+      'The parcel will be cancelled and its kilos will be available again on the trip. This can\'t be undone.';
+
+  @override
+  String get externalParcelCancelConfirmYes => 'Cancel parcel';
+
+  @override
+  String get externalParcelCancelUnavailable =>
+      'The trip has left: this parcel can no longer be cancelled, only delivered or returned.';
 }

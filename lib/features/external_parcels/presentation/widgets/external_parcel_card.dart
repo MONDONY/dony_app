@@ -148,7 +148,7 @@ class ExternalParcelCard extends StatelessWidget {
                 children: [
                   const ExternalBadge(),
                   if (step != null)
-                    _StepChip(
+                    ExternalParcelStepChip(
                       label: step,
                       color: externalParcelStepColor(cs, parcel.status),
                     ),
@@ -223,8 +223,14 @@ class _Photo extends StatelessWidget {
   }
 }
 
-class _StepChip extends StatelessWidget {
-  const _StepChip({required this.label, required this.color});
+/// Puce de l'étape d'un colis hors Yadony (texte et point colorés selon
+/// [externalParcelStepColor]), partagée par la carte et la feuille de détail.
+class ExternalParcelStepChip extends StatelessWidget {
+  const ExternalParcelStepChip({
+    super.key,
+    required this.label,
+    required this.color,
+  });
 
   final String label;
   final Color color;

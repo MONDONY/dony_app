@@ -12,8 +12,10 @@ import 'package:dony/features/external_parcels/data/models/external_parcel.dart'
 import 'package:dony/features/external_parcels/presentation/utils/external_parcel_search.dart';
 import 'package:dony/features/external_parcels/presentation/utils/trip_external_parcels.dart';
 import 'package:dony/features/external_parcels/presentation/widgets/external_parcel_card.dart';
+import 'package:dony/features/external_parcels/presentation/widgets/external_parcel_owner_sheet.dart';
 import 'package:dony/features/external_parcels/presentation/widgets/trip_external_parcels_scope.dart';
 import 'package:dony/features/matching/bloc/announcement_bloc.dart';
+import 'package:dony/features/matching/bloc/announcement_event.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
@@ -201,6 +203,7 @@ Future<void> openTripActivitySheet(
                     context,
                     trip.id,
                     externalParcels: tripExternalParcelsOn(trip),
+                    tripStatus: trip.status,
                   ),
                 );
               },
@@ -236,6 +239,23 @@ Future<void> openTripActivitySheet(
                       : (p) => externalCubit.act(
                           p.id,
                           ExternalParcelAction.deliver,
+                        ),
+                  // Détail du colis : rendre, annuler, livrer, prévenir. Le
+                  // statut du trajet vient du suivi en direct (annulation
+                  // permise avant le départ seulement) ; un geste accepté
+                  // relit le trajet, les kilos changent.
+                  onExternalOpen: externalCubit == null
+                      ? null
+                      : (p) => unawaited(
+                          openExternalParcelOwnerDetail(
+                            sheetContext,
+                            parcel: p,
+                            cubit: externalCubit,
+                            tripStatus: live.trip.status,
+                            onChanged: () => blocs.announcement?.add(
+                              AnnouncementDetailRequested(trip.id),
+                            ),
+                          ),
                         ),
                 ),
               ),
@@ -432,6 +452,7 @@ class _ParcelsContent extends StatefulWidget {
     this.external = const TripExternalParcelsState(),
     this.onExternalDelivered,
     this.onExternalNotify,
+    this.onExternalOpen,
   });
 
   final String tripId;
@@ -457,6 +478,9 @@ class _ParcelsContent extends StatefulWidget {
   /// « Prévenir » d'une carte arrivée ; nul : bouton masqué (la feuille de
   /// partage arrive avec les messages à l'expéditeur et au destinataire).
   final ValueChanged<ExternalParcel>? onExternalNotify;
+
+  /// Toucher la carte : feuille de détail du colis ; nul : carte inerte.
+  final ValueChanged<ExternalParcel>? onExternalOpen;
 
   @override
   State<_ParcelsContent> createState() => _ParcelsContentState();
@@ -772,6 +796,9 @@ class _ParcelsContentState extends State<_ParcelsContent> {
                           onNotify: widget.onExternalNotify == null
                               ? null
                               : () => widget.onExternalNotify!(parcel),
+                          onTap: widget.onExternalOpen == null
+                              ? null
+                              : () => widget.onExternalOpen!(parcel),
                         ),
                       ],
                     ],

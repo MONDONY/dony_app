@@ -80,10 +80,14 @@ Future<void> openTripRequests(BuildContext context, String tripId) =>
 /// accepte, refuse et fait avancer les colis. [externalParcels] : la fonction
 /// « colis hors Yadony » est allumée pour ce trajet ([tripExternalParcelsOn]),
 /// la liste montre aussi ses colis hors Yadony ; sinon la clé n'est pas posée.
+/// [tripStatus] : statut du trajet, pour le détail d'un colis hors Yadony
+/// (l'annulation n'est permise qu'avant le départ) ; absent, elle n'est pas
+/// proposée.
 Future<void> openTripParcelsList(
   BuildContext context,
   String tripId, {
   bool externalParcels = false,
+  String? tripStatus,
 }) => _pushThenReload(
   context,
   tripId,
@@ -91,6 +95,7 @@ Future<void> openTripParcelsList(
   extra: <String, dynamic>{
     'title': context.l10n.tripOwnerParcelsTile,
     if (externalParcels) 'externalParcels': true,
+    if (externalParcels && tripStatus != null) 'tripStatus': tripStatus,
   },
   // La liste a son propre cubit : « J'ai livré » y change des colis hors
   // Yadony que celui de l'écran du trajet ne connaît pas encore.
