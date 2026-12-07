@@ -104,8 +104,8 @@ class PendingConfirmation extends Equatable {
          kind == PendingConfirmationKind.askExternalDelivery
              ? externalParcelId != null
              : declarationId != null && bidId != null,
-         'Une ligne hors Yadony veut externalParcelId ; toute autre veut '
-         'declarationId et bidId.',
+         'ASK_EXTERNAL_DELIVERY needs externalParcelId; any other kind needs '
+         'declarationId and bidId.',
        ),
        _counterpartInitials = counterpartInitials;
 
