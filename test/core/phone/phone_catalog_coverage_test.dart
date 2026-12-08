@@ -96,7 +96,7 @@ void main() {
     test(
       'l\'Afrique de l\'Ouest et centrale gardent le zéro quand il existe',
       () {
-        expect(toE164('+225', '0748840874'), '+2250748840874');
+        expect(toE164('+225', '0712345678'), '+2250712345678');
         expect(toE164('+229', '0196123456'), '+2290196123456');
         expect(toE164('+242', '061234567'), '+242061234567');
       },

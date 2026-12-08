@@ -13,8 +13,8 @@ void main() {
 
     test("Côte d'Ivoire : le zéro initial fait partie du numéro", () {
       expect(
-        internationalizeRecipientPhone('07 48 84 08 74', 'CI'),
-        '+2250748840874',
+        internationalizeRecipientPhone('07 12 34 56 78', 'CI'),
+        '+2250712345678',
       );
     });
 
@@ -69,7 +69,7 @@ void main() {
     const ci = Recipient(
       id: 'ci',
       fullName: 'Koffi',
-      phoneE164: '+2250748840874',
+      phoneE164: '+2250712345678',
       country: 'CI',
     );
     const fr = Recipient(
@@ -86,7 +86,7 @@ void main() {
     });
 
     test('format national : comparé avec le pays de chaque entrée', () {
-      expect(findRecipientByPhone(all, '07 48 84 08 74')?.id, 'ci');
+      expect(findRecipientByPhone(all, '07 12 34 56 78')?.id, 'ci');
       expect(findRecipientByPhone(all, '06 12 34 56 78')?.id, 'fr');
       expect(findRecipientByPhone(all, '77 123 45 67')?.id, 'sn');
     });

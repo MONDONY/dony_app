@@ -63,7 +63,7 @@ void main() {
     test('Côte d\'Ivoire : le zéro fait partie du numéro, il reste', () {
       // Depuis le passage à dix chiffres (2021) les numéros ivoiriens
       // commencent par 01, 05, 07, 25 ou 27 — le zéro est significatif.
-      expect(toE164('+225', '0748840874'), '+2250748840874');
+      expect(toE164('+225', '0712345678'), '+2250712345678');
     });
 
     test('Sénégal : numéro sans zéro, rien n\'est retiré', () {
@@ -83,7 +83,7 @@ void main() {
     });
 
     test('espaces, points et tirets de saisie sont ignorés', () {
-      expect(toE164('+225', '07 48 84 08 74'), '+2250748840874');
+      expect(toE164('+225', '07 12 34 56 78'), '+2250712345678');
       expect(toE164('+33', '06-12.34 56 78'), '+33612345678');
     });
 
@@ -94,12 +94,12 @@ void main() {
     });
 
     test('un indicatif déjà présent dans la saisie n\'est pas doublé', () {
-      expect(toE164('+225', '+2250748840874'), '+2250748840874');
+      expect(toE164('+225', '+2250712345678'), '+2250712345678');
       expect(toE164('+33', '+33612345678'), '+33612345678');
     });
 
     test('un préfixe international 00 est traité comme un plus', () {
-      expect(toE164('+225', '002250748840874'), '+2250748840874');
+      expect(toE164('+225', '002250712345678'), '+2250712345678');
       expect(toE164('+33', '0033612345678'), '+33612345678');
     });
 
