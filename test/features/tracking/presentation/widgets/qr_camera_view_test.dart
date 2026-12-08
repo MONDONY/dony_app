@@ -5,6 +5,7 @@ import 'package:dony/core/services/camera_handoff.dart';
 import 'package:dony/features/tracking/presentation/widgets/qr_camera_view.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
@@ -294,6 +295,110 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 2));
+  });
+
+  // Recette du 08/12 : caméra refusée, la fenêtre d'autorisation d'Android met
+  // l'app en pause puis la reprend ; chaque reprise redemandait l'autorisation,
+  // en boucle, jusqu'à figer l'app.
+  group('QrCameraView : autorisation caméra refusée', () {
+    const channel = MethodChannel(
+      'dev.steenbakker.mobile_scanner/scanner/method',
+    );
+    late int requests;
+    late bool granted;
+
+    setUp(() {
+      requests = 0;
+      granted = false;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+            switch (call.method) {
+              case 'state':
+                return granted ? 1 : 2;
+              case 'request':
+                requests++;
+                return granted;
+              default:
+                return null;
+            }
+          });
+    });
+
+    tearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null),
+    );
+
+    Future<void> leaveAndResume(WidgetTester tester) async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump(const Duration(milliseconds: 200));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    Future<int Function()> pumpRefused(WidgetTester tester) async {
+      var checks = 0;
+      await tester.pumpWidget(
+        localizedApp(
+          QrCameraView(
+            onBidId: (_) {},
+            isCameraGranted: () async {
+              checks++;
+              return granted;
+            },
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      return () => checks;
+    }
+
+    testWidgets('une seule demande, même après plusieurs retours dans l\'app', (
+      tester,
+    ) async {
+      final checks = await pumpRefused(tester);
+      expect(requests, 1);
+
+      for (var i = 0; i < 5; i++) {
+        await leaveAndResume(tester);
+      }
+      expect(requests, 1);
+      expect(checks(), 5);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    testWidgets('accordée dans les réglages : la caméra redémarre au retour', (
+      tester,
+    ) async {
+      var starts = 0;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+            switch (call.method) {
+              case 'state':
+                return granted ? 1 : 2;
+              case 'request':
+                requests++;
+                return granted;
+              case 'start':
+                starts++;
+                return null;
+              default:
+                return null;
+            }
+          });
+      await pumpRefused(tester);
+      expect(starts, 0);
+
+      granted = true;
+      await leaveAndResume(tester);
+      expect(starts, 1);
+      expect(requests, 1);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
+    });
   });
 
   group('QrCameraView : lecture des codes', () {
