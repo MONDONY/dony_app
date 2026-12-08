@@ -57,6 +57,19 @@ class CarrierTripModel {
   /// Jour du départ (date locale du trajet, sans heure).
   final DateTime? departureDate;
   final String status;
+
+  /// Le trajet est parti : déclaré « En cours », ou jour du départ atteint
+  /// (date du téléphone). Jour inconnu et trajet pas « En cours » : faux.
+  bool hasDeparted(DateTime now) {
+    if (status == 'IN_PROGRESS') return true;
+    final date = departureDate;
+    if (date == null) return false;
+    return !DateTime(
+      date.year,
+      date.month,
+      date.day,
+    ).isAfter(DateTime(now.year, now.month, now.day));
+  }
 }
 
 /// Magasin où prendre ou déposer les colis : jamais de téléphone (le champ
@@ -196,7 +209,7 @@ class CarrierTripDetailModel {
   bool get canTakeParcels =>
       departureStore != null && _any(CarrierParcelStatus.atStore);
 
-  /// « Je suis arrivé » utile : SEULEMENT avec un magasin d'arrivée et des
+  /// « Je suis arrivé » utile pour les colis Yadony : SEULEMENT avec un magasin d'arrivée et des
   /// colis en route. Sans magasin d'arrivée, `POST …/arrived` passe par
   /// `mark-arrived` avec les instructions du corps (l'app n'en envoie pas) et
   /// effacerait les instructions de retrait du voyageur : il garde alors son

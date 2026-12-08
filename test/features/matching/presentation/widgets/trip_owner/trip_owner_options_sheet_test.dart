@@ -126,6 +126,18 @@ void main() {
       );
     });
 
+    test('colis hors Yadony sans demande : se cache, jamais en brouillon', () {
+      final withExternal = _entries(
+        ownerTrip(externalParcelCount: 1),
+        const [],
+      );
+      expect(withExternal, isNot(contains(unpublish)));
+      expect(withExternal, contains(hide));
+      final without = _entries(ownerTrip(externalParcelCount: 0), const []);
+      expect(without, contains(unpublish));
+      expect(without, isNot(contains(hide)));
+    });
+
     // Table explicite : (cas, trajet, colis chargés, entrées attendues).
     final table = <(String, AnnouncementModel, List<BidModel>?, List)>[
       ('DRAFT vide', ownerTrip(status: 'DRAFT'), const [], [edit, delete]),
