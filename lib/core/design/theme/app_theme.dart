@@ -94,6 +94,11 @@ abstract final class AppTheme {
         ? cs.outline
         : (isLight ? DonyColors.borderInput : DonyColors.borderInputDark);
 
+    // Une seule forme pour tous les boutons, quel que soit le widget Material.
+    final buttonShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(DonyRadius.button),
+    );
+
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
@@ -167,20 +172,19 @@ abstract final class AppTheme {
           // Noir en thème sombre, blanc en clair : voir `onPrimary`.
           foregroundColor: cs.onPrimary,
           minimumSize: const Size.fromHeight(52),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(DonyRadius.lg),
-          ),
+          shape: buttonShape,
           textStyle: DonyTypography.textTheme.labelLarge,
           elevation: 0,
         ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(shape: buttonShape),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: cs.onSurface,
           minimumSize: const Size.fromHeight(52),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(DonyRadius.lg),
-          ),
+          shape: buttonShape,
           side: BorderSide(color: cs.outline, width: borderWidth),
           textStyle: DonyTypography.textTheme.labelLarge,
         ),
@@ -188,6 +192,7 @@ abstract final class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: cs.primary,
+          shape: buttonShape,
           textStyle: DonyTypography.textTheme.labelLarge?.copyWith(
             decoration: a11y.underlineLinks
                 ? TextDecoration.underline

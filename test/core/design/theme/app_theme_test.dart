@@ -1,5 +1,6 @@
 import 'package:dony/core/design/theme/app_theme.dart';
 import 'package:dony/core/design/tokens/color_tokens.dart';
+import 'package:dony/core/design/tokens/spacing_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -9,6 +10,20 @@ void main() {
   });
 
   group('AppTheme', () {
+    testWidgets('boutons Material entièrement arrondis', (tester) async {
+      for (final t in [AppTheme.light(), AppTheme.dark()]) {
+        for (final style in [
+          t.filledButtonTheme.style,
+          t.outlinedButtonTheme.style,
+          t.textButtonTheme.style,
+          t.elevatedButtonTheme.style,
+        ]) {
+          final shape = style!.shape!.resolve({})! as RoundedRectangleBorder;
+          expect(shape.borderRadius, BorderRadius.circular(DonyRadius.button));
+        }
+      }
+    });
+
     testWidgets('light has Brightness.light', (tester) async {
       expect(AppTheme.light().brightness, Brightness.light);
       expect(AppTheme.light().colorScheme.brightness, Brightness.light);
