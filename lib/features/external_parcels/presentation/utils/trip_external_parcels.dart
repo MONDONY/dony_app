@@ -7,6 +7,11 @@ import 'package:dony/features/matching/data/models/announcement_model.dart';
 /// (le back accepte la création sur ces trois-là seulement).
 const _externalParcelStatuses = {'ACTIVE', 'FULL', 'IN_PROGRESS'};
 
+/// Le statut [tripStatus] du trajet laisse-t-il enregistrer un colis hors
+/// Yadony ?
+bool externalParcelTripOpen(String tripStatus) =>
+    _externalParcelStatuses.contains(tripStatus);
+
 /// La fonction « colis hors Yadony » est-elle allumée pour ce lecteur ? Le back
 /// ne sert `externalParcelCount` qu'à l'équipe du trajet et drapeau allumé : le
 /// champ absent est le signal « fonction éteinte », `0` est « allumée, aucun
@@ -30,7 +35,7 @@ bool tripExternalParcelsOn(AnnouncementModel trip) =>
 /// erreur affichée par le formulaire.
 bool canAddExternalParcel(AnnouncementModel trip) =>
     tripExternalParcelsOn(trip) &&
-    _externalParcelStatuses.contains(trip.status) &&
+    externalParcelTripOpen(trip.status) &&
     !trip.isDedicated &&
     (trip.isKgFree || trip.availableKg >= kExternalParcelMinKg);
 

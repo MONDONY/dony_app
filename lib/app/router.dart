@@ -827,9 +827,10 @@ final GoRouter appRouter = GoRouter(
         child: const CarrierTripsScreen(),
       ),
     ),
-    // « Mon trajet » (maquette 32) : colis sans nom, téléphone ni montant ;
-    // « J'ai pris les colis » et « Je suis arrivé » en lot (10 s pour
-    // « Annuler », file hors ligne).
+    // « Mon trajet » (maquette 32) : colis Yadony sans nom, téléphone ni
+    // montant ; « J'ai pris les colis » et « Je suis arrivé » en lot (10 s pour
+    // « Annuler », file hors ligne). Colis hors Yadony lus à part (404 :
+    // fonction éteinte, rien de plus à l'écran).
     GoRoute(
       path: '$carrierTripsRoute/:announcementId',
       name: '$carrierTripsRoute/:announcementId',
@@ -845,6 +846,9 @@ final GoRouter appRouter = GoRouter(
               )..load(),
             ),
             BlocProvider(create: (_) => getIt<SuiviValidationCubit>()),
+            BlocProvider(
+              create: (_) => getIt<TripExternalParcelsCubit>()..load(id),
+            ),
           ],
           child: const CarrierTripDetailScreen(),
         );

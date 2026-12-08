@@ -2,6 +2,9 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/features/external_parcels/bloc/trip_external_parcels_cubit.dart';
+import 'package:dony/features/external_parcels/data/models/external_parcel.dart';
+import 'package:dony/features/external_parcels/data/repositories/external_parcel_repository.dart';
 import 'package:dony/features/store_work/bloc/carrier_trip_detail_cubit.dart';
 import 'package:dony/features/store_work/bloc/carrier_trips_cubit.dart';
 import 'package:dony/features/store_work/data/models/carrier_trip_model.dart';
@@ -9,6 +12,7 @@ import 'package:dony/features/store_work/data/repositories/store_work_repository
 import 'package:dony/features/store_work/presentation/screens/carrier_trip_detail_screen.dart';
 import 'package:dony/features/store_work/presentation/screens/carrier_trips_screen.dart';
 import 'package:dony/features/tracking/bloc/suivi_validation_cubit.dart';
+import 'package:dony/features/tracking/data/models/batch_result.dart';
 import 'package:dony/features/tracking/data/models/offline_queue_entry.dart';
 import 'package:dony/features/tracking/data/offline_sync_service.dart';
 import 'package:dony/features/tracking/data/scan_locator.dart';
@@ -30,6 +34,8 @@ class _MockAnalytics extends Mock implements AnalyticsService {}
 
 class _MockQueue extends Mock implements OfflineSyncService {}
 
+class _MockExternal extends Mock implements ExternalParcelRepository {}
+
 class _MockLocator extends Mock implements ScanLocator {}
 
 /// Réponse du back, avec des champs qu'il ne doit JAMAIS envoyer : ils sont
@@ -37,6 +43,8 @@ class _MockLocator extends Mock implements ScanLocator {}
 Map<String, dynamic> _detailJson({
   bool arrivalStore = true,
   List<String> statuses = const ['HANDED_OVER', 'IN_TRANSIT'],
+  String tripStatus = 'ACTIVE',
+  String departureDate = '2026-12-03',
 }) => {
   'trip': {
     'announcementId': 't1',
@@ -44,8 +52,8 @@ Map<String, dynamic> _detailJson({
     'companyName': 'ETS KONE',
     'departureCity': 'Paris',
     'arrivalCity': 'Abidjan',
-    'departureDate': '2026-12-03',
-    'status': 'ACTIVE',
+    'departureDate': departureDate,
+    'status': tripStatus,
     'companyPhone': '+33611111111',
     'price': 450,
   },
@@ -86,6 +94,25 @@ Map<String, dynamic> _detailJson({
   ],
 };
 
+ExternalParcel _external(
+  ExternalParcelStatus status, {
+  String id = 'x1',
+  double weightKg = 4,
+}) => ExternalParcel(
+  id: id,
+  announcementId: 't1',
+  trackingNumber: 'DON-HY$id',
+  status: status,
+  weightKg: weightKg,
+  contentCategory: 'VETEMENTS',
+  photoUrl: null,
+  senderName: 'Fatou Sy',
+  senderPhone: '+33600000001',
+  recipientName: 'Ibrahim Kone',
+  recipientPhone: '+2250712345678',
+  createdAt: DateTime.utc(2026, 12),
+);
+
 const _forbidden = [
   'Moussa',
   'Diallo',
@@ -107,11 +134,13 @@ void main() {
   late _MockRepository repo;
   late _MockAnalytics analytics;
   late _MockQueue queue;
+  late _MockExternal external;
   final fr = lookupAppLocalizations(AppL10n.fr);
   final en = lookupAppLocalizations(AppL10n.en);
 
   setUpAll(() async {
     registerFallbackValue(QueueEntryKind.handoverBatch);
+    registerFallbackValue(ExternalParcelAction.deliver);
     // Vraies polices : la largeur des libellés est celle de l'appareil.
     await loadAppFonts();
   });
@@ -120,6 +149,7 @@ void main() {
     repo = _MockRepository();
     analytics = _MockAnalytics();
     queue = _MockQueue();
+    external = _MockExternal();
     when(
       () => analytics.logEvent(any(), properties: any(named: 'properties')),
     ).thenAnswer((_) async {});
@@ -162,6 +192,7 @@ void main() {
     required String initial,
     Locale locale = AppL10n.fr,
     double height = 800,
+    bool withExternal = false,
   }) async {
     tester.view.physicalSize = Size(360, height);
     tester.view.devicePixelRatio = 1;
@@ -200,8 +231,21 @@ void main() {
                   guard: ScanSendGuard(),
                 ),
               ),
+              if (withExternal)
+                BlocProvider(
+                  create: (_) =>
+                      TripExternalParcelsCubit(external, analytics)
+                        ..load(state.pathParameters['id']!),
+                ),
             ],
             child: const CarrierTripDetailScreen(),
+          ),
+        ),
+        GoRoute(
+          path: '/announcements/:id/external-parcels/new',
+          builder: (context, state) => TextButton(
+            onPressed: () => context.pop(true),
+            child: Text('formulaire ${state.pathParameters['id']}'),
           ),
         ),
       ],
@@ -593,5 +637,182 @@ void main() {
       await pumpApp(tester, initial: '/work/carrier-trips/t1');
       expect(find.text(fr.carrierTripNotFoundTitle), findsOneWidget);
     });
+  });
+
+  group('colis hors Yadony du trajet confié', () {
+    void trip({
+      List<String> statuses = const [],
+      String tripStatus = 'IN_PROGRESS',
+      String departureDate = '2020-01-01',
+      bool arrivalStore = false,
+    }) => when(() => repo.carrierTrip('t1')).thenAnswer(
+      (_) async => CarrierTripDetailModel.fromJson(
+        _detailJson(
+          statuses: statuses,
+          arrivalStore: arrivalStore,
+          tripStatus: tripStatus,
+          departureDate: departureDate,
+        ),
+      ),
+    );
+
+    void parcels(List<ExternalParcel> list) =>
+        when(() => external.listForTrip('t1')).thenAnswer((_) async => list);
+
+    Future<void> open(
+      WidgetTester tester, {
+      Locale locale = AppL10n.fr,
+      double height = 2000,
+    }) => pumpApp(
+      tester,
+      initial: '/work/carrier-trips/t1',
+      locale: locale,
+      height: height,
+      withExternal: true,
+    );
+
+    testWidgets('visibles, comptés, sans texte « Aucun colis »', (
+      tester,
+    ) async {
+      trip();
+      parcels([
+        _external(ExternalParcelStatus.withTraveler),
+        _external(ExternalParcelStatus.cancelled, id: 'x2', weightKg: 9),
+      ]);
+      await open(tester);
+      expect(find.text(fr.externalParcelFilterExternal), findsOneWidget);
+      expect(find.text('Ibrahim Kone'), findsNWidgets(2));
+      expect(find.text(fr.carrierTripNoParcels), findsNothing);
+      expect(find.text(fr.carrierTripParcelsHeader), findsNothing);
+      // L'annulé ne compte ni dans le nombre ni dans le poids (18,5 + 4).
+      expect(find.text(fr.carrierTripParcels(1)), findsOneWidget);
+      expect(find.text(fr.storeParcelWeight('22,5')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('« J’ai livré » part au serveur et la carte change', (
+      tester,
+    ) async {
+      trip();
+      parcels([_external(ExternalParcelStatus.arrived)]);
+      when(
+        () => external.transition('x1', ExternalParcelAction.deliver),
+      ).thenAnswer((_) async => _external(ExternalParcelStatus.delivered));
+      await open(tester);
+      await tester.tap(find.text(fr.externalParcelDelivered));
+      await tester.pumpAndSettle();
+      verify(
+        () => external.transition('x1', ExternalParcelAction.deliver),
+      ).called(1);
+      expect(find.text(fr.externalParcelStepDelivered), findsOneWidget);
+      expect(find.text(fr.externalParcelDelivered), findsNothing);
+    });
+
+    testWidgets('toucher la carte ouvre le détail avec les téléphones', (
+      tester,
+    ) async {
+      trip();
+      parcels([_external(ExternalParcelStatus.withTraveler)]);
+      await open(tester);
+      await tester.tap(find.byKey(const Key('carrier-trip-external-x1')));
+      await tester.pumpAndSettle();
+      expect(find.text('+2250712345678'), findsOneWidget);
+    });
+
+    testWidgets('« Ajouter un colis » ouvre le formulaire puis relit', (
+      tester,
+    ) async {
+      trip(tripStatus: 'ACTIVE', departureDate: '2099-01-01');
+      parcels([]);
+      await open(tester);
+      expect(find.text(fr.carrierTripNoParcels), findsOneWidget);
+      parcels([_external(ExternalParcelStatus.withTraveler)]);
+      await tester.tap(find.text(fr.tripFooterAddExternalParcel));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('formulaire t1'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ibrahim Kone'), findsOneWidget);
+      // Trajet pas encore parti : l'arrivée n'est pas proposée.
+      expect(find.text(fr.carrierTripArrivedButton), findsNothing);
+    });
+
+    testWidgets('trajet terminé : plus d’ajout', (tester) async {
+      trip(tripStatus: 'COMPLETED');
+      parcels([_external(ExternalParcelStatus.delivered)]);
+      await open(tester);
+      expect(find.byType(DonyButton), findsNothing);
+    });
+
+    testWidgets('fonction éteinte (404) : ni section ni bouton', (
+      tester,
+    ) async {
+      trip();
+      when(
+        () => external.listForTrip('t1'),
+      ).thenThrow(const NotFoundException(apiCode: 'feature-disabled'));
+      await open(tester);
+      expect(find.text(fr.externalParcelFilterExternal), findsNothing);
+      expect(find.text(fr.carrierTripNoParcels), findsOneWidget);
+      expect(find.byType(DonyButton), findsNothing);
+    });
+
+    testWidgets('à bord, sans magasin d’arrivée : « Je suis arrivé » part et '
+        'les colis sont relus', (tester) async {
+      when(
+        () => queue.sendScheduledBatch(
+          any(),
+          canShowRefusal: any(named: 'canShowRefusal'),
+        ),
+      ).thenAnswer((_) async => const BatchResult(done: 0, alreadyDone: 0));
+      trip();
+      parcels([_external(ExternalParcelStatus.withTraveler)]);
+      await open(tester);
+      await tester.tap(find.text(fr.carrierTripArrivedButton));
+      await tester.pump();
+      verify(
+        () => queue.queueBatch(
+          announcementId: 't1',
+          kind: QueueEntryKind.arrivedBatch,
+          notBefore: any(named: 'notBefore'),
+        ),
+      ).called(1);
+      // Le back fait arriver les colis hors Yadony juste après sa réponse.
+      await tester.pump(const Duration(seconds: 11));
+      await tester.pump(const Duration(milliseconds: 100));
+      parcels([_external(ExternalParcelStatus.arrived)]);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      expect(find.text(fr.externalParcelDelivered), findsOneWidget);
+      expect(find.text(fr.carrierTripArrivedButton), findsNothing);
+    });
+
+    testWidgets('au magasin de départ : « J’ai pris les colis »', (
+      tester,
+    ) async {
+      trip(tripStatus: 'ACTIVE', departureDate: '2099-01-01');
+      parcels([_external(ExternalParcelStatus.atDepartureStore)]);
+      await open(tester);
+      expect(find.text(fr.carrierTripTookButton), findsOneWidget);
+      expect(find.text(fr.carrierTripArrivedButton), findsNothing);
+    });
+
+    for (final (locale, l) in [(AppL10n.fr, fr), (AppL10n.en, en)]) {
+      testWidgets('trois boutons sur une ligne à 360 dp '
+          '(${locale.languageCode})', (tester) async {
+        trip(statuses: const ['HANDED_OVER', 'IN_TRANSIT'], arrivalStore: true);
+        parcels([_external(ExternalParcelStatus.arrived)]);
+        await open(tester, locale: locale, height: 800);
+        final heights = {
+          for (final label in [
+            l.carrierTripTookButton,
+            l.carrierTripArrivedButton,
+            l.tripFooterAddExternalParcel,
+          ])
+            tester.getSize(find.widgetWithText(DonyButton, label)).height,
+        };
+        expect(heights, hasLength(1));
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 }

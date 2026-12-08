@@ -53,9 +53,9 @@ const _reusableStatuses = {'ACTIVE', 'COMPLETED'};
 /// - `carrier` (« Voyageur du trajet ») : trajet de société pas encore parti
 ///   ([tripCarrierChangeable]) ;
 /// - `reschedule` : trajet reportable ([tripCanReschedule]) ;
-/// - `unpublish` (« Mettre en brouillon ») : ACTIVE sans colis ni demande,
-///   pas caché (jamais avec `hide` ni `show`) ;
-/// - `hide` : ACTIVE ou FULL avec colis ou demandes, pas encore caché
+/// - `unpublish` (« Mettre en brouillon ») : ACTIVE sans colis (Yadony ou
+///   hors Yadony) ni demande, pas caché (jamais avec `hide` ni `show`) ;
+/// - `hide` : ACTIVE ou FULL avec colis (hors Yadony compris) ou demandes, pas encore caché
 ///   (il quitte la recherche, statut et colis inchangés) ;
 /// - `show` : trajet caché (`hidden`), pour le réafficher ;
 /// - `sharePoster` : ACTIVE ([canShareTripPoster]) ;
@@ -79,6 +79,10 @@ List<TripMenuEntry> tripMenuEntriesFor({
 }) {
   if (!isOwner) return const [];
   final hasBids = tripHasBids(trip, bids);
+  // Un colis hors Yadony retient le trajet comme une demande : le back refuse
+  // le retour en brouillon (409 `announcement/has-external-parcels`), le trajet
+  // se cache.
+  final hasParcels = hasBids || (trip.externalParcelCount ?? 0) > 0;
   final canEdit = canEditTrip(trip, hasBids);
   final active = trip.status == 'ACTIVE';
   final hideable = active || trip.status == 'FULL';
@@ -88,8 +92,8 @@ List<TripMenuEntry> tripMenuEntriesFor({
     if (canAddExternalParcel(trip)) TripMenuEntry.addExternalParcel,
     if (tripCarrierChangeable(trip)) TripMenuEntry.carrier,
     if (tripCanReschedule(trip, hasBids)) TripMenuEntry.reschedule,
-    if (active && !hasBids && !trip.hidden) TripMenuEntry.unpublish,
-    if (hasBids && hideable && !trip.hidden) TripMenuEntry.hide,
+    if (active && !hasParcels && !trip.hidden) TripMenuEntry.unpublish,
+    if (hasParcels && hideable && !trip.hidden) TripMenuEntry.hide,
     if (trip.hidden && hideable) TripMenuEntry.show,
     if (canShareTripPoster(trip)) TripMenuEntry.sharePoster,
     if (tripTilesFor(
