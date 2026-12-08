@@ -121,23 +121,35 @@ class DonyAppBarBackButton extends StatelessWidget {
           _goFallback(context);
         }
       },
-      icon: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: cs.primaryContainer,
-          borderRadius: BorderRadius.circular(DonyRadius.iconBtn),
-        ),
+      icon: _LeadingCircle(
         child: leadingIconAsset != null
-            ? DonyIcon(leadingIconAsset!, size: 20, color: cs.primary)
+            ? DonyIcon(leadingIconAsset!, size: 20, color: cs.onSurface)
             : Icon(
                 leadingIcon ?? Icons.chevron_left_rounded,
                 size: 20,
-                color: cs.primary,
+                color: cs.onSurface,
               ),
       ),
     );
   }
+}
+
+/// Pastille ronde du bouton retour ou fermer.
+class _LeadingCircle extends StatelessWidget {
+  const _LeadingCircle({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 40,
+    height: 40,
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      shape: BoxShape.circle,
+    ),
+    child: child,
+  );
 }
 
 /// Variante SliverAppBar avec grand titre expansible (écrans principaux).
@@ -186,17 +198,11 @@ class DonySliverAppBar extends StatelessWidget {
                       _goFallback(context);
                     }
                   },
-              icon: Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: cs.primaryContainer,
-                  borderRadius: BorderRadius.circular(DonyRadius.iconBtn),
-                ),
+              icon: _LeadingCircle(
                 child: Icon(
                   Icons.chevron_left_rounded,
                   size: 20,
-                  color: cs.primary,
+                  color: cs.onSurface,
                 ),
               ),
             )

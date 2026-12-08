@@ -1007,7 +1007,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     height: 38,
                     decoration: BoxDecoration(
                       color: cs.primaryContainer,
-                      borderRadius: BorderRadius.circular(DonyRadius.iconBtn),
+                      shape: BoxShape.circle,
                     ),
                     child: isRevealing
                         ? Padding(
