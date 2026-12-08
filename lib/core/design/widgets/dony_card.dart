@@ -20,10 +20,8 @@ class DonyCard extends StatelessWidget {
   /// l'arrondi de la carte qu'il remplace ([DonyRadius.tripCard]).
   final double radius;
 
-  /// Surface « surélevée » : ombre portée + retour tactile au press (léger
-  /// enfoncement + atténuation de l'ombre), au lieu de la bordure plate par
-  /// défaut. À réserver aux cartes qui doivent se lire comme des objets
-  /// cliquables (hub Activités) — le reste de l'app garde la carte plate.
+  /// Retour tactile au press (léger enfoncement, ombre atténuée). À réserver aux
+  /// cartes qui doivent se lire comme des objets cliquables (hub Activités).
   final bool elevated;
 
   @override
@@ -33,43 +31,56 @@ class DonyCard extends StatelessWidget {
       child: child,
     );
 
+    final onTap = this.onTap;
     if (elevated) {
       return _ElevatedDonyCard(onTap: onTap, radius: radius, child: inner);
     }
 
-    if (onTap != null) {
-      return Card(
-        margin: EdgeInsets.zero,
-        shape: _shape(context),
-        child: InkWell(
-          onTap: () {
-            HapticFeedback.selectionClick();
-            onTap!();
-          },
-          borderRadius: BorderRadius.circular(radius),
-          child: inner,
+    return Semantics(
+      container: true,
+      child: DecoratedBox(
+        decoration: _cardDecoration(context, radius),
+        child: Material(
+          type: MaterialType.transparency,
+          child: onTap == null
+              ? inner
+              : InkWell(
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    onTap();
+                  },
+                  borderRadius: BorderRadius.circular(radius),
+                  child: inner,
+                ),
         ),
-      );
-    }
-    return Card(margin: EdgeInsets.zero, shape: _shape(context), child: inner);
-  }
-
-  /// Forme du thème, avec l'arrondi demandé.
-  ShapeBorder _shape(BuildContext context) {
-    final themed = Theme.of(context).cardTheme.shape;
-    return RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(radius),
-      side: themed is OutlinedBorder ? themed.side : BorderSide.none,
+      ),
     );
   }
 }
 
+/// Surface commune à toutes les [DonyCard] : arrondi, ombre légère et contour
+/// atténué, qui redevient plein en contraste élevé. Le contour garde la carte
+/// lisible en thème sombre, où l'ombre porte peu.
+BoxDecoration _cardDecoration(
+  BuildContext context,
+  double radius, {
+  List<BoxShadow> shadows = DonyShadow.sm,
+}) {
+  final cs = Theme.of(context).colorScheme;
+  return BoxDecoration(
+    color: cs.surface,
+    borderRadius: BorderRadius.circular(radius),
+    border: context.a11y.highContrast
+        ? Border.all(color: cs.outline, width: 1.5)
+        : Border.all(color: cs.outline.withValues(alpha: 0.6)),
+    boxShadow: shadows,
+  );
+}
+
 /// Carte surélevée avec retour tactile.
 ///
-/// L'ombre remplace la bordure plate pour donner de la profondeur ; un fin
-/// liseré (`cs.outline`) reste présent pour garder la carte lisible en dark
-/// mode, où l'ombre teintée encre porte peu. Au press : léger scale + ombre
-/// réduite, interruptible.
+/// Même surface que la carte simple. Au press : léger scale + ombre réduite,
+/// interruptible.
 class _ElevatedDonyCard extends StatefulWidget {
   const _ElevatedDonyCard({
     required this.child,
@@ -96,7 +107,6 @@ class _ElevatedDonyCardState extends State<_ElevatedDonyCard> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final radius = BorderRadius.circular(widget.radius);
     const duration = Duration(milliseconds: 120);
 
@@ -107,11 +117,10 @@ class _ElevatedDonyCardState extends State<_ElevatedDonyCard> {
       child: AnimatedContainer(
         duration: duration,
         curve: Curves.easeOut,
-        decoration: BoxDecoration(
-          color: cs.surface,
-          borderRadius: radius,
-          border: Border.all(color: cs.outline.withValues(alpha: 0.6)),
-          boxShadow: _pressed ? DonyShadow.xs : DonyShadow.sm,
+        decoration: _cardDecoration(
+          context,
+          widget.radius,
+          shadows: _pressed ? DonyShadow.xs : DonyShadow.sm,
         ),
         child: Material(
           type: MaterialType.transparency,

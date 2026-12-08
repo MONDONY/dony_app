@@ -32,10 +32,14 @@ void main() {
         const Scaffold(body: DonyCard(radius: 16, child: Text('x'))),
       ),
     );
-    final card = tester.widget<Card>(find.byType(Card));
-    expect(
-      (card.shape! as RoundedRectangleBorder).borderRadius,
-      BorderRadius.circular(16),
-    );
+    final radii = tester
+        .widgetList<DecoratedBox>(
+          find.descendant(
+            of: find.byType(DonyCard),
+            matching: find.byType(DecoratedBox),
+          ),
+        )
+        .map((b) => (b.decoration as BoxDecoration).borderRadius);
+    expect(radii, [BorderRadius.circular(16)]);
   });
 }

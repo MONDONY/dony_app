@@ -143,6 +143,63 @@ void main() {
   });
 
   group('DonyCard', () {
+    BoxDecoration decorationOf(WidgetTester tester) =>
+        tester
+                .widget<DecoratedBox>(
+                  find
+                      .descendant(
+                        of: find.byType(DonyCard),
+                        matching: find.byType(DecoratedBox),
+                      )
+                      .first,
+                )
+                .decoration
+            as BoxDecoration;
+
+    for (final onTap in [null, () {}]) {
+      testWidgets(
+        '${onTap == null ? 'inerte' : 'tactile'} : arrondi, ombre, contour léger',
+        (tester) async {
+          await tester.pumpWidget(
+            _wrap(DonyCard(onTap: onTap, child: const Text('x'))),
+          );
+          final cs = Theme.of(
+            tester.element(find.byType(DonyCard)),
+          ).colorScheme;
+          final d = decorationOf(tester);
+          expect(d.borderRadius, BorderRadius.circular(DonyRadius.card));
+          expect(d.boxShadow, DonyShadow.sm);
+          expect(
+            d.border,
+            Border.all(color: cs.outline.withValues(alpha: 0.6)),
+          );
+        },
+      );
+    }
+
+    testWidgets('contraste élevé : contour plein de 1,5', (tester) async {
+      final theme = AppTheme.light(
+        a11y: const A11yThemeOptions(highContrast: true),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: const AccessibilityScope(
+            highContrast: true,
+            underlineLinks: false,
+            reinforceLabels: false,
+            persistentMessages: false,
+            confirmImportantActions: false,
+            child: Scaffold(body: DonyCard(child: Text('x'))),
+          ),
+        ),
+      );
+      expect(
+        decorationOf(tester).border,
+        Border.all(color: theme.colorScheme.outline, width: 1.5),
+      );
+    });
+
     testWidgets('renders child', (tester) async {
       await tester.pumpWidget(
         _wrap(const DonyCard(child: Text('Card content'))),
