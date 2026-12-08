@@ -125,6 +125,7 @@ class DonyTripCardSkeleton extends StatelessWidget {
 
     return DonyShimmer(
       child: DonyCard(
+        radius: DonyRadius.tripCard,
         padding: const EdgeInsets.all(DonySpacing.base),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

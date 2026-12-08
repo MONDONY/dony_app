@@ -146,7 +146,7 @@ class PosterHero extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(DonyRadius.card),
+        borderRadius: BorderRadius.circular(DonyRadius.tripCard),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

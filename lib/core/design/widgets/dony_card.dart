@@ -9,11 +9,16 @@ class DonyCard extends StatelessWidget {
     this.onTap,
     this.padding,
     this.elevated = false,
+    this.radius = DonyRadius.card,
   });
 
   final Widget child;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry? padding;
+
+  /// Arrondi de la surface. À ne changer que pour un squelette qui doit garder
+  /// l'arrondi de la carte qu'il remplace ([DonyRadius.tripCard]).
+  final double radius;
 
   /// Surface « surélevée » : ombre portée + retour tactile au press (léger
   /// enfoncement + atténuation de l'ombre), au lieu de la bordure plate par
@@ -29,23 +34,33 @@ class DonyCard extends StatelessWidget {
     );
 
     if (elevated) {
-      return _ElevatedDonyCard(onTap: onTap, child: inner);
+      return _ElevatedDonyCard(onTap: onTap, radius: radius, child: inner);
     }
 
     if (onTap != null) {
       return Card(
         margin: EdgeInsets.zero,
+        shape: _shape(context),
         child: InkWell(
           onTap: () {
             HapticFeedback.selectionClick();
             onTap!();
           },
-          borderRadius: BorderRadius.circular(DonyRadius.card),
+          borderRadius: BorderRadius.circular(radius),
           child: inner,
         ),
       );
     }
-    return Card(margin: EdgeInsets.zero, child: inner);
+    return Card(margin: EdgeInsets.zero, shape: _shape(context), child: inner);
+  }
+
+  /// Forme du thème, avec l'arrondi demandé.
+  ShapeBorder _shape(BuildContext context) {
+    final themed = Theme.of(context).cardTheme.shape;
+    return RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(radius),
+      side: themed is OutlinedBorder ? themed.side : BorderSide.none,
+    );
   }
 }
 
@@ -56,9 +71,14 @@ class DonyCard extends StatelessWidget {
 /// mode, où l'ombre teintée encre porte peu. Au press : léger scale + ombre
 /// réduite, interruptible.
 class _ElevatedDonyCard extends StatefulWidget {
-  const _ElevatedDonyCard({required this.child, this.onTap});
+  const _ElevatedDonyCard({
+    required this.child,
+    required this.radius,
+    this.onTap,
+  });
 
   final Widget child;
+  final double radius;
   final VoidCallback? onTap;
 
   @override
@@ -77,7 +97,7 @@ class _ElevatedDonyCardState extends State<_ElevatedDonyCard> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final radius = BorderRadius.circular(DonyRadius.card);
+    final radius = BorderRadius.circular(widget.radius);
     const duration = Duration(milliseconds: 120);
 
     return AnimatedScale(
