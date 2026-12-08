@@ -1116,7 +1116,7 @@ Les anciens noms `kGreenPrimary`, `kTextSecondary`, `kBorder`... des exemples pl
 **Couleurs :** jamais `0xFFFFFFFF` en fond → `kBackground`. **Jamais de dégradé** (`LinearGradient`, `RadialGradient`, `SweepGradient`, `ShaderMask` coloré), ni sur les boutons ni sur les cartes héros : uniquement des couleurs unies, demande du propriétaire pour ne pas faire « généré par IA ». Voir `lib/core/design/DARK_MODE.md`.
 
 **Espacement :** padding horizontal 20 pt. Entre sections 24–28 pt. Interne cards 16 pt.  
-Border radius (`DonyRadius`) : cards 20 · boutons, filtres et badges entièrement arrondis · inputs 16 · bottom sheets 28 · cartes de trajet 16 (dessin figé).
+Border radius (`DonyRadius`) : cards 23 · boutons, filtres et badges entièrement arrondis · inputs 20 · bottom sheets 30 · cartes de trajet 16 (dessin figé).
 
 **Animations (`flutter_animate`) :** entrée 250–300 ms `easeOutCubic`, sortie 150–200 ms `easeInCubic`. Stagger : 60 ms × index. Max 500 ms.
 

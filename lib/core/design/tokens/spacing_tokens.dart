@@ -37,9 +37,9 @@ abstract final class DonyRadius {
   /// partagée : leur dessin est figé, il ne suit pas [card].
   static const double tripCard = 16;
   static const double xl = 20;
-  static const double field = 16; // champs de formulaire ★
-  static const double card = 20; // cards ★
-  static const double sheet = 28; // bottom sheets
+  static const double field = 20; // champs de formulaire ★
+  static const double card = 23; // cards ★
+  static const double sheet = 30; // bottom sheets
   static const double button = 999; // boutons ★
   static const double full = 999;
 }

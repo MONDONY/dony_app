@@ -63,3 +63,7 @@ Une seule PR sur `dony_app`, sans PR backend. La fusion sur `main` envoie automa
 ## Ajustement du 08/12, après essai dans l'app
 
 Le propriétaire trouve les bordures trop arrondies. Valeurs finales : cartes, dialogues et bulles 20 (au lieu de 26), champs 16 (au lieu de 24), feuilles du bas 28 (au lieu de 32). Boutons et filtres restent entièrement arrondis. Les cartes de demande d'envoi gardent 16, comme les cartes de trajet de la même liste.
+
+## Ajustement du 09/12
+
+Le propriétaire demande d'augmenter un peu les arrondis. Valeurs finales, entre les deux essais : cartes, dialogues et bulles 23, champs 20, feuilles du bas 30. Boutons, filtres et cartes de trajet inchangés.
