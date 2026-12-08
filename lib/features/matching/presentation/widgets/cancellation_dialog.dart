@@ -77,7 +77,7 @@ class _CancellationDialogState extends State<CancellationDialog> {
 
     return Dialog(
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(DonyRadius.xl),
+        borderRadius: BorderRadius.circular(DonyRadius.card),
       ),
       backgroundColor: cs.surface,
       insetPadding: const EdgeInsets.symmetric(

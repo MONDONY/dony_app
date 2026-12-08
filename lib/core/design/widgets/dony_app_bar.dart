@@ -90,7 +90,7 @@ class DonyAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-/// Bouton retour stylé Yadony (carré [ColorScheme.primaryContainer] + chevron).
+/// Bouton retour stylé Yadony (pastille ronde neutre + chevron).
 /// À placer en `leading` d'une AppBar custom pour rester cohérent avec
 /// [DonyAppBar] (qui l'utilise en interne).
 class DonyAppBarBackButton extends StatelessWidget {

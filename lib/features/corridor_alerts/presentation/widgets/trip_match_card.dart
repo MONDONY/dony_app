@@ -52,14 +52,14 @@ class TripMatchCard extends StatelessWidget {
 
     final card = Material(
       color: cs.surface,
-      borderRadius: BorderRadius.circular(DonyRadius.card),
+      borderRadius: BorderRadius.circular(DonyRadius.tripCard),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: isFull ? null : onTap,
         child: Container(
           decoration: BoxDecoration(
             border: Border.all(color: cs.outlineVariant),
-            borderRadius: BorderRadius.circular(DonyRadius.card),
+            borderRadius: BorderRadius.circular(DonyRadius.tripCard),
           ),
           child: IntrinsicHeight(
             child: Row(

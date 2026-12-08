@@ -62,13 +62,13 @@ class SearchModeSelector extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final l = context.l10n;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(DonyRadius.card),
+      borderRadius: BorderRadius.circular(DonyRadius.button),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
         child: Container(
           decoration: BoxDecoration(
             color: cs.surfaceContainerHighest.withValues(alpha: 0.88),
-            borderRadius: BorderRadius.circular(DonyRadius.card),
+            borderRadius: BorderRadius.circular(DonyRadius.button),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.10),
@@ -159,7 +159,7 @@ class _Segment extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final titleColor = isActive ? cs.onSurface : cs.onSurfaceVariant;
+    final titleColor = isActive ? cs.onInverseSurface : cs.onSurfaceVariant;
     return Semantics(
       button: true,
       selected: isActive,
@@ -177,18 +177,8 @@ class _Segment extends StatelessWidget {
             vertical: DonySpacing.xs,
           ),
           decoration: BoxDecoration(
-            color: isActive ? cs.surface : Colors.transparent,
-            borderRadius: BorderRadius.circular(DonyRadius.md),
-            border: isActive ? Border.all(color: cs.primary, width: 1.5) : null,
-            boxShadow: isActive
-                ? [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 4,
-                      offset: const Offset(0, 1),
-                    ),
-                  ]
-                : const [],
+            color: isActive ? cs.inverseSurface : Colors.transparent,
+            borderRadius: BorderRadius.circular(DonyRadius.button),
           ),
           // Icône, titre et pastille forment une ligne centrée. Le titre est
           // Flexible : sur un écran étroit ou en grande police, c'est lui qui

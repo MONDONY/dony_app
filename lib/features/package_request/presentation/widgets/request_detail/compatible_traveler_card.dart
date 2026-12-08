@@ -38,14 +38,14 @@ class CompatibleTravelerCard extends StatelessWidget {
 
     return Material(
       color: cs.surface,
-      borderRadius: BorderRadius.circular(DonyRadius.card),
+      borderRadius: BorderRadius.circular(DonyRadius.tripCard),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(DonyRadius.card),
+        borderRadius: BorderRadius.circular(DonyRadius.tripCard),
         child: Container(
           padding: const EdgeInsets.all(DonySpacing.md),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(DonyRadius.card),
+            borderRadius: BorderRadius.circular(DonyRadius.tripCard),
             border: Border.all(color: cs.outline),
           ),
           child: Column(

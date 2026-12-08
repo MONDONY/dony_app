@@ -944,10 +944,9 @@ class _GuestCta extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.all(compact ? DonySpacing.sm : DonySpacing.md),
         decoration: BoxDecoration(
-          color: cs.primaryContainer.withValues(
-            alpha: cs.brightness == Brightness.light ? 0.62 : 0.10,
-          ),
-          borderRadius: BorderRadius.circular(DonyRadius.xl),
+          // Fond neutre : le bouton secondaire, bleu clair, doit s'en détacher.
+          color: cs.surface,
+          borderRadius: BorderRadius.circular(DonyRadius.card),
           border: Border.all(
             color: cs.primary.withValues(
               alpha: cs.brightness == Brightness.light ? 0.18 : 0.28,

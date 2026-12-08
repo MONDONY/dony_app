@@ -1738,9 +1738,6 @@ class _SubscribeAction extends StatelessWidget {
 
     // Pleine largeur du header, 44 pt de haut (zone tactile minimale).
     const size = Size.fromHeight(kDonyMinTapTarget);
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(DonyRadius.button),
-    );
 
     return BlocBuilder<TravelerSubscribeBloc, TravelerSubscribeState>(
       builder: (context, state) {
@@ -1758,7 +1755,6 @@ class _SubscribeAction extends StatelessWidget {
                       : () => _confirmUnsubscribe(context),
                   style: OutlinedButton.styleFrom(
                     minimumSize: size,
-                    shape: shape,
                     side: BorderSide(color: cs.primary, width: 1.5),
                   ),
                   child: Text(l.followFollowingButton),
@@ -1771,7 +1767,6 @@ class _SubscribeAction extends StatelessWidget {
                     : l.profilePublicEnablePushTooltip,
                 style: IconButton.styleFrom(
                   minimumSize: const Size.square(kDonyMinTapTarget),
-                  shape: shape,
                   side: BorderSide(color: cs.primary, width: 1.5),
                 ),
                 icon: DonyIcon(
@@ -1796,7 +1791,7 @@ class _SubscribeAction extends StatelessWidget {
                 : () => context.read<TravelerSubscribeBloc>().add(
                     const SubscribePressed(),
                   ),
-            style: FilledButton.styleFrom(minimumSize: size, shape: shape),
+            style: FilledButton.styleFrom(minimumSize: size),
             icon: DonyIcon('plus', size: 18, color: cs.onPrimary),
             label: Text(l.followFollowButton),
           ),

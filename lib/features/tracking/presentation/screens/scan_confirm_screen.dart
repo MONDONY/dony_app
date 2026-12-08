@@ -507,7 +507,7 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(DonyRadius.sheet),
+          borderRadius: BorderRadius.circular(DonyRadius.card),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -590,7 +590,7 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(DonyRadius.sheet),
+          borderRadius: BorderRadius.circular(DonyRadius.card),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,

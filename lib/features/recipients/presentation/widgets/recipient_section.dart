@@ -598,10 +598,10 @@ class _PickerButton extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     return Material(
       color: cs.primary.withValues(alpha: 0.10),
-      borderRadius: BorderRadius.circular(DonyRadius.md),
+      borderRadius: BorderRadius.circular(DonyRadius.button),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(DonyRadius.md),
+        borderRadius: BorderRadius.circular(DonyRadius.button),
         child: Container(
           padding: const EdgeInsets.symmetric(
             horizontal: DonySpacing.base,

@@ -236,9 +236,13 @@ class _ModeTab extends StatelessWidget {
     } else if (onDark && neutralWhenSelected) {
       bg = DonyColors.neutral0;
       fg = DonyColors.ink800;
-    } else {
+    } else if (onDark) {
+      // Sur la caméra, le bleu marine se confondrait avec le fond sombre.
       bg = cs.primary;
       fg = cs.onPrimary;
+    } else {
+      bg = cs.inverseSurface;
+      fg = cs.onInverseSurface;
     }
 
     return Semantics(

@@ -687,10 +687,10 @@ class _FilterChip extends StatelessWidget {
           vertical: 9,
         ),
         decoration: BoxDecoration(
-          color: active ? DonyColors.primary : cs.surface,
-          borderRadius: BorderRadius.circular(DonyRadius.md),
+          color: active ? cs.inverseSurface : cs.surface,
+          borderRadius: BorderRadius.circular(DonyRadius.button),
           border: Border.all(
-            color: active ? DonyColors.primary : cs.outline,
+            color: active ? cs.inverseSurface : cs.outline,
             width: 1.5,
           ),
         ),
@@ -699,7 +699,7 @@ class _FilterChip extends StatelessWidget {
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
-            color: active ? Colors.white : cs.onSurfaceVariant,
+            color: active ? cs.onInverseSurface : cs.onSurfaceVariant,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),

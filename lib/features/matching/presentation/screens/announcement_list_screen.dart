@@ -382,7 +382,7 @@ class _AnnouncementListScreenState extends State<AnnouncementListScreen>
                                 decoration: BoxDecoration(
                                   color: cs.error,
                                   borderRadius: BorderRadius.circular(
-                                    DonyRadius.card,
+                                    DonyRadius.tripCard,
                                   ),
                                 ),
                                 child: Column(

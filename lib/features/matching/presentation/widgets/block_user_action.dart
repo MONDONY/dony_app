@@ -30,7 +30,9 @@ void showBlockMenu(
     useRootNavigator: true,
     backgroundColor: Theme.of(context).colorScheme.surface,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(DonyRadius.sheet),
+      ),
     ),
     builder: (ctx) => SafeArea(
       child: Column(
@@ -161,7 +163,9 @@ class _BlockConfirmDialogView extends StatelessWidget {
     final firstName = displayName.split(' ').first;
 
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(DonyRadius.card),
+      ),
       insetPadding: const EdgeInsets.symmetric(horizontal: 24),
       child: Padding(
         padding: const EdgeInsets.all(20),

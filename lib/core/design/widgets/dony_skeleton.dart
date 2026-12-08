@@ -186,6 +186,8 @@ class DonyTicketCardSkeleton extends StatelessWidget {
 
     return DonyShimmer(
       child: Container(
+        // La bande latérale est découpée par l'arrondi du cadre.
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           border: Border.all(color: cs.outline),
           borderRadius: BorderRadius.circular(DonyRadius.card),
@@ -194,15 +196,7 @@ class DonyTicketCardSkeleton extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                width: 6,
-                decoration: BoxDecoration(
-                  color: cs.onSurface.withValues(alpha: 0.08),
-                  borderRadius: const BorderRadius.horizontal(
-                    left: Radius.circular(DonyRadius.card),
-                  ),
-                ),
-              ),
+              Container(width: 6, color: cs.onSurface.withValues(alpha: 0.08)),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.all(DonySpacing.md),
