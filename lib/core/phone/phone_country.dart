@@ -8,7 +8,7 @@
 /// `+33612345678`. Ailleurs il fait partie du numéro, et le retirer fabrique un
 /// destinataire qui n'existe pas. C'est le cas de la Côte d'Ivoire depuis le
 /// passage à dix chiffres de 2021, dont les numéros commencent par 01, 05, 07,
-/// 25 ou 27 : le bon format est `+2250748840874`, pas `+225748840874`.
+/// 25 ou 27 : le bon format est `+2250712345678`, pas `+225712345678`.
 ///
 /// Le piège vaut aussi en Europe. L'Italie, l'Espagne, le Portugal, la Grèce et
 /// les pays baltes n'ont pas de préfixe interurbain, alors que leurs voisins
@@ -107,7 +107,7 @@ const Map<String, _Meta> _phoneMeta = {
   // ── Afrique de l'Ouest ──────────────────────────────────────────────────
   // Aucun préfixe interurbain. Là où un zéro ouvre le numéro (Côte d'Ivoire
   // depuis 2021, Bénin depuis 2020), il en fait partie.
-  'CI': (dial: '+225', flag: '🇨🇮', strip: false, hint: '07 48 84 08 74'),
+  'CI': (dial: '+225', flag: '🇨🇮', strip: false, hint: '07 12 34 56 78'),
   'SN': (dial: '+221', flag: '🇸🇳', strip: false, hint: '77 123 45 67'),
   'ML': (dial: '+223', flag: '🇲🇱', strip: false, hint: '76 12 34 56'),
   'BJ': (dial: '+229', flag: '🇧🇯', strip: false, hint: '01 96 12 34 56'),

@@ -12,7 +12,7 @@ void main() {
     });
 
     test('le plus long indicatif gagne : +225 donne la Côte d\'Ivoire', () {
-      expect(countryFromPhone('+2250748840874'), 'CI');
+      expect(countryFromPhone('+2250712345678'), 'CI');
     });
 
     test('les espaces de confort sont ignorés', () {

@@ -278,7 +278,7 @@ void main() {
       'numéro ivoirien : le zéro initial est conservé dans le format E.164',
       (tester) async {
         // Régression : le zéro sautait pour tous les pays, et le code SMS
-        // partait vers +225748840874 au lieu de +2250748840874.
+        // partait vers +225712345678 au lieu de +2250712345678.
         await _pump(tester, mockAuthBloc);
         await tester.ensureVisible(find.text('+33'));
         await tester.tap(find.text('+33'));
@@ -290,12 +290,12 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Côte d\'Ivoire (+225)'));
         await tester.pumpAndSettle();
-        await tester.enterText(find.byType(TextFormField), '0748840874');
+        await tester.enterText(find.byType(TextFormField), '0712345678');
         await tester.pump();
         await tester.tap(find.text('Recevoir le code SMS'));
         await tester.pump();
         verify(
-          () => mockAuthBloc.add(const AuthSendOtpRequested('+2250748840874')),
+          () => mockAuthBloc.add(const AuthSendOtpRequested('+2250712345678')),
         ).called(1);
       },
     );

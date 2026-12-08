@@ -543,29 +543,29 @@ void main() {
       await _openSheet(tester, _announcement());
       await _toRecipientStep(tester);
       // Côte d'Ivoire : le zéro initial fait partie du numéro.
-      await tester.enterText(_phoneField, '07 48 84 08 74');
+      await tester.enterText(_phoneField, '07 12 34 56 78');
       await tester.pump();
       FocusManager.instance.primaryFocus?.unfocus();
       await tester.pump();
 
-      expect(phoneText(tester), '+2250748840874');
+      expect(phoneText(tester), '+2250712345678');
     });
 
     testWidgets('envoi sans perte de focus : numéro préfixé envoyé', (
       tester,
     ) async {
       await _openSheet(tester, _announcement());
-      await _toSummary(tester, phone: '07 48 84 08 74');
+      await _toSummary(tester, phone: '07 12 34 56 78');
       await wizardPay(tester);
 
       final checkout = verify(
         () => _currentBidBloc.add(captureAny()),
       ).captured.whereType<BidCheckoutRequested>().single;
-      expect(checkout.recipientPhone, '+2250748840874');
+      expect(checkout.recipientPhone, '+2250712345678');
       final created = verify(
         () => _currentRecipientBloc.add(captureAny()),
       ).captured.whereType<RecipientCreated>().single;
-      expect(created.phoneE164, '+2250748840874');
+      expect(created.phoneE164, '+2250712345678');
     });
 
     testWidgets('00 devient + avant envoi', (tester) async {
