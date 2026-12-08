@@ -11,6 +11,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 final _uuidPattern = RegExp(
   r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
@@ -129,7 +130,8 @@ class QrTorch extends ValueNotifier<QrTorchStatus> {
 /// (YADONY-FLUTTER-PROD-V).
 ///
 /// La permission caméra est demandée au premier démarrage, jamais avant :
-/// un écran qui ne monte pas ce widget n'ouvre pas la caméra.
+/// un écran qui ne monte pas ce widget n'ouvre pas la caméra. Refusée, elle
+/// n'est plus redemandée tant que ce widget reste monté.
 class QrCameraView extends StatefulWidget {
   const QrCameraView({
     super.key,
@@ -137,6 +139,7 @@ class QrCameraView extends StatefulWidget {
     this.paused,
     this.torch,
     this.cameraHandoff,
+    this.isCameraGranted,
   });
 
   /// Appelé à chaque QR Yadony détecté tant que la caméra n'est pas en pause.
@@ -148,6 +151,10 @@ class QrCameraView extends StatefulWidget {
 
   /// Relais avec l'appareil photo système. Par défaut, celui de GetIt.
   final CameraHandoff? cameraHandoff;
+
+  /// Lit l'autorisation caméra SANS la demander. Par défaut, celle du système.
+  @visibleForTesting
+  final Future<bool> Function()? isCameraGranted;
 
   @override
   State<QrCameraView> createState() => _QrCameraViewState();
@@ -167,6 +174,14 @@ class _QrCameraViewState extends State<QrCameraView>
   /// File des démarrages et arrêts : un seul à la fois, dans l'ordre.
   Future<void> _ops = Future<void>.value();
   DateTime? _lastStop;
+
+  /// L'autorisation caméra a été refusée. Sur Android, sa fenêtre met l'app en
+  /// pause puis la reprend : redémarrer à cette reprise la redemanderait, en
+  /// boucle, jusqu'à figer l'app. On ne redémarre donc qu'une fois
+  /// l'autorisation accordée (réglages du téléphone), lue sans la demander.
+  bool _permissionDenied = false;
+
+  static Future<bool> _systemCameraGranted() => Permission.camera.isGranted;
 
   bool get _shouldRun =>
       _appResumed &&
@@ -252,11 +267,22 @@ class _QrCameraViewState extends State<QrCameraView>
     final value = _controller.value;
     if (_shouldRun) {
       if (value.isRunning || value.isStarting) return;
+      if (_permissionDenied) {
+        final granted =
+            await (widget.isCameraGranted ?? _systemCameraGranted)();
+        if (!granted) return;
+        _permissionDenied = false;
+      }
       await _waitForSettle();
       // Une pause a pu être demandée pendant l'attente.
       if (_disposed || !_shouldRun) return;
       try {
         await _controller.start();
+        // Un refus ne lève pas d'exception : le contrôleur le garde dans son état.
+        _permissionDenied =
+            !_disposed &&
+            _controller.value.error?.errorCode ==
+                MobileScannerErrorCode.permissionDenied;
       } on Exception {
         // Permission refusée, caméra occupée ou absente : MobileScanner
         // affiche l'erreur via son errorBuilder, rien à faire de plus ici.
