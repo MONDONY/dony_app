@@ -288,7 +288,7 @@ class _SendButton extends StatelessWidget {
               duration: duration,
               curve: Curves.easeOutCubic,
               child: Material(
-                color: enabled ? cs.primary : cs.outlineVariant,
+                color: enabled ? cs.primary : cs.surface,
                 shape: const CircleBorder(),
                 // Ondulation seulement : le tap et le nom accessible sont portés
                 // par le GestureDetector et le Semantics englobants.
@@ -298,7 +298,11 @@ class _SendButton extends StatelessWidget {
                   child: SizedBox(
                     width: 38,
                     height: 38,
-                    child: DonyIcon('send', color: cs.onPrimary, size: 18),
+                    child: DonyIcon(
+                      'send',
+                      color: enabled ? cs.onPrimary : cs.onSurfaceVariant,
+                      size: 18,
+                    ),
                   ),
                 ),
               ),

@@ -147,6 +147,14 @@ void main() {
       'lib/features/home/presentation/widgets/search_filter_fields.dart',
       'QuickChip',
     ),
+    (
+      'lib/features/messaging/presentation/conversation_list_screen.dart',
+      '_FilterPill',
+    ),
+    (
+      'lib/features/corridor_alerts/presentation/widgets/corridor_alert_form_sheet.dart',
+      '_Pill',
+    ),
   ];
   for (final (path, name) in darkWhenActive) {
     test('$name de ${path.split('/').last} : actif en bleu marine', () {

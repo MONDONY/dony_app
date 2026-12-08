@@ -1,6 +1,7 @@
 import 'package:dony/core/design/accessibility_scope.dart';
 import 'package:dony/core/design/tokens/spacing_tokens.dart';
 import 'package:dony/core/design/widgets/dony_chat_composer.dart';
+import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -217,6 +218,35 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
     expect(submitted, 'ok');
+  });
+
+  testWidgets('envoi inactif : visible sur le fond gris de la saisie', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrap(
+        DonyChatComposer(
+          controller: controller,
+          hintText: 'Message',
+          onSend: () {},
+          canSend: (_) => false,
+        ),
+      ),
+    );
+    final cs = Theme.of(tester.element(find.byKey(send))).colorScheme;
+    final icon = tester.widget<DonyIcon>(
+      find.descendant(of: find.byKey(send), matching: find.byType(DonyIcon)),
+    );
+    expect(icon.color, cs.onSurfaceVariant);
+    final circle = tester
+        .widgetList<Material>(
+          find.descendant(
+            of: find.byKey(send),
+            matching: find.byType(Material),
+          ),
+        )
+        .firstWhere((m) => m.shape is CircleBorder);
+    expect(circle.color, cs.surface);
   });
 
   for (final highContrast in [false, true]) {
