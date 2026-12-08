@@ -33,13 +33,13 @@ abstract final class DonyRadius {
   static const double md = 12;
   static const double lg = 14;
 
-  /// Cartes de trajet (recherche, Mes trajets), leur squelette et l'affiche
+  /// Cartes de trajet et de demande d'envoi, leurs squelettes et l'affiche
   /// partagée : leur dessin est figé, il ne suit pas [card].
   static const double tripCard = 16;
   static const double xl = 20;
-  static const double field = 24; // champs de formulaire ★
-  static const double card = 26; // cards ★
-  static const double sheet = 32; // bottom sheets
+  static const double field = 16; // champs de formulaire ★
+  static const double card = 20; // cards ★
+  static const double sheet = 28; // bottom sheets
   static const double button = 999; // boutons ★
   static const double full = 999;
 }

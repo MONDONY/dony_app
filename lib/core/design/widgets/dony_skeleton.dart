@@ -190,7 +190,7 @@ class DonyTicketCardSkeleton extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           border: Border.all(color: cs.outline),
-          borderRadius: BorderRadius.circular(DonyRadius.card),
+          borderRadius: BorderRadius.circular(DonyRadius.tripCard),
         ),
         child: IntrinsicHeight(
           child: Row(

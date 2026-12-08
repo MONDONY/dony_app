@@ -65,9 +65,9 @@ DonyRadius.md    = 12;
 DonyRadius.lg    = 14;
 DonyRadius.tripCard = 16; // cartes de trajet : dessin figé
 DonyRadius.xl    = 20;
-DonyRadius.field = 24;
-DonyRadius.card  = 26;
-DonyRadius.sheet = 32;
+DonyRadius.field = 16;
+DonyRadius.card  = 20;
+DonyRadius.sheet = 28;
 DonyRadius.button = 999;
 DonyRadius.full  = 999;
 ```
@@ -123,11 +123,11 @@ intentionnel. Vérifier chaque nouveau composant en light et dark mode.
   remontait en erreur fatale (Sentry FLUTTER-2).
 - Jamais de `EdgeInsets.all(16)` : utiliser
   `EdgeInsets.all(DonySpacing.base)`.
-- Jamais de `BorderRadius.circular(26)` pour une card : utiliser
+- Jamais de `BorderRadius.circular(20)` pour une card : utiliser
   `BorderRadius.circular(DonyRadius.card)`.
 - Jamais de `shape` dans le `styleFrom` d'un bouton : le thème donne la forme
   (`DonyRadius.button`).
-- Jamais de `BorderRadius.circular(32)` pour une sheet : utiliser
+- Jamais de `BorderRadius.circular(28)` pour une sheet : utiliser
   `BorderRadius.circular(DonyRadius.sheet)`.
 - Jamais de couleur sémantique light-only directement dans `build()` : passer par
   `Theme.of(context).colorScheme`.

@@ -106,24 +106,49 @@ void main() {
   }
 
   // Un filtre ou un onglet actif est bleu marine partout, jamais bleu vif.
-  const darkWhenActive = {
-    'lib/features/home/presentation/widgets/search_mode_selector.dart':
-        '_Segment',
-    'lib/features/home/presentation/widgets/home_filter_chips_row.dart':
-        'HomeSmallChip',
-    'lib/features/tracking/presentation/screens/reception_confirm_screen.dart':
-        '_TabItem',
-    'lib/features/tracking/presentation/widgets/suivi_header.dart': '_ModeTab',
-    'lib/features/matching/presentation/widgets/shipment_period_filter_sheet.dart':
-        '_BasisTab',
-    'lib/features/package_request/presentation/screens/shared/my_negotiations_screen.dart':
-        '_FilterChip',
-    'lib/features/package_request/presentation/screens/sender/my_package_requests_screen.dart':
-        '_FilterChip',
-    'lib/features/package_request/presentation/screens/sender/create_wizard/steps/step_3_recap_budget.dart':
-        '_Segment',
-  };
-  for (final MapEntry(key: path, value: name) in darkWhenActive.entries) {
+  const darkWhenActive = [
+    (
+      'lib/features/home/presentation/widgets/search_mode_selector.dart',
+      '_Segment',
+    ),
+    (
+      'lib/features/home/presentation/widgets/home_filter_chips_row.dart',
+      'HomeSmallChip',
+    ),
+    (
+      'lib/features/tracking/presentation/screens/reception_confirm_screen.dart',
+      '_TabItem',
+    ),
+    (
+      'lib/features/tracking/presentation/widgets/suivi_header.dart',
+      '_ModeTab',
+    ),
+    (
+      'lib/features/matching/presentation/widgets/shipment_period_filter_sheet.dart',
+      '_BasisTab',
+    ),
+    (
+      'lib/features/package_request/presentation/screens/shared/my_negotiations_screen.dart',
+      '_FilterChip',
+    ),
+    (
+      'lib/features/package_request/presentation/screens/sender/my_package_requests_screen.dart',
+      '_FilterChip',
+    ),
+    (
+      'lib/features/package_request/presentation/screens/sender/create_wizard/steps/step_3_recap_budget.dart',
+      '_Segment',
+    ),
+    (
+      'lib/features/home/presentation/widgets/search_filter_fields.dart',
+      'ContentTypeChip',
+    ),
+    (
+      'lib/features/home/presentation/widgets/search_filter_fields.dart',
+      'QuickChip',
+    ),
+  ];
+  for (final (path, name) in darkWhenActive) {
     test('$name de ${path.split('/').last} : actif en bleu marine', () {
       final body = _classBody(path, name);
       expect(body, contains('cs.inverseSurface'));
@@ -163,6 +188,8 @@ void main() {
     'lib/features/matching/presentation/widgets/billet/trip_billet_card.dart',
     'lib/features/corridor_alerts/presentation/widgets/trip_match_card.dart',
     'lib/features/package_request/presentation/widgets/request_detail/compatible_traveler_card.dart',
+    // Même liste que les trajets, sur l'accueil : même arrondi.
+    'lib/features/package_request/presentation/widgets/package_request_list_card.dart',
     'lib/features/matching/presentation/screens/trip_poster_screen.dart',
     'lib/features/matching/presentation/screens/announcement_list_screen.dart',
   ]) {

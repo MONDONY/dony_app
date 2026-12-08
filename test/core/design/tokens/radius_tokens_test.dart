@@ -6,10 +6,10 @@ import '../../../helpers/l10n_test_helpers.dart';
 
 void main() {
   test('rayons du nouveau style', () {
-    expect(DonyRadius.card, 26);
-    expect(DonyRadius.sheet, 32);
+    expect(DonyRadius.card, 20);
+    expect(DonyRadius.sheet, 28);
     expect(DonyRadius.button, 999);
-    expect(DonyRadius.field, 24);
+    expect(DonyRadius.field, 16);
     expect(DonyRadius.tripCard, 16);
   });
 

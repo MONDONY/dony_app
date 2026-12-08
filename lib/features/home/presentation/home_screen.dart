@@ -3580,7 +3580,7 @@ class _DatePresetSheetState extends State<_DatePresetSheet> {
                     height: 50,
                     decoration: BoxDecoration(
                       color: Theme.of(context).scaffoldBackgroundColor,
-                      borderRadius: BorderRadius.circular(DonyRadius.card),
+                      borderRadius: BorderRadius.circular(DonyRadius.button),
                       border: Border.all(color: cs.outline),
                     ),
                     child: Center(
@@ -3739,7 +3739,7 @@ class _RatingFilterSheetState extends State<_RatingFilterSheet> {
                     height: 50,
                     decoration: BoxDecoration(
                       color: Theme.of(context).scaffoldBackgroundColor,
-                      borderRadius: BorderRadius.circular(DonyRadius.card),
+                      borderRadius: BorderRadius.circular(DonyRadius.button),
                       border: Border.all(color: cs.outline),
                     ),
                     child: Center(
@@ -3893,7 +3893,7 @@ class _WeightRangeSheetState extends State<_WeightRangeSheet> {
                     height: 50,
                     decoration: BoxDecoration(
                       color: Theme.of(context).scaffoldBackgroundColor,
-                      borderRadius: BorderRadius.circular(DonyRadius.card),
+                      borderRadius: BorderRadius.circular(DonyRadius.button),
                       border: Border.all(color: cs.outline),
                     ),
                     child: Center(
@@ -4040,7 +4040,7 @@ class _PriceFilterSheetState extends State<_PriceFilterSheet> {
                     height: 50,
                     decoration: BoxDecoration(
                       color: Theme.of(context).scaffoldBackgroundColor,
-                      borderRadius: BorderRadius.circular(DonyRadius.card),
+                      borderRadius: BorderRadius.circular(DonyRadius.button),
                       border: Border.all(color: cs.outline),
                     ),
                     child: Center(

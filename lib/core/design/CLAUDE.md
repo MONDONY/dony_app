@@ -59,9 +59,9 @@ DonySpacing.huge = 48   // espaces hero/onboarding
 
 ```dart
 DonyRadius.button   = 999 // boutons ★ (tous, via le thème)
-DonyRadius.card     = 26  // cards, dialogues, bulles ★
-DonyRadius.sheet    = 32  // bottom sheets ★
-DonyRadius.field    = 24  // champs de formulaire ★
+DonyRadius.card     = 20  // cards, dialogues, bulles ★
+DonyRadius.sheet    = 28  // bottom sheets ★
+DonyRadius.field    = 16  // champs de formulaire ★
 DonyRadius.tripCard = 16  // cartes de trajet, leur squelette et l'affiche : dessin figé
 DonyRadius.full     = 999 // filtres, sélecteur, recherche, badges
 DonyRadius.xl       = 20
@@ -212,7 +212,7 @@ DonyTextField(
 )
 ```
 
-Rayon : `DonyRadius.field` (24). Le contour reste visible (3:1 exigé par `theme_contrast_audit_test.dart`).
+Rayon : `DonyRadius.field` (16). Le contour reste visible (3:1 exigé par `theme_contrast_audit_test.dart`).
 
 ### `DonyCard`
 
@@ -224,7 +224,7 @@ DonyCard(
 )
 ```
 
-Rayon : `DonyRadius.card` (26), ombre `DonyShadow.sm`, contour `cs.outline` à 60 % (plein en contraste élevé).
+Rayon : `DonyRadius.card` (20), ombre `DonyShadow.sm`, contour `cs.outline` à 60 % (plein en contraste élevé).
 
 Les cartes de trajet (`TravelerCard`, `TripCard`) ne suivent pas `DonyCard` : leur dessin est figé sur `DonyRadius.tripCard`, décision du propriétaire (08/12/2026).
 
@@ -390,9 +390,9 @@ La grille place deux tuiles par ligne (`DonySpacing.md` entre elles), lignes de 
 1. **Jamais** de `Color(0xFF...)` hardcodé — toujours `DonyColors.X` ou `cs.X`
 2. **Jamais** de `TextStyle(fontFamily: ...)` écrit à la main dans les widgets — `Theme.of(context).textTheme.X`. Polices embarquées, déclarées en `fonts:` dans le pubspec ; `google_fonts` retiré (téléchargement au démarrage, Sentry FLUTTER-2)
 3. **Jamais** de `EdgeInsets.all(16)` en dur — `EdgeInsets.all(DonySpacing.base)`
-4. **Jamais** de `BorderRadius.circular(26)` en dur pour les cards — `BorderRadius.circular(DonyRadius.card)`
+4. **Jamais** de `BorderRadius.circular(20)` en dur pour les cards — `BorderRadius.circular(DonyRadius.card)`
 5. **Jamais** de `shape` dans le `styleFrom` d'un bouton — le thème donne la forme ; `DonyRadius.button` pour un bouton dessiné sans widget Material
-6. **Jamais** de `BorderRadius.circular(32)` en dur pour les sheets — `BorderRadius.circular(DonyRadius.sheet)`
+6. **Jamais** de `BorderRadius.circular(28)` en dur pour les sheets — `BorderRadius.circular(DonyRadius.sheet)`
 7. **Toujours** `Theme.of(context).colorScheme` dans `build()` pour les couleurs sémantiques
 8. `DonyColors.X` uniquement pour les contextes `const` ou les couleurs primitives non-sémantiques
 9. `DonyTypography.caveat()` uniquement pour les accents cursifs décoratifs — jamais sur le corps du texte

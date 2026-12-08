@@ -300,10 +300,10 @@ class ContentTypeChip extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: selected
-              ? cs.primaryContainer
+              ? cs.inverseSurface
               : Theme.of(context).scaffoldBackgroundColor,
           borderRadius: BorderRadius.circular(DonyRadius.full),
-          border: Border.all(color: selected ? cs.primary : cs.outline),
+          border: Border.all(color: selected ? cs.inverseSurface : cs.outline),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -313,7 +313,7 @@ class ContentTypeChip extends StatelessWidget {
             Text(
               label,
               style: tt.labelMedium?.copyWith(
-                color: selected ? cs.primary : cs.onSurface,
+                color: selected ? cs.onInverseSurface : cs.onSurface,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
               ),
             ),
@@ -352,9 +352,9 @@ class QuickChip extends StatelessWidget {
           vertical: DonySpacing.sm,
         ),
         decoration: BoxDecoration(
-          color: active ? cs.primaryContainer : cs.surface,
+          color: active ? cs.inverseSurface : cs.surface,
           borderRadius: BorderRadius.circular(DonyRadius.full),
-          border: Border.all(color: active ? cs.primary : cs.outline),
+          border: Border.all(color: active ? cs.inverseSurface : cs.outline),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -363,14 +363,14 @@ class QuickChip extends StatelessWidget {
               DonyIcon(
                 iconAsset!,
                 size: 14,
-                color: active ? cs.primary : cs.onSurfaceVariant,
+                color: active ? cs.onInverseSurface : cs.onSurfaceVariant,
               ),
               const SizedBox(width: DonySpacing.xs),
             ],
             Text(
               label,
               style: tt.labelMedium?.copyWith(
-                color: active ? cs.primary : cs.onSurface,
+                color: active ? cs.onInverseSurface : cs.onSurface,
                 fontWeight: active ? FontWeight.w600 : FontWeight.w400,
               ),
             ),

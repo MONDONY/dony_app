@@ -59,3 +59,7 @@ Après ce lot, toute l'app a les nouveaux boutons, arrondis, filtres, cartes et 
 ## Livraison
 
 Une seule PR sur `dony_app`, sans PR backend. La fusion sur `main` envoie automatiquement un build aux testeurs internes (TestFlight et Play interne) ; la production reste une décision du propriétaire.
+
+## Ajustement du 08/12, après essai dans l'app
+
+Le propriétaire trouve les bordures trop arrondies. Valeurs finales : cartes, dialogues et bulles 20 (au lieu de 26), champs 16 (au lieu de 24), feuilles du bas 28 (au lieu de 32). Boutons et filtres restent entièrement arrondis. Les cartes de demande d'envoi gardent 16, comme les cartes de trajet de la même liste.
