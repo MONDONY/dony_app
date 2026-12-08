@@ -35,6 +35,50 @@ void main() {
     expect(calls, greaterThan(20));
     expect(offenders, isEmpty, reason: offenders.join('\n'));
   });
+
+  // Boutons et sélecteurs dessinés sans widget Material : le thème ne les
+  // atteint pas, ils doivent donc écrire eux-mêmes la forme commune.
+  const handDrawn = {
+    'lib/features/matching/presentation/widgets/recipient_contact/recipient_contact.dart':
+        ['_ContactButton'],
+    'lib/features/matching/presentation/widgets/recipient_contact/recipient_declined_panel.dart':
+        ['_PanelButton'],
+    'lib/features/matching/presentation/widgets/billet/copy_code_button.dart': [
+      '_CopyCodeButtonState',
+    ],
+    'lib/features/matching/presentation/widgets/traveler_announcement_bottom_sheet.dart':
+        ['_SafetyButton'],
+    'lib/features/matching/presentation/widgets/bid_detail/amendment_request_sheet.dart':
+        ['_StepButton'],
+    'lib/features/profile/presentation/widgets/wallet_balance_card.dart': [
+      '_RechargeButton',
+    ],
+    'lib/features/support/presentation/screens/support_ticket_detail_screen.dart':
+        ['_WhatsAppAction'],
+    'lib/features/tracking/presentation/widgets/suivi_header.dart': [
+      '_ModeTab',
+    ],
+    'lib/features/matching/presentation/widgets/shipment_period_filter_sheet.dart':
+        ['_BasisTab'],
+    'lib/features/package_request/presentation/screens/sender/create_wizard/steps/step_3_recap_budget.dart':
+        ['_Segment'],
+  };
+  for (final MapEntry(key: path, value: classes) in handDrawn.entries) {
+    for (final name in classes) {
+      test('$name a la forme des boutons', () {
+        final source = File(path).readAsStringSync();
+        final start = source.indexOf(
+          RegExp('class ${RegExp.escape(name)}(?:<| )'),
+        );
+        expect(start, isNonNegative, reason: '$name introuvable dans $path');
+        final next = source.indexOf(RegExp(r'\nclass '), start);
+        final body = source.substring(start, next < 0 ? source.length : next);
+        final found = radius.allMatches(body).map((m) => m.group(1)).toSet();
+        expect(found, isNotEmpty);
+        expect(found.difference(allowed), isEmpty);
+      });
+    }
+  }
 }
 
 /// Position de la parenthèse qui ferme l'appel ouvert juste avant [start].

@@ -75,7 +75,7 @@ class _CopyCodeButtonState extends State<CopyCodeButton> {
               decoration: BoxDecoration(
                 color: copied ? cs.success.withValues(alpha: 0.1) : null,
                 border: Border.all(color: color),
-                borderRadius: BorderRadius.circular(DonyRadius.md),
+                borderRadius: BorderRadius.circular(DonyRadius.button),
               ),
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 180),

@@ -1680,7 +1680,7 @@ class _PriceBasisSelector extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: p.n100,
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(DonyRadius.full),
       ),
       child: Row(
         children: [
@@ -1725,6 +1725,7 @@ class _Segment extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = WizardPalette.of(context);
+    final cs = Theme.of(context).colorScheme;
     return Semantics(
       button: true,
       selected: selected,
@@ -1736,17 +1737,8 @@ class _Segment extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? p.white : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
-            boxShadow: selected
-                ? const [
-                    BoxShadow(
-                      color: Color(0x1F000000),
-                      blurRadius: 3,
-                      offset: Offset(0, 1),
-                    ),
-                  ]
-                : null,
+            color: selected ? cs.inverseSurface : Colors.transparent,
+            borderRadius: BorderRadius.circular(DonyRadius.button),
           ),
           child: Text(
             label,
@@ -1759,7 +1751,7 @@ class _Segment extends StatelessWidget {
               color: !enabled
                   ? p.placeholder
                   : selected
-                  ? p.blue
+                  ? cs.onInverseSurface
                   : p.n600,
             ),
           ),

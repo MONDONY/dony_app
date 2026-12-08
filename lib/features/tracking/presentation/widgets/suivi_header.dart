@@ -169,7 +169,7 @@ class SuiviModeTabs extends StatelessWidget {
           color: onDark
               ? DonyColors.neutral0.withValues(alpha: 0.12)
               : cs.onSurface.withValues(alpha: 0.06),
-          borderRadius: BorderRadius.circular(DonyRadius.lg),
+          borderRadius: BorderRadius.circular(DonyRadius.full),
         ),
         child: Row(
           children: [
@@ -256,7 +256,7 @@ class _ModeTab extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: bg,
-            borderRadius: BorderRadius.circular(DonyRadius.md),
+            borderRadius: BorderRadius.circular(DonyRadius.button),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,

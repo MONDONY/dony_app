@@ -176,7 +176,7 @@ class _RechargeButton extends StatelessWidget {
       button: true,
       label: context.l10n.profileWalletTopUpSemantics,
       child: InkWell(
-        borderRadius: BorderRadius.circular(DonyRadius.md),
+        borderRadius: BorderRadius.circular(DonyRadius.button),
         onTap: () async {
           final ok = await context.push<bool>('/payments/wallet/topup/method');
           if (ok != true || !context.mounted) {
@@ -194,7 +194,7 @@ class _RechargeButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: DonySpacing.sm + 2),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.16),
-            borderRadius: BorderRadius.circular(DonyRadius.md),
+            borderRadius: BorderRadius.circular(DonyRadius.button),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
