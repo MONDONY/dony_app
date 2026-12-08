@@ -526,6 +526,9 @@ class PrixConditionsStep extends StatelessWidget {
                             color: cs.onSurfaceVariant,
                           ),
                           border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          filled: false,
                           contentPadding: const EdgeInsets.symmetric(
                             vertical: DonySpacing.md,
                           ),

@@ -153,6 +153,9 @@ class DonyChatComposer extends StatelessWidget {
                                 color: cs.onSurfaceVariant,
                               ),
                               border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              filled: false,
                               counterText: '',
                               contentPadding: const EdgeInsets.symmetric(
                                 vertical: 11,

@@ -606,6 +606,9 @@ class _ContentCategoryComboBoxState extends State<ContentCategoryComboBox>
                     color: cs.onSurfaceVariant,
                   ),
                   border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  filled: false,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: DonySpacing.base,
                     vertical: DonySpacing.md,
