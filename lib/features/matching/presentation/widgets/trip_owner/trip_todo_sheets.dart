@@ -1,8 +1,6 @@
 import 'dart:async';
 
 import 'package:dony/core/design/design_system.dart';
-import 'package:dony/features/matching/bloc/announcement_bloc.dart';
-import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/close_sheet_when_resolved.dart';
@@ -13,12 +11,9 @@ import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_edit
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_todo.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_todo_labels.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_todo_live.dart';
-import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
-import 'package:dony/features/tracking/bloc/trip_depart_cubit.dart';
 import 'package:dony/features/tracking/presentation/widgets/tracking_consent_sheet.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 /// Ouvre le bottom sheet du geste [kind] du trajet [trip] (écran du trajet,
@@ -97,20 +92,7 @@ Future<void> openTripTodoSheet(
       ),
     ),
     analyticsName: 'trip-owner/todo-${kind.name}',
-    wrapper: (content) {
-      final providers = [
-        if (blocs.announcement case final b?)
-          BlocProvider<AnnouncementBloc>.value(value: b),
-        if (blocs.bids case final b?) BlocProvider<BidBloc>.value(value: b),
-        if (blocs.stripe case final b?)
-          BlocProvider<StripeAccountBloc>.value(value: b),
-        if (blocs.depart case final b?)
-          BlocProvider<TripDepartCubit>.value(value: b),
-      ];
-      return providers.isEmpty
-          ? content
-          : MultiBlocProvider(providers: providers, child: content);
-    },
+    wrapper: blocs.provide,
     stickyBottom: follow(
       (sheetContext, live) =>
           _TripTodoFooter(kind: kind, live: live, screenContext: context),
