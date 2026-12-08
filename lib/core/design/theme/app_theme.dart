@@ -42,6 +42,12 @@ abstract final class AppTheme {
       onSecondaryContainer: isLight
           ? DonyColors.terra700
           : DonyColors.terraDark500,
+      tertiaryContainer: isLight
+          ? DonyColors.accentSoft
+          : DonyColors.terraDark50,
+      onTertiaryContainer: isLight
+          ? DonyColors.terra700
+          : DonyColors.terraDark500,
       surface: hc
           ? (isLight ? DonyColors.surfaceHc : DonyColors.surfaceHcDark)
           : (isLight ? DonyColors.surface : DonyColors.neutralDark100),

@@ -10,6 +10,16 @@ void main() {
   });
 
   group('AppTheme', () {
+    // Sans valeur, Flutter prend `secondary` pour le fond aussi : l'icône de la
+    // tuile FAQ disparaissait, orange sur orange.
+    testWidgets('fond tertiaire clair, distinct de sa couleur', (tester) async {
+      for (final t in [AppTheme.light(), AppTheme.dark()]) {
+        final cs = t.colorScheme;
+        expect(cs.tertiaryContainer, cs.secondaryContainer);
+        expect(cs.tertiaryContainer, isNot(cs.tertiary));
+      }
+    });
+
     testWidgets('champs : arrondi field, contour gardé', (tester) async {
       for (final t in [AppTheme.light(), AppTheme.dark()]) {
         final d = t.inputDecorationTheme;
