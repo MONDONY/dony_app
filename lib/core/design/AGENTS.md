@@ -63,9 +63,12 @@ DonySpacing.huge = 48;
 DonyRadius.sm    = 8;
 DonyRadius.md    = 12;
 DonyRadius.lg    = 14;
-DonyRadius.card  = 16;
+DonyRadius.tripCard = 16; // cartes de trajet : dessin figé
 DonyRadius.xl    = 20;
-DonyRadius.sheet = 24;
+DonyRadius.field = 24;
+DonyRadius.card  = 26;
+DonyRadius.sheet = 32;
+DonyRadius.button = 999;
 DonyRadius.full  = 999;
 ```
 
@@ -120,11 +123,11 @@ intentionnel. Vérifier chaque nouveau composant en light et dark mode.
   remontait en erreur fatale (Sentry FLUTTER-2).
 - Jamais de `EdgeInsets.all(16)` : utiliser
   `EdgeInsets.all(DonySpacing.base)`.
-- Jamais de `BorderRadius.circular(16)` pour une card : utiliser
+- Jamais de `BorderRadius.circular(26)` pour une card : utiliser
   `BorderRadius.circular(DonyRadius.card)`.
-- Jamais de `BorderRadius.circular(14)` pour un bouton : utiliser
-  `BorderRadius.circular(DonyRadius.lg)`.
-- Jamais de `BorderRadius.circular(24)` pour une sheet : utiliser
+- Jamais de `shape` dans le `styleFrom` d'un bouton : le thème donne la forme
+  (`DonyRadius.button`).
+- Jamais de `BorderRadius.circular(32)` pour une sheet : utiliser
   `BorderRadius.circular(DonyRadius.sheet)`.
 - Jamais de couleur sémantique light-only directement dans `build()` : passer par
   `Theme.of(context).colorScheme`.
@@ -171,8 +174,8 @@ prévus par le thème; ne pas en créer de nouveaux.
 - Utiliser `DonyButton`, `DonyTextField`, `DonyCard`, `DonyBadge`, `DonyAvatar`,
   `DonySnackbar`, `DonyEmptyState` et les composants exportés, plutôt que des
   variantes locales.
-- `DonyButton` est pleine largeur, hauteur 52 et rayon `DonyRadius.lg`.
-- `DonyTextField` utilise `DonyRadius.md`; conserver labels, validation et états
+- `DonyButton` est pleine largeur, hauteur 52 et entièrement arrondi (`DonyRadius.button`).
+- `DonyTextField` utilise `DonyRadius.field`; conserver labels, validation et états
   focus/error accessibles.
 - `DonyCard` utilise `DonyRadius.card` et les couleurs brightness-aware.
 - `DonyMascotteAnimated` est le choix par défaut. `DonyMascotte` statique est réservé

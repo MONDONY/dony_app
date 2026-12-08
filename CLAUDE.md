@@ -1108,7 +1108,7 @@ Les anciens noms `kGreenPrimary`, `kTextSecondary`, `kBorder`... des exemples pl
 
 **Bottom sheets :**
 - Handle : `Container(width: 40, height: 4, color: kBorder)`
-- `isScrollControlled: true` · `borderRadius: BorderRadius.vertical(top: Radius.circular(20))`
+- `isScrollControlled: true` · `borderRadius: BorderRadius.vertical(top: Radius.circular(DonyRadius.sheet))`
 - Respecter `MediaQuery.of(context).viewInsets.bottom`
 - Tout `DonyButton` d'un `DonyBottomSheet` vit dans le pied collant, jamais dans le `child` qui défile : `stickyBottom: bouton`, ou, quand le bouton apparaît et disparaît selon les données relues, `footer: DonyBottomSheetFooter(child: condition ? bouton : null)` (sans bouton, ni bordure ni ombre : seule la marge de la zone sûre reste). `stickyBottom` et `footer` s'excluent. Seule exception : les actions par ligne d'une liste, qui portent sur une ligne et non sur le sheet (« Refuser » / « Accepter » sous chaque demande du sheet des demandes de l'écran du trajet, `openTripActivitySheet` `requests`) ; elles restent sous leur ligne, et le sheet n'a alors pas de pied.
 - Dialogs uniquement pour actions destructives irréversibles.
@@ -1116,7 +1116,7 @@ Les anciens noms `kGreenPrimary`, `kTextSecondary`, `kBorder`... des exemples pl
 **Couleurs :** jamais `0xFFFFFFFF` en fond → `kBackground`. **Jamais de dégradé** (`LinearGradient`, `RadialGradient`, `SweepGradient`, `ShaderMask` coloré), ni sur les boutons ni sur les cartes héros : uniquement des couleurs unies, demande du propriétaire pour ne pas faire « généré par IA ». Voir `lib/core/design/DARK_MODE.md`.
 
 **Espacement :** padding horizontal 20 pt. Entre sections 24–28 pt. Interne cards 16 pt.  
-Border radius : cards 16 · boutons 14 · chips 20 · inputs 12 · badges 8.
+Border radius (`DonyRadius`) : cards 26 · boutons, filtres et badges entièrement arrondis · inputs 24 · bottom sheets 32 · cartes de trajet 16 (dessin figé).
 
 **Animations (`flutter_animate`) :** entrée 250–300 ms `easeOutCubic`, sortie 150–200 ms `easeInCubic`. Stagger : 60 ms × index. Max 500 ms.
 
