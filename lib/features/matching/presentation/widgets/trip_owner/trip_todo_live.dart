@@ -14,6 +14,7 @@ import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_todo
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/tracking/bloc/trip_depart_cubit.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Blocs de l'écran du trajet dont dépend « À traiter » :
 /// trajet relu, colis du trajet, compte de paiement par carte, « Je pars ».
@@ -45,6 +46,25 @@ class TripTodoBlocs {
   /// Colis hors Yadony du trajet, fourni quand l'écran le porte (fonction
   /// allumée). Absent : aucun colis hors Yadony à bord.
   final TripExternalParcelsCubit? externalParcels;
+
+  /// Repose ces blocs au-dessus de [content], le contenu d'un sheet ouvert sur
+  /// le navigateur racine (`wrapper` de `DonyBottomSheet.show`). Tout sheet qui
+  /// utilise [TripTodoLive] passe par ici : un bloc suivi mais pas reposé
+  /// empêche le sheet de se construire.
+  Widget provide(Widget content) {
+    final providers = [
+      if (announcement case final b?)
+        BlocProvider<AnnouncementBloc>.value(value: b),
+      if (bids case final b?) BlocProvider<BidBloc>.value(value: b),
+      if (stripe case final b?) BlocProvider<StripeAccountBloc>.value(value: b),
+      if (depart case final b?) BlocProvider<TripDepartCubit>.value(value: b),
+      if (externalParcels case final b?)
+        BlocProvider<TripExternalParcelsCubit>.value(value: b),
+    ];
+    return providers.isEmpty
+        ? content
+        : MultiBlocProvider(providers: providers, child: content);
+  }
 }
 
 /// Dernières données connues de « À traiter » du trajet.

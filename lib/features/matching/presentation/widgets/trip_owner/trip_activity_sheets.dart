@@ -14,7 +14,6 @@ import 'package:dony/features/external_parcels/presentation/utils/trip_external_
 import 'package:dony/features/external_parcels/presentation/widgets/external_parcel_card.dart';
 import 'package:dony/features/external_parcels/presentation/widgets/external_parcel_owner_sheet.dart';
 import 'package:dony/features/external_parcels/presentation/widgets/trip_external_parcels_scope.dart';
-import 'package:dony/features/matching/bloc/announcement_bloc.dart';
 import 'package:dony/features/matching/bloc/announcement_event.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_event.dart';
@@ -36,8 +35,6 @@ import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_todo
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_todo_live.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_todo_tiles.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_parcel_rows.dart';
-import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
-import 'package:dony/features/tracking/bloc/trip_depart_cubit.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -130,7 +127,6 @@ Future<void> openTripActivitySheet(
   ValueChanged<ExternalParcel>? onNotifyExternal,
 }) {
   final blocs = TripTodoBlocs.of(context);
-  final externalParcels = maybeRead<TripExternalParcelsCubit>(context);
   final answer = TripBidAnswerScope.maybeOf(context);
   assert(
     activity != TripActivity.requests || answer != null,
@@ -169,24 +165,7 @@ Future<void> openTripActivitySheet(
     ),
     analyticsName: 'trip-owner/activity-${activity.name}',
     wrapper: (content) {
-      final providers = [
-        if (blocs.announcement case final b?)
-          BlocProvider<AnnouncementBloc>.value(value: b),
-        if (blocs.bids case final b?) BlocProvider<BidBloc>.value(value: b),
-        if (blocs.stripe case final b?)
-          BlocProvider<StripeAccountBloc>.value(value: b),
-        // Suivi par `TripTodoLive` dès que l'écran le fournit : sans lui
-        // sous le navigateur racine, le contenu ne se construirait pas.
-        if (blocs.depart case final b?)
-          BlocProvider<TripDepartCubit>.value(value: b),
-        // Colis hors Yadony du trajet (fonction allumée) : la feuille les
-        // montre après les colis Yadony et porte « J'ai livré ».
-        if (externalParcels case final b?)
-          BlocProvider<TripExternalParcelsCubit>.value(value: b),
-      ];
-      final provided = providers.isEmpty
-          ? content
-          : MultiBlocProvider(providers: providers, child: content);
+      final provided = blocs.provide(content);
       return answer == null
           ? provided
           : TripBidAnswerScope.provide(answer, provided);
