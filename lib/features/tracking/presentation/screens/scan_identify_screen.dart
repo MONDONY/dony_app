@@ -258,15 +258,15 @@ class _ScanIdentifyScreenState extends State<ScanIdentifyScreen> {
                       filled: true,
                       fillColor: cs.surface,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(DonyRadius.md),
+                        borderRadius: BorderRadius.circular(DonyRadius.field),
                         borderSide: BorderSide(color: cs.outline),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(DonyRadius.md),
+                        borderRadius: BorderRadius.circular(DonyRadius.field),
                         borderSide: BorderSide(color: cs.outline),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(DonyRadius.md),
+                        borderRadius: BorderRadius.circular(DonyRadius.field),
                         borderSide: BorderSide(color: cs.primary, width: 2),
                       ),
                     ),

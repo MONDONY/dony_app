@@ -28,7 +28,7 @@ class DonyChatBubbleShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     const full = Radius.circular(DonyRadius.card);
-    final small = tail ? const Radius.circular(DonyRadius.xs) : full;
+    final small = tail ? const Radius.circular(DonyRadius.sm) : full;
     final radius = BorderRadius.only(
       topLeft: full,
       topRight: full,
@@ -56,7 +56,7 @@ class DonyChatBubbleShell extends StatelessWidget {
               if (meta != null)
                 Padding(
                   key: const Key('chat-bubble-meta'),
-                  padding: const EdgeInsets.fromLTRB(10, 0, 10, 6),
+                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
                   child: Align(alignment: Alignment.centerRight, child: meta),
                 ),
             ],

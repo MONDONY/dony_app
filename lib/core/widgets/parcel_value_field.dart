@@ -216,7 +216,7 @@ class _CompactValueRowState extends State<_CompactValueRow> {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final radius = BorderRadius.circular(DonyRadius.md);
+    final radius = BorderRadius.circular(DonyRadius.field);
     final amountStyle = tt.titleMedium?.copyWith(
       fontWeight: FontWeight.w700,
       fontFeatures: const [FontFeature.tabularFigures()],

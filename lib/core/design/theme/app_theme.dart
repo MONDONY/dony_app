@@ -142,19 +142,19 @@ abstract final class AppTheme {
           vertical: DonySpacing.md,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(DonyRadius.md),
+          borderRadius: BorderRadius.circular(DonyRadius.field),
           borderSide: BorderSide(color: inputBorderColor, width: borderWidth),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(DonyRadius.md),
+          borderRadius: BorderRadius.circular(DonyRadius.field),
           borderSide: BorderSide(color: inputBorderColor, width: borderWidth),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(DonyRadius.md),
+          borderRadius: BorderRadius.circular(DonyRadius.field),
           borderSide: BorderSide(color: cs.primary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(DonyRadius.md),
+          borderRadius: BorderRadius.circular(DonyRadius.field),
           borderSide: BorderSide(color: cs.error),
         ),
         labelStyle: DonyTypography.textTheme.bodyMedium?.copyWith(

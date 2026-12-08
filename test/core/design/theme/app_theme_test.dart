@@ -10,6 +10,23 @@ void main() {
   });
 
   group('AppTheme', () {
+    testWidgets('champs : arrondi field, contour gardé', (tester) async {
+      for (final t in [AppTheme.light(), AppTheme.dark()]) {
+        final d = t.inputDecorationTheme;
+        for (final b in [
+          d.border,
+          d.enabledBorder,
+          d.focusedBorder,
+          d.errorBorder,
+        ]) {
+          final border = b! as OutlineInputBorder;
+          expect(border.borderRadius, BorderRadius.circular(DonyRadius.field));
+          expect(border.borderSide.style, BorderStyle.solid);
+          expect(border.borderSide.width, greaterThanOrEqualTo(1));
+        }
+      }
+    });
+
     testWidgets('boutons Material entièrement arrondis', (tester) async {
       for (final t in [AppTheme.light(), AppTheme.dark()]) {
         for (final style in [

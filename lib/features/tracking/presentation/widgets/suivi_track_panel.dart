@@ -203,15 +203,15 @@ class _TrackNumberFieldState extends State<_TrackNumberField> {
                   filled: true,
                   fillColor: cs.surface,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(DonyRadius.lg),
+                    borderRadius: BorderRadius.circular(DonyRadius.field),
                     borderSide: BorderSide(color: cs.outline),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(DonyRadius.lg),
+                    borderRadius: BorderRadius.circular(DonyRadius.field),
                     borderSide: BorderSide(color: cs.outline),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(DonyRadius.lg),
+                    borderRadius: BorderRadius.circular(DonyRadius.field),
                     borderSide: BorderSide(color: cs.primary, width: 2),
                   ),
                 ),

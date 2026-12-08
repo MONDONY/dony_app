@@ -105,9 +105,12 @@ class DonyChatComposer extends StatelessWidget {
               key: const Key('chat-composer-pill'),
               constraints: const BoxConstraints(maxHeight: 132),
               decoration: BoxDecoration(
-                color: Theme.of(context).scaffoldBackgroundColor,
-                borderRadius: BorderRadius.circular(DonyRadius.xl),
-                border: Border.all(color: cs.outlineVariant),
+                color: cs.surfaceContainerHighest,
+                // Pas d'arrondi complet : la zone grandit avec le message.
+                borderRadius: BorderRadius.circular(DonyRadius.card),
+                border: context.a11y.highContrast
+                    ? Border.all(color: cs.outline, width: 1.5)
+                    : null,
               ),
               padding: const EdgeInsets.symmetric(horizontal: 2),
               child: ValueListenableBuilder<TextEditingValue>(

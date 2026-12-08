@@ -2267,11 +2267,9 @@ class _QuoteBlock extends StatelessWidget {
         borderRadius: radius,
         border: Border(left: BorderSide(color: accent, width: 3)),
       ),
-      padding: const EdgeInsets.fromLTRB(
-        DonySpacing.sm,
-        DonySpacing.xs + 2,
-        DonySpacing.sm,
-        DonySpacing.xs + 2,
+      padding: const EdgeInsets.symmetric(
+        horizontal: DonySpacing.md,
+        vertical: DonySpacing.xs + 2,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

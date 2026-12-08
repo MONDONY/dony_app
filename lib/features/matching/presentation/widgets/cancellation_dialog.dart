@@ -182,24 +182,24 @@ class _CancellationDialogState extends State<CancellationDialog> {
                           color: cs.onSurfaceVariant,
                         ),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(DonyRadius.md),
+                          borderRadius: BorderRadius.circular(DonyRadius.field),
                           borderSide: BorderSide(color: cs.outline),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(DonyRadius.md),
+                          borderRadius: BorderRadius.circular(DonyRadius.field),
                           borderSide: BorderSide(
                             color: _showReasonError ? cs.error : cs.outline,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(DonyRadius.md),
+                          borderRadius: BorderRadius.circular(DonyRadius.field),
                           borderSide: BorderSide(
                             color: _showReasonError ? cs.error : cs.primary,
                             width: 1.5,
                           ),
                         ),
                         errorBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(DonyRadius.md),
+                          borderRadius: BorderRadius.circular(DonyRadius.field),
                           borderSide: BorderSide(color: cs.error),
                         ),
                         errorText: _showReasonError

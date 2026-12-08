@@ -461,11 +461,11 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
                         filled: true,
                         fillColor: cs.surfaceContainerHighest,
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(DonyRadius.md),
+                          borderRadius: BorderRadius.circular(DonyRadius.field),
                           borderSide: BorderSide(color: cs.outline),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(DonyRadius.md),
+                          borderRadius: BorderRadius.circular(DonyRadius.field),
                           borderSide: BorderSide(color: cs.primary, width: 2),
                         ),
                         contentPadding: const EdgeInsets.symmetric(

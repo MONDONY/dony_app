@@ -619,15 +619,15 @@ class _MessagesHeader extends StatelessWidget {
                     vertical: 10,
                   ),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(DonyRadius.md),
+                    borderRadius: BorderRadius.circular(DonyRadius.field),
                     borderSide: BorderSide.none,
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(DonyRadius.md),
+                    borderRadius: BorderRadius.circular(DonyRadius.field),
                     borderSide: BorderSide.none,
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(DonyRadius.md),
+                    borderRadius: BorderRadius.circular(DonyRadius.field),
                     borderSide: BorderSide(color: cs.primary, width: 1.5),
                   ),
                 ),

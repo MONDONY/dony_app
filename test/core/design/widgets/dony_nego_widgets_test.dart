@@ -147,6 +147,33 @@ void main() {
   });
 
   group('DonyNegoBubble', () {
+    testWidgets('mêmes coins que les bulles de message', (tester) async {
+      await tester.pumpWidget(
+        _wrap(const DonyNegoBubble(kindLabel: 'X', mine: true)),
+      );
+      final radii = tester
+          .widgetList<Container>(
+            find.descendant(
+              of: find.byType(DonyNegoBubble),
+              matching: find.byType(Container),
+            ),
+          )
+          .map((c) => c.decoration)
+          .whereType<BoxDecoration>()
+          .map((d) => d.borderRadius);
+      expect(
+        radii,
+        contains(
+          const BorderRadius.only(
+            topLeft: Radius.circular(DonyRadius.card),
+            topRight: Radius.circular(DonyRadius.card),
+            bottomLeft: Radius.circular(DonyRadius.card),
+            bottomRight: Radius.circular(DonyRadius.sm),
+          ),
+        ),
+      );
+    });
+
     testWidgets('mienne : fond primary, alignée à droite, heure affichée', (
       tester,
     ) async {

@@ -1086,7 +1086,7 @@ class _MakeOfferContentState extends State<_MakeOfferContent> {
               filled: true,
               fillColor: cs.surfaceContainerHighest,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(DonyRadius.card),
+                borderRadius: BorderRadius.circular(DonyRadius.field),
                 borderSide: BorderSide.none,
               ),
               counterStyle: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),

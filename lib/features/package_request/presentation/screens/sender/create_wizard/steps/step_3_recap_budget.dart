@@ -741,7 +741,7 @@ class Step3RecapBudgetState extends State<Step3RecapBudget> {
 double? _parseNumber(String text) => double.tryParse(text.replaceAll(',', '.'));
 
 OutlineInputBorder _fieldBorder(Color color) => OutlineInputBorder(
-  borderRadius: BorderRadius.circular(13),
+  borderRadius: BorderRadius.circular(DonyRadius.field),
   borderSide: BorderSide(color: color, width: 1.5),
 );
 

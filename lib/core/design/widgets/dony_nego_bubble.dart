@@ -39,10 +39,10 @@ class DonyNegoBubble extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final radius = BorderRadius.only(
-      topLeft: const Radius.circular(18),
-      topRight: const Radius.circular(18),
-      bottomLeft: Radius.circular(mine ? 18 : 4),
-      bottomRight: Radius.circular(mine ? 4 : 18),
+      topLeft: const Radius.circular(DonyRadius.card),
+      topRight: const Radius.circular(DonyRadius.card),
+      bottomLeft: Radius.circular(mine ? DonyRadius.card : DonyRadius.sm),
+      bottomRight: Radius.circular(mine ? DonyRadius.sm : DonyRadius.card),
     );
     final bg = mine ? DonyColors.primary : cs.surface;
     final textColor = mine ? Colors.white : cs.onSurface;
@@ -62,7 +62,7 @@ class DonyNegoBubble extends StatelessWidget {
           clipBehavior: Clip.none,
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
               decoration: BoxDecoration(
                 color: bg,
                 borderRadius: radius,

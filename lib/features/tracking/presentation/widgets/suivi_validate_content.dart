@@ -225,7 +225,7 @@ class _ValidateNumberFieldState extends State<_ValidateNumberField> {
     final tt = Theme.of(context).textTheme;
     final l = context.l10n;
     final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(DonyRadius.lg),
+      borderRadius: BorderRadius.circular(DonyRadius.field),
       borderSide: BorderSide(color: cs.outline),
     );
 

@@ -1,3 +1,5 @@
+import 'package:dony/core/design/accessibility_scope.dart';
+import 'package:dony/core/design/tokens/spacing_tokens.dart';
 import 'package:dony/core/design/widgets/dony_chat_composer.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -216,6 +218,40 @@ void main() {
     await tester.pump();
     expect(submitted, 'ok');
   });
+
+  for (final highContrast in [false, true]) {
+    testWidgets(
+      'fond gris ${highContrast ? 'avec contour en contraste élevé' : 'sans contour'}',
+      (tester) async {
+        await tester.pumpWidget(
+          wrap(
+            AccessibilityScope(
+              highContrast: highContrast,
+              underlineLinks: false,
+              reinforceLabels: false,
+              persistentMessages: false,
+              confirmImportantActions: false,
+              child: DonyChatComposer(
+                controller: controller,
+                hintText: 'Message',
+                onSend: () {},
+                canSend: (_) => true,
+              ),
+            ),
+          ),
+        );
+        final pill = find.byKey(const Key('chat-composer-pill'));
+        final cs = Theme.of(tester.element(pill)).colorScheme;
+        final d = tester.widget<Container>(pill).decoration! as BoxDecoration;
+        expect(d.color, cs.surfaceContainerHighest);
+        expect(d.borderRadius, BorderRadius.circular(DonyRadius.card));
+        expect(
+          d.border,
+          highContrast ? Border.all(color: cs.outline, width: 1.5) : isNull,
+        );
+      },
+    );
+  }
 
   testWidgets('envoi : toute la zone de 44 pt est tactile, bords compris', (
     tester,
