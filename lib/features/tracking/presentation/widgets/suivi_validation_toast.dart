@@ -139,9 +139,6 @@ class _ValidationToastState extends State<_ValidationToast>
                           foregroundColor: cs.onSurface,
                           side: BorderSide(color: cs.outline),
                           minimumSize: const Size(44, 44),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(DonyRadius.md),
-                          ),
                         ),
                         child: Text(l.suiviUndo),
                       ),

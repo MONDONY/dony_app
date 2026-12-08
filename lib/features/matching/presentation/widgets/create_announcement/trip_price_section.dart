@@ -650,9 +650,6 @@ class _EmptyItemPricesCard extends StatelessWidget {
                 minimumSize: const Size.fromHeight(48),
                 side: BorderSide(color: cs.primary),
                 foregroundColor: cs.primary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(DonyRadius.md),
-                ),
               ),
               icon: DonyIcon('plus', size: 18, color: cs.primary),
               label: Text(

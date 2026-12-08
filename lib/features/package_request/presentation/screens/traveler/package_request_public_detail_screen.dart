@@ -1573,9 +1573,6 @@ class _ReportButton extends StatelessWidget {
           style: OutlinedButton.styleFrom(
             foregroundColor: cs.onSurfaceVariant,
             side: BorderSide(color: cs.outline),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(DonyRadius.md),
-            ),
           ),
         ),
       ),

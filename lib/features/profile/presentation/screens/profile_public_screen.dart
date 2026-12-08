@@ -1739,7 +1739,7 @@ class _SubscribeAction extends StatelessWidget {
     // Pleine largeur du header, 44 pt de haut (zone tactile minimale).
     const size = Size.fromHeight(kDonyMinTapTarget);
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(DonyRadius.lg),
+      borderRadius: BorderRadius.circular(DonyRadius.button),
     );
 
     return BlocBuilder<TravelerSubscribeBloc, TravelerSubscribeState>(

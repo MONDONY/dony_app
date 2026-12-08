@@ -217,9 +217,6 @@ class _BlockConfirmDialogView extends StatelessWidget {
                         : () => Navigator.of(context).pop(),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
                       side: const BorderSide(color: Color(0xFFE9ECEF)),
                     ),
                     child: Text(
@@ -245,9 +242,6 @@ class _BlockConfirmDialogView extends StatelessWidget {
                       foregroundColor: Colors.white,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
                     ),
                     child: loading
                         ? const SizedBox(

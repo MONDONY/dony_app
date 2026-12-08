@@ -670,9 +670,6 @@ class Step3RecapBudgetState extends State<Step3RecapBudget> {
                               style: FilledButton.styleFrom(
                                 padding: EdgeInsets.zero,
                                 minimumSize: const Size(92, 42),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
                                 textStyle: WizardPalette.text(
                                   size: 13,
                                   weight: FontWeight.w800,

@@ -283,9 +283,6 @@ class _ValidateNumberFieldState extends State<_ValidateNumberField> {
                       padding: const EdgeInsets.symmetric(
                         horizontal: DonySpacing.lg,
                       ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(DonyRadius.lg),
-                      ),
                     ),
                     // Sans `style` : la couleur du bouton primaire s'applique.
                     child: loading
@@ -584,9 +581,6 @@ class _ParcelRow extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                           horizontal: DonySpacing.md,
                         ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(DonyRadius.md),
-                        ),
                       ),
                       child: Text(
                         l.suiviValidateStep(next),
@@ -659,9 +653,6 @@ class _EnterNumberButton extends StatelessWidget {
         foregroundColor: cs.onSurface,
         minimumSize: const Size.fromHeight(48),
         side: BorderSide(color: cs.outline),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(DonyRadius.lg),
-        ),
       ),
     );
   }

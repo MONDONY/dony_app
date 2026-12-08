@@ -228,9 +228,6 @@ class _TrackNumberFieldState extends State<_TrackNumberField> {
             style: FilledButton.styleFrom(
               minimumSize: const Size(64, 48),
               padding: const EdgeInsets.symmetric(horizontal: DonySpacing.lg),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(DonyRadius.lg),
-              ),
             ),
             // Pas de `style` sur le Text : celui du textTheme porte la couleur
             // du texte courant et masquait le libellé (bleu nuit sur bleu nuit).

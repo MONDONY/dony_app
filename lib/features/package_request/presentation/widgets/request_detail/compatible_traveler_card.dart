@@ -217,9 +217,6 @@ class _InviteButton extends StatelessWidget {
           minimumSize: const Size(44, 44),
           backgroundColor: cs.primaryContainer,
           foregroundColor: cs.primary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(DonyRadius.md),
-          ),
         ),
         child: Text(
           context.l10n.requestTravelerInviteCta,

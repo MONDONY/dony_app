@@ -349,9 +349,6 @@ class _InviteLinkCard extends StatelessWidget {
                     foregroundColor: cs.surface,
                     minimumSize: const Size.fromHeight(48),
                     textStyle: tt.titleLarge,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(DonyRadius.md),
-                    ),
                   ),
                   onPressed: () => bloc.add(
                     ReferralShared(
@@ -374,9 +371,6 @@ class _InviteLinkCard extends StatelessWidget {
                       minimumSize: const Size.fromHeight(48),
                       textStyle: tt.titleLarge,
                       side: BorderSide(color: cs.primary, width: 1.5),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(DonyRadius.md),
-                      ),
                     ),
                     // Le bon récompense qui invite, pas qui est invité : le
                     // message ne promet rien au filleul.
@@ -497,9 +491,6 @@ class _RewardAvailableCard extends StatelessWidget {
               foregroundColor: DonyColors.textOnBrand,
               minimumSize: const Size.fromHeight(48),
               textStyle: tt.titleLarge,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(DonyRadius.md),
-              ),
             ),
             onPressed: enabled ? () => _choose(context) : null,
             child: loading

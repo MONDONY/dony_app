@@ -108,9 +108,6 @@ class _CompactCta extends StatelessWidget {
         minimumSize: const Size(0, 36),
         padding: const EdgeInsets.symmetric(horizontal: DonySpacing.md),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(DonyRadius.lg),
-        ),
       ),
       child: Text(label, maxLines: 1, softWrap: false),
     );

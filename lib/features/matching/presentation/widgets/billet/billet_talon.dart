@@ -365,9 +365,6 @@ class _CancelledBlock extends StatelessWidget {
         foregroundColor: cs.primary,
         side: BorderSide(color: cs.primary),
         padding: const EdgeInsets.symmetric(vertical: DonySpacing.md),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(DonyRadius.md),
-        ),
       ),
     );
     if (!_showRematch) return returnButton;
@@ -571,9 +568,6 @@ class _TeamSupportCta extends StatelessWidget {
         foregroundColor: cs.primary,
         side: BorderSide(color: cs.primary),
         padding: const EdgeInsets.symmetric(vertical: DonySpacing.md),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(DonyRadius.md),
-        ),
       ),
     );
   }
@@ -640,9 +634,6 @@ class _RematchCta extends StatelessWidget {
         foregroundColor: cs.primary,
         side: BorderSide(color: cs.primary),
         padding: const EdgeInsets.symmetric(vertical: DonySpacing.md),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(DonyRadius.md),
-        ),
       ),
     );
   }
@@ -720,9 +711,6 @@ class _QrTalonButton extends StatelessWidget {
         foregroundColor: cs.primary,
         side: BorderSide(color: cs.primary),
         padding: const EdgeInsets.symmetric(vertical: DonySpacing.md),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(DonyRadius.md),
-        ),
       ),
     );
   }
@@ -748,9 +736,6 @@ class _RetraitTalonButton extends StatelessWidget {
         foregroundColor: cs.primary,
         side: BorderSide(color: cs.primary),
         padding: const EdgeInsets.symmetric(vertical: DonySpacing.md),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(DonyRadius.md),
-        ),
       ),
     );
   }

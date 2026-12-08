@@ -289,9 +289,6 @@ class _ScanIdentifyScreenState extends State<ScanIdentifyScreen> {
                       padding: const EdgeInsets.symmetric(
                         vertical: DonySpacing.base,
                       ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(DonyRadius.lg),
-                      ),
                     ),
                     child: isLoading
                         ? SizedBox(

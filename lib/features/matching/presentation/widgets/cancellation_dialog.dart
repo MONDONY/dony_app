@@ -242,9 +242,6 @@ class _CancellationDialogState extends State<CancellationDialog> {
                       horizontal: DonySpacing.base,
                       vertical: DonySpacing.md,
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(DonyRadius.lg),
-                    ),
                   ),
                   child: _OneLineLabel(
                     l.bidCancelConfirmButton,
@@ -263,9 +260,6 @@ class _CancellationDialogState extends State<CancellationDialog> {
                     padding: const EdgeInsets.symmetric(
                       horizontal: DonySpacing.base,
                       vertical: DonySpacing.md,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(DonyRadius.lg),
                     ),
                   ),
                   child: _OneLineLabel(
