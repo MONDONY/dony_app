@@ -9,6 +9,7 @@ import 'package:dony/features/profile/presentation/screens/profile_public_screen
 import 'package:dony/features/profile/presentation/widgets/profile_sections.dart';
 import 'package:dony/features/vitrine/bloc/my_vitrine_cubit.dart';
 import 'package:dony/features/vitrine/data/models/my_vitrine.dart';
+import 'package:dony/features/vitrine/data/vitrine_refresh_notifier.dart';
 import 'package:dony/features/vitrine/presentation/poster_placement_screen.dart';
 import 'package:dony/features/vitrine/presentation/tagline_sheet.dart';
 import 'package:dony/features/vitrine/presentation/vitrine_labels.dart';
@@ -20,8 +21,42 @@ import 'package:image_picker/image_picker.dart';
 
 /// « Ma vitrine » (`/profile/vitrine`) : ce que les clients voient du GP Pro,
 /// son affiche de couverture (vérifiée par l'équipe) et sa phrase d'accroche.
-class MyVitrineScreen extends StatelessWidget {
-  const MyVitrineScreen({super.key});
+class MyVitrineScreen extends StatefulWidget {
+  const MyVitrineScreen({super.key, this.refreshNotifier});
+
+  /// Fourni par un test ; sinon celui de l'injection.
+  final VitrineRefreshNotifier? refreshNotifier;
+
+  @override
+  State<MyVitrineScreen> createState() => _MyVitrineScreenState();
+}
+
+/// Relit la vitrine au retour dans l'app et à l'arrivée d'une notification
+/// d'affiche : l'équipe peut valider pendant que l'écran est ouvert.
+class _MyVitrineScreenState extends State<MyVitrineScreen> {
+  late final AppLifecycleListener _lifecycle;
+  VitrineRefreshNotifier? _notifier;
+
+  void _refresh() => unawaited(context.read<MyVitrineCubit>().refresh());
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _refresh);
+    _notifier =
+        widget.refreshNotifier ??
+        (getIt.isRegistered<VitrineRefreshNotifier>()
+            ? getIt<VitrineRefreshNotifier>()
+            : null);
+    _notifier?.addListener(_refresh);
+  }
+
+  @override
+  void dispose() {
+    _notifier?.removeListener(_refresh);
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,8 +100,10 @@ class _Loaded extends StatelessWidget {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     return RefreshIndicator(
-      onRefresh: () => context.read<MyVitrineCubit>().load(),
+      onRefresh: () => context.read<MyVitrineCubit>().refresh(),
       child: ListView(
+        // Liste plus courte que l'écran : tirer pour recharger doit marcher.
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(bottom: DonySpacing.xxl),
         children: [
           _Preview(vitrine: vitrine),

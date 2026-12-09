@@ -9,6 +9,7 @@ import 'package:dony/features/ratings/data/models/rating_summary.dart';
 import 'package:dony/features/vitrine/bloc/my_vitrine_cubit.dart';
 import 'package:dony/features/vitrine/bloc/poster_placement_cubit.dart';
 import 'package:dony/features/vitrine/data/models/my_vitrine.dart';
+import 'package:dony/features/vitrine/data/vitrine_refresh_notifier.dart';
 import 'package:dony/features/vitrine/presentation/my_vitrine_screen.dart';
 import 'package:dony/features/vitrine/presentation/poster_placement_screen.dart';
 import 'package:flutter/material.dart';
@@ -47,7 +48,11 @@ const _ratings = RatingSummary(
   totalPages: 0,
 );
 
-Widget _vitrineApp(_MockVitrine vitrine, {List<String>? pushed}) {
+Widget _vitrineApp(
+  _MockVitrine vitrine, {
+  List<String>? pushed,
+  VitrineRefreshNotifier? refresh,
+}) {
   final profile = _MockProfile();
   const loaded = ProfilePublicLoaded(profile: _pro, recentRatings: _ratings);
   when(() => profile.state).thenReturn(loaded);
@@ -59,7 +64,10 @@ Widget _vitrineApp(_MockVitrine vitrine, {List<String>? pushed}) {
     child: MaterialApp.router(
       routerConfig: GoRouter(
         routes: [
-          GoRoute(path: '/', builder: (_, _) => const MyVitrineScreen()),
+          GoRoute(
+            path: '/',
+            builder: (_, _) => MyVitrineScreen(refreshNotifier: refresh),
+          ),
           GoRoute(
             path: '/profile/price-grid',
             builder: (_, _) {
@@ -217,6 +225,31 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.byKey(const Key('vitrine-tagline-row')), findsOneWidget);
     });
+
+    testWidgets(
+      'tirer vers le bas, ou une notification d affiche : relecture',
+      (tester) async {
+        final v = _MockVitrine();
+        _stub(v, const MyVitrineLoaded(MyVitrine()));
+        when(v.refresh).thenAnswer((_) async {});
+        final notifier = VitrineRefreshNotifier();
+        await tester.pumpWidget(_vitrineApp(v, refresh: notifier));
+        await tester.pumpAndSettle();
+
+        // Liste plus courte que l'écran : on doit pouvoir tirer quand même.
+        await tester.fling(
+          find.byKey(const Key('vitrine-poster-row')),
+          const Offset(0, 400),
+          1000,
+        );
+        await tester.pumpAndSettle();
+        verify(v.refresh).called(1);
+
+        notifier.requestRefresh();
+        await tester.pump();
+        verify(v.refresh).called(1);
+      },
+    );
 
     testWidgets('anglais : libellés traduits', (tester) async {
       useEnglish();

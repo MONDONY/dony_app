@@ -131,4 +131,26 @@ void main() {
     act: (c) => c.load(),
     expect: () => [const MyVitrineLoading(), const MyVitrineNotGpPro()],
   );
+
+  test(
+    'refresh : relit sans repasser par le chargement ; échec silencieux',
+    () async {
+      const online = MyVitrine(
+        livePoster: VitrinePoster(url: 'u', focalY: 0.5),
+      );
+      when(repo.get).thenAnswer((_) async => online);
+      final c = MyVitrineCubit(repo, analytics)
+        ..emit(const MyVitrineLoaded(_pending));
+      final states = <MyVitrineState>[];
+      final sub = c.stream.listen(states.add);
+      await c.refresh();
+      await Future<void>.delayed(Duration.zero);
+      expect(states, [const MyVitrineLoaded(online)]);
+
+      when(repo.get).thenThrow(Exception('réseau'));
+      await c.refresh();
+      expect(c.state, const MyVitrineLoaded(online));
+      await sub.cancel();
+    },
+  );
 }

@@ -89,4 +89,14 @@ void main() {
       expect(refresh.activityIndicators, isTrue);
     });
   });
+
+  test('VITRINE_POSTER_* : Ma vitrine se relit, l activité non', () {
+    for (final type in ['VITRINE_POSTER_APPROVED', 'VITRINE_POSTER_REJECTED']) {
+      final refresh = ForegroundPushRefresh.forType(type);
+      expect(refresh.vitrine, isTrue, reason: type);
+      expect(refresh.activityIndicators, isFalse, reason: type);
+      expect(refresh.notificationFeed, isTrue, reason: type);
+    }
+    expect(ForegroundPushRefresh.forType('BID_RECEIVED').vitrine, isFalse);
+  });
 }
