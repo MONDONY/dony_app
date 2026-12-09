@@ -207,6 +207,132 @@ void main() {
     });
   });
 
+  group('openTravelerInquiry', () {
+    const travelerJson = {
+      'id': 'c9',
+      'firestoreConversationId': 'fs9',
+      'kind': 'INQUIRY',
+      'inquiryMessageLimit': 10,
+      'inquiryQuotaLifted': false,
+      'otherParticipant': {'id': 't1', 'name': 'Awa', 'gpPro': true},
+    };
+
+    test('POST /conversations/inquiry avec travelerId, sans trajet', () async {
+      adapter.body = travelerJson;
+
+      final model = await repository.openTravelerInquiry('t1');
+
+      final request = adapter.requests.single;
+      expect(request.method, 'POST');
+      expect(request.path, '/conversations/inquiry');
+      expect(request.data, {'travelerId': 't1'});
+      expect(model.isInquiry, isTrue);
+      expect(model.announcementId, isNull);
+      expect(model.otherParticipant.id, 't1');
+    });
+
+    test('403 kyc-required : InquiryKycRequiredException', () async {
+      adapter
+        ..status = 403
+        ..body = {'code': 'kyc-required'};
+
+      expect(
+        repository.openTravelerInquiry('t1'),
+        throwsA(isA<InquiryKycRequiredException>()),
+      );
+    });
+
+    for (final entry in {
+      422: 'inquiry-traveler-not-gp-pro',
+      404: 'user-not-found',
+    }.entries) {
+      test(
+        '${entry.key} ${entry.value} : InquiryUnavailableException',
+        () async {
+          adapter
+            ..status = entry.key
+            ..body = {'code': entry.value};
+
+          await expectLater(
+            repository.openTravelerInquiry('t1'),
+            throwsA(
+              isA<InquiryUnavailableException>().having(
+                (e) => e.code,
+                'code',
+                entry.value,
+              ),
+            ),
+          );
+          expect(repository.travelerInquiryUnsupported, isFalse);
+        },
+      );
+    }
+
+    for (final entry in {
+      400: <String, dynamic>{'code': 'validation-error'},
+      405: <String, dynamic>{'title': 'Method Not Allowed'},
+      404: <String, dynamic>{'title': 'Not Found'},
+    }.entries) {
+      test('${entry.key} ${entry.value} (ancien back) : non pris en charge, '
+          'mémorisé sans toucher aux questions sur un trajet', () async {
+        adapter
+          ..status = entry.key
+          ..body = entry.value;
+
+        await expectLater(
+          repository.openTravelerInquiry('t1'),
+          throwsA(isA<InquiryUnsupportedException>()),
+        );
+        expect(repository.travelerInquiryUnsupported, isTrue);
+        expect(repository.inquiryUnsupported, isFalse);
+
+        adapter
+          ..status = 200
+          ..body = travelerJson;
+        await expectLater(
+          repository.openTravelerInquiry('t1'),
+          throwsA(isA<InquiryUnsupportedException>()),
+        );
+        expect(adapter.requests, hasLength(1));
+      });
+    }
+
+    test('422 code inconnu (ancien back) : non pris en charge', () async {
+      adapter
+        ..status = 422
+        ..body = {'code': 'announcement-required'};
+
+      await expectLater(
+        repository.openTravelerInquiry('t1'),
+        throwsA(isA<InquiryUnsupportedException>()),
+      );
+      expect(repository.travelerInquiryUnsupported, isTrue);
+    });
+
+    test('400 inquiry-target-invalid : erreur d\'origine conservée', () async {
+      adapter
+        ..status = 400
+        ..body = {'code': 'inquiry-target-invalid'};
+
+      await expectLater(
+        repository.openTravelerInquiry('t1'),
+        throwsA(isA<DioException>()),
+      );
+      expect(repository.travelerInquiryUnsupported, isFalse);
+    });
+
+    test('403 messaging-muted : erreur d\'origine conservée', () async {
+      adapter
+        ..status = 403
+        ..body = {'code': 'messaging-muted'};
+
+      expect(
+        repository.openTravelerInquiry('t1'),
+        throwsA(isA<DioException>()),
+      );
+    });
+  });
+
   group('en-tête X-Dony-Capabilities', () {
     final calls = <String, Future<void> Function(ConversationRepository)>{
       'getConversationPage': (r) => r.getConversationPage(),
@@ -225,6 +351,7 @@ void main() {
       'unmuteConversationNotifications': (r) =>
           r.unmuteConversationNotifications('c1'),
       'openInquiry': (r) => r.openInquiry('a1'),
+      'openTravelerInquiry': (r) => r.openTravelerInquiry('t1'),
     };
 
     for (final entry in calls.entries) {

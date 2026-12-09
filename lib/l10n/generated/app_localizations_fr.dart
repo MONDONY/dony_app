@@ -12168,6 +12168,28 @@ class AppLocalizationsFr extends AppLocalizations {
       'La partie voilée est cachée par la carte du profil.';
 
   @override
+  String get inquiryGpProBannerLabel => 'Question à un GP Pro';
+
+  @override
+  String get inquiryGpProBannerAction => 'Voir son profil et ses départs';
+
+  @override
+  String get inquiryGpProCardTitle => 'Prêt à envoyer un colis ?';
+
+  @override
+  String get inquiryGpProSeeTrips => 'Voir ses départs';
+
+  @override
+  String inquiryGpProIntroNote(int limit, String name) {
+    return 'Vous pouvez envoyer $limit messages. $name peut répondre sans limite. Texte seul, sans photo.';
+  }
+
+  @override
+  String inquiryGpProLockedMessage(int limit) {
+    return 'Vous avez envoyé vos $limit messages. Envoyez un colis pour continuer.';
+  }
+
+  @override
   String get profileUserFallback => 'Utilisateur';
 
   @override

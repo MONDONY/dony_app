@@ -172,6 +172,8 @@ class ConversationTile extends StatelessWidget {
                                   iconAsset:
                                       conversation.isRecipientConversation
                                       ? 'package'
+                                      : conversation.isGpProInquiry
+                                      ? 'user'
                                       : 'plane',
                                   cs: cs,
                                   tt: tt,
@@ -263,8 +265,11 @@ class _SelectionCheck extends StatelessWidget {
 /// Ligne de contexte sous le nom : le trajet, précédé pour une conversation
 /// voyageur ↔ destinataire du rôle de l'interlocuteur tel que servi
 /// (« Destinataire · Paris → Dakar ») pour la distinguer du fil avec
-/// l'expéditeur du même colis.
+/// l'expéditeur du même colis. Une question à un GP Pro sans trajet dit
+/// « Question à un GP Pro ».
 String? _contextLabel(AppLocalizations l, ConversationModel c) {
+  // Question à un GP Pro sans trajet (lot C) : pas de trajet à montrer.
+  if (c.isGpProInquiry) return l.inquiryGpProBannerLabel;
   final trip = c.tripLabel;
   if (!c.isRecipientConversation) return trip;
   final served = c.otherParticipant.role?.trim();

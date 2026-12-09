@@ -12093,6 +12093,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'The shaded part is hidden by the profile card.';
 
   @override
+  String get inquiryGpProBannerLabel => 'Question to a GP Pro';
+
+  @override
+  String get inquiryGpProBannerAction => 'See their profile and trips';
+
+  @override
+  String get inquiryGpProCardTitle => 'Ready to send a parcel?';
+
+  @override
+  String get inquiryGpProSeeTrips => 'See their trips';
+
+  @override
+  String inquiryGpProIntroNote(int limit, String name) {
+    return 'You can send $limit messages. $name can reply without limits. Text only, no photos.';
+  }
+
+  @override
+  String inquiryGpProLockedMessage(int limit) {
+    return 'You\'ve sent your $limit messages. Send a parcel to keep chatting.';
+  }
+
+  @override
   String get profileUserFallback => 'User';
 
   @override

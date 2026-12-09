@@ -120,3 +120,34 @@ Maquettes validées : https://claude.ai/artifact/KpU4hS5wtRJNrgx4BDKWWF. Décisi
 
 ### Admin
 - File « Affiches à vérifier » sur le modèle de `app/features/gp-pro` : liste, aperçu du bandeau, Valider, et Refuser avec motif.
+
+## Lot C : contrat (validé le 09/12)
+
+Maquettes validées : https://claude.ai/artifact/JHMKTkSPuxYbnwPGKa3BMo. La carte « Prêt à… » et l'état des 10 messages sont en bas, au-dessus de la saisie, pour une question sur un trajet comme pour une question à un GP Pro.
+
+### Back (paquet `messaging/`)
+- `POST /conversations/inquiry` accepte `{announcementId}` (inchangé) **ou** `{travelerId}`, l'un ou l'autre, sinon 400 `inquiry-target-invalid`. Avec `travelerId` :
+  - mêmes contrôles qu'aujourd'hui : KYC du demandeur (403 `kyc-required`), sourdine (403 `messaging-muted`), blocage (même 404 qu'un compte inconnu, `user-not-found`) ;
+  - soi-même : 403 `inquiry-own-profile` ;
+  - voyageur qui n'est pas GP Pro : 422 `inquiry-traveler-not-gp-pro` ;
+  - idempotent : une question déjà ouverte pour le couple (demandeur, voyageur) et sans annonce est rendue telle quelle, avec la même relance qu'aujourd'hui sur conflit d'index.
+- Migration `V428` (numéro à reprendre si pris) :
+  - `chk_conversations_inquiry_refs` devient `kind <> 'INQUIRY' OR asker_id IS NOT NULL` ;
+  - nouvel index unique partiel `conversations_inquiry_traveler_active_idx` sur `(asker_id, traveler_id)`, avec `WHERE kind = 'INQUIRY' AND announcement_id IS NULL AND deleted_at IS NULL AND closed_at IS NULL`.
+- Robustesse sans annonce : audit `INQUIRY_CREATED` (`travelerId` à la place d'`announcementId`), document parent Firestore créé sans `announcementId`, purge sans la chaîne « null ».
+- Promotion (`InquiryPromotionListener`) : à la création d'une demande de l'expéditeur sur un trajet d'un voyageur, s'il n'y a pas de question liée à ce trajet, la question sans annonce entre ce couple est promue (`announcementId`, `bidId`, `kind = SENDER_TRAVELER`, `quotaLiftedAt`) et Firestore est mis à jour comme aujourd'hui. Il n'y a jamais deux fils.
+- `ConversationResponse` : inchangé. Une question sans trajet a `kind = INQUIRY` et `announcementId = null`. L'app déduit le GP Pro de `otherParticipant` (`id`, `gpPro`).
+- Fiche assistant `profil-gp-pro` (FR et EN) : écrire à un GP Pro sans départ ouvert, 10 messages, la conversation devient celle de la réservation.
+
+### App
+- `ConversationRepository.openTravelerInquiry(travelerId)` et `AskQuestionCubit.askTraveler(travelerId)` :
+  - mêmes états qu'aujourd'hui ;
+  - un back sans la route (400 ou 422 sans code connu, 404 ou 405 sans code) donne `Unsupported`, et la vitrine revient à « Aucun départ ouvert, abonnez-vous ».
+- Vitrine : « Écrire » sans départ ouvert appelle `askTraveler`.
+- `ChatScreen`, pour une question sans trajet :
+  - bandeau « Question à un GP Pro · Voir son profil et ses départs », vers `/travelers/:id` ;
+  - note sans « avant de réserver » ;
+  - carte compacte « Prêt à envoyer un colis ? » + « Voir ses départs », en bas au-dessus de la saisie ;
+  - une fois les 10 messages envoyés, message et bouton ensemble en bas.
+  - La carte « Prêt à réserver ? » d'une question sur un trajet passe aussi en bas.
+- Messages : la ligne de contexte affiche « Question à un GP Pro ».
