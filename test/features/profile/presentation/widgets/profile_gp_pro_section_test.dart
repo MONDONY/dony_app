@@ -170,6 +170,20 @@ void main() {
       verifyNever(() => repo.fetchStatus());
     });
 
+    testWidgets(
+      'GP Pro validé : entrée « Ma vitrine » ; pas GP Pro : absente',
+      (tester) async {
+        await pump(tester, _user.copyWith(gpPro: true));
+        expect(find.byKey(const Key('profile-vitrine-row')), findsOneWidget);
+        expect(find.text('Ma vitrine'), findsOneWidget);
+      },
+    );
+
+    testWidgets('pas GP Pro : aucune entrée « Ma vitrine »', (tester) async {
+      await pump(tester, _user);
+      expect(find.byKey(const Key('profile-vitrine-row')), findsNothing);
+    });
+
     testWidgets('demande refusée : « Devenir GP Pro »', (tester) async {
       when(
         () => repo.fetchStatus(),

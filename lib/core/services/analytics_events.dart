@@ -1333,6 +1333,19 @@ abstract final class AnalyticsEvents {
   /// Section « En cours » d'un profil chargée (trajets et demandes ouverts de
   /// ce membre, `GET /users/{id}/open-listings`). Propriétés `trip_count` et
   /// `request_count`. Non émis en cas d'échec ni sur un back sans la route.
+  /// « Ma vitrine » : affiche envoyée à la vérification (`POST /me/vitrine/poster`).
+  static const vitrinePosterSubmitted = 'vitrine_poster_submitted';
+
+  /// « Ma vitrine » : envoi de l'affiche refusé ou impossible (`error_code`).
+  static const vitrinePosterSubmitFailed = 'vitrine_poster_submit_failed';
+
+  /// « Ma vitrine » : phrase d'accroche enregistrée (jamais le texte).
+  static const vitrineTaglineSaved = 'vitrine_tagline_saved';
+
+  /// « Ma vitrine » : phrase refusée par le serveur ou envoi impossible
+  /// (`error_code`, ex. `vitrine-tagline-contact`).
+  static const vitrineTaglineSaveFailed = 'vitrine_tagline_save_failed';
+
   /// Vitrine d'un GP Pro : onglet touché (propriété `tab` : `trips`, `prices`,
   /// `reviews`, `info`). Une fois par changement d'onglet.
   static const gpShowcaseTabSelected = 'gp_showcase_tab_selected';

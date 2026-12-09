@@ -11945,6 +11945,154 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get gpShowcasePosterOpen => 'View the full poster';
+
+  @override
+  String get vitrineTitle => 'My storefront';
+
+  @override
+  String get vitrineRowSubtitle =>
+      'Poster, tagline, prices: what customers see';
+
+  @override
+  String get vitrinePosterRow => 'Poster';
+
+  @override
+  String get vitrinePosterNone => 'None yet';
+
+  @override
+  String get vitrinePosterPending => 'New poster under review';
+
+  @override
+  String vitrinePosterRejected(String reason) {
+    return 'Declined: $reason';
+  }
+
+  @override
+  String get vitrinePosterOnline => 'Live on your profile';
+
+  @override
+  String get vitrinePillPending => 'Under review';
+
+  @override
+  String get vitrinePillRejected => 'To fix';
+
+  @override
+  String get vitrinePillOnline => 'Live';
+
+  @override
+  String get vitrineReasonPhone => 'shows a phone number';
+
+  @override
+  String get vitrineReasonLink => 'shows a link or a website';
+
+  @override
+  String get vitrineReasonInappropriate => 'misleading or offensive image';
+
+  @override
+  String get vitrineReasonBlurry => 'blurry or unreadable photo';
+
+  @override
+  String get vitrineReasonOther => 'doesn\'t follow the rules';
+
+  @override
+  String get vitrineTaglineRow => 'Tagline';
+
+  @override
+  String get vitrineTaglineEmpty => 'One line under your name';
+
+  @override
+  String get vitrinePricesRow => 'Prices per item';
+
+  @override
+  String get vitrinePricesSubtitle => 'The ones shown on your profile';
+
+  @override
+  String get vitrineSeeProfile => 'See my profile';
+
+  @override
+  String get vitrineSeeProfileSubtitle => 'As a customer sees it';
+
+  @override
+  String get vitrineUnavailable => 'My storefront is coming soon.';
+
+  @override
+  String get vitrinePickTitle => 'Your poster';
+
+  @override
+  String get vitrinePickBody =>
+      'A photo of you, your suitcase or your store, with no website address. The Yadony team checks every poster.';
+
+  @override
+  String get vitrinePickGallery => 'Choose a photo';
+
+  @override
+  String get vitrinePickCamera => 'Take a photo';
+
+  @override
+  String get vitrinePickFailed => 'This photo can\'t be used.';
+
+  @override
+  String get vitrinePlaceTitle => 'Position the poster';
+
+  @override
+  String get vitrinePlaceHeading => 'Choose the visible part';
+
+  @override
+  String get vitrinePlaceBody =>
+      'Drag the frame. It shows the banner of your profile; the full poster opens when a customer taps it.';
+
+  @override
+  String get vitrinePlacePreview => 'Preview of the top of your profile';
+
+  @override
+  String get vitrinePlaceSend => 'Send for review';
+
+  @override
+  String get vitrinePlaceFailed => 'The poster couldn\'t be sent. Try again.';
+
+  @override
+  String get vitrineSentTitle => 'Poster sent';
+
+  @override
+  String get vitrineSentBody =>
+      'The Yadony team is checking it. You\'ll get a notification. Until then, your profile keeps its current poster.';
+
+  @override
+  String get vitrineSentBack => 'Back to my storefront';
+
+  @override
+  String get vitrineTaglineTitle => 'Tagline';
+
+  @override
+  String get vitrineTaglineHelp =>
+      'It shows under your name. 40 characters, no phone number or link.';
+
+  @override
+  String get vitrineTaglineLabel => 'Your tagline';
+
+  @override
+  String get vitrineTaglineSave => 'Save';
+
+  @override
+  String get vitrineTaglineContact =>
+      'Phone numbers and links aren\'t allowed.';
+
+  @override
+  String get vitrineTaglineTooLong => '40 characters at most.';
+
+  @override
+  String get vitrineTaglineFailed =>
+      'The tagline couldn\'t be saved. Try again.';
+
+  @override
+  String get vitrineNotGpPro => 'My storefront is for GP Pros only.';
+
+  @override
+  String get vitrinePlaceHiddenNote =>
+      'The shaded part is hidden by the profile card.';
+
+  @override
   String get profileUserFallback => 'User';
 
   @override
