@@ -28475,13 +28475,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeHubSeriesThisDeparture => 'This departure';
-
-  @override
-  String get homeHubActionLike => 'Like';
-
-  @override
-  String get homeHubActionShare => 'Share';
-
-  @override
-  String get homeHubActionSave => 'Save';
 }

@@ -28663,13 +28663,4 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get homeHubSeriesThisDeparture => 'Ce départ';
-
-  @override
-  String get homeHubActionLike => 'J\'aime';
-
-  @override
-  String get homeHubActionShare => 'Partager';
-
-  @override
-  String get homeHubActionSave => 'Favoris';
 }

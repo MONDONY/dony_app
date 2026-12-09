@@ -13,6 +13,7 @@ import 'package:dony/features/favorites/bloc/favorite_ids_cubit.dart';
 import 'package:dony/features/home/bloc/home_experience_cubit.dart';
 import 'package:dony/features/home/presentation/home_entry_screen.dart';
 import 'package:dony/features/home/presentation/home_hub_screen.dart';
+import 'package:dony/features/home/presentation/widgets/home_hub_services.dart';
 import 'package:dony/features/matching/bloc/announcement_bloc.dart';
 import 'package:dony/features/matching/bloc/announcement_event.dart';
 import 'package:dony/features/matching/bloc/announcement_state.dart';
@@ -356,6 +357,58 @@ void main() {
         },
       ),
     ).called(1);
+  });
+
+  testWidgets('carrousel : cartes de même taille, sans objets acceptés, '
+      'actions en icônes seules', (tester) async {
+    final serie = AnnouncementModel(
+      id: 's1',
+      travelerId: 'other',
+      departureCity: 'Paris',
+      arrivalCity: 'Dakar',
+      departureDate: DateTime(2026, 12, 20),
+      availableKg: 10,
+      totalKg: 20,
+      pricePerKg: 7,
+      status: 'ACTIVE',
+      createdAt: DateTime(2026, 12),
+      updatedAt: DateTime(2026, 12),
+      acceptedContentTypes: const ['Pagne', 'Épices'],
+      otherDates: [
+        SeriesDateModel(
+          announcementId: 's2',
+          departureDate: DateTime(2026, 12, 22),
+        ),
+      ],
+    );
+    await pump(tester, trips: AnnouncementSearchLoaded([serie, _trip('a2')]));
+
+    final cards = find.byType(TravelerCard);
+    expect(cards, findsNWidgets(2));
+    // La carte à plusieurs départs porte un bandeau en plus : la rangée
+    // donne pourtant la même hauteur aux deux.
+    expect(tester.getSize(cards.at(0)), tester.getSize(cards.at(1)));
+    // Icônes de la ligne d'actions alignées d'une carte à l'autre.
+    final actions = find.byKey(const Key('trip-card-actions'));
+    expect(
+      tester.getTopLeft(actions.at(0)).dy,
+      tester.getTopLeft(actions.at(1)).dy,
+    );
+    expect(find.text('Pagne'), findsNothing);
+    expect(find.text("J'aime"), findsNothing);
+  });
+
+  testWidgets('« Nos services » : toutes les tuiles ont la même hauteur', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    final tiles = find.byType(HubServiceTile);
+    final heights = {
+      for (var i = 0; i < tiles.evaluate().length; i++)
+        tester.getSize(tiles.at(i)).height,
+    };
+    expect(heights, hasLength(1));
   });
 
   testWidgets('« Voir les N voyageurs » ouvre la recherche complète', (

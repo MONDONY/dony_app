@@ -2408,12 +2408,13 @@ void main() {
     }
 
     testWidgets('carte à plusieurs départs : bandeau « Aussi les… », actions '
-        'avec libellé, pas de pastilles de dates', (tester) async {
+        'en icônes seules, pas de pastilles de dates', (tester) async {
       await pumpHubSerie(tester);
 
       expect(find.byKey(const Key('series-banner')), findsOneWidget);
       expect(find.byKey(const Key('series-dates-strip')), findsNothing);
-      expect(find.text("J'aime"), findsOneWidget);
+      expect(find.text("J'aime"), findsNothing);
+      expect(find.byKey(const Key('trip-card-actions')), findsOneWidget);
     });
 
     testWidgets('toucher la carte ouvre la feuille des départs', (

@@ -14132,8 +14132,5 @@
     }
   },
   "homeHubSeriesSheetSubtitle": "Same person, same trip. Tap a departure to open it.",
-  "homeHubSeriesThisDeparture": "This departure",
-  "homeHubActionLike": "Like",
-  "homeHubActionShare": "Share",
-  "homeHubActionSave": "Save"
+  "homeHubSeriesThisDeparture": "This departure"
 }
