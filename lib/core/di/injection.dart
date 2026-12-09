@@ -286,6 +286,7 @@ import 'package:dony/features/price_grid/bloc/price_grid_bloc.dart';
 import 'package:dony/features/price_grid/data/datasources/price_grid_datasource.dart';
 import 'package:dony/features/price_grid/data/repositories/price_grid_repository.dart';
 import 'package:dony/features/profile/bloc/faq_bloc.dart';
+import 'package:dony/features/profile/bloc/gp_pro_showcase_cubit.dart';
 import 'package:dony/features/profile/bloc/help_center_bloc.dart';
 import 'package:dony/features/profile/bloc/open_listings_cubit.dart';
 import 'package:dony/features/profile/bloc/profile_public_bloc.dart';
@@ -1818,6 +1819,12 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
     () => ProfilePublicBloc(
       getIt<ProfileRepository>(),
       getIt<RatingRepository>(),
+    ),
+  );
+  getIt.registerFactory<GpProShowcaseCubit>(
+    () => GpProShowcaseCubit(
+      getIt<PriceGridRepository>(),
+      getIt<AnalyticsService>(),
     ),
   );
   getIt.registerFactory<OpenListingsCubit>(

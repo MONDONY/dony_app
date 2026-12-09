@@ -101,7 +101,11 @@ AnnouncementModel _announcement({
   priceGridItems: grid,
 );
 
-Widget _harness(AnnouncementModel announcement, {bool negotiation = false}) {
+Widget _harness(
+  AnnouncementModel announcement, {
+  bool negotiation = false,
+  Map<String, int> initialGridQuantities = const {},
+}) {
   final router = GoRouter(
     initialLocation: '/',
     routes: [
@@ -121,6 +125,7 @@ Widget _harness(AnnouncementModel announcement, {bool negotiation = false}) {
         builder: (_, state) => CreateBidScreen(
           announcement: announcement,
           negotiation: negotiation,
+          initialGridQuantities: initialGridQuantities,
         ),
       ),
     ],
@@ -217,13 +222,18 @@ void main() {
     WidgetTester tester, {
     AnnouncementModel? announcement,
     bool negotiation = false,
+    Map<String, int> initialGridQuantities = const {},
     Size size = const Size(800, 1600),
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      _harness(announcement ?? _announcement(), negotiation: negotiation),
+      _harness(
+        announcement ?? _announcement(),
+        negotiation: negotiation,
+        initialGridQuantities: initialGridQuantities,
+      ),
     );
     await tester.tap(find.text('Ouvrir'));
     await tester.pumpAndSettle();
@@ -301,6 +311,25 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Complétez ce qui est en orange'), findsOneWidget);
+  });
+
+  testWidgets('articles choisis sur le profil du GP Pro : déjà remplis, '
+      'Suivant passe sans choisir de kilos', (tester) async {
+    await open(
+      tester,
+      announcement: _announcement(
+        grid: const [
+          AnnouncementGridItemModel(
+            id: 'g1',
+            label: 'Téléphone',
+            unitPriceDisplay: 42,
+          ),
+        ],
+      ),
+      initialGridQuantities: const {'g1': 2},
+    );
+    await next(tester);
+    expect(find.text('Montrez-nous votre colis'), findsOneWidget);
   });
 
   testWidgets('5 kg, Suivant : « Montrez-nous votre colis », barre à 50 %', (

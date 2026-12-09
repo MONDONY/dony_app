@@ -1,17 +1,35 @@
+import 'dart:async';
+
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/error_presenter.dart';
+import 'package:dony/core/pricing/dony_pricing.dart';
+import 'package:dony/core/services/firebase_session_probe.dart';
+import 'package:dony/core/utils/format_weight.dart';
 import 'package:dony/core/widgets/dony_emoji.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
+import 'package:dony/features/auth/presentation/widgets/auth_required_sheet.dart';
 import 'package:dony/features/company_stores/data/models/store_model.dart';
 import 'package:dony/features/company_stores/presentation/widgets/store_place_card.dart';
 import 'package:dony/features/incident_report/data/repositories/incident_report_repository.dart';
+import 'package:dony/features/matching/data/grid_prefill.dart';
+import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/presentation/widgets/block_user_action.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid_bottom_sheet.dart';
+import 'package:dony/features/matching/presentation/widgets/traveler_announcement_bottom_sheet.dart';
+import 'package:dony/features/matching/presentation/widgets/traveler_card.dart';
+import 'package:dony/features/messaging/bloc/ask_question/ask_question_cubit.dart';
+import 'package:dony/features/messaging/presentation/widgets/ask_question_tile.dart';
 import 'package:dony/features/package_request/presentation/widgets/request_detail/request_photo_viewer.dart';
+import 'package:dony/features/price_grid/data/models/public_price_grid.dart';
+import 'package:dony/features/profile/bloc/gp_pro_showcase_cubit.dart';
+import 'package:dony/features/profile/bloc/open_listings_cubit.dart';
 import 'package:dony/features/profile/bloc/profile_public_bloc.dart';
 import 'package:dony/features/profile/bloc/profile_public_event.dart';
 import 'package:dony/features/profile/bloc/profile_public_state.dart';
+import 'package:dony/features/profile/data/models/open_listing.dart';
 import 'package:dony/features/profile/data/models/profile_public_model.dart';
 import 'package:dony/features/profile/presentation/profile_labels.dart';
 import 'package:dony/features/profile/presentation/widgets/all_reviews_bottom_sheet.dart';
@@ -30,6 +48,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+
+part 'gp_pro_showcase_view.dart';
 
 // ─── Route args ───────────────────────────────────────────────────────────────
 
@@ -146,6 +166,18 @@ class _ProfilePublicScreenState extends State<ProfilePublicScreen> {
       listener: (context, state) {
         if (state is ProfilePublicLoaded) {
           _maybeLoadSubscribeStatus(context, loadedProfile: state.profile);
+          final showcase = _showcaseCubitOrNull(context);
+          if (state.profile.gpPro &&
+              showcase != null &&
+              showcase.state.gridStatus == GpProGridStatus.idle) {
+            unawaited(
+              showcase.load(
+                state.profile.userId.isNotEmpty
+                    ? state.profile.userId
+                    : _effectiveUserId,
+              ),
+            );
+          }
         }
       },
       builder: (context, state) {
@@ -277,6 +309,13 @@ class _ProfilePublicScreenState extends State<ProfilePublicScreen> {
                   ],
           ),
           body: body,
+          bottomNavigationBar:
+              state is ProfilePublicLoaded &&
+                  state.profile.gpPro &&
+                  showButton &&
+                  _showcaseCubitOrNull(context) != null
+              ? _GpProActionBar(profile: state.profile)
+              : null,
         );
       },
     );
@@ -357,6 +396,14 @@ class _LoadedView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (profile.gpPro && _showcaseCubitOrNull(context) != null) {
+      return _GpProShowcaseView(
+        userId: userId,
+        profile: profile,
+        recentRatings: recentRatings,
+        showSubscribeButton: showSubscribeButton,
+      );
+    }
     return CustomScrollView(
       slivers: [
         // ── Hero — bandeau bleu + carte de chiffres à cheval ────────────────────
@@ -1714,7 +1761,11 @@ class _InitialsCircle extends StatelessWidget {
 // ─── Subscribe action — compact button + interactive bell (in-hero) ──────────
 
 class _SubscribeAction extends StatelessWidget {
-  const _SubscribeAction();
+  const _SubscribeAction({this.neutral = false});
+
+  /// Vitrine d'un GP Pro : contour neutre au lieu de l'aplat bleu, pour
+  /// laisser « Envoyer un colis » seule action en bleu.
+  final bool neutral;
 
   Future<void> _confirmUnsubscribe(BuildContext context) async {
     final l = context.l10n;
@@ -1783,6 +1834,25 @@ class _SubscribeAction extends StatelessWidget {
           );
         }
 
+        if (neutral) {
+          return SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: isLoading
+                  ? null
+                  : () => context.read<TravelerSubscribeBloc>().add(
+                      const SubscribePressed(),
+                    ),
+              style: OutlinedButton.styleFrom(
+                minimumSize: size,
+                foregroundColor: cs.onSurface,
+                side: BorderSide(color: cs.outline),
+              ),
+              icon: DonyIcon('plus', size: 18, color: cs.onSurface),
+              label: Text(l.followFollowButton),
+            ),
+          );
+        }
         return SizedBox(
           width: double.infinity,
           child: FilledButton.icon(
