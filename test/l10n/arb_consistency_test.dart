@@ -104,6 +104,8 @@ int _matchingBrace(String text, int openIndex) {
 /// Clés dont l'anglais est volontairement identique au français.
 /// Toute nouvelle entrée doit être justifiée en commentaire.
 const _sameInBothLanguages = <String>{
+  'homeHubServiceShopping', // « Shopping » : le mot s'emploie tel quel en français
+  'homeHubServiceAssistant', // « Assistant » : même mot dans les deux langues
   'tripPublishItemPriceExample', // « {label} · {price} » : article et montant seuls
   'storeParcelsSubtitle', // « {store} · {company} » : deux noms propres
   'storeParcelWeight', // « {weight} kg » : nombre et unité
