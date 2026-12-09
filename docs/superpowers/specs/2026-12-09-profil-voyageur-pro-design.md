@@ -53,8 +53,9 @@ Cas prévus : nouveau pro sans affiche ni avis, aucun trajet, trajet complet, au
 ## Livraison en trois lots
 
 ### Lot A : le nouveau profil, vu par les clients
-- **Back** : `GET /travelers/{id}/price-grid` (GP Pro seulement, prix affichés, blocage respecté) ; `completedTripsCount`, `coverUrl` et `tagline` facultatifs dans le profil public, les deux derniers vides jusqu'au lot B.
-- **App** : nouvel écran, onglets, barre du bas, choix du trajet, articles déjà remplis, « Écrire » sur un trajet ouvert, partage du lien.
+- **Back** : `GET /travelers/{id}/price-grid` (GP Pro seulement, prix affichés, blocage respecté) ; `completedTripsCount` dans le profil public. Affiche et phrase arrivent avec le lot B.
+- **App** : nouvel écran, onglets, barre du bas, choix du trajet, articles déjà remplis, « Écrire » sur un trajet ouvert.
+- **Partage du profil** : reporté, aucune page web publique du voyageur n'existe encore (le lien mènerait nulle part).
 - L'app tolère un back plus ancien : sans prix publics, l'onglet Prix se masque ; sans trajets comptés, le chiffre se masque.
 
 ### Lot B : le pro prépare sa vitrine
