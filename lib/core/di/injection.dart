@@ -22,6 +22,7 @@ import 'package:dony/core/services/contact_picker_service.dart';
 import 'package:dony/core/services/device_id_service.dart';
 import 'package:dony/core/services/error_reporting_service.dart';
 import 'package:dony/core/services/external_url_launcher.dart';
+import 'package:dony/core/services/feature_flags_service.dart';
 import 'package:dony/core/services/firebase_session_probe.dart';
 import 'package:dony/core/services/gallery_save_service.dart';
 import 'package:dony/core/services/gdpr_helper.dart';
@@ -150,6 +151,7 @@ import 'package:dony/features/gp_pro/data/repositories/gp_pro_repository.dart';
 import 'package:dony/features/handover_confirmation/bloc/parcel_declaration_cubit.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_bloc.dart';
 import 'package:dony/features/handover_confirmation/data/repositories/handover_declaration_repository.dart';
+import 'package:dony/features/home/bloc/home_experience_cubit.dart';
 import 'package:dony/features/home/data/home_matching_default_store.dart';
 import 'package:dony/features/incident_report/bloc/incident_photos_cubit.dart';
 import 'package:dony/features/incident_report/bloc/incident_report_cubit.dart';
@@ -429,6 +431,15 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<HiveService>(),
       remote: getIt<AnalyticsConsentRemote>(),
     ),
+  );
+  getIt.registerLazySingleton<FeatureFlagsService>(
+    () => FeatureFlagsService(getIt<AnalyticsService>()),
+  );
+  // Singleton : le groupe du test A/B de l'accueil reste le même pour toute
+  // la session (lot 1 : mesure seulement, l'écran ne change pas).
+  getIt.registerLazySingleton<HomeExperienceCubit>(
+    () =>
+        HomeExperienceCubit(getIt<FeatureFlagsService>(), getIt<HiveService>()),
   );
   getIt.registerLazySingleton<ConsentPrompt>(ConsentPrompt.new);
   getIt.registerLazySingleton<AiConsentService>(

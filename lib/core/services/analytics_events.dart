@@ -1061,6 +1061,18 @@ abstract final class AnalyticsEvents {
   /// l'ouverture, FLUTTER-CD, plutôt que geste de l'utilisateur).
   static const homeSheetSnapped = 'home_sheet_snapped';
 
+  /// Carte de trajet affichée dans la liste de l'accueil avec d'autres
+  /// départs du même voyageur sur le même trajet (`otherDates`). Une fois par
+  /// trajet et par écran. Propriétés `count` (autres départs), `mode`,
+  /// `experience` (groupe du test A/B de l'accueil). Jamais l'identifiant.
+  static const homeSeriesCardShown = 'home_series_card_shown';
+
+  /// Liste des autres départs d'une carte ouverte (feuille des dates).
+  /// Propriétés `count`, `source` (`more_chip` : pastille « +N » de l'accueil
+  /// actuel), `mode`, `experience`. Le choix d'une date reste mesuré par
+  /// `home_card_opened` (`kind: trip_series_date`).
+  static const homeSeriesDatesOpened = 'home_series_dates_opened';
+
   /// Tap sur la ligne de bascule de l'état vide. Propriétés `from_mode`, `count`.
   static const homeCrossDiscoveryTapped = 'home_cross_discovery_tapped';
 
