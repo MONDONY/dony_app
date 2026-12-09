@@ -1,0 +1,461 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/design/theme/app_theme.dart';
+import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/core/services/firebase_session_probe.dart';
+import 'package:dony/features/auth/bloc/active_role_cubit.dart';
+import 'package:dony/features/auth/bloc/auth_bloc.dart';
+import 'package:dony/features/auth/bloc/auth_event.dart';
+import 'package:dony/features/auth/bloc/auth_state.dart';
+import 'package:dony/features/auth/data/models/user_model.dart';
+import 'package:dony/features/favorites/bloc/favorite_ids_cubit.dart';
+import 'package:dony/features/home/bloc/home_experience_cubit.dart';
+import 'package:dony/features/home/presentation/home_entry_screen.dart';
+import 'package:dony/features/home/presentation/home_hub_screen.dart';
+import 'package:dony/features/matching/bloc/announcement_bloc.dart';
+import 'package:dony/features/matching/bloc/announcement_event.dart';
+import 'package:dony/features/matching/bloc/announcement_state.dart';
+import 'package:dony/features/matching/bloc/bid_bloc.dart';
+import 'package:dony/features/matching/bloc/bid_event.dart';
+import 'package:dony/features/matching/bloc/bid_negotiation_list_bloc.dart';
+import 'package:dony/features/matching/bloc/bid_state.dart';
+import 'package:dony/features/matching/bloc/traveler_bids_bloc.dart';
+import 'package:dony/features/matching/bloc/traveler_bids_event.dart';
+import 'package:dony/features/matching/bloc/traveler_bids_state.dart';
+import 'package:dony/features/matching/data/models/announcement_model.dart';
+import 'package:dony/features/matching/presentation/widgets/traveler_card.dart';
+import 'package:dony/features/notifications/bloc/notification_bloc.dart';
+import 'package:dony/features/notifications/bloc/notification_event.dart';
+import 'package:dony/features/notifications/bloc/notification_state.dart';
+import 'package:dony/features/package_request/bloc/negotiation_list_bloc.dart';
+import 'package:dony/features/package_request/bloc/package_request_search_bloc.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockAnalytics extends Mock implements AnalyticsService {}
+
+class _StubProbe implements FirebaseSessionProbe {
+  const _StubProbe(this.hasRealSession);
+  @override
+  final bool hasRealSession;
+  @override
+  bool get hasSession => true;
+  @override
+  bool get isAnonymous => !hasRealSession;
+}
+
+class _MockAnnouncementBloc
+    extends MockBloc<AnnouncementEvent, AnnouncementState>
+    implements AnnouncementBloc {}
+
+class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
+    implements AuthBloc {}
+
+class _MockBidBloc extends MockBloc<BidEvent, BidState> implements BidBloc {}
+
+class _MockRole extends MockCubit<ActiveRole> implements ActiveRoleCubit {}
+
+class _MockNotif extends MockBloc<NotificationEvent, NotificationState>
+    implements NotificationBloc {}
+
+class _MockFav extends MockCubit<FavoriteIdsState>
+    implements FavoriteIdsCubit {}
+
+class _MockPrSearch
+    extends MockBloc<PackageRequestSearchEvent, PackageRequestSearchState>
+    implements PackageRequestSearchBloc {}
+
+class _MockTravelerBids extends MockBloc<TravelerBidsEvent, TravelerBidsState>
+    implements TravelerBidsBloc {}
+
+class _MockNegotiations
+    extends MockBloc<NegotiationListEvent, NegotiationListState>
+    implements NegotiationListBloc {}
+
+class _MockBidNegotiations
+    extends MockBloc<BidNegotiationListEvent, BidNegotiationListState>
+    implements BidNegotiationListBloc {}
+
+class _MockExperience extends MockCubit<HomeExperience>
+    implements HomeExperienceCubit {}
+
+/// Demandes reçues à traiter sans construire de vraies offres.
+class _PendingBids extends Fake implements TravelerBidsLoaded {
+  _PendingBids(this.pendingCount);
+  @override
+  final int pendingCount;
+}
+
+class _FakeAnnouncementEvent extends Fake implements AnnouncementEvent {}
+
+AnnouncementModel _trip(String id) => AnnouncementModel(
+  id: id,
+  travelerId: 'other',
+  departureCity: 'Paris',
+  arrivalCity: 'Dakar',
+  departureDate: DateTime(2026, 12, 20),
+  availableKg: 10,
+  totalKg: 20,
+  pricePerKg: 7,
+  status: 'ACTIVE',
+  createdAt: DateTime(2026, 12),
+  updatedAt: DateTime(2026, 12),
+);
+
+void main() {
+  late _MockAnalytics analytics;
+  late _MockAnnouncementBloc announcements;
+  late _MockPrSearch prSearch;
+  late _MockTravelerBids travelerBids;
+  late List<String> pushed;
+
+  setUpAll(() {
+    registerFallbackValue(_FakeAnnouncementEvent());
+    registerFallbackValue(const SearchFiltersChanged());
+    registerFallbackValue(const TravelerBidsRequested());
+  });
+
+  setUp(() {
+    analytics = _MockAnalytics();
+    when(
+      () => analytics.logEvent(any(), properties: any(named: 'properties')),
+    ).thenAnswer((_) async {});
+    getIt.registerSingleton<AnalyticsService>(analytics);
+    getIt.registerSingleton<FirebaseSessionProbe>(const _StubProbe(true));
+
+    prSearch = _MockPrSearch();
+    whenListen(
+      prSearch,
+      const Stream<PackageRequestSearchState>.empty(),
+      initialState: const PackageRequestSearchState(),
+    );
+    getIt.registerFactory<PackageRequestSearchBloc>(() => prSearch);
+
+    travelerBids = _MockTravelerBids();
+    final negotiations = _MockNegotiations();
+    final bidNegotiations = _MockBidNegotiations();
+    whenListen(
+      negotiations,
+      const Stream<NegotiationListState>.empty(),
+      initialState: NegotiationListState(),
+    );
+    whenListen(
+      bidNegotiations,
+      const Stream<BidNegotiationListState>.empty(),
+      initialState: const BidNegotiationListState(),
+    );
+    getIt
+      ..registerSingleton<TravelerBidsBloc>(travelerBids)
+      ..registerSingleton<NegotiationListBloc>(negotiations)
+      ..registerSingleton<BidNegotiationListBloc>(bidNegotiations);
+
+    announcements = _MockAnnouncementBloc();
+    pushed = [];
+  });
+
+  tearDown(getIt.reset);
+
+  Future<void> pump(
+    WidgetTester tester, {
+    AnnouncementState? trips,
+    TravelerBidsState travelerState = const TravelerBidsInitial(),
+    Widget screen = const HomeHubScreen(),
+  }) async {
+    whenListen(
+      announcements,
+      const Stream<AnnouncementState>.empty(),
+      initialState:
+          trips ?? AnnouncementSearchLoaded([_trip('a1'), _trip('a2')]),
+    );
+    whenListen(
+      travelerBids,
+      const Stream<TravelerBidsState>.empty(),
+      initialState: travelerState,
+    );
+    final auth = _MockAuthBloc();
+    whenListen(
+      auth,
+      const Stream<AuthState>.empty(),
+      initialState: const AuthAuthenticated(
+        UserModel(
+          id: 'me',
+          phoneNumber: '+33600000000',
+          firstName: 'Awa',
+          lastName: 'K',
+          roles: ['ROLE_SENDER'],
+          kycStatus: 'VERIFIED',
+          status: 'ACTIVE',
+        ),
+      ),
+    );
+    final role = _MockRole();
+    whenListen(
+      role,
+      const Stream<ActiveRole>.empty(),
+      initialState: ActiveRole.sender,
+    );
+    final notif = _MockNotif();
+    whenListen(
+      notif,
+      const Stream<NotificationState>.empty(),
+      initialState: const NotificationInitial(),
+    );
+    final bids = _MockBidBloc();
+    whenListen(
+      bids,
+      const Stream<BidState>.empty(),
+      initialState: BidInitial(),
+    );
+    final fav = _MockFav();
+    whenListen(
+      fav,
+      const Stream<FavoriteIdsState>.empty(),
+      initialState: const FavoriteIdsState({}, {}),
+    );
+    when(() => fav.count).thenReturn(0);
+    when(() => fav.isTripFav(any())).thenReturn(false);
+
+    Widget stub(String name) => Text('route:$name');
+    final router = GoRouter(
+      initialLocation: '/',
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => MultiBlocProvider(
+            providers: [
+              BlocProvider<AnnouncementBloc>.value(value: announcements),
+              BlocProvider<AuthBloc>.value(value: auth),
+              BlocProvider<ActiveRoleCubit>.value(value: role),
+              BlocProvider<NotificationBloc>.value(value: notif),
+              BlocProvider<BidBloc>.value(value: bids),
+              BlocProvider<FavoriteIdsCubit>.value(value: fav),
+            ],
+            child: screen,
+          ),
+        ),
+        for (final path in [
+          '/home/recherche',
+          '/demandes',
+          '/negotiations',
+          '/profile/referral',
+          '/parcels/send-intro',
+        ])
+          GoRoute(
+            path: path,
+            builder: (_, state) {
+              pushed.add(state.uri.toString());
+              return stub(state.uri.toString());
+            },
+          ),
+      ],
+    );
+    await tester.binding.setSurfaceSize(const Size(400, 2200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp.router(
+        routerConfig: router,
+        theme: AppTheme.light(),
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale('fr'), Locale('en')],
+        locale: const Locale('fr'),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 2));
+  }
+
+  testWidgets('sans action à faire : pas de « En ce moment », services et '
+      'voyageurs visibles', (tester) async {
+    await pump(tester);
+
+    expect(find.byKey(const Key('home-hub-actions')), findsNothing);
+    expect(find.text('Nos services'), findsOneWidget);
+    expect(find.byKey(const Key('hub-service-send_parcel')), findsOneWidget);
+    expect(find.text('Voyageurs disponibles'), findsOneWidget);
+    expect(find.byType(TravelerCard), findsNWidgets(2));
+    expect(find.text('Voir les 2 voyageurs'), findsOneWidget);
+    verify(() => announcements.add(any())).called(1);
+  });
+
+  testWidgets('demandes reçues à traiter : « En ce moment » en tête, '
+      'le bouton ouvre les demandes', (tester) async {
+    await pump(tester, travelerState: _PendingBids(2));
+
+    expect(find.byKey(const Key('home-hub-actions')), findsOneWidget);
+    expect(find.text('2 demandes reçues'), findsOneWidget);
+    verify(
+      () => analytics.logEvent(
+        AnalyticsEvents.homeHubActionsShown,
+        properties: {
+          'count': 2,
+          'requests': 2,
+          'negotiations': 0,
+          'experience': 'test',
+        },
+      ),
+    ).called(1);
+
+    await tester.tap(find.text('Voir'));
+    await tester.pumpAndSettle();
+
+    expect(pushed, ['/demandes']);
+    verify(
+      () => analytics.logEvent(
+        AnalyticsEvents.homeHubActionTapped,
+        properties: {'action': 'requests', 'count': 2, 'experience': 'test'},
+      ),
+    ).called(1);
+  });
+
+  testWidgets('« Voir les N voyageurs » ouvre la recherche complète', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    await tester.tap(find.byKey(const Key('home-hub-see-all')));
+    await tester.pumpAndSettle();
+
+    expect(pushed, ['/home/recherche']);
+  });
+
+  testWidgets('la barre de recherche ouvre la recherche complète', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    await tester.tap(find.byKey(const Key('home-hub-search')));
+    await tester.pumpAndSettle();
+
+    expect(pushed, ['/home/recherche']);
+  });
+
+  testWidgets('« Je voyage » charge les colis à transporter', (tester) async {
+    await pump(tester);
+
+    await tester.tap(find.text('Je voyage'));
+    await tester.pump();
+
+    expect(find.text('Colis à transporter'), findsOneWidget);
+    expect(find.byKey(const Key('hub-service-scan')), findsOneWidget);
+    verify(() => prSearch.add(const SearchFiltersChanged())).called(1);
+
+    await tester.tap(find.byKey(const Key('home-hub-search')));
+    await tester.pumpAndSettle();
+    expect(pushed, ['/home/recherche?mode=parcels']);
+  });
+
+  testWidgets('aucun voyageur : message, pas de bouton « Voir les… »', (
+    tester,
+  ) async {
+    await pump(tester, trips: AnnouncementSearchLoaded(const []));
+
+    expect(find.text('Aucun voyageur pour le moment'), findsOneWidget);
+    expect(find.byKey(const Key('home-hub-see-all')), findsNothing);
+  });
+
+  testWidgets('Shopping annonce « Bientôt » sans rien ouvrir', (tester) async {
+    await pump(tester);
+    final tile = find.byKey(const Key('hub-service-shopping'));
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
+
+    await tester.tap(tile);
+    await tester.pump();
+
+    expect(find.text('Bientôt disponible sur Yadony'), findsOneWidget);
+    expect(pushed, isEmpty);
+    verify(
+      () => analytics.logEvent(
+        AnalyticsEvents.homeHubServiceTapped,
+        properties: {
+          'service': 'shopping',
+          'source': 'row',
+          'soon': true,
+          'mode': 'trips',
+          'experience': 'test',
+        },
+      ),
+    ).called(1);
+  });
+
+  testWidgets('un service ouvre son écran', (tester) async {
+    await pump(tester);
+
+    await tester.tap(find.byKey(const Key('hub-service-send_parcel')));
+    await tester.pumpAndSettle();
+
+    expect(pushed, ['/parcels/send-intro']);
+  });
+
+  testWidgets('« Tout voir » ouvre « Tous les services », un service s ouvre '
+      'après la fermeture', (tester) async {
+    await pump(tester);
+
+    await tester.tap(find.text('Tout voir').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tous les services'), findsOneWidget);
+    expect(find.text('Mon compte'), findsOneWidget);
+    verify(
+      () => analytics.logEvent(
+        AnalyticsEvents.homeHubAllServicesOpened,
+        properties: {'mode': 'trips', 'experience': 'test'},
+      ),
+    ).called(1);
+
+    final referral = find.byKey(const Key('hub-service-referral')).last;
+    await tester.ensureVisible(referral);
+    await tester.pumpAndSettle();
+    await tester.tap(referral);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tous les services'), findsNothing);
+    expect(pushed, ['/profile/referral']);
+  });
+
+  testWidgets('l offre de parrainage ouvre le parrainage', (tester) async {
+    await pump(tester);
+    final offer = find.byKey(const Key('home-hub-offer-referral'));
+    await tester.ensureVisible(offer);
+    await tester.pumpAndSettle();
+
+    await tester.tap(offer);
+    await tester.pumpAndSettle();
+
+    expect(pushed, ['/profile/referral']);
+  });
+
+  testWidgets('visiteur : aucune action lue ni affichée', (tester) async {
+    getIt.unregister<FirebaseSessionProbe>();
+    getIt.registerSingleton<FirebaseSessionProbe>(const _StubProbe(false));
+
+    await pump(tester, travelerState: _PendingBids(3));
+
+    expect(find.byKey(const Key('home-hub-actions')), findsNothing);
+    verifyNever(() => travelerBids.add(any()));
+  });
+
+  testWidgets('HomeEntryScreen : groupe test → nouvel accueil', (tester) async {
+    final experience = _MockExperience();
+    whenListen(
+      experience,
+      const Stream<HomeExperience>.empty(),
+      initialState: HomeExperience.test,
+    );
+    when(experience.resolve).thenAnswer((_) async {});
+    getIt.registerSingleton<HomeExperienceCubit>(experience);
+
+    await pump(tester, screen: const HomeEntryScreen());
+
+    expect(find.byType(HomeHubScreen), findsOneWidget);
+    verify(experience.resolve).called(1);
+  });
+}

@@ -28096,4 +28096,192 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get gpShowcaseTripsLoadError =>
       'Couldn\'t load their departures right now.';
+
+  @override
+  String get shellTabHome => 'Home';
+
+  @override
+  String get homeHubServicesTitle => 'Our services';
+
+  @override
+  String get homeHubSeeAll => 'See all';
+
+  @override
+  String get homeHubCurrentTitle => 'Right now';
+
+  @override
+  String homeHubActionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count to do',
+      one: '1 to do',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeHubActionRequestsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count requests received',
+      one: '1 request received',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeHubActionRequestsSubtitle => 'Accept or decline';
+
+  @override
+  String get homeHubActionRequestsCta => 'View';
+
+  @override
+  String homeHubActionNegotiationsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count price discussions',
+      one: '1 price discussion',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeHubActionNegotiationsSubtitle => 'Your turn to reply';
+
+  @override
+  String get homeHubActionNegotiationsCta => 'Reply';
+
+  @override
+  String get homeHubServiceSendParcel => 'Send a parcel';
+
+  @override
+  String get homeHubServicePublishTrip => 'Post a trip';
+
+  @override
+  String get homeHubServiceFlights => 'Flights';
+
+  @override
+  String get homeHubServiceTrack => 'Track a parcel';
+
+  @override
+  String get homeHubServiceScan => 'Scan a parcel';
+
+  @override
+  String get homeHubServiceAlerts => 'My alerts';
+
+  @override
+  String get homeHubServiceWallet => 'My wallet';
+
+  @override
+  String get homeHubServiceReferral => 'Referral';
+
+  @override
+  String get homeHubServiceShopping => 'Shopping';
+
+  @override
+  String get homeHubServiceTemplates => 'Trip templates';
+
+  @override
+  String get homeHubServiceMyParcels => 'My parcels';
+
+  @override
+  String get homeHubServiceMyTrips => 'My trips';
+
+  @override
+  String get homeHubServiceRecipients => 'My recipients';
+
+  @override
+  String get homeHubServiceAddresses => 'My addresses';
+
+  @override
+  String get homeHubServicePriceGrid => 'Price list';
+
+  @override
+  String get homeHubServiceFavorites => 'My favorites';
+
+  @override
+  String get homeHubServiceHelp => 'Help and support';
+
+  @override
+  String get homeHubServiceAssistant => 'Assistant';
+
+  @override
+  String get homeHubSoon => 'Soon';
+
+  @override
+  String get homeHubSoonMessage => 'Coming soon to Yadony';
+
+  @override
+  String get homeHubAllServicesTitle => 'All services';
+
+  @override
+  String get homeHubFamilySend => 'Send';
+
+  @override
+  String get homeHubFamilyTravel => 'Travel';
+
+  @override
+  String get homeHubFamilyFlights => 'Flights and alerts';
+
+  @override
+  String get homeHubFamilyAccount => 'My account';
+
+  @override
+  String get homeHubFamilySoon => 'Coming soon';
+
+  @override
+  String get homeHubTravelersTitle => 'Available travelers';
+
+  @override
+  String get homeHubParcelsTitle => 'Parcels to carry';
+
+  @override
+  String homeHubSeeTravelers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'See all $count travelers',
+      one: 'See the traveler',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeHubSeeParcels(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'See all $count parcels',
+      one: 'See the parcel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeHubSeeAllResults => 'See all';
+
+  @override
+  String get homeHubEmptyTravelers => 'No travelers right now';
+
+  @override
+  String get homeHubEmptyParcels => 'No parcels to carry right now';
+
+  @override
+  String get homeHubOffersTitle => 'Our offers';
+
+  @override
+  String get homeHubReferralBadge => 'Referral';
+
+  @override
+  String get homeHubReferralTitle => 'Invite your friends';
+
+  @override
+  String get homeHubReferralBody =>
+      'Get a reward when their first parcel is delivered';
+
+  @override
+  String get homeHubReferralCta => 'Share my link';
 }

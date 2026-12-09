@@ -91,6 +91,8 @@ import 'package:dony/features/gp_pro/presentation/screens/gp_pro_screen.dart';
 import 'package:dony/features/home/bloc/search_composer_bloc.dart';
 import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/home/domain/search_mode.dart';
+import 'package:dony/features/home/presentation/home_entry_screen.dart';
+import 'package:dony/features/home/presentation/home_hub_screen.dart';
 import 'package:dony/features/home/presentation/home_screen.dart';
 import 'package:dony/features/home/presentation/screens/search_composer_screen.dart';
 import 'package:dony/features/incident_report/bloc/incident_photos_cubit.dart';
@@ -2343,10 +2345,30 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/home',
+              // Accueil du groupe du test A/B : nouvel accueil (`test`) ou
+              // accueil actuel (`control`), `HomeEntryScreen`.
               builder: (context, state) => BlocProvider(
                 create: (_) => getIt<AnnouncementBloc>(),
-                child: const HomeScreen(),
+                child: const HomeEntryScreen(),
               ),
+              routes: [
+                // Recherche complète (liste et carte de l'accueil actuel),
+                // ouverte depuis le nouvel accueil ; sous l'onglet, la barre
+                // du bas reste visible.
+                GoRoute(
+                  path: 'recherche',
+                  name: kHomeHubSearchRoute,
+                  builder: (context, state) => BlocProvider(
+                    create: (_) => getIt<AnnouncementBloc>(),
+                    child: HomeScreen(
+                      initialMode:
+                          state.uri.queryParameters['mode'] == 'parcels'
+                          ? SearchMode.parcels
+                          : SearchMode.trips,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),

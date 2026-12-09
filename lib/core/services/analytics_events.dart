@@ -1073,6 +1073,38 @@ abstract final class AnalyticsEvents {
   /// `home_card_opened` (`kind: trip_series_date`).
   static const homeSeriesDatesOpened = 'home_series_dates_opened';
 
+  /// Nouvel accueil (groupe `test` du test A/B) : service touché dans la
+  /// rangée « Nos services » ou la feuille « Tous les services ». Propriétés
+  /// `service` (`send_parcel`, `publish_trip`, `flights`, `track`, `scan`,
+  /// `alerts`, `wallet`, `referral`, `shopping`, `templates`, `my_parcels`,
+  /// `my_trips`, `recipients`, `addresses`, `price_grid`, `favorites`,
+  /// `help`, `assistant`), `source` (`row` / `sheet`), `soon` (service pas
+  /// encore ouvert : rien ne s'ouvre), `mode`, `experience`.
+  static const homeHubServiceTapped = 'home_hub_service_tapped';
+
+  /// Feuille « Tous les services » ouverte par « Tout voir ». Propriétés
+  /// `mode`, `experience`.
+  static const homeHubAllServicesOpened = 'home_hub_all_services_opened';
+
+  /// Bloc « En ce moment » du nouvel accueil affiché (au moins une action
+  /// attend la personne), une fois par écran. Propriétés `count` (actions),
+  /// `requests` (demandes reçues à traiter), `negotiations` (discussions de
+  /// prix où c'est à la personne de répondre), `experience`.
+  static const homeHubActionsShown = 'home_hub_actions_shown';
+
+  /// Bouton d'une ligne de « En ce moment » touché. Propriétés `action`
+  /// (`requests` / `negotiations`), `count`, `experience`.
+  static const homeHubActionTapped = 'home_hub_action_tapped';
+
+  /// « Voir les N voyageurs » / « Voir les N colis » ou « Voir tout » du
+  /// carrousel de résultats : la recherche complète s'ouvre. Propriétés
+  /// `mode`, `count`, `source` (`button` / `header`), `experience`.
+  static const homeHubResultsSeeAll = 'home_hub_results_see_all';
+
+  /// Carte d'offre du nouvel accueil touchée. Propriétés `offer`
+  /// (`referral`), `experience`.
+  static const homeHubOfferTapped = 'home_hub_offer_tapped';
+
   /// Tap sur la ligne de bascule de l'état vide. Propriétés `from_mode`, `count`.
   static const homeCrossDiscoveryTapped = 'home_cross_discovery_tapped';
 
