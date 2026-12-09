@@ -102,10 +102,18 @@ class _CollectedFormData {
 /// Le mode négociation double la route plutôt que de la dupliquer : c'est le
 /// même formulaire, avec en plus les articles hors grille et le prix proposé.
 class CreateBidArgs {
-  const CreateBidArgs({required this.announcement, this.negotiation = false});
+  const CreateBidArgs({
+    required this.announcement,
+    this.negotiation = false,
+    this.initialGridQuantities = const {},
+  });
 
   final AnnouncementModel announcement;
   final bool negotiation;
+
+  /// Articles déjà choisis (sur le profil d'un GP Pro) : identifiant d'article
+  /// de la grille du trajet → quantité. Voir `GridPrefill`.
+  final Map<String, int> initialGridQuantities;
 }
 
 class CreateBidBottomSheet {
@@ -113,9 +121,14 @@ class CreateBidBottomSheet {
     BuildContext context, {
     required AnnouncementModel announcement,
     bool negotiation = false,
+    Map<String, int> initialGridQuantities = const {},
   }) => context.push<void>(
     '/bids/new',
-    extra: CreateBidArgs(announcement: announcement, negotiation: negotiation),
+    extra: CreateBidArgs(
+      announcement: announcement,
+      negotiation: negotiation,
+      initialGridQuantities: initialGridQuantities,
+    ),
   );
 }
 
@@ -126,9 +139,13 @@ class CreateBidScreen extends StatefulWidget {
     super.key,
     required this.announcement,
     this.negotiation = false,
+    this.initialGridQuantities = const {},
   });
 
   final AnnouncementModel announcement;
+
+  /// Articles déjà choisis : identifiant d'article de la grille → quantité.
+  final Map<String, int> initialGridQuantities;
 
   /// L'expéditeur propose son prix au lieu de payer le tarif affiché.
   /// Le trajet doit être `negotiable`, le backend en reste l'arbitre.
@@ -545,6 +562,13 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   @override
   void initState() {
     super.initState();
+    final gridIds = {
+      for (final item in widget.announcement.priceGridItems) item.id,
+    };
+    _gridQuantitiesNotifier.value = {
+      for (final e in widget.initialGridQuantities.entries)
+        if (e.value > 0 && gridIds.contains(e.key)) e.key: e.value,
+    };
     _bidBloc = getIt<BidBloc>();
     _paymentBloc = getIt<PaymentBloc>();
     _photosCubit = getIt<BidPhotosCubit>();

@@ -29,6 +29,7 @@ class ProfilePublicModel {
     this.businessRegistrationNumber,
     this.businessCountry,
     this.stores = const [],
+    this.completedTripsCount,
   });
 
   final String userId;
@@ -82,6 +83,10 @@ class ProfilePublicModel {
   /// Vide pour un particulier, drapeau éteint ou back antérieur.
   final List<StoreModel> stores;
 
+  /// Trajets réalisés comme voyageur, sans les envois ; nul sur un back
+  /// antérieur (le chiffre est alors masqué).
+  final int? completedTripsCount;
+
   factory ProfilePublicModel.fromJson(Map<String, dynamic> json) {
     return ProfilePublicModel(
       userId: json['userId'] as String? ?? '',
@@ -122,6 +127,7 @@ class ProfilePublicModel {
         for (final store in storesFromJson(json['stores']))
           store.withoutPhone(),
       ],
+      completedTripsCount: (json['completedTripsCount'] as num?)?.toInt(),
     );
   }
 }

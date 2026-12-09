@@ -615,6 +615,7 @@ final GoRouter appRouter = GoRouter(
         return CreateBidScreen(
           announcement: args.announcement,
           negotiation: args.negotiation,
+          initialGridQuantities: args.initialGridQuantities,
         );
       },
     ),

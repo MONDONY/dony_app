@@ -1,5 +1,6 @@
 import 'package:dony/features/price_grid/data/datasources/price_grid_datasource.dart';
 import 'package:dony/features/price_grid/data/models/price_grid_item_model.dart';
+import 'package:dony/features/price_grid/data/models/public_price_grid.dart';
 
 class PriceGridRepository {
   final PriceGridDatasource _datasource;
@@ -27,4 +28,7 @@ class PriceGridRepository {
 
   Future<List<PriceGridItemModel>> reorder(List<String> orderedIds) =>
       _datasource.reorder(orderedIds);
+
+  Future<PublicPriceGrid?> getPublicGrid(String travelerId) =>
+      _datasource.getPublicGrid(travelerId);
 }

@@ -1,5 +1,7 @@
+import 'package:dio/dio.dart';
 import 'package:dony/core/network/api_client.dart';
 import 'package:dony/features/price_grid/data/models/price_grid_item_model.dart';
+import 'package:dony/features/price_grid/data/models/public_price_grid.dart';
 
 class PriceGridDatasource {
   final ApiClient _apiClient;
@@ -65,5 +67,22 @@ class PriceGridDatasource {
     return data
         .map((e) => PriceGridItemModel.fromJson(e as Map<String, dynamic>))
         .toList();
+  }
+
+  /// Prix par article d'un GP Pro, lus depuis son profil. `null` quand il n'y
+  /// en a pas à montrer : pas GP Pro ou masqué (404), back antérieur (405).
+  Future<PublicPriceGrid?> getPublicGrid(String travelerId) async {
+    try {
+      final response = await _apiClient.dio.get(
+        '/travelers/$travelerId/price-grid',
+      );
+      final data = response.data;
+      if (data is! Map<String, dynamic>) return null;
+      return PublicPriceGrid.fromJson(data);
+    } on DioException catch (e) {
+      final code = e.response?.statusCode;
+      if (code == 404 || code == 405) return null;
+      rethrow;
+    }
   }
 }
