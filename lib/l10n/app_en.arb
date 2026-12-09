@@ -14057,5 +14057,37 @@
   "homeHubReferralCta": "Share my link",
   "homeHubBackHome": "Home",
   "homeHubListTrips": "Trips",
-  "homeHubListParcels": "Parcels"
+  "homeHubListParcels": "Parcels",
+  "homeHubSeriesAlso": "Also on {dates}",
+  "@homeHubSeriesAlso": {
+    "placeholders": {
+      "dates": {
+        "type": "String"
+      }
+    }
+  },
+  "homeHubSeriesMore": "{count, plural, =1{+ 1 more} other{+ {count} more}}",
+  "@homeHubSeriesMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHubSeriesSheetTitle": "{count, plural, =1{{name}'s departure} other{{name}'s {count} departures}}",
+  "@homeHubSeriesSheetTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeHubSeriesSheetSubtitle": "Same person, same trip. Tap a departure to open it.",
+  "homeHubSeriesThisDeparture": "This departure",
+  "homeHubActionLike": "Like",
+  "homeHubActionShare": "Share",
+  "homeHubActionSave": "Save"
 }

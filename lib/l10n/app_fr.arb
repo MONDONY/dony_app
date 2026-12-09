@@ -26155,5 +26155,37 @@
   "homeHubReferralCta": "Partager mon lien",
   "homeHubBackHome": "Accueil",
   "homeHubListTrips": "Trajets",
-  "homeHubListParcels": "Colis"
+  "homeHubListParcels": "Colis",
+  "homeHubSeriesAlso": "Aussi les {dates}",
+  "@homeHubSeriesAlso": {
+    "placeholders": {
+      "dates": {
+        "type": "String"
+      }
+    }
+  },
+  "homeHubSeriesMore": "{count, plural, =1{+ 1 autre} other{+ {count} autres}}",
+  "@homeHubSeriesMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHubSeriesSheetTitle": "{count, plural, =1{Le départ de {name}} other{Les {count} départs de {name}}}",
+  "@homeHubSeriesSheetTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeHubSeriesSheetSubtitle": "Même personne, même trajet. Touchez un départ pour l'ouvrir.",
+  "homeHubSeriesThisDeparture": "Ce départ",
+  "homeHubActionLike": "J'aime",
+  "homeHubActionShare": "Partager",
+  "homeHubActionSave": "Favoris"
 }

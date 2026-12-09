@@ -12,6 +12,7 @@ import 'package:dony/features/matching/presentation/trip_domain_labels.dart';
 import 'package:dony/features/matching/presentation/utils/city_flags.dart';
 import 'package:dony/features/matching/presentation/utils/trip_capacity.dart';
 import 'package:dony/features/matching/presentation/widgets/series_dates_strip.dart';
+import 'package:dony/features/matching/presentation/widgets/series_departures.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_card_actions.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_stops_badge.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -31,6 +32,7 @@ class TravelerCard extends StatelessWidget {
     this.unmetReasons = const [],
     this.compact = false,
     this.showActions = false,
+    this.hubStyle = false,
     this.onSeriesDateTap,
     this.onSeriesMoreTap,
   });
@@ -66,6 +68,13 @@ class TravelerCard extends StatelessWidget {
   /// d'origine. Sur son propre trajet ([isOwnAnnouncement]) : même cœur et
   /// même compteur que les autres, et partage, sans signet.
   final bool showActions;
+
+  /// Carte du nouvel accueil (groupe `test` du test A/B de l'accueil) : les
+  /// autres départs du même voyageur s'annoncent par le bandeau « Aussi les
+  /// … » ([SeriesBanner], qui appelle [onSeriesMoreTap]) au lieu des
+  /// pastilles de dates, et les actions portent leur libellé (« J'aime »,
+  /// « Partager », « Favoris »). Carte compacte seulement.
+  final bool hubStyle;
 
   /// Série de trajets récurrents (recherche, carte compacte) : un toucher sur
   /// une autre date du bandeau ouvre ce trajet, identifiant en argument.
@@ -347,12 +356,18 @@ class TravelerCard extends StatelessWidget {
               // en bandeau. Carte compacte de la recherche seulement.
               if (compact && announcement.hasOtherDates) ...[
                 const SizedBox(height: DonySpacing.sm),
-                SeriesDatesStrip(
-                  announcement: announcement,
-                  onOwnDateTap: onTap,
-                  onDateTap: onSeriesDateTap,
-                  onMoreTap: onSeriesMoreTap,
-                ),
+                if (hubStyle)
+                  SeriesBanner(
+                    announcement: announcement,
+                    onTap: onSeriesMoreTap,
+                  )
+                else
+                  SeriesDatesStrip(
+                    announcement: announcement,
+                    onOwnDateTap: onTap,
+                    onDateTap: onSeriesDateTap,
+                    onMoreTap: onSeriesMoreTap,
+                  ),
               ],
 
               SizedBox(height: compact ? DonySpacing.sm : DonySpacing.md),
@@ -580,6 +595,7 @@ class TravelerCard extends StatelessWidget {
                 TripCardActions(
                   announcement: announcement,
                   isOwn: isOwnAnnouncement,
+                  labeled: hubStyle,
                   gap: compact ? DonySpacing.sm : DonySpacing.md,
                   cardPadding: compact ? DonySpacing.md : DonySpacing.base,
                 ),

@@ -28293,4 +28293,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeHubListParcels => 'Parcels';
+
+  @override
+  String homeHubSeriesAlso(String dates) {
+    return 'Also on $dates';
+  }
+
+  @override
+  String homeHubSeriesMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+ $count more',
+      one: '+ 1 more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeHubSeriesSheetTitle(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name\'s $count departures',
+      one: '$name\'s departure',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeHubSeriesSheetSubtitle =>
+      'Same person, same trip. Tap a departure to open it.';
+
+  @override
+  String get homeHubSeriesThisDeparture => 'This departure';
+
+  @override
+  String get homeHubActionLike => 'Like';
+
+  @override
+  String get homeHubActionShare => 'Share';
+
+  @override
+  String get homeHubActionSave => 'Save';
 }

@@ -45317,6 +45317,54 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Colis'**
   String get homeHubListParcels;
+
+  /// No description provided for @homeHubSeriesAlso.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aussi les {dates}'**
+  String homeHubSeriesAlso(String dates);
+
+  /// No description provided for @homeHubSeriesMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{+ 1 autre} other{+ {count} autres}}'**
+  String homeHubSeriesMore(int count);
+
+  /// No description provided for @homeHubSeriesSheetTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Le départ de {name}} other{Les {count} départs de {name}}}'**
+  String homeHubSeriesSheetTitle(int count, String name);
+
+  /// No description provided for @homeHubSeriesSheetSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Même personne, même trajet. Touchez un départ pour l\'ouvrir.'**
+  String get homeHubSeriesSheetSubtitle;
+
+  /// No description provided for @homeHubSeriesThisDeparture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce départ'**
+  String get homeHubSeriesThisDeparture;
+
+  /// No description provided for @homeHubActionLike.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'aime'**
+  String get homeHubActionLike;
+
+  /// No description provided for @homeHubActionShare.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager'**
+  String get homeHubActionShare;
+
+  /// No description provided for @homeHubActionSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Favoris'**
+  String get homeHubActionSave;
 }
 
 class _AppLocalizationsDelegate
