@@ -47,7 +47,6 @@ class TripCardActions extends StatelessWidget {
     bool? showBookmark,
     this.gap = DonySpacing.md,
     this.cardPadding = DonySpacing.base,
-    this.labeled = false,
   }) : assert(cardPadding >= cardBottomPadding),
        showBookmark = showBookmark ?? !isOwn;
 
@@ -60,11 +59,6 @@ class TripCardActions extends StatelessWidget {
 
   /// Marge du bas de la carte quand elle n'a pas de ligne d'actions.
   final double cardPadding;
-
-  /// Nouvel accueil (groupe `test`) : chaque icône porte son libellé
-  /// (« J'aime », « Partager », « Favoris »), les trois répartis sur la
-  /// largeur de la carte.
-  final bool labeled;
 
   /// Marge du bas de la carte sous la ligne d'icônes.
   static const double cardBottomPadding = DonySpacing.sm;
@@ -107,44 +101,20 @@ class TripCardActions extends StatelessWidget {
         SizedBox(height: gap),
         Divider(height: 1, thickness: 1, color: cs.outline),
         const SizedBox(height: DonySpacing.xs),
-        if (labeled)
-          Row(
-            key: const Key('trip-card-actions'),
-            children: [
-              _Labeled(
-                label: context.l10n.homeHubActionLike,
-                child: TripLikeButton(announcement: announcement, isOwn: isOwn),
+        Row(
+          key: const Key('trip-card-actions'),
+          children: [
+            TripLikeButton(announcement: announcement, isOwn: isOwn),
+            if (canShare) _ShareButton(announcement: announcement),
+            const Spacer(),
+            if (showBookmark)
+              TripBookmarkButton(
+                trip: announcement,
+                size: TripLikeButton.iconSize,
+                alignment: AlignmentDirectional.centerEnd,
               ),
-              if (canShare)
-                _Labeled(
-                  label: context.l10n.homeHubActionShare,
-                  child: _ShareButton(announcement: announcement),
-                ),
-              if (showBookmark)
-                _Labeled(
-                  label: context.l10n.homeHubActionSave,
-                  child: TripBookmarkButton(
-                    trip: announcement,
-                    size: TripLikeButton.iconSize,
-                  ),
-                ),
-            ],
-          )
-        else
-          Row(
-            key: const Key('trip-card-actions'),
-            children: [
-              TripLikeButton(announcement: announcement, isOwn: isOwn),
-              if (canShare) _ShareButton(announcement: announcement),
-              const Spacer(),
-              if (showBookmark)
-                TripBookmarkButton(
-                  trip: announcement,
-                  size: TripLikeButton.iconSize,
-                  alignment: AlignmentDirectional.centerEnd,
-                ),
-            ],
-          ),
+          ],
+        ),
       ],
     );
   }
@@ -238,39 +208,6 @@ class TripBookmarkButton extends StatelessWidget {
             }
           }
         },
-      ),
-    );
-  }
-}
-
-/// Une action de la barre du nouvel accueil : l'icône (sa zone de toucher
-/// reste celle du bouton) suivie de son libellé, centrées dans leur part de
-/// la largeur.
-class _Labeled extends StatelessWidget {
-  const _Labeled({required this.label, required this.child});
-
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Expanded(
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          child,
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(
-                context,
-              ).textTheme.labelMedium?.copyWith(color: cs.onSurfaceVariant),
-            ),
-          ),
-        ],
       ),
     );
   }

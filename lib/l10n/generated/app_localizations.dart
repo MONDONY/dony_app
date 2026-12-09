@@ -45623,24 +45623,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce départ'**
   String get homeHubSeriesThisDeparture;
-
-  /// No description provided for @homeHubActionLike.
-  ///
-  /// In fr, this message translates to:
-  /// **'J\'aime'**
-  String get homeHubActionLike;
-
-  /// No description provided for @homeHubActionShare.
-  ///
-  /// In fr, this message translates to:
-  /// **'Partager'**
-  String get homeHubActionShare;
-
-  /// No description provided for @homeHubActionSave.
-  ///
-  /// In fr, this message translates to:
-  /// **'Favoris'**
-  String get homeHubActionSave;
 }
 
 class _AppLocalizationsDelegate

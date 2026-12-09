@@ -11,6 +11,7 @@ import 'package:dony/features/home/bloc/home_hub_cubit.dart';
 import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/home/domain/search_mode.dart';
 import 'package:dony/features/home/presentation/home_screen.dart';
+import 'package:dony/features/home/presentation/widgets/equal_height_row.dart';
 import 'package:dony/features/home/presentation/widgets/home_corridor_bar.dart';
 import 'package:dony/features/home/presentation/widgets/home_favorites_button.dart';
 import 'package:dony/features/home/presentation/widgets/home_hub_services.dart';
@@ -223,22 +224,31 @@ class _HubTopRow extends StatelessWidget {
 // ── Titre de section ──────────────────────────────────────────────────────────
 
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.title, this.action, this.onAction});
+  const _SectionTitle({
+    required this.title,
+    this.action,
+    this.onAction,
+    this.top = DonySpacing.xl,
+  });
 
   final String title;
   final String? action;
   final VoidCallback? onAction;
+
+  /// Marge au-dessus du titre : plus courte pour les sections collées au
+  /// sélecteur « J'envoie / Je voyage ».
+  final double top;
 
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         DonySpacing.lg,
-        DonySpacing.xl,
+        top,
         DonySpacing.sm,
-        DonySpacing.sm,
+        DonySpacing.xs,
       ),
       child: Row(
         children: [
@@ -348,7 +358,7 @@ class _ActionsCard extends StatelessWidget {
       key: const Key('home-hub-actions'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionTitle(title: l.homeHubCurrentTitle),
+        _SectionTitle(title: l.homeHubCurrentTitle, top: DonySpacing.base),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: DonySpacing.base),
           child: DonyCard(
@@ -477,6 +487,7 @@ class _HubServicesSection extends StatelessWidget {
       children: [
         _SectionTitle(
           title: l.homeHubServicesTitle,
+          top: DonySpacing.sm,
           action: l.homeHubSeeAll,
           onAction: () =>
               unawaited(showHubAllServices(context, flights: flights)),
@@ -533,6 +544,7 @@ class _HubResultsSection extends StatelessWidget {
                       index: i,
                       compact: true,
                       hubStyle: true,
+                      fillHeight: true,
                       showActions: true,
                       onSeriesMoreTap: () =>
                           unawaited(_openDepartures(context, a)),
@@ -676,18 +688,16 @@ class _ResultsBlock extends StatelessWidget {
             ),
           )
         else ...[
+          // Hauteur commune : la carte la plus haute donne la hauteur de la
+          // rangée, les autres s'étirent jusqu'à elle.
           SingleChildScrollView(
             key: const Key('home-hub-carousel'),
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: DonySpacing.base),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var i = 0; i < cards.length; i++) ...[
-                  if (i > 0) const SizedBox(width: DonySpacing.md),
-                  SizedBox(width: _kCarouselCardWidth, child: cards[i]),
-                ],
-              ],
+            child: EqualHeightRow(
+              itemWidth: _kCarouselCardWidth,
+              gap: DonySpacing.md,
+              children: cards,
             ),
           ),
           Padding(

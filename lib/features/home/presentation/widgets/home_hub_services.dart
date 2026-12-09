@@ -205,7 +205,12 @@ void openHubService(
   }
 }
 
+/// Hauteur de ligne des libellés de service.
+const double _kLabelLineHeight = 1.25;
+
 /// Pastille ronde + libellé d'un service. Largeur fixe : la rangée défile.
+/// Toutes les tuiles ont la même hauteur : le libellé a toujours la place de
+/// deux lignes.
 class HubServiceTile extends StatelessWidget {
   const HubServiceTile({
     super.key,
@@ -231,6 +236,17 @@ class HubServiceTile extends StatelessWidget {
       ),
     };
     final label = service.label(context.l10n);
+    final labelStyle = tt.bodySmall?.copyWith(
+      fontWeight: FontWeight.w600,
+      color: cs.onSurface,
+      height: _kLabelLineHeight,
+    );
+    // Toujours la place de deux lignes, centrée en haut : les libellés d'une
+    // ligne et de deux lignes gardent leurs icônes et leur bas alignés.
+    final labelHeight =
+        MediaQuery.textScalerOf(context).scale(labelStyle?.fontSize ?? 12) *
+        _kLabelLineHeight *
+        2;
     return Semantics(
       button: true,
       label: service.soon ? '$label, ${context.l10n.homeHubSoon}' : label,
@@ -283,14 +299,14 @@ class HubServiceTile extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: DonySpacing.sm),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: tt.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: cs.onSurface,
+                SizedBox(
+                  height: labelHeight,
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: labelStyle,
                   ),
                 ),
               ],

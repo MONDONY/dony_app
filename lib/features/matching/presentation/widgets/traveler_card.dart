@@ -33,6 +33,7 @@ class TravelerCard extends StatelessWidget {
     this.compact = false,
     this.showActions = false,
     this.hubStyle = false,
+    this.fillHeight = false,
     this.onSeriesDateTap,
     this.onSeriesMoreTap,
   });
@@ -72,9 +73,17 @@ class TravelerCard extends StatelessWidget {
   /// Carte du nouvel accueil (groupe `test` du test A/B de l'accueil) : les
   /// autres départs du même voyageur s'annoncent par le bandeau « Aussi les
   /// … » ([SeriesBanner], qui appelle [onSeriesMoreTap]) au lieu des
-  /// pastilles de dates, et les actions portent leur libellé (« J'aime »,
-  /// « Partager », « Favoris »). Carte compacte seulement.
+  /// pastilles de dates, les objets acceptés ne sont pas listés (ils restent
+  /// dans le détail du trajet), et la carte occupe toute la hauteur que lui
+  /// donne le carrousel, ses actions en bas : toutes les cartes d'une rangée
+  /// ont la même taille. Carte compacte seulement.
   final bool hubStyle;
+
+  /// Sous une hauteur imposée (carrousel à hauteur commune du nouvel
+  /// accueil), la carte la remplit et pousse ses actions en bas : les icônes
+  /// de toutes les cartes de la rangée sont alignées. Sans hauteur imposée,
+  /// la carte garde sa hauteur naturelle.
+  final bool fillHeight;
 
   /// Série de trajets récurrents (recherche, carte compacte) : un toucher sur
   /// une autre date du bandeau ouvre ce trajet, identifiant en argument.
@@ -172,7 +181,10 @@ class TravelerCard extends StatelessWidget {
     final dateStr = DateFormat.MMMEd(
       l.localeName,
     ).format(announcement.departureDate);
-    final categories = announcement.acceptedContentTypes ?? [];
+    // Nouvel accueil : les objets acceptés ne chargent pas la carte.
+    final categories = hubStyle
+        ? const <String>[]
+        : announcement.acceptedContentTypes ?? [];
     final capacity = TripCapacity.fromAnnouncement(announcement);
     // Valises : le restant en kilos n'est que dans le détail, la card reste
     // légère.
@@ -250,352 +262,372 @@ class TravelerCard extends StatelessWidget {
                 ? TripCardActions.cardBottomPadding
                 : (compact ? DonySpacing.md : DonySpacing.base),
           ),
+          // Sous une hauteur imposée (fillHeight), l'espace libre va entre le
+          // contenu et les actions : elles restent en bas de la carte.
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: fillHeight
+                ? MainAxisAlignment.spaceBetween
+                : MainAxisAlignment.start,
             children: [
-              // Version compacte : ces pastilles rejoignent celles du bas.
-              if (!compact) ...[
-                if (hasExistingBid) ...[
-                  _ExistingBidChip(
-                    label: bidStyle.label,
-                    bg: bidStyle.chipBg,
-                    fg: bidStyle.chipFg,
-                  ),
-                  const SizedBox(height: DonySpacing.sm),
-                ] else if (isFull) ...[
-                  _FullTripChip(label: l.listingStatusFull),
-                  const SizedBox(height: DonySpacing.sm),
-                ],
-                if (distanceBadge != null) ...[
-                  _DistanceBadge(label: distanceBadge!),
-                  const SizedBox(height: DonySpacing.sm),
-                ],
-              ],
-
-              // ── Zone 1 : trajet (hero) ──
-              _RouteHeader(
-                departureCity: announcement.departureCity,
-                arrivalCity: announcement.arrivalCity,
-                depFlag: depFlag,
-                arrFlag: arrFlag,
-                showChevron: isOwnAnnouncement,
-                stops: announcement.stops,
-              ),
-              const SizedBox(height: DonySpacing.xs),
-              if (compact)
-                // Date, audience, kilos et « Votre trajet » sur une ligne qui
-                // passe à la suivante quand elle manque de place : rien n'est
-                // coupé ni ne déborde.
-                Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: DonySpacing.sm,
-                  runSpacing: DonySpacing.xxs,
-                  children: [
-                    _MetaItem(
-                      icon: DonyIcon(
-                        'calendar',
-                        size: 13,
-                        color: cs.onSurfaceVariant,
-                      ),
-                      text: dateStr,
-                    ),
-                    if (OwnerViewsLabel.isVisible(
-                      count: announcement.uniqueViewerCount,
-                      isOwner: isOwnAnnouncement,
-                    ))
-                      OwnerViewsLabel(
-                        count: announcement.uniqueViewerCount,
-                        isOwner: isOwnAnnouncement,
-                      ),
-                    _MetaItem(
-                      icon: capacity != null
-                          ? Icon(
-                              DonyIcons.suitcase,
-                              size: 14,
-                              color: cs.primary,
-                            )
-                          : const DonyEmoji.parcel(size: 13),
-                      text: capacityLabel,
-                    ),
-                    if (isOwnAnnouncement) const _OwnTripPill(),
-                  ],
-                )
-              else
-                Row(
-                  children: [
-                    DonyIcon('calendar', size: 13, color: cs.onSurfaceVariant),
-                    const SizedBox(width: DonySpacing.xs),
-                    Text(
-                      dateStr,
-                      style: tt.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                    // Audience de mon trajet : visible de moi seul.
-                    if (OwnerViewsLabel.isVisible(
-                      count: announcement.uniqueViewerCount,
-                      isOwner: isOwnAnnouncement,
-                    )) ...[
-                      Text(
-                        '  ·  ',
-                        style: tt.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
-                      OwnerViewsLabel(
-                        count: announcement.uniqueViewerCount,
-                        isOwner: isOwnAnnouncement,
-                      ),
-                    ],
-                  ],
-                ),
-
-              // Série de trajets récurrents : une seule carte, les autres dates
-              // en bandeau. Carte compacte de la recherche seulement.
-              if (compact && announcement.hasOtherDates) ...[
-                const SizedBox(height: DonySpacing.sm),
-                if (hubStyle)
-                  SeriesBanner(
-                    announcement: announcement,
-                    onTap: onSeriesMoreTap,
-                  )
-                else
-                  SeriesDatesStrip(
-                    announcement: announcement,
-                    onOwnDateTap: onTap,
-                    onDateTap: onSeriesDateTap,
-                    onMoreTap: onSeriesMoreTap,
-                  ),
-              ],
-
-              SizedBox(height: compact ? DonySpacing.sm : DonySpacing.md),
-              Divider(height: 1, thickness: 1, color: cs.outline),
-              SizedBox(height: compact ? DonySpacing.sm : DonySpacing.md),
-
-              // ── Zone 2 : voyageur + prix ──
-              // La colonne du prix prend sa largeur naturelle, bornée à 55 %
-              // de la ligne : au-delà, ses textes passent en points de
-              // suspension plutôt que d'écraser la colonne du voyageur
-              // (YADONY-FLUTTER-PROD-1J).
-              LayoutBuilder(
-                builder: (context, constraints) => Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    DonyAvatar(
-                      name: _displayName(context),
-                      imageUrl: traveler?.avatarUrl,
-                      size: compact ? DonyAvatarSize.sm : DonyAvatarSize.md,
-                      verified: traveler?.kycVerified ?? false,
-                      pro: isProAccount,
-                      gpPro: isGpPro,
-                    ),
-                    SizedBox(width: compact ? DonySpacing.sm : DonySpacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _displayName(context),
-                            style: compact
-                                ? tt.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  )
-                                : tt.titleLarge,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: DonySpacing.xxs),
-                          // Note et trajets seuls ici ; les badges sont en dessous,
-                          // pleine largeur (voir plus bas). Wrap et non Row : ne
-                          // déborde jamais si l'espace manque.
-                          Wrap(
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            spacing: DonySpacing.xxs,
-                            children: [
-                              DonyIcon(
-                                'star-fill',
-                                size: 13,
-                                color: cs.warning,
-                              ),
-                              Text(
-                                rating != null
-                                    ? rating.toStringAsFixed(1)
-                                    : '-',
-                                style: tt.titleSmall?.copyWith(
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                              ),
-                              if (totalTrips != null)
-                                Text(
-                                  l.listingTravelerTrips(totalTrips),
-                                  style: tt.bodySmall?.copyWith(
-                                    color: cs.onSurfaceVariant,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: DonySpacing.sm),
-                    ConstrainedBox(
-                      key: const Key('traveler-card-price-column'),
-                      constraints: BoxConstraints(
-                        maxWidth: constraints.maxWidth * _priceMaxWidthFactor,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            priceLabel,
-                            style: tt.titleLarge?.copyWith(
-                              color: cs.success,
-                              fontWeight: FontWeight.w700,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                            maxLines: 1,
-                          ),
-                          // Mode MIXED : le prix est une grille, pas un montant
-                          // unique au kilo, donc pas d'équivalent converti ici.
-                          if (announcement.pricingMode != 'MIXED')
-                            ConvertedPriceLabel(
-                              originalCurrency: announcement.currency,
-                              // Le prix d'origine affiché ci-dessus
-                              // (priceLabel) est le BRUT expéditeur
-                              // (senderPricePerKg) : l'estimation doit être sur
-                              // la même base, pas le net voyageur converti tel
-                              // quel par le serveur.
-                              convertedPricePerKg:
-                                  announcement.convertedSearchCardPricePerKg,
-                              convertedCurrency: announcement.convertedCurrency,
-                            ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              // Version compacte : offre envoyée, complet, distance, GP Pro, Pro,
-              // Urgent et catégorie dans UN Wrap. Tout reste visible : ce qui ne
-              // tient pas passe à la ligne, jamais coupé ni débordant.
-              if (compact &&
-                  (hasExistingBid ||
-                      isFull ||
-                      distanceBadge != null ||
-                      isGpPro ||
-                      isProAccount ||
-                      announcement.isUrgent ||
-                      categories.isNotEmpty)) ...[
-                const SizedBox(height: DonySpacing.sm),
-                Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: DonySpacing.xs,
-                  runSpacing: DonySpacing.xs,
-                  children: [
-                    if (hasExistingBid)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Version compacte : ces pastilles rejoignent celles du bas.
+                  if (!compact) ...[
+                    if (hasExistingBid) ...[
                       _ExistingBidChip(
                         label: bidStyle.label,
                         bg: bidStyle.chipBg,
                         fg: bidStyle.chipFg,
-                      )
-                    else if (isFull)
-                      _FullTripChip(label: l.listingStatusFull),
-                    if (distanceBadge != null)
-                      _DistanceBadge(label: distanceBadge!),
-                    if (isGpPro)
-                      const GpProBadge(
-                        surface: 'trip_card',
-                        interactive: false,
                       ),
-                    if (isProAccount) const _ProBadge(),
-                    if (announcement.isUrgent) const DonyUrgentBadge(),
-                    if (categories.isNotEmpty)
+                      const SizedBox(height: DonySpacing.sm),
+                    ] else if (isFull) ...[
+                      _FullTripChip(label: l.listingStatusFull),
+                      const SizedBox(height: DonySpacing.sm),
+                    ],
+                    if (distanceBadge != null) ...[
+                      _DistanceBadge(label: distanceBadge!),
+                      const SizedBox(height: DonySpacing.sm),
+                    ],
+                  ],
+
+                  // ── Zone 1 : trajet (hero) ──
+                  _RouteHeader(
+                    departureCity: announcement.departureCity,
+                    arrivalCity: announcement.arrivalCity,
+                    depFlag: depFlag,
+                    arrFlag: arrFlag,
+                    showChevron: isOwnAnnouncement,
+                    stops: announcement.stops,
+                  ),
+                  const SizedBox(height: DonySpacing.xs),
+                  if (compact)
+                    // Date, audience, kilos et « Votre trajet » sur une ligne qui
+                    // passe à la suivante quand elle manque de place : rien n'est
+                    // coupé ni ne déborde.
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: DonySpacing.sm,
+                      runSpacing: DonySpacing.xxs,
+                      children: [
+                        _MetaItem(
+                          icon: DonyIcon(
+                            'calendar',
+                            size: 13,
+                            color: cs.onSurfaceVariant,
+                          ),
+                          text: dateStr,
+                        ),
+                        if (OwnerViewsLabel.isVisible(
+                          count: announcement.uniqueViewerCount,
+                          isOwner: isOwnAnnouncement,
+                        ))
+                          OwnerViewsLabel(
+                            count: announcement.uniqueViewerCount,
+                            isOwner: isOwnAnnouncement,
+                          ),
+                        _MetaItem(
+                          icon: capacity != null
+                              ? Icon(
+                                  DonyIcons.suitcase,
+                                  size: 14,
+                                  color: cs.primary,
+                                )
+                              : const DonyEmoji.parcel(size: 13),
+                          text: capacityLabel,
+                        ),
+                        if (isOwnAnnouncement) const _OwnTripPill(),
+                      ],
+                    )
+                  else
+                    Row(
+                      children: [
+                        DonyIcon(
+                          'calendar',
+                          size: 13,
+                          color: cs.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: DonySpacing.xs),
+                        Text(
+                          dateStr,
+                          style: tt.bodySmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                        // Audience de mon trajet : visible de moi seul.
+                        if (OwnerViewsLabel.isVisible(
+                          count: announcement.uniqueViewerCount,
+                          isOwner: isOwnAnnouncement,
+                        )) ...[
+                          Text(
+                            '  ·  ',
+                            style: tt.bodySmall?.copyWith(
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
+                          OwnerViewsLabel(
+                            count: announcement.uniqueViewerCount,
+                            isOwner: isOwnAnnouncement,
+                          ),
+                        ],
+                      ],
+                    ),
+
+                  // Série de trajets récurrents : une seule carte, les autres dates
+                  // en bandeau. Carte compacte de la recherche seulement.
+                  if (compact && announcement.hasOtherDates) ...[
+                    const SizedBox(height: DonySpacing.sm),
+                    if (hubStyle)
+                      SeriesBanner(
+                        announcement: announcement,
+                        onTap: onSeriesMoreTap,
+                      )
+                    else
+                      SeriesDatesStrip(
+                        announcement: announcement,
+                        onOwnDateTap: onTap,
+                        onDateTap: onSeriesDateTap,
+                        onMoreTap: onSeriesMoreTap,
+                      ),
+                  ],
+
+                  SizedBox(height: compact ? DonySpacing.sm : DonySpacing.md),
+                  Divider(height: 1, thickness: 1, color: cs.outline),
+                  SizedBox(height: compact ? DonySpacing.sm : DonySpacing.md),
+
+                  // ── Zone 2 : voyageur + prix ──
+                  // La colonne du prix prend sa largeur naturelle, bornée à 55 %
+                  // de la ligne : au-delà, ses textes passent en points de
+                  // suspension plutôt que d'écraser la colonne du voyageur
+                  // (YADONY-FLUTTER-PROD-1J).
+                  LayoutBuilder(
+                    builder: (context, constraints) => Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        DonyAvatar(
+                          name: _displayName(context),
+                          imageUrl: traveler?.avatarUrl,
+                          size: compact ? DonyAvatarSize.sm : DonyAvatarSize.md,
+                          verified: traveler?.kycVerified ?? false,
+                          pro: isProAccount,
+                          gpPro: isGpPro,
+                        ),
+                        SizedBox(
+                          width: compact ? DonySpacing.sm : DonySpacing.md,
+                        ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _displayName(context),
+                                style: compact
+                                    ? tt.titleMedium?.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                      )
+                                    : tt.titleLarge,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: DonySpacing.xxs),
+                              // Note et trajets seuls ici ; les badges sont en dessous,
+                              // pleine largeur (voir plus bas). Wrap et non Row : ne
+                              // déborde jamais si l'espace manque.
+                              Wrap(
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: DonySpacing.xxs,
+                                children: [
+                                  DonyIcon(
+                                    'star-fill',
+                                    size: 13,
+                                    color: cs.warning,
+                                  ),
+                                  Text(
+                                    rating != null
+                                        ? rating.toStringAsFixed(1)
+                                        : '-',
+                                    style: tt.titleSmall?.copyWith(
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                  ),
+                                  if (totalTrips != null)
+                                    Text(
+                                      l.listingTravelerTrips(totalTrips),
+                                      style: tt.bodySmall?.copyWith(
+                                        color: cs.onSurfaceVariant,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: DonySpacing.sm),
+                        ConstrainedBox(
+                          key: const Key('traveler-card-price-column'),
+                          constraints: BoxConstraints(
+                            maxWidth:
+                                constraints.maxWidth * _priceMaxWidthFactor,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                priceLabel,
+                                style: tt.titleLarge?.copyWith(
+                                  color: cs.success,
+                                  fontWeight: FontWeight.w700,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                              ),
+                              // Mode MIXED : le prix est une grille, pas un montant
+                              // unique au kilo, donc pas d'équivalent converti ici.
+                              if (announcement.pricingMode != 'MIXED')
+                                ConvertedPriceLabel(
+                                  originalCurrency: announcement.currency,
+                                  // Le prix d'origine affiché ci-dessus
+                                  // (priceLabel) est le BRUT expéditeur
+                                  // (senderPricePerKg) : l'estimation doit être sur
+                                  // la même base, pas le net voyageur converti tel
+                                  // quel par le serveur.
+                                  convertedPricePerKg: announcement
+                                      .convertedSearchCardPricePerKg,
+                                  convertedCurrency:
+                                      announcement.convertedCurrency,
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Version compacte : offre envoyée, complet, distance, GP Pro, Pro,
+                  // Urgent et catégorie dans UN Wrap. Tout reste visible : ce qui ne
+                  // tient pas passe à la ligne, jamais coupé ni débordant.
+                  if (compact &&
+                      (hasExistingBid ||
+                          isFull ||
+                          distanceBadge != null ||
+                          isGpPro ||
+                          isProAccount ||
+                          announcement.isUrgent ||
+                          categories.isNotEmpty)) ...[
+                    const SizedBox(height: DonySpacing.sm),
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: DonySpacing.xs,
+                      runSpacing: DonySpacing.xs,
+                      children: [
+                        if (hasExistingBid)
+                          _ExistingBidChip(
+                            label: bidStyle.label,
+                            bg: bidStyle.chipBg,
+                            fg: bidStyle.chipFg,
+                          )
+                        else if (isFull)
+                          _FullTripChip(label: l.listingStatusFull),
+                        if (distanceBadge != null)
+                          _DistanceBadge(label: distanceBadge!),
+                        if (isGpPro)
+                          const GpProBadge(
+                            surface: 'trip_card',
+                            interactive: false,
+                          ),
+                        if (isProAccount) const _ProBadge(),
+                        if (announcement.isUrgent) const DonyUrgentBadge(),
+                        if (categories.isNotEmpty)
+                          _CategoryChips(
+                            categories: categories,
+                            maxVisible: _maxVisibleChips,
+                          ),
+                      ],
+                    ),
+                  ],
+                  if (!compact) ...[
+                    // Badges pleine largeur, hors de la colonne du voyageur : sinon ils
+                    // partageaient l'espace avec le prix et débordaient différemment
+                    // selon la largeur (liste vs carousel), donnant deux hauteurs. Ici
+                    // ils disposent de toute la largeur de la carte et s'alignent de
+                    // façon identique dans les deux vues.
+                    if (isGpPro || isProAccount || announcement.isUrgent) ...[
+                      const SizedBox(height: DonySpacing.sm),
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: DonySpacing.xxs,
+                        runSpacing: DonySpacing.xxs,
+                        children: [
+                          if (isGpPro)
+                            const GpProBadge(
+                              surface: 'trip_card',
+                              interactive: false,
+                            ),
+                          if (isProAccount) const _ProBadge(),
+                          if (announcement.isUrgent) const DonyUrgentBadge(),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: DonySpacing.sm),
+                    Row(
+                      children: [
+                        if (capacity != null)
+                          Icon(DonyIcons.suitcase, size: 15, color: cs.primary)
+                        else
+                          const DonyEmoji.parcel(size: 13),
+                        const SizedBox(width: DonySpacing.xxs),
+                        Flexible(
+                          child: Text(
+                            capacityLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: tt.bodySmall?.copyWith(
+                              color: cs.onSurfaceVariant,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (isOwnAnnouncement) ...[
+                          const Spacer(),
+                          const _OwnTripPill(),
+                        ],
+                      ],
+                    ),
+                    if (categories.isNotEmpty) ...[
+                      const SizedBox(height: DonySpacing.sm),
                       _CategoryChips(
                         categories: categories,
                         maxVisible: _maxVisibleChips,
                       ),
-                  ],
-                ),
-              ],
-              if (!compact) ...[
-                // Badges pleine largeur, hors de la colonne du voyageur : sinon ils
-                // partageaient l'espace avec le prix et débordaient différemment
-                // selon la largeur (liste vs carousel), donnant deux hauteurs. Ici
-                // ils disposent de toute la largeur de la carte et s'alignent de
-                // façon identique dans les deux vues.
-                if (isGpPro || isProAccount || announcement.isUrgent) ...[
-                  const SizedBox(height: DonySpacing.sm),
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: DonySpacing.xxs,
-                    runSpacing: DonySpacing.xxs,
-                    children: [
-                      if (isGpPro)
-                        const GpProBadge(
-                          surface: 'trip_card',
-                          interactive: false,
-                        ),
-                      if (isProAccount) const _ProBadge(),
-                      if (announcement.isUrgent) const DonyUrgentBadge(),
                     ],
-                  ),
-                ],
-                const SizedBox(height: DonySpacing.sm),
-                Row(
-                  children: [
-                    if (capacity != null)
-                      Icon(DonyIcons.suitcase, size: 15, color: cs.primary)
-                    else
-                      const DonyEmoji.parcel(size: 13),
-                    const SizedBox(width: DonySpacing.xxs),
-                    Flexible(
-                      child: Text(
-                        capacityLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: tt.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                  ],
+                  if (unmetReasons.isNotEmpty) ...[
+                    const SizedBox(height: DonySpacing.md),
+                    for (var i = 0; i < unmetReasons.length; i++) ...[
+                      if (i > 0) const SizedBox(height: DonySpacing.xxs),
+                      _UnmetReasonLine(
+                        key: ValueKey('traveler-card-unmet-$i'),
+                        reason: unmetReasons[i],
                       ),
-                    ),
-                    if (isOwnAnnouncement) ...[
-                      const Spacer(),
-                      const _OwnTripPill(),
                     ],
                   ],
-                ),
-                if (categories.isNotEmpty) ...[
-                  const SizedBox(height: DonySpacing.sm),
-                  _CategoryChips(
-                    categories: categories,
-                    maxVisible: _maxVisibleChips,
-                  ),
                 ],
-              ],
-              if (unmetReasons.isNotEmpty) ...[
-                const SizedBox(height: DonySpacing.md),
-                for (var i = 0; i < unmetReasons.length; i++) ...[
-                  if (i > 0) const SizedBox(height: DonySpacing.xxs),
-                  _UnmetReasonLine(
-                    key: ValueKey('traveler-card-unmet-$i'),
-                    reason: unmetReasons[i],
-                  ),
-                ],
-              ],
+              ),
               if (showActions)
                 TripCardActions(
                   announcement: announcement,
                   isOwn: isOwnAnnouncement,
-                  labeled: hubStyle,
                   gap: compact ? DonySpacing.sm : DonySpacing.md,
                   cardPadding: compact ? DonySpacing.md : DonySpacing.base,
                 ),
