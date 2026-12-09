@@ -398,10 +398,7 @@ void main() {
         find.descendant(of: stat, matching: find.text('4,8')),
         findsNothing,
       );
-      expect(
-        find.descendant(of: stat, matching: find.text('-')),
-        findsNothing,
-      );
+      expect(find.descendant(of: stat, matching: find.text('-')), findsNothing);
       expect(
         find.descendant(of: stat, matching: find.text('Nouveau')),
         findsOneWidget,
