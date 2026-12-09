@@ -73,3 +73,50 @@ Chaque lot : back fusionné avant l'app, textes français et anglais, tests et c
 ## Hors périmètre
 
 Page web publique du voyageur, espace Yadony Pro web, couleurs choisies par le pro, vidéos.
+
+## Lot B : contrat (validé le 09/12)
+
+Maquettes validées : https://claude.ai/artifact/KpU4hS5wtRJNrgx4BDKWWF. Choix validés : la photo est gardée entière et placée par glissement (`focalY`, 0 = haut, 1 = bas), pas de recadrage ; pas de modèles d'affiche ; phrase d'accroche contrôlée automatiquement (pas de vérification humaine) ; l'ancienne affiche reste en ligne tant que la nouvelle n'est pas validée.
+
+### Back (paquet `com.yadony.api.vitrine`)
+- Migration `V427__traveler_vitrine.sql` (numéro à reprendre si pris) :
+  - table `traveler_posters` : `id`, `user_id`, `storage_key`, `focal_y` numeric(4,3), CHECK entre 0 et 1, défaut 0.5 ;
+  - `status` : `PENDING`, `APPROVED`, `REJECTED` ou `REPLACED` ;
+  - `reject_reason` : `PHONE_NUMBER`, `LINK`, `INAPPROPRIATE`, `BLURRY` ou `OTHER` ;
+  - `reviewed_by`, `reviewed_at`, dates de `BaseEntity` ;
+  - index uniques partiels : une seule `PENDING` et une seule `APPROVED` par utilisateur ;
+  - `users.tagline` varchar(40), nullable.
+- Réservé aux GP Pro (`users.gp_pro`), sinon 403 `vitrine-gp-pro-only`.
+- `GET /me/vitrine` renvoie `{tagline, livePoster, pendingPoster, rejectedPoster}` :
+  - `livePoster` : `{url, focalY}` ;
+  - `pendingPoster` : `{url, focalY, submittedAt}` ;
+  - `rejectedPoster` : `{reason, reviewedAt}`, seulement si le dernier refus est plus récent que l'affiche en ligne et qu'aucune n'est en attente ;
+  - chaque objet peut être null.
+- `POST /me/vitrine/poster` (multipart : `file` et `focalY`, 5 Mo au plus, image validée et redimensionnée comme les autres images) :
+  - crée une affiche `PENDING` ;
+  - la `PENDING` précédente passe `REPLACED` et son fichier est supprimé ;
+  - renvoie la même forme que `GET /me/vitrine`.
+- `PUT /me/vitrine/tagline` avec `{tagline}` (null ou vide efface) :
+  - 40 caractères au plus après trim ;
+  - refus 422 `vitrine-tagline-contact` si la phrase contient un numéro (6 chiffres ou plus, espaces, points et tirets ignorés) ou un lien (`http`, `www.`, un nom de domaine, `@`) ;
+  - renvoie la même forme que `GET /me/vitrine`.
+- Profil public : `posterUrl`, `posterFocalY` et `tagline`, seulement pour un GP Pro et seulement l'affiche `APPROVED`.
+- Admin, avec la même garde que la file GP Pro :
+  - `GET /admin/vitrine/posters?status=PENDING` (paginé), éléments `{id, userId, displayName, businessName, imageUrl, focalY, submittedAt, liveImageUrl}` ;
+  - `POST /admin/vitrine/posters/{id}/approve` : l'`APPROVED` précédente passe `REPLACED` ;
+  - `POST /admin/vitrine/posters/{id}/reject` avec `{reason}` ;
+  - 409 si l'affiche n'est plus `PENDING`.
+- Événement `VitrinePosterReviewedEvent(userId, approved, reason)`, écouté par `notifications/` : push `VITRINE_POSTER_APPROVED` ou `VITRINE_POSTER_REJECTED`, textes FR et EN, motif lisible.
+- Journal d'audit : `VITRINE_POSTER_SUBMITTED`, `VITRINE_POSTER_APPROVED`, `VITRINE_POSTER_REJECTED`, `VITRINE_TAGLINE_UPDATED`.
+- Fiche assistant `profil-gp-pro` (FR et EN) : « Ma vitrine », affiche vérifiée, phrase.
+
+### App
+- « Ma vitrine » (`/profile/vitrine`) dans Moi, section GP Pro.
+- Choix de la photo, puis écran « Placer l'affiche » (glissement vertical, aperçu du bandeau) et envoi.
+- Feuille « Phrase d'accroche » ; états En vérification, Refusée et En ligne.
+- Profil public : affiche dans le bandeau (cadrée par `focalY`), visionneuse au toucher, phrase sous le nom.
+- Les notifications `VITRINE_POSTER_*` ouvrent `/profile/vitrine`.
+- Tolère un back sans ces routes : un 404 donne « Bientôt disponible » ; sans `posterUrl`, le bandeau reste gris.
+
+### Admin
+- File « Affiches à vérifier » sur le modèle de `app/features/gp-pro` : liste, aperçu du bandeau, Valider, et Refuser avec motif.
