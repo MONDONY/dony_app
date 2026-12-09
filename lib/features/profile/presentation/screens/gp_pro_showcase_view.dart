@@ -553,17 +553,13 @@ class _EmptyNote extends StatelessWidget {
 /// Icône d'un article d'après son libellé ; colis par défaut.
 String _itemIcon(String label) {
   final l = normalizeGridLabel(label);
-  if (l.contains('phone') ||
-      l.contains('téléphone') ||
-      l.contains('telephone')) {
-    return 'smartphone';
-  }
+  // « phone » couvre aussi « téléphone » et « telephone ».
+  if (l.contains('phone')) return 'smartphone';
   if (l.contains('document') || l.contains('papier') || l.contains('lettre')) {
     return 'file-text';
   }
-  if (l.contains('photo') || l.contains('caméra') || l.contains('camera')) {
-    return 'camera';
-  }
+  // « cam » couvre « camera » et « caméra ».
+  if (l.contains('photo') || l.contains('cam')) return 'camera';
   return 'package';
 }
 
