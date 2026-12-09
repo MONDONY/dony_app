@@ -9775,9 +9775,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.homeHubSeriesSheetTitle(intPlaceholderValue, placeholderMarker('name')),
   'homeHubSeriesSheetSubtitle': (l) => l.homeHubSeriesSheetSubtitle,
   'homeHubSeriesThisDeparture': (l) => l.homeHubSeriesThisDeparture,
-  'homeHubActionLike': (l) => l.homeHubActionLike,
-  'homeHubActionShare': (l) => l.homeHubActionShare,
-  'homeHubActionSave': (l) => l.homeHubActionSave,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui
