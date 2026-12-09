@@ -2,6 +2,7 @@
 // envoi d'un colis avec articles pré-remplis.
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
@@ -293,6 +294,41 @@ void main() {
     final box =
         tester.widget<Container>(minus.first).decoration! as BoxDecoration;
     expect(box.border, isNotNull);
+  });
+
+  testWidgets('affiche validée : dans le bandeau, cadrée, ouverte au toucher ; '
+      'phrase sous le nom', (tester) async {
+    const withPoster = ProfilePublicModel(
+      userId: _proId,
+      displayName: 'Baobab Express',
+      kycVerified: true,
+      isProAccount: false,
+      gpPro: true,
+      completedBidsCount: 80,
+      averageRating: 4.8,
+      ratingCount: 7,
+      memberSince: 'mars 2025',
+      badges: [],
+      posterUrl: 'https://cdn.example/poster.jpg',
+      posterFocalY: 0.25,
+      tagline: 'Un départ chaque jeudi',
+    );
+    await _pump(tester, _Harness(profile: withPoster));
+
+    final poster = find.byKey(const Key('gp-showcase-poster'));
+    expect(poster, findsOneWidget);
+    expect(find.text('Un départ chaque jeudi'), findsOneWidget);
+    final image = tester.widget<DonyImage>(
+      find.descendant(of: poster, matching: find.byType(DonyImage)),
+    );
+    expect(image.url, 'https://cdn.example/poster.jpg');
+    expect(image.alignment, const Alignment(0, -0.5));
+  });
+
+  testWidgets('sans affiche : bandeau gris, aucune phrase', (tester) async {
+    await _pump(tester, _Harness());
+    expect(find.byKey(const Key('gp-showcase-poster')), findsNothing);
+    expect(find.byKey(const Key('gp-showcase-tagline')), findsNothing);
   });
 
   testWidgets('pas GP Pro : présentation classique, sans vitrine', (

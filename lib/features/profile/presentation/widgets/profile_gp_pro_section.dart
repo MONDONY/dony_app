@@ -96,6 +96,7 @@ class ProfileGpProSection extends StatelessWidget {
               )
             else
               _row(context),
+            if (user?.gpPro ?? false) const _VitrineRow(),
           ],
         ),
       ],
@@ -496,6 +497,27 @@ class _StatePill extends StatelessWidget {
           fontWeight: FontWeight.w700,
         ),
       ),
+    );
+  }
+}
+
+/// « Ma vitrine » : affiche, phrase et prix que voient les clients d'un GP Pro.
+class _VitrineRow extends StatelessWidget {
+  const _VitrineRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
+    return DonyListTile(
+      key: const Key('profile-vitrine-row'),
+      iconAsset: 'image',
+      iconColor: cs.primary,
+      iconBgColor: cs.primaryContainer,
+      label: l.vitrineTitle,
+      subtitle: l.vitrineRowSubtitle,
+      showDivider: false,
+      onTap: () => unawaited(context.push<void>('/profile/vitrine')),
     );
   }
 }

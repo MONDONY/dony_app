@@ -129,6 +129,17 @@ class _GpProShowcaseView extends StatelessWidget {
 
 // ─── En-tête : bandeau bas et carte d'identité bleue ─────────────────────────
 
+/// Haut de la vitrine (bandeau et carte d'identité), tel qu'un client le
+/// voit : l'aperçu de « Ma vitrine ».
+class GpProShowcasePreview extends StatelessWidget {
+  const GpProShowcasePreview({super.key, required this.profile});
+
+  final ProfilePublicModel profile;
+
+  @override
+  Widget build(BuildContext context) => _ShowcaseHeader(profile: profile);
+}
+
 class _ShowcaseHeader extends StatelessWidget {
   const _ShowcaseHeader({required this.profile, this.nextTrip});
 
@@ -136,45 +147,74 @@ class _ShowcaseHeader extends StatelessWidget {
   final AnnouncementModel? nextTrip;
 
   static const double _bandHeight = 112;
-  static const double _overlap = 44;
+  static const double _posterHeight = PosterBand.height;
+  static const double _overlap = PosterBand.cardOverlap;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final trip = nextTrip;
+    final poster = profile.posterUrl;
+    final height = poster == null ? _bandHeight : _posterHeight;
+    final Widget band;
+    if (poster != null) {
+      // Affiche validée par l'équipe : cadrée sur la partie choisie par le
+      // pro (focalY), ouverte en entier au toucher.
+      band = Semantics(
+        button: true,
+        label: context.l10n.gpShowcasePosterOpen,
+        excludeSemantics: true,
+        child: GestureDetector(
+          key: const Key('gp-showcase-poster'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => RequestPhotoViewer.show(context, urls: [poster]),
+          child: SizedBox(
+            height: height,
+            width: double.infinity,
+            child: DonyImage(
+              url: poster,
+              height: height,
+              width: double.infinity,
+              alignment: Alignment(0, profile.posterFocalY * 2 - 1),
+            ),
+          ),
+        ),
+      );
+    } else {
+      // Sans affiche : aplat gris clair qui porte le prochain trajet.
+      band = Container(
+        key: const Key('gp-showcase-band'),
+        height: height,
+        width: double.infinity,
+        color: cs.surfaceContainerHighest,
+        padding: const EdgeInsets.fromLTRB(
+          DonySpacing.lg,
+          DonySpacing.base,
+          DonySpacing.lg,
+          0,
+        ),
+        alignment: Alignment.topLeft,
+        child: trip == null
+            ? null
+            : _RouteLine(
+                from: trip.departureCity,
+                to: trip.arrivalCity,
+                style: tt.headlineLarge?.copyWith(
+                  color: cs.onSurface,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
+                ),
+              ),
+      );
+    }
     return Stack(
       children: [
-        // Bandeau : l'affiche du pro arrivera au lot B ; d'ici là, un aplat
-        // bleu marine qui porte son prochain trajet.
-        Container(
-          key: const Key('gp-showcase-band'),
-          height: _bandHeight,
-          width: double.infinity,
-          color: cs.surfaceContainerHighest,
-          padding: const EdgeInsets.fromLTRB(
-            DonySpacing.lg,
-            DonySpacing.base,
-            DonySpacing.lg,
-            0,
-          ),
-          alignment: Alignment.topLeft,
-          child: trip == null
-              ? null
-              : _RouteLine(
-                  from: trip.departureCity,
-                  to: trip.arrivalCity,
-                  style: tt.headlineLarge?.copyWith(
-                    color: cs.onSurface,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.5,
-                  ),
-                ),
-        ),
+        band,
         Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             DonySpacing.base,
-            _bandHeight - _overlap,
+            height - _overlap,
             DonySpacing.base,
             0,
           ),
@@ -288,6 +328,19 @@ class _IdentityCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (profile.tagline != null) ...[
+              const SizedBox(height: DonySpacing.sm),
+              Text(
+                profile.tagline!,
+                key: const Key('gp-showcase-tagline'),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: tt.bodyLarge?.copyWith(
+                  color: on,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
             if (profile.businessName != null &&
                 profile.businessName!.trim().isNotEmpty) ...[
               const SizedBox(height: DonySpacing.sm),

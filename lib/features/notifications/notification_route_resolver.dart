@@ -327,6 +327,10 @@ String? resolveNotificationRoute(String? type, Map<String, dynamic> data) {
     // notification mène au début de l'envoi d'un colis. Le type suffit, le
     // champ `route` de la push n'est pas lu.
     'REFERRAL_WELCOME' => '/parcels/send-intro',
+    // Affiche de « Ma vitrine » validée ou refusée par l'équipe (lot B du
+    // profil du voyageur pro) : l'écran dit l'état et le motif.
+    'VITRINE_POSTER_APPROVED' ||
+    'VITRINE_POSTER_REJECTED' => '/profile/vitrine',
     // Décision de l'équipe sur la demande GP Pro (yadony-back #560) : l'écran
     // GP Pro montre le badge, le motif d'un refus ou d'un retrait.
     'GP_PRO_APPROVED' ||

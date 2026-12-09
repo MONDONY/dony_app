@@ -411,6 +411,8 @@ import 'package:dony/features/video_modal/bloc/video_modal_bloc.dart';
 import 'package:dony/features/video_modal/data/datasources/video_modal_local_datasource.dart';
 import 'package:dony/features/video_modal/data/datasources/video_modal_remote_datasource.dart';
 import 'package:dony/features/video_modal/data/repositories/video_modal_repository.dart';
+import 'package:dony/features/vitrine/bloc/my_vitrine_cubit.dart';
+import 'package:dony/features/vitrine/data/repositories/vitrine_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:get_it/get_it.dart';
@@ -1831,6 +1833,12 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<ProfileRepository>(),
       getIt<RatingRepository>(),
     ),
+  );
+  getIt.registerLazySingleton<VitrineRepository>(
+    () => VitrineRepository(getIt<ApiClient>()),
+  );
+  getIt.registerFactory<MyVitrineCubit>(
+    () => MyVitrineCubit(getIt<VitrineRepository>(), getIt<AnalyticsService>()),
   );
   getIt.registerFactory<GpProShowcaseCubit>(
     () => GpProShowcaseCubit(

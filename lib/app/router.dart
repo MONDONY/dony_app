@@ -307,6 +307,9 @@ import 'package:dony/features/trip_templates/presentation/screens/trip_template_
 import 'package:dony/features/trip_templates/presentation/screens/trip_templates_screen.dart';
 import 'package:dony/features/video_modal/bloc/video_modal_bloc.dart';
 import 'package:dony/features/video_modal/presentation/screens/video_modal_player_screen.dart';
+import 'package:dony/features/vitrine/bloc/my_vitrine_cubit.dart';
+import 'package:dony/features/vitrine/presentation/my_vitrine_screen.dart';
+import 'package:dony/features/vitrine/presentation/poster_placement_screen.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -2102,6 +2105,33 @@ final GoRouter appRouter = GoRouter(
         value: getIt<MyReviewsBloc>(),
         child: const MyReviewsScreen(),
       ),
+    ),
+
+    // ── Ma vitrine du GP Pro (hors shell) ─────────────────────────────
+    GoRoute(
+      path: '/profile/vitrine',
+      builder: (context, _) {
+        final userId = context.read<AuthBloc>().state.currentUserId ?? '';
+        return MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (_) => getIt<MyVitrineCubit>()..load()),
+            BlocProvider(
+              create: (_) =>
+                  getIt<ProfilePublicBloc>()
+                    ..add(ProfilePublicRequested(userId)),
+            ),
+          ],
+          child: const MyVitrineScreen(),
+        );
+      },
+    ),
+    GoRoute(
+      path: '/profile/vitrine/poster',
+      // Ouverte sans sa photo (lien, restauration) : retour à Ma vitrine.
+      redirect: (_, state) =>
+          state.extra is PosterPlacementArgs ? null : '/profile/vitrine',
+      builder: (_, state) =>
+          PosterPlacementScreen(args: state.extra! as PosterPlacementArgs),
     ),
 
     // ── Mon profil public (hors shell) ───────────────────────────────

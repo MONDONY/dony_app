@@ -12020,6 +12020,154 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get gpShowcasePosterOpen => 'Voir l\'affiche en grand';
+
+  @override
+  String get vitrineTitle => 'Ma vitrine';
+
+  @override
+  String get vitrineRowSubtitle =>
+      'Affiche, phrase, prix : ce que voient les clients';
+
+  @override
+  String get vitrinePosterRow => 'Affiche';
+
+  @override
+  String get vitrinePosterNone => 'Aucune pour le moment';
+
+  @override
+  String get vitrinePosterPending => 'Nouvelle affiche en vérification';
+
+  @override
+  String vitrinePosterRejected(String reason) {
+    return 'Refusée : $reason';
+  }
+
+  @override
+  String get vitrinePosterOnline => 'En ligne sur votre profil';
+
+  @override
+  String get vitrinePillPending => 'En vérification';
+
+  @override
+  String get vitrinePillRejected => 'À corriger';
+
+  @override
+  String get vitrinePillOnline => 'En ligne';
+
+  @override
+  String get vitrineReasonPhone => 'contient un numéro de téléphone';
+
+  @override
+  String get vitrineReasonLink => 'contient un lien ou une adresse de site';
+
+  @override
+  String get vitrineReasonInappropriate => 'image choquante ou trompeuse';
+
+  @override
+  String get vitrineReasonBlurry => 'photo floue ou illisible';
+
+  @override
+  String get vitrineReasonOther => 'ne respecte pas les règles';
+
+  @override
+  String get vitrineTaglineRow => 'Phrase d\'accroche';
+
+  @override
+  String get vitrineTaglineEmpty => 'Une ligne sous votre nom';
+
+  @override
+  String get vitrinePricesRow => 'Prix par article';
+
+  @override
+  String get vitrinePricesSubtitle => 'Ceux qui s\'affichent sur votre profil';
+
+  @override
+  String get vitrineSeeProfile => 'Voir mon profil';
+
+  @override
+  String get vitrineSeeProfileSubtitle => 'Comme un client le voit';
+
+  @override
+  String get vitrineUnavailable => 'Ma vitrine arrive bientôt.';
+
+  @override
+  String get vitrinePickTitle => 'Votre affiche';
+
+  @override
+  String get vitrinePickBody =>
+      'Une photo de vous, de votre valise ou de votre magasin, sans adresse de site. L\'équipe Yadony vérifie chaque affiche.';
+
+  @override
+  String get vitrinePickGallery => 'Choisir une photo';
+
+  @override
+  String get vitrinePickCamera => 'Prendre une photo';
+
+  @override
+  String get vitrinePickFailed => 'Cette photo ne peut pas être utilisée.';
+
+  @override
+  String get vitrinePlaceTitle => 'Placer l\'affiche';
+
+  @override
+  String get vitrinePlaceHeading => 'Choisissez la partie visible';
+
+  @override
+  String get vitrinePlaceBody =>
+      'Faites glisser le cadre. Il montre le bandeau de votre profil ; l\'affiche entière s\'ouvre quand un client la touche.';
+
+  @override
+  String get vitrinePlacePreview => 'Aperçu du haut de votre profil';
+
+  @override
+  String get vitrinePlaceSend => 'Envoyer pour vérification';
+
+  @override
+  String get vitrinePlaceFailed => 'L\'affiche n\'a pas pu partir. Réessayez.';
+
+  @override
+  String get vitrineSentTitle => 'Affiche envoyée';
+
+  @override
+  String get vitrineSentBody =>
+      'L\'équipe Yadony la vérifie. Vous recevrez une notification. En attendant, votre profil garde son affiche actuelle.';
+
+  @override
+  String get vitrineSentBack => 'Retour à ma vitrine';
+
+  @override
+  String get vitrineTaglineTitle => 'Phrase d\'accroche';
+
+  @override
+  String get vitrineTaglineHelp =>
+      'Elle s\'affiche sous votre nom. 40 caractères, sans numéro ni lien.';
+
+  @override
+  String get vitrineTaglineLabel => 'Votre phrase';
+
+  @override
+  String get vitrineTaglineSave => 'Enregistrer';
+
+  @override
+  String get vitrineTaglineContact =>
+      'Un numéro de téléphone ou un lien n\'est pas permis.';
+
+  @override
+  String get vitrineTaglineTooLong => '40 caractères au plus.';
+
+  @override
+  String get vitrineTaglineFailed =>
+      'La phrase n\'a pas pu être enregistrée. Réessayez.';
+
+  @override
+  String get vitrineNotGpPro => 'Ma vitrine est réservée aux GP Pro.';
+
+  @override
+  String get vitrinePlaceHiddenNote =>
+      'La partie voilée est cachée par la carte du profil.';
+
+  @override
   String get profileUserFallback => 'Utilisateur';
 
   @override

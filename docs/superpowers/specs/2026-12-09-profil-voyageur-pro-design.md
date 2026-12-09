@@ -76,7 +76,7 @@ Page web publique du voyageur, espace Yadony Pro web, couleurs choisies par le p
 
 ## Lot B : contrat (validé le 09/12)
 
-Maquettes validées : https://claude.ai/artifact/KpU4hS5wtRJNrgx4BDKWWF. Choix validés : la photo est gardée entière et placée par glissement (`focalY`, 0 = haut, 1 = bas), pas de recadrage ; pas de modèles d'affiche ; phrase d'accroche contrôlée automatiquement (pas de vérification humaine) ; l'ancienne affiche reste en ligne tant que la nouvelle n'est pas validée.
+Maquettes validées : https://claude.ai/artifact/KpU4hS5wtRJNrgx4BDKWWF. Décision du 09/12 : l'affiche PEUT contenir un numéro de téléphone (le motif `PHONE_NUMBER` reste accepté par le serveur pour compatibilité mais n'est plus proposé dans l'admin) ; liens et adresses de site restent refusés. La phrase d'accroche garde ses règles. Choix validés : la photo est gardée entière et placée par glissement (`focalY`, 0 = haut, 1 = bas), pas de recadrage ; pas de modèles d'affiche ; phrase d'accroche contrôlée automatiquement (pas de vérification humaine) ; l'ancienne affiche reste en ligne tant que la nouvelle n'est pas validée.
 
 ### Back (paquet `com.yadony.api.vitrine`)
 - Migration `V427__traveler_vitrine.sql` (numéro à reprendre si pris) :

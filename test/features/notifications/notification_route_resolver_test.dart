@@ -1031,6 +1031,13 @@ void main() {
     );
   });
 
+  test('VITRINE_POSTER_APPROVED/REJECTED ouvrent « Ma vitrine »', () {
+    for (final type in ['VITRINE_POSTER_APPROVED', 'VITRINE_POSTER_REJECTED']) {
+      expect(resolveNotificationRoute(type, {}), '/profile/vitrine');
+    }
+    expect(isShellTabRoute('/profile/vitrine'), isFalse);
+  });
+
   test('GP_PRO_APPROVED/REJECTED/REVOKED et TRAVELER_STATUS_CONFIRMATION '
       'ouvrent l\'écran GP Pro', () {
     for (final type in [

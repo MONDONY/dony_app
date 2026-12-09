@@ -19813,6 +19813,282 @@ abstract class AppLocalizations {
   /// **'Voir tous les avis ({count}) ›'**
   String profilePublicSeeAllReviews(int count);
 
+  /// Lecteur d'écran : affiche de couverture d'un GP Pro, ouverte en grand au toucher.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir l\'affiche en grand'**
+  String get gpShowcasePosterOpen;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma vitrine'**
+  String get vitrineTitle;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Affiche, phrase, prix : ce que voient les clients'**
+  String get vitrineRowSubtitle;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Affiche'**
+  String get vitrinePosterRow;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune pour le moment'**
+  String get vitrinePosterNone;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle affiche en vérification'**
+  String get vitrinePosterPending;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusée : {reason}'**
+  String vitrinePosterRejected(String reason);
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'En ligne sur votre profil'**
+  String get vitrinePosterOnline;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'En vérification'**
+  String get vitrinePillPending;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'À corriger'**
+  String get vitrinePillRejected;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'En ligne'**
+  String get vitrinePillOnline;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'contient un numéro de téléphone'**
+  String get vitrineReasonPhone;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'contient un lien ou une adresse de site'**
+  String get vitrineReasonLink;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'image choquante ou trompeuse'**
+  String get vitrineReasonInappropriate;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'photo floue ou illisible'**
+  String get vitrineReasonBlurry;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'ne respecte pas les règles'**
+  String get vitrineReasonOther;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Phrase d\'accroche'**
+  String get vitrineTaglineRow;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Une ligne sous votre nom'**
+  String get vitrineTaglineEmpty;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix par article'**
+  String get vitrinePricesRow;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ceux qui s\'affichent sur votre profil'**
+  String get vitrinePricesSubtitle;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir mon profil'**
+  String get vitrineSeeProfile;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Comme un client le voit'**
+  String get vitrineSeeProfileSubtitle;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma vitrine arrive bientôt.'**
+  String get vitrineUnavailable;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre affiche'**
+  String get vitrinePickTitle;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Une photo de vous, de votre valise ou de votre magasin, sans adresse de site. L\'équipe Yadony vérifie chaque affiche.'**
+  String get vitrinePickBody;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une photo'**
+  String get vitrinePickGallery;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre une photo'**
+  String get vitrinePickCamera;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette photo ne peut pas être utilisée.'**
+  String get vitrinePickFailed;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Placer l\'affiche'**
+  String get vitrinePlaceTitle;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez la partie visible'**
+  String get vitrinePlaceHeading;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Faites glisser le cadre. Il montre le bandeau de votre profil ; l\'affiche entière s\'ouvre quand un client la touche.'**
+  String get vitrinePlaceBody;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Aperçu du haut de votre profil'**
+  String get vitrinePlacePreview;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer pour vérification'**
+  String get vitrinePlaceSend;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'affiche n\'a pas pu partir. Réessayez.'**
+  String get vitrinePlaceFailed;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Affiche envoyée'**
+  String get vitrineSentTitle;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'équipe Yadony la vérifie. Vous recevrez une notification. En attendant, votre profil garde son affiche actuelle.'**
+  String get vitrineSentBody;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour à ma vitrine'**
+  String get vitrineSentBack;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Phrase d\'accroche'**
+  String get vitrineTaglineTitle;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Elle s\'affiche sous votre nom. 40 caractères, sans numéro ni lien.'**
+  String get vitrineTaglineHelp;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre phrase'**
+  String get vitrineTaglineLabel;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get vitrineTaglineSave;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Un numéro de téléphone ou un lien n\'est pas permis.'**
+  String get vitrineTaglineContact;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'40 caractères au plus.'**
+  String get vitrineTaglineTooLong;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'La phrase n\'a pas pu être enregistrée. Réessayez.'**
+  String get vitrineTaglineFailed;
+
+  /// Ma vitrine ouverte par un compte qui n'est plus GP Pro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma vitrine est réservée aux GP Pro.'**
+  String get vitrineNotGpPro;
+
+  /// Sous l'aperçu du bandeau dans « Placer l'affiche ».
+  ///
+  /// In fr, this message translates to:
+  /// **'La partie voilée est cachée par la carte du profil.'**
+  String get vitrinePlaceHiddenNote;
+
   /// Nom de repli d'un auteur d'avis sans displayName (profile_public_screen.dart, all_reviews_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
