@@ -199,13 +199,19 @@ class _IdentityCard extends StatelessWidget {
     final muted = cs.onSurfaceVariant;
 
     final stats = <Widget>[
-      _CardStat(
-        key: const Key('gp-stat-rating'),
-        value: profile.ratingCount > 0 && profile.averageRating > 0
-            ? formatOneDecimal(l, profile.averageRating)
-            : '-',
-        label: l.gpShowcaseStatReviews(profile.ratingCount),
-      ),
+      // Sans avis : « Nouveau », comme sur les cartes de trajet, plutôt
+      // qu'un tiret suivi de « aucun avis ».
+      if (profile.ratingCount > 0 && profile.averageRating > 0)
+        _CardStat(
+          key: const Key('gp-stat-rating'),
+          value: formatOneDecimal(l, profile.averageRating),
+          label: l.gpShowcaseStatReviews(profile.ratingCount),
+        )
+      else
+        _CardStat(
+          key: const Key('gp-stat-rating'),
+          value: l.listingNewRatingLabel,
+        ),
       if (profile.completedTripsCount != null)
         _CardStat(
           key: const Key('gp-stat-trips'),
@@ -311,10 +317,10 @@ class _IdentityCard extends StatelessWidget {
 }
 
 class _CardStat extends StatelessWidget {
-  const _CardStat({super.key, required this.value, required this.label});
+  const _CardStat({super.key, required this.value, this.label});
 
   final String value;
-  final String label;
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -332,12 +338,13 @@ class _CardStat extends StatelessWidget {
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
-        ),
+        if (label != null)
+          Text(
+            label!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+          ),
       ],
     );
   }

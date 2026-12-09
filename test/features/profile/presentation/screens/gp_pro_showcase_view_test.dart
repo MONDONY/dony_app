@@ -400,7 +400,15 @@ void main() {
       );
       expect(
         find.descendant(of: stat, matching: find.text('-')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: stat, matching: find.text('Nouveau')),
         findsOneWidget,
+      );
+      expect(
+        find.descendant(of: stat, matching: find.text('aucun avis')),
+        findsNothing,
       );
     },
   );
