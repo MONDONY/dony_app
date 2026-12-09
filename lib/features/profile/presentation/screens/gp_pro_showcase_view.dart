@@ -90,7 +90,13 @@ class _GpProShowcaseView extends StatelessWidget {
               ),
               ...switch (showcase.tab) {
                 GpProShowcaseTab.trips => [
-                  SliverToBoxAdapter(child: _TripsTab(state: tripsState)),
+                  SliverToBoxAdapter(
+                    child: _TripsTab(
+                      state: tripsState,
+                      userId: userId,
+                      own: !showSubscribeButton,
+                    ),
+                  ),
                 ],
                 GpProShowcaseTab.prices => [
                   SliverToBoxAdapter(
@@ -444,9 +450,17 @@ class _TabTitle extends StatelessWidget {
 // ─── Onglet Trajets ───────────────────────────────────────────────────────────
 
 class _TripsTab extends StatelessWidget {
-  const _TripsTab({required this.state});
+  const _TripsTab({
+    required this.state,
+    required this.userId,
+    required this.own,
+  });
 
   final OpenListingsState state;
+  final String userId;
+
+  /// Son propre profil : ses trajets s'ouvrent comme les siens.
+  final bool own;
 
   @override
   Widget build(BuildContext context) {
@@ -459,6 +473,27 @@ class _TripsTab extends StatelessWidget {
             dimension: 22,
             child: CircularProgressIndicator(strokeWidth: 2),
           ),
+        ),
+      );
+    }
+    if (state is OpenListingsFailed) {
+      final cs = Theme.of(context).colorScheme;
+      final tt = Theme.of(context).textTheme;
+      return Padding(
+        key: const Key('gp-trips-error'),
+        padding: const EdgeInsets.all(DonySpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l.gpShowcaseTripsLoadError,
+              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+            ),
+            TextButton(
+              onPressed: () => _openListingsCubitOrNull(context)?.load(userId),
+              child: Text(l.commonRetry),
+            ),
+          ],
         ),
       );
     }
@@ -482,7 +517,7 @@ class _TripsTab extends StatelessWidget {
                 announcement: trips[i],
                 index: i,
                 compact: true,
-                isOwnAnnouncement: false,
+                isOwnAnnouncement: own,
                 onTap: () => showTravelerAnnouncementSheet(
                   context,
                   announcement: trips[i],
@@ -988,35 +1023,38 @@ class _GpProActionBar extends StatelessWidget {
     final Widget row;
     if (choosing) {
       final currency = showcase.grid?.currency;
-      row = Row(
+      row = Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  formatPriceIn(showcase.total, currency),
-                  key: const Key('gp-selection-total'),
-                  style: tt.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                formatPriceIn(showcase.total, currency),
+                key: const Key('gp-selection-total'),
+                style: tt.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
-                Text(
+              ),
+              const SizedBox(width: DonySpacing.sm),
+              Expanded(
+                child: Text(
                   l.gpShowcaseSelection(showcase.selectedCount),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-          const SizedBox(width: DonySpacing.md),
-          Expanded(
-            child: DonyButton(
-              key: const Key('gp-choose-trip'),
-              label: l.gpShowcaseChooseTrip,
-              onPressed: () => _sendParcel(context),
-            ),
+          const SizedBox(height: DonySpacing.sm),
+          DonyButton(
+            key: const Key('gp-choose-trip'),
+            label: l.gpShowcaseChooseTrip,
+            onPressed: () => _sendParcel(context),
           ),
         ],
       );
@@ -1071,6 +1109,8 @@ class _GpProActionBar extends StatelessWidget {
     );
     final trip = await _pickTrip(context, profile: profile, chosen: quantities);
     if (trip == null || !context.mounted) return;
+    if (await _leadsToExistingRequest(context, trip)) return;
+    if (!context.mounted) return;
     final prefill = GridPrefill.of(trip, quantities);
     if (!prefill.allAccepted) {
       DonySnackbar.show(
@@ -1086,7 +1126,28 @@ class _GpProActionBar extends StatelessWidget {
       announcement: trip,
       initialGridQuantities: prefill.quantities,
     );
+    // Demande envoyée ou abandonnée : le choix d'articles est consommé.
+    if (!showcase.isClosed) showcase.clearSelection();
   }
+}
+
+/// Session réelle exigée, et demande déjà en cours sur ce départ : comme la
+/// feuille d'un trajet, on renvoie vers la connexion ou vers ce colis plutôt
+/// que vers un formulaire (refus 409 `already-bid`) ou une seconde question.
+/// Vrai quand la suite a été prise en charge ici.
+Future<bool> _leadsToExistingRequest(
+  BuildContext context,
+  AnnouncementModel trip,
+) async {
+  if (getIt.isRegistered<FirebaseSessionProbe>() &&
+      !getIt<FirebaseSessionProbe>().hasRealSession) {
+    await AuthRequiredSheet.show(context, reason: AuthRequiredReason.offer);
+    return true;
+  }
+  final existing = await findExistingTripRequest(trip.id);
+  if (existing == null || !context.mounted) return existing != null;
+  openExistingTripRequest(context, existing);
+  return true;
 }
 
 /// Trajet sur lequel agir : le seul ouvert, ou celui choisi dans la feuille
@@ -1098,9 +1159,23 @@ Future<AnnouncementModel?> _pickTrip(
   bool forQuestion = false,
 }) async {
   final listings = _openListingsCubitOrNull(context);
-  final trips = listings == null
-      ? const <AnnouncementModel>[]
-      : _openTrips(listings.state);
+  final state = listings?.state;
+  // Départs pas encore lus : ne rien affirmer, l'onglet montre le chargement.
+  if (state is OpenListingsInitial || state is OpenListingsLoading) {
+    return null;
+  }
+  // Lecture en échec : on le dit et on relit, sans prétendre qu'il n'y a
+  // aucun départ.
+  if (state is OpenListingsFailed) {
+    DonySnackbar.show(
+      context,
+      message: context.l10n.gpShowcaseTripsLoadError,
+      type: DonySnackbarType.warning,
+    );
+    unawaited(listings!.load(profile.userId));
+    return null;
+  }
+  final trips = state == null ? const <AnnouncementModel>[] : _openTrips(state);
   if (trips.isEmpty) {
     await _showNoTripSheet(context, profile: profile);
     return null;
@@ -1109,6 +1184,7 @@ Future<AnnouncementModel?> _pickTrip(
   final l = context.l10n;
   return DonyBottomSheet.show<AnnouncementModel>(
     context,
+    analyticsName: 'gp-showcase/pick-trip',
     title: forQuestion
         ? l.gpShowcasePickTripAskTitle
         : l.gpShowcasePickTripTitle,
@@ -1136,6 +1212,7 @@ Future<void> _showNoTripSheet(
   final subscribed = subscribe?.state.subscribed ?? false;
   return DonyBottomSheet.show<void>(
     context,
+    analyticsName: 'gp-showcase/no-trip',
     title: l.gpShowcaseNoTripTitle,
     stickyBottom: subscribe == null || subscribed
         ? null
@@ -1176,7 +1253,7 @@ class _TripChoiceRow extends StatelessWidget {
     if (chosen.isNotEmpty) {
       final ok = GridPrefill.of(trip, chosen).allAccepted;
       fit = ok ? l.gpShowcaseTripItemsFit : l.gpShowcaseTripKgOnly;
-      fitColor = ok ? DonyColors.success700 : cs.error;
+      fitColor = ok ? cs.success : cs.error;
     }
     return Padding(
       padding: const EdgeInsets.only(bottom: DonySpacing.sm),
@@ -1330,6 +1407,14 @@ class _MessageButton extends StatelessWidget {
     );
     final trip = await _pickTrip(context, profile: profile, forQuestion: true);
     if (trip == null || !context.mounted) return;
+    // Un colis en cours sur ce départ : sa conversation de réservation existe,
+    // une question ouvrirait un second fil plafonné (AskQuestionTile).
+    final existing = await findExistingTripRequest(trip.id);
+    if (!context.mounted) return;
+    if (existing != null) {
+      openExistingTripRequest(context, existing);
+      return;
+    }
     String? kycStatus;
     try {
       kycStatus = context.read<AuthBloc>().state.currentUser?.kycStatus;

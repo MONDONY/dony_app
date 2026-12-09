@@ -28280,4 +28280,8 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get gpShowcaseFollowing =>
       'Vous êtes abonné : vous serez prévenu de son prochain départ.';
+
+  @override
+  String get gpShowcaseTripsLoadError =>
+      'Impossible de charger ses départs pour le moment.';
 }

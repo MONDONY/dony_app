@@ -2,7 +2,13 @@
 // envoi d'un colis avec articles pré-remplis.
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/matching/data/repositories/bid_negotiation_repository.dart';
+import 'package:dony/features/matching/data/repositories/bid_repository.dart';
+import 'package:dony/features/matching/presentation/widgets/traveler_card.dart';
+import 'package:dony/features/messaging/bloc/ask_question/ask_question_cubit.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_event.dart';
@@ -50,6 +56,13 @@ class _MockRepo extends Mock implements PriceGridRepository {}
 class _MockAnalytics extends Mock implements AnalyticsService {}
 
 class _FakeSubscribeEvent extends Fake implements TravelerSubscribeEvent {}
+
+class _MockBids extends Mock implements BidRepository {}
+
+class _MockNegotiations extends Mock implements BidNegotiationRepository {}
+
+class _MockAsk extends MockCubit<AskQuestionState>
+    implements AskQuestionCubit {}
 
 const _proId = 'pro-1';
 
@@ -105,18 +118,23 @@ Map<String, dynamic> _trip(String id, {bool withPhone = true}) => {
     ],
 };
 
-_MockListings _listings(List<Map<String, dynamic>> trips) {
+_MockListings _listings(
+  List<Map<String, dynamic>> trips, {
+  OpenListingsState? override,
+}) {
   final cubit = _MockListings();
-  final state = OpenListingsLoaded(
-    items: [
-      for (final t in trips)
-        OpenListing.fromJson({
-          'kind': 'TRIP',
-          'publishedAt': DateTime.now().toUtc().toIso8601String(),
-          'trip': t,
-        })!,
-    ],
-  );
+  final state =
+      override ??
+      OpenListingsLoaded(
+        items: [
+          for (final t in trips)
+            OpenListing.fromJson({
+              'kind': 'TRIP',
+              'publishedAt': DateTime.now().toUtc().toIso8601String(),
+              'trip': t,
+            })!,
+        ],
+      );
   when(() => cubit.state).thenReturn(state);
   when(() => cubit.stream).thenAnswer((_) => Stream.value(state));
   return cubit;
@@ -128,12 +146,14 @@ class _Harness {
     PublicPriceGrid? grid = _grid,
     List<Map<String, dynamic>>? trips,
     this.viewerId = 'viewer-1',
+    OpenListingsState? listingsState,
   }) {
     when(() => repo.getPublicGrid(any())).thenAnswer((_) async => grid);
     when(
       () => analytics.logEvent(any(), properties: any(named: 'properties')),
     ).thenAnswer((_) async {});
-    listings = _listings(trips ?? [_trip('t1')]);
+    listings = _listings(trips ?? [_trip('t1')], override: listingsState);
+    when(() => listings.load(any())).thenAnswer((_) async {});
     const ready = TravelerSubscribeState(status: TravelerSubscribeStatus.ready);
     when(() => subscribe.state).thenReturn(ready);
     when(() => subscribe.stream).thenAnswer((_) => Stream.value(ready));
@@ -185,10 +205,20 @@ class _Harness {
           ),
           GoRoute(
             path: '/bids/new',
-            builder: (_, state) {
+            builder: (context, state) {
               openedBid = state.extra! as CreateBidArgs;
-              return const Scaffold(body: Text('Demande ouverte'));
+              return Scaffold(
+                body: TextButton(
+                  onPressed: () => context.pop(),
+                  child: const Text('Demande ouverte'),
+                ),
+              );
             },
+          ),
+          GoRoute(
+            path: '/bids/:id',
+            builder: (_, state) =>
+                Scaffold(body: Text('Colis ${state.pathParameters['id']}')),
           ),
         ],
       ),
@@ -415,5 +445,136 @@ void main() {
     expect(find.text('Reviews'), findsOneWidget);
     final button = tester.getSize(find.byKey(const Key('gp-send-parcel')));
     expect(button.height, lessThanOrEqualTo(56));
+  });
+
+  group('relecture', () {
+    tearDown(() async => getIt.reset());
+
+    testWidgets('départs en échec : message et relance, jamais « aucun '
+        'départ »', (tester) async {
+      final h = _Harness(listingsState: const OpenListingsFailed());
+      await _pump(tester, h);
+
+      expect(find.byKey(const Key('gp-trips-error')), findsOneWidget);
+      expect(find.text('Aucun départ ouvert'), findsNothing);
+      await tester.tap(find.text('Réessayer'));
+      verify(() => h.listings.load(_proId)).called(1);
+
+      await tester.tap(find.byKey(const Key('gp-send-parcel')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining("n'a pas de départ ouvert"), findsNothing);
+      verify(() => h.listings.load(_proId)).called(1);
+    });
+
+    testWidgets('départs en cours de chargement : le bouton n affirme rien', (
+      tester,
+    ) async {
+      final h = _Harness(listingsState: const OpenListingsLoading());
+      tester.view.physicalSize = const Size(400, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(h.build());
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.byKey(const Key('gp-send-parcel')));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.textContaining("n'a pas de départ ouvert"), findsNothing);
+      expect(h.openedBid, isNull);
+    });
+
+    testWidgets('demande déjà en cours sur ce départ : « Envoyer un colis » et '
+        '« Écrire » ouvrent le colis, pas un nouveau formulaire ni une '
+        'question', (tester) async {
+      final bids = _MockBids();
+      final negotiations = _MockNegotiations();
+      when(
+        () => bids.getMyBidsFiltered(
+          statuses: any(named: 'statuses'),
+          announcementId: any(named: 'announcementId'),
+          maxPages: any(named: 'maxPages'),
+        ),
+      ).thenAnswer(
+        (_) async => [
+          BidModel(
+            id: 'b9',
+            announcementId: 't1',
+            senderId: 'viewer-1',
+            status: 'ACCEPTED',
+            createdAt: DateTime(2026),
+            updatedAt: DateTime(2026),
+          ),
+        ],
+      );
+      when(negotiations.myNegotiations).thenAnswer((_) async => const []);
+      final ask = _MockAsk();
+      when(() => ask.state).thenReturn(const AskQuestionIdle());
+      when(
+        () => ask.ask(any(), knownKycStatus: any(named: 'knownKycStatus')),
+      ).thenAnswer((_) async {});
+      getIt
+        ..registerSingleton<BidRepository>(bids)
+        ..registerSingleton<BidNegotiationRepository>(negotiations)
+        ..registerFactory<AskQuestionCubit>(() => ask);
+
+      final h = _Harness();
+      await _pump(tester, h);
+      await tester.tap(find.byKey(const Key('gp-send-parcel')));
+      await tester.pumpAndSettle();
+      expect(find.text('Colis b9'), findsOneWidget);
+      expect(h.openedBid, isNull);
+
+      GoRouter.of(tester.element(find.text('Colis b9'))).pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('gp-message')));
+      await tester.pumpAndSettle();
+      expect(find.text('Colis b9'), findsOneWidget);
+      verifyNever(
+        () => ask.ask(any(), knownKycStatus: any(named: 'knownKycStatus')),
+      );
+    });
+  });
+
+  testWidgets('articles choisis : total au-dessus, « Choisir un trajet » en '
+      'pleine largeur à 360 dp en anglais', (tester) async {
+    useEnglish();
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_Harness().build());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('gp-tab-Prices')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Add: Téléphone'));
+    await tester.pumpAndSettle();
+
+    final button = tester.getSize(find.byKey(const Key('gp-choose-trip')));
+    expect(button.width, greaterThan(300));
+    expect(
+      tester.getTopLeft(find.byKey(const Key('gp-selection-total'))).dy,
+      lessThan(tester.getTopLeft(find.byKey(const Key('gp-choose-trip'))).dy),
+    );
+  });
+
+  testWidgets('demande ouverte puis refermée : la sélection est vidée', (
+    tester,
+  ) async {
+    await _pump(tester, _Harness());
+    await _openTab(tester, 'Prix');
+    await tester.tap(find.bySemanticsLabel('Ajouter : Téléphone'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('gp-choose-trip')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Demande ouverte'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('gp-choose-trip')), findsNothing);
+    expect(find.byKey(const Key('gp-send-parcel')), findsOneWidget);
+  });
+
+  testWidgets('son propre profil : ses trajets s ouvrent comme les siens', (
+    tester,
+  ) async {
+    await _pump(tester, _Harness(viewerId: _proId));
+    final card = tester.widget<TravelerCard>(find.byType(TravelerCard).first);
+    expect(card.isOwnAnnouncement, isTrue);
   });
 }

@@ -26066,5 +26066,7 @@
   "gpShowcaseNoTripMessage": "{name} n'a pas de départ ouvert pour le moment. Abonnez-vous pour être prévenu du prochain.",
   "@gpShowcaseNoTripMessage": {"description": "Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).", "placeholders": {"name": {"type": "String"}}},
   "gpShowcaseFollowing": "Vous êtes abonné : vous serez prévenu de son prochain départ.",
-  "@gpShowcaseFollowing": {"description": "Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart)."}
+  "@gpShowcaseFollowing": {"description": "Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart)."},
+  "gpShowcaseTripsLoadError": "Impossible de charger ses départs pour le moment.",
+  "@gpShowcaseTripsLoadError": {"description": "Vitrine du profil d'un GP Pro : départs illisibles (réseau)."}
 }

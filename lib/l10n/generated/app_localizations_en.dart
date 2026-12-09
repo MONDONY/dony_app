@@ -28092,4 +28092,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get gpShowcaseFollowing =>
       'You\'re following: you\'ll hear about their next departure.';
+
+  @override
+  String get gpShowcaseTripsLoadError =>
+      'Couldn\'t load their departures right now.';
 }

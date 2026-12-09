@@ -44999,6 +44999,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vous êtes abonné : vous serez prévenu de son prochain départ.'**
   String get gpShowcaseFollowing;
+
+  /// Vitrine du profil d'un GP Pro : départs illisibles (réseau).
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger ses départs pour le moment.'**
+  String get gpShowcaseTripsLoadError;
 }
 
 class _AppLocalizationsDelegate

@@ -13969,5 +13969,6 @@
   "gpShowcaseItemsMissing": "This trip doesn't offer: {labels}. Add them by weight.",
   "gpShowcaseNoTripTitle": "No open departure",
   "gpShowcaseNoTripMessage": "{name} has no open departure right now. Follow to hear about the next one.",
-  "gpShowcaseFollowing": "You're following: you'll hear about their next departure."
+  "gpShowcaseFollowing": "You're following: you'll hear about their next departure.",
+  "gpShowcaseTripsLoadError": "Couldn't load their departures right now."
 }
