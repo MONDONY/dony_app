@@ -2361,6 +2361,7 @@ final GoRouter appRouter = GoRouter(
                   builder: (context, state) => BlocProvider(
                     create: (_) => getIt<AnnouncementBloc>(),
                     child: HomeScreen(
+                      fromHub: true,
                       initialMode:
                           state.uri.queryParameters['mode'] == 'parcels'
                           ? SearchMode.parcels

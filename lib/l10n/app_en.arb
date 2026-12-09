@@ -14054,5 +14054,8 @@
   "homeHubReferralBadge": "Referral",
   "homeHubReferralTitle": "Invite your friends",
   "homeHubReferralBody": "Get a reward when their first parcel is delivered",
-  "homeHubReferralCta": "Share my link"
+  "homeHubReferralCta": "Share my link",
+  "homeHubBackHome": "Home",
+  "homeHubListTrips": "Trips",
+  "homeHubListParcels": "Parcels"
 }
