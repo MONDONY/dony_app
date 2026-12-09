@@ -281,6 +281,20 @@ void main() {
     expect((tag.decoration! as BoxDecoration).color, cs.surface);
   });
 
+  testWidgets('étiquette de prix : le bouton − a une bordure visible', (
+    tester,
+  ) async {
+    await _pump(tester, _Harness());
+    await _openTab(tester, 'Prix');
+    final minus = find.descendant(
+      of: find.bySemanticsLabel('Retirer : Téléphone'),
+      matching: find.byType(Container),
+    );
+    final box =
+        tester.widget<Container>(minus.first).decoration! as BoxDecoration;
+    expect(box.border, isNotNull);
+  });
+
   testWidgets('pas GP Pro : présentation classique, sans vitrine', (
     tester,
   ) async {

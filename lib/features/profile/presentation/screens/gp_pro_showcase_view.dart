@@ -832,6 +832,9 @@ class _StepButton extends StatelessWidget {
           decoration: BoxDecoration(
             color: enabled ? bg : bg.withValues(alpha: 0.5),
             shape: BoxShape.circle,
+            // Bouton « − » blanc sur une étiquette blanche : la bordure le
+            // rend visible (maquette du 09/12).
+            border: filled ? null : Border.all(color: cs.outline),
           ),
           alignment: Alignment.center,
           child: DonyIcon(
