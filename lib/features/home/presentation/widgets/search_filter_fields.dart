@@ -174,7 +174,7 @@ class PriceField extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: active ? cs.primaryContainer : cs.surface,
-          borderRadius: BorderRadius.circular(DonyRadius.md),
+          borderRadius: BorderRadius.circular(DonyRadius.field),
           border: Border.all(color: active ? cs.primary : cs.outline),
         ),
         child: Column(
@@ -232,7 +232,7 @@ class TransportModeField extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: active ? cs.primaryContainer : cs.surface,
-          borderRadius: BorderRadius.circular(DonyRadius.md),
+          borderRadius: BorderRadius.circular(DonyRadius.field),
           border: Border.all(color: active ? cs.primary : cs.outline),
         ),
         child: Column(
@@ -492,7 +492,7 @@ class DateField extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: date != null ? cs.primaryContainer : cs.surface,
-          borderRadius: BorderRadius.circular(DonyRadius.md),
+          borderRadius: BorderRadius.circular(DonyRadius.field),
           border: Border.all(color: date != null ? cs.primary : cs.outline),
         ),
         child: Column(
@@ -579,7 +579,7 @@ class SearchPeriodField extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: active ? cs.primaryContainer : cs.surface,
-          borderRadius: BorderRadius.circular(DonyRadius.md),
+          borderRadius: BorderRadius.circular(DonyRadius.field),
           border: Border.all(color: active ? cs.primary : cs.outline),
         ),
         child: Column(
@@ -658,7 +658,7 @@ class WeightField extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: active ? cs.primaryContainer : cs.surface,
-          borderRadius: BorderRadius.circular(DonyRadius.md),
+          borderRadius: BorderRadius.circular(DonyRadius.field),
           border: Border.all(color: active ? cs.primary : cs.outline),
         ),
         child: Column(

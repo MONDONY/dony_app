@@ -1,6 +1,7 @@
 // Champs de filtre partagés du composeur : libellés en français (inchangés)
 // et en anglais.
 
+import 'package:dony/core/design/design_system.dart';
 import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/home/presentation/widgets/search_filter_fields.dart';
 import 'package:flutter/material.dart';
@@ -45,6 +46,23 @@ void main() {
     expect(find.text('PRIX MAX'), findsOneWidget);
     expect(find.text('Tous'), findsNWidgets(2));
     expect(find.text('POIDS MIN'), findsOneWidget);
+  });
+
+  testWidgets("les encadrés ont l'arrondi des champs", (tester) async {
+    await tester.pumpWidget(_fields());
+
+    for (final label in ['PÉRIODE', 'PRIX MAX', 'POIDS MIN']) {
+      final box = tester.widget<Container>(
+        find
+            .ancestor(of: find.text(label), matching: find.byType(Container))
+            .first,
+      );
+      expect(
+        (box.decoration! as BoxDecoration).borderRadius,
+        BorderRadius.circular(DonyRadius.field),
+        reason: label,
+      );
+    }
   });
 
   testWidgets('en anglais : libellés traduits', (tester) async {

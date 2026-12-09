@@ -625,7 +625,7 @@ class _MoreFiltersSectionState extends State<_MoreFiltersSection> {
             child: InkWell(
               key: const Key('composer-more-filters'),
               onTap: () => _expanded.value = !expanded,
-              borderRadius: BorderRadius.circular(DonyRadius.md),
+              borderRadius: BorderRadius.circular(DonyRadius.field),
               child: Container(
                 constraints: const BoxConstraints(minHeight: kDonyMinTapTarget),
                 padding: const EdgeInsets.symmetric(
@@ -634,7 +634,7 @@ class _MoreFiltersSectionState extends State<_MoreFiltersSection> {
                 ),
                 decoration: BoxDecoration(
                   color: cs.surface,
-                  borderRadius: BorderRadius.circular(DonyRadius.md),
+                  borderRadius: BorderRadius.circular(DonyRadius.field),
                   border: Border.all(color: cs.outline),
                 ),
                 child: Row(

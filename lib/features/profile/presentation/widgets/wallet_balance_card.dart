@@ -296,30 +296,38 @@ class _CardShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-          color: Colors.transparent,
-          child: Ink(
-            decoration: BoxDecoration(
-              // Bleu foncé plutôt que `cs.primary` : les libellés blancs à 70 %
-              // y restent au-dessus de 4.5:1, dans les deux thèmes.
-              color: DonyColors.blue700,
-              borderRadius: BorderRadius.circular(DonyRadius.card),
-              boxShadow: [
-                BoxShadow(
-                  color: DonyColors.blue700.withValues(alpha: 0.28),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
+    final radius = BorderRadius.circular(DonyRadius.card);
+    // L'ombre est hors du Material : un Ink peint dans un rectangle, son ombre
+    // y serait coupée à angle droit derrière les coins arrondis.
+    return DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            boxShadow: [
+              BoxShadow(
+                color: DonyColors.blue700.withValues(alpha: 0.28),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: Ink(
+              decoration: BoxDecoration(
+                // Bleu foncé plutôt que `cs.primary` : les libellés blancs à
+                // 70 % y restent au-dessus de 4.5:1, dans les deux thèmes.
+                color: DonyColors.blue700,
+                borderRadius: radius,
+              ),
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: radius,
+                splashColor: Colors.white.withValues(alpha: 0.12),
+                highlightColor: Colors.white.withValues(alpha: 0.06),
+                child: Padding(
+                  padding: const EdgeInsets.all(DonySpacing.base),
+                  child: child,
                 ),
-              ],
-            ),
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(DonyRadius.card),
-              splashColor: Colors.white.withValues(alpha: 0.12),
-              highlightColor: Colors.white.withValues(alpha: 0.06),
-              child: Padding(
-                padding: const EdgeInsets.all(DonySpacing.base),
-                child: child,
               ),
             ),
           ),
