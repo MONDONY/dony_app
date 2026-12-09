@@ -45005,6 +45005,300 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Impossible de charger ses départs pour le moment.'**
   String get gpShowcaseTripsLoadError;
+
+  /// No description provided for @shellTabHome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accueil'**
+  String get shellTabHome;
+
+  /// No description provided for @homeHubServicesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nos services'**
+  String get homeHubServicesTitle;
+
+  /// No description provided for @homeHubSeeAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout voir'**
+  String get homeHubSeeAll;
+
+  /// No description provided for @homeHubCurrentTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'En ce moment'**
+  String get homeHubCurrentTitle;
+
+  /// No description provided for @homeHubActionsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 à faire} other{{count} à faire}}'**
+  String homeHubActionsCount(int count);
+
+  /// No description provided for @homeHubActionRequestsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 demande reçue} other{{count} demandes reçues}}'**
+  String homeHubActionRequestsTitle(int count);
+
+  /// No description provided for @homeHubActionRequestsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'À accepter ou refuser'**
+  String get homeHubActionRequestsSubtitle;
+
+  /// No description provided for @homeHubActionRequestsCta.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir'**
+  String get homeHubActionRequestsCta;
+
+  /// No description provided for @homeHubActionNegotiationsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 discussion de prix} other{{count} discussions de prix}}'**
+  String homeHubActionNegotiationsTitle(int count);
+
+  /// No description provided for @homeHubActionNegotiationsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'À vous de répondre'**
+  String get homeHubActionNegotiationsSubtitle;
+
+  /// No description provided for @homeHubActionNegotiationsCta.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répondre'**
+  String get homeHubActionNegotiationsCta;
+
+  /// No description provided for @homeHubServiceSendParcel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer un colis'**
+  String get homeHubServiceSendParcel;
+
+  /// No description provided for @homeHubServicePublishTrip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier un trajet'**
+  String get homeHubServicePublishTrip;
+
+  /// No description provided for @homeHubServiceFlights.
+  ///
+  /// In fr, this message translates to:
+  /// **'Billets d\'avion'**
+  String get homeHubServiceFlights;
+
+  /// No description provided for @homeHubServiceTrack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivre un colis'**
+  String get homeHubServiceTrack;
+
+  /// No description provided for @homeHubServiceScan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scanner un colis'**
+  String get homeHubServiceScan;
+
+  /// No description provided for @homeHubServiceAlerts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes alertes'**
+  String get homeHubServiceAlerts;
+
+  /// No description provided for @homeHubServiceWallet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon portefeuille'**
+  String get homeHubServiceWallet;
+
+  /// No description provided for @homeHubServiceReferral.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parrainage'**
+  String get homeHubServiceReferral;
+
+  /// No description provided for @homeHubServiceShopping.
+  ///
+  /// In fr, this message translates to:
+  /// **'Shopping'**
+  String get homeHubServiceShopping;
+
+  /// No description provided for @homeHubServiceTemplates.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modèles de trajet'**
+  String get homeHubServiceTemplates;
+
+  /// No description provided for @homeHubServiceMyParcels.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes colis'**
+  String get homeHubServiceMyParcels;
+
+  /// No description provided for @homeHubServiceMyTrips.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes trajets'**
+  String get homeHubServiceMyTrips;
+
+  /// No description provided for @homeHubServiceRecipients.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes destinataires'**
+  String get homeHubServiceRecipients;
+
+  /// No description provided for @homeHubServiceAddresses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes adresses'**
+  String get homeHubServiceAddresses;
+
+  /// No description provided for @homeHubServicePriceGrid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Grille de prix'**
+  String get homeHubServicePriceGrid;
+
+  /// No description provided for @homeHubServiceFavorites.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes favoris'**
+  String get homeHubServiceFavorites;
+
+  /// No description provided for @homeHubServiceHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aide et support'**
+  String get homeHubServiceHelp;
+
+  /// No description provided for @homeHubServiceAssistant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Assistant'**
+  String get homeHubServiceAssistant;
+
+  /// No description provided for @homeHubSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bientôt'**
+  String get homeHubSoon;
+
+  /// No description provided for @homeHubSoonMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bientôt disponible sur Yadony'**
+  String get homeHubSoonMessage;
+
+  /// No description provided for @homeHubAllServicesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les services'**
+  String get homeHubAllServicesTitle;
+
+  /// No description provided for @homeHubFamilySend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get homeHubFamilySend;
+
+  /// No description provided for @homeHubFamilyTravel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyager'**
+  String get homeHubFamilyTravel;
+
+  /// No description provided for @homeHubFamilyFlights.
+  ///
+  /// In fr, this message translates to:
+  /// **'Billets et alertes'**
+  String get homeHubFamilyFlights;
+
+  /// No description provided for @homeHubFamilyAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon compte'**
+  String get homeHubFamilyAccount;
+
+  /// No description provided for @homeHubFamilySoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bientôt'**
+  String get homeHubFamilySoon;
+
+  /// No description provided for @homeHubTravelersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyageurs disponibles'**
+  String get homeHubTravelersTitle;
+
+  /// No description provided for @homeHubParcelsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis à transporter'**
+  String get homeHubParcelsTitle;
+
+  /// No description provided for @homeHubSeeTravelers.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Voir le voyageur} other{Voir les {count} voyageurs}}'**
+  String homeHubSeeTravelers(int count);
+
+  /// No description provided for @homeHubSeeParcels.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Voir le colis} other{Voir les {count} colis}}'**
+  String homeHubSeeParcels(int count);
+
+  /// No description provided for @homeHubSeeAllResults.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir tout'**
+  String get homeHubSeeAllResults;
+
+  /// No description provided for @homeHubEmptyTravelers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun voyageur pour le moment'**
+  String get homeHubEmptyTravelers;
+
+  /// No description provided for @homeHubEmptyParcels.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun colis à transporter pour le moment'**
+  String get homeHubEmptyParcels;
+
+  /// No description provided for @homeHubOffersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nos offres'**
+  String get homeHubOffersTitle;
+
+  /// No description provided for @homeHubReferralBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parrainage'**
+  String get homeHubReferralBadge;
+
+  /// No description provided for @homeHubReferralTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitez vos proches'**
+  String get homeHubReferralTitle;
+
+  /// No description provided for @homeHubReferralBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une récompense pour vous quand leur premier colis est livré'**
+  String get homeHubReferralBody;
+
+  /// No description provided for @homeHubReferralCta.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager mon lien'**
+  String get homeHubReferralCta;
 }
 
 class _AppLocalizationsDelegate

@@ -20,6 +20,7 @@ import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:dony/features/auth/guest_access_guard.dart';
 import 'package:dony/features/auth/presentation/widgets/auth_required_sheet.dart';
+import 'package:dony/features/home/bloc/home_experience_cubit.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/bloc/traveler_bids_bloc.dart';
@@ -550,10 +551,7 @@ class MainShellBottomNav extends StatelessWidget {
                           children: [
                             // 0 — Accueil
                             Expanded(
-                              child: DonyNavItem(
-                                iconAsset: 'search',
-                                label: context.l10n.shellTabSearch,
-                                index: 0,
+                              child: _HomeTabItem(
                                 currentIndex: currentIndex,
                                 onTap: () => onTap(0),
                               ),
@@ -749,6 +747,37 @@ class _SlidingNavIndicator extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Premier onglet : « Rechercher » pour l'accueil actuel, « Accueil » (icône
+/// maison) pour le groupe `test` du test A/B, qui voit le nouvel accueil.
+class _HomeTabItem extends StatelessWidget {
+  const _HomeTabItem({required this.currentIndex, required this.onTap});
+
+  final int currentIndex;
+  final VoidCallback onTap;
+
+  Widget _item(BuildContext context, HomeExperience group) {
+    final hub = group == HomeExperience.test;
+    return DonyNavItem(
+      iconAsset: hub ? 'house' : 'search',
+      label: hub ? context.l10n.shellTabHome : context.l10n.shellTabSearch,
+      index: 0,
+      currentIndex: currentIndex,
+      onTap: onTap,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!getIt.isRegistered<HomeExperienceCubit>()) {
+      return _item(context, HomeExperience.control);
+    }
+    return BlocBuilder<HomeExperienceCubit, HomeExperience>(
+      bloc: getIt<HomeExperienceCubit>(),
+      builder: _item,
     );
   }
 }

@@ -13970,5 +13970,89 @@
   "gpShowcaseNoTripTitle": "No open departure",
   "gpShowcaseNoTripMessage": "{name} has no open departure right now. Follow to hear about the next one.",
   "gpShowcaseFollowing": "You're following: you'll hear about their next departure.",
-  "gpShowcaseTripsLoadError": "Couldn't load their departures right now."
+  "gpShowcaseTripsLoadError": "Couldn't load their departures right now.",
+  "shellTabHome": "Home",
+  "homeHubServicesTitle": "Our services",
+  "homeHubSeeAll": "See all",
+  "homeHubCurrentTitle": "Right now",
+  "homeHubActionsCount": "{count, plural, =1{1 to do} other{{count} to do}}",
+  "@homeHubActionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHubActionRequestsTitle": "{count, plural, =1{1 request received} other{{count} requests received}}",
+  "@homeHubActionRequestsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHubActionRequestsSubtitle": "Accept or decline",
+  "homeHubActionRequestsCta": "View",
+  "homeHubActionNegotiationsTitle": "{count, plural, =1{1 price discussion} other{{count} price discussions}}",
+  "@homeHubActionNegotiationsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHubActionNegotiationsSubtitle": "Your turn to reply",
+  "homeHubActionNegotiationsCta": "Reply",
+  "homeHubServiceSendParcel": "Send a parcel",
+  "homeHubServicePublishTrip": "Post a trip",
+  "homeHubServiceFlights": "Flights",
+  "homeHubServiceTrack": "Track a parcel",
+  "homeHubServiceScan": "Scan a parcel",
+  "homeHubServiceAlerts": "My alerts",
+  "homeHubServiceWallet": "My wallet",
+  "homeHubServiceReferral": "Referral",
+  "homeHubServiceShopping": "Shopping",
+  "homeHubServiceTemplates": "Trip templates",
+  "homeHubServiceMyParcels": "My parcels",
+  "homeHubServiceMyTrips": "My trips",
+  "homeHubServiceRecipients": "My recipients",
+  "homeHubServiceAddresses": "My addresses",
+  "homeHubServicePriceGrid": "Price list",
+  "homeHubServiceFavorites": "My favorites",
+  "homeHubServiceHelp": "Help and support",
+  "homeHubServiceAssistant": "Assistant",
+  "homeHubSoon": "Soon",
+  "homeHubSoonMessage": "Coming soon to Yadony",
+  "homeHubAllServicesTitle": "All services",
+  "homeHubFamilySend": "Send",
+  "homeHubFamilyTravel": "Travel",
+  "homeHubFamilyFlights": "Flights and alerts",
+  "homeHubFamilyAccount": "My account",
+  "homeHubFamilySoon": "Coming soon",
+  "homeHubTravelersTitle": "Available travelers",
+  "homeHubParcelsTitle": "Parcels to carry",
+  "homeHubSeeTravelers": "{count, plural, =1{See the traveler} other{See all {count} travelers}}",
+  "@homeHubSeeTravelers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHubSeeParcels": "{count, plural, =1{See the parcel} other{See all {count} parcels}}",
+  "@homeHubSeeParcels": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHubSeeAllResults": "See all",
+  "homeHubEmptyTravelers": "No travelers right now",
+  "homeHubEmptyParcels": "No parcels to carry right now",
+  "homeHubOffersTitle": "Our offers",
+  "homeHubReferralBadge": "Referral",
+  "homeHubReferralTitle": "Invite your friends",
+  "homeHubReferralBody": "Get a reward when their first parcel is delivered",
+  "homeHubReferralCta": "Share my link"
 }

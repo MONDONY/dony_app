@@ -26068,5 +26068,89 @@
   "gpShowcaseFollowing": "Vous êtes abonné : vous serez prévenu de son prochain départ.",
   "@gpShowcaseFollowing": {"description": "Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart)."},
   "gpShowcaseTripsLoadError": "Impossible de charger ses départs pour le moment.",
-  "@gpShowcaseTripsLoadError": {"description": "Vitrine du profil d'un GP Pro : départs illisibles (réseau)."}
+  "@gpShowcaseTripsLoadError": {"description": "Vitrine du profil d'un GP Pro : départs illisibles (réseau)."},
+  "shellTabHome": "Accueil",
+  "homeHubServicesTitle": "Nos services",
+  "homeHubSeeAll": "Tout voir",
+  "homeHubCurrentTitle": "En ce moment",
+  "homeHubActionsCount": "{count, plural, =1{1 à faire} other{{count} à faire}}",
+  "@homeHubActionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHubActionRequestsTitle": "{count, plural, =1{1 demande reçue} other{{count} demandes reçues}}",
+  "@homeHubActionRequestsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHubActionRequestsSubtitle": "À accepter ou refuser",
+  "homeHubActionRequestsCta": "Voir",
+  "homeHubActionNegotiationsTitle": "{count, plural, =1{1 discussion de prix} other{{count} discussions de prix}}",
+  "@homeHubActionNegotiationsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHubActionNegotiationsSubtitle": "À vous de répondre",
+  "homeHubActionNegotiationsCta": "Répondre",
+  "homeHubServiceSendParcel": "Envoyer un colis",
+  "homeHubServicePublishTrip": "Publier un trajet",
+  "homeHubServiceFlights": "Billets d'avion",
+  "homeHubServiceTrack": "Suivre un colis",
+  "homeHubServiceScan": "Scanner un colis",
+  "homeHubServiceAlerts": "Mes alertes",
+  "homeHubServiceWallet": "Mon portefeuille",
+  "homeHubServiceReferral": "Parrainage",
+  "homeHubServiceShopping": "Shopping",
+  "homeHubServiceTemplates": "Modèles de trajet",
+  "homeHubServiceMyParcels": "Mes colis",
+  "homeHubServiceMyTrips": "Mes trajets",
+  "homeHubServiceRecipients": "Mes destinataires",
+  "homeHubServiceAddresses": "Mes adresses",
+  "homeHubServicePriceGrid": "Grille de prix",
+  "homeHubServiceFavorites": "Mes favoris",
+  "homeHubServiceHelp": "Aide et support",
+  "homeHubServiceAssistant": "Assistant",
+  "homeHubSoon": "Bientôt",
+  "homeHubSoonMessage": "Bientôt disponible sur Yadony",
+  "homeHubAllServicesTitle": "Tous les services",
+  "homeHubFamilySend": "Envoyer",
+  "homeHubFamilyTravel": "Voyager",
+  "homeHubFamilyFlights": "Billets et alertes",
+  "homeHubFamilyAccount": "Mon compte",
+  "homeHubFamilySoon": "Bientôt",
+  "homeHubTravelersTitle": "Voyageurs disponibles",
+  "homeHubParcelsTitle": "Colis à transporter",
+  "homeHubSeeTravelers": "{count, plural, =1{Voir le voyageur} other{Voir les {count} voyageurs}}",
+  "@homeHubSeeTravelers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHubSeeParcels": "{count, plural, =1{Voir le colis} other{Voir les {count} colis}}",
+  "@homeHubSeeParcels": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHubSeeAllResults": "Voir tout",
+  "homeHubEmptyTravelers": "Aucun voyageur pour le moment",
+  "homeHubEmptyParcels": "Aucun colis à transporter pour le moment",
+  "homeHubOffersTitle": "Nos offres",
+  "homeHubReferralBadge": "Parrainage",
+  "homeHubReferralTitle": "Invitez vos proches",
+  "homeHubReferralBody": "Une récompense pour vous quand leur premier colis est livré",
+  "homeHubReferralCta": "Partager mon lien"
 }
