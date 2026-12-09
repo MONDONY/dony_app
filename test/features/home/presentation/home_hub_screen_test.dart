@@ -11,6 +11,7 @@ import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:dony/features/favorites/bloc/favorite_ids_cubit.dart';
 import 'package:dony/features/home/bloc/home_experience_cubit.dart';
+import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/home/presentation/home_entry_screen.dart';
 import 'package:dony/features/home/presentation/home_hub_screen.dart';
 import 'package:dony/features/home/presentation/widgets/home_hub_services.dart';
@@ -115,6 +116,7 @@ void main() {
   late _MockPrSearch prSearch;
   late _MockTravelerBids travelerBids;
   late List<String> pushed;
+  late List<Object?> pushedExtras;
 
   setUpAll(() {
     registerFallbackValue(_FakeAnnouncementEvent());
@@ -158,6 +160,7 @@ void main() {
 
     announcements = _MockAnnouncementBloc();
     pushed = [];
+    pushedExtras = [];
   });
 
   tearDown(getIt.reset);
@@ -240,6 +243,30 @@ void main() {
             child: screen,
           ),
         ),
+        GoRoute(
+          path: '/recherche/composer',
+          builder: (context, state) {
+            pushed.add(state.uri.toString());
+            return Scaffold(
+              body: Column(
+                children: [
+                  TextButton(
+                    key: const Key('stub-search'),
+                    onPressed: () => context.pop(
+                      const HomeSearchFilters().copyWith(urgentOnly: true),
+                    ),
+                    child: const Text('search'),
+                  ),
+                  TextButton(
+                    key: const Key('stub-close'),
+                    onPressed: () => context.pop(),
+                    child: const Text('close'),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
         for (final path in [
           '/home/recherche',
           '/demandes',
@@ -251,6 +278,7 @@ void main() {
             path: path,
             builder: (_, state) {
               pushed.add(state.uri.toString());
+              pushedExtras.add(state.extra);
               return stub(state.uri.toString());
             },
           ),
@@ -422,15 +450,46 @@ void main() {
     expect(pushed, ['/home/recherche']);
   });
 
-  testWidgets('la barre de recherche ouvre la recherche complète', (
+  testWidgets('la barre de recherche ouvre directement l écran de '
+      'recherche ; fermé sans rechercher, on reste sur l accueil', (
     tester,
   ) async {
     await pump(tester);
 
     await tester.tap(find.byKey(const Key('home-hub-search')));
     await tester.pumpAndSettle();
+    expect(pushed, ['/recherche/composer']);
 
-    expect(pushed, ['/home/recherche']);
+    await tester.tap(find.byKey(const Key('stub-close')));
+    await tester.pumpAndSettle();
+
+    expect(pushed, ['/recherche/composer']);
+    expect(find.byKey(const Key('home-hub-search')), findsOneWidget);
+  });
+
+  testWidgets('recherche validée : la liste s ouvre déjà filtrée, '
+      'search_submitted mesuré', (tester) async {
+    await pump(tester);
+
+    await tester.tap(find.byKey(const Key('home-hub-search')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('stub-search')));
+    await tester.pumpAndSettle();
+
+    expect(pushed, ['/recherche/composer', '/home/recherche']);
+    expect(pushedExtras.last, isA<HomeSearchFilters>());
+    expect((pushedExtras.last! as HomeSearchFilters).urgentOnly, isTrue);
+    verify(
+      () => analytics.logEvent(
+        AnalyticsEvents.searchSubmitted,
+        properties: {
+          'mode': 'trips',
+          'filter_count': 1,
+          'source': 'home_hub',
+          'experience': 'test',
+        },
+      ),
+    ).called(1);
   });
 
   testWidgets('« Je voyage » charge les colis à transporter', (tester) async {
@@ -443,9 +502,12 @@ void main() {
     expect(find.byKey(const Key('hub-service-scan')), findsOneWidget);
     verify(() => prSearch.add(const SearchFiltersChanged())).called(1);
 
+    // La barre ouvre la recherche, puis la liste des colis filtrée.
     await tester.tap(find.byKey(const Key('home-hub-search')));
     await tester.pumpAndSettle();
-    expect(pushed, ['/home/recherche?mode=parcels']);
+    await tester.tap(find.byKey(const Key('stub-search')));
+    await tester.pumpAndSettle();
+    expect(pushed, ['/recherche/composer', '/home/recherche?mode=parcels']);
   });
 
   testWidgets('aucun voyageur : message, pas de bouton « Voir les… »', (

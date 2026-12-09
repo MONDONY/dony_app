@@ -9766,7 +9766,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'homeHubReferralTitle': (l) => l.homeHubReferralTitle,
   'homeHubReferralBody': (l) => l.homeHubReferralBody,
   'homeHubReferralCta': (l) => l.homeHubReferralCta,
-  'homeHubBackHome': (l) => l.homeHubBackHome,
   'homeHubListTrips': (l) => l.homeHubListTrips,
   'homeHubListParcels': (l) => l.homeHubListParcels,
   'homeHubSeriesAlso': (l) => l.homeHubSeriesAlso(placeholderMarker('dates')),

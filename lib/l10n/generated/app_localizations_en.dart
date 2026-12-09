@@ -28456,9 +28456,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeHubReferralCta => 'Share my link';
 
   @override
-  String get homeHubBackHome => 'Home';
-
-  @override
   String get homeHubListTrips => 'Trips';
 
   @override

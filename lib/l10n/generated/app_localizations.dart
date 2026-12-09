@@ -45612,12 +45612,6 @@ abstract class AppLocalizations {
   /// **'Partager mon lien'**
   String get homeHubReferralCta;
 
-  /// No description provided for @homeHubBackHome.
-  ///
-  /// In fr, this message translates to:
-  /// **'Accueil'**
-  String get homeHubBackHome;
-
   /// No description provided for @homeHubListTrips.
   ///
   /// In fr, this message translates to:
