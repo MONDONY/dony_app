@@ -21,6 +21,7 @@ import 'package:dony/features/corridor_alerts/data/models/alert_direction.dart';
 import 'package:dony/features/corridor_alerts/data/models/corridor_alert_model.dart';
 import 'package:dony/features/corridor_alerts/presentation/widgets/corridor_alert_form_sheet.dart';
 import 'package:dony/features/favorites/bloc/favorite_ids_cubit.dart';
+import 'package:dony/features/home/bloc/home_experience_cubit.dart';
 import 'package:dony/features/home/data/home_matching_default_store.dart';
 import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/home/domain/search_mode.dart';
@@ -431,6 +432,10 @@ class _MapSenderViewState extends State<_MapSenderView> {
   @override
   void initState() {
     super.initState();
+    // Groupe du test A/B de l'accueil, lu une fois par session (lot 1 :
+    // mesure seulement, l'écran est le même pour les deux groupes).
+    final experience = _experienceCubit;
+    if (experience != null) unawaited(experience.resolve());
     // Mode par défaut identique pour tout le monde : la recherche de trajets
     // fonctionne désormais pour un visiteur (Task 7), il n'y a plus de raison
     // de le distinguer d'un inscrit à l'ouverture de l'écran.
@@ -626,10 +631,43 @@ class _MapSenderViewState extends State<_MapSenderView> {
     });
   }
 
+  /// Groupe du test A/B de l'accueil, absent des montages qui ne
+  /// l'enregistrent pas (tests d'écran) : l'accueil reste alors en `control`.
+  HomeExperienceCubit? get _experienceCubit =>
+      getIt.isRegistered<HomeExperienceCubit>()
+      ? getIt<HomeExperienceCubit>()
+      : null;
+
+  /// Chaque événement de l'accueil porte le groupe du test A/B de l'accueil
+  /// (`experience` : `control` / `test`) pour comparer les deux versions.
   void _trackHome(String event, Map<String, Object> properties) {
     unawaited(
-      getIt<AnalyticsService>().logEvent(event, properties: properties),
+      getIt<AnalyticsService>().logEvent(
+        event,
+        properties: {
+          ...properties,
+          'experience':
+              (_experienceCubit?.state ?? HomeExperience.control).name,
+        },
+      ),
     );
+  }
+
+  /// Trajets à autres départs déjà mesurés sur cet écran (`home_series_card_shown`).
+  final Set<String> _seriesCardsTracked = {};
+
+  /// Une fois par trajet et par écran, après l'image : le build ne doit pas
+  /// émettre lui-même.
+  void _trackSeriesCardShown(AnnouncementModel a) {
+    if (!a.hasOtherDates || !_seriesCardsTracked.add(a.id)) return;
+    final count = a.otherDates.length;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _trackHome(AnalyticsEvents.homeSeriesCardShown, {
+        'count': count,
+        'mode': _mode.name,
+      });
+    });
   }
 
   /// Tap sur un point de la carte (`home_map_marker_tapped`), et ouverture de
@@ -2896,6 +2934,7 @@ class _MapSenderViewState extends State<_MapSenderView> {
       }
     }
 
+    _trackSeriesCardShown(a);
     return TravelerCard(
       announcement: a,
       index: index,
@@ -2985,6 +3024,11 @@ class _MapSenderViewState extends State<_MapSenderView> {
     required bool isOwn,
     required Map<String, BidModel> bids,
   }) async {
+    _trackHome(AnalyticsEvents.homeSeriesDatesOpened, {
+      'count': a.otherDates.length,
+      'source': 'more_chip',
+      'mode': _mode.name,
+    });
     final name =
         a.traveler?.travelerName(context.l10n) ??
         context.l10n.tripTravelerFallbackName;

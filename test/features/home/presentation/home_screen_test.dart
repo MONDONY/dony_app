@@ -25,6 +25,7 @@ import 'package:dony/features/content_categories/data/content_category_model.dar
 import 'package:dony/features/content_categories/data/content_category_repository.dart';
 import 'package:dony/features/favorites/bloc/favorite_ids_cubit.dart';
 import 'package:dony/features/favorites/presentation/widgets/favorite_heart_button.dart';
+import 'package:dony/features/home/bloc/home_experience_cubit.dart';
 import 'package:dony/features/home/bloc/search_composer_bloc.dart';
 import 'package:dony/features/home/data/home_matching_default_store.dart';
 import 'package:dony/features/home/domain/home_search_filters.dart';
@@ -47,6 +48,7 @@ import 'package:dony/features/matching/bloc/bid_state.dart';
 import 'package:dony/features/matching/bloc/stats_period_cubit.dart';
 import 'package:dony/features/matching/bloc/trips_summary_cubit.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
+import 'package:dony/features/matching/data/models/series_date_model.dart';
 import 'package:dony/features/matching/data/models/similar_announcement.dart';
 import 'package:dony/features/matching/data/models/trips_summary_model.dart';
 import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
@@ -187,6 +189,9 @@ class _FakeContentCategoryRepository implements IContentCategoryRepository {
 
 class MockAnalyticsService extends Mock implements AnalyticsService {}
 
+class _MockHomeExperienceCubit extends MockCubit<HomeExperience>
+    implements HomeExperienceCubit {}
+
 class _MockTripLikeRepository extends Mock implements TripLikeRepository {}
 
 class MockPackageRequestSearchBloc
@@ -262,6 +267,7 @@ AnnouncementModel _makeAnn({
   String travelerId = 'traveler-1',
   int likeCount = 0,
   bool likedByMe = false,
+  List<SeriesDateModel> otherDates = const [],
 }) => AnnouncementModel(
   id: id,
   travelerId: travelerId,
@@ -276,6 +282,7 @@ AnnouncementModel _makeAnn({
   updatedAt: DateTime(2026, 5),
   likeCount: likeCount,
   likedByMe: likedByMe,
+  otherDates: otherDates,
 );
 
 /// Trois trajets d'un autre voyageur : le feed n'est pas vide, donc l'état vide
@@ -2320,6 +2327,108 @@ void main() {
   });
 
   group('mesure de la carte, du carrousel et de la feuille', () {
+    AnnouncementModel serie() => _makeAnn(
+      otherDates: [
+        for (var i = 1; i <= 4; i++)
+          SeriesDateModel(
+            announcementId: 'a1-$i',
+            departureDate: DateTime(2026, 6, 15 + 7 * i),
+          ),
+      ],
+    );
+
+    testWidgets(
+      'carte à autres départs : home_series_card_shown une seule fois, '
+      'puis « +N » trace home_series_dates_opened',
+      (tester) async {
+        await pumpHome(tester, tripResults: [serie()]);
+        await tester.pump(const Duration(milliseconds: 1000));
+        await ouvrirListe(tester);
+        await tester.pump();
+
+        verify(
+          () => analytics.logEvent(
+            AnalyticsEvents.homeSeriesCardShown,
+            properties: {'count': 4, 'mode': 'trips', 'experience': 'control'},
+          ),
+        ).called(1);
+
+        final plus = find.text('+2');
+        await tester.ensureVisible(plus);
+        await tester.pumpAndSettle();
+        verifyNever(
+          () => analytics.logEvent(
+            AnalyticsEvents.homeSeriesCardShown,
+            properties: any(named: 'properties'),
+          ),
+        );
+        await tester.tap(plus);
+        await tester.pump();
+
+        verify(
+          () => analytics.logEvent(
+            AnalyticsEvents.homeSeriesDatesOpened,
+            properties: {
+              'count': 4,
+              'source': 'more_chip',
+              'mode': 'trips',
+              'experience': 'control',
+            },
+          ),
+        ).called(1);
+      },
+    );
+
+    testWidgets('carte sans autre départ : aucune mesure de série', (
+      tester,
+    ) async {
+      await pumpHome(tester, tripResults: [_makeAnn()]);
+      await tester.pump(const Duration(milliseconds: 1000));
+      await ouvrirListe(tester);
+      await tester.pump();
+
+      verifyNever(
+        () => analytics.logEvent(
+          AnalyticsEvents.homeSeriesCardShown,
+          properties: any(named: 'properties'),
+        ),
+      );
+    });
+
+    testWidgets(
+      'le groupe du test A/B accompagne les événements de l accueil',
+      (tester) async {
+        final experience = _MockHomeExperienceCubit();
+        when(() => experience.state).thenReturn(HomeExperience.test);
+        when(experience.resolve).thenAnswer((_) async {});
+        getIt.registerSingleton<HomeExperienceCubit>(experience);
+        addTearDown(() => getIt.unregister<HomeExperienceCubit>());
+
+        await pumpHome(tester, tripResults: [_makeAnn()]);
+        await tester.pump(const Duration(milliseconds: 1000));
+        await ouvrirListe(tester);
+
+        final carte = find.byType(TravelerCard).first;
+        await tester.ensureVisible(carte);
+        await tester.pumpAndSettle();
+        await tester.tap(carte);
+        await tester.pumpAndSettle();
+
+        verify(experience.resolve).called(1);
+        verify(
+          () => analytics.logEvent(
+            AnalyticsEvents.homeCardOpened,
+            properties: {
+              'source': 'list',
+              'mode': 'trips',
+              'kind': 'trip',
+              'experience': 'test',
+            },
+          ),
+        ).called(1);
+      },
+    );
+
     testWidgets(
       'tap sur une carte de la liste : home_card_opened source list',
       (tester) async {
@@ -2336,7 +2445,12 @@ void main() {
         verify(
           () => analytics.logEvent(
             AnalyticsEvents.homeCardOpened,
-            properties: {'source': 'list', 'mode': 'trips', 'kind': 'trip'},
+            properties: {
+              'source': 'list',
+              'mode': 'trips',
+              'kind': 'trip',
+              'experience': 'control',
+            },
           ),
         ).called(1);
       },
@@ -2365,7 +2479,11 @@ void main() {
         verify(
           () => analytics.logEvent(
             AnalyticsEvents.homeMapMarkerTapped,
-            properties: {'mode': 'trips', 'kind': 'trip'},
+            properties: {
+              'mode': 'trips',
+              'kind': 'trip',
+              'experience': 'control',
+            },
           ),
         ).called(1);
         // Le marqueur n'ouvre aucune fiche à lui seul.
@@ -2382,7 +2500,12 @@ void main() {
         verify(
           () => analytics.logEvent(
             AnalyticsEvents.homeCardOpened,
-            properties: {'source': 'map', 'mode': 'trips', 'kind': 'trip'},
+            properties: {
+              'source': 'map',
+              'mode': 'trips',
+              'kind': 'trip',
+              'experience': 'control',
+            },
           ),
         ).called(1);
       },
