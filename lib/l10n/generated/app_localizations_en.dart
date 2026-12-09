@@ -27939,4 +27939,157 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get externalParcelCancelUnavailable =>
       'The trip has left: this parcel can no longer be cancelled, only delivered or returned.';
+
+  @override
+  String get gpShowcaseTabTrips => 'Trips';
+
+  @override
+  String get gpShowcaseTabPrices => 'Prices';
+
+  @override
+  String get gpShowcaseTabReviews => 'Reviews';
+
+  @override
+  String get gpShowcaseTabInfo => 'Info';
+
+  @override
+  String get gpShowcaseTabStores => 'Stores';
+
+  @override
+  String gpShowcaseStatReviews(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reviews',
+      one: '1 review',
+      zero: 'no reviews',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gpShowcaseStatTrips => 'trips done';
+
+  @override
+  String get gpShowcaseStatResponse => 'to reply';
+
+  @override
+  String gpShowcaseOpenTrips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open departures',
+      one: '1 open departure',
+      zero: 'No open departure',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gpShowcaseNoTripBody =>
+      'Follow to hear about their next departure.';
+
+  @override
+  String get gpShowcasePricesTitle => 'Prices for your items';
+
+  @override
+  String get gpShowcasePricesBeforeFee =>
+      'Traveler\'s price, before service fees. The exact total shows in the request.';
+
+  @override
+  String get gpShowcasePerKgTitle => 'Everything else, by the kilo';
+
+  @override
+  String get gpShowcasePerKgOnlyTitle => 'Everything is priced by the kilo';
+
+  @override
+  String gpShowcasePerKgFrom(String price) {
+    return 'From $price per kilo';
+  }
+
+  @override
+  String get gpShowcasePerKgUnknown =>
+      'The price depends on the trip you choose';
+
+  @override
+  String gpShowcaseItemAdd(String label) {
+    return 'Add: $label';
+  }
+
+  @override
+  String gpShowcaseItemRemove(String label) {
+    return 'Remove: $label';
+  }
+
+  @override
+  String gpShowcaseSelection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gpShowcaseChooseTrip => 'Choose a trip';
+
+  @override
+  String get gpShowcaseSendParcel => 'Send a parcel';
+
+  @override
+  String get gpShowcaseMessage => 'Message';
+
+  @override
+  String gpShowcaseReviewsOutOf(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'from $count reviews',
+      one: 'from 1 review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gpShowcaseNoReviewsTitle => 'No reviews yet';
+
+  @override
+  String get gpShowcaseNoReviewsBody =>
+      'Reviews appear after a delivery. Their identity is verified by Yadony.';
+
+  @override
+  String get gpShowcasePickTripTitle => 'Which departure?';
+
+  @override
+  String get gpShowcasePickTripAskTitle => 'About which departure?';
+
+  @override
+  String gpShowcaseTripKgFree(String kg) {
+    return '$kg kg free';
+  }
+
+  @override
+  String get gpShowcaseTripItemsFit => 'Your items fit';
+
+  @override
+  String get gpShowcaseTripKgOnly => 'By the kilo only';
+
+  @override
+  String gpShowcaseItemsMissing(String labels) {
+    return 'This trip doesn\'t offer: $labels. Add them by weight.';
+  }
+
+  @override
+  String get gpShowcaseNoTripTitle => 'No open departure';
+
+  @override
+  String gpShowcaseNoTripMessage(String name) {
+    return '$name has no open departure right now. Follow to hear about the next one.';
+  }
+
+  @override
+  String get gpShowcaseFollowing =>
+      'You\'re following: you\'ll hear about their next departure.';
 }

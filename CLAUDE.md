@@ -663,6 +663,8 @@ Le consentement n'est PAS qu'un flag Hive local. **Backend = source de vérité,
 | `screen_feedback_submitted` | Envoi du rapport 🐞 DonyFeedbackButton (propriétés `route`, `kind` : `bug`/`feedback`/`suggestion`, type choisi par le testeur sur les puces « Bug / Avis / Suggestion », `attachment_count` : captures jointes par le testeur, jamais leur contenu) |
 | `profile_photo_updated` | AuthBloc._onAvatarUploadRequested() — upload photo de profil réussi |
 | `profile_about_updated` | AuthBloc._onUpdateProfileRequested() — bio « À propos » renseignée |
+| `gp_showcase_tab_selected` | GpProShowcaseCubit.selectTab — onglet de la vitrine d'un GP Pro touché (profil public d'un compte `gpPro`, `gp_pro_showcase_view.dart`). Propriété `tab` : `trips`/`prices`/`reviews`/`info`. Rien quand l'onglet est déjà affiché |
+| `gp_showcase_action_tapped` | GpProShowcaseCubit.trackAction — bouton de la barre du bas de la vitrine touché, avant d'ouvrir la suite (choix du départ, demande `/bids/new` avec les articles choisis pré-remplis, question avant réservation ou proposition de s'abonner). Propriétés `action` (`send_parcel` / `choose_trip` quand des articles sont choisis dans l'onglet Prix / `message`), `items` (articles choisis), `trips` (départs ouverts). Ni identifiant ni prix |
 | `public_reviews_opened` | UserReviewsCubit — ouverture de la bottom sheet « tous les avis » (propriété `rating_count`) |
 | `reviews_filtered` | MyReviewsBloc._onStarFilterToggled — tap sur une ligne de distribution dans « Mes avis reçus » (propriété `stars`: note 1–5 ou `all` si filtre retiré) |
 | `faq_question_opened` | FaqBloc — ouverture d’une réponse du Centre d’aide (propriétés `category`, `question_id`, identifiants non sensibles) |

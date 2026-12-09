@@ -28128,4 +28128,156 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get externalParcelCancelUnavailable =>
       'Le trajet est parti : ce colis ne peut plus être annulé, seulement livré ou rendu.';
+
+  @override
+  String get gpShowcaseTabTrips => 'Trajets';
+
+  @override
+  String get gpShowcaseTabPrices => 'Prix';
+
+  @override
+  String get gpShowcaseTabReviews => 'Avis';
+
+  @override
+  String get gpShowcaseTabInfo => 'Infos';
+
+  @override
+  String get gpShowcaseTabStores => 'Magasins';
+
+  @override
+  String gpShowcaseStatReviews(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avis',
+      one: '1 avis',
+      zero: 'aucun avis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gpShowcaseStatTrips => 'trajets faits';
+
+  @override
+  String get gpShowcaseStatResponse => 'pour répondre';
+
+  @override
+  String gpShowcaseOpenTrips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count départs ouverts',
+      one: '1 départ ouvert',
+      zero: 'Aucun départ ouvert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gpShowcaseNoTripBody =>
+      'Abonnez-vous pour être prévenu de son prochain départ.';
+
+  @override
+  String get gpShowcasePricesTitle => 'Le prix de vos articles';
+
+  @override
+  String get gpShowcasePricesBeforeFee =>
+      'Prix du voyageur, hors frais de service. Le total exact s\'affiche dans la demande.';
+
+  @override
+  String get gpShowcasePerKgTitle => 'Tout le reste, au kilo';
+
+  @override
+  String get gpShowcasePerKgOnlyTitle => 'Tout se paie au kilo';
+
+  @override
+  String gpShowcasePerKgFrom(String price) {
+    return 'Dès $price le kilo';
+  }
+
+  @override
+  String get gpShowcasePerKgUnknown => 'Le prix dépend du trajet choisi';
+
+  @override
+  String gpShowcaseItemAdd(String label) {
+    return 'Ajouter : $label';
+  }
+
+  @override
+  String gpShowcaseItemRemove(String label) {
+    return 'Retirer : $label';
+  }
+
+  @override
+  String gpShowcaseSelection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count articles',
+      one: '1 article',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gpShowcaseChooseTrip => 'Choisir un trajet';
+
+  @override
+  String get gpShowcaseSendParcel => 'Envoyer un colis';
+
+  @override
+  String get gpShowcaseMessage => 'Écrire';
+
+  @override
+  String gpShowcaseReviewsOutOf(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'sur $count avis',
+      one: 'sur 1 avis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gpShowcaseNoReviewsTitle => 'Pas encore d\'avis';
+
+  @override
+  String get gpShowcaseNoReviewsBody =>
+      'Les avis apparaissent après une livraison. Son identité est vérifiée par Yadony.';
+
+  @override
+  String get gpShowcasePickTripTitle => 'Quel départ ?';
+
+  @override
+  String get gpShowcasePickTripAskTitle => 'Sur quel départ ?';
+
+  @override
+  String gpShowcaseTripKgFree(String kg) {
+    return '$kg kg libres';
+  }
+
+  @override
+  String get gpShowcaseTripItemsFit => 'Vos articles passent';
+
+  @override
+  String get gpShowcaseTripKgOnly => 'Au kilo seulement';
+
+  @override
+  String gpShowcaseItemsMissing(String labels) {
+    return 'Ce trajet ne propose pas : $labels. Ajoutez-les au poids.';
+  }
+
+  @override
+  String get gpShowcaseNoTripTitle => 'Aucun départ ouvert';
+
+  @override
+  String gpShowcaseNoTripMessage(String name) {
+    return '$name n\'a pas de départ ouvert pour le moment. Abonnez-vous pour être prévenu du prochain.';
+  }
+
+  @override
+  String get gpShowcaseFollowing =>
+      'Vous êtes abonné : vous serez prévenu de son prochain départ.';
 }

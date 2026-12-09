@@ -1,4 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/price_grid/data/models/public_price_grid.dart';
 import 'package:dony/features/price_grid/data/repositories/price_grid_repository.dart';
 import 'package:dony/features/profile/bloc/gp_pro_showcase_cubit.dart';
@@ -6,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockRepo extends Mock implements PriceGridRepository {}
+
+class _MockAnalytics extends Mock implements AnalyticsService {}
 
 const _grid = PublicPriceGrid(
   currency: 'EUR',
@@ -18,14 +22,21 @@ const _grid = PublicPriceGrid(
 
 void main() {
   late _MockRepo repo;
+  late _MockAnalytics analytics;
 
-  setUp(() => repo = _MockRepo());
+  setUp(() {
+    repo = _MockRepo();
+    analytics = _MockAnalytics();
+    when(
+      () => analytics.logEvent(any(), properties: any(named: 'properties')),
+    ).thenAnswer((_) async {});
+  });
 
   blocTest<GpProShowcaseCubit, GpProShowcaseState>(
     'charge la grille publique',
     setUp: () =>
         when(() => repo.getPublicGrid('t1')).thenAnswer((_) async => _grid),
-    build: () => GpProShowcaseCubit(repo),
+    build: () => GpProShowcaseCubit(repo, analytics),
     act: (c) => c.load('t1'),
     expect: () => [
       const GpProShowcaseState(gridStatus: GpProGridStatus.loading),
@@ -37,7 +48,7 @@ void main() {
     'sans grille (404, ancien back) ou en erreur : absente, sans bruit',
     setUp: () =>
         when(() => repo.getPublicGrid(any())).thenAnswer((_) async => null),
-    build: () => GpProShowcaseCubit(repo),
+    build: () => GpProShowcaseCubit(repo, analytics),
     act: (c) async {
       await c.load('t1');
       when(() => repo.getPublicGrid(any())).thenThrow(Exception('réseau'));
@@ -53,7 +64,7 @@ void main() {
 
   blocTest<GpProShowcaseCubit, GpProShowcaseState>(
     'choisit l onglet',
-    build: () => GpProShowcaseCubit(repo),
+    build: () => GpProShowcaseCubit(repo, analytics),
     act: (c) => c.selectTab(GpProShowcaseTab.reviews),
     expect: () => [const GpProShowcaseState(tab: GpProShowcaseTab.reviews)],
   );
@@ -64,7 +75,7 @@ void main() {
       gridStatus: GpProGridStatus.loaded,
       grid: _grid,
     ),
-    build: () => GpProShowcaseCubit(repo),
+    build: () => GpProShowcaseCubit(repo, analytics),
     act: (c) => c
       ..increment('Téléphone')
       ..increment('Téléphone')
@@ -79,7 +90,7 @@ void main() {
   );
 
   test('retirer jusqu à zéro efface l article ; clearSelection vide tout', () {
-    final c = GpProShowcaseCubit(repo)
+    final c = GpProShowcaseCubit(repo, analytics)
       ..emit(
         const GpProShowcaseState(
           gridStatus: GpProGridStatus.loaded,
@@ -95,7 +106,7 @@ void main() {
   });
 
   test('un article inconnu de la grille ne s ajoute pas', () {
-    final c = GpProShowcaseCubit(repo)
+    final c = GpProShowcaseCubit(repo, analytics)
       ..emit(
         const GpProShowcaseState(
           gridStatus: GpProGridStatus.loaded,
@@ -104,5 +115,24 @@ void main() {
       )
       ..increment('Ordinateur');
     expect(c.state.quantities, isEmpty);
+  });
+
+  test('mesure l onglet choisi et les actions, sans donnée personnelle', () {
+    GpProShowcaseCubit(repo, analytics)
+      ..selectTab(GpProShowcaseTab.prices)
+      ..selectTab(GpProShowcaseTab.prices)
+      ..trackAction(GpProShowcaseAction.sendParcel, tripCount: 2);
+    verify(
+      () => analytics.logEvent(
+        AnalyticsEvents.gpShowcaseTabSelected,
+        properties: {'tab': 'prices'},
+      ),
+    ).called(1);
+    verify(
+      () => analytics.logEvent(
+        AnalyticsEvents.gpShowcaseActionTapped,
+        properties: {'action': 'send_parcel', 'items': 0, 'trips': 2},
+      ),
+    ).called(1);
   });
 }

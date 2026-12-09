@@ -207,6 +207,7 @@ import 'package:dony/features/price_grid/bloc/price_grid_event.dart';
 import 'package:dony/features/price_grid/data/models/price_grid_suggestion.dart';
 import 'package:dony/features/price_grid/presentation/price_grid_screen.dart';
 import 'package:dony/features/profile/bloc/faq_bloc.dart';
+import 'package:dony/features/profile/bloc/gp_pro_showcase_cubit.dart';
 import 'package:dony/features/profile/bloc/open_listings_cubit.dart';
 import 'package:dony/features/profile/bloc/profile_public_bloc.dart';
 import 'package:dony/features/profile/bloc/profile_public_event.dart';
@@ -1876,6 +1877,7 @@ final GoRouter appRouter = GoRouter(
             ),
             BlocProvider(create: (_) => getIt<TravelerSubscribeBloc>()),
             BlocProvider(create: (_) => getIt<OpenListingsCubit>()..load(id)),
+            BlocProvider(create: (_) => getIt<GpProShowcaseCubit>()),
           ],
           child: ProfilePublicScreen(userId: id),
         );
@@ -2120,6 +2122,7 @@ final GoRouter appRouter = GoRouter(
               create: (_) =>
                   getIt<OpenListingsCubit>()..load(args.userId ?? ''),
             ),
+            BlocProvider(create: (_) => getIt<GpProShowcaseCubit>()),
           ],
           child: ProfilePublicScreen(userId: args.userId),
         );

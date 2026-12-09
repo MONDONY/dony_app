@@ -44795,6 +44795,210 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Le trajet est parti : ce colis ne peut plus être annulé, seulement livré ou rendu.'**
   String get externalParcelCancelUnavailable;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trajets'**
+  String get gpShowcaseTabTrips;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix'**
+  String get gpShowcaseTabPrices;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Avis'**
+  String get gpShowcaseTabReviews;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Infos'**
+  String get gpShowcaseTabInfo;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasins'**
+  String get gpShowcaseTabStores;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{aucun avis} =1{1 avis} other{{count} avis}}'**
+  String gpShowcaseStatReviews(int count);
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'trajets faits'**
+  String get gpShowcaseStatTrips;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'pour répondre'**
+  String get gpShowcaseStatResponse;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun départ ouvert} =1{1 départ ouvert} other{{count} départs ouverts}}'**
+  String gpShowcaseOpenTrips(int count);
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonnez-vous pour être prévenu de son prochain départ.'**
+  String get gpShowcaseNoTripBody;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le prix de vos articles'**
+  String get gpShowcasePricesTitle;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix du voyageur, hors frais de service. Le total exact s\'affiche dans la demande.'**
+  String get gpShowcasePricesBeforeFee;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout le reste, au kilo'**
+  String get gpShowcasePerKgTitle;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout se paie au kilo'**
+  String get gpShowcasePerKgOnlyTitle;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Dès {price} le kilo'**
+  String gpShowcasePerKgFrom(String price);
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le prix dépend du trajet choisi'**
+  String get gpShowcasePerKgUnknown;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter : {label}'**
+  String gpShowcaseItemAdd(String label);
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer : {label}'**
+  String gpShowcaseItemRemove(String label);
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 article} other{{count} articles}}'**
+  String gpShowcaseSelection(int count);
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir un trajet'**
+  String get gpShowcaseChooseTrip;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer un colis'**
+  String get gpShowcaseSendParcel;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire'**
+  String get gpShowcaseMessage;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{sur 1 avis} other{sur {count} avis}}'**
+  String gpShowcaseReviewsOutOf(int count);
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore d\'avis'**
+  String get gpShowcaseNoReviewsTitle;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Les avis apparaissent après une livraison. Son identité est vérifiée par Yadony.'**
+  String get gpShowcaseNoReviewsBody;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Quel départ ?'**
+  String get gpShowcasePickTripTitle;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur quel départ ?'**
+  String get gpShowcasePickTripAskTitle;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'{kg} kg libres'**
+  String gpShowcaseTripKgFree(String kg);
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos articles passent'**
+  String get gpShowcaseTripItemsFit;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Au kilo seulement'**
+  String get gpShowcaseTripKgOnly;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce trajet ne propose pas : {labels}. Ajoutez-les au poids.'**
+  String gpShowcaseItemsMissing(String labels);
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun départ ouvert'**
+  String get gpShowcaseNoTripTitle;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} n\'a pas de départ ouvert pour le moment. Abonnez-vous pour être prévenu du prochain.'**
+  String gpShowcaseNoTripMessage(String name);
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes abonné : vous serez prévenu de son prochain départ.'**
+  String get gpShowcaseFollowing;
 }
 
 class _AppLocalizationsDelegate

@@ -1289,6 +1289,15 @@ abstract final class AnalyticsEvents {
   /// Section « En cours » d'un profil chargée (trajets et demandes ouverts de
   /// ce membre, `GET /users/{id}/open-listings`). Propriétés `trip_count` et
   /// `request_count`. Non émis en cas d'échec ni sur un back sans la route.
+  /// Vitrine d'un GP Pro : onglet touché (propriété `tab` : `trips`, `prices`,
+  /// `reviews`, `info`). Une fois par changement d'onglet.
+  static const gpShowcaseTabSelected = 'gp_showcase_tab_selected';
+
+  /// Vitrine d'un GP Pro : « Envoyer un colis », « Choisir un trajet » ou
+  /// « Écrire » touché. Propriétés `action` (`send_parcel`/`choose_trip`/
+  /// `message`), `items` (articles choisis), `trips` (départs ouverts).
+  static const gpShowcaseActionTapped = 'gp_showcase_action_tapped';
+
   static const openListingsViewed = 'open_listings_viewed';
 
   /// Filtre « Tout / Trajets / Demandes » de la section « En cours » touché
