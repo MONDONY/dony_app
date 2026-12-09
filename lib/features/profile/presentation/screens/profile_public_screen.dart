@@ -1761,7 +1761,11 @@ class _InitialsCircle extends StatelessWidget {
 // ─── Subscribe action — compact button + interactive bell (in-hero) ──────────
 
 class _SubscribeAction extends StatelessWidget {
-  const _SubscribeAction();
+  const _SubscribeAction({this.neutral = false});
+
+  /// Vitrine d'un GP Pro : contour neutre au lieu de l'aplat bleu, pour
+  /// laisser « Envoyer un colis » seule action en bleu.
+  final bool neutral;
 
   Future<void> _confirmUnsubscribe(BuildContext context) async {
     final l = context.l10n;
@@ -1830,6 +1834,25 @@ class _SubscribeAction extends StatelessWidget {
           );
         }
 
+        if (neutral) {
+          return SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: isLoading
+                  ? null
+                  : () => context.read<TravelerSubscribeBloc>().add(
+                      const SubscribePressed(),
+                    ),
+              style: OutlinedButton.styleFrom(
+                minimumSize: size,
+                foregroundColor: cs.onSurface,
+                side: BorderSide(color: cs.outline),
+              ),
+              icon: DonyIcon('plus', size: 18, color: cs.onSurface),
+              label: Text(l.followFollowButton),
+            ),
+          );
+        }
         return SizedBox(
           width: double.infinity,
           child: FilledButton.icon(

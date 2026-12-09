@@ -79,7 +79,7 @@ class _GpProShowcaseView extends StatelessWidget {
                       DonySpacing.base,
                       0,
                     ),
-                    child: _SubscribeAction(),
+                    child: _SubscribeAction(neutral: true),
                   ),
                 ),
               SliverToBoxAdapter(
@@ -151,7 +151,7 @@ class _ShowcaseHeader extends StatelessWidget {
           key: const Key('gp-showcase-band'),
           height: _bandHeight,
           width: double.infinity,
-          color: cs.inverseSurface,
+          color: cs.surfaceContainerHighest,
           padding: const EdgeInsets.fromLTRB(
             DonySpacing.lg,
             DonySpacing.base,
@@ -165,7 +165,7 @@ class _ShowcaseHeader extends StatelessWidget {
                   from: trip.departureCity,
                   to: trip.arrivalCity,
                   style: tt.headlineLarge?.copyWith(
-                    color: cs.onInverseSurface,
+                    color: cs.onSurface,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.5,
                   ),
@@ -195,8 +195,8 @@ class _IdentityCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final l = context.l10n;
-    final on = cs.onPrimary;
-    final muted = on.withValues(alpha: 0.82);
+    final on = cs.onSurface;
+    final muted = cs.onSurfaceVariant;
 
     final stats = <Widget>[
       _CardStat(
@@ -222,9 +222,16 @@ class _IdentityCard extends StatelessWidget {
 
     return DecoratedBox(
       key: const Key('gp-showcase-identity'),
+      // Carte neutre : le bleu reste aux badges et à l'action principale
+      // (retour du propriétaire, 09/12 : « trop de bleu »).
       decoration: BoxDecoration(
-        color: cs.primary,
+        color: cs.surface,
         borderRadius: BorderRadius.circular(DonyRadius.card),
+        border: Border.all(
+          color: context.a11y.highContrast
+              ? cs.outline
+              : cs.outline.withValues(alpha: 0.6),
+        ),
         boxShadow: DonyShadow.sm,
       ),
       child: Padding(
@@ -265,8 +272,8 @@ class _IdentityCard extends StatelessWidget {
                           if (profile.kycVerified)
                             _HeroPill(
                               label: l.profilePublicVerified,
-                              background: on.withValues(alpha: 0.18),
-                              foreground: on,
+                              background: cs.primary,
+                              foreground: cs.onPrimary,
                             ),
                         ],
                       ),
@@ -289,7 +296,11 @@ class _IdentityCard extends StatelessWidget {
               ),
             ],
             const SizedBox(height: DonySpacing.md),
-            Divider(height: 1, thickness: 1, color: on.withValues(alpha: 0.25)),
+            Divider(
+              height: 1,
+              thickness: 1,
+              color: cs.outline.withValues(alpha: 0.6),
+            ),
             const SizedBox(height: DonySpacing.md),
             Row(children: [for (final s in stats) Expanded(child: s)]),
           ],
@@ -316,7 +327,7 @@ class _CardStat extends StatelessWidget {
           value,
           maxLines: 1,
           style: tt.titleLarge?.copyWith(
-            color: cs.onPrimary,
+            color: cs.onSurface,
             fontWeight: FontWeight.w800,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
@@ -325,9 +336,7 @@ class _CardStat extends StatelessWidget {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: tt.labelSmall?.copyWith(
-            color: cs.onPrimary.withValues(alpha: 0.82),
-          ),
+          style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
         ),
       ],
     );
@@ -633,7 +642,6 @@ class _PricesTab extends StatelessWidget {
                         child: _PriceTag(
                           item: items[i],
                           currency: grid!.currency,
-                          tint: i.isEven,
                           quantity: showcase.quantities[items[i].label] ?? 0,
                           selectable: selectable,
                         ),
@@ -704,14 +712,12 @@ class _PriceTag extends StatelessWidget {
   const _PriceTag({
     required this.item,
     required this.currency,
-    required this.tint,
     required this.quantity,
     required this.selectable,
   });
 
   final PublicPriceGridItem item;
   final String currency;
-  final bool tint;
   final int quantity;
   final bool selectable;
 
@@ -720,8 +726,8 @@ class _PriceTag extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final l = context.l10n;
-    final bg = tint ? cs.primaryContainer : cs.tertiaryContainer;
-    final fg = tint ? cs.onPrimaryContainer : cs.onTertiaryContainer;
+    final bg = cs.surface;
+    final fg = cs.onSurface;
     final cubit = context.read<GpProShowcaseCubit>();
     return Container(
       key: Key('gp-price-${item.label}'),
@@ -729,14 +735,16 @@ class _PriceTag extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(DonyRadius.card),
-        border: context.a11y.highContrast
-            ? Border.all(color: cs.outline)
-            : null,
+        border: Border.all(
+          color: context.a11y.highContrast
+              ? cs.outline
+              : cs.outline.withValues(alpha: 0.6),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          DonyIcon(_itemIcon(item.label), size: 32, color: fg),
+          DonyIcon(_itemIcon(item.label), size: 32, color: cs.primary),
           const SizedBox(height: DonySpacing.sm),
           Text(
             item.label,

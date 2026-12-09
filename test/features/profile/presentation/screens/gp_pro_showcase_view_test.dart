@@ -257,6 +257,30 @@ void main() {
     expect(find.text('Envoyer un colis'), findsOneWidget);
   });
 
+  testWidgets('couleurs neutres : carte blanche, bandeau gris, étiquettes '
+      'blanches, « S abonner » sans aplat bleu', (tester) async {
+    await _pump(tester, _Harness());
+    final cs = Theme.of(
+      tester.element(find.byKey(const Key('gp-showcase'))),
+    ).colorScheme;
+
+    final card = tester.widget<DecoratedBox>(
+      find.byKey(const Key('gp-showcase-identity')),
+    );
+    expect((card.decoration as BoxDecoration).color, cs.surface);
+    final band = tester.widget<Container>(
+      find.byKey(const Key('gp-showcase-band')),
+    );
+    expect(band.color, cs.surfaceContainerHighest);
+    expect(find.byType(FilledButton), findsNothing);
+
+    await _openTab(tester, 'Prix');
+    final tag = tester.widget<Container>(
+      find.byKey(const Key('gp-price-Téléphone')),
+    );
+    expect((tag.decoration! as BoxDecoration).color, cs.surface);
+  });
+
   testWidgets('pas GP Pro : présentation classique, sans vitrine', (
     tester,
   ) async {
