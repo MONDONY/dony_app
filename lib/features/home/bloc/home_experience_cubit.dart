@@ -15,14 +15,22 @@ enum HomeExperience { control, test }
 /// `test`).
 const kHomeExperienceFlag = 'accueil-nouvelle-experience';
 
-/// Groupe du test A/B de l'accueil, stable pour la personne.
+/// Groupe du test A/B de l'accueil.
 ///
-/// Lu une fois par session ([resolve]). Une variante reçue (`control` ou
-/// `test`) est gardée dans Hive (`user_prefs`, vidé à la déconnexion) : la
-/// personne ne change pas de groupe d'un lancement à l'autre, même si le flag
-/// répond plus tard ou plus du tout. Sans variante (mesure inactive, flag
-/// absent ou éteint), l'état reste `control` et rien n'est gardé : la
-/// personne pourra entrer dans le test quand il sera lancé.
+/// **Le flag PostHog prime.** Il est relu à chaque session ([resolve], à
+/// l'ouverture de l'accueil) : PostHog rend toujours la même variante à la
+/// même personne, donc le groupe reste stable, et un changement fait dans
+/// PostHog s'applique au lancement suivant. C'est l'arrêt d'urgence : passer
+/// le flag à 100 % `control` ramène tout le monde sur l'accueil actuel.
+///
+/// La dernière variante reçue est gardée dans Hive (`user_prefs`, vidé à la
+/// déconnexion) et ne sert que de secours, quand le flag ne répond pas (hors
+/// ligne, trop lent, pas encore chargé, mesure inactive) : la personne garde
+/// alors son groupe, et le flag sera redemandé au prochain [resolve]. Sans
+/// variante ni secours : `control`.
+///
+/// Éteindre le flag ne suffit pas comme arrêt d'urgence : le SDK rend alors
+/// `null`, comme un flag pas encore chargé, et le secours s'applique.
 class HomeExperienceCubit extends Cubit<HomeExperience> {
   HomeExperienceCubit(this._flags, this._hive) : super(HomeExperience.control);
 
@@ -32,10 +40,10 @@ class HomeExperienceCubit extends Cubit<HomeExperience> {
   bool _resolved = false;
   Future<void>? _pending;
 
-  /// `true` une fois le groupe connu (lu dans Hive ou reçu du flag).
+  /// `true` une fois le flag lu pendant cette session.
   bool get isResolved => _resolved;
 
-  /// Détermine le groupe. Sans effet une fois résolu ; deux appels
+  /// Lit le flag. Sans effet une fois lu pendant la session ; deux appels
   /// simultanés partagent la même lecture.
   Future<void> resolve() {
     if (_resolved) return Future.value();
@@ -43,19 +51,21 @@ class HomeExperienceCubit extends Cubit<HomeExperience> {
   }
 
   Future<void> _resolve() async {
-    final stored = _parse(_hive.userPrefs.get(HiveService.kHomeExperience));
-    if (stored != null) {
-      _settle(stored);
+    final fromFlag = _parse(await _flags.variant(kHomeExperienceFlag));
+    final prefs = _hive.userPrefs;
+    if (fromFlag != null) {
+      if (prefs.get(HiveService.kHomeExperience) != fromFlag.name) {
+        await prefs.put(HiveService.kHomeExperience, fromFlag.name);
+      }
+      _resolved = true;
+      _emit(fromFlag);
       return;
     }
-    final fromFlag = _parse(await _flags.variant(kHomeExperienceFlag));
-    if (fromFlag == null) return;
-    await _hive.userPrefs.put(HiveService.kHomeExperience, fromFlag.name);
-    _settle(fromFlag);
+    final fallback = _parse(prefs.get(HiveService.kHomeExperience));
+    if (fallback != null) _emit(fallback);
   }
 
-  void _settle(HomeExperience value) {
-    _resolved = true;
+  void _emit(HomeExperience value) {
     if (!isClosed) emit(value);
   }
 

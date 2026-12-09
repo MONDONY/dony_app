@@ -39,10 +39,12 @@ void main() {
     expect(cubit.isResolved, isFalse);
   });
 
+  void flagAnswers(String? value) => when(
+    () => flags.variant(kHomeExperienceFlag),
+  ).thenAnswer((_) async => value);
+
   test('prend la variante du flag et la garde dans Hive', () async {
-    when(
-      () => flags.variant(kHomeExperienceFlag),
-    ).thenAnswer((_) async => 'test');
+    flagAnswers('test');
     final cubit = build();
 
     await cubit.resolve();
@@ -53,9 +55,7 @@ void main() {
   });
 
   test('garde aussi control reçu du flag', () async {
-    when(
-      () => flags.variant(kHomeExperienceFlag),
-    ).thenAnswer((_) async => 'control');
+    flagAnswers('control');
     final cubit = build();
 
     await cubit.resolve();
@@ -65,20 +65,50 @@ void main() {
     expect(stored, 'control');
   });
 
-  test('relit le groupe gardé sans interroger le flag', () async {
+  test('le flag prime sur le groupe gardé (arrêt d urgence)', () async {
     stored = 'test';
+    flagAnswers('control');
+    final cubit = build();
+
+    await cubit.resolve();
+
+    expect(cubit.state, HomeExperience.control);
+    expect(stored, 'control');
+  });
+
+  test('n écrit pas Hive quand le groupe gardé est déjà le bon', () async {
+    stored = 'test';
+    flagAnswers('test');
     final cubit = build();
 
     await cubit.resolve();
 
     expect(cubit.state, HomeExperience.test);
-    verifyNever(() => flags.variant(any()));
+    verifyNever(() => box.put(HiveService.kHomeExperience, any()));
   });
 
-  test('sans variante, reste control sans rien garder et réessaie', () async {
-    when(
-      () => flags.variant(kHomeExperienceFlag),
-    ).thenAnswer((_) async => null);
+  test(
+    'flag muet : le groupe gardé sert de secours, le flag sera relu',
+    () async {
+      stored = 'test';
+      flagAnswers(null);
+      final cubit = build();
+
+      await cubit.resolve();
+
+      expect(cubit.state, HomeExperience.test);
+      expect(cubit.isResolved, isFalse);
+
+      flagAnswers('control');
+      await cubit.resolve();
+
+      expect(cubit.state, HomeExperience.control);
+      expect(cubit.isResolved, isTrue);
+    },
+  );
+
+  test('flag muet sans secours : reste control sans rien garder', () async {
+    flagAnswers(null);
     final cubit = build();
 
     await cubit.resolve();
@@ -86,44 +116,32 @@ void main() {
     expect(cubit.state, HomeExperience.control);
     expect(cubit.isResolved, isFalse);
     expect(stored, isNull);
-
-    when(
-      () => flags.variant(kHomeExperienceFlag),
-    ).thenAnswer((_) async => 'test');
-    await cubit.resolve();
-
-    expect(cubit.state, HomeExperience.test);
   });
 
-  test('ignore une variante inconnue', () async {
-    when(
-      () => flags.variant(kHomeExperienceFlag),
-    ).thenAnswer((_) async => 'autre');
+  test('ignore une variante inconnue et garde le secours', () async {
+    stored = 'test';
+    flagAnswers('autre');
     final cubit = build();
 
     await cubit.resolve();
 
-    expect(cubit.state, HomeExperience.control);
+    expect(cubit.state, HomeExperience.test);
     expect(cubit.isResolved, isFalse);
-    expect(stored, isNull);
+    expect(stored, 'test');
   });
 
-  test('ignore une valeur gardée illisible et relit le flag', () async {
+  test('ignore un secours illisible', () async {
     stored = 42;
-    when(
-      () => flags.variant(kHomeExperienceFlag),
-    ).thenAnswer((_) async => 'test');
+    flagAnswers(null);
     final cubit = build();
 
     await cubit.resolve();
 
-    expect(cubit.state, HomeExperience.test);
+    expect(cubit.state, HomeExperience.control);
   });
 
-  test('une fois résolu, ne relit plus rien', () async {
-    when(
-      () => flags.variant(kHomeExperienceFlag),
-    ).thenAnswer((_) async => 'test');
+  test('une fois le flag lu, ne relit plus rien pendant la session', () async {
+    flagAnswers('test');
     final cubit = build();
     await cubit.resolve();
 
