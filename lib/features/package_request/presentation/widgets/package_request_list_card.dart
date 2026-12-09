@@ -114,7 +114,7 @@ class PackageRequestListCard extends StatelessWidget {
     // détachait pas (FLUTTER-Q1).
     return Material(
           color: cs.surface,
-          borderRadius: BorderRadius.circular(DonyRadius.card),
+          borderRadius: BorderRadius.circular(DonyRadius.tripCard),
           elevation: Theme.of(context).brightness == Brightness.light ? 2 : 0,
           shadowColor: cs.shadow,
           clipBehavior: Clip.antiAlias,
@@ -128,7 +128,7 @@ class PackageRequestListCard extends StatelessWidget {
                       : cs.outline,
                   width: isOwnRequest ? 1.5 : 1,
                 ),
-                borderRadius: BorderRadius.circular(DonyRadius.card),
+                borderRadius: BorderRadius.circular(DonyRadius.tripCard),
               ),
               child: IntrinsicHeight(
                 child: Row(
@@ -889,7 +889,7 @@ class MatchingRequestCard extends StatelessWidget {
     // détachait pas (FLUTTER-Q1).
     return Material(
           color: cs.surface,
-          borderRadius: BorderRadius.circular(DonyRadius.card),
+          borderRadius: BorderRadius.circular(DonyRadius.tripCard),
           elevation: Theme.of(context).brightness == Brightness.light ? 2 : 0,
           shadowColor: cs.shadow,
           clipBehavior: Clip.antiAlias,
@@ -898,7 +898,7 @@ class MatchingRequestCard extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                 border: Border.all(color: cs.outline),
-                borderRadius: BorderRadius.circular(DonyRadius.card),
+                borderRadius: BorderRadius.circular(DonyRadius.tripCard),
               ),
               child: IntrinsicHeight(
                 child: Row(

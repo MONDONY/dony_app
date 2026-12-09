@@ -725,9 +725,6 @@ class _SocialCta extends StatelessWidget {
           backgroundColor: cs.surface,
           foregroundColor: cs.onSurface,
           side: BorderSide(color: cs.outline.withValues(alpha: 0.72)),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(DonyRadius.lg),
-          ),
         ),
       ),
     );
@@ -751,7 +748,7 @@ class _AppleCta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final radius = BorderRadius.circular(DonyRadius.lg);
+    final radius = BorderRadius.circular(DonyRadius.button);
     final background = isDark ? Colors.white : Colors.black;
     final button = SignInWithAppleButton(
       text: label,
@@ -816,9 +813,6 @@ class _GoogleCta extends StatelessWidget {
           backgroundColor: cs.surface,
           foregroundColor: cs.onSurface,
           side: BorderSide(color: cs.outline.withValues(alpha: 0.72)),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(DonyRadius.lg),
-          ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -950,10 +944,9 @@ class _GuestCta extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.all(compact ? DonySpacing.sm : DonySpacing.md),
         decoration: BoxDecoration(
-          color: cs.primaryContainer.withValues(
-            alpha: cs.brightness == Brightness.light ? 0.62 : 0.10,
-          ),
-          borderRadius: BorderRadius.circular(DonyRadius.xl),
+          // Fond neutre : le bouton secondaire, bleu clair, doit s'en détacher.
+          color: cs.surface,
+          borderRadius: BorderRadius.circular(DonyRadius.card),
           border: Border.all(
             color: cs.primary.withValues(
               alpha: cs.brightness == Brightness.light ? 0.18 : 0.28,

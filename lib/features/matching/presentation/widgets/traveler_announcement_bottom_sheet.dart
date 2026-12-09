@@ -919,7 +919,7 @@ class _SafetyButton extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: InkWell(
-        borderRadius: BorderRadius.circular(DonyRadius.md),
+        borderRadius: BorderRadius.circular(DonyRadius.button),
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),
@@ -928,7 +928,7 @@ class _SafetyButton extends StatelessWidget {
             vertical: DonySpacing.sm,
           ),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(DonyRadius.md),
+            borderRadius: BorderRadius.circular(DonyRadius.button),
             border: Border.all(color: cs.outline),
           ),
           child: Row(

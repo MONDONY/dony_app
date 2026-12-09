@@ -95,7 +95,7 @@ class _DraftExitDialog extends StatelessWidget {
     final l = context.l10n;
     return Dialog(
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(DonyRadius.xl),
+        borderRadius: BorderRadius.circular(DonyRadius.card),
       ),
       backgroundColor: cs.surface,
       insetPadding: const EdgeInsets.symmetric(
@@ -215,7 +215,7 @@ class _DonyDialogWidget extends StatelessWidget {
 
     return Dialog(
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(DonyRadius.xl),
+        borderRadius: BorderRadius.circular(DonyRadius.card),
       ),
       backgroundColor: cs.surface,
       insetPadding: const EdgeInsets.symmetric(

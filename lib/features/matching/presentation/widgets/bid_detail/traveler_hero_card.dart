@@ -336,9 +336,6 @@ class _HeroButton extends StatelessWidget {
           foregroundColor: white,
           backgroundColor: white.withValues(alpha: 0.14),
           side: BorderSide(color: white.withValues(alpha: 0.5)),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(DonyRadius.md),
-          ),
           padding: const EdgeInsets.symmetric(horizontal: DonySpacing.md),
         ),
         child: isLoading

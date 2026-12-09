@@ -173,7 +173,7 @@ class TripCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: cs.surface,
-          borderRadius: BorderRadius.circular(DonyRadius.card),
+          borderRadius: BorderRadius.circular(DonyRadius.tripCard),
           border: Border.all(color: cs.outline),
           boxShadow: const [
             BoxShadow(

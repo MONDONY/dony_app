@@ -140,9 +140,6 @@ class _SupportWhatsAppCardBody extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       backgroundColor: kWhatsAppGreen,
                       foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(DonyRadius.md),
-                      ),
                     ),
                     onPressed: () => _open(context),
                     child: Text(

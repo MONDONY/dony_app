@@ -38,11 +38,12 @@ class DonyChip extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
 
-    final bg = selected ? cs.primaryContainer : cs.surface;
-    final fg = selected ? cs.primary : cs.onSurfaceVariant;
-    final border = selected ? cs.primary : cs.outline;
+    final bg = selected ? cs.inverseSurface : cs.surfaceContainerHighest;
+    final fg = selected ? cs.onInverseSurface : cs.onSurface;
+    // Le fond suffit à délimiter la pastille, sauf en contraste élevé.
+    final outlined = context.a11y.highContrast && !selected;
 
-    // La pastille ne fait que 27 px de haut, trop peu pour un pouce. On
+    // La pastille reste un peu sous la taille d'un pouce. On
     // agrandit la zone tappable sans toucher au visuel : `opaque` rend la
     // marge transparente cliquable, et le `Center` à facteur 1 laisse la
     // pastille à sa taille d'origine.
@@ -68,16 +69,16 @@ class DonyChip extends StatelessWidget {
                 duration: DonyDuration.micro,
                 curve: DonyCurve.easeOut,
                 padding: const EdgeInsets.symmetric(
-                  horizontal: DonySpacing.md,
-                  vertical: DonySpacing.xs + 2,
+                  horizontal: DonySpacing.base,
+                  vertical: 10,
                 ),
+                constraints: const BoxConstraints(minHeight: 40),
                 decoration: BoxDecoration(
                   color: bg,
                   borderRadius: BorderRadius.circular(DonyRadius.full),
-                  border: Border.all(
-                    color: border,
-                    width: selected ? 1.5 : 1.0,
-                  ),
+                  border: outlined
+                      ? Border.all(color: cs.outline, width: 1.5)
+                      : null,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -98,7 +99,7 @@ class DonyChip extends StatelessWidget {
                           letterSpacing: 0,
                           fontWeight: selected
                               ? FontWeight.w700
-                              : FontWeight.w500,
+                              : FontWeight.w600,
                         ),
                       ),
                     ),

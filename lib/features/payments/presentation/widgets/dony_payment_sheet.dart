@@ -270,9 +270,6 @@ class _SheetMethodButton extends StatelessWidget {
           backgroundColor: background,
           foregroundColor: foreground,
           disabledBackgroundColor: background.withValues(alpha: 0.5),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(DonyRadius.lg),
-          ),
         ),
         child: isLoading
             ? SizedBox(

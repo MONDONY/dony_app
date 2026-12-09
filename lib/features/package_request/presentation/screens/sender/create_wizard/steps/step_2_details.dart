@@ -654,11 +654,11 @@ class _DescriptionInput extends StatelessWidget {
             vertical: DonySpacing.md,
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(DonyRadius.md),
+            borderRadius: BorderRadius.circular(DonyRadius.field),
             borderSide: BorderSide(color: cs.outline),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(DonyRadius.md),
+            borderRadius: BorderRadius.circular(DonyRadius.field),
             borderSide: BorderSide(color: cs.primary, width: 2),
           ),
         ),
@@ -717,15 +717,15 @@ class _WeightInput extends StatelessWidget {
             color: cs.onSurfaceVariant,
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(DonyRadius.md),
+            borderRadius: BorderRadius.circular(DonyRadius.field),
             borderSide: BorderSide(color: cs.outline),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(DonyRadius.md),
+            borderRadius: BorderRadius.circular(DonyRadius.field),
             borderSide: BorderSide(color: cs.primary, width: 2),
           ),
           errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(DonyRadius.md),
+            borderRadius: BorderRadius.circular(DonyRadius.field),
             borderSide: const BorderSide(color: DonyColors.error, width: 1.5),
           ),
         ),

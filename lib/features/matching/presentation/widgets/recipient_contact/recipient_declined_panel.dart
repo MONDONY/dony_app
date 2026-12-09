@@ -309,10 +309,10 @@ class _PanelButton extends StatelessWidget {
         color: enabled || loading
             ? cs.primaryContainer.withValues(alpha: 0.5)
             : cs.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(DonyRadius.md),
+        borderRadius: BorderRadius.circular(DonyRadius.button),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(DonyRadius.md),
+          borderRadius: BorderRadius.circular(DonyRadius.button),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 44),
             child: Padding(

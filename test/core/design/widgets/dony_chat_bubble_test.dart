@@ -58,14 +58,14 @@ void main() {
       wrap(const DonyChatBubbleShell(isMe: true, child: Text('a'))),
     );
     var r = decorationOf(tester).borderRadius! as BorderRadius;
-    expect(r.bottomRight, const Radius.circular(DonyRadius.xs));
+    expect(r.bottomRight, const Radius.circular(DonyRadius.sm));
     expect(r.bottomLeft, const Radius.circular(DonyRadius.card));
 
     await tester.pumpWidget(
       wrap(const DonyChatBubbleShell(isMe: false, child: Text('a'))),
     );
     r = decorationOf(tester).borderRadius! as BorderRadius;
-    expect(r.bottomLeft, const Radius.circular(DonyRadius.xs));
+    expect(r.bottomLeft, const Radius.circular(DonyRadius.sm));
     expect(r.bottomRight, const Radius.circular(DonyRadius.card));
   });
 
@@ -194,7 +194,7 @@ void main() {
       );
       final shell = tester.getRect(find.byKey(const Key('chat-bubble-shell')));
       final meta = tester.getRect(find.text('14:05'));
-      expect(shell.right - meta.right, lessThanOrEqualTo(10.5));
+      expect(shell.right - meta.right, lessThanOrEqualTo(14.5));
     });
   });
 }

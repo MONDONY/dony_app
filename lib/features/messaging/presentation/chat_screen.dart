@@ -1007,7 +1007,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     height: 38,
                     decoration: BoxDecoration(
                       color: cs.primaryContainer,
-                      borderRadius: BorderRadius.circular(DonyRadius.iconBtn),
+                      shape: BoxShape.circle,
                     ),
                     child: isRevealing
                         ? Padding(
@@ -2267,11 +2267,9 @@ class _QuoteBlock extends StatelessWidget {
         borderRadius: radius,
         border: Border(left: BorderSide(color: accent, width: 3)),
       ),
-      padding: const EdgeInsets.fromLTRB(
-        DonySpacing.sm,
-        DonySpacing.xs + 2,
-        DonySpacing.sm,
-        DonySpacing.xs + 2,
+      padding: const EdgeInsets.symmetric(
+        horizontal: DonySpacing.md,
+        vertical: DonySpacing.xs + 2,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

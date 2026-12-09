@@ -85,7 +85,7 @@ class SenderCancelConfirmDialog extends StatelessWidget {
             : body;
         return AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(DonyRadius.sheet),
+            borderRadius: BorderRadius.circular(DonyRadius.card),
           ),
           title: Text(title, style: tt.headlineMedium),
           content: CancellationFeePreviewSection(

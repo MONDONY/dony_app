@@ -45,7 +45,7 @@ class _StoreNumberEntryState extends State<StoreNumberEntry> {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(DonyRadius.lg),
+      borderRadius: BorderRadius.circular(DonyRadius.field),
       borderSide: BorderSide(color: cs.outline),
     );
     return Column(

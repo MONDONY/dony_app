@@ -1,5 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:dony/core/design/widgets/dony_skeleton.dart';
+import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/features/payments/wallet/bloc/wallet_bloc.dart';
 import 'package:dony/features/payments/wallet/data/models/wallet_currency_balance_model.dart';
@@ -67,6 +67,32 @@ void main() {
   setUp(() {
     bloc = MockWalletBloc();
     prefsBloc = stubBusinessPrefsBloc();
+  });
+
+  // Un Ink peint dans les limites rectangulaires de son Material : son ombre
+  // y serait coupée, avec un angle droit visible derrière chaque coin arrondi.
+  testWidgets("l'ombre de la carte n'est pas portée par l'Ink", (tester) async {
+    whenListen<WalletState>(
+      bloc,
+      const Stream.empty(),
+      initialState: WalletLoading(),
+    );
+    await tester.pumpWidget(_wrap(bloc, prefsBloc));
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final ink = tester.widget<Ink>(find.byType(Ink).first);
+    expect((ink.decoration! as BoxDecoration).boxShadow, isNull);
+    final shadows = tester
+        .widgetList<DecoratedBox>(
+          find.ancestor(
+            of: find.byType(Ink).first,
+            matching: find.byType(DecoratedBox),
+          ),
+        )
+        .map((b) => b.decoration)
+        .whereType<BoxDecoration>()
+        .where((d) => d.boxShadow?.isNotEmpty ?? false);
+    expect(shadows.single.borderRadius, BorderRadius.circular(DonyRadius.card));
   });
 
   testWidgets('état loading affiche un skeleton, pas de montant', (

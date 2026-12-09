@@ -219,7 +219,7 @@ class _CenteredModal<T> extends StatelessWidget {
       insetPadding: const EdgeInsets.all(VideoModalFrame.dialogInset),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(DonyRadius.xl),
+        borderRadius: BorderRadius.circular(DonyRadius.card),
       ),
       child: ConstrainedBox(
         key: const Key('video-modal-card'),

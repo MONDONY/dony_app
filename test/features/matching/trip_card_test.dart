@@ -58,6 +58,31 @@ Widget _wrap(Widget child) => MaterialApp(home: Scaffold(body: child));
 void main() {
   setUpAll(() => initializeDateFormatting('fr'));
 
+  // Décision du propriétaire (08/12/2026) : les cartes de trajet gardent leur
+  // dessin. 16 en dur pour qu'un changement de jeton casse ce test.
+  testWidgets("la carte garde l'arrondi 16", (tester) async {
+    await tester.pumpWidget(
+      localizedApp(
+        Scaffold(
+          body: TripCard(announcement: _announcement(), onTap: () {}, index: 0),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    final box = tester.widget<Container>(
+      find
+          .descendant(
+            of: find.byType(TripCard),
+            matching: find.byType(Container),
+          )
+          .first,
+    );
+    expect(
+      (box.decoration! as BoxDecoration).borderRadius,
+      BorderRadius.circular(16),
+    );
+  });
+
   testWidgets('trajet caché : pastille « Caché » sur la carte', (tester) async {
     await tester.pumpWidget(
       localizedApp(

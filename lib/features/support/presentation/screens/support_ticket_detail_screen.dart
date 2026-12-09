@@ -294,7 +294,7 @@ class _WhatsAppAction extends StatelessWidget {
                   height: 36,
                   decoration: BoxDecoration(
                     color: kWhatsAppGreen,
-                    borderRadius: BorderRadius.circular(DonyRadius.sm),
+                    borderRadius: BorderRadius.circular(DonyRadius.button),
                   ),
                   child: Center(
                     child: SvgPicture.asset(

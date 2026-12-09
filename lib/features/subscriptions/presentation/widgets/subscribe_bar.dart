@@ -121,10 +121,10 @@ class _PushToggle extends StatelessWidget {
         message: enabled ? l.followPushOffTooltip : l.followPushOnTooltip,
         child: Material(
           color: enabled ? cs.primary.withValues(alpha: 0.08) : cs.surface,
-          borderRadius: BorderRadius.circular(DonyRadius.lg),
+          borderRadius: BorderRadius.circular(DonyRadius.button),
           child: InkWell(
             onTap: onPressed,
-            borderRadius: BorderRadius.circular(DonyRadius.lg),
+            borderRadius: BorderRadius.circular(DonyRadius.button),
             child: Container(
               // 48 de haut : même cible tactile que le bouton voisin, sans
               // quoi la bascule serait plus difficile à viser que l'action
@@ -132,7 +132,7 @@ class _PushToggle extends StatelessWidget {
               constraints: const BoxConstraints(minHeight: 48),
               padding: const EdgeInsets.symmetric(horizontal: DonySpacing.md),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(DonyRadius.lg),
+                borderRadius: BorderRadius.circular(DonyRadius.button),
                 border: Border.all(
                   color: enabled
                       ? cs.primary.withValues(alpha: 0.4)

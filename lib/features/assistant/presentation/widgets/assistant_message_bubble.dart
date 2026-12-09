@@ -525,7 +525,7 @@ class _ActionButton extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: cs.primaryContainer,
-            borderRadius: BorderRadius.circular(DonyRadius.md),
+            borderRadius: BorderRadius.circular(DonyRadius.button),
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: _minTarget),

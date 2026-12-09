@@ -433,11 +433,6 @@ class _ScanPhotoScreenState extends State<ScanPhotoScreen> {
                               padding: const EdgeInsets.symmetric(
                                 vertical: DonySpacing.base,
                               ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                  DonyRadius.lg,
-                                ),
-                              ),
                             ),
                           ),
                         ),
@@ -456,11 +451,6 @@ class _ScanPhotoScreenState extends State<ScanPhotoScreen> {
                                 ),
                                 padding: const EdgeInsets.symmetric(
                                   vertical: DonySpacing.md,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    DonyRadius.lg,
-                                  ),
                                 ),
                               ),
                               child: Text(l.scanSkipPhotoButton),

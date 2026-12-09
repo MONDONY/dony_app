@@ -619,15 +619,15 @@ class _MessagesHeader extends StatelessWidget {
                     vertical: 10,
                   ),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(DonyRadius.md),
+                    borderRadius: BorderRadius.circular(DonyRadius.field),
                     borderSide: BorderSide.none,
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(DonyRadius.md),
+                    borderRadius: BorderRadius.circular(DonyRadius.field),
                     borderSide: BorderSide.none,
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(DonyRadius.md),
+                    borderRadius: BorderRadius.circular(DonyRadius.field),
                     borderSide: BorderSide(color: cs.primary, width: 1.5),
                   ),
                 ),
@@ -710,17 +710,17 @@ class _FilterPill extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(
-          horizontal: DonySpacing.md,
-          vertical: DonySpacing.xs + 1,
+          horizontal: DonySpacing.base,
+          vertical: 10,
         ),
         decoration: BoxDecoration(
-          color: isActive ? cs.primary : cs.surfaceContainerHighest,
+          color: isActive ? cs.inverseSurface : cs.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(DonyRadius.full),
         ),
         child: Text(
           label,
           style: tt.labelMedium?.copyWith(
-            color: isActive ? cs.onPrimary : cs.onSurfaceVariant,
+            color: isActive ? cs.onInverseSurface : cs.onSurfaceVariant,
             fontWeight: FontWeight.w700,
           ),
         ),

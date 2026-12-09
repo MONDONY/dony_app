@@ -484,8 +484,10 @@ class _ContactSupportCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(DonySpacing.base),
       decoration: BoxDecoration(
-        color: cs.primaryContainer.withValues(alpha: 0.45),
+        // Fond neutre : le bouton secondaire, bleu clair, doit s'en détacher.
+        color: cs.surface,
         borderRadius: BorderRadius.circular(DonyRadius.card),
+        border: Border.all(color: cs.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

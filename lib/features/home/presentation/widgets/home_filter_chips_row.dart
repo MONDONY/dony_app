@@ -311,7 +311,7 @@ class HomeSmallChip extends StatelessWidget {
           vertical: DonySpacing.sm,
         ),
         decoration: BoxDecoration(
-          color: isActive ? cs.primary : cs.surface,
+          color: isActive ? cs.inverseSurface : cs.surface,
           borderRadius: BorderRadius.circular(DonyRadius.full),
           boxShadow: [
             BoxShadow(
@@ -328,14 +328,14 @@ class HomeSmallChip extends StatelessWidget {
               DonyIcon(
                 iconAsset!,
                 size: 15,
-                color: isActive ? Colors.white : cs.onSurfaceVariant,
+                color: isActive ? cs.onInverseSurface : cs.onSurfaceVariant,
               ),
               const SizedBox(width: DonySpacing.xxs),
             ],
             Text(
               label,
               style: tt.labelMedium?.copyWith(
-                color: isActive ? Colors.white : cs.onSurface,
+                color: isActive ? cs.onInverseSurface : cs.onSurface,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -344,7 +344,7 @@ class HomeSmallChip extends StatelessWidget {
               DonyIcon(
                 trailingIconAsset!,
                 size: 14,
-                color: isActive ? Colors.white : cs.onSurfaceVariant,
+                color: isActive ? cs.onInverseSurface : cs.onSurfaceVariant,
               ),
             ],
           ],

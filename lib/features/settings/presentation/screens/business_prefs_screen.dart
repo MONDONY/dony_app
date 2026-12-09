@@ -797,7 +797,9 @@ class _TravelerSectionState extends State<_TravelerSection> {
                             vertical: DonySpacing.sm,
                           ),
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(DonyRadius.md),
+                            borderRadius: BorderRadius.circular(
+                              DonyRadius.field,
+                            ),
                           ),
                         ),
                         onChanged: (v) {

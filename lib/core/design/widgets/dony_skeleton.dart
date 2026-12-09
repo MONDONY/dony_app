@@ -125,6 +125,7 @@ class DonyTripCardSkeleton extends StatelessWidget {
 
     return DonyShimmer(
       child: DonyCard(
+        radius: DonyRadius.tripCard,
         padding: const EdgeInsets.all(DonySpacing.base),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,23 +186,17 @@ class DonyTicketCardSkeleton extends StatelessWidget {
 
     return DonyShimmer(
       child: Container(
+        // La bande latérale est découpée par l'arrondi du cadre.
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           border: Border.all(color: cs.outline),
-          borderRadius: BorderRadius.circular(DonyRadius.card),
+          borderRadius: BorderRadius.circular(DonyRadius.tripCard),
         ),
         child: IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                width: 6,
-                decoration: BoxDecoration(
-                  color: cs.onSurface.withValues(alpha: 0.08),
-                  borderRadius: const BorderRadius.horizontal(
-                    left: Radius.circular(DonyRadius.card),
-                  ),
-                ),
-              ),
+              Container(width: 6, color: cs.onSurface.withValues(alpha: 0.08)),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.all(DonySpacing.md),

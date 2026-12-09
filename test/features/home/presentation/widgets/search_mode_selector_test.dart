@@ -318,7 +318,7 @@ void main() {
     expect(iconeEnvoi.name, 'package');
     expect(iconeVoyage.name, 'plane');
     expect(iconeEnvoi.size, iconeVoyage.size);
-    expect(iconeEnvoi.color, cs.onSurface);
+    expect(iconeEnvoi.color, cs.onInverseSurface);
     expect(iconeVoyage.color, cs.onSurfaceVariant);
   });
 

@@ -226,9 +226,6 @@ Widget _placeButton(
       side: BorderSide(color: onPressed == null ? cs.outline : cs.primary),
       minimumSize: const Size(0, 48),
       padding: const EdgeInsets.symmetric(horizontal: DonySpacing.md),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(DonyRadius.md),
-      ),
     ),
   );
 }

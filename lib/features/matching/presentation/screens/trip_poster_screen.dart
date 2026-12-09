@@ -457,7 +457,7 @@ class _TripPosterScreenState extends State<TripPosterScreen> {
             // taille logique de l'affiche, et la capture n'hérite pas de la
             // réduction appliquée pour l'affichage.
             ClipRRect(
-              borderRadius: BorderRadius.circular(DonyRadius.card),
+              borderRadius: BorderRadius.circular(DonyRadius.tripCard),
               child: AspectRatio(
                 aspectRatio:
                     TripPosterCard.logicalWidth / TripPosterCard.logicalHeight,

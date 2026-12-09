@@ -15,7 +15,129 @@ Widget _wrapDark(Widget child) => MaterialApp(
 Finder _inkWellIn(Finder parent) =>
     find.descendant(of: parent, matching: find.byType(InkWell));
 
+/// Même app, en contraste élevé : thème et drapeau, comme `app.dart`.
+Widget _wrapHighContrast(Widget child) => MaterialApp(
+  theme: AppTheme.light(a11y: const A11yThemeOptions(highContrast: true)),
+  home: AccessibilityScope(
+    highContrast: true,
+    underlineLinks: false,
+    reinforceLabels: false,
+    persistentMessages: false,
+    confirmImportantActions: false,
+    child: Scaffold(body: Center(child: child)),
+  ),
+);
+
+ButtonStyle _secondaryStyle(WidgetTester tester) =>
+    tester.widget<OutlinedButton>(find.byType(OutlinedButton)).style!;
+
 void main() {
+  group('nouveau style', () {
+    for (final variant in [
+      DonyButtonVariant.primary,
+      DonyButtonVariant.success,
+      DonyButtonVariant.destructive,
+      DonyButtonVariant.accent,
+    ]) {
+      testWidgets('${variant.name} : entièrement arrondi, 52 de haut', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          _wrap(DonyButton(label: 'Test', variant: variant, onPressed: () {})),
+        );
+        final box = tester.widget<AnimatedContainer>(
+          find.byType(AnimatedContainer),
+        );
+        expect(
+          (box.decoration! as BoxDecoration).borderRadius,
+          BorderRadius.circular(DonyRadius.button),
+        );
+        expect(tester.getSize(find.byType(DonyButton)).height, 52);
+      });
+    }
+
+    testWidgets('secondary : fond clair, sans contour, 52 de haut', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          DonyButton(
+            label: 'Test',
+            variant: DonyButtonVariant.secondary,
+            onPressed: () {},
+          ),
+        ),
+      );
+      final cs = AppTheme.light().colorScheme;
+      final style = _secondaryStyle(tester);
+      expect(style.backgroundColor!.resolve({}), cs.primaryContainer);
+      expect(style.foregroundColor!.resolve({}), cs.primary);
+      expect(style.side!.resolve({}), BorderSide.none);
+      expect(tester.getSize(find.byType(DonyButton)).height, 52);
+    });
+
+    testWidgets('secondary désactivé : le fond reste visible', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const DonyButton(
+            label: 'Test',
+            variant: DonyButtonVariant.secondary,
+            onPressed: null,
+          ),
+        ),
+      );
+      final bg = _secondaryStyle(
+        tester,
+      ).backgroundColor!.resolve({WidgetState.disabled});
+      expect(bg!.a, greaterThan(0));
+    });
+
+    testWidgets('secondary en contraste élevé : contour de 1,5', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrapHighContrast(
+          DonyButton(
+            label: 'Test',
+            variant: DonyButtonVariant.secondary,
+            onPressed: () {},
+          ),
+        ),
+      );
+      final side = _secondaryStyle(tester).side!.resolve({})!;
+      expect(side.width, 1.5);
+      expect(
+        side.color,
+        Theme.of(tester.element(find.byType(DonyButton))).colorScheme.primary,
+      );
+    });
+
+    for (final label in [
+      'Changer de destinataire',
+      'Request a new appointment',
+    ]) {
+      testWidgets('« $label » tient sur une ligne à 360 dp', (tester) async {
+        tester.view.physicalSize = const Size(360, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          _wrap(
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: DonyButton(
+                label: label,
+                iconAsset: 'send',
+                onPressed: () {},
+              ),
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        expect(tester.getSize(find.byType(DonyButton)).height, 52);
+      });
+    }
+  });
+
   group('DonyButton', () {
     // ─── Variants rendering ─────────────────────────────────────────────────
 

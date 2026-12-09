@@ -270,7 +270,7 @@ class DonyTextField extends StatelessWidget {
         return DonyReplayMask(
           child: InkWell(
             onTap: _onTap,
-            borderRadius: BorderRadius.circular(DonyRadius.md),
+            borderRadius: BorderRadius.circular(DonyRadius.field),
             child: InputDecorator(
               // isEmpty: true force le label en position hint/placeholder.
               isEmpty: !hasValue,

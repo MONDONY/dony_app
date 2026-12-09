@@ -51,6 +51,16 @@ Widget _defaultsHarness({required void Function(bool?) onResult}) =>
     );
 
 void main() {
+  testWidgets('fenêtre arrondie comme les cartes', (tester) async {
+    await tester.pumpWidget(_harness(onResult: (_) {}));
+    await tester.tap(find.text('ouvrir'));
+    await tester.pumpAndSettle();
+    final shape =
+        tester.widget<Dialog>(find.byType(Dialog)).shape!
+            as RoundedRectangleBorder;
+    expect(shape.borderRadius, BorderRadius.circular(DonyRadius.card));
+  });
+
   testWidgets('deux boutons par défaut : le secondaire rend false', (
     tester,
   ) async {

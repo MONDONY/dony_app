@@ -209,7 +209,7 @@ class _TabToggle extends StatelessWidget {
       padding: const EdgeInsets.all(DonySpacing.xs),
       decoration: BoxDecoration(
         color: cs.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(DonyRadius.card),
+        borderRadius: BorderRadius.circular(DonyRadius.button),
       ),
       child: Row(
         children: [
@@ -258,23 +258,14 @@ class _TabItem extends StatelessWidget {
           horizontal: DonySpacing.xs,
         ),
         decoration: BoxDecoration(
-          color: selected ? cs.surface : Colors.transparent,
-          borderRadius: BorderRadius.circular(DonyRadius.md),
-          boxShadow: selected
-              ? [
-                  const BoxShadow(
-                    color: DonyColors.shadow,
-                    blurRadius: 8,
-                    offset: Offset(0, 2),
-                  ),
-                ]
-              : null,
+          color: selected ? cs.inverseSurface : Colors.transparent,
+          borderRadius: BorderRadius.circular(DonyRadius.button),
         ),
         child: Text(
           label,
           textAlign: TextAlign.center,
           style: tt.labelLarge?.copyWith(
-            color: selected ? cs.onSurface : cs.onSurfaceVariant,
+            color: selected ? cs.onInverseSurface : cs.onSurfaceVariant,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
           ),
         ),

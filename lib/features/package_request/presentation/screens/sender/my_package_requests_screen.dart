@@ -369,10 +369,10 @@ class _FilterChip extends StatelessWidget {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(vertical: DonySpacing.xs + 2),
         decoration: BoxDecoration(
-          color: active ? cs.primary : Colors.transparent,
+          color: active ? cs.inverseSurface : Colors.transparent,
           borderRadius: BorderRadius.circular(DonyRadius.full),
           border: Border.all(
-            color: active ? cs.primary : cs.outline,
+            color: active ? cs.inverseSurface : cs.outline,
             width: 1.5,
           ),
         ),
@@ -387,7 +387,7 @@ class _FilterChip extends StatelessWidget {
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: active ? Colors.white : cs.onSurfaceVariant,
+                    color: active ? cs.onInverseSurface : cs.onSurfaceVariant,
                   ),
                 ),
                 if (hasNew) ...[
