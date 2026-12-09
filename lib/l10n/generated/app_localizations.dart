@@ -20089,6 +20089,42 @@ abstract class AppLocalizations {
   /// **'La partie voilée est cachée par la carte du profil.'**
   String get vitrinePlaceHiddenNote;
 
+  /// Bandeau du haut d'une question à un GP Pro sans trajet lié, et ligne de contexte de la liste des conversations.
+  ///
+  /// In fr, this message translates to:
+  /// **'Question à un GP Pro'**
+  String get inquiryGpProBannerLabel;
+
+  /// Lien du bandeau d'une question à un GP Pro sans trajet : ouvre son profil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir son profil et ses départs'**
+  String get inquiryGpProBannerAction;
+
+  /// Titre de la carte compacte en bas d'une question à un GP Pro sans trajet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prêt à envoyer un colis ?'**
+  String get inquiryGpProCardTitle;
+
+  /// Bouton de la carte et de la barre du plafond d'une question à un GP Pro : ouvre son profil, onglet Trajets.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir ses départs'**
+  String get inquiryGpProSeeTrips;
+
+  /// Note d'accueil d'une question à un GP Pro sans trajet ; {limit} = quota, {name} = prénom du GP Pro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez envoyer {limit} messages. {name} peut répondre sans limite. Texte seul, sans photo.'**
+  String inquiryGpProIntroNote(int limit, String name);
+
+  /// Message en bas d'une question à un GP Pro quand le quota est épuisé ; {limit} = quota.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez envoyé vos {limit} messages. Envoyez un colis pour continuer.'**
+  String inquiryGpProLockedMessage(int limit);
+
   /// Nom de repli d'un auteur d'avis sans displayName (profile_public_screen.dart, all_reviews_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:

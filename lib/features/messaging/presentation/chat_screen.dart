@@ -278,6 +278,12 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Widget _inquiryBookingCard(ConversationModel c) {
+    if (c.isGpProInquiry) {
+      return InquiryBookingCard(
+        gpPro: true,
+        onBook: () => _openInquiryTrip(source: InquiryBookingSource.card),
+      );
+    }
     final date = c.tripDate;
     return InquiryBookingCard(
       routeLabel: c.tripOrigin != null && c.tripDestination != null
@@ -1187,7 +1193,16 @@ class _ChatScreenState extends State<ChatScreen> {
               // après 30 jours sans activité).
               if (!conversation.isInquiry)
                 ChatRetentionBanner(conversation: conversation),
-              if (conversation.tripLabel != null)
+              // Question à un GP Pro sans trajet : son profil et ses départs,
+              // pour le demandeur seulement (le GP Pro n'a rien à y ouvrir).
+              if (conversation.isGpProInquiry && inquiryAsker)
+                _GpProInquiryBanner(
+                  cs: cs,
+                  tt: tt,
+                  disabled: isReadOnly,
+                  onTap: _openInquiryTrip,
+                )
+              else if (conversation.tripLabel != null)
                 _TripBanner(
                   conversation: conversation,
                   cs: cs,
@@ -1285,20 +1300,15 @@ class _ChatScreenState extends State<ChatScreen> {
                                     color: cs.onSurfaceVariant,
                                   ),
                                 ),
-                                if (inquiryAsker) ...[
+                                if (inquiryAsker)
                                   InquiryNote(
                                     text: inquiryIntroText(l, conversation),
                                   ),
-                                  if (!inquiryLocked)
-                                    _inquiryBookingCard(conversation),
-                                ],
                               ],
                             ),
                           ),
                         );
                       }
-                      final inquiryTail = inquiryAsker ? 1 : 0;
-
                       return ListView.builder(
                         controller: _scrollController,
                         reverse: true,
@@ -1308,20 +1318,11 @@ class _ChatScreenState extends State<ChatScreen> {
                           DonySpacing.lg,
                           DonySpacing.md,
                         ),
-                        itemCount:
-                            inquiryTail +
-                            pendingImages.length +
-                            messages.length,
+                        itemCount: pendingImages.length + messages.length,
                         itemBuilder: (context, rawIndex) {
-                          // Liste inversée : l'index 0 est le bas du fil, où
-                          // la carte de réservation (ou la note de limite)
-                          // d'une question avant réservation se place.
-                          if (rawIndex < inquiryTail) {
-                            return inquiryLocked
-                                ? InquiryNote(text: l.inquiryLimitReachedNote)
-                                : _inquiryBookingCard(conversation);
-                          }
-                          final itemIndex = rawIndex - inquiryTail;
+                          // La carte « Prêt à… » et le plafond d'une question
+                          // vivent sous le fil, au-dessus de la saisie.
+                          final itemIndex = rawIndex;
                           // Photos en cours d'envoi en bas du fil (liste
                           // inversée : index 0 = le plus récent).
                           if (itemIndex < pendingImages.length) {
@@ -1465,17 +1466,27 @@ class _ChatScreenState extends State<ChatScreen> {
                             conversation.inquiryMessageLimit ??
                             ConversationModel.defaultInquiryMessageLimit,
                         name: inquiryCounterpartFirstName(l, conversation),
+                        gpPro: conversation.isGpProInquiry,
                         onBook: () =>
                             _openInquiryTrip(source: InquiryBookingSource.lock),
                       )
                     : _withInquiryQuota(
+                        // Carte « Prêt à… » puis compteur, juste au-dessus de
+                        // la saisie, toujours visibles (maquette du lot C).
                         quota: inquiryAsker && !isReadOnly
-                            ? InquiryQuotaBar(
-                                remaining: inquiryRemaining,
-                                limit:
-                                    conversation.inquiryMessageLimit ??
-                                    ConversationModel
-                                        .defaultInquiryMessageLimit,
+                            ? Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _inquiryBookingCard(conversation),
+                                  InquiryQuotaBar(
+                                    remaining: inquiryRemaining,
+                                    limit:
+                                        conversation.inquiryMessageLimit ??
+                                        ConversationModel
+                                            .defaultInquiryMessageLimit,
+                                  ),
+                                ],
                               )
                             : null,
                         compose: _ComposeArea(
@@ -1788,6 +1799,91 @@ class _TripBanner extends StatelessWidget {
                         ),
                         Text(
                           conversation.tripLabel!,
+                          style: tt.bodySmall?.copyWith(
+                            color: cs.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                  DonyIcon(
+                    'chevron-right',
+                    size: 18,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ],
+              ),
+            ),
+            Divider(height: 1, color: cs.outlineVariant),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Bandeau du haut d'une question à un GP Pro sans trajet lié : « Question à
+/// un GP Pro · Voir son profil et ses départs », ouvre son profil.
+class _GpProInquiryBanner extends StatelessWidget {
+  final ColorScheme cs;
+  final TextTheme tt;
+  final bool disabled;
+  final VoidCallback onTap;
+
+  const _GpProInquiryBanner({
+    required this.cs,
+    required this.tt,
+    required this.onTap,
+    this.disabled = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Material(
+      color: disabled ? cs.surfaceContainerLowest : cs.surface,
+      child: InkWell(
+        key: const Key('chat-trip-banner'),
+        onTap: disabled ? null : onTap,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                DonySpacing.lg,
+                10,
+                DonySpacing.sm,
+                10,
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: cs.primaryContainer,
+                      borderRadius: BorderRadius.circular(DonyRadius.sm),
+                    ),
+                    child: DonyIcon('user', size: 16, color: cs.primary),
+                  ),
+                  const SizedBox(width: DonySpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          l.inquiryGpProBannerLabel,
+                          style: tt.labelSmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                            fontSize: 11,
+                          ),
+                        ),
+                        Text(
+                          l.inquiryGpProBannerAction,
                           style: tt.bodySmall?.copyWith(
                             color: cs.primary,
                             fontWeight: FontWeight.w600,
@@ -3004,12 +3100,16 @@ class _InputBar extends StatelessWidget {
 }
 
 /// Fiche du trajet d'une question avant réservation : rouvre la feuille
-/// « Faire une demande ». `null` hors question ou sans annonce.
+/// « Faire une demande ». Question à un GP Pro sans trajet : son profil.
+/// `null` hors question.
 @visibleForTesting
 String? inquiryTripPathFor(ConversationModel conversation) {
-  final announcementId = conversation.announcementId;
-  if (!conversation.isInquiry || announcementId == null) return null;
-  return '/traveler/$announcementId';
+  if (!conversation.isInquiry) return null;
+  // Question à un GP Pro sans trajet : son profil, onglet Trajets.
+  if (conversation.isGpProInquiry) {
+    return '/travelers/${conversation.otherParticipant.id}';
+  }
+  return '/traveler/${conversation.announcementId}';
 }
 
 /// Chemin du suivi du colis d'une conversation : le destinataire n'a pas accès

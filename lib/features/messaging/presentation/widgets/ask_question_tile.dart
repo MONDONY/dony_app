@@ -131,7 +131,11 @@ class AskQuestionTile extends StatelessWidget {
         );
       case AskQuestionFailed(:final error):
         unawaited(ErrorPresenter.show(context, error));
-      case AskQuestionIdle() || AskQuestionLoading() || AskQuestionHidden():
+      // Repli propre à la vitrine, géré par son écran.
+      case AskQuestionIdle() ||
+          AskQuestionLoading() ||
+          AskQuestionHidden() ||
+          AskQuestionNoTripFallback():
         break;
     }
   }

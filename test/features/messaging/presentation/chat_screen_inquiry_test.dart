@@ -26,6 +26,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../helpers/app_fonts.dart';
 import '../../../helpers/mock_analytics_backend.dart';
 
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
@@ -43,6 +44,19 @@ const _inquiry = ConversationModel(
   inquiryMessageLimit: 10,
   tripOrigin: 'Paris',
   tripDestination: 'Dakar',
+);
+
+/// Question à un GP Pro sans départ ouvert (lot C) : pas d'annonce.
+const _gpProInquiry = ConversationModel(
+  id: 'conv-g',
+  firestoreConversationId: 'conv_g',
+  otherParticipant: ParticipantModel(
+    id: 'gp-1',
+    name: 'Baobab Express',
+    gpPro: true,
+  ),
+  kind: ConversationModel.kindInquiry,
+  inquiryMessageLimit: 10,
 );
 
 const _ordinary = ConversationModel(
@@ -102,6 +116,7 @@ void main() {
   final composer = find.byType(DonyChatComposer);
 
   setUpAll(() async {
+    await loadAppFonts();
     await initializeDateFormatting('fr');
     registerFallbackValue(const ChatSubscribeRequested('x'));
     if (!getIt.isRegistered<AnalyticsService>()) {
@@ -408,32 +423,14 @@ void main() {
       expect(composer, findsNothing);
     });
 
-    testWidgets('sans annonce : bandeau non cliquable', (tester) async {
-      when(
-        () => bloc.state,
-      ).thenReturn(ChatLoaded([_msg('m1', 'Bonjour')], inquiryRemaining: 4));
-      await _pump(
-        tester,
-        bloc,
-        const ConversationModel(
-          id: 'conv-q',
-          firestoreConversationId: 'conv_q',
-          otherParticipant: ParticipantModel(id: 'uid-1', name: 'Moussa'),
-          kind: ConversationModel.kindInquiry,
-          tripOrigin: 'Paris',
-          tripDestination: 'Dakar',
+    testWidgets('bouton du verrou avec icône d\'envoi', (tester) async {
+      when(() => bloc.state).thenReturn(
+        ChatLoaded(
+          [_msg('m1', 'Bonjour')],
+          inquiryRemaining: 0,
+          inquiryLimitReached: true,
         ),
       );
-      final inkWell = tester.widget<InkWell>(
-        find.byKey(const Key('chat-trip-banner')),
-      );
-      expect(inkWell.onTap, isNull);
-    });
-
-    testWidgets('bouton de réservation avec icône d\'envoi', (tester) async {
-      when(
-        () => bloc.state,
-      ).thenReturn(ChatLoaded([_msg('m1', 'Bonjour')], inquiryRemaining: 4));
       await _pump(tester, bloc, _inquiry);
       expect(
         find.descendant(of: bookingButton, matching: find.byType(DonyIcon)),
@@ -442,10 +439,165 @@ void main() {
     });
   });
 
+  group('ChatScreen, carte « Prêt à… » en bas (lot C)', () {
+    testWidgets('question sur un trajet : carte au-dessus de la saisie, hors '
+        'du fil', (tester) async {
+      when(
+        () => bloc.state,
+      ).thenReturn(ChatLoaded([_msg('m1', 'Bonjour')], inquiryRemaining: 4));
+      await _pump(tester, bloc, _inquiry);
+
+      final card = find.byKey(const Key('inquiry-booking-card'));
+      expect(card, findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(ListView), matching: card),
+        findsNothing,
+      );
+      expect(
+        tester.getBottomLeft(card).dy,
+        lessThanOrEqualTo(tester.getTopLeft(quotaBar).dy),
+      );
+      expect(
+        tester.getTopLeft(quotaBar).dy,
+        lessThan(tester.getTopLeft(composer).dy),
+      );
+    });
+
+    testWidgets('plafond atteint : plus de note dans le fil, message et bouton '
+        'en bas', (tester) async {
+      when(() => bloc.state).thenReturn(
+        ChatLoaded(
+          [_msg('m1', 'Bonjour')],
+          inquiryRemaining: 0,
+          inquiryLimitReached: true,
+        ),
+      );
+      await _pump(tester, bloc, _inquiry);
+
+      expect(find.byKey(const Key('inquiry-note')), findsNothing);
+      expect(
+        find.descendant(of: lockedBar, matching: bookingButton),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('ChatScreen, question à un GP Pro sans trajet (lot C)', () {
+    testWidgets('demandeur : bandeau du GP Pro, carte « Prêt à envoyer un '
+        'colis ? » en bas', (tester) async {
+      when(
+        () => bloc.state,
+      ).thenReturn(ChatLoaded([_msg('m1', 'Bonjour')], inquiryRemaining: 8));
+      await _pump(tester, bloc, _gpProInquiry);
+
+      expect(find.text('Question à un GP Pro'), findsOneWidget);
+      expect(find.text('Voir son profil et ses départs'), findsOneWidget);
+      expect(find.text('Trajet lié'), findsNothing);
+      expect(find.text('Prêt à envoyer un colis ?'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: bookingButton,
+          matching: find.text('Voir ses départs'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('8 messages restants'), findsOneWidget);
+      expect(composer, findsOneWidget);
+    });
+
+    testWidgets('bandeau et carte ouvrent le profil du GP Pro', (tester) async {
+      when(
+        () => bloc.state,
+      ).thenReturn(ChatLoaded([_msg('m1', 'Bonjour')], inquiryRemaining: 8));
+      final pushed = <String>[];
+      await _pump(
+        tester,
+        bloc,
+        _gpProInquiry,
+        onNavigate: (path, _) => pushed.add(path),
+      );
+
+      await tester.tap(find.byKey(const Key('chat-trip-banner')));
+      await tester.pump();
+      await tester.tap(bookingButton);
+      await tester.pump();
+
+      expect(pushed, ['/travelers/gp-1', '/travelers/gp-1']);
+      final events = verify(() => bloc.add(captureAny())).captured;
+      expect(
+        events.whereType<ChatInquiryBookingTapped>().single.source,
+        InquiryBookingSource.card,
+      );
+    });
+
+    testWidgets('fil vide : note sans « avant de réserver »', (tester) async {
+      when(
+        () => bloc.state,
+      ).thenReturn(const ChatLoaded([], inquiryRemaining: 10));
+      await _pump(tester, bloc, _gpProInquiry);
+
+      expect(
+        find.text(
+          'Vous pouvez envoyer 10 messages. Baobab peut répondre sans '
+          'limite. Texte seul, sans photo.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('10 messages envoyés : message et « Voir ses départs » en bas, '
+        'sans saisie', (tester) async {
+      when(() => bloc.state).thenReturn(
+        ChatLoaded(
+          [_msg('m1', 'Bonjour')],
+          inquiryRemaining: 0,
+          inquiryLimitReached: true,
+        ),
+      );
+      await _pump(tester, bloc, _gpProInquiry);
+
+      expect(lockedBar, findsOneWidget);
+      expect(composer, findsNothing);
+      expect(
+        find.text(
+          'Vous avez envoyé vos 10 messages. Envoyez un colis pour continuer.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: lockedBar, matching: find.text('Voir ses départs')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('inquiry-booking-card')), findsNothing);
+    });
+
+    testWidgets('GP Pro qui lit la question (pas de compteur) : ni bandeau ni '
+        'carte', (tester) async {
+      when(() => bloc.state).thenReturn(ChatLoaded([_msg('m1', 'Bonjour')]));
+      await _pump(tester, bloc, _gpProInquiry);
+
+      expect(find.text('Question à un GP Pro'), findsNothing);
+      expectNoInquiryUi();
+    });
+
+    testWidgets('anglais à 360 dp : carte sur une ligne de bouton, sans '
+        'exception', (tester) async {
+      when(
+        () => bloc.state,
+      ).thenReturn(ChatLoaded([_msg('m1', 'Hello')], inquiryRemaining: 8));
+      await _pump(tester, bloc, _gpProInquiry, locale: AppL10n.en);
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Ready to send a parcel?'), findsOneWidget);
+      expect(tester.getSize(bookingButton).height, lessThanOrEqualTo(44));
+    });
+  });
+
   group('trackingPathFor / inquiryTripPathFor', () {
     test('question : fiche du trajet, pas de suivi', () {
       expect(inquiryTripPathFor(_inquiry), '/traveler/ann-9');
       expect(inquiryTripPathFor(_ordinary), isNull);
+      expect(inquiryTripPathFor(_gpProInquiry), '/travelers/gp-1');
       expect(trackingPathFor(_inquiry), '/messages');
       expect(trackingPathFor(_ordinary), '/bids/bid-1');
     });
@@ -471,6 +623,26 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Poser une question'), findsNothing);
+    });
+
+    testWidgets('question à un GP Pro : « Question à un GP Pro », icône '
+        'personne', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          locale: AppL10n.fr,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(
+            body: ConversationTile(conversation: _gpProInquiry),
+          ),
+        ),
+      );
+      expect(find.text('Question à un GP Pro'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate((w) => w is DonyIcon && w.name == 'user'),
+        findsOneWidget,
+      );
     });
   });
 }

@@ -18,6 +18,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../helpers/app_fonts.dart';
 import '../../../helpers/mock_analytics_backend.dart';
 
 class _MockFirestore extends Mock implements FirestoreChatRepository {}
@@ -74,6 +75,7 @@ void main() {
   final tripBanner = find.byKey(const Key('chat-trip-banner'));
 
   setUpAll(() async {
+    await loadAppFonts();
     await initializeDateFormatting('fr');
     if (!getIt.isRegistered<AnalyticsService>()) {
       getIt.registerSingleton<AnalyticsService>(

@@ -1407,7 +1407,8 @@ class _TripChoiceRow extends StatelessWidget {
   }
 }
 
-/// « Écrire » : conversation de questions sur un trajet ouvert du GP Pro.
+/// « Écrire » : question sur un trajet ouvert du GP Pro, ou au GP Pro
+/// lui-même quand il n'a aucun départ ouvert (lot C).
 class _MessageButton extends StatelessWidget {
   const _MessageButton({required this.profile});
 
@@ -1421,15 +1422,21 @@ class _MessageButton extends StatelessWidget {
     return BlocProvider<AskQuestionCubit>(
       create: (_) => getIt<AskQuestionCubit>(),
       child: BlocConsumer<AskQuestionCubit, AskQuestionState>(
-        listener: (context, state) => AskQuestionTile.handleOutcome(
-          context,
-          state,
-          onOpenChat: (conversation) => context.push(
-            '/conversations/${conversation.id}',
-            extra: conversation,
-          ),
-          onFollowUp: (run) => run(context),
-        ),
+        listener: (context, state) {
+          if (state is AskQuestionNoTripFallback) {
+            unawaited(_showNoTripSheet(context, profile: profile));
+            return;
+          }
+          AskQuestionTile.handleOutcome(
+            context,
+            state,
+            onOpenChat: (conversation) => context.push(
+              '/conversations/${conversation.id}',
+              extra: conversation,
+            ),
+            onFollowUp: (run) => run(context),
+          );
+        },
         builder: (context, state) {
           final cs = Theme.of(context).colorScheme;
           return Semantics(
@@ -1472,6 +1479,29 @@ class _MessageButton extends StatelessWidget {
       GpProShowcaseAction.message,
       tripCount: listings == null ? 0 : _openTrips(listings.state).length,
     );
+    String? kycStatus;
+    try {
+      kycStatus = context.read<AuthBloc>().state.currentUser?.kycStatus;
+    } catch (_) {
+      kycStatus = null;
+    }
+    // Aucun départ ouvert : la question va au GP Pro lui-même, hors trajet.
+    // Questions déjà constatées absentes du back : feuille « pas de départ ».
+    final listingsState = listings?.state;
+    final noOpenTrip =
+        listingsState == null ||
+        (listingsState is! OpenListingsInitial &&
+            listingsState is! OpenListingsLoading &&
+            listingsState is! OpenListingsFailed &&
+            _openTrips(listingsState).isEmpty);
+    if (noOpenTrip) {
+      if (cubit.state is AskQuestionIdle) {
+        await cubit.askTraveler(profile.userId, knownKycStatus: kycStatus);
+      } else if (!cubit.state.loading) {
+        await _showNoTripSheet(context, profile: profile);
+      }
+      return;
+    }
     final trip = await _pickTrip(context, profile: profile, forQuestion: true);
     if (trip == null || !context.mounted) return;
     // Un colis en cours sur ce départ : sa conversation de réservation existe,
@@ -1481,12 +1511,6 @@ class _MessageButton extends StatelessWidget {
     if (existing != null) {
       openExistingTripRequest(context, existing);
       return;
-    }
-    String? kycStatus;
-    try {
-      kycStatus = context.read<AuthBloc>().state.currentUser?.kycStatus;
-    } catch (_) {
-      kycStatus = null;
     }
     await cubit.ask(trip.id, knownKycStatus: kycStatus);
   }

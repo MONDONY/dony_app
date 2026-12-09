@@ -198,6 +198,11 @@ class ConversationModel {
   /// Question posée avant réservation, sans bid.
   bool get isInquiry => kind == kindInquiry;
 
+  /// Question posée à un GP Pro sans trajet lié (lot C) : le back n'envoie
+  /// pas d'`announcementId`. Une demande sur l'un de ses trajets la promeut
+  /// en conversation de réservation.
+  bool get isGpProInquiry => isInquiry && announcementId == null;
+
   /// Question dont l'expéditeur est encore soumis au quota de messages.
   bool get inquiryLimited => isInquiry && !inquiryQuotaLifted;
 

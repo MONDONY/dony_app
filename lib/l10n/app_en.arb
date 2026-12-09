@@ -7086,6 +7086,43 @@
   "vitrineTaglineFailed": "The tagline couldn't be saved. Try again.",
   "vitrineNotGpPro": "My storefront is for GP Pros only.",
   "vitrinePlaceHiddenNote": "The shaded part is hidden by the profile card.",
+  "inquiryGpProBannerLabel": "Question to a GP Pro",
+  "@inquiryGpProBannerLabel": {
+      "description": "Bandeau du haut d'une question à un GP Pro sans trajet lié, et ligne de contexte de la liste des conversations."
+  },
+  "inquiryGpProBannerAction": "See their profile and trips",
+  "@inquiryGpProBannerAction": {
+      "description": "Lien du bandeau d'une question à un GP Pro sans trajet : ouvre son profil."
+  },
+  "inquiryGpProCardTitle": "Ready to send a parcel?",
+  "@inquiryGpProCardTitle": {
+      "description": "Titre de la carte compacte en bas d'une question à un GP Pro sans trajet."
+  },
+  "inquiryGpProSeeTrips": "See their trips",
+  "@inquiryGpProSeeTrips": {
+      "description": "Bouton de la carte et de la barre du plafond d'une question à un GP Pro : ouvre son profil, onglet Trajets."
+  },
+  "inquiryGpProIntroNote": "You can send {limit} messages. {name} can reply without limits. Text only, no photos.",
+  "@inquiryGpProIntroNote": {
+      "description": "Note d'accueil d'une question à un GP Pro sans trajet ; {limit} = quota, {name} = prénom du GP Pro.",
+      "placeholders": {
+          "limit": {
+              "type": "int"
+          },
+          "name": {
+              "type": "String"
+          }
+      }
+  },
+  "inquiryGpProLockedMessage": "You've sent your {limit} messages. Send a parcel to keep chatting.",
+  "@inquiryGpProLockedMessage": {
+      "description": "Message en bas d'une question à un GP Pro quand le quota est épuisé ; {limit} = quota.",
+      "placeholders": {
+          "limit": {
+              "type": "int"
+          }
+      }
+  },
   "profileUserFallback": "User",
   "followFollowButton": "Follow",
   "followFollowingButton": "Following",

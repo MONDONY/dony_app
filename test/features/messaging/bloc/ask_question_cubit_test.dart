@@ -303,4 +303,83 @@ void main() {
       await sub.cancel();
     });
   });
+
+  group('askTraveler (GP Pro sans trajet)', () {
+    const travelerConv = ConversationModel(
+      id: 'conv-t',
+      firestoreConversationId: 'conv_t',
+      otherParticipant: ParticipantModel(id: 't1', name: 'Ibrahima'),
+      kind: ConversationModel.kindInquiry,
+      inquiryMessageLimit: 10,
+    );
+
+    blocTest<AskQuestionCubit, AskQuestionState>(
+      'succès : conversation ouverte, inquiry_opened',
+      setUp: () => when(
+        () => repo.openTravelerInquiry('t1'),
+      ).thenAnswer((_) async => travelerConv),
+      build: build,
+      act: (c) => c.askTraveler('t1', knownKycStatus: 'VERIFIED'),
+      expect: () => [
+        isA<AskQuestionLoading>(),
+        isA<AskQuestionChatReady>().having(
+          (s) => s.conversation.id,
+          'id',
+          'conv-t',
+        ),
+        isA<AskQuestionIdle>(),
+      ],
+      verify: (_) {
+        verifyNever(() => repo.openInquiry(any()));
+        verify(
+          () => backend.capture(AnalyticsEvents.inquiryOpened, {
+            'restored': false,
+          }),
+        ).called(1);
+      },
+    );
+
+    blocTest<AskQuestionCubit, AskQuestionState>(
+      'identité non vérifiée connue : aucun appel',
+      build: build,
+      act: (c) => c.askTraveler('t1', knownKycStatus: 'PENDING'),
+      expect: () => [isA<AskQuestionKycRequired>(), isA<AskQuestionIdle>()],
+      verify: (_) {
+        verifyNever(() => repo.openTravelerInquiry(any()));
+        expectFailed('kyc-required');
+      },
+    );
+
+    blocTest<AskQuestionCubit, AskQuestionState>(
+      'ancien back : repli sur la feuille sans départ, bouton gardé',
+      setUp: () => when(
+        () => repo.openTravelerInquiry('t1'),
+      ).thenAnswer((_) async => throw const InquiryUnsupportedException()),
+      build: build,
+      act: (c) => c.askTraveler('t1'),
+      expect: () => [
+        isA<AskQuestionLoading>(),
+        isA<AskQuestionNoTripFallback>(),
+        isA<AskQuestionIdle>(),
+      ],
+      verify: (_) => expectFailed('inquiry-unsupported'),
+    );
+
+    blocTest<AskQuestionCubit, AskQuestionState>(
+      '422 pas GP Pro : repli sur la feuille sans départ',
+      setUp: () => when(() => repo.openTravelerInquiry('t1')).thenAnswer(
+        (_) async => throw const InquiryUnavailableException(
+          'inquiry-traveler-not-gp-pro',
+        ),
+      ),
+      build: build,
+      act: (c) => c.askTraveler('t1'),
+      expect: () => [
+        isA<AskQuestionLoading>(),
+        isA<AskQuestionNoTripFallback>(),
+        isA<AskQuestionIdle>(),
+      ],
+      verify: (_) => expectFailed('inquiry-traveler-not-gp-pro'),
+    );
+  });
 }

@@ -8,6 +8,7 @@ import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
+import '../../../../helpers/app_fonts.dart';
 
 Future<void> _pump(
   WidgetTester tester,
@@ -42,6 +43,7 @@ Color? _barColor(WidgetTester tester) {
 }
 
 void main() {
+  setUpAll(loadAppFonts);
   final cs = AppTheme.light().colorScheme;
 
   group('InquiryQuotaBar', () {
@@ -137,11 +139,7 @@ void main() {
     testWidgets('sans détail : le trajet seul', (tester) async {
       await _pump(
         tester,
-        InquiryBookingCard(
-          routeLabel: 'Paris → Dakar',
-          detailLine: '',
-          onBook: () {},
-        ),
+        InquiryBookingCard(routeLabel: 'Paris → Dakar', onBook: () {}),
       );
       expect(find.text('Paris → Dakar'), findsOneWidget);
     });
@@ -175,13 +173,33 @@ void main() {
   });
 
   group('note d\'accueil', () {
-    ConversationModel conv(String name, {int? limit}) => ConversationModel(
+    ConversationModel conv(
+      String name, {
+      int? limit,
+      String? announcementId = 'a1',
+    }) => ConversationModel(
       id: 'c',
       firestoreConversationId: 'f',
       otherParticipant: ParticipantModel(id: 'o', name: name),
       kind: ConversationModel.kindInquiry,
+      announcementId: announcementId,
       inquiryMessageLimit: limit,
     );
+
+    test('question à un GP Pro sans trajet : sans « avant de réserver »', () {
+      final fr = lookupAppLocalizations(AppL10n.fr);
+      final en = lookupAppLocalizations(AppL10n.en);
+      expect(
+        inquiryIntroText(fr, conv('Awa', announcementId: null)),
+        'Vous pouvez envoyer 10 messages. '
+        'Awa peut répondre sans limite. Texte seul, sans photo.',
+      );
+      expect(
+        inquiryIntroText(en, conv('Awa', announcementId: null)),
+        'You can send 10 messages. '
+        'Awa can reply without limits. Text only, no photos.',
+      );
+    });
 
     test('prénom du voyageur, repli « Voyageur » sans nom', () {
       final fr = lookupAppLocalizations(AppL10n.fr);
@@ -205,7 +223,61 @@ void main() {
     });
   });
 
+  group('InquiryBookingCard, GP Pro (lot C)', () {
+    testWidgets('« Prêt à envoyer un colis ? » et « Voir ses départs »', (
+      tester,
+    ) async {
+      var taps = 0;
+      await _pump(
+        tester,
+        InquiryBookingCard(gpPro: true, onBook: () => taps++),
+      );
+      expect(find.text('Prêt à envoyer un colis ?'), findsOneWidget);
+      expect(find.text('Voir ses départs'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('inquiry-booking-button')));
+      expect(taps, 1);
+    });
+
+    testWidgets('FR et EN à 360 dp : bouton sur une ligne, même hauteur', (
+      tester,
+    ) async {
+      final heights = <double>[];
+      for (final locale in [AppL10n.fr, AppL10n.en]) {
+        await _pump(
+          tester,
+          InquiryBookingCard(gpPro: true, onBook: () {}),
+          locale: locale,
+        );
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        heights.add(
+          tester
+              .getSize(find.byKey(const Key('inquiry-booking-button')))
+              .height,
+        );
+      }
+      expect(heights[0], heights[1]);
+      expect(find.text('See their trips'), findsOneWidget);
+    });
+  });
+
   group('InquiryLockedBar', () {
+    testWidgets('GP Pro : message simple et « Voir ses départs »', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        InquiryLockedBar(limit: 10, name: 'Awa', gpPro: true, onBook: () {}),
+      );
+      expect(
+        find.text(
+          'Vous avez envoyé vos 10 messages. Envoyez un colis pour continuer.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Voir ses départs'), findsOneWidget);
+    });
+
     testWidgets('explication + bouton, appelle onBook', (tester) async {
       var taps = 0;
       await _pump(

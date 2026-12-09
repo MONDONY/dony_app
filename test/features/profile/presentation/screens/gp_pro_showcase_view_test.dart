@@ -560,6 +560,83 @@ void main() {
       expect(h.openedBid, isNull);
     });
 
+    testWidgets('aucun départ ouvert : « Écrire » pose la question au GP Pro, '
+        'sans feuille', (tester) async {
+      final ask = _MockAsk();
+      whenListen(
+        ask,
+        const Stream<AskQuestionState>.empty(),
+        initialState: const AskQuestionIdle(),
+      );
+      when(
+        () => ask.askTraveler(
+          any(),
+          knownKycStatus: any(named: 'knownKycStatus'),
+        ),
+      ).thenAnswer((_) async {});
+      getIt.registerFactory<AskQuestionCubit>(() => ask);
+
+      await _pump(tester, _Harness(trips: const []));
+      await tester.tap(find.byKey(const Key('gp-message')));
+      await tester.pumpAndSettle();
+
+      verify(
+        () => ask.askTraveler(_proId, knownKycStatus: 'VERIFIED'),
+      ).called(1);
+      verifyNever(
+        () => ask.ask(any(), knownKycStatus: any(named: 'knownKycStatus')),
+      );
+      expect(find.textContaining("n'a pas de départ ouvert"), findsNothing);
+    });
+
+    testWidgets('aucun départ ouvert, ancien back : repli sur la feuille « pas '
+        'de départ »', (tester) async {
+      final ask = _MockAsk();
+      whenListen(
+        ask,
+        Stream<AskQuestionState>.fromIterable(const [
+          AskQuestionNoTripFallback(),
+          AskQuestionIdle(),
+        ]),
+        initialState: const AskQuestionIdle(),
+      );
+      when(
+        () => ask.askTraveler(
+          any(),
+          knownKycStatus: any(named: 'knownKycStatus'),
+        ),
+      ).thenAnswer((_) async {});
+      getIt.registerFactory<AskQuestionCubit>(() => ask);
+
+      await _pump(tester, _Harness(trips: const []));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining("n'a pas de départ ouvert"), findsOneWidget);
+    });
+
+    testWidgets('aucun départ ouvert, questions déjà constatées absentes : '
+        'feuille « pas de départ », aucun appel', (tester) async {
+      final ask = _MockAsk();
+      whenListen(
+        ask,
+        const Stream<AskQuestionState>.empty(),
+        initialState: const AskQuestionHidden(),
+      );
+      getIt.registerFactory<AskQuestionCubit>(() => ask);
+
+      await _pump(tester, _Harness(trips: const []));
+      await tester.tap(find.byKey(const Key('gp-message')));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining("n'a pas de départ ouvert"), findsOneWidget);
+      verifyNever(
+        () => ask.askTraveler(
+          any(),
+          knownKycStatus: any(named: 'knownKycStatus'),
+        ),
+      );
+    });
+
     testWidgets('demande déjà en cours sur ce départ : « Envoyer un colis » et '
         '« Écrire » ouvrent le colis, pas un nouveau formulaire ni une '
         'question', (tester) async {
