@@ -429,6 +429,7 @@ Widget _buildHome({
   /// États émis par le bloc des trajets, rejoués pour chaque abonné.
   List<AnnouncementState>? announcementEmits,
   TripLikesCubit? likesCubit,
+  bool fromHub = false,
 }) {
   final announcementBloc = announcementBlocOverride ?? MockAnnouncementBloc();
   final authBloc = MockAuthBloc();
@@ -470,13 +471,14 @@ Widget _buildHome({
         BlocProvider<TripLikesCubit>.value(value: likesCubit),
       _helpCenterProvider(helpConfigJson: helpConfigJson),
     ],
-    child: const HomeScreen(),
+    child: HomeScreen(fromHub: fromHub),
   );
 
   final router = GoRouter(
     initialLocation: '/',
     routes: [
       GoRoute(path: '/', builder: (_, _) => providers),
+      GoRoute(path: '/home', builder: (_, _) => const Text('accueil-stub')),
       _composerRoute(),
     ],
   );
@@ -2323,6 +2325,74 @@ void main() {
       expect(find.byKey(const Key('corridor-bar-sheet')), findsNothing);
       expect(find.byKey(const Key('favorites-button')), findsOneWidget);
       expect(find.byType(DonyFeedbackButton), findsOneWidget);
+    });
+  });
+
+  group('recherche ouverte depuis le nouvel accueil', () {
+    Future<void> pumpHub(WidgetTester tester) async {
+      HomeSheetSession.reset(enabled: false);
+      await tester.pumpWidget(
+        _buildHome(
+          announcementState: AnnouncementSearchLoaded([_makeAnn()]),
+          fromHub: true,
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 1000));
+    }
+
+    testWidgets('la liste s ouvre en premier, « ← Accueil » à la place des '
+        'favoris, sans « + » ni cloche', (tester) async {
+      await pumpHub(tester);
+
+      expect(find.byKey(const Key('corridor-bar-sheet')), findsOneWidget);
+      expect(find.byKey(const Key('home-hub-back')), findsWidgets);
+      expect(find.text('Accueil'), findsWidgets);
+      expect(find.byKey(const Key('favorites-button')), findsNothing);
+      expect(find.byKey(const Key('home-map-pill')), findsOneWidget);
+    });
+
+    testWidgets('un glissement sur la poignée ne replie pas la liste', (
+      tester,
+    ) async {
+      await pumpHub(tester);
+
+      await tester.drag(
+        find.byKey(const Key('home-sheet')),
+        const Offset(0, 600),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('corridor-bar-sheet')), findsOneWidget);
+    });
+
+    testWidgets('« Carte » ouvre la carte, « Trajets » revient à la liste', (
+      tester,
+    ) async {
+      await pumpHub(tester);
+
+      await tester.tap(find.text('Carte'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('corridor-bar')), findsOneWidget);
+      final retour = find.descendant(
+        of: find.byKey(const Key('home-list-pill')),
+        matching: find.text('Trajets'),
+      );
+      expect(retour, findsOneWidget);
+
+      await tester.tap(retour);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('corridor-bar-sheet')), findsOneWidget);
+    });
+
+    testWidgets('« ← Accueil » ramène à l accueil', (tester) async {
+      await pumpHub(tester);
+
+      await tester.tap(find.byKey(const Key('home-hub-back')).first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('accueil-stub'), findsOneWidget);
     });
   });
 

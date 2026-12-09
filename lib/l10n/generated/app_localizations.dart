@@ -45299,6 +45299,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Partager mon lien'**
   String get homeHubReferralCta;
+
+  /// No description provided for @homeHubBackHome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accueil'**
+  String get homeHubBackHome;
+
+  /// No description provided for @homeHubListTrips.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trajets'**
+  String get homeHubListTrips;
+
+  /// No description provided for @homeHubListParcels.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis'**
+  String get homeHubListParcels;
 }
 
 class _AppLocalizationsDelegate

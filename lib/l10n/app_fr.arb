@@ -26152,5 +26152,8 @@
   "homeHubReferralBadge": "Parrainage",
   "homeHubReferralTitle": "Invitez vos proches",
   "homeHubReferralBody": "Une récompense pour vous quand leur premier colis est livré",
-  "homeHubReferralCta": "Partager mon lien"
+  "homeHubReferralCta": "Partager mon lien",
+  "homeHubBackHome": "Accueil",
+  "homeHubListTrips": "Trajets",
+  "homeHubListParcels": "Colis"
 }

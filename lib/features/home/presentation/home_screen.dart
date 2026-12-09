@@ -29,6 +29,7 @@ import 'package:dony/features/home/presentation/sheet_controller_guard.dart';
 import 'package:dony/features/home/presentation/widgets/home_corridor_bar.dart';
 import 'package:dony/features/home/presentation/widgets/home_favorites_button.dart';
 import 'package:dony/features/home/presentation/widgets/home_filter_chips_row.dart';
+import 'package:dony/features/home/presentation/widgets/home_hub_back_button.dart';
 import 'package:dony/features/home/presentation/widgets/home_notification_bell.dart';
 import 'package:dony/features/home/presentation/widgets/home_publish_button.dart';
 import 'package:dony/features/home/presentation/widgets/no_active_trip_sheet.dart';
@@ -81,7 +82,14 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 // ── HomeScreen ───────────────────────────────────────────────────────────────
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, this.initialMode});
+  const HomeScreen({super.key, this.initialMode, this.fromHub = false});
+
+  /// Recherche complète ouverte depuis le nouvel accueil (groupe `test` du
+  /// test A/B, `/home/recherche`) : la liste s'ouvre toujours en premier et ne
+  /// se replie pas d'un glissement ; la carte ne s'ouvre que par le bouton
+  /// « Carte », et revient à la liste par « Trajets » ou « Colis ». La rangée
+  /// du haut porte « ← Accueil » et la barre de recherche.
+  final bool fromHub;
 
   /// Mode imposé à l'ouverture (recherche complète ouverte depuis le nouvel
   /// accueil, `/home/recherche?mode=parcels`). `null` : mode tiré de
@@ -108,7 +116,7 @@ class HomeScreen extends StatelessWidget {
           },
         ),
       ],
-      child: _MapSenderView(initialMode: initialMode),
+      child: _MapSenderView(initialMode: initialMode, fromHub: fromHub),
     );
   }
 }
@@ -289,9 +297,10 @@ String? homeListSubtitle(
 }
 
 class _MapSenderView extends StatefulWidget {
-  const _MapSenderView({this.initialMode});
+  const _MapSenderView({this.initialMode, this.fromHub = false});
 
   final SearchMode? initialMode;
+  final bool fromHub;
 
   @override
   State<_MapSenderView> createState() => _MapSenderViewState();
@@ -351,6 +360,15 @@ class _MapSenderViewState extends State<_MapSenderView> {
   /// varier. Une feuille recréée plus tard (« Près de moi ») repart repliée :
   /// [_activateNearMe] le remet à faux avant de la détruire.
   bool _sheetStartsFull = false;
+
+  /// Depuis le nouvel accueil : la carte a été demandée par le bouton
+  /// « Carte ». Tant que ce n'est pas le cas, la feuille ne descend pas sous
+  /// le plein écran (pas de carte ouverte d'un glissement involontaire).
+  bool _hubMapRequested = false;
+
+  /// Hauteur minimale de la feuille : plein écran tant que la carte n'a pas
+  /// été demandée depuis le nouvel accueil.
+  double get _sheetMinSize => widget.fromHub && !_hubMapRequested ? 1.0 : 0.0;
 
   /// Dernier cran de la feuille signalé à l'analytics, et temporisation qui
   /// attend qu'elle se soit posée avant de le mesurer.
@@ -453,7 +471,11 @@ class _MapSenderViewState extends State<_MapSenderView> {
           : null,
     );
     _mode = widget.initialMode ?? _intentMode;
-    if (HomeSheetSession.takeFullOpening()) {
+    if (widget.fromHub) {
+      // Depuis le nouvel accueil : toujours la liste d'abord.
+      _sheetStartsFull = true;
+      _sheetSize = 1.0;
+    } else if (HomeSheetSession.takeFullOpening()) {
       _sheetStartsFull = true;
       _sheetSize = 1.0;
       // Le cran n'est pas un changement de taille : aucun écouteur ne le
@@ -610,6 +632,12 @@ class _MapSenderViewState extends State<_MapSenderView> {
       const Duration(milliseconds: 400),
       _reportSheetSettled,
     );
+    // Depuis le nouvel accueil, revenu en plein écran : la liste se
+    // verrouille de nouveau (plus de glissement vers la carte).
+    if (widget.fromHub && _hubMapRequested && newSize >= 0.999) {
+      setState(() => _hubMapRequested = false);
+      return;
+    }
     // Rebuild quand on passe de la carte à la liste (en-tête, pastille).
     if (wasHidden != _isMapHidden || wasShown != _isSheetShown) {
       setState(() {});
@@ -1420,6 +1448,15 @@ class _MapSenderViewState extends State<_MapSenderView> {
   /// Bouton « Carte » de la liste : la carte reprend tout l'écran. Feuille
   /// détachée (Sentry 155532570) : voir [moveSheetWhenAttached].
   void _showMap() {
+    if (widget.fromHub && !_hubMapRequested) {
+      // La feuille doit d'abord pouvoir descendre : on relâche la hauteur
+      // minimale, puis on la déplace une fois l'écran reconstruit.
+      setState(() => _hubMapRequested = true);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showMap();
+      });
+      return;
+    }
     moveSheetWhenAttached(
       _sheetController,
       0,
@@ -1812,7 +1849,7 @@ class _MapSenderViewState extends State<_MapSenderView> {
                       return DraggableScrollableSheet(
                         controller: _sheetController,
                         initialChildSize: _sheetStartsFull ? 1.0 : 0.0,
-                        minChildSize: 0,
+                        minChildSize: _sheetMinSize,
                         snap: true,
                         // Vue carte : la feuille est à hauteur 0. Elle reste
                         // construite (le contrôleur exige un défilant monté),
@@ -1992,7 +2029,11 @@ class _MapSenderViewState extends State<_MapSenderView> {
                       child: _HomeViewPill(
                         key: const Key('home-list-pill'),
                         iconName: 'list',
-                        label: context.l10n.homeListButton,
+                        label: !widget.fromHub
+                            ? context.l10n.homeListButton
+                            : _mode.isTrips
+                            ? context.l10n.homeHubListTrips
+                            : context.l10n.homeHubListParcels,
                         onTap: _showList,
                       ),
                     ),
@@ -2190,6 +2231,26 @@ class _MapSenderViewState extends State<_MapSenderView> {
         final compact = width < kHomeTopRowCompactWidth;
         final buttonSize = compact ? 44.0 : 48.0;
         final gap = compact ? DonySpacing.xs : DonySpacing.sm;
+        if (widget.fromHub) {
+          // Depuis le nouvel accueil : « ← Accueil » et la recherche sur une
+          // ligne ; favoris, « + » et cloche restent sur l'accueil.
+          return Row(
+            children: [
+              const HomeHubBackButton(),
+              SizedBox(width: gap),
+              Expanded(
+                child: HomeCorridorBar(
+                  key: barKey,
+                  label: _corridorLabel,
+                  activeFilterCount: _activeFilterCount,
+                  onTap: () => _openComposer(context),
+                  compact: true,
+                  showSearchIcon: width >= kHomeTopRowTinyWidth,
+                ),
+              ),
+            ],
+          );
+        }
         return Row(
           children: [
             HomeFavoritesButton(size: buttonSize),
@@ -2359,8 +2420,12 @@ class _MapSenderViewState extends State<_MapSenderView> {
           if (_isMapHidden) SizedBox(height: statusBarHeight),
           GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onVerticalDragUpdate: (d) => _onHandleDrag(ctx, d),
-            onVerticalDragEnd: (_) => _snapSheet(),
+            // Depuis le nouvel accueil, la poignée ne replie pas la liste :
+            // la carte s'ouvre par le bouton « Carte ».
+            onVerticalDragUpdate: widget.fromHub
+                ? null
+                : (d) => _onHandleDrag(ctx, d),
+            onVerticalDragEnd: widget.fromHub ? null : (_) => _snapSheet(),
             child: Center(
               child: Container(
                 margin: const EdgeInsets.symmetric(vertical: DonySpacing.md),

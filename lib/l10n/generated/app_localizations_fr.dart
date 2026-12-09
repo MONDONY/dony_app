@@ -28472,4 +28472,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get homeHubReferralCta => 'Partager mon lien';
+
+  @override
+  String get homeHubBackHome => 'Accueil';
+
+  @override
+  String get homeHubListTrips => 'Trajets';
+
+  @override
+  String get homeHubListParcels => 'Colis';
 }
