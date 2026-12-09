@@ -413,6 +413,7 @@ import 'package:dony/features/video_modal/data/datasources/video_modal_remote_da
 import 'package:dony/features/video_modal/data/repositories/video_modal_repository.dart';
 import 'package:dony/features/vitrine/bloc/my_vitrine_cubit.dart';
 import 'package:dony/features/vitrine/data/repositories/vitrine_repository.dart';
+import 'package:dony/features/vitrine/data/vitrine_refresh_notifier.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:get_it/get_it.dart';
@@ -601,6 +602,9 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<BidRepository>(),
       getIt<AnalyticsService>(),
     ),
+  );
+  getIt.registerLazySingleton<VitrineRefreshNotifier>(
+    VitrineRefreshNotifier.new,
   );
   getIt.registerLazySingleton<EnvoisRefreshNotifier>(
     () => EnvoisRefreshNotifier(),

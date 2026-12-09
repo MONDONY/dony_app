@@ -74,6 +74,17 @@ class MyVitrineCubit extends Cubit<MyVitrineState> {
     }
   }
 
+  /// Relit sans repasser par l'écran de chargement (tirer pour recharger,
+  /// retour dans l'app, notification) ; un échec garde ce qui est affiché.
+  Future<void> refresh() async {
+    try {
+      final vitrine = await _repository.get();
+      if (!isClosed) emit(MyVitrineLoaded(vitrine));
+    } catch (_) {
+      // Relecture de confort : l'état affiché reste valable.
+    }
+  }
+
   /// Envoie l'affiche à vérifier. Faux en cas d'échec : l'écran le dit et
   /// garde la photo pour un nouvel essai.
   Future<bool> submitPoster(String filePath, double focalY) async {

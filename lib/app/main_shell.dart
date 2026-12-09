@@ -52,6 +52,7 @@ import 'package:dony/features/video_modal/data/models/video_modal_campaign.dart'
 import 'package:dony/features/video_modal/data/models/video_modal_moment.dart';
 import 'package:dony/features/video_modal/data/video_modal_moments.dart';
 import 'package:dony/features/video_modal/presentation/video_modal_host.dart';
+import 'package:dony/features/vitrine/data/vitrine_refresh_notifier.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -251,6 +252,9 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
           // Une push peut être une nouvelle demande reçue ou une offre de
           // négociation : rafraîchir les compteurs de l'onglet aussi.
           _loadActivityIndicators();
+        }
+        if (refresh.vitrine && getIt.isRegistered<VitrineRefreshNotifier>()) {
+          getIt<VitrineRefreshNotifier>().requestRefresh();
         }
         if (refresh.envois) {
           // Mes colis : un colis hors Yadony vient de changer d'étape.

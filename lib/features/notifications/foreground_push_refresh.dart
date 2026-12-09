@@ -10,6 +10,7 @@ class ForegroundPushRefresh {
     this.profile = false,
     this.referral = false,
     this.envois = false,
+    this.vitrine = false,
   });
 
   /// Le fil et le compteur de la cloche (`NotificationsLoadRequested`).
@@ -29,6 +30,9 @@ class ForegroundPushRefresh {
 
   /// Mes colis (`EnvoisRefreshNotifier`) : un colis hors Yadony vient de
   /// changer d'étape, la liste doit le montrer sans relancer l'écran.
+  /// « Ma vitrine » : affiche validée ou refusée par l'équipe.
+  final bool vitrine;
+
   final bool envois;
 
   /// [type] est le champ `type` des données de la push, `null` s'il manque :
@@ -69,6 +73,12 @@ class ForegroundPushRefresh {
       notificationFeed: true,
       activityIndicators: false,
       envois: true,
+    ),
+    'VITRINE_POSTER_APPROVED' ||
+    'VITRINE_POSTER_REJECTED' => const ForegroundPushRefresh(
+      notificationFeed: true,
+      activityIndicators: false,
+      vitrine: true,
     ),
     _ => const ForegroundPushRefresh(
       notificationFeed: true,
