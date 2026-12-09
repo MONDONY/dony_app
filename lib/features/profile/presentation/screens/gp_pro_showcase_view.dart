@@ -17,13 +17,13 @@ GpProShowcaseCubit? _showcaseCubitOrNull(BuildContext context) {
   }
 }
 
-/// Trajets ouverts du membre, tels que lus par la section « En cours ».
+/// Trajets ouverts du membre, du départ le plus proche au plus lointain.
 List<AnnouncementModel> _openTrips(OpenListingsState state) =>
     state is OpenListingsLoaded
-    ? [
+    ? ([
         for (final listing in state.items.whereType<OpenTripListing>())
           if (listing.announcement.status == 'ACTIVE') listing.announcement,
-      ]
+      ]..sort((a, b) => a.departureDate.compareTo(b.departureDate)))
     : const [];
 
 OpenListingsCubit? _openListingsCubitOrNull(BuildContext context) {
@@ -155,10 +155,9 @@ class _ShowcaseHeader extends StatelessWidget {
           alignment: Alignment.topLeft,
           child: trip == null
               ? null
-              : Text(
-                  '${trip.departureCity}  ${trip.arrivalCity}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+              : _RouteLine(
+                  from: trip.departureCity,
+                  to: trip.arrivalCity,
                   style: tt.headlineLarge?.copyWith(
                     color: cs.onInverseSurface,
                     fontWeight: FontWeight.w800,
@@ -196,7 +195,7 @@ class _IdentityCard extends StatelessWidget {
     final stats = <Widget>[
       _CardStat(
         key: const Key('gp-stat-rating'),
-        value: profile.averageRating > 0
+        value: profile.ratingCount > 0 && profile.averageRating > 0
             ? formatOneDecimal(l, profile.averageRating)
             : '-',
         label: l.gpShowcaseStatReviews(profile.ratingCount),
@@ -643,12 +642,13 @@ class _PricesTab extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        l.gpShowcasePerKgTitle,
-                        style: tt.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
+                      if (items.isNotEmpty)
+                        Text(
+                          l.gpShowcasePerKgTitle,
+                          style: tt.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
-                      ),
                       Text(
                         perKg == null
                             ? l.gpShowcasePerKgUnknown
@@ -1227,9 +1227,9 @@ class _TripChoiceRow extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        '${trip.departureCity}  ${trip.arrivalCity}',
-                        maxLines: 2,
+                      _RouteLine(
+                        from: trip.departureCity,
+                        to: trip.arrivalCity,
                         style: tt.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
@@ -1337,5 +1337,43 @@ class _MessageButton extends StatelessWidget {
       kycStatus = null;
     }
     await cubit.ask(trip.id, knownKycStatus: kycStatus);
+  }
+}
+
+/// « Départ ✈ Arrivée » sur une ligne, l'avion à la couleur du texte.
+class _RouteLine extends StatelessWidget {
+  const _RouteLine({required this.from, required this.to, this.style});
+
+  final String from;
+  final String to;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = (style?.fontSize ?? 16) * 0.8;
+    return Row(
+      children: [
+        Flexible(
+          child: Text(
+            from,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: DonySpacing.sm),
+          child: DonyIcon('plane', size: size, color: style?.color),
+        ),
+        Flexible(
+          child: Text(
+            to,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
+      ],
+    );
   }
 }

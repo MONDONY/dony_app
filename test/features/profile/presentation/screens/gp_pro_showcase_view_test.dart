@@ -3,6 +3,7 @@
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_event.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
@@ -285,6 +286,74 @@ void main() {
 
     expect(find.text('Tout se paie au kilo'), findsOneWidget);
     expect(find.byKey(const Key('gp-prices-per-kg')), findsOneWidget);
+    // Un seul titre « au kilo » : la carte porte le prix, pas un second titre.
+    expect(find.text('Tout le reste, au kilo'), findsNothing);
+  });
+
+  testWidgets('bandeau : villes du prochain départ séparées par un avion', (
+    tester,
+  ) async {
+    await _pump(tester, _Harness());
+    final band = find.byKey(const Key('gp-showcase-band'));
+    expect(
+      find.descendant(of: band, matching: find.text('Paris')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: band, matching: find.text('Dakar')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: band, matching: find.byType(DonyIcon)),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets(
+    'aucun avis : pas de note affichée, même si le serveur en envoie',
+    (tester) async {
+      const noReviews = ProfilePublicModel(
+        userId: _proId,
+        displayName: 'Baobab Express',
+        kycVerified: true,
+        isProAccount: false,
+        gpPro: true,
+        completedBidsCount: 0,
+        averageRating: 4.8,
+        ratingCount: 0,
+        memberSince: 'mars 2025',
+        badges: [],
+      );
+      await _pump(tester, _Harness(profile: noReviews));
+      final stat = find.byKey(const Key('gp-stat-rating'));
+      expect(
+        find.descendant(of: stat, matching: find.text('4,8')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: stat, matching: find.text('-')),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('départs rangés par date : le bandeau montre le plus proche', (
+    tester,
+  ) async {
+    final later = {
+      ..._trip('t1'),
+      'departureDate': DateTime(2027, 1, 13).toIso8601String(),
+    };
+    final sooner = {
+      ..._trip('t2'),
+      'departureDate': DateTime(2026, 12, 14).toIso8601String(),
+    };
+    await _pump(tester, _Harness(trips: [later, sooner]));
+    final band = find.byKey(const Key('gp-showcase-band'));
+    expect(
+      find.descendant(of: band, matching: find.text('Abidjan')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Avis : note, nombre et derniers avis', (tester) async {
