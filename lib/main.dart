@@ -19,6 +19,7 @@ import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/core/services/analytics_bloc_observer.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/services/error_reporting_service.dart';
+import 'package:dony/core/services/feature_flags_service.dart';
 import 'package:dony/core/services/stripe_reattach_listener.dart';
 import 'package:dony/core/storage/hive_service.dart';
 import 'package:dony/core/urgency/dony_urgency.dart';
@@ -143,7 +144,11 @@ Future<void> _bootstrap() async {
       // masqués un à un (`DonyReplayMask`), les écrans sensibles mis en pause
       // (`ReplayPrivacyObserver`). La carte reste noire : limite du SDK.
       ..sessionReplayConfig.maskAllTexts = false
-      ..sessionReplayConfig.maskAllImages = false;
+      ..sessionReplayConfig.maskAllImages = false
+      // Flags rechargés (démarrage, puis après chaque identification) : le
+      // groupe du test A/B de l'accueil, lu peut-être avant la connexion, est
+      // relu (`HomeExperienceCubit`).
+      ..onFeatureFlags = getIt<FeatureFlagsService>().notifyReloaded;
     await Posthog().setup(config);
     // Rétablit l'état opt-in/out selon le consentement déjà stocké dans Hive.
     await getIt<AnalyticsService>().onConfigured();

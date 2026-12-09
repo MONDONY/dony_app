@@ -14,10 +14,14 @@ void main() {
   late _MockFlags flags;
   late MockHiveService hive;
   late MockBox box;
+  late StreamController<void> reloads;
   Object? stored;
 
   setUp(() {
     flags = _MockFlags();
+    reloads = StreamController<void>.broadcast();
+    addTearDown(reloads.close);
+    when(() => flags.reloaded).thenAnswer((_) => reloads.stream);
     hive = MockHiveService();
     box = MockBox();
     stored = null;
@@ -180,5 +184,68 @@ void main() {
 
     expect(cubit.isResolved, isTrue);
     expect(cubit.state, HomeExperience.control);
+  });
+
+  group('connexion après l ouverture', () {
+    test('groupe inconnu à l ouverture (visiteur anonyme) : relu au '
+        'rechargement des flags, après la connexion', () async {
+      flagAnswers(null);
+      final cubit = build();
+      await cubit.resolve();
+      expect(cubit.isResolved, isFalse);
+      expect(cubit.state, HomeExperience.control);
+
+      // Connexion : le SDK recharge les flags pour le compte identifié.
+      flagAnswers('test');
+      reloads.add(null);
+      await pumpEventQueue();
+
+      expect(cubit.state, HomeExperience.test);
+      expect(cubit.isResolved, isTrue);
+      expect(stored, 'test');
+    });
+
+    test('groupe déjà connu : un rechargement ne le relit pas', () async {
+      flagAnswers('test');
+      final cubit = build();
+      await cubit.resolve();
+
+      flagAnswers('control');
+      reloads.add(null);
+      await pumpEventQueue();
+
+      expect(cubit.state, HomeExperience.test);
+      verify(() => flags.variant(kHomeExperienceFlag)).called(1);
+    });
+
+    test('déconnexion : reset revient à control, le compte suivant relit '
+        'son groupe à sa connexion', () async {
+      flagAnswers('test');
+      final cubit = build();
+      await cubit.resolve();
+
+      cubit.reset();
+      expect(cubit.state, HomeExperience.control);
+      expect(cubit.isResolved, isFalse);
+
+      flagAnswers('control');
+      reloads.add(null);
+      await pumpEventQueue();
+
+      expect(cubit.state, HomeExperience.control);
+      expect(cubit.isResolved, isTrue);
+      verify(() => flags.variant(kHomeExperienceFlag)).called(2);
+    });
+
+    test('fermé : n écoute plus les rechargements', () async {
+      flagAnswers(null);
+      final cubit = build();
+      await cubit.close();
+
+      reloads.add(null);
+      await pumpEventQueue();
+
+      verifyNever(() => flags.variant(kHomeExperienceFlag));
+    });
   });
 }
