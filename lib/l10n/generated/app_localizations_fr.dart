@@ -28481,4 +28481,47 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get homeHubListParcels => 'Colis';
+
+  @override
+  String homeHubSeriesAlso(String dates) {
+    return 'Aussi les $dates';
+  }
+
+  @override
+  String homeHubSeriesMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+ $count autres',
+      one: '+ 1 autre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeHubSeriesSheetTitle(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Les $count départs de $name',
+      one: 'Le départ de $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeHubSeriesSheetSubtitle =>
+      'Même personne, même trajet. Touchez un départ pour l\'ouvrir.';
+
+  @override
+  String get homeHubSeriesThisDeparture => 'Ce départ';
+
+  @override
+  String get homeHubActionLike => 'J\'aime';
+
+  @override
+  String get homeHubActionShare => 'Partager';
+
+  @override
+  String get homeHubActionSave => 'Favoris';
 }

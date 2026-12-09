@@ -77,6 +77,13 @@ class HomeHubCubit extends Cubit<HomeHubState> {
     {'mode': state.mode.name, 'count': count, 'source': source},
   );
 
+  /// Feuille des départs ouverte depuis une carte du carrousel
+  /// (`home_series_dates_opened`, `source: hub_card`).
+  void seriesDatesOpened(int count) => _log(
+    AnalyticsEvents.homeSeriesDatesOpened,
+    {'count': count, 'source': 'hub_card', 'mode': state.mode.name},
+  );
+
   void offerTapped(String offer) =>
       _log(AnalyticsEvents.homeHubOfferTapped, {'offer': offer});
 

@@ -56,6 +56,7 @@ import 'package:dony/features/matching/presentation/widgets/location_permission.
 import 'package:dony/features/matching/presentation/widgets/marker_bitmap_factory.dart';
 import 'package:dony/features/matching/presentation/widgets/near_me_radius_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/series_dates_sheet.dart';
+import 'package:dony/features/matching/presentation/widgets/series_departures.dart';
 import 'package:dony/features/matching/presentation/widgets/similar_trips_section.dart';
 import 'package:dony/features/matching/presentation/widgets/traveler_announcement_bottom_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/traveler_card.dart';
@@ -3017,7 +3018,22 @@ class _MapSenderViewState extends State<_MapSenderView> {
       unmetReasons: unmetReasons,
       // cœur, partage et signet en pied de carte, liste comme carte.
       showActions: true,
-      onTap: openThisTrip,
+      // Depuis le nouvel accueil : bandeau « Aussi les… », actions avec
+      // libellé, et toucher la carte d'un trajet à plusieurs départs ouvre
+      // la feuille des départs.
+      hubStyle: widget.fromHub,
+      onTap: widget.fromHub && a.hasOtherDates
+          ? () => unawaited(
+              _openSeriesDatesSheet(
+                context,
+                a,
+                onOwnDate: openThisTrip,
+                isOwn: isOwn,
+                bids: myActiveBidsByAnnouncement,
+                source: 'card',
+              ),
+            )
+          : openThisTrip,
       onSeriesDateTap: (id) => unawaited(
         _openSeriesDate(
           context,
@@ -3093,20 +3109,29 @@ class _MapSenderViewState extends State<_MapSenderView> {
     required VoidCallback onOwnDate,
     required bool isOwn,
     required Map<String, BidModel> bids,
+    String? source,
   }) async {
     _trackHome(AnalyticsEvents.homeSeriesDatesOpened, {
       'count': a.otherDates.length,
-      'source': 'more_chip',
+      'source': source ?? (widget.fromHub ? 'banner' : 'more_chip'),
       'mode': _mode.name,
     });
     final name =
         a.traveler?.travelerName(context.l10n) ??
         context.l10n.tripTravelerFallbackName;
-    final picked = await showSeriesDatesSheet(
-      context,
-      announcement: a,
-      travelerName: name,
-    );
+    // Nouvel accueil : une carte par départ ; accueil actuel : la liste
+    // des dates. Même retour : l'identifiant du départ choisi.
+    final picked = widget.fromHub
+        ? await showSeriesDeparturesSheet(
+            context,
+            announcement: a,
+            travelerName: name,
+          )
+        : await showSeriesDatesSheet(
+            context,
+            announcement: a,
+            travelerName: name,
+          );
     if (picked == null || !context.mounted) return;
     if (picked == a.id) {
       onOwnDate();

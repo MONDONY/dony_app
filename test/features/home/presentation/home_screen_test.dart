@@ -2386,6 +2386,86 @@ void main() {
       expect(find.byKey(const Key('corridor-bar-sheet')), findsOneWidget);
     });
 
+    Future<void> pumpHubSerie(WidgetTester tester) async {
+      HomeSheetSession.reset(enabled: false);
+      await tester.pumpWidget(
+        _buildHome(
+          announcementState: AnnouncementSearchLoaded([
+            _makeAnn(
+              otherDates: [
+                for (var i = 1; i <= 4; i++)
+                  SeriesDateModel(
+                    announcementId: 'a1-$i',
+                    departureDate: DateTime(2026, 6, 15 + 2 * i),
+                  ),
+              ],
+            ),
+          ]),
+          fromHub: true,
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 1000));
+    }
+
+    testWidgets('carte à plusieurs départs : bandeau « Aussi les… », actions '
+        'avec libellé, pas de pastilles de dates', (tester) async {
+      await pumpHubSerie(tester);
+
+      expect(find.byKey(const Key('series-banner')), findsOneWidget);
+      expect(find.byKey(const Key('series-dates-strip')), findsNothing);
+      expect(find.text("J'aime"), findsOneWidget);
+    });
+
+    testWidgets('toucher la carte ouvre la feuille des départs', (
+      tester,
+    ) async {
+      await pumpHubSerie(tester);
+
+      final carte = find.byType(TravelerCard).first;
+      await tester.ensureVisible(carte);
+      await tester.pumpAndSettle();
+      await tester.tapAt(tester.getTopLeft(carte) + const Offset(40, 20));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('series-departures-list')), findsOneWidget);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.homeSeriesDatesOpened,
+          properties: {
+            'count': 4,
+            'source': 'card',
+            'mode': 'trips',
+            'experience': 'control',
+          },
+        ),
+      ).called(1);
+    });
+
+    testWidgets('toucher le bandeau ouvre la même feuille (source banner)', (
+      tester,
+    ) async {
+      await pumpHubSerie(tester);
+
+      final bandeau = find.byKey(const Key('series-banner'));
+      await tester.ensureVisible(bandeau);
+      await tester.pumpAndSettle();
+      await tester.tap(bandeau);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('series-departures-list')), findsOneWidget);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.homeSeriesDatesOpened,
+          properties: {
+            'count': 4,
+            'source': 'banner',
+            'mode': 'trips',
+            'experience': 'control',
+          },
+        ),
+      ).called(1);
+    });
+
     testWidgets('« ← Accueil » ramène à l accueil', (tester) async {
       await pumpHub(tester);
 

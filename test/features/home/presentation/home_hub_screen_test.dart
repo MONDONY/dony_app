@@ -24,6 +24,7 @@ import 'package:dony/features/matching/bloc/traveler_bids_bloc.dart';
 import 'package:dony/features/matching/bloc/traveler_bids_event.dart';
 import 'package:dony/features/matching/bloc/traveler_bids_state.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
+import 'package:dony/features/matching/data/models/series_date_model.dart';
 import 'package:dony/features/matching/presentation/widgets/traveler_card.dart';
 import 'package:dony/features/notifications/bloc/notification_bloc.dart';
 import 'package:dony/features/notifications/bloc/notification_event.dart';
@@ -311,6 +312,48 @@ void main() {
       () => analytics.logEvent(
         AnalyticsEvents.homeHubActionTapped,
         properties: {'action': 'requests', 'count': 2, 'experience': 'test'},
+      ),
+    ).called(1);
+  });
+
+  testWidgets('carte du carrousel à plusieurs départs : bandeau, puis la '
+      'feuille des départs au toucher', (tester) async {
+    final serie = AnnouncementModel(
+      id: 's1',
+      travelerId: 'other',
+      departureCity: 'Lyon',
+      arrivalCity: 'Dakar',
+      departureDate: DateTime(2026, 12, 14),
+      availableKg: 8,
+      totalKg: 20,
+      pricePerKg: 17,
+      status: 'ACTIVE',
+      createdAt: DateTime(2026, 12),
+      updatedAt: DateTime(2026, 12),
+      otherDates: [
+        SeriesDateModel(
+          announcementId: 's2',
+          departureDate: DateTime(2026, 12, 16),
+        ),
+      ],
+    );
+    await pump(tester, trips: AnnouncementSearchLoaded([serie]));
+
+    expect(find.byKey(const Key('series-banner')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('series-banner')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('series-departures-list')), findsOneWidget);
+    verify(
+      () => analytics.logEvent(
+        AnalyticsEvents.homeSeriesDatesOpened,
+        properties: {
+          'count': 1,
+          'source': 'hub_card',
+          'mode': 'trips',
+          'experience': 'test',
+        },
       ),
     ).called(1);
   });

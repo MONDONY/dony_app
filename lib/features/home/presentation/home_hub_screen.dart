@@ -25,7 +25,10 @@ import 'package:dony/features/matching/bloc/traveler_bids_bloc.dart';
 import 'package:dony/features/matching/bloc/traveler_bids_event.dart';
 import 'package:dony/features/matching/bloc/traveler_bids_state.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
+import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
+import 'package:dony/features/matching/presentation/trip_domain_labels.dart';
 import 'package:dony/features/matching/presentation/widgets/activites_flights_section.dart';
+import 'package:dony/features/matching/presentation/widgets/series_departures.dart';
 import 'package:dony/features/matching/presentation/widgets/traveler_announcement_bottom_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/traveler_card.dart';
 import 'package:dony/features/messaging/presentation/widgets/negotiations_shortcut_tile.dart';
@@ -529,6 +532,10 @@ class _HubResultsSection extends StatelessWidget {
                       announcement: a,
                       index: i,
                       compact: true,
+                      hubStyle: true,
+                      showActions: true,
+                      onSeriesMoreTap: () =>
+                          unawaited(_openDepartures(context, a)),
                       isOwnAnnouncement:
                           a.travelerId ==
                           context.read<AuthBloc>().state.currentUserId,
@@ -570,7 +577,45 @@ class _HubResultsSection extends StatelessWidget {
           );
   }
 
-  void _openTrip(BuildContext context, AnnouncementModel a) {
+  /// Trajet à plusieurs départs : la feuille des départs d'abord, puis le
+  /// départ choisi (celui de la carte, ou un autre, chargé au toucher).
+  Future<void> _openDepartures(
+    BuildContext context,
+    AnnouncementModel a,
+  ) async {
+    context.read<HomeHubCubit>().seriesDatesOpened(a.otherDates.length);
+    final picked = await showSeriesDeparturesSheet(
+      context,
+      announcement: a,
+      travelerName:
+          a.traveler?.travelerName(context.l10n) ??
+          context.l10n.tripTravelerFallbackName,
+    );
+    if (picked == null || !context.mounted) return;
+    if (picked == a.id) {
+      _openTrip(context, a, direct: true);
+      return;
+    }
+    try {
+      final detail = await getIt<AnnouncementRepository>()
+          .getAnnouncementDetail(picked);
+      if (context.mounted) _openTrip(context, detail, direct: true);
+    } on Object {
+      if (context.mounted) {
+        DonySnackbar.show(context, message: context.l10n.seriesDateOpenError);
+      }
+    }
+  }
+
+  void _openTrip(
+    BuildContext context,
+    AnnouncementModel a, {
+    bool direct = false,
+  }) {
+    if (!direct && a.hasOtherDates) {
+      unawaited(_openDepartures(context, a));
+      return;
+    }
     final me = context.read<AuthBloc>().state.currentUserId;
     if (me != null && a.travelerId == me) {
       unawaited(context.push<Object?>('/announcements/${a.id}/trip', extra: a));
