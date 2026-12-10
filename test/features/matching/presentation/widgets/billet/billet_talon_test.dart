@@ -546,15 +546,24 @@ void main() {
     });
   });
 
-  testWidgets('sender + COMPLETED → bloc vert "Colis livré"', (tester) async {
-    await _pump(tester, _bid(status: 'COMPLETED'), true);
-    expect(find.text('Colis livré'), findsOneWidget);
-  });
+  // Lot 2b : la carte de statut dit déjà « Livré », le talon ne répète plus
+  // de bloc « Colis livré » ; il ne garde que le numéro de suivi.
+  for (final status in ['COMPLETED', 'DELIVERED']) {
+    testWidgets('sender + $status → plus de bloc "Colis livré"', (
+      tester,
+    ) async {
+      await _pump(tester, _bid(status: status, trackingNumber: 'DON-1'), true);
+      expect(find.text('Colis livré'), findsNothing);
+      expect(find.text('Numéro de suivi'), findsOneWidget);
+    });
 
-  testWidgets('sender + DELIVERED → bloc vert "Colis livré"', (tester) async {
-    await _pump(tester, _bid(status: 'DELIVERED'), true);
-    expect(find.text('Colis livré'), findsOneWidget);
-  });
+    testWidgets('sender + $status sans numéro → talon absent', (tester) async {
+      final bid = _bid(status: status);
+      await _pump(tester, bid, true);
+      expect(BilletTalon.isShown(bid, isSender: true), isFalse);
+      expect(find.text('Colis livré'), findsNothing);
+    });
+  }
 
   testWidgets('sender + REJECTED → message terminal', (tester) async {
     await _pump(tester, _bid(status: 'REJECTED'), true);
@@ -1105,9 +1114,11 @@ void main() {
     });
   }
 
-  testWidgets('voyageur + COMPLETED → bloc vert "Colis livré"', (tester) async {
+  testWidgets('voyageur + COMPLETED → plus de bloc "Colis livré"', (
+    tester,
+  ) async {
     await _pump(tester, _bid(status: 'COMPLETED'), false);
-    expect(find.text('Colis livré'), findsOneWidget);
+    expect(find.text('Colis livré'), findsNothing);
   });
 
   testWidgets('voyageur + REJECTED → message terminal', (tester) async {
@@ -1274,12 +1285,16 @@ void main() {
   });
 
   group('traductions', () {
-    testWidgets('en anglais : sender + COMPLETED → "Parcel delivered"', (
+    testWidgets('en anglais : sender + COMPLETED → "Tracking number" seul', (
       tester,
     ) async {
       useEnglish();
-      await _pump(tester, _bid(status: 'COMPLETED'), true);
-      expect(find.text('Parcel delivered'), findsOneWidget);
+      await _pump(
+        tester,
+        _bid(status: 'COMPLETED', trackingNumber: 'DON-1'),
+        true,
+      );
+      expect(find.text('Parcel delivered'), findsNothing);
       expect(find.text('Colis livré'), findsNothing);
     });
 
@@ -1703,11 +1718,16 @@ void main() {
         ) async {
           final bid = _bid(status: status, trackingNumber: tracking);
           await _pump(tester, bid, true);
-          // Seuls un colis accepté et un statut inconnu, sans numéro, n'ont
-          // pas de talon côté expéditeur.
+          // Sans numéro, un colis accepté, livré ou de statut inconnu n'a
+          // pas de talon côté expéditeur (lot 2b : plus de bloc « livré »).
           expect(
             BilletTalon.isShown(bid, isSender: true),
-            !((status == 'ACCEPTED' || status == 'UNKNOWN') &&
+            !(const {
+                  'ACCEPTED',
+                  'UNKNOWN',
+                  'COMPLETED',
+                  'DELIVERED',
+                }.contains(status) &&
                 tracking == null),
           );
           expect(

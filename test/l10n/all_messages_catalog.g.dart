@@ -4330,6 +4330,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.inquiryGpProIntroNote(intPlaceholderValue, placeholderMarker('name')),
   'inquiryGpProLockedMessage': (l) =>
       l.inquiryGpProLockedMessage(intPlaceholderValue),
+  'parcelStatusLeadSender': (l) => l.parcelStatusLeadSender,
+  'parcelStatusLeadTraveler': (l) => l.parcelStatusLeadTraveler,
   'profileUserFallback': (l) => l.profileUserFallback,
   'followFollowButton': (l) => l.followFollowButton,
   'followFollowingButton': (l) => l.followFollowingButton,

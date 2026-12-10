@@ -40,6 +40,22 @@ int? shipmentStepFor(String status) => switch (status) {
   _ => null,
 };
 
+/// Phrase de l'étape en cours d'un colis (« Colis remis au voyageur »,
+/// « En route vers Dakar », « Livré à destination »…), vide hors des étapes
+/// du suivi. Partagée par la carte « Mes colis » et la carte d'état de la
+/// fiche du colis.
+String shipmentStepLabel(AppLocalizations l, BidModel bid) =>
+    switch (bid.status) {
+      'ACCEPTED' => l.shipmentStepAcceptedLabel,
+      'HANDED_OVER' when !bid.hasDeparted => l.shipmentStepHandedOverLabel,
+      'HANDED_OVER' || 'IN_TRANSIT' => l.shipmentStepInTransitLabel(
+        bid.arrivalCity ?? l.shipmentDestinationFallback,
+      ),
+      'ARRIVED' => l.shipmentStepArrivedLabel,
+      'COMPLETED' => l.shipmentStepDeliveredLabel,
+      _ => '',
+    };
+
 // ─────────────────────────────────────────────────────────────
 // ShipmentCard
 // ─────────────────────────────────────────────────────────────
@@ -63,16 +79,7 @@ class ShipmentCard extends StatelessWidget {
       (bg: DonyColors.neutral100, fg: cs.onSurfaceVariant, label: bid.status);
 
   /// Label describing the current stepper step.
-  String _stepLabel(AppLocalizations l) => switch (bid.status) {
-    'ACCEPTED' => l.shipmentStepAcceptedLabel,
-    'HANDED_OVER' when !bid.hasDeparted => l.shipmentStepHandedOverLabel,
-    'HANDED_OVER' || 'IN_TRANSIT' => l.shipmentStepInTransitLabel(
-      bid.arrivalCity ?? l.shipmentDestinationFallback,
-    ),
-    'ARRIVED' => l.shipmentStepArrivedLabel,
-    'COMPLETED' => l.shipmentStepDeliveredLabel,
-    _ => '',
-  };
+  String _stepLabel(AppLocalizations l) => shipmentStepLabel(l, bid);
 
   /// CTA label for the footer action link.
   String _ctaLabel(AppLocalizations l) => switch (bid.status) {

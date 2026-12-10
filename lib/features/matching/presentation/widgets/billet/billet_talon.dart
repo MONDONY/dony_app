@@ -74,8 +74,6 @@ class BilletTalon extends StatelessWidget {
     'PENDING',
     'PAYMENT_ESCROWED',
     'AWAITING_PAYMENT',
-    'COMPLETED',
-    'DELIVERED',
     'CANCELLED',
     'REJECTED',
     'EXPIRED',
@@ -111,7 +109,6 @@ class BilletTalon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     // Le voyageur ne voit le numéro de suivi qu'à partir de la remise.
     final trackingNumber = isSender
         ? bid.trackingNumber
@@ -130,30 +127,38 @@ class BilletTalon extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    return Container(
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest,
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(DonyRadius.card),
-          bottomRight: Radius.circular(DonyRadius.card),
-        ),
-      ),
-      padding: const EdgeInsets.all(DonySpacing.base),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ?action,
-          if (trackingNumber != null) ...[
-            if (action != null) const SizedBox(height: DonySpacing.md),
-            TalonTrackingStrip(
+    // Sous la carte d'état (nouveau style, lot 2b) : les boutons QR et code
+    // de retrait se posent sur l'écran, les autres contenus et le numéro de
+    // suivi ont chacun leur carte.
+    final zone = action;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (zone != null)
+          _isBareButtons(zone)
+              ? zone
+              : DonyCard(
+                  padding: const EdgeInsets.all(DonySpacing.base),
+                  child: zone,
+                ),
+        if (trackingNumber != null) ...[
+          if (zone != null) const SizedBox(height: DonySpacing.md),
+          DonyCard(
+            padding: const EdgeInsets.all(DonySpacing.base),
+            child: TalonTrackingStrip(
               trackingNumber: trackingNumber,
               trackingToken: bid.trackingToken,
             ),
-          ],
+          ),
         ],
-      ),
+      ],
     );
   }
+
+  /// Zone faite seulement des boutons QR / code de retrait côte à côte : ils
+  /// se posent sans carte, comme les autres boutons de l'écran.
+  static bool _isBareButtons(Widget zone) =>
+      zone is Row || zone is _QrTalonButton;
 
   // ── Sender dispatch ─────────────────────────────────────────────────────────
   /// Zone d'action de l'expéditeur, `null` quand il n'y a rien à y mettre.
@@ -213,7 +218,8 @@ class BilletTalon extends StatelessWidget {
           ),
         ],
       ),
-      'COMPLETED' || 'DELIVERED' => const _DoneBlock(),
+      // Livré : la carte d'état le dit déjà, seul le numéro de suivi reste.
+      'COMPLETED' || 'DELIVERED' => null,
       'CANCELLED' => _CancelledBlock(bid: bid, isSender: true),
       'REJECTED' => _RejectedBlock(bid: bid, isSender: true),
       'EXPIRED' when bid.isExpiredAtHandoverDeadline =>
@@ -247,7 +253,8 @@ class BilletTalon extends StatelessWidget {
       // ⋮ « Scanner le transit »). Il ne reste que le numéro de suivi, à
       // partir de la remise.
       'ACCEPTED' || 'HANDED_OVER' || 'IN_TRANSIT' || 'ARRIVED' => null,
-      'COMPLETED' || 'DELIVERED' => const _DoneBlock(),
+      // Livré : la carte d'état le dit déjà, seul le numéro de suivi reste.
+      'COMPLETED' || 'DELIVERED' => null,
       'CANCELLED' => _CancelledBlock(bid: bid, isSender: false),
       'REJECTED' => _RejectedBlock(bid: bid, isSender: false),
       'EXPIRED' when bid.isExpiredAtHandoverDeadline =>
@@ -686,7 +693,7 @@ class _QrTalonButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final text = context.l10n.ticketQrButtonCompact;
-    return OutlinedButton.icon(
+    return FilledButton.icon(
       onPressed: () => QrSheet.show(context, bidId: bid.id, status: bid.status),
       icon: DonyIcon('qr-code', size: 20, color: cs.primary),
       label: withHint
@@ -707,13 +714,26 @@ class _QrTalonButton extends StatelessWidget {
               ],
             )
           : Text(text, textAlign: TextAlign.center),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: cs.primary,
-        side: BorderSide(color: cs.primary),
-        padding: const EdgeInsets.symmetric(vertical: DonySpacing.md),
-      ),
+      style: _talonButtonStyle(context),
     );
   }
+}
+
+/// Bouton talon en pilule bleu clair (nouveau style, lot 2b) : secondaire,
+/// sans contour, sauf en contraste élevé (contour `outline`, 1,5).
+ButtonStyle _talonButtonStyle(BuildContext context) {
+  final cs = Theme.of(context).colorScheme;
+  return FilledButton.styleFrom(
+    backgroundColor: cs.primaryContainer,
+    foregroundColor: cs.primary,
+    padding: const EdgeInsets.symmetric(
+      horizontal: DonySpacing.md,
+      vertical: DonySpacing.md,
+    ),
+    side: context.a11y.highContrast
+        ? BorderSide(color: cs.outline, width: 1.5)
+        : null,
+  );
 }
 
 /// Bouton talon « Code de retrait » — ouvre la [RetraitCodeSheet].
@@ -728,15 +748,11 @@ class _RetraitTalonButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return OutlinedButton.icon(
+    return FilledButton.icon(
       onPressed: () => RetraitCodeSheet.show(context, bid: bid),
       icon: DonyIcon('key-round', size: 20, color: cs.primary),
       label: Text(context.l10n.ticketPickupCode, textAlign: TextAlign.center),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: cs.primary,
-        side: BorderSide(color: cs.primary),
-        padding: const EdgeInsets.symmetric(vertical: DonySpacing.md),
-      ),
+      style: _talonButtonStyle(context),
     );
   }
 }
@@ -819,34 +835,6 @@ class _TravelerAwaitingPaymentBlock extends StatelessWidget {
           context.l10n.ticketTravelerAwaitingPayment,
           textAlign: TextAlign.center,
           style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-        ),
-        const SizedBox(height: DonySpacing.sm),
-      ],
-    );
-  }
-}
-
-/// any / COMPLETED or DELIVERED — green check + "Colis livré".
-class _DoneBlock extends StatelessWidget {
-  const _DoneBlock();
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const SizedBox(height: DonySpacing.sm),
-        DonyIcon('circle-check', size: 40, color: cs.success),
-        const SizedBox(height: DonySpacing.sm),
-        Text(
-          context.l10n.ticketParcelDeliveredLabel,
-          textAlign: TextAlign.center,
-          style: tt.bodyMedium?.copyWith(
-            color: cs.success,
-            fontWeight: FontWeight.w600,
-          ),
         ),
         const SizedBox(height: DonySpacing.sm),
       ],

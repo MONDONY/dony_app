@@ -1,23 +1,31 @@
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/billet/billet_route.dart';
 import 'package:dony/features/matching/presentation/widgets/billet/billet_status_stamp.dart';
 import 'package:dony/features/matching/presentation/widgets/billet/billet_talon.dart';
+import 'package:dony/features/matching/presentation/widgets/shipment_card.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
-/// Carte billet de colis complète (boarding-pass metaphor).
+/// En-tête de la fiche du colis (nouveau style, lot 2b) : une carte d'état
+/// blanche, puis le talon dessous.
 ///
-/// Assemble l'en-tête YADONY, le corridor départ→arrivée, la zone dates,
-/// la ligne de perforation et le talon d'action.
+/// La carte dit l'état en grand (« Votre colis est » / « En route », du même
+/// libellé que l'ancien tampon, [BilletStatusStamp]), la phrase de l'étape en
+/// cours et les quatre étapes du suivi ([ShipmentStepper]) quand le colis est
+/// sur ses rails, puis le trajet en clair et les dates ([BilletDates], partagé
+/// avec la fiche trajet vue par un expéditeur, FLUTTER-GG). Plus d'en-tête
+/// « YADONY · TRANSPORT DE COLIS », de codes d'aéroport ni de perforation.
 ///
-/// Le corridor, les dates et la perforation viennent de [BilletRoute],
-/// partagé avec la fiche trajet vue par un expéditeur (FLUTTER-GG).
+/// Le talon ([BilletTalon] : QR et code de retrait, blocs d'un colis clos,
+/// numéro de suivi) vient sous la carte, avec le même contenu qu'avant. Quand
+/// il n'a rien à montrer ([BilletTalon.isShown] faux : voyageur, colis
+/// accepté pas encore remis), la carte d'état est seule.
 ///
-/// Quand le talon n'a rien à montrer ([BilletTalon.isShown] faux : voyageur,
-/// colis accepté pas encore remis), ni talon ni perforation : le billet
-/// s'arrête sous les dates, sur ses bords arrondis.
+/// Le nom de la classe vient de l'ancien billet ; les fiches expéditeur et
+/// voyageur et leurs tests la trouvent sous ce nom.
 class ColisBillet extends StatelessWidget {
   final BidModel bid;
   final bool isSender;
@@ -34,50 +42,26 @@ class ColisBillet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final talon = BilletTalon.isShown(
       bid,
       isSender: isSender,
       showQrInTalon: showQrInTalon,
     );
 
-    return Container(
-          decoration: BoxDecoration(
-            color: cs.surface,
-            borderRadius: BorderRadius.circular(DonyRadius.card),
-            // Bordure en plus de l'ombre : seule, l'ombre se perd sur le fond
-            // clair de l'app et ne se voit pas en mode sombre (FLUTTER-Q1).
-            border: Border.all(color: cs.outline),
-            boxShadow: DonyShadow.md,
-          ),
-          // overflow visible pour que les encoches de BilletPerforation mordent
-          // dans les bords latéraux sans être clippées.
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _BilletHeader(bid: bid, isSender: isSender),
-              BilletRoute(
-                departureCity:
-                    bid.departureCity ?? 'Paris', // i18n-ignore: nom propre
-                arrivalCity:
-                    bid.arrivalCity ?? 'Dakar', // i18n-ignore: nom propre
-                departureDate: bid.departureDate,
-                departureTime: bid.departureTime,
-                arrivalDate: bid.arrivalDate,
-                arrivalTime: bid.arrivalTime,
-                notchColor: talon
-                    ? Theme.of(context).scaffoldBackgroundColor
-                    : null,
+    return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _StatusCard(bid: bid, isSender: isSender),
+            if (talon) ...[
+              const SizedBox(height: DonySpacing.md),
+              BilletTalon(
+                bid: bid,
+                isSender: isSender,
+                showQrInTalon: showQrInTalon,
               ),
-              if (talon)
-                BilletTalon(
-                  bid: bid,
-                  isSender: isSender,
-                  showQrInTalon: showQrInTalon,
-                ),
             ],
-          ),
+          ],
         )
         .animate()
         .fadeIn(duration: 300.ms)
@@ -85,44 +69,108 @@ class ColisBillet extends StatelessWidget {
   }
 }
 
-// ── En-tête ────────────────────────────────────────────────────────────────────
+// ── Carte d'état ───────────────────────────────────────────────────────────────
 
-class _BilletHeader extends StatelessWidget {
+class _StatusCard extends StatelessWidget {
   final BidModel bid;
   final bool isSender;
-  const _BilletHeader({required this.bid, required this.isSender});
+  const _StatusCard({required this.bid, required this.isSender});
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l = context.l10n;
+    final step = shipmentStepFor(bid.status);
+    final stepLabel = shipmentStepLabel(l, bid);
+    final departure = bid.departureCity ?? 'Paris'; // i18n-ignore: nom propre
+    final arrival = bid.arrivalCity ?? 'Dakar'; // i18n-ignore: nom propre
+    final cityStyle = DonyTypography.textTheme.headlineMedium?.copyWith(
+      fontWeight: FontWeight.w800,
+      color: cs.onSurface,
+    );
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        DonySpacing.base,
-        DonySpacing.base,
-        DonySpacing.base,
-        DonySpacing.sm,
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return DonyCard(
+      key: const Key('colis-status-card'),
+      padding: EdgeInsets.zero,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Flexible(
-            child: Text(
-              context.l10n.ticketHeaderTagline,
-              style: tt.bodySmall?.copyWith(
-                color: cs.primary,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.6,
-              ),
-              overflow: TextOverflow.ellipsis,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              DonySpacing.base,
+              DonySpacing.base,
+              DonySpacing.base,
+              0,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isSender
+                      ? l.parcelStatusLeadSender
+                      : l.parcelStatusLeadTraveler,
+                  style: tt.bodyMedium?.copyWith(
+                    color: cs.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                BilletStatusStamp(
+                  status: bid.status,
+                  isSender: isSender,
+                  awaitingMyPayment: bid.isAwaitingSenderCardPayment,
+                ),
+                if (stepLabel.isNotEmpty) ...[
+                  const SizedBox(height: DonySpacing.xs),
+                  Text(
+                    stepLabel,
+                    style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                  ),
+                ],
+                if (step != null) ...[
+                  const SizedBox(height: DonySpacing.base),
+                  ShipmentStepper(currentStep: step),
+                ],
+              ],
             ),
           ),
-          const SizedBox(width: DonySpacing.sm),
-          BilletStatusStamp(
-            status: bid.status,
-            isSender: isSender,
-            awaitingMyPayment: bid.isAwaitingSenderCardPayment,
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: DonySpacing.base,
+              vertical: DonySpacing.base,
+            ),
+            child: Divider(height: 1, color: cs.outline),
+          ),
+          Semantics(
+            label: '$departure → $arrival',
+            excludeSemantics: true,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: DonySpacing.base),
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: DonySpacing.sm,
+                children: [
+                  Text(
+                    departure,
+                    key: const Key('billet_departure_city'),
+                    style: cityStyle,
+                  ),
+                  DonyIcon('plane', size: 18, color: cs.onSurfaceVariant),
+                  Text(
+                    arrival,
+                    key: const Key('billet_arrival_city'),
+                    style: cityStyle,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          BilletDates(
+            departureDate: bid.departureDate,
+            departureTime: bid.departureTime,
+            arrivalDate: bid.arrivalDate,
+            arrivalTime: bid.arrivalTime,
           ),
         ],
       ),

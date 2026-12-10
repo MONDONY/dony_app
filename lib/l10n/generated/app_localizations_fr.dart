@@ -12182,6 +12182,12 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get parcelStatusLeadSender => 'Votre colis est';
+
+  @override
+  String get parcelStatusLeadTraveler => 'Ce colis est';
+
+  @override
   String get profileUserFallback => 'Utilisateur';
 
   @override
