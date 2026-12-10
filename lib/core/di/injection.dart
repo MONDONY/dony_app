@@ -303,6 +303,7 @@ import 'package:dony/features/publish_gate/bloc/publish_gate_cubit.dart';
 import 'package:dony/features/publish_gate/bloc/publish_kyc_gate_cubit.dart';
 import 'package:dony/features/publish_gate/data/models/publish_commitments.dart';
 import 'package:dony/features/publish_gate/data/repositories/publish_commitment_repository.dart';
+import 'package:dony/features/ratings/bloc/delivery_rating_cubit.dart';
 import 'package:dony/features/ratings/bloc/my_reviews_bloc.dart';
 import 'package:dony/features/ratings/bloc/rating_bloc.dart';
 import 'package:dony/features/ratings/bloc/rating_prompt_cubit.dart';
@@ -1811,6 +1812,12 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   // dans user_prefs (vidé à la déconnexion).
   getIt.registerLazySingleton<RatingSheetThrottle>(
     () => RatingSheetThrottle(getIt<HiveService>().userPrefs),
+  );
+  getIt.registerFactory<DeliveryRatingCubit>(
+    () => DeliveryRatingCubit(
+      getIt<BidRepository>(),
+      getIt<RatingEntryResolver>(),
+    ),
   );
   getIt.registerFactory<RatingPromptCubit>(
     () => RatingPromptCubit(

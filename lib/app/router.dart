@@ -226,6 +226,7 @@ import 'package:dony/features/profile/presentation/screens/profile_public_screen
 import 'package:dony/features/profile/presentation/screens/shipments_history_screen.dart';
 import 'package:dony/features/profile/presentation/screens/upgrade_to_pro_screen.dart';
 import 'package:dony/features/profile/presentation/widgets/add_contact_sheets.dart';
+import 'package:dony/features/ratings/bloc/delivery_rating_cubit.dart';
 import 'package:dony/features/ratings/bloc/my_reviews_bloc.dart';
 import 'package:dony/features/ratings/bloc/rating_bloc.dart';
 import 'package:dony/features/ratings/presentation/rating_routes.dart';
@@ -935,6 +936,21 @@ final GoRouter appRouter = GoRouter(
           providers: [
             BlocProvider(create: (_) => getIt<TrackingBloc>()),
             BlocProvider(create: (_) => getIt<RatingBloc>()),
+            // Livraison : le titulaire de l'annonce est lu dès l'ouverture,
+            // pour que « Terminer » sache vite s'il propose la notation.
+            BlocProvider(
+              create: (ctx) {
+                final cubit = getIt<DeliveryRatingCubit>();
+                final bidId = extra['bidId'] as String? ?? '';
+                if (extra['etape'] == 'ARRIVEE' && bidId.isNotEmpty) {
+                  cubit.prepare(
+                    bidId: bidId,
+                    userId: ctx.read<AuthBloc>().state.currentUserId,
+                  );
+                }
+                return cubit;
+              },
+            ),
           ],
           child: ScanConfirmScreen(
             bidId: extra['bidId'] as String? ?? '',

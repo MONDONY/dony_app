@@ -7,7 +7,10 @@ import 'package:dony/core/widgets/dony_emoji.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_event.dart';
+import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/matching/presentation/widgets/counterpart_call_launcher.dart';
+import 'package:dony/features/ratings/bloc/delivery_rating_cubit.dart';
+import 'package:dony/features/ratings/presentation/open_rating.dart';
 import 'package:dony/features/ratings/presentation/widgets/rating_bottom_sheet.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
 import 'package:dony/features/tracking/bloc/tracking_event.dart';
@@ -564,11 +567,29 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
           ctaLabel: l.scanTerminateButton,
           ctaVariant: DonyButtonVariant.success,
           onCta: () async {
-            await RatingBottomSheet.show(
-              context,
+            // Notation réservée au voyageur titulaire de l'annonce : un
+            // porteur de société ou un magasinier termine sans noter (le
+            // titulaire reçoit la demande d'avis par push).
+            final router = GoRouter.of(context);
+            final target = await context.read<DeliveryRatingCubit>().targetFor(
               bidId: finalBidId,
-              isTravelerRating: true,
+              userId: context.read<AuthBloc>().state.currentUserId,
             );
+            if (!context.mounted) return;
+            switch (target) {
+              case DeliveryRatingTarget.queue:
+                await router.push<void>(
+                  ratingQueueLocation(focusBidId: finalBidId, source: 'scan'),
+                );
+              case DeliveryRatingTarget.legacy:
+                await RatingBottomSheet.show(
+                  context,
+                  bidId: finalBidId,
+                  isTravelerRating: true,
+                );
+              case DeliveryRatingTarget.none:
+                break;
+            }
             if (!context.mounted) return;
             context.read<AuthBloc>().add(const AuthProfileRefreshRequested());
             leaveScanFlow(context);
