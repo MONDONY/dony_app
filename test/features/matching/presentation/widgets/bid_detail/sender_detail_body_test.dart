@@ -1750,7 +1750,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
 
       expect(find.byType(AmendmentSenderCard), findsOneWidget);
-      expect(find.text('MODIFICATION DU COLIS'), findsOneWidget);
+      expect(find.text('Modification du colis'), findsOneWidget);
       expect(find.text('À traiter'), findsNothing);
       expect(_tile('Modification du colis'), findsNothing);
       verify(

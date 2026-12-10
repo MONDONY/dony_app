@@ -356,7 +356,7 @@ void main() {
     expect(find.byKey(const Key('chat-send-button')), findsNothing);
     expect(find.textContaining('Cette demande est résolue'), findsOneWidget);
     // DonyBadge rend son libellé en majuscules.
-    expect(find.text('RÉSOLU'), findsOneWidget);
+    expect(find.text('Résolu'), findsOneWidget);
   });
 
   testWidgets("affiche l'erreur avec Réessayer quand le ticket ne charge pas", (
@@ -752,7 +752,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // DonyBadge rend son libellé en majuscules.
-      expect(find.text('REPLY RECEIVED'), findsOneWidget);
+      expect(find.text('Reply received'), findsOneWidget);
       expect(find.text('Payment'), findsOneWidget);
       // Titre de l'app bar + étiquette de la bulle de l'équipe.
       expect(find.text('Yadony Support'), findsNWidgets(2));
@@ -875,7 +875,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text('Demande fermée.'), findsOneWidget);
-      expect(find.text('RÉSOLU'), findsOneWidget);
+      expect(find.text('Résolu'), findsOneWidget);
       expect(find.byKey(const Key('chat-send-button')), findsNothing);
       expect(find.byKey(const Key('support-ticket-menu')), findsNothing);
       await tester.pumpAndSettle(const Duration(seconds: 6));
@@ -1076,7 +1076,7 @@ void main() {
 
     expect(find.textContaining('This request is resolved'), findsOneWidget);
     // DonyBadge rend son libellé en majuscules.
-    expect(find.text('RESOLVED'), findsOneWidget);
+    expect(find.text('Resolved'), findsOneWidget);
   });
 
   testWidgets('anglais : état introuvable avec Try again', (tester) async {

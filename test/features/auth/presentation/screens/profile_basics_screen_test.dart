@@ -180,7 +180,7 @@ void main() {
 
     expect(find.text('Faisons connaissance'), findsOneWidget);
     // `DonyBadge` affiche son libellé en capitales.
-    expect(find.text('FACULTATIF'), findsOneWidget);
+    expect(find.text('Facultatif'), findsOneWidget);
     expect(find.byKey(const Key('profile-basics-first-name')), findsOneWidget);
     expect(find.byKey(const Key('profile-basics-last-name')), findsOneWidget);
     expect(find.byKey(const Key('profile-basics-country')), findsOneWidget);

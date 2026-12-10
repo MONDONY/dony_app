@@ -470,7 +470,7 @@
   "authPhoneTitle": "Your number",
   "authPhoneBody": "We'll text you a 6-digit code to check that it's really you.",
   "authPhoneFootnote": "Your number is only used to secure your account and your Yadony messages.",
-  "authPhoneNumberLabel": "PHONE NUMBER",
+  "authPhoneNumberLabel": "Phone number",
   "authPhoneEnterNumber": "Enter your number",
   "authPhoneNumberTooShort": "Number too short",
   "authPhoneGetSmsCode": "Get SMS code",
@@ -619,7 +619,7 @@
   "cityClearCity": "Clear city",
   "cityChooseCity": "Choose a city",
   "cityChooseFromList": "Choose a city from the list",
-  "cityRecentSection": "RECENT",
+  "cityRecentSection": "Recent",
   "cityDepartureLabel": "Departure",
   "cityArrivalLabel": "Arrival",
   "citySwapLabel": "Swap departure and arrival",
@@ -723,21 +723,21 @@
   "homeComposerClearAll": "Clear all",
   "homeComposerMoreFilters": "More filters",
   "homeComposerMoreFiltersHint": "Content type, transport, rating, stops, payment",
-  "homeComposerSectionWhen": "WHEN",
-  "homeComposerSectionAroundMe": "AROUND ME",
+  "homeComposerSectionWhen": "When",
+  "homeComposerSectionAroundMe": "Around me",
   "homeComposerSearch": "Search",
   "homeComposerSearchWithCount": "Search ({count})",
-  "homeComposerSectionWeightPrice": "WEIGHT AND PRICE",
-  "homeComposerSectionContents": "MY PARCEL CONTAINS",
+  "homeComposerSectionWeightPrice": "Weight and price",
+  "homeComposerSectionContents": "My parcel contains",
   "homeComposerContentHint": "Search for a content type…",
-  "homeComposerSectionQuickFilters": "QUICK FILTERS",
+  "homeComposerSectionQuickFilters": "Quick filters",
   "homeComposerMinRating": "Rating ≥ 4.5",
   "homeComposerWeekend": "Weekend",
   "homeComposerVerifiedIdentity": "Verified identity",
-  "homeComposerSectionUrgency": "DEPARTURE URGENCY",
+  "homeComposerSectionUrgency": "Departure urgency",
   "homeComposerUrgencyHint": "Filter trips by how soon they leave",
-  "homeComposerSectionMaxWeight": "MAXIMUM WEIGHT",
-  "homeComposerSectionParcelSize": "PARCEL SIZE",
+  "homeComposerSectionMaxWeight": "Maximum weight",
+  "homeComposerSectionParcelSize": "Parcel size",
   "homeComposerForMyTrips": "For my trips",
   "homeComposerAlertTip": "Tip: you can get alerts for new matching parcels in Settings, Notifications.",
   "homeComposerAroundMe": "Around me",
@@ -757,11 +757,11 @@
   "homeFilterChipsSize": "Size",
   "homeFilterChipsUrgent": "🔥 Urgent",
   "homeFilterChipsSuitcase23": "🧳 23 kg suitcase",
-  "homeFilterFieldsPeriod": "PERIOD",
-  "homeFilterFieldsMaxPrice": "MAX PRICE",
+  "homeFilterFieldsPeriod": "Period",
+  "homeFilterFieldsMaxPrice": "Max price",
   "homeFilterFieldsAll": "Any",
   "homeFilterFieldsChoose": "Choose",
-  "homeFilterFieldsMinWeight": "MIN WEIGHT",
+  "homeFilterFieldsMinWeight": "Min weight",
   "homeFilterFieldsMinWeightTitle": "Minimum trip weight",
   "homeFilterFieldsTransportMode": "Transport mode",
   "homeMapOpenPrice": "Open price",
@@ -773,8 +773,8 @@
   "homeNoActiveTripTitle": "No active trip",
   "homeNoActiveTripBody": "This filter only shows parcels that fit your upcoming trips. Post a trip to use it.",
   "homeNoActiveTripPublish": "Post a trip",
-  "homeFilterFieldsTransport": "TRANSPORT",
-  "homeFilterFieldsDate": "DATE",
+  "homeFilterFieldsTransport": "Transport",
+  "homeFilterFieldsDate": "Date",
   "homeNearMeTitle": "Near me",
   "homeNearMeConfirm": "Turn on the filter",
   "homeNearMeExplanation": "We only keep listings whose drop-off point is within this radius of you.",
@@ -837,7 +837,7 @@
   "tripPublishMonthlyLimitTitle": "Monthly limit reached",
   "tripPublishDraftLimitTitle": "Draft limit reached",
   "tripPublishTemplateAppliedMessage": "Template “{label}” applied",
-  "tripPublishDropoffSectionLabel": "PARCEL DROP-OFF",
+  "tripPublishDropoffSectionLabel": "Parcel drop-off",
   "tripPublishHandoverDeadlineLabel": "Drop-off deadline",
   "tripPublishHandoverDeadlineSubtitle": "Latest date senders can hand you their parcels",
   "tripPublishHandoverDeadlineChoose": "Choose",
@@ -965,8 +965,8 @@
   "addressNoResultsTitle": "No results",
   "addressNoResultsSubtitle": "Try “Use my current location”.",
   "addressUseCurrentLocation": "Use my current location",
-  "addressRecentSearchesHeader": "RECENT SEARCHES",
-  "addressSavedAddressesHeader": "MY SAVED ADDRESSES",
+  "addressRecentSearchesHeader": "Recent searches",
+  "addressSavedAddressesHeader": "My saved addresses",
   "addressAddNewTitle": "Add an address",
   "addressAddNewSubtitle": "Save it for next time",
   "addressDefaultBadge": "Default",
@@ -1035,16 +1035,16 @@
   "tripTemplateDeleteDialogTitle": "Delete template",
   "tripTemplateDeleteDialogMessage": "Are you sure you want to delete \"{label}\"? This action can't be undone.",
   "tripTemplateScheduleRecurrenceAction": "Schedule the recurring trip",
-  "tripTemplateNameSectionLabel": "TEMPLATE NAME",
+  "tripTemplateNameSectionLabel": "Template name",
   "tripTemplateNameFieldLabel": "Name",
   "tripTemplateNameFieldHint": "E.g. My Paris → Dakar",
-  "tripTemplateTripSectionLabel": "TRIP",
-  "tripTemplateScheduleSectionLabel": "SCHEDULE",
+  "tripTemplateTripSectionLabel": "Trip",
+  "tripTemplateScheduleSectionLabel": "Schedule",
   "tripTemplateDepartureTimeFieldLabel": "Departure time",
   "tripTemplateDepartureShortLabel": "Departure",
   "tripTemplateArrivalTimeFieldLabel": "Arrival time",
   "tripTemplateArrivalShortLabel": "Arrival",
-  "tripTemplateHandoverDeadlineSectionLabel": "DROP-OFF DEADLINE",
+  "tripTemplateHandoverDeadlineSectionLabel": "Drop-off deadline",
   "tripTemplateHandoverDeadlineHint": "At the latest, how many days before departure should the parcel be dropped off?",
   "tripTemplateHandoverNone": "None",
   "tripTemplateHandoverSameDay": "Same day",
@@ -1059,11 +1059,11 @@
   "tripTemplateRecurrenceTitle": "Recurring trip",
   "tripTemplateActivateRecurrenceButton": "Make it a recurring trip",
   "tripTemplateNoPricePerKgWarning": "This template has no price per kg",
-  "tripTemplateRepeatDaysSectionLabel": "REPEAT DAYS",
-  "tripTemplateRecurrenceDepartureTimeSectionLabel": "DEPARTURE TIME",
+  "tripTemplateRepeatDaysSectionLabel": "Repeat days",
+  "tripTemplateRecurrenceDepartureTimeSectionLabel": "Departure time",
   "tripTemplateOptionalTimeHint": "Optional: pick a time",
   "tripTemplateClearTimeSemantic": "Clear the departure time",
-  "tripTemplateLocationsSectionLabel": "LOCATIONS",
+  "tripTemplateLocationsSectionLabel": "Locations",
   "tripTemplatePickupFieldLabel": "Parcel drop-off location *",
   "tripTemplateDeliveryFieldLabel": "Pickup location *",
   "tripTemplateActiveLabel": "Recurring trip on",
@@ -1126,7 +1126,7 @@
   "requestCreateToleranceExactHint": "Only travelers leaving on that exact day will be able to respond.",
   "requestCreateToleranceRangeHint": "Travelers leaving between {from} and {to} will be able to respond.",
   "requestCreateAirplaneOnlyMode": "only mode available",
-  "requestCreateTrajetSectionLabel": "TRIP",
+  "requestCreateTrajetSectionLabel": "Trip",
   "requestCreateTrajetQuestion": "Where from, where to?",
   "requestCreateDateFieldLabel": "Date",
   "requestCreateToleranceFieldLabel": "Flexibility",
@@ -1258,13 +1258,13 @@
   "requestListEmptyAll": "No requests",
   "requestListNewFab": "New request",
   "requestListEditCta": "Edit →",
-  "requestListStatusDraft": "DRAFT",
-  "requestListStatusOpen": "OPEN",
-  "requestListStatusNegotiating": "NEGOTIATING",
-  "requestListStatusAccepted": "ACCEPTED",
-  "requestListStatusCompleted": "DELIVERED",
-  "requestListStatusExpired": "EXPIRED",
-  "requestListStatusCancelled": "CANCELED",
+  "requestListStatusDraft": "Draft",
+  "requestListStatusOpen": "Open",
+  "requestListStatusNegotiating": "Negotiating",
+  "requestListStatusAccepted": "Accepted",
+  "requestListStatusCompleted": "Delivered",
+  "requestListStatusExpired": "Expired",
+  "requestListStatusCancelled": "Canceled",
   "requestListTimeJustNow": "just now",
   "requestListTimeMinutesAgo": "{minutes} min ago",
   "requestListTimeHoursAgo": "{hours}h ago",
@@ -1370,13 +1370,13 @@
   "requestPublicReportReasonOther": "Other reason",
   "requestPublicReportSuccess": "Request reported. Thanks.",
   "requestPublicReportError": "Can't report right now",
-  "requestPublicBadge": "SHIPPING REQUEST",
-  "requestPublicFirmPriceBadge": "FIXED PRICE",
+  "requestPublicBadge": "Shipping request",
+  "requestPublicFirmPriceBadge": "Fixed price",
   "requestPublicDesiredDate": "on {date} ({tolerance})",
   "requestPublicParcelHintBag": "Bag",
   "requestPublicParcelHintBox": "Box",
   "requestPublicParcelHintSuitcase": "Suitcase",
-  "requestPublicCategoriesLabel": "CATEGORIES",
+  "requestPublicCategoriesLabel": "Categories",
   "requestPublicBudget": "Budget",
   "requestCardTravelerReceives": "You receive",
   "requestPublicZonesLabel": "Zones",
@@ -1481,7 +1481,7 @@
   "listingEmptyCompletedDesc": "Your past and completed trips will appear here.",
   "listingEmptyCancelledDesc": "Your canceled trips will appear here.",
   "listingEmptyAllDesc": "No trips match your search.",
-  "listingHeroTripLabelCaps": "TRIP",
+  "listingHeroTripLabelCaps": "Trip",
   "listingCapacityAvailableSuffix": "available",
   "listingPricingSuffixTarifaire": "price",
   "listingPricingSuffixPrix": "price",
@@ -1493,12 +1493,12 @@
   "listingAcceptedContentTitle": "What I accept",
   "listingRefusedContentTitle": "What I refuse",
   "listingSenderNoteTitle": "Note to senders",
-  "listingBadgeActive": "● ACTIVE",
-  "listingBadgeDraft": "✎ DRAFT",
-  "listingBadgeFull": "● FULL",
-  "listingBadgeInProgress": "● IN PROGRESS",
-  "listingBadgeCompleted": "✓ COMPLETED",
-  "listingBadgeCancelled": "✕ CANCELED",
+  "listingBadgeActive": "● Active",
+  "listingBadgeDraft": "✎ Draft",
+  "listingBadgeFull": "● Full",
+  "listingBadgeInProgress": "● In progress",
+  "listingBadgeCompleted": "✓ Completed",
+  "listingBadgeCancelled": "✕ Canceled",
   "listingReservedKgLabel": "{kg} kg reserved",
   "listingOpenKgLabel": "{kg} kg open",
   "listingPickupParcelTitleShort": "Parcel drop-off",
@@ -1604,11 +1604,11 @@
   "listingFilterTripsTitle": "Filter trips",
   "listingResetFiltersButton": "Reset",
   "listingSearchButton": "{count, plural, =0{Search} =1{Search · {count} filter} other{Search · {count} filters}}",
-  "listingQuickFiltersTitle": "QUICK FILTERS",
+  "listingQuickFiltersTitle": "Quick filters",
   "listingRatingChip": "Rating ≥ 4.5",
   "listingWeekendChip": "Weekend",
-  "listingContentContainsTitle": "MY PARCEL CONTAINS",
-  "listingDepartureUrgencyTitle": "DEPARTURE URGENCY",
+  "listingContentContainsTitle": "My parcel contains",
+  "listingDepartureUrgencyTitle": "Departure urgency",
   "listingDepartureUrgencyDesc": "Filter trips by how soon they depart",
   "listingDeleteTripAssociatedRequestsMessage": "The canceled trip and all related requests will be permanently removed from the platform.",
   "listingDeadlineLabel": "Deadline",
@@ -1669,7 +1669,7 @@
   "@bidCreateRecipientPhoneHint": {
     "description": "Exemple affiché dans le champ téléphone du destinataire (create_bid_bottom_sheet.dart)"
   },
-  "bidCreatePromoSectionLabel": "PROMO CODE (OPTIONAL)",
+  "bidCreatePromoSectionLabel": "Promo code (optional)",
   "@bidCreatePromoSectionLabel": {
     "description": "Titre de la section code promo du formulaire d'offre (create_bid_bottom_sheet.dart)"
   },
@@ -1681,11 +1681,11 @@
   "@bidCreatePromoAppliedDefaultLabel": {
     "description": "Confirmation de repli quand le devis n'a pas de libellé de promo (create_bid_bottom_sheet.dart)"
   },
-  "bidCreatePaymentMethodSectionLabel": "PAYMENT METHOD",
+  "bidCreatePaymentMethodSectionLabel": "Payment method",
   "@bidCreatePaymentMethodSectionLabel": {
     "description": "Titre de la section mode de paiement en mode négociation (create_bid_bottom_sheet.dart)"
   },
-  "bidCreateRefusedByTravelerSectionLabel": "REFUSED BY THE TRAVELER",
+  "bidCreateRefusedByTravelerSectionLabel": "Refused by the traveler",
   "@bidCreateRefusedByTravelerSectionLabel": {
     "description": "Titre de la section des contenus refusés par le voyageur (create_bid_bottom_sheet.dart)"
   },
@@ -2272,7 +2272,7 @@
   "@blockConfirmButton": {
     "description": "Bouton de confirmation du blocage (block_user_action.dart)"
   },
-  "bidTravelerRoleTag": "TRAVELER",
+  "bidTravelerRoleTag": "Traveler",
   "@bidTravelerRoleTag": {
     "description": "Étiquette de rôle en tête de la carte voyageur (voyageur_card.dart, et partie D pour voyageur_contact_card.dart)"
   },
@@ -2284,59 +2284,59 @@
   "@voyageurCardOpenChatSemanticLabel": {
     "description": "Libellé d'accessibilité du bouton de messagerie (voyageur_card.dart)"
   },
-  "negotiationStatusBadgeOpen": "IN PROGRESS",
+  "negotiationStatusBadgeOpen": "In progress",
   "@negotiationStatusBadgeOpen": {
     "description": "Pastille de statut OPEN (thread_hero_card.dart, réutilisée par _StatusPill de my_negotiations_screen.dart)"
   },
-  "negotiationStatusBadgeAwaitingTrip": "AWAITING TRIP",
+  "negotiationStatusBadgeAwaitingTrip": "Awaiting trip",
   "@negotiationStatusBadgeAwaitingTrip": {
     "description": "Pastille de statut AWAITING_TRIP (thread_hero_card.dart)"
   },
-  "negotiationStatusBadgeAwaitingPayment": "PAYMENT",
+  "negotiationStatusBadgeAwaitingPayment": "Payment",
   "@negotiationStatusBadgeAwaitingPayment": {
     "description": "Pastille de statut AWAITING_PAYMENT (thread_hero_card.dart)"
   },
-  "negotiationStatusBadgeAwaitingCommission": "FEE",
+  "negotiationStatusBadgeAwaitingCommission": "Fee",
   "@negotiationStatusBadgeAwaitingCommission": {
     "description": "Pastille de statut AWAITING_COMMISSION (thread_hero_card.dart)"
   },
-  "negotiationStatusBadgeAwaitingDeposit": "DEPOSIT",
+  "negotiationStatusBadgeAwaitingDeposit": "Deposit",
   "@negotiationStatusBadgeAwaitingDeposit": {
     "description": "Pastille de statut AWAITING_DEPOSIT (thread_hero_card.dart)"
   },
-  "negotiationStatusBadgeAccepted": "ACCEPTED",
+  "negotiationStatusBadgeAccepted": "Accepted",
   "@negotiationStatusBadgeAccepted": {
     "description": "Pastille de statut ACCEPTED (thread_hero_card.dart) — aussi le libellé du message système « acceptée » dans thread_message_bubble.dart, texte identique"
   },
-  "negotiationStatusBadgeTerminal": "CLOSED",
+  "negotiationStatusBadgeTerminal": "Closed",
   "@negotiationStatusBadgeTerminal": {
     "description": "Pastille de statut terminal (rejected/autoRejected/expired/cancelled) (thread_hero_card.dart)"
   },
-  "negotiationStatusPriceLabelOpen": "CURRENT PRICE",
+  "negotiationStatusPriceLabelOpen": "Current price",
   "@negotiationStatusPriceLabelOpen": {
     "description": "Libellé au-dessus du prix pour OPEN (thread_hero_card.dart)"
   },
-  "negotiationStatusPriceLabelAwaitingTrip": "DEAL AGREED",
+  "negotiationStatusPriceLabelAwaitingTrip": "Deal agreed",
   "@negotiationStatusPriceLabelAwaitingTrip": {
     "description": "Libellé au-dessus du prix pour AWAITING_TRIP (thread_hero_card.dart)"
   },
-  "negotiationStatusPriceLabelAwaitingPayment": "DUE",
+  "negotiationStatusPriceLabelAwaitingPayment": "Due",
   "@negotiationStatusPriceLabelAwaitingPayment": {
     "description": "Libellé au-dessus du prix pour AWAITING_PAYMENT (thread_hero_card.dart)"
   },
-  "negotiationStatusPriceLabelAwaitingCommission": "SERVICE FEE DUE",
+  "negotiationStatusPriceLabelAwaitingCommission": "Service fee due",
   "@negotiationStatusPriceLabelAwaitingCommission": {
     "description": "Libellé au-dessus du prix pour AWAITING_COMMISSION (thread_hero_card.dart)"
   },
-  "negotiationStatusPriceLabelAwaitingDeposit": "DEPOSIT IN PROGRESS",
+  "negotiationStatusPriceLabelAwaitingDeposit": "Deposit in progress",
   "@negotiationStatusPriceLabelAwaitingDeposit": {
     "description": "Libellé au-dessus du prix pour AWAITING_DEPOSIT (thread_hero_card.dart)"
   },
-  "negotiationStatusPriceLabelAccepted": "REQUEST ACCEPTED",
+  "negotiationStatusPriceLabelAccepted": "Request accepted",
   "@negotiationStatusPriceLabelAccepted": {
     "description": "Libellé au-dessus du prix pour ACCEPTED (thread_hero_card.dart)"
   },
-  "negotiationStatusPriceLabelTerminal": "FINAL PRICE",
+  "negotiationStatusPriceLabelTerminal": "Final price",
   "@negotiationStatusPriceLabelTerminal": {
     "description": "Libellé au-dessus du prix pour un statut terminal (thread_hero_card.dart)"
   },
@@ -2356,19 +2356,19 @@
       }
     }
   },
-  "negotiationMessageNewBadge": "NEW",
+  "negotiationMessageNewBadge": "New",
   "@negotiationMessageNewBadge": {
     "description": "Badge « nouveau message » (thread_message_bubble.dart, réutilisé par la carte de liste my_negotiations_screen.dart)"
   },
-  "negotiationMessageKindProposalBadge": "PROPOSAL",
+  "negotiationMessageKindProposalBadge": "Proposal",
   "@negotiationMessageKindProposalBadge": {
     "description": "Libellé capitales du type de message « proposition » (thread_message_bubble.dart)"
   },
-  "negotiationMessageKindCounterBadge": "COUNTER-OFFER",
+  "negotiationMessageKindCounterBadge": "Counter-offer",
   "@negotiationMessageKindCounterBadge": {
     "description": "Libellé capitales du type de message « contre-offre » (thread_message_bubble.dart)"
   },
-  "negotiationMessageKindRejectedBadge": "DECLINED",
+  "negotiationMessageKindRejectedBadge": "Declined",
   "@negotiationMessageKindRejectedBadge": {
     "description": "Libellé capitales du type de message « rejetée » (thread_message_bubble.dart)"
   },
@@ -2896,15 +2896,15 @@
   "@negotiationMakeOfferSelectTrip": {
     "description": "Snackbar d'avertissement si aucun trajet n'est sélectionné (make_offer_bottom_sheet.dart)"
   },
-  "negotiationMakeOfferYourPriceLabel": "YOUR PRICE",
+  "negotiationMakeOfferYourPriceLabel": "Your price",
   "@negotiationMakeOfferYourPriceLabel": {
     "description": "Label majuscule du champ prix, offre négociable (make_offer_bottom_sheet.dart)"
   },
-  "negotiationMakeOfferCapacityLabel": "CAPACITY",
+  "negotiationMakeOfferCapacityLabel": "Capacity",
   "@negotiationMakeOfferCapacityLabel": {
     "description": "Label majuscule du champ capacité (make_offer_bottom_sheet.dart)"
   },
-  "negotiationMakeOfferTravelDateLabel": "TRAVEL DATE",
+  "negotiationMakeOfferTravelDateLabel": "Travel date",
   "@negotiationMakeOfferTravelDateLabel": {
     "description": "Label majuscule du champ date (make_offer_bottom_sheet.dart)"
   },
@@ -2915,7 +2915,7 @@
   "@negotiationMakeOfferSelectDatePlaceholder": {
     "description": "Texte du champ date tant qu'aucune date n'est choisie (make_offer_bottom_sheet.dart)"
   },
-  "negotiationMakeOfferMessageLabel": "MESSAGE",
+  "negotiationMakeOfferMessageLabel": "Message",
   "@negotiationMakeOfferMessageLabel": {
     "description": "Label majuscule du champ message, identique dans les deux langues (make_offer_bottom_sheet.dart)"
   },
@@ -3549,7 +3549,7 @@
       }
     }
   },
-  "bidDetailGainCashTopLabel": "YOU COLLECT",
+  "bidDetailGainCashTopLabel": "You collect",
   "@bidDetailGainCashTopLabel": {
     "description": "Libelle du haut, paiement en especes (traveler_gain_card.dart)"
   },
@@ -3578,11 +3578,11 @@
       }
     }
   },
-  "bidDetailGainCashPill": "CASH",
+  "bidDetailGainCashPill": "Cash",
   "@bidDetailGainCashPill": {
     "description": "Pastille, paiement en especes (traveler_gain_card.dart)"
   },
-  "bidDetailGainReceivedTopLabel": "YOU RECEIVED",
+  "bidDetailGainReceivedTopLabel": "You received",
   "@bidDetailGainReceivedTopLabel": {
     "description": "Libelle du haut, paiement terminal (mobile money verse ou carte recue) (traveler_gain_card.dart)"
   },
@@ -3594,7 +3594,7 @@
   "@bidDetailGainPaidPill": {
     "description": "Pastille, mobile money verse (traveler_gain_card.dart)"
   },
-  "bidDetailGainReceivingTopLabel": "YOU RECEIVE",
+  "bidDetailGainReceivingTopLabel": "You receive",
   "@bidDetailGainReceivingTopLabel": {
     "description": "Libelle du haut, paiement encore en attente (mobile money ou carte sequestree) (traveler_gain_card.dart)"
   },
@@ -3610,7 +3610,7 @@
   "@bidDetailGainReceivedPill": {
     "description": "Pastille, paiement carte recu (statut terminal) (traveler_gain_card.dart)"
   },
-  "bidDetailGainCancelledTopLabel": "PAYMENT",
+  "bidDetailGainCancelledTopLabel": "Payment",
   "@bidDetailGainCancelledTopLabel": {
     "description": "Libelle du haut, envoi annule (traveler_gain_card.dart)"
   },
@@ -3802,7 +3802,7 @@
     }
   },
   "travelerTileDetailsSubtitle": "Reference, drop-off, trip",
-  "bidDetailSectionDropoff": "PARCEL DROP-OFF",
+  "bidDetailSectionDropoff": "Parcel drop-off",
   "bidDetailLocationLabel": "Location",
   "bidDetailHandoverStatusLabel": "Drop-off",
   "bidDetailPresenceConfirmedLabel": "Presence confirmed",
@@ -3810,8 +3810,8 @@
   "bidDetailYesValue": "Yes ✓",
   "bidDetailNotYetValue": "Not yet",
   "bidDetailPricePerKgLabel": "Price per kg",
-  "bidDetailSectionTrackingLink": "TRACKING LINK",
-  "bidDetailSectionLegal": "LEGAL LIABILITY",
+  "bidDetailSectionTrackingLink": "Tracking link",
+  "bidDetailSectionLegal": "Legal liability",
   "bidDetailDisclaimerSignedNoDate": "Disclaimer signed",
   "bidDetailDisclaimerSignedCompact": "Disclaimer signed on {date} {time}",
   "@bidDetailDisclaimerSignedCompact": {
@@ -3921,7 +3921,7 @@
       }
     }
   },
-  "bidDetailMobileMoneyBadge": "MOBILE MONEY",
+  "bidDetailMobileMoneyBadge": "Mobile money",
   "bidDetailCashAtDropoffAmountLabel": "To pay in cash at drop-off: {amount}",
   "@bidDetailCashAtDropoffAmountLabel": {
     "placeholders": {
@@ -3930,7 +3930,7 @@
       }
     }
   },
-  "bidDetailCashBadge": "CASH",
+  "bidDetailCashBadge": "Cash",
   "bidDetailPaymentReleasedLabel": "Payment released ✓",
   "bidDetailAmountRefundedLabel": "{amount} refunded",
   "@bidDetailAmountRefundedLabel": {
@@ -4050,7 +4050,7 @@
       }
     }
   },
-  "bidSenderRoleTag": "SENDER",
+  "bidSenderRoleTag": "Sender",
   "bidDetailRatingSentBadge": "Rating sent",
   "bidDetailParcelRecipientTitle": "Parcel & recipient",
   "bidDetailCancelRequestLabel": "Cancel the request",
@@ -4083,9 +4083,9 @@
   "ticketHandoverDeadlineExpiredTitle": "Drop-off deadline passed",
   "ticketHandoverDeadlineExpiredSender": "The drop-off deadline has passed: request cancelled. Any payment is refunded to you in full.",
   "ticketHandoverDeadlineExpiredTraveler": "The drop-off deadline has passed: request cancelled.",
-  "ticketMiniStatWeightLabel": "WEIGHT",
-  "ticketMiniStatCategoryLabel": "TYPE",
-  "ticketPickupCodeSectionLabel": "PICKUP CODE",
+  "ticketMiniStatWeightLabel": "Weight",
+  "ticketMiniStatCategoryLabel": "Type",
+  "ticketPickupCodeSectionLabel": "Pickup code",
   "ticketCopyCodeButton": "Copy the code",
   "ticketCodeCopiedSnackbar": "Code copied",
   "ticketUpdatingLabel": "Updating…",
@@ -4112,23 +4112,23 @@
   "ticketStatusExpiredLabel": "Expired",
   "ticketShareTrackingMessage": "Track my Yadony parcel #{trackingNumber}",
   "ticketShareTrackingMessageWithLink": "Track my Yadony parcel #{trackingNumber} in real time:\n{link}",
-  "ticketTrackingNumberSectionLabel": "TRACKING NUMBER",
+  "ticketTrackingNumberSectionLabel": "Tracking number",
   "ticketTrackingNumberCopiedSnackbar": "Number copied",
   "ticketHeaderTagline": "YADONY · PARCEL TRANSPORT",
   "ticketDepartureLabel": "Departure",
   "ticketArrivalLabel": "Arrival",
-  "shipmentBadgeInTransit": "IN TRANSIT",
-  "shipmentBadgeArrived": "ARRIVED",
-  "shipmentBadgeHandedOver": "HANDED OVER",
-  "shipmentBadgeToHandOver": "DROP-OFF DUE",
-  "shipmentBadgeWaiting": "PENDING",
-  "shipmentBadgeDelivered": "DELIVERED",
-  "shipmentBadgeCancelled": "CANCELED",
-  "shipmentBadgeRejected": "DECLINED",
-  "shipmentBadgeNoShow": "NO-SHOW",
-  "shipmentBadgeExpired": "EXPIRED",
-  "shipmentBadgeParcelRefused": "PARCEL REFUSED",
-  "shipmentBadgeReturnPending": "RETURN PENDING",
+  "shipmentBadgeInTransit": "In transit",
+  "shipmentBadgeArrived": "Arrived",
+  "shipmentBadgeHandedOver": "Handed over",
+  "shipmentBadgeToHandOver": "Drop-off due",
+  "shipmentBadgeWaiting": "Pending",
+  "shipmentBadgeDelivered": "Delivered",
+  "shipmentBadgeCancelled": "Canceled",
+  "shipmentBadgeRejected": "Declined",
+  "shipmentBadgeNoShow": "No-show",
+  "shipmentBadgeExpired": "Expired",
+  "shipmentBadgeParcelRefused": "Parcel refused",
+  "shipmentBadgeReturnPending": "Return pending",
   "shipmentStepAcceptedLabel": "Drop-off with the traveler coming up",
   "shipmentStepHandedOverLabel": "Parcel handed over to the traveler",
   "shipmentStepInTransitLabel": "On the way to {city}",
@@ -4243,7 +4243,7 @@
   "tripMenuCancelBlockedSubtitle": "Cancel the parcels first",
   "tripOwnerCancelTripButton": "Cancel the trip",
   "tripOwnerProLimitTitle": "Monthly limit reached",
-  "bidListCardAmountLabel": "AMOUNT",
+  "bidListCardAmountLabel": "Amount",
   "bidListCardFlatRateLabel": "Flat rate",
   "bidListCardTrackingNumberLabel": "No. {number}",
   "bidListAcceptButton": "Accept",
@@ -4357,8 +4357,6 @@
   "activityFlightsSectionTitle": "Flight tickets",
   "activityFlightsSeeAll": "See all",
   "activitySectionTools": "Tools",
-  "activityIntroTitle": "Send or carry, you choose",
-  "activityIntroBody": "Send your parcels with trusted travelers, or carry parcels during your trips to earn money. Everything is tracked from this screen.",
   "activityTileTripsLabel": "Active trips",
   "activityTileTripsSubtitle": "Your upcoming trips",
   "activityTileShipmentsLabel": "My parcels",
@@ -4989,7 +4987,7 @@
   "@walletTopupMethodTitle": {
     "description": "Titre de l'écran de choix de méthode de recharge (wallet_topup_method_screen.dart)."
   },
-  "walletTopupMethodSectionLabel": "TOP-UP METHOD",
+  "walletTopupMethodSectionLabel": "Top-up method",
   "@walletTopupMethodSectionLabel": {
     "description": "Libellé de section au-dessus des tuiles de méthode (wallet_topup_method_screen.dart)."
   },
@@ -5760,15 +5758,15 @@
   "@conversationFilterDone": {
     "description": "Pastille de filtre « Terminés » de conversation_list_screen.dart."
   },
-  "conversationSectionToday": "TODAY",
+  "conversationSectionToday": "Today",
   "@conversationSectionToday": {
     "description": "Titre de section (en majuscules) du regroupement temporel du jour, conversation_list_screen.dart."
   },
-  "conversationSectionThisWeek": "THIS WEEK",
+  "conversationSectionThisWeek": "This week",
   "@conversationSectionThisWeek": {
     "description": "Titre de section (en majuscules) du regroupement temporel de la semaine, conversation_list_screen.dart."
   },
-  "conversationSectionOlder": "OLDER",
+  "conversationSectionOlder": "Older",
   "@conversationSectionOlder": {
     "description": "Titre de section (en majuscules) du regroupement temporel plus ancien, conversation_list_screen.dart."
   },
@@ -6114,7 +6112,7 @@
   "@scanOfflineBadge": {
     "description": "Pastille « Hors-ligne » de l'appbar (offline_scan_queue_screen.dart)."
   },
-  "scanOfflineQueueSectionTitle": "QUEUE ({count})",
+  "scanOfflineQueueSectionTitle": "Queue ({count})",
   "@scanOfflineQueueSectionTitle": {
     "description": "Titre de section de la file d'attente hors-ligne (offline_scan_queue_screen.dart).",
     "placeholders": {
@@ -6231,7 +6229,7 @@
   "@receptionQrDescription": {
     "description": "Description du contenu de l'onglet QR de reception_confirm_screen.dart (_QrTabContent)."
   },
-  "receptionCodeOptionLabel": "OPTION 2 · CODE",
+  "receptionCodeOptionLabel": "Option 2 · code",
   "@receptionCodeOptionLabel": {
     "description": "Étiquette d'en-tête de l'onglet code de reception_confirm_screen.dart (_CodeTabContent). Identique en anglais : « OPTION »/« CODE » se disent pareil (voir _sameInBothLanguages)."
   },
@@ -6505,11 +6503,11 @@
   "@ratingLoadErrorTitle": {
     "description": "Titre de l'état d'erreur de MyReviewsScreen (my_reviews_screen.dart, _ErrorView)."
   },
-  "ratingReceivedHeader": "REVIEWS RECEIVED",
+  "ratingReceivedHeader": "Reviews received",
   "@ratingReceivedHeader": {
     "description": "En-tête de section quand aucun filtre n'est actif (my_reviews_screen.dart, _LoadedView)."
   },
-  "ratingFilteredHeader": "{stars}★ REVIEWS · {count}",
+  "ratingFilteredHeader": "{stars}★ reviews · {count}",
   "@ratingFilteredHeader": {
     "description": "En-tête de section quand un filtre par note est actif (my_reviews_screen.dart, _LoadedView).",
     "placeholders": {
@@ -6807,8 +6805,8 @@
   "@kycOnboardingIdSelfieRequired": {
     "description": "Ligne d'info sur les pièces nécessaires (kyc_onboarding_bottom_sheet.dart, _InfoRow)."
   },
-  "profileSectionAccount": "MY ACCOUNT",
-  "profileSectionMoney": "MONEY",
+  "profileSectionAccount": "My account",
+  "profileSectionMoney": "Money",
   "profileMoneyReceivePayments": "Get paid",
   "profileMoneyVerifyIdentityToActivate": "Verify your identity to activate",
   "profileMoneyMobileMoneyPayout": "Mobile money payout",
@@ -6822,22 +6820,22 @@
   "@profileMoneyPreferencesSubtitle": {
     "description": "Sous-titre de la tuile Préférences de la section ARGENT (profile_sections.dart, FLUTTER-R5)."
   },
-  "profileSectionReputation": "MY REPUTATION",
+  "profileSectionReputation": "My reputation",
   "profileReputationPublicProfile": "My public profile",
   "profileReputationPublicProfileSubtitle": "What others see",
   "profileReputationMyReviews": "Reviews received",
-  "profileSectionAdvantages": "MY BENEFITS",
+  "profileSectionAdvantages": "My benefits",
   "profileAdvantagesProProfile": "My Pro profile",
   "profileAdvantagesUpgradeToPro": "Upgrade to a Pro account",
   "profileAdvantagesReferral": "Referrals",
   "profileReferralZeroInvited": "0 invited",
   "profileAdvantagesHaveReferralCode": "I have a referral code",
-  "profileSectionTracking": "TRACKING",
+  "profileSectionTracking": "Tracking",
   "profileTrackingDisputes": "My disputes",
   "profileTrackingDisputesSubtitle": "Track your disputes",
   "profileTrackingSubscriptions": "Following",
   "profileTrackingSubscriptionsSubtitle": "The travelers whose trips you follow",
-  "profileSectionHelp": "HELP",
+  "profileSectionHelp": "Help",
   "profileHelpFaq": "FAQ & help",
   "profileHelpFaqSubtitle": "Answers to frequently asked questions",
   "profileHelpCommunity": "Social media & tutorials",
@@ -6846,8 +6844,8 @@
   "profileHelpContactSupportSubtitle": "Response usually within 24 hours",
   "profileHelpRateApp": "Rate Yadony",
   "profileHelpRateAppSubtitle": "Your review helps others find us",
-  "profileContactTypePhone": "PHONE",
-  "profileContactTypeEmail": "EMAIL",
+  "profileContactTypePhone": "Phone",
+  "profileContactTypeEmail": "Email",
   "profileNotAdded": "Not added",
   "profileAddBadge": "+ Add",
   "profileAccountIdentityDocuments": "ID documents",
@@ -6925,12 +6923,12 @@
   "contactEditEmailTitle": "Edit email",
   "contactAddPhoneTitle": "Add a phone number",
   "contactPhoneAddedSuccess": "Number added successfully!",
-  "contactPhoneNumberLabel": "PHONE NUMBER",
+  "contactPhoneNumberLabel": "Phone number",
   "contactPhoneOtpNotice": "A verification code will be sent by SMS.",
   "contactDialCodeTitle": "Country code",
   "contactAddEmailTitle": "Add an email",
   "contactEmailVerifiedSuccess": "Email verified successfully!",
-  "contactEmailAddressLabel": "EMAIL ADDRESS",
+  "contactEmailAddressLabel": "Email address",
   "contactEmailOtpNotice": "A verification code will be sent to this email.",
   "contactCodeSentTo": "Code sent to {destination}",
   "@contactCodeSentTo": {
@@ -6966,12 +6964,12 @@
   "profileEditNoBioPlaceholder": "No bio",
   "profileEditBioFieldLabel": "Bio",
   "profileEditSectionContact": "Contact details",
-  "profileFieldEmailAllCaps": "EMAIL",
+  "profileFieldEmailAllCaps": "Email",
   "profileEditSectionPersonalInfo": "Personal information",
-  "profileFieldCityAllCaps": "CITY",
+  "profileFieldCityAllCaps": "City",
   "profileEditCityPlaceholder": "Not provided",
   "profileEditSectionPreferences": "Preferences",
-  "profileFieldLanguagesAllCaps": "LANGUAGES SPOKEN",
+  "profileFieldLanguagesAllCaps": "Languages spoken",
   "profileEditLanguagesPlaceholder": "Not provided",
   "profileEditLanguagesFieldLabel": "Languages spoken",
   "profileEditCompletionGaugeTitle": "Profile complete",
@@ -7029,15 +7027,15 @@
   "profilePublicProBadge": "Pro",
   "profilePublicStatRatingLabel": "Rating",
   "profilePublicStatDeliveriesLabel": "Deliveries",
-  "profilePublicAboutSectionLabel": "ABOUT",
-  "profilePublicLanguagesSectionLabel": "LANGUAGES",
-  "profilePublicBadgesSectionLabel": "BADGES",
+  "profilePublicAboutSectionLabel": "About",
+  "profilePublicLanguagesSectionLabel": "Languages",
+  "profilePublicBadgesSectionLabel": "Badges",
   "profilePublicContactCallLabel": "Reachable by call",
   "profilePublicContactMessageLabel": "Reachable by message",
   "profilePublicContactBothLabel": "Call & message",
-  "profilePublicAvailabilitySectionLabel": "AVAILABILITY",
+  "profilePublicAvailabilitySectionLabel": "Availability",
   "profilePublicRespondsWithin": "Replies in < {hours}h",
-  "profilePublicRecentReviewsSectionLabel": "RECENT REVIEWS",
+  "profilePublicRecentReviewsSectionLabel": "Recent reviews",
   "profilePublicNoReviewsYet": "No reviews yet.",
   "profilePublicSeeAllReviews": "See all reviews ({count}) ›",
   "gpShowcasePosterOpen": "View the full poster",
@@ -7197,7 +7195,7 @@
   "helpTutorialCardSemanticsLabel": "Watch the tutorial {title}",
 
   "settingsTitle": "Settings",
-  "settingsSectionAppearance": "APPEARANCE",
+  "settingsSectionAppearance": "Appearance",
   "settingsThemeLabel": "Theme",
   "settingsThemeSubtitle": "Overrides the system setting",
   "settingsFlightsVisibleLabel": "Show flight tickets",
@@ -7211,23 +7209,23 @@
   "settingsThemeLight": "Light",
   "settingsThemeDark": "Dark",
   "settingsThemeAuto": "Auto",
-  "settingsSectionLanguage": "LANGUAGE & COMMUNICATION",
-  "settingsSectionSecurityData": "SECURITY & DATA",
+  "settingsSectionLanguage": "Language & communication",
+  "settingsSectionSecurityData": "Security & data",
   "securityTitle": "Security",
   "settingsSecuritySubtitle": "Biometrics, PIN, sessions",
   "settingsPrivacyLabel": "Privacy",
   "settingsPrivacySubtitle": "Profile visibility, phone number",
   "settingsMyData": "My data",
   "settingsMyDataSubtitle": "GDPR export",
-  "settingsSectionPersonalization": "PERSONALIZATION",
+  "settingsSectionPersonalization": "Personalization",
   "settingsNotificationsLabel": "Notifications",
   "settingsNotificationsSubtitle": "By alert type",
   "settingsPreferencesLabel": "Preferences",
   "settingsPreferencesSubtitle": "kg/lbs, currency, collection radius",
   "settingsAccessibilityLabel": "Accessibility",
   "settingsAccessibilitySubtitle": "Contrast, font size",
-  "settingsSectionInformation": "INFORMATION",
-  "settingsSectionAssistant": "ASSISTANT",
+  "settingsSectionInformation": "Information",
+  "settingsSectionAssistant": "Assistant",
   "settingsAssistantBubbleLabel": "Assistant bubble",
   "settingsAssistantBubbleSubtitle": "Shown on every screen. When off, the assistant stays available from the Messages header.",
   "settingsAssistantBubbleReset": "Reset bubble position",
@@ -7241,21 +7239,21 @@
   "devicesTitle": "Signed-in devices",
   "devicesSubtitle": "View and revoke active sessions",
   "pinRemovedMessage": "PIN removed, the app will open without a code",
-  "securitySectionPayments": "PAYMENTS",
+  "securitySectionPayments": "Payments",
   "securityBiometricBeforePayment": "Biometrics before payment",
   "securityFingerprintOrFaceId": "Fingerprint or Face ID",
   "securityUnavailableOnDevice": "Not available on this device",
-  "securitySectionApplication": "APPLICATION",
+  "securitySectionApplication": "Application",
   "securityAppLockTitle": "App lock",
   "securityAppLockBiometricSubtitle": "Biometrics or Face ID on launch",
   "securityAppLockNeedsPinSubtitle": "Requires enabling the PIN code below",
-  "securitySectionAuthentication": "AUTHENTICATION",
+  "securitySectionAuthentication": "Authentication",
   "securityPinOnLaunchTitle": "PIN on launch",
   "securityPinRequestedSubtitle": "Requested every time you open Yadony",
   "securityPinDisabledSubtitle": "Disabled, the app opens without a code",
   "pinChangeTitle": "Change PIN",
   "securityPinCodeLength": "6-digit code",
-  "securitySectionSession": "SESSION",
+  "securitySectionSession": "Session",
 
   "pinCreateTitle": "Create a PIN",
   "pinIncorrectCode": "Incorrect code",
@@ -7288,11 +7286,11 @@
   "legalPageLoadError": "Couldn't load the page",
   "legalPageLoadErrorHint": "Check your connection and try again.",
 
-  "diagnosticsSectionApplication": "APPLICATION",
+  "diagnosticsSectionApplication": "Application",
   "diagnosticsVersionLabel": "Version",
-  "diagnosticsSectionConnectivity": "CONNECTIVITY",
+  "diagnosticsSectionConnectivity": "Connectivity",
   "diagnosticsApiStatusLabel": "API status",
-  "diagnosticsSectionSupport": "SUPPORT",
+  "diagnosticsSectionSupport": "Support",
   "diagnosticsReportBugLabel": "Report a bug",
   "diagnosticsCopyUserIdLabel": "Copy my user ID",
   "diagnosticsCopyUserIdSubtitle": "Useful for support",
@@ -7301,7 +7299,7 @@
   "diagnosticsTest": "Test",
   "diagnosticsIdCopiedMessage": "ID copied to clipboard",
 
-  "dataSettingsSectionYourData": "YOUR DATA",
+  "dataSettingsSectionYourData": "Your data",
   "dataSettingsDownloadLabel": "Download my data",
   "dataSettingsDownloadSubtitle": "GDPR export in JSON format",
   "dataSettingsExportStartedMessage": "Export started. You'll receive an email with the download link within 72h.",
@@ -7312,13 +7310,13 @@
 
   "privacyTitle": "Privacy",
   "privacySaveFailedMessage": "Setting not saved, check your connection.",
-  "privacySectionWhoCanContact": "WHO CAN CONTACT ME",
+  "privacySectionWhoCanContact": "Who can contact me",
   "privacyKycOnlyLabel": "Verified profiles only",
   "privacyKycOnlySubtitle": "Only users who have verified their identity can send you an offer",
   "privacyHidePhoneLabel": "Hide my number",
   "privacyHidePhoneSubtitle": "Your number is never shared, even after an offer is accepted. Your exchanges go through Yadony messaging.",
-  "privacySectionBlocking": "BLOCKING",
-  "privacySectionAppImprovement": "APP IMPROVEMENT",
+  "privacySectionBlocking": "Blocking",
+  "privacySectionAppImprovement": "App improvement",
   "privacyDataFooterNote": "To download your data or delete your account, go to Settings › Data.",
   "privacyBannerPhoneHiddenTitle": "Your number stays hidden",
   "privacyBannerPhoneProtectedTitle": "Your number is protected",
@@ -7342,22 +7340,22 @@
   "blockConfirmError": "Something went wrong. Try again later.",
   "settingsSyncFailed": "Couldn't sync. Try again.",
   "a11yTitle": "Accessibility",
-  "a11ySectionText": "TEXT",
+  "a11ySectionText": "Text",
   "a11yFollowSystemLabel": "Follow phone settings",
   "a11yFollowSystemSubtitle": "Text size follows the one set on your phone",
   "a11yBoldTextLabel": "Bold text",
   "a11yBoldTextSubtitle": "Thickens all text in the app",
-  "a11ySectionDisplay": "DISPLAY",
+  "a11ySectionDisplay": "Display",
   "a11yHighContrastLabel": "High contrast",
   "a11yHighContrastSubtitle": "Strengthens text, borders and dividers",
   "a11yUnderlineLinksLabel": "Underline links",
   "a11yUnderlineLinksSubtitle": "Links are no longer indicated by color alone",
   "a11yReinforceLabelsLabel": "Reinforce labels",
   "a11yReinforceLabelsSubtitle": "Adds an icon and a word to statuses indicated by color",
-  "a11ySectionMotion": "MOTION",
+  "a11ySectionMotion": "Motion",
   "a11yReduceMotionLabel": "Reduce animations",
   "a11yReduceMotionSubtitle": "Removes transitions, fade-ins and loading effects",
-  "a11ySectionMessagesActions": "MESSAGES AND ACTIONS",
+  "a11ySectionMessagesActions": "Messages and actions",
   "a11yPersistentMessagesLabel": "Keep messages displayed",
   "a11yPersistentMessagesSubtitle": "Messages stay visible until you dismiss them",
   "a11yConfirmActionsLabel": "Confirm important actions",
@@ -7388,7 +7386,7 @@
   "privacyUnverifiedWarningReversible": "You can turn this setting back on at any time. Requests already received are not affected.",
   "privacyUnverifiedWarningCheckbox": "I understand and accept this risk.",
   "notificationSettingsTitle": "Notifications",
-  "notificationSettingsSectionCritical": "CRITICAL PROTECTIONS",
+  "notificationSettingsSectionCritical": "Critical protections",
   "notificationSettingsDeliveryConfirmedLabel": "Delivery confirmed",
   "notificationSettingsDeliveryConfirmedSubtitle": "So you know your parcel arrived safely, with an SMS if the push doesn't arrive",
   "notificationSettingsPaymentReceivedSubtitle": "To keep track of your parcels' money, with an SMS if the push doesn't arrive",
@@ -7396,7 +7394,7 @@
   "notificationSettingsTripRescheduledSubtitle": "So you know when to hand over your parcel, with an SMS if the push doesn't arrive",
   "notificationSettingsPaymentReceivedLabel": "Payment received",
   "notificationSettingsDisputeOpenedLabel": "Dispute opened",
-  "notificationSettingsSectionActivity": "ACTIVITY",
+  "notificationSettingsSectionActivity": "Activity",
   "notificationSettingsBidsLabel": "My parcels",
   "notificationSettingsBidsSubtitle": "Traveler replies, drop-off, tracking of your parcels",
   "notificationSettingsCorridorLabel": "New trips",
@@ -7424,7 +7422,7 @@
   "notificationSettingsMyTripsSubtitle": "Requests received, supplements, rescheduling",
   "notificationSettingsRecipientParcelsLabel": "Parcels for me",
   "notificationSettingsRecipientParcelsSubtitle": "Tracking of parcels sent to you",
-  "notificationSettingsSectionEmails": "EMAILS",
+  "notificationSettingsSectionEmails": "Emails",
   "notificationSettingsEmailRecapsLabel": "Summaries",
   "notificationSettingsEmailRecapsSubtitle": "Booking, delivery, cancellation, return",
   "notificationSettingsEmailAlertsTipsLabel": "Alerts and tips",
@@ -7433,9 +7431,9 @@
   "notificationSettingsMissedCallsLabel": "Missed calls",
   "notificationSettingsMissedCallsSubtitle": "When you miss a Yadony call",
   "prefsTitle": "Preferences",
-  "prefsSectionUnits": "UNITS",
+  "prefsSectionUnits": "Units",
   "prefsWeightUnitLabel": "Weight unit",
-  "prefsSectionCurrency": "CURRENCY",
+  "prefsSectionCurrency": "Currency",
   "prefsCountryLabel": "Country of residence",
   "prefsCountryLockedSubtitle": "Locked: card payments are already activated in this country",
   "prefsCountryLockedSupportCta": "Contact support",
@@ -7506,7 +7504,7 @@
   "prefsCountrySearchHint": "Search for a country",
   "prefsCountryNotFound": "No country found",
   "prefsAutoCurrencySubtitle": "Follow my account's currency",
-  "prefsSectionMyTrips": "MY TRIPS",
+  "prefsSectionMyTrips": "My trips",
   "prefsTravelerBadge": "Traveler",
   "prefsDefaultWeightLabel": "Default weight",
   "prefsDefaultWeightSubtitle": "Pre-fills your listings",
@@ -7525,10 +7523,10 @@
   "deletionSoftConfirmDialogMessage": "Your account will be suspended for 30 days. You can reactivate it from your profile.",
   "deletionRequestedSnackbar": "Your account will be deleted in 30 days. You can cancel from your profile. Refunds already started won't be canceled.",
   "deletionModeSoftTitle": "30-day pause",
-  "deletionModeSoftBadge": "REVERSIBLE",
+  "deletionModeSoftBadge": "Reversible",
   "deletionModeSoftDescription": "Your account is suspended. You can come back at any time within 30 days. After that, your personal data is pseudonymized (GDPR).",
   "deletionModeHardTitle": "Delete permanently",
-  "deletionModeHardBadge": "IRREVERSIBLE",
+  "deletionModeHardBadge": "Irreversible",
   "deletionModeHardDescription": "All your personal data is erased immediately. This action is final and cannot be undone.",
   "deletionReasonSectionTitle": "Reason (optional)",
   "deletionReasonNotUsing": "I no longer use the service",
@@ -7595,8 +7593,8 @@
   "disputeShipmentDeleted": "Shipment deleted",
   "disputeParcelWeight": "Shipment {kg} kg",
   "disputeDetailFrozenNotice": "Refund on hold during the review. The Yadony team decides within 72 business hours.",
-  "disputeDetailTimelineSectionTitle": "TRACKING",
-  "disputeDetailDecisionSectionTitle": "DECISION",
+  "disputeDetailTimelineSectionTitle": "Tracking",
+  "disputeDetailDecisionSectionTitle": "Decision",
   "disputeDetailResolvedInFavor": "Resolved in your favor",
   "disputeDetailResolved": "Dispute resolved",
   "disputeDetailCompensationPaid": "Compensation paid",
@@ -7867,12 +7865,12 @@
   "proAccountLoadingMessage": "Loading your account.",
   "proPitchHeadline": "Upgrade to a Pro account",
   "proPitchDescription": "A Pro account highlights your activity as a traveler and gives you access to benefits reserved for professionals.",
-  "proPitchIncludesLabel": "WHAT'S INCLUDED WITH A PRO ACCOUNT",
+  "proPitchIncludesLabel": "What's included with a PRO account",
   "proAdvantageBadge": "Pro badge",
   "proAdvantageUnlimitedVolume": "Unlimited volume",
   "proAdvantageMatchingPriority": "Priority matching",
   "proAdvantageDedicatedSupport": "Dedicated support",
-  "proPitchPricingLabel": "PRICING",
+  "proPitchPricingLabel": "Pricing",
   "proPricePerMonth": "{price} per month",
   "proPricePerYear": "{price} per year",
   "proYearlySaving": "That's {amount} saved over the year.",
@@ -7985,7 +7983,7 @@
   "recipientDefaultToggleSubtitle": "Preselected for your next shipments",
   "recipientImportContactsAction": "Choose from my contacts",
   "recipientPickerTitle": "👤  Recipient",
-  "recipientPickerSectionHeader": "MY RECIPIENTS",
+  "recipientPickerSectionHeader": "My recipients",
   "recipientPickerConfirmButton": "Confirm this recipient",
   "recipientSectionPickerButton": "Choose a recipient",
   "recipientSectionChangeButton": "Change",
@@ -8757,7 +8755,7 @@
   "@errorHandoverDeadlinePassedMessage": {
     "description": "Message de l'erreur handover-deadline-passed (409)"
   },
-  "bidDetailSectionRequest": "REQUEST",
+  "bidDetailSectionRequest": "Request",
   "@bidDetailSectionRequest": {
     "description": "Plus de détails d'une demande (bid_details_content.dart)"
   },
@@ -8910,7 +8908,7 @@
   "@tripPublishOtherContentPrecisionRequired": {
     "description": "Création de trajet, contenus acceptés : précision obligatoire quand « Autre » est coché (prix_conditions_step.dart, FLUTTER-4G)"
   },
-  "profilePublicVerificationsSectionLabel": "VERIFICATIONS",
+  "profilePublicVerificationsSectionLabel": "Verifications",
   "@profilePublicVerificationsSectionLabel": {
     "description": "Profil public, section Vérifications (profile_public_screen.dart, FLUTTER-4H)"
   },
@@ -9146,7 +9144,7 @@
   "receptionConfirmedSnackbar": "Done, you are now following this parcel.",
   "receptionStepHeadline": "{status, select, ACCEPTED{The traveler will pick up the parcel} HANDED_OVER{On the way} IN_TRANSIT{On the way} ARRIVED{Arrived at destination} COMPLETED{Delivered} other{In progress}}",
   "receptionStepArrivedIn": "Arrived in {city}",
-  "receptionDetailsTitle": "DETAILS",
+  "receptionDetailsTitle": "Details",
   "receptionTimelineHandedOver": "Parcel handed to the traveler",
   "@receptionTimelineHandedOver": {
     "description": "Écran Réceptions (vue destinataire), reception_detail_screen.dart : étapes libellées du colis et carte voyageur (Sentry FLUTTER-6E/6G/6H)."
@@ -9191,8 +9189,8 @@
   "receptionArrivalLabel": "Arrival",
   "receptionTrackingNumberLabel": "Tracking number",
   "receptionWeightLabel": "Weight",
-  "receptionInstructionsTitle": "PICKUP INSTRUCTIONS",
-  "receptionDetailCodeTitle": "YOUR PICKUP CODE",
+  "receptionInstructionsTitle": "Pickup instructions",
+  "receptionDetailCodeTitle": "Your pickup code",
   "receptionCodeSemantics": "Pickup code: {code}",
   "receptionCodeExplanation": "Secret code: give it to the traveler only when you receive the parcel, not before.",
   "receptionCodePending": "Your pickup code will appear here as soon as the traveler has the parcel.",
@@ -9408,7 +9406,7 @@
   "callLockScreenLater": "Later",
   "callLockScreenSettingsLabel": "Calls on the lock screen",
   "callLockScreenSettingsAllowed": "Yadony calls show up even when your phone is locked.",
-  "notificationSettingsSectionCalls": "CALLS",
+  "notificationSettingsSectionCalls": "Calls",
   "scanConfirmCodeIncomplete": "The pickup code has 6 digits.",
   "suiviTrackingNumberTitle": "Parcel tracking number",
   "suiviTrackingNumberBody": "Ask the sender for the tracking number of parcel {parcel}: only they know it. It proves you are picking up the right parcel, before the photo.",
@@ -9433,7 +9431,7 @@
   "parcelLocationsHandedOver": "Handed over",
   "parcelLocationsDelivered": "Delivered",
   "parcelLocationsOnArrival": "On arrival",
-  "bidDetailSectionPickup": "PICKUP ON ARRIVAL",
+  "bidDetailSectionPickup": "Pickup on arrival",
   "payoutContactEmailLabel": "Contact email: {email}",
   "@payoutContactEmailLabel": {
     "description": "Email de contact connu, transmis à Stripe, affiché sur l'écran des paiements (payout_onboarding_screen.dart _ContactEmailRow).",
@@ -9760,12 +9758,12 @@
   "tripStopsBadgeOne": "1 stop",
   "tripStopsBadgeTwoOrMore": "2+ stops",
   "tripStopsDetailLabel": "Stops",
-  "homeComposerSectionStops": "STOPS",
+  "homeComposerSectionStops": "Stops",
   "homeComposerStopsDirectOnly": "Direct only",
   "homeComposerStopsMaxOne": "Max 1 stop",
   "homeComposerStopsAny": "Any",
   "homeComposerStopsHint": "“Direct only” leaves out trips whose stops are not specified.",
-  "homeComposerSectionPaymentMethods": "PAYMENT METHODS",
+  "homeComposerSectionPaymentMethods": "Payment methods",
   "homeComposerPaymentMethodsHint": "Trips that accept at least one of the selected methods.",
   "homeComposerPaymentCard": "Card",
   "homeComposerPaymentCash": "Cash",
@@ -10075,9 +10073,9 @@
   "@flightsCityArrivalTitle": {"description": "Titre de la feuille ville (arrivée)."},
   "flightsCitySearchHint": "Type a city",
   "@flightsCitySearchHint": {"description": "Indice du champ de recherche de ville."},
-  "flightsCitySuggestions": "SUGGESTED CITIES",
+  "flightsCitySuggestions": "Suggested cities",
   "@flightsCitySuggestions": {"description": "Titre de section : villes proposées à vide."},
-  "flightsCityResults": "RESULTS",
+  "flightsCityResults": "Results",
   "@flightsCityResults": {"description": "Titre de section : villes trouvées."},
   "flightsCityNoResult": "No city found",
   "@flightsCityNoResult": {"description": "Recherche de ville sans résultat."},
@@ -10946,7 +10944,7 @@
   "assistantMicUnavailable": "Microphone unavailable: type your question.",
   "assistantNextQuestionsTitle": "You could also ask",
   "assistantDiscoverySemantics": "Discover in Yadony: {text}",
-  "mobileMoneyPayerSectionLabel": "PAYING ACCOUNT",
+  "mobileMoneyPayerSectionLabel": "Paying account",
   "mobileMoneyCountrySearchHint": "Search a country",
   "mobileMoneyCountryUpcoming": "Soon",
   "mobileMoneyCountryUpcomingSubtitle": "Mobile money not available yet",
@@ -11181,7 +11179,7 @@
   "errorCommissionMethodMissingMessage": "Save a service fee card, or pay with your balance.",
   "errorFundingCurrencyInvalidTitle": "Currency not supported",
   "errorFundingCurrencyInvalidMessage": "This wallet cannot pay the service fee. Choose another one.",
-  "mobileMoneyPayoutAccountsSectionLabel": "YOUR ACCOUNTS",
+  "mobileMoneyPayoutAccountsSectionLabel": "Your accounts",
   "mobileMoneyPayoutAccountAdd": "Add an account",
   "mobileMoneyPayoutAccountChangeNumber": "Change number",
   "mobileMoneyPayoutAccountRemove": "Remove",
@@ -11190,7 +11188,7 @@
   "mobileMoneyPayoutAccountsSuggested": "You also accepted {operators} on the same number. Add an account for each one to get paid on the right network.",
   "mobileMoneyPayoutAccountsEmpty": "Add the mobile money account that will receive your earnings. It can differ from your Yadony number.",
   "mobileMoneyPayoutAccountGone": "This account has already been removed.",
-  "mobileMoneyPayoutSectionLabel": "RECEIVING ACCOUNT",
+  "mobileMoneyPayoutSectionLabel": "Receiving account",
   "mobileMoneyOperatorAdded": "Added",
   "mobileMoneyPayoutReviewTitle": "Is this your number?",
   "mobileMoneyPayoutReviewBody": "Your earnings will be sent here. One wrong digit and the money goes to someone else.",
@@ -11295,10 +11293,10 @@
   "errorNoShowAlreadyDecidedMessage": "This report has already been handled.",
   "amendmentEntryButton": "Add kilos or items",
   "amendmentSheetTitle": "Edit my parcel",
-  "amendmentSheetKgLabel": "EXTRA KILOS · {price}/KG · {free} KG FREE",
+  "amendmentSheetKgLabel": "Extra kilos · {price}/kg · {free} kg free",
   "amendmentSheetKgValue": "+{kg} kg",
-  "amendmentSheetItemsLabel": "{name}'S PRICE GRID ITEMS",
-  "amendmentSheetPayLabel": "PAY THE DIFFERENCE BY",
+  "amendmentSheetItemsLabel": "{name}'s price grid items",
+  "amendmentSheetPayLabel": "Pay the difference by",
   "amendmentRailCard": "Card",
   "amendmentRailMobileMoney": "Mobile money",
   "amendmentRailCash": "Cash",
@@ -11306,7 +11304,7 @@
   "amendmentTotalLabel": "To pay in addition",
   "amendmentSubmitCard": "Block {amount} and send",
   "amendmentSubmit": "Send the request to {name}",
-  "amendmentSenderTitle": "PARCEL EDIT",
+  "amendmentSenderTitle": "Parcel edit",
   "amendmentSenderPendingStatus": "Waiting for {name}",
   "amendmentSenderPendingLine": "On top, in cash at handover",
   "amendmentSenderPendingDeadline": "Reply expected before {deadline} ({hours} h). With no reply, the request is cancelled and your parcel stays at {kg}.",
@@ -11315,10 +11313,10 @@
   "amendmentSenderRefusedBody": "Your parcel stays at {kg}, at the planned price. Nothing more is asked of you.",
   "amendmentSenderAcceptedStatus": "Edit accepted by {name}",
   "amendmentSenderAcceptedBody": "Your parcel is now {summary}.",
-  "amendmentPaymentTitle": "PAYMENT",
+  "amendmentPaymentTitle": "Payment",
   "amendmentPaymentInitial": "Original parcel · {method}",
   "amendmentPaymentAmendment": "Edit · {method}",
-  "amendmentPaymentPendingBadge": "PENDING",
+  "amendmentPaymentPendingBadge": "Pending",
   "amendmentPaymentTotal": "Parcel total",
   "amendmentPaymentHeldByCard": "Paid by card, held until delivery",
   "amendmentPaymentCashToHand": "Cash to hand over to {name}",
@@ -11331,7 +11329,7 @@
   "amendmentAccept": "Accept ({amount})",
   "amendmentDecline": "Decline",
   "amendmentNotBrought": "The extra kilos aren't here",
-  "amendmentGainTitle": "WHAT YOU RECEIVE",
+  "amendmentGainTitle": "What you receive",
   "amendmentGainInitial": "Original request · {method}",
   "amendmentGainAmendment": "Edit · {method}",
   "amendmentGainTotal": "Total for you",
@@ -11344,7 +11342,7 @@
   "amendmentGainCommissionNote": "including {amount} Yadony commission, already taken from your balance",
   "amendmentGainHandoverNote": "At handover, collect {amount} in cash before scanning the parcel QR code.",
   "amendmentPaymentContextLabel": "Parcel edit",
-  "amendmentSheetKgLabelOpen": "EXTRA KILOS · {price}/KG",
+  "amendmentSheetKgLabelOpen": "Extra kilos · {price}/kg",
   "amendmentSheetLoadFailed": "Couldn't load the edit options.",
   "amendmentQuantityLess": "Fewer",
   "amendmentQuantityMore": "More",
@@ -11419,7 +11417,7 @@
   "trackingConsentChangeLater": "You can change your mind at any time in the privacy settings.",
   "trackingConsentAccept": "Allow",
   "trackingConsentDecline": "Not now",
-  "trackingConsentSettingsSection": "TRIP TRACKING",
+  "trackingConsentSettingsSection": "Trip tracking",
   "trackingConsentSettingsLabel": "Share my trip progress",
   "trackingConsentSettingsSubtitle": "The sender sees the nearest city and the progress, never the exact position.",
   "trackingConsentSettingsOffSnackbar": "Sharing turned off. Location permission can still be changed in your phone settings.",
@@ -11771,7 +11769,7 @@
   "@errorTravelerStatusInvalidTitle": {"description": "Titre de l'erreur 422 traveler-status-invalid : seul « particulier » se déclare, un professionnel fait une demande GP Pro (error_catalog.dart)."},
   "errorTravelerStatusInvalidMessage": "To travel professionally, send a GP Pro application.",
   "@errorTravelerStatusInvalidMessage": {"description": "Message de l'erreur 422 traveler-status-invalid (error_catalog.dart)."},
-  "profileFieldTravelerStatusAllCaps": "TRAVELER STATUS",
+  "profileFieldTravelerStatusAllCaps": "Traveler status",
   "@profileFieldTravelerStatusAllCaps": {"description": "Libellé en capitales de la ligne du statut légal du voyageur dans « Modifier le profil » (edit_profile_screen.dart, _TravelerStatusRow)."},
   "bidCreateIndividualTravelerTitle": "This traveler is an individual.",
   "@bidCreateIndividualTravelerTitle": {"description": "Titre de l'encart d'information avant le paiement quand le voyageur de l'annonce voyage à titre personnel (create_bid_bottom_sheet.dart). Texte à faire valider par un avocat."},
@@ -11873,7 +11871,7 @@
   "@publishBlockedResumeOnFirst": {"description": "Date de reprise quand c'est le premier du mois : « 1er » en français ; {month} est le nom du mois (publish_blocked_screen.dart).", "placeholders": {"month": {"type": "String"}}},
   "videoModalDontShowAgain": "Don't show again",
   "@videoModalDontShowAgain": {"description": "Case à cocher d'un modal (vidéo ou information) dont la campagne l'autorise : la personne ne veut plus revoir ce modal. Posée dans la zone fixe du bas, avant les boutons (video_modal_dont_show_again.dart)"},
-  "profileSectionGpPro": "GP PRO",
+  "profileSectionGpPro": "GP Pro",
   "@profileSectionGpPro": {"description": "Titre de la section GP Pro de l'écran Profil, entre Argent et Ma réputation (profile_gp_pro_section.dart)."},
   "profileGpProBecome": "Become a GP Pro",
   "@profileGpProBecome": {"description": "Libellé de la ligne GP Pro du Profil quand le voyageur n'est pas GP Pro et n'a aucune demande ouverte (profile_gp_pro_section.dart)."},
@@ -12193,7 +12191,7 @@
   "@usernameCopied": {"description": "Confirmation après copie de l'identifiant depuis le profil."},
   "usernameCopySemantics": "Username {username}, tap to copy",
   "@usernameCopySemantics": {"description": "Libellé accessibilité de la puce identifiant du profil ({username}).", "placeholders": {"username": {"type": "String", "example": "awa.diallo"}}},
-  "profileEditUsernameLabel": "YADONY USERNAME",
+  "profileEditUsernameLabel": "YAdony username",
   "@profileEditUsernameLabel": {"description": "Ligne « Identifiant » de Modifier le profil."},
   "usernameUnavailableNow": "Unavailable right now",
   "@usernameUnavailableNow": {"description": "Route absente (ancien back) : la feuille ne peut pas vérifier ni enregistrer."},
@@ -12857,7 +12855,7 @@
   "@storePlaceRoute": {"description": "Bouton d'une carte de magasin (fiche colis, profil public) : ouvre le magasin dans l'app de cartes. Une seule ligne, 14 px au moins."},
   "storePlaceCall": "Call",
   "@storePlaceCall": {"description": "Bouton d'une carte de magasin sur la fiche colis de l'expéditeur : ouvre le composeur. Affiché seulement si le serveur a donné le téléphone du magasin."},
-  "profilePublicStoresSectionLabel": "STORES",
+  "profilePublicStoresSectionLabel": "Stores",
   "@profilePublicStoresSectionLabel": {"description": "Titre de section du profil public d'une société : ses magasins, avec horaires et ouvert ou fermé. Même style que « À PROPOS »."},
   "storePlacesPrivateNote": "The store's hours and phone number are only shown to you, because you have a parcel with this company.",
   "@storePlacesPrivateNote": {"description": "Note en bas de la feuille Lieux d'un colis (maquette 8) : explique pourquoi les horaires et le téléphone sont montrés."},
@@ -13833,7 +13831,7 @@
       }
     }
   },
-  "externalParcelBadge": "OUTSIDE YADONY",
+  "externalParcelBadge": "Outside Yadony",
   "@externalParcelBadge": {"description": "Pastille orange d'un colis hors Yadony (colis confié en main propre, hors paiement Yadony) sur sa carte, dans la feuille « Colis » du trajet et la liste des colis (external_badge.dart)."},
   "externalParcelStepAtDeparture": "Registered",
   "@externalParcelStepAtDeparture": {"description": "Étape d'un colis hors Yadony : enregistré par le voyageur, pas encore remis (external_parcel_card.dart)."},

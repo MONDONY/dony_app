@@ -54,7 +54,7 @@ void main() {
     expect(find.byType(BilletTalon), findsOneWidget);
     expect(find.byType(BilletPerforation), findsOneWidget);
     expect(find.text('En route'), findsOneWidget);
-    expect(find.text('NUMÉRO DE SUIVI'), findsOneWidget);
+    expect(find.text('Numéro de suivi'), findsOneWidget);
     expect(find.textContaining('Paris'), findsWidgets);
   });
 
@@ -88,7 +88,7 @@ void main() {
     await _pump(tester, _bid(), true);
     expect(find.byType(BilletTalon), findsOneWidget);
     expect(find.byType(BilletPerforation), findsOneWidget);
-    expect(find.text('NUMÉRO DE SUIVI'), findsOneWidget);
+    expect(find.text('Numéro de suivi'), findsOneWidget);
     expect(find.textContaining('QR du colis'), findsNothing);
   });
 
@@ -139,7 +139,7 @@ void main() {
   testWidgets('COMPLETED → billet livré avec bande de suivi', (tester) async {
     await _pump(tester, _bid(status: 'COMPLETED'), false);
     expect(find.text('Livré'), findsOneWidget);
-    expect(find.text('NUMÉRO DE SUIVI'), findsOneWidget);
+    expect(find.text('Numéro de suivi'), findsOneWidget);
     expect(find.text('DON-3TSTR9VH'), findsOneWidget);
   });
 
@@ -204,7 +204,7 @@ void main() {
         expect(find.text('Departure'), findsOneWidget);
         expect(find.text('Arrival'), findsOneWidget);
         expect(find.text('Delivered'), findsOneWidget);
-        expect(find.text('TRACKING NUMBER'), findsOneWidget);
+        expect(find.text('Tracking number'), findsOneWidget);
       },
     );
   });

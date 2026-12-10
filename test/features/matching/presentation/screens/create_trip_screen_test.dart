@@ -878,7 +878,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 600));
 
         // Toujours à l'étape 1 : la section dépôt (étape 1) reste visible.
-        expect(find.text('DÉPÔT DES COLIS'), findsOneWidget);
+        expect(find.text('Dépôt des colis'), findsOneWidget);
         expect(find.byKey(const Key('trip-missing-banner-0')), findsOneWidget);
       },
     );
@@ -998,7 +998,7 @@ void main() {
       await pumpAndDrain(tester, _wrapWithRouter(const CreateTripScreen()));
 
       // L'étape 0 porte la section « dépôt » avec sa ligne unique.
-      expect(find.text('DÉPÔT DES COLIS'), findsOneWidget);
+      expect(find.text('Dépôt des colis'), findsOneWidget);
       expect(find.text('Date limite de dépôt *'), findsOneWidget);
     });
 

@@ -32,7 +32,7 @@ void main() {
     await pumpPendingScreen(tester, screen(), bloc: mockPendingBloc());
     expect(find.text('Avez-vous livré ce colis ?'), findsOneWidget);
     expect(find.byType(ExternalBadge), findsOneWidget);
-    expect(find.text('HORS YADONY'), findsOneWidget);
+    expect(find.text('Hors Yadony'), findsOneWidget);
     expect(find.text('Vêtements · 12 kg'), findsOneWidget);
     expect(find.text('Pour Fatou N.'), findsOneWidget);
     expect(find.text('Paris → Dakar, 28 nov.'), findsOneWidget);

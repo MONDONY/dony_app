@@ -12,6 +12,7 @@ import 'package:dony/features/matching/bloc/shipment_filter_cubit.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/screens/shipment_list_screen.dart';
 import 'package:dony/features/matching/presentation/widgets/activity_header_widgets.dart';
+import 'package:dony/features/matching/presentation/widgets/shipment_card.dart';
 import 'package:dony/features/payments/bloc/payment_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -20,6 +21,16 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/l10n_test_helpers.dart';
+
+/// Puce de filtre rapide (« En attente » est aussi le badge des cartes).
+Finder _chip(String text) => find.descendant(
+  of: find.byWidgetPredicate((w) => w is StatusChipsRow),
+  matching: find.text(text),
+);
+
+/// Badge de statut d'une carte de colis.
+Finder _cardBadge(String text) =>
+    find.descendant(of: find.byType(ShipmentCard), matching: find.text(text));
 
 class _MockBidBloc extends MockBloc<BidEvent, BidState> implements BidBloc {}
 
@@ -280,7 +291,7 @@ void main() {
       await tester.pumpWidget(subject());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('En attente'));
+      await tester.tap(_chip('En attente'));
       await tester.pumpAndSettle();
 
       expect(find.text('Abidjan'), findsOneWidget);
@@ -330,9 +341,9 @@ void main() {
     },
   );
 
-  // Note: after ShipmentCard redesign, AWAITING_PAYMENT shows badge 'EN ATTENTE'
+  // Note: after ShipmentCard redesign, AWAITING_PAYMENT shows badge 'En attente'
   // and navigates to bid detail on tap (no inline "Payer →" button).
-  testWidgets('carte AWAITING_PAYMENT affiche le badge EN ATTENTE', (
+  testWidgets('carte AWAITING_PAYMENT affiche le badge En attente', (
     tester,
   ) async {
     final bids = [_bid('AWAITING_PAYMENT', 'Dakar')];
@@ -344,7 +355,7 @@ void main() {
     await tester.pumpWidget(subject());
     await tester.pumpAndSettle();
 
-    expect(find.text('EN ATTENTE'), findsOneWidget);
+    expect(_cardBadge('En attente'), findsOneWidget);
   });
 
   testWidgets(
@@ -359,7 +370,7 @@ void main() {
       await tester.pumpWidget(subject());
       await tester.pumpAndSettle();
 
-      expect(find.text('LIVRÉ'), findsOneWidget);
+      expect(find.text('Livré'), findsOneWidget);
       expect(find.text('Détails →'), findsOneWidget);
     },
   );
@@ -376,7 +387,7 @@ void main() {
       await tester.pumpWidget(subject());
       await tester.pumpAndSettle();
 
-      expect(find.text('À REMETTRE'), findsOneWidget);
+      expect(find.text('À remettre'), findsOneWidget);
       expect(find.text('Voir le QR →'), findsOneWidget);
     },
   );
@@ -391,7 +402,7 @@ void main() {
     await tester.pumpWidget(subject());
     await tester.pumpAndSettle();
 
-    expect(find.text('REFUSÉ'), findsOneWidget);
+    expect(find.text('Refusé'), findsOneWidget);
   });
 
   testWidgets('carte CANCELLED affiche badge ANNULÉ', (tester) async {
@@ -404,7 +415,7 @@ void main() {
     await tester.pumpWidget(subject());
     await tester.pumpAndSettle();
 
-    expect(find.text('ANNULÉ'), findsOneWidget);
+    expect(find.text('Annulé'), findsOneWidget);
   });
 
   testWidgets('carte IN_TRANSIT affiche badge EN TRANSIT', (tester) async {
@@ -417,7 +428,7 @@ void main() {
     await tester.pumpWidget(subject());
     await tester.pumpAndSettle();
 
-    expect(find.text('EN TRANSIT'), findsOneWidget);
+    expect(find.text('En transit'), findsOneWidget);
   });
 
   testWidgets('carte NO_SHOW affiche badge ABSENT', (tester) async {
@@ -430,7 +441,7 @@ void main() {
     await tester.pumpWidget(subject());
     await tester.pumpAndSettle();
 
-    expect(find.text('ABSENT'), findsOneWidget);
+    expect(find.text('Absent'), findsOneWidget);
   });
 
   testWidgets('carte EXPIRED affiche badge EXPIRÉ', (tester) async {
@@ -443,7 +454,7 @@ void main() {
     await tester.pumpWidget(subject());
     await tester.pumpAndSettle();
 
-    expect(find.text('EXPIRÉ'), findsOneWidget);
+    expect(find.text('Expiré'), findsOneWidget);
   });
 
   testWidgets('carte PARCEL_REFUSED affiche badge COLIS REFUSÉ', (
@@ -458,7 +469,7 @@ void main() {
     await tester.pumpWidget(subject());
     await tester.pumpAndSettle();
 
-    expect(find.text('COLIS REFUSÉ'), findsOneWidget);
+    expect(find.text('Colis refusé'), findsOneWidget);
   });
 
   testWidgets(
@@ -548,7 +559,7 @@ void main() {
     // All four chip labels present
     expect(find.text('Tous'), findsOneWidget);
     expect(find.text('En cours'), findsOneWidget);
-    expect(find.text('En attente'), findsOneWidget);
+    expect(_chip('En attente'), findsOneWidget);
     expect(find.text('Livrés'), findsOneWidget);
     expect(find.text('Non aboutis'), findsOneWidget);
   });
@@ -597,8 +608,8 @@ void main() {
     expect(find.text('Douala'), findsOneWidget);
     expect(find.text('Dakar'), findsNothing);
     expect(find.text('Abidjan'), findsNothing);
-    expect(find.text('ANNULÉ'), findsOneWidget);
-    expect(find.text('COLIS REFUSÉ'), findsOneWidget);
+    expect(find.text('Annulé'), findsOneWidget);
+    expect(find.text('Colis refusé'), findsOneWidget);
   });
 
   group('shipmentResultCount', () {

@@ -4,6 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/address_autocomplete_service.dart';
+import 'package:dony/core/widgets/address/address_section_label.dart';
 import 'package:dony/features/matching/data/models/address_data.dart';
 import 'package:dony/features/matching/presentation/widgets/address_suggest_field.dart';
 import 'package:dony/features/pickup_addresses/bloc/pickup_address_bloc.dart';
@@ -17,6 +18,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/l10n_test_helpers.dart';
+
+/// Titre de section (et non libellé de champ portant le même texte).
+Finder _sectionLabel(String text) => find.descendant(
+  of: find.byType(AddressSectionLabel),
+  matching: find.text(text),
+);
 
 class _MockRepo extends Mock implements PickupAddressRepository {}
 
@@ -257,10 +264,10 @@ void main() {
     await tester.pumpWidget(_wrap(bloc));
     await tester.pumpAndSettle();
 
-    expect(find.text('ÉTIQUETTE'), findsOneWidget);
-    expect(find.text('ADRESSE'), findsOneWidget);
-    expect(find.text('ÉTAGE / APPARTEMENT'), findsOneWidget);
-    expect(find.text('INSTRUCTIONS'), findsOneWidget);
+    expect(_sectionLabel('Étiquette'), findsOneWidget);
+    expect(_sectionLabel('Adresse'), findsOneWidget);
+    expect(_sectionLabel('Étage / Appartement'), findsOneWidget);
+    expect(_sectionLabel('Instructions'), findsOneWidget);
   });
 
   // ── _locationState branch coverage ───────────────────────────────────────

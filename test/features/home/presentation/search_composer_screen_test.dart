@@ -23,6 +23,8 @@ import 'package:dony/features/home/bloc/search_composer_bloc.dart';
 import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/home/domain/search_mode.dart';
 import 'package:dony/features/home/presentation/screens/search_composer_screen.dart';
+import 'package:dony/features/home/presentation/widgets/search_filter_fields.dart';
+import 'package:dony/features/home/presentation/widgets/search_section_label.dart';
 import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
 import 'package:dony/features/package_request/data/package_request_repository.dart';
 import 'package:flutter/material.dart';
@@ -39,6 +41,17 @@ import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 import '../../../helpers/l10n_test_helpers.dart';
 import '../../../helpers/mock_recent_city_store.dart';
+
+/// Titre de section du composeur (« Autour de moi » est aussi le libellé
+/// de la puce de proximité : on vise le titre, pas la puce).
+Finder _section(String text) => find.descendant(
+  of: find.byType(SearchSectionLabel),
+  matching: find.text(text),
+);
+
+/// Puce « Autour de moi » (et non le titre de section du même texte).
+Finder _aroundMeChip([String text = 'Autour de moi']) =>
+    find.descendant(of: find.byType(QuickChip), matching: find.text(text));
 
 class _MockAnnouncementRepo extends Mock implements AnnouncementRepository {}
 
@@ -237,34 +250,30 @@ void main() {
     // Plus de titre « OÙ » : la carte des villes ouvre l'écran.
     expect(find.text('OÙ'), findsNothing);
     for (final label in const [
-      'QUAND',
-      'POIDS ET PRIX',
-      'FILTRES RAPIDES',
-      'AUTOUR DE MOI',
+      'Quand',
+      'Poids et prix',
+      'Filtres rapides',
+      'Autour de moi',
     ]) {
-      await _scrollTo(tester, find.text(label));
-      expect(
-        find.text(label),
-        findsOneWidget,
-        reason: 'bloc « $label » absent',
-      );
-      tops[label] = tester.getTopLeft(find.text(label)).dy;
+      await _scrollTo(tester, _section(label));
+      expect(_section(label), findsOneWidget, reason: 'bloc « $label » absent');
+      tops[label] = tester.getTopLeft(_section(label)).dy;
     }
     expect(find.text('EN UNE PHRASE'), findsNothing);
 
     // « Plus de filtres » vient entre les filtres rapides et « Autour de moi ».
     await _scrollTo(tester, find.text('Plus de filtres'));
     final more = tester.getTopLeft(find.text('Plus de filtres')).dy;
-    await _scrollTo(tester, find.text('AUTOUR DE MOI'));
-    final around = tester.getTopLeft(find.text('AUTOUR DE MOI')).dy;
+    await _scrollTo(tester, _section('Autour de moi'));
+    final around = tester.getTopLeft(_section('Autour de moi')).dy;
     expect(more, lessThan(around));
 
     // Replié : les filtres rares ne sont pas dans l'arbre.
     for (final label in const [
-      'MON COLIS CONTIENT',
-      'ESCALES',
-      'MOYENS DE PAIEMENT',
-      'URGENCE DU DÉPART',
+      'Mon colis contient',
+      'Escales',
+      'Moyens de paiement',
+      'Urgence du départ',
     ]) {
       expect(
         find.text(label),
@@ -325,10 +334,10 @@ void main() {
 
     expect(find.byKey(const Key('composer-more-filters-body')), findsOneWidget);
     for (final label in const [
-      'MON COLIS CONTIENT',
-      'ESCALES',
-      'MOYENS DE PAIEMENT',
-      'URGENCE DU DÉPART',
+      'Mon colis contient',
+      'Escales',
+      'Moyens de paiement',
+      'Urgence du départ',
     ]) {
       await _scrollTo(tester, find.text(label));
       expect(find.text(label), findsOneWidget, reason: '« $label » absent');
@@ -415,8 +424,8 @@ void main() {
     await tester.pumpWidget(_Harness(announcementRepo: repo));
     await tester.pumpAndSettle();
 
-    await _scrollTo(tester, find.text('POIDS MIN'));
-    await tester.tap(find.text('POIDS MIN'));
+    await _scrollTo(tester, find.text('Poids min'));
+    await tester.tap(find.text('Poids min'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Confirmer'));
     await _settleFilterChange(tester);
@@ -460,7 +469,7 @@ void main() {
     await _scrollTo(tester, find.byKey(const Key('composer-more-filters')));
     await tester.tap(find.byKey(const Key('composer-more-filters')));
     await tester.pumpAndSettle();
-    await _scrollTo(tester, find.text('ESCALES'));
+    await _scrollTo(tester, find.text('Escales'));
     await tester.tap(find.byKey(const Key('chip-stops-directOnly')));
     await _settleFilterChange(tester);
 
@@ -614,31 +623,31 @@ void main() {
       await tester.pumpWidget(const _Harness(mode: SearchMode.parcels));
       await tester.pumpAndSettle();
 
-      expect(find.text('POIDS ET PRIX'), findsNothing);
-      expect(find.text('MON COLIS CONTIENT'), findsNothing);
-      expect(find.text('URGENCE DU DÉPART'), findsNothing);
+      expect(find.text('Poids et prix'), findsNothing);
+      expect(find.text('Mon colis contient'), findsNothing);
+      expect(find.text('Urgence du départ'), findsNothing);
 
       // « Pour mes trajets » vit entre FILTRES RAPIDES et AUTOUR DE MOI dans le
       // ListView : vérifié à sa place, avant que le scroll ne le dépasse (le
       // scroll ne revient jamais en arrière dans cette boucle).
       expect(find.text('OÙ'), findsNothing);
       for (final label in const [
-        'QUAND',
-        'POIDS MAXIMAL',
-        'TAILLE DU COLIS',
-        'FILTRES RAPIDES',
+        'Quand',
+        'Poids maximal',
+        'Taille du colis',
+        'Filtres rapides',
       ]) {
-        await _scrollTo(tester, find.text(label));
+        await _scrollTo(tester, _section(label));
         expect(
-          find.text(label),
+          _section(label),
           findsOneWidget,
           reason: 'bloc « $label » absent',
         );
       }
       await _scrollTo(tester, find.text('Pour mes trajets'));
       expect(find.text('Pour mes trajets'), findsOneWidget);
-      await _scrollTo(tester, find.text('AUTOUR DE MOI'));
-      expect(find.text('AUTOUR DE MOI'), findsOneWidget);
+      await _scrollTo(tester, _section('Autour de moi'));
+      expect(_section('Autour de moi'), findsOneWidget);
     },
   );
 
@@ -704,14 +713,15 @@ void main() {
     });
   }
 
-  testWidgets('AUTOUR DE MOI affiche l interrupteur de proximité', (
+  testWidgets('« Autour de moi » affiche l interrupteur de proximité', (
     tester,
   ) async {
     await tester.pumpWidget(const _Harness());
     await tester.pumpAndSettle();
 
-    await _scrollTo(tester, find.text('Autour de moi'));
-    expect(find.text('Autour de moi'), findsOneWidget);
+    await _scrollTo(tester, _section('Autour de moi'));
+    expect(_section('Autour de moi'), findsOneWidget);
+    expect(_aroundMeChip(), findsOneWidget);
   });
 
   group('_AroundMeBlock — géolocalisation', () {
@@ -725,8 +735,8 @@ void main() {
         await tester.pumpWidget(const _Harness());
         await tester.pumpAndSettle();
 
-        await _scrollTo(tester, find.text('Autour de moi'));
-        await tester.tap(find.text('Autour de moi'));
+        await _scrollTo(tester, _aroundMeChip());
+        await tester.tap(_aroundMeChip());
         // Un seul pump (pas settle) : capture l'état intermédiaire pendant
         // que `getCurrentPosition()` est encore en vol.
         await tester.pump();
@@ -745,8 +755,8 @@ void main() {
       await tester.pumpWidget(const _Harness());
       await tester.pumpAndSettle();
 
-      await _scrollTo(tester, find.text('Autour de moi'));
-      await tester.tap(find.text('Autour de moi'));
+      await _scrollTo(tester, _aroundMeChip());
+      await tester.tap(_aroundMeChip());
       await _settleFilterChange(tester);
 
       expect(find.textContaining('Rayon · 25 km'), findsOneWidget);
@@ -763,8 +773,8 @@ void main() {
         await tester.pumpWidget(const _Harness());
         await tester.pumpAndSettle();
 
-        await _scrollTo(tester, find.text('Autour de moi'));
-        await tester.tap(find.text('Autour de moi'));
+        await _scrollTo(tester, _aroundMeChip());
+        await tester.tap(_aroundMeChip());
         await _settleFilterChange(tester);
 
         expect(find.text('Accès à la position refusé'), findsOneWidget);
@@ -786,8 +796,8 @@ void main() {
         await tester.pumpWidget(const _Harness());
         await tester.pumpAndSettle();
 
-        await _scrollTo(tester, find.text('Autour de moi'));
-        await tester.tap(find.text('Autour de moi'));
+        await _scrollTo(tester, _aroundMeChip());
+        await tester.tap(_aroundMeChip());
         await _settleFilterChange(tester);
 
         expect(find.text('Accès à la position refusé'), findsOneWidget);
@@ -803,8 +813,8 @@ void main() {
         await tester.pumpWidget(const _Harness());
         await tester.pumpAndSettle();
 
-        await _scrollTo(tester, find.text('Autour de moi'));
-        await tester.tap(find.text('Autour de moi'));
+        await _scrollTo(tester, _aroundMeChip());
+        await tester.tap(_aroundMeChip());
         await _settleFilterChange(tester);
 
         expect(find.text('Localisation désactivée'), findsOneWidget);
@@ -819,12 +829,12 @@ void main() {
       await tester.pumpWidget(const _Harness());
       await tester.pumpAndSettle();
 
-      await _scrollTo(tester, find.text('Autour de moi'));
-      await tester.tap(find.text('Autour de moi'));
+      await _scrollTo(tester, _aroundMeChip());
+      await tester.tap(_aroundMeChip());
       await _settleFilterChange(tester);
       expect(find.textContaining('Rayon · 25 km'), findsOneWidget);
 
-      await tester.tap(find.text('Autour de moi'));
+      await tester.tap(_aroundMeChip());
       await _settleFilterChange(tester);
       expect(find.textContaining('Rayon ·'), findsNothing);
     });
@@ -836,8 +846,8 @@ void main() {
       await tester.pumpWidget(const _Harness());
       await tester.pumpAndSettle();
 
-      await _scrollTo(tester, find.text('Autour de moi'));
-      await tester.tap(find.text('Autour de moi'));
+      await _scrollTo(tester, _aroundMeChip());
+      await tester.tap(_aroundMeChip());
       await _settleFilterChange(tester);
       expect(find.textContaining('Rayon · 25 km'), findsOneWidget);
 
@@ -884,7 +894,8 @@ void main() {
       expect(find.text('Small'), findsOneWidget);
       expect(find.text('Medium'), findsOneWidget);
       expect(find.text('Large'), findsOneWidget);
-      expect(find.text('Around me'), findsOneWidget);
+      expect(_section('Around me'), findsOneWidget);
+      expect(_aroundMeChip('Around me'), findsOneWidget);
     });
 
     testWidgets('« Plus de filtres » traduit', (tester) async {

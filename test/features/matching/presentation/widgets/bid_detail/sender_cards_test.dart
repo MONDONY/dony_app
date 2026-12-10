@@ -450,7 +450,7 @@ void main() {
       expect(find.textContaining('remboursé'), findsOneWidget);
     });
 
-    testWidgets('cash → shows espèces and CASH badge', (tester) async {
+    testWidgets('cash → shows espèces and the Espèces badge', (tester) async {
       final bid = _bid(
         paymentMethod: BidPaymentMethod.cash,
         totalAmountEur: 40.0,
@@ -459,7 +459,7 @@ void main() {
       await tester.pumpWidget(_hostPaiement(bid));
 
       expect(find.textContaining('espèces'), findsOneWidget);
-      expect(find.textContaining('CASH'), findsOneWidget);
+      expect(find.text('Espèces'), findsOneWidget);
     });
 
     testWidgets('anglais — titre et statut séquestre traduits', (tester) async {
@@ -591,7 +591,7 @@ void main() {
 
         await tester.pumpWidget(_hostDetails(bid));
 
-        expect(find.text('PARCEL DROP-OFF'), findsOneWidget);
+        expect(find.text('Parcel drop-off'), findsOneWidget);
         expect(find.text('Location'), findsOneWidget);
         expect(
           find.text(DateFormat.yMMMEd('en').format(DateTime(2026, 10, 6))),
@@ -692,7 +692,8 @@ void main() {
 
         await tester.pumpWidget(_hostVoyageur(bid, bloc));
 
-        expect(find.text('Traveler'), findsOneWidget);
+        // Étiquette de rôle « Traveler » + nom de repli « Traveler ».
+        expect(find.text('Traveler'), findsNWidgets(2));
         expect(find.textContaining('3 trips'), findsOneWidget);
         expect(
           find.byWidgetPredicate(

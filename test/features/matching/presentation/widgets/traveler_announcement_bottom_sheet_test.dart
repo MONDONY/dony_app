@@ -1819,7 +1819,7 @@ void main() {
       await tester.tap(find.text('Ouvrir'));
       await tester.pumpAndSettle();
 
-      expect(find.text('TRAJET'), findsOneWidget);
+      expect(find.text('Trajet'), findsOneWidget);
       expect(find.text('Paris'), findsOneWidget);
       expect(find.text('Dakar'), findsOneWidget);
       expect(find.text('par kilo'), findsOneWidget);

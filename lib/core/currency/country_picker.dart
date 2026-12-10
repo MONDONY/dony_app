@@ -177,11 +177,10 @@ class _CountryPickerListState extends State<CountryPickerList> {
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    countryZoneLabel(l, group.zone).toUpperCase(),
+                    countryZoneLabel(l, group.zone),
                     style: tt.labelMedium?.copyWith(
                       color: cs.onSurfaceVariant,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: 0.6,
                     ),
                   ),
                 ),

@@ -121,7 +121,7 @@ void main() {
     );
     expect(
       tester.getTopLeft(find.byKey(tile)).dy,
-      lessThan(tester.getTopLeft(find.text('LANGUE & COMMUNICATION')).dy),
+      lessThan(tester.getTopLeft(find.text('Langue & communication')).dy),
     );
   });
 

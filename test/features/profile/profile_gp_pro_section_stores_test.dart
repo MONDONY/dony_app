@@ -12,11 +12,26 @@ import 'package:dony/features/gp_pro/bloc/gp_pro_cubit.dart';
 import 'package:dony/features/gp_pro/data/models/gp_pro_status.dart';
 import 'package:dony/features/gp_pro/data/repositories/gp_pro_repository.dart';
 import 'package:dony/features/profile/presentation/widgets/profile_gp_pro_section.dart';
+import 'package:dony/features/profile/presentation/widgets/profile_sections.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+
+/// Titre de la section « GP Pro » (la ligne de la section porte le même
+/// libellé « GP Pro » : on vise l'un ou l'autre explicitement).
+Finder _sectionTitle(String text) => find.descendant(
+  of: find.byType(ProfileSectionLabel),
+  matching: find.text(text),
+);
+
+/// Titre de section + ligne de même libellé : deux textes, dont un seul dans
+/// le titre de section.
+void _expectSectionTitleAndRow(String text) {
+  expect(find.text(text), findsNWidgets(2));
+  expect(_sectionTitle(text), findsOneWidget);
+}
 
 class _MockStoresRepository extends Mock implements CompanyStoresRepository {}
 
@@ -121,7 +136,7 @@ void main() {
         ).thenAnswer((_) async => [_store, _store]);
         await pump(tester, _company);
 
-        expect(find.text(fr.gpProBadgeLabel), findsOneWidget);
+        _expectSectionTitleAndRow(fr.gpProBadgeLabel);
         expect(find.text(fr.profileGpProActivePill), findsOneWidget);
         expect(find.text(fr.companyStoresTitle), findsOneWidget);
         expect(find.text('2 magasins, leurs horaires'), findsOneWidget);
@@ -173,7 +188,7 @@ void main() {
           when(() => stores.listStores()).thenThrow(Exception('réseau'));
           await pump(tester, _company);
 
-          expect(find.text(fr.gpProBadgeLabel), findsOneWidget);
+          _expectSectionTitleAndRow(fr.gpProBadgeLabel);
           expect(find.text(fr.companyStoresTitle), findsNothing);
           expect(find.byType(Divider), findsNothing);
           expect(find.text(fr.commonLoadError), findsNothing);
@@ -187,7 +202,7 @@ void main() {
         when(() => stores.listStores()).thenAnswer((_) => pending.future);
         await pump(tester, _company, settle: false);
 
-        expect(find.text(fr.gpProBadgeLabel), findsOneWidget);
+        _expectSectionTitleAndRow(fr.gpProBadgeLabel);
         expect(find.text(fr.companyStoresTitle), findsNothing);
         expect(find.byType(Divider), findsNothing);
 
@@ -233,7 +248,7 @@ void main() {
         (tester) async {
           await pump(tester, _traveler.copyWith(gpPro: true));
 
-          expect(find.text(fr.gpProBadgeLabel), findsOneWidget);
+          _expectSectionTitleAndRow(fr.gpProBadgeLabel);
           expect(find.text(fr.companyStoresTitle), findsNothing);
           verifyNever(() => stores.listStores());
         },
@@ -257,8 +272,8 @@ void main() {
     ).thenThrow(const StoresUnavailableException(status: 404));
     await pump(tester, _company);
 
-    expect(find.text(fr.profileSectionGpPro), findsOneWidget);
-    expect(find.text(fr.gpProBadgeLabel), findsOneWidget);
+    _expectSectionTitleAndRow(fr.profileSectionGpPro);
+    expect(fr.gpProBadgeLabel, fr.profileSectionGpPro);
     expect(find.text(fr.profileGpProActivePill), findsOneWidget);
     expect(find.text(fr.companyStoresTitle), findsNothing);
     expect(find.text(fr.commonLoadError), findsNothing);

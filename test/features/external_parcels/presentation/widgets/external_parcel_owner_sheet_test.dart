@@ -139,7 +139,7 @@ void main() {
       expect(find.text('Détail du colis'), findsOneWidget);
       expect(find.text('Vêtements & tissus · 4,5 kg'), findsOneWidget);
       expect(find.text('N° DON-HY-p1'), findsOneWidget);
-      expect(find.text('HORS YADONY'), findsOneWidget);
+      expect(find.text('Hors Yadony'), findsOneWidget);
       expect(find.text('Remis au voyageur'), findsOneWidget);
       expect(find.text('Expéditeur'), findsOneWidget);
       expect(
@@ -184,7 +184,7 @@ void main() {
       await open(tester, _parcel(), locale: const Locale('en'));
       expect(find.text('Parcel details'), findsOneWidget);
       expect(find.text('Clothing & fabrics · 4.5 kg'), findsOneWidget);
-      expect(find.text('OUTSIDE YADONY'), findsOneWidget);
+      expect(find.text('Outside Yadony'), findsOneWidget);
       expect(find.text('Sender'), findsOneWidget);
       expect(find.text('Recipient'), findsOneWidget);
     });

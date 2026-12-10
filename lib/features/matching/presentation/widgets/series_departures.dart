@@ -155,7 +155,10 @@ class SeriesDeparturesList extends StatelessWidget {
     final children = <Widget>[];
     String? lastMonth;
     for (final r in rows) {
-      final title = monthTitle.format(r.date).toUpperCase();
+      final month = monthTitle.format(r.date);
+      final title = month.isEmpty
+          ? month
+          : '${month[0].toUpperCase()}${month.substring(1)}';
       if (title != lastMonth) {
         lastMonth = title;
         children.add(

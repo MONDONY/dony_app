@@ -334,14 +334,14 @@ void main() {
       await open(tester, trip: _trip(), tile: TripTile.itinerary);
 
       expect(find.text('Itinéraire et lieux'), findsOneWidget);
-      expect(find.text('LIEUX DE REMISE'), findsOneWidget);
+      expect(find.text('Lieux de remise'), findsOneWidget);
       expect(find.text('12 rue de Paris, 75001'), findsOneWidget);
       expect(find.text('Marché Sandaga, Dakar'), findsOneWidget);
-      expect(find.text('DÉPÔT DES COLIS'), findsOneWidget);
+      expect(find.text('Dépôt des colis'), findsOneWidget);
       expect(find.text("Jusqu'au lun. 10 août à 18:00"), findsOneWidget);
       // Les autres sections et les étapes du voyage restent hors du sheet.
-      expect(find.text('PAIEMENTS ACCEPTÉS'), findsNothing);
-      expect(find.text("CE QUE J'ACCEPTE"), findsNothing);
+      expect(find.text('Paiements acceptés'), findsNothing);
+      expect(find.text("Ce que j'accepte"), findsNothing);
       expect(find.byKey(const Key('trip-legs-card')), findsNothing);
     });
 
@@ -367,7 +367,7 @@ void main() {
       await open(tester, trip: trip, tile: TripTile.itinerary);
 
       expect(find.textContaining('20:30'), findsOneWidget);
-      expect(find.text('LIEUX DE REMISE'), findsNothing);
+      expect(find.text('Lieux de remise'), findsNothing);
     });
 
     testWidgets('en anglais : titres de section traduits', (tester) async {
@@ -379,9 +379,9 @@ void main() {
       );
 
       expect(find.text('Route and places'), findsOneWidget);
-      expect(find.text('DROP-OFF LOCATIONS'), findsOneWidget);
-      expect(find.text('PARCEL DROP-OFF DEADLINE'), findsOneWidget);
-      expect(find.text('LIEUX DE REMISE'), findsNothing);
+      expect(find.text('Drop-off locations'), findsOneWidget);
+      expect(find.text('Parcel drop-off deadline'), findsOneWidget);
+      expect(find.text('Lieux de remise'), findsNothing);
       expect(inFooter(find.text('Edit')), findsOneWidget);
     });
 
@@ -443,7 +443,7 @@ void main() {
           tile: TripTile.itinerary,
         );
 
-        expect(find.text('LIEUX DE REMISE'), findsOneWidget);
+        expect(find.text('Lieux de remise'), findsOneWidget);
         expectNoButton();
       });
     }
@@ -561,10 +561,10 @@ void main() {
       await open(tester, trip: _trip(), tile: TripTile.payments);
 
       expect(find.text('Paiements'), findsOneWidget);
-      expect(find.text('PAIEMENTS ACCEPTÉS'), findsOneWidget);
+      expect(find.text('Paiements acceptés'), findsOneWidget);
       expect(find.text('💵 Espèces'), findsOneWidget);
       expect(find.text('💳 Carte'), findsOneWidget);
-      expect(find.text('LIEUX DE REMISE'), findsNothing);
+      expect(find.text('Lieux de remise'), findsNothing);
       expectNoButton();
     });
 
@@ -598,7 +598,7 @@ void main() {
         tile: TripTile.payments,
       );
 
-      expect(find.text('RÉSEAUX MOBILE MONEY'), findsOneWidget);
+      expect(find.text('Réseaux mobile money'), findsOneWidget);
       expect(find.text('Orange CI'), findsOneWidget);
       expect(find.text('Orange SN'), findsOneWidget);
       expect(find.text('MTN'), findsOneWidget);
@@ -629,8 +629,8 @@ void main() {
       );
 
       expect(find.text('Payments'), findsOneWidget);
-      expect(find.text('ACCEPTED PAYMENT METHODS'), findsOneWidget);
-      expect(find.text('MOBILE MONEY NETWORKS'), findsOneWidget);
+      expect(find.text('Accepted payment methods'), findsOneWidget);
+      expect(find.text('Mobile money networks'), findsOneWidget);
     });
 
     testWidgets('espèces seules, carte possible : renvoi vers « À traiter », '
@@ -692,7 +692,7 @@ void main() {
       testWidgets('$name : pas de renvoi', (tester) async {
         await open(tester, trip: trip, tile: TripTile.payments, stripe: stripe);
 
-        expect(find.text('PAIEMENTS ACCEPTÉS'), findsOneWidget);
+        expect(find.text('Paiements acceptés'), findsOneWidget);
         expect(
           find.byKey(const Key('trip-tile-payments-cash-note')),
           findsNothing,
@@ -706,14 +706,14 @@ void main() {
       await open(tester, trip: _trip(), tile: TripTile.conditions);
 
       expect(find.text('Conditions'), findsOneWidget);
-      expect(find.text("CE QUE J'ACCEPTE"), findsOneWidget);
+      expect(find.text("Ce que j'accepte"), findsOneWidget);
       expect(find.text('Vêtements'), findsOneWidget);
       expect(find.text('Documents'), findsOneWidget);
-      expect(find.text('CE QUE JE REFUSE'), findsOneWidget);
+      expect(find.text('Ce que je refuse'), findsOneWidget);
       expect(find.text('Liquides'), findsOneWidget);
-      expect(find.text('NOTE AUX EXPÉDITEURS'), findsOneWidget);
+      expect(find.text('Note aux expéditeurs'), findsOneWidget);
       expect(find.text('Pas de produits fragiles svp.'), findsOneWidget);
-      expect(find.text('LIEUX DE REMISE'), findsNothing);
+      expect(find.text('Lieux de remise'), findsNothing);
       expectSingleFooterButton(editButton());
     });
 
@@ -725,7 +725,7 @@ void main() {
         bids: [_bid('b1', 'PAYMENT_ESCROWED')],
       );
 
-      expect(find.text("CE QUE J'ACCEPTE"), findsOneWidget);
+      expect(find.text("Ce que j'accepte"), findsOneWidget);
       expectNoButton();
     });
 
@@ -736,7 +736,7 @@ void main() {
         tile: TripTile.conditions,
       );
 
-      expect(find.text('NOTE AUX EXPÉDITEURS'), findsOneWidget);
+      expect(find.text('Note aux expéditeurs'), findsOneWidget);
       expectNoButton();
     });
 
@@ -785,8 +785,8 @@ void main() {
         tile: TripTile.conditions,
       );
 
-      expect(find.text("CE QUE J'ACCEPTE"), findsOneWidget);
-      expect(find.text('NOTE AUX EXPÉDITEURS'), findsNothing);
+      expect(find.text("Ce que j'accepte"), findsOneWidget);
+      expect(find.text('Note aux expéditeurs'), findsNothing);
     });
   });
 
@@ -1102,7 +1102,7 @@ void main() {
       withBlocs: false,
     );
 
-    expect(find.text('LIEUX DE REMISE'), findsOneWidget);
+    expect(find.text('Lieux de remise'), findsOneWidget);
     expectSingleFooterButton(editButton());
   });
 

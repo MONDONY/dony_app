@@ -105,7 +105,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(wrap(const Step1TrajetColis()));
-      expect(find.text('TRAJET'), findsOneWidget);
+      expect(find.text('Trajet'), findsOneWidget);
       expect(find.text("D'où vers où ?"), findsOneWidget);
       // Avion verrouillé remplace les 6 OptionButton
       expect(
@@ -120,8 +120,8 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(wrap(const Step1TrajetColis()));
-      expect(find.text('DÉPART'), findsOneWidget);
-      expect(find.text('ARRIVÉE'), findsOneWidget);
+      expect(find.text('Départ'), findsOneWidget);
+      expect(find.text('Arrivée'), findsOneWidget);
       // La date est facultative : le libellé le dit, le champ vide garde
       // « Date » en placeholder.
       expect(find.text('Date (facultatif)'), findsOneWidget);

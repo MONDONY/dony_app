@@ -225,9 +225,10 @@ void main() {
   });
 
   group('DonyBadge', () {
-    testWidgets('renders label in uppercase', (tester) async {
-      await tester.pumpWidget(_wrap(const DonyBadge(label: 'active')));
-      expect(find.text('ACTIVE'), findsOneWidget);
+    testWidgets('renders label as given, without uppercasing', (tester) async {
+      await tester.pumpWidget(_wrap(const DonyBadge(label: 'Active')));
+      expect(find.text('Active'), findsOneWidget);
+      expect(find.text('ACTIVE'), findsNothing);
     });
 
     testWidgets('shows icon when provided', (tester) async {
@@ -245,7 +246,7 @@ void main() {
     testWidgets('success type renders', (tester) async {
       // ignore: prefer_const_constructors
       await tester.pumpWidget(
-        _wrap(const DonyBadge(label: 'ok', type: DonyBadgeType.success)),
+        _wrap(const DonyBadge(label: 'OK', type: DonyBadgeType.success)),
       );
       expect(find.text('OK'), findsOneWidget);
     });
@@ -253,7 +254,7 @@ void main() {
     testWidgets('warning type renders', (tester) async {
       // ignore: prefer_const_constructors
       await tester.pumpWidget(
-        _wrap(const DonyBadge(label: 'warn', type: DonyBadgeType.warning)),
+        _wrap(const DonyBadge(label: 'WARN', type: DonyBadgeType.warning)),
       );
       expect(find.text('WARN'), findsOneWidget);
     });
@@ -261,7 +262,7 @@ void main() {
     testWidgets('error type renders', (tester) async {
       // ignore: prefer_const_constructors
       await tester.pumpWidget(
-        _wrap(const DonyBadge(label: 'err', type: DonyBadgeType.error)),
+        _wrap(const DonyBadge(label: 'ERR', type: DonyBadgeType.error)),
       );
       expect(find.text('ERR'), findsOneWidget);
     });

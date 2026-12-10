@@ -152,7 +152,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Les 4 départs de Aminata S.'), findsOneWidget);
-      expect(find.text('DÉCEMBRE 2026'), findsOneWidget);
+      expect(find.text('Décembre 2026'), findsOneWidget);
       expect(find.text('Ce départ'), findsOneWidget);
       expect(find.text('Complet'), findsOneWidget);
 

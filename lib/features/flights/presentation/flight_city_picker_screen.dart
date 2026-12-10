@@ -529,10 +529,9 @@ class _Caption extends StatelessWidget {
         bottom: DonySpacing.xs,
       ),
       child: Text(
-        text.toUpperCase(),
+        text,
         style: tt.bodySmall?.copyWith(
           fontWeight: FontWeight.w700,
-          letterSpacing: 1,
           color: cs.onSurfaceVariant,
         ),
       ),

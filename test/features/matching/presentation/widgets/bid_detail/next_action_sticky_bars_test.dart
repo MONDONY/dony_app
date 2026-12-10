@@ -16,6 +16,7 @@ import 'package:dony/features/matching/data/models/contact_phone_model.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_sticky_bar.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/traveler_sticky_bar.dart';
+import 'package:dony/features/matching/presentation/widgets/billet/talon_retrait_code_view.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
 import 'package:dony/features/tracking/bloc/tracking_event.dart';
 import 'package:dony/features/tracking/bloc/tracking_state.dart';
@@ -27,6 +28,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+
+/// Le titre de la feuille et l'étiquette de la carte du code portent le même
+/// texte : on compte les deux, puis on vérifie que l'un est bien dans la carte.
+void _expectSheetTitleAndCardLabel(String text) {
+  expect(find.text(text), findsNWidgets(2));
+  expect(
+    find.descendant(
+      of: find.byType(TalonRetraitCodeView),
+      matching: find.text(text),
+    ),
+    findsOneWidget,
+  );
+}
 
 /// Barres collantes de la fiche colis, cases du tableau du spec §6.2
 /// (rappels à chaque étape du colis) : un test par ligne, libellé FR et EN
@@ -410,7 +424,7 @@ void main() {
       await tester.tap(button('Voir mon code'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Code de retrait'), findsOneWidget);
+      _expectSheetTitleAndCardLabel('Code de retrait');
     });
 
     testWidgets('sans code : « Suivi du colis »', (tester) async {

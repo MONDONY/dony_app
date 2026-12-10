@@ -566,10 +566,9 @@ class _SectionTitle extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: DonySpacing.sm),
       child: Text(
-        text.toUpperCase(),
+        text,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
           color: cs.onSurfaceVariant,
-          letterSpacing: 0.6,
           fontWeight: FontWeight.w600,
         ),
       ),

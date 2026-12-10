@@ -231,8 +231,8 @@ void main() {
 
     expect(find.text('Dispute'), findsOneWidget);
     expect(find.text('No-show contested'), findsOneWidget);
-    expect(find.text('TRACKING'), findsOneWidget);
-    expect(find.text('DECISION'), findsOneWidget);
+    expect(find.text('Tracking'), findsOneWidget);
+    expect(find.text('Decision'), findsOneWidget);
     expect(find.text('Resolved in your favor'), findsOneWidget);
     expect(find.text('Compensation paid'), findsOneWidget);
     expect(find.text('Contact support'), findsOneWidget);

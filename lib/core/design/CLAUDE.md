@@ -164,7 +164,7 @@ Theme.of(context).textTheme.bodySmall       // 12px w400 — timestamps, notes
 
 // Labels → Plus Jakarta Sans
 Theme.of(context).textTheme.labelLarge      // 14px w700 — texte bouton
-Theme.of(context).textTheme.labelMedium     // 11px w600 — badges, chips (uppercase)
+Theme.of(context).textTheme.labelMedium     // 11px w600 — badges, chips (minuscules, sans espacement de lettres depuis le lot 2 du nouveau style)
 Theme.of(context).textTheme.labelSmall      // 10px w600 — bottom nav, mini labels
 ```
 

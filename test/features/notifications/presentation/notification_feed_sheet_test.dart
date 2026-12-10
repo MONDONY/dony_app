@@ -117,12 +117,12 @@ void main() {
 
         await pumpSheet(tester);
 
-        expect(find.text('NOUVEAU'), findsOneWidget);
-        expect(find.text('CETTE SEMAINE'), findsOneWidget);
-        expect(find.text('PLUS TÔT'), findsOneWidget);
-        final yNouveau = tester.getTopLeft(find.text('NOUVEAU')).dy;
-        final ySemaine = tester.getTopLeft(find.text('CETTE SEMAINE')).dy;
-        final yPlusTot = tester.getTopLeft(find.text('PLUS TÔT')).dy;
+        expect(find.text('Nouveau'), findsOneWidget);
+        expect(find.text('Cette semaine'), findsOneWidget);
+        expect(find.text('Plus tôt'), findsOneWidget);
+        final yNouveau = tester.getTopLeft(find.text('Nouveau')).dy;
+        final ySemaine = tester.getTopLeft(find.text('Cette semaine')).dy;
+        final yPlusTot = tester.getTopLeft(find.text('Plus tôt')).dy;
         expect(yNouveau, lessThan(ySemaine));
         expect(ySemaine, lessThan(yPlusTot));
       },
@@ -143,9 +143,9 @@ void main() {
 
       await pumpSheet(tester);
 
-      expect(find.text('NOUVEAU'), findsOneWidget);
-      expect(find.text('CETTE SEMAINE'), findsNothing);
-      expect(find.text('PLUS TÔT'), findsNothing);
+      expect(find.text('Nouveau'), findsOneWidget);
+      expect(find.text('Cette semaine'), findsNothing);
+      expect(find.text('Plus tôt'), findsNothing);
     });
   });
 
@@ -329,6 +329,6 @@ void main() {
     await pumpSheet(tester);
 
     expect(find.text('Read all'), findsOneWidget);
-    expect(find.text('NEW'), findsOneWidget);
+    expect(find.text('New'), findsOneWidget);
   });
 }

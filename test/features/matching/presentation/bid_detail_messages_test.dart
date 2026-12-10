@@ -194,7 +194,7 @@ void main() {
         ),
       );
 
-      expect(find.text('YOU RECEIVE'), findsOneWidget);
+      expect(find.text('You receive'), findsOneWidget);
       expect(find.textContaining('on hold'), findsOneWidget);
     });
 
@@ -213,13 +213,13 @@ void main() {
       );
 
       await pumpGain('ACCEPTED');
-      expect(find.text('YOU COLLECT'), findsOneWidget);
+      expect(find.text('You collect'), findsOneWidget);
 
       for (final status in ['CANCELLED', 'REJECTED', 'PARCEL_REFUSED']) {
         await pumpGain(status);
-        expect(find.text('PAYMENT'), findsOneWidget, reason: status);
+        expect(find.text('Payment'), findsOneWidget, reason: status);
         expect(find.text('Payment canceled.'), findsOneWidget);
-        expect(find.text('YOU COLLECT'), findsNothing);
+        expect(find.text('You collect'), findsNothing);
       }
     });
   });

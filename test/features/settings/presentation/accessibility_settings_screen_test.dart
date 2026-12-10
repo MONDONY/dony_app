@@ -37,10 +37,10 @@ void main() {
       // reste programmé et l'invariant de fin de test (aucun timer en
       // attente) échoue.
       await tester.pumpAndSettle();
-      expect(find.text('TEXTE'), findsOneWidget);
-      expect(find.text('AFFICHAGE'), findsOneWidget);
-      expect(find.text('MOUVEMENT'), findsOneWidget);
-      expect(find.text('MESSAGES ET ACTIONS'), findsOneWidget);
+      expect(find.text('Texte'), findsOneWidget);
+      expect(find.text('Affichage'), findsOneWidget);
+      expect(find.text('Mouvement'), findsOneWidget);
+      expect(find.text('Messages et actions'), findsOneWidget);
     });
 
     testWidgets('affiche l\'aperçu en tête', (tester) async {
@@ -193,10 +193,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Accessibility'), findsOneWidget);
-      expect(find.text('TEXT'), findsOneWidget);
-      expect(find.text('DISPLAY'), findsOneWidget);
-      expect(find.text('MOTION'), findsOneWidget);
-      expect(find.text('MESSAGES AND ACTIONS'), findsOneWidget);
+      expect(find.text('Text'), findsOneWidget);
+      expect(find.text('Display'), findsOneWidget);
+      expect(find.text('Motion'), findsOneWidget);
+      expect(find.text('Messages and actions'), findsOneWidget);
       expect(find.text('Follow phone settings'), findsOneWidget);
       expect(find.text('High contrast'), findsOneWidget);
       expect(find.text('Reset all'), findsOneWidget);

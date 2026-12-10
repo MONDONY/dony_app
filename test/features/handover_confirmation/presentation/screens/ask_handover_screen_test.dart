@@ -35,7 +35,7 @@ void main() {
     );
     expect(find.text(l.pendingAskHandoverBody('Moussa')), findsOneWidget);
     expect(find.text('YD-4F2K9'), findsOneWidget);
-    expect(find.text(l.todoTileBadgeReplyNeeded.toUpperCase()), findsOneWidget);
+    expect(find.text(l.todoTileBadgeReplyNeeded), findsOneWidget);
   });
 
   testWidgets('sans date limite, la ligne est masquée', (tester) async {

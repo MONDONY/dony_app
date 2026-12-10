@@ -190,7 +190,7 @@ void main() {
         tester,
         const Key('settings-assistant-bubble-switch'),
       );
-      expect(find.text('ASSISTANT'), findsOneWidget);
+      expect(find.text('Assistant'), findsOneWidget);
       expect(find.text("Bulle de l'assistant"), findsOneWidget);
 
       await tester.tap(
@@ -279,8 +279,8 @@ void main() {
 
       // Le bas de la liste est atteint : « INFORMATIONS » est là, pas
       // « ASSISTANT ».
-      expect(find.text('INFORMATIONS'), findsOneWidget);
-      expect(find.text('ASSISTANT', skipOffstage: false), findsNothing);
+      expect(find.text('Informations'), findsOneWidget);
+      expect(find.text('Assistant', skipOffstage: false), findsNothing);
       for (final key in const [
         'settings-assistant-bubble',
         'settings-assistant-bubble-switch',
@@ -300,8 +300,8 @@ void main() {
       await tester.pumpAndSettle();
       await scrollToEnd(tester);
 
-      expect(find.text('INFORMATIONS'), findsOneWidget);
-      expect(find.text('ASSISTANT', skipOffstage: false), findsNothing);
+      expect(find.text('Informations'), findsOneWidget);
+      expect(find.text('Assistant', skipOffstage: false), findsNothing);
       expect(
         find.byKey(const Key('settings-assistant-bubble'), skipOffstage: false),
         findsNothing,
@@ -320,7 +320,7 @@ void main() {
         await scrollToEnd(tester);
 
         expect(tester.takeException(), isNull);
-        expect(find.text('INFORMATIONS'), findsOneWidget);
+        expect(find.text('Informations'), findsOneWidget);
         expect(
           find.byKey(
             const Key('settings-assistant-bubble'),
@@ -344,7 +344,7 @@ void main() {
       await tester.pumpWidget(_wrap());
       await tester.pumpAndSettle();
       await scrollToEnd(tester);
-      expect(find.text('INFORMATIONS'), findsOneWidget);
+      expect(find.text('Informations'), findsOneWidget);
       expect(find.byKey(const Key('settings-assistant-bubble')), findsNothing);
 
       probe.add(const AssistantState(available: true));
@@ -387,7 +387,7 @@ void main() {
       await tester.pumpWidget(_wrap());
       await tester.pumpAndSettle();
 
-      expect(find.text('APPARENCE'), findsOneWidget);
+      expect(find.text('Apparence'), findsOneWidget);
       expect(find.text('Thème'), findsOneWidget);
       expect(find.byType(SegmentedButton<String>), findsNothing);
     });
@@ -396,7 +396,7 @@ void main() {
       await tester.pumpWidget(_wrap());
       await tester.pumpAndSettle();
 
-      expect(find.text('LANGUE & COMMUNICATION'), findsOneWidget);
+      expect(find.text('Langue & communication'), findsOneWidget);
       expect(find.text('Langue'), findsOneWidget);
     });
 
@@ -409,7 +409,7 @@ void main() {
         expect(find.text('DESTINATIONS FAVORITES'), findsNothing);
         expect(find.text('Destinations'), findsNothing);
         await tester.scrollUntilVisible(
-          find.text('INFORMATIONS'),
+          find.text('Informations'),
           200,
           scrollable: find.byType(Scrollable).first,
         );
@@ -422,7 +422,7 @@ void main() {
       await tester.pumpWidget(_wrap());
       await tester.pumpAndSettle();
 
-      expect(find.text('SÉCURITÉ & DONNÉES'), findsOneWidget);
+      expect(find.text('Sécurité & données'), findsOneWidget);
       expect(find.text('Sécurité'), findsOneWidget);
       expect(find.text('Confidentialité'), findsOneWidget);
       expect(find.text('Mes données'), findsOneWidget);
@@ -434,7 +434,7 @@ void main() {
 
       // Use skipOffstage: false to find widgets that are scrolled out of view
       expect(
-        find.text('PERSONNALISATION', skipOffstage: false),
+        find.text('Personnalisation', skipOffstage: false),
         findsOneWidget,
       );
       expect(find.text('Notifications', skipOffstage: false), findsOneWidget);
@@ -454,7 +454,7 @@ void main() {
       await tester.drag(find.byType(ListView), const Offset(0, -2000));
       await tester.pumpAndSettle();
 
-      expect(find.text('INFORMATIONS'), findsOneWidget);
+      expect(find.text('Informations'), findsOneWidget);
       expect(find.text('CGU'), findsOneWidget);
       expect(find.text('Politique de confidentialité'), findsOneWidget);
       expect(find.text('Diagnostics'), findsOneWidget);
@@ -867,9 +867,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Settings'), findsOneWidget);
-      expect(find.text('APPEARANCE'), findsOneWidget);
+      expect(find.text('Appearance'), findsOneWidget);
       expect(find.text('Theme'), findsOneWidget);
-      expect(find.text('LANGUAGE & COMMUNICATION'), findsOneWidget);
+      expect(find.text('Language & communication'), findsOneWidget);
       expect(find.text('Security'), findsOneWidget);
       expect(find.text('My data'), findsOneWidget);
       expect(find.text('Paramètres'), findsNothing);

@@ -68,12 +68,12 @@ class DonyBadge extends StatelessWidget {
           ],
           Flexible(
             child: Text(
-              label.toUpperCase(),
+              label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(
                 context,
-              ).textTheme.labelSmall?.copyWith(color: fg, letterSpacing: 0.8),
+              ).textTheme.labelSmall?.copyWith(color: fg),
             ),
           ),
         ],

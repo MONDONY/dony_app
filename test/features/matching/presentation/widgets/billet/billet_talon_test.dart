@@ -10,6 +10,7 @@ import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/billet/billet_talon.dart';
+import 'package:dony/features/matching/presentation/widgets/billet/talon_retrait_code_view.dart';
 import 'package:dony/features/matching/presentation/widgets/billet/talon_tracking_strip.dart';
 import 'package:dony/features/tracking/bloc/pickup_code_request_cubit.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
@@ -155,7 +156,7 @@ void main() {
       true,
     );
     expect(find.textContaining('En attente de confirmation'), findsOneWidget);
-    expect(find.text('NUMÉRO DE SUIVI'), findsNothing);
+    expect(find.text('Numéro de suivi'), findsNothing);
   });
 
   testWidgets(
@@ -221,7 +222,7 @@ void main() {
       true,
     );
     expect(find.textContaining('Parcel QR'), findsNothing);
-    expect(find.text('TRACKING NUMBER'), findsOneWidget);
+    expect(find.text('Tracking number'), findsOneWidget);
   });
 
   // Décision du propriétaire : quand le footer ne propose pas « Afficher le
@@ -354,7 +355,7 @@ void main() {
         findsOneWidget,
       );
       // La carte du code n'est PAS inline : elle vit dans le bottom sheet.
-      expect(find.text('CODE DE RETRAIT'), findsNothing);
+      expect(find.byType(TalonRetraitCodeView), findsNothing);
     },
   );
 
@@ -395,10 +396,19 @@ void main() {
         _bid(status: 'IN_TRANSIT', confirmationCode: '4729'),
         true,
       );
+      expect(find.byType(TalonRetraitCodeView), findsNothing);
       await tester.tap(find.text('Code de retrait'));
       await tester.pumpAndSettle();
-      // La carte riche apparaît maintenant dans le sheet.
-      expect(find.text('CODE DE RETRAIT'), findsOneWidget);
+      // La carte riche apparaît maintenant dans le sheet (bouton du talon,
+      // titre du sheet et étiquette de la carte portent le même texte).
+      expect(find.byType(TalonRetraitCodeView), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(TalonRetraitCodeView),
+          matching: find.text('Code de retrait'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Copier le code'), findsOneWidget);
       // Ferme le sheet pour drainer les timers d'animation.
       await tester.tapAt(const Offset(10, 10));
@@ -1032,7 +1042,7 @@ void main() {
     expect(find.byType(OutlinedButton), findsNothing);
     expect(_scanStepsIcon, findsNothing);
     // Le numéro de suivi n'est pas visible du voyageur avant la remise.
-    expect(find.text('NUMÉRO DE SUIVI'), findsNothing);
+    expect(find.text('Numéro de suivi'), findsNothing);
   });
 
   // Régression staging : un bid accepté en mobile money passe en
@@ -1060,8 +1070,8 @@ void main() {
       _bid(status: 'PENDING', contentCategory: 'Vêtements', weightKg: 3.5),
       false,
     );
-    expect(find.text('POIDS'), findsOneWidget);
-    expect(find.text('TYPE'), findsOneWidget);
+    expect(find.text('Poids'), findsOneWidget);
+    expect(find.text('Type'), findsOneWidget);
     expect(find.text('3.5 kg'), findsOneWidget);
     expect(find.text('Vêtements'), findsOneWidget);
   });
@@ -1075,7 +1085,7 @@ void main() {
       expect(BilletTalon.isShown(bid, isSender: false), isTrue);
       await _pump(tester, bid, false);
       expect(find.byType(TalonTrackingStrip), findsOneWidget);
-      expect(find.text('NUMÉRO DE SUIVI'), findsOneWidget);
+      expect(find.text('Numéro de suivi'), findsOneWidget);
       expect(_scanStepsIcon, findsNothing);
       // Sans zone d'action, la bande n'est pas décalée par un espace vide.
       expect(
@@ -1156,13 +1166,13 @@ void main() {
       _bid(status: 'ACCEPTED', trackingNumber: 'DON-1'),
       true,
     );
-    expect(find.text('NUMÉRO DE SUIVI'), findsOneWidget);
+    expect(find.text('Numéro de suivi'), findsOneWidget);
     expect(find.text('DON-1'), findsOneWidget);
   });
 
   testWidgets('sans trackingNumber → pas de bande de suivi', (tester) async {
     await _pump(tester, _bid(status: 'PENDING'), true);
-    expect(find.text('NUMÉRO DE SUIVI'), findsNothing);
+    expect(find.text('Numéro de suivi'), findsNothing);
   });
 
   // Règle du propriétaire : le voyageur ne voit pas le numéro de suivi tant que
@@ -1196,7 +1206,7 @@ void main() {
           _bid(status: status, trackingNumber: 'DON-1'),
           false,
         );
-        expect(find.text('NUMÉRO DE SUIVI'), findsOneWidget);
+        expect(find.text('Numéro de suivi'), findsOneWidget);
         expect(find.text('DON-1'), findsOneWidget);
         expect(find.byKey(const Key('talon-copy-button')), findsOneWidget);
         expect(find.byKey(const Key('talon-share-button')), findsOneWidget);
@@ -1207,7 +1217,7 @@ void main() {
         tester,
       ) async {
         await _pump(tester, _bid(status: status), false);
-        expect(find.text('NUMÉRO DE SUIVI'), findsNothing);
+        expect(find.text('Numéro de suivi'), findsNothing);
         expect(find.byKey(const Key('talon-copy-button')), findsNothing);
       });
     }
@@ -1222,7 +1232,7 @@ void main() {
             _bid(status: status, trackingNumber: 'DON-1'),
             false,
           );
-          expect(find.text('NUMÉRO DE SUIVI'), findsNothing);
+          expect(find.text('Numéro de suivi'), findsNothing);
           expect(find.text('DON-1'), findsNothing);
           expect(find.byKey(const Key('talon-copy-button')), findsNothing);
           expect(find.byKey(const Key('talon-share-button')), findsNothing);
@@ -1234,7 +1244,7 @@ void main() {
         tester,
       ) async {
         await _pump(tester, _bid(status: status), false);
-        expect(find.text('NUMÉRO DE SUIVI'), findsNothing);
+        expect(find.text('Numéro de suivi'), findsNothing);
       });
     }
 
@@ -1248,7 +1258,7 @@ void main() {
           _bid(status: status, trackingNumber: 'DON-1'),
           true,
         );
-        expect(find.text('NUMÉRO DE SUIVI'), findsOneWidget);
+        expect(find.text('Numéro de suivi'), findsOneWidget);
         expect(find.text('DON-1'), findsOneWidget);
         expect(find.byKey(const Key('talon-copy-button')), findsOneWidget);
         expect(find.byKey(const Key('talon-share-button')), findsOneWidget);
@@ -1258,7 +1268,7 @@ void main() {
         tester,
       ) async {
         await _pump(tester, _bid(status: status), true);
-        expect(find.text('NUMÉRO DE SUIVI'), findsNothing);
+        expect(find.text('Numéro de suivi'), findsNothing);
       });
     }
   });
@@ -1294,9 +1304,9 @@ void main() {
           ),
           false,
         );
-        expect(find.text('WEIGHT'), findsOneWidget);
-        expect(find.text('TYPE'), findsOneWidget);
-        expect(find.text('POIDS'), findsNothing);
+        expect(find.text('Weight'), findsOneWidget);
+        expect(find.text('Type'), findsOneWidget);
+        expect(find.text('Poids'), findsNothing);
         // Catégorie du catalogue traduite, jamais le français brut.
         expect(find.text('Clothing & fabrics'), findsOneWidget);
         expect(find.textContaining('Vêtements'), findsNothing);
@@ -1330,7 +1340,7 @@ void main() {
           _bid(status: 'IN_TRANSIT', trackingNumber: 'DON-1'),
           false,
         );
-        expect(find.text('TRACKING NUMBER'), findsOneWidget);
+        expect(find.text('Tracking number'), findsOneWidget);
         expect(_scanStepsIcon, findsNothing);
       },
     );
@@ -1441,7 +1451,7 @@ void main() {
         // Rien d'autre dans la zone du talon : pas de bouton, pas de bande.
         expect(find.byType(OutlinedButton), findsNothing);
         expect(find.byType(FilledButton), findsNothing);
-        expect(find.text('NUMÉRO DE SUIVI'), findsNothing);
+        expect(find.text('Numéro de suivi'), findsNothing);
       });
 
       testWidgets('voyageur · $status, en anglais', (tester) async {

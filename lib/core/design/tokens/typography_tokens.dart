@@ -17,6 +17,18 @@ abstract final class DonyTypography {
   static const String fontBody = 'PlusJakartaSans';
   static const String fontAccent = 'Caveat';
 
+  /// Grand titre d'un onglet ou d'une liste principale (« Messages »,
+  /// « Activités », « Mes colis », « Mes trajets ») : nouveau style, lot 2.
+  /// Sans couleur : l'appelant pose `cs.onSurface`.
+  static const TextStyle tabTitle = TextStyle(
+    fontFamily: fontDisplay,
+    fontFamilyFallback: [fontBody],
+    fontSize: 36,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -1.08,
+    height: 1.0,
+  );
+
   static TextTheme get textTheme => const TextTheme(
     displayLarge: TextStyle(
       fontFamily: fontDisplay,
@@ -112,14 +124,12 @@ abstract final class DonyTypography {
       fontSize: 11,
       fontWeight: FontWeight.w600,
       height: 1.20,
-      letterSpacing: 0.8,
     ),
     labelSmall: TextStyle(
       fontFamily: fontBody,
       fontSize: 10,
       fontWeight: FontWeight.w600,
       height: 1.20,
-      letterSpacing: 0.8,
     ),
   );
 

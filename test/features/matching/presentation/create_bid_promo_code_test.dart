@@ -242,9 +242,9 @@ void main() {
   ) async {
     await openSheet(tester);
     expect(find.text('+ Code promo'), findsOneWidget);
-    expect(find.text('CODE PROMO (OPTIONNEL)'), findsNothing);
+    expect(find.text('Code promo (optionnel)'), findsNothing);
     await openPromoSheet(tester);
-    expect(find.text('CODE PROMO (OPTIONNEL)'), findsOneWidget);
+    expect(find.text('Code promo (optionnel)'), findsOneWidget);
   });
 
   testWidgets('le champ promo a le placeholder attendu', (tester) async {
@@ -298,8 +298,8 @@ void main() {
   testWidgets('Appliquer / Apply : une ligne, pleine largeur sous le champ, '
       'à 360 dp', (tester) async {
     for (final (english, label, header) in [
-      (false, 'Appliquer', 'CODE PROMO (OPTIONNEL)'),
-      (true, 'Apply', 'PROMO CODE (OPTIONAL)'),
+      (false, 'Appliquer', 'Code promo (optionnel)'),
+      (true, 'Apply', 'Promo code (optional)'),
     ]) {
       if (english) useEnglish();
       await openSheet(tester, size: const Size(360, 800));

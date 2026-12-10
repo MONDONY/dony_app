@@ -76,7 +76,7 @@ void main() {
       await tester.pumpWidget(harness());
       await tester.pumpAndSettle();
 
-      expect(find.text('COMPTE QUI PAIE'), findsOneWidget);
+      expect(find.text('Compte qui paie'), findsOneWidget);
       expect(find.byKey(const Key('mm-country-field')), findsOneWidget);
 
       await tester.enterText(find.byKey(const Key('mm-country-field')), 'Mal');
@@ -805,7 +805,7 @@ void main() {
         const PayerAccountState(status: PayerAccountStatus.legacy),
       );
 
-      expect(find.text('COMPTE QUI PAIE'), findsNothing);
+      expect(find.text('Compte qui paie'), findsNothing);
       expect(find.byType(MobileMoneyCountryField), findsNothing);
     });
   });
@@ -828,11 +828,11 @@ void main() {
       await pumpWith(
         tester,
         orangeAdded,
-        section: const PayerAccountSection(sectionLabel: 'COMPTE QUI REÇOIT'),
+        section: const PayerAccountSection(sectionLabel: 'Compte qui reçoit'),
       );
 
-      expect(find.text('COMPTE QUI REÇOIT'), findsOneWidget);
-      expect(find.text('COMPTE QUI PAIE'), findsNothing);
+      expect(find.text('Compte qui reçoit'), findsOneWidget);
+      expect(find.text('Compte qui paie'), findsNothing);
     });
 
     testWidgets('section_addedPill_greyed_notTappable', (tester) async {
@@ -947,7 +947,7 @@ void main() {
     await tester.pumpWidget(harness(locale: AppL10n.en));
     await tester.pumpAndSettle();
 
-    expect(find.text('PAYING ACCOUNT'), findsOneWidget);
+    expect(find.text('Paying account'), findsOneWidget);
     expect(find.text('Operator'), findsOneWidget);
     expect(find.text('Orange Money number'), findsOneWidget);
     expect(find.text('Orange Money number recognised'), findsOneWidget);

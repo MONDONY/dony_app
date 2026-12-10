@@ -41,17 +41,17 @@ void main() {
     expect(find.text("Aujourd'hui"), findsOneWidget);
     expect(find.text('Cette semaine'), findsOneWidget);
     expect(find.text('Ce mois'), findsOneWidget);
-    expect(find.text('PÉRIODE'), findsOneWidget);
+    expect(find.text('Période'), findsOneWidget);
     expect(find.text('Choisir'), findsOneWidget);
-    expect(find.text('PRIX MAX'), findsOneWidget);
+    expect(find.text('Prix max'), findsOneWidget);
     expect(find.text('Tous'), findsNWidgets(2));
-    expect(find.text('POIDS MIN'), findsOneWidget);
+    expect(find.text('Poids min'), findsOneWidget);
   });
 
   testWidgets("les encadrés ont l'arrondi des champs", (tester) async {
     await tester.pumpWidget(_fields());
 
-    for (final label in ['PÉRIODE', 'PRIX MAX', 'POIDS MIN']) {
+    for (final label in ['Période', 'Prix max', 'Poids min']) {
       final box = tester.widget<Container>(
         find
             .ancestor(of: find.text(label), matching: find.byType(Container))
@@ -72,18 +72,18 @@ void main() {
     expect(find.text('Today'), findsOneWidget);
     expect(find.text('This week'), findsOneWidget);
     expect(find.text('This month'), findsOneWidget);
-    expect(find.text('PERIOD'), findsOneWidget);
+    expect(find.text('Period'), findsOneWidget);
     expect(find.text('Choose'), findsOneWidget);
-    expect(find.text('MAX PRICE'), findsOneWidget);
+    expect(find.text('Max price'), findsOneWidget);
     expect(find.text('Any'), findsNWidgets(2));
-    expect(find.text('MIN WEIGHT'), findsOneWidget);
+    expect(find.text('Min weight'), findsOneWidget);
   });
 
   testWidgets('en anglais : sélecteur de poids traduit', (tester) async {
     useEnglish();
     await tester.pumpWidget(_fields());
 
-    await tester.tap(find.text('MIN WEIGHT'));
+    await tester.tap(find.text('Min weight'));
     await tester.pumpAndSettle();
 
     expect(find.text('Minimum trip weight'), findsOneWidget);
@@ -132,7 +132,7 @@ void main() {
   testWidgets('DateField sans libellé affiche « DATE »', (tester) async {
     await tester.pumpWidget(_wrap(DateField(date: null, onChanged: (_) {})));
 
-    expect(find.text('DATE'), findsOneWidget);
+    expect(find.text('Date'), findsOneWidget);
   });
 
   testWidgets('le champ de période du composeur s\'appelle « PÉRIODE »', (
@@ -142,8 +142,8 @@ void main() {
       _wrap(SearchPeriodField(start: null, end: null, onChanged: (_) {})),
     );
 
-    expect(find.text('PÉRIODE'), findsOneWidget);
-    expect(find.text('DATE'), findsNothing);
+    expect(find.text('Période'), findsOneWidget);
+    expect(find.text('Date'), findsNothing);
   });
 
   group('champ PÉRIODE : calendrier de période', () {
@@ -265,7 +265,7 @@ void main() {
       expect(calls, 0);
     });
 
-    testWidgets('lecteur d\'écran : un bouton « PÉRIODE, valeur »', (
+    testWidgets('lecteur d\'écran : un bouton « Période, valeur »', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
@@ -282,10 +282,10 @@ void main() {
 
       expect(
         tester.getSemantics(
-          find.bySemanticsLabel('PÉRIODE, 15 nov. → 15 déc.'),
+          find.bySemanticsLabel('Période, 15 nov. → 15 déc.'),
         ),
         matchesSemantics(
-          label: 'PÉRIODE, 15 nov. → 15 déc.',
+          label: 'Période, 15 nov. → 15 déc.',
           isButton: true,
           hasTapAction: true,
         ),
@@ -351,7 +351,7 @@ void main() {
       _wrap(TransportModeField(mode: null, onTap: () {})),
     );
 
-    expect(find.text('TRANSPORT'), findsOneWidget);
+    expect(find.text('Transport'), findsOneWidget);
     expect(find.text('Any'), findsOneWidget);
   });
 
@@ -391,7 +391,7 @@ void main() {
       await tester.pumpWidget(
         _wrap(WeightField(weightKg: weightKg, onChanged: received.add)),
       );
-      await tester.tap(find.text('POIDS MIN'));
+      await tester.tap(find.text('Poids min'));
       await tester.pumpAndSettle();
       if (drag != null) {
         final slider = tester.getRect(find.byType(Slider));

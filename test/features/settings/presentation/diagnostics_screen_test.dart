@@ -97,19 +97,19 @@ void main() {
     testWidgets('renders section header APPLICATION', (tester) async {
       await tester.pumpWidget(_wrap());
       await tester.pumpAndSettle();
-      expect(find.text('APPLICATION'), findsOneWidget);
+      expect(find.text('Application'), findsOneWidget);
     });
 
     testWidgets('renders section header CONNECTIVITÉ', (tester) async {
       await tester.pumpWidget(_wrap());
       await tester.pumpAndSettle();
-      expect(find.text('CONNECTIVITÉ'), findsOneWidget);
+      expect(find.text('Connectivité'), findsOneWidget);
     });
 
     testWidgets('renders section header SUPPORT', (tester) async {
       await tester.pumpWidget(_wrap());
       await tester.pumpAndSettle();
-      expect(find.text('SUPPORT'), findsOneWidget);
+      expect(find.text('Support'), findsOneWidget);
     });
 
     testWidgets('uses SettingsSectionHeader for all three sections', (
@@ -186,12 +186,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Diagnostics'), findsOneWidget);
-      expect(find.text('CONNECTIVITY'), findsOneWidget);
+      expect(find.text('Connectivity'), findsOneWidget);
       expect(find.text('API status'), findsOneWidget);
-      expect(find.text('SUPPORT'), findsOneWidget);
+      expect(find.text('Support'), findsOneWidget);
       expect(find.text('Report a bug'), findsOneWidget);
       expect(find.text('Copy my user ID'), findsOneWidget);
-      expect(find.text('CONNECTIVITÉ'), findsNothing);
+      expect(find.text('Connectivité'), findsNothing);
     });
 
     testWidgets('anglais : statut Test traduit', (tester) async {

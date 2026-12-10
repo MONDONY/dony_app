@@ -794,9 +794,9 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 600));
 
-    expect(find.text('À PROPOS', skipOffstage: false), findsOneWidget);
+    expect(find.text('À propos', skipOffstage: false), findsOneWidget);
     expect(find.text('Hello', skipOffstage: false), findsOneWidget);
-    expect(find.text('LANGUES', skipOffstage: false), findsOneWidget);
+    expect(find.text('Langues', skipOffstage: false), findsOneWidget);
   });
 
   testWidgets('profil public masque À propos/langues si absents', (
@@ -805,8 +805,8 @@ void main() {
     await tester.pumpWidget(_wrapLoaded(profile: profileWith()));
     await tester.pump(const Duration(milliseconds: 600));
 
-    expect(find.text('À PROPOS', skipOffstage: false), findsNothing);
-    expect(find.text('LANGUES', skipOffstage: false), findsNothing);
+    expect(find.text('À propos', skipOffstage: false), findsNothing);
+    expect(find.text('Langues', skipOffstage: false), findsNothing);
   });
 
   group('magasins de la société', () {
@@ -840,7 +840,7 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 600));
 
-      expect(find.text('MAGASINS', skipOffstage: false), findsOneWidget);
+      expect(find.text('Magasins', skipOffstage: false), findsOneWidget);
       expect(
         find.byType(StorePlaceCard, skipOffstage: false),
         findsNWidgets(2),
@@ -882,7 +882,7 @@ void main() {
       await tester.pumpWidget(_wrapLoaded(profile: profileWith()));
       await tester.pump(const Duration(milliseconds: 600));
 
-      expect(find.text('MAGASINS', skipOffstage: false), findsNothing);
+      expect(find.text('Magasins', skipOffstage: false), findsNothing);
       expect(find.byType(StorePlaceCard, skipOffstage: false), findsNothing);
       expect(
         find.textContaining('Le téléphone d\'un magasin', skipOffstage: false),
@@ -897,7 +897,7 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 600));
 
-      expect(find.text('STORES', skipOffstage: false), findsOneWidget);
+      expect(find.text('Stores', skipOffstage: false), findsOneWidget);
       expect(find.text('Directions', skipOffstage: false), findsNWidgets(2));
       expect(
         find.text(
@@ -919,8 +919,8 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 600));
 
-      expect(find.text('TRANSPORT', skipOffstage: false), findsNothing);
-      expect(find.text('LANGUES', skipOffstage: false), findsOneWidget);
+      expect(find.text('Transport', skipOffstage: false), findsNothing);
+      expect(find.text('Langues', skipOffstage: false), findsOneWidget);
     },
   );
 
@@ -1453,7 +1453,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
 
       expect(find.byType(Image), findsWidgets);
-      expect(find.text('DISPONIBILITÉ', skipOffstage: false), findsOneWidget);
+      expect(find.text('Disponibilité', skipOffstage: false), findsOneWidget);
       expect(find.text('Appel & message', skipOffstage: false), findsOneWidget);
       expect(find.text('Répond en < 5h', skipOffstage: false), findsOneWidget);
     },
@@ -1853,7 +1853,7 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 600));
 
-    expect(find.text('EN COURS'), findsOneWidget);
+    expect(find.text('En cours'), findsOneWidget);
     expect(find.byType(DonyDetailSkeleton), findsNothing);
   });
 
@@ -1871,7 +1871,7 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 600));
 
-    expect(find.text('EN COURS'), findsNothing);
+    expect(find.text('En cours'), findsNothing);
   });
 
   testWidgets('sans cubit fourni (anciens appelants) → profil inchangé', (
@@ -1880,7 +1880,7 @@ void main() {
     await tester.pumpWidget(_wrapLoaded(profile: _profile));
     await tester.pump(const Duration(milliseconds: 600));
 
-    expect(find.text('EN COURS'), findsNothing);
+    expect(find.text('En cours'), findsNothing);
     expect(find.text('Fatou Diallo'), findsWidgets);
   });
 

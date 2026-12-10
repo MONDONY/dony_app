@@ -71,16 +71,16 @@ class DonyNavItem extends StatelessWidget {
   final String? avatarName;
 
   /// Largeur de la pastille icône — partagée avec l'indicateur glissant du parent.
-  static const double pillWidth = 52;
+  static const double pillWidth = 58;
 
   /// Hauteur de la pastille icône — idem.
-  static const double pillHeight = 36;
+  static const double pillHeight = 38;
 
   /// Offset vertical FIXE (non calculé/centré) entre le haut du slot et le
   /// haut de la pastille. Garantit que l'indicateur partagé du parent tombe
   /// pile sous l'icône, peu importe les métriques réelles de la police
   /// (labelSmall) qui varient légèrement selon iOS/Android.
-  static const double pillTopInset = 11;
+  static const double pillTopInset = 10;
 
   bool get _active => index == currentIndex;
 

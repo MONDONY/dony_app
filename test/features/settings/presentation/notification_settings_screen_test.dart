@@ -107,7 +107,7 @@ void main() {
     testWidgets('affiche la section PROTECTIONS CRITIQUES', (tester) async {
       await tester.pumpWidget(_wrap());
       await tester.pumpAndSettle();
-      expect(find.text('PROTECTIONS CRITIQUES'), findsOneWidget);
+      expect(find.text('Protections critiques'), findsOneWidget);
     });
 
     testWidgets('affiche les 3 tiles critiques', (tester) async {
@@ -184,8 +184,8 @@ void main() {
       await tester.pumpWidget(_wrapWithBloc(mockBloc));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('E-MAILS'));
-      expect(find.text('E-MAILS'), findsOneWidget);
+      await tester.ensureVisible(find.text('E-mails'));
+      expect(find.text('E-mails'), findsOneWidget);
       expect(find.textContaining('Les reçus et les décisions'), findsOneWidget);
     });
 
@@ -248,7 +248,7 @@ void main() {
     ) async {
       await tester.pumpWidget(_wrap());
       await tester.pumpAndSettle();
-      expect(find.text('ACTIVITÉ'), findsOneWidget);
+      expect(find.text('Activité'), findsOneWidget);
       expect(find.text('Mes envois'), findsOneWidget);
       expect(find.text('Mes trajets'), findsOneWidget);
       expect(find.text('Colis pour moi'), findsOneWidget);

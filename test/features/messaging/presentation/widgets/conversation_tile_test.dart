@@ -50,7 +50,7 @@ void main() {
       );
 
       expect(find.byKey(_parcelPill), findsOneWidget);
-      expect(find.text('EN TRANSIT'), findsOneWidget);
+      expect(find.text('En transit'), findsOneWidget);
       expect(find.text('Paris → Dakar'), findsOneWidget);
     });
 
@@ -59,7 +59,7 @@ void main() {
         _wrap(_conversation(participantName: 'Awa', parcelStatus: 'COMPLETED')),
       );
 
-      expect(find.text('LIVRÉ'), findsOneWidget);
+      expect(find.text('Livré'), findsOneWidget);
     });
 
     testWidgets('retour en cours : prime sur « annulé »', (tester) async {
@@ -73,8 +73,8 @@ void main() {
         ),
       );
 
-      expect(find.text('RETOUR EN COURS'), findsOneWidget);
-      expect(find.text('ANNULÉ'), findsNothing);
+      expect(find.text('Retour en cours'), findsOneWidget);
+      expect(find.text('Annulé'), findsNothing);
     });
 
     testWidgets('champ absent (ancien back) : aucun badge', (tester) async {
@@ -110,7 +110,7 @@ void main() {
         _wrap(_conversation(participantName: 'Awa', parcelStatus: 'ACCEPTED')),
       );
 
-      expect(find.text('DROP-OFF DUE'), findsOneWidget);
+      expect(find.text('Drop-off due'), findsOneWidget);
     });
   });
 

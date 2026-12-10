@@ -75,7 +75,7 @@ void main() {
     );
 
     expect(find.byType(ExternalBadge), findsOneWidget);
-    expect(find.text('HORS YADONY'), findsOneWidget);
+    expect(find.text('Hors Yadony'), findsOneWidget);
     expect(find.text('Paris'), findsOneWidget);
     expect(find.text('Dakar'), findsOneWidget);
     expect(find.text('Vêtements & tissus · 12 kg'), findsOneWidget);
@@ -235,6 +235,6 @@ void main() {
       locale: const Locale('en'),
     );
     expect(find.text('For Khady'), findsOneWidget);
-    expect(find.text('OUTSIDE YADONY'), findsOneWidget);
+    expect(find.text('Outside Yadony'), findsOneWidget);
   });
 }

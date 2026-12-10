@@ -1,5 +1,6 @@
 import 'package:dony/core/design/theme/app_theme.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/matching/presentation/widgets/parcel_status_pill.dart';
 import 'package:dony/features/matching/presentation/widgets/rating_pending_pill.dart';
 import 'package:dony/features/matching/presentation/widgets/shipment_card.dart';
 import 'package:flutter/material.dart';
@@ -91,7 +92,7 @@ void main() {
     expect(find.text('Colis remis au voyageur'), findsNothing);
   });
 
-  testWidgets('ShipmentCard affiche le badge ARRIVÉ pour un colis arrivé', (
+  testWidgets('ShipmentCard affiche le badge Arrivé pour un colis arrivé', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -104,7 +105,14 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 350));
 
-    expect(find.text('ARRIVÉ'), findsOneWidget);
+    // Pastille de statut (le stepper porte aussi l'étape « Arrivé »).
+    expect(
+      find.descendant(
+        of: find.byType(ParcelStatusPill),
+        matching: find.text('Arrivé'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Arrivé, prêt à être récupéré'), findsOneWidget);
     expect(find.text('Suivre le colis →'), findsOneWidget);
   });

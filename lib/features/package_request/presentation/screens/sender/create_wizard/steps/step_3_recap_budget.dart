@@ -757,12 +757,11 @@ class _Zone extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(top: top, bottom: 2),
       child: Text(
-        text.toUpperCase(),
+        text,
         style: WizardPalette.text(
           size: 11,
           weight: FontWeight.w800,
           color: WizardPalette.of(context).blue,
-          letterSpacing: 1,
         ),
       ),
     );

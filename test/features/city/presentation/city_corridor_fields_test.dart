@@ -99,8 +99,8 @@ void main() {
       await tester.pumpWidget(build());
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('DÉPART'), findsOneWidget);
-      expect(find.text('ARRIVÉE'), findsOneWidget);
+      expect(find.text('Départ'), findsOneWidget);
+      expect(find.text('Arrivée'), findsOneWidget);
       expect(find.byKey(const Key('dep')), findsOneWidget);
       expect(find.byKey(const Key('arr')), findsOneWidget);
       expect(find.byType(CitySwapButton), findsOneWidget);
@@ -113,8 +113,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       // `textContaining` : le label devient « DÉPART * ».
-      expect(find.textContaining('DÉPART'), findsOneWidget);
-      expect(find.textContaining('ARRIVÉE'), findsOneWidget);
+      expect(find.textContaining('Départ'), findsOneWidget);
+      expect(find.textContaining('Arrivée'), findsOneWidget);
     });
 
     testWidgets('chaque ville connue affiche le drapeau de son pays', (
@@ -156,8 +156,8 @@ void main() {
       await tester.pumpWidget(build());
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('DEPARTURE'), findsOneWidget);
-      expect(find.text('ARRIVAL'), findsOneWidget);
+      expect(find.text('Departure'), findsOneWidget);
+      expect(find.text('Arrival'), findsOneWidget);
     });
   });
 
