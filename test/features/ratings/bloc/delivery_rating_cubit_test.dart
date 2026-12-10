@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
@@ -100,6 +102,49 @@ void main() {
       DeliveryRatingTarget.none,
     );
     verifyNever(() => bids.getBidById(any()));
+    await cubit.close();
+  });
+
+  test('double appui sur « Terminer » : le second est ignoré', () async {
+    when(
+      () => bids.getBidById('b1'),
+    ).thenAnswer((_) async => _bid(travelerId: 'me'));
+    final gate = Completer<RatingEntry>();
+    when(() => resolver.forBid('b1')).thenAnswer((_) => gate.future);
+    final cubit = build();
+
+    final first = cubit.targetFor(bidId: 'b1', userId: 'me');
+    await Future<void>.delayed(Duration.zero);
+    expect(cubit.state.busy, isTrue);
+    expect(await cubit.targetFor(bidId: 'b1', userId: 'me'), isNull);
+
+    gate.complete(RatingEntry.queue);
+    expect(await first, DeliveryRatingTarget.queue);
+    expect(cubit.state.busy, isFalse);
+    verify(() => resolver.forBid('b1')).called(1);
+    await cubit.close();
+  });
+
+  test('échec réseau sur le colis : relu au prochain appui', () async {
+    var calls = 0;
+    when(() => bids.getBidById('b1')).thenAnswer((_) async {
+      calls++;
+      if (calls == 1) throw const NetworkException('hors ligne');
+      return _bid(travelerId: 'me');
+    });
+    when(
+      () => resolver.forBid('b1'),
+    ).thenAnswer((_) async => RatingEntry.queue);
+    final cubit = build();
+
+    expect(
+      await cubit.targetFor(bidId: 'b1', userId: 'me'),
+      DeliveryRatingTarget.none,
+    );
+    expect(
+      await cubit.targetFor(bidId: 'b1', userId: 'me'),
+      DeliveryRatingTarget.queue,
+    );
     await cubit.close();
   });
 }

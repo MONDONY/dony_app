@@ -1,4 +1,5 @@
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/services/app_log.dart';
 import 'package:dony/features/ratings/data/models/rating_request.dart';
 import 'package:dony/features/ratings/data/rating_queue_repository.dart';
 import 'package:dony/features/ratings/data/rating_sheet_throttle.dart';
@@ -76,6 +77,10 @@ class RatingPromptCubit extends Cubit<RatingPromptState> {
       }
     } on AppException {
       // Lecture en échec : on réessaiera au prochain retour.
+    } catch (e) {
+      // `check()` n'est pas attendu par le shell : aucune erreur ne doit
+      // remonter en asynchrone non gérée.
+      AppLog.warn('rating_prompt_check_failed', data: {'error': '$e'});
     } finally {
       _checking = false;
     }

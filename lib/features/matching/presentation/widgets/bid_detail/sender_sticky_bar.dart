@@ -388,21 +388,27 @@ class SenderStickyBar extends StatelessWidget {
           }
         },
       ),
-      _SenderFooterAction.rate => DonyButton(
-        label: context.l10n.bidDetailRateTraveler,
-        iconAsset: 'star',
-        // La file des avis si une demande contient ce colis, sinon
-        // l'ancienne feuille (colis retourné, absence, back sans file).
-        onPressed: () => openRatingForBid(
-          context,
-          bidId: bid.id,
-          legacy: () => RatingBottomSheet.show(
-            context,
-            bidId: bid.id,
-            travelerName:
-                bid.travelerName ??
-                context.l10n.bidDetailSenderTravelerFallback,
-          ),
+      _SenderFooterAction.rate => RatingEntryBusyBuilder(
+        bidId: bid.id,
+        builder: (context, busy) => DonyButton(
+          label: context.l10n.bidDetailRateTraveler,
+          iconAsset: 'star',
+          isLoading: busy,
+          // La file des avis si une demande contient ce colis, sinon
+          // l'ancienne feuille (colis retourné, absence, back sans file).
+          onPressed: busy
+              ? null
+              : () => openRatingForBid(
+                  context,
+                  bidId: bid.id,
+                  legacy: () => RatingBottomSheet.show(
+                    context,
+                    bidId: bid.id,
+                    travelerName:
+                        bid.travelerName ??
+                        context.l10n.bidDetailSenderTravelerFallback,
+                  ),
+                ),
         ),
       ),
     };

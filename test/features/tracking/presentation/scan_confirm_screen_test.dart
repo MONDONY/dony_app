@@ -70,9 +70,12 @@ AuthState _signedIn(String id) => AuthAuthenticated(
 DeliveryRatingCubit _ratingCubit({
   String? travelerId,
   RatingEntry entry = RatingEntry.legacy,
+  Future<RatingEntry>? pending,
+  List<_MockResolver>? resolverOut,
 }) {
   final bids = _MockBids();
   final resolver = _MockResolver();
+  resolverOut?.add(resolver);
   when(() => bids.getBidById(any())).thenAnswer(
     (_) async => BidModel(
       id: 'bid-123',
@@ -84,7 +87,9 @@ DeliveryRatingCubit _ratingCubit({
       updatedAt: DateTime(2026, 12),
     ),
   );
-  when(() => resolver.forBid(any())).thenAnswer((_) async => entry);
+  when(
+    () => resolver.forBid(any()),
+  ).thenAnswer((_) => pending ?? Future.value(entry));
   return DeliveryRatingCubit(bids, resolver);
 }
 
@@ -691,6 +696,50 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(RatingBottomSheet), findsNothing);
+    });
+
+    testWidgets('double appui sur Terminer : chargeur, file ouverte une fois', (
+      tester,
+    ) async {
+      final gate = Completer<RatingEntry>();
+      final resolvers = <_MockResolver>[];
+      await tester.pumpWidget(
+        _wrap(
+          'ARRIVEE',
+          delivered(),
+          auth: _signedIn(_me),
+          ratingCubit: _ratingCubit(
+            travelerId: _me,
+            pending: gate.future,
+            resolverOut: resolvers,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Terminer'));
+      await tester.pump();
+      await tester.pump();
+      final cta = tester.widget<DonyButton>(
+        find
+            .descendant(
+              of: find.byType(DonySuccessScreen),
+              matching: find.byType(DonyButton),
+            )
+            .first,
+      );
+      expect(cta.isLoading, isTrue);
+      await tester.tap(find.byWidget(cta), warnIfMissed: false);
+      await tester.pump();
+
+      gate.complete(RatingEntry.queue);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('file /ratings/pending?focus=bid-123&source=scan'),
+        findsOneWidget,
+      );
+      verify(() => resolvers.single.forBid('bid-123')).called(1);
     });
 
     testWidgets('porteur d\'une société : aucune notation, Terminer ramène '

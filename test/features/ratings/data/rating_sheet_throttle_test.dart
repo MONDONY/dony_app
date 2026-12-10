@@ -55,4 +55,10 @@ void main() {
     when(() => box.get(any())).thenThrow(StateError('box fermée'));
     expect(RatingSheetThrottle(box).canShow(t0), isFalse);
   });
+
+  test('horodatage dans le futur (horloge changée) : ne bloque pas', () {
+    final throttle = RatingSheetThrottle(box)
+      ..markShown(t0.add(const Duration(days: 3)));
+    expect(throttle.canShow(t0), isTrue);
+  });
 }

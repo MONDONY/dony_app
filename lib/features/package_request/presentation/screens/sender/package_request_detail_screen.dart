@@ -333,18 +333,27 @@ class _DetailBottomBar extends StatelessWidget {
         final needsBidId =
             state.actions.primary == RequestPrimaryAction.trackParcel ||
             state.actions.primary == RequestPrimaryAction.rate;
-        return RequestDetailBottomBar(
-          actions: state.actions,
-          busy: state.actionInFlight,
-          travelerName: focus?.travelerName,
-          amount: amount,
-          primaryEnabled: !needsBidId || bidId != null,
-          onEdit: () => _edit(context, state),
-          onMessage: focus == null
-              ? null
-              : () => _openThread(context, focus.id),
-          onPrimary: () =>
-              _onPrimary(context, state, focus?.id, bidId, focus?.travelerName),
+        // « Noter » : chargeur pendant la lecture de la file des avis.
+        return RatingEntryBusyBuilder(
+          bidId: bidId,
+          builder: (context, ratingBusy) => RequestDetailBottomBar(
+            actions: state.actions,
+            busy: state.actionInFlight || ratingBusy,
+            travelerName: focus?.travelerName,
+            amount: amount,
+            primaryEnabled: !needsBidId || bidId != null,
+            onEdit: () => _edit(context, state),
+            onMessage: focus == null
+                ? null
+                : () => _openThread(context, focus.id),
+            onPrimary: () => _onPrimary(
+              context,
+              state,
+              focus?.id,
+              bidId,
+              focus?.travelerName,
+            ),
+          ),
         );
       },
     );

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
@@ -17,6 +19,7 @@ import 'package:dony/features/matching/presentation/widgets/bid_detail/supplemen
 import 'package:dony/features/payments/data/models/payment_model.dart';
 import 'package:dony/features/payments/data/models/payment_status.dart';
 import 'package:dony/features/ratings/bloc/rating_bloc.dart';
+import 'package:dony/features/ratings/bloc/rating_entry_cubit.dart';
 import 'package:dony/features/ratings/bloc/rating_event.dart';
 import 'package:dony/features/ratings/bloc/rating_state.dart';
 import 'package:dony/features/ratings/data/rating_entry_resolver.dart';
@@ -1460,10 +1463,15 @@ void main() {
         const Stream.empty(),
         initialState: const RatingInitial(),
       );
-      getIt.registerSingleton<RatingEntryResolver>(resolver);
+      getIt
+        ..registerSingleton<RatingEntryResolver>(resolver)
+        ..registerSingleton<RatingEntryCubit>(RatingEntryCubit(resolver));
     });
 
-    tearDown(() async => getIt.unregister<RatingEntryResolver>());
+    tearDown(() async {
+      await getIt.unregister<RatingEntryCubit>();
+      await getIt.unregister<RatingEntryResolver>();
+    });
 
     Future<List<String>> pumpRouted(WidgetTester tester) async {
       final bloc = _MockBidBloc();
@@ -1521,6 +1529,26 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(pushed, ['/ratings/pending?focus=bid-test-1&source=button']);
+    });
+
+    testWidgets('double appui pendant la lecture : bouton en chargement, '
+        'file ouverte une seule fois', (tester) async {
+      final gate = Completer<RatingEntry>();
+      when(() => resolver.forBid('bid-test-1')).thenAnswer((_) => gate.future);
+      final pushed = await pumpRouted(tester);
+
+      await tester.tap(find.text('Noter le voyageur'));
+      await tester.pump();
+      final button = tester.widget<DonyButton>(find.byType(DonyButton).last);
+      expect(button.isLoading, isTrue);
+      await tester.tap(find.byType(DonyButton).last, warnIfMissed: false);
+      await tester.pump();
+
+      gate.complete(RatingEntry.queue);
+      await tester.pumpAndSettle();
+
+      expect(pushed, ['/ratings/pending?focus=bid-test-1&source=button']);
+      verify(() => resolver.forBid('bid-test-1')).called(1);
     });
 
     testWidgets('colis hors de la file : l\'ancienne feuille de note', (

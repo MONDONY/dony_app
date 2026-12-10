@@ -29,7 +29,9 @@ class RatingSheetThrottle {
     if (raw is! String) return true;
     final last = DateTime.tryParse(raw);
     if (last == null) return true;
-    return now.difference(last) >= interval;
+    final elapsed = now.difference(last);
+    // Horodatage dans le futur (horloge changée) : il ne bloque pas.
+    return elapsed.isNegative || elapsed >= interval;
   }
 
   /// La feuille vient de s'ouvrir.

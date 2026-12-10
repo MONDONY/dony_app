@@ -306,6 +306,7 @@ import 'package:dony/features/publish_gate/data/repositories/publish_commitment_
 import 'package:dony/features/ratings/bloc/delivery_rating_cubit.dart';
 import 'package:dony/features/ratings/bloc/my_reviews_bloc.dart';
 import 'package:dony/features/ratings/bloc/rating_bloc.dart';
+import 'package:dony/features/ratings/bloc/rating_entry_cubit.dart';
 import 'package:dony/features/ratings/bloc/rating_prompt_cubit.dart';
 import 'package:dony/features/ratings/bloc/rating_queue_bloc.dart';
 import 'package:dony/features/ratings/data/rating_entry_resolver.dart';
@@ -1807,6 +1808,11 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   );
   getIt.registerLazySingleton<RatingEntryResolver>(
     () => RatingEntryResolver(getIt<RatingQueueRepository>()),
+  );
+  // Boutons « Noter » : verrou par colis pendant la lecture de la file.
+  getIt.registerLazySingleton<RatingEntryCubit>(
+    () => RatingEntryCubit(getIt<RatingEntryResolver>()),
+    dispose: (c) => c.close(),
   );
   // Feuille « N avis à donner » du shell : au plus une par 24 h, horodatage
   // dans user_prefs (vidé à la déconnexion).

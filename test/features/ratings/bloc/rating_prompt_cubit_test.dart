@@ -138,4 +138,12 @@ void main() {
     verify(() => repo.fetchQueue()).called(1);
     await cubit.close();
   });
+
+  test('erreur inattendue (hors AppException) : avalée, rien', () async {
+    when(() => repo.fetchQueue()).thenThrow(StateError('inattendu'));
+    final cubit = build();
+    await cubit.check();
+    expect(cubit.state, isA<RatingPromptIdle>());
+    await cubit.close();
+  });
 }

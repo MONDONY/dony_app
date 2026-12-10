@@ -85,6 +85,7 @@ class DonySuccessScreen extends StatefulWidget {
     this.tertiaryIconAsset,
     this.listItems = const [],
     this.nextStepsTitle,
+    this.ctaLoading = false,
   });
 
   final DonyMascotteType mascotteType;
@@ -113,6 +114,9 @@ class DonySuccessScreen extends StatefulWidget {
   final String ctaLabel;
   final VoidCallback onCta;
   final DonyButtonVariant ctaVariant;
+
+  /// Le bouton principal attend une réponse : chargeur, appuis ignorés.
+  final bool ctaLoading;
 
   /// Appelé au tap sur le bouton fermer (X). Par défaut (null), navigue vers
   /// `/home` — utile pour permettre à un écran appelant de surcharger ce
@@ -529,7 +533,10 @@ class _DonySuccessScreenState extends State<DonySuccessScreen>
                             DonyButton(
                               label: widget.ctaLabel,
                               variant: widget.ctaVariant,
-                              onPressed: _handleCtaTap,
+                              isLoading: widget.ctaLoading,
+                              onPressed: widget.ctaLoading
+                                  ? null
+                                  : _handleCtaTap,
                             ),
                             if (widget.secondaryLabel != null &&
                                 widget.onSecondary != null) ...[

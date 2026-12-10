@@ -18,14 +18,23 @@ enum DeliveryRatingTarget {
 }
 
 class DeliveryRatingState extends Equatable {
-  const DeliveryRatingState({this.holder});
+  const DeliveryRatingState({this.holder, this.busy = false});
 
   /// L'utilisateur connecté est le voyageur titulaire de l'annonce ; `null`
   /// tant que le colis n'est pas lu.
   final bool? holder;
 
+  /// « Terminer » attend sa réponse : bouton en chargement, appuis ignorés.
+  final bool busy;
+
+  DeliveryRatingState copyWith({bool? holder, bool? busy}) =>
+      DeliveryRatingState(
+        holder: holder ?? this.holder,
+        busy: busy ?? this.busy,
+      );
+
   @override
-  List<Object?> get props => [holder];
+  List<Object?> get props => [holder, busy];
 }
 
 /// Notation proposée après une livraison scannée : seulement au voyageur
@@ -44,6 +53,8 @@ class DeliveryRatingCubit extends Cubit<DeliveryRatingState> {
   final BidRepository _bids;
   final RatingEntryResolver _resolver;
 
+  /// Lecture du colis en cours ou réussie. Un échec n'est pas gardé : le
+  /// prochain appui relit le colis.
   Future<bool>? _holder;
 
   /// Lit le colis une fois pour savoir si [userId] en est le titulaire.
@@ -58,23 +69,33 @@ class DeliveryRatingCubit extends Cubit<DeliveryRatingState> {
         final bid = await _bids.getBidById(bidId);
         holder = bid.travelerId == userId;
       } catch (_) {
-        // Colis illisible : rien n'est proposé, le push prendra le relais.
+        // Colis illisible : rien n'est proposé cette fois, le push prendra le
+        // relais ; l'échec n'est pas gardé en cache.
+        _holder = null;
+        return false;
       }
     }
-    if (!isClosed) emit(DeliveryRatingState(holder: holder));
+    if (!isClosed) emit(state.copyWith(holder: holder));
     return holder;
   }
 
-  /// Ce que fait « Terminer » pour [bidId].
-  Future<DeliveryRatingTarget> targetFor({
+  /// Ce que fait « Terminer » pour [bidId] ; `null` pour un appui reçu
+  /// pendant qu'une réponse est attendue (ignoré).
+  Future<DeliveryRatingTarget?> targetFor({
     required String bidId,
     required String? userId,
   }) async {
-    prepare(bidId: bidId, userId: userId);
-    if (!await _holder!) return DeliveryRatingTarget.none;
-    return switch (await _resolver.forBid(bidId)) {
-      RatingEntry.queue => DeliveryRatingTarget.queue,
-      RatingEntry.legacy => DeliveryRatingTarget.legacy,
-    };
+    if (state.busy) return null;
+    emit(state.copyWith(busy: true));
+    try {
+      prepare(bidId: bidId, userId: userId);
+      if (!await _holder!) return DeliveryRatingTarget.none;
+      return switch (await _resolver.forBid(bidId)) {
+        RatingEntry.queue => DeliveryRatingTarget.queue,
+        RatingEntry.legacy => DeliveryRatingTarget.legacy,
+      };
+    } finally {
+      if (!isClosed) emit(state.copyWith(busy: false));
+    }
   }
 }
