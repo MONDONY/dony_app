@@ -64,6 +64,10 @@ String? resolveNotificationRoute(String? type, Map<String, dynamic> data) {
     // cible que le lien du back (`bids/{id}?action=rate`).
     'DELIVERY_CONFIRMED' ||
     'RATING_REQUESTED' when _isUuid(bidId) => '/bids/$bidId?action=rate',
+    // Demande d'avis sans colis exploitable : la file elle-même (un avis à
+    // donner reste un avis à donner). DELIVERY_CONFIRMED sans bidId n'a, lui,
+    // aucune cible.
+    'RATING_REQUESTED' => '$kRatingQueueRoute?source=push',
     // Rappel d'avis : la file elle-même, aucun colis visé.
     'RATING_REMINDER' => '$kRatingQueueRoute?source=reminder',
     'PAYMENT_RELEASED' when _isUuid(bidId) => '/bids/$bidId',

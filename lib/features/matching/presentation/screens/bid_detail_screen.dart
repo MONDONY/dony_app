@@ -178,17 +178,21 @@ class _BidDetailViewState extends State<_BidDetailView>
   StreamSubscription<String>? _ratedSub;
 
   /// `?action=rate` : la file des avis s'ouvre par-dessus la fiche, une seule
-  /// fois par ouverture de l'écran. Planifiée dans `initState` (un seul
-  /// passage) : ni un rebuild ni le retour sur la fiche ne la rouvrent.
-  void _maybeOpenRatingQueue() {
-    if (!widget.openRatingQueue) return;
-    final bidId = _bid.id;
+  /// fois par ouverture de l'écran, après le premier chargement du colis (et
+  /// non sur le squelette : un colis introuvable n'ouvre rien). Le drapeau
+  /// tient lieu de garde : ni un relevé, ni un rebuild, ni le retour sur la
+  /// fiche ne la rouvrent.
+  bool _ratingQueuePrompted = false;
+
+  void _maybeOpenRatingQueue(BidModel bid) {
+    if (!widget.openRatingQueue || _ratingQueuePrompted) return;
+    _ratingQueuePrompted = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       context.push(
         Uri(
           path: kRatingQueueRoute,
-          queryParameters: {'focus': bidId, 'source': 'push'},
+          queryParameters: {'focus': bid.id, 'source': 'push'},
         ).toString(),
       );
     });
@@ -215,7 +219,6 @@ class _BidDetailViewState extends State<_BidDetailView>
     _skeletonLoading = _bid.isSkeleton;
     _lastUserId = context.read<AuthBloc>().state.currentUserId;
     context.read<BidBloc>().add(BidDetailRequested(_bid.id));
-    _maybeOpenRatingQueue();
     _maybeWarmUpFeeConfig(context);
     // Colis squelette (notification, lien profond) : le rôle n'est connu qu'au
     // chargement, la lecture du paiement attend `BidDetailLoaded`.
@@ -773,6 +776,7 @@ class _BidDetailViewState extends State<_BidDetailView>
                   _bid = state.bid;
                   _skeletonLoading = false;
                   _maybeOpenCodeRenewal(context, state.bid);
+                  _maybeOpenRatingQueue(state.bid);
                   _maybeWarmUpFeeConfig(context);
                   _maybeNotifyParcelStep(context, state.bid);
                   if (state.bid.id != previousBidId) {

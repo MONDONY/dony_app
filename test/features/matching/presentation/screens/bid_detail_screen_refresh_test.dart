@@ -823,8 +823,13 @@ void main() {
   // Notifications DELIVERY_CONFIRMED et RATING_REQUESTED (`?action=rate`) : la
   // fiche s'ouvre, puis la file d'avis passe par-dessus, une seule fois.
   group('?action=rate', () {
+    void detailLoads(BidModel bid) => when(
+      () => bidBloc.stream,
+    ).thenAnswer((_) => Stream<BidState>.value(BidDetailLoaded(bid)));
+
     testWidgets('pousse la file d\'avis du colis, source push', (tester) async {
       final bid = _makeBid(paymentMethod: BidPaymentMethod.stripe);
+      detailLoads(bid);
       await _pump(
         tester,
         bid: bid,
@@ -843,6 +848,7 @@ void main() {
       tester,
     ) async {
       final bid = _makeBid(paymentMethod: BidPaymentMethod.stripe);
+      detailLoads(bid);
       final router = await _pump(
         tester,
         bid: bid,
@@ -852,6 +858,21 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       router.pop();
       await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.textContaining('Avis {'), findsNothing);
+    });
+
+    testWidgets('colis jamais chargé : la file ne s\'ouvre pas', (
+      tester,
+    ) async {
+      final bid = _makeBid(paymentMethod: BidPaymentMethod.stripe);
+      await _pump(
+        tester,
+        bid: bid,
+        authBloc: senderAuth(),
+        openRatingQueue: true,
+      );
       await tester.pump(const Duration(milliseconds: 500));
 
       expect(find.textContaining('Avis {'), findsNothing);

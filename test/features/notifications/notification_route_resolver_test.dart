@@ -65,12 +65,26 @@ void main() {
           '/bids/$bidId?action=rate',
         );
       });
-
-      test('$type sans bidId valide n\'ouvre rien', () {
-        expect(resolveNotificationRoute(type, {}), isNull);
-        expect(resolveNotificationRoute(type, {'bidId': '../x'}), isNull);
-      });
     }
+
+    test('DELIVERY_CONFIRMED sans bidId valide n\'ouvre rien', () {
+      expect(resolveNotificationRoute('DELIVERY_CONFIRMED', {}), isNull);
+      expect(
+        resolveNotificationRoute('DELIVERY_CONFIRMED', {'bidId': '../x'}),
+        isNull,
+      );
+    });
+
+    test('RATING_REQUESTED sans bidId valide ouvre la file', () {
+      expect(
+        resolveNotificationRoute('RATING_REQUESTED', {}),
+        '/ratings/pending?source=push',
+      );
+      expect(
+        resolveNotificationRoute('RATING_REQUESTED', {'bidId': '../x'}),
+        '/ratings/pending?source=push',
+      );
+    });
 
     test('RATING_REMINDER ouvre la file, sans colis', () {
       expect(
