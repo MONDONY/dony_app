@@ -13120,6 +13120,14 @@
           }
       }
   },
+  "parcelStatusLeadSender": "Votre colis est",
+  "@parcelStatusLeadSender": {
+    "description": "Petite phrase au-dessus de l'état d'un colis, en tête de la fiche du colis vue par son expéditeur (« Votre colis est » / « En route »)."
+  },
+  "parcelStatusLeadTraveler": "Ce colis est",
+  "@parcelStatusLeadTraveler": {
+    "description": "Petite phrase au-dessus de l'état d'un colis, en tête de la fiche du colis vue par le voyageur (« Ce colis est » / « Confirmé »)."
+  },
   "profileUserFallback": "Utilisateur",
   "@profileUserFallback": {
     "description": "Nom de repli d'un auteur d'avis sans displayName (profile_public_screen.dart, all_reviews_bottom_sheet.dart)"

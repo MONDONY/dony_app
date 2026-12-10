@@ -458,7 +458,8 @@ void main() {
       stamp: 'Livré',
       title: '#YAD-0042',
       sections: ['billet', 'expediteur', 'gain', 'transport'],
-      talon: 'Colis livré',
+      // Lot 2b : plus de bloc « Colis livré », seul le numéro reste.
+      talon: 'Numéro de suivi',
       gain: 'Vous avez reçu',
     ),
     'REJECTED': _Scenario(
@@ -687,7 +688,9 @@ void main() {
     testWidgets('COMPLETED : colis livré', (tester) async {
       useEnglish();
       await pumpScreen(tester, _bid('COMPLETED'));
-      expect(find.text('Parcel delivered'), findsOneWidget);
+      // La carte de statut dit « Delivered » ; plus de bloc répété au talon.
+      expect(find.text('This parcel is'), findsOneWidget);
+      expect(find.text('Parcel delivered'), findsNothing);
       expect(find.byType(TravelerStickyBar), findsNothing);
     });
   });

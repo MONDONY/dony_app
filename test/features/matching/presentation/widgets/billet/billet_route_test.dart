@@ -91,7 +91,9 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 400));
 
-        expect(find.byType(BilletRoute), findsOneWidget);
+        // Carte d'état de la fiche du colis (nouveau style, lot 2b) : les
+        // villes en clair, jamais tronquées.
+        expect(find.byKey(const Key('colis-status-card')), findsOneWidget);
         _expectNeverTruncated(tester);
       },
     );

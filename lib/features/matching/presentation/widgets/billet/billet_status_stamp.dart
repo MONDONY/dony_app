@@ -2,7 +2,10 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
-/// Tampon de statut incliné affiché dans l'en-tête du billet.
+/// État du colis écrit en grand en tête de la fiche du colis (« En route »,
+/// « Livré », « Confirmé »), dans la couleur de l'état. Ancien tampon incliné
+/// du billet, d'où son nom : le billet a laissé place à une carte d'état
+/// (nouveau style, lot 2b), le libellé par statut et par rôle est le même.
 class BilletStatusStamp extends StatelessWidget {
   final String status;
 
@@ -27,7 +30,6 @@ class BilletStatusStamp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
     final l = context.l10n;
 
     final (Color color, String label) = switch (status) {
@@ -64,26 +66,6 @@ class BilletStatusStamp extends StatelessWidget {
       _ => (cs.onSurfaceVariant, status),
     };
 
-    return Transform.rotate(
-      angle: -0.087, // −5° en radians
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: DonySpacing.sm,
-          vertical: DonySpacing.xs,
-        ),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(DonyRadius.sm),
-          border: Border.all(color: color, width: 1.5),
-        ),
-        child: Text(
-          label,
-          style: tt.bodySmall?.copyWith(
-            color: color,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.5,
-          ),
-        ),
-      ),
-    );
+    return Text(label, style: DonyTypography.tabTitle.copyWith(color: color));
   }
 }

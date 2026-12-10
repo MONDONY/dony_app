@@ -7118,6 +7118,8 @@
           }
       }
   },
+  "parcelStatusLeadSender": "Your parcel is",
+  "parcelStatusLeadTraveler": "This parcel is",
   "profileUserFallback": "User",
   "followFollowButton": "Follow",
   "followFollowingButton": "Following",

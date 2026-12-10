@@ -5,6 +5,7 @@ import 'package:dony/features/matching/presentation/widgets/billet/billet_status
 import 'package:dony/features/matching/presentation/widgets/billet/billet_talon.dart';
 import 'package:dony/features/matching/presentation/widgets/billet/colis_billet.dart';
 import 'package:dony/features/matching/presentation/widgets/billet_perforation.dart';
+import 'package:dony/features/matching/presentation/widgets/shipment_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -44,39 +45,38 @@ Future<void> _pump(WidgetTester tester, BidModel bid, bool isSender) async {
 }
 
 void main() {
-  testWidgets('le billet montre le tampon de statut et le talon', (
-    tester,
-  ) async {
+  testWidgets('carte d\'état : état en grand, étapes, talon dessous, plus de '
+      'billet (nouveau style, lot 2b)', (tester) async {
     // isSender: false → talon voyageur, sans bloc : la bande du numéro de
     // suivi seule à partir de la remise.
     await _pump(tester, _bid(status: 'HANDED_OVER'), false);
     expect(find.byType(BilletStatusStamp), findsOneWidget);
     expect(find.byType(BilletTalon), findsOneWidget);
-    expect(find.byType(BilletPerforation), findsOneWidget);
-    expect(find.text('En route'), findsOneWidget);
+    expect(find.byType(BilletPerforation), findsNothing);
+    expect(find.text('YADONY · TRANSPORT DE COLIS'), findsNothing);
+    expect(find.text('Ce colis est'), findsOneWidget);
+    expect(find.byType(ShipmentStepper), findsOneWidget);
+    // « En route » : état en grand et étape du suivi.
+    expect(find.text('En route'), findsWidgets);
+    // Le talon est sous la carte d'état, plus dedans.
+    expect(
+      tester.getRect(find.byType(BilletTalon)).top,
+      greaterThan(tester.getRect(find.byType(BilletDates)).bottom),
+    );
     expect(find.text('Numéro de suivi'), findsOneWidget);
     expect(find.textContaining('Paris'), findsWidgets);
   });
 
   // Voyageur, colis accepté : numéro de suivi masqué avant la remise et plus
   // de bouton « Lire les QR des étapes » ; le talon n'a rien à montrer.
-  testWidgets('voyageur + ACCEPTED → ni talon ni perforation, billet arrondi', (
+  testWidgets('voyageur + ACCEPTED → carte d\'état seule, sans talon', (
     tester,
   ) async {
     await _pump(tester, _bid(), false);
     expect(find.text('Confirmé'), findsOneWidget);
+    expect(find.text('Remise au voyageur à venir'), findsOneWidget);
     expect(find.textContaining('Paris'), findsWidgets);
     expect(find.byType(BilletTalon), findsNothing);
-    expect(find.byType(BilletPerforation), findsNothing);
-    // Rien sous les dates : le bas du billet est celui de la carte (bords
-    // arrondis), sans bloc vide.
-    final billet = tester.getRect(
-      find
-          .ancestor(of: find.byType(BilletRoute), matching: find.byType(Column))
-          .first,
-    );
-    final dates = tester.getRect(find.byType(BilletDates));
-    expect(billet.bottom, dates.bottom);
   });
 
   // Décision du propriétaire : plus de « QR du colis » dans le talon de
@@ -87,7 +87,7 @@ void main() {
   ) async {
     await _pump(tester, _bid(), true);
     expect(find.byType(BilletTalon), findsOneWidget);
-    expect(find.byType(BilletPerforation), findsOneWidget);
+    expect(find.text('Votre colis est'), findsOneWidget);
     expect(find.text('Numéro de suivi'), findsOneWidget);
     expect(find.textContaining('QR du colis'), findsNothing);
   });
@@ -98,12 +98,6 @@ void main() {
     await _pump(tester, _bid(trackingNumber: null), true);
     expect(find.byType(BilletTalon), findsNothing);
     expect(find.byType(BilletPerforation), findsNothing);
-    final billet = tester.getRect(
-      find
-          .ancestor(of: find.byType(BilletRoute), matching: find.byType(Column))
-          .first,
-    );
-    expect(billet.bottom, tester.getRect(find.byType(BilletDates)).bottom);
   });
 
   testWidgets('sender + PENDING → placeholder hourglass visible', (
@@ -124,9 +118,10 @@ void main() {
     await _pump(tester, _bid(), false);
     expect(find.textContaining('Paris'), findsWidgets);
     expect(find.textContaining('Abidjan'), findsWidgets);
-    // Boarding-pass codes: CDG for Paris, ABJ for Abidjan
-    expect(find.text('CDG'), findsOneWidget);
-    expect(find.text('ABJ'), findsOneWidget);
+    // Plus de codes d'aéroport : les villes en clair.
+    expect(find.text('CDG'), findsNothing);
+    expect(find.text('ABJ'), findsNothing);
+    expect(find.byKey(const Key('billet_departure_city')), findsOneWidget);
   });
 
   testWidgets('REJECTED → tampon de statut avec label correct', (tester) async {
@@ -136,9 +131,13 @@ void main() {
     expect(find.text('Refusé'), findsOneWidget);
   });
 
-  testWidgets('COMPLETED → billet livré avec bande de suivi', (tester) async {
+  testWidgets('COMPLETED → « Livré » en grand, plus de bloc « Colis livré »', (
+    tester,
+  ) async {
     await _pump(tester, _bid(status: 'COMPLETED'), false);
     expect(find.text('Livré'), findsOneWidget);
+    expect(find.text('Livré à destination'), findsOneWidget);
+    expect(find.text('Colis livré'), findsNothing);
     expect(find.text('Numéro de suivi'), findsOneWidget);
     expect(find.text('DON-3TSTR9VH'), findsOneWidget);
   });
@@ -196,11 +195,12 @@ void main() {
 
   group('traductions', () {
     testWidgets(
-      'en anglais : en-tête, labels Departure/Arrival, statut Delivered',
+      'en anglais : phrase d\'intro, labels Departure/Arrival, statut Delivered',
       (tester) async {
         useEnglish();
         await _pump(tester, _bid(status: 'COMPLETED'), false);
-        expect(find.text('YADONY · PARCEL TRANSPORT'), findsOneWidget);
+        expect(find.text('YADONY · PARCEL TRANSPORT'), findsNothing);
+        expect(find.text('This parcel is'), findsOneWidget);
         expect(find.text('Departure'), findsOneWidget);
         expect(find.text('Arrival'), findsOneWidget);
         expect(find.text('Delivered'), findsOneWidget);

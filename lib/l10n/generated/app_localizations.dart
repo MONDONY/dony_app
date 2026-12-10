@@ -20113,6 +20113,18 @@ abstract class AppLocalizations {
   /// **'Vous avez envoyé vos {limit} messages. Envoyez un colis pour continuer.'**
   String inquiryGpProLockedMessage(int limit);
 
+  /// Petite phrase au-dessus de l'état d'un colis, en tête de la fiche du colis vue par son expéditeur (« Votre colis est » / « En route »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre colis est'**
+  String get parcelStatusLeadSender;
+
+  /// Petite phrase au-dessus de l'état d'un colis, en tête de la fiche du colis vue par le voyageur (« Ce colis est » / « Confirmé »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis est'**
+  String get parcelStatusLeadTraveler;
+
   /// Nom de repli d'un auteur d'avis sans displayName (profile_public_screen.dart, all_reviews_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
