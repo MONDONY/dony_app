@@ -202,9 +202,9 @@ class _ReviewRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(DonySpacing.base),
       decoration: BoxDecoration(
-        color: cs.surface,
+        color: donyInsetCardColor(context),
         borderRadius: BorderRadius.circular(DonyRadius.card),
-        border: Border.all(color: cs.outline),
+        border: donyCardBorder(context),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

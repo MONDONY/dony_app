@@ -130,7 +130,7 @@ class _DraftRow extends StatelessWidget {
     };
     final radius = BorderRadius.circular(DonyRadius.card);
     return Material(
-      color: cs.surface,
+      color: donyInsetCardColor(context),
       borderRadius: radius,
       child: InkWell(
         key: Key(
@@ -147,7 +147,7 @@ class _DraftRow extends StatelessWidget {
           padding: const EdgeInsets.all(DonySpacing.md),
           decoration: BoxDecoration(
             borderRadius: radius,
-            border: Border.all(color: cs.outline),
+            border: donyCardBorder(context),
           ),
           child: Row(
             children: [

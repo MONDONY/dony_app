@@ -256,9 +256,9 @@ class _SenderProfileSheet extends StatelessWidget {
                         vertical: DonySpacing.base,
                       ),
                       decoration: BoxDecoration(
-                        color: cs.surface,
+                        color: donyInsetCardColor(context),
                         borderRadius: BorderRadius.circular(DonyRadius.card),
-                        border: Border.all(color: cs.outline),
+                        border: donyCardBorder(context),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,

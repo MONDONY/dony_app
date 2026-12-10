@@ -963,7 +963,8 @@ class _InfoCardRow extends StatelessWidget {
           decoration: BoxDecoration(
             color: cs.surface,
             borderRadius: BorderRadius.circular(DonyRadius.md),
-            border: Border.all(color: cs.outline),
+            border: donyCardBorder(context),
+            boxShadow: DonyShadow.sm,
           ),
           child: Row(
             children: [

@@ -781,6 +781,7 @@ class _MakeOfferContentState extends State<_MakeOfferContent> {
         ),
         const SizedBox(height: DonySpacing.base),
         TripPickerSection(
+          inset: true,
           departureCity: widget.departureCity,
           arrivalCity: widget.arrivalCity,
           // Fenêtre de la DEMANDE (pas de la date que le voyageur vient de

@@ -655,7 +655,8 @@ class _RulesCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: cs.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: cs.outline),
+        border: donyCardBorder(context),
+        boxShadow: DonyShadow.sm,
       ),
       child: Column(
         children: [

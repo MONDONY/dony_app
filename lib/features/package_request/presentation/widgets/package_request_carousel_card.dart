@@ -63,7 +63,7 @@ class PackageRequestCarouselCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: cs.surface,
                   borderRadius: BorderRadius.circular(DonyRadius.card),
-                  border: Border.all(color: cs.outlineVariant),
+                  border: donyCardBorder(context),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.06),

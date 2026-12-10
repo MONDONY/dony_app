@@ -449,7 +449,8 @@ class _ParcelList extends StatelessWidget {
             decoration: BoxDecoration(
               color: cs.surface,
               borderRadius: BorderRadius.circular(DonyRadius.card),
-              border: Border.all(color: cs.outline),
+              border: donyCardBorder(context),
+              boxShadow: DonyShadow.sm,
             ),
             child: Column(
               children: [

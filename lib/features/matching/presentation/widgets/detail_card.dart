@@ -55,26 +55,30 @@ class DetailCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: cs.surface,
           borderRadius: radius,
-          border: Border.all(color: cs.outline),
+          border: donyCardBorder(context),
+          boxShadow: DonyShadow.sm,
         ),
         padding: const EdgeInsets.all(DonySpacing.base),
         child: column,
       );
     }
     // Carte tappable : l'encre se dessine sur le `Material`, sous la bordure.
-    return Material(
-      color: cs.surface,
-      borderRadius: radius,
-      child: InkWell(
-        onTap: tap,
+    return DecoratedBox(
+      decoration: BoxDecoration(borderRadius: radius, boxShadow: DonyShadow.sm),
+      child: Material(
+        color: cs.surface,
         borderRadius: radius,
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            border: Border.all(color: cs.outline),
+        child: InkWell(
+          onTap: tap,
+          borderRadius: radius,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              border: donyCardBorder(context),
+            ),
+            padding: const EdgeInsets.all(DonySpacing.base),
+            child: column,
           ),
-          padding: const EdgeInsets.all(DonySpacing.base),
-          child: column,
         ),
       ),
     );

@@ -229,9 +229,9 @@ class _CurrencyGroupCard extends StatelessWidget {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: cs.surface,
+        color: donyInsetCardColor(context),
         borderRadius: BorderRadius.circular(DonyRadius.card),
-        border: Border.all(color: cs.outline),
+        border: donyCardBorder(context),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

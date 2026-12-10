@@ -625,7 +625,8 @@ class FlightEmptyResults extends StatelessWidget {
           decoration: BoxDecoration(
             color: cs.surface,
             borderRadius: BorderRadius.circular(DonyRadius.xl - 2),
-            border: Border.all(color: cs.outline),
+            border: donyCardBorder(context),
+            boxShadow: DonyShadow.sm,
           ),
           child: Row(
             children: [
@@ -729,7 +730,8 @@ class _SuggestionRow extends StatelessWidget {
           decoration: BoxDecoration(
             color: cs.surface,
             borderRadius: BorderRadius.circular(DonyRadius.lg),
-            border: Border.all(color: cs.outline),
+            border: donyCardBorder(context),
+            boxShadow: DonyShadow.sm,
           ),
           child: Row(
             children: [

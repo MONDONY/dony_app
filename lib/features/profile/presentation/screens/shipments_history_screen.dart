@@ -145,7 +145,8 @@ class _DeliveryCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: cs.surface,
           borderRadius: BorderRadius.circular(DonyRadius.card),
-          border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
+          border: donyCardBorder(context),
+          boxShadow: DonyShadow.sm,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

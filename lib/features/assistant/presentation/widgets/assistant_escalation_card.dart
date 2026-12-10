@@ -24,7 +24,8 @@ class AssistantEscalationCard extends StatelessWidget {
       key: const Key('assistant-escalation-card'),
       decoration: BoxDecoration(
         color: cs.surface,
-        border: Border.all(color: cs.outline),
+        border: donyCardBorder(context),
+        boxShadow: DonyShadow.sm,
         borderRadius: BorderRadius.circular(DonyRadius.card),
       ),
       child: Padding(

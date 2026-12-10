@@ -90,7 +90,7 @@ class CustomItemsSection extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: cs.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(DonyRadius.card),
-                  border: Border.all(color: cs.outlineVariant),
+                  border: donyCardBorder(context),
                 ),
                 child: Text(
                   context.l10n.bidCreateCustomItemsEmpty,
@@ -181,7 +181,8 @@ class _CustomItemRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: cs.surface,
         borderRadius: BorderRadius.circular(DonyRadius.card),
-        border: Border.all(color: cs.outlineVariant),
+        border: donyCardBorder(context),
+        boxShadow: DonyShadow.sm,
       ),
       child: Row(
         children: [

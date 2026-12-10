@@ -187,7 +187,12 @@ class MoneyPayoutGroup extends StatelessWidget {
           decoration: BoxDecoration(
             color: background,
             borderRadius: BorderRadius.circular(DonyRadius.md),
-            border: Border.all(color: border),
+            // Contour teinté seulement pour un groupe qui demande l'attention ;
+            // sinon carte du nouveau style (sans contour en thème clair).
+            border: attention
+                ? Border.all(color: border)
+                : donyCardBorder(context),
+            boxShadow: attention ? null : DonyShadow.sm,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

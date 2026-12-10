@@ -76,10 +76,8 @@ class A11yPreviewCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: cs.surface,
         borderRadius: BorderRadius.circular(DonyRadius.card),
-        border: Border.all(
-          color: cs.outline,
-          width: state.highContrast == AccessibilityMode.on ? 1.5 : 1.0,
-        ),
+        border: donyCardBorder(context),
+        boxShadow: DonyShadow.sm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

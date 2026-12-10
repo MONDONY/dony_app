@@ -58,7 +58,7 @@ class TripBilletCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: cs.surface,
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: cs.outline),
+        border: donyCardBorder(context),
         boxShadow: isLight ? DonyShadow.md : null,
       ),
       child: Column(

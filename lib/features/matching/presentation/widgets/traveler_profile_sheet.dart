@@ -462,9 +462,9 @@ class _StatCard extends StatelessWidget {
         horizontal: 6,
       ), // spec-defined pixel values — no exact DonySpacing token
       decoration: BoxDecoration(
-        color: cs.surface,
+        color: donyInsetCardColor(context),
         borderRadius: BorderRadius.circular(DonyRadius.card),
-        border: Border.all(color: cs.outline),
+        border: donyCardBorder(context),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

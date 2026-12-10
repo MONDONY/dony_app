@@ -767,6 +767,7 @@ class _ParcelsContentState extends State<_ParcelsContent> {
                         ExternalParcelCard(
                           key: Key('trip-activity-external-${parcel.id}'),
                           parcel: parcel,
+                          inset: true,
                           busy: widget.external.busyId == parcel.id,
                           query: query,
                           onDelivered: widget.onExternalDelivered == null

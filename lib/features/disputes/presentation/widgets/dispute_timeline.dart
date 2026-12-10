@@ -1,4 +1,4 @@
-import 'package:dony/core/design/tokens/color_tokens.dart'; // DonyStatusColors extension
+import 'package:dony/core/design/design_system.dart';
 import 'package:dony/features/disputes/data/models/dispute_model.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -83,7 +83,8 @@ class DisputeTimeline extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: cs.surface,
-        border: Border.all(color: cs.outlineVariant),
+        border: donyCardBorder(context),
+        boxShadow: DonyShadow.sm,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(

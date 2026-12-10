@@ -48,7 +48,7 @@ class InquiryNote extends StatelessWidget {
         decoration: BoxDecoration(
           color: cs.surface,
           borderRadius: BorderRadius.circular(DonyRadius.card),
-          border: Border.all(color: cs.outlineVariant),
+          border: donyCardBorder(context),
         ),
         child: Text(
           text,

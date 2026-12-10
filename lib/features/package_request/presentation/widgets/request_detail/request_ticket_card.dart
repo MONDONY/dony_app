@@ -42,7 +42,7 @@ class RequestTicketCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: cs.surface,
         borderRadius: BorderRadius.circular(DonyRadius.card),
-        border: Border.all(color: cs.outline),
+        border: donyCardBorder(context),
         // Ombre en mode clair pour détacher le billet du fond (FLUTTER-Q1).
         boxShadow: Theme.of(context).brightness == Brightness.light
             ? DonyShadow.md

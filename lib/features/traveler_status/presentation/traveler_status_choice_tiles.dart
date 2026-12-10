@@ -17,12 +17,17 @@ class TravelerStatusChoiceTiles extends StatelessWidget {
     required this.onIndividual,
     required this.onGpPro,
     this.busy = false,
+    this.inset = false,
     super.key,
   });
 
   final VoidCallback onIndividual;
   final VoidCallback onGpPro;
   final bool busy;
+
+  /// Cartes posées sur du blanc (feuille de la publication) : fond gris clair,
+  /// sans ombre. Sinon, sur la page (écran de blocage) : surface et ombre.
+  final bool inset;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +42,7 @@ class TravelerStatusChoiceTiles extends StatelessWidget {
           title: l.travelerStatusOptionIndividual,
           body: l.travelerStatusOptionIndividualBody,
           onTap: busy ? null : onIndividual,
+          inset: inset,
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(
@@ -56,6 +62,7 @@ class TravelerStatusChoiceTiles extends StatelessWidget {
           title: l.travelerStatusOptionGpPro,
           body: l.travelerStatusOptionGpProBody,
           onTap: busy ? null : onGpPro,
+          inset: inset,
         ),
       ],
     );
@@ -68,12 +75,14 @@ class _ChoiceTile extends StatelessWidget {
     required this.title,
     required this.body,
     required this.onTap,
+    required this.inset,
   });
 
   final Key tileKey;
   final String title;
   final String body;
   final VoidCallback? onTap;
+  final bool inset;
 
   @override
   Widget build(BuildContext context) {
@@ -95,9 +104,10 @@ class _ChoiceTile extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(DonySpacing.base),
             decoration: BoxDecoration(
-              color: cs.surface,
+              color: inset ? donyInsetCardColor(context) : cs.surface,
               borderRadius: BorderRadius.circular(DonyRadius.card),
-              border: Border.all(color: cs.outline, width: 1.5),
+              border: donyCardBorder(context),
+              boxShadow: inset ? null : DonyShadow.sm,
             ),
             child: Row(
               children: [

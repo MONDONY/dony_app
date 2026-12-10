@@ -436,7 +436,8 @@ class DonyPriceTagSkeleton extends StatelessWidget {
         decoration: BoxDecoration(
           color: cs.surface,
           borderRadius: _shape,
-          border: Border.all(color: cs.outline),
+          border: donyCardBorder(context),
+          boxShadow: DonyShadow.sm,
         ),
         child: Row(
           children: [
@@ -474,14 +475,13 @@ class DonyListCardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final widths = [0.55, 0.4, 0.3];
 
     return DonyShimmer(
       child: Container(
         padding: const EdgeInsets.all(DonySpacing.base),
         decoration: BoxDecoration(
-          border: Border.all(color: cs.outlineVariant),
+          border: donyCardBorder(context),
           borderRadius: BorderRadius.circular(DonyRadius.card),
         ),
         child: Column(

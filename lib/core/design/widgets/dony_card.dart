@@ -58,9 +58,36 @@ class DonyCard extends StatelessWidget {
   }
 }
 
-/// Surface commune à toutes les [DonyCard] : arrondi, ombre légère et contour
-/// atténué, qui redevient plein en contraste élevé. Le contour garde la carte
-/// lisible en thème sombre, où l'ombre porte peu.
+/// Contour d'une carte du nouveau style : aucun en thème clair, où l'ombre
+/// légère suffit ; fin en thème sombre, où l'ombre porte peu ; plein en
+/// contraste élevé. À utiliser pour toute carte faite à la main, pour qu'elle
+/// reste identique à [DonyCard].
+Border? donyCardBorder(BuildContext context) {
+  final cs = Theme.of(context).colorScheme;
+  if (context.a11y.highContrast) {
+    return Border.all(color: cs.outline, width: 1.5);
+  }
+  if (Theme.of(context).brightness == Brightness.dark) {
+    return Border.all(color: cs.outline.withValues(alpha: 0.6));
+  }
+  return null;
+}
+
+/// Fond d'une carte posée sur du blanc (dans une feuille du bas ou dans une
+/// autre carte) : sans contour ni ombre, elle disparaîtrait ; en thème clair
+/// elle prend un fond gris clair. En sombre et en contraste élevé, elle garde
+/// la surface et [donyCardBorder] la délimite.
+Color donyInsetCardColor(BuildContext context) {
+  final cs = Theme.of(context).colorScheme;
+  if (context.a11y.highContrast ||
+      Theme.of(context).brightness == Brightness.dark) {
+    return cs.surface;
+  }
+  return cs.surfaceContainerHighest;
+}
+
+/// Surface commune à toutes les [DonyCard] : arrondi, ombre légère, contour
+/// selon [donyCardBorder].
 BoxDecoration _cardDecoration(
   BuildContext context,
   double radius, {
@@ -70,9 +97,7 @@ BoxDecoration _cardDecoration(
   return BoxDecoration(
     color: cs.surface,
     borderRadius: BorderRadius.circular(radius),
-    border: context.a11y.highContrast
-        ? Border.all(color: cs.outline, width: 1.5)
-        : Border.all(color: cs.outline.withValues(alpha: 0.6)),
+    border: donyCardBorder(context),
     boxShadow: shadows,
   );
 }

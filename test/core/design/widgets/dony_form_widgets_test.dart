@@ -157,20 +157,36 @@ void main() {
             as BoxDecoration;
 
     for (final onTap in [null, () {}]) {
+      testWidgets('${onTap == null ? 'inerte' : 'tactile'} : arrondi, ombre, '
+          'sans contour en thème clair', (tester) async {
+        await tester.pumpWidget(
+          _wrap(DonyCard(onTap: onTap, child: const Text('x'))),
+        );
+        final d = decorationOf(tester);
+        expect(d.borderRadius, BorderRadius.circular(DonyRadius.card));
+        expect(d.boxShadow, DonyShadow.sm);
+        // Décision du 10/12/2026 : plus de contour gris en thème clair.
+        expect(d.border, isNull);
+      });
+
       testWidgets(
-        '${onTap == null ? 'inerte' : 'tactile'} : arrondi, ombre, contour léger',
+        '${onTap == null ? 'inerte' : 'tactile'} : contour léger en sombre',
         (tester) async {
           await tester.pumpWidget(
-            _wrap(DonyCard(onTap: onTap, child: const Text('x'))),
+            MaterialApp(
+              theme: AppTheme.dark(),
+              home: Scaffold(
+                body: Center(
+                  child: DonyCard(onTap: onTap, child: const Text('x')),
+                ),
+              ),
+            ),
           );
           final cs = Theme.of(
             tester.element(find.byType(DonyCard)),
           ).colorScheme;
-          final d = decorationOf(tester);
-          expect(d.borderRadius, BorderRadius.circular(DonyRadius.card));
-          expect(d.boxShadow, DonyShadow.sm);
           expect(
-            d.border,
+            decorationOf(tester).border,
             Border.all(color: cs.outline.withValues(alpha: 0.6)),
           );
         },

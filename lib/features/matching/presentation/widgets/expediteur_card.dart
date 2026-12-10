@@ -29,7 +29,8 @@ class ExpediteurCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: cs.surface,
           borderRadius: BorderRadius.circular(DonyRadius.card),
-          border: Border.all(color: cs.outline),
+          border: donyCardBorder(context),
+          boxShadow: DonyShadow.sm,
         ),
         padding: const EdgeInsets.all(DonySpacing.base),
         child: Column(

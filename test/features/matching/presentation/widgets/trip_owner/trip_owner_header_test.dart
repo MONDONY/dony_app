@@ -292,7 +292,10 @@ void main() {
     final deco = billet.decoration! as BoxDecoration;
     expect(deco.color, isNot(theme.scaffoldBackgroundColor));
     expect(deco.color, theme.colorScheme.surface);
-    expect(deco.border, isNotNull);
+    // Décision du 10/12/2026 : plus de contour gris en thème clair, l'ombre
+    // détache le billet du fond.
+    expect(deco.border, isNull);
+    expect(deco.boxShadow, isNotEmpty);
     expect(find.byKey(const Key('trip-billet-header')), findsOneWidget);
     // Plus aucun dégradé : l'ancien en-tête bleu nuit faisait « généré ».
     final gradients = tester

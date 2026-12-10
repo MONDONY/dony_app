@@ -194,8 +194,10 @@ class TripParcelRow extends StatelessWidget {
     final sender = bid.senderDisplayName(context.l10n);
     final weight = _weightLabel;
 
+    // Posée dans la feuille « Colis » du trajet, sur du blanc : fond gris
+    // clair, sans contour en thème clair.
     return Material(
-      color: cs.surface,
+      color: donyInsetCardColor(context),
       borderRadius: BorderRadius.circular(DonyRadius.card),
       child: InkWell(
         onTap: onTap,
@@ -204,7 +206,7 @@ class TripParcelRow extends StatelessWidget {
           padding: const EdgeInsets.all(DonySpacing.base),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(DonyRadius.card),
-            border: Border.all(color: cs.outline),
+            border: donyCardBorder(context),
           ),
           child: Row(
             children: [

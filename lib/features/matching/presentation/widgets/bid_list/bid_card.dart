@@ -82,127 +82,133 @@ class BidCard extends StatelessWidget {
     // de la remise.
     final trackingNumber = travelerVisibleTrackingNumber(bid);
 
-    return Material(
-      color: cs.surface,
-      borderRadius: BorderRadius.circular(DonyRadius.card),
-      child: InkWell(
+    return DecoratedBox(
+      decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(DonyRadius.card),
-        onTap: onTap ?? () => context.push('/bids/${bid.id}', extra: bid),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(DonyRadius.card),
-            border: Border.all(color: cs.outline),
-          ),
-          padding: const EdgeInsets.all(DonySpacing.base),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // ── Ligne 1 : avatar + identité + montant ──────────────
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  DonyAvatar(name: senderName, imageUrl: bid.senderAvatarUrl),
-                  const SizedBox(width: DonySpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        HighlightedText(
-                          text: senderName,
-                          query: query,
-                          style: tt.titleLarge,
-                        ),
-                        if (trackingNumber != null) ...[
-                          const SizedBox(height: DonySpacing.xxs),
+        boxShadow: DonyShadow.sm,
+      ),
+      child: Material(
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(DonyRadius.card),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(DonyRadius.card),
+          onTap: onTap ?? () => context.push('/bids/${bid.id}', extra: bid),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(DonyRadius.card),
+              border: donyCardBorder(context),
+            ),
+            padding: const EdgeInsets.all(DonySpacing.base),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // ── Ligne 1 : avatar + identité + montant ──────────────
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    DonyAvatar(name: senderName, imageUrl: bid.senderAvatarUrl),
+                    const SizedBox(width: DonySpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           HighlightedText(
-                            text: l.bidListCardTrackingNumberLabel(
-                              trackingNumber,
-                            ),
+                            text: senderName,
                             query: query,
-                            style: tt.labelSmall?.copyWith(
-                              color: cs.onSurfaceVariant,
-                            ),
+                            style: tt.titleLarge,
                           ),
+                          if (trackingNumber != null) ...[
+                            const SizedBox(height: DonySpacing.xxs),
+                            HighlightedText(
+                              text: l.bidListCardTrackingNumberLabel(
+                                trackingNumber,
+                              ),
+                              query: query,
+                              style: tt.labelSmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                         ],
+                      ),
+                    ),
+                    const SizedBox(width: DonySpacing.sm),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          l.bidListCardAmountLabel,
+                          style: tt.labelSmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: DonySpacing.xxs),
+                        Text(
+                          amount,
+                          style: tt.titleLarge?.copyWith(color: cs.primary),
+                        ),
                       ],
                     ),
-                  ),
-                  const SizedBox(width: DonySpacing.sm),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        l.bidListCardAmountLabel,
-                        style: tt.labelSmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: DonySpacing.xxs),
-                      Text(
-                        amount,
-                        style: tt.titleLarge?.copyWith(color: cs.primary),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              const SizedBox(height: DonySpacing.md),
-
-              // ── Ligne 2 : pastilles méta ───────────────────────────
-              Wrap(
-                spacing: DonySpacing.sm,
-                runSpacing: DonySpacing.sm,
-                children: [
-                  _MetaPill(
-                    iconAsset: 'scale',
-                    label: bid.displayWeightKg != null
-                        ? '${bid.displayWeightKg!.toStringAsFixed(0)} kg'
-                        : bid.pricingMode == BidPricingMode.grid
-                        ? l.bidListCardFlatRateLabel
-                        : '-',
-                  ),
-                  if (bid.highValueParcel)
-                    _MetaPill(
-                      iconAsset: 'package',
-                      label: context.l10n.parcelValueBadge,
-                    ),
-                  if (categories.isNotEmpty) ...[
-                    _MetaPill(iconAsset: 'package', label: categories.first),
-                    if (categories.length > 1)
-                      _MetaPill(label: '+${categories.length - 1}'),
-                  ] else if (content != null && content.isNotEmpty)
-                    _ContentDescriptionPill(label: content),
-                ],
-              ),
-              const SizedBox(height: DonySpacing.md),
-
-              Divider(color: cs.outline, height: 1),
-              const SizedBox(height: DonySpacing.md),
-
-              // ── Bas : actions OU badge de statut ───────────────────
-              if (_isPending && onAccept != null && onReject != null) ...[
-                _PaymentHint(
-                  isCash: !_isPaymentEscrowed,
-                  blockedMessage: acceptBlockedMessage,
-                ),
-                const SizedBox(height: DonySpacing.sm),
-                _PendingActions(
-                  isProcessing: isProcessing,
-                  onAccept: acceptBlockedMessage == null ? onAccept : null,
-                  onReject: onReject!,
-                ),
-              ] else
-                Row(
-                  children: [
-                    _StatusDot(status: bid.status),
-                    // Note de l'expéditeur en attente (FLUTTER-P2).
-                    if (bidAwaitsRating(bid, asSender: false)) ...[
-                      const SizedBox(width: DonySpacing.sm),
-                      const RatingPendingPill(),
-                    ],
                   ],
                 ),
-            ],
+                const SizedBox(height: DonySpacing.md),
+
+                // ── Ligne 2 : pastilles méta ───────────────────────────
+                Wrap(
+                  spacing: DonySpacing.sm,
+                  runSpacing: DonySpacing.sm,
+                  children: [
+                    _MetaPill(
+                      iconAsset: 'scale',
+                      label: bid.displayWeightKg != null
+                          ? '${bid.displayWeightKg!.toStringAsFixed(0)} kg'
+                          : bid.pricingMode == BidPricingMode.grid
+                          ? l.bidListCardFlatRateLabel
+                          : '-',
+                    ),
+                    if (bid.highValueParcel)
+                      _MetaPill(
+                        iconAsset: 'package',
+                        label: context.l10n.parcelValueBadge,
+                      ),
+                    if (categories.isNotEmpty) ...[
+                      _MetaPill(iconAsset: 'package', label: categories.first),
+                      if (categories.length > 1)
+                        _MetaPill(label: '+${categories.length - 1}'),
+                    ] else if (content != null && content.isNotEmpty)
+                      _ContentDescriptionPill(label: content),
+                  ],
+                ),
+                const SizedBox(height: DonySpacing.md),
+
+                Divider(color: cs.outline, height: 1),
+                const SizedBox(height: DonySpacing.md),
+
+                // ── Bas : actions OU badge de statut ───────────────────
+                if (_isPending && onAccept != null && onReject != null) ...[
+                  _PaymentHint(
+                    isCash: !_isPaymentEscrowed,
+                    blockedMessage: acceptBlockedMessage,
+                  ),
+                  const SizedBox(height: DonySpacing.sm),
+                  _PendingActions(
+                    isProcessing: isProcessing,
+                    onAccept: acceptBlockedMessage == null ? onAccept : null,
+                    onReject: onReject!,
+                  ),
+                ] else
+                  Row(
+                    children: [
+                      _StatusDot(status: bid.status),
+                      // Note de l'expéditeur en attente (FLUTTER-P2).
+                      if (bidAwaitsRating(bid, asSender: false)) ...[
+                        const SizedBox(width: DonySpacing.sm),
+                        const RatingPendingPill(),
+                      ],
+                    ],
+                  ),
+              ],
+            ),
           ),
         ),
       ),

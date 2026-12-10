@@ -318,7 +318,7 @@ class _FaqSection extends StatelessWidget {
         decoration: BoxDecoration(
           color: cs.surface,
           borderRadius: BorderRadius.circular(DonyRadius.card),
-          border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
+          border: donyCardBorder(context),
           boxShadow: DonyShadows.card,
         ),
         child: Column(
@@ -442,7 +442,8 @@ class _FaqEmptyState extends StatelessWidget {
       decoration: BoxDecoration(
         color: cs.surface,
         borderRadius: BorderRadius.circular(DonyRadius.card),
-        border: Border.all(color: cs.outlineVariant),
+        border: donyCardBorder(context),
+        boxShadow: DonyShadow.sm,
       ),
       child: Column(
         children: [
@@ -487,7 +488,8 @@ class _ContactSupportCard extends StatelessWidget {
         // Fond neutre : le bouton secondaire, bleu clair, doit s'en détacher.
         color: cs.surface,
         borderRadius: BorderRadius.circular(DonyRadius.card),
-        border: Border.all(color: cs.outlineVariant),
+        border: donyCardBorder(context),
+        boxShadow: DonyShadow.sm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

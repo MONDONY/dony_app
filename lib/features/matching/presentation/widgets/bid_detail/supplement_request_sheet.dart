@@ -493,9 +493,9 @@ class SupplementAmountsRecap extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(DonySpacing.md),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest,
+        color: donyInsetCardColor(context),
         borderRadius: BorderRadius.circular(DonyRadius.lg),
-        border: Border.all(color: cs.outline),
+        border: donyCardBorder(context),
       ),
       child: Column(
         children: [

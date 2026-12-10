@@ -100,9 +100,9 @@ class _ShareContent extends StatelessWidget {
               key: const Key('external-parcel-share-message'),
               padding: const EdgeInsets.all(DonySpacing.base),
               decoration: BoxDecoration(
-                color: cs.surfaceContainerHighest,
+                color: donyInsetCardColor(context),
                 borderRadius: BorderRadius.circular(DonyRadius.card),
-                border: Border.all(color: cs.outline),
+                border: donyCardBorder(context),
               ),
               child: Text(
                 _messageOf(state.share!, arrival: arrival),

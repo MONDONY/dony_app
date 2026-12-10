@@ -196,7 +196,7 @@ class AuthIntroCard extends StatelessWidget {
           alpha: cs.brightness == Brightness.light ? 0.94 : 0.82,
         ),
         borderRadius: BorderRadius.circular(DonyRadius.sheet),
-        border: Border.all(color: cs.outline.withValues(alpha: 0.44)),
+        border: donyCardBorder(context),
         boxShadow: DonyShadow.md,
       ),
       child: compact ? _buildCompact(cs, tt) : _buildFull(cs, tt),
