@@ -2340,14 +2340,17 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1000));
     }
 
-    testWidgets('la liste s ouvre en premier, « ← Accueil » à la place des '
+    testWidgets('la liste s ouvre en premier : flèche seule, recherche et '
         'favoris, sans « + » ni cloche', (tester) async {
       await pumpHub(tester);
 
       expect(find.byKey(const Key('corridor-bar-sheet')), findsOneWidget);
       expect(find.byKey(const Key('home-hub-back')), findsWidgets);
-      expect(find.text('Accueil'), findsWidgets);
-      expect(find.byKey(const Key('favorites-button')), findsNothing);
+      // Flèche seule : plus de mot « Accueil », lue « Retour ».
+      expect(find.text('Accueil'), findsNothing);
+      expect(find.bySemanticsLabel('Retour'), findsWidgets);
+      // Les favoris restent à portée depuis la liste.
+      expect(find.byKey(const Key('favorites-button')), findsWidgets);
       expect(find.byKey(const Key('home-map-pill')), findsOneWidget);
     });
 

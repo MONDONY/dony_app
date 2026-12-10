@@ -2396,6 +2396,10 @@ final GoRouter appRouter = GoRouter(
                           state.uri.queryParameters['mode'] == 'parcels'
                           ? SearchMode.parcels
                           : SearchMode.trips,
+                      // Recherche validée depuis la barre de l'accueil.
+                      initialFilters: state.extra is HomeSearchFilters
+                          ? state.extra! as HomeSearchFilters
+                          : null,
                     ),
                   ),
                 ),

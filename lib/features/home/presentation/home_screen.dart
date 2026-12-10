@@ -83,14 +83,23 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 // ── HomeScreen ───────────────────────────────────────────────────────────────
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, this.initialMode, this.fromHub = false});
+  const HomeScreen({
+    super.key,
+    this.initialMode,
+    this.fromHub = false,
+    this.initialFilters,
+  });
 
   /// Recherche complète ouverte depuis le nouvel accueil (groupe `test` du
   /// test A/B, `/home/recherche`) : la liste s'ouvre toujours en premier et ne
   /// se replie pas d'un glissement ; la carte ne s'ouvre que par le bouton
   /// « Carte », et revient à la liste par « Trajets » ou « Colis ». La rangée
-  /// du haut porte « ← Accueil » et la barre de recherche.
+  /// du haut porte la flèche de retour, la barre de recherche et les favoris.
   final bool fromHub;
+
+  /// Recherche validée sur l'écran de recherche ouvert depuis la barre du
+  /// nouvel accueil : la liste s'ouvre déjà filtrée.
+  final HomeSearchFilters? initialFilters;
 
   /// Mode imposé à l'ouverture (recherche complète ouverte depuis le nouvel
   /// accueil, `/home/recherche?mode=parcels`). `null` : mode tiré de
@@ -117,7 +126,11 @@ class HomeScreen extends StatelessWidget {
           },
         ),
       ],
-      child: _MapSenderView(initialMode: initialMode, fromHub: fromHub),
+      child: _MapSenderView(
+        initialMode: initialMode,
+        fromHub: fromHub,
+        initialFilters: initialFilters,
+      ),
     );
   }
 }
@@ -298,10 +311,18 @@ String? homeListSubtitle(
 }
 
 class _MapSenderView extends StatefulWidget {
-  const _MapSenderView({this.initialMode, this.fromHub = false});
+  const _MapSenderView({
+    this.initialMode,
+    this.fromHub = false,
+    this.initialFilters,
+  });
 
   final SearchMode? initialMode;
   final bool fromHub;
+
+  /// Recherche validée sur l'écran de recherche ouvert depuis le nouvel
+  /// accueil : la liste s'ouvre déjà filtrée.
+  final HomeSearchFilters? initialFilters;
 
   @override
   State<_MapSenderView> createState() => _MapSenderViewState();
@@ -524,6 +545,10 @@ class _MapSenderViewState extends State<_MapSenderView> {
       if (pending != null &&
           (pending.params != null || pending.hasParcelsForMyTrips)) {
         _consumePendingSearch();
+      } else if (widget.initialFilters case final filters?) {
+        // Recherche validée depuis le nouvel accueil : appliquée comme un
+        // retour de l'écran de recherche (mesure des filtres comprise).
+        _onFiltersChanged(filters);
       } else {
         _dispatchForMode();
       }
@@ -2233,11 +2258,12 @@ class _MapSenderViewState extends State<_MapSenderView> {
         final buttonSize = compact ? 44.0 : 48.0;
         final gap = compact ? DonySpacing.xs : DonySpacing.sm;
         if (widget.fromHub) {
-          // Depuis le nouvel accueil : « ← Accueil » et la recherche sur une
-          // ligne ; favoris, « + » et cloche restent sur l'accueil.
+          // Depuis le nouvel accueil : flèche de retour, recherche et favoris
+          // sur une ligne (on garde un trajet et on retrouve ses favoris sans
+          // repasser par l'accueil) ; « + » et cloche restent sur l'accueil.
           return Row(
             children: [
-              const HomeHubBackButton(),
+              HomeHubBackButton(size: buttonSize),
               SizedBox(width: gap),
               Expanded(
                 child: HomeCorridorBar(
@@ -2249,6 +2275,8 @@ class _MapSenderViewState extends State<_MapSenderView> {
                   showSearchIcon: width >= kHomeTopRowTinyWidth,
                 ),
               ),
+              SizedBox(width: gap),
+              HomeFavoritesButton(size: buttonSize),
             ],
           );
         }

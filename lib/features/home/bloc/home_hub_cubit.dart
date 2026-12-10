@@ -84,6 +84,16 @@ class HomeHubCubit extends Cubit<HomeHubState> {
     {'count': count, 'source': 'hub_card', 'mode': state.mode.name},
   );
 
+  /// Recherche validée sur l'écran de recherche ouvert par la barre de
+  /// l'accueil (`search_submitted`, comme depuis la liste ; `source:
+  /// home_hub`). La liste s'ouvre ensuite déjà filtrée.
+  void searchSubmitted({required int filterCount}) =>
+      _log(AnalyticsEvents.searchSubmitted, {
+        'mode': state.mode.name,
+        'filter_count': filterCount,
+        'source': 'home_hub',
+      });
+
   void offerTapped(String offer) =>
       _log(AnalyticsEvents.homeHubOfferTapped, {'offer': offer});
 

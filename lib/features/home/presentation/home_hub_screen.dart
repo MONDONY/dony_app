@@ -125,8 +125,25 @@ class _HomeHubViewState extends State<_HomeHubView> {
     _loadResults(mode);
   }
 
+  /// « Voir tout » : la liste complète du mode, sans filtre.
   void _openSearch(SearchMode mode) {
     unawaited(context.push<Object?>(homeHubSearchLocation(mode)));
+  }
+
+  /// Barre de recherche : l'écran de recherche s'ouvre tout de suite ; la
+  /// recherche validée ouvre la liste déjà filtrée. Fermé sans rechercher,
+  /// on reste sur l'accueil.
+  Future<void> _openComposer(SearchMode mode) async {
+    final hub = context.read<HomeHubCubit>();
+    final result = await context.push<HomeSearchFilters>(
+      '/recherche/composer',
+      extra: {'mode': mode, 'filters': const HomeSearchFilters()},
+    );
+    if (result == null || !mounted) return;
+    hub.searchSubmitted(filterCount: result.activeCount);
+    unawaited(
+      context.push<Object?>(homeHubSearchLocation(mode), extra: result),
+    );
   }
 
   @override
@@ -147,7 +164,7 @@ class _HomeHubViewState extends State<_HomeHubView> {
                 padding: const EdgeInsets.symmetric(
                   horizontal: DonySpacing.base,
                 ),
-                child: _HubTopRow(onSearch: () => _openSearch(mode)),
+                child: _HubTopRow(onSearch: () => _openComposer(mode)),
               ),
               const SizedBox(height: DonySpacing.md),
               Padding(
