@@ -65,6 +65,7 @@ class ExternalParcelCard extends StatelessWidget {
     this.onDelivered,
     this.onNotify,
     this.onTap,
+    this.showBadge = true,
   });
 
   final ExternalParcel parcel;
@@ -73,6 +74,11 @@ class ExternalParcelCard extends StatelessWidget {
   final VoidCallback? onDelivered;
   final VoidCallback? onNotify;
   final VoidCallback? onTap;
+
+  /// Pastille « Hors Yadony ». À éteindre seulement sous un en-tête qui le
+  /// dit déjà (« Mon trajet » du voyageur d'équipe) ; utile partout où ces
+  /// cartes se mêlent aux colis Yadony (nouveau style, lot 2c).
+  final bool showBadge;
 
   @override
   Widget build(BuildContext context) {
@@ -146,7 +152,7 @@ class ExternalParcelCard extends StatelessWidget {
                 runSpacing: DonySpacing.xs,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  const ExternalBadge(),
+                  if (showBadge) const ExternalBadge(),
                   if (step != null)
                     ExternalParcelStepChip(
                       label: step,

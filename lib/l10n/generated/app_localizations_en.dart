@@ -4651,9 +4651,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get requestPublicReportError => 'Can\'t report right now';
 
   @override
-  String get requestPublicBadge => 'Shipping request';
-
-  @override
   String get requestPublicFirmPriceBadge => 'Fixed price';
 
   @override
@@ -8036,9 +8033,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ticketMiniStatCategoryLabel => 'Type';
-
-  @override
-  String get ticketPickupCodeSectionLabel => 'Pickup code';
 
   @override
   String get ticketCopyCodeButton => 'Copy the code';
@@ -12113,6 +12107,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get parcelStatusLeadTraveler => 'This parcel is';
+
+  @override
+  String get profileGpProActiveLabel => 'My badge';
 
   @override
   String get profileUserFallback => 'User';

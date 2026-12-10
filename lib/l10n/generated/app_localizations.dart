@@ -7825,12 +7825,6 @@ abstract class AppLocalizations {
   /// **'Impossible de signaler pour le moment'**
   String get requestPublicReportError;
 
-  /// Micro-label majuscule du corridor (package_request_public_detail_screen.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Demande d\'envoi'**
-  String get requestPublicBadge;
-
   /// Badge majuscule affiché quand la demande n'est pas négociable (package_request_public_detail_screen.dart)
   ///
   /// In fr, this message translates to:
@@ -13347,12 +13341,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Type'**
   String get ticketMiniStatCategoryLabel;
-
-  /// Étiquette de section au-dessus des chiffres du code, casse conservée telle quelle (talon_retrait_code_view.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Code de retrait'**
-  String get ticketPickupCodeSectionLabel;
 
   /// Bouton copier le code de retrait (talon_retrait_code_view.dart)
   ///
@@ -20124,6 +20112,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce colis est'**
   String get parcelStatusLeadTraveler;
+
+  /// Ligne de la section GP Pro de Moi quand le badge est accordé, à côté de la pastille « Actif » : la section s'appelle déjà « GP Pro » (profile_gp_pro_section.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon badge'**
+  String get profileGpProActiveLabel;
 
   /// Nom de repli d'un auteur d'avis sans displayName (profile_public_screen.dart, all_reviews_bottom_sheet.dart)
   ///

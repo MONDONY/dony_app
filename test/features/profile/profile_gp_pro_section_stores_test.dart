@@ -19,18 +19,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
-/// Titre de la section « GP Pro » (la ligne de la section porte le même
-/// libellé « GP Pro » : on vise l'un ou l'autre explicitement).
+/// Titre de la section « GP Pro ».
 Finder _sectionTitle(String text) => find.descendant(
   of: find.byType(ProfileSectionLabel),
   matching: find.text(text),
 );
 
-/// Titre de section + ligne de même libellé : deux textes, dont un seul dans
-/// le titre de section.
-void _expectSectionTitleAndRow(String text) {
-  expect(find.text(text), findsNWidgets(2));
-  expect(_sectionTitle(text), findsOneWidget);
+/// GP Pro actif : la section s'appelle « GP Pro », sa ligne « Mon badge »
+/// (nouveau style, lot 2c) ; « GP Pro » n'apparaît plus qu'une fois, dans le
+/// titre de section, jamais en doublon sur la ligne.
+void _expectSectionTitleAndActiveRow(AppLocalizations l) {
+  expect(find.text(l.profileSectionGpPro), findsOneWidget);
+  expect(_sectionTitle(l.profileSectionGpPro), findsOneWidget);
+  expect(find.text(l.profileGpProActiveLabel), findsOneWidget);
+  expect(find.text(l.profileGpProActivePill), findsOneWidget);
 }
 
 class _MockStoresRepository extends Mock implements CompanyStoresRepository {}
@@ -136,7 +138,7 @@ void main() {
         ).thenAnswer((_) async => [_store, _store]);
         await pump(tester, _company);
 
-        _expectSectionTitleAndRow(fr.gpProBadgeLabel);
+        _expectSectionTitleAndActiveRow(fr);
         expect(find.text(fr.profileGpProActivePill), findsOneWidget);
         expect(find.text(fr.companyStoresTitle), findsOneWidget);
         expect(find.text('2 magasins, leurs horaires'), findsOneWidget);
@@ -188,7 +190,7 @@ void main() {
           when(() => stores.listStores()).thenThrow(Exception('réseau'));
           await pump(tester, _company);
 
-          _expectSectionTitleAndRow(fr.gpProBadgeLabel);
+          _expectSectionTitleAndActiveRow(fr);
           expect(find.text(fr.companyStoresTitle), findsNothing);
           expect(find.byType(Divider), findsNothing);
           expect(find.text(fr.commonLoadError), findsNothing);
@@ -202,7 +204,7 @@ void main() {
         when(() => stores.listStores()).thenAnswer((_) => pending.future);
         await pump(tester, _company, settle: false);
 
-        _expectSectionTitleAndRow(fr.gpProBadgeLabel);
+        _expectSectionTitleAndActiveRow(fr);
         expect(find.text(fr.companyStoresTitle), findsNothing);
         expect(find.byType(Divider), findsNothing);
 
@@ -248,7 +250,7 @@ void main() {
         (tester) async {
           await pump(tester, _traveler.copyWith(gpPro: true));
 
-          _expectSectionTitleAndRow(fr.gpProBadgeLabel);
+          _expectSectionTitleAndActiveRow(fr);
           expect(find.text(fr.companyStoresTitle), findsNothing);
           verifyNever(() => stores.listStores());
         },
@@ -264,6 +266,36 @@ void main() {
     },
   );
 
+  group('ligne d\'un GP Pro actif', () {
+    testWidgets('français : « Mon badge » avec la pastille « Actif »', (
+      tester,
+    ) async {
+      await pump(tester, _traveler.copyWith(gpPro: true));
+
+      expect(fr.profileGpProActiveLabel, 'Mon badge');
+      _expectSectionTitleAndActiveRow(fr);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('anglais : « My badge »', (tester) async {
+      await pump(tester, _traveler.copyWith(gpPro: true), locale: AppL10n.en);
+
+      expect(en.profileGpProActiveLabel, 'My badge');
+      _expectSectionTitleAndActiveRow(en);
+      expect(find.text('Mon badge'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('pas GP Pro : « Devenir GP Pro », jamais « Mon badge »', (
+      tester,
+    ) async {
+      await pump(tester, _traveler);
+
+      expect(find.text(fr.profileGpProBecome), findsOneWidget);
+      expect(find.text(fr.profileGpProActiveLabel), findsNothing);
+    });
+  });
+
   testWidgets('gp_pro_section_unchanged_when_stores_unavailable', (
     tester,
   ) async {
@@ -272,7 +304,7 @@ void main() {
     ).thenThrow(const StoresUnavailableException(status: 404));
     await pump(tester, _company);
 
-    _expectSectionTitleAndRow(fr.profileSectionGpPro);
+    _expectSectionTitleAndActiveRow(fr);
     expect(fr.gpProBadgeLabel, fr.profileSectionGpPro);
     expect(find.text(fr.profileGpProActivePill), findsOneWidget);
     expect(find.text(fr.companyStoresTitle), findsNothing);

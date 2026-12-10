@@ -238,7 +238,8 @@ class _GpProRow extends StatelessWidget {
       ProfileGpProState.loading => l.gpProBadgeLabel,
       ProfileGpProState.none => l.profileGpProBecome,
       ProfileGpProState.open => l.profileGpProApplication,
-      ProfileGpProState.active => l.gpProBadgeLabel,
+      // La section s'appelle déjà « GP Pro » (nouveau style, lot 2c).
+      ProfileGpProState.active => l.profileGpProActiveLabel,
     };
     final pill = switch (state) {
       ProfileGpProState.loading || ProfileGpProState.none => null,

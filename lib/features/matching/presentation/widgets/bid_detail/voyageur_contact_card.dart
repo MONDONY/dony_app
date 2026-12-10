@@ -87,14 +87,18 @@ class VoyageurContactCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              l.bidTravelerRoleTag,
-              style: tt.labelSmall?.copyWith(
-                color: cs.onSurfaceVariant,
-                letterSpacing: 0.8,
+            // Sans nom, le repli dit déjà « Voyageur » (nouveau style,
+            // lot 2c) : pas d'étiquette au-dessus.
+            if (bid.travelerName != null) ...[
+              Text(
+                l.bidTravelerRoleTag,
+                style: tt.labelSmall?.copyWith(
+                  color: cs.onSurfaceVariant,
+                  letterSpacing: 0.8,
+                ),
               ),
-            ),
-            const SizedBox(height: DonySpacing.md),
+              const SizedBox(height: DonySpacing.md),
+            ],
             Row(
               children: [
                 DonyAvatar(

@@ -106,23 +106,48 @@ void main() {
   ) async {
     await tester.pumpWidget(wrap(_req()));
     await tester.pumpAndSettle();
-    expect(find.text('Demande d\'envoi'), findsOneWidget);
+    // Plus de badge « Demande d'envoi » dans la carte : c'est le titre de
+    // l'écran (nouveau style, lot 2c).
+    expect(find.text('Demande d\'envoi'), findsNothing);
     expect(find.text('Ouverte'), findsOneWidget);
     expect(find.text('Vêtements'), findsOneWidget);
     expect(find.text('5 kg'), findsOneWidget);
     expect(find.text('Proposer mon trajet'), findsOneWidget);
   });
 
-  testWidgets('la pastille de statut est collée au bord droit de la carte', (
+  testWidgets('la pastille de statut ouvre la carte, en haut à gauche', (
     tester,
   ) async {
     await tester.pumpWidget(wrap(_req()));
     await tester.pumpAndSettle();
     final card = tester.getRect(find.byKey(const Key('request-hero-card')));
     final chip = tester.getRect(find.text('Ouverte'));
-    // Dans le bord droit (marge interne de 16), dans la moitié droite.
-    expect(card.right - chip.right, lessThan(40));
-    expect(chip.left, greaterThan(card.center.dx));
+    final corridor = tester.getRect(
+      find.byKey(const Key('request-public-corridor')),
+    );
+    // À la place de l'ancien badge « Demande d'envoi » : contre le bord
+    // gauche (marge interne de 16), dans la moitié gauche, au-dessus du
+    // corridor.
+    expect(chip.left - card.left, lessThan(40));
+    expect(chip.right, lessThan(card.center.dx));
+    expect(chip.bottom, lessThanOrEqualTo(corridor.top));
+  });
+
+  testWidgets('urgent : pastille d\'état à gauche, badge urgent à droite', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrap(_req(desiredDate: DateTime.now().add(const Duration(days: 1)))),
+    );
+    await tester.pumpAndSettle();
+    final card = tester.getRect(find.byKey(const Key('request-hero-card')));
+    final chip = tester.getRect(find.text('Ouverte'));
+    final urgent = tester.getRect(find.text('🔥 Urgent'));
+    expect(chip.left - card.left, lessThan(40));
+    expect(card.right - urgent.right, lessThan(40));
+    expect(urgent.left, greaterThan(card.center.dx));
+    // Sur la même ligne.
+    expect((urgent.center.dy - chip.center.dy).abs(), lessThan(8));
   });
 
   testWidgets('le budget est affiché une seule fois, dans la carte héros', (
@@ -773,7 +798,8 @@ void main() {
       wrap(_req(categories: const ['Vêtements & tissus'])),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Shipping request'), findsOneWidget);
+    // Plus de badge « Shipping request » : seule la pastille d'état reste.
+    expect(find.text('Shipping request'), findsNothing);
     expect(find.text('Open'), findsOneWidget);
     expect(find.text('Clothing & fabrics'), findsOneWidget);
     expect(find.text('Propose my trip'), findsOneWidget);

@@ -72,6 +72,9 @@ void main() {
     expect(find.text('Copier le code'), findsOneWidget);
     expect(find.textContaining('Régénérer'), findsOneWidget);
     expect(find.text('Mettre le code sur la page de suivi'), findsOneWidget);
+    // La feuille porte déjà le titre : la carte ne répète pas l'étiquette.
+    expect(find.text('Code de retrait'), findsNothing);
+    expect(find.byKey(const Key('pickup-code-secret-hint')), findsOneWidget);
   });
 
   testWidgets(
@@ -253,7 +256,7 @@ void main() {
 
   group('traductions', () {
     testWidgets(
-      'en anglais : titre PICKUP CODE, bouton Copy the code, Show on tracking page',
+      'en anglais : sans étiquette Pickup code, indice secret, Copy the code, Show on tracking page',
       (tester) async {
         useEnglish();
         final t = _MockTrackingBloc();
@@ -266,7 +269,12 @@ void main() {
         when(() => b.stream).thenAnswer((_) => const Stream<BidState>.empty());
         await _pump(tester, t, b);
 
-        expect(find.text('Pickup code'), findsOneWidget);
+        // Le titre « Pickup code » est porté par la feuille, pas par la carte.
+        expect(find.text('Pickup code'), findsNothing);
+        expect(
+          find.text('Secret, give it to the traveler only at handover.'),
+          findsOneWidget,
+        );
         expect(find.text('Copy the code'), findsOneWidget);
         expect(find.text('Show the code on the tracking page'), findsOneWidget);
       },

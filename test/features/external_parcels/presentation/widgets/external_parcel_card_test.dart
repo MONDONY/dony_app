@@ -76,6 +76,30 @@ void main() {
     expect(find.textContaining('FCFA'), findsNothing);
   });
 
+  testWidgets('showBadge: false → pas de pastille « Hors Yadony », l\'étape '
+      'reste', (tester) async {
+    await _pump(
+      tester,
+      ExternalParcelCard(
+        parcel: _parcel(status: ExternalParcelStatus.withTraveler),
+        showBadge: false,
+        busy: false,
+      ),
+    );
+    expect(find.byType(ExternalBadge), findsNothing);
+    expect(find.text('Hors Yadony'), findsNothing);
+    expect(find.text('Remis au voyageur'), findsOneWidget);
+    expect(find.text('Moussa Ba'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('showBadge vaut true par défaut', () {
+    expect(
+      ExternalParcelCard(parcel: _parcel(), busy: false).showBadge,
+      isTrue,
+    );
+  });
+
   testWidgets('poids décimal et nature libre', (tester) async {
     await _pump(
       tester,

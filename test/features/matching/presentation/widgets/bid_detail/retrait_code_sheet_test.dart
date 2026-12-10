@@ -15,16 +15,17 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../../helpers/l10n_test_helpers.dart';
 
-/// Le titre de la feuille et l'étiquette de la carte du code portent le même
-/// texte : on compte les deux, puis on vérifie que l'un est bien dans la carte.
-void _expectSheetTitleAndCardLabel(String text) {
-  expect(find.text(text), findsNWidgets(2));
+/// Le titre de la feuille dit déjà « Code de retrait » : la carte du code ne
+/// le répète plus (nouveau style, lot 2c). Une seule occurrence, hors carte.
+void _expectSheetTitleOnly(String text) {
+  expect(find.byType(TalonRetraitCodeView), findsOneWidget);
+  expect(find.text(text), findsOneWidget);
   expect(
     find.descendant(
       of: find.byType(TalonRetraitCodeView),
       matching: find.text(text),
     ),
-    findsOneWidget,
+    findsNothing,
   );
 }
 
@@ -81,7 +82,7 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
-    _expectSheetTitleAndCardLabel('Code de retrait');
+    _expectSheetTitleOnly('Code de retrait');
     for (final d in '4729'.split('')) {
       expect(find.text(d), findsWidgets);
     }
@@ -110,7 +111,7 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
-    _expectSheetTitleAndCardLabel('Pickup code');
+    _expectSheetTitleOnly('Pickup code');
 
     // Drain des timers d'animation.
     await tester.tapAt(const Offset(10, 10));
