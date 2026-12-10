@@ -306,6 +306,7 @@ import 'package:dony/features/publish_gate/data/repositories/publish_commitment_
 import 'package:dony/features/ratings/bloc/my_reviews_bloc.dart';
 import 'package:dony/features/ratings/bloc/rating_bloc.dart';
 import 'package:dony/features/ratings/data/rating_prompt_tracker.dart';
+import 'package:dony/features/ratings/data/rating_queue_repository.dart';
 import 'package:dony/features/ratings/data/rating_repository.dart';
 import 'package:dony/features/receptions/bloc/parcel_link_cubit.dart';
 import 'package:dony/features/receptions/bloc/reception_detail_cubit.dart';
@@ -1795,6 +1796,9 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   // Ratings
   getIt.registerLazySingleton<RatingRepository>(
     () => RatingRepository(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton<RatingQueueRepository>(
+    () => RatingQueueRepository(getIt<ApiClient>()),
   );
   // Singleton : une note envoyée depuis n'importe quelle instance de
   // RatingBloc (invite racine, détail d'un colis, scan) rafraîchit le détail
