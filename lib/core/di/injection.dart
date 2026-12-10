@@ -305,10 +305,13 @@ import 'package:dony/features/publish_gate/data/models/publish_commitments.dart'
 import 'package:dony/features/publish_gate/data/repositories/publish_commitment_repository.dart';
 import 'package:dony/features/ratings/bloc/my_reviews_bloc.dart';
 import 'package:dony/features/ratings/bloc/rating_bloc.dart';
+import 'package:dony/features/ratings/bloc/rating_prompt_cubit.dart';
 import 'package:dony/features/ratings/bloc/rating_queue_bloc.dart';
+import 'package:dony/features/ratings/data/rating_entry_resolver.dart';
 import 'package:dony/features/ratings/data/rating_prompt_tracker.dart';
 import 'package:dony/features/ratings/data/rating_queue_repository.dart';
 import 'package:dony/features/ratings/data/rating_repository.dart';
+import 'package:dony/features/ratings/data/rating_sheet_throttle.dart';
 import 'package:dony/features/receptions/bloc/parcel_link_cubit.dart';
 import 'package:dony/features/receptions/bloc/reception_detail_cubit.dart';
 import 'package:dony/features/receptions/bloc/receptions_cubit.dart';
@@ -1800,6 +1803,20 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   );
   getIt.registerLazySingleton<RatingQueueRepository>(
     () => RatingQueueRepository(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton<RatingEntryResolver>(
+    () => RatingEntryResolver(getIt<RatingQueueRepository>()),
+  );
+  // Feuille « N avis à donner » du shell : au plus une par 24 h, horodatage
+  // dans user_prefs (vidé à la déconnexion).
+  getIt.registerLazySingleton<RatingSheetThrottle>(
+    () => RatingSheetThrottle(getIt<HiveService>().userPrefs),
+  );
+  getIt.registerFactory<RatingPromptCubit>(
+    () => RatingPromptCubit(
+      getIt<RatingQueueRepository>(),
+      getIt<RatingSheetThrottle>(),
+    ),
   );
   // Singleton : une note envoyée depuis n'importe quelle instance de
   // RatingBloc (invite racine, détail d'un colis, scan) rafraîchit le détail

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dony/app/notification_badge_sync.dart';
+import 'package:dony/app/rating_prompt_guard.dart';
 import 'package:dony/app/resume_refresh_policy.dart';
 import 'package:dony/app/widgets/consent_prompt_host.dart';
 import 'package:dony/app/widgets/dony_nav_item.dart';
@@ -37,8 +38,11 @@ import 'package:dony/features/notifications/presentation/widgets/notification_ba
 import 'package:dony/features/package_request/bloc/negotiation_list_bloc.dart';
 import 'package:dony/features/ratings/bloc/rating_bloc.dart';
 import 'package:dony/features/ratings/bloc/rating_event.dart';
+import 'package:dony/features/ratings/bloc/rating_prompt_cubit.dart';
 import 'package:dony/features/ratings/bloc/rating_state.dart';
+import 'package:dony/features/ratings/data/models/rating_request.dart';
 import 'package:dony/features/ratings/presentation/widgets/rating_bottom_sheet.dart';
+import 'package:dony/features/ratings/presentation/widgets/rating_prompt_host.dart';
 import 'package:dony/features/referral/bloc/referral_bloc.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/stripe_account/presentation/widgets/account_rejected_banner.dart';
@@ -68,6 +72,16 @@ void notifyDeliveryMomentForRatingPrompt(PendingRatingFound state) {
   );
 }
 
+/// Même moment après la feuille « N avis à donner » (file d'avis) : la file
+/// contient un avis d'expéditeur, donc une livraison confirmée de son côté.
+@visibleForTesting
+void notifyDeliveryMomentForRatingQueue(List<RatingRequest> requests) {
+  if (!requests.any((r) => r.raterRole == RaterRole.sender)) return;
+  VideoModalMoments.notify(
+    VideoModalMoment.action(VideoModalTrigger.deliveryConfirmed),
+  );
+}
+
 class MainShell extends StatefulWidget {
   const MainShell({super.key, required this.navigationShell});
 
@@ -90,6 +104,11 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   StreamSubscription<int>? _badgeMessagesSub;
   StreamSubscription<int>? _badgeSupportSub;
   bool _ratingPromptShown = false;
+
+  /// Invite « N avis à donner » (file d'avis), au montage et à chaque retour
+  /// au premier plan, au plus une fois par 24 h. Sur un back sans la file,
+  /// elle rend la main à l'ancien chemin (`PendingRatingChecked`).
+  late final RatingPromptCubit _ratingPrompt = getIt<RatingPromptCubit>();
   DateTime? _lastHomeRefreshAt;
   DateTime? _lastMessagesRefreshAt;
   DateTime? _lastProfileRefreshAt;
@@ -218,7 +237,8 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         return;
       }
       context.read<NotificationBloc>().add(const NotificationsLoadRequested());
-      context.read<RatingBloc>().add(const PendingRatingChecked());
+      // Note en attente : `RatingPromptHost` lit la file des avis au montage
+      // et ne repasse par `PendingRatingChecked` que sur un back sans file.
       context.read<StripeAccountBloc>().add(const StripeAccountStatusLoaded());
       // Initialise le compteur de non-lus support au démarrage du shell.
       unawaited(getIt<SupportUnreadCubit>().refresh());
@@ -355,6 +375,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     _fcmSub?.cancel();
     _badgeMessagesSub?.cancel();
     _badgeSupportSub?.cancel();
+    unawaited(_ratingPrompt.close());
     super.dispose();
   }
 
@@ -365,72 +386,84 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       // affiché, jamais par-dessus une autre feuille.
       child: VideoModalHost(
         tabIndex: widget.navigationShell.currentIndex,
-        child: MultiBlocListener(
-          listeners: [
-            NotificationBadgeListener(badge: getIt<AppBadgeService>()),
-            BlocListener<RatingBloc, RatingState>(
-              listener: (context, state) {
-                if (state is PendingRatingFound && !_ratingPromptShown) {
-                  _ratingPromptShown = true;
-                  notifyDeliveryMomentForRatingPrompt(state);
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (!mounted) return;
-                    RatingBottomSheet.show(
-                      context,
-                      bidId: state.bidId,
-                      travelerName: state.otherPartyName,
-                      isTravelerRating: state.isTravelerRating,
-                    );
-                  });
+        child: RatingPromptHost(
+          cubit: _ratingPrompt,
+          enabled: () => getIt<FirebaseSessionProbe>().hasRealSession,
+          canPresent: shellCanPresentRatingSheet,
+          onLegacy: () {
+            final ratingBloc = context.read<RatingBloc>();
+            if (!ratingBloc.isClosed) {
+              ratingBloc.add(const PendingRatingChecked());
+            }
+          },
+          onSheetClosed: notifyDeliveryMomentForRatingQueue,
+          child: MultiBlocListener(
+            listeners: [
+              NotificationBadgeListener(badge: getIt<AppBadgeService>()),
+              BlocListener<RatingBloc, RatingState>(
+                listener: (context, state) {
+                  if (state is PendingRatingFound && !_ratingPromptShown) {
+                    _ratingPromptShown = true;
+                    notifyDeliveryMomentForRatingPrompt(state);
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (!mounted) return;
+                      RatingBottomSheet.show(
+                        context,
+                        bidId: state.bidId,
+                        travelerName: state.otherPartyName,
+                        isTravelerRating: state.isTravelerRating,
+                      );
+                    });
+                  }
+                },
+              ),
+            ],
+            child: BlocBuilder<StripeAccountBloc, StripeAccountState>(
+              buildWhen: (prev, curr) {
+                if (prev is StripeAccountReady && curr is StripeAccountReady) {
+                  return prev.accountStatus.isRejected !=
+                      curr.accountStatus.isRejected;
                 }
+                return prev.runtimeType != curr.runtimeType;
+              },
+              builder: (context, accountState) {
+                Widget? banner;
+                // Seul un compte REJETÉ garde un bandeau permanent : c'est un état
+                // terminal qui exige de contacter le support, l'utilisateur doit le
+                // voir sans le chercher.
+                //
+                // Un compte simplement désactivé n'en a plus : le bandeau squattait
+                // le haut de toutes les pages avec l'allure d'une erreur réseau,
+                // pour un état qui se règle en reprenant l'onboarding Stripe. Le
+                // gating de `/trips/create` (voir router.dart) suffit à l'annoncer
+                // au moment où il gêne vraiment.
+                if (accountState is StripeAccountReady) {
+                  if (accountState.accountStatus.isRejected) {
+                    banner = const AccountRejectedBanner();
+                  }
+                }
+                return Scaffold(
+                  // Le contenu passe DERRIÈRE la bottom nav (bar ancrée dont le
+                  // fond s'étend sous le home indicator). Scaffold injecte la
+                  // hauteur de la nav dans MediaQuery.padding.bottom du body,
+                  // donc les écrans en SafeArea réservent l'espace.
+                  extendBody: true,
+                  body: Column(
+                    children: [
+                      ?banner,
+                      const AppUpdatePromptGate(
+                        key: ValueKey('app-update-prompt'),
+                      ),
+                      Expanded(child: widget.navigationShell),
+                    ],
+                  ),
+                  bottomNavigationBar: MainShellBottomNav(
+                    currentIndex: widget.navigationShell.currentIndex,
+                    onTap: _onTap,
+                  ),
+                );
               },
             ),
-          ],
-          child: BlocBuilder<StripeAccountBloc, StripeAccountState>(
-            buildWhen: (prev, curr) {
-              if (prev is StripeAccountReady && curr is StripeAccountReady) {
-                return prev.accountStatus.isRejected !=
-                    curr.accountStatus.isRejected;
-              }
-              return prev.runtimeType != curr.runtimeType;
-            },
-            builder: (context, accountState) {
-              Widget? banner;
-              // Seul un compte REJETÉ garde un bandeau permanent : c'est un état
-              // terminal qui exige de contacter le support, l'utilisateur doit le
-              // voir sans le chercher.
-              //
-              // Un compte simplement désactivé n'en a plus : le bandeau squattait
-              // le haut de toutes les pages avec l'allure d'une erreur réseau,
-              // pour un état qui se règle en reprenant l'onboarding Stripe. Le
-              // gating de `/trips/create` (voir router.dart) suffit à l'annoncer
-              // au moment où il gêne vraiment.
-              if (accountState is StripeAccountReady) {
-                if (accountState.accountStatus.isRejected) {
-                  banner = const AccountRejectedBanner();
-                }
-              }
-              return Scaffold(
-                // Le contenu passe DERRIÈRE la bottom nav (bar ancrée dont le
-                // fond s'étend sous le home indicator). Scaffold injecte la
-                // hauteur de la nav dans MediaQuery.padding.bottom du body,
-                // donc les écrans en SafeArea réservent l'espace.
-                extendBody: true,
-                body: Column(
-                  children: [
-                    ?banner,
-                    const AppUpdatePromptGate(
-                      key: ValueKey('app-update-prompt'),
-                    ),
-                    Expanded(child: widget.navigationShell),
-                  ],
-                ),
-                bottomNavigationBar: MainShellBottomNav(
-                  currentIndex: widget.navigationShell.currentIndex,
-                  onTap: _onTap,
-                ),
-              );
-            },
           ),
         ),
       ),
