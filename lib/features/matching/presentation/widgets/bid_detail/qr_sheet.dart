@@ -362,7 +362,7 @@ class _QrLoadedView extends StatelessWidget {
             decoration: BoxDecoration(
               color: cs.surface,
               borderRadius: BorderRadius.circular(DonyRadius.md),
-              border: Border.all(color: cs.outline),
+              border: donyCardBorder(context),
             ),
             padding: const EdgeInsets.all(DonySpacing.md),
             child:

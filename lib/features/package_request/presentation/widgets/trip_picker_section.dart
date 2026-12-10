@@ -26,6 +26,7 @@ class TripPickerSection extends StatefulWidget {
     this.selected,
     this.onModify,
     this.canModify,
+    this.inset = false,
     super.key,
   });
 
@@ -56,6 +57,11 @@ class TripPickerSection extends StatefulWidget {
   /// `null`. When [onModify] is set and this is omitted, every trip is
   /// considered modifiable.
   final bool Function(AnnouncementModel)? canModify;
+
+  /// Section posée sur du blanc (feuille « Faire une offre ») : ses encarts
+  /// (erreur, aucun trajet) prennent le fond gris clair, sans ombre. Sinon,
+  /// sur la page : surface et ombre légère.
+  final bool inset;
 
   @override
   State<TripPickerSection> createState() => TripPickerSectionState();
@@ -168,9 +174,12 @@ class TripPickerSectionState extends State<TripPickerSection> {
               return Container(
                 padding: const EdgeInsets.all(DonySpacing.lg),
                 decoration: BoxDecoration(
-                  color: cs.surface,
+                  color: widget.inset
+                      ? donyInsetCardColor(context)
+                      : cs.surface,
                   borderRadius: BorderRadius.circular(DonyRadius.md),
-                  border: Border.all(color: cs.outline),
+                  border: donyCardBorder(context),
+                  boxShadow: widget.inset ? null : DonyShadow.sm,
                 ),
                 child: Column(
                   children: [
@@ -222,9 +231,10 @@ class TripPickerSectionState extends State<TripPickerSection> {
             Container(
               padding: const EdgeInsets.all(DonySpacing.lg),
               decoration: BoxDecoration(
-                color: cs.surface,
+                color: widget.inset ? donyInsetCardColor(context) : cs.surface,
                 borderRadius: BorderRadius.circular(DonyRadius.md),
-                border: Border.all(color: cs.outline),
+                border: donyCardBorder(context),
+                boxShadow: widget.inset ? null : DonyShadow.sm,
               ),
               child: Column(
                 children: [

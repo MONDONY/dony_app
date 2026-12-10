@@ -195,7 +195,7 @@ DonyButton(
 )
 ```
 
-Hauteur fixe 52px (défini dans `AppTheme` via `FilledButton.styleFrom`). Toujours pleine largeur. Entièrement arrondi (`DonyRadius.button`). `secondary` : fond `cs.primaryContainer`, sans contour sauf en contraste élevé.
+Hauteur fixe 54px (défini dans `AppTheme` via `FilledButton.styleFrom`, nouveau style lot 3a). Toujours pleine largeur. Entièrement arrondi (`DonyRadius.button`). `secondary` : fond `cs.primaryContainer`, sans contour sauf en contraste élevé.
 
 Un bouton Material écrit à la main (`FilledButton`, `OutlinedButton`, `TextButton`…) prend sa forme du thème : ne jamais lui donner de `shape`. `test/core/design/button_shape_guard_test.dart` le refuse.
 
@@ -224,7 +224,9 @@ DonyCard(
 )
 ```
 
-Rayon : `DonyRadius.card` (23), ombre `DonyShadow.sm`, contour `cs.outline` à 60 % (plein en contraste élevé).
+Rayon : `DonyRadius.card` (23), ombre `DonyShadow.sm`, **sans contour en thème clair** ; contour fin en sombre, plein en contraste élevé (`donyCardBorder`).
+
+**Carte faite à la main** : `border: donyCardBorder(context)` (jamais `Border.all(color: cs.outline…)`). Posée sur la page : fond `cs.surface` + `DonyShadow.sm`. Posée sur du blanc (feuille du bas, autre carte) : fond `donyInsetCardColor(context)` (gris clair en clair), sans ombre. Décision du propriétaire du 10/12/2026 : plus aucun contour gris de carte en thème clair.
 
 Les cartes de trajet (`TravelerCard`, `TripCard`) ne suivent pas `DonyCard` : leur dessin est figé sur `DonyRadius.tripCard`, décision du propriétaire (08/12/2026).
 

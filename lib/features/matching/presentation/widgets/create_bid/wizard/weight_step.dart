@@ -380,7 +380,8 @@ class _WeightStepState extends State<WeightStep> {
       decoration: BoxDecoration(
         color: cs.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: cs.outline),
+        border: donyCardBorder(context),
+        boxShadow: DonyShadow.sm,
       ),
       child: ValueListenableBuilder<double>(
         valueListenable: widget.weight,

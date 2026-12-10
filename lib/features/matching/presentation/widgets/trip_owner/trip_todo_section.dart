@@ -266,24 +266,32 @@ class TripTodoQueue extends StatelessWidget {
   }
 }
 
-/// Carte-liste (surface, bordure, séparateurs) des lignes « À traiter ».
+/// Carte-liste (surface, séparateurs) des lignes « À traiter ».
 class TripTodoListCard extends StatelessWidget {
-  const TripTodoListCard({super.key, required this.children});
+  const TripTodoListCard({
+    super.key,
+    required this.children,
+    this.inset = false,
+  });
 
   final List<Widget> children;
+
+  /// Posée sur du blanc (feuille « toute la liste ») : fond gris clair, sans
+  /// ombre. Sinon, sur la page : surface et ombre légère.
+  final bool inset;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final radius = BorderRadius.circular(DonyRadius.card);
-    return Material(
-      color: cs.surface,
+    final card = Material(
+      color: inset ? donyInsetCardColor(context) : cs.surface,
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
       child: Container(
         decoration: BoxDecoration(
           borderRadius: radius,
-          border: Border.all(color: cs.outline),
+          border: donyCardBorder(context),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -295,6 +303,11 @@ class TripTodoListCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+    if (inset) return card;
+    return DecoratedBox(
+      decoration: BoxDecoration(borderRadius: radius, boxShadow: DonyShadow.sm),
+      child: card,
     );
   }
 }
@@ -589,6 +602,7 @@ Future<void> openTripTodoListSheet(
           key: const Key('trip-todo-all'),
           padding: const EdgeInsets.only(bottom: DonySpacing.base),
           child: TripTodoListCard(
+            inset: true,
             children: [
               for (final item in items)
                 TripTodoQueueRow(

@@ -210,9 +210,9 @@ Future<void> _showFallbackSheet(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 14),
           decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerLow,
+            color: donyInsetCardColor(sheetContext),
             borderRadius: BorderRadius.circular(DonyRadius.md),
-            border: Border.all(color: theme.colorScheme.outlineVariant),
+            border: donyCardBorder(sheetContext),
           ),
           child: SelectableText(
             number,

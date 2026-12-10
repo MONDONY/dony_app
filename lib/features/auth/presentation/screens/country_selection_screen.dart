@@ -166,11 +166,7 @@ class _CountryIntroCard extends StatelessWidget {
             ? cs.surface.withValues(alpha: 0.94)
             : DonyColors.ink900.withValues(alpha: 0.54),
         borderRadius: BorderRadius.circular(DonyRadius.sheet),
-        border: Border.all(
-          color: isLight
-              ? cs.outline.withValues(alpha: 0.42)
-              : DonyColors.neutral0.withValues(alpha: 0.18),
-        ),
+        border: donyCardBorder(context),
         boxShadow: DonyShadow.md,
       ),
       child: Row(

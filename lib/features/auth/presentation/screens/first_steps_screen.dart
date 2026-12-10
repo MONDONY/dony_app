@@ -298,55 +298,61 @@ class _ChoiceCard extends StatelessWidget {
       button: true,
       label: '$title. $subtitle',
       excludeSemantics: true,
-      child: Material(
-        color: cs.surfaceContainerLowest,
-        borderRadius: radius,
-        child: InkWell(
-          onTap: onTap,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
           borderRadius: radius,
-          child: Ink(
-            padding: const EdgeInsets.all(DonySpacing.base),
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              border: Border.all(color: cs.outline),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 64,
-                  height: 64,
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.1),
-                    // Rayon concentrique : carte xl (20) moins son padding.
-                    borderRadius: BorderRadius.circular(DonyRadius.md),
+          boxShadow: DonyShadow.sm,
+        ),
+        child: Material(
+          color: cs.surfaceContainerLowest,
+          borderRadius: radius,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: radius,
+            child: Ink(
+              padding: const EdgeInsets.all(DonySpacing.base),
+              decoration: BoxDecoration(
+                borderRadius: radius,
+                border: donyCardBorder(context),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.1),
+                      // Rayon concentrique : carte xl (20) moins son padding.
+                      borderRadius: BorderRadius.circular(DonyRadius.md),
+                    ),
+                    padding: const EdgeInsets.all(DonySpacing.xs),
+                    child: Image.asset(asset, fit: BoxFit.contain),
                   ),
-                  padding: const EdgeInsets.all(DonySpacing.xs),
-                  child: Image.asset(asset, fit: BoxFit.contain),
-                ),
-                const SizedBox(width: DonySpacing.base),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: tt.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                  const SizedBox(width: DonySpacing.base),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: tt.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: DonySpacing.xxs),
-                      Text(
-                        subtitle,
-                        style: tt.bodyMedium?.copyWith(
-                          color: cs.onSurfaceVariant,
+                        const SizedBox(height: DonySpacing.xxs),
+                        Text(
+                          subtitle,
+                          style: tt.bodyMedium?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: DonySpacing.sm),
-                DonyIcon('chevron-right', size: 20, color: accent),
-              ],
+                  const SizedBox(width: DonySpacing.sm),
+                  DonyIcon('chevron-right', size: 20, color: accent),
+                ],
+              ),
             ),
           ),
         ),

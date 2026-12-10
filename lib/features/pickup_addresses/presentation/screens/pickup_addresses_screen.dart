@@ -387,11 +387,12 @@ class _DeliveryAddressCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: cs.surface,
         borderRadius: BorderRadius.circular(DonyRadius.card),
-        border: Border.all(
-          color: address.isDefault
-              ? cs.secondary.withValues(alpha: 0.4)
-              : cs.outline,
-        ),
+        // Seule l'adresse par défaut garde un contour, teinté : il porte un
+        // sens. Les autres suivent le nouveau style des cartes.
+        border: address.isDefault
+            ? Border.all(color: cs.secondary.withValues(alpha: 0.4))
+            : donyCardBorder(context),
+        boxShadow: DonyShadow.sm,
       ),
       child: InkWell(
         onTap: () async {

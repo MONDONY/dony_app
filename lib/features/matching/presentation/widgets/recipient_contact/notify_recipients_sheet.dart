@@ -164,9 +164,9 @@ class _RecipientRow extends StatelessWidget {
       key: Key('notify-recipient-${bid.id}'),
       padding: const EdgeInsets.all(DonySpacing.base),
       decoration: BoxDecoration(
-        color: cs.surface,
+        color: donyInsetCardColor(context),
         borderRadius: BorderRadius.circular(DonyRadius.card),
-        border: Border.all(color: cs.outline),
+        border: donyCardBorder(context),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

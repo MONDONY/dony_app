@@ -66,6 +66,7 @@ class ExternalParcelCard extends StatelessWidget {
     this.onNotify,
     this.onTap,
     this.showBadge = true,
+    this.inset = false,
   });
 
   final ExternalParcel parcel;
@@ -79,6 +80,11 @@ class ExternalParcelCard extends StatelessWidget {
   /// dit déjà (« Mon trajet » du voyageur d'équipe) ; utile partout où ces
   /// cartes se mêlent aux colis Yadony (nouveau style, lot 2c).
   final bool showBadge;
+
+  /// Carte posée sur du blanc (feuille « Colis » du trajet) : fond gris clair
+  /// sans ombre ([donyInsetCardColor]). Sinon, posée sur la page : surface et
+  /// ombre légère.
+  final bool inset;
 
   @override
   Widget build(BuildContext context) {
@@ -94,17 +100,18 @@ class ExternalParcelCard extends StatelessWidget {
         parcel.status == ExternalParcelStatus.arrived &&
         (onDelivered != null || onNotify != null);
 
-    return Material(
-      color: cs.surface,
-      borderRadius: BorderRadius.circular(DonyRadius.card),
+    final radius = BorderRadius.circular(DonyRadius.card);
+    final card = Material(
+      color: inset ? donyInsetCardColor(context) : cs.surface,
+      borderRadius: radius,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(DonyRadius.card),
+        borderRadius: radius,
         child: Container(
           padding: const EdgeInsets.all(DonySpacing.base),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(DonyRadius.card),
-            border: Border.all(color: cs.outline),
+            borderRadius: radius,
+            border: donyCardBorder(context),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -192,6 +199,11 @@ class ExternalParcelCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+    if (inset) return card;
+    return DecoratedBox(
+      decoration: BoxDecoration(borderRadius: radius, boxShadow: DonyShadow.sm),
+      child: card,
     );
   }
 }

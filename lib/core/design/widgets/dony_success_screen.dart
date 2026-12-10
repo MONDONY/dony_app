@@ -2,10 +2,12 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:dony/core/design/tokens/color_tokens.dart';
+import 'package:dony/core/design/tokens/shadow_tokens.dart';
 import 'package:dony/core/design/tokens/spacing_tokens.dart';
 import 'package:dony/core/design/utils/dony_layout.dart';
 import 'package:dony/core/design/widgets/dony_app_bar.dart';
 import 'package:dony/core/design/widgets/dony_button.dart';
+import 'package:dony/core/design/widgets/dony_card.dart';
 import 'package:dony/core/design/widgets/dony_mascotte.dart';
 import 'package:dony/core/di/get_it_safe.dart';
 import 'package:dony/core/services/analytics_events.dart';
@@ -654,7 +656,8 @@ class _NextStepsCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: cs.surface,
         borderRadius: BorderRadius.circular(DonyRadius.xl),
-        border: Border.all(color: cs.outline),
+        border: donyCardBorder(context),
+        boxShadow: DonyShadow.sm,
       ),
       child: Column(
         children: [

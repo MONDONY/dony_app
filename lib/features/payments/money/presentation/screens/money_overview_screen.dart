@@ -284,7 +284,8 @@ class _LineList extends StatelessWidget {
       decoration: BoxDecoration(
         color: cs.surface,
         borderRadius: BorderRadius.circular(DonyRadius.md),
-        border: Border.all(color: cs.outline),
+        border: donyCardBorder(context),
+        boxShadow: DonyShadow.sm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -334,7 +335,8 @@ class _AllTripsEntry extends StatelessWidget {
           decoration: BoxDecoration(
             color: cs.surface,
             borderRadius: BorderRadius.circular(DonyRadius.lg),
-            border: Border.all(color: cs.outline),
+            border: donyCardBorder(context),
+            boxShadow: DonyShadow.sm,
           ),
           child: Row(
             children: [

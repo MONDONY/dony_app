@@ -477,95 +477,101 @@ class _RequestCard extends StatelessWidget {
 
     // Fond du thème, jamais blanc en dur : en mode sombre, le titre clair
     // devenait illisible sur une carte blanche (FLUTTER-PZ).
-    return Material(
-      color: cs.surface,
-      borderRadius: BorderRadius.circular(DonyRadius.card),
-      child: InkWell(
+    return DecoratedBox(
+      decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(DonyRadius.card),
-        onTap: () async {
-          await PackageRequestDetailBottomSheet.show(context, request.id);
-          if (context.mounted) {
-            context.read<PackageRequestBloc>().add(const FetchMyRequests());
-          }
-        },
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(DonyRadius.card),
-            border: Border.all(color: cs.outline),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Stack(
-            children: [
-              // Accent circle top-right
-              Positioned(
-                top: -24,
-                right: -24,
-                child: Container(
-                  width: 88,
-                  height: 88,
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.07),
-                    shape: BoxShape.circle,
+        boxShadow: DonyShadow.sm,
+      ),
+      child: Material(
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(DonyRadius.card),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(DonyRadius.card),
+          onTap: () async {
+            await PackageRequestDetailBottomSheet.show(context, request.id);
+            if (context.mounted) {
+              context.read<PackageRequestBloc>().add(const FetchMyRequests());
+            }
+          },
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(DonyRadius.card),
+              border: donyCardBorder(context),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Stack(
+              children: [
+                // Accent circle top-right
+                Positioned(
+                  top: -24,
+                  right: -24,
+                  child: Container(
+                    width: 88,
+                    height: 88,
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.07),
+                      shape: BoxShape.circle,
+                    ),
                   ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(DonySpacing.base),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Row 1 : route + temps
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${request.departureCity} → ${request.arrivalCity}',
-                            style: tt.titleLarge?.copyWith(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: cs.onSurface,
-                              letterSpacing: -0.3,
-                              height: 1.2,
+                Padding(
+                  padding: const EdgeInsets.all(DonySpacing.base),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Row 1 : route + temps
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '${request.departureCity} → ${request.arrivalCity}',
+                              style: tt.titleLarge?.copyWith(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: cs.onSurface,
+                                letterSpacing: -0.3,
+                                height: 1.2,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: DonySpacing.sm),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 2),
-                          child: Text(
-                            _timeAgo(context.l10n, request.createdAt),
-                            style: tt.bodySmall?.copyWith(
-                              color: cs.onSurfaceVariant,
-                              fontSize: 11,
+                          const SizedBox(width: DonySpacing.sm),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Text(
+                              _timeAgo(context.l10n, request.createdAt),
+                              style: tt.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                                fontSize: 11,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: DonySpacing.xs),
-                    // Row 2 : méta
-                    Text(
-                      _buildDetails(context.l10n, request),
-                      style: tt.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                        height: 1.4,
-                        fontSize: 12,
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: DonySpacing.base),
-                    // Row 3 : badge statut + action
-                    Row(
-                      children: [
-                        _StatusBadge(status: request.status),
-                        const Spacer(),
-                        _CardAction(request: request),
-                      ],
-                    ),
-                  ],
+                      const SizedBox(height: DonySpacing.xs),
+                      // Row 2 : méta
+                      Text(
+                        _buildDetails(context.l10n, request),
+                        style: tt.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                          height: 1.4,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(height: DonySpacing.base),
+                      // Row 3 : badge statut + action
+                      Row(
+                        children: [
+                          _StatusBadge(status: request.status),
+                          const Spacer(),
+                          _CardAction(request: request),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

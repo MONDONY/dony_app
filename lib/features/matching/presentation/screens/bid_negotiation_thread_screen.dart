@@ -531,7 +531,7 @@ class _Surface extends StatelessWidget {
       decoration: BoxDecoration(
         color: cs.surface,
         borderRadius: BorderRadius.circular(DonyRadius.card),
-        border: Border.all(color: cs.outline.withValues(alpha: 0.6)),
+        border: donyCardBorder(context),
         boxShadow: const [
           BoxShadow(
             color: DonyColors.shadow,

@@ -273,11 +273,7 @@ class _IdentityCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: cs.surface,
         borderRadius: BorderRadius.circular(DonyRadius.card),
-        border: Border.all(
-          color: context.a11y.highContrast
-              ? cs.outline
-              : cs.outline.withValues(alpha: 0.6),
-        ),
+        border: donyCardBorder(context),
         boxShadow: DonyShadow.sm,
       ),
       child: Padding(
@@ -795,11 +791,8 @@ class _PriceTag extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(DonyRadius.card),
-        border: Border.all(
-          color: context.a11y.highContrast
-              ? cs.outline
-              : cs.outline.withValues(alpha: 0.6),
-        ),
+        border: donyCardBorder(context),
+        boxShadow: DonyShadow.sm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

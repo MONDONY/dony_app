@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:dony/core/design/design_system.dart';
+
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/core/pricing/pricing_labels.dart';
@@ -52,7 +54,7 @@ class ReimbursementInfoBanner extends StatelessWidget {
           decoration: BoxDecoration(
             color: cs.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: cs.outlineVariant),
+            border: donyCardBorder(context),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,

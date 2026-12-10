@@ -175,6 +175,7 @@ class TravelerStatusSheet extends StatelessWidget {
             ),
             const SizedBox(height: DonySpacing.base),
             TravelerStatusChoiceTiles(
+              inset: true,
               busy: state is TravelerStatusSubmitting,
               onIndividual: cubit.chooseIndividual,
               onGpPro: () => Navigator.of(

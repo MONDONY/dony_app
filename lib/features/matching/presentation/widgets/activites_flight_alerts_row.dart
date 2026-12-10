@@ -274,7 +274,7 @@ class _RowContent extends StatelessWidget {
       decoration: BoxDecoration(
         color: cs.surface,
         borderRadius: radius,
-        border: Border.all(color: cs.outline),
+        border: donyCardBorder(context),
         boxShadow: DonyShadow.xs,
       ),
       child: Material(
@@ -472,7 +472,8 @@ class _RowSkeleton extends StatelessWidget {
         decoration: BoxDecoration(
           color: cs.surface,
           borderRadius: BorderRadius.circular(DonyRadius.card),
-          border: Border.all(color: cs.outline),
+          border: donyCardBorder(context),
+          boxShadow: DonyShadow.sm,
         ),
         child: const Row(
           children: [

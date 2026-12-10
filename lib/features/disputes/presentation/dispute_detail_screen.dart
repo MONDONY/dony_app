@@ -74,7 +74,8 @@ class _DisputeDetailScreenState extends State<DisputeDetailScreen> {
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: cs.surface,
-                        border: Border.all(color: cs.outlineVariant),
+                        border: donyCardBorder(context),
+                        boxShadow: DonyShadow.sm,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Column(
@@ -189,7 +190,8 @@ class _DisputeDetailScreenState extends State<DisputeDetailScreen> {
                         clipBehavior: Clip.antiAlias,
                         decoration: BoxDecoration(
                           color: cs.surface,
-                          border: Border.all(color: cs.outlineVariant),
+                          border: donyCardBorder(context),
+                          boxShadow: DonyShadow.sm,
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Column(

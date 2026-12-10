@@ -129,7 +129,8 @@ class _ParcelToConfirm extends StatelessWidget {
       decoration: BoxDecoration(
         color: cs.surface,
         borderRadius: BorderRadius.circular(DonyRadius.card),
-        border: Border.all(color: cs.outlineVariant),
+        border: donyCardBorder(context),
+        boxShadow: DonyShadow.sm,
       ),
       child: Padding(
         padding: const EdgeInsets.all(DonySpacing.md),

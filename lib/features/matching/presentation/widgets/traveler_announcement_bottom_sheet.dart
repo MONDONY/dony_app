@@ -1142,9 +1142,9 @@ class _StatCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(DonySpacing.md),
       decoration: BoxDecoration(
-        color: cs.surface,
+        color: donyInsetCardColor(context),
         borderRadius: BorderRadius.circular(DonyRadius.card),
-        border: Border.all(color: cs.outline),
+        border: donyCardBorder(context),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -1332,9 +1332,9 @@ class _PriceGridCardState extends State<_PriceGridCard> {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: cs.surface,
+        color: donyInsetCardColor(context),
         borderRadius: BorderRadius.circular(DonyRadius.card),
-        border: Border.all(color: cs.outline),
+        border: donyCardBorder(context),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1488,9 +1488,9 @@ class _LocationsCard extends StatelessWidget {
     final delivery = announcement.deliveryAddress;
     return Container(
       decoration: BoxDecoration(
-        color: cs.surface,
+        color: donyInsetCardColor(context),
         borderRadius: BorderRadius.circular(DonyRadius.card),
-        border: Border.all(color: cs.outline),
+        border: donyCardBorder(context),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -1877,7 +1877,7 @@ class _InstructionsCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: cs.surfaceWarm,
         borderRadius: BorderRadius.circular(DonyRadius.md),
-        border: Border.all(color: cs.outline),
+        border: donyCardBorder(context),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1920,9 +1920,9 @@ class _TravelerCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: cs.surface,
+        color: donyInsetCardColor(context),
         borderRadius: BorderRadius.circular(DonyRadius.card),
-        border: Border.all(color: cs.outline),
+        border: donyCardBorder(context),
       ),
       child: InkWell(
         key: const Key('traveler-block'),

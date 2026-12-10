@@ -161,9 +161,10 @@ class TripLegsSection extends StatelessWidget {
           margin: const EdgeInsets.only(top: DonySpacing.xl),
           padding: const EdgeInsets.all(DonySpacing.base),
           decoration: BoxDecoration(
-            color: cs.surfaceContainerLow,
+            color: cs.surface,
             borderRadius: BorderRadius.circular(DonyRadius.card),
-            border: Border.all(color: cs.outlineVariant),
+            border: donyCardBorder(context),
+            boxShadow: DonyShadow.sm,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

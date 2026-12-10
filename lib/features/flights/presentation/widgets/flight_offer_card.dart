@@ -97,7 +97,7 @@ class FlightOfferCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: cs.surface,
         borderRadius: radius,
-        border: Border.all(color: cs.outline.withValues(alpha: 0.6)),
+        border: donyCardBorder(context),
         boxShadow: DonyShadow.sm,
       ),
       child: Material(

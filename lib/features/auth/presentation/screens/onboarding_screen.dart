@@ -468,9 +468,7 @@ class _JourneyCard extends StatelessWidget {
                 ? cs.surface.withValues(alpha: 0.72)
                 : cs.surface.withValues(alpha: 0.86),
             borderRadius: BorderRadius.circular(DonyRadius.xl),
-            border: Border.all(
-              color: cs.outline.withValues(alpha: isDark ? 0.20 : 0.28),
-            ),
+            border: donyCardBorder(context),
             boxShadow: isDark ? DonyShadow.md : DonyShadow.lg,
           ),
           child: Column(
