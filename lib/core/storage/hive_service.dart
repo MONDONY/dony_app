@@ -139,6 +139,11 @@ class HiveService {
   // Groupe du test A/B de l'accueil (`control` / `test`), gardé dès qu'il est
   // reçu du flag PostHog pour ne pas changer d'un lancement à l'autre.
   static const String kHomeExperience = 'home_experience_v1'; // String?
+
+  /// Raccourcis « Récemment » de l'écran de recherche du nouvel accueil :
+  /// dernières recherches (villes) et personnes ouvertes, par mode
+  /// (`SearchRecentsStore`). Vidé avec `user_prefs` à la déconnexion.
+  static const String kSearchRecents = 'search_recents_v1'; // List<Map>
   // Code ISO-3166-1 alpha-2 détecté par GPS (ex: 'FR', 'SN'). Absent = non détecté.
   static const String kDetectedCountryCode = 'detected_country_code'; // String?
 

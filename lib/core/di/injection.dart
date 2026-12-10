@@ -153,6 +153,7 @@ import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_bl
 import 'package:dony/features/handover_confirmation/data/repositories/handover_declaration_repository.dart';
 import 'package:dony/features/home/bloc/home_experience_cubit.dart';
 import 'package:dony/features/home/data/home_matching_default_store.dart';
+import 'package:dony/features/home/data/people_search_repository.dart';
 import 'package:dony/features/incident_report/bloc/incident_photos_cubit.dart';
 import 'package:dony/features/incident_report/bloc/incident_report_cubit.dart';
 import 'package:dony/features/incident_report/data/datasources/incident_report_remote_datasource.dart';
@@ -1992,6 +1993,11 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   // City autocomplete
   getIt.registerLazySingleton<CityDatasource>(
     () => CityDatasource(dio: getIt<ApiClient>().dio),
+  );
+  // Recherche d'une personne par son nom (yadony-back #831), écran de
+  // recherche du nouvel accueil.
+  getIt.registerLazySingleton<PeopleSearchRepository>(
+    () => PeopleSearchRepository(getIt<ApiClient>().dio),
   );
   getIt.registerLazySingleton<CityRepository>(
     () => CityRepository(datasource: getIt<CityDatasource>()),

@@ -137,7 +137,11 @@ class _HomeHubViewState extends State<_HomeHubView> {
     final hub = context.read<HomeHubCubit>();
     final result = await context.push<HomeSearchFilters>(
       '/recherche/composer',
-      extra: {'mode': mode, 'filters': const HomeSearchFilters()},
+      extra: {
+        'mode': mode,
+        'filters': const HomeSearchFilters(),
+        'hubStyle': true,
+      },
     );
     if (result == null || !mounted) return;
     hub.searchSubmitted(filterCount: result.activeCount);

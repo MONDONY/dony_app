@@ -1528,6 +1528,16 @@ abstract final class AnalyticsEvents {
   static const searchFilterApplied = 'search_filter_applied';
   static const searchFilterCleared = 'search_filter_cleared';
   static const searchSubmitted = 'search_submitted';
+
+  /// Écran de recherche du nouvel accueil (groupe `test`) : suggestion du
+  /// champ unique touchée (`kind` : `city`/`person`/`listing`/`tracking`).
+  static const searchQuickResultTapped = 'search_quick_result_tapped';
+
+  /// Raccourci « Récemment » touché (`kind` : `corridor`/`person`).
+  static const searchRecentTapped = 'search_recent_tapped';
+
+  /// Destination du moment touchée (Dakar, Abidjan…).
+  static const searchDestinationTapped = 'search_destination_tapped';
   static const searchSimilarShown = 'search_similar_shown';
 
   // Étape pays (`CountryOnboardingCubit`) : choisie ou passée, propriété

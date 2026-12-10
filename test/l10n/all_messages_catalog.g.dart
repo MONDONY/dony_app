@@ -9774,6 +9774,24 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.homeHubSeriesSheetTitle(intPlaceholderValue, placeholderMarker('name')),
   'homeHubSeriesSheetSubtitle': (l) => l.homeHubSeriesSheetSubtitle,
   'homeHubSeriesThisDeparture': (l) => l.homeHubSeriesThisDeparture,
+  'composerQuickHintTrips': (l) => l.composerQuickHintTrips,
+  'composerQuickHintParcels': (l) => l.composerQuickHintParcels,
+  'composerQuickTravelers': (l) => l.composerQuickTravelers,
+  'composerQuickSenders': (l) => l.composerQuickSenders,
+  'composerQuickCities': (l) => l.composerQuickCities,
+  'composerQuickTrack': (l) =>
+      l.composerQuickTrack(placeholderMarker('number')),
+  'composerQuickTravelerListings': (l) =>
+      l.composerQuickTravelerListings(intPlaceholderValue),
+  'composerQuickSenderListings': (l) =>
+      l.composerQuickSenderListings(intPlaceholderValue),
+  'composerQuickNoResult': (l) =>
+      l.composerQuickNoResult(placeholderMarker('query')),
+  'composerQuickFlexibleDate': (l) => l.composerQuickFlexibleDate,
+  'composerRecentTitle': (l) => l.composerRecentTitle,
+  'composerDestinationsTitle': (l) => l.composerDestinationsTitle,
+  'composerQuickClear': (l) => l.composerQuickClear,
+  'composerSectionWhatISend': (l) => l.composerSectionWhatISend,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui
@@ -10608,4 +10626,6 @@ const textParameters = <String, List<String>>{
   'gpShowcaseNoTripMessage': ['name'],
   'homeHubSeriesAlso': ['dates'],
   'homeHubSeriesSheetTitle': ['name'],
+  'composerQuickTrack': ['number'],
+  'composerQuickNoResult': ['query'],
 };

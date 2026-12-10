@@ -766,6 +766,14 @@ class SuiviCubit extends Cubit<SuiviState> {
     }
   }
 
+  /// Numéro demandé par l'URL (`/tracking?mode=suivre&number=DON-…`, depuis
+  /// l'écran de recherche du nouvel accueil) : suivi tout de suite, comme un
+  /// numéro saisi. Sans numéro, rien.
+  void trackRequestedNumber(String? number) {
+    if (number == null || number.trim().isEmpty) return;
+    unawaited(trackNumber(number));
+  }
+
   /// Numéro de suivi saisi : on retrouve le colis puis on ouvre son parcours.
   Future<void> trackNumber(String raw) async {
     final number = raw.trim().toUpperCase();

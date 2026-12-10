@@ -28682,4 +28682,66 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get homeHubSeriesThisDeparture => 'Ce départ';
+
+  @override
+  String get composerQuickHintTrips => 'Ville, voyageur ou n° de colis';
+
+  @override
+  String get composerQuickHintParcels => 'Ville, expéditeur ou n° de colis';
+
+  @override
+  String get composerQuickTravelers => 'VOYAGEURS';
+
+  @override
+  String get composerQuickSenders => 'EXPÉDITEURS';
+
+  @override
+  String get composerQuickCities => 'VILLES';
+
+  @override
+  String composerQuickTrack(String number) {
+    return 'Suivre le colis $number';
+  }
+
+  @override
+  String composerQuickTravelerListings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count départs en ligne',
+      one: '1 départ en ligne',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String composerQuickSenderListings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count demandes en ligne',
+      one: '1 demande en ligne',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String composerQuickNoResult(String query) {
+    return 'Aucun résultat pour « $query »';
+  }
+
+  @override
+  String get composerQuickFlexibleDate => 'Date flexible';
+
+  @override
+  String get composerRecentTitle => 'RÉCEMMENT';
+
+  @override
+  String get composerDestinationsTitle => 'Destinations du moment';
+
+  @override
+  String get composerQuickClear => 'Effacer la recherche';
+
+  @override
+  String get composerSectionWhatISend => 'CE QUE J\'ENVOIE';
 }

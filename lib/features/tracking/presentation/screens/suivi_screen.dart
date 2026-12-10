@@ -87,6 +87,7 @@ class SuiviScreen extends StatelessWidget {
     super.key,
     this.requestedMode,
     this.requestedSegment,
+    this.requestedNumber,
     this.tripId,
     this.storeId,
     this.cameraBuilder,
@@ -97,6 +98,10 @@ class SuiviScreen extends StatelessWidget {
 
   /// Segment imposé par l'URL (`segment=receptions`).
   final SuiviTrackSegment? requestedSegment;
+
+  /// Numéro de colis à suivre tout de suite (`number=DON-…`), tapé dans le
+  /// champ de l'écran de recherche du nouvel accueil.
+  final String? requestedNumber;
 
   /// Trajet à afficher en mode Valider (`/tracking/validate?trip=…`, ouvert
   /// depuis le détail d'un colis, FLUTTER-9N).
@@ -170,7 +175,8 @@ class SuiviScreen extends StatelessWidget {
           BlocProvider<SuiviCubit>(
             create: (_) => getIt<SuiviCubit>()
               ..start(canValidate: canValidate, requested: requestedMode)
-              ..applyRequestedSegment(requestedSegment),
+              ..applyRequestedSegment(requestedSegment)
+              ..trackRequestedNumber(requestedNumber),
           ),
           // Colis à recevoir (lot 2) : section silencieuse en cas d'échec.
           BlocProvider<ReceptionsCubit>(
@@ -215,6 +221,7 @@ class SuiviScreen extends StatelessWidget {
           canValidate: canValidate,
           requestedMode: requestedMode,
           requestedSegment: requestedSegment,
+          requestedNumber: requestedNumber,
           cameraBuilder: cameraBuilder ?? _defaultCamera,
         ),
       ),
@@ -265,12 +272,14 @@ class _SuiviBody extends StatefulWidget {
     required this.canValidate,
     required this.requestedMode,
     this.requestedSegment,
+    this.requestedNumber,
     required this.cameraBuilder,
   });
 
   final bool canValidate;
   final SuiviMode? requestedMode;
   final SuiviTrackSegment? requestedSegment;
+  final String? requestedNumber;
   final SuiviCameraBuilder cameraBuilder;
 
   @override
@@ -415,6 +424,9 @@ class _SuiviBodyState extends State<_SuiviBody> {
     }
     if (widget.requestedSegment != oldWidget.requestedSegment) {
       context.read<SuiviCubit>().applyRequestedSegment(widget.requestedSegment);
+    }
+    if (widget.requestedNumber != oldWidget.requestedNumber) {
+      context.read<SuiviCubit>().trackRequestedNumber(widget.requestedNumber);
     }
   }
 

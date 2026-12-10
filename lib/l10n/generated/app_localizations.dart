@@ -45653,6 +45653,90 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce départ'**
   String get homeHubSeriesThisDeparture;
+
+  /// No description provided for @composerQuickHintTrips.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville, voyageur ou n° de colis'**
+  String get composerQuickHintTrips;
+
+  /// No description provided for @composerQuickHintParcels.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville, expéditeur ou n° de colis'**
+  String get composerQuickHintParcels;
+
+  /// No description provided for @composerQuickTravelers.
+  ///
+  /// In fr, this message translates to:
+  /// **'VOYAGEURS'**
+  String get composerQuickTravelers;
+
+  /// No description provided for @composerQuickSenders.
+  ///
+  /// In fr, this message translates to:
+  /// **'EXPÉDITEURS'**
+  String get composerQuickSenders;
+
+  /// No description provided for @composerQuickCities.
+  ///
+  /// In fr, this message translates to:
+  /// **'VILLES'**
+  String get composerQuickCities;
+
+  /// No description provided for @composerQuickTrack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivre le colis {number}'**
+  String composerQuickTrack(String number);
+
+  /// No description provided for @composerQuickTravelerListings.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 départ en ligne} other{{count} départs en ligne}}'**
+  String composerQuickTravelerListings(int count);
+
+  /// No description provided for @composerQuickSenderListings.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 demande en ligne} other{{count} demandes en ligne}}'**
+  String composerQuickSenderListings(int count);
+
+  /// No description provided for @composerQuickNoResult.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun résultat pour « {query} »'**
+  String composerQuickNoResult(String query);
+
+  /// No description provided for @composerQuickFlexibleDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date flexible'**
+  String get composerQuickFlexibleDate;
+
+  /// No description provided for @composerRecentTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'RÉCEMMENT'**
+  String get composerRecentTitle;
+
+  /// No description provided for @composerDestinationsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Destinations du moment'**
+  String get composerDestinationsTitle;
+
+  /// No description provided for @composerQuickClear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer la recherche'**
+  String get composerQuickClear;
+
+  /// No description provided for @composerSectionWhatISend.
+  ///
+  /// In fr, this message translates to:
+  /// **'CE QUE J\'ENVOIE'**
+  String get composerSectionWhatISend;
 }
 
 class _AppLocalizationsDelegate
