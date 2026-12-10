@@ -55,35 +55,38 @@ class _ComposerQuickSearchFieldState extends State<ComposerQuickSearchField> {
       listener: (_, _) {
         if (_controller.text.isNotEmpty) _controller.clear();
       },
-      child: TextField(
-        key: const Key('composer-quick-field'),
-        controller: _controller,
-        textInputAction: TextInputAction.search,
-        onChanged: context.read<ComposerQuickSearchCubit>().queryChanged,
-        decoration: InputDecoration(
-          hintText: mode.isTrips
-              ? l.composerQuickHintTrips
-              : l.composerQuickHintParcels,
-          prefixIcon: Padding(
-            padding: const EdgeInsets.all(DonySpacing.md),
-            child: DonyIcon('search', size: 20, color: cs.primary),
+      // Masqué dans les enregistrements de session : on peut y taper un nom.
+      child: DonyReplayMask(
+        child: TextField(
+          key: const Key('composer-quick-field'),
+          controller: _controller,
+          textInputAction: TextInputAction.search,
+          onChanged: context.read<ComposerQuickSearchCubit>().queryChanged,
+          decoration: InputDecoration(
+            hintText: mode.isTrips
+                ? l.composerQuickHintTrips
+                : l.composerQuickHintParcels,
+            prefixIcon: Padding(
+              padding: const EdgeInsets.all(DonySpacing.md),
+              child: DonyIcon('search', size: 20, color: cs.primary),
+            ),
+            suffixIcon:
+                BlocSelector<
+                  ComposerQuickSearchCubit,
+                  ComposerQuickSearchState,
+                  bool
+                >(
+                  selector: (s) => s.active,
+                  builder: (context, active) => active
+                      ? IconButton(
+                          key: const Key('composer-quick-clear'),
+                          tooltip: l.composerQuickClear,
+                          onPressed: _clear,
+                          icon: DonyIcon('x', size: 18, color: cs.onSurface),
+                        )
+                      : const SizedBox.shrink(),
+                ),
           ),
-          suffixIcon:
-              BlocSelector<
-                ComposerQuickSearchCubit,
-                ComposerQuickSearchState,
-                bool
-              >(
-                selector: (s) => s.active,
-                builder: (context, active) => active
-                    ? IconButton(
-                        key: const Key('composer-quick-clear'),
-                        tooltip: l.composerQuickClear,
-                        onPressed: _clear,
-                        icon: DonyIcon('x', size: 18, color: cs.onSurface),
-                      )
-                    : const SizedBox.shrink(),
-              ),
         ),
       ),
     );
