@@ -43,10 +43,7 @@ void main() {
       );
       final l = lookupAppLocalizations(AppL10n.fr);
       expect(find.text(l.pendingConfirmHandoverTitle(3)), findsOneWidget);
-      expect(
-        find.text(l.pendingConfirmHandoverBadge(3).toUpperCase()),
-        findsOneWidget,
-      );
+      expect(find.text(l.pendingConfirmHandoverBadge(3)), findsOneWidget);
       final moussa = tester.getTopLeft(find.text('Moussa D.'));
       final awa = tester.getTopLeft(find.text('Awa S.'));
       final ibrahima = tester.getTopLeft(find.text('Ibrahima K.'));

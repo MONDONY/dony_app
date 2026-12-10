@@ -1469,7 +1469,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Votre numéro sert uniquement à sécuriser votre compte et vos échanges Yadony.';
 
   @override
-  String get authPhoneNumberLabel => 'NUMÉRO DE TÉLÉPHONE';
+  String get authPhoneNumberLabel => 'Numéro de téléphone';
 
   @override
   String get authPhoneEnterNumber => 'Entrez votre numéro';
@@ -1982,7 +1982,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cityChooseFromList => 'Choisissez une ville dans la liste';
 
   @override
-  String get cityRecentSection => 'RÉCENTS';
+  String get cityRecentSection => 'Récents';
 
   @override
   String get cityDepartureLabel => 'Départ';
@@ -2403,10 +2403,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Type de contenu, transport, note, escales, paiement';
 
   @override
-  String get homeComposerSectionWhen => 'QUAND';
+  String get homeComposerSectionWhen => 'Quand';
 
   @override
-  String get homeComposerSectionAroundMe => 'AUTOUR DE MOI';
+  String get homeComposerSectionAroundMe => 'Autour de moi';
 
   @override
   String get homeComposerSearch => 'Rechercher';
@@ -2417,16 +2417,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get homeComposerSectionWeightPrice => 'POIDS ET PRIX';
+  String get homeComposerSectionWeightPrice => 'Poids et prix';
 
   @override
-  String get homeComposerSectionContents => 'MON COLIS CONTIENT';
+  String get homeComposerSectionContents => 'Mon colis contient';
 
   @override
   String get homeComposerContentHint => 'Rechercher un type de contenu…';
 
   @override
-  String get homeComposerSectionQuickFilters => 'FILTRES RAPIDES';
+  String get homeComposerSectionQuickFilters => 'Filtres rapides';
 
   @override
   String get homeComposerMinRating => 'Note ≥ 4.5';
@@ -2438,17 +2438,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get homeComposerVerifiedIdentity => 'Identité vérifiée';
 
   @override
-  String get homeComposerSectionUrgency => 'URGENCE DU DÉPART';
+  String get homeComposerSectionUrgency => 'Urgence du départ';
 
   @override
   String get homeComposerUrgencyHint =>
       'Filtrer les trajets selon leur proximité de départ';
 
   @override
-  String get homeComposerSectionMaxWeight => 'POIDS MAXIMAL';
+  String get homeComposerSectionMaxWeight => 'Poids maximal';
 
   @override
-  String get homeComposerSectionParcelSize => 'TAILLE DU COLIS';
+  String get homeComposerSectionParcelSize => 'Taille du colis';
 
   @override
   String get homeComposerForMyTrips => 'Pour mes trajets';
@@ -2467,7 +2467,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get commonDateThisMonth => 'Ce mois';
 
   @override
-  String get homeModeSelectorSending => 'J\'envoie un colis';
+  String get homeModeSelectorSending => 'J\'envoie';
 
   @override
   String get homeModeSelectorTraveling => 'Je voyage';
@@ -2519,10 +2519,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get homeFilterChipsSuitcase23 => '🧳 Valise 23 kg';
 
   @override
-  String get homeFilterFieldsPeriod => 'PÉRIODE';
+  String get homeFilterFieldsPeriod => 'Période';
 
   @override
-  String get homeFilterFieldsMaxPrice => 'PRIX MAX';
+  String get homeFilterFieldsMaxPrice => 'Prix max';
 
   @override
   String get homeFilterFieldsAll => 'Tous';
@@ -2531,7 +2531,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get homeFilterFieldsChoose => 'Choisir';
 
   @override
-  String get homeFilterFieldsMinWeight => 'POIDS MIN';
+  String get homeFilterFieldsMinWeight => 'Poids min';
 
   @override
   String get homeFilterFieldsMinWeightTitle => 'Poids minimum du trajet';
@@ -2570,10 +2570,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get homeNoActiveTripPublish => 'Publier un trajet';
 
   @override
-  String get homeFilterFieldsTransport => 'TRANSPORT';
+  String get homeFilterFieldsTransport => 'Transport';
 
   @override
-  String get homeFilterFieldsDate => 'DATE';
+  String get homeFilterFieldsDate => 'Date';
 
   @override
   String get homeNearMeTitle => 'Près de moi';
@@ -2787,7 +2787,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get tripPublishDropoffSectionLabel => 'DÉPÔT DES COLIS';
+  String get tripPublishDropoffSectionLabel => 'Dépôt des colis';
 
   @override
   String get tripPublishHandoverDeadlineLabel => 'Date limite de dépôt';
@@ -3193,10 +3193,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get addressUseCurrentLocation => 'Utiliser ma position actuelle';
 
   @override
-  String get addressRecentSearchesHeader => 'RECHERCHES RÉCENTES';
+  String get addressRecentSearchesHeader => 'Recherches récentes';
 
   @override
-  String get addressSavedAddressesHeader => 'MES ADRESSES ENREGISTRÉES';
+  String get addressSavedAddressesHeader => 'Mes adresses enregistrées';
 
   @override
   String get addressAddNewTitle => 'Ajouter une adresse';
@@ -3355,6 +3355,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tripPosterShareButton => 'Partager l\'affiche';
 
   @override
+  String get tripFooterAddExternalParcel => 'Ajouter un colis';
+
+  @override
+  String get tripMenuAddExternalParcelSubtitle => 'Colis confié en main propre';
+
+  @override
   String get tripPosterCopyCaptionButton => 'Copier la légende';
 
   @override
@@ -3431,7 +3437,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tripTemplateScheduleRecurrenceAction => 'Programmer la récurrence';
 
   @override
-  String get tripTemplateNameSectionLabel => 'NOM DU MODÈLE';
+  String get tripTemplateNameSectionLabel => 'Nom du modèle';
 
   @override
   String get tripTemplateNameFieldLabel => 'Nom';
@@ -3440,10 +3446,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tripTemplateNameFieldHint => 'Ex : Mon Paris → Dakar';
 
   @override
-  String get tripTemplateTripSectionLabel => 'TRAJET';
+  String get tripTemplateTripSectionLabel => 'Trajet';
 
   @override
-  String get tripTemplateScheduleSectionLabel => 'HORAIRES';
+  String get tripTemplateScheduleSectionLabel => 'Horaires';
 
   @override
   String get tripTemplateDepartureTimeFieldLabel => 'Heure de départ';
@@ -3458,7 +3464,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tripTemplateArrivalShortLabel => 'Arrivée';
 
   @override
-  String get tripTemplateHandoverDeadlineSectionLabel => 'DÉLAI DE REMISE';
+  String get tripTemplateHandoverDeadlineSectionLabel => 'Délai de remise';
 
   @override
   String get tripTemplateHandoverDeadlineHint =>
@@ -3518,11 +3524,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce modèle n\'a pas de prix au kilo';
 
   @override
-  String get tripTemplateRepeatDaysSectionLabel => 'JOURS DE RÉPÉTITION';
+  String get tripTemplateRepeatDaysSectionLabel => 'Jours de répétition';
 
   @override
   String get tripTemplateRecurrenceDepartureTimeSectionLabel =>
-      'HEURE DE DÉPART';
+      'Heure de départ';
 
   @override
   String get tripTemplateOptionalTimeHint => 'Optionnel : choisir une heure';
@@ -3531,7 +3537,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tripTemplateClearTimeSemantic => 'Effacer l\'heure de départ';
 
   @override
-  String get tripTemplateLocationsSectionLabel => 'LIEUX';
+  String get tripTemplateLocationsSectionLabel => 'Lieux';
 
   @override
   String get tripTemplatePickupFieldLabel => 'Lieu de remise du colis *';
@@ -3767,7 +3773,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get requestCreateAirplaneOnlyMode => 'seul mode disponible';
 
   @override
-  String get requestCreateTrajetSectionLabel => 'TRAJET';
+  String get requestCreateTrajetSectionLabel => 'Trajet';
 
   @override
   String get requestCreateTrajetQuestion => 'D\'où vers où ?';
@@ -4228,25 +4234,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get requestListEditCta => 'Modifier →';
 
   @override
-  String get requestListStatusDraft => 'BROUILLON';
+  String get requestListStatusDraft => 'Brouillon';
 
   @override
-  String get requestListStatusOpen => 'OUVERTE';
+  String get requestListStatusOpen => 'Ouverte';
 
   @override
-  String get requestListStatusNegotiating => 'NÉGOCIATION';
+  String get requestListStatusNegotiating => 'Négociation';
 
   @override
-  String get requestListStatusAccepted => 'ACCEPTÉE';
+  String get requestListStatusAccepted => 'Acceptée';
 
   @override
-  String get requestListStatusCompleted => 'LIVRÉE';
+  String get requestListStatusCompleted => 'Livrée';
 
   @override
-  String get requestListStatusExpired => 'EXPIRÉE';
+  String get requestListStatusExpired => 'Expirée';
 
   @override
-  String get requestListStatusCancelled => 'ANNULÉE';
+  String get requestListStatusCancelled => 'Annulée';
 
   @override
   String get requestListTimeJustNow => 'à l\'instant';
@@ -4670,10 +4676,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de signaler pour le moment';
 
   @override
-  String get requestPublicBadge => 'DEMANDE D\'ENVOI';
+  String get requestPublicBadge => 'Demande d\'envoi';
 
   @override
-  String get requestPublicFirmPriceBadge => 'PRIX FERME';
+  String get requestPublicFirmPriceBadge => 'Prix ferme';
 
   @override
   String requestPublicDesiredDate(String date, String tolerance) {
@@ -4690,7 +4696,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get requestPublicParcelHintSuitcase => 'Valise';
 
   @override
-  String get requestPublicCategoriesLabel => 'CATÉGORIES';
+  String get requestPublicCategoriesLabel => 'Catégories';
 
   @override
   String get requestPublicBudget => 'Budget';
@@ -5061,7 +5067,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucun trajet ne correspond à votre recherche.';
 
   @override
-  String get listingHeroTripLabelCaps => 'TRAJET';
+  String get listingHeroTripLabelCaps => 'Trajet';
 
   @override
   String get listingCapacityAvailableSuffix => 'disponibles';
@@ -5100,22 +5106,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get listingSenderNoteTitle => 'Note aux expéditeurs';
 
   @override
-  String get listingBadgeActive => '● ACTIF';
+  String get listingBadgeActive => '● Actif';
 
   @override
-  String get listingBadgeDraft => '✎ BROUILLON';
+  String get listingBadgeDraft => '✎ Brouillon';
 
   @override
-  String get listingBadgeFull => '● COMPLET';
+  String get listingBadgeFull => '● Complet';
 
   @override
-  String get listingBadgeInProgress => '● EN COURS';
+  String get listingBadgeInProgress => '● En cours';
 
   @override
-  String get listingBadgeCompleted => '✓ TERMINÉ';
+  String get listingBadgeCompleted => '✓ Terminé';
 
   @override
-  String get listingBadgeCancelled => '✕ ANNULÉ';
+  String get listingBadgeCancelled => '✕ Annulé';
 
   @override
   String listingReservedKgLabel(String kg) {
@@ -5255,6 +5261,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get listingSuitcaseGaugeReserved => 'Réservé';
+
+  @override
+  String get listingSuitcaseGaugeExternal => 'Hors Yadony';
+
+  @override
+  String listingSuitcaseExternalSemantics(String weight) {
+    return '$weight hors Yadony';
+  }
 
   @override
   String get listingIdentityBadge => 'Identité';
@@ -5526,7 +5540,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get listingQuickFiltersTitle => 'FILTRES RAPIDES';
+  String get listingQuickFiltersTitle => 'Filtres rapides';
 
   @override
   String get listingRatingChip => 'Note ≥ 4.5';
@@ -5535,10 +5549,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get listingWeekendChip => 'Week-end';
 
   @override
-  String get listingContentContainsTitle => 'MON COLIS CONTIENT';
+  String get listingContentContainsTitle => 'Mon colis contient';
 
   @override
-  String get listingDepartureUrgencyTitle => 'URGENCE DU DÉPART';
+  String get listingDepartureUrgencyTitle => 'Urgence du départ';
 
   @override
   String get listingDepartureUrgencyDesc =>
@@ -5569,36 +5583,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bidCreateSendProposalButton => 'Envoyer ma proposition';
 
   @override
-  String bidCreateConfirmCashButton(String amount) {
-    return 'Confirmer $amount en espèces';
-  }
-
-  @override
-  String bidCreateConfirmMobileMoneyButton(String amount) {
-    return 'Confirmer $amount par mobile money';
-  }
-
-  @override
-  String bidCreateLockAndPayButton(String amount) {
-    return 'Bloquer $amount & payer';
-  }
-
-  @override
-  String get bidCreateDescriptionRequiredError => 'Description obligatoire';
-
-  @override
-  String get bidCreateRecipientNameRequiredError =>
-      'Nom du destinataire obligatoire';
-
-  @override
-  String get bidCreateRecipientPhoneRequiredError =>
-      'Téléphone du destinataire obligatoire';
-
-  @override
-  String get bidCreatePriceRequiredError =>
-      'Indiquez le prix que vous proposez';
-
-  @override
   String get bidCreateProposalSentMessage =>
       'Proposition envoyée, le voyageur va vous répondre.';
 
@@ -5621,9 +5605,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bidCreateSeeMyShipmentButton => 'Voir mon envoi';
 
   @override
-  String get bidCreateArticlesSectionLabel => 'ARTICLES';
-
-  @override
   String bidCreateSelectedItems(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -5633,34 +5614,6 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String bidCreateSubtotalLabel(String amount) {
-    return 'Sous-total : $amount';
-  }
-
-  @override
-  String get bidCreateChooseItemsLabel => 'Choisir mes articles';
-
-  @override
-  String get bidCreateItemsRequiredHint => 'Requis : au moins 1 article';
-
-  @override
-  String get bidCreatePhotosSectionLabel => 'PHOTOS DU COLIS';
-
-  @override
-  String get bidCreateDescriptionSectionLabelOptional =>
-      'DESCRIPTION (OPTIONNELLE)';
-
-  @override
-  String get bidCreateDescriptionSectionLabel => 'DESCRIPTION (AU VOYAGEUR)';
-
-  @override
-  String get bidCreateDescriptionHint =>
-      'Médicaments pour diabète + 2 tee-shirts enfants';
-
-  @override
-  String get bidCreateRecipientSectionLabel => 'DESTINATAIRE';
 
   @override
   String get bidCreateRecipientNameLabel => 'Prénom et nom du destinataire';
@@ -5675,7 +5628,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bidCreateRecipientPhoneHint => 'ex: +221 77 000 00 00';
 
   @override
-  String get bidCreatePromoSectionLabel => 'CODE PROMO (OPTIONNEL)';
+  String get bidCreatePromoSectionLabel => 'Code promo (optionnel)';
 
   @override
   String get bidCreatePromoCodeHint => 'Ex: WELCOME10';
@@ -5684,41 +5637,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bidCreatePromoAppliedDefaultLabel => 'Code appliqué';
 
   @override
-  String get bidCreateYourProposalSectionLabel => 'VOTRE PROPOSITION';
+  String get bidCreatePaymentMethodSectionLabel => 'Mode de paiement';
 
   @override
-  String bidCreateProposedPriceLabel(String symbol) {
-    return 'Prix proposé ($symbol)';
-  }
-
-  @override
-  String bidCreateSuggestedPriceLabel(String amount) {
-    return 'Suggéré : $amount';
-  }
-
-  @override
-  String get bidCreatePaymentMethodSectionLabel => 'MODE DE PAIEMENT';
-
-  @override
-  String get bidCreatePaymentMethodHint =>
-      'Si le voyageur accepte votre prix, vous réglerez de cette façon.';
-
-  @override
-  String get bidCreateContentSectionLabel => 'CONTENU DU COLIS';
-
-  @override
-  String get bidCreateContentHintText =>
-      'Ces suggestions sont les contenus acceptés par le voyageur. Si le contenu de votre colis n\'y figure pas, ajoutez-le : ce sera au voyageur de décider s\'il accepte votre colis ou non.';
-
-  @override
-  String get bidCreateRefusedByTravelerSectionLabel => 'REFUSÉ PAR LE VOYAGEUR';
-
-  @override
-  String get bidCreateHowToPayTitle => 'Comment voulez-vous payer ?';
-
-  @override
-  String get bidCreateChoosePaymentSubtitle =>
-      'Choisissez le mode de paiement pour cette demande.';
+  String get bidCreateRefusedByTravelerSectionLabel => 'Refusé par le voyageur';
 
   @override
   String get bidCreatePaymentNotConfirmedError =>
@@ -5740,9 +5662,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bidCreateWeightLabel => 'Poids du colis';
 
   @override
-  String get bidCreateWeightLabelOptional => 'Poids du colis (optionnel)';
-
-  @override
   String get bidCreateFreeKgHint => 'Kilo libre : choisissez votre poids';
 
   @override
@@ -5753,44 +5672,56 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get bidCreateDisclaimerBody =>
-      'Pas d\'armes, drogues, liquides inflammables ou espèces. Le voyageur peut refuser au contrôle douanier.';
+      'Sont interdits : armes, drogues, liquides inflammables et espèces.';
 
   @override
-  String get bidCreateDisclaimerAcceptLabel => 'Je signe & j\'accepte';
+  String get customsHighValueLead => 'Colis de grande valeur.';
 
   @override
-  String get bidCreateCardModeSubtitle => 'Bloqué jusqu\'à la livraison';
+  String customsHighValueBody(String threshold) {
+    return 'Au-delà de $threshold, votre colis peut faire l\'objet d\'un contrôle douanier et, dans certains cas, d\'une saisie. Dans cette situation, les démarches auprès de la douane restent à votre charge. Yadony n\'a pas la possibilité d\'intervenir pour récupérer un colis saisi. Pour envoyer sereinement, déclarez la valeur réelle de votre colis et privilégiez les articles autorisés.';
+  }
+
+  @override
+  String get customsSeizureBody =>
+      'Votre colis peut faire l\'objet d\'un contrôle douanier et, dans certains cas, d\'une saisie, quelle que soit sa valeur. Dans cette situation, les démarches auprès de la douane restent à votre charge. Yadony n\'a pas la possibilité d\'intervenir pour récupérer un colis saisi. Déclarez la valeur réelle de votre colis et privilégiez les articles autorisés.';
+
+  @override
+  String get customsHighValueAcceptLabel =>
+      'J\'ai pris connaissance du risque de saisie douanière, je signe & j\'accepte';
+
+  @override
+  String get customsAcceptRequiredError => 'Cochez la case pour continuer.';
+
+  @override
+  String customsThresholdApprox(String eur) {
+    return '(environ $eur)';
+  }
+
+  @override
+  String get parcelValueLabel => 'Valeur estimée du colis';
+
+  @override
+  String get parcelValueHint => 'Prix d\'achat ou valeur de remplacement.';
+
+  @override
+  String get parcelValueRequired => 'Indiquez la valeur estimée du colis.';
+
+  @override
+  String get parcelValueHighHint => 'Colis de grande valeur, voir ci-dessous.';
+
+  @override
+  String get parcelValueBadge => 'Colis > 500 €';
+
+  @override
+  String get parcelValueRowLabel => 'Valeur estimée';
 
   @override
   String get bidCreateMobileMoneySubtitle => 'Orange Money, MTN, Moov';
 
   @override
-  String get bidCreateCashModeSubtitle => 'En main propre, à la remise';
-
-  @override
-  String get bidCreateEscrowTag => 'Séquestre';
-
-  @override
-  String get bidCreateHandToHandTag => 'En main propre';
-
-  @override
-  String get bidCreateCardModeBody =>
-      'Bloqué par Yadony dès maintenant, versé au voyageur quand le destinataire confirme la livraison.';
-
-  @override
   String get bidCreateCardModeNegotiationBody =>
       'Payé par carte une fois votre prix accepté, puis bloqué par Yadony jusqu\'à la confirmation de la livraison.';
-
-  @override
-  String get bidCreateMobileMoneyModeBody =>
-      'Après l\'accord du voyageur, vous recevez une demande de paiement sur votre téléphone. Le montant est bloqué par Yadony jusqu\'à la livraison.';
-
-  @override
-  String get bidCreateCashModeBody =>
-      'Vous remettez la somme au voyageur le jour où vous lui confiez le colis.';
-
-  @override
-  String get bidCreateRefundAssurance => 'Remboursé si le colis n\'arrive pas';
 
   @override
   String get bidCreateCashEscrowWarning =>
@@ -6181,7 +6112,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get blockConfirmButton => 'Bloquer';
 
   @override
-  String get bidTravelerRoleTag => 'VOYAGEUR';
+  String get bidTravelerRoleTag => 'Voyageur';
 
   @override
   String get voyageurCardCallSemanticLabel => 'Appeler';
@@ -6190,47 +6121,47 @@ class AppLocalizationsFr extends AppLocalizations {
   String get voyageurCardOpenChatSemanticLabel => 'Ouvrir la discussion';
 
   @override
-  String get negotiationStatusBadgeOpen => 'EN COURS';
+  String get negotiationStatusBadgeOpen => 'En cours';
 
   @override
-  String get negotiationStatusBadgeAwaitingTrip => 'ATT. TRAJET';
+  String get negotiationStatusBadgeAwaitingTrip => 'Att. trajet';
 
   @override
-  String get negotiationStatusBadgeAwaitingPayment => 'PAIEMENT';
+  String get negotiationStatusBadgeAwaitingPayment => 'Paiement';
 
   @override
-  String get negotiationStatusBadgeAwaitingCommission => 'FRAIS';
+  String get negotiationStatusBadgeAwaitingCommission => 'Frais';
 
   @override
-  String get negotiationStatusBadgeAwaitingDeposit => 'DÉPÔT';
+  String get negotiationStatusBadgeAwaitingDeposit => 'Dépôt';
 
   @override
-  String get negotiationStatusBadgeAccepted => 'ACCEPTÉE';
+  String get negotiationStatusBadgeAccepted => 'Acceptée';
 
   @override
-  String get negotiationStatusBadgeTerminal => 'TERMINÉ';
+  String get negotiationStatusBadgeTerminal => 'Terminé';
 
   @override
-  String get negotiationStatusPriceLabelOpen => 'PRIX ACTUEL';
+  String get negotiationStatusPriceLabelOpen => 'Prix actuel';
 
   @override
-  String get negotiationStatusPriceLabelAwaitingTrip => 'ACCORD TROUVÉ';
+  String get negotiationStatusPriceLabelAwaitingTrip => 'Accord trouvé';
 
   @override
-  String get negotiationStatusPriceLabelAwaitingPayment => 'À RÉGLER';
+  String get negotiationStatusPriceLabelAwaitingPayment => 'À régler';
 
   @override
   String get negotiationStatusPriceLabelAwaitingCommission =>
-      'FRAIS DE SERVICE DUS';
+      'Frais de service dus';
 
   @override
-  String get negotiationStatusPriceLabelAwaitingDeposit => 'DÉPÔT EN COURS';
+  String get negotiationStatusPriceLabelAwaitingDeposit => 'Dépôt en cours';
 
   @override
-  String get negotiationStatusPriceLabelAccepted => 'DEMANDE ACCEPTÉE';
+  String get negotiationStatusPriceLabelAccepted => 'Demande acceptée';
 
   @override
-  String get negotiationStatusPriceLabelTerminal => 'PRIX FINAL';
+  String get negotiationStatusPriceLabelTerminal => 'Prix final';
 
   @override
   String get negotiationLastRoundWarning =>
@@ -6242,16 +6173,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get negotiationMessageNewBadge => 'NOUVEAU';
+  String get negotiationMessageNewBadge => 'Nouveau';
 
   @override
-  String get negotiationMessageKindProposalBadge => 'PROPOSITION';
+  String get negotiationMessageKindProposalBadge => 'Proposition';
 
   @override
-  String get negotiationMessageKindCounterBadge => 'CONTRE-OFFRE';
+  String get negotiationMessageKindCounterBadge => 'Contre-offre';
 
   @override
-  String get negotiationMessageKindRejectedBadge => 'REJETÉE';
+  String get negotiationMessageKindRejectedBadge => 'Rejetée';
 
   @override
   String get negotiationNudgeSentMessage => 'Relance envoyée';
@@ -6656,13 +6587,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Sélectionnez ou créez un trajet';
 
   @override
-  String get negotiationMakeOfferYourPriceLabel => 'VOTRE PRIX';
+  String get negotiationMakeOfferYourPriceLabel => 'Votre prix';
 
   @override
-  String get negotiationMakeOfferCapacityLabel => 'CAPACITÉ';
+  String get negotiationMakeOfferCapacityLabel => 'Capacité';
 
   @override
-  String get negotiationMakeOfferTravelDateLabel => 'DATE DE VOYAGE';
+  String get negotiationMakeOfferTravelDateLabel => 'Date de voyage';
 
   @override
   String negotiationMakeOfferTravelDateHint(
@@ -6687,7 +6618,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get negotiationMakeOfferSelectDatePlaceholder => 'Sélectionner…';
 
   @override
-  String get negotiationMakeOfferMessageLabel => 'MESSAGE';
+  String get negotiationMakeOfferMessageLabel => 'Message';
 
   @override
   String get negotiationMakeOfferMessageOptional => 'optionnel';
@@ -7211,7 +7142,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get bidDetailGainCashTopLabel => 'VOUS ENCAISSEZ';
+  String get bidDetailGainCashTopLabel => 'Vous encaissez';
 
   @override
   String bidDetailGainCashAmount(String amount) {
@@ -7228,10 +7159,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get bidDetailGainCashPill => 'ESPÈCES';
+  String get bidDetailGainCashPill => 'Espèces';
 
   @override
-  String get bidDetailGainReceivedTopLabel => 'VOUS AVEZ REÇU';
+  String get bidDetailGainReceivedTopLabel => 'Vous avez reçu';
 
   @override
   String get bidDetailGainMobileMoneyPaidNote =>
@@ -7241,7 +7172,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bidDetailGainPaidPill => '● Versé';
 
   @override
-  String get bidDetailGainReceivingTopLabel => 'VOUS RECEVEZ';
+  String get bidDetailGainReceivingTopLabel => 'Vous recevez';
 
   @override
   String get bidDetailGainMobileMoneyPendingNote =>
@@ -7254,7 +7185,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bidDetailGainReceivedPill => '● Reçu';
 
   @override
-  String get bidDetailGainCancelledTopLabel => 'PAIEMENT';
+  String get bidDetailGainCancelledTopLabel => 'Paiement';
 
   @override
   String get bidDetailGainCancelledNote => 'Paiement annulé.';
@@ -7667,7 +7598,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get travelerTileDetailsSubtitle => 'Référence, dépôt, trajet';
 
   @override
-  String get bidDetailSectionDropoff => 'DÉPÔT DU COLIS';
+  String get bidDetailSectionDropoff => 'Dépôt du colis';
 
   @override
   String get bidDetailLocationLabel => 'Lieu';
@@ -7691,10 +7622,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bidDetailPricePerKgLabel => 'Tarif par kg';
 
   @override
-  String get bidDetailSectionTrackingLink => 'LIEN DE SUIVI';
+  String get bidDetailSectionTrackingLink => 'Lien de suivi';
 
   @override
-  String get bidDetailSectionLegal => 'RESPONSABILITÉ LÉGALE';
+  String get bidDetailSectionLegal => 'Responsabilité légale';
 
   @override
   String get bidDetailDisclaimerSignedNoDate => 'Disclaimer signé';
@@ -7955,7 +7886,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get bidDetailMobileMoneyBadge => 'MOBILE MONEY';
+  String get bidDetailMobileMoneyBadge => 'Mobile money';
 
   @override
   String bidDetailCashAtDropoffAmountLabel(String amount) {
@@ -7963,7 +7894,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get bidDetailCashBadge => 'CASH';
+  String get bidDetailCashBadge => 'Espèces';
 
   @override
   String get bidDetailPaymentReleasedLabel => 'Paiement libéré ✓';
@@ -8048,7 +7979,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get bidSenderRoleTag => 'EXPÉDITEUR';
+  String get bidSenderRoleTag => 'Expéditeur';
 
   @override
   String get bidDetailRatingSentBadge => 'Évaluation envoyée';
@@ -8153,13 +8084,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'La date limite de dépôt est passée : demande annulée.';
 
   @override
-  String get ticketMiniStatWeightLabel => 'POIDS';
+  String get ticketMiniStatWeightLabel => 'Poids';
 
   @override
-  String get ticketMiniStatCategoryLabel => 'TYPE';
+  String get ticketMiniStatCategoryLabel => 'Type';
 
   @override
-  String get ticketPickupCodeSectionLabel => 'CODE DE RETRAIT';
+  String get ticketPickupCodeSectionLabel => 'Code de retrait';
 
   @override
   String get ticketCopyCodeButton => 'Copier le code';
@@ -8255,7 +8186,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get ticketTrackingNumberSectionLabel => 'NUMÉRO DE SUIVI';
+  String get ticketTrackingNumberSectionLabel => 'Numéro de suivi';
 
   @override
   String get ticketTrackingNumberCopiedSnackbar => 'Numéro copié';
@@ -8270,40 +8201,40 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ticketArrivalLabel => 'Arrivée';
 
   @override
-  String get shipmentBadgeInTransit => 'EN TRANSIT';
+  String get shipmentBadgeInTransit => 'En transit';
 
   @override
-  String get shipmentBadgeArrived => 'ARRIVÉ';
+  String get shipmentBadgeArrived => 'Arrivé';
 
   @override
-  String get shipmentBadgeHandedOver => 'REMIS';
+  String get shipmentBadgeHandedOver => 'Remis';
 
   @override
-  String get shipmentBadgeToHandOver => 'À REMETTRE';
+  String get shipmentBadgeToHandOver => 'À remettre';
 
   @override
-  String get shipmentBadgeWaiting => 'EN ATTENTE';
+  String get shipmentBadgeWaiting => 'En attente';
 
   @override
-  String get shipmentBadgeDelivered => 'LIVRÉ';
+  String get shipmentBadgeDelivered => 'Livré';
 
   @override
-  String get shipmentBadgeCancelled => 'ANNULÉ';
+  String get shipmentBadgeCancelled => 'Annulé';
 
   @override
-  String get shipmentBadgeRejected => 'REFUSÉ';
+  String get shipmentBadgeRejected => 'Refusé';
 
   @override
-  String get shipmentBadgeNoShow => 'ABSENT';
+  String get shipmentBadgeNoShow => 'Absent';
 
   @override
-  String get shipmentBadgeExpired => 'EXPIRÉ';
+  String get shipmentBadgeExpired => 'Expiré';
 
   @override
-  String get shipmentBadgeParcelRefused => 'COLIS REFUSÉ';
+  String get shipmentBadgeParcelRefused => 'Colis refusé';
 
   @override
-  String get shipmentBadgeReturnPending => 'RETOUR EN COURS';
+  String get shipmentBadgeReturnPending => 'Retour en cours';
 
   @override
   String get shipmentStepAcceptedLabel => 'Remise au voyageur à venir';
@@ -8745,7 +8676,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tripOwnerProLimitTitle => 'Limite mensuelle atteinte';
 
   @override
-  String get bidListCardAmountLabel => 'MONTANT';
+  String get bidListCardAmountLabel => 'Montant';
 
   @override
   String get bidListCardFlatRateLabel => 'Forfait';
@@ -9144,14 +9075,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get activitySectionTools => 'Outils';
-
-  @override
-  String get activityIntroTitle =>
-      'Envoyez ou transportez, c\'est vous qui choisissez';
-
-  @override
-  String get activityIntroBody =>
-      'Envoyez vos colis avec des voyageurs de confiance, ou transportez des colis pendant vos trajets pour gagner de l\'argent. Tout se suit depuis cet écran.';
 
   @override
   String get activityTileTripsLabel => 'Trajets actifs';
@@ -9940,7 +9863,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get walletTopupMethodTitle => 'Recharger · Étape 1/2';
 
   @override
-  String get walletTopupMethodSectionLabel => 'MÉTHODE DE RECHARGE';
+  String get walletTopupMethodSectionLabel => 'Méthode de recharge';
 
   @override
   String get walletTopupMethodNextCta => 'Suivant → Montant';
@@ -10556,13 +10479,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get conversationFilterDone => 'Terminés';
 
   @override
-  String get conversationSectionToday => 'AUJOURD\'HUI';
+  String get conversationSectionToday => 'Aujourd\'hui';
 
   @override
-  String get conversationSectionThisWeek => 'CETTE SEMAINE';
+  String get conversationSectionThisWeek => 'Cette semaine';
 
   @override
-  String get conversationSectionOlder => 'PLUS ANCIEN';
+  String get conversationSectionOlder => 'Plus ancien';
 
   @override
   String get conversationArchiveAction => 'Archiver';
@@ -10697,6 +10620,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get trackingStepArrival => 'Arrivée';
+
+  @override
+  String get trackingStepStoreArrival => 'Arrivé au magasin';
 
   @override
   String scanStepRecorded(String step) {
@@ -10895,7 +10821,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String scanOfflineQueueSectionTitle(int count) {
-    return 'FILE D\'ATTENTE ($count)';
+    return 'File d\'attente ($count)';
   }
 
   @override
@@ -10912,6 +10838,42 @@ class AppLocalizationsFr extends AppLocalizations {
   String scanOfflineParcelCode(String code) {
     return 'colis $code';
   }
+
+  @override
+  String get scanOfflineDescStoreArrival => 'Colis reçu au magasin';
+
+  @override
+  String get scanOfflineBatchHandoverLabel => 'Remise';
+
+  @override
+  String get scanOfflineDescHandoverBatch => 'Colis remis au voyageur';
+
+  @override
+  String get scanOfflineBatchArrivedLabel => 'Arrivée';
+
+  @override
+  String get scanOfflineDescArrivedBatch => 'Colis arrivés';
+
+  @override
+  String scanOfflineTripCode(String code) {
+    return 'trajet $code';
+  }
+
+  @override
+  String get scanOfflineBlockedTitle => 'Non envoyés';
+
+  @override
+  String get scanOfflineBlockedWrongStore => 'Ce colis n\'est plus pour vous';
+
+  @override
+  String get scanOfflineBlockedKyc =>
+      'Vérifiez votre identité dans Moi, puis réessayez.';
+
+  @override
+  String get scanOfflineBlockedGone => 'Cette étape n\'est plus possible';
+
+  @override
+  String get scanOfflineBlockedDismiss => 'Compris';
 
   @override
   String get trackingSearchNumberLabel => 'Numéro de suivi';
@@ -10941,7 +10903,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Demandez au voyageur d\'afficher le QR code sur son téléphone.';
 
   @override
-  String get receptionCodeOptionLabel => 'OPTION 2 · CODE';
+  String get receptionCodeOptionLabel => 'Option 2 · code';
 
   @override
   String get receptionCodeTitle => 'Tapez le code reçu';
@@ -11189,11 +11151,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ratingLoadErrorTitle => 'Impossible de charger les avis';
 
   @override
-  String get ratingReceivedHeader => 'AVIS REÇUS';
+  String get ratingReceivedHeader => 'Avis reçus';
 
   @override
   String ratingFilteredHeader(int stars, int count) {
-    return 'AVIS $stars★ · $count';
+    return 'Avis $stars★ · $count';
   }
 
   @override
@@ -11445,10 +11407,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Pièce d\'identité + selfie requis';
 
   @override
-  String get profileSectionAccount => 'MON COMPTE';
+  String get profileSectionAccount => 'Mon compte';
 
   @override
-  String get profileSectionMoney => 'ARGENT';
+  String get profileSectionMoney => 'Argent';
 
   @override
   String get profileMoneyReceivePayments => 'Recevoir mes paiements';
@@ -11475,7 +11437,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profileMoneyPreferencesSubtitle => 'Devise, pays, unités';
 
   @override
-  String get profileSectionReputation => 'MA RÉPUTATION';
+  String get profileSectionReputation => 'Ma réputation';
 
   @override
   String get profileReputationPublicProfile => 'Mon profil public';
@@ -11488,7 +11450,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profileReputationMyReviews => 'Mes avis reçus';
 
   @override
-  String get profileSectionAdvantages => 'MES AVANTAGES';
+  String get profileSectionAdvantages => 'Mes avantages';
 
   @override
   String get profileAdvantagesProProfile => 'Mon profil PRO';
@@ -11506,7 +11468,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profileAdvantagesHaveReferralCode => 'J\'ai un code parrain';
 
   @override
-  String get profileSectionTracking => 'SUIVI';
+  String get profileSectionTracking => 'Suivi';
 
   @override
   String get profileTrackingDisputes => 'Mes litiges';
@@ -11522,7 +11484,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les voyageurs dont vous suivez les trajets';
 
   @override
-  String get profileSectionHelp => 'AIDE';
+  String get profileSectionHelp => 'Aide';
 
   @override
   String get profileHelpFaq => 'FAQ & aide';
@@ -11551,10 +11513,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Votre avis aide d\'autres personnes à nous trouver';
 
   @override
-  String get profileContactTypePhone => 'TÉLÉPHONE';
+  String get profileContactTypePhone => 'Téléphone';
 
   @override
-  String get profileContactTypeEmail => 'E-MAIL';
+  String get profileContactTypeEmail => 'E-mail';
 
   @override
   String get profileNotAdded => 'Non ajouté';
@@ -11715,7 +11677,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get contactPhoneAddedSuccess => 'Numéro ajouté avec succès !';
 
   @override
-  String get contactPhoneNumberLabel => 'NUMÉRO DE TÉLÉPHONE';
+  String get contactPhoneNumberLabel => 'Numéro de téléphone';
 
   @override
   String get contactPhoneOtpNotice =>
@@ -11731,7 +11693,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get contactEmailVerifiedSuccess => 'Email vérifié avec succès !';
 
   @override
-  String get contactEmailAddressLabel => 'ADRESSE EMAIL';
+  String get contactEmailAddressLabel => 'Adresse email';
 
   @override
   String get contactEmailOtpNotice =>
@@ -11805,13 +11767,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profileEditSectionContact => 'Coordonnées';
 
   @override
-  String get profileFieldEmailAllCaps => 'EMAIL';
+  String get profileFieldEmailAllCaps => 'Email';
 
   @override
   String get profileEditSectionPersonalInfo => 'Informations personnelles';
 
   @override
-  String get profileFieldCityAllCaps => 'VILLE';
+  String get profileFieldCityAllCaps => 'Ville';
 
   @override
   String get profileEditCityPlaceholder => 'Non renseignée';
@@ -11820,7 +11782,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profileEditSectionPreferences => 'Préférences';
 
   @override
-  String get profileFieldLanguagesAllCaps => 'LANGUES PARLÉES';
+  String get profileFieldLanguagesAllCaps => 'Langues parlées';
 
   @override
   String get profileEditLanguagesPlaceholder => 'Non renseignées';
@@ -12014,13 +11976,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profilePublicStatDeliveriesLabel => 'Livraisons';
 
   @override
-  String get profilePublicAboutSectionLabel => 'À PROPOS';
+  String get profilePublicAboutSectionLabel => 'À propos';
 
   @override
-  String get profilePublicLanguagesSectionLabel => 'LANGUES';
+  String get profilePublicLanguagesSectionLabel => 'Langues';
 
   @override
-  String get profilePublicBadgesSectionLabel => 'BADGES';
+  String get profilePublicBadgesSectionLabel => 'Badges';
 
   @override
   String get profilePublicContactCallLabel => 'Joignable par appel';
@@ -12032,7 +11994,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profilePublicContactBothLabel => 'Appel & message';
 
   @override
-  String get profilePublicAvailabilitySectionLabel => 'DISPONIBILITÉ';
+  String get profilePublicAvailabilitySectionLabel => 'Disponibilité';
 
   @override
   String profilePublicRespondsWithin(int hours) {
@@ -12040,7 +12002,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get profilePublicRecentReviewsSectionLabel => 'AVIS RÉCENTS';
+  String get profilePublicRecentReviewsSectionLabel => 'Avis récents';
 
   @override
   String get profilePublicNoReviewsYet => 'Aucun avis pour le moment.';
@@ -12048,6 +12010,176 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String profilePublicSeeAllReviews(int count) {
     return 'Voir tous les avis ($count) ›';
+  }
+
+  @override
+  String get gpShowcasePosterOpen => 'Voir l\'affiche en grand';
+
+  @override
+  String get vitrineTitle => 'Ma vitrine';
+
+  @override
+  String get vitrineRowSubtitle =>
+      'Affiche, phrase, prix : ce que voient les clients';
+
+  @override
+  String get vitrinePosterRow => 'Affiche';
+
+  @override
+  String get vitrinePosterNone => 'Aucune pour le moment';
+
+  @override
+  String get vitrinePosterPending => 'Nouvelle affiche en vérification';
+
+  @override
+  String vitrinePosterRejected(String reason) {
+    return 'Refusée : $reason';
+  }
+
+  @override
+  String get vitrinePosterOnline => 'En ligne sur votre profil';
+
+  @override
+  String get vitrinePillPending => 'En vérification';
+
+  @override
+  String get vitrinePillRejected => 'À corriger';
+
+  @override
+  String get vitrinePillOnline => 'En ligne';
+
+  @override
+  String get vitrineReasonPhone => 'contient un numéro de téléphone';
+
+  @override
+  String get vitrineReasonLink => 'contient un lien ou une adresse de site';
+
+  @override
+  String get vitrineReasonInappropriate => 'image choquante ou trompeuse';
+
+  @override
+  String get vitrineReasonBlurry => 'photo floue ou illisible';
+
+  @override
+  String get vitrineReasonOther => 'ne respecte pas les règles';
+
+  @override
+  String get vitrineTaglineRow => 'Phrase d\'accroche';
+
+  @override
+  String get vitrineTaglineEmpty => 'Une ligne sous votre nom';
+
+  @override
+  String get vitrinePricesRow => 'Prix par article';
+
+  @override
+  String get vitrinePricesSubtitle => 'Ceux qui s\'affichent sur votre profil';
+
+  @override
+  String get vitrineSeeProfile => 'Voir mon profil';
+
+  @override
+  String get vitrineSeeProfileSubtitle => 'Comme un client le voit';
+
+  @override
+  String get vitrineUnavailable => 'Ma vitrine arrive bientôt.';
+
+  @override
+  String get vitrinePickTitle => 'Votre affiche';
+
+  @override
+  String get vitrinePickBody =>
+      'Une photo de vous, de votre valise ou de votre magasin, sans adresse de site. L\'équipe Yadony vérifie chaque affiche.';
+
+  @override
+  String get vitrinePickGallery => 'Choisir une photo';
+
+  @override
+  String get vitrinePickCamera => 'Prendre une photo';
+
+  @override
+  String get vitrinePickFailed => 'Cette photo ne peut pas être utilisée.';
+
+  @override
+  String get vitrinePlaceTitle => 'Placer l\'affiche';
+
+  @override
+  String get vitrinePlaceHeading => 'Choisissez la partie visible';
+
+  @override
+  String get vitrinePlaceBody =>
+      'Faites glisser le cadre. Il montre le bandeau de votre profil ; l\'affiche entière s\'ouvre quand un client la touche.';
+
+  @override
+  String get vitrinePlacePreview => 'Aperçu du haut de votre profil';
+
+  @override
+  String get vitrinePlaceSend => 'Envoyer pour vérification';
+
+  @override
+  String get vitrinePlaceFailed => 'L\'affiche n\'a pas pu partir. Réessayez.';
+
+  @override
+  String get vitrineSentTitle => 'Affiche envoyée';
+
+  @override
+  String get vitrineSentBody =>
+      'L\'équipe Yadony la vérifie. Vous recevrez une notification. En attendant, votre profil garde son affiche actuelle.';
+
+  @override
+  String get vitrineSentBack => 'Retour à ma vitrine';
+
+  @override
+  String get vitrineTaglineTitle => 'Phrase d\'accroche';
+
+  @override
+  String get vitrineTaglineHelp =>
+      'Elle s\'affiche sous votre nom. 40 caractères, sans numéro ni lien.';
+
+  @override
+  String get vitrineTaglineLabel => 'Votre phrase';
+
+  @override
+  String get vitrineTaglineSave => 'Enregistrer';
+
+  @override
+  String get vitrineTaglineContact =>
+      'Un numéro de téléphone ou un lien n\'est pas permis.';
+
+  @override
+  String get vitrineTaglineTooLong => '40 caractères au plus.';
+
+  @override
+  String get vitrineTaglineFailed =>
+      'La phrase n\'a pas pu être enregistrée. Réessayez.';
+
+  @override
+  String get vitrineNotGpPro => 'Ma vitrine est réservée aux GP Pro.';
+
+  @override
+  String get vitrinePlaceHiddenNote =>
+      'La partie voilée est cachée par la carte du profil.';
+
+  @override
+  String get inquiryGpProBannerLabel => 'Question à un GP Pro';
+
+  @override
+  String get inquiryGpProBannerAction => 'Voir son profil et ses départs';
+
+  @override
+  String get inquiryGpProCardTitle => 'Prêt à envoyer un colis ?';
+
+  @override
+  String get inquiryGpProSeeTrips => 'Voir ses départs';
+
+  @override
+  String inquiryGpProIntroNote(int limit, String name) {
+    return 'Vous pouvez envoyer $limit messages. $name peut répondre sans limite. Texte seul, sans photo.';
+  }
+
+  @override
+  String inquiryGpProLockedMessage(int limit) {
+    return 'Vous avez envoyé vos $limit messages. Envoyez un colis pour continuer.';
   }
 
   @override
@@ -12321,7 +12453,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsTitle => 'Paramètres';
 
   @override
-  String get settingsSectionAppearance => 'APPARENCE';
+  String get settingsSectionAppearance => 'Apparence';
 
   @override
   String get settingsThemeLabel => 'Thème';
@@ -12384,10 +12516,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsThemeAuto => 'Auto';
 
   @override
-  String get settingsSectionLanguage => 'LANGUE & COMMUNICATION';
+  String get settingsSectionLanguage => 'Langue & communication';
 
   @override
-  String get settingsSectionSecurityData => 'SÉCURITÉ & DONNÉES';
+  String get settingsSectionSecurityData => 'Sécurité & données';
 
   @override
   String get securityTitle => 'Sécurité';
@@ -12408,7 +12540,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsMyDataSubtitle => 'Export RGPD';
 
   @override
-  String get settingsSectionPersonalization => 'PERSONNALISATION';
+  String get settingsSectionPersonalization => 'Personnalisation';
 
   @override
   String get settingsNotificationsLabel => 'Notifications';
@@ -12429,10 +12561,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsAccessibilitySubtitle => 'Contraste, taille de police';
 
   @override
-  String get settingsSectionInformation => 'INFORMATIONS';
+  String get settingsSectionInformation => 'Informations';
 
   @override
-  String get settingsSectionAssistant => 'ASSISTANT';
+  String get settingsSectionAssistant => 'Assistant';
 
   @override
   String get settingsAssistantBubbleLabel => 'Bulle de l\'assistant';
@@ -12474,7 +12606,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Code PIN retiré, l\'app s\'ouvrira sans code';
 
   @override
-  String get securitySectionPayments => 'PAIEMENTS';
+  String get securitySectionPayments => 'Paiements';
 
   @override
   String get securityBiometricBeforePayment => 'Biométrie avant paiement';
@@ -12486,7 +12618,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get securityUnavailableOnDevice => 'Non disponible sur cet appareil';
 
   @override
-  String get securitySectionApplication => 'APPLICATION';
+  String get securitySectionApplication => 'Application';
 
   @override
   String get securityAppLockTitle => 'Verrouillage de l\'app';
@@ -12500,7 +12632,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Nécessite d\'activer le code PIN ci-dessous';
 
   @override
-  String get securitySectionAuthentication => 'AUTHENTIFICATION';
+  String get securitySectionAuthentication => 'Authentification';
 
   @override
   String get securityPinOnLaunchTitle => 'Code PIN à l\'ouverture';
@@ -12520,7 +12652,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get securityPinCodeLength => 'Code à 6 chiffres';
 
   @override
-  String get securitySectionSession => 'SESSION';
+  String get securitySectionSession => 'Session';
 
   @override
   String get pinCreateTitle => 'Créer un code PIN';
@@ -12624,19 +12756,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get legalPageLoadErrorHint => 'Vérifiez votre connexion et réessayez.';
 
   @override
-  String get diagnosticsSectionApplication => 'APPLICATION';
+  String get diagnosticsSectionApplication => 'Application';
 
   @override
   String get diagnosticsVersionLabel => 'Version';
 
   @override
-  String get diagnosticsSectionConnectivity => 'CONNECTIVITÉ';
+  String get diagnosticsSectionConnectivity => 'Connectivité';
 
   @override
   String get diagnosticsApiStatusLabel => 'Statut API';
 
   @override
-  String get diagnosticsSectionSupport => 'SUPPORT';
+  String get diagnosticsSectionSupport => 'Support';
 
   @override
   String get diagnosticsReportBugLabel => 'Signaler un bug';
@@ -12660,7 +12792,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diagnosticsIdCopiedMessage => 'ID copie dans le presse-papier';
 
   @override
-  String get dataSettingsSectionYourData => 'VOS DONNÉES';
+  String get dataSettingsSectionYourData => 'Vos données';
 
   @override
   String get dataSettingsDownloadLabel => 'Télécharger mes données';
@@ -12697,7 +12829,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Réglage non enregistré, vérifiez votre connexion.';
 
   @override
-  String get privacySectionWhoCanContact => 'QUI PEUT ME CONTACTER';
+  String get privacySectionWhoCanContact => 'Qui peut me contacter';
 
   @override
   String get privacyKycOnlyLabel => 'Profils vérifiés uniquement';
@@ -12714,10 +12846,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Votre numéro n\'est jamais communiqué, même après une offre acceptée. Vos échanges passent par la messagerie Yadony.';
 
   @override
-  String get privacySectionBlocking => 'BLOCAGE';
+  String get privacySectionBlocking => 'Blocage';
 
   @override
-  String get privacySectionAppImprovement => 'AMÉLIORATION DE L\'APP';
+  String get privacySectionAppImprovement => 'Amélioration de l\'app';
 
   @override
   String get privacyDataFooterNote =>
@@ -12817,7 +12949,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get a11yTitle => 'Accessibilité';
 
   @override
-  String get a11ySectionText => 'TEXTE';
+  String get a11ySectionText => 'Texte';
 
   @override
   String get a11yFollowSystemLabel => 'Suivre les réglages du téléphone';
@@ -12834,7 +12966,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Épaissit tous les textes de l\'application';
 
   @override
-  String get a11ySectionDisplay => 'AFFICHAGE';
+  String get a11ySectionDisplay => 'Affichage';
 
   @override
   String get a11yHighContrastLabel => 'Contraste élevé';
@@ -12858,7 +12990,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ajoute une icône et un mot aux statuts signalés par une couleur';
 
   @override
-  String get a11ySectionMotion => 'MOUVEMENT';
+  String get a11ySectionMotion => 'Mouvement';
 
   @override
   String get a11yReduceMotionLabel => 'Réduire les animations';
@@ -12868,7 +13000,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Supprime les transitions, les apparitions et les effets de chargement';
 
   @override
-  String get a11ySectionMessagesActions => 'MESSAGES ET ACTIONS';
+  String get a11ySectionMessagesActions => 'Messages et actions';
 
   @override
   String get a11yPersistentMessagesLabel => 'Garder les messages affichés';
@@ -12977,7 +13109,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notificationSettingsTitle => 'Notifications';
 
   @override
-  String get notificationSettingsSectionCritical => 'PROTECTIONS CRITIQUES';
+  String get notificationSettingsSectionCritical => 'Protections critiques';
 
   @override
   String get notificationSettingsDeliveryConfirmedLabel =>
@@ -13006,7 +13138,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notificationSettingsDisputeOpenedLabel => 'Litige ouvert';
 
   @override
-  String get notificationSettingsSectionActivity => 'ACTIVITÉ';
+  String get notificationSettingsSectionActivity => 'Activité';
 
   @override
   String get notificationSettingsBidsLabel => 'Mes envois';
@@ -13105,7 +13237,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Suivi des colis qu\'on vous envoie';
 
   @override
-  String get notificationSettingsSectionEmails => 'E-MAILS';
+  String get notificationSettingsSectionEmails => 'E-mails';
 
   @override
   String get notificationSettingsEmailRecapsLabel => 'Récapitulatifs';
@@ -13136,13 +13268,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get prefsTitle => 'Préférences';
 
   @override
-  String get prefsSectionUnits => 'UNITÉS';
+  String get prefsSectionUnits => 'Unités';
 
   @override
   String get prefsWeightUnitLabel => 'Unité de poids';
 
   @override
-  String get prefsSectionCurrency => 'DEVISE';
+  String get prefsSectionCurrency => 'Devise';
 
   @override
   String get prefsCountryLabel => 'Pays de résidence';
@@ -13217,7 +13349,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get prefsAutoCurrencySubtitle => 'Suivre la devise de mon compte';
 
   @override
-  String get prefsSectionMyTrips => 'MES TRAJETS';
+  String get prefsSectionMyTrips => 'Mes trajets';
 
   @override
   String get prefsTravelerBadge => 'Voyageur';
@@ -13274,7 +13406,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deletionModeSoftTitle => 'Pause 30 jours';
 
   @override
-  String get deletionModeSoftBadge => 'RÉVERSIBLE';
+  String get deletionModeSoftBadge => 'Réversible';
 
   @override
   String get deletionModeSoftDescription =>
@@ -13284,7 +13416,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deletionModeHardTitle => 'Supprimer définitivement';
 
   @override
-  String get deletionModeHardBadge => 'IRRÉVERSIBLE';
+  String get deletionModeHardBadge => 'Irréversible';
 
   @override
   String get deletionModeHardDescription =>
@@ -13526,10 +13658,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Remboursement gelé le temps de l\'instruction. L\'équipe Yadony tranche sous 72 h ouvrées.';
 
   @override
-  String get disputeDetailTimelineSectionTitle => 'SUIVI';
+  String get disputeDetailTimelineSectionTitle => 'Suivi';
 
   @override
-  String get disputeDetailDecisionSectionTitle => 'DÉCISION';
+  String get disputeDetailDecisionSectionTitle => 'Décision';
 
   @override
   String get disputeDetailResolvedInFavor => 'Résolu en votre faveur';
@@ -14492,7 +14624,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le compte PRO met en avant votre activité de transporteur et vous donne accès aux avantages réservés aux professionnels.';
 
   @override
-  String get proPitchIncludesLabel => 'CE QUE COMPREND LE COMPTE PRO';
+  String get proPitchIncludesLabel => 'Ce que comprend le compte PRO';
 
   @override
   String get proAdvantageBadge => 'Badge Pro';
@@ -14507,7 +14639,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get proAdvantageDedicatedSupport => 'Support dédié';
 
   @override
-  String get proPitchPricingLabel => 'TARIFS';
+  String get proPitchPricingLabel => 'Tarifs';
 
   @override
   String proPricePerMonth(String price) {
@@ -14856,7 +14988,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recipientPickerTitle => '👤  Destinataire';
 
   @override
-  String get recipientPickerSectionHeader => 'MES DESTINATAIRES';
+  String get recipientPickerSectionHeader => 'Mes destinataires';
 
   @override
   String get recipientPickerConfirmButton => 'Confirmer ce destinataire';
@@ -15634,6 +15766,21 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String suiviBlockedScans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count étapes non envoyées · Voir',
+      one: '1 étape non envoyée · Voir',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get suiviBatchAlreadyQueued =>
+      'Déjà en attente d\'envoi. Rien à refaire.';
+
+  @override
   String get suiviOtherTripTitle => 'Ce colis n\'est pas sur ce trajet';
 
   @override
@@ -15957,7 +16104,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'La date limite de remise des colis de ce trajet est passée. La demande ne peut plus être acceptée, payée ni renégociée.';
 
   @override
-  String get bidDetailSectionRequest => 'DEMANDE';
+  String get bidDetailSectionRequest => 'Demande';
 
   @override
   String get bidDetailReferenceLabel => 'Référence';
@@ -16135,7 +16282,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous avez coché « Autre » : précisez ce que vous acceptez avant de publier.';
 
   @override
-  String get profilePublicVerificationsSectionLabel => 'VÉRIFICATIONS';
+  String get profilePublicVerificationsSectionLabel => 'Vérifications';
 
   @override
   String get profilePublicVerificationPhone => 'Numéro de téléphone';
@@ -16545,7 +16692,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get receptionDetailsTitle => 'DÉTAILS';
+  String get receptionDetailsTitle => 'Détails';
 
   @override
   String get receptionTimelineHandedOver => 'Colis confié au voyageur';
@@ -16592,10 +16739,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get receptionWeightLabel => 'Poids';
 
   @override
-  String get receptionInstructionsTitle => 'INSTRUCTIONS DE RETRAIT';
+  String get receptionInstructionsTitle => 'Instructions de retrait';
 
   @override
-  String get receptionDetailCodeTitle => 'VOTRE CODE DE RETRAIT';
+  String get receptionDetailCodeTitle => 'Votre code de retrait';
 
   @override
   String receptionCodeSemantics(String code) {
@@ -17016,14 +17163,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chatCopyMessageAction => 'Copier le message';
 
   @override
-  String get bidCreateWeightRequiredHint =>
-      'Indiquez le poids estimé, par ex. 0,5 kg pour un téléphone.';
-
-  @override
-  String get bidCreateContentRequiredHint =>
-      'Précisez le contenu du colis : choisissez une catégorie ou des articles.';
-
-  @override
   String get requestSenderViewProfileButton => 'Voir le profil';
 
   @override
@@ -17053,14 +17192,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String bidCreateGridSuggestionPendingHint(String item) {
     return 'Indiquez si votre colis contient « $item ».';
   }
-
-  @override
-  String get bidCreatePhotoRequiredHint =>
-      'Ajoutez au moins une photo du colis.';
-
-  @override
-  String get bidCreatePhotosRequiredHelp =>
-      'Au moins une photo : elle protège les deux parties si le colis remis ne correspond pas à la déclaration.';
 
   @override
   String get bidCreateHandoverCheckNotice =>
@@ -17373,7 +17504,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les appels Yadony s’affichent même téléphone verrouillé.';
 
   @override
-  String get notificationSettingsSectionCalls => 'APPELS';
+  String get notificationSettingsSectionCalls => 'Appels';
 
   @override
   String get scanConfirmCodeIncomplete =>
@@ -17460,7 +17591,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get parcelLocationsOnArrival => 'À l\'arrivée';
 
   @override
-  String get bidDetailSectionPickup => 'RÉCUPÉRATION À L\'ARRIVÉE';
+  String get bidDetailSectionPickup => 'Récupération à l\'arrivée';
 
   @override
   String payoutContactEmailLabel(String email) {
@@ -17759,60 +17890,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get listingPreviewNextEdit =>
       'Vous pouvez modifier ou annuler votre trajet ensuite.';
-
-  @override
-  String get tourStepPlusBody =>
-      'Publiez ici un trajet si vous voyagez, ou une demande d\'envoi si vous avez un colis.';
-
-  @override
-  String get tourStepModeTripsBody =>
-      'Vous avez un colis : voici les voyageurs qui partent vers votre destination. Touchez un trajet pour le consulter et faire une demande.';
-
-  @override
-  String get tourStepModeParcelsBody =>
-      'Vous voyagez : voici les colis à emporter qui correspondent à vos trajets. Touchez un colis pour vous proposer.';
-
-  @override
-  String get tourStepActivitiesBody =>
-      'Vos trajets, vos colis, les demandes reçues et les discussions de prix, au même endroit.';
-
-  @override
-  String get tourStepPlusTitle => 'Le bouton +';
-
-  @override
-  String tourCounter(int position, int total) {
-    return '$position sur $total';
-  }
-
-  @override
-  String get tourSkip => 'Passer le tour';
-
-  @override
-  String get tourNext => 'Suivant';
-
-  @override
-  String get tourDone => 'Terminer';
-
-  @override
-  String get tourStepUrgentTitle => 'Urgent';
-
-  @override
-  String get tourStepUrgentBody =>
-      'Les trajets qui partent dans moins de 7 jours.';
-
-  @override
-  String get tourStepFavoritesBody =>
-      'Le trajet que vous venez d\'aimer est ici, avec tous les autres.';
-
-  @override
-  String get tourStepSupportTitle => 'Besoin d\'aide ?';
-
-  @override
-  String get tourStepSupportBody =>
-      'Une question ? Ouvrez Messages : l\'équipe Yadony vous répond là, dans une conversation.';
-
-  @override
-  String get tourGotIt => 'Compris';
 
   @override
   String get homePublishTripSubtitle => 'Proposez vos kilos disponibles';
@@ -18258,7 +18335,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tripStopsDetailLabel => 'Escales';
 
   @override
-  String get homeComposerSectionStops => 'ESCALES';
+  String get homeComposerSectionStops => 'Escales';
 
   @override
   String get homeComposerStopsDirectOnly => 'Direct uniquement';
@@ -18274,7 +18351,7 @@ class AppLocalizationsFr extends AppLocalizations {
       '« Direct uniquement » écarte les trajets dont les escales ne sont pas renseignées.';
 
   @override
-  String get homeComposerSectionPaymentMethods => 'MOYENS DE PAIEMENT';
+  String get homeComposerSectionPaymentMethods => 'Moyens de paiement';
 
   @override
   String get homeComposerPaymentMethodsHint =>
@@ -19447,10 +19524,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get flightsCitySearchHint => 'Tapez une ville';
 
   @override
-  String get flightsCitySuggestions => 'SUGGESTIONS';
+  String get flightsCitySuggestions => 'Suggestions';
 
   @override
-  String get flightsCityResults => 'RÉSULTATS';
+  String get flightsCityResults => 'Résultats';
 
   @override
   String get flightsCityNoResult => 'Aucune ville trouvée';
@@ -21617,7 +21694,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get mobileMoneyPayerSectionLabel => 'COMPTE QUI PAIE';
+  String get mobileMoneyPayerSectionLabel => 'Compte qui paie';
 
   @override
   String get mobileMoneyCountrySearchHint => 'Rechercher un pays';
@@ -22432,7 +22509,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce portefeuille ne peut pas payer les frais de service. Choisissez-en un autre.';
 
   @override
-  String get mobileMoneyPayoutAccountsSectionLabel => 'VOS COMPTES';
+  String get mobileMoneyPayoutAccountsSectionLabel => 'Vos comptes';
 
   @override
   String get mobileMoneyPayoutAccountAdd => 'Ajouter un compte';
@@ -22466,7 +22543,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mobileMoneyPayoutAccountGone => 'Ce compte a déjà été retiré.';
 
   @override
-  String get mobileMoneyPayoutSectionLabel => 'COMPTE QUI REÇOIT';
+  String get mobileMoneyPayoutSectionLabel => 'Compte qui reçoit';
 
   @override
   String get mobileMoneyOperatorAdded => 'Ajouté';
@@ -22778,7 +22855,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String amendmentSheetKgLabel(String price, String free) {
-    return 'KILOS EN PLUS · $price/KG · $free KG LIBRES';
+    return 'Kilos en plus · $price/kg · $free kg libres';
   }
 
   @override
@@ -22788,11 +22865,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String amendmentSheetItemsLabel(String name) {
-    return 'ARTICLES DE LA GRILLE DE $name';
+    return 'Articles de la grille de $name';
   }
 
   @override
-  String get amendmentSheetPayLabel => 'PAYER LA DIFFÉRENCE PAR';
+  String get amendmentSheetPayLabel => 'Payer la différence par';
 
   @override
   String get amendmentRailCard => 'Carte';
@@ -22821,7 +22898,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get amendmentSenderTitle => 'MODIFICATION DU COLIS';
+  String get amendmentSenderTitle => 'Modification du colis';
 
   @override
   String amendmentSenderPendingStatus(String name) {
@@ -22864,7 +22941,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get amendmentPaymentTitle => 'PAIEMENT';
+  String get amendmentPaymentTitle => 'Paiement';
 
   @override
   String amendmentPaymentInitial(String method) {
@@ -22877,7 +22954,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get amendmentPaymentPendingBadge => 'EN ATTENTE';
+  String get amendmentPaymentPendingBadge => 'En attente';
 
   @override
   String get amendmentPaymentTotal => 'Total du colis';
@@ -22934,7 +23011,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get amendmentNotBrought => 'Les kilos en plus ne sont pas là';
 
   @override
-  String get amendmentGainTitle => 'CE QUE VOUS RECEVEZ';
+  String get amendmentGainTitle => 'Ce que vous recevez';
 
   @override
   String amendmentGainInitial(String method) {
@@ -22989,7 +23066,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String amendmentSheetKgLabelOpen(String price) {
-    return 'KILOS EN PLUS · $price/KG';
+    return 'Kilos en plus · $price/kg';
   }
 
   @override
@@ -23295,7 +23372,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trackingConsentDecline => 'Pas maintenant';
 
   @override
-  String get trackingConsentSettingsSection => 'SUIVI DE TRAJET';
+  String get trackingConsentSettingsSection => 'Suivi de trajet';
 
   @override
   String get trackingConsentSettingsLabel =>
@@ -23977,6 +24054,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String tripParcelsLineExternal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hors Yadony',
+      one: '1 hors Yadony',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get tripParcelAwaitingSemantics => 'Attend votre geste';
 
   @override
@@ -24041,7 +24129,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Pour voyager à titre professionnel, faites une demande GP Pro.';
 
   @override
-  String get profileFieldTravelerStatusAllCaps => 'STATUT DE VOYAGEUR';
+  String get profileFieldTravelerStatusAllCaps => 'Statut de voyageur';
 
   @override
   String get bidCreateIndividualTravelerTitle =>
@@ -24240,7 +24328,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get videoModalDontShowAgain => 'Ne plus afficher';
 
   @override
-  String get profileSectionGpPro => 'GP PRO';
+  String get profileSectionGpPro => 'GP Pro';
 
   @override
   String get profileGpProBecome => 'Devenir GP Pro';
@@ -24742,7 +24830,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get profileEditUsernameLabel => 'IDENTIFIANT YADONY';
+  String get profileEditUsernameLabel => 'Identifiant Yadony';
 
   @override
   String get usernameUnavailableNow => 'Indisponible pour le moment';
@@ -25382,6 +25470,1580 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d\'ouvrir ce trajet pour le moment.';
 
   @override
+  String get errorCompanyRequiredTitle => 'Réservé aux sociétés';
+
+  @override
+  String get errorCompanyRequiredMessage =>
+      'Cette fonction est réservée aux comptes société.';
+
+  @override
+  String get errorStoreLimitReachedTitle => 'Limite de magasins atteinte';
+
+  @override
+  String get errorStoreLimitReachedMessage =>
+      'Vous ne pouvez pas ajouter d\'autre magasin. Archivez-en un ou contactez le support.';
+
+  @override
+  String get errorStoreInUseTitle => 'Magasin encore utilisé';
+
+  @override
+  String get errorStoreInUseMessage =>
+      'Ce magasin est le départ ou l\'arrivée d\'un trajet en cours. Archivez-le une fois ce trajet terminé.';
+
+  @override
+  String get errorStoreHoursInvalidTitle => 'Horaires incorrects';
+
+  @override
+  String get errorStoreHoursInvalidMessage =>
+      'Vérifiez les horaires : l\'ouverture doit être avant la fermeture, sans chevauchement.';
+
+  @override
+  String get errorStorePhoneInvalidTitle => 'Numéro incorrect';
+
+  @override
+  String get errorStorePhoneInvalidMessage =>
+      'Entrez le numéro avec l\'indicatif du pays, par exemple +33 6 12 34 56 78.';
+
+  @override
+  String get errorStoreTimezoneInvalidTitle => 'Fuseau horaire incorrect';
+
+  @override
+  String get errorStoreTimezoneInvalidMessage =>
+      'Choisissez de nouveau le pays et la ville du magasin.';
+
+  @override
+  String get errorStoreNotActiveTitle => 'Magasin archivé';
+
+  @override
+  String get errorStoreNotActiveMessage =>
+      'Ce magasin n\'est plus actif. Choisissez-en un autre.';
+
+  @override
+  String get errorStoreRequiredForStorekeeperTitle => 'Choisissez un magasin';
+
+  @override
+  String get errorStoreRequiredForStorekeeperMessage =>
+      'Un magasinier doit être rattaché à un magasin.';
+
+  @override
+  String get errorStoreNotAllowedForTravelerTitle => 'Pas de magasin ici';
+
+  @override
+  String get errorStoreNotAllowedForTravelerMessage =>
+      'Un voyageur n\'est pas rattaché à un magasin. Retirez le magasin choisi.';
+
+  @override
+  String get errorCompanyMemberExistsTitle => 'Déjà dans l\'équipe';
+
+  @override
+  String get errorCompanyMemberExistsMessage =>
+      'Cette personne fait déjà partie de votre équipe ou a déjà une invitation.';
+
+  @override
+  String get errorInviteLinkInvalidTitle => 'Lien expiré';
+
+  @override
+  String get errorInviteLinkInvalidMessage =>
+      'Ce lien n\'est plus valable. Demandez-en un nouveau à la société.';
+
+  @override
+  String get errorInviteLinkLimitReachedTitle => 'Trop de liens';
+
+  @override
+  String get errorInviteLinkLimitReachedMessage =>
+      'Vous avez déjà trop de liens actifs. Annulez-en un avant d\'en créer un autre.';
+
+  @override
+  String get errorInviteSelfTitle => 'C\'est votre compte';
+
+  @override
+  String get errorInviteSelfMessage =>
+      'Vous ne pouvez pas vous inviter vous-même.';
+
+  @override
+  String get errorKycRequiredTitle => 'Identité à vérifier';
+
+  @override
+  String get errorKycRequiredMessage =>
+      'Vérifiez votre identité pour continuer.';
+
+  @override
+  String get errorStorekeeperKycRequiredTitle => 'Identité à vérifier';
+
+  @override
+  String get errorStorekeeperKycRequiredMessage =>
+      'Vérifiez votre identité pour recevoir et remettre des colis.';
+
+  @override
+  String get errorWrongStoreTitle => 'Autre magasin';
+
+  @override
+  String get errorWrongStoreMessage =>
+      'Ce colis doit aller dans un autre magasin.';
+
+  @override
+  String get errorRecipientNotNotifiableTitle =>
+      'Destinataire à prévenir autrement';
+
+  @override
+  String get errorRecipientNotNotifiableMessage =>
+      'Ce destinataire ne peut pas être prévenu par WhatsApp depuis le magasin.';
+
+  @override
+  String get errorStoreSelectionConflictTitle => 'Magasin à revoir';
+
+  @override
+  String get errorStoreSelectionConflictMessage =>
+      'Le magasin choisi ne va pas avec ce trajet. Choisissez-le de nouveau.';
+
+  @override
+  String get errorDepartureStoreLockedTitle => 'Magasin de départ figé';
+
+  @override
+  String get errorDepartureStoreLockedMessage =>
+      'Un colis est déjà remis : le magasin de départ ne peut plus changer.';
+
+  @override
+  String get errorArrivalStoreLockedTitle => 'Magasin d\'arrivée figé';
+
+  @override
+  String get errorArrivalStoreLockedMessage =>
+      'Un colis est déjà arrivé à ce magasin, vous ne pouvez plus le changer.';
+
+  @override
+  String get errorStoresCompanyOnlyTitle => 'Réservé aux sociétés';
+
+  @override
+  String get errorStoresCompanyOnlyMessage =>
+      'Seules les sociétés peuvent choisir un magasin pour leurs trajets.';
+
+  @override
+  String get errorNoArrivalStoreTitle => 'Pas de magasin d\'arrivée';
+
+  @override
+  String get errorNoArrivalStoreMessage =>
+      'Ce trajet n\'a pas de magasin d\'arrivée. Remettez le colis au destinataire.';
+
+  @override
+  String get errorParcelIssueForbiddenTitle => 'Action non autorisée';
+
+  @override
+  String get errorParcelIssueForbiddenMessage =>
+      'Vous ne pouvez pas signaler un problème sur ce colis.';
+
+  @override
+  String get errorParcelIssueNotAvailableTitle => 'Signalement impossible';
+
+  @override
+  String get errorParcelIssueNotAvailableMessage =>
+      'Ce colis ne peut plus être signalé pour le moment.';
+
+  @override
+  String get errorParcelIssueReasonInvalidTitle => 'Motif à choisir';
+
+  @override
+  String get errorParcelIssueReasonInvalidMessage =>
+      'Choisissez un motif dans la liste.';
+
+  @override
+  String errorWrongStoreNamedMessage(String store) {
+    return 'Ce colis doit aller au magasin $store.';
+  }
+
+  @override
+  String get companyStoresTitle => 'Mes magasins';
+
+  @override
+  String companyStoresRowSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count magasins, leurs horaires',
+      one: '1 magasin, ses horaires',
+      zero: 'Ajoutez votre premier magasin',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get companyStoresAdd => 'Ajouter un magasin';
+
+  @override
+  String get companyStoresEmptyTitle => 'Aucun magasin pour l\'instant';
+
+  @override
+  String get companyStoresEmptyDescription =>
+      'Ajoutez le lieu où vos clients déposent ou récupèrent leurs colis.';
+
+  @override
+  String get storeStatusOpen => 'Ouvert';
+
+  @override
+  String get storeStatusClosed => 'Fermé';
+
+  @override
+  String storeStatusOpenNext(String next) {
+    return 'Ouvert · $next';
+  }
+
+  @override
+  String storeStatusClosedNext(String next) {
+    return 'Fermé · $next';
+  }
+
+  @override
+  String storeStorekeepers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count magasiniers',
+      one: '1 magasinier',
+      zero: 'Aucun magasinier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storeOptions => 'Options du magasin';
+
+  @override
+  String get storeArchive => 'Archiver';
+
+  @override
+  String storeArchiveTitle(String name) {
+    return 'Archiver $name ?';
+  }
+
+  @override
+  String get storeArchiveMessage =>
+      'Il ne sera plus proposé pour vos trajets, et ses magasiniers quitteront votre équipe.';
+
+  @override
+  String get storeArchiveConfirm => 'Archiver';
+
+  @override
+  String get storeArchived => 'Magasin archivé';
+
+  @override
+  String get storeHoursEveryDay => 'Tous les jours';
+
+  @override
+  String storeHoursDayRange(String from, String to) {
+    return '$from au $to';
+  }
+
+  @override
+  String storeHoursLine(String days, String hours) {
+    return '$days, $hours';
+  }
+
+  @override
+  String storeHoursRange(String open, String close) {
+    return '$open à $close';
+  }
+
+  @override
+  String get storeHoursClosedAllWeek => 'Fermé tous les jours';
+
+  @override
+  String get storeTimePatternHour => 'H\'h\'';
+
+  @override
+  String get storeTimePatternHourMinutes => 'H\'h\'mm';
+
+  @override
+  String get storeTimeMidnight => 'minuit';
+
+  @override
+  String get storeFormNewTitle => 'Nouveau magasin';
+
+  @override
+  String get storeFormEditTitle => 'Modifier le magasin';
+
+  @override
+  String get storeFormNameLabel => 'Nom du magasin';
+
+  @override
+  String get storeFormNameHint => 'Ex. Magasin de Paris 18e';
+
+  @override
+  String get storeFormNameMissing => 'Donnez un nom au magasin.';
+
+  @override
+  String get storeFormAddressLabel => 'Adresse du magasin';
+
+  @override
+  String get storeFormAddressHint => 'Tapez la rue ou le quartier';
+
+  @override
+  String get storeFormAddressMissing => 'Indiquez l\'adresse du magasin.';
+
+  @override
+  String get storeFormAddressNotLocated =>
+      'Choisissez l\'adresse dans la liste pour la placer sur la carte.';
+
+  @override
+  String get storeFormAddressOffline =>
+      'Pas de réseau. Réessayez de choisir l\'adresse.';
+
+  @override
+  String get storeFormAddressResolveFailed =>
+      'L\'adresse n\'a pas pu être placée sur la carte. Réessayez.';
+
+  @override
+  String get storeFormCityLabel => 'Ville';
+
+  @override
+  String get storeFormCityMissing => 'Indiquez la ville.';
+
+  @override
+  String get storeFormCountryLabel => 'Pays';
+
+  @override
+  String get storeFormCountryPickerTitle => 'Pays du magasin';
+
+  @override
+  String get storeFormPhoneLabel => 'Téléphone du magasin (facultatif)';
+
+  @override
+  String get storeFormPhoneHint => 'Ex. +225 07 00 00 00 00';
+
+  @override
+  String get storeFormPhoneHelp =>
+      'Les expéditeurs qui ont un colis chez vous voient ce numéro.';
+
+  @override
+  String get storeFormPhoneInvalid =>
+      'Ce numéro ne semble pas correct. Écrivez-le avec l\'indicatif, par exemple +225 07 00 00 00 00.';
+
+  @override
+  String get storeFormSave => 'Enregistrer';
+
+  @override
+  String get storeFormSaved => 'Magasin enregistré';
+
+  @override
+  String get storeFormFixErrors => 'Vérifiez les champs en rouge.';
+
+  @override
+  String get storeFormNotFound => 'Ce magasin n\'existe plus.';
+
+  @override
+  String get storeHoursDaysTitle => 'Jours d\'ouverture';
+
+  @override
+  String get storeHoursTimesTitle => 'Horaires';
+
+  @override
+  String get storeHoursSameEveryDay => 'Mêmes horaires tous les jours';
+
+  @override
+  String get storeHoursOpensAt => 'Ouvre à';
+
+  @override
+  String get storeHoursClosesAt => 'Ferme à';
+
+  @override
+  String get storeHoursAddRange => 'Ajouter d\'autres horaires';
+
+  @override
+  String get storeHoursRemoveRange => 'Retirer ces horaires';
+
+  @override
+  String get storeHoursNoOpenDay => 'Choisissez au moins un jour d\'ouverture.';
+
+  @override
+  String get storeHoursOpenBeforeClose =>
+      'L\'heure d\'ouverture doit être avant l\'heure de fermeture.';
+
+  @override
+  String get storeHoursOverlap =>
+      'Ces horaires se chevauchent. Changez une des heures.';
+
+  @override
+  String get storeHoursTooMany => 'Pas plus de 3 horaires par jour.';
+
+  @override
+  String get errorCompanyMemberSelfTitle => 'C\'est votre compte';
+
+  @override
+  String get errorCompanyMemberSelfMessage =>
+      'Vous ne pouvez pas vous inviter vous-même. Saisissez le pseudo d\'une autre personne.';
+
+  @override
+  String get errorCompanyInvitationCooldownTitle => 'Un peu trop tôt';
+
+  @override
+  String get errorCompanyInvitationCooldownMessage =>
+      'Cette personne a quitté l\'équipe ou refusé il y a peu. Réessayez dans quelques jours.';
+
+  @override
+  String get errorCompanyInvitationLimitTitle =>
+      'Trop d\'invitations en attente';
+
+  @override
+  String get errorCompanyInvitationLimitMessage =>
+      'Attendez des réponses, ou annulez une invitation, avant d\'en envoyer d\'autres.';
+
+  @override
+  String get errorCompanyMemberStateTitle => 'Déjà traité';
+
+  @override
+  String get errorCompanyMemberStateMessage =>
+      'Cette demande a déjà reçu une réponse. La liste est mise à jour.';
+
+  @override
+  String get errorCompanyMemberNotFoundTitle => 'Plus dans l\'équipe';
+
+  @override
+  String get errorCompanyMemberNotFoundMessage =>
+      'Cette personne ne fait plus partie de votre équipe.';
+
+  @override
+  String get companyListRefreshFailed =>
+      'La liste n\'a pas pu être mise à jour.';
+
+  @override
+  String get companyTeamTitle => 'Mon équipe';
+
+  @override
+  String get companyTeamAdd => 'Ajouter une personne';
+
+  @override
+  String get companyTeamRowEmpty => 'Invitez vos voyageurs et magasiniers';
+
+  @override
+  String companyTeamRowTravelers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count voyageurs',
+      one: '1 voyageur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String companyTeamRowStorekeepers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count magasiniers',
+      one: '1 magasinier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String companyTeamRowBoth(String travelers, String storekeepers) {
+    return '$travelers et $storekeepers';
+  }
+
+  @override
+  String companyTeamRowPending(int count) {
+    return '$count à confirmer';
+  }
+
+  @override
+  String companyTeamSectionPending(int count) {
+    return 'À confirmer ($count)';
+  }
+
+  @override
+  String companyTeamSectionTravelers(int count) {
+    return 'Voyageurs ($count)';
+  }
+
+  @override
+  String companyTeamSectionStorekeepers(int count) {
+    return 'Magasiniers ($count)';
+  }
+
+  @override
+  String companyTeamSectionLinks(int count) {
+    return 'Liens envoyés ($count)';
+  }
+
+  @override
+  String get companyTeamFooter =>
+      'Chaque personne a son propre compte Yadony. Vous l\'invitez par WhatsApp ou avec son pseudo.';
+
+  @override
+  String get companyTeamEmptyTitle => 'Votre équipe est vide';
+
+  @override
+  String get companyTeamEmptyDescription =>
+      'Invitez vos voyageurs et vos magasiniers par WhatsApp : touchez « Ajouter une personne ».';
+
+  @override
+  String get teamRoleTraveler => 'Voyageur';
+
+  @override
+  String get teamRoleStorekeeper => 'Magasinier';
+
+  @override
+  String teamPendingAccepted(String role) {
+    return 'A accepté votre lien · $role';
+  }
+
+  @override
+  String teamPendingAcceptedStore(String role, String store) {
+    return 'A accepté votre lien · $role, $store';
+  }
+
+  @override
+  String get teamPendingStoreInactive =>
+      'Son magasin n\'est plus actif. Choisissez-en un autre.';
+
+  @override
+  String get teamConfirm => 'Confirmer';
+
+  @override
+  String get teamReject => 'Refuser';
+
+  @override
+  String get teamMemberInvited => 'Invitation envoyée';
+
+  @override
+  String get teamMemberPendingPill => 'En attente';
+
+  @override
+  String get teamMemberUnknown => 'Membre';
+
+  @override
+  String get teamOptionActivity => 'Voir ses activités';
+
+  @override
+  String get teamOptionChangeStore => 'Changer de magasin';
+
+  @override
+  String get teamOptionRemove => 'Retirer de l\'équipe';
+
+  @override
+  String get teamOptionCancelInvite => 'Annuler l\'invitation';
+
+  @override
+  String teamRemoveTitle(String name) {
+    return 'Retirer $name de l\'équipe ?';
+  }
+
+  @override
+  String get teamRemoveMessage =>
+      'Cette personne ne pourra plus agir pour votre société. Vous pourrez l\'inviter de nouveau plus tard.';
+
+  @override
+  String get teamRemoveConfirm => 'Retirer';
+
+  @override
+  String teamCancelInviteTitle(String name) {
+    return 'Annuler l\'invitation de $name ?';
+  }
+
+  @override
+  String get teamCancelInviteMessage =>
+      'Cette personne ne pourra plus l\'accepter.';
+
+  @override
+  String get teamCancelInviteConfirm => 'Oui, annuler';
+
+  @override
+  String get teamDoneConfirmed => 'Ajouté à l\'équipe';
+
+  @override
+  String get teamDoneRejected => 'Demande refusée';
+
+  @override
+  String get teamDoneRemoved => 'Retiré de l\'équipe';
+
+  @override
+  String get teamDoneStoreChanged => 'Magasin changé';
+
+  @override
+  String get teamDoneLinkRevoked => 'Lien annulé';
+
+  @override
+  String get teamStorePickerTitle => 'Choisir son magasin';
+
+  @override
+  String get teamLinkTraveler => 'Lien voyageur';
+
+  @override
+  String teamLinkStorekeeper(String store) {
+    return 'Lien magasinier · $store';
+  }
+
+  @override
+  String teamLinkExpires(String date) {
+    return 'Valable jusqu\'au $date';
+  }
+
+  @override
+  String get teamLinkRevoke => 'Annuler';
+
+  @override
+  String get teamAddRoleTitle => 'Son rôle';
+
+  @override
+  String get teamAddRoleTravelerHint => 'Il transporte les colis.';
+
+  @override
+  String get teamAddRoleStorekeeperHint =>
+      'Il reçoit les colis et les remet aux destinataires.';
+
+  @override
+  String get teamAddNoStoreHint => 'Ajoutez d\'abord un magasin.';
+
+  @override
+  String get teamAddStoreTitle => 'Son magasin';
+
+  @override
+  String get teamAddStoreMissing => 'Choisissez son magasin.';
+
+  @override
+  String get teamAddHowTitle => 'Comment ça marche';
+
+  @override
+  String get teamAddHowStep1 => 'Vous envoyez un lien par WhatsApp.';
+
+  @override
+  String get teamAddHowStep2 =>
+      'La personne installe Yadony et crée son compte.';
+
+  @override
+  String get teamAddHowStep3 => 'Elle accepte, puis vous la confirmez ici.';
+
+  @override
+  String get teamAddWhatsApp => 'Envoyer par WhatsApp';
+
+  @override
+  String get teamAddByUsername => 'Chercher par pseudo';
+
+  @override
+  String get teamAddUsernameLabel => 'Son pseudo Yadony';
+
+  @override
+  String get teamAddUsernameHelp =>
+      'Par pseudo, la personne rejoint l\'équipe dès qu\'elle accepte.';
+
+  @override
+  String get teamAddUsernameNotFound =>
+      'Aucun compte avec ce pseudo. Vérifiez l\'orthographe.';
+
+  @override
+  String get teamAddInvite => 'Envoyer l\'invitation';
+
+  @override
+  String get teamAddBackToWhatsApp => 'Envoyer plutôt par WhatsApp';
+
+  @override
+  String get teamSharedDone =>
+      'Lien envoyé. La personne apparaîtra dans « À confirmer ».';
+
+  @override
+  String teamInviteMessageTraveler(String company, String url) {
+    return 'Bonjour, $company vous invite à rejoindre son équipe sur Yadony, comme voyageur. Ouvrez ce lien pour accepter : $url\nIl ne marche qu\'une fois : ne le transférez pas.';
+  }
+
+  @override
+  String teamInviteMessageStorekeeper(
+    String company,
+    String store,
+    String url,
+  ) {
+    return 'Bonjour, $company vous invite à rejoindre son équipe sur Yadony, comme magasinier au magasin $store. Ouvrez ce lien pour accepter : $url\nIl ne marche qu\'une fois : ne le transférez pas.';
+  }
+
+  @override
+  String teamInviteMessageTravelerAnon(String url) {
+    return 'Bonjour, voici votre invitation à rejoindre une équipe sur Yadony, comme voyageur. Ouvrez ce lien pour accepter : $url\nIl ne marche qu\'une fois : ne le transférez pas.';
+  }
+
+  @override
+  String teamInviteMessageStorekeeperAnon(String store, String url) {
+    return 'Bonjour, voici votre invitation à rejoindre une équipe sur Yadony, comme magasinier au magasin $store. Ouvrez ce lien pour accepter : $url\nIl ne marche qu\'une fois : ne le transférez pas.';
+  }
+
+  @override
+  String get teamActivityTitle => 'Activités';
+
+  @override
+  String teamActivityTitleNamed(String name) {
+    return 'Activités de $name';
+  }
+
+  @override
+  String get teamActivityEmptyTitle => 'Aucune activité pour l\'instant';
+
+  @override
+  String get teamActivityEmptyDescription =>
+      'Les colis reçus, remis ou livrés par cette personne apparaîtront ici.';
+
+  @override
+  String get teamActivityMore => 'Voir plus';
+
+  @override
+  String get teamActivityMoreFailed => 'La suite n\'a pas pu être chargée.';
+
+  @override
+  String teamActivityParcel(String number) {
+    return 'Colis $number';
+  }
+
+  @override
+  String get teamActivityStepFallback => 'Étape du suivi';
+
+  @override
+  String get tripCarrierTitle => 'Voyageur du trajet';
+
+  @override
+  String get tripCarrierHelp =>
+      'Qui transporte les colis. Vous pouvez le choisir plus tard.';
+
+  @override
+  String get tripCarrierChoose => 'Choisir un voyageur';
+
+  @override
+  String get tripCarrierNone => 'Aucun voyageur';
+
+  @override
+  String get tripCarrierNoneSubtitle => 'Je transporte moi-même';
+
+  @override
+  String get tripCarrierChangeNote =>
+      'Vous pouvez changer jusqu\'au départ. Dès qu\'un colis est remis au voyageur, ce n\'est plus possible.';
+
+  @override
+  String get tripCarrierPending => 'À choisir';
+
+  @override
+  String get tripCarrierSelf => 'Vous transportez les colis';
+
+  @override
+  String get tripCarrierEmptyTeam =>
+      'Ajoutez d\'abord un voyageur dans Mon équipe.';
+
+  @override
+  String get tripCarrierSaved => 'Voyageur du trajet enregistré.';
+
+  @override
+  String get tripCarrierMenuSubtitle => 'Qui transporte les colis';
+
+  @override
+  String get tripStoreLockedDeparture =>
+      'Un colis est déjà passé par ce magasin : il ne peut plus changer.';
+
+  @override
+  String get tripStoreLockedArrival =>
+      'Un colis est déjà arrivé à ce magasin : il ne peut plus changer.';
+
+  @override
+  String get errorTripAlreadyStartedTitle => 'Trajet déjà parti';
+
+  @override
+  String get errorTripAlreadyStartedMessage =>
+      'Le trajet est parti : son voyageur ne peut plus changer.';
+
+  @override
+  String get errorCarrierLockedTitle => 'Voyageur déjà en route';
+
+  @override
+  String get errorCarrierLockedMessage =>
+      'Un colis lui est déjà remis : le voyageur du trajet ne peut plus changer.';
+
+  @override
+  String get errorCarrierNotMemberTitle => 'Pas dans votre équipe';
+
+  @override
+  String get errorCarrierNotMemberMessage =>
+      'Cette personne n\'est plus dans votre équipe. Choisissez un autre voyageur.';
+
+  @override
+  String get errorCarrierKycRequiredTitle => 'Identité à vérifier';
+
+  @override
+  String get errorCarrierKycRequiredMessage =>
+      'Le voyageur du trajet doit d\'abord vérifier son identité.';
+
+  @override
+  String get errorWeeklyLimitReachedTitle => 'Trop de trajets cette semaine';
+
+  @override
+  String get errorWeeklyLimitReachedMessage =>
+      'Limite de trajets de la semaine atteinte.';
+
+  @override
+  String tripCarrierWeeklyLimit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Un voyageur peut avoir $count trajets par semaine au plus.',
+      one: 'Un voyageur peut avoir 1 trajet par semaine au plus.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripCarrierLoadFailed =>
+      'Votre équipe n\'a pas pu être chargée. Vérifiez votre connexion, puis réessayez.';
+
+  @override
+  String get tripDraftStoreMissing =>
+      'Le magasin de votre brouillon n\'a pas été retrouvé : son adresse est gardée. Choisissez-le de nouveau si besoin.';
+
+  @override
+  String get storePlaceRoute => 'Itinéraire';
+
+  @override
+  String get storePlaceCall => 'Appeler';
+
+  @override
+  String get profilePublicStoresSectionLabel => 'Magasins';
+
+  @override
+  String get storePlacesPrivateNote =>
+      'Les horaires et le téléphone du magasin ne s\'affichent que pour vous, car vous avez un colis chez cette société.';
+
+  @override
+  String get profilePublicStoresPhoneNote =>
+      'Le téléphone d\'un magasin apparaît dans la fiche de votre colis, une fois votre envoi confirmé.';
+
+  @override
+  String workBlockTitle(String company) {
+    return 'Je travaille pour $company';
+  }
+
+  @override
+  String get workBlockTitleFallback => 'Je travaille pour une société';
+
+  @override
+  String get workTileToReceiveTitle => 'Colis à recevoir';
+
+  @override
+  String get workTileToReceiveSubtitle => 'Attendus au magasin';
+
+  @override
+  String get workTileToDeliverTitle => 'Colis à livrer';
+
+  @override
+  String get workTileToDeliverSubtitle => 'Le destinataire vient';
+
+  @override
+  String get workTileScanTitle => 'Scanner un colis';
+
+  @override
+  String get workTileScanSubtitle => 'Recevoir ou remettre';
+
+  @override
+  String workTileCountSemantics(String title, int count) {
+    return '$title : $count';
+  }
+
+  @override
+  String get storeParcelsTitle => 'Colis du magasin';
+
+  @override
+  String storeParcelsSubtitle(String store, String company) {
+    return '$store · $company';
+  }
+
+  @override
+  String get storeParcelsTabToReceive => 'À recevoir';
+
+  @override
+  String get storeParcelsTabToDeliver => 'À livrer';
+
+  @override
+  String get storeParcelsSearchHint => 'Numéro ou prénom';
+
+  @override
+  String get storeParcelsScan => 'Scanner un colis';
+
+  @override
+  String get storeParcelsEmptyToReceiveTitle => 'Aucun colis attendu';
+
+  @override
+  String get storeParcelsEmptyToReceiveBody =>
+      'Les colis des trajets de votre société apparaîtront ici.';
+
+  @override
+  String get storeParcelsEmptyToDeliverTitle => 'Aucun colis à livrer';
+
+  @override
+  String get storeParcelsEmptyToDeliverBody =>
+      'Les colis arrivés au magasin apparaîtront ici.';
+
+  @override
+  String get storeParcelsNoMatchTitle => 'Aucun colis trouvé';
+
+  @override
+  String get storeParcelsNoMatchBody => 'Vérifiez le numéro ou le prénom.';
+
+  @override
+  String get storeParcelsMore => 'Voir plus';
+
+  @override
+  String get storeParcelsMoreFailed =>
+      'La suite n\'a pas pu se charger. Réessayez.';
+
+  @override
+  String get storeParcelsWrongStore =>
+      'Vous ne travaillez plus pour ce magasin. Demandez à votre société.';
+
+  @override
+  String get storeParcelStatusExpected => 'Attendu';
+
+  @override
+  String get storeParcelStatusOnTheWay => 'En route';
+
+  @override
+  String get storeParcelStatusArrived => 'Au magasin';
+
+  @override
+  String get storeParcelStatusToHandOver => 'Reçu, à remettre';
+
+  @override
+  String storeParcelWeight(String weight) {
+    return '$weight kg';
+  }
+
+  @override
+  String storeParcelFrom(String name) {
+    return 'de $name';
+  }
+
+  @override
+  String storeParcelFor(String name) {
+    return 'Pour $name';
+  }
+
+  @override
+  String storeParcelDeparture(String date, String route) {
+    return 'Départ $date, $route';
+  }
+
+  @override
+  String storeParcelDepartureNoRoute(String date) {
+    return 'Départ $date';
+  }
+
+  @override
+  String get storeReceivePanelTitle => 'Colis à recevoir';
+
+  @override
+  String get storeReceivePanelEmptyBody =>
+      'Scannez le QR du colis quand il arrive.';
+
+  @override
+  String get storeScanSheetTitle => 'Colis scanné';
+
+  @override
+  String get storeStepDeparture => 'Au départ';
+
+  @override
+  String get storeStepOnTheWay => 'En route';
+
+  @override
+  String get storeStepArrived => 'Arrivé';
+
+  @override
+  String get storeStepDelivered => 'Livré';
+
+  @override
+  String storeStepperSemantics(int current, String label) {
+    return 'Étape $current sur 4 : $label';
+  }
+
+  @override
+  String get storeReceiveDepartureLead =>
+      'L\'expéditeur vous remet ce colis. Vérifiez-le, puis confirmez.';
+
+  @override
+  String get storeReceiveArrivalLead =>
+      'Le voyageur vous remet ce colis. Vérifiez-le, puis confirmez.';
+
+  @override
+  String get storeReceiveDepartureNote =>
+      'Le colis reste au magasin jusqu\'au départ du voyageur.';
+
+  @override
+  String get storeReceiveArrivalNote =>
+      'Quand vous confirmez, le destinataire reçoit l\'adresse et les horaires du magasin.';
+
+  @override
+  String get storeParcelReceived => 'Colis reçu';
+
+  @override
+  String get storeHandoverLead =>
+      'Le voyageur vient chercher ce colis. Confirmez que vous le lui remettez.';
+
+  @override
+  String storeHandoverOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count autres colis de ce trajet sont au magasin.',
+      one: '1 autre colis de ce trajet est au magasin.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storeHandoverOne => 'Remettre ce colis';
+
+  @override
+  String storeHandoverAll(int count) {
+    return 'Remettre les $count colis';
+  }
+
+  @override
+  String storeBatchLabel(int count) {
+    return '$count colis';
+  }
+
+  @override
+  String get storeRowRoute => 'Trajet';
+
+  @override
+  String get storeRowSender => 'Envoyé par';
+
+  @override
+  String get storeRowRecipient => 'Pour';
+
+  @override
+  String get storeRowContent => 'Contenu';
+
+  @override
+  String get storeRowReceivedAt => 'Reçu le';
+
+  @override
+  String get storeRowBy => 'Par';
+
+  @override
+  String get storeRowStore => 'Magasin';
+
+  @override
+  String get storeRowGoesTo => 'Ce colis va à';
+
+  @override
+  String get storeRowYouAreAt => 'Vous êtes à';
+
+  @override
+  String get storeAlreadyTitle => 'Colis déjà reçu';
+
+  @override
+  String get storeAlreadyLead => 'Ce colis est déjà au magasin. Rien à faire.';
+
+  @override
+  String get storeViewParcel => 'Voir le colis';
+
+  @override
+  String get storeWrongTitle => 'Mauvais magasin';
+
+  @override
+  String get storeWrongLead => 'Ce colis n\'est pas pour votre magasin.';
+
+  @override
+  String get storeWrongNote =>
+      'Ne le prenez pas. Rendez-le à la personne qui vous l\'a donné.';
+
+  @override
+  String get storeKycTitle => 'Vérifiez votre identité';
+
+  @override
+  String get storeKycBody =>
+      'Pour recevoir ou remettre des colis, votre identité doit être vérifiée.';
+
+  @override
+  String get storeNotFoundTitle => 'Colis introuvable';
+
+  @override
+  String get storeNotFoundBody =>
+      'Ce colis n\'est pas dans votre magasin. Vérifiez le numéro.';
+
+  @override
+  String get storeNotFoundQrBody => 'Ce colis n\'est pas dans votre magasin.';
+
+  @override
+  String get storeOfflineTitle => 'Pas de réseau';
+
+  @override
+  String get storeOfflineBody =>
+      'Vous pouvez recevoir les colis de votre liste : ils partiront au retour du réseau. Pour remettre un colis au voyageur, il faut du réseau.';
+
+  @override
+  String get storeOfflineUnknownBody =>
+      'Ce colis n\'est pas dans votre liste. Réessayez quand vous aurez du réseau.';
+
+  @override
+  String get storeFailureTitle => 'Colis non lu';
+
+  @override
+  String get storeNumberTitle => 'Le QR ne marche pas ?';
+
+  @override
+  String get storeNumberLabel => 'Numéro du colis';
+
+  @override
+  String get storeNumberHint => 'DON-…';
+
+  @override
+  String get storeNumberSearch => 'Chercher le colis';
+
+  @override
+  String get storeSearchByName => 'Chercher par nom';
+
+  @override
+  String get storeDeliverTitle => 'Livrer le colis';
+
+  @override
+  String storeDeliverFor(String name) {
+    return 'Pour $name';
+  }
+
+  @override
+  String storeDeliverAskCode(String name) {
+    return 'Demandez à $name son code à 6 chiffres.';
+  }
+
+  @override
+  String get storeDeliverAskCodeNoName =>
+      'Demandez au destinataire son code à 6 chiffres.';
+
+  @override
+  String get storeDeliverButton => 'Colis livré';
+
+  @override
+  String get storeDeliverButtonHint =>
+      'Le bouton s\'activera dès que les 6 chiffres seront entrés.';
+
+  @override
+  String get storeDeliverTriesRule =>
+      'Après 3 essais, le code est bloqué. L\'expéditeur doit en créer un nouveau.';
+
+  @override
+  String get storeDeliverWrongTitle => 'Code incorrect';
+
+  @override
+  String storeDeliverWrongBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Il vous reste $count essais. Redemandez le code au destinataire ou à l\'expéditeur.',
+      one:
+          'Il vous reste 1 essai. Redemandez le code au destinataire ou à l\'expéditeur.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storeDeliverBlockedTitle => 'Code bloqué';
+
+  @override
+  String get storeDeliverBlockedBody =>
+      'L\'expéditeur doit créer un nouveau code dans l\'app. Revenez ensuite avec le nouveau code.';
+
+  @override
+  String get storeDeliverOfflineBody =>
+      'La livraison demande le réseau. Réessayez une fois connecté.';
+
+  @override
+  String get storeDeliverKeypadDelete => 'Effacer';
+
+  @override
+  String storeDeliverCodeSemantics(int count) {
+    return 'Code saisi : $count chiffres sur 6';
+  }
+
+  @override
+  String get storeDeliveredTitle => 'Colis livré';
+
+  @override
+  String storeDeliveredBody(String number) {
+    return '$number est livré. C\'est terminé.';
+  }
+
+  @override
+  String get storeConfirmDeliveryTitle => 'Confirmer la livraison';
+
+  @override
+  String storeConfirmDeliveryQuestion(String number, String name) {
+    return 'Vous livrez $number à $name ?';
+  }
+
+  @override
+  String storeConfirmDeliveryQuestionNoName(String number) {
+    return 'Vous livrez $number ?';
+  }
+
+  @override
+  String get storeConfirmDeliveryWarning => 'Vous ne pourrez plus annuler.';
+
+  @override
+  String get storeConfirmDeliveryYes => 'Oui, livrer le colis';
+
+  @override
+  String get storeConfirmDeliveryNo => 'Non, revenir';
+
+  @override
+  String get storeNotifyButton => 'Prévenir par WhatsApp';
+
+  @override
+  String storeNotifyTitle(String name) {
+    return 'Prévenir $name';
+  }
+
+  @override
+  String get storeNotifyTitleNoName => 'Prévenir le destinataire';
+
+  @override
+  String storeNotifyLead(String number) {
+    return '$number est au magasin.';
+  }
+
+  @override
+  String get storeNotifyBody =>
+      'Le destinataire n\'a pas l\'app Yadony. Le message lui dit où et quand venir, avec son code.';
+
+  @override
+  String get storeNotifyLater => 'Plus tard';
+
+  @override
+  String get storeNotifyNotOpened =>
+      'WhatsApp ne s\'ouvre pas. Vérifiez qu\'il est installé.';
+
+  @override
+  String get storeNotifyUnavailable =>
+      'Ce destinataire ne peut plus être prévenu d\'ici.';
+
+  @override
+  String get storeNotifyOffline =>
+      'Pas de réseau. Réessayez une fois connecté.';
+
+  @override
+  String get storeNotifyFailed =>
+      'Le message n\'a pas pu être préparé. Réessayez.';
+
+  @override
+  String get storeIssueTitle => 'Signaler un problème';
+
+  @override
+  String storeIssueQuestion(String number) {
+    return 'Que se passe-t-il avec $number ?';
+  }
+
+  @override
+  String get storeIssueDamaged => 'Colis abîmé';
+
+  @override
+  String get storeIssueOpened => 'Colis ouvert';
+
+  @override
+  String get storeIssueWrongParcel => 'Mauvais colis';
+
+  @override
+  String get storeIssueMissing => 'Colis manquant';
+
+  @override
+  String get storeIssuePhoto => 'Prendre une photo';
+
+  @override
+  String get storeIssuePhotoHint => 'Facultatif, mais ça aide.';
+
+  @override
+  String get storeIssuePhotoAdded => 'Photo ajoutée';
+
+  @override
+  String get storeIssuePhotoRemove => 'Retirer la photo';
+
+  @override
+  String get storeIssuePhotoFailed =>
+      'La photo n\'a pas pu être prise. Vous pouvez envoyer sans.';
+
+  @override
+  String get storeIssueNotice => 'La société et l\'expéditeur seront prévenus.';
+
+  @override
+  String get storeIssueSent =>
+      'Problème signalé. La société et l\'expéditeur sont prévenus.';
+
+  @override
+  String get storeIssueAlready =>
+      'Ce problème est déjà signalé. Rien à refaire.';
+
+  @override
+  String get storeHandedOverTitle => 'Déjà remis';
+
+  @override
+  String get storeHandedOverLead =>
+      'Ce colis est déjà remis au voyageur. Rien à faire.';
+
+  @override
+  String get storeRowHandedOverAt => 'Remis le';
+
+  @override
+  String get storeDeliveredAlreadyTitle => 'Colis déjà livré';
+
+  @override
+  String get storeDeliveredAlreadyLead =>
+      'Ce colis est déjà livré au destinataire. Rien à faire.';
+
+  @override
+  String get storeRowDeliveredAt => 'Livré le';
+
+  @override
+  String get storeConfirmDeliveryQuestionGeneric => 'Vous livrez ce colis ?';
+
+  @override
+  String get carrierTripsTileTitle => 'Mes trajets à faire';
+
+  @override
+  String get carrierTripsTileSubtitle => 'Confiés par la société';
+
+  @override
+  String get carrierTripsTitle => 'Mes trajets à faire';
+
+  @override
+  String carrierTripsForCompany(String company) {
+    return 'Pour $company';
+  }
+
+  @override
+  String get carrierTripsEmptyTitle => 'Aucun trajet pour l\'instant';
+
+  @override
+  String get carrierTripsEmptyBody =>
+      'Quand votre société vous confie un trajet, il apparaît ici.';
+
+  @override
+  String carrierTripRoute(String from, String to) {
+    return '$from vers $to';
+  }
+
+  @override
+  String carrierTripParcels(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count colis',
+      one: '1 colis',
+      zero: 'Aucun colis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get carrierTripDetailTitle => 'Mon trajet';
+
+  @override
+  String get carrierTripParcelsHeader => 'Les colis';
+
+  @override
+  String get carrierTripNoParcels => 'Aucun colis pour l\'instant.';
+
+  @override
+  String carrierTripPickUpAt(String store) {
+    return 'Prendre les colis : $store';
+  }
+
+  @override
+  String carrierTripDropAt(String store) {
+    return 'Les déposer : $store';
+  }
+
+  @override
+  String get carrierTripNoScan =>
+      'Vous ne scannez rien. Le magasin s\'en occupe.';
+
+  @override
+  String get carrierTripTookButton => 'J\'ai pris les colis';
+
+  @override
+  String get carrierTripArrivedButton => 'Je suis arrivé';
+
+  @override
+  String get carrierTripButtonsNote =>
+      'Ces boutons sont facultatifs. Le premier qui appuie compte : vous ou le magasinier.';
+
+  @override
+  String get carrierTripQueuedNote =>
+      'Pas de réseau. Ce sera envoyé dès son retour.';
+
+  @override
+  String get carrierTripActionSaved => 'C\'est noté.';
+
+  @override
+  String get carrierTripActionFailed => 'Pas envoyé';
+
+  @override
+  String get carrierTripStatusExpected => 'Attendu';
+
+  @override
+  String get carrierTripStatusAtStore => 'Au magasin';
+
+  @override
+  String get carrierTripStatusWithYou => 'Avec vous';
+
+  @override
+  String get carrierTripStatusArrived => 'Déposé';
+
+  @override
+  String get carrierTripStatusOther => 'En cours';
+
+  @override
+  String get carrierTripNotFoundTitle => 'Ce trajet n\'est plus à faire';
+
+  @override
+  String get carrierTripNotFoundBody =>
+      'Votre société l\'a peut-être retiré, ou il est terminé.';
+
+  @override
+  String storeDeliverWrongBodyNamed(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Il vous reste $count essais. Redemandez le code à $name.',
+      one: 'Il vous reste 1 essai. Redemandez le code à $name.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storeDeliveredBodyGeneric => 'Le colis est livré. C\'est terminé.';
+
+  @override
+  String get storeIssueQuestionGeneric => 'Que se passe-t-il avec ce colis ?';
+
+  @override
+  String get carrierTripDetailsPending =>
+      'Les détails de ce trajet ne sont pas encore disponibles.';
+
+  @override
+  String inviteTitle(String company) {
+    return '$company vous invite';
+  }
+
+  @override
+  String get inviteTitleAnon => 'Une société vous invite';
+
+  @override
+  String inviteRoleStorekeeperAt(String store) {
+    return 'Magasinier · $store';
+  }
+
+  @override
+  String get inviteBodyTraveler =>
+      'Vous transporterez les colis de ses trajets.';
+
+  @override
+  String get inviteBodyStorekeeper =>
+      'Vous recevrez et remettrez les colis au magasin.';
+
+  @override
+  String get inviteConfirmNote =>
+      'La société confirmera ensuite votre arrivée.';
+
+  @override
+  String get invitationStorekeeperKycNotice =>
+      'Vous pouvez accepter. Votre identité sera demandée avant de scanner des colis.';
+
+  @override
+  String get inviteAccept => 'Accepter';
+
+  @override
+  String get inviteRefuse => 'Refuser';
+
+  @override
+  String get inviteWaitingTitle => 'En attente de la société';
+
+  @override
+  String get inviteWaitingBody => 'Nous vous prévenons dès qu\'elle confirme.';
+
+  @override
+  String get inviteStepAccount => 'Compte';
+
+  @override
+  String get inviteStepIdentity => 'Identité';
+
+  @override
+  String get inviteStepConfirmation => 'Confirmation';
+
+  @override
+  String get inviteStepDone => 'Fait';
+
+  @override
+  String get inviteStepPending => 'En attente';
+
+  @override
+  String get inviteWaitingButton => 'Compris';
+
+  @override
+  String get inviteInvalidTitle => 'Ce lien ne marche plus';
+
+  @override
+  String get inviteInvalidBody =>
+      'Un lien d\'invitation sert une seule fois et dure 7 jours. Demandez un nouveau lien à la société.';
+
+  @override
+  String get inviteInvalidButton => 'Retour à l\'accueil';
+
+  @override
+  String invitationBannerMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count invitations d\'équipe',
+      one: '1 invitation d\'équipe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get invitationBannerHint => 'Touchez pour répondre';
+
+  @override
+  String get invitationsTitle => 'Invitations';
+
+  @override
+  String get invitationsEmpty => 'Aucune invitation en attente.';
+
+  @override
+  String get invitationAcceptedMessage => 'Vous faites partie de l\'équipe.';
+
+  @override
+  String get invitationRefusedMessage => 'Invitation refusée.';
+
+  @override
+  String get inviteScreenTitle => 'Invitation';
+
+  @override
+  String get inviteKycTitle => 'Vérifiez d\'abord votre identité';
+
+  @override
+  String get inviteKycBody =>
+      'Après la vérification, vous revenez ici et vous touchez Accepter.';
+
+  @override
+  String get inviteVerifyIdentity => 'Vérifier mon identité';
+
+  @override
+  String get inviteLater => 'Plus tard';
+
+  @override
+  String get inviteUnavailableTitle => 'Invitation indisponible';
+
+  @override
+  String get inviteUnavailableBody =>
+      'Cette invitation n\'est pas disponible pour le moment.';
+
+  @override
+  String get inviteInvalidUsernameNote => 'Invité par pseudo ? Ouvrez Moi.';
+
+  @override
+  String get inviteKycWhy =>
+      'Une personne qui reçoit des colis doit avoir une identité vérifiée. Cela prend quelques minutes, avec une pièce d\'identité et un selfie.';
+
+  @override
   String pendingExitWrite(String name) {
     return 'Écrire à $name';
   }
@@ -25927,4 +27589,1098 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get parcelDeclarationWithdrawn => 'Déclaration retirée.';
+
+  @override
+  String get bidWizardTitle => 'Faire une demande';
+
+  @override
+  String bidWizardProgressLabel(int current, int total) {
+    return 'Étape $current sur $total';
+  }
+
+  @override
+  String get bidWizardNext => 'Suivant';
+
+  @override
+  String get bidWizardPrevious => 'Précédent';
+
+  @override
+  String get bidWizardMissingHint => 'Complétez ce qui est en orange';
+
+  @override
+  String get bidWizardWeightTitle => 'Combien de kilos voulez-vous envoyer ?';
+
+  @override
+  String get bidWizardItemsTitle => 'Quels articles envoyez-vous ?';
+
+  @override
+  String bidWizardKgLeft(String kg) {
+    return 'Il reste $kg kg dans la valise du voyageur.';
+  }
+
+  @override
+  String get bidWizardWeightTip =>
+      'Repère : un téléphone pèse environ 0,5 kg, une paire de chaussures environ 1 kg.';
+
+  @override
+  String get bidWizardPriceForWeight => 'Prix pour ce poids';
+
+  @override
+  String bidWizardPricePerKgIncl(String price) {
+    return '$price / kg, frais de service inclus';
+  }
+
+  @override
+  String get bidWizardOrChooseItems => 'Ou choisissez des articles';
+
+  @override
+  String get bidWizardMissingWeight =>
+      'Choisissez le poids avec + ou un raccourci';
+
+  @override
+  String get bidWizardMissingItems => 'Choisissez au moins un article';
+
+  @override
+  String get bidWizardMissingProposal => 'Indiquez le prix que vous proposez';
+
+  @override
+  String get bidWizardWeightLess => 'Retirer 0,5 kg';
+
+  @override
+  String get bidWizardWeightMore => 'Ajouter 0,5 kg';
+
+  @override
+  String bidWizardYourPrice(String symbol) {
+    return 'Votre prix ($symbol)';
+  }
+
+  @override
+  String get bidWizardParcelTitle => 'Montrez-nous votre colis';
+
+  @override
+  String get bidWizardParcelSubtitle =>
+      'La photo protège les deux parties si le colis remis ne correspond pas à la description.';
+
+  @override
+  String get bidWizardContentQuestion => 'Qu\'y a-t-il dedans ?';
+
+  @override
+  String get bidWizardOtherChip => 'Autre';
+
+  @override
+  String get bidWizardOtherLabel => 'Précisez le contenu';
+
+  @override
+  String get bidWizardOtherHint => 'Ex. pièces de téléphone, jouets';
+
+  @override
+  String get bidWizardMissingPhoto => 'Ajoutez une photo du colis';
+
+  @override
+  String get bidWizardPhotoUploading => 'Patientez, la photo s\'envoie';
+
+  @override
+  String get bidWizardMissingContent => 'Touchez au moins un contenu';
+
+  @override
+  String get bidWizardMissingOther => 'Écrivez ce que contient le colis';
+
+  @override
+  String get bidWizardRecipientTitle => 'Qui reçoit le colis ?';
+
+  @override
+  String get bidWizardYadonyAccount => 'Le destinataire a un compte Yadony';
+
+  @override
+  String get bidWizardYadonyAccountOff =>
+      'Cochez pour le choisir par son identifiant.';
+
+  @override
+  String get bidWizardYadonyAccountOn =>
+      'Il suit le colis dans son app et confirme la réception.';
+
+  @override
+  String get bidWizardNameLabel => 'Prénom et nom';
+
+  @override
+  String get bidWizardPhoneLabel => 'Téléphone, il recevra le code de retrait';
+
+  @override
+  String get bidWizardPickSavedRecipient => 'Choisir dans mes destinataires';
+
+  @override
+  String get bidWizardValueSub => 'Prix d\'achat ou de remplacement';
+
+  @override
+  String get bidWizardMissingAccount => 'Choisissez le compte du destinataire';
+
+  @override
+  String get bidWizardMissingName => 'Indiquez le prénom et le nom';
+
+  @override
+  String get bidWizardMissingPhone => 'Indiquez le numéro de téléphone';
+
+  @override
+  String get bidWizardMissingValue => 'Indiquez la valeur estimée du colis';
+
+  @override
+  String get bidWizardSummaryTitle => 'Tout est bon ?';
+
+  @override
+  String bidWizardEditTile(String label) {
+    return 'Modifier $label';
+  }
+
+  @override
+  String get bidWizardPayQuestion => 'Comment voulez-vous payer ?';
+
+  @override
+  String get bidWizardCardShort => 'Argent protégé par Yadony';
+
+  @override
+  String get bidWizardCardLong =>
+      'Bloqué par Yadony, versé au voyageur à la livraison. Remboursé si le colis n\'arrive pas.';
+
+  @override
+  String get bidWizardMobileMoneyShort => 'Après l\'accord du voyageur';
+
+  @override
+  String get bidWizardMobileMoneyLong =>
+      'Vous recevez la demande de paiement sur votre téléphone quand le voyageur accepte.';
+
+  @override
+  String get bidWizardCashShort => 'En main propre, sans protection';
+
+  @override
+  String get bidWizardCashLong =>
+      'Vous payez le voyageur à la remise du colis. Yadony ne peut pas vous rembourser.';
+
+  @override
+  String get bidWizardTotalCard => 'Total par carte, frais inclus';
+
+  @override
+  String get bidWizardTotalMobileMoney => 'Total par mobile money';
+
+  @override
+  String get bidWizardTotalCash => 'Total en espèces';
+
+  @override
+  String bidWizardPayButton(String amount) {
+    return 'Payer $amount';
+  }
+
+  @override
+  String get bidWizardSendButton => 'Envoyer ma demande';
+
+  @override
+  String get bidWizardPromoLink => '+ Code promo';
+
+  @override
+  String get bidWizardPriceDetail => 'Voir le détail';
+
+  @override
+  String get bidWizardApplyPromo => 'Appliquer';
+
+  @override
+  String get bidWizardTileWeight => 'Poids';
+
+  @override
+  String get bidWizardTileParcel => 'Colis';
+
+  @override
+  String get bidWizardTileRecipient => 'Destinataire';
+
+  @override
+  String get bidWizardTileValue => 'Valeur';
+
+  @override
+  String bidWizardTilePhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '1 photo',
+      zero: 'aucune photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bidWizardTileParcelValue(String contents, String photos) {
+    return '$contents, avec $photos';
+  }
+
+  @override
+  String bidWizardTileCustomsSigned(String value) {
+    return '$value, douane signée';
+  }
+
+  @override
+  String pendingConfirmDeliveryAutoPaid(int hours, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'Sans réponse, la livraison sera validée automatiquement dans $hours h et le paiement versé à $name.',
+      zero:
+          'Sans réponse, la livraison sera validée automatiquement dans moins d\'une heure et le paiement versé à $name.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingConfirmDeliveryAutoCash(int hours, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'Colis payé en espèces : sans réponse, la livraison déclarée par $name sera validée automatiquement dans $hours h.',
+      zero:
+          'Colis payé en espèces : sans réponse, la livraison déclarée par $name sera validée automatiquement dans moins d\'une heure.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pendingDeliveryDeniedBlockedPaid =>
+      'Votre paiement est bloqué tant que ce désaccord n\'est pas réglé.';
+
+  @override
+  String get pendingDeliveryDeniedBlockedCash =>
+      'Colis payé en espèces : la livraison n\'est pas validée tant que ce désaccord n\'est pas réglé.';
+
+  @override
+  String get errorDeliveryDisputeDecidedTitle => 'Livraison déjà tranchée';
+
+  @override
+  String get errorDeliveryDisputeDecidedMessage =>
+      'L\'équipe Yadony a déjà tranché un litige sur cette livraison : elle ne peut plus être déclarée. Utilisez le code de retrait du destinataire ou contactez le support.';
+
+  @override
+  String get errorDeclarationListEmptyTitle => 'Aucun colis à confirmer';
+
+  @override
+  String get errorDeclarationListEmptyMessage =>
+      'La liste des colis à confirmer est vide. Rien n\'a été confirmé : rafraîchissez l\'écran.';
+
+  @override
+  String get errorNoShowAlreadyReportedTitle => 'Absence déjà signalée';
+
+  @override
+  String get errorNoShowAlreadyReportedMessage =>
+      'Une absence a déjà été signalée pour ce colis.';
+
+  @override
+  String get errorNoShowTooEarlyTitle => 'Trop tôt pour signaler une absence';
+
+  @override
+  String get errorNoShowTooEarlyMessage =>
+      'Vous pourrez signaler une absence une fois passée l\'heure limite de remise prévue.';
+
+  @override
+  String get errorNoShowContestationClosedTitle =>
+      'Délai de contestation dépassé';
+
+  @override
+  String get errorNoShowContestationClosedMessage =>
+      'Le délai pour contester cette déclaration d\'absence est dépassé.';
+
+  @override
+  String get parcelDeclarationDeliveryDecided =>
+      'L\'équipe Yadony a déjà tranché un litige sur cette livraison : vous ne pouvez plus la déclarer. Utilisez le code de retrait du destinataire ou contactez le support.';
+
+  @override
+  String get bidWizardMissingWeightOrItem =>
+      'Choisissez un poids ou un article';
+
+  @override
+  String bidWizardTileItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count articles',
+      one: '1 article',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bidWizardTileWeightAndItems(String weight, String items) {
+    return '$weight + $items';
+  }
+
+  @override
+  String get bidWizardSummaryProposal => 'Votre proposition';
+
+  @override
+  String bidWizardEditProposal(String amount) {
+    return 'Modifier votre proposition : $amount';
+  }
+
+  @override
+  String get externalParcelBadge => 'Hors Yadony';
+
+  @override
+  String get externalParcelStepAtDeparture => 'Enregistré';
+
+  @override
+  String get externalParcelStepWithTraveler => 'Remis au voyageur';
+
+  @override
+  String get externalParcelStepArrived => 'Arrivé';
+
+  @override
+  String get externalParcelStepDelivered => 'Livré';
+
+  @override
+  String get externalParcelStepReturned => 'Rendu à l\'expéditeur';
+
+  @override
+  String get externalParcelStepCancelled => 'Annulé';
+
+  @override
+  String get externalParcelDelivered => 'J\'ai livré';
+
+  @override
+  String get externalParcelNotify => 'Prévenir';
+
+  @override
+  String externalParcelTitle(String category, String weight) {
+    return '$category · $weight kg';
+  }
+
+  @override
+  String externalParcelNumber(String number) {
+    return 'N° $number';
+  }
+
+  @override
+  String get externalParcelFilterExternal => 'Hors Yadony';
+
+  @override
+  String externalShipmentFor(String name) {
+    return 'Pour $name';
+  }
+
+  @override
+  String get externalClaimNotYours =>
+      'Aucun colis trouvé avec ce numéro pour votre compte. Vérifiez le numéro, ou demandez au voyageur de vérifier votre téléphone.';
+
+  @override
+  String get externalClaimNotYoursLink =>
+      'Ce colis n\'est pas lié à votre numéro de téléphone. Demandez au voyageur de le vérifier.';
+
+  @override
+  String get externalClaimTooMany =>
+      'Trop d\'essais. Réessayez dans quelques minutes.';
+
+  @override
+  String get externalClaimAdded => 'Ajouté à vos colis';
+
+  @override
+  String get externalClaimSeeParcels => 'Voir mes colis';
+
+  @override
+  String externalShipmentFrom(String name) {
+    return 'De $name';
+  }
+
+  @override
+  String externalShipmentCarriedBy(String name) {
+    return 'Transporté par $name';
+  }
+
+  @override
+  String get externalShipmentDetailTitle => 'Colis hors Yadony';
+
+  @override
+  String externalShipmentRoute(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String get externalShipmentStepsTitle => 'Étapes';
+
+  @override
+  String get externalShipmentNoSteps =>
+      'Aucune étape enregistrée pour le moment.';
+
+  @override
+  String get externalShipmentOpenTracking => 'Ouvrir le suivi';
+
+  @override
+  String get externalShipmentTrackingOpenFailed =>
+      'Impossible d\'ouvrir le suivi';
+
+  @override
+  String get externalShipmentLoadFailed =>
+      'Vos colis hors Yadony n\'ont pas pu être chargés.';
+
+  @override
+  String get errorExternalParcelTransitionTitle => 'Colis déjà mis à jour';
+
+  @override
+  String get errorExternalParcelTransitionMessage =>
+      'Ce colis a changé d\'étape entre-temps. La liste vient d\'être actualisée.';
+
+  @override
+  String get externalParcelFormTitle => 'Nouveau colis';
+
+  @override
+  String get externalParcelFormPhotoSection => 'Photo du colis';
+
+  @override
+  String get externalParcelFormParcelSection => 'Colis';
+
+  @override
+  String get externalParcelFormSenderSection => 'Expéditeur';
+
+  @override
+  String get externalParcelFormRecipientSection => 'Destinataire';
+
+  @override
+  String get externalParcelFormPhotoAdd => 'Ajouter une photo';
+
+  @override
+  String get externalParcelFormPhotoAddHint =>
+      'Prenez le colis en photo ou choisissez-en une.';
+
+  @override
+  String get externalParcelFormPhotoChange => 'Changer la photo';
+
+  @override
+  String get externalParcelFormPhotoUploading => 'Envoi de la photo…';
+
+  @override
+  String get externalParcelFormTakePhoto => 'Prendre une photo';
+
+  @override
+  String get externalParcelFormPickPhoto => 'Choisir dans la galerie';
+
+  @override
+  String get externalParcelFormWeightLabel => 'Poids du colis (kg)';
+
+  @override
+  String get externalParcelFormWeightHint => '12,5';
+
+  @override
+  String externalParcelFormWeightRemaining(String weight) {
+    return 'Il reste $weight sur ce trajet';
+  }
+
+  @override
+  String get externalParcelFormCategoryLabel => 'Nature du colis';
+
+  @override
+  String get externalParcelFormCategoryHint => 'Que contient le colis ?';
+
+  @override
+  String get externalParcelFormSenderNameLabel => 'Nom de l\'expéditeur';
+
+  @override
+  String get externalParcelFormSenderPhoneLabel => 'Téléphone de l\'expéditeur';
+
+  @override
+  String get externalParcelFormRecipientNameLabel => 'Nom du destinataire';
+
+  @override
+  String get externalParcelFormRecipientPhoneLabel =>
+      'Téléphone du destinataire';
+
+  @override
+  String get externalParcelFormSubmit => 'Enregistrer le colis';
+
+  @override
+  String get externalParcelFormPhotoRequired => 'Ajoutez la photo du colis.';
+
+  @override
+  String get externalParcelFormPhotoTooLarge =>
+      'Cette photo est trop lourde. Choisissez-en une autre.';
+
+  @override
+  String get externalParcelFormPhotoInvalid =>
+      'Ce fichier n\'est pas une photo utilisable. Choisissez-en une autre.';
+
+  @override
+  String get externalParcelFormPhotoUploadFailed =>
+      'La photo n\'a pas pu être envoyée. Réessayez.';
+
+  @override
+  String get externalParcelFormPhotoUploadingWait =>
+      'La photo est en cours d\'envoi. Patientez un instant.';
+
+  @override
+  String get externalParcelFormWeightRequired => 'Indiquez le poids du colis.';
+
+  @override
+  String get externalParcelFormWeightInvalid =>
+      'Indiquez un poids d\'au moins 0,1 kg.';
+
+  @override
+  String get externalParcelFormWeightExceeds =>
+      'Ce poids dépasse la place disponible sur ce trajet.';
+
+  @override
+  String get externalParcelFormCategoryRequired =>
+      'Choisissez la nature du colis.';
+
+  @override
+  String get externalParcelFormCategoryInvalid =>
+      'Cette nature n\'est pas reconnue. Choisissez-en une autre.';
+
+  @override
+  String get externalParcelFormNameRequired => 'Indiquez un nom.';
+
+  @override
+  String get externalParcelFormPhoneRequired =>
+      'Indiquez un numéro de téléphone.';
+
+  @override
+  String get externalParcelFormPhoneInvalid => 'Ce numéro n\'est pas valide.';
+
+  @override
+  String get errorExternalParcelNotEligibleTitle => 'Trajet non éligible';
+
+  @override
+  String get errorExternalParcelNotEligibleMessage =>
+      'Ce trajet ne peut pas recevoir de colis hors Yadony : il doit être ouvert, vendu au kilo et sans colis dédié.';
+
+  @override
+  String get errorExternalParcelLimitTitle => 'Trop de colis sur ce trajet';
+
+  @override
+  String get errorExternalParcelLimitMessage =>
+      'Ce trajet porte déjà le maximum de colis hors Yadony. Vous ne pouvez plus en ajouter.';
+
+  @override
+  String get errorFeatureDisabledTitle => 'Fonction indisponible';
+
+  @override
+  String get errorFeatureDisabledMessage =>
+      'Cette fonction n\'est pas disponible pour le moment. Réessayez plus tard.';
+
+  @override
+  String get externalParcelShareTitleSender => 'Prévenir l\'expéditeur';
+
+  @override
+  String get externalParcelShareTitleRecipient => 'Prévenir le destinataire';
+
+  @override
+  String externalParcelShareHint(String name) {
+    return 'Message prêt pour $name. Yadony n\'envoie rien : il part depuis votre téléphone.';
+  }
+
+  @override
+  String get externalParcelShareWhatsApp => 'WhatsApp';
+
+  @override
+  String get externalParcelShareSms => 'SMS';
+
+  @override
+  String get externalParcelShareCopyLink => 'Copier le lien';
+
+  @override
+  String get externalParcelShareLinkCopied => 'Lien copié';
+
+  @override
+  String get externalParcelShareOpenFailed => 'Impossible d\'ouvrir l\'app';
+
+  @override
+  String get externalParcelShareGoneTitle => 'Contacts effacés';
+
+  @override
+  String get externalParcelShareGoneBody =>
+      'Ce colis est clos depuis longtemps : les coordonnées ont été effacées, il n\'y a plus personne à prévenir.';
+
+  @override
+  String get externalDeliveryTitle => 'Avez-vous livré ce colis ?';
+
+  @override
+  String get externalDeliveryYes => 'Livré';
+
+  @override
+  String get externalDeliveryNotYet => 'Pas encore';
+
+  @override
+  String get externalDeliveryReturned => 'Rendu à l\'expéditeur';
+
+  @override
+  String get externalParcelOwnerDetailTitle => 'Détail du colis';
+
+  @override
+  String get externalParcelReturnAction => 'Rendu à l\'expéditeur';
+
+  @override
+  String get externalParcelCancelAction => 'Annuler le colis';
+
+  @override
+  String get externalParcelReturnConfirmTitle =>
+      'Rendre ce colis à l\'expéditeur ?';
+
+  @override
+  String get externalParcelReturnConfirmBody =>
+      'Le colis sera marqué comme rendu à son expéditeur. Vous ne pourrez plus le modifier.';
+
+  @override
+  String get externalParcelReturnConfirmYes => 'Oui, rendu';
+
+  @override
+  String get externalParcelCancelConfirmTitle => 'Annuler ce colis ?';
+
+  @override
+  String get externalParcelCancelConfirmBody =>
+      'Le colis sera annulé et ses kilos redeviendront disponibles sur le trajet. Cette action est définitive.';
+
+  @override
+  String get externalParcelCancelConfirmYes => 'Annuler le colis';
+
+  @override
+  String get externalParcelCancelUnavailable =>
+      'Le trajet est parti : ce colis ne peut plus être annulé, seulement livré ou rendu.';
+
+  @override
+  String get gpShowcaseTabTrips => 'Trajets';
+
+  @override
+  String get gpShowcaseTabPrices => 'Prix';
+
+  @override
+  String get gpShowcaseTabReviews => 'Avis';
+
+  @override
+  String get gpShowcaseTabInfo => 'Infos';
+
+  @override
+  String get gpShowcaseTabStores => 'Magasins';
+
+  @override
+  String gpShowcaseStatReviews(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avis',
+      one: '1 avis',
+      zero: 'aucun avis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gpShowcaseStatTrips => 'trajets faits';
+
+  @override
+  String get gpShowcaseStatResponse => 'pour répondre';
+
+  @override
+  String gpShowcaseOpenTrips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count départs ouverts',
+      one: '1 départ ouvert',
+      zero: 'Aucun départ ouvert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gpShowcaseNoTripBody =>
+      'Abonnez-vous pour être prévenu de son prochain départ.';
+
+  @override
+  String get gpShowcasePricesTitle => 'Le prix de vos articles';
+
+  @override
+  String get gpShowcasePricesBeforeFee =>
+      'Prix du voyageur, hors frais de service. Le total exact s\'affiche dans la demande.';
+
+  @override
+  String get gpShowcasePerKgTitle => 'Tout le reste, au kilo';
+
+  @override
+  String get gpShowcasePerKgOnlyTitle => 'Tout se paie au kilo';
+
+  @override
+  String gpShowcasePerKgFrom(String price) {
+    return 'Dès $price le kilo';
+  }
+
+  @override
+  String get gpShowcasePerKgUnknown => 'Le prix dépend du trajet choisi';
+
+  @override
+  String gpShowcaseItemAdd(String label) {
+    return 'Ajouter : $label';
+  }
+
+  @override
+  String gpShowcaseItemRemove(String label) {
+    return 'Retirer : $label';
+  }
+
+  @override
+  String gpShowcaseSelection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count articles',
+      one: '1 article',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gpShowcaseChooseTrip => 'Choisir un trajet';
+
+  @override
+  String get gpShowcaseSendParcel => 'Envoyer un colis';
+
+  @override
+  String get gpShowcaseMessage => 'Écrire';
+
+  @override
+  String gpShowcaseReviewsOutOf(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'sur $count avis',
+      one: 'sur 1 avis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gpShowcaseNoReviewsTitle => 'Pas encore d\'avis';
+
+  @override
+  String get gpShowcaseNoReviewsBody =>
+      'Les avis apparaissent après une livraison. Son identité est vérifiée par Yadony.';
+
+  @override
+  String get gpShowcasePickTripTitle => 'Quel départ ?';
+
+  @override
+  String get gpShowcasePickTripAskTitle => 'Sur quel départ ?';
+
+  @override
+  String gpShowcaseTripKgFree(String kg) {
+    return '$kg kg libres';
+  }
+
+  @override
+  String get gpShowcaseTripItemsFit => 'Vos articles passent';
+
+  @override
+  String get gpShowcaseTripKgOnly => 'Au kilo seulement';
+
+  @override
+  String gpShowcaseItemsMissing(String labels) {
+    return 'Ce trajet ne propose pas : $labels. Ajoutez-les au poids.';
+  }
+
+  @override
+  String get gpShowcaseNoTripTitle => 'Aucun départ ouvert';
+
+  @override
+  String gpShowcaseNoTripMessage(String name) {
+    return '$name n\'a pas de départ ouvert pour le moment. Abonnez-vous pour être prévenu du prochain.';
+  }
+
+  @override
+  String get gpShowcaseFollowing =>
+      'Vous êtes abonné : vous serez prévenu de son prochain départ.';
+
+  @override
+  String get gpShowcaseTripsLoadError =>
+      'Impossible de charger ses départs pour le moment.';
+
+  @override
+  String get shellTabHome => 'Accueil';
+
+  @override
+  String get homeHubServicesTitle => 'Nos services';
+
+  @override
+  String get homeHubSeeAll => 'Tout voir';
+
+  @override
+  String get homeHubCurrentTitle => 'En ce moment';
+
+  @override
+  String homeHubActionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count à faire',
+      one: '1 à faire',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeHubActionRequestsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count demandes reçues',
+      one: '1 demande reçue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeHubActionRequestsSubtitle => 'À accepter ou refuser';
+
+  @override
+  String get homeHubActionRequestsCta => 'Voir';
+
+  @override
+  String homeHubActionNegotiationsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count discussions de prix',
+      one: '1 discussion de prix',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeHubActionNegotiationsSubtitle => 'À vous de répondre';
+
+  @override
+  String get homeHubActionNegotiationsCta => 'Répondre';
+
+  @override
+  String get homeHubServiceSendParcel => 'Envoyer un colis';
+
+  @override
+  String get homeHubServicePublishTrip => 'Publier un trajet';
+
+  @override
+  String get homeHubServiceFlights => 'Billets d\'avion';
+
+  @override
+  String get homeHubServiceTrack => 'Suivre un colis';
+
+  @override
+  String get homeHubServiceScan => 'Scanner un colis';
+
+  @override
+  String get homeHubServiceAlerts => 'Mes alertes';
+
+  @override
+  String get homeHubServiceWallet => 'Mon portefeuille';
+
+  @override
+  String get homeHubServiceReferral => 'Parrainage';
+
+  @override
+  String get homeHubServiceShopping => 'Shopping';
+
+  @override
+  String get homeHubServiceTemplates => 'Modèles de trajet';
+
+  @override
+  String get homeHubServiceMyParcels => 'Mes colis';
+
+  @override
+  String get homeHubServiceMyTrips => 'Mes trajets';
+
+  @override
+  String get homeHubServiceRecipients => 'Mes destinataires';
+
+  @override
+  String get homeHubServiceAddresses => 'Mes adresses';
+
+  @override
+  String get homeHubServicePriceGrid => 'Grille de prix';
+
+  @override
+  String get homeHubServiceFavorites => 'Mes favoris';
+
+  @override
+  String get homeHubServiceHelp => 'Aide et support';
+
+  @override
+  String get homeHubServiceAssistant => 'Assistant';
+
+  @override
+  String get homeHubSoon => 'Bientôt';
+
+  @override
+  String get homeHubSoonMessage => 'Bientôt disponible sur Yadony';
+
+  @override
+  String get homeHubAllServicesTitle => 'Tous les services';
+
+  @override
+  String get homeHubFamilySend => 'Envoyer';
+
+  @override
+  String get homeHubFamilyTravel => 'Voyager';
+
+  @override
+  String get homeHubFamilyFlights => 'Billets et alertes';
+
+  @override
+  String get homeHubFamilyAccount => 'Mon compte';
+
+  @override
+  String get homeHubFamilySoon => 'Bientôt';
+
+  @override
+  String get homeHubTravelersTitle => 'Voyageurs disponibles';
+
+  @override
+  String get homeHubParcelsTitle => 'Colis à transporter';
+
+  @override
+  String homeHubSeeTravelers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Voir les $count voyageurs',
+      one: 'Voir le voyageur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeHubSeeParcels(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Voir les $count colis',
+      one: 'Voir le colis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeHubSeeAllResults => 'Voir tout';
+
+  @override
+  String get homeHubEmptyTravelers => 'Aucun voyageur pour le moment';
+
+  @override
+  String get homeHubEmptyParcels => 'Aucun colis à transporter pour le moment';
+
+  @override
+  String get homeHubOffersTitle => 'Nos offres';
+
+  @override
+  String get homeHubReferralBadge => 'Parrainage';
+
+  @override
+  String get homeHubReferralTitle => 'Invitez vos proches';
+
+  @override
+  String get homeHubReferralBody =>
+      'Une récompense pour vous quand leur premier colis est livré';
+
+  @override
+  String get homeHubReferralCta => 'Partager mon lien';
+
+  @override
+  String get homeHubListTrips => 'Trajets';
+
+  @override
+  String get homeHubListParcels => 'Colis';
+
+  @override
+  String homeHubSeriesAlso(String dates) {
+    return 'Aussi les $dates';
+  }
+
+  @override
+  String homeHubSeriesMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+ $count autres',
+      one: '+ 1 autre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeHubSeriesSheetTitle(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Les $count départs de $name',
+      one: 'Le départ de $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeHubSeriesSheetSubtitle =>
+      'Même personne, même trajet. Touchez un départ pour l\'ouvrir.';
+
+  @override
+  String get homeHubSeriesThisDeparture => 'Ce départ';
+
+  @override
+  String get composerQuickHintTrips => 'Ville, voyageur ou n° de colis';
+
+  @override
+  String get composerQuickHintParcels => 'Ville, expéditeur ou n° de colis';
+
+  @override
+  String get composerQuickTravelers => 'Voyageurs';
+
+  @override
+  String get composerQuickSenders => 'Expéditeurs';
+
+  @override
+  String get composerQuickCities => 'Villes';
+
+  @override
+  String composerQuickTrack(String number) {
+    return 'Suivre le colis $number';
+  }
+
+  @override
+  String composerQuickTravelerListings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count départs en ligne',
+      one: '1 départ en ligne',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String composerQuickSenderListings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count demandes en ligne',
+      one: '1 demande en ligne',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String composerQuickNoResult(String query) {
+    return 'Aucun résultat pour « $query »';
+  }
+
+  @override
+  String get composerQuickFlexibleDate => 'Date flexible';
+
+  @override
+  String get composerRecentTitle => 'Récemment';
+
+  @override
+  String get composerDestinationsTitle => 'Destinations du moment';
+
+  @override
+  String get composerQuickClear => 'Effacer la recherche';
+
+  @override
+  String get composerSectionWhatISend => 'Ce que j\'envoie';
 }

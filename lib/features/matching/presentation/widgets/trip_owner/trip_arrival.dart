@@ -32,8 +32,19 @@ bool tripHasParcelsOnBoard(List<BidModel> bids) =>
 /// colis déjà arrivé non plus (un autre, passé en transit plus tard, se
 /// marque encore). Une fois l'arrivée marquée, les instructions de retrait
 /// se modifient depuis la tuile « Arrivée » (`TripTile.arrival`).
-bool tripCanMarkArrived(String tripStatus, List<BidModel> bids) =>
-    tripStatus == 'IN_PROGRESS' && tripHasParcelsOnBoard(bids);
+///
+/// [externalOnBoard] : colis hors Yadony à bord du trajet (`withTraveler`,
+/// `tripExternalOnBoardCount`), 0 quand la fonction est éteinte ou la liste
+/// pas lue. Un trajet qui ne porte que des colis hors Yadony reste
+/// `IN_PROGRESS` tant qu'un d'eux est à bord, et « Je suis arrivé » (le même
+/// lot back) les passe à `ARRIVED` : un seul suffit, sans colis Yadony.
+bool tripCanMarkArrived(
+  String tripStatus,
+  List<BidModel> bids, {
+  int externalOnBoard = 0,
+}) =>
+    tripStatus == 'IN_PROGRESS' &&
+    (tripHasParcelsOnBoard(bids) || externalOnBoard > 0);
 
 /// Statuts d'un trajet dont les colis voyagent encore.
 const _travellingStatuses = {'ACTIVE', 'FULL', 'IN_PROGRESS'};
@@ -44,9 +55,22 @@ const _travellingStatuses = {'ACTIVE', 'FULL', 'IN_PROGRESS'};
 /// ([tripHasParcelsOnBoard] faux), et des destinataires à prévenir
 /// ([recipientsToNotify]). Règle de l'action « À traiter » « Prévenir les
 /// destinataires » (`TripTodoKind.notify`), donc du pied qui la suit.
-bool tripRecipientsToNotifyDue(String tripStatus, List<BidModel> bids) =>
+///
+/// [externalOnBoard] : colis hors Yadony encore à bord. Sur un trajet
+/// IN_PROGRESS, tant qu'il en reste, l'arrivée n'est pas finie : « Arrivé à
+/// destination » passe d'abord ([tripCanMarkArrived], qui n'existe que sur
+/// IN_PROGRESS), les deux actions ne sont jamais proposées ensemble. Sur un
+/// trajet ACTIVE ou FULL « Arrivé » n'existe pas : « Prévenir » reste
+/// proposé, sinon plus aucune action. La feuille « Prévenir » ne connaît que les colis Yadony : sans
+/// colis Yadony arrivé, l'action n'existe pas (rien d'une feuille vide).
+bool tripRecipientsToNotifyDue(
+  String tripStatus,
+  List<BidModel> bids, {
+  int externalOnBoard = 0,
+}) =>
     _travellingStatuses.contains(tripStatus) &&
     !tripHasParcelsOnBoard(bids) &&
+    !(tripStatus == 'IN_PROGRESS' && externalOnBoard > 0) &&
     tripHasArrivedParcel(bids) &&
     recipientsToNotify(bids).isNotEmpty;
 

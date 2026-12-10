@@ -66,7 +66,7 @@ class HandoverDeniedNoticeScreen extends StatelessWidget {
       ),
       exits: ConfirmationExits(
         firstName: item.counterpartName,
-        onWrite: () => exits.writeTo(item.bidId),
+        onWrite: () => exits.writeTo(item.bidId!),
         onSupport: exits.openSupport,
       ),
       children: [

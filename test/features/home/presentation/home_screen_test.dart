@@ -25,6 +25,7 @@ import 'package:dony/features/content_categories/data/content_category_model.dar
 import 'package:dony/features/content_categories/data/content_category_repository.dart';
 import 'package:dony/features/favorites/bloc/favorite_ids_cubit.dart';
 import 'package:dony/features/favorites/presentation/widgets/favorite_heart_button.dart';
+import 'package:dony/features/home/bloc/home_experience_cubit.dart';
 import 'package:dony/features/home/bloc/search_composer_bloc.dart';
 import 'package:dony/features/home/data/home_matching_default_store.dart';
 import 'package:dony/features/home/domain/home_search_filters.dart';
@@ -47,6 +48,7 @@ import 'package:dony/features/matching/bloc/bid_state.dart';
 import 'package:dony/features/matching/bloc/stats_period_cubit.dart';
 import 'package:dony/features/matching/bloc/trips_summary_cubit.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
+import 'package:dony/features/matching/data/models/series_date_model.dart';
 import 'package:dony/features/matching/data/models/similar_announcement.dart';
 import 'package:dony/features/matching/data/models/trips_summary_model.dart';
 import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
@@ -187,6 +189,9 @@ class _FakeContentCategoryRepository implements IContentCategoryRepository {
 
 class MockAnalyticsService extends Mock implements AnalyticsService {}
 
+class _MockHomeExperienceCubit extends MockCubit<HomeExperience>
+    implements HomeExperienceCubit {}
+
 class _MockTripLikeRepository extends Mock implements TripLikeRepository {}
 
 class MockPackageRequestSearchBloc
@@ -262,6 +267,7 @@ AnnouncementModel _makeAnn({
   String travelerId = 'traveler-1',
   int likeCount = 0,
   bool likedByMe = false,
+  List<SeriesDateModel> otherDates = const [],
 }) => AnnouncementModel(
   id: id,
   travelerId: travelerId,
@@ -276,6 +282,7 @@ AnnouncementModel _makeAnn({
   updatedAt: DateTime(2026, 5),
   likeCount: likeCount,
   likedByMe: likedByMe,
+  otherDates: otherDates,
 );
 
 /// Trois trajets d'un autre voyageur : le feed n'est pas vide, donc l'état vide
@@ -422,6 +429,7 @@ Widget _buildHome({
   /// États émis par le bloc des trajets, rejoués pour chaque abonné.
   List<AnnouncementState>? announcementEmits,
   TripLikesCubit? likesCubit,
+  bool fromHub = false,
 }) {
   final announcementBloc = announcementBlocOverride ?? MockAnnouncementBloc();
   final authBloc = MockAuthBloc();
@@ -463,13 +471,14 @@ Widget _buildHome({
         BlocProvider<TripLikesCubit>.value(value: likesCubit),
       _helpCenterProvider(helpConfigJson: helpConfigJson),
     ],
-    child: const HomeScreen(),
+    child: HomeScreen(fromHub: fromHub),
   );
 
   final router = GoRouter(
     initialLocation: '/',
     routes: [
       GoRoute(path: '/', builder: (_, _) => providers),
+      GoRoute(path: '/home', builder: (_, _) => const Text('accueil-stub')),
       _composerRoute(),
     ],
   );
@@ -925,9 +934,7 @@ void main() {
       'erreur': const ActivationError(),
       'initial': const ActivationInitial(),
     }.entries) {
-      testWidgets("${etat.key} : « J'envoie un colis » est actif", (
-        tester,
-      ) async {
+      testWidgets("${etat.key} : « J'envoie » est actif", (tester) async {
         await pumpAvec(tester, etat.value);
         expect(modeAffiche(tester), SearchMode.trips);
       });
@@ -2321,7 +2328,261 @@ void main() {
     });
   });
 
+  group('recherche ouverte depuis le nouvel accueil', () {
+    Future<void> pumpHub(WidgetTester tester) async {
+      HomeSheetSession.reset(enabled: false);
+      await tester.pumpWidget(
+        _buildHome(
+          announcementState: AnnouncementSearchLoaded([_makeAnn()]),
+          fromHub: true,
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 1000));
+    }
+
+    testWidgets('la liste s ouvre en premier : flèche seule, recherche et '
+        'favoris, sans « + » ni cloche', (tester) async {
+      await pumpHub(tester);
+
+      expect(find.byKey(const Key('corridor-bar-sheet')), findsOneWidget);
+      expect(find.byKey(const Key('home-hub-back')), findsWidgets);
+      // Flèche seule : plus de mot « Accueil », lue « Retour ».
+      expect(find.text('Accueil'), findsNothing);
+      expect(find.bySemanticsLabel('Retour'), findsWidgets);
+      // Les favoris restent à portée depuis la liste.
+      expect(find.byKey(const Key('favorites-button')), findsWidgets);
+      expect(find.byKey(const Key('home-map-pill')), findsOneWidget);
+    });
+
+    testWidgets('un glissement sur la poignée ne replie pas la liste', (
+      tester,
+    ) async {
+      await pumpHub(tester);
+
+      await tester.drag(
+        find.byKey(const Key('home-sheet')),
+        const Offset(0, 600),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('corridor-bar-sheet')), findsOneWidget);
+    });
+
+    testWidgets('« Carte » ouvre la carte, « Trajets » revient à la liste', (
+      tester,
+    ) async {
+      await pumpHub(tester);
+
+      await tester.tap(find.text('Carte'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('corridor-bar')), findsOneWidget);
+      final retour = find.descendant(
+        of: find.byKey(const Key('home-list-pill')),
+        matching: find.text('Trajets'),
+      );
+      expect(retour, findsOneWidget);
+
+      await tester.tap(retour);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('corridor-bar-sheet')), findsOneWidget);
+    });
+
+    Future<void> pumpHubSerie(WidgetTester tester) async {
+      HomeSheetSession.reset(enabled: false);
+      await tester.pumpWidget(
+        _buildHome(
+          announcementState: AnnouncementSearchLoaded([
+            _makeAnn(
+              otherDates: [
+                for (var i = 1; i <= 4; i++)
+                  SeriesDateModel(
+                    announcementId: 'a1-$i',
+                    departureDate: DateTime(2026, 6, 15 + 2 * i),
+                  ),
+              ],
+            ),
+          ]),
+          fromHub: true,
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 1000));
+    }
+
+    testWidgets('carte à plusieurs départs : bandeau « Aussi les… », actions '
+        'en icônes seules, pas de pastilles de dates', (tester) async {
+      await pumpHubSerie(tester);
+
+      expect(find.byKey(const Key('series-banner')), findsOneWidget);
+      expect(find.byKey(const Key('series-dates-strip')), findsNothing);
+      expect(find.text("J'aime"), findsNothing);
+      expect(find.byKey(const Key('trip-card-actions')), findsOneWidget);
+    });
+
+    testWidgets('toucher la carte ouvre la feuille des départs', (
+      tester,
+    ) async {
+      await pumpHubSerie(tester);
+
+      final carte = find.byType(TravelerCard).first;
+      await tester.ensureVisible(carte);
+      await tester.pumpAndSettle();
+      await tester.tapAt(tester.getTopLeft(carte) + const Offset(40, 20));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('series-departures-list')), findsOneWidget);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.homeSeriesDatesOpened,
+          properties: {
+            'count': 4,
+            'source': 'card',
+            'mode': 'trips',
+            'experience': 'control',
+          },
+        ),
+      ).called(1);
+    });
+
+    testWidgets('toucher le bandeau ouvre la même feuille (source banner)', (
+      tester,
+    ) async {
+      await pumpHubSerie(tester);
+
+      final bandeau = find.byKey(const Key('series-banner'));
+      await tester.ensureVisible(bandeau);
+      await tester.pumpAndSettle();
+      await tester.tap(bandeau);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('series-departures-list')), findsOneWidget);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.homeSeriesDatesOpened,
+          properties: {
+            'count': 4,
+            'source': 'banner',
+            'mode': 'trips',
+            'experience': 'control',
+          },
+        ),
+      ).called(1);
+    });
+
+    testWidgets('« ← Accueil » ramène à l accueil', (tester) async {
+      await pumpHub(tester);
+
+      await tester.tap(find.byKey(const Key('home-hub-back')).first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('accueil-stub'), findsOneWidget);
+    });
+  });
+
   group('mesure de la carte, du carrousel et de la feuille', () {
+    AnnouncementModel serie() => _makeAnn(
+      otherDates: [
+        for (var i = 1; i <= 4; i++)
+          SeriesDateModel(
+            announcementId: 'a1-$i',
+            departureDate: DateTime(2026, 6, 15 + 7 * i),
+          ),
+      ],
+    );
+
+    testWidgets(
+      'carte à autres départs : home_series_card_shown une seule fois, '
+      'puis « +N » trace home_series_dates_opened',
+      (tester) async {
+        await pumpHome(tester, tripResults: [serie()]);
+        await tester.pump(const Duration(milliseconds: 1000));
+        await ouvrirListe(tester);
+        await tester.pump();
+
+        verify(
+          () => analytics.logEvent(
+            AnalyticsEvents.homeSeriesCardShown,
+            properties: {'count': 4, 'mode': 'trips', 'experience': 'control'},
+          ),
+        ).called(1);
+
+        final plus = find.text('+2');
+        await tester.ensureVisible(plus);
+        await tester.pumpAndSettle();
+        verifyNever(
+          () => analytics.logEvent(
+            AnalyticsEvents.homeSeriesCardShown,
+            properties: any(named: 'properties'),
+          ),
+        );
+        await tester.tap(plus);
+        await tester.pump();
+
+        verify(
+          () => analytics.logEvent(
+            AnalyticsEvents.homeSeriesDatesOpened,
+            properties: {
+              'count': 4,
+              'source': 'more_chip',
+              'mode': 'trips',
+              'experience': 'control',
+            },
+          ),
+        ).called(1);
+      },
+    );
+
+    testWidgets('carte sans autre départ : aucune mesure de série', (
+      tester,
+    ) async {
+      await pumpHome(tester, tripResults: [_makeAnn()]);
+      await tester.pump(const Duration(milliseconds: 1000));
+      await ouvrirListe(tester);
+      await tester.pump();
+
+      verifyNever(
+        () => analytics.logEvent(
+          AnalyticsEvents.homeSeriesCardShown,
+          properties: any(named: 'properties'),
+        ),
+      );
+    });
+
+    testWidgets(
+      'le groupe du test A/B accompagne les événements de l accueil',
+      (tester) async {
+        final experience = _MockHomeExperienceCubit();
+        when(() => experience.state).thenReturn(HomeExperience.test);
+        when(experience.resolve).thenAnswer((_) async {});
+        getIt.registerSingleton<HomeExperienceCubit>(experience);
+        addTearDown(() => getIt.unregister<HomeExperienceCubit>());
+
+        await pumpHome(tester, tripResults: [_makeAnn()]);
+        await tester.pump(const Duration(milliseconds: 1000));
+        await ouvrirListe(tester);
+
+        final carte = find.byType(TravelerCard).first;
+        await tester.ensureVisible(carte);
+        await tester.pumpAndSettle();
+        await tester.tap(carte);
+        await tester.pumpAndSettle();
+
+        verify(experience.resolve).called(1);
+        verify(
+          () => analytics.logEvent(
+            AnalyticsEvents.homeCardOpened,
+            properties: {
+              'source': 'list',
+              'mode': 'trips',
+              'kind': 'trip',
+              'experience': 'test',
+            },
+          ),
+        ).called(1);
+      },
+    );
+
     testWidgets(
       'tap sur une carte de la liste : home_card_opened source list',
       (tester) async {
@@ -2338,7 +2599,12 @@ void main() {
         verify(
           () => analytics.logEvent(
             AnalyticsEvents.homeCardOpened,
-            properties: {'source': 'list', 'mode': 'trips', 'kind': 'trip'},
+            properties: {
+              'source': 'list',
+              'mode': 'trips',
+              'kind': 'trip',
+              'experience': 'control',
+            },
           ),
         ).called(1);
       },
@@ -2367,7 +2633,11 @@ void main() {
         verify(
           () => analytics.logEvent(
             AnalyticsEvents.homeMapMarkerTapped,
-            properties: {'mode': 'trips', 'kind': 'trip'},
+            properties: {
+              'mode': 'trips',
+              'kind': 'trip',
+              'experience': 'control',
+            },
           ),
         ).called(1);
         // Le marqueur n'ouvre aucune fiche à lui seul.
@@ -2384,7 +2654,12 @@ void main() {
         verify(
           () => analytics.logEvent(
             AnalyticsEvents.homeCardOpened,
-            properties: {'source': 'map', 'mode': 'trips', 'kind': 'trip'},
+            properties: {
+              'source': 'map',
+              'mode': 'trips',
+              'kind': 'trip',
+              'experience': 'control',
+            },
           ),
         ).called(1);
       },

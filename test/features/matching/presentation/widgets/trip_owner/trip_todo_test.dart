@@ -147,6 +147,7 @@ List<TripTodoItem> _todo(
   bool departed = false,
   StripeAccountState stripe = _notReady,
   DateTime? now,
+  int externalOnBoard = 0,
 }) => tripTodoFor(
   trip: trip,
   bids: bids,
@@ -154,6 +155,7 @@ List<TripTodoItem> _todo(
   now: now ?? _now,
   departed: departed,
   stripe: stripe,
+  externalOnBoard: externalOnBoard,
 );
 
 List<TripTodoKind> _kinds(List<TripTodoItem> items) =>
@@ -1106,6 +1108,51 @@ void main() {
 
     test('ordre fixe : « Arrivé » avant « Je pars »', () {
       expect(TripTodoKind.arrive.index, lessThan(TripTodoKind.depart.index));
+    });
+
+    group('colis hors Yadony à bord', () {
+      test('trajet parti, aucun colis Yadony, un hors Yadony à bord : '
+          '« Arrivé à destination », seul, en pied', () {
+        final items = _todo(
+          _trip(status: 'IN_PROGRESS', arrivalInstructions: 'Gare'),
+          externalOnBoard: 1,
+        );
+        expect(_kinds(items), [TripTodoKind.arrive]);
+        expect(tripFooterTodo(items)!.kind, TripTodoKind.arrive);
+      });
+
+      test('sans colis hors Yadony à bord (fonction éteinte) : rien', () {
+        final items = _todo(
+          _trip(status: 'IN_PROGRESS', arrivalInstructions: 'Gare'),
+        );
+        expect(_kinds(items), isNot(contains(TripTodoKind.arrive)));
+      });
+
+      test('trajet encore ACTIVE : jamais', () {
+        final items = _todo(_trip(), externalOnBoard: 1);
+        expect(_kinds(items), isNot(contains(TripTodoKind.arrive)));
+      });
+
+      test('liste des colis pas chargée : rien', () {
+        final items = _todo(
+          _trip(status: 'IN_PROGRESS'),
+          bids: null,
+          externalOnBoard: 1,
+        );
+        expect(_kinds(items), isNot(contains(TripTodoKind.arrive)));
+      });
+
+      test('colis Yadony arrivés et hors Yadony encore à bord : « Arrivé » '
+          'seul, « Prévenir » après (jamais les deux)', () {
+        final trip = _trip(status: 'IN_PROGRESS', arrivalInstructions: 'Gare');
+        final bids = [_bid('b1', 'ARRIVED', departureAt: _future)];
+        final withExternal = _todo(trip, bids: bids, externalOnBoard: 1);
+        expect(_kinds(withExternal), contains(TripTodoKind.arrive));
+        expect(_kinds(withExternal), isNot(contains(TripTodoKind.notify)));
+        final after = _todo(trip, bids: bids);
+        expect(_kinds(after), contains(TripTodoKind.notify));
+        expect(_kinds(after), isNot(contains(TripTodoKind.arrive)));
+      });
     });
   });
 

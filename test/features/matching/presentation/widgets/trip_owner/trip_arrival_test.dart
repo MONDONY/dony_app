@@ -106,6 +106,98 @@ void main() {
     });
   });
 
+  // Colis hors Yadony à bord (`withTraveler`) : ils portent seuls
+  // l'arrivée d'un trajet sans colis Yadony à bord.
+  group('tripCanMarkArrived avec des colis hors Yadony', () {
+    test('IN_PROGRESS, 0 colis Yadony, 1 colis hors Yadony à bord : oui', () {
+      expect(
+        tripCanMarkArrived('IN_PROGRESS', const [], externalOnBoard: 1),
+        isTrue,
+      );
+    });
+    test('IN_PROGRESS, colis Yadony tous arrivés, 1 hors Yadony : oui', () {
+      expect(
+        tripCanMarkArrived('IN_PROGRESS', [
+          ownerBid('b1', 'ARRIVED'),
+        ], externalOnBoard: 2),
+        isTrue,
+      );
+    });
+    test('le même trajet ACTIVE (ou tout autre statut) : non', () {
+      for (final status in kTripStatuses.where((s) => s != 'IN_PROGRESS')) {
+        expect(
+          tripCanMarkArrived(status, const [], externalOnBoard: 1),
+          isFalse,
+          reason: status,
+        );
+      }
+    });
+    test('0 colis Yadony et 0 hors Yadony : non', () {
+      expect(tripCanMarkArrived('IN_PROGRESS', const []), isFalse);
+      expect(
+        tripCanMarkArrived(
+          'IN_PROGRESS',
+          const [],
+          // ignore: avoid_redundant_argument_values
+          externalOnBoard: 0,
+        ),
+        isFalse,
+      );
+    });
+    test('un colis Yadony à bord reste suffisant, hors Yadony ou pas', () {
+      final bids = [ownerBid('b1', 'IN_TRANSIT')];
+      expect(tripCanMarkArrived('IN_PROGRESS', bids), isTrue);
+      expect(
+        tripCanMarkArrived('IN_PROGRESS', bids, externalOnBoard: 1),
+        isTrue,
+      );
+    });
+  });
+
+  // « Prévenir les destinataires » attend la fin du chargement : tant qu'un
+  // colis hors Yadony est à bord, « Arrivé à destination » passe d'abord, les
+  // deux actions ne sont jamais proposées ensemble.
+  group('tripRecipientsToNotifyDue avec des colis hors Yadony', () {
+    final arrived = [ownerBid('b1', 'ARRIVED')];
+    test('Yadony arrivé, aucun hors Yadony à bord : oui (inchangé)', () {
+      expect(tripRecipientsToNotifyDue('IN_PROGRESS', arrived), isTrue);
+    });
+    test('Yadony arrivé, un hors Yadony encore à bord : non', () {
+      expect(
+        tripRecipientsToNotifyDue('IN_PROGRESS', arrived, externalOnBoard: 1),
+        isFalse,
+      );
+      expect(
+        tripCanMarkArrived('IN_PROGRESS', arrived, externalOnBoard: 1),
+        isTrue,
+      );
+    });
+    test('seulement des colis hors Yadony : jamais de prévenir', () {
+      expect(
+        tripRecipientsToNotifyDue('IN_PROGRESS', const [], externalOnBoard: 1),
+        isFalse,
+      );
+      expect(tripRecipientsToNotifyDue('IN_PROGRESS', const []), isFalse);
+    });
+    // « Arrivé à destination » n'existe que sur IN_PROGRESS : sur ACTIVE ou
+    // FULL, masquer « Prévenir » ne laisserait plus aucune action.
+    test('ACTIVE ou FULL, Yadony arrivé à prévenir, un hors Yadony à bord : '
+        '« Prévenir » reste proposé, « Arrivé » non', () {
+      for (final status in ['ACTIVE', 'FULL']) {
+        expect(
+          tripRecipientsToNotifyDue(status, arrived, externalOnBoard: 1),
+          isTrue,
+          reason: status,
+        );
+        expect(
+          tripCanMarkArrived(status, arrived, externalOnBoard: 1),
+          isFalse,
+          reason: status,
+        );
+      }
+    });
+  });
+
   group('tripHandedOverParcelCount', () {
     test('compte les colis remis, en transit et arrivés', () {
       expect(

@@ -323,7 +323,7 @@ void main() {
 
         await pump(tester);
 
-        expect(find.text('RECHERCHES RÉCENTES'), findsOneWidget);
+        expect(find.text('Recherches récentes'), findsOneWidget);
         expect(find.text('10 Rue de Rivoli, Paris'), findsOneWidget);
 
         await tester.tap(find.text('10 Rue de Rivoli, Paris'));
@@ -340,7 +340,7 @@ void main() {
 
         // La sélection est une simple pré-sélection : le sheet reste ouvert,
         // seul le bouton « Confirmer cette adresse » referme le sheet.
-        expect(find.text('RECHERCHES RÉCENTES'), findsOneWidget);
+        expect(find.text('Recherches récentes'), findsOneWidget);
         expect(find.text('Confirmer cette adresse'), findsOneWidget);
       },
     );

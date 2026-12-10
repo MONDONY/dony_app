@@ -330,7 +330,7 @@ void main() {
     testWidgets('senderPending_showsDeadline_noButtonInCard', (tester) async {
       await pump(tester, AmendmentSenderCard(bid: _bid(_am())));
 
-      expect(find.text('MODIFICATION DU COLIS'), findsOneWidget);
+      expect(find.text('Modification du colis'), findsOneWidget);
       expect(find.text('En attente de Moussa'), findsOneWidget);
       expect(find.textContaining('(47 h)'), findsOneWidget);
       expect(find.textContaining('26,80'), findsWidgets);
@@ -342,7 +342,7 @@ void main() {
     testWidgets('senderUnframed_noTitleNoFrame_sameContent', (tester) async {
       await pump(tester, AmendmentSenderCard(bid: _bid(_am()), framed: false));
 
-      expect(find.text('MODIFICATION DU COLIS'), findsNothing);
+      expect(find.text('Modification du colis'), findsNothing);
       expect(find.byType(DetailCard), findsNothing);
       expect(find.text('En attente de Moussa'), findsOneWidget);
       expect(find.textContaining('(47 h)'), findsOneWidget);
@@ -403,7 +403,7 @@ void main() {
       // Même si un back fautif laissait passer le net et la commission.
       await pump(tester, AmendmentSenderCard(bid: _bid(_am())));
 
-      expect(find.text('MODIFICATION DU COLIS'), findsOneWidget);
+      expect(find.text('Modification du colis'), findsOneWidget);
       expect(find.textContaining('23,50'), findsNothing);
       expect(find.textContaining('3,30'), findsNothing);
       expect(find.textContaining('10,00'), findsNothing);

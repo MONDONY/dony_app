@@ -148,6 +148,26 @@ void main() {
       expect(footer(), findsNothing);
     });
 
+    testWidgets('pastille « Colis > 500 € » seulement sur la ligne qui porte '
+        'le drapeau serveur', (tester) async {
+      await open(
+        tester,
+        TripActivity.requests,
+        bids: [
+          answerBid('r1', status: 'PAYMENT_ESCROWED', highValueParcel: true),
+          answerBid('r2', status: 'PAYMENT_ESCROWED', net: 900),
+        ],
+      );
+      expect(find.text('Colis > 500 €'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('trip-activity-request-r1')),
+          matching: find.text('Colis > 500 €'),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('carte pas encore payée : listée avec « Paiement de '
         'l\'expéditeur en attente », sans Refuser ni Accepter', (tester) async {
       await open(

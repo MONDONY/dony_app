@@ -29,7 +29,7 @@ ParcelStatusBadge? parcelStatusBadge(
     );
   }
   ParcelStatusBadge closed(String label) =>
-      (bg: DonyColors.neutral100, fg: cs.onSurfaceVariant, label: label);
+      (bg: cs.surfaceContainerHighest, fg: cs.onSurfaceVariant, label: label);
   return switch (status) {
     'IN_TRANSIT' => (
       bg: cs.infoLight,
@@ -68,8 +68,9 @@ ParcelStatusBadge? parcelStatusBadge(
   };
 }
 
-/// Pastille d'état (point + libellé). [compact] la resserre pour une ligne
-/// de liste dense, comme la tuile de conversation.
+/// Pastille d'état, en minuscules (nouveau style, lot 2) : la couleur dit
+/// l'état, sans point. [compact] la resserre pour une ligne de liste dense,
+/// comme la tuile de conversation.
 class ParcelStatusPill extends StatelessWidget {
   const ParcelStatusPill({
     super.key,
@@ -83,35 +84,23 @@ class ParcelStatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
-    final dot = compact ? 5.0 : 6.0;
-
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: compact ? 6 : DonySpacing.sm,
-        vertical: compact ? 2 : DonySpacing.xs,
+        horizontal: compact ? DonySpacing.sm : 10,
+        vertical: compact ? 2 : 3,
       ),
       decoration: BoxDecoration(
         color: badge.bg,
         borderRadius: BorderRadius.circular(DonyRadius.full),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: dot,
-            height: dot,
-            decoration: BoxDecoration(color: badge.fg, shape: BoxShape.circle),
-          ),
-          SizedBox(width: compact ? 4 : 5),
-          Text(
-            badge.label,
-            maxLines: 1,
-            style: (compact ? tt.labelSmall : tt.labelMedium)?.copyWith(
-              color: badge.fg,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
+      child: Text(
+        badge.label,
+        maxLines: 1,
+        style: tt.labelMedium?.copyWith(
+          color: badge.fg,
+          fontSize: compact ? 11 : 12,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

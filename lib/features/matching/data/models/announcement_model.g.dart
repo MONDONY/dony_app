@@ -76,6 +76,8 @@ AnnouncementModel _$AnnouncementModelFromJson(
   uniqueViewerCount: (json['uniqueViewerCount'] as num?)?.toInt(),
   pendingBidCount: (json['pendingBidCount'] as num?)?.toInt() ?? 0,
   confirmedParcelCount: (json['confirmedParcelCount'] as num?)?.toInt() ?? 0,
+  externalParcelCount: (json['externalParcelCount'] as num?)?.toInt(),
+  externalParcelKg: (json['externalParcelKg'] as num?)?.toDouble(),
   traveler: json['traveler'] == null
       ? null
       : TravelerProfile.fromJson(json['traveler'] as Map<String, dynamic>),
@@ -130,6 +132,10 @@ AnnouncementModel _$AnnouncementModelFromJson(
   otherDates: json['otherDates'] == null
       ? const []
       : seriesDatesFromJson(json['otherDates']),
+  departureStore: storeFromJson(json['departureStore']),
+  arrivalStore: storeFromJson(json['arrivalStore']),
+  carrier: _carrierFromJson(json['carrier']),
+  carrierState: json['carrierState'] as String?,
 );
 
 Map<String, dynamic> _$AnnouncementModelToJson(AnnouncementModel instance) =>
@@ -159,6 +165,8 @@ Map<String, dynamic> _$AnnouncementModelToJson(AnnouncementModel instance) =>
       'uniqueViewerCount': instance.uniqueViewerCount,
       'pendingBidCount': instance.pendingBidCount,
       'confirmedParcelCount': instance.confirmedParcelCount,
+      'externalParcelCount': instance.externalParcelCount,
+      'externalParcelKg': instance.externalParcelKg,
       'traveler': instance.traveler,
       'description': instance.description,
       'arrivalInstructions': instance.arrivalInstructions,
@@ -198,6 +206,10 @@ Map<String, dynamic> _$AnnouncementModelToJson(AnnouncementModel instance) =>
       'hidden': instance.hidden,
       'parcelsSummary': _parcelsSummaryToJson(instance.parcelsSummary),
       'otherDates': seriesDatesToJson(instance.otherDates),
+      'departureStore': storeToJson(instance.departureStore),
+      'arrivalStore': storeToJson(instance.arrivalStore),
+      'carrier': _carrierToJson(instance.carrier),
+      'carrierState': instance.carrierState,
     };
 
 const _$BidPaymentMethodEnumMap = {

@@ -5,6 +5,8 @@ import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/services/app_log.dart';
 import 'package:dony/core/services/media_service.dart';
+import 'package:dony/features/external_parcels/data/models/external_parcel.dart';
+import 'package:dony/features/external_parcels/data/repositories/external_parcel_repository.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_event.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_state.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_screen.dart';
@@ -35,18 +37,42 @@ const Set<String> kStaleDeclarationCodes = {
   'parcel-already-delivered',
   'bid-not-accepted',
   'bid-not-deliverable',
+  // « J'ai tout reçu » parti avec une liste vide (yadony-back #811) : la
+  // fenêtre n'en envoie jamais, la liste affichée était donc périmée.
+  'declaration-list-empty',
+  // Colis hors Yadony déjà livré, rendu ou annulé entre-temps.
+  kExternalParcelInvalidTransitionCode,
 };
+
+/// Déclaration de livraison refusée (409, yadony-back #811) : l'équipe a déjà
+/// tranché un litige sur cette livraison. Le message dit d'utiliser le code
+/// de retrait ou le support ; le colis est retenu dans
+/// `PendingConfirmationState.deliveryDecidedBidIds`.
+const kDeliveryDisputeDecidedCode = 'delivery-dispute-decided';
 
 /// Une réponse prête à partir : son appel, le nombre de colis concernés et
 /// les propriétés d'analytics en plus.
 class _AnswerPlan {
-  const _AnswerPlan(this.run, {this.count = 1, this.extra = const {}});
+  const _AnswerPlan(
+    this.run, {
+    this.count = 1,
+    this.extra = const {},
+    this.bidId,
+  });
 
   /// Rend l'étape suivante (photos), ou `null` pour relire la liste.
   final Future<PendingStep?> Function() run;
   final int count;
   final Map<String, Object> extra;
+
+  /// Colis d'une déclaration de livraison (écran 6), pour retenir un refus
+  /// `delivery-dispute-decided`.
+  final String? bidId;
 }
+
+/// Type de la notification « Avez-vous livré ce colis ? » d'un colis hors
+/// Yadony (données `announcementId` et `count`, jamais de `bidId`).
+const kExternalDeliveryQuestionPushType = 'EXTERNAL_DELIVERY_QUESTION';
 
 /// Code de l'erreur posée quand la photo de la livraison ne part pas : rien
 /// n'est déclaré, l'écran propose « Envoyer sans photo ».
@@ -64,7 +90,8 @@ class PendingConfirmationBloc
   PendingConfirmationBloc(
     this._repository,
     this._media,
-    this._analytics, {
+    this._analytics,
+    this._external, {
     required Stream<Map<String, dynamic>> foregroundPushes,
     bool live = kHandoverConfirmationsLive,
     Set<PendingConfirmationKind> supported = kSupportedPendingKinds,
@@ -82,12 +109,14 @@ class PendingConfirmationBloc
     on<PendingDeliveryPhotoRemoved>(_onDeliveryPhotoRemoved);
     on<PendingPhotosFinished>(_onPhotosFinished);
     on<PendingExitTapped>(_onExit);
+    on<PendingDeliveryDecidedNoted>(_onDeliveryDecided);
     _pushSub = foregroundPushes.listen(_onPush);
   }
 
   final HandoverDeclarationRepository _repository;
   final DonyMediaService _media;
   final AnalyticsService _analytics;
+  final ExternalParcelRepository _external;
   final bool _live;
   final Set<PendingConfirmationKind> _supported;
   final DateTime Function() _now;
@@ -136,6 +165,7 @@ class PendingConfirmationBloc
     final bidId = data['bidId'];
     final concerned =
         data['type'] == kHandoverConfirmationPushType ||
+        data['type'] == kExternalDeliveryQuestionPushType ||
         (bidId is String && state.items.any((i) => i.bidId == bidId));
     if (concerned) {
       add(
@@ -186,8 +216,9 @@ class PendingConfirmationBloc
       case PendingFetchUnavailable():
         _shownKey = null;
         emit(
-          const PendingConfirmationState(
+          PendingConfirmationState(
             availability: PendingAvailability.unavailable,
+            deliveryDecidedBidIds: state.deliveryDecidedBidIds,
           ),
         );
       case PendingFetchLoaded(:final items):
@@ -207,7 +238,7 @@ class PendingConfirmationBloc
     var step = state.step;
     var listChanged = state.listChanged;
     if (step is! PendingPhotos && step is! PendingOverview) {
-      final ids = {for (final i in screen?.items ?? const []) i.declarationId};
+      final ids = {for (final i in screen?.items ?? const []) i.rowKey};
       final stillThere = switch (step) {
         PendingConfirmOne(:final declarationId) => ids.contains(declarationId),
         PendingDenyOne(:final declarationId) => ids.contains(declarationId),
@@ -239,9 +270,8 @@ class PendingConfirmationBloc
     }
   }
 
-  static String? _keyOf(PendingScreen? screen) => screen == null
-      ? null
-      : '${screen.kind.wire}:${screen.declarationIds.join(',')}';
+  static String? _keyOf(PendingScreen? screen) =>
+      screen == null ? null : '${screen.kind.wire}:${screen.rowKeys.join(',')}';
 
   void _logShown(PendingScreen screen) {
     unawaited(
@@ -264,6 +294,7 @@ class PendingConfirmationBloc
     PendingConfirmationKind.askTravelerDelivery => 'ask-delivery',
     PendingConfirmationKind.confirmDelivery => 'confirm-delivery',
     PendingConfirmationKind.deliveryDenied => 'delivery-denied',
+    PendingConfirmationKind.askExternalDelivery => 'external-delivery',
   };
 
   void _onStep(
@@ -347,7 +378,11 @@ class PendingConfirmationBloc
           submitting: false,
           busyAnswer: () => null,
           step: const PendingOverview(),
-          deliveryPhotoPath: answer == PendingAnswer.delivered
+          // La photo n'existe que pour « J'ai livré » du voyageur ; un colis
+          // hors Yadony n'en a pas.
+          deliveryPhotoPath:
+              answer == PendingAnswer.delivered &&
+                  kind == PendingConfirmationKind.askTravelerDelivery
               ? () => null
               : null,
         ),
@@ -363,6 +398,11 @@ class PendingConfirmationBloc
           },
         ),
       );
+      // Livraison déjà tranchée par l'équipe : le message reste sur l'écran
+      // (code de retrait, support) et le colis est retenu pour la fiche.
+      final decidedBid = e.code == kDeliveryDisputeDecidedCode
+          ? plan.bidId
+          : null;
       if (kStaleDeclarationCodes.contains(e.code)) {
         // Réponse périmée : la liste a changé, rien d'autre à dire.
         emit(
@@ -379,6 +419,9 @@ class PendingConfirmationBloc
             submitting: false,
             busyAnswer: () => null,
             error: () => e,
+            deliveryDecidedBidIds: decidedBid == null
+                ? null
+                : {...state.deliveryDecidedBidIds, decidedBid},
           ),
         );
       }
@@ -403,14 +446,14 @@ class PendingConfirmationBloc
         if (target == null) return null;
         return _AnswerPlan(
           () => _repository
-              .declare(target.bidId, DeclareAction.handedOver)
+              .declare(target.bidId!, DeclareAction.handedOver)
               .then(done),
         );
       case (PendingAnswer.received, PendingConfirmationKind.confirmHandover):
         if (target == null) return null;
         return _AnswerPlan(() async {
           await _repository.respond(
-            target.declarationId,
+            target.declarationId!,
             RespondAction.confirm,
           );
           return PendingPhotos([PhotoTarget.of(target)]);
@@ -419,7 +462,7 @@ class PendingConfirmationBloc
         if (target == null) return null;
         return _AnswerPlan(
           () => _repository
-              .respond(target.declarationId, RespondAction.deny)
+              .respond(target.declarationId!, RespondAction.deny)
               .then(done),
         );
       case (PendingAnswer.certifyAll, PendingConfirmationKind.confirmHandover):
@@ -430,7 +473,7 @@ class PendingConfirmationBloc
         final shown = screen.items;
         return _AnswerPlan(() async {
           await _repository.confirmAll(screen.announcementId, [
-            for (final i in shown) i.declarationId,
+            for (final i in shown) i.declarationId!,
           ]);
           return PendingPhotos([for (final i in shown) PhotoTarget.of(i)]);
         }, count: shown.length);
@@ -440,29 +483,33 @@ class PendingConfirmationBloc
       ):
         if (target == null) return null;
         final photo = state.deliveryPhotoPath;
-        return _AnswerPlan(() async {
-          final key = photo == null
-              ? null
-              : await _uploadDeliveryPhoto(target.bidId, photo);
-          await _repository.declare(
-            target.bidId,
-            DeclareAction.delivered,
-            photoKey: key,
-          );
-          return null;
-        }, extra: {'with_photo': photo != null});
+        return _AnswerPlan(
+          () async {
+            final key = photo == null
+                ? null
+                : await _uploadDeliveryPhoto(target.bidId!, photo);
+            await _repository.declare(
+              target.bidId!,
+              DeclareAction.delivered,
+              photoKey: key,
+            );
+            return null;
+          },
+          extra: {'with_photo': photo != null},
+          bidId: target.bidId,
+        );
       case (PendingAnswer.received, PendingConfirmationKind.confirmDelivery):
         if (target == null) return null;
         return _AnswerPlan(
           () => _repository
-              .respond(target.declarationId, RespondAction.confirm)
+              .respond(target.declarationId!, RespondAction.confirm)
               .then(done),
         );
       case (PendingAnswer.notReceived, PendingConfirmationKind.confirmDelivery):
         if (target == null) return null;
         return _AnswerPlan(
           () => _repository
-              .respond(target.declarationId, RespondAction.deny)
+              .respond(target.declarationId!, RespondAction.deny)
               .then(done),
         );
       case (
@@ -472,7 +519,7 @@ class PendingConfirmationBloc
         if (target == null) return null;
         return _AnswerPlan(
           () => _repository
-              .respond(target.declarationId, RespondAction.acknowledge)
+              .respond(target.declarationId!, RespondAction.acknowledge)
               .then(done),
         );
       case (
@@ -483,21 +530,40 @@ class PendingConfirmationBloc
         if (target == null) return null;
         return _AnswerPlan(
           () => _repository
-              .respond(target.declarationId, RespondAction.withdraw)
+              .respond(target.declarationId!, RespondAction.withdraw)
               .then(done),
         );
       case (PendingAnswer.contest, PendingConfirmationKind.deliveryDenied):
         if (target == null) return null;
         return _AnswerPlan(
           () => _repository
-              .respond(target.declarationId, RespondAction.contest)
+              .respond(target.declarationId!, RespondAction.contest)
               .then(done),
+        );
+      case (
+            PendingAnswer.delivered,
+            PendingConfirmationKind.askExternalDelivery,
+          ) ||
+          (PendingAnswer.notYet, PendingConfirmationKind.askExternalDelivery) ||
+          (PendingAnswer.returned, PendingConfirmationKind.askExternalDelivery):
+        // Colis hors Yadony : aucune déclaration, la réponse part sur le
+        // colis lui-même. « Pas encore » est reporté par le back
+        // (`snoozedUntil`).
+        final parcelId = target?.externalParcelId;
+        if (parcelId == null) return null;
+        final reply = switch (answer) {
+          PendingAnswer.delivered => ExternalDeliveryAnswer.delivered,
+          PendingAnswer.returned => ExternalDeliveryAnswer.returned,
+          _ => ExternalDeliveryAnswer.notYet,
+        };
+        return _AnswerPlan(
+          () => _external.answerDelivery(parcelId, reply).then(done),
         );
       case (PendingAnswer.notYet, _) when kind.isQuestion:
         if (target == null) return null;
         return _AnswerPlan(
           () => _repository
-              .respond(target.declarationId, RespondAction.notYet)
+              .respond(target.declarationId!, RespondAction.notYet)
               .then(done),
         );
       default:
@@ -532,7 +598,7 @@ class PendingConfirmationBloc
 
   static PendingConfirmation? _itemOf(PendingScreen screen, String id) {
     for (final item in screen.items) {
-      if (item.declarationId == id) return item;
+      if (item.rowKey == id) return item;
     }
     return null;
   }
@@ -646,6 +712,20 @@ class PendingConfirmationBloc
           'kind': kind?.analytics ?? 'none',
           'exit': event.exit.name,
         },
+      ),
+    );
+  }
+
+  /// Refus `delivery-dispute-decided` reçu hors de la fenêtre (fiche du
+  /// colis) : le colis est retenu pour la session.
+  void _onDeliveryDecided(
+    PendingDeliveryDecidedNoted event,
+    Emitter<PendingConfirmationState> emit,
+  ) {
+    if (state.deliveryDecidedBidIds.contains(event.bidId)) return;
+    emit(
+      state.copyWith(
+        deliveryDecidedBidIds: {...state.deliveryDecidedBidIds, event.bidId},
       ),
     );
   }

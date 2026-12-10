@@ -81,6 +81,13 @@ final class AskQuestionUnsupported extends AskQuestionState {
   bool get hidden => true;
 }
 
+/// Question à un GP Pro sans trajet impossible (ancien back, voyageur qui
+/// n'est plus GP Pro ou introuvable) : la vitrine montre sa feuille « pas de
+/// départ ouvert » ; le bouton reste, les questions sur un trajet aussi.
+final class AskQuestionNoTripFallback extends AskQuestionState {
+  const AskQuestionNoTripFallback();
+}
+
 /// Échec inattendu (réseau, 5xx, sourdine…) : l'écran le présente, la tuile
 /// reste pour un nouvel essai.
 final class AskQuestionFailed extends AskQuestionState {
@@ -123,7 +130,27 @@ class AskQuestionCubit extends Cubit<AskQuestionState> {
   /// Appui sur la tuile. [knownKycStatus] : statut KYC connu du lecteur,
   /// `null` s'il est inconnu (le serveur tranche). Ignoré tant qu'une
   /// ouverture est en cours.
-  Future<void> ask(String announcementId, {String? knownKycStatus}) async {
+  Future<void> ask(String announcementId, {String? knownKycStatus}) => _open(
+    () => _repository.openInquiry(announcementId),
+    knownKycStatus: knownKycStatus,
+  );
+
+  /// Appui sur « Écrire » de la vitrine d'un GP Pro sans départ ouvert :
+  /// question au voyageur [travelerId], hors de tout trajet. Mêmes états que
+  /// [ask] ; [AskQuestionUnsupported] (ancien back) laisse l'écran retomber
+  /// sur sa feuille « pas de départ ouvert ».
+  Future<void> askTraveler(String travelerId, {String? knownKycStatus}) =>
+      _open(
+        () => _repository.openTravelerInquiry(travelerId),
+        knownKycStatus: knownKycStatus,
+        noTripFallback: true,
+      );
+
+  Future<void> _open(
+    Future<ConversationModel> Function() openConversation, {
+    String? knownKycStatus,
+    bool noTripFallback = false,
+  }) async {
     if (state is! AskQuestionIdle) return;
     if (!_hasRealSession()) {
       _failed(errorAuthRequired);
@@ -137,7 +164,7 @@ class AskQuestionCubit extends Cubit<AskQuestionState> {
     }
     emit(const AskQuestionLoading());
     try {
-      var conversation = await _repository.openInquiry(announcementId);
+      var conversation = await openConversation();
       // Fil que l'utilisateur avait supprimé de son côté : le back le rend
       // tel quel, et le parent Firestore porte `deletedAt`. Ouvert ainsi, le
       // chat passerait en lecture seule (`_DeletedByOtherParty`) : il est
@@ -161,11 +188,13 @@ class AskQuestionCubit extends Cubit<AskQuestionState> {
     } on InquiryUnavailableException catch (e) {
       _failed(e.code);
       if (isClosed) return;
+      if (noTripFallback) return _settle(const AskQuestionNoTripFallback());
       emit(const AskQuestionUnavailable());
       emit(const AskQuestionHidden());
     } on InquiryUnsupportedException {
       _failed(InquiryUnsupportedException.code);
       if (isClosed) return;
+      if (noTripFallback) return _settle(const AskQuestionNoTripFallback());
       emit(const AskQuestionUnsupported());
       emit(const AskQuestionHidden());
     } catch (e) {

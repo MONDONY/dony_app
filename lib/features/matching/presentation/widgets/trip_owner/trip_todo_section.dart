@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
-import 'package:dony/features/matching/bloc/announcement_bloc.dart';
-import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/bid_detail_section.dart';
@@ -16,11 +14,8 @@ import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_todo
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_todo_actions.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_todo_labels.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_todo_live.dart';
-import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
-import 'package:dony/features/tracking/bloc/trip_depart_cubit.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Lignes de la file sous la grosse carte ; au-delà, « + N autres à
 /// traiter » ouvre toute la liste ([openTripTodoListSheet]).
@@ -583,20 +578,7 @@ Future<void> openTripTodoListSheet(
           Text(sheetContext.l10n.tripTodoBadge(tripTodoCount(items))),
     ),
     analyticsName: 'trip-owner/todo-all',
-    wrapper: (content) {
-      final providers = [
-        if (blocs.announcement case final b?)
-          BlocProvider<AnnouncementBloc>.value(value: b),
-        if (blocs.bids case final b?) BlocProvider<BidBloc>.value(value: b),
-        if (blocs.stripe case final b?)
-          BlocProvider<StripeAccountBloc>.value(value: b),
-        if (blocs.depart case final b?)
-          BlocProvider<TripDepartCubit>.value(value: b),
-      ];
-      return providers.isEmpty
-          ? content
-          : MultiBlocProvider(providers: providers, child: content);
-    },
+    wrapper: blocs.provide,
     child: follow((sheetContext, live, items) {
       views.logAll(sheetContext, live.trip.id, [
         for (final item in items) tripTodoItemShown(item, live.trip),

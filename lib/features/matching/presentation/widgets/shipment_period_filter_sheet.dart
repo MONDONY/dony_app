@@ -54,7 +54,7 @@ class ShipmentPeriodFilterSheet {
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
                   color: cs.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(DonyRadius.md),
+                  borderRadius: BorderRadius.circular(DonyRadius.full),
                 ),
                 child: Row(
                   children: [
@@ -150,16 +150,8 @@ class _BasisTab extends StatelessWidget {
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.symmetric(vertical: DonySpacing.sm),
           decoration: BoxDecoration(
-            color: active ? cs.surface : Colors.transparent,
-            borderRadius: BorderRadius.circular(DonyRadius.sm),
-            boxShadow: active
-                ? [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 3,
-                    ),
-                  ]
-                : null,
+            color: active ? cs.inverseSurface : Colors.transparent,
+            borderRadius: BorderRadius.circular(DonyRadius.button),
           ),
           child: Center(
             child: Text(
@@ -167,7 +159,7 @@ class _BasisTab extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: active ? cs.onSurface : cs.onSurfaceVariant,
+                color: active ? cs.onInverseSurface : cs.onSurfaceVariant,
               ),
             ),
           ),

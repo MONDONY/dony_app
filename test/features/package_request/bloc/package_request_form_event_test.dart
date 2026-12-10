@@ -32,23 +32,38 @@ void main() {
       ]);
     });
 
-    test(
-      'FormStep2Submitted compare poids, taille, catégories et description',
-      () {
-        FormStep2Submitted make({double kg = 3, String? description}) =>
-            FormStep2Submitted(
-              weightKg: kg,
-              parcelSize: ParcelSize.medium,
-              categories: const ['DOCS'],
-              description: description,
-            );
-        expectValueEquality(make, [
-          make(kg: 4),
-          make(description: 'Livres'),
-          FormStep2Submitted(weightKg: 3, parcelSize: ParcelSize.small),
-        ]);
-      },
-    );
+    test('FormStep2Submitted compare poids, taille, catégories, description, '
+        'valeur, devise de la valeur et case douane', () {
+      FormStep2Submitted make({
+        double kg = 3,
+        String? description,
+        double value = 120,
+        SupportedCurrency valueCurrency = SupportedCurrency.eur,
+        bool ack = false,
+      }) => FormStep2Submitted(
+        weightKg: kg,
+        parcelSize: ParcelSize.medium,
+        categories: const ['DOCS'],
+        description: description,
+        parcelValue: value,
+        parcelValueCurrency: valueCurrency,
+        customsRiskAcknowledged: ack,
+      );
+      expectValueEquality(make, [
+        make(kg: 4),
+        make(description: 'Livres'),
+        make(value: 800),
+        make(valueCurrency: SupportedCurrency.xof),
+        make(ack: true),
+        FormStep2Submitted(
+          weightKg: 3,
+          parcelSize: ParcelSize.small,
+          parcelValue: 120,
+          parcelValueCurrency: SupportedCurrency.eur,
+          customsRiskAcknowledged: false,
+        ),
+      ]);
+    });
 
     test('FormStep3Submitted compare prix, photos et brouillon', () {
       FormStep3Submitted make({double? price = 40, bool draft = false}) =>

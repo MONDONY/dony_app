@@ -14,6 +14,9 @@ void main() {
     String? gpsLabel,
     ScanMethod? scanMethod,
     String? photoUrl,
+    String? step,
+    String? serverStepLabel,
+    String? storeName,
   }) => TrackingEventModel(
     id: 'ev-1',
     bidId: 'bid-1',
@@ -25,6 +28,9 @@ void main() {
     gpsLabel: gpsLabel,
     scanMethod: scanMethod,
     photoUrl: photoUrl,
+    step: step,
+    serverStepLabel: serverStepLabel,
+    storeName: storeName,
   );
 
   group('TrackingEventL10n.stepLabel', () {
@@ -48,6 +54,81 @@ void main() {
     });
     test('code inconnu — rendu tel quel', () {
       expect(event('CUSTOM_EVENT').stepLabel(fr), 'CUSTOM_EVENT');
+    });
+
+    // T6 : le back traduit l'étape (`stepLabel`) ; l'app ne la reconstruit
+    // jamais quand elle est là.
+    test('label_prefers_stepLabel_then_falls_back', () {
+      expect(
+        event(
+          'TRANSIT',
+          step: 'STORE_ARRIVAL',
+          serverStepLabel: 'Arrivé au magasin · Magasin de Dakar',
+        ).stepLabel(fr),
+        'Arrivé au magasin · Magasin de Dakar',
+      );
+      // Libellé vide : repli sur l'étape connue de l'app.
+      expect(
+        event(
+          'TRANSIT',
+          step: 'STORE_ARRIVAL',
+          serverStepLabel: ' ',
+        ).stepLabel(fr),
+        'Arrivé au magasin',
+      );
+      expect(
+        event('TRANSIT', step: 'STORE_ARRIVAL').stepLabel(en),
+        'Arrived at the store',
+      );
+      // Ancien back : rien de neuf, libellé d'avant.
+      expect(event('DEPART').stepLabel(fr), 'Colis récupéré');
+      // Étape inconnue sans libellé : l'ancien nom (`eventType`) sert.
+      expect(event('TRANSIT', step: 'FUTURE_STEP').stepLabel(fr), 'En transit');
+    });
+
+    // Revue finale : le back envoie `stepLabel` à tous, drapeau éteint
+    // compris. Seules les étapes de magasin le prennent ; les autres gardent
+    // les libellés de l'app d'avant les magasins.
+    test('ordinary_step_ignores_server_label_fr_en', () {
+      for (final (type, frLabel, enLabel) in [
+        ('DEPART', 'Colis récupéré', 'Parcel collected'),
+        ('TRANSIT', 'En transit', 'In transit'),
+        ('ARRIVEE', 'Arrivée confirmée', 'Arrival confirmed'),
+      ]) {
+        final e = event(type, step: type, serverStepLabel: 'En route');
+        expect(e.stepLabel(fr), frLabel);
+        expect(e.stepLabel(en), enLabel);
+      }
+      // Étape inconnue d'un back plus récent : l'ancien nom, pas le libellé.
+      expect(
+        event(
+          'TRANSIT',
+          step: 'FUTURE_STEP',
+          serverStepLabel: 'Livré',
+        ).stepLabel(fr),
+        'En transit',
+      );
+    });
+
+    test('store_step_uses_server_label', () {
+      expect(
+        event(
+          'DEPART',
+          storeName: 'Magasin de Paris',
+          serverStepLabel: 'Au magasin · Magasin de Paris',
+        ).stepLabel(en),
+        'Au magasin · Magasin de Paris',
+      );
+      // Magasin sans libellé du back : libellé de l'app d'avant.
+      expect(
+        event('DEPART', storeName: 'Magasin de Paris').stepLabel(fr),
+        'Colis récupéré',
+      );
+    });
+
+    test('trackingStepLabel connaît STORE_ARRIVAL', () {
+      expect(trackingStepLabel(fr, 'STORE_ARRIVAL'), 'Arrivé au magasin');
+      expect(trackingStepLabel(en, 'STORE_ARRIVAL'), 'Arrived at the store');
     });
   });
 

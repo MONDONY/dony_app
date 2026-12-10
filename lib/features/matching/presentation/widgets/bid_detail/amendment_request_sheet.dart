@@ -206,11 +206,11 @@ class _StepButton extends StatelessWidget {
         child: Material(
           color: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(DonyRadius.md),
+            borderRadius: BorderRadius.circular(DonyRadius.button),
             side: BorderSide(color: cs.outline),
           ),
           child: InkWell(
-            borderRadius: BorderRadius.circular(DonyRadius.md),
+            borderRadius: BorderRadius.circular(DonyRadius.button),
             onTap: onPressed,
             child: SizedBox(
               width: 44,
@@ -312,9 +312,7 @@ class _ItemsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SectionLabel(
-          l.amendmentSheetItemsLabel(_travelerName(context, bid).toUpperCase()),
-        ),
+        _SectionLabel(l.amendmentSheetItemsLabel(_travelerName(context, bid))),
         for (final item in options.gridItems)
           Builder(
             builder: (context) {
@@ -346,11 +344,11 @@ class _ItemsSection extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: on
-                                    ? const Center(
+                                    ? Center(
                                         child: DonyIcon(
                                           'check',
                                           size: 14,
-                                          color: Colors.white,
+                                          color: cs.onPrimary,
                                         ),
                                       )
                                     : null,

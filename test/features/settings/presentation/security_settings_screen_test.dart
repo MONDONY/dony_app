@@ -105,7 +105,7 @@ void main() {
       await tester.pumpWidget(_wrap(mockBloc: mockBloc, state: state));
       await tester.pumpAndSettle();
 
-      expect(find.text('PAIEMENTS'), findsOneWidget);
+      expect(find.text('Paiements'), findsOneWidget);
       expect(find.text('Biométrie avant paiement'), findsOneWidget);
     });
 
@@ -114,7 +114,7 @@ void main() {
       await tester.pumpWidget(_wrap(mockBloc: mockBloc, state: state));
       await tester.pumpAndSettle();
 
-      expect(find.text('SESSION'), findsOneWidget);
+      expect(find.text('Session'), findsOneWidget);
       expect(find.text('Appareils connectés'), findsOneWidget);
       expect(
         find.text('Voir et révoquer les sessions actives'),
@@ -160,7 +160,7 @@ void main() {
       await tester.pumpWidget(_wrap(mockBloc: mockBloc, state: state));
       await tester.pumpAndSettle();
 
-      expect(find.text('APPLICATION'), findsOneWidget);
+      expect(find.text('Application'), findsOneWidget);
       expect(find.text("Verrouillage de l'app"), findsOneWidget);
     });
 
@@ -521,13 +521,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Security'), findsOneWidget);
-      expect(find.text('PAYMENTS'), findsOneWidget);
+      expect(find.text('Payments'), findsOneWidget);
       expect(find.text('Biometrics before payment'), findsOneWidget);
-      expect(find.text('APPLICATION'), findsOneWidget);
+      expect(find.text('Application'), findsOneWidget);
       expect(find.text('App lock'), findsOneWidget);
-      expect(find.text('AUTHENTICATION'), findsOneWidget);
+      expect(find.text('Authentication'), findsOneWidget);
       expect(find.text('PIN on launch'), findsOneWidget);
-      expect(find.text('SESSION'), findsOneWidget);
+      expect(find.text('Session'), findsOneWidget);
       expect(find.text('Signed-in devices'), findsOneWidget);
       expect(find.text('Sécurité'), findsNothing);
     });

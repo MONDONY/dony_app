@@ -13,6 +13,7 @@ import 'package:dony/features/gp_pro/bloc/gp_pro_status_signal.dart';
 import 'package:dony/features/gp_pro/data/models/gp_pro_status.dart';
 import 'package:dony/features/gp_pro/data/repositories/gp_pro_repository.dart';
 import 'package:dony/features/profile/presentation/widgets/profile_gp_pro_section.dart';
+import 'package:dony/features/profile/presentation/widgets/profile_sections.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -20,6 +21,20 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+
+/// Titre de la section « GP Pro » (la ligne de la section porte le même
+/// libellé « GP Pro » : on vise l'un ou l'autre explicitement).
+Finder _sectionTitle(String text) => find.descendant(
+  of: find.byType(ProfileSectionLabel),
+  matching: find.text(text),
+);
+
+/// Titre de section + ligne de même libellé : deux textes, dont un seul dans
+/// le titre de section.
+void _expectSectionTitleAndRow(String text) {
+  expect(find.text(text), findsNWidgets(2));
+  expect(_sectionTitle(text), findsOneWidget);
+}
 
 class _MockGpProRepository extends Mock implements GpProRepository {}
 
@@ -170,6 +185,20 @@ void main() {
       verifyNever(() => repo.fetchStatus());
     });
 
+    testWidgets(
+      'GP Pro validé : entrée « Ma vitrine » ; pas GP Pro : absente',
+      (tester) async {
+        await pump(tester, _user.copyWith(gpPro: true));
+        expect(find.byKey(const Key('profile-vitrine-row')), findsOneWidget);
+        expect(find.text('Ma vitrine'), findsOneWidget);
+      },
+    );
+
+    testWidgets('pas GP Pro : aucune entrée « Ma vitrine »', (tester) async {
+      await pump(tester, _user);
+      expect(find.byKey(const Key('profile-vitrine-row')), findsNothing);
+    });
+
     testWidgets('demande refusée : « Devenir GP Pro »', (tester) async {
       when(
         () => repo.fetchStatus(),
@@ -204,7 +233,7 @@ void main() {
       when(() => repo.fetchStatus()).thenAnswer((_) => gate.future);
       await pumpNoSettle(tester, _user);
 
-      expect(find.text('GP Pro'), findsOneWidget);
+      _expectSectionTitleAndRow('GP Pro');
       expect(find.text('Devenir GP Pro'), findsNothing);
       expect(find.text(fr.profileGpProBecomeSubtitle), findsNothing);
       expect(find.text('En validation'), findsNothing);
@@ -484,7 +513,7 @@ void main() {
             locale: locale,
           );
           expect(tester.takeException(), isNull);
-          expect(find.text(l.profileSectionGpPro), findsOneWidget);
+          expect(_sectionTitle(l.profileSectionGpPro), findsOneWidget);
           switch (state) {
             case 'none':
               expect(find.text(l.profileGpProBecome), findsOneWidget);

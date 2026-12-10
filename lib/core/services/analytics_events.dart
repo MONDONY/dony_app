@@ -177,6 +177,15 @@ abstract final class AnalyticsEvents {
   static const reimbursementConditionsOpened =
       'reimbursement_conditions_opened';
 
+  // Demande de kilos en quatre écrans (`CreateBidWizardCubit`)
+  /// Écran du parcours affiché. Propriété `step` : 1 à 4.
+  static const bidCreateStepViewed = 'bid_create_step_viewed';
+
+  /// « Continuer » refusé faute d'un champ obligatoire, un événement par
+  /// champ. Propriétés `step` (1 à 4) et `field` (nom de `CreateBidField`).
+  /// Jamais de valeur saisie.
+  static const bidCreateMissingField = 'bid_create_missing_field';
+
   // Signalements d'incident
   static const incidentPhotoAdded = 'incident_photo_added';
   static const incidentReported = 'incident_reported';
@@ -333,6 +342,11 @@ abstract final class AnalyticsEvents {
   /// Validation annulée pendant le délai, rien n'est envoyé (propriété
   /// `step`).
   static const suiviStepUndone = 'suivi_step_undone';
+
+  /// Geste de la file hors ligne refusé pour de bon au rejeu (403
+  /// `wrong-store`, `storekeeper-kyc-required`, 404) : retiré, signalé dans
+  /// l'écran de la file. Propriétés `kind`, `error_code`.
+  static const trackingQueueEntryBlocked = 'tracking_queue_entry_blocked';
 
   // Package Request
   /// Formulaire de demande d'envoi ouvert (création). Propriété `source` :
@@ -1047,6 +1061,50 @@ abstract final class AnalyticsEvents {
   /// l'ouverture, FLUTTER-CD, plutôt que geste de l'utilisateur).
   static const homeSheetSnapped = 'home_sheet_snapped';
 
+  /// Carte de trajet affichée dans la liste de l'accueil avec d'autres
+  /// départs du même voyageur sur le même trajet (`otherDates`). Une fois par
+  /// trajet et par écran. Propriétés `count` (autres départs), `mode`,
+  /// `experience` (groupe du test A/B de l'accueil). Jamais l'identifiant.
+  static const homeSeriesCardShown = 'home_series_card_shown';
+
+  /// Liste des autres départs d'une carte ouverte (feuille des dates).
+  /// Propriétés `count`, `source` (`more_chip` : pastille « +N » de l'accueil
+  /// actuel), `mode`, `experience`. Le choix d'une date reste mesuré par
+  /// `home_card_opened` (`kind: trip_series_date`).
+  static const homeSeriesDatesOpened = 'home_series_dates_opened';
+
+  /// Nouvel accueil (groupe `test` du test A/B) : service touché dans la
+  /// rangée « Nos services » ou la feuille « Tous les services ». Propriétés
+  /// `service` (`send_parcel`, `publish_trip`, `flights`, `track`, `scan`,
+  /// `alerts`, `wallet`, `referral`, `shopping`, `templates`, `my_parcels`,
+  /// `my_trips`, `recipients`, `addresses`, `price_grid`, `favorites`,
+  /// `help`, `assistant`), `source` (`row` / `sheet`), `soon` (service pas
+  /// encore ouvert : rien ne s'ouvre), `mode`, `experience`.
+  static const homeHubServiceTapped = 'home_hub_service_tapped';
+
+  /// Feuille « Tous les services » ouverte par « Tout voir ». Propriétés
+  /// `mode`, `experience`.
+  static const homeHubAllServicesOpened = 'home_hub_all_services_opened';
+
+  /// Bloc « En ce moment » du nouvel accueil affiché (au moins une action
+  /// attend la personne), une fois par écran. Propriétés `count` (actions),
+  /// `requests` (demandes reçues à traiter), `negotiations` (discussions de
+  /// prix où c'est à la personne de répondre), `experience`.
+  static const homeHubActionsShown = 'home_hub_actions_shown';
+
+  /// Bouton d'une ligne de « En ce moment » touché. Propriétés `action`
+  /// (`requests` / `negotiations`), `count`, `experience`.
+  static const homeHubActionTapped = 'home_hub_action_tapped';
+
+  /// « Voir les N voyageurs » / « Voir les N colis » ou « Voir tout » du
+  /// carrousel de résultats : la recherche complète s'ouvre. Propriétés
+  /// `mode`, `count`, `source` (`button` / `header`), `experience`.
+  static const homeHubResultsSeeAll = 'home_hub_results_see_all';
+
+  /// Carte d'offre du nouvel accueil touchée. Propriétés `offer`
+  /// (`referral`), `experience`.
+  static const homeHubOfferTapped = 'home_hub_offer_tapped';
+
   /// Tap sur la ligne de bascule de l'état vide. Propriétés `from_mode`, `count`.
   static const homeCrossDiscoveryTapped = 'home_cross_discovery_tapped';
 
@@ -1056,18 +1114,6 @@ abstract final class AnalyticsEvents {
   /// Bouton « Publier ma demande » / « Publier mon trajet » de l'état vide de
   /// la recherche touché.
   static const homeEmptyPublishTapped = 'home_empty_publish_tapped';
-
-  /// Petit tour de l'écran Rechercher : bulle affichée (`step`, `position`).
-  static const tourStepShown = 'tour_step_shown';
-
-  /// « Suivant » ou « Terminer » touché sur une bulle du tour (`step`).
-  static const tourStepNext = 'tour_step_next';
-
-  /// « Passer le tour » touché (`step`, `position` de la bulle écartée).
-  static const tourSkipped = 'tour_skipped';
-
-  /// Dernière bulle du tour validée.
-  static const tourCompleted = 'tour_completed';
 
   /// Bascule de la pastille « Pour mes trajets » de la feuille de filtres colis.
   /// Propriétés `active` (bool) et `active_trips` (nombre de trajets actifs).
@@ -1153,7 +1199,6 @@ abstract final class AnalyticsEvents {
   static const activitesHubWalletOpened = 'activites_hub_wallet_opened';
   static const activitesHubHistoryOpened = 'activites_hub_history_opened';
   static const activitesHubHelpOpened = 'activites_hub_help_opened';
-  static const activitesHubIntroDismissed = 'activites_hub_intro_dismissed';
 
   // ── Onglet Moi : feuille de menu du burger ─────────────────────────────────
   static const profileMenuOpened = 'profile_menu_opened';
@@ -1275,6 +1320,28 @@ abstract final class AnalyticsEvents {
   /// Section « En cours » d'un profil chargée (trajets et demandes ouverts de
   /// ce membre, `GET /users/{id}/open-listings`). Propriétés `trip_count` et
   /// `request_count`. Non émis en cas d'échec ni sur un back sans la route.
+  /// « Ma vitrine » : affiche envoyée à la vérification (`POST /me/vitrine/poster`).
+  static const vitrinePosterSubmitted = 'vitrine_poster_submitted';
+
+  /// « Ma vitrine » : envoi de l'affiche refusé ou impossible (`error_code`).
+  static const vitrinePosterSubmitFailed = 'vitrine_poster_submit_failed';
+
+  /// « Ma vitrine » : phrase d'accroche enregistrée (jamais le texte).
+  static const vitrineTaglineSaved = 'vitrine_tagline_saved';
+
+  /// « Ma vitrine » : phrase refusée par le serveur ou envoi impossible
+  /// (`error_code`, ex. `vitrine-tagline-contact`).
+  static const vitrineTaglineSaveFailed = 'vitrine_tagline_save_failed';
+
+  /// Vitrine d'un GP Pro : onglet touché (propriété `tab` : `trips`, `prices`,
+  /// `reviews`, `info`). Une fois par changement d'onglet.
+  static const gpShowcaseTabSelected = 'gp_showcase_tab_selected';
+
+  /// Vitrine d'un GP Pro : « Envoyer un colis », « Choisir un trajet » ou
+  /// « Écrire » touché. Propriétés `action` (`send_parcel`/`choose_trip`/
+  /// `message`), `items` (articles choisis), `trips` (départs ouverts).
+  static const gpShowcaseActionTapped = 'gp_showcase_action_tapped';
+
   static const openListingsViewed = 'open_listings_viewed';
 
   /// Filtre « Tout / Trajets / Demandes » de la section « En cours » touché
@@ -1448,6 +1515,16 @@ abstract final class AnalyticsEvents {
   static const searchFilterApplied = 'search_filter_applied';
   static const searchFilterCleared = 'search_filter_cleared';
   static const searchSubmitted = 'search_submitted';
+
+  /// Écran de recherche du nouvel accueil (groupe `test`) : suggestion du
+  /// champ unique touchée (`kind` : `city`/`person`/`listing`/`tracking`).
+  static const searchQuickResultTapped = 'search_quick_result_tapped';
+
+  /// Raccourci « Récemment » touché (`kind` : `corridor`/`person`).
+  static const searchRecentTapped = 'search_recent_tapped';
+
+  /// Destination du moment touchée (Dakar, Abidjan…).
+  static const searchDestinationTapped = 'search_destination_tapped';
   static const searchSimilarShown = 'search_similar_shown';
 
   // Étape pays (`CountryOnboardingCubit`) : choisie ou passée, propriété
@@ -1564,6 +1641,251 @@ abstract final class AnalyticsEvents {
   /// Propriété `state` : `none` (Devenir GP Pro), `open` (demande en cours),
   /// `active` (badge accordé). Jamais d'information d'entreprise.
   static const profileGpProRowTapped = 'profile_gp_pro_row_tapped';
+
+  // ── Magasins d'une société (Moi › GP Pro › Mes magasins) ──────────────
+  /// Écran « Mes magasins » chargé (propriété `count` : magasins actifs).
+  /// Jamais le nom, l'adresse ni le téléphone d'un magasin.
+  static const companyStoresViewed = 'company_stores_viewed';
+
+  /// Lecture des magasins en échec sur l'écran (propriété `error_code`). Un
+  /// back sans la fonction (404) n'est pas tracé : l'écran se referme.
+  static const companyStoresLoadFailed = 'company_stores_load_failed';
+
+  /// Magasin archivé, confirmé par le serveur. Aucune propriété.
+  static const companyStoreArchived = 'company_store_archived';
+
+  /// Archivage refusé ou impossible (propriété `error_code`, dont
+  /// `store-in-use` quand un trajet en cours l'utilise).
+  static const companyStoreArchiveFailed = 'company_store_archive_failed';
+
+  /// Magasin créé ou modifié, confirmé par le serveur. Propriétés `mode`
+  /// (`create`/`edit`), `has_phone`, `open_days` (0 à 7), `max_ranges`
+  /// (plages du jour qui en a le plus). Ni nom, ni adresse, ni téléphone.
+  static const companyStoreSaved = 'company_store_saved';
+
+  /// Création ou modification refusée ou impossible. Propriétés `mode` et
+  /// `error_code` (`store-limit-reached`, `store-hours-invalid`…).
+  static const companyStoreSaveFailed = 'company_store_save_failed';
+
+  /// « Enregistrer » touché avec des champs à corriger : rien n'est envoyé.
+  /// Propriété `fields` : liste des champs en cause, séparés par des virgules
+  /// (`name`, `address`, `city`, `phone`, `hours`), jamais leur valeur.
+  static const companyStoreFormInvalid = 'company_store_form_invalid';
+
+  // ── Équipe d'une société (Moi › GP Pro › Mon équipe) ──────────────────
+  // Jamais de prénom, de pseudo, de téléphone, d'URL ni de jeton.
+
+  /// Écran « Mon équipe » chargé. Propriétés `count` (membres, demandes à
+  /// confirmer comprises) et `pending` (demandes à confirmer).
+  static const companyTeamViewed = 'company_team_viewed';
+
+  /// Lecture de l'équipe en échec sur l'écran (propriété `error_code`). Un
+  /// back sans la fonction (404) n'est pas tracé : l'écran se referme.
+  static const companyTeamLoadFailed = 'company_team_load_failed';
+
+  /// Personne confirmée (a accepté un lien). Propriété `role`
+  /// (`traveler`/`storekeeper`).
+  static const companyTeamMemberConfirmed = 'company_team_member_confirmed';
+
+  /// Demande refusée. Propriété `role`.
+  static const companyTeamMemberRejected = 'company_team_member_rejected';
+
+  /// Membre retiré, ou invitation par pseudo annulée. Propriétés `role` et
+  /// `status` (`accepted`/`invited`).
+  static const companyTeamMemberRemoved = 'company_team_member_removed';
+
+  /// Magasin d'un magasinier changé. Aucune propriété.
+  static const companyTeamStoreChanged = 'company_team_store_changed';
+
+  /// Lien d'invitation annulé depuis « Liens envoyés ». Aucune propriété.
+  static const companyTeamInviteLinkRevoked =
+      'company_team_invite_link_revoked';
+
+  /// Confirmation, refus, retrait, changement de magasin ou annulation de
+  /// lien impossible. Propriétés `action` (`confirm`/`reject`/`remove`/
+  /// `change_store`/`revoke_link`) et `error_code` (`store-not-active`…).
+  static const companyTeamActionFailed = 'company_team_action_failed';
+
+  /// Invitation par pseudo acceptée par le serveur. Propriété `role`.
+  static const companyTeamMemberInvited = 'company_team_member_invited';
+
+  /// Invitation par pseudo refusée (`user-not-found`,
+  /// `company-invitation-cooldown`…). Propriété `error_code`.
+  static const companyTeamInviteFailed = 'company_team_invite_failed';
+
+  /// Activités d'un membre chargées (première page). Propriétés `count`
+  /// (étapes de la page) et `has_more`.
+  static const companyTeamActivityViewed = 'company_team_activity_viewed';
+
+  /// Activités d'un membre illisibles. Propriété `error_code`.
+  static const companyTeamActivityLoadFailed =
+      'company_team_activity_load_failed';
+
+  // Invitation à rejoindre une équipe (T11). Jamais de jeton, de nom de
+  // société ni de magasin.
+  /// Lien d'invitation ouvert dans l'app (`signed_in`, `valid`).
+  static const companyInviteLinkOpened = 'company_invite_link_opened';
+
+  /// Aperçu d'un lien valide affiché (`role`).
+  static const companyInvitePreviewViewed = 'company_invite_preview_viewed';
+
+  /// Lien expiré, utilisé, annulé ou absent (`reason`).
+  static const companyInviteInvalid = 'company_invite_invalid';
+
+  /// Lien accepté (`role`).
+  static const companyInviteAccepted = 'company_invite_accepted';
+
+  /// Acceptation arrêtée par la vérification d'identité (`role`).
+  static const companyInviteKycRequired = 'company_invite_kyc_required';
+
+  /// « Vérifier mon identité » touché sur l'aperçu d'un lien (`role`).
+  static const companyInviteVerifyTapped = 'company_invite_verify_tapped';
+
+  /// Lien refusé par la personne invitée (`role`, `outcome` de l'envoi au
+  /// back : `sent`/`unavailable`/`invalid`/`error`, `local` sans jeton lu).
+  static const companyInviteRefused = 'company_invite_refused';
+
+  /// Aperçu ou acceptation en échec (`stage`, `error_code`).
+  static const companyInviteFailed = 'company_invite_failed';
+
+  /// Bannière « invitation d'équipe » de Moi affichée (`count`).
+  static const companyInvitationBannerShown = 'company_invitation_banner_shown';
+
+  /// Invitation par pseudo acceptée ou refusée (`answer`, `role`).
+  static const companyInvitationAnswered = 'company_invitation_answered';
+
+  /// Réponse à une invitation par pseudo en échec (`action`, `error_code`).
+  static const companyInvitationAnswerFailed =
+      'company_invitation_answer_failed';
+
+  /// Bloc « Je travaille pour {société} » affiché dans Activités (magasinier
+  /// d'au moins un magasin, ou voyageur d'équipe avec sa ligne « Mes
+  /// trajets à faire »), une fois par écran. Propriété `stores` (0 pour un
+  /// bloc de voyageur seul).
+  static const storeWorkBlockShown = 'store_work_block_shown';
+
+  /// Tuile « Colis à recevoir » / « Colis à livrer » du bloc touchée.
+  /// Propriété `tab` (`to_receive`/`to_deliver`).
+  static const storeWorkParcelsOpened = 'store_work_parcels_opened';
+
+  /// « Scanner un colis » touché (bloc d'Activités ou « Colis du magasin ») :
+  /// l'onglet Suivi s'ouvre sur le magasin. Propriété `source`
+  /// (`activities`/`store_parcels`).
+  static const storeWorkScanOpened = 'store_work_scan_opened';
+
+  /// Ligne « Mes trajets à faire » du bloc touchée (voyageur d'équipe).
+  /// Propriété `count` (trajets confiés par cette société).
+  static const carrierTripsOpened = 'carrier_trips_opened';
+
+  /// « Mes trajets à faire » chargé. Propriété `count`.
+  static const carrierTripsViewed = 'carrier_trips_viewed';
+
+  /// « Mes trajets à faire » ou « Mon trajet » illisible. Propriétés
+  /// `screen` (`list`/`detail`), `error_code`.
+  static const carrierTripsLoadFailed = 'carrier_trips_load_failed';
+
+  /// « Mon trajet » chargé, une fois par écran. Propriétés `parcels`,
+  /// `departure_store`, `arrival_store` (booléens).
+  static const carrierTripOpened = 'carrier_trip_opened';
+
+  /// « J'ai pris les colis » / « Je suis arrivé » touché, lot programmé
+  /// (10 s pour « Annuler »). Propriété `action` (`took`/`arrived`).
+  static const carrierTripActionTapped = 'carrier_trip_action_tapped';
+
+  /// Lot du voyageur refusé à l'envoi. Propriétés `action`, `error_code`.
+  static const carrierTripActionFailed = 'carrier_trip_action_failed';
+
+  /// « Colis du magasin » chargé. Propriétés `tab`, `count`, `has_more`.
+  static const storeParcelsViewed = 'store_parcels_viewed';
+
+  /// Onglet de « Colis du magasin » changé. Propriété `tab`.
+  static const storeParcelsTabChanged = 'store_parcels_tab_changed';
+
+  /// Recherche de « Colis du magasin » faite (400 ms après la dernière
+  /// touche). Propriété `matches`. Jamais le texte saisi.
+  static const storeParcelsSearched = 'store_parcels_searched';
+
+  /// « Colis du magasin » illisible (liste ou page suivante). Propriété
+  /// `error_code`.
+  static const storeParcelsLoadFailed = 'store_parcels_load_failed';
+
+  /// Colis scanné ou saisi par un magasinier, passage trouvé (maquettes 14 à
+  /// 18). Propriétés `method` (`qr`/`manual`), `passage`
+  /// (`departure_receive`/`handover`/`arrival_receive`/`already_received`),
+  /// `source` (`list` : liste du magasin, `steps` : étapes du colis). Jamais
+  /// le numéro ni l'identifiant.
+  static const storeParcelIdentified = 'store_parcel_identified';
+
+  /// Colis scanné ou saisi sans passage possible. Propriétés `method`,
+  /// `reason` (`not_found`/`offline`/`wrong_store`/`kyc_required`/`error`),
+  /// `error_code`.
+  static const storeParcelIdentifyFailed = 'store_parcel_identify_failed';
+
+  /// « Colis reçu », « Remettre ce colis » ou « Remettre les {n} colis »
+  /// touché (l'envoi part après 10 s d'annulation possible et se mesure en
+  /// `suivi_step_validated`). Propriétés `passage`, `batch`.
+  static const storePassageConfirmed = 'store_passage_confirmed';
+
+  /// Rejeu 200 d'un passage déjà fait : écran « Colis déjà reçu »
+  /// (maquette 28). Propriété `passage`.
+  static const storePassageAlreadyDone = 'store_passage_already_done';
+
+  /// Passage refusé par le back : `wrong-store` (écran « Mauvais magasin »,
+  /// maquette 29) ou `storekeeper-kyc-required`. Propriété `error_code`.
+  static const storePassageRefused = 'store_passage_refused';
+
+  /// « Chercher par nom » touché sous la saisie du numéro : « Colis du
+  /// magasin » s'ouvre sur la recherche. Aucune propriété.
+  static const storeScanNameSearchOpened = 'store_scan_name_search_opened';
+
+  /// Colis livré au destinataire par un magasinier (passage 4,
+  /// `confirm-delivery` accepté après la feuille « Vous livrez … ? »).
+  /// Propriété `attempt` (essai, 1 à 3). Ni numéro, ni code, ni nom.
+  static const storeParcelDelivered = 'store_parcel_delivered';
+
+  /// Livraison au magasin refusée ou impossible. Propriétés `error_code`
+  /// (`code-incorrect`, `code-blocked`, `OFFLINE`…) et, pour un code faux ou
+  /// bloqué, `remaining` (essais restants, 0 une fois bloqué).
+  static const storeDeliveryFailed = 'store_delivery_failed';
+
+  /// « Prévenir par WhatsApp » touché sans que WhatsApp s'ouvre. Propriétés
+  /// `reason` (`not_opened`, `not_notifiable`, `offline`, `error`) et
+  /// `error_code` (`none` sans erreur serveur). Jamais l'URL ni le numéro.
+  /// La réussite part en `recipient_notified` (`source: store`).
+  static const storeRecipientNotifyFailed = 'store_recipient_notify_failed';
+
+  /// Problème au guichet signalé (`POST /reports/parcel-issue`). Propriétés
+  /// `reason` (`PARCEL_DAMAGED`…), `side` (`DEPARTURE`/`ARRIVAL`),
+  /// `has_photo`, `already_reported` (200 : le même était déjà ouvert).
+  static const storeParcelIssueReported = 'store_parcel_issue_reported';
+
+  /// Signalement au guichet refusé ou impossible. Propriétés `reason`,
+  /// `error_code`.
+  static const storeParcelIssueFailed = 'store_parcel_issue_failed';
+
+  /// Lien d'invitation créé puis partagé. Propriétés `role`
+  /// (`traveler`/`storekeeper`) et `channel` (`whatsapp`, ou `share_sheet`
+  /// quand WhatsApp ne s'ouvre pas). Jamais l'URL ni le jeton.
+  static const companyTeamInviteLinkShared = 'company_team_invite_link_shared';
+
+  /// Lien d'invitation non créé (`invite-link-limit-reached`…). Propriété
+  /// `error_code`.
+  static const companyTeamInviteLinkFailed = 'company_team_invite_link_failed';
+
+  /// Magasin choisi dans « Mes magasins » d'une feuille d'adresse du
+  /// formulaire d'un trajet. Propriétés `side` (`departure`/`arrival`) et
+  /// `mode` (`create`/`edit`). Ni nom ni adresse.
+  static const tripStoreChosen = 'trip_store_chosen';
+
+  /// « Voyageur du trajet » enregistré depuis « Gérer mon trajet »
+  /// (`PUT /announcements/{id}/carrier`). Propriété `has_carrier` (faux pour
+  /// « Aucun voyageur »). Ni nom ni identifiant.
+  static const tripCarrierSaved = 'trip_carrier_saved';
+
+  /// Voyageur du trajet refusé par le serveur. Propriété `error_code`
+  /// (`trip-already-started`, `carrier-locked-parcel-remitted`,
+  /// `carrier-kyc-required`, `weekly-limit-reached`…).
+  static const tripCarrierSaveFailed = 'trip_carrier_save_failed';
 
   // ── Suivi approximatif du voyageur ─────────────────────────────────────
   /// « Je pars » confirmé depuis l'écran du trajet (propriété `has_position`).
@@ -1712,4 +2034,66 @@ abstract final class AnalyticsEvents {
   /// Déclaration refusée ou impossible. Propriétés `action`, `surface`,
   /// `error_code`.
   static const parcelDeclarationFailed = 'parcel_declaration_failed';
+
+  // Colis hors Yadony (colis confié en main propre, suivi par le voyageur)
+
+  /// Geste du voyageur sur un colis hors Yadony, accepté par le serveur.
+  /// Propriété `action` : `handover`/`arrive`/`deliver`/`return`/`cancel`.
+  /// Jamais le nom, le téléphone ni le numéro du colis.
+  static const externalParcelAction = 'external_parcel_action';
+
+  /// Geste refusé ou impossible. Propriétés `action`, `error_code`
+  /// (`AppException.code`, `unknown` sans code).
+  static const externalParcelActionFailed = 'external_parcel_action_failed';
+
+  /// Colis hors Yadony enregistré par le voyageur (formulaire « Nouveau
+  /// colis »). Propriété `weight_bucket` : tranche de poids (`<5`, `5-10`,
+  /// `10-20`, `20+`), jamais le poids exact, ni nom ni téléphone.
+  static const externalParcelCreated = 'external_parcel_created';
+
+  /// Enregistrement impossible. Propriétés `error_code` (`AppException.code`,
+  /// `unknown` sans code) et `stage` : `photo` (envoi de la photo) ou `create`
+  /// (création du colis).
+  static const externalParcelCreateFailed = 'external_parcel_create_failed';
+
+  /// Geste de partage d'un colis hors Yadony (feuille « Prévenir »).
+  /// Propriétés `channel` : `whatsapp` (conversation avec le numéro),
+  /// `whatsapp_share` (WhatsApp sans numéro exploitable), `sms` (application
+  /// SMS du téléphone), `copy` (lien copié) ; `moment` : `creation` (après
+  /// l'enregistrement) ou `arrival` (colis arrivé). Jamais le numéro ni le
+  /// texte du message.
+  static const externalParcelShared = 'external_parcel_shared';
+
+  /// Lecture de « Mes colis hors Yadony » (`GET /me/external-parcels`) en
+  /// échec, pour l'expéditeur ou le destinataire rattaché. Propriété
+  /// `error_code` (`AppException.code`, `unknown` sans code). Jamais émis sur
+  /// un 404 (fonction éteinte ou back sans le lot : état « indisponible »,
+  /// silencieux).
+  static const externalParcelListFailed = 'external_parcel_list_failed';
+
+  /// Feuille de détail d'un colis hors Yadony ouverte depuis Mes colis.
+  /// Propriétés `role` (`sender`/`recipient`) et `status` (statut du colis).
+  /// Jamais le nom, le numéro DON ni les villes.
+  static const externalParcelDetailOpened = 'external_parcel_detail_opened';
+
+  /// « Ouvrir le suivi » touché dans cette feuille. Propriétés `role` et
+  /// `opened` : le navigateur s'est ouvert sur le lien de suivi (faux : lien
+  /// absent ou refusé par le système).
+  static const externalParcelTrackingOpened = 'external_parcel_tracking_opened';
+
+  /// Colis hors Yadony rattaché au compte (`POST /me/external-parcels/claim`
+  /// accepté), depuis le numéro saisi dans Suivi ou depuis un lien de suivi.
+  /// Propriété `via` : `number` / `link`. Jamais le numéro DON ni le jeton.
+  static const externalParcelClaimed = 'external_parcel_claimed';
+
+  /// Rattachement refusé ou impossible. Propriétés `error_code`
+  /// (`external-parcel-not-yours` pour tous les refus du serveur, `RATE_LIMITED`
+  /// pour 429, `feature-disabled` pour 404, `AppException.code` sinon,
+  /// `unknown` sans code) et `via`. Jamais le numéro DON ni le jeton.
+  static const externalParcelClaimFailed = 'external_parcel_claim_failed';
+
+  /// Lien de suivi d'un colis hors Yadony ouvert dans l'app
+  /// (`https://yadony.com/c/{jeton}` ou `yadony://external-parcel?token=`).
+  /// Propriétés `signed_in` et `valid` (jeton au bon format). Jamais le jeton.
+  static const externalParcelLinkOpened = 'external_parcel_link_opened';
 }

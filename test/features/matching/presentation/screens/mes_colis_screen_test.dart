@@ -2,11 +2,18 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/envois_refresh_notifier.dart';
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_event.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
+import 'package:dony/features/external_parcels/bloc/my_external_parcels_cubit.dart';
+import 'package:dony/features/external_parcels/data/models/external_parcel.dart';
+import 'package:dony/features/external_parcels/data/models/my_external_parcel.dart';
+import 'package:dony/features/external_parcels/data/repositories/external_parcel_repository.dart';
+import 'package:dony/features/external_parcels/presentation/widgets/external_badge.dart';
+import 'package:dony/features/external_parcels/presentation/widgets/external_shipment_card.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
@@ -47,6 +54,9 @@ class _MockPaymentBloc extends MockBloc<PaymentEvent, PaymentState>
     implements PaymentBloc {}
 
 class _MockAnalyticsService extends Mock implements AnalyticsService {}
+
+class _MockExternalRepository extends Mock
+    implements ExternalParcelRepository {}
 
 void _unregisterIfPresent<T extends Object>() {
   if (getIt.isRegistered<T>()) {
@@ -179,6 +189,7 @@ void main() {
     Set<String> initialStatuses = const {},
     PackageRequestState? packageState,
     NegotiationListState? negoState,
+    MyExternalParcelsCubit? externalCubit,
   }) async {
     tester.view.physicalSize = const Size(900, 1800);
     tester.view.devicePixelRatio = 1.0;
@@ -218,6 +229,10 @@ void main() {
               BlocProvider<NegotiationListBloc>.value(value: negoListBloc),
               BlocProvider<AuthBloc>.value(value: authBloc),
               BlocProvider<PaymentBloc>.value(value: paymentBloc),
+              if (externalCubit != null)
+                BlocProvider<MyExternalParcelsCubit>.value(
+                  value: externalCubit,
+                ),
             ],
             child: MesColisScreenTesting(
               initialTab: initialTab,
@@ -328,6 +343,69 @@ void main() {
 
       expect(find.textContaining('Dakar'), findsWidgets);
       expect(find.textContaining('Abidjan'), findsNothing);
+    });
+  });
+
+  group('MesColisScreen — colis hors Yadony', () {
+    late _MockExternalRepository externalRepo;
+
+    MyExternalParcelsCubit cubit() {
+      final c = MyExternalParcelsCubit(externalRepo, analytics);
+      addTearDown(c.close);
+      return c;
+    }
+
+    setUp(() => externalRepo = _MockExternalRepository());
+
+    MyExternalParcel external() => MyExternalParcel(
+      id: 'x1',
+      trackingNumber: 'DON-HY-1',
+      role: ExternalParcelRole.sender,
+      status: ExternalParcelStatus.withTraveler,
+      departureCity: 'Lyon',
+      arrivalCity: 'Conakry',
+      departureAt: DateTime.utc(2026, 12, 20),
+      weightKg: 12,
+      contentCategory: 'VETEMENTS',
+      photoUrl: null,
+      counterpartFirstName: 'Khady',
+      travelerFirstName: 'Ibrahima',
+      trackingUrl: null,
+      steps: const [],
+    );
+
+    testWidgets('« En route » montre le colis hors Yadony rattaché avec son '
+        'badge', (tester) async {
+      when(() => externalRepo.mine()).thenAnswer((_) async => [external()]);
+
+      await pump(tester, externalCubit: cubit());
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(ExternalShipmentCard), findsOneWidget);
+      expect(find.byType(ExternalBadge), findsOneWidget);
+      expect(find.text('Conakry'), findsOneWidget);
+    });
+
+    testWidgets('fonction éteinte (404) : Mes colis strictement identique, '
+        'sans message', (tester) async {
+      when(() => externalRepo.mine()).thenThrow(const NotFoundException());
+      whenListen<BidState>(
+        bidBloc,
+        const Stream<BidState>.empty(),
+        initialState: BidListLoaded([
+          _bid(id: 'b1', status: 'ACCEPTED', arrivee: 'Dakar'),
+        ]),
+      );
+
+      await pump(tester, externalCubit: cubit());
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.textContaining('Dakar'), findsWidgets);
+      expect(find.byType(ExternalShipmentCard), findsNothing);
+      expect(find.byType(ExternalBadge), findsNothing);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(find.text('Mes colis'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 

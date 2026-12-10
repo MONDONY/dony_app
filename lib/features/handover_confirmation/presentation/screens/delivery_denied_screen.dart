@@ -75,7 +75,7 @@ class DeliveryDeniedScreen extends StatelessWidget {
       ),
       exits: ConfirmationExits(
         firstName: item.counterpartName,
-        onWrite: () => exits.writeTo(item.bidId),
+        onWrite: () => exits.writeTo(item.bidId!),
         onSupport: exits.openSupport,
       ),
       children: [
@@ -95,7 +95,13 @@ class DeliveryDeniedScreen extends StatelessWidget {
         const SizedBox(height: DonySpacing.base),
         DonyStatusBanner(
           type: DonyStatusBannerType.warning,
-          message: l.pendingDeliveryDeniedBlocked,
+          // Carte et mobile money : le versement attend. Espèces : payé en
+          // main propre, rien de bloqué à annoncer. Mode inconnu : neutre.
+          message: switch (item.payment) {
+            PendingPayment.heldByYadony => l.pendingDeliveryDeniedBlockedPaid,
+            PendingPayment.cash => l.pendingDeliveryDeniedBlockedCash,
+            PendingPayment.unknown => l.pendingDeliveryDeniedBlocked,
+          },
         ),
         const SizedBox(height: DonySpacing.md),
         InfoNote(

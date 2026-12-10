@@ -143,6 +143,63 @@ void main() {
   });
 
   group('DonyCard', () {
+    BoxDecoration decorationOf(WidgetTester tester) =>
+        tester
+                .widget<DecoratedBox>(
+                  find
+                      .descendant(
+                        of: find.byType(DonyCard),
+                        matching: find.byType(DecoratedBox),
+                      )
+                      .first,
+                )
+                .decoration
+            as BoxDecoration;
+
+    for (final onTap in [null, () {}]) {
+      testWidgets(
+        '${onTap == null ? 'inerte' : 'tactile'} : arrondi, ombre, contour léger',
+        (tester) async {
+          await tester.pumpWidget(
+            _wrap(DonyCard(onTap: onTap, child: const Text('x'))),
+          );
+          final cs = Theme.of(
+            tester.element(find.byType(DonyCard)),
+          ).colorScheme;
+          final d = decorationOf(tester);
+          expect(d.borderRadius, BorderRadius.circular(DonyRadius.card));
+          expect(d.boxShadow, DonyShadow.sm);
+          expect(
+            d.border,
+            Border.all(color: cs.outline.withValues(alpha: 0.6)),
+          );
+        },
+      );
+    }
+
+    testWidgets('contraste élevé : contour plein de 1,5', (tester) async {
+      final theme = AppTheme.light(
+        a11y: const A11yThemeOptions(highContrast: true),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: const AccessibilityScope(
+            highContrast: true,
+            underlineLinks: false,
+            reinforceLabels: false,
+            persistentMessages: false,
+            confirmImportantActions: false,
+            child: Scaffold(body: DonyCard(child: Text('x'))),
+          ),
+        ),
+      );
+      expect(
+        decorationOf(tester).border,
+        Border.all(color: theme.colorScheme.outline, width: 1.5),
+      );
+    });
+
     testWidgets('renders child', (tester) async {
       await tester.pumpWidget(
         _wrap(const DonyCard(child: Text('Card content'))),
@@ -168,9 +225,10 @@ void main() {
   });
 
   group('DonyBadge', () {
-    testWidgets('renders label in uppercase', (tester) async {
-      await tester.pumpWidget(_wrap(const DonyBadge(label: 'active')));
-      expect(find.text('ACTIVE'), findsOneWidget);
+    testWidgets('renders label as given, without uppercasing', (tester) async {
+      await tester.pumpWidget(_wrap(const DonyBadge(label: 'Active')));
+      expect(find.text('Active'), findsOneWidget);
+      expect(find.text('ACTIVE'), findsNothing);
     });
 
     testWidgets('shows icon when provided', (tester) async {
@@ -188,7 +246,7 @@ void main() {
     testWidgets('success type renders', (tester) async {
       // ignore: prefer_const_constructors
       await tester.pumpWidget(
-        _wrap(const DonyBadge(label: 'ok', type: DonyBadgeType.success)),
+        _wrap(const DonyBadge(label: 'OK', type: DonyBadgeType.success)),
       );
       expect(find.text('OK'), findsOneWidget);
     });
@@ -196,7 +254,7 @@ void main() {
     testWidgets('warning type renders', (tester) async {
       // ignore: prefer_const_constructors
       await tester.pumpWidget(
-        _wrap(const DonyBadge(label: 'warn', type: DonyBadgeType.warning)),
+        _wrap(const DonyBadge(label: 'WARN', type: DonyBadgeType.warning)),
       );
       expect(find.text('WARN'), findsOneWidget);
     });
@@ -204,7 +262,7 @@ void main() {
     testWidgets('error type renders', (tester) async {
       // ignore: prefer_const_constructors
       await tester.pumpWidget(
-        _wrap(const DonyBadge(label: 'err', type: DonyBadgeType.error)),
+        _wrap(const DonyBadge(label: 'ERR', type: DonyBadgeType.error)),
       );
       expect(find.text('ERR'), findsOneWidget);
     });

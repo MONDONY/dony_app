@@ -7,8 +7,11 @@ import 'package:dony/core/services/address_autocomplete_service.dart';
 import 'package:dony/core/services/recent_addresses_store.dart';
 import 'package:dony/core/storage/hive_service.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
+import 'package:dony/features/company_stores/data/models/store_model.dart';
+import 'package:dony/features/company_stores/presentation/widgets/store_choice_section.dart';
 import 'package:dony/features/matching/data/models/address_data.dart';
 import 'package:dony/features/matching/data/models/address_suggestion.dart';
+import 'package:dony/features/matching/data/models/store_address_data.dart';
 import 'package:dony/features/matching/presentation/address_labels.dart';
 import 'package:dony/features/matching/presentation/widgets/address_picker_empty_state.dart';
 import 'package:dony/features/pickup_addresses/bloc/pickup_address_bloc.dart';
@@ -21,13 +24,24 @@ import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
 class PickupAddressPickerSheet extends StatefulWidget {
-  const PickupAddressPickerSheet({super.key, this.current});
+  const PickupAddressPickerSheet({
+    super.key,
+    this.current,
+    this.stores = const [],
+  });
 
   final AddressData? current;
 
+  /// Magasins de la société (trajet de société) : section « Mes magasins »
+  /// en tête. Vide pour tout autre compte : la feuille reste celle d'avant.
+  final List<StoreModel> stores;
+
+  /// Rend l'adresse confirmée ; un magasin choisi revient en
+  /// [StoreAddressData].
   static Future<AddressData?> show(
     BuildContext context, {
     AddressData? current,
+    List<StoreModel> stores = const [],
   }) {
     return showModalBottomSheet<AddressData>(
       context: context,
@@ -37,7 +51,7 @@ class PickupAddressPickerSheet extends StatefulWidget {
       builder: (_) => BlocProvider(
         create: (_) =>
             getIt<PickupAddressBloc>()..add(const PickupAddressLoaded()),
-        child: PickupAddressPickerSheet(current: current),
+        child: PickupAddressPickerSheet(current: current, stores: stores),
       ),
     );
   }
@@ -52,6 +66,12 @@ class _PickupAddressPickerSheetState extends State<PickupAddressPickerSheet> {
   // Sélection issue de la recherche, du GPS ou d'une adresse récente : ne
   // ferme jamais le sheet toute seule, seul le bouton « Confirmer » le fait.
   AddressData? _selectedAdHoc;
+
+  // Magasin coché dans « Mes magasins » : prime sur toute autre sélection
+  // tant qu'une autre adresse n'est pas touchée.
+  late final ValueNotifier<String?> _storeId = ValueNotifier(
+    storeIdOf(widget.current),
+  );
 
   // ── Recherche inline ───────────────────────────────────────────────────
   final _searchCtrl = TextEditingController();
@@ -108,6 +128,7 @@ class _PickupAddressPickerSheetState extends State<PickupAddressPickerSheet> {
     _searchCtrl.removeListener(_onSearchChanged);
     _searchCtrl.dispose();
     _searchFocus.dispose();
+    _storeId.dispose();
     super.dispose();
   }
 
@@ -196,6 +217,7 @@ class _PickupAddressPickerSheetState extends State<PickupAddressPickerSheet> {
       // « Confirmer cette adresse » referme et renvoie le résultat. Le champ
       // garde le label choisi au lieu de se vider.
       _setDisplayedLabel(addr.label);
+      _storeId.value = null;
       setState(() {
         _selectedAdHoc = addr;
         _selectedId = null;
@@ -303,6 +325,7 @@ class _PickupAddressPickerSheetState extends State<PickupAddressPickerSheet> {
     // « Confirmer cette adresse » referme et renvoie le résultat. Le champ
     // affiche le label obtenu.
     _setDisplayedLabel(resolved.label);
+    _storeId.value = null;
     setState(() {
       _selectedAdHoc = resolved;
       _selectedId = null;
@@ -410,10 +433,12 @@ class _PickupAddressPickerSheetState extends State<PickupAddressPickerSheet> {
   // fait foi — y compris quand ce n'était pas une adresse enregistrée, pour
   // que l'utilisateur voie ce qu'il avait choisi et ne se retrompe pas.
   AddressData? _resolveEffectiveAdHoc(PickupAddressState state) {
+    if (_storeId.value != null) return null;
     if (_selectedAdHoc != null) return _selectedAdHoc;
     if (_selectedId != null) return null;
     final current = widget.current;
-    if (current == null) return null;
+    // Un magasin déjà choisi n'est pas une adresse libre à reproposer.
+    if (current == null || current is StoreAddressData) return null;
     final matchesSaved = state.addresses.any(
       (a) => _labelOf(a) == current.label,
     );
@@ -421,13 +446,31 @@ class _PickupAddressPickerSheetState extends State<PickupAddressPickerSheet> {
   }
 
   bool _isSelected(PickupAddress a, AddressData? effectiveAdHoc) {
-    // Une sélection recherche/GPS/récente prime : aucune adresse enregistrée
-    // ne doit apparaître cochée en même temps.
-    if (effectiveAdHoc != null) return false;
+    // Une sélection magasin/recherche/GPS/récente prime : aucune adresse
+    // enregistrée ne doit apparaître cochée en même temps.
+    if (_storeId.value != null || effectiveAdHoc != null) return false;
     if (_selectedId != null) return _selectedId == a.id;
     final current = widget.current;
     if (current != null) return _labelOf(a) == current.label;
     return a.isDefault;
+  }
+
+  /// Magasin coché : dans la liste de la société, sinon celui déjà choisi
+  /// à l'ouverture (liste pas encore lue).
+  StoreModel? get _selectedStore {
+    final id = _storeId.value;
+    if (id == null) return null;
+    final listed = widget.stores.where((s) => s.id == id).firstOrNull;
+    if (listed != null) return listed;
+    final current = widget.current;
+    return current is StoreAddressData && current.store.id == id
+        ? current.store
+        : null;
+  }
+
+  void _selectStore(StoreModel store) {
+    _setDisplayedLabel(store.name);
+    _storeId.value = store.id;
   }
 
   @override
@@ -452,118 +495,133 @@ class _PickupAddressPickerSheetState extends State<PickupAddressPickerSheet> {
           child: Padding(
             padding: EdgeInsets.only(bottom: keyboard),
             child: BlocBuilder<PickupAddressBloc, PickupAddressState>(
-              builder: (context, state) {
-                final effectiveAdHoc = _resolveEffectiveAdHoc(state);
-                return Column(
-                  children: [
-                    // Handle
-                    Center(
-                      child: Container(
-                        margin: const EdgeInsets.only(top: 12),
-                        width: 36,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: cs.outline,
-                          borderRadius: BorderRadius.circular(2),
+              builder: (context, state) => ValueListenableBuilder<String?>(
+                valueListenable: _storeId,
+                builder: (context, _, _) {
+                  final effectiveAdHoc = _resolveEffectiveAdHoc(state);
+                  final store = _selectedStore;
+                  return Column(
+                    children: [
+                      // Handle
+                      Center(
+                        child: Container(
+                          margin: const EdgeInsets.only(top: 12),
+                          width: 36,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: cs.outline,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
                         ),
                       ),
-                    ),
-                    // Header
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: DonySpacing.lg,
-                        vertical: DonySpacing.md,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              l10n.addressPickupSheetTitle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: tt.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
+                      // Header
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: DonySpacing.lg,
+                          vertical: DonySpacing.md,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                l10n.addressPickupSheetTitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: tt.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
-                          ),
-                          IconButton(
-                            tooltip: l10n.commonClose,
-                            icon: const DonyIcon('x'),
-                            onPressed: () => Navigator.of(context).pop(),
-                            style: IconButton.styleFrom(
-                              backgroundColor: cs.surfaceContainerHighest,
+                            IconButton(
+                              tooltip: l10n.commonClose,
+                              icon: const DonyIcon('x'),
+                              onPressed: () => Navigator.of(context).pop(),
+                              style: IconButton.styleFrom(
+                                backgroundColor: cs.surfaceContainerHighest,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    // ── Champ de recherche (toujours visible) ─────────────
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        DonySpacing.lg,
-                        0,
-                        DonySpacing.lg,
-                        DonySpacing.md,
-                      ),
-                      child: _SearchField(
-                        controller: _searchCtrl,
-                        focusNode: _searchFocus,
-                        loading: _searching || _resolving,
-                      ),
-                    ),
-                    const Divider(height: 1),
-                    // ── Corps ─────────────────────────────────────────────
-                    Expanded(
-                      child: _isSearchMode
-                          ? _buildSuggestions(scrollController, cs, tt)
-                          : _buildDefault(
-                              scrollController,
-                              state,
-                              cs,
-                              tt,
-                              effectiveAdHoc,
-                            ),
-                    ),
-                    // ── Bouton confirmer (hors mode recherche) ────────────
-                    if (!_isSearchMode)
-                      SafeArea(
-                        top: false,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                            DonySpacing.lg,
-                            DonySpacing.sm,
-                            DonySpacing.lg,
-                            DonySpacing.md,
-                          ),
-                          child: DonyButton(
-                            label: l10n.addressConfirmButton,
-                            onPressed:
-                                (effectiveAdHoc == null &&
-                                    state.addresses.isEmpty)
-                                ? null
-                                : () {
-                                    if (effectiveAdHoc != null) {
-                                      Navigator.of(context).pop(effectiveAdHoc);
-                                      return;
-                                    }
-                                    final address = state.addresses.firstWhere(
-                                      (a) => _isSelected(a, effectiveAdHoc),
-                                      orElse: () => state.addresses.first,
-                                    );
-                                    Navigator.of(context).pop(
-                                      AddressData(
-                                        label: _labelOf(address),
-                                        lat: address.latitude ?? 0.0,
-                                        lng: address.longitude ?? 0.0,
-                                      ),
-                                    );
-                                  },
-                          ),
+                          ],
                         ),
                       ),
-                  ],
-                );
-              },
+                      // ── Champ de recherche (toujours visible) ─────────────
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          DonySpacing.lg,
+                          0,
+                          DonySpacing.lg,
+                          DonySpacing.md,
+                        ),
+                        child: _SearchField(
+                          controller: _searchCtrl,
+                          focusNode: _searchFocus,
+                          loading: _searching || _resolving,
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      // ── Corps ─────────────────────────────────────────────
+                      Expanded(
+                        child: _isSearchMode
+                            ? _buildSuggestions(scrollController, cs, tt)
+                            : _buildDefault(
+                                scrollController,
+                                state,
+                                cs,
+                                tt,
+                                effectiveAdHoc,
+                              ),
+                      ),
+                      // ── Bouton confirmer (hors mode recherche) ────────────
+                      if (!_isSearchMode)
+                        SafeArea(
+                          top: false,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              DonySpacing.lg,
+                              DonySpacing.sm,
+                              DonySpacing.lg,
+                              DonySpacing.md,
+                            ),
+                            child: DonyButton(
+                              label: l10n.addressConfirmButton,
+                              onPressed:
+                                  (store == null &&
+                                      effectiveAdHoc == null &&
+                                      state.addresses.isEmpty)
+                                  ? null
+                                  : () {
+                                      if (store != null) {
+                                        Navigator.of(
+                                          context,
+                                        ).pop(StoreAddressData(store));
+                                        return;
+                                      }
+                                      if (effectiveAdHoc != null) {
+                                        Navigator.of(
+                                          context,
+                                        ).pop(effectiveAdHoc);
+                                        return;
+                                      }
+                                      final address = state.addresses
+                                          .firstWhere(
+                                            (a) =>
+                                                _isSelected(a, effectiveAdHoc),
+                                            orElse: () => state.addresses.first,
+                                          );
+                                      Navigator.of(context).pop(
+                                        AddressData(
+                                          label: _labelOf(address),
+                                          lat: address.latitude ?? 0.0,
+                                          lng: address.longitude ?? 0.0,
+                                        ),
+                                      );
+                                    },
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         );
@@ -673,6 +731,13 @@ class _PickupAddressPickerSheetState extends State<PickupAddressPickerSheet> {
         // GPS — accès rapide tout en haut
         _GpsTile(onTap: _onGps),
         const Divider(indent: 20, endIndent: 20, height: 1),
+        // Société : ses magasins en tête, avant les adresses.
+        StoreChoiceSection(
+          stores: widget.stores,
+          selectedId: _storeId.value,
+          onSelect: _selectStore,
+          color: cs.primary,
+        ),
         if (adHocNotInList) ...[
           _RecentAddressRow(
             address: effectiveAdHoc,
@@ -708,6 +773,7 @@ class _PickupAddressPickerSheetState extends State<PickupAddressPickerSheet> {
               selected: address == effectiveAdHoc,
               onTap: () {
                 _setDisplayedLabel(address.label);
+                _storeId.value = null;
                 setState(() {
                   _selectedAdHoc = address;
                   _selectedId = null;
@@ -740,6 +806,7 @@ class _PickupAddressPickerSheetState extends State<PickupAddressPickerSheet> {
               activeColor: cs.primary,
               onTap: () {
                 _setDisplayedLabel(_labelOf(address));
+                _storeId.value = null;
                 setState(() {
                   _selectedId = address.id;
                   _selectedAdHoc = null;
@@ -834,15 +901,15 @@ class _SearchField extends StatelessWidget {
                 )
               : null,
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(DonyRadius.md),
+            borderRadius: BorderRadius.circular(DonyRadius.field),
             borderSide: BorderSide.none,
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(DonyRadius.md),
+            borderRadius: BorderRadius.circular(DonyRadius.field),
             borderSide: BorderSide.none,
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(DonyRadius.md),
+            borderRadius: BorderRadius.circular(DonyRadius.field),
             borderSide: BorderSide(color: cs.primary, width: 1.5),
           ),
           contentPadding: const EdgeInsets.symmetric(vertical: DonySpacing.md),
@@ -946,7 +1013,7 @@ class _RecentAddressRow extends StatelessWidget {
           border: Border.all(color: selected ? color : cs.outline, width: 2),
         ),
         child: selected
-            ? const DonyIcon('check', color: Colors.white, size: 12)
+            ? DonyIcon('check', color: cs.onPrimary, size: 12)
             : null,
       ),
     );
@@ -1033,7 +1100,7 @@ class _AddressRow extends StatelessWidget {
           ),
         ),
         child: isSelected
-            ? const DonyIcon('check', color: Colors.white, size: 12)
+            ? DonyIcon('check', color: cs.onPrimary, size: 12)
             : null,
       ),
     );

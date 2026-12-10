@@ -121,6 +121,16 @@ class PackageRequestFormBloc
       // sera silencieusement retirée au PUT (restrictToCurrency côté back).
       currency: SupportedCurrency.fromCodeOrDefault(r.currency),
       commissionGridId: r.commissionGridId,
+      // Valeur du colis relue dans sa propre devise (repli : celle de la
+      // demande). Une demande publiée au-delà de 500 € est forcément signée
+      // côté serveur : la case revient cochée. Un brouillon a pu être gardé
+      // sans signature, que la réponse ne dit pas : la case est à recocher.
+      parcelValue: r.parcelValue,
+      parcelValueCurrency: SupportedCurrency.fromCodeOrDefault(
+        r.parcelValueCurrency ?? r.currency,
+      ),
+      customsRiskAcknowledged:
+          r.status != PackageRequestStatus.draft && r.highValueParcel,
     );
   }
 
@@ -146,6 +156,10 @@ class PackageRequestFormBloc
       totalBudgetEur: base.totalBudgetEur,
       targetPriceEur: base.targetPriceEur,
       currency: base.currency,
+      // La valeur décrit le colis et se reprend ; la signature, elle, vaut
+      // pour une demande : la nouvelle est à signer de nouveau.
+      parcelValue: base.parcelValue,
+      parcelValueCurrency: base.parcelValueCurrency,
     );
   }
 
@@ -205,6 +219,9 @@ class PackageRequestFormBloc
         parcelSize: e.parcelSize,
         categories: e.categories,
         description: e.description,
+        parcelValue: e.parcelValue,
+        parcelValueCurrency: e.parcelValueCurrency,
+        customsRiskAcknowledged: e.customsRiskAcknowledged,
       ),
     );
     _logStepCompleted(2, {
@@ -268,6 +285,9 @@ class PackageRequestFormBloc
           pickupNeighborhood: _blankToNull(state.pickupNeighborhood),
           deliveryNeighborhood: _blankToNull(state.deliveryNeighborhood),
           promoCode: _blankToNull(state.promoCode),
+          parcelValue: state.parcelValue,
+          parcelValueCurrency: _parcelValueCurrencyCode,
+          customsRiskAcknowledged: state.customsRiskAcknowledged,
         );
       } else {
         saved = await _repository.create(
@@ -297,6 +317,10 @@ class PackageRequestFormBloc
           // devise du portefeuille de l'expéditeur (jamais renvoyée en
           // édition : une demande déjà créée garde sa devise d'origine).
           currency: state.currency?.code,
+          // Valeur dans sa propre devise, distincte du budget.
+          parcelValue: state.parcelValue,
+          parcelValueCurrency: _parcelValueCurrencyCode,
+          customsRiskAcknowledged: state.customsRiskAcknowledged,
         );
       }
       if (!e.saveAsDraft && saved.status == PackageRequestStatus.draft) {
@@ -367,6 +391,11 @@ class PackageRequestFormBloc
       }
     }
   }
+
+  /// Devise de la valeur du colis, seulement quand une valeur part : seule,
+  /// elle ne dit rien au back.
+  String? get _parcelValueCurrencyCode =>
+      state.parcelValue == null ? null : state.parcelValueCurrency?.code;
 
   void _onStepBack(FormStepBack e, Emitter<PackageRequestFormState> emit) {
     if (state.currentStep > 0) {

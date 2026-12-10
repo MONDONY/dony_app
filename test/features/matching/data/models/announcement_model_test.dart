@@ -617,4 +617,38 @@ void main() {
       expect(out['arrivalInstructions'], 'Métro Châtelet, sortie 3');
     });
   });
+  group('AnnouncementModel colis hors Yadony', () {
+    test('absents (drapeau éteint, lecteur hors équipe) : null', () {
+      final model = AnnouncementModel.fromJson(baseAnnouncementJson());
+      expect(model.externalParcelCount, isNull);
+      expect(model.externalParcelKg, isNull);
+    });
+
+    test('présents : compteur et kilos lus', () {
+      final json = baseAnnouncementJson()
+        ..['externalParcelCount'] = 2
+        ..['externalParcelKg'] = 7.5;
+      final model = AnnouncementModel.fromJson(json);
+      expect(model.externalParcelCount, 2);
+      expect(model.externalParcelKg, 7.5);
+    });
+
+    test('kilos entiers du fil lus en double', () {
+      final json = baseAnnouncementJson()
+        ..['externalParcelCount'] = 0
+        ..['externalParcelKg'] = 0;
+      final model = AnnouncementModel.fromJson(json);
+      expect(model.externalParcelCount, 0);
+      expect(model.externalParcelKg, 0.0);
+    });
+
+    test('aller-retour par toJson', () {
+      final json = baseAnnouncementJson()
+        ..['externalParcelCount'] = 3
+        ..['externalParcelKg'] = 4.25;
+      final out = AnnouncementModel.fromJson(json).toJson();
+      expect(out['externalParcelCount'], 3);
+      expect(out['externalParcelKg'], 4.25);
+    });
+  });
 }

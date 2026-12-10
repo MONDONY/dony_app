@@ -876,6 +876,47 @@ void main() {
     });
   });
 
+  group('pastille « Colis > 500 € » (drapeau serveur)', () {
+    for (final (locale, badge) in [
+      (const Locale('fr'), 'Colis > 500 €'),
+      (const Locale('en'), 'Parcel > €500'),
+    ]) {
+      testWidgets('${locale.languageCode} : montrée si highValueParcel, '
+          'à 360 dp', (tester) async {
+        await pumpCard(
+          tester,
+          bids: [
+            answerBid(
+              'r1',
+              senderName: 'Marie-Christine Ouédraogo-Diabaté',
+              weightKg: 22.5,
+              net: 1234.5,
+              status: 'PAYMENT_ESCROWED',
+              highValueParcel: true,
+            ),
+          ],
+          locale: locale,
+          size: const Size(360, 1000),
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.text(badge), findsOneWidget);
+      });
+
+      testWidgets('${locale.languageCode} : absente sans le drapeau', (
+        tester,
+      ) async {
+        await pumpCard(
+          tester,
+          bids: [answerBid('r1', net: 900, status: 'PAYMENT_ESCROWED')],
+          locale: locale,
+          size: const Size(360, 1000),
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.text(badge), findsNothing);
+      });
+    }
+  });
+
   group('360 dp × 1,3, vraies polices', () {
     for (final (locale, labels) in [
       (const Locale('fr'), ['Refuser', 'Accepter', 'Voir les 8 demandes']),

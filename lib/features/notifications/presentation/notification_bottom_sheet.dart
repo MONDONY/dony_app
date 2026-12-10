@@ -31,6 +31,7 @@ import 'package:intl/intl.dart';
 /// annonces plateforme, dont le texte complet n'existe que là.
 String routeForNotification(NotificationModel n) {
   return _flightAlertOffersRoute(n) ??
+      _externalDeliveryQuestionRoute(n) ??
       n.deeplinkRoute ??
       resolveNotificationRoute(n.type, n.data) ??
       NotificationDetailScreen.routeFor(n.id);
@@ -46,6 +47,16 @@ String? _flightAlertOffersRoute(NotificationModel n) {
   if (n.type != 'FLIGHT_PRICE_ALERT') return null;
   final route = resolveNotificationRoute(n.type, n.data);
   return route != null && route.startsWith('/flights/alerts/') ? route : null;
+}
+
+/// Question « Avez-vous livré ? » d'un colis hors Yadony : le back pose le
+/// deeplink `traveler/{trajet}` (fiche publique), alors que le voyageur doit
+/// atterrir sur l'écran de son trajet, comme avec le tap sur la push. Avec un
+/// `announcementId` valide, le résolveur prend donc la main ; sans lui, le
+/// deeplink la garde.
+String? _externalDeliveryQuestionRoute(NotificationModel n) {
+  if (n.type != 'EXTERNAL_DELIVERY_QUESTION') return null;
+  return resolveNotificationRoute(n.type, n.data);
 }
 
 /// Route que la ligne peut réellement ouvrir, ou `null` si aucune n'existe.
@@ -613,7 +624,7 @@ class _SectionHeader extends StatelessWidget {
         border: Border(top: BorderSide(color: cs.outline)),
       ),
       child: Text(
-        section.label(context.l10n).toUpperCase(),
+        section.label(context.l10n),
         style: tt.labelMedium?.copyWith(color: cs.onSurfaceVariant),
       ),
     );

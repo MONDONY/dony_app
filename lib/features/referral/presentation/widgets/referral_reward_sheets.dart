@@ -445,7 +445,7 @@ class ReferralCopyButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: DonySpacing.md + 2),
           decoration: BoxDecoration(
             color: cs.surface,
-            borderRadius: BorderRadius.circular(DonyRadius.sm),
+            borderRadius: BorderRadius.circular(DonyRadius.button),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

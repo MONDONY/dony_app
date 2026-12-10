@@ -167,7 +167,7 @@ void main() {
       expect(find.byKey(const Key('recipient-linked-r-1')), findsOneWidget);
       expect(find.byKey(const Key('recipient-linked-r-2')), findsNothing);
       // DonyBadge affiche son libellé en capitales.
-      expect(find.text('DANS YADONY'), findsOneWidget);
+      expect(find.text('Dans Yadony'), findsOneWidget);
       expect(find.byKey(const Key('invite-yadony-recipient')), findsOneWidget);
       expect(find.byKey(const Key('sent-invitations-section')), findsNothing);
     });
@@ -192,8 +192,8 @@ void main() {
       expect(find.text('+221 •• •• •• 12'), findsOneWidget);
       // FLUTTER-89 : statut explicite, identique que le numéro ait un compte
       // ou non, et aide sous le titre.
-      expect(find.text('INVITATION ENVOYÉE'), findsNWidgets(2));
-      expect(find.text('EN ATTENTE'), findsNothing);
+      expect(find.text('Invitation envoyée'), findsNWidgets(2));
+      expect(find.text('En attente'), findsNothing);
       expect(
         find.text(
           "La personne recevra l'invitation dans Yadony si elle a un compte. "
@@ -206,7 +206,7 @@ void main() {
       // figure plus parmi les invitations envoyées.
       expect(find.text('a••••@gmail.com'), findsNothing);
       expect(find.byKey(const Key('sent-invitation-s2')), findsNothing);
-      expect(find.text('ACCEPTÉE'), findsNothing);
+      expect(find.text('Acceptée'), findsNothing);
     });
 
     testWidgets(
@@ -266,7 +266,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(of: row, matching: find.text('INVITATION ENVOYÉE')),
+        find.descendant(of: row, matching: find.text('Invitation envoyée')),
         findsOneWidget,
       );
     });
@@ -591,7 +591,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('INVITATION SENT'), findsOneWidget);
+      expect(find.text('Invitation sent'), findsOneWidget);
       expect(find.text('Share the app link'), findsOneWidget);
       expect(find.textContaining('if they have an account'), findsOneWidget);
     });

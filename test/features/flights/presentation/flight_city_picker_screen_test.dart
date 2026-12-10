@@ -133,7 +133,7 @@ void main() {
 
       expect(find.text('Où allez-vous ?'), findsOneWidget);
       expect(find.text('PAR · Paris, France'), findsOneWidget);
-      expect(find.text('DESTINATIONS RÉCENTES'), findsOneWidget);
+      expect(find.text('Destinations récentes'), findsOneWidget);
       expect(find.byKey(const Key('flight-city-recent-ABJ')), findsOneWidget);
       // Abidjan, déjà en récentes, et Paris, déjà au départ, ne sont pas
       // reproposées.
@@ -175,7 +175,7 @@ void main() {
 
     await tester.enterText(find.byKey(const Key('flight-city-field')), 'bam');
     await tester.pumpAndSettle();
-    expect(find.text('RÉSULTATS'), findsOneWidget);
+    expect(find.text('Résultats'), findsOneWidget);
     expect(find.byKey(const Key('flight-city-BKO')), findsOneWidget);
 
     await tester.enterText(find.byKey(const Key('flight-city-field')), 'zzz');
@@ -194,7 +194,7 @@ void main() {
     await open(tester, const FlightRoutePickerArgs(departure: true));
 
     expect(find.byKey(const Key('flight-city-locate')), findsOneWidget);
-    expect(find.text('DÉPARTS RÉCENTS'), findsOneWidget);
+    expect(find.text('Départs récents'), findsOneWidget);
     await tester.tap(find.byKey(const Key('flight-city-recent-PAR')));
     await tester.pumpAndSettle();
 
@@ -204,7 +204,7 @@ void main() {
     expect(find.byType(DonyAppBar), findsOneWidget);
     expect(tester.widget<AppBar>(find.byType(AppBar)).centerTitle, isTrue);
     expect(find.byType(DonyFeedbackButton), findsOneWidget);
-    expect(find.text('DESTINATIONS DE LA DIASPORA'), findsOneWidget);
+    expect(find.text('Destinations de la diaspora'), findsOneWidget);
     await tester.tap(find.byKey(const Key('flight-city-DKR')));
     await tester.pumpAndSettle();
     expect(popped?.origin?.code, 'PAR');
@@ -262,6 +262,6 @@ void main() {
       locale: const Locale('en'),
     );
     expect(find.text('Where are you going?'), findsOneWidget);
-    expect(find.text('DIASPORA DESTINATIONS'), findsOneWidget);
+    expect(find.text('Diaspora destinations'), findsOneWidget);
   });
 }

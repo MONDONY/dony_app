@@ -341,7 +341,7 @@ Future<TravelerSheetExit?> showTravelerAnnouncementSheet(
           // son fil, bid NEGOTIATING absent de /bids/me) : on relit le
           // serveur avant d'ouvrir le formulaire, pour ne pas le laisser
           // remplir jusqu'au 409 `already-bid` du paiement.
-          final existing = await _findExistingTripRequest(announcement.id);
+          final existing = await findExistingTripRequest(announcement.id);
           if (!rootCtx.mounted) return;
           if (existing != null) {
             // Le cache se remet d'aplomb : à la prochaine ouverture, la
@@ -349,7 +349,7 @@ Future<TravelerSheetExit?> showTravelerAnnouncementSheet(
             parentBidBloc?.add(
               const BidMyListAutoRefreshRequested(force: true),
             );
-            _openExistingTripRequest(rootCtx, existing);
+            openExistingTripRequest(rootCtx, existing);
             return;
           }
           await CreateBidBottomSheet.show(
@@ -504,7 +504,7 @@ class _TripViewReporterState extends State<_TripViewReporter> {
   Widget build(BuildContext context) => widget.child;
 }
 
-Future<ExistingTripRequest?> _findExistingTripRequest(String announcementId) {
+Future<ExistingTripRequest?> findExistingTripRequest(String announcementId) {
   if (!getIt.isRegistered<BidRepository>() ||
       !getIt.isRegistered<BidNegotiationRepository>()) {
     return Future.value();
@@ -517,7 +517,7 @@ Future<ExistingTripRequest?> _findExistingTripRequest(String announcementId) {
 
 /// Amène l'expéditeur à la demande qu'il a déjà sur ce trajet, au lieu du
 /// formulaire que le back refuserait.
-void _openExistingTripRequest(
+void openExistingTripRequest(
   BuildContext context,
   ExistingTripRequest existing,
 ) {
@@ -919,7 +919,7 @@ class _SafetyButton extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: InkWell(
-        borderRadius: BorderRadius.circular(DonyRadius.md),
+        borderRadius: BorderRadius.circular(DonyRadius.button),
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),
@@ -928,7 +928,7 @@ class _SafetyButton extends StatelessWidget {
             vertical: DonySpacing.sm,
           ),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(DonyRadius.md),
+            borderRadius: BorderRadius.circular(DonyRadius.button),
             border: Border.all(color: cs.outline),
           ),
           child: Row(
@@ -1513,8 +1513,8 @@ class _LocationsCard extends StatelessWidget {
             AddressLocationRow(
               key: const Key('location-delivery'),
               iconAsset: 'download',
-              iconColor: DonyColors.accent,
-              iconBackground: DonyColors.accentSoft,
+              iconColor: cs.secondary,
+              iconBackground: cs.secondaryContainer,
               title: l.listingDeliveryPickupTitle,
               address: delivery,
             ),

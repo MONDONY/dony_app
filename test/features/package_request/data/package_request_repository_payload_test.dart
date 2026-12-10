@@ -204,6 +204,136 @@ void main() {
     });
   });
 
+  group('valeur du colis (yadony-back #810)', () {
+    test('create_body_carries_parcel_value_currency_and_ack', () async {
+      api.on('POST', '/package-requests', _prJson);
+
+      await repo.create(
+        departureCity: 'Paris',
+        arrivalCity: 'Dakar',
+        desiredDate: DateTime(2026, 6, 15),
+        dateToleranceDays: 2,
+        weightKg: 5,
+        parcelSize: ParcelSize.small,
+        transportMode: TransportMode.plane,
+        categories: const ['Vêtements'],
+        negotiable: true,
+        acceptedPaymentMethods: {PaymentMethod.cash},
+        totalBudgetEur: 40,
+        currency: 'EUR',
+        parcelValue: 450000,
+        parcelValueCurrency: 'XOF',
+        customsRiskAcknowledged: true,
+      );
+
+      expect(api.last.data, {
+        'departureCity': 'Paris',
+        'arrivalCity': 'Dakar',
+        'desiredDate': '2026-06-15',
+        'dateToleranceDays': 2,
+        'weightKg': 5.0,
+        'parcelSize': 'SMALL',
+        'transportMode': 'PLANE',
+        'contentCategory': 'Vêtements',
+        'negotiable': true,
+        'acceptedPaymentMethods': ['CASH'],
+        'totalBudgetEur': 40.0,
+        'saveAsDraft': false,
+        'currency': 'EUR',
+        'parcelValue': 450000.0,
+        'parcelValueCurrency': 'XOF',
+        'customsRiskAcknowledged': true,
+      });
+    });
+
+    test('update_body_carries_parcel_value_currency_and_ack', () async {
+      api.on('PUT', '/package-requests/pr-1', _prJson);
+
+      await repo.update(
+        'pr-1',
+        departureCity: 'Paris',
+        arrivalCity: 'Dakar',
+        desiredDate: DateTime(2026, 6, 15),
+        dateToleranceDays: 2,
+        weightKg: 5,
+        parcelSize: ParcelSize.small,
+        transportMode: TransportMode.plane,
+        categories: const ['Vêtements'],
+        negotiable: true,
+        acceptedPaymentMethods: {PaymentMethod.stripe},
+        totalBudgetEur: 40,
+        parcelValue: 820.5,
+        parcelValueCurrency: 'EUR',
+        customsRiskAcknowledged: true,
+      );
+
+      expect(api.last.data, {
+        'departureCity': 'Paris',
+        'arrivalCity': 'Dakar',
+        'desiredDate': '2026-06-15',
+        'dateToleranceDays': 2,
+        'weightKg': 5.0,
+        'parcelSize': 'SMALL',
+        'transportMode': 'PLANE',
+        'contentCategory': 'Vêtements',
+        'negotiable': true,
+        'acceptedPaymentMethods': ['STRIPE'],
+        'totalBudgetEur': 40.0,
+        'parcelValue': 820.5,
+        'parcelValueCurrency': 'EUR',
+        'customsRiskAcknowledged': true,
+      });
+    });
+
+    test('update sans case cochée : customsRiskAcknowledged false '
+        'explicite (efface une signature)', () async {
+      api.on('PUT', '/package-requests/pr-1', _prJson);
+
+      await repo.update(
+        'pr-1',
+        departureCity: 'Paris',
+        arrivalCity: 'Dakar',
+        desiredDate: null,
+        dateToleranceDays: null,
+        weightKg: 5,
+        parcelSize: ParcelSize.small,
+        transportMode: TransportMode.plane,
+        categories: const [],
+        negotiable: true,
+        acceptedPaymentMethods: {PaymentMethod.stripe},
+        parcelValue: 120,
+        parcelValueCurrency: 'EUR',
+      );
+
+      final body = api.last.data as Map<String, dynamic>;
+      expect(body['parcelValue'], 120.0);
+      expect(body['parcelValueCurrency'], 'EUR');
+      expect(body['customsRiskAcknowledged'], isFalse);
+    });
+
+    test('sans valeur : les clés de valeur sont omises', () async {
+      api.on('POST', '/package-requests', _prJson);
+
+      await repo.create(
+        departureCity: 'Paris',
+        arrivalCity: 'Dakar',
+        desiredDate: null,
+        dateToleranceDays: null,
+        weightKg: 5,
+        parcelSize: ParcelSize.small,
+        transportMode: TransportMode.plane,
+        categories: const [],
+        negotiable: true,
+        acceptedPaymentMethods: {PaymentMethod.stripe},
+      );
+
+      final body = api.last.data as Map<String, dynamic>;
+      expect(body.containsKey('parcelValue'), isFalse);
+      expect(body.containsKey('parcelValueCurrency'), isFalse);
+      expect(body['customsRiskAcknowledged'], isFalse);
+    });
+  });
+
   group('uploadPhoto', () {
     late Directory dir;
 

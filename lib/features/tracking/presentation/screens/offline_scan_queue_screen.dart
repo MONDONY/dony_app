@@ -4,10 +4,14 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/storage/hive_service.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
+import 'package:dony/features/kyc/presentation/kyc_return_route.dart';
+import 'package:dony/features/tracking/data/blocked_queue_notices.dart';
+import 'package:dony/features/tracking/data/models/offline_queue_entry.dart';
 import 'package:dony/features/tracking/data/offline_sync_service.dart';
 import 'package:dony/features/tracking/presentation/tracking_labels.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 class OfflineScanQueueScreen extends StatelessWidget {
@@ -23,18 +27,47 @@ class OfflineScanQueueScreen extends StatelessWidget {
   }
 
   /// Nom de l'étape (même vocabulaire que le reste du suivi) et phrase de la
-  /// ligne. La file ne contient que DEPART et TRANSIT, les étapes du back
-  /// (`TrackingEventType`) : l'arrivée (ARRIVEE) passe par la confirmation
-  /// de livraison, en ligne seulement.
-  static (String, String) _eventTexts(AppLocalizations l, String eventType) =>
-      switch (eventType) {
-        'DEPART' => (trackingStepLabel(l, eventType), l.scanOfflineDescPickup),
-        'TRANSIT' => (
-          trackingStepLabel(l, eventType),
-          l.scanOfflineDescTransit,
-        ),
-        _ => (l.scanOfflineEventDefaultLabel, l.scanOfflineDescDefault),
+  /// ligne. La file contient DEPART, TRANSIT, STORE_ARRIVAL (les étapes du
+  /// back, `TrackingEventType`) et les lots du trajet : l'arrivée (ARRIVEE)
+  /// passe par la confirmation de livraison, en ligne seulement.
+  static (String, String) _eventTexts(
+    AppLocalizations l,
+    OfflineQueueEntry entry,
+  ) => switch (entry.kind) {
+    QueueEntryKind.handoverBatch => (
+      l.scanOfflineBatchHandoverLabel,
+      l.scanOfflineDescHandoverBatch,
+    ),
+    QueueEntryKind.arrivedBatch => (
+      l.scanOfflineBatchArrivedLabel,
+      l.scanOfflineDescArrivedBatch,
+    ),
+    _ => switch (entry.eventType) {
+      'DEPART' => (trackingStepLabel(l, 'DEPART'), l.scanOfflineDescPickup),
+      'TRANSIT' => (trackingStepLabel(l, 'TRANSIT'), l.scanOfflineDescTransit),
+      'STORE_ARRIVAL' => (
+        trackingStepLabel(l, 'STORE_ARRIVAL'),
+        l.scanOfflineDescStoreArrival,
+      ),
+      _ => (l.scanOfflineEventDefaultLabel, l.scanOfflineDescDefault),
+    },
+  };
+
+  /// Message d'un geste refusé pour de bon au rejeu : dit quoi comprendre,
+  /// jamais un code technique.
+  static String _blockedText(AppLocalizations l, BlockedQueueEntry entry) =>
+      switch (entry.reason) {
+        BlockedReason.wrongStore => l.scanOfflineBlockedWrongStore,
+        BlockedReason.kycRequired => l.scanOfflineBlockedKyc,
+        BlockedReason.gone => l.scanOfflineBlockedGone,
       };
+
+  /// Code court d'une ligne : colis pour une étape, trajet pour un lot.
+  static String _shortCode(AppLocalizations l, OfflineQueueEntry entry) {
+    final batch = entry.kind?.isBatch == true;
+    final code = _codeOf(batch ? entry.announcementId : entry.bidId);
+    return batch ? l.scanOfflineTripCode(code) : l.scanOfflineParcelCode(code);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,14 +76,32 @@ class OfflineScanQueueScreen extends StatelessWidget {
     final l = context.l10n;
     final queue = getIt<HiveService>().offlineQueue;
 
+    // Gestes refusés au rejeu, rangés dans `user_prefs` : absents tant que
+    // la boîte n'est pas ouverte.
+    final notices = Hive.isBoxOpen(HiveService.userPrefsBox)
+        ? BlockedQueueNotices(getIt<HiveService>().userPrefs)
+        : null;
+
     // Rebâti à chaque envoi : une étape partie disparaît de la liste.
     return ValueListenableBuilder(
       valueListenable: queue.listenable(),
       builder: (context, _, _) {
-        final entries = queue.values
-            .map((v) => Map<String, dynamic>.from(v))
-            .toList();
-        return _buildScaffold(context, cs, tt, l, entries);
+        final entries = queue.values.map(OfflineQueueEntry.fromRaw).toList();
+        if (notices == null) {
+          return _buildScaffold(context, cs, tt, l, entries, null, const []);
+        }
+        return ListenableBuilder(
+          listenable: notices.changes,
+          builder: (context, _) => _buildScaffold(
+            context,
+            cs,
+            tt,
+            l,
+            entries,
+            notices,
+            notices.list(),
+          ),
+        );
       },
     );
   }
@@ -60,7 +111,9 @@ class OfflineScanQueueScreen extends StatelessWidget {
     ColorScheme cs,
     TextTheme tt,
     AppLocalizations l,
-    List<Map<String, dynamic>> entries,
+    List<OfflineQueueEntry> entries,
+    BlockedQueueNotices? notices,
+    List<BlockedQueueEntry> blocked,
   ) {
     final count = entries.length;
 
@@ -92,6 +145,35 @@ class OfflineScanQueueScreen extends StatelessWidget {
                   _AlertBanner(count: count),
                   const SizedBox(height: DonySpacing.xl),
 
+                  if (blocked.isNotEmpty && notices != null) ...[
+                    Text(
+                      l.scanOfflineBlockedTitle,
+                      style: tt.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: DonySpacing.sm),
+                    for (final (index, entry) in blocked.indexed)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: DonySpacing.sm),
+                        child: _BlockedCard(
+                          index: index,
+                          code: entry.kind.isBatch
+                              ? l.scanOfflineTripCode(
+                                  _codeOf(entry.announcementId),
+                                )
+                              : l.scanOfflineParcelCode(_codeOf(entry.bidId)),
+                          message: _blockedText(l, entry),
+                          onVerifyIdentity:
+                              entry.reason == BlockedReason.kycRequired
+                              ? () => context.push('$kKycVerifyRoute?back=1')
+                              : null,
+                          onDismiss: () => unawaited(notices.dismiss(entry)),
+                        ),
+                      ),
+                    const SizedBox(height: DonySpacing.xl),
+                  ],
+
                   Text(
                     l.scanOfflineQueueSectionTitle(count),
                     style: tt.labelMedium?.copyWith(
@@ -117,11 +199,7 @@ class OfflineScanQueueScreen extends StatelessWidget {
                     ...entries.map(
                       (entry) => Padding(
                         padding: const EdgeInsets.only(bottom: DonySpacing.sm),
-                        child: _QueueItemCard(
-                          bidId: entry['bidId'] as String? ?? '',
-                          eventType: entry['eventType'] as String? ?? '',
-                          timestamp: entry['offlineTimestamp'] as String? ?? '',
-                        ),
+                        child: _QueueItemCard(entry: entry),
                       ),
                     ),
 
@@ -206,33 +284,20 @@ class _AlertBanner extends StatelessWidget {
 // ── Queue item card ───────────────────────────────────────────────────────────
 
 class _QueueItemCard extends StatelessWidget {
-  const _QueueItemCard({
-    required this.bidId,
-    required this.eventType,
-    required this.timestamp,
-  });
+  const _QueueItemCard({required this.entry});
 
-  final String bidId;
-  final String eventType;
-  final String timestamp;
-
-  String get _shortCode {
-    if (bidId.length >= 4) {
-      return '#${bidId.substring(0, 4).toUpperCase()}';
-    }
-    return '#${bidId.toUpperCase()}';
-  }
+  final OfflineQueueEntry entry;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final l = context.l10n;
-    final (label, description) = OfflineScanQueueScreen._eventTexts(
+    final (label, description) = OfflineScanQueueScreen._eventTexts(l, entry);
+    final relTime = OfflineScanQueueScreen._relativeTime(
       l,
-      eventType,
+      entry.offlineTimestamp ?? '',
     );
-    final relTime = OfflineScanQueueScreen._relativeTime(l, timestamp);
 
     return Container(
       padding: const EdgeInsets.all(DonySpacing.base),
@@ -253,15 +318,19 @@ class _QueueItemCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                // Wrap : une étape longue (« Arrived at the store ») passe
+                // sous le code à 360 dp au lieu de déborder.
+                Wrap(
+                  spacing: DonySpacing.xs,
+                  runSpacing: DonySpacing.xxs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
-                      l.scanOfflineParcelCode(_shortCode),
+                      OfflineScanQueueScreen._shortCode(l, entry),
                       style: tt.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(width: DonySpacing.xs),
                     _EventChip(label: label),
                   ],
                 ),
@@ -274,6 +343,101 @@ class _QueueItemCard extends StatelessWidget {
             ),
           ),
           DonyIcon('clock', size: 16, color: cs.onSurfaceVariant),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Blocked card ──────────────────────────────────────────────────────────────
+
+/// Code court (`#AB12`) d'un identifiant de la trace d'un geste refusé.
+String _codeOf(String? id) {
+  final value = id ?? '';
+  return '#${(value.length >= 4 ? value.substring(0, 4) : value).toUpperCase()}';
+}
+
+/// Geste retiré de la file parce que le back l'a refusé pour de bon : ce
+/// qu'il faut comprendre, et « Compris » pour fermer le message.
+class _BlockedCard extends StatelessWidget {
+  const _BlockedCard({
+    required this.index,
+    required this.code,
+    required this.message,
+    required this.onDismiss,
+    this.onVerifyIdentity,
+  });
+
+  final int index;
+  final String code;
+  final String message;
+  final VoidCallback onDismiss;
+
+  /// Identité du magasinier à vérifier : bouton principal vers la
+  /// vérification, « Compris » dessous.
+  final VoidCallback? onVerifyIdentity;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(DonySpacing.base),
+      decoration: BoxDecoration(
+        color: cs.errorContainer,
+        borderRadius: BorderRadius.circular(DonyRadius.card),
+        border: Border.all(color: cs.error),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DonyIcon(
+                'circle-alert',
+                size: DonySpacing.iconSm,
+                color: cs.error,
+              ),
+              const SizedBox(width: DonySpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      message,
+                      style: tt.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: cs.onErrorContainer,
+                      ),
+                    ),
+                    const SizedBox(height: DonySpacing.xxs),
+                    Text(
+                      code,
+                      style: tt.bodyMedium?.copyWith(
+                        color: cs.onErrorContainer,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: DonySpacing.sm),
+          if (onVerifyIdentity != null) ...[
+            DonyButton(
+              key: Key('offline-queue-blocked-kyc-$index'),
+              label: context.l10n.kycRequiredVerifyAction,
+              onPressed: onVerifyIdentity,
+            ),
+            const SizedBox(height: DonySpacing.sm),
+          ],
+          DonyButton(
+            key: Key('offline-queue-blocked-dismiss-$index'),
+            label: context.l10n.scanOfflineBlockedDismiss,
+            variant: DonyButtonVariant.secondary,
+            onPressed: onDismiss,
+          ),
         ],
       ),
     );

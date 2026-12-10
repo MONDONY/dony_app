@@ -14,6 +14,7 @@ import 'package:dony/features/cancellation/bloc/cancellation_bloc.dart';
 import 'package:dony/features/cancellation/bloc/cancellation_event.dart';
 import 'package:dony/features/cancellation/bloc/cancellation_state.dart';
 import 'package:dony/features/cancellation/presentation/widgets/cancellation_bottom_sheet.dart';
+import 'package:dony/features/external_parcels/presentation/utils/trip_external_parcels.dart';
 import 'package:dony/features/matching/bloc/announcement_event.dart';
 import 'package:dony/features/matching/bloc/announcement_state.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
@@ -59,6 +60,7 @@ List<TripMenuEntry> _entries(
 void main() {
   group('tripMenuEntriesFor', () {
     const edit = TripMenuEntry.edit;
+    const addParcel = TripMenuEntry.addExternalParcel;
     const reschedule = TripMenuEntry.reschedule;
     const unpublish = TripMenuEntry.unpublish;
     const hide = TripMenuEntry.hide;
@@ -75,6 +77,66 @@ void main() {
     final handedOver = [ownerBid('b1', 'HANDED_OVER')];
     final arrived = [ownerBid('b1', 'ARRIVED')];
     final delivered = [ownerBid('b1', 'COMPLETED')];
+
+    test('addExternalParcel : si et seulement si canAddExternalParcel', () {
+      for (final status in kTripStatuses) {
+        for (final count in <int?>[null, 0, 2]) {
+          final trip = ownerTrip(status: status, externalParcelCount: count);
+          expect(
+            _entries(trip, const []).contains(addParcel),
+            canAddExternalParcel(trip),
+            reason: '$status / $count',
+          );
+        }
+      }
+      expect(
+        _entries(ownerTrip(externalParcelCount: 0), const []),
+        contains(addParcel),
+      );
+      expect(
+        _entries(
+          ownerTrip(status: 'COMPLETED', externalParcelCount: 0),
+          const [],
+        ),
+        isNot(contains(addParcel)),
+      );
+      expect(_entries(ownerTrip(), const []), isNot(contains(addParcel)));
+      // Demandes à traiter ou action « À traiter » au pied : l'entrée reste.
+      expect(
+        _entries(ownerTrip(externalParcelCount: 0), [
+          ownerBid('b1', 'PAYMENT_ESCROWED'),
+        ]),
+        contains(addParcel),
+      );
+      expect(
+        _entries(ownerTrip(status: 'FULL', externalParcelCount: 0), [
+          ownerBid('b1', 'ACCEPTED'),
+        ]),
+        contains(addParcel),
+      );
+      // Pas au-dessus de « Modifier » : juste après lui.
+      expect(_entries(ownerTrip(externalParcelCount: 0), const []).take(2), [
+        edit,
+        addParcel,
+      ]);
+      // Trajet dédié : pas d'entrée.
+      expect(
+        _entries(ownerTrip(externalParcelCount: 0, reservedKg: 5), const []),
+        isNot(contains(addParcel)),
+      );
+    });
+
+    test('colis hors Yadony sans demande : se cache, jamais en brouillon', () {
+      final withExternal = _entries(
+        ownerTrip(externalParcelCount: 1),
+        const [],
+      );
+      expect(withExternal, isNot(contains(unpublish)));
+      expect(withExternal, contains(hide));
+      final without = _entries(ownerTrip(externalParcelCount: 0), const []);
+      expect(without, contains(unpublish));
+      expect(without, isNot(contains(hide)));
+    });
 
     // Table explicite : (cas, trajet, colis chargés, entrées attendues).
     final table = <(String, AnnouncementModel, List<BidModel>?, List)>[
@@ -570,6 +632,82 @@ void main() {
       ]) {
         expect(entry(e), findsNothing, reason: e.name);
       }
+    });
+
+    testWidgets('Ajouter un colis : entrée FR et EN, sous-titre court', (
+      tester,
+    ) async {
+      await openMenu(tester, trip: ownerTrip(externalParcelCount: 0));
+      expect(
+        find.descendant(
+          of: entry(TripMenuEntry.addExternalParcel),
+          matching: find.text('Ajouter un colis'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: entry(TripMenuEntry.addExternalParcel),
+          matching: find.text('Colis confié en main propre'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester.getTopLeft(entry(TripMenuEntry.addExternalParcel)).dy,
+        greaterThan(tester.getTopLeft(entry(TripMenuEntry.edit)).dy),
+      );
+      await openMenu(
+        tester,
+        trip: ownerTrip(externalParcelCount: 0),
+        locale: const Locale('en'),
+      );
+      expect(find.text('Add a parcel'), findsOneWidget);
+      expect(find.text('Parcel handed to you directly'), findsOneWidget);
+    });
+
+    testWidgets('Ajouter un colis : ouvre le formulaire puis relit si '
+        'enregistré', (tester) async {
+      final pushed = await openMenu(
+        tester,
+        trip: ownerTrip(externalParcelCount: 0),
+      );
+      await tester.tap(entry(TripMenuEntry.addExternalParcel));
+      await tester.pumpAndSettle();
+      expect(
+        pushed.single.location,
+        '/announcements/trip-1/external-parcels/new',
+      );
+      verifyNever(() => annBloc.add(any()));
+      await tester.tap(find.text('saved'));
+      await tester.pumpAndSettle();
+      final reload = verify(() => annBloc.add(captureAny())).captured.single;
+      expect(reload, isA<AnnouncementDetailRequested>());
+    });
+
+    testWidgets('Ajouter un colis : sans entrée sur un trajet au kilo sans '
+        'kilo libre, avec une entrée en capacité libre', (tester) async {
+      await openMenu(
+        tester,
+        trip: ownerTrip(externalParcelCount: 0, availableKg: 0),
+      );
+      expect(entry(TripMenuEntry.addExternalParcel), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await openMenu(
+        tester,
+        trip: ownerTrip(
+          externalParcelCount: 0,
+          availableKg: 0,
+          capacityUnit: 'KG_FREE',
+        ),
+      );
+      expect(entry(TripMenuEntry.addExternalParcel), findsOneWidget);
+    });
+
+    testWidgets('Ajouter un colis : sans entrée si la fonction est éteinte', (
+      tester,
+    ) async {
+      await openMenu(tester, trip: ownerTrip());
+      expect(entry(TripMenuEntry.addExternalParcel), findsNothing);
     });
 
     testWidgets('libellés EN', (tester) async {

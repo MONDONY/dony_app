@@ -221,7 +221,7 @@ void main() {
     await pump(tester, _thread(), viewerUserId: 'sender-1');
 
     final h = hero(tester);
-    expect(h.badgeLabel, 'EN COURS');
+    expect(h.badgeLabel, 'En cours');
     expect(h.background, ThreadStatusVariant.open.background);
     expect(h.myTurn, isTrue);
     expect(find.byKey(const Key('nego-hero-my-turn')), findsOneWidget);
@@ -233,9 +233,9 @@ void main() {
     expect(bubble(tester, 'm1').mine, isTrue);
     expect(bubble(tester, 'm2').mine, isFalse);
     expect(bubble(tester, 'm2').highlight, isTrue);
-    expect(find.text('NOUVEAU'), findsOneWidget);
-    expect(find.text('PROPOSITION'), findsOneWidget);
-    expect(find.text('CONTRE-OFFRE'), findsOneWidget);
+    expect(find.text('Nouveau'), findsOneWidget);
+    expect(find.text('Proposition'), findsOneWidget);
+    expect(find.text('Contre-offre'), findsOneWidget);
 
     expect(find.byKey(const Key('nego-accept-btn')), findsOneWidget);
     expect(find.byKey(const Key('nego-counter-btn')), findsOneWidget);
@@ -257,7 +257,7 @@ void main() {
       expect(find.text('Au tour de Awa Diop'), findsOneWidget);
       expect(hero(tester).myTurn, isFalse);
       expect(bubble(tester, 'm1').highlight, isFalse);
-      expect(find.text('NOUVEAU'), findsNothing);
+      expect(find.text('Nouveau'), findsNothing);
 
       final banner = tester.widget<DonyNegoStateBanner>(
         find.byKey(const Key('nego-waiting-hint')),
@@ -282,7 +282,7 @@ void main() {
     await pump(tester, _thread(status: 'ACCEPTED', myTurn: false));
 
     final h = hero(tester);
-    expect(h.badgeLabel, 'ACCEPTÉE');
+    expect(h.badgeLabel, 'Acceptée');
     expect(h.background, ThreadStatusVariant.accepted.background);
     expect(h.turnLabel, isNull);
     expect(find.byKey(const Key('nego-hero-my-turn')), findsNothing);
@@ -309,10 +309,10 @@ void main() {
     );
 
     final h = hero(tester);
-    expect(h.badgeLabel, 'TERMINÉ');
+    expect(h.badgeLabel, 'Terminé');
     expect(h.background, ThreadStatusVariant.terminal.background);
     expect(h.turnLabel, isNull);
-    expect(find.text('REJETÉE'), findsOneWidget);
+    expect(find.text('Rejetée'), findsOneWidget);
     expect(bubble(tester, 'm3').mine, isFalse);
 
     final banner = tester.widget<DonyNegoStateBanner>(
@@ -333,7 +333,7 @@ void main() {
       archived: true,
     );
 
-    expect(hero(tester).badgeLabel, 'TERMINÉ');
+    expect(hero(tester).badgeLabel, 'Terminé');
     final menu = tester.widget<NegoArchiveMenuButton>(
       find.byType(NegoArchiveMenuButton),
     );
@@ -373,7 +373,7 @@ void main() {
   ) async {
     await pump(tester, _thread(status: 'AWAITING_PAYMENT', myTurn: false));
 
-    expect(hero(tester).badgeLabel, 'PAIEMENT');
+    expect(hero(tester).badgeLabel, 'Paiement');
     final banner = tester.widget<DonyNegoStateBanner>(
       find.byKey(const Key('nego-pay-hint')),
     );

@@ -28,12 +28,17 @@ class BidNegotiationRemoteDatasource {
     List<String>? photoKeys,
     List<Map<String, dynamic>>? customItems,
     List<Map<String, dynamic>>? gridItems,
+    required double parcelValue,
+    required bool customsRiskAcknowledged,
   }) async {
     final body = <String, dynamic>{
       'description': description,
       'contentCategory': contentCategory,
       ..._recipientFields(recipientName, recipientPhone, recipientUsername),
       'disclaimerSigned': true,
+      // Valeur dans la devise de l'annonce, comme une demande directe.
+      'parcelValue': parcelValue,
+      'customsRiskAcknowledged': customsRiskAcknowledged,
       'paymentMethod': paymentMethod.apiValue,
       'proposedTotalEur': proposedTotalEur,
     };

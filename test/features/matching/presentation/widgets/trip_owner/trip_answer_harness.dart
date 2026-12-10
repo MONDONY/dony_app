@@ -70,6 +70,8 @@ AnnouncementModel answerTrip({
   int confirmedParcelCount = 0,
   double availableKg = 20,
   String currency = 'EUR',
+  int? externalParcelCount,
+  double? externalParcelKg,
 }) => AnnouncementModel(
   id: 'trip-1',
   travelerId: 'trav-1',
@@ -85,6 +87,8 @@ AnnouncementModel answerTrip({
   tripGroupId: tripGroupId,
   confirmedParcelCount: confirmedParcelCount,
   currency: currency,
+  externalParcelCount: externalParcelCount,
+  externalParcelKg: externalParcelKg,
   createdAt: DateTime(2026, 10),
   updatedAt: DateTime(2026, 10),
 );
@@ -100,6 +104,7 @@ BidModel answerBid(
   double? net,
   double? gross,
   String currency = 'EUR',
+  bool highValueParcel = false,
 }) => BidModel(
   id: id,
   announcementId: 'trip-1',
@@ -111,6 +116,7 @@ BidModel answerBid(
   totalAmountEur: net,
   totalSenderAmountEur: gross,
   currency: currency,
+  highValueParcel: highValueParcel,
   status: status,
   paymentMethod: method,
   createdAt: DateTime(2026, 10),
@@ -156,6 +162,9 @@ class AnswerHarness {
   late final MockTrackingConsent consent;
   late final MockAnalyticsBackend backend;
 
+  /// Service d'analytics enregistré dans `getIt`, branché sur [backend].
+  late final AnalyticsService analytics;
+
   final annStates = StreamController<AnnouncementState>.broadcast();
   final screenStates = StreamController<BidState>.broadcast();
   final answerStates = StreamController<BidState>.broadcast();
@@ -169,7 +178,7 @@ class AnswerHarness {
 
   /// Prépare `getIt` et les fausses réponses, à appeler dans `setUp`.
   Future<void> setUp() async {
-    final analytics = makeEnabledAnalytics(backend);
+    analytics = makeEnabledAnalytics(backend);
     await analytics.onConfigured();
     await getIt.reset();
     getIt
@@ -225,6 +234,10 @@ class AnswerHarness {
     Size size = const Size(400, 1000),
     TripAudienceCubit? audience,
     TripGroupCubit? group,
+
+    /// Enveloppe posée au-dessus de l'écran (blocs de plus, comme le cubit des
+    /// colis hors Yadony).
+    Widget Function(Widget child)? wrap,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -265,22 +278,24 @@ class AnswerHarness {
       );
     }
 
-    Widget screen(BuildContext context) => MultiBlocProvider(
-      providers: [
-        BlocProvider<AnnouncementBloc>.value(value: annBloc),
-        BlocProvider<BidBloc>.value(value: screenBids),
-        if (audience != null)
-          BlocProvider<TripAudienceCubit>.value(value: audience),
-        if (group != null) BlocProvider<TripGroupCubit>.value(value: group),
-      ],
-      child: TripBidAnswerScope(
-        tripId: trip.id,
-        bidBloc: answerBids,
-        acceptanceBloc: acceptance,
-        child: Scaffold(
-          body: SingleChildScrollView(
-            padding: const EdgeInsets.all(DonySpacing.lg),
-            child: Builder(builder: body),
+    Widget screen(BuildContext context) => (wrap ?? (w) => w)(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<AnnouncementBloc>.value(value: annBloc),
+          BlocProvider<BidBloc>.value(value: screenBids),
+          if (audience != null)
+            BlocProvider<TripAudienceCubit>.value(value: audience),
+          if (group != null) BlocProvider<TripGroupCubit>.value(value: group),
+        ],
+        child: TripBidAnswerScope(
+          tripId: trip.id,
+          bidBloc: answerBids,
+          acceptanceBloc: acceptance,
+          child: Scaffold(
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(DonySpacing.lg),
+              child: Builder(builder: body),
+            ),
           ),
         ),
       ),
@@ -291,6 +306,7 @@ class AnswerHarness {
         GoRoute(path: '/', builder: (context, _) => screen(context)),
         GoRoute(path: '/bids/:bidId', builder: stub),
         GoRoute(path: '/announcements/:id/bids', builder: stub),
+        GoRoute(path: '/announcements/:id/external-parcels/new', builder: stub),
         GoRoute(path: '/announcements/:id/trip', builder: stub),
         GoRoute(path: '/payments/wallet/topup/method', builder: stub),
         GoRoute(path: '/payments/commission-method', builder: stub),

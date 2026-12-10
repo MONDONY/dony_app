@@ -38,14 +38,14 @@ class CompatibleTravelerCard extends StatelessWidget {
 
     return Material(
       color: cs.surface,
-      borderRadius: BorderRadius.circular(DonyRadius.card),
+      borderRadius: BorderRadius.circular(DonyRadius.tripCard),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(DonyRadius.card),
+        borderRadius: BorderRadius.circular(DonyRadius.tripCard),
         child: Container(
           padding: const EdgeInsets.all(DonySpacing.md),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(DonyRadius.card),
+            borderRadius: BorderRadius.circular(DonyRadius.tripCard),
             border: Border.all(color: cs.outline),
           ),
           child: Column(
@@ -217,9 +217,6 @@ class _InviteButton extends StatelessWidget {
           minimumSize: const Size(44, 44),
           backgroundColor: cs.primaryContainer,
           foregroundColor: cs.primary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(DonyRadius.md),
-          ),
         ),
         child: Text(
           context.l10n.requestTravelerInviteCta,

@@ -266,7 +266,7 @@ void main() {
         when(() => b.stream).thenAnswer((_) => const Stream<BidState>.empty());
         await _pump(tester, t, b);
 
-        expect(find.text('PICKUP CODE'), findsOneWidget);
+        expect(find.text('Pickup code'), findsOneWidget);
         expect(find.text('Copy the code'), findsOneWidget);
         expect(find.text('Show the code on the tracking page'), findsOneWidget);
       },

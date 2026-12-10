@@ -16,6 +16,7 @@ import 'package:dony/features/matching/bloc/bid_state.dart';
 import 'package:dony/features/matching/bloc/shipment_filter_cubit.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/screens/shipment_list_screen.dart';
+import 'package:dony/features/matching/presentation/widgets/activity_header_widgets.dart';
 import 'package:dony/features/matching/presentation/widgets/shipment_card.dart';
 import 'package:dony/features/payments/bloc/payment_bloc.dart';
 import 'package:flutter/material.dart';
@@ -24,6 +25,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
+
+/// Puce de filtre rapide (« En attente » est aussi le libellé du badge des
+/// cartes : la puce vit dans la rangée de puces, le badge dans la carte).
+Finder _chip(String text) => find.descendant(
+  of: find.byWidgetPredicate((w) => w is StatusChipsRow),
+  matching: find.text(text),
+);
+
+/// Badge de statut d'une carte de colis.
+Finder _cardBadge(String text) =>
+    find.descendant(of: find.byType(ShipmentCard), matching: find.text(text));
 
 // ── Mocks ────────────────────────────────────────────────────────────────────
 
@@ -139,6 +151,8 @@ void main() {
     registerFallbackValue(BidDeleteRequested(''));
     registerFallbackValue(
       BidCheckoutRequested(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: '',
         weightKg: 0,
         description: '',
@@ -231,7 +245,7 @@ void main() {
       );
       expect(find.text('Tous'), findsOneWidget);
       expect(find.text('En cours'), findsOneWidget);
-      expect(find.text('En attente'), findsOneWidget);
+      expect(_chip('En attente'), findsOneWidget);
       expect(find.text('Livrés'), findsOneWidget);
     },
   );
@@ -383,7 +397,7 @@ void main() {
 
   // ── Stepper ───────────────────────────────────────────────────────────────
 
-  testWidgets('card PENDING : pas de stepper (badge EN ATTENTE uniquement)', (
+  testWidgets('card PENDING : pas de stepper (badge En attente uniquement)', (
     tester,
   ) async {
     final bid = _makeBid();
@@ -402,12 +416,12 @@ void main() {
     await tester.pump(_kSettle);
 
     // PENDING shows under "En attente" chip (kEnvoisAVenir contains PENDING)
-    await tester.tap(find.text('En attente'));
+    await tester.tap(_chip('En attente'));
     await tester.pumpAndSettle();
 
     // PENDING has no stepper (only ACCEPTED/HANDED_OVER/IN_TRANSIT/COMPLETED do)
     expect(find.byType(ShipmentStepper), findsNothing);
-    expect(find.text('EN ATTENTE'), findsOneWidget);
+    expect(_cardBadge('En attente'), findsOneWidget);
   });
 
   testWidgets('card ACCEPTED : stepper labels visibles', (tester) async {
@@ -451,7 +465,7 @@ void main() {
     await tester.pump();
     await tester.pump(_kSettle);
 
-    await tester.tap(find.text('En attente'));
+    await tester.tap(_chip('En attente'));
     await tester.pumpAndSettle();
 
     expect(find.text('Détails →'), findsOneWidget);
@@ -551,7 +565,7 @@ void main() {
       authBloc: authBloc,
     );
 
-    await tester.tap(find.text('En attente'));
+    await tester.tap(_chip('En attente'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Aucun envoi ne correspond'), findsOneWidget);
@@ -559,7 +573,7 @@ void main() {
 
   // ── Labels de statut sur les cards ────────────────────────────────────────
 
-  testWidgets('card PENDING : affiche badge "EN ATTENTE"', (tester) async {
+  testWidgets('card PENDING : affiche badge "En attente"', (tester) async {
     final bid = _makeBid();
     final ctrl = StreamController<BidState>.broadcast();
     addTearDown(ctrl.close);
@@ -575,10 +589,10 @@ void main() {
     await tester.pump();
     await tester.pump(_kSettle);
 
-    await tester.tap(find.text('En attente'));
+    await tester.tap(_chip('En attente'));
     await tester.pumpAndSettle();
 
-    expect(find.text('EN ATTENTE'), findsOneWidget);
+    expect(_cardBadge('En attente'), findsOneWidget);
   });
 
   testWidgets('card ACCEPTED : affiche badge "À REMETTRE"', (tester) async {
@@ -597,7 +611,7 @@ void main() {
     await tester.pump();
     await tester.pump(_kSettle);
 
-    expect(find.text('À REMETTRE'), findsOneWidget);
+    expect(find.text('À remettre'), findsOneWidget);
   });
 
   testWidgets('card COMPLETED : affiche badge "LIVRÉ"', (tester) async {
@@ -619,7 +633,7 @@ void main() {
     await tester.tap(find.text('Livrés'));
     await tester.pumpAndSettle();
 
-    expect(find.text('LIVRÉ'), findsOneWidget);
+    expect(find.text('Livré'), findsOneWidget);
   });
 
   testWidgets('card REJECTED : affiche badge "REFUSÉ" (visible sous Tous)', (
@@ -641,7 +655,7 @@ void main() {
     await tester.pump(_kSettle);
 
     // REJECTED shows under default "Tous" (no chip selected)
-    expect(find.text('REFUSÉ'), findsOneWidget);
+    expect(find.text('Refusé'), findsOneWidget);
   });
 
   testWidgets('card CANCELLED : affiche badge "ANNULÉ" (visible sous Tous)', (
@@ -663,7 +677,7 @@ void main() {
     await tester.pump(_kSettle);
 
     // CANCELLED shows under default "Tous" (no chip selected)
-    expect(find.text('ANNULÉ'), findsOneWidget);
+    expect(find.text('Annulé'), findsOneWidget);
   });
 
   // ── Rafraîchissement en cours ─────────────────────────────────────────────
@@ -742,7 +756,7 @@ void main() {
     await tester.pump(_kSettle);
 
     expect(find.text('En cours'), findsOneWidget);
-    expect(find.text('En attente'), findsOneWidget);
+    expect(_chip('En attente'), findsOneWidget);
     expect(find.text('Livrés'), findsOneWidget);
   });
 
@@ -799,7 +813,7 @@ void main() {
     await tester.pump(_kSettle);
 
     // NO_SHOW shows under default "Tous"
-    expect(find.text('ABSENT'), findsOneWidget);
+    expect(find.text('Absent'), findsOneWidget);
   });
 
   testWidgets('card EXPIRED : affiche badge "EXPIRÉ" (visible sous Tous)', (
@@ -821,7 +835,7 @@ void main() {
     await tester.pump(_kSettle);
 
     // EXPIRED shows under default "Tous"
-    expect(find.text('EXPIRÉ'), findsOneWidget);
+    expect(find.text('Expiré'), findsOneWidget);
   });
 
   testWidgets(
@@ -843,7 +857,7 @@ void main() {
       await tester.pump(_kSettle);
 
       // PARCEL_REFUSED shows under default "Tous"
-      expect(find.text('COLIS REFUSÉ'), findsAtLeastNWidgets(1));
+      expect(find.text('Colis refusé'), findsAtLeastNWidgets(1));
     },
   );
 
@@ -861,7 +875,7 @@ void main() {
       authBloc: authBloc,
     );
 
-    await tester.tap(find.text('En attente'));
+    await tester.tap(_chip('En attente'));
     await tester.pumpAndSettle();
     // En attente → seul le PENDING reste : la card est encore "Paris → Dakar".
     expect(find.text('Dakar'), findsOneWidget);
@@ -923,7 +937,7 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
 
-    expect(find.text('À REMETTRE'), findsOneWidget);
+    expect(find.text('À remettre'), findsOneWidget);
   });
 
   testWidgets('tap "Voir le QR →" sur card ACCEPTED navigue puis retour', (
@@ -952,7 +966,7 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
 
-    expect(find.text('À REMETTRE'), findsOneWidget);
+    expect(find.text('À remettre'), findsOneWidget);
   });
 
   // ── Erreur : bouton Réessayer ─────────────────────────────────────────────
@@ -1063,8 +1077,8 @@ void main() {
     await tester.pump(_kSettle);
 
     // Default "Tous" shows both: LIVRÉ (COMPLETED) and REFUSÉ (REJECTED)
-    expect(find.text('LIVRÉ'), findsOneWidget);
-    expect(find.text('REFUSÉ'), findsOneWidget);
+    expect(find.text('Livré'), findsOneWidget);
+    expect(find.text('Refusé'), findsOneWidget);
   });
 
   // ── Puces En attente et En cours ────────────────────────────────────────
@@ -1094,7 +1108,7 @@ void main() {
     await tester.pump(_kSettle);
 
     // Le seul bid est ACCEPTED : "En attente" ne correspond pas.
-    await tester.tap(find.text('En attente'));
+    await tester.tap(_chip('En attente'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Aucun envoi ne correspond'), findsOneWidget);
 
@@ -1142,7 +1156,7 @@ void main() {
   // ── PAYMENT_ESCROWED ─────────────────────────────────────────────────────
 
   testWidgets(
-    'card PAYMENT_ESCROWED : badge "EN ATTENTE" dans puce En attente',
+    'card PAYMENT_ESCROWED : badge "En attente" dans puce En attente',
     (tester) async {
       final bid = _makeBid(status: 'PAYMENT_ESCROWED');
       final ctrl = StreamController<BidState>.broadcast();
@@ -1159,10 +1173,10 @@ void main() {
       await tester.pump();
       await tester.pump(_kSettle);
 
-      await tester.tap(find.text('En attente'));
+      await tester.tap(_chip('En attente'));
       await tester.pumpAndSettle();
 
-      expect(find.text('EN ATTENTE'), findsOneWidget);
+      expect(_cardBadge('En attente'), findsOneWidget);
     },
   );
 
@@ -1187,13 +1201,13 @@ void main() {
     await tester.pump();
     await tester.pump(_kSettle);
 
-    await tester.tap(find.text('En attente'));
+    await tester.tap(_chip('En attente'));
     await tester.pumpAndSettle();
 
     // PAYMENT_ESCROWED (priorité 3) doit être avant AWAITING_PAYMENT (priorité 2)
-    // Both show EN ATTENTE; verify by checking card positions
+    // Both show « En attente »; verify by checking card positions
     final enAttentePositions = tester
-        .widgetList<Text>(find.text('EN ATTENTE'))
+        .widgetList<Text>(_cardBadge('En attente'))
         .map((w) => tester.getTopLeft(find.byWidget(w)).dy)
         .toList();
     expect(enAttentePositions.length, equals(2));

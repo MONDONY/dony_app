@@ -144,13 +144,14 @@ class _ReturnCodeContent extends StatelessWidget {
                     height: boxHeight,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: DonyColors.ink800,
+                      // ink800 en clair, blanc en sombre (texte inversé).
+                      color: cs.inverseSurface,
                       borderRadius: BorderRadius.circular(DonyRadius.md),
                     ),
                     child: Text(
                       d,
                       style: tt.headlineLarge?.copyWith(
-                        color: DonyColors.neutral0,
+                        color: cs.onInverseSurface,
                         fontWeight: FontWeight.w800,
                         fontSize: fontSize,
                       ),

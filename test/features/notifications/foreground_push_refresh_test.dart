@@ -55,10 +55,48 @@ void main() {
       });
     }
 
+    for (final type in [
+      'EXTERNAL_PARCEL_UPDATE',
+      'EXTERNAL_PARCEL_RECIPIENT_UPDATE',
+    ]) {
+      test('$type : le fil et Mes colis, pas les compteurs d\'activité', () {
+        final refresh = ForegroundPushRefresh.forType(type);
+        expect(refresh.notificationFeed, isTrue);
+        expect(refresh.envois, isTrue);
+        expect(refresh.activityIndicators, isFalse);
+        expect(refresh.profile, isFalse);
+        expect(refresh.referral, isFalse);
+      });
+    }
+
+    test('question de livraison hors Yadony : le fil, la fenêtre se relit '
+        'd\'elle-même', () {
+      final refresh = ForegroundPushRefresh.forType(
+        'EXTERNAL_DELIVERY_QUESTION',
+      );
+      expect(refresh.notificationFeed, isTrue);
+      expect(refresh.envois, isFalse);
+    });
+
+    test('les autres types ne relisent pas Mes colis', () {
+      expect(ForegroundPushRefresh.forType('BID_RECEIVED').envois, isFalse);
+      expect(ForegroundPushRefresh.forType(null).envois, isFalse);
+    });
+
     test('type absent : tout, par prudence', () {
       final refresh = ForegroundPushRefresh.forType(null);
       expect(refresh.notificationFeed, isTrue);
       expect(refresh.activityIndicators, isTrue);
     });
+  });
+
+  test('VITRINE_POSTER_* : Ma vitrine se relit, l activité non', () {
+    for (final type in ['VITRINE_POSTER_APPROVED', 'VITRINE_POSTER_REJECTED']) {
+      final refresh = ForegroundPushRefresh.forType(type);
+      expect(refresh.vitrine, isTrue, reason: type);
+      expect(refresh.activityIndicators, isFalse, reason: type);
+      expect(refresh.notificationFeed, isTrue, reason: type);
+    }
+    expect(ForegroundPushRefresh.forType('BID_RECEIVED').vitrine, isFalse);
   });
 }

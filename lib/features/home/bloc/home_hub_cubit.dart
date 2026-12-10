@@ -1,0 +1,108 @@
+import 'dart:async';
+
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/features/home/domain/search_mode.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+/// État du nouvel accueil (groupe `test` du test A/B de l'accueil).
+class HomeHubState extends Equatable {
+  const HomeHubState({this.mode = SearchMode.trips});
+
+  /// « J'envoie un colis » (`trips` : voyageurs disponibles) ou « Je
+  /// voyage » (`parcels` : colis à transporter).
+  final SearchMode mode;
+
+  HomeHubState copyWith({SearchMode? mode}) =>
+      HomeHubState(mode: mode ?? this.mode);
+
+  @override
+  List<Object?> get props => [mode];
+}
+
+/// Pilote le mode du nouvel accueil et sa mesure. Le nouvel accueil n'est
+/// montré qu'au groupe `test` : chaque événement porte `experience: test`.
+class HomeHubCubit extends Cubit<HomeHubState> {
+  HomeHubCubit(this._analytics, {SearchMode initialMode = SearchMode.trips})
+    : super(HomeHubState(mode: initialMode));
+
+  final AnalyticsService _analytics;
+
+  bool _actionsShownLogged = false;
+
+  /// Change le mode. Mesuré comme sur l'accueil actuel
+  /// (`home_search_mode_changed`), avec `source: hub`.
+  void setMode(SearchMode mode) {
+    if (mode == state.mode) return;
+    emit(state.copyWith(mode: mode));
+    _log(AnalyticsEvents.homeSearchModeChanged, {
+      'mode': mode.name,
+      'source': 'hub',
+    });
+  }
+
+  void serviceTapped(
+    String service, {
+    required String source,
+    bool soon = false,
+  }) => _log(AnalyticsEvents.homeHubServiceTapped, {
+    'service': service,
+    'source': source,
+    'soon': soon,
+    'mode': state.mode.name,
+  });
+
+  void allServicesOpened() =>
+      _log(AnalyticsEvents.homeHubAllServicesOpened, {'mode': state.mode.name});
+
+  /// Une fois par écran : le bloc « En ce moment » est apparu.
+  void actionsShown({required int requests, required int negotiations}) {
+    if (_actionsShownLogged) return;
+    _actionsShownLogged = true;
+    _log(AnalyticsEvents.homeHubActionsShown, {
+      'count': requests + negotiations,
+      'requests': requests,
+      'negotiations': negotiations,
+    });
+  }
+
+  void actionTapped(String action, int count) => _log(
+    AnalyticsEvents.homeHubActionTapped,
+    {'action': action, 'count': count},
+  );
+
+  void resultsSeeAll({required int count, required String source}) => _log(
+    AnalyticsEvents.homeHubResultsSeeAll,
+    {'mode': state.mode.name, 'count': count, 'source': source},
+  );
+
+  /// Feuille des départs ouverte depuis une carte du carrousel
+  /// (`home_series_dates_opened`, `source: hub_card`).
+  void seriesDatesOpened(int count) => _log(
+    AnalyticsEvents.homeSeriesDatesOpened,
+    {'count': count, 'source': 'hub_card', 'mode': state.mode.name},
+  );
+
+  /// Recherche validée sur l'écran de recherche ouvert par la barre de
+  /// l'accueil (`search_submitted`, comme depuis la liste ; `source:
+  /// home_hub`). La liste s'ouvre ensuite déjà filtrée.
+  void searchSubmitted({required int filterCount}) =>
+      _log(AnalyticsEvents.searchSubmitted, {
+        'mode': state.mode.name,
+        'filter_count': filterCount,
+        'source': 'home_hub',
+      });
+
+  void offerTapped(String offer) =>
+      _log(AnalyticsEvents.homeHubOfferTapped, {'offer': offer});
+
+  void _log(String event, Map<String, Object> properties) {
+    unawaited(
+      _analytics.logEvent(
+        event,
+        properties: {...properties, 'experience': 'test'},
+      ),
+    );
+  }
+}

@@ -1,15 +1,35 @@
+import 'dart:async';
+
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/error_presenter.dart';
+import 'package:dony/core/pricing/dony_pricing.dart';
+import 'package:dony/core/services/firebase_session_probe.dart';
+import 'package:dony/core/utils/format_weight.dart';
 import 'package:dony/core/widgets/dony_emoji.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
+import 'package:dony/features/auth/presentation/widgets/auth_required_sheet.dart';
+import 'package:dony/features/company_stores/data/models/store_model.dart';
+import 'package:dony/features/company_stores/presentation/widgets/store_place_card.dart';
 import 'package:dony/features/incident_report/data/repositories/incident_report_repository.dart';
+import 'package:dony/features/matching/data/grid_prefill.dart';
+import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/presentation/widgets/block_user_action.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid_bottom_sheet.dart';
+import 'package:dony/features/matching/presentation/widgets/traveler_announcement_bottom_sheet.dart';
+import 'package:dony/features/matching/presentation/widgets/traveler_card.dart';
+import 'package:dony/features/messaging/bloc/ask_question/ask_question_cubit.dart';
+import 'package:dony/features/messaging/presentation/widgets/ask_question_tile.dart';
 import 'package:dony/features/package_request/presentation/widgets/request_detail/request_photo_viewer.dart';
+import 'package:dony/features/price_grid/data/models/public_price_grid.dart';
+import 'package:dony/features/profile/bloc/gp_pro_showcase_cubit.dart';
+import 'package:dony/features/profile/bloc/open_listings_cubit.dart';
 import 'package:dony/features/profile/bloc/profile_public_bloc.dart';
 import 'package:dony/features/profile/bloc/profile_public_event.dart';
 import 'package:dony/features/profile/bloc/profile_public_state.dart';
+import 'package:dony/features/profile/data/models/open_listing.dart';
 import 'package:dony/features/profile/data/models/profile_public_model.dart';
 import 'package:dony/features/profile/presentation/profile_labels.dart';
 import 'package:dony/features/profile/presentation/widgets/all_reviews_bottom_sheet.dart';
@@ -20,6 +40,7 @@ import 'package:dony/features/subscriptions/bloc/traveler_subscribe_bloc.dart';
 import 'package:dony/features/subscriptions/bloc/traveler_subscribe_event.dart';
 import 'package:dony/features/subscriptions/bloc/traveler_subscribe_state.dart';
 import 'package:dony/features/traveler_status/data/traveler_status.dart';
+import 'package:dony/features/vitrine/data/poster_band.dart';
 import 'package:dony/l10n/country_names.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -28,6 +49,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+
+part 'gp_pro_showcase_view.dart';
 
 // ─── Route args ───────────────────────────────────────────────────────────────
 
@@ -144,6 +167,18 @@ class _ProfilePublicScreenState extends State<ProfilePublicScreen> {
       listener: (context, state) {
         if (state is ProfilePublicLoaded) {
           _maybeLoadSubscribeStatus(context, loadedProfile: state.profile);
+          final showcase = _showcaseCubitOrNull(context);
+          if (state.profile.gpPro &&
+              showcase != null &&
+              showcase.state.gridStatus == GpProGridStatus.idle) {
+            unawaited(
+              showcase.load(
+                state.profile.userId.isNotEmpty
+                    ? state.profile.userId
+                    : _effectiveUserId,
+              ),
+            );
+          }
         }
       },
       builder: (context, state) {
@@ -275,6 +310,13 @@ class _ProfilePublicScreenState extends State<ProfilePublicScreen> {
                   ],
           ),
           body: body,
+          bottomNavigationBar:
+              state is ProfilePublicLoaded &&
+                  state.profile.gpPro &&
+                  showButton &&
+                  _showcaseCubitOrNull(context) != null
+              ? _GpProActionBar(profile: state.profile)
+              : null,
         );
       },
     );
@@ -355,6 +397,14 @@ class _LoadedView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (profile.gpPro && _showcaseCubitOrNull(context) != null) {
+      return _GpProShowcaseView(
+        userId: userId,
+        profile: profile,
+        recentRatings: recentRatings,
+        showSubscribeButton: showSubscribeButton,
+      );
+    }
     return CustomScrollView(
       slivers: [
         // ── Hero — bandeau bleu + carte de chiffres à cheval ────────────────────
@@ -396,6 +446,14 @@ class _LoadedView extends StatelessWidget {
             child: _FlatSection(
               child: _GpProSection(profile: profile),
             ).animate().fadeIn(delay: 75.ms, duration: 300.ms),
+          ),
+
+        // ── Magasins d'une société : adresse, horaires, ouvert ou fermé ───────
+        if (profile.stores.isNotEmpty)
+          SliverToBoxAdapter(
+            child: _FlatSection(
+              child: _StoresSection(stores: profile.stores),
+            ).animate().fadeIn(delay: 78.ms, duration: 300.ms),
           ),
 
         // ── À propos section ──────────────────────────────────────────────────
@@ -849,7 +907,7 @@ class _StatsRow extends StatelessWidget {
                   : '-',
               label: l.profilePublicStatRatingLabel,
               iconAsset: 'star',
-              iconColor: DonyColors.warning500,
+              iconColor: cs.warning,
             ),
           ),
           VerticalDivider(
@@ -979,6 +1037,57 @@ class _AboutSection extends StatelessWidget {
         Text(
           bio,
           style: tt.bodyMedium?.copyWith(color: cs.onSurface, height: 1.55),
+        ),
+      ],
+    );
+  }
+}
+
+// ─── Magasins d'une société ───────────────────────────────────────────────────
+
+/// Les magasins d'une société, du plus ancien au plus récent comme les sert le
+/// back : une carte par magasin avec « Itinéraire ». Jamais d'appel : le profil
+/// public ne porte pas de téléphone.
+class _StoresSection extends StatelessWidget {
+  const _StoresSection({required this.stores});
+  final List<StoreModel> stores;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Column(
+      key: const Key('profile-stores'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _SectionLabel(context.l10n.profilePublicStoresSectionLabel),
+        const SizedBox(height: DonySpacing.xs),
+        for (var i = 0; i < stores.length; i++) ...[
+          if (i > 0) Divider(height: 1, color: cs.surfaceContainerHighest),
+          StorePlaceCard(
+            store: stores[i],
+            showCall: false,
+            padding: const EdgeInsets.symmetric(vertical: DonySpacing.md),
+          ),
+        ],
+        const SizedBox(height: DonySpacing.xs),
+        // Encart gris de la maquette 9 : où trouver le téléphone d'un magasin.
+        Container(
+          key: const Key('profile-stores-phone-note'),
+          padding: const EdgeInsets.symmetric(
+            horizontal: DonySpacing.md,
+            vertical: DonySpacing.sm + DonySpacing.xxs,
+          ),
+          decoration: BoxDecoration(
+            color: cs.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(DonyRadius.sm),
+          ),
+          child: Text(
+            context.l10n.profilePublicStoresPhoneNote,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: cs.onSurfaceVariant,
+              height: 1.45,
+            ),
+          ),
         ),
       ],
     );
@@ -1543,9 +1652,7 @@ class _FlatReviewRow extends StatelessWidget {
                     return DonyIcon(
                       i < item.stars ? 'star-fill' : 'star',
                       size: 13,
-                      color: i < item.stars
-                          ? DonyColors.warning500
-                          : cs.onSurfaceVariant,
+                      color: i < item.stars ? cs.warning : cs.onSurfaceVariant,
                     );
                   }),
                 ),
@@ -1653,7 +1760,11 @@ class _InitialsCircle extends StatelessWidget {
 // ─── Subscribe action — compact button + interactive bell (in-hero) ──────────
 
 class _SubscribeAction extends StatelessWidget {
-  const _SubscribeAction();
+  const _SubscribeAction({this.neutral = false});
+
+  /// Vitrine d'un GP Pro : contour neutre au lieu de l'aplat bleu, pour
+  /// laisser « Envoyer un colis » seule action en bleu.
+  final bool neutral;
 
   Future<void> _confirmUnsubscribe(BuildContext context) async {
     final l = context.l10n;
@@ -1677,9 +1788,6 @@ class _SubscribeAction extends StatelessWidget {
 
     // Pleine largeur du header, 44 pt de haut (zone tactile minimale).
     const size = Size.fromHeight(kDonyMinTapTarget);
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(DonyRadius.lg),
-    );
 
     return BlocBuilder<TravelerSubscribeBloc, TravelerSubscribeState>(
       builder: (context, state) {
@@ -1697,7 +1805,6 @@ class _SubscribeAction extends StatelessWidget {
                       : () => _confirmUnsubscribe(context),
                   style: OutlinedButton.styleFrom(
                     minimumSize: size,
-                    shape: shape,
                     side: BorderSide(color: cs.primary, width: 1.5),
                   ),
                   child: Text(l.followFollowingButton),
@@ -1710,7 +1817,6 @@ class _SubscribeAction extends StatelessWidget {
                     : l.profilePublicEnablePushTooltip,
                 style: IconButton.styleFrom(
                   minimumSize: const Size.square(kDonyMinTapTarget),
-                  shape: shape,
                   side: BorderSide(color: cs.primary, width: 1.5),
                 ),
                 icon: DonyIcon(
@@ -1727,6 +1833,25 @@ class _SubscribeAction extends StatelessWidget {
           );
         }
 
+        if (neutral) {
+          return SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: isLoading
+                  ? null
+                  : () => context.read<TravelerSubscribeBloc>().add(
+                      const SubscribePressed(),
+                    ),
+              style: OutlinedButton.styleFrom(
+                minimumSize: size,
+                foregroundColor: cs.onSurface,
+                side: BorderSide(color: cs.outline),
+              ),
+              icon: DonyIcon('plus', size: 18, color: cs.onSurface),
+              label: Text(l.followFollowButton),
+            ),
+          );
+        }
         return SizedBox(
           width: double.infinity,
           child: FilledButton.icon(
@@ -1735,7 +1860,7 @@ class _SubscribeAction extends StatelessWidget {
                 : () => context.read<TravelerSubscribeBloc>().add(
                     const SubscribePressed(),
                   ),
-            style: FilledButton.styleFrom(minimumSize: size, shape: shape),
+            style: FilledButton.styleFrom(minimumSize: size),
             icon: DonyIcon('plus', size: 18, color: cs.onPrimary),
             label: Text(l.followFollowButton),
           ),

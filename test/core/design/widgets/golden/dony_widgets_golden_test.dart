@@ -106,19 +106,19 @@ ThemeData _testTheme(Brightness brightness) {
         vertical: DonySpacing.md,
       ),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(DonyRadius.md),
+        borderRadius: BorderRadius.circular(DonyRadius.field),
         borderSide: BorderSide(color: cs.outline),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(DonyRadius.md),
+        borderRadius: BorderRadius.circular(DonyRadius.field),
         borderSide: BorderSide(color: cs.outline),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(DonyRadius.md),
+        borderRadius: BorderRadius.circular(DonyRadius.field),
         borderSide: BorderSide(color: cs.primary, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(DonyRadius.md),
+        borderRadius: BorderRadius.circular(DonyRadius.field),
         borderSide: BorderSide(color: cs.error),
       ),
     ),
@@ -128,7 +128,7 @@ ThemeData _testTheme(Brightness brightness) {
         foregroundColor: cs.onPrimary,
         minimumSize: const Size.fromHeight(52),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(DonyRadius.lg),
+          borderRadius: BorderRadius.circular(DonyRadius.button),
         ),
         elevation: 0,
       ),
@@ -138,7 +138,7 @@ ThemeData _testTheme(Brightness brightness) {
         foregroundColor: cs.onSurface,
         minimumSize: const Size.fromHeight(52),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(DonyRadius.lg),
+          borderRadius: BorderRadius.circular(DonyRadius.button),
         ),
         side: BorderSide(color: cs.outline),
       ),

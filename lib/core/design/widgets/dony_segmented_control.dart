@@ -65,8 +65,7 @@ class DonySegmentedControl<T> extends StatelessWidget {
       padding: const EdgeInsets.all(DonySpacing.xs),
       decoration: BoxDecoration(
         color: cs.surfaceContainerHighest,
-        // Rayon concentrique : capsule (md) + marge intérieure (xs).
-        borderRadius: BorderRadius.circular(DonyRadius.md + DonySpacing.xs),
+        borderRadius: BorderRadius.circular(DonyRadius.full),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -87,9 +86,8 @@ class DonySegmentedControl<T> extends StatelessWidget {
                     width: segWidth,
                     height: double.infinity,
                     decoration: BoxDecoration(
-                      color: cs.surface,
-                      borderRadius: BorderRadius.circular(DonyRadius.md),
-                      boxShadow: DonyShadows.card,
+                      color: cs.inverseSurface,
+                      borderRadius: BorderRadius.circular(DonyRadius.full),
                     ),
                   ),
                 ),
@@ -166,7 +164,7 @@ class _SegmentLabel<T> extends StatelessWidget {
       DonySegmentCountStyle.neutral => Text(
         count > 99 ? '99+' : '$count',
         style: tt.labelLarge?.copyWith(
-          color: cs.onSurfaceVariant,
+          color: selected ? cs.onInverseSurface : cs.onSurfaceVariant,
           fontWeight: FontWeight.w600,
           fontFeatures: tabular,
         ),
@@ -188,7 +186,7 @@ class _SegmentLabel<T> extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: tt.labelLarge?.copyWith(
-                  color: selected ? cs.onSurface : cs.onSurfaceVariant,
+                  color: selected ? cs.onInverseSurface : cs.onSurfaceVariant,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),

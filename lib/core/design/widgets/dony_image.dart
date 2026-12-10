@@ -17,6 +17,7 @@ class DonyImage extends StatelessWidget {
     this.width,
     this.height,
     this.fit = BoxFit.cover,
+    this.alignment = Alignment.center,
     this.borderRadius,
     this.placeholder,
     this.errorWidget,
@@ -26,6 +27,9 @@ class DonyImage extends StatelessWidget {
   final double? width;
   final double? height;
   final BoxFit fit;
+
+  /// Partie gardée quand [fit] coupe l'image (bandeau d'une affiche).
+  final Alignment alignment;
   final BorderRadius? borderRadius;
   final WidgetBuilder? placeholder;
   final WidgetBuilder? errorWidget;
@@ -45,6 +49,7 @@ class DonyImage extends StatelessWidget {
       width: width,
       height: height,
       fit: fit,
+      alignment: alignment,
       fadeInDuration: DonyDuration.base,
       fadeInCurve: DonyCurve.enter,
       fadeOutDuration: DonyDuration.micro,

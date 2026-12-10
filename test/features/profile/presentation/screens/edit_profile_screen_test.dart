@@ -209,11 +209,11 @@ void main() {
       await tester.pumpWidget(_wrap(const EditProfileScreen(), mockAuthBloc));
       await tester.pumpAndSettle();
 
-      expect(find.text('PRÉFÉRENCES'), findsOneWidget);
+      expect(find.text('Préférences'), findsOneWidget);
       expect(find.text('Français, Wolof'), findsOneWidget);
       // Le mode de transport a quitté le profil : il décrivait le voyageur
       // alors qu'il appartient au trajet, où il reste demandé.
-      expect(find.text('MODE DE TRANSPORT'), findsNothing);
+      expect(find.text('Mode de transport'), findsNothing);
       expect(find.text('Avion'), findsNothing);
       // Pas de chips sélectionnables hors édition.
       expect(find.byType(FilterChip), findsNothing);
@@ -231,7 +231,7 @@ void main() {
       await tester.pumpWidget(_wrap(const EditProfileScreen(), mockAuthBloc));
       await tester.pumpAndSettle();
 
-      expect(find.text('PRÉFÉRENCES'), findsNothing);
+      expect(find.text('Préférences'), findsNothing);
     });
 
     testWidgets(
@@ -246,7 +246,7 @@ void main() {
         await tester.pumpWidget(_wrap(const EditProfileScreen(), mockAuthBloc));
         await tester.pumpAndSettle();
 
-        expect(find.text('TÉLÉPHONE'), findsNothing);
+        expect(find.text('Téléphone'), findsNothing);
       },
     );
   });
@@ -406,7 +406,7 @@ void main() {
         await tester.pumpAndSettle();
         await _enterEditMode(tester);
 
-        expect(find.text('TÉLÉPHONE'), findsOneWidget);
+        expect(find.text('Téléphone'), findsOneWidget);
         expect(find.text('+221701234567'), findsOneWidget);
 
         await tester.ensureVisible(find.text('+221701234567'));
@@ -1077,8 +1077,8 @@ void main() {
         'et phrase d\'aide', (tester) async {
       await pump(tester, _travelerUser);
 
-      expect(find.text('ACTIVITÉ'), findsOneWidget);
-      expect(find.text('STATUT DE VOYAGEUR'), findsOneWidget);
+      expect(find.text('Activité'), findsOneWidget);
+      expect(find.text('Statut de voyageur'), findsOneWidget);
       expect(find.text('Non renseigné'), findsOneWidget);
       expect(find.text('Choisir'), findsOneWidget);
       expect(
@@ -1160,8 +1160,8 @@ void main() {
 
     testWidgets('expéditeur seul : aucune ligne', (tester) async {
       await pump(tester, _senderUser);
-      expect(find.text('STATUT DE VOYAGEUR'), findsNothing);
-      expect(find.text('ACTIVITÉ'), findsNothing);
+      expect(find.text('Statut de voyageur'), findsNothing);
+      expect(find.text('Activité'), findsNothing);
     });
 
     testWidgets('« Choisir » ouvre la feuille du statut, sans « Plus tard »', (
@@ -1483,14 +1483,14 @@ void main() {
       tester,
     ) async {
       await pumpScreen(tester);
-      expect(find.text('IDENTIFIANT YADONY'), findsOneWidget);
+      expect(find.text('Identifiant Yadony'), findsOneWidget);
       expect(find.text('@awa.diallo'), findsOneWidget);
       expect(find.byKey(const Key('profile-username-row')), findsNothing);
     });
 
     testWidgets('ligne absente sans identifiant', (tester) async {
       await pumpScreen(tester, user: _senderUser);
-      expect(find.text('IDENTIFIANT YADONY'), findsNothing);
+      expect(find.text('Identifiant Yadony'), findsNothing);
     });
 
     testWidgets('mode édition : carte avec pastille Modifier, après Identité '
@@ -1510,7 +1510,7 @@ void main() {
       );
       final y = tester.getTopLeft(row).dy;
       final last = tester.getTopLeft(find.byType(DonyTextField).at(1)).dy;
-      final contact = tester.getTopLeft(find.text('COORDONNÉES')).dy;
+      final contact = tester.getTopLeft(find.text('Coordonnées')).dy;
       expect(y, greaterThan(last));
       expect(y, lessThan(contact));
     });

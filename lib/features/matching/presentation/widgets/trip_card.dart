@@ -74,7 +74,7 @@ class TripCard extends StatelessWidget {
     AppLocalizations l,
   ) => switch (announcement.status) {
     'DRAFT' => (
-      bg: DonyColors.neutral100,
+      bg: cs.surfaceContainerHighest,
       fg: cs.warning,
       label: l.requestStatusDraft,
       pulse: false,
@@ -98,7 +98,7 @@ class TripCard extends StatelessWidget {
       pulse: false,
     ),
     'COMPLETED' => (
-      bg: DonyColors.neutral100,
+      bg: cs.surfaceContainerHighest,
       fg: cs.onSurfaceVariant,
       label: l.listingStatusCompleted,
       pulse: false,
@@ -110,7 +110,7 @@ class TripCard extends StatelessWidget {
       pulse: false,
     ),
     _ => (
-      bg: DonyColors.neutral100,
+      bg: cs.surfaceContainerHighest,
       fg: cs.onSurfaceVariant,
       label: announcement.status,
       pulse: false,
@@ -173,7 +173,7 @@ class TripCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: cs.surface,
-          borderRadius: BorderRadius.circular(DonyRadius.card),
+          borderRadius: BorderRadius.circular(DonyRadius.tripCard),
           border: Border.all(color: cs.outline),
           boxShadow: const [
             BoxShadow(

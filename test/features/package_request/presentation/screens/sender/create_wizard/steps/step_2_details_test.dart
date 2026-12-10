@@ -1,6 +1,8 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/widgets/customs_notice_card.dart';
 import 'package:dony/core/widgets/money_keyword_warning.dart';
 import 'package:dony/features/content_categories/data/content_category_model.dart';
 import 'package:dony/features/content_categories/data/content_category_repository.dart';
@@ -30,6 +32,23 @@ class _MockFormBloc
 class _FakeContentCategoryRepository implements IContentCategoryRepository {
   @override
   Future<List<ContentCategory>> getCategories() async => fallbackCatalog;
+}
+
+/// Valeur estimée du colis, obligatoire depuis yadony-back #810, et case
+/// douane, à cocher quelle que soit la valeur : sans elles, l'étape ne se
+/// valide plus.
+Future<void> _enterParcelValue(WidgetTester tester, String value) async {
+  await tester.enterText(
+    find.byKey(const Key('request-parcel-value-field')),
+    value,
+  );
+  await tester.pump();
+  // Coche par le rappel de l'encart : la liste des contenus, encore ouverte
+  // dans certains cas, recouvrirait la case.
+  tester
+      .widget<CustomsNoticeCard>(find.byType(CustomsNoticeCard))
+      .onChanged(true);
+  await tester.pump();
 }
 
 void main() {
@@ -124,6 +143,9 @@ void main() {
       (tester) async {
         // Les onze chips occupaient ~900 px et repoussaient la description
         // hors écran. Le combo est le même que celui de la création de trajet.
+        // Le champ de la valeur du colis le place plus bas : viewport haut,
+        // comme les autres tests qui ouvrent le combo.
+        tallViewport(tester);
         await tester.pumpWidget(wrap(const Step2Details()));
         await tester.pump();
 
@@ -211,9 +233,11 @@ void main() {
         find.byKey(const Key('package-content-item-Vêtements & tissus')),
       );
       await tester.pump();
+      await _enterParcelValue(tester, '120');
       key.currentState!.submit();
       await tester.pump();
       expect(bloc.state.description, 'Colis fragile, vases en verre');
+      expect(bloc.state.parcelValue, 120);
     });
 
     testWidgets('description vide → null (non envoyée)', (tester) async {
@@ -231,8 +255,10 @@ void main() {
         find.byKey(const Key('package-content-item-Vêtements & tissus')),
       );
       await tester.pump();
+      await _enterParcelValue(tester, '120');
       key.currentState!.submit();
       await tester.pump();
+      expect(bloc.state.currentStep, 2);
       expect(bloc.state.description, isNull);
     });
 
@@ -259,6 +285,7 @@ void main() {
         find.byKey(const Key('package-content-item-Vêtements & tissus')),
       );
       await tester.pump();
+      await _enterParcelValue(tester, '120');
       key.currentState!.submit();
       await tester.pump();
       verify(
@@ -267,6 +294,9 @@ void main() {
             weightKg: 2,
             parcelSize: ParcelSize.small,
             categories: ['Vêtements & tissus'],
+            parcelValue: 120,
+            parcelValueCurrency: SupportedCurrency.eur,
+            customsRiskAcknowledged: true,
           ),
         ),
       ).called(1);
@@ -302,6 +332,7 @@ void main() {
         await tester.tap(find.text('Valider'));
         await tester.pumpAndSettle();
 
+        await _enterParcelValue(tester, '120');
         key.currentState!.submit();
         await tester.pump();
         expect(bloc.state.categories, ['Instruments de musique']);
@@ -333,6 +364,7 @@ void main() {
         await tester.tapAt(const Offset(20, 20));
         await tester.pumpAndSettle();
 
+        await _enterParcelValue(tester, '120');
         key.currentState!.submit();
         await tester.pump();
         expect(bloc.state.categories, ['Autre']);
@@ -420,6 +452,7 @@ void main() {
       await tester.pumpAndSettle();
       await typeDescription(tester, 'Vêtements et un peu de cash');
       expect(banner, findsOneWidget);
+      await _enterParcelValue(tester, '120');
 
       key.currentState!.submit();
       await tester.pump();
@@ -430,6 +463,9 @@ void main() {
             parcelSize: ParcelSize.small,
             categories: ['Vêtements & tissus'],
             description: 'Vêtements et un peu de cash',
+            parcelValue: 120,
+            parcelValueCurrency: SupportedCurrency.eur,
+            customsRiskAcknowledged: true,
           ),
         ),
       ).called(1);

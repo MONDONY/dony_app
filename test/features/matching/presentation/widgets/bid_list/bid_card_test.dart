@@ -20,6 +20,9 @@ BidModel _makeBid({
   String? description,
   bool travelerHasRated = false,
   String? trackingNumber,
+  bool highValueParcel = false,
+  double? parcelValue,
+  String? parcelValueCurrency,
 }) => BidModel(
   id: id,
   announcementId: 'ann-1',
@@ -33,6 +36,9 @@ BidModel _makeBid({
   paymentMethod: paymentMethod,
   travelerHasRated: travelerHasRated,
   trackingNumber: trackingNumber,
+  highValueParcel: highValueParcel,
+  parcelValue: parcelValue,
+  parcelValueCurrency: parcelValueCurrency,
   createdAt: DateTime(2026, 5),
   updatedAt: DateTime(2026, 5),
 );
@@ -297,7 +303,7 @@ void main() {
         ),
       );
 
-      expect(find.text('AMOUNT'), findsOneWidget);
+      expect(find.text('Amount'), findsOneWidget);
       expect(find.text('Decline'), findsOneWidget);
       expect(find.text('Accept'), findsOneWidget);
       expect(find.textContaining('Cash payment'), findsOneWidget);
@@ -408,5 +414,49 @@ void main() {
         expect(find.textContaining('DON-SHOWN001'), findsOneWidget);
       });
     }
+  });
+
+  testWidgets('bid_card_shows_high_value_badge_only_when_flag_true', (
+    tester,
+  ) async {
+    await _pumpCard(
+      tester,
+      BidCard(
+        bid: _makeBid(status: 'PENDING', highValueParcel: true),
+        isProcessing: false,
+      ),
+    );
+    expect(find.text('Colis > 500 €'), findsOneWidget);
+
+    // Montant présent mais drapeau faux : aucune pastille (pas de recalcul).
+    await _pumpCard(
+      tester,
+      BidCard(
+        bid: _makeBid(
+          status: 'PENDING',
+          parcelValue: 900,
+          parcelValueCurrency: 'EUR',
+        ),
+        isProcessing: false,
+      ),
+    );
+    expect(find.text('Colis > 500 €'), findsNothing);
+  });
+
+  testWidgets('badge de valeur élevée : EN, 360 dp, sans débordement', (
+    tester,
+  ) async {
+    useEnglish();
+    await _pumpCard(
+      tester,
+      BidCard(
+        bid: _makeBid(status: 'PENDING', highValueParcel: true),
+        isProcessing: false,
+      ),
+    );
+    tester.view.physicalSize = const Size(360, 1600);
+    await tester.pump();
+    expect(find.text('Parcel > €500'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

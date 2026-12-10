@@ -43,7 +43,7 @@ class SearchFormBottomSheet {
                       height: 52,
                       decoration: BoxDecoration(
                         color: Theme.of(ctx).scaffoldBackgroundColor,
-                        borderRadius: BorderRadius.circular(DonyRadius.lg),
+                        borderRadius: BorderRadius.circular(DonyRadius.button),
                         border: Border.all(color: cs.outline),
                       ),
                       child: Center(

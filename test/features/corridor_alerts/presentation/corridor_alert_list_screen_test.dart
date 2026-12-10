@@ -305,7 +305,7 @@ void main() {
       expect(find.byType(CorridorAlertCard), findsOneWidget);
       expect(find.text('Mes alertes colis'), findsOneWidget);
       // Écran mono-direction : pas d'en-tête de groupe.
-      expect(find.text('COLIS SURVEILLÉS'), findsNothing);
+      expect(find.text('Colis surveillés'), findsNothing);
     },
   );
 
@@ -337,8 +337,8 @@ void main() {
 
     expect(find.text('Mes alertes'), findsOneWidget);
     expect(find.byType(CorridorAlertCard), findsNWidgets(2));
-    final trips = t.getTopLeft(find.text('TRAJETS SURVEILLÉS'));
-    final packages = t.getTopLeft(find.text('COLIS SURVEILLÉS'));
+    final trips = t.getTopLeft(find.text('Trajets surveillés'));
+    final packages = t.getTopLeft(find.text('Colis surveillés'));
     final dakar = t.getTopLeft(find.text('Paris → Dakar'));
     final bamako = t.getTopLeft(find.text('Paris → Bamako'));
     expect(trips.dy, lessThan(dakar.dy));
@@ -350,8 +350,8 @@ void main() {
     loaded([_alert('p1'), _alert('p2')]);
     await t.pumpWidget(pump(direction: null));
     await t.pump(const Duration(milliseconds: 600));
-    expect(find.text('COLIS SURVEILLÉS'), findsOneWidget);
-    expect(find.text('TRAJETS SURVEILLÉS'), findsNothing);
+    expect(find.text('Colis surveillés'), findsOneWidget);
+    expect(find.text('Trajets surveillés'), findsNothing);
   });
 
   testWidgets('anglais : titres, vide et bouton créer traduits', (t) async {

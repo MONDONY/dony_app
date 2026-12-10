@@ -47,17 +47,18 @@ class HeaderPill extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
+    final isLight = cs.brightness == Brightness.light;
     final (Color bg, Color fg, Color? borderColor) = switch (style) {
       HeaderPillStyle.primary => (cs.primary, cs.onPrimary, null),
       HeaderPillStyle.warm => (
         cs.surfaceWarm,
-        DonyColors.terra600,
-        DonyColors.sand200,
+        isLight ? DonyColors.terra600 : cs.secondary,
+        isLight ? DonyColors.sand200 : cs.outline,
       ),
       HeaderPillStyle.soft => (
-        DonyColors.primarySoft,
-        DonyColors.primaryHover,
-        DonyColors.blue100,
+        cs.primaryContainer,
+        cs.onPrimaryContainer,
+        isLight ? DonyColors.blue100 : cs.outline,
       ),
     };
 
@@ -115,7 +116,7 @@ class HeaderPill extends StatelessWidget {
             decoration: BoxDecoration(
               color: DonyColors.danger500,
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 1.5),
+              border: Border.all(color: cs.surface, width: 1.5),
             ),
           ),
         ),
@@ -225,9 +226,10 @@ class _ChipItem<T> extends StatelessWidget {
 
     // Active : fond ink800 (quasi-noir texturé), texte blanc pour contraste max.
     // Inactive : fond surface, bordure outline standard.
-    final bgColor = active ? DonyColors.ink800 : cs.surface;
-    final borderColor = active ? DonyColors.ink800 : cs.outline;
-    final textColor = active ? DonyColors.neutral0 : cs.onSurfaceVariant;
+    // inverseSurface = ink800 en clair, blanc en sombre (texte inversé).
+    final bgColor = active ? cs.inverseSurface : cs.surface;
+    final borderColor = active ? cs.inverseSurface : cs.outline;
+    final textColor = active ? cs.onInverseSurface : cs.onSurfaceVariant;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 150),

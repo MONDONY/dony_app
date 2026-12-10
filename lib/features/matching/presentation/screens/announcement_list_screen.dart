@@ -382,7 +382,7 @@ class _AnnouncementListScreenState extends State<AnnouncementListScreen>
                                 decoration: BoxDecoration(
                                   color: cs.error,
                                   borderRadius: BorderRadius.circular(
-                                    DonyRadius.card,
+                                    DonyRadius.tripCard,
                                   ),
                                 ),
                                 child: Column(
@@ -538,9 +538,8 @@ class _HeaderBar extends StatelessWidget implements PreferredSizeWidget {
                           ),
                         Text(
                           l.listingHeaderTitle,
-                          style: tt.displaySmall?.copyWith(
+                          style: DonyTypography.tabTitle.copyWith(
                             color: cs.onSurface,
-                            fontWeight: FontWeight.w800,
                           ),
                         ),
                       ],

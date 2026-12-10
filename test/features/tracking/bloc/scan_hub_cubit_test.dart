@@ -982,4 +982,25 @@ void main() {
       verifyNever(() => annRepo.getMyAnnouncements());
     });
   });
+
+  // Review Focus 4 : un magasinier sans trajet à lui ne dépend plus de
+  // `getMyAnnouncements` ; sa liste vient de « Colis du magasin ».
+  group('scan_hub_for_storekeeper_does_not_call_getMyAnnouncements', () {
+    blocTest<ScanHubCubit, ScanHubState>(
+      'loadStore puis rechargements silencieux : ScanHubStore, aucun trajet lu',
+      build: () => ScanHubCubit(annRepo, bidRepo, analytics, trackingRepo),
+      act: (c) async {
+        c.loadStore('store-1');
+        await c.load(silent: true);
+        await c.load();
+      },
+      expect: () => [
+        isA<ScanHubStore>().having((s) => s.storeId, 'storeId', 'store-1'),
+      ],
+      verify: (_) {
+        verifyNever(() => annRepo.getMyAnnouncements());
+        verifyNever(() => bidRepo.getBidsForAnnouncement(any()));
+      },
+    );
+  });
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/utils/maybe_read.dart';
+import 'package:dony/features/external_parcels/presentation/widgets/external_parcel_share_sheet.dart';
 import 'package:dony/features/matching/bloc/trip_audience_cubit.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
@@ -10,6 +11,7 @@ import 'package:dony/features/matching/presentation/widgets/bid_detail/todo_tile
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_activity_sheets.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_audience_line.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_bid_answer.dart';
+import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_carrier_row.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_direct_request_card.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_edit.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_owner_actions.dart';
@@ -177,7 +179,19 @@ class _TripOwnerBodyState extends State<TripOwnerBody> {
 
     return [
       ('header', TripOwnerHeader(a: trip, todoCount: tripTodoCount(items))),
-      if (_statusCard(trip, bids) case final card?) ('status', card),
+      if (_statusCard(trip, bids, live.externalOnBoard) case final card?)
+        ('status', card),
+      // Trajet de société : qui transporte les colis (maquette 30).
+      if (trip.isCompanyTrip)
+        (
+          'carrier',
+          TripCarrierRow(
+            trip: trip,
+            onTap: tripCarrierChangeable(trip)
+                ? () => _open(() => openTripCarrierSheet(context, trip))
+                : null,
+          ),
+        ),
       if (items.isNotEmpty)
         (
           'todo',
@@ -229,8 +243,16 @@ class _TripOwnerBodyState extends State<TripOwnerBody> {
   /// est annoncé possible sur la même règle que l'entrée « Reporter » du menu
   /// : reportable ([tripCanReschedule]) et pas verrouillé
   /// ([tripRescheduleBlockFor]).
-  static Widget? _statusCard(AnnouncementModel trip, List<BidModel>? bids) {
-    final kind = tripStatusCardKindFor(trip.status, bids: bids);
+  static Widget? _statusCard(
+    AnnouncementModel trip,
+    List<BidModel>? bids, [
+    int externalOnBoard = 0,
+  ]) {
+    final kind = tripStatusCardKindFor(
+      trip.status,
+      bids: bids,
+      externalOnBoard: externalOnBoard,
+    );
     if (kind == null) return null;
     return TripStatusCard(
       kind: kind,
@@ -250,7 +272,17 @@ class _TripOwnerBodyState extends State<TripOwnerBody> {
 
   /// Sheet [activity] (ligne Colis), sur les derniers colis connus.
   void _openActivity(TripTodoLiveData live, TripActivity activity) => _open(
-    () => openTripActivitySheet(context, live.trip, activity, bids: live.bids),
+    () => openTripActivitySheet(
+      context,
+      live.trip,
+      activity,
+      bids: live.bids,
+      // « Prévenir » d'un colis hors Yadony arrivé : feuille de partage.
+      onNotifyExternal: (parcel) {
+        if (!mounted) return;
+        unawaited(openExternalParcelShare(context, parcel, arrival: true));
+      },
+    ),
   );
 
   /// Tuile « Votre trajet » : ouvre la feuille de lecture, avec son bouton

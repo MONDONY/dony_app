@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:dony/core/currency/currency_formatter.dart';
 import 'package:dony/core/currency/supported_currency.dart';
+import 'package:dony/core/customs/customs_value.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
@@ -9,21 +9,15 @@ import 'package:dony/core/error/error_presenter.dart';
 import 'package:dony/core/pricing/commission_calculator.dart';
 import 'package:dony/core/pricing/commission_pricing.dart';
 import 'package:dony/core/pricing/dony_pricing.dart';
-import 'package:dony/core/pricing/pricing_labels.dart';
 import 'package:dony/core/storage/hive_service.dart';
 import 'package:dony/core/utils/format_weight.dart';
 import 'package:dony/core/utils/maybe_read.dart';
-import 'package:dony/core/widgets/dony_emoji.dart';
-import 'package:dony/core/widgets/dony_icon.dart';
-import 'package:dony/core/widgets/money_keyword_warning.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/services/local_auth_service.dart';
-import 'package:dony/features/cancellation/presentation/widgets/cancellation_fee_scale_notice.dart';
 import 'package:dony/features/content_categories/data/content_category_model.dart';
 import 'package:dony/features/content_categories/data/content_category_repository.dart';
 import 'package:dony/features/content_categories/presentation/content_category_labels.dart';
-import 'package:dony/features/content_categories/presentation/content_category_selector.dart';
 import 'package:dony/features/kyc/data/kyc_recheck.dart';
 import 'package:dony/features/kyc/presentation/kyc_return_route.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
@@ -31,89 +25,42 @@ import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/bloc/bid_negotiation_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_negotiation_event.dart';
 import 'package:dony/features/matching/bloc/bid_negotiation_state.dart';
+import 'package:dony/features/matching/bloc/bid_photo_upload.dart';
 import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
+import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
+import 'package:dony/features/matching/bloc/create_bid_wizard_cubit.dart';
+import 'package:dony/features/matching/data/bid_content_category.dart';
 import 'package:dony/features/matching/data/confirm_bid_payment.dart';
 import 'package:dony/features/matching/data/grid_item_declaration_matcher.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_quote_response.dart';
-import 'package:dony/features/matching/presentation/widgets/create_bid/photo_section.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/create_bid_nav_bar.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/create_bid_wizard_scaffold.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/parcel_step.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/promo_code_sheet.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/recipient_step.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/summary_step.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/weight_step.dart';
 import 'package:dony/features/matching/presentation/widgets/custom_items_section.dart';
-import 'package:dony/features/matching/presentation/widgets/grid_item_selection_sheet.dart';
-import 'package:dony/features/matching/presentation/widgets/reimbursement_info_banner.dart';
 import 'package:dony/features/payments/bloc/payment_bloc.dart';
 import 'package:dony/features/payments/bloc/payment_sheet_bloc.dart';
 import 'package:dony/features/payments/presentation/payment_auth.dart';
 import 'package:dony/features/payments/presentation/widgets/dony_payment_sheet.dart';
-import 'package:dony/features/payments/presentation/widgets/payment_method_names.dart';
 import 'package:dony/features/publish_gate/bloc/publish_kyc_gate_cubit.dart';
 import 'package:dony/features/publish_gate/presentation/publish_kyc_gate_sheet.dart';
 import 'package:dony/features/recipients/data/phone_validation.dart';
+import 'package:dony/features/recipients/data/repositories/recipient_invitation_repository.dart';
 import 'package:dony/features/recipients/presentation/widgets/recipient_section.dart';
 import 'package:dony/features/traveler_status/data/traveler_status.dart';
 import 'package:dony/features/video_modal/data/models/video_modal_campaign.dart';
 import 'package:dony/features/video_modal/data/models/video_modal_moment.dart';
 import 'package:dony/l10n/l10n.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-
-const _kAccentBorder = 3.0;
-
-// ── Multi-step helpers ─────────────────────────────────────────────────────────
-
-enum _FormStep { form, paymentPicker }
-
-class _BtnConfig {
-  const _BtnConfig({
-    required this.label,
-    required this.iconAsset,
-    this.onPressed,
-    this.hint,
-    this.feeNotice = false,
-  });
-  final String label;
-  final String iconAsset;
-  final VoidCallback? onPressed;
-
-  /// Explication affichée au-dessus du bouton quand il est désactivé pour
-  /// une raison que l'utilisateur ne devinerait pas (poids manquant).
-  final String? hint;
-
-  /// Ligne « des frais d'annulation peuvent s'appliquer » au-dessus du
-  /// bouton : paiement en ligne (carte, mobile money) d'un colis qui se
-  /// crée ici, jamais en espèces ni en négociation.
-  final bool feeNotice;
-}
-
-/// Pas de saisie du poids : un téléphone (environ 300 g) se déclare 0,5 kg
-/// au lieu d'un kilo entier (Sentry FLUTTER-7Q). Le back accepte les
-/// décimales (`DECIMAL(5,2)`, strictement positif).
-const double _kWeightStep = 0.5;
-
-/// Arrondit au pas de [_kWeightStep] : le slider discrétisé et les additions
-/// successives du stepper produisent sinon des restes binaires (1,5000000002).
-double _snapWeight(double kg) => (kg / _kWeightStep).round() * _kWeightStep;
-
-/// Lit un poids saisi au clavier, virgule ou point comme séparateur.
-double? _parseWeight(String raw) =>
-    double.tryParse(raw.trim().replaceAll(',', '.'));
-
-/// Saisie décimale du poids : chiffres, un seul séparateur (virgule ou
-/// point) et deux décimales au plus, comme la colonne `DECIMAL(5,2)` du back.
-class _WeightInputFormatter extends TextInputFormatter {
-  static final _pattern = RegExp(r'^\d{0,3}([.,]\d{0,2})?$');
-
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) => _pattern.hasMatch(newValue.text) ? newValue : oldValue;
-}
+import 'package:intl/intl.dart';
 
 class _CollectedFormData {
   const _CollectedFormData({
@@ -126,6 +73,8 @@ class _CollectedFormData {
     this.gridItems,
     this.promoCode,
     this.photoKeys,
+    required this.parcelValue,
+    required this.customsRiskAcknowledged,
   });
   final double weightKg;
   final String description;
@@ -138,6 +87,12 @@ class _CollectedFormData {
   final List<Map<String, dynamic>>? gridItems;
   final String? promoCode;
   final List<String>? photoKeys;
+
+  /// Valeur estimée, dans la devise de l'annonce.
+  final double parcelValue;
+
+  /// Version longue de la carte douane signée (colis de plus de 500 €).
+  final bool customsRiskAcknowledged;
 }
 
 // ── Public API ─────────────────────────────────────────────────────────────────
@@ -147,10 +102,18 @@ class _CollectedFormData {
 /// Le mode négociation double la route plutôt que de la dupliquer : c'est le
 /// même formulaire, avec en plus les articles hors grille et le prix proposé.
 class CreateBidArgs {
-  const CreateBidArgs({required this.announcement, this.negotiation = false});
+  const CreateBidArgs({
+    required this.announcement,
+    this.negotiation = false,
+    this.initialGridQuantities = const {},
+  });
 
   final AnnouncementModel announcement;
   final bool negotiation;
+
+  /// Articles déjà choisis (sur le profil d'un GP Pro) : identifiant d'article
+  /// de la grille du trajet → quantité. Voir `GridPrefill`.
+  final Map<String, int> initialGridQuantities;
 }
 
 class CreateBidBottomSheet {
@@ -158,9 +121,14 @@ class CreateBidBottomSheet {
     BuildContext context, {
     required AnnouncementModel announcement,
     bool negotiation = false,
+    Map<String, int> initialGridQuantities = const {},
   }) => context.push<void>(
     '/bids/new',
-    extra: CreateBidArgs(announcement: announcement, negotiation: negotiation),
+    extra: CreateBidArgs(
+      announcement: announcement,
+      negotiation: negotiation,
+      initialGridQuantities: initialGridQuantities,
+    ),
   );
 }
 
@@ -171,9 +139,13 @@ class CreateBidScreen extends StatefulWidget {
     super.key,
     required this.announcement,
     this.negotiation = false,
+    this.initialGridQuantities = const {},
   });
 
   final AnnouncementModel announcement;
+
+  /// Articles déjà choisis : identifiant d'article de la grille → quantité.
+  final Map<String, int> initialGridQuantities;
 
   /// L'expéditeur propose son prix au lieu de payer le tarif affiché.
   /// Le trajet doit être `negotiable`, le backend en reste l'arbitre.
@@ -185,7 +157,6 @@ class CreateBidScreen extends StatefulWidget {
 
 class _CreateBidScreenState extends State<CreateBidScreen> {
   // ── BLoCs (créés ici, fermés dans dispose) ──────────────────────────────────
-  late final ValueNotifier<_BtnConfig?> _btnConfigNotifier;
   late final BidBloc _bidBloc;
   late final PaymentBloc _paymentBloc;
   late final BidPhotosCubit _photosCubit;
@@ -240,22 +211,42 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   // XOF/XAF à la création, rien à revérifier côté app).
   late final bool _isMobileMoneyAvailable;
 
-  // ── Form step fields ────────────────────────────────────────────────────────
-  final _descCtrl = TextEditingController();
+  /// Parcours en quatre écrans : écran affiché et champs manquants surlignés.
+  /// Les valeurs saisies restent dans ce State, le cubit les reçoit en
+  /// [CreateBidSnapshot] ([_snapshot]).
+  late final CreateBidWizardCubit _wizard;
+
+  /// Sens du dernier changement d'écran, pour le glissement : avancer vient de
+  /// la droite, reculer de la gauche. Bookkeeping d'animation, aucun état
+  /// métier (l'écran affiché vit dans [_wizard]).
+  int _shownStepIndex = 0;
+  bool _forward = true;
+
+  /// Défilement du corps des quatre écrans : remis en haut à chaque
+  /// changement d'écran ([_onStepChanged]).
+  final _scrollCtrl = ScrollController();
+
+  // ── Saisie du parcours ──────────────────────────────────────────────────────
   final _recipientNameCtrl = TextEditingController();
   final _recipientPhoneCtrl = TextEditingController();
-
-  /// Erreur de format du numéro du destinataire, affichée après la perte de
-  /// focus (jamais pendant la frappe).
-  final _recipientPhoneErrorNotifier = ValueNotifier<bool>(false);
   final _recipientSection = RecipientSectionController();
+
+  /// Case « Le destinataire a un compte Yadony » de l'écran 3.
+  final _yadonyAccountNotifier = ValueNotifier<bool>(false);
   late final ValueNotifier<double> _weightNotifier;
+
+  /// Contenus cochés à l'écran 2 (libellés envoyés au back).
   final _categoriesNotifier = ValueNotifier<Set<String>>({});
+
+  /// Puce « Autre » de l'écran 2, et son texte libre. Le contrôleur vit dans
+  /// ce State et n'est disposé que dans [dispose].
+  final _otherSelectedNotifier = ValueNotifier<bool>(false);
+  final _otherCtrl = TextEditingController();
+
   // Seedé synchrone avec le catalogue embarqué (fallbackCatalog) — jamais
   // vide au premier frame — puis remplacé par le catalogue live du
   // repository dès qu'il répond (avec repli automatique hors ligne, voir
-  // ContentCategoryRepository.getCategories()). Catégories complètes (emoji
-  // inclus) pour alimenter le combobox de contenu.
+  // ContentCategoryRepository.getCategories()).
   final _catalogNotifier = ValueNotifier<List<ContentCategory>>(
     fallbackCatalog,
   );
@@ -266,6 +257,31 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   /// pas » : ils ne sont plus proposés (cf. [_gridSuggestions]).
   final _dismissedSuggestionsNotifier = ValueNotifier<Set<String>>({});
 
+  // ── Valeur du colis et carte douane (yadony-back #810) ──────────────────────
+  /// Valeur estimée saisie, dans la devise du trajet. Possédé par ce State et
+  /// disposé dans [dispose], jamais ailleurs.
+  final _parcelValueCtrl = TextEditingController();
+
+  /// Valeur lue dans le champ, `null` tant qu'elle est vide ou illisible.
+  final _parcelValueNotifier = ValueNotifier<double?>(null);
+
+  /// Dernier « grande valeur » vu, pour décocher la case quand il bascule.
+  bool _wasHighValue = false;
+
+  SupportedCurrency get _currency =>
+      SupportedCurrency.fromCodeOrDefault(widget.announcement.currency);
+
+  /// Plus de 500 € une fois converti : carte longue, case dédiée.
+  bool get _isHighValue {
+    final value = _parcelValueNotifier.value;
+    return value != null && isHighValueParcel(value, _currency);
+  }
+
+  /// Accusé de lecture à envoyer : l'encart montre le risque de saisie
+  /// douanière quelle que soit la valeur, la case cochée part donc toujours.
+  /// Le back l'exige au-delà de 500 € et l'enregistre en dessous.
+  bool get _customsRiskAcknowledged => _disclaimerNotifier.value;
+
   // ── Garde-fou de sortie ─────────────────────────────────────────────────────
   /// Signature du formulaire à l'ouverture. Nulle tant que les post-frames
   /// d'initialisation n'ont pas été purgés (cf. `_captureInitialSignature`).
@@ -274,10 +290,11 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   /// Évite d'empiler deux dialogues si le retour système est répété.
   bool _confirmingExit = false;
 
-  /// État saisissable de l'offre. Exclut la mécanique interne (étape courante,
+  /// État saisissable de l'offre. Exclut la mécanique interne (écran courant,
   /// devis calculé, catalogue chargé en asynchrone).
   String get _formSignature => [
-    _descCtrl.text,
+    _otherSelectedNotifier.value,
+    _otherCtrl.text,
     _recipientNameCtrl.text,
     _recipientPhoneCtrl.text,
     _recipientSection.username ?? '',
@@ -285,6 +302,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     _weightNotifier.value,
     (_categoriesNotifier.value.toList()..sort()).join(','),
     _disclaimerNotifier.value,
+    _parcelValueCtrl.text,
     (_gridQuantitiesNotifier.value.entries
             .map((e) => '${e.key}:${e.value}')
             .toList()
@@ -292,23 +310,29 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
         .join(','),
     _methodNotifier.value,
     _photosCubit.state.length,
+    _yadonyAccountNotifier.value,
+    _proposalCtrl.text,
+    _customItemsNotifier.value.map((item) => item.toJson()).join(';'),
   ].join('|');
-
-  // ── Multi-step state ────────────────────────────────────────────────────────
-  final _stepNotifier = ValueNotifier<_FormStep>(_FormStep.form);
-  _CollectedFormData? _formData;
 
   // ── Code promo ──────────────────────────────────────────────────────────────
   final _promoCtrl = TextEditingController();
   final _quoteNotifier = ValueNotifier<Object?>(null);
 
-  /// Message d'un code promo refusé, affiché sous le champ. Séparé du devis :
-  /// après un refus, le devis de fond (sous grille) peut s'afficher sans
-  /// effacer le message.
+  /// Message d'un code promo refusé, affiché dans la feuille du code. Séparé
+  /// du devis : après un refus, le devis de fond (sous grille) peut
+  /// s'afficher sans effacer le message.
   final _promoErrorNotifier = ValueNotifier<String?>(null);
 
+  /// Devis en cours : le bouton « Appliquer » de la feuille du code attend.
+  final _quoteLoadingNotifier = ValueNotifier<bool>(false);
+
+  /// Code accepté (libellé du devis), ou code sans effet à cause du minimum
+  /// de frais : affiché dans la feuille du code ([_syncPromoApplied]).
+  final _promoAppliedLabelNotifier = ValueNotifier<String?>(null);
+
   /// Attente avant le devis automatique sous grille : un devis par geste
-  /// posé, pas un par cran du curseur de poids.
+  /// posé, pas un par cran du poids.
   static const _autoQuoteDebounce = Duration(milliseconds: 400);
   Timer? _autoQuoteTimer;
 
@@ -320,12 +344,29 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   /// Retiré par un refus du code ou un champ vidé.
   String? _appliedPromoCode;
 
-  // ── Picker step fields ──────────────────────────────────────────────────────
+  // ── Bouton de paiement ──────────────────────────────────────────────────────
+  /// `BidLoading` du BLoC : la demande part.
+  bool _bidLoading = false;
+
+  /// Bouton de paiement en chargement : envoi lancé ([_submittingNotifier])
+  /// ou demande en cours côté BLoC ([_bidLoading]).
+  final _payBusyNotifier = ValueNotifier<bool>(false);
+
+  // ── Moyen de paiement ───────────────────────────────────────────────────────
   // Initialisé dans initState : le défaut dépend de widget.announcement
-  // (cash si le trajet n'accepte pas Stripe).
+  // (carte si le trajet l'accepte, sinon le premier moyen disponible).
   late final ValueNotifier<BidPaymentMethod> _methodNotifier;
 
-  double get _maxKg => widget.announcement.availableKg;
+  /// Moyens proposés au récapitulatif, dans l'ordre de l'ancien sélecteur.
+  /// Jamais vide : un trajet sans moyen honorable garde l'ancien repli.
+  List<BidPaymentMethod> get _paymentMethods {
+    final methods = [
+      if (_isStripeAvailable) BidPaymentMethod.stripe,
+      if (_isMobileMoneyAvailable) BidPaymentMethod.mobileMoney,
+      if (_isCashAvailable) BidPaymentMethod.cash,
+    ];
+    return methods.isEmpty ? const [BidPaymentMethod.mobileMoney] : methods;
+  }
 
   /// Net voyageur. `null` seulement pour un lecteur anonyme (le backend
   /// masque le net) ; cet écran de création d'offre exige d'être connecté,
@@ -333,19 +374,18 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   double? get _pricePerKg => widget.announcement.pricePerKg;
 
   /// Grille pure (pas de prix/kg) : le contenu se déduit des articles
-  /// choisis, l'expéditeur ne saisit plus de catégorie à la main. Un net
-  /// absent compte comme « pas de tarif au kilo », même bucket que `0.0`.
+  /// choisis. Un net absent compte comme « pas de tarif au kilo », même
+  /// bucket que `0.0`.
   bool get _isGridOnly {
     final price = _pricePerKg;
     return widget.announcement.priceGridItems.isNotEmpty &&
         (price == null || price <= 0);
   }
 
-  /// Libellés des articles de grille sélectionnés (quantité > 0), utilisés
-  /// comme `contentCategory` en grille pure — remplace le combobox masqué.
-  /// En proposition de prix, les articles hors grille ajoutés par
-  /// l'expéditeur en font partie : il peut envoyer un contenu absent de la
-  /// liste du voyageur (FLUTTER-4A).
+  /// Libellés des articles de grille sélectionnés (quantité > 0), comptés dans
+  /// `contentCategory`. En proposition de prix, les articles hors grille
+  /// ajoutés par l'expéditeur en font partie : il peut envoyer un contenu
+  /// absent de la liste du voyageur (FLUTTER-4A).
   Set<String> get _gridDerivedCategories {
     final q = _gridQuantitiesNotifier.value;
     return {
@@ -357,19 +397,6 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
             item.label.replaceAll(',', ' ').trim(),
     };
   }
-
-  /// L'expéditeur n'a choisi que des articles de la grille du voyageur (pas
-  /// de poids au kilo, pas d'article hors grille) : les articles disent déjà
-  /// ce que contient le colis. Ni catégorie ni description ne sont alors
-  /// réclamées (FLUTTER-B7).
-  bool get _onlyGridSelected =>
-      widget.announcement.priceGridItems.isNotEmpty &&
-      _gridQuantitiesNotifier.value.values.any((q) => q > 0) &&
-      _weightNotifier.value <= 0 &&
-      (!widget.negotiation || _customItemsNotifier.value.isEmpty);
-
-  /// Le contenu se déduit des articles de grille choisis.
-  bool get _contentFromGrid => _isGridOnly || _onlyGridSelected;
 
   /// Au moins un article de la grille du voyageur est coché.
   bool get _hasGridItemsSelected =>
@@ -388,15 +415,11 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     return GridItemDeclarationMatcher.suggest(
       items: widget.announcement.priceGridItems,
       categories: _categoriesNotifier.value,
-      description: _descCtrl.text,
+      description: _otherText ?? '',
       quantities: _gridQuantitiesNotifier.value,
       dismissed: _dismissedSuggestionsNotifier.value,
     );
   }
-
-  /// Au moins une photo du colis envoyée : elle sert de preuve aux deux
-  /// parties si le colis remis ne correspond pas à la déclaration.
-  bool get _hasReadyPhoto => _photosCubit.readyKeys.isNotEmpty;
 
   void _addSuggestedItem(AnnouncementGridItemModel item) {
     final q = _gridQuantitiesNotifier.value;
@@ -410,23 +433,32 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     };
   }
 
-  /// Contenu déclaré. En mixte avec un poids, les articles de grille cochés
-  /// comptent comme contenu à côté des catégories choisies : ils ne
-  /// remplissaient pas « Contenu du colis » et le bouton restait grisé
-  /// (FLUTTER-ET).
-  String get _contentCategoryValue =>
-      (_contentFromGrid
-              ? _gridDerivedCategories
-              : {..._categoriesNotifier.value, ..._gridDerivedCategories})
-          .join(', ');
+  /// Texte de « Autre », seulement si la puce est cochée et le texte non vide.
+  String? get _otherText {
+    if (!_otherSelectedNotifier.value) return null;
+    final text = _otherCtrl.text.trim();
+    return text.isEmpty ? null : text;
+  }
 
-  /// Description envoyée au voyageur. Laissée vide alors que des articles de
-  /// grille sont cochés (seuls, ou avec un poids en mixte), elle reprend les
-  /// articles choisis (« 2 × Valise ») : le back l'exige (`@NotBlank`), et le
-  /// voyageur lit ainsi ce que contient le colis.
+  /// Contenu déclaré : contenus cochés, texte de « Autre » comme catégorie
+  /// libre, et articles de grille choisis (FLUTTER-ET). Jamais plus de 500
+  /// caractères, la limite du back ([joinBidContentCategories]).
+  String get _contentCategoryValue {
+    final other = _otherText;
+    return joinBidContentCategories({
+      ..._categoriesNotifier.value,
+      if (other != null) other.replaceAll(',', ' ').trim(),
+      ..._gridDerivedCategories,
+    });
+  }
+
+  /// Description envoyée au voyageur : contenus cochés puis texte de
+  /// « Autre ». Sans rien de coché alors que des articles de grille sont
+  /// choisis, elle reprend les articles (« 2 × Valise ») : le back l'exige
+  /// (`@NotBlank`), et le voyageur lit ainsi ce que contient le colis.
   String get _descriptionValue {
-    final typed = _descCtrl.text.trim();
-    if (typed.isNotEmpty || !_hasGridItemsSelected) return typed;
+    final declared = [..._categoriesNotifier.value, ?_otherText].join(', ');
+    if (declared.isNotEmpty || !_hasGridItemsSelected) return declared;
     final q = _gridQuantitiesNotifier.value;
     return [
       for (final item in widget.announcement.priceGridItems)
@@ -437,36 +469,112 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   /// Catalogue proposé à l'expéditeur, sans jamais un type refusé par le
   /// voyageur : sans liste d'acceptés, tout le catalogue était proposé, refus
   /// compris, et le choix refusé s'effaçait aussitôt (Sentry FLUTTER-8C).
-  List<String> get _acceptedCategories {
-    final refusedLower = _refusedCategories.map((e) => e.toLowerCase()).toSet();
-    final accepted = widget.announcement.acceptedContentTypes;
-    final base = (accepted != null && accepted.isNotEmpty)
-        ? accepted
-        : _catalogNotifier.value.map((c) => c.label).toList();
-    return base.where((l) => !refusedLower.contains(l.toLowerCase())).toList();
-  }
+  List<String> get _acceptedCategories => acceptedContentLabels(
+    accepted: widget.announcement.acceptedContentTypes,
+    catalogLabels: _catalogNotifier.value.map((c) => c.label).toList(),
+    refused: _refusedCategories,
+  );
 
   List<String> get _refusedCategories =>
       widget.announcement.refusedTypes ?? const [];
 
-  /// Une alternative à la carte justifie l'étape « Comment veux-tu payer ? »,
-  /// en offre directe comme en négociation (le back accepte le mobile money
-  /// sur un fil de négociation depuis yadony-back #331).
-  bool get _hasAlternativePaymentMethods =>
-      _isCashAvailable || _isMobileMoneyAvailable;
+  /// Contenu refusé par le voyageur que nomme le texte de « Autre » (même
+  /// texte à la casse près, ou mot entier du texte), `null` sinon. Reprend la
+  /// règle FLUTTER-8C de l'ancien choix de contenu : le back refuserait la
+  /// demande au moment de payer (R11).
+  String? get _otherRefusedCategory {
+    final text = _otherText?.toLowerCase();
+    if (text == null) return null;
+    for (final refused in _refusedCategories) {
+      final word = refused.trim().toLowerCase();
+      if (word.isEmpty) continue;
+      if (text == word) return refused;
+      final whole = RegExp(
+        '(?<![\\p{L}\\p{N}])${RegExp.escape(word)}(?![\\p{L}\\p{N}])',
+        unicode: true,
+      );
+      if (whole.hasMatch(text)) return refused;
+    }
+    return null;
+  }
+
+  /// Le back propose la désignation d'un compte Yadony : sinon la carte « Le
+  /// destinataire a un compte Yadony » n'existe pas à l'écran 3.
+  bool get _designationOffered =>
+      getIt.isRegistered<RecipientInvitationRepository>() &&
+      getIt<RecipientInvitationRepository>().parcelDesignationOffered;
+
+  /// Ce que l'utilisateur a saisi, pour les champs manquants du parcours.
+  CreateBidSnapshot _snapshot() => CreateBidSnapshot(
+    kgPricing: (_pricePerKg ?? 0) > 0,
+    gridOnly: _isGridOnly,
+    negotiation: widget.negotiation,
+    weightKg: _weightNotifier.value,
+    hasGridItems: _hasGridItemsSelected,
+    hasCustomItems: widget.negotiation && _customItemsNotifier.value.isNotEmpty,
+    proposalPrice: widget.negotiation ? _readProposal() : null,
+    readyPhotos: _photosCubit.readyKeys.length,
+    uploadingPhotos: _photosCubit.state
+        .where((p) => p.status == BidPhotoUploadStatus.uploading)
+        .length,
+    contents: _categoriesNotifier.value,
+    otherSelected: _otherSelectedNotifier.value,
+    otherText: _otherCtrl.text,
+    otherRefused: _otherRefusedCategory != null,
+    pendingGridSuggestion: _gridSuggestions.isNotEmpty,
+    recipientIsYadonyUser:
+        _hasDesignatedUser ||
+        (_yadonyAccountNotifier.value && _designationOffered),
+    recipientUsername: _recipientSection.username,
+    recipientName: _recipientNameCtrl.text,
+    recipientPhone: _recipientPhoneCtrl.text,
+    recipientPhoneValid: _recipientPhoneValid,
+    parcelValue: _parcelValueNotifier.value,
+    customsAccepted: _disclaimerNotifier.value,
+  );
+
+  /// Tout ce que l'utilisateur peut changer dans les écrans 1 à 3 : chaque
+  /// changement retire du surlignage orange les champs désormais remplis.
+  List<Listenable> get _wizardSources => [
+    _weightNotifier,
+    _gridQuantitiesNotifier,
+    _customItemsNotifier,
+    _proposalCtrl,
+    _categoriesNotifier,
+    _otherSelectedNotifier,
+    _otherCtrl,
+    _dismissedSuggestionsNotifier,
+    _recipientNameCtrl,
+    _recipientPhoneCtrl,
+    _recipientSection.designatedUsername,
+    _yadonyAccountNotifier,
+    _parcelValueNotifier,
+    _disclaimerNotifier,
+  ];
+
+  void _refreshWizard() {
+    if (_wizard.isClosed) return;
+    _wizard.refresh(_snapshot());
+  }
 
   @override
   void initState() {
     super.initState();
-    // Nul tant que `_syncFormButtonState` (postFrameCallback ci-dessous) n'a
-    // pas tourné : `context.l10n` est interdit dans `initState`. Le repli
-    // affiché entre-temps par `_StickyBottom` vient de `context.l10n`, lu
-    // dans son propre `build`.
-    _btnConfigNotifier = ValueNotifier<_BtnConfig?>(null);
+    final gridIds = {
+      for (final item in widget.announcement.priceGridItems) item.id,
+    };
+    _gridQuantitiesNotifier.value = {
+      for (final e in widget.initialGridQuantities.entries)
+        if (e.value > 0 && gridIds.contains(e.key)) e.key: e.value,
+    };
     _bidBloc = getIt<BidBloc>();
     _paymentBloc = getIt<PaymentBloc>();
     _photosCubit = getIt<BidPhotosCubit>();
     _negotiationBloc = widget.negotiation ? getIt<BidNegotiationBloc>() : null;
+    // Hors de l'app (tests d'écran sans DI du parcours) : rien n'est mesuré.
+    _wizard = getIt.isRegistered<CreateBidWizardCubit>()
+        ? getIt<CreateBidWizardCubit>()
+        : CreateBidWizardCubit(null);
 
     // Une annonce n'offre que les moyens que sa devise autorise (pas de carte en
     // zone CFA, pas de mobile money ailleurs) : le backend filtre à l'écriture,
@@ -481,30 +589,15 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
         accepted.contains(BidPaymentMethod.mobileMoney) &&
         BidPaymentMethod.mobileMoney.isAllowedIn(currency);
     _methodNotifier = ValueNotifier<BidPaymentMethod>(
-      _isStripeAvailable
-          ? BidPaymentMethod.stripe
-          : _isCashAvailable
-          ? BidPaymentMethod.cash
-          : BidPaymentMethod.mobileMoney,
+      defaultSummaryMethod(_paymentMethods),
     );
 
-    // Toujours 0 au départ, y compris en tarification kilo pure : la
-    // grille et le kilo-libre partent aussi de 0 désormais. Sur un trajet
-    // sans grille (kilo pur), le CTA reste désactivé tant que le poids n'est
-    // pas > 0 — cf. `_syncFormButtonState` (weightOk = hasKgPricing &&
-    // weight > 0) qui ne dépend pas de cette valeur de départ.
+    // Toujours 0 au départ : « Suivant » réclame le poids (ou un article) à
+    // l'écran 1.
     _weightNotifier = ValueNotifier<double>(0.0);
 
-    _weightNotifier.addListener(_syncFormButtonState);
-    _categoriesNotifier.addListener(_syncFormButtonState);
-    _disclaimerNotifier.addListener(_syncFormButtonState);
-    _gridQuantitiesNotifier.addListener(_syncFormButtonState);
-    _customItemsNotifier.addListener(_syncFormButtonState);
-    _dismissedSuggestionsNotifier.addListener(_syncFormButtonState);
-    _descCtrl.addListener(_syncFormButtonState);
-    _recipientPhoneCtrl.addListener(_syncFormButtonState);
-    _recipientPhoneCtrl.addListener(_clearRecipientPhoneErrorIfFixed);
-    _recipientSection.designatedUsername.addListener(_syncFormButtonState);
+    _parcelValueCtrl.addListener(_onParcelValueTextChanged);
+    _parcelValueNotifier.addListener(_onParcelValueChanged);
 
     _weightNotifier.addListener(_invalidateQuote);
     _gridQuantitiesNotifier.addListener(_invalidateQuote);
@@ -514,11 +607,8 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     // attendre un premier changement, pour que les frais de service affichés
     // soient ceux qui seront prélevés.
     _scheduleAutoQuote();
-
-    _stepNotifier.addListener(_onStepChanged);
-    _methodNotifier.addListener(_syncPickerButtonState);
-
-    WidgetsBinding.instance.addPostFrameCallback((_) => _syncFormButtonState());
+    _quoteNotifier.addListener(_syncPromoApplied);
+    _submittingNotifier.addListener(_syncPayBusy);
 
     if (widget.negotiation) {
       _customItemsNotifier.addListener(_syncProposal);
@@ -533,15 +623,23 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
       );
     }
 
+    for (final l in _wizardSources) {
+      l.addListener(_refreshWizard);
+    }
+
     unawaited(_loadCatalog());
     for (final l in _dirtySources) {
       l.addListener(_recomputeDirty);
     }
     _photosSub = _photosCubit.stream.listen((_) {
       _recomputeDirty();
-      _syncFormButtonState();
+      _refreshWizard();
     });
     _captureInitialSignature();
+    // Premier écran du parcours : les suivants sont mesurés par le cubit.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _wizard.opened();
+    });
   }
 
   /// Prend la référence de comparaison une fois les post-frames
@@ -558,9 +656,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     });
   }
 
-  /// Saleté observable. `PopScope.canPop` est lu au build : taper dans un
-  /// champ ne provoquant aucun rebuild, sans ce notifier le garde-fou
-  /// resterait figé sur sa valeur d'ouverture.
+  /// Saleté observable, lue par la croix et le retour du premier écran.
   final _isDirtyNotifier = ValueNotifier<bool>(false);
 
   void _recomputeDirty() {
@@ -570,22 +666,27 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
 
   /// Tout ce que l'utilisateur peut saisir, pour brancher `_recomputeDirty`.
   List<Listenable> get _dirtySources => [
-    _descCtrl,
+    _otherSelectedNotifier,
+    _otherCtrl,
     _recipientNameCtrl,
     _recipientPhoneCtrl,
     _recipientSection.designatedUsername,
     _promoCtrl,
+    _parcelValueCtrl,
     _weightNotifier,
     _categoriesNotifier,
     _disclaimerNotifier,
     _gridQuantitiesNotifier,
     _methodNotifier,
+    _yadonyAccountNotifier,
+    _proposalCtrl,
+    _customItemsNotifier,
   ];
 
   /// Les photos vivent dans un `Cubit`, pas un `Listenable` : on suit son flux.
   StreamSubscription<void>? _photosSub;
 
-  /// Sortie demandée depuis l'étape formulaire (croix ou retour système).
+  /// Sortie demandée (croix, ou retour sur le premier écran).
   Future<void> _handleExitRequest() async {
     if (!_isDirtyNotifier.value) {
       if (mounted) context.pop();
@@ -611,6 +712,9 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     for (final l in _dirtySources) {
       l.removeListener(_recomputeDirty);
     }
+    for (final l in _wizardSources) {
+      l.removeListener(_refreshWizard);
+    }
     unawaited(_photosSub?.cancel());
     if (widget.negotiation) {
       _customItemsNotifier.removeListener(_syncProposal);
@@ -619,142 +723,84 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
       _quoteNotifier.removeListener(_syncProposal);
       _negotiationBloc?.close();
     }
+    _submittingNotifier.removeListener(_syncPayBusy);
+    _quoteNotifier.removeListener(_syncPromoApplied);
+    unawaited(_wizard.close());
+    _scrollCtrl.dispose();
     _customItemsNotifier.dispose();
     _submittingNotifier.dispose();
+    _payBusyNotifier.dispose();
     unawaited(_kycGate?.close());
     _proposalCtrl.dispose();
     _isDirtyNotifier.dispose();
-    _btnConfigNotifier.dispose();
     _bidBloc.close();
     _paymentBloc.close();
     _photosCubit.close();
-    _descCtrl.dispose();
+    _otherCtrl.dispose();
+    _otherSelectedNotifier.dispose();
+    _yadonyAccountNotifier.dispose();
     _recipientNameCtrl.dispose();
-    _recipientPhoneCtrl.removeListener(_syncFormButtonState);
-    _recipientPhoneCtrl.removeListener(_clearRecipientPhoneErrorIfFixed);
     _recipientPhoneCtrl.dispose();
-    _recipientPhoneErrorNotifier.dispose();
-    _recipientSection.designatedUsername.removeListener(_syncFormButtonState);
     _recipientSection.dispose();
     _promoCtrl.dispose();
-    _weightNotifier.removeListener(_syncFormButtonState);
-    _categoriesNotifier.removeListener(_syncFormButtonState);
-    _disclaimerNotifier.removeListener(_syncFormButtonState);
-    _gridQuantitiesNotifier.removeListener(_syncFormButtonState);
-    _customItemsNotifier.removeListener(_syncFormButtonState);
-    _dismissedSuggestionsNotifier.removeListener(_syncFormButtonState);
-    _descCtrl.removeListener(_syncFormButtonState);
+    _parcelValueCtrl.removeListener(_onParcelValueTextChanged);
+    _parcelValueCtrl.dispose();
+    _parcelValueNotifier.removeListener(_onParcelValueChanged);
+    _parcelValueNotifier.dispose();
     _weightNotifier.removeListener(_invalidateQuote);
     _gridQuantitiesNotifier.removeListener(_invalidateQuote);
     _weightNotifier.removeListener(_scheduleAutoQuote);
     _gridQuantitiesNotifier.removeListener(_scheduleAutoQuote);
     _autoQuoteTimer?.cancel();
-    _stepNotifier.removeListener(_onStepChanged);
-    _methodNotifier.removeListener(_syncPickerButtonState);
     _quoteNotifier.dispose();
     _promoErrorNotifier.dispose();
+    _quoteLoadingNotifier.dispose();
+    _promoAppliedLabelNotifier.dispose();
     _weightNotifier.dispose();
     _categoriesNotifier.dispose();
     _catalogNotifier.dispose();
     _disclaimerNotifier.dispose();
     _gridQuantitiesNotifier.dispose();
     _dismissedSuggestionsNotifier.dispose();
-    _stepNotifier.dispose();
     _methodNotifier.dispose();
     super.dispose();
   }
 
-  // ── Button state sync ───────────────────────────────────────────────────────
+  // ── Bouton de paiement et feuille du code promo ─────────────────────────────
 
-  void _onStepChanged() {
-    if (_stepNotifier.value == _FormStep.paymentPicker) {
-      _syncPickerButtonState();
-    } else {
-      _syncFormButtonState();
-    }
+  void _syncPayBusy() {
+    _payBusyNotifier.value = _submittingNotifier.value || _bidLoading;
   }
 
-  void _syncFormButtonState() {
-    if (_stepNotifier.value != _FormStep.form) return;
-    final kgPrice = widget.announcement.pricePerKg;
-    final hasKgPricing = kgPrice != null && kgPrice > 0;
-    final hasGridPricing = widget.announcement.priceGridItems.isNotEmpty;
-    final weightOk = hasKgPricing && _weightNotifier.value > 0;
-    // En proposition de prix, des articles hors grille suffisent : le
-    // voyageur les chiffre dans le fil (le back les accepte seuls).
-    final customOk =
-        widget.negotiation && _customItemsNotifier.value.isNotEmpty;
-    final gridOk =
-        hasGridPricing &&
-        (_gridQuantitiesNotifier.value.isNotEmpty || customOk);
-    // En grille pure, le contenu se déduit des articles choisis (gridOk le
-    // couvre déjà) — pas de combobox à remplir séparément.
-    final categoriesOk =
-        _contentFromGrid ||
-        _categoriesNotifier.value.isNotEmpty ||
-        _gridDerivedCategories.isNotEmpty;
-    // Poids manquant sur un trajet au kilo, sans article de grille pour le
-    // remplacer : le bouton reste grisé, on dit pourquoi (FLUTTER-7Q).
-    final missingWeight =
-        hasKgPricing &&
-        !weightOk &&
-        !gridOk &&
-        (widget.announcement.isKgFree || _maxKg > 0);
-    // Trajet mixte, poids saisi mais ni catégorie ni article : sans cette
-    // aide, le bouton grisé ne disait pas ce qui manque (FLUTTER-ET).
-    final missingContent =
-        hasKgPricing && hasGridPricing && weightOk && !categoriesOk;
-    final suggestions = _gridSuggestions;
-    final photoOk = _hasReadyPhoto;
-    final weightHint = missingWeight
-        ? context.l10n.bidCreateWeightRequiredHint
-        : missingContent
-        ? context.l10n.bidCreateContentRequiredHint
-        : suggestions.isNotEmpty
-        ? context.l10n.bidCreateGridSuggestionPendingHint(
-            suggestions.first.label,
-          )
-        : !photoOk
-        ? context.l10n.bidCreatePhotoRequiredHint
-        : null;
-    final canSubmit =
-        (weightOk || gridOk) &&
-        categoriesOk &&
-        suggestions.isEmpty &&
-        photoOk &&
-        _disclaimerNotifier.value &&
-        // Numéro saisi mais pas international, même après l'indicatif du
-        // pays d'arrivée : bloqué, l'erreur s'affiche sous le champ. Vide, il
-        // reste réclamé à l'envoi par « Téléphone du destinataire
-        // obligatoire ».
-        (_recipientPhoneCtrl.text.trim().isEmpty || _recipientPhoneValid);
+  /// Ligne verte (ou d'information) de la feuille du code, d'après le devis.
+  void _syncPromoApplied() {
+    if (!mounted) return;
+    final quote = _quoteNotifier.value;
+    final l = context.l10n;
+    _promoAppliedLabelNotifier.value = switch (quote) {
+      BidQuoteResponse(promoIneffectiveBecauseMinimum: true) =>
+        l.promoIneffectiveCommissionMinimum,
+      BidQuoteResponse(promoApplied: true, :final promoLabel) =>
+        promoLabel ?? l.bidCreatePromoAppliedDefaultLabel,
+      _ => null,
+    };
+  }
+  // ── Valeur du colis et carte douane ─────────────────────────────────────────
 
-    if (widget.negotiation) {
-      // Comme l'offre directe : le formulaire mène à l'étape « Comment veux-tu
-      // payer ? » dès qu'il existe une alternative à la carte, et c'est elle
-      // qui envoie la proposition.
-      _btnConfigNotifier.value = _hasAlternativePaymentMethods
-          ? _BtnConfig(
-              label: context.l10n.commonContinue,
-              iconAsset: 'arrow-right',
-              onPressed: canSubmit ? _goToNegotiationPicker : null,
-              hint: weightHint,
-            )
-          : _BtnConfig(
-              label: context.l10n.bidCreateSendProposalButton,
-              iconAsset: 'send',
-              onPressed: canSubmit ? _goToNegotiationPicker : null,
-              hint: weightHint,
-            );
-      return;
-    }
-
-    _btnConfigNotifier.value = _BtnConfig(
-      label: context.l10n.commonSend,
-      iconAsset: 'send',
-      onPressed: canSubmit ? _goToPicker : null,
-      hint: weightHint,
+  void _onParcelValueTextChanged() {
+    _parcelValueNotifier.value = readParcelValue(
+      _parcelValueCtrl.text,
+      _currency,
     );
+  }
+
+  /// Franchir 500 € dans un sens ou l'autre décoche la case : une signature
+  /// donnée pour un texte ne vaut pas pour l'autre.
+  void _onParcelValueChanged() {
+    final high = _isHighValue;
+    if (high == _wasHighValue) return;
+    _wasHighValue = high;
+    _disclaimerNotifier.value = false;
   }
 
   // ── Numéro du destinataire ──────────────────────────────────────────────────
@@ -769,85 +815,21 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   bool get _recipientPhoneValid =>
       kRecipientPhoneE164.hasMatch(_recipientPhoneIntl);
 
-  /// Réécrit le champ au format international quand la saisie le permet, puis
-  /// signale une saisie qui reste invalide. À la perte de focus et à la
-  /// soumission.
+  /// Réécrit le champ au format international quand la saisie le permet. À
+  /// la perte de focus et en quittant l'écran 3 : le numéro part tel quel.
+  /// Une saisie invalide est signalée en orange par « Suivant ».
   void _applyRecipientPhoneFormat() {
     final raw = _recipientPhoneCtrl.text;
-    if (raw.trim().isEmpty) {
-      _recipientPhoneErrorNotifier.value = false;
-      return;
-    }
+    if (raw.trim().isEmpty) return;
     final intl = _recipientPhoneIntl;
-    final valid = kRecipientPhoneE164.hasMatch(intl);
-    if (valid && intl != raw) _recipientPhoneCtrl.text = intl;
-    _recipientPhoneErrorNotifier.value = !valid;
-  }
-
-  void _clearRecipientPhoneErrorIfFixed() {
-    if (_recipientPhoneErrorNotifier.value && _recipientPhoneValid) {
-      _recipientPhoneErrorNotifier.value = false;
+    if (kRecipientPhoneE164.hasMatch(intl) && intl != raw) {
+      _recipientPhoneCtrl.text = intl;
     }
   }
 
-  /// Contrôle du numéro avant envoi : `false` (et message) s'il n'est pas
-  /// international après préfixage.
   /// Destinataire choisi par son identifiant Yadony : nom et numéro ne sont
   /// ni demandés ni envoyés.
   bool get _hasDesignatedUser => _recipientSection.username != null;
-
-  bool _checkRecipientPhone() {
-    _applyRecipientPhoneFormat();
-    if (_recipientPhoneValid) return true;
-    _showError(context.l10n.bidCreateRecipientPhoneInvalidError);
-    return false;
-  }
-
-  void _syncPickerButtonState() {
-    if (_stepNotifier.value != _FormStep.paymentPicker) return;
-    if (widget.negotiation) {
-      // Rien n'est payé à cette étape : le mode choisi est figé sur la
-      // proposition et ne sert qu'une fois le prix accepté.
-      _btnConfigNotifier.value = _BtnConfig(
-        label: context.l10n.bidCreateSendProposalButton,
-        iconAsset: 'send',
-        onPressed: _submitNegotiation,
-      );
-      return;
-    }
-    final method = _methodNotifier.value;
-
-    final String label;
-    final String iconAsset;
-    final total = _computeStripeTotal();
-    final amount = formatPriceIn(total, widget.announcement.currency);
-    if (method == BidPaymentMethod.cash) {
-      // Le montant figure aussi sur le bouton espèces : c'est exactement la
-      // somme à remettre en main propre, et la masquer laissait l'expéditeur
-      // confirmer sans savoir combien il devra sortir. Même total qu'en carte —
-      // en espèces le voyageur encaisse le brut, et Yadony prélève ensuite la
-      // commission sur son solde.
-      label = context.l10n.bidCreateConfirmCashButton(amount);
-      iconAsset = 'banknote';
-    } else if (method == BidPaymentMethod.mobileMoney) {
-      // Comme en espèces : cette étape ENVOIE seulement l'offre
-      // (BidCreateRequested) — aucun paiement n'est bloqué avant que le
-      // voyageur accepte. Le CTA ne doit donc jamais dire « Bloquer & payer »,
-      // réservé au checkout Stripe immédiat.
-      label = context.l10n.bidCreateConfirmMobileMoneyButton(amount);
-      iconAsset = 'smartphone';
-    } else {
-      label = context.l10n.bidCreateLockAndPayButton(amount);
-      iconAsset = 'lock';
-    }
-
-    _btnConfigNotifier.value = _BtnConfig(
-      label: label,
-      iconAsset: iconAsset,
-      onPressed: _confirmPayment,
-      feeNotice: method != BidPaymentMethod.cash,
-    );
-  }
 
   // ── Mode négociation ────────────────────────────────────────────────────────
 
@@ -915,45 +897,6 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
 
   double? _readProposal() => parsePriceInput(_proposalCtrl.text);
 
-  /// Première proposition, étape 1 : valide le formulaire. Le destinataire et
-  /// le disclaimer sont demandés dès maintenant : décision produit assumée, le
-  /// voyageur doit pouvoir juger le colis complet avant d'accepter un prix.
-  void _goToNegotiationPicker() {
-    if (_handoverClosed()) return;
-    if (_descriptionValue.isEmpty) {
-      _showError(context.l10n.bidCreateDescriptionRequiredError);
-      return;
-    }
-    if (!_hasDesignatedUser) {
-      if (_recipientNameCtrl.text.trim().isEmpty) {
-        _showError(context.l10n.bidCreateRecipientNameRequiredError);
-        return;
-      }
-      if (_recipientPhoneCtrl.text.trim().isEmpty) {
-        _showError(context.l10n.bidCreateRecipientPhoneRequiredError);
-        return;
-      }
-      if (!_checkRecipientPhone()) return;
-    }
-    if (_readProposal() == null) {
-      _showError(context.l10n.bidCreatePriceRequiredError);
-      return;
-    }
-
-    // Tant que RecipientSection est montée : l'étape paiement la démonte (même
-    // raison que _goToPicker).
-    _recipientSection.maybeSaveManualEntry();
-    // Plus de devis de fond une fois le formulaire quitté : il recouvrirait
-    // l'envoi en cours dans le BLoC.
-    _autoQuoteTimer?.cancel();
-
-    if (!_hasAlternativePaymentMethods) {
-      _submitNegotiation();
-      return;
-    }
-    _stepNotifier.value = _FormStep.paymentPicker;
-  }
-
   /// Première proposition, étape 2 : l'envoie avec le mode choisi, après la
   /// vérification d'identité si le voyageur l'exige.
   void _submitNegotiation() =>
@@ -964,7 +907,8 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   void _sendNegotiation() {
     _autoQuoteTimer?.cancel();
     final proposed = _readProposal();
-    if (proposed == null) {
+    final parcelValue = _parcelValueNotifier.value;
+    if (proposed == null || parcelValue == null) {
       _submittingNotifier.value = false;
       return;
     }
@@ -993,6 +937,8 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
             .map((item) => item.toJson())
             .toList(),
         gridItems: _selectedGridItems(),
+        parcelValue: parcelValue,
+        customsRiskAcknowledged: _customsRiskAcknowledged,
       ),
     );
   }
@@ -1017,47 +963,51 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     }
   }
 
+  /// Total expéditeur, frais de service inclus : le devis serveur dès qu'il
+  /// existe (il porte les promos), le calcul local sinon. Même somme sur
+  /// l'écran 1, le récapitulatif, le bouton et la feuille de paiement.
   double _computeStripeTotal() {
     final quote = _quoteNotifier.value;
     if (quote is BidQuoteResponse) return quote.totalEur;
-    final data = _formData;
-    if (data == null) return 0.0;
-    if (commissionGridActive) return _localGridPrice().gross;
-    final price = _pricePerKg;
-    final kg = price == null ? 0.0 : data.weightKg * price;
-    return flatRateGross(kg) + _gridDisplayTotal();
+    return _localSenderTotal();
+  }
+
+  /// Total formaté dans la devise du trajet.
+  String get _formattedTotal =>
+      formatPriceIn(_computeStripeTotal(), widget.announcement.currency);
+
+  /// Prix de l'écran 1 : `null` tant qu'il n'y a rien à payer.
+  String? get _priceLabel => _computeStripeTotal() > 0 ? _formattedTotal : null;
+
+  /// Prix au kilo de l'écran 1, frais inclus, tiré du même total que
+  /// [_priceLabel] : la part du poids dans le total (au prorata des nets,
+  /// comme le détail du prix), divisée par le poids. `null` sans poids ou sans
+  /// tarif au kilo.
+  String? get _perKgLabel {
+    final kg = _weightNotifier.value;
+    if (kg <= 0 || (_pricePerKg ?? 0) <= 0) return null;
+    final quoteVal = _quoteNotifier.value;
+    final quote = quoteVal is BidQuoteResponse ? quoteVal : null;
+    final total = _computeStripeTotal();
+    final kgNet = quote?.kgNetEur ?? _kgNet(kg);
+    final gridNet =
+        quote?.gridNetEur ??
+        (commissionGridActive
+            ? _gridDisplayTotal()
+            : netForSenderGross(
+                _gridDisplayTotal(),
+                widget.announcement.currency,
+                legacy: true,
+              ));
+    final net = kgNet + gridNet;
+    if (net <= 0 || total <= 0) return null;
+    return formatPriceIn(
+      total * (kgNet / net) / kg,
+      widget.announcement.currency,
+    );
   }
 
   // ── Content helpers ─────────────────────────────────────────────────────────
-
-  /// Sélection émise par le combobox de contenu. Les types refusés par le
-  /// voyageur sont écartés (le catalogue proposé ne les liste pas, mais un
-  /// ajout libre peut retomber sur un libellé refusé), et l'expéditeur en est
-  /// averti : un choix qui disparaît sans un mot passait pour un blocage de
-  /// l'app (Sentry FLUTTER-8C).
-  void _onCategoriesChanged(List<String> labels) {
-    final refusedLower = _refusedCategories.map((e) => e.toLowerCase()).toSet();
-    final kept = <String>{};
-    String? dropped;
-    for (final label in labels) {
-      if (refusedLower.contains(label.toLowerCase())) {
-        dropped ??= label;
-      } else {
-        kept.add(label);
-      }
-    }
-    _categoriesNotifier.value = kept;
-    if (dropped != null && mounted) {
-      DonySnackbar.show(
-        context,
-        message: context.l10n.bidCreateContentRefusedByTraveler(
-          contentCategoryDisplayName(context.l10n, dropped),
-        ),
-        type: DonySnackbarType.warning,
-      );
-    }
-  }
-
   List<Map<String, dynamic>>? _selectedGridItems() {
     final q = _gridQuantitiesNotifier.value;
     final items = <Map<String, dynamic>>[];
@@ -1126,7 +1076,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   void _scheduleAutoQuote() {
     _autoQuoteTimer?.cancel();
     if (!commissionGridActive ||
-        _stepNotifier.value != _FormStep.form ||
+        _submittingNotifier.value ||
         _netTotal() <= 0) {
       return;
     }
@@ -1134,7 +1084,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   }
 
   void _requestAutoQuote() {
-    if (!mounted) return;
+    if (!mounted || _submittingNotifier.value) return;
     final weight = _weightNotifier.value;
     _bidBloc.add(
       BidQuoteRequested(
@@ -1154,41 +1104,84 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     );
   }
 
-  // ── Step navigation ─────────────────────────────────────────────────────────
+  // ── Navigation du parcours ──────────────────────────────────────────────────
 
-  void _goToPicker() {
-    if (_handoverClosed()) return;
-    if (_descriptionValue.isEmpty) {
-      _showError(context.l10n.bidCreateDescriptionRequiredError);
-      return;
-    }
-    if (!_hasDesignatedUser) {
-      if (_recipientNameCtrl.text.trim().isEmpty) {
-        _showError(context.l10n.bidCreateRecipientNameRequiredError);
-        return;
-      }
-      if (_recipientPhoneCtrl.text.trim().isEmpty) {
-        _showError(context.l10n.bidCreateRecipientPhoneRequiredError);
-        return;
-      }
-      if (!_checkRecipientPhone()) return;
-    }
-
-    // Validation passed — save the manually-entered recipient now, while
-    // RecipientSection is still mounted. Unlike the single-step hosts, this
-    // screen swaps the form step out for the payment-picker step via
-    // AnimatedSwitcher when alternative payment methods are available,
-    // which disposes RecipientSection (and clears its save hook) before
-    // BidCreated/BidCheckoutReady ever arrive.
+  /// « Suivant » des écrans 1 à 3. En quittant l'écran 3 : le numéro passe au
+  /// format international, puis, si l'écran est complet, le destinataire
+  /// saisi est enregistré tant que `RecipientSection` est encore montée (le
+  /// récapitulatif la démonte avant `BidCreated`/`BidCheckoutReady`).
+  ///
+  /// Le devis de fond en attente n'est pas annulé ici : le récapitulatif doit
+  /// montrer le total que le serveur prélèvera. C'est l'envoi qui l'annule, et
+  /// [_onBidState] écarte un devis de fond reçu pendant l'envoi.
+  void _onNext() {
+    final leavingRecipient = _wizard.state.step == CreateBidStep.recipient;
+    if (leavingRecipient) _applyRecipientPhoneFormat();
+    final advanced = _wizard.next(_snapshot());
+    if (!advanced || !leavingRecipient) return;
     _recipientSection.maybeSaveManualEntry();
-    // Plus de devis de fond une fois le formulaire validé : il recouvrirait
-    // l'envoi de l'offre dans le BLoC.
-    _autoQuoteTimer?.cancel();
+  }
 
+  /// Écran précédent (bouton ou retour système), jamais pendant l'envoi :
+  /// l'écran ne change pas sous une demande en cours.
+  void _previous() {
+    if (_payBusyNotifier.value) return;
+    _wizard.previous();
+  }
+
+  /// Tuile du récapitulatif (ou ligne du prix proposé), inactive pendant
+  /// l'envoi.
+  void _editFromSummary(CreateBidStep step) {
+    if (_payBusyNotifier.value) return;
+    _wizard.goTo(step);
+  }
+
+  /// Prix proposé formaté dans la devise du trajet, pour le récapitulatif.
+  String get _formattedProposal {
+    final proposal = _readProposal();
+    return proposal == null
+        ? _proposalCtrl.text
+        : formatPriceIn(proposal, widget.announcement.currency);
+  }
+
+  /// Nouvel écran (Suivant, Précédent, tuile du récapitulatif) : il s'ouvre
+  /// en haut. Le défilement vers le premier champ manquant ne change pas
+  /// d'écran, il n'est donc jamais annulé ici.
+  void _onStepChanged() {
+    if (_scrollCtrl.hasClients) _scrollCtrl.jumpTo(0);
+  }
+
+  /// Bouton de l'écran 4 : la date limite de dépôt a pu passer pendant la
+  /// saisie, puis offre (paiement ou envoi) ou proposition de prix.
+  void _onPay() {
+    if (_handoverClosed()) return;
+    if (widget.negotiation) {
+      _submitNegotiation();
+    } else {
+      _confirmPayment();
+    }
+  }
+
+  void _openPromoSheet() => unawaited(
+    PromoCodeSheet.show(
+      context,
+      ctrl: _promoCtrl,
+      error: _promoErrorNotifier,
+      onApply: _applyPromoCode,
+      loading: _quoteLoadingNotifier,
+      appliedLabel: _promoAppliedLabelNotifier,
+    ),
+  );
+
+  /// Données de l'offre, lues au moment d'envoyer. `null` sans valeur
+  /// estimée (le parcours la réclame à l'écran 3).
+  _CollectedFormData? _collectFormData() {
+    final parcelValue = _parcelValueNotifier.value;
+    if (parcelValue == null) return null;
     final promoCode = _promoCtrl.text.trim().isNotEmpty
         ? _promoCtrl.text.trim()
         : null;
-    _formData = _CollectedFormData(
+    return _CollectedFormData(
       weightKg: _weightNotifier.value,
       description: _descriptionValue,
       contentCategory: _contentCategoryValue,
@@ -1200,14 +1193,9 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
       gridItems: _selectedGridItems(),
       promoCode: promoCode,
       photoKeys: _photosCubit.readyKeys,
+      parcelValue: parcelValue,
+      customsRiskAcknowledged: _customsRiskAcknowledged,
     );
-
-    if (!_hasAlternativePaymentMethods) {
-      _confirmPayment();
-      return;
-    }
-
-    _stepNotifier.value = _FormStep.paymentPicker;
   }
 
   /// Bouton final de l'offre : envoie, après la vérification d'identité si le
@@ -1216,7 +1204,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
 
   void _sendBid() {
     _autoQuoteTimer?.cancel();
-    final data = _formData;
+    final data = _collectFormData();
     if (data == null) {
       _submittingNotifier.value = false;
       return;
@@ -1238,6 +1226,8 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
           promoCode: data.promoCode,
           gridItems: data.gridItems,
           photoKeys: data.photoKeys,
+          parcelValue: data.parcelValue,
+          customsRiskAcknowledged: data.customsRiskAcknowledged,
         ),
       );
     } else {
@@ -1252,6 +1242,8 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
           recipientUsername: data.recipientUsername,
           gridItems: data.gridItems,
           photoKeys: data.photoKeys,
+          parcelValue: data.parcelValue,
+          customsRiskAcknowledged: data.customsRiskAcknowledged,
         ),
       );
     }
@@ -1420,6 +1412,9 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   // ── BLoC listeners ──────────────────────────────────────────────────────────
 
   void _onBidState(BuildContext context, BidState state) {
+    _bidLoading = state is BidLoading;
+    _syncPayBusy();
+    _quoteLoadingNotifier.value = state is BidQuoteLoading;
     if (state is BidCreated) {
       _kycGate?.publicationSucceeded();
       context.pop();
@@ -1443,11 +1438,11 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
       // Devis d'arrière-plan : écarté s'il répond pour une saisie qui a
       // changé, ou si un devis demandé par l'utilisateur (code promo) est
       // déjà affiché pour la saisie courante.
-      // Écarté aussi hors de l'étape formulaire (offre en cours d'envoi).
+      // Écarté aussi pendant l'envoi de l'offre.
       if (key != null &&
           (key != _quoteInputsKey ||
               _quoteNotifier.value != null ||
-              _stepNotifier.value != _FormStep.form)) {
+              _submittingNotifier.value)) {
         return;
       }
       if (key == null) {
@@ -1535,685 +1530,367 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
 
   // ── Build ───────────────────────────────────────────────────────────────────
 
+  /// Sous-titre de l'en-tête : « Paris → Dakar · sam. 20 déc. ».
+  String _routeLabel(BuildContext context) {
+    final a = widget.announcement;
+    final date = DateFormat(
+      'EEE d MMM',
+      context.l10n.localeName,
+    ).format(a.departureDate);
+    return '${a.departureCity} → ${a.arrivalCity} · $date';
+  }
+
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-
     return MultiBlocProvider(
       providers: [
         BlocProvider<BidBloc>.value(value: _bidBloc),
         BlocProvider<PaymentBloc>.value(value: _paymentBloc),
         BlocProvider<BidPhotosCubit>.value(value: _photosCubit),
+        BlocProvider<CreateBidWizardCubit>.value(value: _wizard),
       ],
-      // Un seul builder pour les deux signaux : le fichier utilise déjà cet
-      // idiome plus bas, et deux ValueListenableBuilder imbriqués ajoutaient
-      // un niveau d'indentation sans rien apporter.
-      child: ListenableBuilder(
-        listenable: Listenable.merge([_stepNotifier, _isDirtyNotifier]),
-        builder: (context, _) {
-          final step = _stepNotifier.value;
-          return PopScope(
-            // À l'étape paiement, le retour revient au formulaire. À l'étape
-            // formulaire il ferme la feuille : on ne l'autorise directement que
-            // si rien n'a été saisi.
-            canPop: step == _FormStep.form && !_isDirtyNotifier.value,
-            onPopInvokedWithResult: (didPop, _) {
-              if (didPop) return;
-              if (step != _FormStep.form) {
-                _stepNotifier.value = _FormStep.form;
-              } else {
-                unawaited(_handleExitRequest());
-              }
-            },
-            child: Scaffold(
-              backgroundColor: cs.surface,
-              appBar: AppBar(
-                backgroundColor: cs.surface,
-                surfaceTintColor: Colors.transparent,
-                elevation: 0,
-                scrolledUnderElevation: 0,
-                leading: DonyAppBarBackButton(
-                  onBack: () {
-                    if (step == _FormStep.paymentPicker) {
-                      _stepNotifier.value = _FormStep.form;
-                    } else {
-                      unawaited(_handleExitRequest());
-                    }
-                  },
-                ),
-                title: Text(
-                  // « Faire une demande », comme le bouton qui ouvre cette
-                  // feuille. « Publier un colis » désigne ailleurs la
-                  // publication d'une demande publique, ouverte à tous les
-                  // voyageurs — pas l'envoi d'une demande à celui-ci.
-                  step == _FormStep.paymentPicker
-                      ? context.l10n.listingRowLabelPayment
-                      : context.l10n.listingMakeRequestButton,
-                  style: tt.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-                centerTitle: false,
-                actions: const [DonyFeedbackButton()],
-                bottom: PreferredSize(
-                  preferredSize: const Size.fromHeight(1),
-                  child: Divider(height: 1, color: cs.outlineVariant),
-                ),
-              ),
-              resizeToAvoidBottomInset: true,
-              // La CTA sticky est dans `body` (pas `bottomNavigationBar`) :
-              // Flutter ne remonte pas fiablement `bottomNavigationBar`
-              // au-dessus du clavier, ce qui la cachait derrière sur ce
-              // formulaire (description, destinataire...). Même fix que
-              // phone_auth_screen.dart.
-              body: Column(
-                children: [
-                  Expanded(
-                    child: MultiBlocListener(
-                      listeners: [
-                        BlocListener<BidBloc, BidState>(listener: _onBidState),
-                        BlocListener<PaymentBloc, PaymentState>(
-                          listener: _onPaymentState,
-                        ),
-                        if (_negotiationBloc != null)
-                          BlocListener<BidNegotiationBloc, BidNegotiationState>(
-                            bloc: _negotiationBloc,
-                            listener: _onNegotiationState,
-                          ),
-                      ],
-                      child: SingleChildScrollView(
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        padding: const EdgeInsets.fromLTRB(
-                          DonySpacing.lg,
-                          DonySpacing.xl,
-                          DonySpacing.lg,
-                          DonySpacing.xxl,
-                        ),
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 220),
-                          transitionBuilder: (child, animation) =>
-                              FadeTransition(opacity: animation, child: child),
-                          child: step == _FormStep.paymentPicker
-                              ? _buildPickerStep(context)
-                              : _buildFormStep(context),
-                        ),
-                      ),
-                    ),
-                  ),
-                  _StickyBottom(
-                    btnConfigNotifier: _btnConfigNotifier,
-                    submittingNotifier: _submittingNotifier,
-                    bidBloc: _bidBloc,
-                  ),
-                ],
-              ),
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<CreateBidWizardCubit, CreateBidWizardState>(
+            listenWhen: (prev, next) => prev.step != next.step,
+            listener: (_, _) => _onStepChanged(),
+          ),
+          BlocListener<BidBloc, BidState>(listener: _onBidState),
+          BlocListener<PaymentBloc, PaymentState>(listener: _onPaymentState),
+          if (_negotiationBloc != null)
+            BlocListener<BidNegotiationBloc, BidNegotiationState>(
+              bloc: _negotiationBloc,
+              listener: _onNegotiationState,
             ),
-          );
-        },
+        ],
+        child: BlocBuilder<CreateBidWizardCubit, CreateBidWizardState>(
+          builder: (context, state) {
+            final step = state.step;
+            if (step.index != _shownStepIndex) {
+              _forward = step.index > _shownStepIndex;
+              _shownStepIndex = step.index;
+            }
+            void exit() => unawaited(_handleExitRequest());
+            return CreateBidWizardScaffold(
+              step: step,
+              scrollController: _scrollCtrl,
+              routeLabel: _routeLabel(context),
+              onClose: exit,
+              onBack: step == CreateBidStep.weight ? exit : _previous,
+              body: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                layoutBuilder: (current, previous) => Stack(
+                  alignment: Alignment.topCenter,
+                  children: [...previous, ?current],
+                ),
+                transitionBuilder: (child, animation) => _slideFade(
+                  child,
+                  animation,
+                  incoming: child.key == ValueKey(step),
+                ),
+                child: KeyedSubtree(
+                  key: ValueKey(step),
+                  child: _buildStep(context, state),
+                ),
+              ),
+              bottom: step == CreateBidStep.summary
+                  ? _buildSummaryBottom(context)
+                  : CreateBidNavBar(
+                      step: step,
+                      onNext: _onNext,
+                      onPrevious: _previous,
+                      showMissingHint: state.highlighted.isNotEmpty,
+                    ),
+            );
+          },
+        ),
       ),
     );
   }
 
-  // ── Form step ───────────────────────────────────────────────────────────────
+  /// Glissement horizontal de 24 px et fondu : l'écran suivant arrive de la
+  /// droite quand on avance, de la gauche quand on recule ; l'écran quitté
+  /// part du côté opposé.
+  Widget _slideFade(
+    Widget child,
+    Animation<double> animation, {
+    required bool incoming,
+  }) {
+    final direction = (_forward ? 1.0 : -1.0) * (incoming ? 1.0 : -1.0);
+    return FadeTransition(
+      opacity: animation,
+      child: AnimatedBuilder(
+        animation: animation,
+        builder: (context, child) => Transform.translate(
+          offset: Offset(direction * 24 * (1 - animation.value), 0),
+          child: child,
+        ),
+        child: child,
+      ),
+    );
+  }
 
-  Widget _buildFormStep(BuildContext context) {
-    return ListenableBuilder(
-      key: const ValueKey('form'),
-      listenable: Listenable.merge([
-        _weightNotifier,
-        _categoriesNotifier,
-        _disclaimerNotifier,
-        _gridQuantitiesNotifier,
-      ]),
-      builder: (context, _) {
-        final weightKg = _weightNotifier.value;
-        final disclaimerAccepted = _disclaimerNotifier.value;
-        final gridQuantities = _gridQuantitiesNotifier.value;
-        final hasGridPricing = widget.announcement.priceGridItems.isNotEmpty;
-        final kgPrice = widget.announcement.pricePerKg;
-        final hasKgPricing = kgPrice != null && kgPrice > 0;
+  Widget _buildStep(BuildContext context, CreateBidWizardState state) =>
+      switch (state.step) {
+        CreateBidStep.weight => _buildWeightStep(state),
+        CreateBidStep.parcel => _buildParcelStep(state),
+        CreateBidStep.recipient => _buildRecipientStep(state),
+        CreateBidStep.summary => _buildSummaryStep(),
+      };
 
-        final gridTotal = hasGridPricing
-            ? widget.announcement.priceGridItems.fold<double>(
+  /// Écran 1 : le prix suit le poids, les articles et le devis.
+  Widget _buildWeightStep(CreateBidWizardState state) => ListenableBuilder(
+    listenable: Listenable.merge([
+      _weightNotifier,
+      _gridQuantitiesNotifier,
+      _quoteNotifier,
+    ]),
+    builder: (context, _) => WeightStep(
+      announcement: widget.announcement,
+      weight: _weightNotifier,
+      gridQuantities: _gridQuantitiesNotifier,
+      customItems: _customItemsNotifier,
+      proposalCtrl: _proposalCtrl,
+      negotiation: widget.negotiation,
+      priceLabel: _priceLabel,
+      perKgLabel: _perKgLabel,
+      highlighted: state.highlighted,
+      attempt: state.attempt,
+    ),
+  );
+
+  /// Écran 2 : la suggestion d'article et le refus de « Autre » suivent la
+  /// saisie.
+  Widget _buildParcelStep(CreateBidWizardState state) => ListenableBuilder(
+    listenable: Listenable.merge([
+      _categoriesNotifier,
+      _otherSelectedNotifier,
+      _otherCtrl,
+      _dismissedSuggestionsNotifier,
+      _gridQuantitiesNotifier,
+      _catalogNotifier,
+    ]),
+    builder: (context, _) {
+      final l = context.l10n;
+      final refused = _otherRefusedCategory;
+      return ParcelStep(
+        acceptedContents: _acceptedCategories,
+        refusedContents: _refusedCategories,
+        contents: _categoriesNotifier,
+        otherSelected: _otherSelectedNotifier,
+        otherCtrl: _otherCtrl,
+        gridSuggestions: _gridSuggestions,
+        currency: widget.announcement.currency,
+        onAddSuggestion: _addSuggestedItem,
+        onDismissSuggestion: _dismissSuggestedItem,
+        highlighted: state.highlighted,
+        attempt: state.attempt,
+        otherMessage: refused == null
+            ? null
+            : l.bidCreateContentRefusedByTraveler(
+                contentCategoryDisplayName(l, refused),
+              ),
+      );
+    },
+  );
+
+  /// Écran 3 : l'encart douane suit la valeur saisie (grande valeur).
+  Widget _buildRecipientStep(CreateBidWizardState state) =>
+      ValueListenableBuilder<double?>(
+        valueListenable: _parcelValueNotifier,
+        builder: (context, _, _) => RecipientStep(
+          recipient: _recipientSection,
+          nameCtrl: _recipientNameCtrl,
+          phoneCtrl: _recipientPhoneCtrl,
+          valueCtrl: _parcelValueCtrl,
+          currency: _currency,
+          highValue: _isHighValue,
+          customsAccepted: _disclaimerNotifier,
+          yadonyAccount: _yadonyAccountNotifier,
+          highlighted: state.highlighted,
+          attempt: state.attempt,
+          fallbackCity: widget.announcement.arrivalCity,
+          fallbackCountry: widget.announcement.arrivalCountryCode,
+          onPhoneFocusLost: _applyRecipientPhoneFormat,
+        ),
+      );
+
+  /// Écran 4 : le total suit le moyen choisi et le devis (code promo).
+  Widget _buildSummaryStep() => ListenableBuilder(
+    listenable: Listenable.merge([_methodNotifier, _quoteNotifier]),
+    builder: (context, _) {
+      final l = context.l10n;
+      final method = _methodNotifier.value;
+      return SummaryStep(
+        tiles: _summaryTiles(l),
+        methods: _paymentMethods,
+        method: _methodNotifier,
+        negotiation: widget.negotiation,
+        totalLabel: summaryTotalLabel(l, method),
+        // En négociation, pas de total : la ligne « Votre proposition »
+        // montre le prix proposé, qui seul part avec la demande.
+        totalAmount: widget.negotiation ? null : _formattedTotal,
+        proposalAmount: widget.negotiation ? _formattedProposal : null,
+        locked: _payBusyNotifier,
+        priceDetail: _buildPriceDetail(),
+        notices: SummaryNotices(
+          method: method,
+          individualTraveler:
+              widget.announcement.traveler?.travelerStatus ==
+              TravelerStatus.individual,
+          negotiation: widget.negotiation,
+        ),
+        onPromo: _openPromoSheet,
+        onEdit: _editFromSummary,
+      );
+    },
+  );
+
+  /// Bas de l'écran 4 : bouton de paiement (« Payer 47,50 € », « Envoyer ma
+  /// demande », « Envoyer ma proposition ») et « Précédent ».
+  Widget _buildSummaryBottom(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([_methodNotifier, _quoteNotifier]),
+    builder: (context, _) => SummaryBottomBar(
+      ctaLabel: summaryCtaLabel(
+        context.l10n,
+        _methodNotifier.value,
+        _formattedTotal,
+        negotiation: widget.negotiation,
+      ),
+      onPay: _onPay,
+      onPrevious: _previous,
+      submitting: _payBusyNotifier,
+    ),
+  );
+
+  /// Tuiles du récapitulatif : poids, colis et photos, destinataire, valeur.
+  List<SummaryTile> _summaryTiles(AppLocalizations l) {
+    final kg = _weightNotifier.value;
+    // Articles de grille, et en proposition de prix ceux hors grille.
+    final items =
+        _gridQuantitiesNotifier.value.values.fold<int>(0, (sum, q) => sum + q) +
+        (widget.negotiation
+            ? _customItemsNotifier.value.fold<int>(
                 0,
-                (sum, item) =>
-                    sum +
-                    item.unitPriceDisplay * (gridQuantities[item.id] ?? 0),
+                (sum, item) => sum + item.quantity,
               )
-            : 0.0;
+            : 0);
+    final kgLabel = '${formatWeightValue(l.localeName, kg)} kg';
+    final weightValue = kg > 0 && items > 0
+        ? l.bidWizardTileWeightAndItems(kgLabel, l.bidWizardTileItems(items))
+        : kg > 0
+        ? kgLabel
+        : l.bidWizardTileItems(items);
+    final contents = [
+      for (final c in _categoriesNotifier.value)
+        contentCategoryDisplayName(l, c),
+      ?_otherText,
+    ];
+    final username = _recipientSection.username;
+    final value = _parcelValueNotifier.value;
+    final valueLabel = value == null
+        ? ''
+        : formatPriceIn(value, widget.announcement.currency);
+    return [
+      SummaryTile(
+        label: l.bidWizardTileWeight,
+        value: weightValue,
+        step: CreateBidStep.weight,
+      ),
+      SummaryTile(
+        label: l.bidWizardTileParcel,
+        value: l.bidWizardTileParcelValue(
+          contents.isNotEmpty
+              ? contents.join(', ')
+              : l.bidCreateSelectedItems(items),
+          l.bidWizardTilePhotos(_photosCubit.readyKeys.length),
+        ),
+        step: CreateBidStep.parcel,
+      ),
+      SummaryTile(
+        label: l.bidWizardTileRecipient,
+        value: username != null ? '@$username' : _recipientNameCtrl.text.trim(),
+        step: CreateBidStep.recipient,
+      ),
+      SummaryTile(
+        label: l.bidWizardTileValue,
+        value: _disclaimerNotifier.value
+            ? l.bidWizardTileCustomsSigned(valueLabel)
+            : valueLabel,
+        step: CreateBidStep.recipient,
+      ),
+    ];
+  }
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ── Articles grille ───────────────────────────────────────────
-            if (hasGridPricing) ...[
-              _SectionLabel(label: context.l10n.bidCreateArticlesSectionLabel),
-              const SizedBox(height: DonySpacing.sm),
-              ValueListenableBuilder<Map<String, int>>(
-                valueListenable: _gridQuantitiesNotifier,
-                builder: (context, quantities, _) {
-                  final totalSelected = quantities.values.fold<int>(
-                    0,
-                    (s, q) => s + q,
-                  );
-                  final subtotal = widget.announcement.priceGridItems
-                      .fold<double>(
-                        0.0,
-                        (s, item) =>
-                            s +
-                            item.unitPriceDisplay * (quantities[item.id] ?? 0),
-                      );
-                  final hasSelection = quantities.isNotEmpty;
-                  final cs = Theme.of(context).colorScheme;
-                  final tt = Theme.of(context).textTheme;
+  /// Détail du prix (« Voir le détail » du récapitulatif) : prix du voyageur
+  /// et frais de service, exprimés du point de vue de l'expéditeur.
+  Widget _buildPriceDetail() {
+    final weightKg = _weightNotifier.value;
+    final quoteVal = _quoteNotifier.value;
+    final quote = quoteVal is BidQuoteResponse ? quoteVal : null;
+    if (commissionGridActive) {
+      return _buildGridPriceBreakdown(weightKg, quote);
+    }
+    final kgPrice = widget.announcement.pricePerKg;
+    final hasKgPricing = kgPrice != null && kgPrice > 0;
+    final hasGridPricing = widget.announcement.priceGridItems.isNotEmpty;
+    final gridTotal = _gridDisplayTotal();
+    // Sans grille : taux unique historique, comme avant.
+    final kgDisplayLocal = hasKgPricing
+        ? flatRateGross(weightKg * kgPrice)
+        : 0.0;
+    final localTotal = kgDisplayLocal + gridTotal;
 
-                  return GestureDetector(
-                    onTap: () async {
-                      final result = await GridItemSelectionSheet.show(
-                        context,
-                        items: widget.announcement.priceGridItems,
-                        initialQuantities: quantities,
-                        corridor:
-                            '${widget.announcement.departureCity} → ${widget.announcement.arrivalCity}',
-                        currency: widget.announcement.currency,
-                      );
-                      if (result != null) {
-                        _gridQuantitiesNotifier.value = result;
-                      }
-                    },
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 160),
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(DonySpacing.base),
-                      decoration: BoxDecoration(
-                        color: cs.surface,
-                        borderRadius: BorderRadius.circular(DonyRadius.card),
-                        border: hasSelection
-                            ? Border.all(color: cs.success, width: 1.5)
-                            : Border.all(color: cs.warning, width: 1.5),
-                      ),
-                      child: hasSelection
-                          ? Row(
-                              children: [
-                                DonyIcon(
-                                  'circle-check',
-                                  color: cs.success,
-                                  size: 18,
-                                ),
-                                const SizedBox(width: DonySpacing.sm),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        context.l10n.bidCreateSelectedItems(
-                                          totalSelected,
-                                        ),
-                                        style: tt.bodyMedium?.copyWith(
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                      Text(
-                                        context.l10n.bidCreateSubtotalLabel(
-                                          formatPriceIn(
-                                            subtotal,
-                                            widget.announcement.currency,
-                                          ),
-                                        ),
-                                        style: tt.bodySmall?.copyWith(
-                                          color: cs.success,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Text(
-                                  context.l10n.commonEdit,
-                                  style: tt.labelSmall?.copyWith(
-                                    color: cs.primary,
-                                  ),
-                                ),
-                              ],
-                            )
-                          : Row(
-                              children: [
-                                const DonyEmoji.parcel(size: 18),
-                                const SizedBox(width: DonySpacing.sm),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        context.l10n.bidCreateChooseItemsLabel,
-                                        key: const Key('choose-articles-btn'),
-                                        style: tt.bodyMedium?.copyWith(
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                      Text(
-                                        context.l10n.bidCreateItemsRequiredHint,
-                                        style: tt.bodySmall?.copyWith(
-                                          color: cs.onSurfaceVariant,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                DonyIcon(
-                                  'chevron-right',
-                                  color: cs.onSurfaceVariant,
-                                ),
-                              ],
-                            ),
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(height: DonySpacing.xxl),
-            ],
-
-            // ── Poids ─────────────────────────────────────────────────────
-            if (hasKgPricing) ...[
-              _WeightSection(
-                weightKg: weightKg,
-                maxKg: _maxKg,
-                isMixed: hasGridPricing,
-                isKgFree: widget.announcement.isKgFree,
-                onChanged: (v) => _weightNotifier.value = v,
-              ).animate().fadeIn(duration: 250.ms),
-              const SizedBox(height: DonySpacing.xxl),
-            ],
-
-            // ── Contenu ───────────────────────────────────────────────────
-            // Masqué en grille pure, ou quand seuls des articles de la grille
-            // sont choisis : le contenu se déduit des articles choisis
-            // ci-dessus (cf. `_contentCategoryValue`), pas besoin de le
-            // ressaisir dans un combobox séparé.
-            if (!_contentFromGrid) ...[
-              ListenableBuilder(
-                listenable: Listenable.merge([
-                  _categoriesNotifier,
-                  _catalogNotifier,
-                ]),
-                builder: (_, _) =>
-                    _buildContentSection(context, _categoriesNotifier.value),
-              ),
-              const SizedBox(height: DonySpacing.xxl),
-            ],
-
-            // ── Article de la grille à confirmer ──────────────────────────
-            ListenableBuilder(
-              listenable: Listenable.merge([
-                _descCtrl,
-                _dismissedSuggestionsNotifier,
-              ]),
-              builder: (context, _) {
-                final suggestions = _gridSuggestions;
-                if (suggestions.isEmpty) return const SizedBox.shrink();
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: DonySpacing.xxl),
-                  child: _GridSuggestionCard(
-                    key: ValueKey('grid-suggestion-${suggestions.first.id}'),
-                    item: suggestions.first,
-                    currency: widget.announcement.currency,
-                    onAdd: () => _addSuggestedItem(suggestions.first),
-                    onDismiss: () => _dismissSuggestedItem(suggestions.first),
-                  ),
-                );
-              },
-            ),
-
-            // ── Photos ────────────────────────────────────────────────────
-            _SectionLabel(label: context.l10n.bidCreatePhotosSectionLabel),
-            const SizedBox(height: DonySpacing.xs),
-            Text(
-              context.l10n.bidCreatePhotosRequiredHelp,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: DonySpacing.md),
-            const PhotoSection(),
-            const SizedBox(height: DonySpacing.xxl),
-
-            // ── Description ───────────────────────────────────────────────
-            _SectionLabel(
-              label: _hasGridItemsSelected
-                  ? context.l10n.bidCreateDescriptionSectionLabelOptional
-                  : context.l10n.bidCreateDescriptionSectionLabel,
-            ),
-            const SizedBox(height: DonySpacing.sm),
-            DonyTextField(
-              key: const Key('bid-description-field'),
-              controller: _descCtrl,
-              hint: context.l10n.bidCreateDescriptionHint,
-              maxLines: 4,
-              minLines: 2,
-            ).animate().fadeIn(delay: 100.ms),
-            // Non bloquant : rappel des CGU si la description évoque de
-            // l'argent (le back signale la demande à la modération).
-            MoneyKeywordWarning(controller: _descCtrl),
-            const SizedBox(height: DonySpacing.xxl),
-
-            // ── Politique de remboursement ────────────────────────────────
-            const ReimbursementInfoBanner().animate().fadeIn(delay: 140.ms),
-            const SizedBox(height: DonySpacing.xxl),
-
-            // ── Destinataire ──────────────────────────────────────────────
-            _SectionLabel(label: context.l10n.bidCreateRecipientSectionLabel),
-            const SizedBox(height: DonySpacing.md),
-            RecipientSection(
-              controller: _recipientSection,
-              nameCtrl: _recipientNameCtrl,
-              phoneCtrl: _recipientPhoneCtrl,
-              fallbackCity: widget.announcement.arrivalCity,
-              fallbackCountry: widget.announcement.arrivalCountryCode,
-              allowYadonyUser: true,
-              children: [
-                DonyTextField(
-                  controller: _recipientNameCtrl,
-                  label: context.l10n.bidCreateRecipientNameLabel,
-                  hint: context.l10n.bidCreateRecipientNameHint,
-                ).animate().fadeIn(delay: 160.ms),
-                const SizedBox(height: DonySpacing.md),
-                Focus(
-                  onFocusChange: (focused) {
-                    if (!focused) _applyRecipientPhoneFormat();
-                  },
-                  child: ValueListenableBuilder<bool>(
-                    valueListenable: _recipientPhoneErrorNotifier,
-                    builder: (context, invalid, _) => DonyTextField(
-                      key: const Key('bid-recipient-phone-field'),
-                      controller: _recipientPhoneCtrl,
-                      label: context.l10n.bidCreateRecipientPhoneLabel,
-                      hint: context.l10n.bidCreateRecipientPhoneHint,
-                      keyboardType: TextInputType.phone,
-                      errorText: invalid
-                          ? context.l10n.bidCreateRecipientPhoneInvalidError
-                          : null,
-                    ),
-                  ),
-                ).animate().fadeIn(delay: 180.ms),
-              ],
-            ),
-            const SizedBox(height: DonySpacing.xxl),
-
-            // ── Disclaimer ────────────────────────────────────────────────
-            _DisclaimerCard(
-              accepted: disclaimerAccepted,
-              onChanged: (v) => _disclaimerNotifier.value = v,
-            ).animate().fadeIn(delay: 200.ms),
-            const SizedBox(height: DonySpacing.md),
-            // Voyageur particulier : le droit de la consommation ne s'applique
-            // pas à leur accord. Information seule, rien ne bloque. Absent pour
-            // un professionnel et pour un statut inconnu (ancien back).
-            if (widget.announcement.traveler?.travelerStatus ==
-                TravelerStatus.individual) ...[
-              DonyStatusBanner(
-                type: DonyStatusBannerType.info,
-                title: context.l10n.bidCreateIndividualTravelerTitle,
-                message: context.l10n.bidCreateIndividualTravelerBody,
-              ),
-              const SizedBox(height: DonySpacing.md),
-            ],
-            DonyStatusBanner(
-              type: DonyStatusBannerType.info,
-              iconAsset: 'package',
-              message: context.l10n.bidCreateHandoverCheckNotice,
-            ),
-            const SizedBox(height: DonySpacing.xxl),
-
-            // ── Code promo ────────────────────────────────────────────────
-            _SectionLabel(label: context.l10n.bidCreatePromoSectionLabel),
-            const SizedBox(height: DonySpacing.sm),
-            BlocBuilder<BidBloc, BidState>(
-              bloc: _bidBloc,
-              builder: (context, bidState) {
-                final isQuoteLoading = bidState is BidQuoteLoading;
-                return ListenableBuilder(
-                  listenable: Listenable.merge([
-                    _quoteNotifier,
-                    _promoErrorNotifier,
-                  ]),
-                  builder: (_, _) {
-                    final quoteVal = _quoteNotifier.value;
-                    final quote = quoteVal is BidQuoteResponse
-                        ? quoteVal
-                        : null;
-                    final promoError = _promoErrorNotifier.value;
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        DonyReplayMask(
-                          child: TextFormField(
-                            controller: _promoCtrl,
-                            textCapitalization: TextCapitalization.characters,
-                            decoration: InputDecoration(
-                              hintText: context.l10n.bidCreatePromoCodeHint,
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: DonySpacing.base,
-                                vertical: DonySpacing.md,
-                              ),
-                              suffixIcon: isQuoteLoading
-                                  ? const Padding(
-                                      padding: EdgeInsets.all(12),
-                                      child: SizedBox(
-                                        width: 20,
-                                        height: 20,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                        ),
-                                      ),
-                                    )
-                                  : null,
-                            ),
-                            onFieldSubmitted: (_) => _applyPromoCode(),
-                          ),
-                        ),
-                        const SizedBox(height: DonySpacing.sm),
-                        SizedBox(
-                          height: 52,
-                          width: double.infinity,
-                          child: FilledButton(
-                            onPressed: isQuoteLoading ? null : _applyPromoCode,
-                            child: Text(
-                              context.l10n.commonApply,
-                              maxLines: 1,
-                              softWrap: false,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: DonySpacing.xs),
-                        Text(
-                          context.l10n.promoCodeNotReferralHint,
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
-                              ),
-                        ),
-                        if (quote != null && quote.promoApplied) ...[
-                          const SizedBox(height: DonySpacing.xs),
-                          Row(
-                            children: [
-                              const DonyIcon(
-                                'circle-check',
-                                size: 16,
-                                color: Color(0xFF16A34A),
-                              ),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: Text(
-                                  quote.promoLabel ??
-                                      context
-                                          .l10n
-                                          .bidCreatePromoAppliedDefaultLabel,
-                                  style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(
-                                        color: const Color(0xFF16A34A),
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                        // Code valide mais sans effet : le minimum de frais
-                        // annule le gain. Simple information (le code reste
-                        // saisi et part avec l'offre), jamais une erreur.
-                        if (quote != null &&
-                            quote.promoIneffectiveBecauseMinimum) ...[
-                          const SizedBox(height: DonySpacing.xs),
-                          Row(
-                            key: const Key('bid-promo-ineffective'),
-                            children: [
-                              DonyIcon(
-                                'info',
-                                size: 16,
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
-                              ),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: Text(
-                                  context
-                                      .l10n
-                                      .promoIneffectiveCommissionMinimum,
-                                  style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.onSurfaceVariant,
-                                      ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                        if (promoError != null) ...[
-                          const SizedBox(height: DonySpacing.xs),
-                          Row(
-                            children: [
-                              const DonyIcon(
-                                'circle-alert',
-                                size: 16,
-                                color: Color(0xFFE53935),
-                              ),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: Text(
-                                  promoError,
-                                  style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(
-                                        color: const Color(0xFFE53935),
-                                      ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ],
-                    );
-                  },
-                );
-              },
-            ).animate().fadeIn(delay: 220.ms),
-            const SizedBox(height: DonySpacing.xxl),
-
-            // ── Prix live ─────────────────────────────────────────────────
-            ValueListenableBuilder<Object?>(
-              valueListenable: _quoteNotifier,
-              builder: (_, quoteVal, _) {
-                final quote = quoteVal is BidQuoteResponse ? quoteVal : null;
-                if (commissionGridActive) {
-                  return _buildGridPriceBreakdown(weightKg, quote);
-                }
-                // Sans grille : taux unique historique, comme avant.
-                final kgDisplayLocal = hasKgPricing
-                    ? flatRateGross(weightKg * kgPrice)
-                    : 0.0;
-                final localTotal = kgDisplayLocal + gridTotal;
-
-                // Tout le récapitulatif est exprimé du point de vue de
-                // l'EXPÉDITEUR, commission comprise. C'est la somme qu'il
-                // remettra dans les deux modes : en carte il règle le brut à
-                // Yadony, en espèces il remet ce même brut au voyageur, sur le
-                // solde duquel Yadony prélève ensuite sa commission. Le net du
-                // voyageur ne doit apparaître nulle part ici — il n'appartient
-                // qu'au voyageur.
-                double kgNet = hasKgPricing ? weightKg * kgPrice : 0.0;
-                double gridNet = hasGridPricing
-                    ? netForSenderGross(
-                        gridTotal,
-                        widget.announcement.currency,
-                        legacy: true,
-                      )
-                    : 0.0;
-                double total = localTotal;
-                double? original;
-                bool promoApplied = false;
-                if (quote != null) {
-                  kgNet = quote.kgNetEur;
-                  gridNet = quote.gridNetEur;
-                  total = quote.totalEur;
-                  promoApplied = quote.promoApplied;
-                  original = promoApplied ? localTotal : null;
-                }
-                // Les lignes se répartissent le TOTAL au prorata des parts
-                // nettes, plutôt que d'appliquer un taux : sous promo, le taux
-                // porté par le devis n'est pas toujours celui qui produit le
-                // total, et les lignes ne sommeraient plus au montant annoncé.
-                // Partir du total garantit l'égalité dans tous les cas.
-                final netTotal = kgNet + gridNet;
-                final kgLine = netTotal > 0 ? total * (kgNet / netTotal) : 0.0;
-                final gridLine = netTotal > 0
-                    ? total * (gridNet / netTotal)
-                    : 0.0;
-                if (total <= 0) return const SizedBox.shrink();
-                return _PriceBreakdown(
-                  weightKg: weightKg,
-                  // Tarif/kg dérivé de la ligne expéditeur, jamais lu sur
-                  // l'annonce : sous promo le taux diffère du taux global, et
-                  // « 5 kg × tarif » doit toujours valoir la ligne affichée.
-                  // Miroir de pricePerKgSenderEur côté backend (brut / poids).
-                  // Repli jamais rendu : `_PriceBreakdown` n'affiche cette
-                  // valeur que si `weightKg > 0` (cf. sa méthode `build`), donc
-                  // `0` ici ne mentira jamais à l'écran.
-                  pricePerKg: weightKg > 0
-                      ? kgLine / weightKg
-                      : (widget.announcement.senderPricePerKg ?? 0),
-                  kgDisplay: kgLine,
-                  gridDisplay: gridLine,
-                  totalPrice: total,
-                  originalTotal: original,
-                  promoApplied: promoApplied,
-                  // Le devis déclare la devise de ses montants : c'est elle qui
-                  // fait foi dès qu'il existe, l'annonce ne sert que de repli
-                  // (estimation locale, backend antérieur au champ).
-                  currency: quote?.currency ?? widget.announcement.currency,
-                );
-              },
-            ),
-            if (widget.negotiation) ...[
-              const SizedBox(height: DonySpacing.xxl),
-              CustomItemsSection(
-                notifier: _customItemsNotifier,
-                currencyCode: widget.announcement.currency,
-              ),
-              const SizedBox(height: DonySpacing.xxl),
-              _buildProposalSection(context),
-            ],
-            const SizedBox(height: DonySpacing.md),
-          ],
-        );
-      },
+    // Tout le récapitulatif est exprimé du point de vue de l'EXPÉDITEUR,
+    // commission comprise. C'est la somme qu'il remettra dans les deux modes :
+    // en carte il règle le brut à Yadony, en espèces il remet ce même brut au
+    // voyageur, sur le solde duquel Yadony prélève ensuite sa commission. Le
+    // net du voyageur ne doit apparaître nulle part ici.
+    double kgNet = hasKgPricing ? weightKg * kgPrice : 0.0;
+    double gridNet = hasGridPricing
+        ? netForSenderGross(
+            gridTotal,
+            widget.announcement.currency,
+            legacy: true,
+          )
+        : 0.0;
+    double total = localTotal;
+    double? original;
+    bool promoApplied = false;
+    if (quote != null) {
+      kgNet = quote.kgNetEur;
+      gridNet = quote.gridNetEur;
+      total = quote.totalEur;
+      promoApplied = quote.promoApplied;
+      original = promoApplied ? localTotal : null;
+    }
+    // Les lignes se répartissent le TOTAL au prorata des parts nettes, plutôt
+    // que d'appliquer un taux : sous promo, le taux porté par le devis n'est
+    // pas toujours celui qui produit le total, et les lignes ne sommeraient
+    // plus au montant annoncé.
+    final netTotal = kgNet + gridNet;
+    final kgLine = netTotal > 0 ? total * (kgNet / netTotal) : 0.0;
+    final gridLine = netTotal > 0 ? total * (gridNet / netTotal) : 0.0;
+    if (total <= 0) return const SizedBox.shrink();
+    return PriceBreakdown(
+      weightKg: weightKg,
+      // Tarif/kg dérivé de la ligne expéditeur, jamais lu sur l'annonce : sous
+      // promo le taux diffère du taux global, et « 5 kg × tarif » doit
+      // toujours valoir la ligne affichée. `PriceBreakdown` n'affiche cette
+      // valeur que si `weightKg > 0`.
+      pricePerKg: weightKg > 0
+          ? kgLine / weightKg
+          : (widget.announcement.senderPricePerKg ?? 0),
+      kgDisplay: kgLine,
+      gridDisplay: gridLine,
+      totalPrice: total,
+      originalTotal: original,
+      promoApplied: promoApplied,
+      // Le devis déclare la devise de ses montants : c'est elle qui fait foi
+      // dès qu'il existe, l'annonce ne sert que de repli.
+      currency: quote?.currency ?? widget.announcement.currency,
     );
   }
 
@@ -2229,7 +1906,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     final total = quote?.totalEur ?? local.gross;
     if (total <= 0) return const SizedBox.shrink();
     final promoApplied = quote?.promoApplied ?? false;
-    return _PriceBreakdown(
+    return PriceBreakdown(
       weightKg: weightKg,
       pricePerKg: weightKg > 0 ? kgNet / weightKg : 0,
       kgDisplay: kgNet,
@@ -2245,156 +1922,6 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
           : local.commission,
       currency: quote?.currency ?? widget.announcement.currency,
     );
-  }
-
-  /// Champ de prix proposé, avec le rappel de la suggestion juste en dessous :
-  /// l'expéditeur doit voir en permanence de quoi il s'écarte.
-  Widget _buildProposalSection(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _SectionLabel(label: context.l10n.bidCreateYourProposalSectionLabel),
-        const SizedBox(height: DonySpacing.sm),
-        DonyTextField(
-          key: const Key('negotiation-proposal-field'),
-          controller: _proposalCtrl,
-          label: context.l10n.bidCreateProposedPriceLabel(
-            SupportedCurrency.symbolOf(widget.announcement.currency),
-          ),
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        ),
-        const SizedBox(height: DonySpacing.xs),
-        ListenableBuilder(
-          listenable: Listenable.merge([
-            _customItemsNotifier,
-            _weightNotifier,
-            _gridQuantitiesNotifier,
-            _quoteNotifier,
-          ]),
-          builder: (context, _) => Text(
-            context.l10n.bidCreateSuggestedPriceLabel(
-              formatPriceIn(_suggestedTotalEur, widget.announcement.currency),
-            ),
-            key: const Key('negotiation-suggested-hint'),
-            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildContentSection(BuildContext context, Set<String> categories) {
-    final accepted = _acceptedCategories;
-    final refused = _refusedCategories;
-    // Catalogue proposé = uniquement ce que CE voyageur accepte (avec emoji).
-    // Un libellé accepté hors catalogue embarqué retombe sur 📦.
-    final catalog = _catalogNotifier.value;
-    final acceptedCatalog = [
-      for (final label in accepted)
-        catalog.firstWhere(
-          (c) => c.label == label,
-          orElse: () => ContentCategory(
-            code: 'CUSTOM',
-            label: label,
-            emoji: emojiForLabel(label),
-          ),
-        ),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _SectionLabel(label: context.l10n.bidCreateContentSectionLabel),
-        const SizedBox(height: DonySpacing.md),
-        // Auto-suggestion (même composant que la feuille de filtres) : le
-        // voyageur choisit le contenu de son colis avant la demande. Multi-
-        // sélection, ajout libre autorisé, tags supprimables au-dessus.
-        ContentCategoryComboBox(
-          catalog: acceptedCatalog,
-          selected: categories.toList(),
-          onChanged: _onCategoriesChanged,
-          hint: context.l10n.homeComposerContentHint,
-          keyPrefix: 'bid-content',
-          // L'expéditeur peut toujours saisir un contenu hors de la liste
-          // proposée par le voyageur (sauf types explicitement refusés).
-          alwaysAllowCustom: true,
-        ).animate().fadeIn(delay: 60.ms),
-        const SizedBox(height: DonySpacing.sm),
-        _ContentHint(
-          text: context.l10n.bidCreateContentHintText,
-        ).animate().fadeIn(delay: 90.ms),
-        if (refused.isNotEmpty) ...[
-          const SizedBox(height: DonySpacing.md),
-          _SectionLabel(
-            label: context.l10n.bidCreateRefusedByTravelerSectionLabel,
-          ),
-          const SizedBox(height: DonySpacing.sm),
-          Wrap(
-            spacing: DonySpacing.sm,
-            runSpacing: DonySpacing.sm,
-            children: [
-              for (final cat in refused)
-                _RefusedChip(
-                  label: contentCategoryDisplayName(context.l10n, cat),
-                ),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-
-  // ── Picker step ─────────────────────────────────────────────────────────────
-
-  Widget _buildPickerStep(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    // Même somme que sur le bouton collant (_syncPickerButtonState) : la carte
-    // ouverte et le CTA ne doivent jamais annoncer deux montants différents.
-    // En négociation, aucun montant : le prix peut encore changer avant
-    // l'accord.
-    final total = widget.negotiation ? null : _computeStripeTotal();
-
-    return Column(
-      key: const ValueKey('picker'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          context.l10n.bidCreateHowToPayTitle,
-          style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-        ),
-        const SizedBox(height: DonySpacing.xs),
-        Text(
-          // En négociation, rien n'est payé ici : le mode ne sert qu'une fois
-          // le prix accepté.
-          widget.negotiation
-              ? context.l10n.bidCreatePaymentMethodHint
-              : context.l10n.bidCreateChoosePaymentSubtitle,
-          style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-        ),
-        const SizedBox(height: DonySpacing.lg),
-
-        // Une carte par mode ; celle qu'on touche s'ouvre sur sa conséquence
-        // (montant, ce qu'il advient de l'argent, champs propres au mode).
-        ValueListenableBuilder<BidPaymentMethod>(
-          valueListenable: _methodNotifier,
-          builder: (context, method, _) => _PaymentMethodSelector(
-            selectedMethod: method,
-            onChanged: (m) => _methodNotifier.value = m,
-            isCashAvailable: _isCashAvailable,
-            isStripeAvailable: _isStripeAvailable,
-            isMobileMoneyAvailable: _isMobileMoneyAvailable,
-            total: total,
-            currency: widget.announcement.currency,
-            negotiation: widget.negotiation,
-          ),
-        ),
-
-        const SizedBox(height: DonySpacing.md),
-      ],
-    ).animate().fadeIn(duration: 220.ms);
   }
 
   // ── Stripe payment sheet ────────────────────────────────────────────────────
@@ -2464,1285 +1991,6 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
           );
         }
       },
-    );
-  }
-}
-
-// ── Sticky bottom (bottomNavigationBar) ────────────────────────────────────────
-
-class _StickyBottom extends StatelessWidget {
-  const _StickyBottom({
-    required this.btnConfigNotifier,
-    required this.submittingNotifier,
-    required this.bidBloc,
-  });
-
-  final ValueNotifier<_BtnConfig?> btnConfigNotifier;
-
-  /// Envoi lancé (cf. `_submittingNotifier`) : chargement, bouton inactif.
-  final ValueListenable<bool> submittingNotifier;
-  final BidBloc bidBloc;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final bottomInset = MediaQuery.of(context).viewPadding.bottom;
-
-    return ListenableBuilder(
-      listenable: Listenable.merge([btnConfigNotifier, submittingNotifier]),
-      builder: (ctx, _) => BlocBuilder<BidBloc, BidState>(
-        bloc: bidBloc,
-        builder: (ctx, state) {
-          final config = btnConfigNotifier.value;
-          final isLoading = state is BidLoading || submittingNotifier.value;
-          return Container(
-            decoration: BoxDecoration(
-              color: cs.surface,
-              border: Border(top: BorderSide(color: cs.outlineVariant)),
-              boxShadow: [
-                BoxShadow(
-                  color: cs.shadow.withValues(alpha: 0.08),
-                  blurRadius: 16,
-                  offset: const Offset(0, -4),
-                ),
-              ],
-            ),
-            padding: EdgeInsets.fromLTRB(
-              DonySpacing.lg,
-              DonySpacing.md,
-              DonySpacing.lg,
-              bottomInset + DonySpacing.md,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (config?.hint case final hint?) ...[
-                  Row(
-                    key: const Key('bid-submit-hint'),
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      DonyIcon('info', size: 14, color: cs.onSurfaceVariant),
-                      const SizedBox(width: DonySpacing.xs),
-                      Expanded(
-                        child: Text(
-                          hint,
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: cs.onSurfaceVariant),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: DonySpacing.sm),
-                ],
-                if (config?.feeNotice ?? false) ...[
-                  const CancellationFeeScaleNotice(),
-                  const SizedBox(height: DonySpacing.xs),
-                ],
-                DonyButton(
-                  key: const Key('bid-submit-btn'),
-                  label: config?.label ?? context.l10n.commonSend,
-                  iconAsset: config?.iconAsset ?? 'send',
-                  isLoading: isLoading,
-                  onPressed: isLoading ? null : config?.onPressed,
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-// ── Section label ──────────────────────────────────────────────────────────────
-
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Text(
-      label,
-      style: Theme.of(
-        context,
-      ).textTheme.labelMedium?.copyWith(color: cs.onSurfaceVariant),
-    );
-  }
-}
-
-// ── Content hint ───────────────────────────────────────────────────────────────
-
-/// Note explicative sous le sélecteur de contenu : rappelle que les
-/// suggestions sont les contenus acceptés par le voyageur, et qu'un contenu
-/// libre reste possible (soumis à l'accord du voyageur).
-class _ContentHint extends StatelessWidget {
-  const _ContentHint({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        DonyIcon('info', size: 14, color: cs.onSurfaceVariant),
-        const SizedBox(width: DonySpacing.xs),
-        Expanded(
-          child: Text(
-            text,
-            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-// ── Weight section with slider ─────────────────────────────────────────────────
-
-class _WeightSection extends StatefulWidget {
-  const _WeightSection({
-    required this.weightKg,
-    required this.maxKg,
-    required this.onChanged,
-    this.isMixed = false,
-    this.isKgFree = false,
-  });
-
-  final double weightKg;
-  final double maxKg;
-  final ValueChanged<double> onChanged;
-  final bool isMixed;
-  final bool isKgFree;
-
-  @override
-  State<_WeightSection> createState() => _WeightSectionState();
-}
-
-class _WeightSectionState extends State<_WeightSection> {
-  TextEditingController? _kgCtrl;
-  FocusNode? _kgFocus;
-
-  // Le plancher de saisie est toujours 0 : sur un trajet kilo pur (non
-  // mixte), le poids reste obligatoire pour envoyer (cf. `weightOk` dans
-  // `_syncFormButtonState`), mais c'est le CTA qui l'impose, pas le champ —
-  // l'utilisateur doit pouvoir revenir à 0 en le vidant/décrémentant.
-  double get _min => 0.0;
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.isKgFree) {
-      // Texte posé dans didChangeDependencies : il dépend de la langue, que
-      // le contexte ne fournit pas encore ici.
-      _kgCtrl = TextEditingController();
-      _kgFocus = FocusNode()..addListener(_onFocusChanged);
-    }
-  }
-
-  String _localeName = 'fr';
-  bool _fieldTextInitialized = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _localeName = context.l10n.localeName;
-    final ctrl = _kgCtrl;
-    if (ctrl != null && !_fieldTextInitialized) {
-      _fieldTextInitialized = true;
-      ctrl.text = _fieldText(widget.weightKg);
-    }
-  }
-
-  /// Poids tel qu'affiché dans le champ, au séparateur décimal de la langue
-  /// (« 0,5 » en français, « 0.5 » en anglais ; entier sans décimale).
-  String _fieldText(double kg) => formatWeightValue(_localeName, kg);
-
-  @override
-  void didUpdateWidget(covariant _WeightSection oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    final ctrl = _kgCtrl;
-    if (ctrl != null && !(_kgFocus?.hasFocus ?? false)) {
-      final current = _parseWeight(ctrl.text);
-      if (current == null || current != widget.weightKg) {
-        final text = _fieldText(widget.weightKg);
-        ctrl.value = TextEditingValue(
-          text: text,
-          selection: TextSelection.collapsed(offset: text.length),
-        );
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    _kgFocus?.removeListener(_onFocusChanged);
-    _kgFocus?.dispose();
-    _kgCtrl?.dispose();
-    super.dispose();
-  }
-
-  void _setWeight(double value) {
-    final clamped = value < _min ? _min : value;
-    widget.onChanged(_snapWeight(clamped));
-  }
-
-  void _onFocusChanged() {
-    if (_kgFocus?.hasFocus ?? false) return;
-    final ctrl = _kgCtrl;
-    if (ctrl == null) return;
-    final parsed = _parseWeight(ctrl.text);
-    final value = parsed == null ? _min : (parsed < _min ? _min : parsed);
-    if (value != widget.weightKg) widget.onChanged(value);
-    final text = _fieldText(value);
-    if (ctrl.text != text) {
-      ctrl.value = TextEditingValue(
-        text: text,
-        selection: TextSelection.collapsed(offset: text.length),
-      );
-    }
-  }
-
-  void _onFieldChanged(String raw) {
-    final trimmed = raw.trim();
-    if (trimmed.isEmpty) return;
-    final parsed = _parseWeight(trimmed);
-    if (parsed == null) return;
-    final value = parsed < _min ? _min : parsed;
-    widget.onChanged(value);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return widget.isKgFree ? _buildKgFree(context) : _buildSlider(context);
-  }
-
-  Widget _buildKgFree(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    final weightKg = widget.weightKg;
-    final canDecrement = weightKg > _min;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          widget.isMixed
-              ? context.l10n.bidCreateWeightLabelOptional
-              : context.l10n.bidCreateWeightLabel,
-          style: tt.labelMedium?.copyWith(color: cs.onSurfaceVariant),
-        ),
-        const SizedBox(height: DonySpacing.xxs),
-        Text(
-          context.l10n.bidCreateFreeKgHint,
-          style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-        ),
-        const SizedBox(height: DonySpacing.md),
-        Row(
-          children: [
-            _StepperButton(
-              key: const Key('weight-decrement'),
-              iconAsset: 'minus',
-              onPressed: canDecrement
-                  ? () => _setWeight(weightKg - _kWeightStep)
-                  : null,
-            ),
-            const SizedBox(width: DonySpacing.base),
-            Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IntrinsicWidth(
-                    child: DonyReplayMask(
-                      child: TextField(
-                        key: const Key('weight-field'),
-                        controller: _kgCtrl,
-                        focusNode: _kgFocus,
-                        onChanged: _onFieldChanged,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        inputFormatters: [_WeightInputFormatter()],
-                        textAlign: TextAlign.center,
-                        style: tt.displayLarge?.copyWith(color: cs.onSurface),
-                        cursorColor: cs.primary,
-                        decoration: const InputDecoration(
-                          isDense: true,
-                          contentPadding: EdgeInsets.zero,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: DonySpacing.xs),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: DonySpacing.sm),
-                    child: Text(
-                      'kg',
-                      style: tt.headlineMedium?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: DonySpacing.base),
-            _StepperButton(
-              key: const Key('weight-increment'),
-              iconAsset: 'plus',
-              onPressed: () => _setWeight(weightKg + _kWeightStep),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSlider(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    final isMixed = widget.isMixed;
-    final maxKg = widget.maxKg;
-    final weightKg = widget.weightKg;
-    final onChanged = widget.onChanged;
-    // Toujours 0 : sur un trajet kilo pur (non mixte), le poids reste
-    // obligatoire pour envoyer (le CTA l'impose, cf. `_syncFormButtonState`),
-    // mais le slider doit pouvoir afficher sa valeur de départ à 0.
-    const sliderMin = 0.0;
-
-    if (maxKg <= sliderMin) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            isMixed
-                ? context.l10n.bidCreateWeightLabelOptional
-                : context.l10n.bidCreateWeightLabel,
-            style: tt.labelMedium?.copyWith(color: cs.onSurfaceVariant),
-          ),
-          const SizedBox(height: DonySpacing.sm),
-          Text(
-            context.l10n.bidCreateNoCapacityAvailable,
-            style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-          ),
-        ],
-      );
-    }
-
-    // Un cran tous les 0,5 kg. Le slider s'arrête au dernier demi-kilo
-    // entier sous la capacité (10,3 kg → 10 kg) pour que chaque cran tombe
-    // juste ; une capacité inférieure au pas reste en continu.
-    final divisions = ((maxKg - sliderMin) / _kWeightStep).floor();
-    final sliderMax = divisions > 0
-        ? sliderMin + divisions * _kWeightStep
-        : maxKg;
-    final l = context.l10n;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Text(
-              isMixed
-                  ? context.l10n.bidCreateWeightLabelOptional
-                  : context.l10n.bidCreateWeightLabel,
-              style: tt.labelMedium?.copyWith(color: cs.onSurfaceVariant),
-            ),
-          ],
-        ),
-        const SizedBox(height: DonySpacing.sm),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              formatWeightValue(l.localeName, weightKg),
-              key: const Key('weight-value'),
-              style: tt.displayLarge?.copyWith(color: cs.onSurface),
-            ),
-            const SizedBox(width: DonySpacing.xs),
-            Padding(
-              padding: const EdgeInsets.only(bottom: DonySpacing.sm),
-              child: Text(
-                'kg',
-                style: tt.headlineMedium?.copyWith(color: cs.onSurfaceVariant),
-              ),
-            ),
-            // Expanded+Align plutôt que Spacer + Text non contraint : à
-            // 200 %, le gros chiffre de poids peut à lui seul approcher la
-            // largeur de la ligne. Expanded donne au libellé « max X kg »
-            // toute la place réellement restante (identique à Spacer quand
-            // il y en a assez) et l'aligne à droite ; s'il n'y en a plus, il
-            // passe à la ligne au lieu de déborder.
-            Expanded(
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  context.l10n.bidCreateMaxWeightLabel(
-                    maxKg.toStringAsFixed(0),
-                  ),
-                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: DonySpacing.sm),
-        SliderTheme(
-          data: SliderTheme.of(context).copyWith(
-            activeTrackColor: cs.primary,
-            inactiveTrackColor: cs.outline,
-            thumbColor: cs.primary,
-            overlayColor: cs.primary.withValues(alpha: 0.1),
-            trackHeight: 4,
-            thumbShape: const RoundSliderThumbShape(),
-          ),
-          child: Slider(
-            value: weightKg.clamp(sliderMin, sliderMax),
-            max: sliderMax,
-            divisions: divisions > 0 ? divisions : null,
-            onChanged: (v) => onChanged(divisions > 0 ? _snapWeight(v) : v),
-          ),
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              '0 kg',
-              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-            ),
-            Text(
-              '${maxKg.toStringAsFixed(0)} kg',
-              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-// ── Stepper button ─────────────────────────────────────────────────────────────
-
-class _StepperButton extends StatelessWidget {
-  const _StepperButton({
-    super.key,
-    required this.iconAsset,
-    required this.onPressed,
-  });
-
-  final String iconAsset;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final enabled = onPressed != null;
-    return Semantics(
-      button: true,
-      enabled: enabled,
-      child: Material(
-        color: enabled ? cs.primaryContainer : cs.surfaceContainerLow,
-        shape: const CircleBorder(),
-        child: InkWell(
-          onTap: onPressed,
-          customBorder: const CircleBorder(),
-          child: SizedBox(
-            width: 48,
-            height: 48,
-            child: Center(
-              child: DonyIcon(
-                iconAsset,
-                size: 22,
-                color: enabled ? cs.primary : cs.onSurfaceVariant,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ── Disclaimer card ────────────────────────────────────────────────────────────
-
-/// Article de la grille du voyageur qui semble décrire le colis déclaré au
-/// kilo : l'expéditeur l'ajoute, ou répond qu'il n'en contient pas.
-class _GridSuggestionCard extends StatelessWidget {
-  const _GridSuggestionCard({
-    super.key,
-    required this.item,
-    required this.currency,
-    required this.onAdd,
-    required this.onDismiss,
-  });
-
-  final AnnouncementGridItemModel item;
-  final String currency;
-  final VoidCallback onAdd;
-  final VoidCallback onDismiss;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    return DonyStatusBanner(
-      type: DonyStatusBannerType.warning,
-      title: l.bidCreateGridSuggestionTitle(
-        item.label,
-        formatPriceIn(item.unitPriceDisplay, currency),
-      ),
-      message: l.bidCreateGridSuggestionBody,
-      action: Wrap(
-        spacing: DonySpacing.sm,
-        runSpacing: DonySpacing.sm,
-        children: [
-          DonyButton(
-            label: l.bidCreateGridSuggestionAdd(item.label),
-            iconAsset: 'plus',
-            fullWidth: false,
-            onPressed: onAdd,
-          ),
-          DonyButton(
-            label: l.bidCreateGridSuggestionDismiss,
-            variant: DonyButtonVariant.ghost,
-            fullWidth: false,
-            onPressed: onDismiss,
-          ),
-        ],
-      ),
-    ).animate().fadeIn(duration: 250.ms);
-  }
-}
-
-class _DisclaimerCard extends StatelessWidget {
-  const _DisclaimerCard({required this.accepted, required this.onChanged});
-
-  final bool accepted;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    return Container(
-      decoration: BoxDecoration(
-        color: cs.secondaryContainer,
-        borderRadius: const BorderRadius.all(Radius.circular(DonyRadius.card)),
-        border: Border(
-          left: BorderSide(color: cs.secondary, width: _kAccentBorder),
-        ),
-      ),
-      padding: const EdgeInsets.all(DonySpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              DonyIcon('triangle-alert', size: 20, color: cs.secondary),
-              const SizedBox(width: DonySpacing.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.l10n.bidCreateDisclaimerTitle,
-                      style: tt.titleMedium?.copyWith(
-                        color: cs.onSecondaryContainer,
-                      ),
-                    ),
-                    const SizedBox(height: DonySpacing.xxs),
-                    Text(
-                      context.l10n.bidCreateDisclaimerBody,
-                      style: tt.bodySmall?.copyWith(
-                        color: cs.onSecondaryContainer,
-                        height: 1.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: DonySpacing.md),
-          GestureDetector(
-            onTap: () => onChanged(!accepted),
-            child: Row(
-              children: [
-                Checkbox(
-                  value: accepted,
-                  onChanged: (v) => onChanged(v ?? false),
-                  activeColor: cs.secondary,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                const SizedBox(width: DonySpacing.xs),
-                Expanded(
-                  child: Text(
-                    context.l10n.bidCreateDisclaimerAcceptLabel,
-                    style: tt.bodySmall?.copyWith(
-                      color: cs.onSurface,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Payment method selector ────────────────────────────────────────────────────
-
-class _PaymentMethodSelector extends StatelessWidget {
-  const _PaymentMethodSelector({
-    required this.selectedMethod,
-    required this.onChanged,
-    this.isCashAvailable = false,
-    this.isStripeAvailable = true,
-    this.isMobileMoneyAvailable = false,
-    this.total,
-    this.currency,
-    this.negotiation = false,
-  });
-
-  final BidPaymentMethod selectedMethod;
-  final ValueChanged<BidPaymentMethod> onChanged;
-  final bool isCashAvailable;
-  final bool isStripeAvailable;
-  final bool isMobileMoneyAvailable;
-
-  /// Montant à afficher dans la carte ouverte. Absent en négociation : le
-  /// prix n'y est pas encore connu, la carte n'explique alors que le mode.
-  final double? total;
-  final String? currency;
-
-  /// Proposition de prix : la carte n'est débitée qu'une fois le prix accepté.
-  final bool negotiation;
-
-  @override
-  Widget build(BuildContext context) {
-    // Du plus immédiat au plus manuel : carte, mobile money, espèces. Les
-    // clés vivent sur les en-têtes : tests et accessibilité s'y attachent.
-    final l = context.l10n;
-    final choices = <DonyChoice<BidPaymentMethod>>[
-      if (isStripeAvailable)
-        DonyChoice(
-          value: BidPaymentMethod.stripe,
-          title: l.paymentMethodCard,
-          subtitle: l.bidCreateCardModeSubtitle,
-          iconAsset: 'credit-card',
-          key: const Key('payment-method-stripe'),
-          expanded: (context) => _CardModeContent(
-            total: total,
-            currency: currency,
-            negotiation: negotiation,
-          ),
-        ),
-      if (isMobileMoneyAvailable)
-        DonyChoice(
-          value: BidPaymentMethod.mobileMoney,
-          title: l.paymentMethodMobileMoney,
-          subtitle: l.bidCreateMobileMoneySubtitle,
-          iconAsset: 'smartphone',
-          key: const Key('payment-method-mobile-money'),
-          expanded: (context) =>
-              _MobileMoneyModeContent(total: total, currency: currency),
-        ),
-      if (isCashAvailable)
-        DonyChoice(
-          value: BidPaymentMethod.cash,
-          title: l.paymentMethodCash,
-          subtitle: l.bidCreateCashModeSubtitle,
-          iconAsset: 'banknote',
-          key: const Key('payment-method-cash'),
-          expanded: (context) =>
-              _CashModeContent(total: total, currency: currency),
-        ),
-    ];
-    if (choices.isEmpty) return const SizedBox.shrink();
-    return DonyExpandableChoice<BidPaymentMethod>(
-      choices: choices,
-      value: selectedMethod,
-      onChanged: onChanged,
-    );
-  }
-}
-
-// ── Cash escrow warning (D5) ────────────────────────────────────────────────────
-//
-// Contenu informatif uniquement (jamais de DonyButton ici) — reste dans le
-// `child` scrollable du picker, jamais dans le _StickyBottom.
-class _CashEscrowWarning extends StatelessWidget {
-  const _CashEscrowWarning();
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        DonyIcon('triangle-alert', size: 16, color: cs.warning),
-        const SizedBox(width: DonySpacing.xs),
-        Expanded(
-          child: Text(
-            context.l10n.bidCreateCashEscrowWarning,
-            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-// ── Contenu des cartes ouvertes ────────────────────────────────────────────────
-//
-// Du contenu et des champs seulement — jamais de DonyButton ici, le CTA reste
-// dans le _StickyBottom. Le montant n'est rendu que s'il est connu (pas en
-// négociation).
-
-class _CardModeContent extends StatelessWidget {
-  const _CardModeContent({
-    required this.total,
-    required this.currency,
-    this.negotiation = false,
-  });
-
-  final double? total;
-  final String? currency;
-  final bool negotiation;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (total != null && currency != null) ...[
-          _ModeAmountRow(
-            total: total!,
-            currency: currency!,
-            tag: context.l10n.bidCreateEscrowTag,
-          ),
-          const SizedBox(height: DonySpacing.sm),
-        ],
-        Text(
-          negotiation
-              ? context.l10n.bidCreateCardModeNegotiationBody
-              : context.l10n.bidCreateCardModeBody,
-          style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-        ),
-        const SizedBox(height: DonySpacing.md),
-        const PaymentMethodNames(compact: true),
-        const SizedBox(height: DonySpacing.md),
-        _PanelAssurance(text: context.l10n.bidCreateRefundAssurance),
-      ],
-    );
-  }
-}
-
-class _MobileMoneyModeContent extends StatelessWidget {
-  const _MobileMoneyModeContent({required this.total, required this.currency});
-
-  final double? total;
-  final String? currency;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (total != null && currency != null) ...[
-          _ModeAmountRow(
-            total: total!,
-            currency: currency!,
-            tag: context.l10n.bidCreateEscrowTag,
-          ),
-          const SizedBox(height: DonySpacing.sm),
-        ],
-        Text(
-          context.l10n.bidCreateMobileMoneyModeBody,
-          style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-        ),
-        const SizedBox(height: DonySpacing.md),
-        const _OperatorChips(),
-        const SizedBox(height: DonySpacing.md),
-        _PanelAssurance(text: context.l10n.bidCreateRefundAssurance),
-      ],
-    );
-  }
-}
-
-class _CashModeContent extends StatelessWidget {
-  const _CashModeContent({required this.total, required this.currency});
-
-  final double? total;
-  final String? currency;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (total != null && currency != null) ...[
-          _ModeAmountRow(
-            total: total!,
-            currency: currency!,
-            tag: context.l10n.bidCreateHandToHandTag,
-            amber: true,
-          ),
-          const SizedBox(height: DonySpacing.sm),
-        ],
-        Text(
-          context.l10n.bidCreateCashModeBody,
-          style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-        ),
-        const SizedBox(height: DonySpacing.md),
-        // L'avertissement (D5) en encart ambré, dans la carte, jamais détaché.
-        Container(
-          padding: const EdgeInsets.all(DonySpacing.md),
-          decoration: BoxDecoration(
-            color: cs.warning.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(DonyRadius.md),
-          ),
-          child: const _CashEscrowWarning(),
-        ),
-      ],
-    );
-  }
-}
-
-/// Montant en grand, et un tag qui dit l'essentiel en un mot : « Séquestre »
-/// (l'argent est bloqué chez Yadony) ou « En main propre ».
-class _ModeAmountRow extends StatelessWidget {
-  const _ModeAmountRow({
-    required this.total,
-    required this.currency,
-    required this.tag,
-    this.amber = false,
-  });
-
-  final double total;
-  final String currency;
-  final String tag;
-  final bool amber;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    final tagColor = amber ? cs.warning : cs.primary;
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            formatPriceIn(total, currency),
-            key: const Key('payment-panel-amount'),
-            style: tt.headlineLarge?.copyWith(
-              fontSize: 26,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.4,
-              color: cs.primary,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-        ),
-        const SizedBox(width: DonySpacing.sm),
-        Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: DonySpacing.sm + 1,
-            vertical: DonySpacing.xs,
-          ),
-          decoration: BoxDecoration(
-            color: tagColor.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(DonyRadius.full),
-          ),
-          child: Text(
-            tag.toUpperCase(),
-            style: tt.labelSmall?.copyWith(
-              color: tagColor,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.6,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-// Couleurs de marque des opérateurs (comme _payPalGold dans la feuille de
-// paiement) : reconnues avant d'être lues, jamais sémantiques.
-const _orangeMoneyBrand = Color(0xFFFF7900);
-const _mtnBrand = Color(0xFFFFCC00);
-const _moovBrand = Color(0xFF0072BC);
-
-class _OperatorChips extends StatelessWidget {
-  const _OperatorChips();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Wrap(
-      spacing: DonySpacing.xs + 2,
-      runSpacing: DonySpacing.xs + 2,
-      children: [
-        _OperatorChip(
-          label: 'Orange Money', // i18n-ignore — nom de marque
-          brand: _orangeMoneyBrand,
-        ),
-        _OperatorChip(
-          label: 'MTN', // i18n-ignore — nom de marque
-          brand: _mtnBrand,
-        ),
-        _OperatorChip(
-          label: 'Moov', // i18n-ignore — nom de marque
-          brand: _moovBrand,
-        ),
-      ],
-    );
-  }
-}
-
-class _OperatorChip extends StatelessWidget {
-  const _OperatorChip({required this.label, required this.brand});
-
-  final String label;
-  final Color brand;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(
-        DonySpacing.xs + 2,
-        DonySpacing.xs + 1,
-        DonySpacing.sm + 2,
-        DonySpacing.xs + 1,
-      ),
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(DonyRadius.full),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 14,
-            height: 14,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: brand),
-          ),
-          const SizedBox(width: DonySpacing.xs + 2),
-          Text(
-            label,
-            style: tt.labelMedium?.copyWith(
-              color: cs.onSurface,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PanelAssurance extends StatelessWidget {
-  const _PanelAssurance({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    return Row(
-      children: [
-        DonyIcon('shield-check', size: 14, color: cs.success),
-        const SizedBox(width: DonySpacing.xs),
-        Expanded(
-          child: Text(
-            text,
-            style: tt.bodySmall?.copyWith(
-              color: cs.success,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-// ── Price breakdown ────────────────────────────────────────────────────────────
-
-class _PriceBreakdown extends StatelessWidget {
-  const _PriceBreakdown({
-    required this.weightKg,
-    required this.pricePerKg,
-    required this.kgDisplay,
-    required this.gridDisplay,
-    required this.totalPrice,
-    required this.currency,
-    this.originalTotal,
-    this.promoApplied = false,
-    this.serviceFee,
-  });
-
-  final double weightKg;
-
-  /// Tarif au kilo de la ligne poids. Sans grille : payé par l'expéditeur,
-  /// commission comprise. Sous grille ([serviceFee] non nul) : net du
-  /// voyageur, les frais de service s'ajoutant sur leur propre ligne.
-  final double pricePerKg;
-
-  /// Ligne poids (= [weightKg] × [pricePerKg]), commission comprise sans
-  /// grille, au net sous grille.
-  final double kgDisplay;
-
-  /// Ligne articles, commission comprise sans grille, au net sous grille.
-  final double gridDisplay;
-
-  final double totalPrice;
-  final double? originalTotal;
-  final bool promoApplied;
-  final String currency;
-
-  /// Frais de service Yadony, sous grille de commission seulement : les
-  /// lignes ci-dessus sont alors au net et cette ligne s'y ajoute. `null`
-  /// sans grille, où les lignes portent déjà la commission (aucune ligne).
-  final double? serviceFee;
-
-  @override
-  Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    final resolvedCurrency = SupportedCurrency.fromCodeOrDefault(currency);
-    // Récap comptable : décimales toujours visibles, contrairement au compact
-    // de [formatPriceIn] utilisé pour les prix unitaires de la même sheet.
-    String fmt(num v) => CurrencyFormatter.format(v, resolvedCurrency);
-    // L'économie n'est réelle que si le taux promo est strictement inférieur
-    // au taux "sans promo" (originalTotal) — un code promo au même taux que
-    // le taux global courant (ex. WELCOME05 = 5 % = taux par défaut actuel)
-    // ne fait gagner rien, et l'afficher comme une remise serait trompeur.
-    final savings = (promoApplied && originalTotal != null)
-        ? originalTotal! - totalPrice
-        : 0.0;
-    final hasRealSavings = savings > 0.005;
-
-    final lines = <Widget>[];
-    if (weightKg > 0 && kgDisplay > 0) {
-      lines.add(
-        _line(
-          tt,
-          '${formatWeightValue(context.l10n.localeName, weightKg)} kg × '
-          '${formatPriceIn(pricePerKg, currency)}',
-          fmt(kgDisplay),
-        ),
-      );
-    }
-    if (gridDisplay > 0) {
-      lines.add(
-        _line(tt, context.l10n.bidCreateArticlesLineLabel, fmt(gridDisplay)),
-      );
-    }
-    // Sans grille, pas de ligne de frais en addition : ils sont déjà compris
-    // dans les lignes ci-dessus, l'ajouter les compterait deux fois. Leur
-    // présence reste annoncée sous le total (« Frais de service Yadony
-    // inclus »). Sous grille, les lignes sont au net et les frais s'ajoutent.
-    final fee = serviceFee;
-    if (fee != null) {
-      lines.add(
-        _line(
-          tt,
-          context.l10n.bidCreateServiceFeeLineLabel,
-          serviceFeeAmountLabel(fee, currency),
-          valueKey: const Key('bid-service-fee-amount'),
-        ),
-      );
-    }
-    // Sous grille, la ligne de frais est déjà après code : une ligne de
-    // réduction en plus ferait sommer les lignes sous le total. La remise se
-    // lit alors au prix barré.
-    if (hasRealSavings && fee == null) {
-      lines.add(
-        _line(
-          tt,
-          context.l10n.bidCreatePromoDiscountLabel,
-          '−${fmt(savings)}',
-          valueColor: const Color(0xFF16A34A),
-        ),
-      );
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(DonySpacing.base),
-      decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: BorderRadius.circular(DonyRadius.card),
-        border: Border.all(color: cs.outline),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final l in lines) ...[l, const SizedBox(height: DonySpacing.xs)],
-          if (lines.isNotEmpty) ...[
-            Divider(color: cs.outline),
-            const SizedBox(height: DonySpacing.xs),
-          ],
-          // Wrap plutôt que Row spaceBetween : ni le libellé (avec badge
-          // promo) ni le prix (avec original barré) n'étaient contraints —
-          // à 200 % leur somme peut dépasser la largeur de la carte. Sur
-          // une ligne quand ça tient (rendu identique à 100 %), le prix
-          // passe sous le libellé sinon.
-          // SizedBox(width: double.infinity) : un Wrap seul ne s'étire pas
-          // à la largeur du parent (Column crossAxisAlignment.start), donc
-          // spaceBetween n'avait aucun espace libre à répartir et "Total"
-          // se retrouvait collé au prix.
-          SizedBox(
-            width: double.infinity,
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.end,
-              runSpacing: DonySpacing.xs,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      context.l10n.bidCreateTotalLabel,
-                      style: tt.titleLarge,
-                    ),
-                    // Le badge "Promo" ne s'affiche que si le code a
-                    // réellement fait baisser le prix — sinon il
-                    // annoncerait une remise qui n'existe pas.
-                    if (hasRealSavings) ...[
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFE8F5EE),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          context.l10n.bidCreatePromoBadge,
-                          style: tt.labelSmall?.copyWith(
-                            color: const Color(0xFF16A34A),
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    if (hasRealSavings) ...[
-                      Text(
-                        fmt(originalTotal!),
-                        style: tt.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                          decoration: TextDecoration.lineThrough,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                    ],
-                    Text(
-                      fmt(totalPrice),
-                      key: const Key('bid-total-amount'),
-                      style: tt.titleLarge?.copyWith(color: cs.primary),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          if (fee == null) ...[
-            const SizedBox(height: DonySpacing.xs),
-            Text(
-              context.l10n.bidCreateServiceFeeIncludedLabel,
-              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  // Expanded sur le libellé (variable, ex: "5.0 kg × 8.00€") plutôt qu'un
-  // Row spaceBetween non contraint : à 200 % il passe à la ligne au lieu de
-  // pousser le montant hors de la carte.
-  Widget _line(
-    TextTheme tt,
-    String label,
-    String value, {
-    Color? valueColor,
-    Key? valueKey,
-  }) => Row(
-    children: [
-      Expanded(child: Text(label, style: tt.bodyMedium)),
-      const SizedBox(width: DonySpacing.sm),
-      Text(
-        value,
-        key: valueKey,
-        style: tt.titleMedium?.copyWith(color: valueColor),
-      ),
-    ],
-  );
-
-  /// Libellé pourcentage : entier si rond, sinon 1 décimale virgule FR
-  /// (ex. 0.05 → « 5 », 0.065 → « 6,5 »).
-}
-
-// ── Refused chip ───────────────────────────────────────────────────────────────
-
-class _RefusedChip extends StatelessWidget {
-  const _RefusedChip({required this.label});
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Container(
-      constraints: const BoxConstraints(minHeight: 36),
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: cs.outline.withValues(alpha: 0.3)),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: cs.onSurfaceVariant,
-          decoration: TextDecoration.lineThrough,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
     );
   }
 }

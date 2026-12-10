@@ -1,3 +1,4 @@
+import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/package_request/bloc/package_request_form_bloc.dart';
@@ -69,6 +70,9 @@ void main() {
           photoUrl: any(named: 'photoUrl'),
           pickupNeighborhood: any(named: 'pickupNeighborhood'),
           deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       ).thenAnswer((_) async => fakeRequest);
 
@@ -89,6 +93,9 @@ void main() {
           parcelSize: ParcelSize.small,
           categories: ['Vêtements'],
           description: 'test',
+          parcelValue: 120,
+          parcelValueCurrency: SupportedCurrency.eur,
+          customsRiskAcknowledged: false,
         ),
       );
       await Future<void>.delayed(Duration.zero);
@@ -137,6 +144,9 @@ void main() {
           photoUrl: any(named: 'photoUrl'),
           pickupNeighborhood: any(named: 'pickupNeighborhood'),
           deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
+          parcelValue: any(named: 'parcelValue'),
+          parcelValueCurrency: any(named: 'parcelValueCurrency'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         ),
       ).thenAnswer((_) async => fakeRequest);
 
@@ -161,6 +171,9 @@ void main() {
           parcelSize: ParcelSize.small,
           categories: ['Vêtements'],
           description: 'test',
+          parcelValue: 120,
+          parcelValueCurrency: SupportedCurrency.eur,
+          customsRiskAcknowledged: false,
         ),
       );
       await Future<void>.delayed(Duration.zero);
@@ -207,6 +220,9 @@ void main() {
         photoUrl: any(named: 'photoUrl'),
         pickupNeighborhood: any(named: 'pickupNeighborhood'),
         deliveryNeighborhood: any(named: 'deliveryNeighborhood'),
+        parcelValue: any(named: 'parcelValue'),
+        parcelValueCurrency: any(named: 'parcelValueCurrency'),
+        customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
       ),
     ).thenAnswer((_) async => fakeRequest);
 
@@ -227,6 +243,9 @@ void main() {
         parcelSize: ParcelSize.small,
         categories: ['Vêtements'],
         description: 'test',
+        parcelValue: 120,
+        parcelValueCurrency: SupportedCurrency.eur,
+        customsRiskAcknowledged: false,
       ),
     );
     await Future<void>.delayed(Duration.zero);

@@ -44,6 +44,7 @@ class DonyTextField extends StatelessWidget {
     this.autofocus = false,
     this.maxLines = 1,
     this.minLines,
+    this.maxLength,
     this.focusNode,
     this.textInputAction,
     this.onSubmitted,
@@ -102,6 +103,7 @@ class DonyTextField extends StatelessWidget {
        autofocus = false,
        maxLines = 1,
        minLines = null,
+       maxLength = null,
        // La variante tappable n'ouvre pas de clavier : ni focus, ni touche
        // d'action, ni validation clavier n'ont de sens ici.
        focusNode = null,
@@ -149,6 +151,10 @@ class DonyTextField extends StatelessWidget {
   final bool autofocus;
   final int maxLines;
   final int? minLines;
+
+  /// Nombre de caractères permis. Le compteur « 12/150 » s'affiche sous le
+  /// champ (comportement standard de Material).
+  final int? maxLength;
 
   /// Nœud de focus du champ, pour que le formulaire puisse donner la main au
   /// champ suivant.
@@ -237,6 +243,7 @@ class DonyTextField extends StatelessWidget {
             autofocus: autofocus,
             maxLines: maxLines,
             minLines: minLines,
+            maxLength: maxLength,
             focusNode: focusNode,
             textInputAction: textInputAction,
             onFieldSubmitted: onSubmitted,
@@ -263,7 +270,7 @@ class DonyTextField extends StatelessWidget {
         return DonyReplayMask(
           child: InkWell(
             onTap: _onTap,
-            borderRadius: BorderRadius.circular(DonyRadius.md),
+            borderRadius: BorderRadius.circular(DonyRadius.field),
             child: InputDecorator(
               // isEmpty: true force le label en position hint/placeholder.
               isEmpty: !hasValue,

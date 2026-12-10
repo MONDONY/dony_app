@@ -1086,7 +1086,7 @@ class _MakeOfferContentState extends State<_MakeOfferContent> {
               filled: true,
               fillColor: cs.surfaceContainerHighest,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(DonyRadius.card),
+                borderRadius: BorderRadius.circular(DonyRadius.field),
                 borderSide: BorderSide.none,
               ),
               counterStyle: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
@@ -1116,6 +1116,9 @@ class _MakeOfferContentState extends State<_MakeOfferContent> {
     final cs = Theme.of(context).colorScheme;
     return InputDecoration(
       border: InputBorder.none,
+      enabledBorder: InputBorder.none,
+      focusedBorder: InputBorder.none,
+      filled: false,
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(vertical: 10),
       suffixText: suffix,

@@ -15,12 +15,16 @@ String inquiryCounterpartFirstName(
 
 /// Note d'accueil d'une question avant réservation : quota du demandeur et
 /// réponses libres du voyageur.
-String inquiryIntroText(AppLocalizations l, ConversationModel conversation) =>
-    l.inquiryIntroNote(
+/// Question à un GP Pro sans trajet : sans « avant de réserver ».
+String inquiryIntroText(AppLocalizations l, ConversationModel conversation) {
+  final limit =
       conversation.inquiryMessageLimit ??
-          ConversationModel.defaultInquiryMessageLimit,
-      inquiryCounterpartFirstName(l, conversation),
-    );
+      ConversationModel.defaultInquiryMessageLimit;
+  final name = inquiryCounterpartFirstName(l, conversation);
+  return conversation.isGpProInquiry
+      ? l.inquiryGpProIntroNote(limit, name)
+      : l.inquiryIntroNote(limit, name);
+}
 
 /// Note centrée dans le fil d'une question avant réservation (consigne de
 /// départ, limite atteinte) : discrète, hors bulle.

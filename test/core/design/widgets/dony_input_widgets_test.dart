@@ -13,6 +13,83 @@ void main() {
   // DonyChip
   // ---------------------------------------------------------------------------
   group('DonyChip', () {
+    BoxDecoration decorationOf(WidgetTester tester) =>
+        tester
+                .widget<AnimatedContainer>(find.byType(AnimatedContainer))
+                .decoration!
+            as BoxDecoration;
+
+    for (final (name, theme) in [
+      ('clair', AppTheme.light()),
+      ('sombre', AppTheme.dark()),
+    ]) {
+      for (final selected in [true, false]) {
+        testWidgets('thème $name, ${selected ? 'actif' : 'inactif'}', (
+          tester,
+        ) async {
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: theme,
+              home: Scaffold(
+                body: Center(
+                  child: DonyChip(
+                    label: 'Paris',
+                    selected: selected,
+                    onTap: () {},
+                  ),
+                ),
+              ),
+            ),
+          );
+          final cs = theme.colorScheme;
+          final d = decorationOf(tester);
+          expect(
+            d.color,
+            selected ? cs.inverseSurface : cs.surfaceContainerHighest,
+          );
+          expect(d.border, isNull);
+          expect(
+            tester.widget<Text>(find.text('Paris')).style!.color,
+            selected ? cs.onInverseSurface : cs.onSurface,
+          );
+          expect(
+            tester.getSize(find.byType(AnimatedContainer)).height,
+            greaterThanOrEqualTo(40),
+          );
+          expect(
+            tester.getSize(find.byType(DonyChip)).height,
+            greaterThanOrEqualTo(44),
+          );
+        });
+      }
+    }
+
+    testWidgets('contraste élevé : le filtre inactif garde un contour', (
+      tester,
+    ) async {
+      final theme = AppTheme.light(
+        a11y: const A11yThemeOptions(highContrast: true),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: AccessibilityScope(
+            highContrast: true,
+            underlineLinks: false,
+            reinforceLabels: false,
+            persistentMessages: false,
+            confirmImportantActions: false,
+            child: Scaffold(
+              body: DonyChip(label: 'Paris', selected: false, onTap: () {}),
+            ),
+          ),
+        ),
+      );
+      final border = decorationOf(tester).border! as Border;
+      expect(border.top.width, 1.5);
+      expect(border.top.color, theme.colorScheme.outline);
+    });
+
     testWidgets('renders label text', (tester) async {
       await tester.pumpWidget(
         _wrap(DonyChip(label: 'Paris', selected: false, onTap: () {})),

@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
+import 'package:dony/features/external_parcels/presentation/utils/trip_external_parcels.dart';
 import 'package:dony/features/matching/bloc/trip_series_cubit.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/todo_tile_views.dart';
+import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_carrier_row.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_edit.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_owner_actions.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_routes.dart';
@@ -21,6 +23,8 @@ import 'package:flutter/material.dart';
 /// du menu.
 enum TripMenuEntry {
   edit,
+  addExternalParcel,
+  carrier,
   reschedule,
   unpublish,
   hide,
@@ -43,10 +47,15 @@ const _reusableStatuses = {'ACTIVE', 'COMPLETED'};
 /// voyage », verrouillé tant qu'un colis est engagé).
 ///
 /// - `edit` : trajet modifiable ([canEditTrip]) ;
+/// - `addExternalParcel` (« Ajouter un colis », colis hors Yadony) :
+///   [canAddExternalParcel], même geste que le bouton du pied ; toujours là
+///   quand une action « À traiter » ou des demandes occupent le pied ;
+/// - `carrier` (« Voyageur du trajet ») : trajet de société pas encore parti
+///   ([tripCarrierChangeable]) ;
 /// - `reschedule` : trajet reportable ([tripCanReschedule]) ;
-/// - `unpublish` (« Mettre en brouillon ») : ACTIVE sans colis ni demande,
-///   pas caché (jamais avec `hide` ni `show`) ;
-/// - `hide` : ACTIVE ou FULL avec colis ou demandes, pas encore caché
+/// - `unpublish` (« Mettre en brouillon ») : ACTIVE sans colis (Yadony ou
+///   hors Yadony) ni demande, pas caché (jamais avec `hide` ni `show`) ;
+/// - `hide` : ACTIVE ou FULL avec colis (hors Yadony compris) ou demandes, pas encore caché
 ///   (il quitte la recherche, statut et colis inchangés) ;
 /// - `show` : trajet caché (`hidden`), pour le réafficher ;
 /// - `sharePoster` : ACTIVE ([canShareTripPoster]) ;
@@ -70,15 +79,21 @@ List<TripMenuEntry> tripMenuEntriesFor({
 }) {
   if (!isOwner) return const [];
   final hasBids = tripHasBids(trip, bids);
+  // Un colis hors Yadony retient le trajet comme une demande : le back refuse
+  // le retour en brouillon (409 `announcement/has-external-parcels`), le trajet
+  // se cache.
+  final hasParcels = hasBids || (trip.externalParcelCount ?? 0) > 0;
   final canEdit = canEditTrip(trip, hasBids);
   final active = trip.status == 'ACTIVE';
   final hideable = active || trip.status == 'FULL';
   final reusable = _reusableStatuses.contains(trip.status);
   return [
     if (canEdit) TripMenuEntry.edit,
+    if (canAddExternalParcel(trip)) TripMenuEntry.addExternalParcel,
+    if (tripCarrierChangeable(trip)) TripMenuEntry.carrier,
     if (tripCanReschedule(trip, hasBids)) TripMenuEntry.reschedule,
-    if (active && !hasBids && !trip.hidden) TripMenuEntry.unpublish,
-    if (hasBids && hideable && !trip.hidden) TripMenuEntry.hide,
+    if (active && !hasParcels && !trip.hidden) TripMenuEntry.unpublish,
+    if (hasParcels && hideable && !trip.hidden) TripMenuEntry.hide,
     if (trip.hidden && hideable) TripMenuEntry.show,
     if (canShareTripPoster(trip)) TripMenuEntry.sharePoster,
     if (tripTilesFor(
@@ -139,7 +154,8 @@ class TripOwnerOptionsButton extends StatelessWidget {
 ///   Mettre en brouillon, Supprimer : [confirmTripUnpublish], [confirmTripDelete]
 ///   (confirmation, étapes suivantes d'un voyage) ; Annuler le voyage :
 ///   [openTripCancellation] ; Partager
-///   l'affiche : [openTripPoster] ;
+///   l'affiche : [openTripPoster] ; Ajouter un colis :
+///   [openTripAddExternalParcel] ;
 /// - Instructions de retrait : le sheet de la tuile `arrival`
 ///   ([openTripTileSheet], `source: menu`, qui émet `bid_detail_tile_opened`) ;
 /// - Rendre ce trajet récurrent, Enregistrer en modèle : un `TripSeriesCubit`
@@ -239,6 +255,16 @@ class _TripOwnerOptionsSheet extends StatelessWidget {
         l.commonEdit,
         l.tripMenuEditSubtitle,
       ),
+      TripMenuEntry.addExternalParcel => (
+        'plus',
+        l.tripFooterAddExternalParcel,
+        l.tripMenuAddExternalParcelSubtitle,
+      ),
+      TripMenuEntry.carrier => (
+        'users',
+        l.tripCarrierTitle,
+        l.tripCarrierMenuSubtitle,
+      ),
       TripMenuEntry.reschedule => (
         'calendar-sync',
         l.tripRescheduleTile,
@@ -322,6 +348,10 @@ class _TripOwnerOptionsSheet extends StatelessWidget {
     switch (entry) {
       case TripMenuEntry.edit:
         unawaited(openTripEdit(ctx, trip));
+      case TripMenuEntry.addExternalParcel:
+        unawaited(openTripAddExternalParcel(ctx, trip));
+      case TripMenuEntry.carrier:
+        unawaited(openTripCarrierSheet(ctx, trip));
       case TripMenuEntry.reschedule:
         unawaited(TripRescheduleBottomSheet.show(ctx, announcement: trip));
       case TripMenuEntry.unpublish:

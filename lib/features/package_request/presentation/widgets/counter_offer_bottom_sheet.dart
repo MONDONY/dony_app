@@ -194,19 +194,19 @@ class _CounterOfferContentState extends State<_CounterOfferContent> {
                   vertical: DonySpacing.base,
                 ),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(DonyRadius.md),
+                  borderRadius: BorderRadius.circular(DonyRadius.field),
                   borderSide: BorderSide(color: cs.outline),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(DonyRadius.md),
+                  borderRadius: BorderRadius.circular(DonyRadius.field),
                   borderSide: BorderSide(color: cs.outline),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(DonyRadius.md),
+                  borderRadius: BorderRadius.circular(DonyRadius.field),
                   borderSide: BorderSide(color: cs.primary, width: 2),
                 ),
                 errorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(DonyRadius.md),
+                  borderRadius: BorderRadius.circular(DonyRadius.field),
                   borderSide: const BorderSide(color: DonyColors.danger500),
                 ),
               ),
@@ -274,15 +274,15 @@ class _CounterOfferContentState extends State<_CounterOfferContent> {
                 ),
                 contentPadding: const EdgeInsets.all(DonySpacing.base),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(DonyRadius.md),
+                  borderRadius: BorderRadius.circular(DonyRadius.field),
                   borderSide: BorderSide(color: cs.outline),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(DonyRadius.md),
+                  borderRadius: BorderRadius.circular(DonyRadius.field),
                   borderSide: BorderSide(color: cs.outline),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(DonyRadius.md),
+                  borderRadius: BorderRadius.circular(DonyRadius.field),
                   borderSide: BorderSide(color: cs.primary, width: 2),
                 ),
               ),

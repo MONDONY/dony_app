@@ -2627,7 +2627,7 @@ abstract class AppLocalizations {
   /// No description provided for @authPhoneNumberLabel.
   ///
   /// In fr, this message translates to:
-  /// **'NUMÉRO DE TÉLÉPHONE'**
+  /// **'Numéro de téléphone'**
   String get authPhoneNumberLabel;
 
   /// No description provided for @authPhoneEnterNumber.
@@ -3521,7 +3521,7 @@ abstract class AppLocalizations {
   /// No description provided for @cityRecentSection.
   ///
   /// In fr, this message translates to:
-  /// **'RÉCENTS'**
+  /// **'Récents'**
   String get cityRecentSection;
 
   /// No description provided for @cityDepartureLabel.
@@ -4049,13 +4049,13 @@ abstract class AppLocalizations {
   /// No description provided for @homeComposerSectionWhen.
   ///
   /// In fr, this message translates to:
-  /// **'QUAND'**
+  /// **'Quand'**
   String get homeComposerSectionWhen;
 
   /// No description provided for @homeComposerSectionAroundMe.
   ///
   /// In fr, this message translates to:
-  /// **'AUTOUR DE MOI'**
+  /// **'Autour de moi'**
   String get homeComposerSectionAroundMe;
 
   /// No description provided for @homeComposerSearch.
@@ -4073,13 +4073,13 @@ abstract class AppLocalizations {
   /// No description provided for @homeComposerSectionWeightPrice.
   ///
   /// In fr, this message translates to:
-  /// **'POIDS ET PRIX'**
+  /// **'Poids et prix'**
   String get homeComposerSectionWeightPrice;
 
   /// No description provided for @homeComposerSectionContents.
   ///
   /// In fr, this message translates to:
-  /// **'MON COLIS CONTIENT'**
+  /// **'Mon colis contient'**
   String get homeComposerSectionContents;
 
   /// No description provided for @homeComposerContentHint.
@@ -4091,7 +4091,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeComposerSectionQuickFilters.
   ///
   /// In fr, this message translates to:
-  /// **'FILTRES RAPIDES'**
+  /// **'Filtres rapides'**
   String get homeComposerSectionQuickFilters;
 
   /// No description provided for @homeComposerMinRating.
@@ -4115,7 +4115,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeComposerSectionUrgency.
   ///
   /// In fr, this message translates to:
-  /// **'URGENCE DU DÉPART'**
+  /// **'Urgence du départ'**
   String get homeComposerSectionUrgency;
 
   /// No description provided for @homeComposerUrgencyHint.
@@ -4127,13 +4127,13 @@ abstract class AppLocalizations {
   /// No description provided for @homeComposerSectionMaxWeight.
   ///
   /// In fr, this message translates to:
-  /// **'POIDS MAXIMAL'**
+  /// **'Poids maximal'**
   String get homeComposerSectionMaxWeight;
 
   /// No description provided for @homeComposerSectionParcelSize.
   ///
   /// In fr, this message translates to:
-  /// **'TAILLE DU COLIS'**
+  /// **'Taille du colis'**
   String get homeComposerSectionParcelSize;
 
   /// No description provided for @homeComposerForMyTrips.
@@ -4169,7 +4169,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeModeSelectorSending.
   ///
   /// In fr, this message translates to:
-  /// **'J\'envoie un colis'**
+  /// **'J\'envoie'**
   String get homeModeSelectorSending;
 
   /// No description provided for @homeModeSelectorTraveling.
@@ -4253,13 +4253,13 @@ abstract class AppLocalizations {
   /// Libellé du champ du composeur de recherche qui ouvre le calendrier de période (un jour ou du … au …), sous les presets de date (search_filter_fields.dart)
   ///
   /// In fr, this message translates to:
-  /// **'PÉRIODE'**
+  /// **'Période'**
   String get homeFilterFieldsPeriod;
 
   /// No description provided for @homeFilterFieldsMaxPrice.
   ///
   /// In fr, this message translates to:
-  /// **'PRIX MAX'**
+  /// **'Prix max'**
   String get homeFilterFieldsMaxPrice;
 
   /// Valeur d'un champ de filtre (prix max, mode de transport) quand aucun filtre n'est choisi
@@ -4277,7 +4277,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeFilterFieldsMinWeight.
   ///
   /// In fr, this message translates to:
-  /// **'POIDS MIN'**
+  /// **'Poids min'**
   String get homeFilterFieldsMinWeight;
 
   /// No description provided for @homeFilterFieldsMinWeightTitle.
@@ -4349,13 +4349,13 @@ abstract class AppLocalizations {
   /// No description provided for @homeFilterFieldsTransport.
   ///
   /// In fr, this message translates to:
-  /// **'TRANSPORT'**
+  /// **'Transport'**
   String get homeFilterFieldsTransport;
 
   /// No description provided for @homeFilterFieldsDate.
   ///
   /// In fr, this message translates to:
-  /// **'DATE'**
+  /// **'Date'**
   String get homeFilterFieldsDate;
 
   /// No description provided for @homeNearMeTitle.
@@ -4733,7 +4733,7 @@ abstract class AppLocalizations {
   /// Titre de section (étape Trajet) pour la date limite de dépôt des colis
   ///
   /// In fr, this message translates to:
-  /// **'DÉPÔT DES COLIS'**
+  /// **'Dépôt des colis'**
   String get tripPublishDropoffSectionLabel;
 
   /// Libellé de la ligne date limite de dépôt des colis
@@ -5390,13 +5390,13 @@ abstract class AppLocalizations {
   /// En-tête de section des adresses récentes (sélecteurs d'adresse pickup/delivery)
   ///
   /// In fr, this message translates to:
-  /// **'RECHERCHES RÉCENTES'**
+  /// **'Recherches récentes'**
   String get addressRecentSearchesHeader;
 
   /// En-tête de section des adresses enregistrées (sélecteurs d'adresse pickup/delivery)
   ///
   /// In fr, this message translates to:
-  /// **'MES ADRESSES ENREGISTRÉES'**
+  /// **'Mes adresses enregistrées'**
   String get addressSavedAddressesHeader;
 
   /// Titre de la tuile d'ajout d'adresse (sélecteurs d'adresse pickup/delivery)
@@ -5657,6 +5657,18 @@ abstract class AppLocalizations {
   /// **'Partager l\'affiche'**
   String get tripPosterShareButton;
 
+  /// Écran du trajet vu par son voyageur : bouton plein du pied collant, ouvre le formulaire d'un colis hors Yadony (trip_owner_sticky_bar.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un colis'**
+  String get tripFooterAddExternalParcel;
+
+  /// Menu ⋮ de l'écran du trajet vu par son voyageur : sous-titre de l'entrée « Ajouter un colis » (colis hors Yadony, trip_owner_options_sheet.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis confié en main propre'**
+  String get tripMenuAddExternalParcelSubtitle;
+
   /// Bouton de copie de la légende de l'affiche (trip_poster_screen.dart)
   ///
   /// In fr, this message translates to:
@@ -5798,7 +5810,7 @@ abstract class AppLocalizations {
   /// Titre de section, étape Trajet du formulaire de modèle (trip_template_edit_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'NOM DU MODÈLE'**
+  /// **'Nom du modèle'**
   String get tripTemplateNameSectionLabel;
 
   /// Libellé du champ nom du modèle (trip_template_edit_screen.dart)
@@ -5816,13 +5828,13 @@ abstract class AppLocalizations {
   /// Titre de section, étape Trajet du formulaire de modèle (trip_template_edit_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'TRAJET'**
+  /// **'Trajet'**
   String get tripTemplateTripSectionLabel;
 
   /// Titre de section, étape Trajet du formulaire de modèle (trip_template_edit_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'HORAIRES'**
+  /// **'Horaires'**
   String get tripTemplateScheduleSectionLabel;
 
   /// Libellé complet du champ heure de départ, utilisé au placeholder et en annonce d'accessibilité (trip_template_edit_screen.dart)
@@ -5852,7 +5864,7 @@ abstract class AppLocalizations {
   /// Titre de section, étape Trajet du formulaire de modèle (trip_template_edit_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'DÉLAI DE REMISE'**
+  /// **'Délai de remise'**
   String get tripTemplateHandoverDeadlineSectionLabel;
 
   /// Texte d'aide sous le titre de la section délai de remise (trip_template_edit_screen.dart)
@@ -5942,13 +5954,13 @@ abstract class AppLocalizations {
   /// Titre de section de l'écran de récurrence (trip_recurrence_edit_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'JOURS DE RÉPÉTITION'**
+  /// **'Jours de répétition'**
   String get tripTemplateRepeatDaysSectionLabel;
 
   /// Titre de section de l'écran de récurrence (trip_recurrence_edit_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'HEURE DE DÉPART'**
+  /// **'Heure de départ'**
   String get tripTemplateRecurrenceDepartureTimeSectionLabel;
 
   /// Placeholder du champ heure de départ tant qu'aucune heure n'est posée (trip_recurrence_edit_screen.dart)
@@ -5966,7 +5978,7 @@ abstract class AppLocalizations {
   /// Titre de section de l'écran de récurrence (trip_recurrence_edit_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'LIEUX'**
+  /// **'Lieux'**
   String get tripTemplateLocationsSectionLabel;
 
   /// Libellé du champ adresse de remise de l'écran de récurrence (trip_recurrence_edit_screen.dart)
@@ -6344,7 +6356,7 @@ abstract class AppLocalizations {
   /// Libellé de section en tête de l'étape 1 (step_1_trajet_colis.dart)
   ///
   /// In fr, this message translates to:
-  /// **'TRAJET'**
+  /// **'Trajet'**
   String get requestCreateTrajetSectionLabel;
 
   /// Titre de l'étape 1 (step_1_trajet_colis.dart)
@@ -7140,43 +7152,43 @@ abstract class AppLocalizations {
   /// Badge de statut, tout en majuscules (my_package_requests_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'BROUILLON'**
+  /// **'Brouillon'**
   String get requestListStatusDraft;
 
   /// Badge de statut, tout en majuscules (my_package_requests_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'OUVERTE'**
+  /// **'Ouverte'**
   String get requestListStatusOpen;
 
   /// Badge de statut, tout en majuscules (my_package_requests_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'NÉGOCIATION'**
+  /// **'Négociation'**
   String get requestListStatusNegotiating;
 
   /// Badge de statut, tout en majuscules (my_package_requests_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'ACCEPTÉE'**
+  /// **'Acceptée'**
   String get requestListStatusAccepted;
 
   /// Badge de statut, tout en majuscules (my_package_requests_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'LIVRÉE'**
+  /// **'Livrée'**
   String get requestListStatusCompleted;
 
   /// Badge de statut, tout en majuscules (my_package_requests_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'EXPIRÉE'**
+  /// **'Expirée'**
   String get requestListStatusExpired;
 
   /// Badge de statut, tout en majuscules (my_package_requests_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'ANNULÉE'**
+  /// **'Annulée'**
   String get requestListStatusCancelled;
 
   /// Horodatage relatif d'une carte de la liste (my_package_requests_screen.dart)
@@ -7816,13 +7828,13 @@ abstract class AppLocalizations {
   /// Micro-label majuscule du corridor (package_request_public_detail_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'DEMANDE D\'ENVOI'**
+  /// **'Demande d\'envoi'**
   String get requestPublicBadge;
 
   /// Badge majuscule affiché quand la demande n'est pas négociable (package_request_public_detail_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'PRIX FERME'**
+  /// **'Prix ferme'**
   String get requestPublicFirmPriceBadge;
 
   /// Date souhaitée + tolérance compacte entre parenthèses (package_request_public_detail_screen.dart)
@@ -7852,7 +7864,7 @@ abstract class AppLocalizations {
   /// Titre de la section catégories (package_request_public_detail_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'CATÉGORIES'**
+  /// **'Catégories'**
   String get requestPublicCategoriesLabel;
 
   /// Titre de la carte budget et libellé quand la demande est négociable (package_request_public_detail_screen.dart) ; réutilisé pour le titre de l'étape 3 et la ligne budget de la décomposition (step_3_recap_budget.dart)
@@ -8482,7 +8494,7 @@ abstract class AppLocalizations {
   /// Petit libellé capitalisé au-dessus du corridor (écran du trajet, ex-corps de détail, traveler_announcement_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
-  /// **'TRAJET'**
+  /// **'Trajet'**
   String get listingHeroTripLabelCaps;
 
   /// Libellé secondaire de la pastille capacité disponible (écran du trajet, ex-corps de détail)
@@ -8554,37 +8566,37 @@ abstract class AppLocalizations {
   /// Badge de statut compact ACTIVE (écran du trajet, ex-corps de détail)
   ///
   /// In fr, this message translates to:
-  /// **'● ACTIF'**
+  /// **'● Actif'**
   String get listingBadgeActive;
 
   /// Badge de statut compact DRAFT (écran du trajet, ex-corps de détail)
   ///
   /// In fr, this message translates to:
-  /// **'✎ BROUILLON'**
+  /// **'✎ Brouillon'**
   String get listingBadgeDraft;
 
   /// Badge de statut compact FULL (écran du trajet, ex-corps de détail)
   ///
   /// In fr, this message translates to:
-  /// **'● COMPLET'**
+  /// **'● Complet'**
   String get listingBadgeFull;
 
   /// Badge de statut compact IN_PROGRESS (écran du trajet, ex-corps de détail)
   ///
   /// In fr, this message translates to:
-  /// **'● EN COURS'**
+  /// **'● En cours'**
   String get listingBadgeInProgress;
 
   /// Badge de statut compact COMPLETED (écran du trajet, ex-corps de détail)
   ///
   /// In fr, this message translates to:
-  /// **'✓ TERMINÉ'**
+  /// **'✓ Terminé'**
   String get listingBadgeCompleted;
 
   /// Badge de statut compact CANCELLED (écran du trajet, ex-corps de détail)
   ///
   /// In fr, this message translates to:
-  /// **'✕ ANNULÉ'**
+  /// **'✕ Annulé'**
   String get listingBadgeCancelled;
 
   /// Répartition kg réservés d'un trajet dédié au surplus (écran du trajet, ex-corps de détail)
@@ -8790,6 +8802,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Réservé'**
   String get listingSuitcaseGaugeReserved;
+
+  /// Légende de la jauge de valises : kilos pris par des colis hors Yadony du voyageur, en orange, entre Restant et Réservé (trip_suitcase_gauge.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors Yadony'**
+  String get listingSuitcaseGaugeExternal;
+
+  /// Lecteur d'écran : kilos hors Yadony d'une valise de la jauge, lus après les kilos libres (trip_suitcase_gauge.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{weight} hors Yadony'**
+  String listingSuitcaseExternalSemantics(String weight);
 
   /// Badge compact identité vérifiée du voyageur (traveler_announcement_bottom_sheet.dart, traveler_card.dart)
   ///
@@ -9166,7 +9190,7 @@ abstract class AppLocalizations {
   /// Titre de section des chips de filtres rapides (search_form_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
-  /// **'FILTRES RAPIDES'**
+  /// **'Filtres rapides'**
   String get listingQuickFiltersTitle;
 
   /// Chip de filtre note minimale (search_form_bottom_sheet.dart)
@@ -9184,13 +9208,13 @@ abstract class AppLocalizations {
   /// Titre de section du filtre type de contenu (search_form_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
-  /// **'MON COLIS CONTIENT'**
+  /// **'Mon colis contient'**
   String get listingContentContainsTitle;
 
   /// Titre de section du filtre urgence du départ (search_form_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
-  /// **'URGENCE DU DÉPART'**
+  /// **'Urgence du départ'**
   String get listingDepartureUrgencyTitle;
 
   /// Description du filtre urgence du départ (search_form_bottom_sheet.dart)
@@ -9241,48 +9265,6 @@ abstract class AppLocalizations {
   /// **'Envoyer ma proposition'**
   String get bidCreateSendProposalButton;
 
-  /// Bouton de confirmation du paiement en espèces (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Confirmer {amount} en espèces'**
-  String bidCreateConfirmCashButton(String amount);
-
-  /// Bouton de confirmation du paiement mobile money (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Confirmer {amount} par mobile money'**
-  String bidCreateConfirmMobileMoneyButton(String amount);
-
-  /// Bouton de confirmation du paiement par carte (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Bloquer {amount} & payer'**
-  String bidCreateLockAndPayButton(String amount);
-
-  /// Erreur de validation, description du colis manquante (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Description obligatoire'**
-  String get bidCreateDescriptionRequiredError;
-
-  /// Erreur de validation, nom du destinataire manquant (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Nom du destinataire obligatoire'**
-  String get bidCreateRecipientNameRequiredError;
-
-  /// Erreur de validation, téléphone du destinataire manquant (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Téléphone du destinataire obligatoire'**
-  String get bidCreateRecipientPhoneRequiredError;
-
-  /// Erreur de validation, prix proposé manquant en mode négociation (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Indiquez le prix que vous proposez'**
-  String get bidCreatePriceRequiredError;
-
   /// Confirmation après envoi d'une première proposition (create_bid_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
@@ -9319,65 +9301,11 @@ abstract class AppLocalizations {
   /// **'Voir mon envoi'**
   String get bidCreateSeeMyShipmentButton;
 
-  /// Titre de la section articles de la grille tarifaire (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'ARTICLES'**
-  String get bidCreateArticlesSectionLabel;
-
   /// Nombre d'articles sélectionnés dans la carte grille (create_bid_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
   /// **'{count, plural, =1{{count} article sélectionné} other{{count} articles sélectionnés}}'**
   String bidCreateSelectedItems(int count);
-
-  /// Sous-total des articles sélectionnés (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Sous-total : {amount}'**
-  String bidCreateSubtotalLabel(String amount);
-
-  /// Libellé du bouton d'ouverture de la sélection d'articles (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Choisir mes articles'**
-  String get bidCreateChooseItemsLabel;
-
-  /// Rappel qu'au moins un article doit être sélectionné (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Requis : au moins 1 article'**
-  String get bidCreateItemsRequiredHint;
-
-  /// Titre de la section photos du formulaire d'offre (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'PHOTOS DU COLIS'**
-  String get bidCreatePhotosSectionLabel;
-
-  /// Titre de la section description quand seuls des articles de la grille sont choisis : la description devient facultative (FLUTTER-B7)
-  ///
-  /// In fr, this message translates to:
-  /// **'DESCRIPTION (OPTIONNELLE)'**
-  String get bidCreateDescriptionSectionLabelOptional;
-
-  /// Titre de la section description du formulaire d'offre (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'DESCRIPTION (AU VOYAGEUR)'**
-  String get bidCreateDescriptionSectionLabel;
-
-  /// Exemple affiché dans le champ description (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Médicaments pour diabète + 2 tee-shirts enfants'**
-  String get bidCreateDescriptionHint;
-
-  /// Titre de la section destinataire du formulaire d'offre (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'DESTINATAIRE'**
-  String get bidCreateRecipientSectionLabel;
 
   /// Libellé du champ nom du destinataire (create_bid_bottom_sheet.dart)
   ///
@@ -9406,7 +9334,7 @@ abstract class AppLocalizations {
   /// Titre de la section code promo du formulaire d'offre (create_bid_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
-  /// **'CODE PROMO (OPTIONNEL)'**
+  /// **'Code promo (optionnel)'**
   String get bidCreatePromoSectionLabel;
 
   /// Exemple affiché dans le champ code promo (create_bid_bottom_sheet.dart)
@@ -9421,65 +9349,17 @@ abstract class AppLocalizations {
   /// **'Code appliqué'**
   String get bidCreatePromoAppliedDefaultLabel;
 
-  /// Titre de la section prix proposé en mode négociation (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'VOTRE PROPOSITION'**
-  String get bidCreateYourProposalSectionLabel;
-
-  /// Libellé du champ de prix proposé en mode négociation (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Prix proposé ({symbol})'**
-  String bidCreateProposedPriceLabel(String symbol);
-
-  /// Rappel du prix suggéré sous le champ de proposition (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Suggéré : {amount}'**
-  String bidCreateSuggestedPriceLabel(String amount);
-
   /// Titre de la section mode de paiement en mode négociation (create_bid_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
-  /// **'MODE DE PAIEMENT'**
+  /// **'Mode de paiement'**
   String get bidCreatePaymentMethodSectionLabel;
-
-  /// Explication du choix figé du mode de paiement en négociation (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Si le voyageur accepte votre prix, vous réglerez de cette façon.'**
-  String get bidCreatePaymentMethodHint;
-
-  /// Titre de la section contenu du colis (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'CONTENU DU COLIS'**
-  String get bidCreateContentSectionLabel;
-
-  /// Note explicative sous le sélecteur de contenu (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Ces suggestions sont les contenus acceptés par le voyageur. Si le contenu de votre colis n\'y figure pas, ajoutez-le : ce sera au voyageur de décider s\'il accepte votre colis ou non.'**
-  String get bidCreateContentHintText;
 
   /// Titre de la section des contenus refusés par le voyageur (create_bid_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
-  /// **'REFUSÉ PAR LE VOYAGEUR'**
+  /// **'Refusé par le voyageur'**
   String get bidCreateRefusedByTravelerSectionLabel;
-
-  /// Titre de l'étape de choix du mode de paiement (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Comment voulez-vous payer ?'**
-  String get bidCreateHowToPayTitle;
-
-  /// Sous-titre de l'étape de choix du mode de paiement (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Choisissez le mode de paiement pour cette demande.'**
-  String get bidCreateChoosePaymentSubtitle;
 
   /// Erreur affichée si l'authentification avant paiement échoue (create_bid_bottom_sheet.dart)
   ///
@@ -9511,19 +9391,13 @@ abstract class AppLocalizations {
   /// **'Poids du colis'**
   String get bidCreateWeightLabel;
 
-  /// Libellé de la section poids, trajet mixte grille + kilo (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Poids du colis (optionnel)'**
-  String get bidCreateWeightLabelOptional;
-
   /// Sous-titre du sélecteur de poids en kilo libre (create_bid_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
   /// **'Kilo libre : choisissez votre poids'**
   String get bidCreateFreeKgHint;
 
-  /// Message quand le trajet n'a plus de capacité kilo (create_bid_bottom_sheet.dart)
+  /// Sous-titre de l'écran 1 quand un trajet au kilo (hors kilo libre) n'a plus de place : remplace « Il reste X kg » (weight_step.dart)
   ///
   /// In fr, this message translates to:
   /// **'Aucune capacité disponible'**
@@ -9538,20 +9412,80 @@ abstract class AppLocalizations {
   /// Texte de l'encart disclaimer douanier (create_bid_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
-  /// **'Pas d\'armes, drogues, liquides inflammables ou espèces. Le voyageur peut refuser au contrôle douanier.'**
+  /// **'Sont interdits : armes, drogues, liquides inflammables et espèces.'**
   String get bidCreateDisclaimerBody;
 
-  /// Libellé de la case à cocher du disclaimer (create_bid_bottom_sheet.dart)
+  /// Début en gras de l'encart douane d'un colis de plus de 500 €
   ///
   /// In fr, this message translates to:
-  /// **'Je signe & j\'accepte'**
-  String get bidCreateDisclaimerAcceptLabel;
+  /// **'Colis de grande valeur.'**
+  String get customsHighValueLead;
 
-  /// Sous-titre du choix de paiement par carte (create_bid_bottom_sheet.dart)
+  /// Corps de l'encart douane d'un colis de grande valeur ; threshold = seuil formaté dans la devise de l'utilisateur
   ///
   /// In fr, this message translates to:
-  /// **'Bloqué jusqu\'à la livraison'**
-  String get bidCreateCardModeSubtitle;
+  /// **'Au-delà de {threshold}, votre colis peut faire l\'objet d\'un contrôle douanier et, dans certains cas, d\'une saisie. Dans cette situation, les démarches auprès de la douane restent à votre charge. Yadony n\'a pas la possibilité d\'intervenir pour récupérer un colis saisi. Pour envoyer sereinement, déclarez la valeur réelle de votre colis et privilégiez les articles autorisés.'**
+  String customsHighValueBody(String threshold);
+
+  /// Encart douane, colis jusqu'à 500 € : risque de saisie, affiché quelle que soit la valeur
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre colis peut faire l\'objet d\'un contrôle douanier et, dans certains cas, d\'une saisie, quelle que soit sa valeur. Dans cette situation, les démarches auprès de la douane restent à votre charge. Yadony n\'a pas la possibilité d\'intervenir pour récupérer un colis saisi. Déclarez la valeur réelle de votre colis et privilégiez les articles autorisés.'**
+  String get customsSeizureBody;
+
+  /// Libellé de la case à cocher de l'encart douane d'un colis de grande valeur
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai pris connaissance du risque de saisie douanière, je signe & j\'accepte'**
+  String get customsHighValueAcceptLabel;
+
+  /// Erreur affichée quand la case de l'encart douane n'est pas cochée
+  ///
+  /// In fr, this message translates to:
+  /// **'Cochez la case pour continuer.'**
+  String get customsAcceptRequiredError;
+
+  /// Connecteur du seuil douanier converti : « 328 000 F CFA (environ 500 €) » ; eur = seuil en euros formaté
+  ///
+  /// In fr, this message translates to:
+  /// **'(environ {eur})'**
+  String customsThresholdApprox(String eur);
+
+  /// Libellé du champ valeur estimée du colis
+  ///
+  /// In fr, this message translates to:
+  /// **'Valeur estimée du colis'**
+  String get parcelValueLabel;
+
+  /// Aide sous le champ valeur estimée du colis
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix d\'achat ou valeur de remplacement.'**
+  String get parcelValueHint;
+
+  /// Erreur du champ valeur estimée du colis vide ou invalide
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez la valeur estimée du colis.'**
+  String get parcelValueRequired;
+
+  /// Aide du champ valeur quand le colis dépasse le seuil douanier
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis de grande valeur, voir ci-dessous.'**
+  String get parcelValueHighHint;
+
+  /// Pastille signalant un colis de grande valeur
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis > 500 €'**
+  String get parcelValueBadge;
+
+  /// Libellé de la ligne valeur estimée dans les détails d'un colis
+  ///
+  /// In fr, this message translates to:
+  /// **'Valeur estimée'**
+  String get parcelValueRowLabel;
 
   /// Sous-titre du choix de paiement mobile money, noms de marque (create_bid_bottom_sheet.dart)
   ///
@@ -9559,53 +9493,11 @@ abstract class AppLocalizations {
   /// **'Orange Money, MTN, Moov'**
   String get bidCreateMobileMoneySubtitle;
 
-  /// Sous-titre du choix de paiement en espèces (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'En main propre, à la remise'**
-  String get bidCreateCashModeSubtitle;
-
-  /// Tag du montant bloqué chez Yadony (carte, mobile money) (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Séquestre'**
-  String get bidCreateEscrowTag;
-
-  /// Tag du montant remis directement au voyageur (espèces) (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'En main propre'**
-  String get bidCreateHandToHandTag;
-
-  /// Explication du mode carte dans la carte de paiement ouverte (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Bloqué par Yadony dès maintenant, versé au voyageur quand le destinataire confirme la livraison.'**
-  String get bidCreateCardModeBody;
-
   /// Explication du mode carte à l'étape paiement d'une proposition de prix : rien n'est débité avant l'accord (create_bid_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
   /// **'Payé par carte une fois votre prix accepté, puis bloqué par Yadony jusqu\'à la confirmation de la livraison.'**
   String get bidCreateCardModeNegotiationBody;
-
-  /// Explication du mode mobile money dans la carte de paiement ouverte (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Après l\'accord du voyageur, vous recevez une demande de paiement sur votre téléphone. Le montant est bloqué par Yadony jusqu\'à la livraison.'**
-  String get bidCreateMobileMoneyModeBody;
-
-  /// Explication du mode espèces dans la carte de paiement ouverte (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous remettez la somme au voyageur le jour où vous lui confiez le colis.'**
-  String get bidCreateCashModeBody;
-
-  /// Rappel de garantie sous le mode carte et mobile money (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Remboursé si le colis n\'arrive pas'**
-  String get bidCreateRefundAssurance;
 
   /// Avertissement affiché sous le mode espèces (create_bid_bottom_sheet.dart)
   ///
@@ -10238,7 +10130,7 @@ abstract class AppLocalizations {
   /// Étiquette de rôle en tête de la carte voyageur (voyageur_card.dart, et partie D pour voyageur_contact_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'VOYAGEUR'**
+  /// **'Voyageur'**
   String get bidTravelerRoleTag;
 
   /// Libellé d'accessibilité du bouton d'appel (voyageur_card.dart)
@@ -10256,85 +10148,85 @@ abstract class AppLocalizations {
   /// Pastille de statut OPEN (thread_hero_card.dart, réutilisée par _StatusPill de my_negotiations_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'EN COURS'**
+  /// **'En cours'**
   String get negotiationStatusBadgeOpen;
 
   /// Pastille de statut AWAITING_TRIP (thread_hero_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'ATT. TRAJET'**
+  /// **'Att. trajet'**
   String get negotiationStatusBadgeAwaitingTrip;
 
   /// Pastille de statut AWAITING_PAYMENT (thread_hero_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'PAIEMENT'**
+  /// **'Paiement'**
   String get negotiationStatusBadgeAwaitingPayment;
 
   /// Pastille de statut AWAITING_COMMISSION (thread_hero_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'FRAIS'**
+  /// **'Frais'**
   String get negotiationStatusBadgeAwaitingCommission;
 
   /// Pastille de statut AWAITING_DEPOSIT (thread_hero_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'DÉPÔT'**
+  /// **'Dépôt'**
   String get negotiationStatusBadgeAwaitingDeposit;
 
   /// Pastille de statut ACCEPTED (thread_hero_card.dart) — aussi le libellé du message système « acceptée » dans thread_message_bubble.dart, texte identique
   ///
   /// In fr, this message translates to:
-  /// **'ACCEPTÉE'**
+  /// **'Acceptée'**
   String get negotiationStatusBadgeAccepted;
 
   /// Pastille de statut terminal (rejected/autoRejected/expired/cancelled) (thread_hero_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'TERMINÉ'**
+  /// **'Terminé'**
   String get negotiationStatusBadgeTerminal;
 
   /// Libellé au-dessus du prix pour OPEN (thread_hero_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'PRIX ACTUEL'**
+  /// **'Prix actuel'**
   String get negotiationStatusPriceLabelOpen;
 
   /// Libellé au-dessus du prix pour AWAITING_TRIP (thread_hero_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'ACCORD TROUVÉ'**
+  /// **'Accord trouvé'**
   String get negotiationStatusPriceLabelAwaitingTrip;
 
   /// Libellé au-dessus du prix pour AWAITING_PAYMENT (thread_hero_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'À RÉGLER'**
+  /// **'À régler'**
   String get negotiationStatusPriceLabelAwaitingPayment;
 
   /// Libellé au-dessus du prix pour AWAITING_COMMISSION (thread_hero_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'FRAIS DE SERVICE DUS'**
+  /// **'Frais de service dus'**
   String get negotiationStatusPriceLabelAwaitingCommission;
 
   /// Libellé au-dessus du prix pour AWAITING_DEPOSIT (thread_hero_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'DÉPÔT EN COURS'**
+  /// **'Dépôt en cours'**
   String get negotiationStatusPriceLabelAwaitingDeposit;
 
   /// Libellé au-dessus du prix pour ACCEPTED (thread_hero_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'DEMANDE ACCEPTÉE'**
+  /// **'Demande acceptée'**
   String get negotiationStatusPriceLabelAccepted;
 
   /// Libellé au-dessus du prix pour un statut terminal (thread_hero_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'PRIX FINAL'**
+  /// **'Prix final'**
   String get negotiationStatusPriceLabelTerminal;
 
   /// Alerte dernier round sans contre-offre possible (thread_hero_card.dart)
@@ -10352,25 +10244,25 @@ abstract class AppLocalizations {
   /// Badge « nouveau message » (thread_message_bubble.dart, réutilisé par la carte de liste my_negotiations_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'NOUVEAU'**
+  /// **'Nouveau'**
   String get negotiationMessageNewBadge;
 
   /// Libellé capitales du type de message « proposition » (thread_message_bubble.dart)
   ///
   /// In fr, this message translates to:
-  /// **'PROPOSITION'**
+  /// **'Proposition'**
   String get negotiationMessageKindProposalBadge;
 
   /// Libellé capitales du type de message « contre-offre » (thread_message_bubble.dart)
   ///
   /// In fr, this message translates to:
-  /// **'CONTRE-OFFRE'**
+  /// **'Contre-offre'**
   String get negotiationMessageKindCounterBadge;
 
   /// Libellé capitales du type de message « rejetée » (thread_message_bubble.dart)
   ///
   /// In fr, this message translates to:
-  /// **'REJETÉE'**
+  /// **'Rejetée'**
   String get negotiationMessageKindRejectedBadge;
 
   /// Snackbar de succès après relance (thread_state_cta_bar.dart)
@@ -11042,19 +10934,19 @@ abstract class AppLocalizations {
   /// Label majuscule du champ prix, offre négociable (make_offer_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
-  /// **'VOTRE PRIX'**
+  /// **'Votre prix'**
   String get negotiationMakeOfferYourPriceLabel;
 
   /// Label majuscule du champ capacité (make_offer_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
-  /// **'CAPACITÉ'**
+  /// **'Capacité'**
   String get negotiationMakeOfferCapacityLabel;
 
   /// Label majuscule du champ date (make_offer_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
-  /// **'DATE DE VOYAGE'**
+  /// **'Date de voyage'**
   String get negotiationMakeOfferTravelDateLabel;
 
   /// Aide sous le champ date de la feuille d'offre : fenêtre permise (date souhaitée ± tolérance, jamais avant aujourd'hui) — make_offer_bottom_sheet.dart (FLUTTER-E7)
@@ -11089,7 +10981,7 @@ abstract class AppLocalizations {
   /// Label majuscule du champ message, identique dans les deux langues (make_offer_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
-  /// **'MESSAGE'**
+  /// **'Message'**
   String get negotiationMakeOfferMessageLabel;
 
   /// Sous-label du champ message (make_offer_bottom_sheet.dart)
@@ -11923,7 +11815,7 @@ abstract class AppLocalizations {
   /// Libelle du haut, paiement en especes (traveler_gain_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'VOUS ENCAISSEZ'**
+  /// **'Vous encaissez'**
   String get bidDetailGainCashTopLabel;
 
   /// Montant affiche, paiement en especes (traveler_gain_card.dart)
@@ -11947,13 +11839,13 @@ abstract class AppLocalizations {
   /// Pastille, paiement en especes (traveler_gain_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'ESPÈCES'**
+  /// **'Espèces'**
   String get bidDetailGainCashPill;
 
   /// Libelle du haut, paiement terminal (mobile money verse ou carte recue) (traveler_gain_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'VOUS AVEZ REÇU'**
+  /// **'Vous avez reçu'**
   String get bidDetailGainReceivedTopLabel;
 
   /// Note, mobile money verse (statut terminal) (traveler_gain_card.dart)
@@ -11971,7 +11863,7 @@ abstract class AppLocalizations {
   /// Libelle du haut, paiement encore en attente (mobile money ou carte sequestree) (traveler_gain_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'VOUS RECEVEZ'**
+  /// **'Vous recevez'**
   String get bidDetailGainReceivingTopLabel;
 
   /// Note, mobile money en attente de livraison (traveler_gain_card.dart)
@@ -11995,7 +11887,7 @@ abstract class AppLocalizations {
   /// Libelle du haut, envoi annule (traveler_gain_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'PAIEMENT'**
+  /// **'Paiement'**
   String get bidDetailGainCancelledTopLabel;
 
   /// Note, envoi annule (traveler_gain_card.dart)
@@ -12625,7 +12517,7 @@ abstract class AppLocalizations {
   /// Titre de section 1 de « Plus de détails » (bid_details_content.dart)
   ///
   /// In fr, this message translates to:
-  /// **'DÉPÔT DU COLIS'**
+  /// **'Dépôt du colis'**
   String get bidDetailSectionDropoff;
 
   /// InfoRow lieu de remise (bid_details_content.dart)
@@ -12673,13 +12565,13 @@ abstract class AppLocalizations {
   /// Titre de section 3 de « Plus de détails » (bid_details_content.dart)
   ///
   /// In fr, this message translates to:
-  /// **'LIEN DE SUIVI'**
+  /// **'Lien de suivi'**
   String get bidDetailSectionTrackingLink;
 
   /// Titre de section 4 de « Plus de détails » (bid_details_content.dart)
   ///
   /// In fr, this message translates to:
-  /// **'RESPONSABILITÉ LÉGALE'**
+  /// **'Responsabilité légale'**
   String get bidDetailSectionLegal;
 
   /// Disclaimer sans date de signature (bid_details_content.dart)
@@ -13123,7 +13015,7 @@ abstract class AppLocalizations {
   /// Badge de la carte paiement, méthode mobile money (paiement_card.dart) - identique en anglais
   ///
   /// In fr, this message translates to:
-  /// **'MOBILE MONEY'**
+  /// **'Mobile money'**
   String get bidDetailMobileMoneyBadge;
 
   /// Corps de la carte paiement, méthode cash/Wave/Orange Money (paiement_card.dart)
@@ -13135,7 +13027,7 @@ abstract class AppLocalizations {
   /// Badge de la carte paiement, méthode cash (paiement_card.dart) - identique en anglais
   ///
   /// In fr, this message translates to:
-  /// **'CASH'**
+  /// **'Espèces'**
   String get bidDetailCashBadge;
 
   /// Corps de la carte paiement, stripe statut terminal (paiement_card.dart)
@@ -13255,7 +13147,7 @@ abstract class AppLocalizations {
   /// Étiquette de rôle en tête de la carte expéditeur (expediteur_contact_card.dart, tâche D2)
   ///
   /// In fr, this message translates to:
-  /// **'EXPÉDITEUR'**
+  /// **'Expéditeur'**
   String get bidSenderRoleTag;
 
   /// Pill affichée quand l'évaluation du voyageur a déjà été soumise (sender_detail_body.dart)
@@ -13447,19 +13339,19 @@ abstract class AppLocalizations {
   /// Libellé de la mini-stat poids du talon voyageur, casse conservée telle quelle dans le code source (billet_talon.dart)
   ///
   /// In fr, this message translates to:
-  /// **'POIDS'**
+  /// **'Poids'**
   String get ticketMiniStatWeightLabel;
 
   /// Libellé de la mini-stat catégorie du talon voyageur, mot identique dans les deux langues, casse conservée telle quelle (billet_talon.dart)
   ///
   /// In fr, this message translates to:
-  /// **'TYPE'**
+  /// **'Type'**
   String get ticketMiniStatCategoryLabel;
 
   /// Étiquette de section au-dessus des chiffres du code, casse conservée telle quelle (talon_retrait_code_view.dart)
   ///
   /// In fr, this message translates to:
-  /// **'CODE DE RETRAIT'**
+  /// **'Code de retrait'**
   String get ticketPickupCodeSectionLabel;
 
   /// Bouton copier le code de retrait (talon_retrait_code_view.dart)
@@ -13621,7 +13513,7 @@ abstract class AppLocalizations {
   /// Étiquette de section au-dessus du numéro de suivi, casse conservée telle quelle (talon_tracking_strip.dart)
   ///
   /// In fr, this message translates to:
-  /// **'NUMÉRO DE SUIVI'**
+  /// **'Numéro de suivi'**
   String get ticketTrackingNumberSectionLabel;
 
   /// Snackbar après copie du numéro de suivi (talon_tracking_strip.dart)
@@ -13651,73 +13543,73 @@ abstract class AppLocalizations {
   /// Badge pill de statut IN_TRANSIT, casse conservée telle quelle (shipment_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'EN TRANSIT'**
+  /// **'En transit'**
   String get shipmentBadgeInTransit;
 
   /// Badge pill de statut ARRIVED (shipment_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'ARRIVÉ'**
+  /// **'Arrivé'**
   String get shipmentBadgeArrived;
 
   /// Badge pill de statut HANDED_OVER (shipment_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'REMIS'**
+  /// **'Remis'**
   String get shipmentBadgeHandedOver;
 
   /// Badge pill de statut ACCEPTED (shipment_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'À REMETTRE'**
+  /// **'À remettre'**
   String get shipmentBadgeToHandOver;
 
   /// Badge pill de statut PENDING/AWAITING_PAYMENT/PAYMENT_ESCROWED (shipment_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'EN ATTENTE'**
+  /// **'En attente'**
   String get shipmentBadgeWaiting;
 
   /// Badge pill de statut COMPLETED (shipment_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'LIVRÉ'**
+  /// **'Livré'**
   String get shipmentBadgeDelivered;
 
   /// Badge pill de statut CANCELLED, orthographe américaine (R38) (shipment_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'ANNULÉ'**
+  /// **'Annulé'**
   String get shipmentBadgeCancelled;
 
   /// Badge pill de statut REJECTED (shipment_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'REFUSÉ'**
+  /// **'Refusé'**
   String get shipmentBadgeRejected;
 
   /// Badge pill de statut NO_SHOW (shipment_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'ABSENT'**
+  /// **'Absent'**
   String get shipmentBadgeNoShow;
 
   /// Badge pill de statut EXPIRED (shipment_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'EXPIRÉ'**
+  /// **'Expiré'**
   String get shipmentBadgeExpired;
 
   /// Badge pill de statut PARCEL_REFUSED (shipment_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'COLIS REFUSÉ'**
+  /// **'Colis refusé'**
   String get shipmentBadgeParcelRefused;
 
   /// Badge d'état : colis annulé après remise, en attente de restitution à l'expéditeur (parcel_status_pill.dart, liste des conversations, FLUTTER-EZ)
   ///
   /// In fr, this message translates to:
-  /// **'RETOUR EN COURS'**
+  /// **'Retour en cours'**
   String get shipmentBadgeReturnPending;
 
   /// Libellé d'étape ACCEPTED sous le stepper (shipment_card.dart)
@@ -14407,7 +14299,7 @@ abstract class AppLocalizations {
   /// Libellé du montant, en majuscules dans le code (bid_card.dart).
   ///
   /// In fr, this message translates to:
-  /// **'MONTANT'**
+  /// **'Montant'**
   String get bidListCardAmountLabel;
 
   /// Pastille de poids en mode grille tarifaire (bid_card.dart).
@@ -15087,18 +14979,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Outils'**
   String get activitySectionTools;
-
-  /// Titre de la carte d'introduction du hub (activites_hub_screen.dart _IntroCard).
-  ///
-  /// In fr, this message translates to:
-  /// **'Envoyez ou transportez, c\'est vous qui choisissez'**
-  String get activityIntroTitle;
-
-  /// Corps de la carte d'introduction du hub (activites_hub_screen.dart _IntroCard).
-  ///
-  /// In fr, this message translates to:
-  /// **'Envoyez vos colis avec des voyageurs de confiance, ou transportez des colis pendant vos trajets pour gagner de l\'argent. Tout se suit depuis cet écran.'**
-  String get activityIntroBody;
 
   /// Libellé de la tuile Trajets actifs de la grille d'activité (activites_hub_screen.dart).
   ///
@@ -16342,7 +16222,7 @@ abstract class AppLocalizations {
   /// Libellé de section au-dessus des tuiles de méthode (wallet_topup_method_screen.dart).
   ///
   /// In fr, this message translates to:
-  /// **'MÉTHODE DE RECHARGE'**
+  /// **'Méthode de recharge'**
   String get walletTopupMethodSectionLabel;
 
   /// Bouton sticky de l'écran de choix de méthode (wallet_topup_method_screen.dart).
@@ -17350,19 +17230,19 @@ abstract class AppLocalizations {
   /// Titre de section (en majuscules) du regroupement temporel du jour, conversation_list_screen.dart.
   ///
   /// In fr, this message translates to:
-  /// **'AUJOURD\'HUI'**
+  /// **'Aujourd\'hui'**
   String get conversationSectionToday;
 
   /// Titre de section (en majuscules) du regroupement temporel de la semaine, conversation_list_screen.dart.
   ///
   /// In fr, this message translates to:
-  /// **'CETTE SEMAINE'**
+  /// **'Cette semaine'**
   String get conversationSectionThisWeek;
 
   /// Titre de section (en majuscules) du regroupement temporel plus ancien, conversation_list_screen.dart.
   ///
   /// In fr, this message translates to:
-  /// **'PLUS ANCIEN'**
+  /// **'Plus ancien'**
   String get conversationSectionOlder;
 
   /// Libellé du SlidableAction d'archivage de conversation_list_screen.dart.
@@ -17526,6 +17406,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Arrivée'**
   String get trackingStepArrival;
+
+  /// Libellé de l'étape de suivi STORE_ARRIVAL (colis reçu au magasin d'arrivée) quand le back ne donne pas stepLabel (tracking_labels.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivé au magasin'**
+  String get trackingStepStoreArrival;
 
   /// Chip de confirmation d'une lecture QR (scan_confirm_screen.dart) : step reçoit le code brut (DEPART/TRANSIT/ARRIVEE), pas le libellé.
   ///
@@ -17860,7 +17746,7 @@ abstract class AppLocalizations {
   /// Titre de section de la file d'attente hors-ligne (offline_scan_queue_screen.dart).
   ///
   /// In fr, this message translates to:
-  /// **'FILE D\'ATTENTE ({count})'**
+  /// **'File d\'attente ({count})'**
   String scanOfflineQueueSectionTitle(int count);
 
   /// Message vide de la file d'attente hors-ligne (offline_scan_queue_screen.dart).
@@ -17886,6 +17772,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'colis {code}'**
   String scanOfflineParcelCode(String code);
+
+  /// Description de l'étape STORE_ARRIVAL dans la file hors-ligne (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis reçu au magasin'**
+  String get scanOfflineDescStoreArrival;
+
+  /// Pastille d'un lot « Remettre les colis » en file hors-ligne (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Remise'**
+  String get scanOfflineBatchHandoverLabel;
+
+  /// Description d'un lot « Remettre les colis » en file hors-ligne (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis remis au voyageur'**
+  String get scanOfflineDescHandoverBatch;
+
+  /// Pastille d'un lot « Je suis arrivé » en file hors-ligne (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivée'**
+  String get scanOfflineBatchArrivedLabel;
+
+  /// Description d'un lot « Je suis arrivé » en file hors-ligne (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis arrivés'**
+  String get scanOfflineDescArrivedBatch;
+
+  /// Code court d'un trajet pour un lot de la file hors-ligne (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'trajet {code}'**
+  String scanOfflineTripCode(String code);
+
+  /// Titre de la section des gestes refusés au rejeu dans la file hors-ligne (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Non envoyés'**
+  String get scanOfflineBlockedTitle;
+
+  /// Geste refusé au rejeu : 403 wrong-store, le colis n'est plus pour ce magasin (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis n\'est plus pour vous'**
+  String get scanOfflineBlockedWrongStore;
+
+  /// Geste refusé au rejeu : 403 storekeeper-kyc-required (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre identité dans Moi, puis réessayez.'**
+  String get scanOfflineBlockedKyc;
+
+  /// Geste refusé au rejeu : 404 ou lien retiré (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette étape n\'est plus possible'**
+  String get scanOfflineBlockedGone;
+
+  /// Bouton qui ferme le message d'un geste refusé dans la file hors-ligne (offline_scan_queue_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Compris'**
+  String get scanOfflineBlockedDismiss;
 
   /// labelText du champ numéro du mode Suivre de l'onglet Suivi (suivi_track_panel.dart, _TrackNumberField).
   ///
@@ -17938,7 +17890,7 @@ abstract class AppLocalizations {
   /// Étiquette d'en-tête de l'onglet code de reception_confirm_screen.dart (_CodeTabContent). Identique en anglais : « OPTION »/« CODE » se disent pareil (voir _sameInBothLanguages).
   ///
   /// In fr, this message translates to:
-  /// **'OPTION 2 · CODE'**
+  /// **'Option 2 · code'**
   String get receptionCodeOptionLabel;
 
   /// Titre du contenu de l'onglet code de reception_confirm_screen.dart (_CodeTabContent).
@@ -18310,13 +18262,13 @@ abstract class AppLocalizations {
   /// En-tête de section quand aucun filtre n'est actif (my_reviews_screen.dart, _LoadedView).
   ///
   /// In fr, this message translates to:
-  /// **'AVIS REÇUS'**
+  /// **'Avis reçus'**
   String get ratingReceivedHeader;
 
   /// En-tête de section quand un filtre par note est actif (my_reviews_screen.dart, _LoadedView).
   ///
   /// In fr, this message translates to:
-  /// **'AVIS {stars}★ · {count}'**
+  /// **'Avis {stars}★ · {count}'**
   String ratingFilteredHeader(int stars, int count);
 
   /// Bouton de réinitialisation du filtre par note (my_reviews_screen.dart, _LoadedView).
@@ -18742,13 +18694,13 @@ abstract class AppLocalizations {
   /// Libellé de section de l'onglet Moi (profile_sections.dart, ProfileAccountSection).
   ///
   /// In fr, this message translates to:
-  /// **'MON COMPTE'**
+  /// **'Mon compte'**
   String get profileSectionAccount;
 
   /// Libellé de section de l'onglet Moi (profile_sections.dart, ProfileMoneySection).
   ///
   /// In fr, this message translates to:
-  /// **'ARGENT'**
+  /// **'Argent'**
   String get profileSectionMoney;
 
   /// Tuile de la section ARGENT, active seulement identité vérifiée (profile_sections.dart).
@@ -18796,7 +18748,7 @@ abstract class AppLocalizations {
   /// Libellé de section de l'onglet Moi (profile_sections.dart, ProfileReputationSection).
   ///
   /// In fr, this message translates to:
-  /// **'MA RÉPUTATION'**
+  /// **'Ma réputation'**
   String get profileSectionReputation;
 
   /// Tuile de la section MA RÉPUTATION (profile_sections.dart).
@@ -18820,7 +18772,7 @@ abstract class AppLocalizations {
   /// Libellé de section de l'onglet Moi (profile_sections.dart, ProfileAdvantagesSection).
   ///
   /// In fr, this message translates to:
-  /// **'MES AVANTAGES'**
+  /// **'Mes avantages'**
   String get profileSectionAdvantages;
 
   /// Tuile PRO de la section MES AVANTAGES, compte déjà PRO (profile_sections.dart).
@@ -18856,7 +18808,7 @@ abstract class AppLocalizations {
   /// Libellé de section de l'onglet Moi (profile_sections.dart, ProfileFollowUpSection).
   ///
   /// In fr, this message translates to:
-  /// **'SUIVI'**
+  /// **'Suivi'**
   String get profileSectionTracking;
 
   /// Tuile de la section SUIVI (profile_sections.dart).
@@ -18886,7 +18838,7 @@ abstract class AppLocalizations {
   /// Libellé de section de l'onglet Moi (profile_sections.dart, ProfileHelpSection).
   ///
   /// In fr, this message translates to:
-  /// **'AIDE'**
+  /// **'Aide'**
   String get profileSectionHelp;
 
   /// Tuile de la section AIDE (profile_sections.dart).
@@ -18940,13 +18892,13 @@ abstract class AppLocalizations {
   /// Type de ligne « à renseigner » dans MON COMPTE (profile_sections.dart, _ContactRow) ; réutilisé pour le libellé TÉLÉPHONE de edit_profile_screen.dart (même feature, même texte).
   ///
   /// In fr, this message translates to:
-  /// **'TÉLÉPHONE'**
+  /// **'Téléphone'**
   String get profileContactTypePhone;
 
   /// Type de ligne « à renseigner » dans MON COMPTE (profile_sections.dart, _ContactRow).
   ///
   /// In fr, this message translates to:
-  /// **'E-MAIL'**
+  /// **'E-mail'**
   String get profileContactTypeEmail;
 
   /// Valeur affichée pour un contact non renseigné (profile_sections.dart, _ContactRow) ; réutilisé dans edit_profile_screen.dart (même feature, même texte).
@@ -19246,7 +19198,7 @@ abstract class AppLocalizations {
   /// Libellé du champ numéro (add_contact_sheets.dart, _PhoneInputStep).
   ///
   /// In fr, this message translates to:
-  /// **'NUMÉRO DE TÉLÉPHONE'**
+  /// **'Numéro de téléphone'**
   String get contactPhoneNumberLabel;
 
   /// Note sous le champ numéro (add_contact_sheets.dart, _PhoneInputStep).
@@ -19276,7 +19228,7 @@ abstract class AppLocalizations {
   /// Libellé du champ email (add_contact_sheets.dart, _EmailInputStep).
   ///
   /// In fr, this message translates to:
-  /// **'ADRESSE EMAIL'**
+  /// **'Adresse email'**
   String get contactEmailAddressLabel;
 
   /// Note sous le champ email (add_contact_sheets.dart, _EmailInputStep).
@@ -19408,7 +19360,7 @@ abstract class AppLocalizations {
   /// Libellé de la ligne email, toujours en lecture (edit_profile_screen.dart, _ContactInfoRow).
   ///
   /// In fr, this message translates to:
-  /// **'EMAIL'**
+  /// **'Email'**
   String get profileFieldEmailAllCaps;
 
   /// Libellé de section (edit_profile_screen.dart, _SectionLabel — rendu en majuscules par toUpperCase()).
@@ -19420,7 +19372,7 @@ abstract class AppLocalizations {
   /// Libellé de la ville en lecture (edit_profile_screen.dart, _StaticInfoRow).
   ///
   /// In fr, this message translates to:
-  /// **'VILLE'**
+  /// **'Ville'**
   String get profileFieldCityAllCaps;
 
   /// Placeholder de la ville en lecture, vide (edit_profile_screen.dart, _StaticInfoRow).
@@ -19438,7 +19390,7 @@ abstract class AppLocalizations {
   /// Libellé des langues parlées en lecture (edit_profile_screen.dart, _StaticInfoRow).
   ///
   /// In fr, this message translates to:
-  /// **'LANGUES PARLÉES'**
+  /// **'Langues parlées'**
   String get profileFieldLanguagesAllCaps;
 
   /// Placeholder des langues parlées en lecture, vide (edit_profile_screen.dart, _StaticInfoRow).
@@ -19786,19 +19738,19 @@ abstract class AppLocalizations {
   /// Titre de la section bio (profile_public_screen.dart, _AboutSection)
   ///
   /// In fr, this message translates to:
-  /// **'À PROPOS'**
+  /// **'À propos'**
   String get profilePublicAboutSectionLabel;
 
   /// Titre de la section langues parlées (profile_public_screen.dart, _TravelerInfoSection)
   ///
   /// In fr, this message translates to:
-  /// **'LANGUES'**
+  /// **'Langues'**
   String get profilePublicLanguagesSectionLabel;
 
   /// Titre de la section badges, identique dans les deux langues (profile_public_screen.dart, _BadgesSection)
   ///
   /// In fr, this message translates to:
-  /// **'BADGES'**
+  /// **'Badges'**
   String get profilePublicBadgesSectionLabel;
 
   /// Puce de disponibilité : contactMode == call (profile_public_screen.dart, _ContactInfoSection)
@@ -19822,7 +19774,7 @@ abstract class AppLocalizations {
   /// Titre de la section disponibilité (profile_public_screen.dart, _ContactInfoSection)
   ///
   /// In fr, this message translates to:
-  /// **'DISPONIBILITÉ'**
+  /// **'Disponibilité'**
   String get profilePublicAvailabilitySectionLabel;
 
   /// Puce du délai de réponse moyen (profile_public_screen.dart, _ContactInfoSection)
@@ -19834,7 +19786,7 @@ abstract class AppLocalizations {
   /// Titre de la section avis récents (profile_public_screen.dart, _RecentReviewsSection)
   ///
   /// In fr, this message translates to:
-  /// **'AVIS RÉCENTS'**
+  /// **'Avis récents'**
   String get profilePublicRecentReviewsSectionLabel;
 
   /// Message d'état vide des avis, partagé par l'aperçu et la feuille « tous les avis » (profile_public_screen.dart, all_reviews_bottom_sheet.dart)
@@ -19848,6 +19800,318 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Voir tous les avis ({count}) ›'**
   String profilePublicSeeAllReviews(int count);
+
+  /// Lecteur d'écran : affiche de couverture d'un GP Pro, ouverte en grand au toucher.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir l\'affiche en grand'**
+  String get gpShowcasePosterOpen;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma vitrine'**
+  String get vitrineTitle;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Affiche, phrase, prix : ce que voient les clients'**
+  String get vitrineRowSubtitle;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Affiche'**
+  String get vitrinePosterRow;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune pour le moment'**
+  String get vitrinePosterNone;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle affiche en vérification'**
+  String get vitrinePosterPending;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusée : {reason}'**
+  String vitrinePosterRejected(String reason);
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'En ligne sur votre profil'**
+  String get vitrinePosterOnline;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'En vérification'**
+  String get vitrinePillPending;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'À corriger'**
+  String get vitrinePillRejected;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'En ligne'**
+  String get vitrinePillOnline;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'contient un numéro de téléphone'**
+  String get vitrineReasonPhone;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'contient un lien ou une adresse de site'**
+  String get vitrineReasonLink;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'image choquante ou trompeuse'**
+  String get vitrineReasonInappropriate;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'photo floue ou illisible'**
+  String get vitrineReasonBlurry;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'ne respecte pas les règles'**
+  String get vitrineReasonOther;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Phrase d\'accroche'**
+  String get vitrineTaglineRow;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Une ligne sous votre nom'**
+  String get vitrineTaglineEmpty;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix par article'**
+  String get vitrinePricesRow;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ceux qui s\'affichent sur votre profil'**
+  String get vitrinePricesSubtitle;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir mon profil'**
+  String get vitrineSeeProfile;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Comme un client le voit'**
+  String get vitrineSeeProfileSubtitle;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma vitrine arrive bientôt.'**
+  String get vitrineUnavailable;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre affiche'**
+  String get vitrinePickTitle;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Une photo de vous, de votre valise ou de votre magasin, sans adresse de site. L\'équipe Yadony vérifie chaque affiche.'**
+  String get vitrinePickBody;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une photo'**
+  String get vitrinePickGallery;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre une photo'**
+  String get vitrinePickCamera;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette photo ne peut pas être utilisée.'**
+  String get vitrinePickFailed;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Placer l\'affiche'**
+  String get vitrinePlaceTitle;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez la partie visible'**
+  String get vitrinePlaceHeading;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Faites glisser le cadre. Il montre le bandeau de votre profil ; l\'affiche entière s\'ouvre quand un client la touche.'**
+  String get vitrinePlaceBody;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Aperçu du haut de votre profil'**
+  String get vitrinePlacePreview;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer pour vérification'**
+  String get vitrinePlaceSend;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'affiche n\'a pas pu partir. Réessayez.'**
+  String get vitrinePlaceFailed;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Affiche envoyée'**
+  String get vitrineSentTitle;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'équipe Yadony la vérifie. Vous recevrez une notification. En attendant, votre profil garde son affiche actuelle.'**
+  String get vitrineSentBody;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour à ma vitrine'**
+  String get vitrineSentBack;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Phrase d\'accroche'**
+  String get vitrineTaglineTitle;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Elle s\'affiche sous votre nom. 40 caractères, sans numéro ni lien.'**
+  String get vitrineTaglineHelp;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre phrase'**
+  String get vitrineTaglineLabel;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get vitrineTaglineSave;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Un numéro de téléphone ou un lien n\'est pas permis.'**
+  String get vitrineTaglineContact;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'40 caractères au plus.'**
+  String get vitrineTaglineTooLong;
+
+  /// Ma vitrine du GP Pro (vitrine/presentation).
+  ///
+  /// In fr, this message translates to:
+  /// **'La phrase n\'a pas pu être enregistrée. Réessayez.'**
+  String get vitrineTaglineFailed;
+
+  /// Ma vitrine ouverte par un compte qui n'est plus GP Pro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma vitrine est réservée aux GP Pro.'**
+  String get vitrineNotGpPro;
+
+  /// Sous l'aperçu du bandeau dans « Placer l'affiche ».
+  ///
+  /// In fr, this message translates to:
+  /// **'La partie voilée est cachée par la carte du profil.'**
+  String get vitrinePlaceHiddenNote;
+
+  /// Bandeau du haut d'une question à un GP Pro sans trajet lié, et ligne de contexte de la liste des conversations.
+  ///
+  /// In fr, this message translates to:
+  /// **'Question à un GP Pro'**
+  String get inquiryGpProBannerLabel;
+
+  /// Lien du bandeau d'une question à un GP Pro sans trajet : ouvre son profil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir son profil et ses départs'**
+  String get inquiryGpProBannerAction;
+
+  /// Titre de la carte compacte en bas d'une question à un GP Pro sans trajet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prêt à envoyer un colis ?'**
+  String get inquiryGpProCardTitle;
+
+  /// Bouton de la carte et de la barre du plafond d'une question à un GP Pro : ouvre son profil, onglet Trajets.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir ses départs'**
+  String get inquiryGpProSeeTrips;
+
+  /// Note d'accueil d'une question à un GP Pro sans trajet ; {limit} = quota, {name} = prénom du GP Pro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez envoyer {limit} messages. {name} peut répondre sans limite. Texte seul, sans photo.'**
+  String inquiryGpProIntroNote(int limit, String name);
+
+  /// Message en bas d'une question à un GP Pro quand le quota est épuisé ; {limit} = quota.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez envoyé vos {limit} messages. Envoyez un colis pour continuer.'**
+  String inquiryGpProLockedMessage(int limit);
 
   /// Nom de repli d'un auteur d'avis sans displayName (profile_public_screen.dart, all_reviews_bottom_sheet.dart)
   ///
@@ -20290,7 +20554,7 @@ abstract class AppLocalizations {
   /// En-tête de section (settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'APPARENCE'**
+  /// **'Apparence'**
   String get settingsSectionAppearance;
 
   /// Libellé de la tuile de choix du thème (settings_screen.dart)
@@ -20374,13 +20638,13 @@ abstract class AppLocalizations {
   /// En-tête de section (settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'LANGUE & COMMUNICATION'**
+  /// **'Langue & communication'**
   String get settingsSectionLanguage;
 
   /// En-tête de section (settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'SÉCURITÉ & DONNÉES'**
+  /// **'Sécurité & données'**
   String get settingsSectionSecurityData;
 
   /// Libellé de la tuile de navigation (settings_screen.dart) et titre de l'AppBar de l'écran de sécurité (security_settings_screen.dart) : même écran, un seul texte.
@@ -20422,7 +20686,7 @@ abstract class AppLocalizations {
   /// En-tête de section (settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'PERSONNALISATION'**
+  /// **'Personnalisation'**
   String get settingsSectionPersonalization;
 
   /// Libellé de la tuile de navigation vers les réglages de notifications (settings_screen.dart)
@@ -20464,13 +20728,13 @@ abstract class AppLocalizations {
   /// En-tête de section (settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'INFORMATIONS'**
+  /// **'Informations'**
   String get settingsSectionInformation;
 
   /// En-tête de section des réglages de l'assistant IA (settings_screen.dart). Section visible seulement si l'assistant est disponible.
   ///
   /// In fr, this message translates to:
-  /// **'ASSISTANT'**
+  /// **'Assistant'**
   String get settingsSectionAssistant;
 
   /// Libellé de l'interrupteur qui affiche ou masque la bulle flottante de l'assistant (settings_screen.dart)
@@ -20548,7 +20812,7 @@ abstract class AppLocalizations {
   /// En-tête de section (security_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'PAIEMENTS'**
+  /// **'Paiements'**
   String get securitySectionPayments;
 
   /// Libellé de la tuile de bascule biométrie avant paiement (security_settings_screen.dart)
@@ -20572,7 +20836,7 @@ abstract class AppLocalizations {
   /// En-tête de section (security_settings_screen.dart) ; identique en anglais.
   ///
   /// In fr, this message translates to:
-  /// **'APPLICATION'**
+  /// **'Application'**
   String get securitySectionApplication;
 
   /// Libellé de la tuile de verrouillage de l'app (security_settings_screen.dart)
@@ -20596,7 +20860,7 @@ abstract class AppLocalizations {
   /// En-tête de section (security_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'AUTHENTIFICATION'**
+  /// **'Authentification'**
   String get securitySectionAuthentication;
 
   /// Libellé de la tuile de bascule du code PIN à l'ouverture (security_settings_screen.dart)
@@ -20632,7 +20896,7 @@ abstract class AppLocalizations {
   /// En-tête de section (security_settings_screen.dart) ; identique en anglais.
   ///
   /// In fr, this message translates to:
-  /// **'SESSION'**
+  /// **'Session'**
   String get securitySectionSession;
 
   /// Titre de l'AppBar en mode création (change_pin_screen.dart)
@@ -20794,7 +21058,7 @@ abstract class AppLocalizations {
   /// En-tête de section (diagnostics_screen.dart) ; identique en anglais.
   ///
   /// In fr, this message translates to:
-  /// **'APPLICATION'**
+  /// **'Application'**
   String get diagnosticsSectionApplication;
 
   /// Libellé de la tuile de version (diagnostics_screen.dart) ; identique en anglais.
@@ -20806,7 +21070,7 @@ abstract class AppLocalizations {
   /// En-tête de section (diagnostics_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'CONNECTIVITÉ'**
+  /// **'Connectivité'**
   String get diagnosticsSectionConnectivity;
 
   /// Libellé de la tuile de statut API (diagnostics_screen.dart)
@@ -20818,7 +21082,7 @@ abstract class AppLocalizations {
   /// En-tête de section (diagnostics_screen.dart) ; identique en anglais.
   ///
   /// In fr, this message translates to:
-  /// **'SUPPORT'**
+  /// **'Support'**
   String get diagnosticsSectionSupport;
 
   /// Libellé de la tuile de signalement de bug (diagnostics_screen.dart)
@@ -20866,7 +21130,7 @@ abstract class AppLocalizations {
   /// En-tête de section (data_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'VOS DONNÉES'**
+  /// **'Vos données'**
   String get dataSettingsSectionYourData;
 
   /// Libellé de la tuile de téléchargement (data_settings_screen.dart)
@@ -20920,7 +21184,7 @@ abstract class AppLocalizations {
   /// En-tête de section (privacy_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'QUI PEUT ME CONTACTER'**
+  /// **'Qui peut me contacter'**
   String get privacySectionWhoCanContact;
 
   /// Libellé du réglage contactKycOnly (privacy_settings_screen.dart)
@@ -20950,13 +21214,13 @@ abstract class AppLocalizations {
   /// En-tête de section (privacy_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'BLOCAGE'**
+  /// **'Blocage'**
   String get privacySectionBlocking;
 
   /// En-tête de section (privacy_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'AMÉLIORATION DE L\'APP'**
+  /// **'Amélioration de l\'app'**
   String get privacySectionAppImprovement;
 
   /// Note de pied de page vers Données (privacy_settings_screen.dart)
@@ -21100,7 +21364,7 @@ abstract class AppLocalizations {
   /// En-tête de section (accessibility_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'TEXTE'**
+  /// **'Texte'**
   String get a11ySectionText;
 
   /// Libellé du réglage followSystemTextScale (accessibility_settings_screen.dart)
@@ -21130,7 +21394,7 @@ abstract class AppLocalizations {
   /// En-tête de section (accessibility_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'AFFICHAGE'**
+  /// **'Affichage'**
   String get a11ySectionDisplay;
 
   /// Libellé de ligne et titre de sheet du réglage highContrast (accessibility_settings_screen.dart) : même texte, même écran cible (R42).
@@ -21172,7 +21436,7 @@ abstract class AppLocalizations {
   /// En-tête de section (accessibility_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'MOUVEMENT'**
+  /// **'Mouvement'**
   String get a11ySectionMotion;
 
   /// Libellé de ligne et titre de sheet du réglage reduceMotion (accessibility_settings_screen.dart) : même texte, même écran cible (R42).
@@ -21190,7 +21454,7 @@ abstract class AppLocalizations {
   /// En-tête de section (accessibility_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'MESSAGES ET ACTIONS'**
+  /// **'Messages et actions'**
   String get a11ySectionMessagesActions;
 
   /// Libellé du réglage persistentMessages (accessibility_settings_screen.dart)
@@ -21376,7 +21640,7 @@ abstract class AppLocalizations {
   /// En-tête de section (notification_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'PROTECTIONS CRITIQUES'**
+  /// **'Protections critiques'**
   String get notificationSettingsSectionCritical;
 
   /// Libellé de la tuile verrouillée « Livraison confirmée » (notification_settings_screen.dart)
@@ -21424,7 +21688,7 @@ abstract class AppLocalizations {
   /// En-tête de section (notification_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'ACTIVITÉ'**
+  /// **'Activité'**
   String get notificationSettingsSectionActivity;
 
   /// Libellé de la tuile push_activity_bids (notification_settings_screen.dart)
@@ -21592,7 +21856,7 @@ abstract class AppLocalizations {
   /// En-tête de la section des e-mails de notification (notification_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'E-MAILS'**
+  /// **'E-mails'**
   String get notificationSettingsSectionEmails;
 
   /// Tuile email_recaps : e-mails des étapes d'un colis (notification_settings_screen.dart)
@@ -21646,7 +21910,7 @@ abstract class AppLocalizations {
   /// En-tête de section (business_prefs_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'UNITÉS'**
+  /// **'Unités'**
   String get prefsSectionUnits;
 
   /// Libellé du sélecteur d'unité de poids (business_prefs_screen.dart)
@@ -21658,7 +21922,7 @@ abstract class AppLocalizations {
   /// En-tête de section (business_prefs_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'DEVISE'**
+  /// **'Devise'**
   String get prefsSectionCurrency;
 
   /// Libellé de la tuile pays et titre de la sheet de sélection (business_prefs_screen.dart) : même texte, même écran cible (R42).
@@ -21784,7 +22048,7 @@ abstract class AppLocalizations {
   /// En-tête de section voyageur (business_prefs_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'MES TRAJETS'**
+  /// **'Mes trajets'**
   String get prefsSectionMyTrips;
 
   /// Badge de rôle à côté de « Mes trajets » (business_prefs_screen.dart)
@@ -21892,7 +22156,7 @@ abstract class AppLocalizations {
   /// Badge de la carte de mode « pause » (delete_account_bottom_sheet.dart _ModeCard).
   ///
   /// In fr, this message translates to:
-  /// **'RÉVERSIBLE'**
+  /// **'Réversible'**
   String get deletionModeSoftBadge;
 
   /// Description de la carte de mode « pause » (delete_account_bottom_sheet.dart _ModeCard).
@@ -21910,7 +22174,7 @@ abstract class AppLocalizations {
   /// Badge de la carte de mode « suppression définitive » (delete_account_bottom_sheet.dart _ModeCard).
   ///
   /// In fr, this message translates to:
-  /// **'IRRÉVERSIBLE'**
+  /// **'Irréversible'**
   String get deletionModeHardBadge;
 
   /// Description de la carte de mode « suppression définitive » (delete_account_bottom_sheet.dart _ModeCard).
@@ -22282,13 +22546,13 @@ abstract class AppLocalizations {
   /// En-tête de section au-dessus de la frise (dispute_detail_screen.dart).
   ///
   /// In fr, this message translates to:
-  /// **'SUIVI'**
+  /// **'Suivi'**
   String get disputeDetailTimelineSectionTitle;
 
   /// En-tête de section au-dessus du bloc décision (dispute_detail_screen.dart).
   ///
   /// In fr, this message translates to:
-  /// **'DÉCISION'**
+  /// **'Décision'**
   String get disputeDetailDecisionSectionTitle;
 
   /// Verdict affiché quand l'utilisateur est bénéficiaire de la décision (dispute_detail_screen.dart).
@@ -23824,7 +24088,7 @@ abstract class AppLocalizations {
   /// Libellé de section des avantages, page de vente du compte PRO (upgrade_to_pro_screen.dart, _ProPitchView).
   ///
   /// In fr, this message translates to:
-  /// **'CE QUE COMPREND LE COMPTE PRO'**
+  /// **'Ce que comprend le compte PRO'**
   String get proPitchIncludesLabel;
 
   /// Avantage listé sur la page de vente du compte PRO (upgrade_to_pro_screen.dart, _ProPitchView).
@@ -23854,7 +24118,7 @@ abstract class AppLocalizations {
   /// Libellé de section des tarifs, page de vente du compte PRO (upgrade_to_pro_screen.dart, _ProPitchView).
   ///
   /// In fr, this message translates to:
-  /// **'TARIFS'**
+  /// **'Tarifs'**
   String get proPitchPricingLabel;
 
   /// Prix mensuel de l'abonnement PRO, déjà formaté par la devise (upgrade_to_pro_screen.dart, _ProPitchView).
@@ -24490,7 +24754,7 @@ abstract class AppLocalizations {
   /// En-tête de section de la liste des destinataires enregistrés (recipient_picker_sheet.dart).
   ///
   /// In fr, this message translates to:
-  /// **'MES DESTINATAIRES'**
+  /// **'Mes destinataires'**
   String get recipientPickerSectionHeader;
 
   /// Bouton de confirmation de la sélection (recipient_picker_sheet.dart).
@@ -25693,6 +25957,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 remise attend la décision de l\'équipe Yadony.} other{{count} remises attendent la décision de l\'équipe Yadony.}}'**
   String suiviPendingScansAwaitingDecision(int count);
 
+  /// Bannière de la feuille Valider (SuiviPendingScansBanner) : gestes de la file hors ligne refusés pour de bon au rejeu, à voir dans l'écran de la file.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 étape non envoyée · Voir} other{{count} étapes non envoyées · Voir}}'**
+  String suiviBlockedScans(int count);
+
+  /// Message court (suivi_screen.dart) : lot « Remettre les colis » ou « Je suis arrivé » déjà en file pour ce trajet, rien de programmé ni d'annulable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà en attente d\'envoi. Rien à refaire.'**
+  String get suiviBatchAlreadyQueued;
+
   /// Titre de la feuille d'un colis lu sur un autre trajet (suivi_parcel_sheets.dart).
   ///
   /// In fr, this message translates to:
@@ -26140,7 +26416,7 @@ abstract class AppLocalizations {
   /// Plus de détails d'une demande (bid_details_content.dart)
   ///
   /// In fr, this message translates to:
-  /// **'DEMANDE'**
+  /// **'Demande'**
   String get bidDetailSectionRequest;
 
   /// Plus de détails d'une demande (bid_details_content.dart)
@@ -26428,7 +26704,7 @@ abstract class AppLocalizations {
   /// Profil public, section Vérifications (profile_public_screen.dart, FLUTTER-4H)
   ///
   /// In fr, this message translates to:
-  /// **'VÉRIFICATIONS'**
+  /// **'Vérifications'**
   String get profilePublicVerificationsSectionLabel;
 
   /// Profil public, section Vérifications (profile_public_screen.dart, FLUTTER-4H)
@@ -27028,7 +27304,7 @@ abstract class AppLocalizations {
   /// Titre de la carte des détails du colis (reception_detail_screen.dart).
   ///
   /// In fr, this message translates to:
-  /// **'DÉTAILS'**
+  /// **'Détails'**
   String get receptionDetailsTitle;
 
   /// Écran Réceptions (vue destinataire), reception_detail_screen.dart : étapes libellées du colis et carte voyageur (Sentry FLUTTER-6E/6G/6H).
@@ -27118,13 +27394,13 @@ abstract class AppLocalizations {
   /// Titre de la carte des instructions de retrait laissées par le voyageur (reception_detail_screen.dart).
   ///
   /// In fr, this message translates to:
-  /// **'INSTRUCTIONS DE RETRAIT'**
+  /// **'Instructions de retrait'**
   String get receptionInstructionsTitle;
 
   /// Titre de la carte du code de retrait (reception_detail_screen.dart).
   ///
   /// In fr, this message translates to:
-  /// **'VOTRE CODE DE RETRAIT'**
+  /// **'Votre code de retrait'**
   String get receptionDetailCodeTitle;
 
   /// Lecture d'écran du code de retrait (reception_detail_screen.dart).
@@ -27817,18 +28093,6 @@ abstract class AppLocalizations {
   /// **'Copier le message'**
   String get chatCopyMessageAction;
 
-  /// Formulaire de demande sur un trajet au kilo : aide affichée au-dessus du bouton tant qu'aucun poids n'est saisi (create_bid_bottom_sheet.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Indiquez le poids estimé, par ex. 0,5 kg pour un téléphone.'**
-  String get bidCreateWeightRequiredHint;
-
-  /// Formulaire de demande sur un trajet mixte (kilo + grille) : aide au-dessus du bouton quand un poids est saisi mais ni catégorie ni article (FLUTTER-ET, create_bid_bottom_sheet.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Précisez le contenu du colis : choisissez une catégorie ou des articles.'**
-  String get bidCreateContentRequiredHint;
-
   /// Bouton de la sheet résumé du profil expéditeur, ouvre le profil public complet (abonnement, avis) (FLUTTER-EB, sender_public_profile_sheet.dart).
   ///
   /// In fr, this message translates to:
@@ -27876,18 +28140,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Indiquez si votre colis contient « {item} ».'**
   String bidCreateGridSuggestionPendingHint(String item);
-
-  /// Aide au-dessus du bouton : photo obligatoire (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Ajoutez au moins une photo du colis.'**
-  String get bidCreatePhotoRequiredHint;
-
-  /// Aide sous le titre des photos (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Au moins une photo : elle protège les deux parties si le colis remis ne correspond pas à la déclaration.'**
-  String get bidCreatePhotosRequiredHelp;
 
   /// Mention sous l'avertissement douane (create_bid_bottom_sheet.dart)
   ///
@@ -28378,7 +28630,7 @@ abstract class AppLocalizations {
   /// Appels Yadony sur l'écran verrouillé (FLUTTER-92).
   ///
   /// In fr, this message translates to:
-  /// **'APPELS'**
+  /// **'Appels'**
   String get notificationSettingsSectionCalls;
 
   /// Confirmation de remise : code saisi incomplet (FLUTTER-BA)
@@ -28528,7 +28780,7 @@ abstract class AppLocalizations {
   /// Section de l'adresse de récupération du destinataire, Plus de détails (bid_details_content.dart)
   ///
   /// In fr, this message translates to:
-  /// **'RÉCUPÉRATION À L\'ARRIVÉE'**
+  /// **'Récupération à l\'arrivée'**
   String get bidDetailSectionPickup;
 
   /// Email de contact connu, transmis à Stripe, affiché sur l'écran des paiements (payout_onboarding_screen.dart _ContactEmailRow).
@@ -29022,96 +29274,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vous pouvez modifier ou annuler votre trajet ensuite.'**
   String get listingPreviewNextEdit;
-
-  /// Bulle du petit tour sur le bouton + de la recherche.
-  ///
-  /// In fr, this message translates to:
-  /// **'Publiez ici un trajet si vous voyagez, ou une demande d\'envoi si vous avez un colis.'**
-  String get tourStepPlusBody;
-
-  /// Bulle du petit tour sur l'onglet « J'envoie un colis » de la recherche.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous avez un colis : voici les voyageurs qui partent vers votre destination. Touchez un trajet pour le consulter et faire une demande.'**
-  String get tourStepModeTripsBody;
-
-  /// Bulle du petit tour sur l'onglet « Je voyage » de la recherche.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous voyagez : voici les colis à emporter qui correspondent à vos trajets. Touchez un colis pour vous proposer.'**
-  String get tourStepModeParcelsBody;
-
-  /// Bulle du petit tour sur l'onglet Activités.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vos trajets, vos colis, les demandes reçues et les discussions de prix, au même endroit.'**
-  String get tourStepActivitiesBody;
-
-  /// Titre de la bulle du petit tour sur le bouton +.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le bouton +'**
-  String get tourStepPlusTitle;
-
-  /// Rang de la bulle dans le petit tour.
-  ///
-  /// In fr, this message translates to:
-  /// **'{position} sur {total}'**
-  String tourCounter(int position, int total);
-
-  /// Écarte toutes les bulles restantes du petit tour.
-  ///
-  /// In fr, this message translates to:
-  /// **'Passer le tour'**
-  String get tourSkip;
-
-  /// Passe à la bulle suivante du petit tour.
-  ///
-  /// In fr, this message translates to:
-  /// **'Suivant'**
-  String get tourNext;
-
-  /// Ferme la dernière bulle du petit tour.
-  ///
-  /// In fr, this message translates to:
-  /// **'Terminer'**
-  String get tourDone;
-
-  /// Titre de la bulle sur le filtre Urgent de la recherche.
-  ///
-  /// In fr, this message translates to:
-  /// **'Urgent'**
-  String get tourStepUrgentTitle;
-
-  /// Bulle sur le filtre Urgent de la recherche, la première fois qu'on touche à un filtre.
-  ///
-  /// In fr, this message translates to:
-  /// **'Les trajets qui partent dans moins de 7 jours.'**
-  String get tourStepUrgentBody;
-
-  /// Bulle sur le bouton des favoris, après le premier cœur.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le trajet que vous venez d\'aimer est ici, avec tous les autres.'**
-  String get tourStepFavoritesBody;
-
-  /// Titre de la bulle sur l'onglet Messages.
-  ///
-  /// In fr, this message translates to:
-  /// **'Besoin d\'aide ?'**
-  String get tourStepSupportTitle;
-
-  /// Bulle sur l'onglet Messages, quelques jours après l'arrivée : le support y a sa conversation.
-  ///
-  /// In fr, this message translates to:
-  /// **'Une question ? Ouvrez Messages : l\'équipe Yadony vous répond là, dans une conversation.'**
-  String get tourStepSupportBody;
-
-  /// Ferme une bulle d'explication isolée.
-  ///
-  /// In fr, this message translates to:
-  /// **'Compris'**
-  String get tourGotIt;
 
   /// Sous-titre du choix « Publier un trajet » de la feuille « + Publier ».
   ///
@@ -29830,7 +29992,7 @@ abstract class AppLocalizations {
   /// Filtres de recherche de trajets : section escales (FLUTTER-GD)
   ///
   /// In fr, this message translates to:
-  /// **'ESCALES'**
+  /// **'Escales'**
   String get homeComposerSectionStops;
 
   /// Filtre escales : vols directs seulement (FLUTTER-GD)
@@ -29860,7 +30022,7 @@ abstract class AppLocalizations {
   /// Filtres de recherche de trajets : section moyens de paiement (FLUTTER-G0)
   ///
   /// In fr, this message translates to:
-  /// **'MOYENS DE PAIEMENT'**
+  /// **'Moyens de paiement'**
   String get homeComposerSectionPaymentMethods;
 
   /// Filtre moyens de paiement : explication (FLUTTER-G0)
@@ -31564,13 +31726,13 @@ abstract class AppLocalizations {
   /// Titre de section : villes proposées à vide.
   ///
   /// In fr, this message translates to:
-  /// **'SUGGESTIONS'**
+  /// **'Suggestions'**
   String get flightsCitySuggestions;
 
   /// Titre de section : villes trouvées.
   ///
   /// In fr, this message translates to:
-  /// **'RÉSULTATS'**
+  /// **'Résultats'**
   String get flightsCityResults;
 
   /// Recherche de ville sans résultat.
@@ -34893,7 +35055,7 @@ abstract class AppLocalizations {
   /// Titre de la section « compte qui paie » (pays, opérateur, numéro) de l'écran Recharger, en majuscules comme les autres titres de section (payer_account_section.dart).
   ///
   /// In fr, this message translates to:
-  /// **'COMPTE QUI PAIE'**
+  /// **'Compte qui paie'**
   String get mobileMoneyPayerSectionLabel;
 
   /// Texte d'aide du champ de recherche du pays mobile money qui paie (mobile_money_country_field.dart).
@@ -36168,7 +36330,7 @@ abstract class AppLocalizations {
   /// Titre de section au-dessus de la liste des comptes de versement (mobile_money_account_screen.dart).
   ///
   /// In fr, this message translates to:
-  /// **'VOS COMPTES'**
+  /// **'Vos comptes'**
   String get mobileMoneyPayoutAccountsSectionLabel;
 
   /// Ligne et bouton pour ajouter un compte de versement, et titre de l'écran d'ajout (mobile_money_account_screen.dart, mobile_money_payout_account_add_screen.dart).
@@ -36222,7 +36384,7 @@ abstract class AppLocalizations {
   /// Titre du bloc pays, opérateur, numéro sur l'écran d'ajout d'un compte de versement (mobile_money_payout_account_add_screen.dart).
   ///
   /// In fr, this message translates to:
-  /// **'COMPTE QUI REÇOIT'**
+  /// **'Compte qui reçoit'**
   String get mobileMoneyPayoutSectionLabel;
 
   /// Libellé sous un opérateur grisé pour lequel le voyageur a déjà un compte de versement (mobile_money_payout_account_add_screen.dart).
@@ -36717,7 +36879,7 @@ abstract class AppLocalizations {
   /// Titre du sélecteur de kilos. {price} : prix au kilo formaté, {free} : kilos libres
   ///
   /// In fr, this message translates to:
-  /// **'KILOS EN PLUS · {price}/KG · {free} KG LIBRES'**
+  /// **'Kilos en plus · {price}/kg · {free} kg libres'**
   String amendmentSheetKgLabel(String price, String free);
 
   /// Valeur du sélecteur de kilos
@@ -36729,13 +36891,13 @@ abstract class AppLocalizations {
   /// Titre de la liste d'articles. {name} : prénom du voyageur (majuscules en français)
   ///
   /// In fr, this message translates to:
-  /// **'ARTICLES DE LA GRILLE DE {name}'**
+  /// **'Articles de la grille de {name}'**
   String amendmentSheetItemsLabel(String name);
 
   /// Titre du choix du moyen de paiement
   ///
   /// In fr, this message translates to:
-  /// **'PAYER LA DIFFÉRENCE PAR'**
+  /// **'Payer la différence par'**
   String get amendmentSheetPayLabel;
 
   /// Moyen de paiement : carte
@@ -36783,7 +36945,7 @@ abstract class AppLocalizations {
   /// Titre de la carte de modification (expéditeur et voyageur)
   ///
   /// In fr, this message translates to:
-  /// **'MODIFICATION DU COLIS'**
+  /// **'Modification du colis'**
   String get amendmentSenderTitle;
 
   /// Statut côté expéditeur. {name} : prénom du voyageur
@@ -36841,7 +37003,7 @@ abstract class AppLocalizations {
   /// Titre de la carte Paiement
   ///
   /// In fr, this message translates to:
-  /// **'PAIEMENT'**
+  /// **'Paiement'**
   String get amendmentPaymentTitle;
 
   /// Ligne du colis initial. {method} : moyen de paiement
@@ -36859,7 +37021,7 @@ abstract class AppLocalizations {
   /// Pastille d'une modification en attente
   ///
   /// In fr, this message translates to:
-  /// **'EN ATTENTE'**
+  /// **'En attente'**
   String get amendmentPaymentPendingBadge;
 
   /// Total du colis, modifications comprises
@@ -36941,7 +37103,7 @@ abstract class AppLocalizations {
   /// Titre de la carte gain du voyageur
   ///
   /// In fr, this message translates to:
-  /// **'CE QUE VOUS RECEVEZ'**
+  /// **'Ce que vous recevez'**
   String get amendmentGainTitle;
 
   /// Ligne gain initial
@@ -37019,7 +37181,7 @@ abstract class AppLocalizations {
   /// Titre du sélecteur de kilos quand la capacité est libre. {price} : prix au kilo formaté
   ///
   /// In fr, this message translates to:
-  /// **'KILOS EN PLUS · {price}/KG'**
+  /// **'Kilos en plus · {price}/kg'**
   String amendmentSheetKgLabelOpen(String price);
 
   /// Options de modification introuvables
@@ -37473,7 +37635,7 @@ abstract class AppLocalizations {
   /// En-tête de la section du réglage de partage du trajet (Confidentialité).
   ///
   /// In fr, this message translates to:
-  /// **'SUIVI DE TRAJET'**
+  /// **'Suivi de trajet'**
   String get trackingConsentSettingsSection;
 
   /// Titre de la ligne de réglage du partage de l'avancée du trajet.
@@ -38310,6 +38472,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 attend votre geste} other{{count} attendent votre geste}}'**
   String tripParcelsLineAwaiting(int count);
 
+  /// Écran du trajet (propriétaire), ligne Colis : colis hors Yadony enregistrés par le voyageur, dernier segment du sous-titre (trip_parcels_line.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 hors Yadony} other{{count} hors Yadony}}'**
+  String tripParcelsLineExternal(int count);
+
   /// Sheet « Colis » de l'écran du trajet : lecture d'écran du point orange d'un colis qui attend un geste du voyageur (trip_parcel_rows.dart).
   ///
   /// In fr, this message translates to:
@@ -38427,7 +38595,7 @@ abstract class AppLocalizations {
   /// Libellé en capitales de la ligne du statut légal du voyageur dans « Modifier le profil » (edit_profile_screen.dart, _TravelerStatusRow).
   ///
   /// In fr, this message translates to:
-  /// **'STATUT DE VOYAGEUR'**
+  /// **'Statut de voyageur'**
   String get profileFieldTravelerStatusAllCaps;
 
   /// Titre de l'encart d'information avant le paiement quand le voyageur de l'annonce voyage à titre personnel (create_bid_bottom_sheet.dart). Texte à faire valider par un avocat.
@@ -38733,7 +38901,7 @@ abstract class AppLocalizations {
   /// Titre de la section GP Pro de l'écran Profil, entre Argent et Ma réputation (profile_gp_pro_section.dart).
   ///
   /// In fr, this message translates to:
-  /// **'GP PRO'**
+  /// **'GP Pro'**
   String get profileSectionGpPro;
 
   /// Libellé de la ligne GP Pro du Profil quand le voyageur n'est pas GP Pro et n'a aucune demande ouverte (profile_gp_pro_section.dart).
@@ -39561,7 +39729,7 @@ abstract class AppLocalizations {
   /// Ligne « Identifiant » de Modifier le profil.
   ///
   /// In fr, this message translates to:
-  /// **'IDENTIFIANT YADONY'**
+  /// **'Identifiant Yadony'**
   String get profileEditUsernameLabel;
 
   /// Route absente (ancien back) : la feuille ne peut pas vérifier ni enregistrer.
@@ -40440,6 +40608,2550 @@ abstract class AppLocalizations {
   /// **'Impossible d\'ouvrir ce trajet pour le moment.'**
   String get seriesDateOpenError;
 
+  /// Titre de l'erreur company-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservé aux sociétés'**
+  String get errorCompanyRequiredTitle;
+
+  /// Message de l'erreur company-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette fonction est réservée aux comptes société.'**
+  String get errorCompanyRequiredMessage;
+
+  /// Titre de l'erreur store-limit-reached (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Limite de magasins atteinte'**
+  String get errorStoreLimitReachedTitle;
+
+  /// Message de l'erreur store-limit-reached (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas ajouter d\'autre magasin. Archivez-en un ou contactez le support.'**
+  String get errorStoreLimitReachedMessage;
+
+  /// Titre de l'erreur store-in-use (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin encore utilisé'**
+  String get errorStoreInUseTitle;
+
+  /// Message de l'erreur store-in-use (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce magasin est le départ ou l\'arrivée d\'un trajet en cours. Archivez-le une fois ce trajet terminé.'**
+  String get errorStoreInUseMessage;
+
+  /// Titre de l'erreur store-hours-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Horaires incorrects'**
+  String get errorStoreHoursInvalidTitle;
+
+  /// Message de l'erreur store-hours-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez les horaires : l\'ouverture doit être avant la fermeture, sans chevauchement.'**
+  String get errorStoreHoursInvalidMessage;
+
+  /// Titre de l'erreur store-phone-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro incorrect'**
+  String get errorStorePhoneInvalidTitle;
+
+  /// Message de l'erreur store-phone-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez le numéro avec l\'indicatif du pays, par exemple +33 6 12 34 56 78.'**
+  String get errorStorePhoneInvalidMessage;
+
+  /// Titre de l'erreur store-timezone-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Fuseau horaire incorrect'**
+  String get errorStoreTimezoneInvalidTitle;
+
+  /// Message de l'erreur store-timezone-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez de nouveau le pays et la ville du magasin.'**
+  String get errorStoreTimezoneInvalidMessage;
+
+  /// Titre de l'erreur store-not-active (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin archivé'**
+  String get errorStoreNotActiveTitle;
+
+  /// Message de l'erreur store-not-active (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce magasin n\'est plus actif. Choisissez-en un autre.'**
+  String get errorStoreNotActiveMessage;
+
+  /// Titre de l'erreur store-required-for-storekeeper (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un magasin'**
+  String get errorStoreRequiredForStorekeeperTitle;
+
+  /// Message de l'erreur store-required-for-storekeeper (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Un magasinier doit être rattaché à un magasin.'**
+  String get errorStoreRequiredForStorekeeperMessage;
+
+  /// Titre de l'erreur store-not-allowed-for-traveler (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de magasin ici'**
+  String get errorStoreNotAllowedForTravelerTitle;
+
+  /// Message de l'erreur store-not-allowed-for-traveler (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Un voyageur n\'est pas rattaché à un magasin. Retirez le magasin choisi.'**
+  String get errorStoreNotAllowedForTravelerMessage;
+
+  /// Titre de l'erreur company-member-exists (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà dans l\'équipe'**
+  String get errorCompanyMemberExistsTitle;
+
+  /// Message de l'erreur company-member-exists (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne fait déjà partie de votre équipe ou a déjà une invitation.'**
+  String get errorCompanyMemberExistsMessage;
+
+  /// Titre de l'erreur invite-link-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien expiré'**
+  String get errorInviteLinkInvalidTitle;
+
+  /// Message de l'erreur invite-link-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien n\'est plus valable. Demandez-en un nouveau à la société.'**
+  String get errorInviteLinkInvalidMessage;
+
+  /// Titre de l'erreur invite-link-limit-reached (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de liens'**
+  String get errorInviteLinkLimitReachedTitle;
+
+  /// Message de l'erreur invite-link-limit-reached (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déjà trop de liens actifs. Annulez-en un avant d\'en créer un autre.'**
+  String get errorInviteLinkLimitReachedMessage;
+
+  /// Titre de l'erreur invite-self (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est votre compte'**
+  String get errorInviteSelfTitle;
+
+  /// Message de l'erreur invite-self (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas vous inviter vous-même.'**
+  String get errorInviteSelfMessage;
+
+  /// Titre de l'erreur kyc-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Identité à vérifier'**
+  String get errorKycRequiredTitle;
+
+  /// Message de l'erreur kyc-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre identité pour continuer.'**
+  String get errorKycRequiredMessage;
+
+  /// Titre de l'erreur storekeeper-kyc-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Identité à vérifier'**
+  String get errorStorekeeperKycRequiredTitle;
+
+  /// Message de l'erreur storekeeper-kyc-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre identité pour recevoir et remettre des colis.'**
+  String get errorStorekeeperKycRequiredMessage;
+
+  /// Titre de l'erreur wrong-store (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre magasin'**
+  String get errorWrongStoreTitle;
+
+  /// Message de l'erreur wrong-store (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis doit aller dans un autre magasin.'**
+  String get errorWrongStoreMessage;
+
+  /// Titre de l'erreur recipient-not-notifiable (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Destinataire à prévenir autrement'**
+  String get errorRecipientNotNotifiableTitle;
+
+  /// Message de l'erreur recipient-not-notifiable (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce destinataire ne peut pas être prévenu par WhatsApp depuis le magasin.'**
+  String get errorRecipientNotNotifiableMessage;
+
+  /// Titre de l'erreur store-selection-conflict (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin à revoir'**
+  String get errorStoreSelectionConflictTitle;
+
+  /// Message de l'erreur store-selection-conflict (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le magasin choisi ne va pas avec ce trajet. Choisissez-le de nouveau.'**
+  String get errorStoreSelectionConflictMessage;
+
+  /// Titre de l'erreur departure-store-locked (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin de départ figé'**
+  String get errorDepartureStoreLockedTitle;
+
+  /// Message de l'erreur departure-store-locked (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Un colis est déjà remis : le magasin de départ ne peut plus changer.'**
+  String get errorDepartureStoreLockedMessage;
+
+  /// Titre de l'erreur arrival-store-locked (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin d\'arrivée figé'**
+  String get errorArrivalStoreLockedTitle;
+
+  /// Message de l'erreur arrival-store-locked (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Un colis est déjà arrivé à ce magasin, vous ne pouvez plus le changer.'**
+  String get errorArrivalStoreLockedMessage;
+
+  /// Titre de l'erreur stores-company-only (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservé aux sociétés'**
+  String get errorStoresCompanyOnlyTitle;
+
+  /// Message de l'erreur stores-company-only (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Seules les sociétés peuvent choisir un magasin pour leurs trajets.'**
+  String get errorStoresCompanyOnlyMessage;
+
+  /// Titre de l'erreur no-arrival-store (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de magasin d\'arrivée'**
+  String get errorNoArrivalStoreTitle;
+
+  /// Message de l'erreur no-arrival-store (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce trajet n\'a pas de magasin d\'arrivée. Remettez le colis au destinataire.'**
+  String get errorNoArrivalStoreMessage;
+
+  /// Titre de l'erreur parcel-issue-forbidden (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Action non autorisée'**
+  String get errorParcelIssueForbiddenTitle;
+
+  /// Message de l'erreur parcel-issue-forbidden (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas signaler un problème sur ce colis.'**
+  String get errorParcelIssueForbiddenMessage;
+
+  /// Titre de l'erreur parcel-issue-not-available (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Signalement impossible'**
+  String get errorParcelIssueNotAvailableTitle;
+
+  /// Message de l'erreur parcel-issue-not-available (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis ne peut plus être signalé pour le moment.'**
+  String get errorParcelIssueNotAvailableMessage;
+
+  /// Titre de l'erreur parcel-issue-reason-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif à choisir'**
+  String get errorParcelIssueReasonInvalidTitle;
+
+  /// Message de l'erreur parcel-issue-reason-invalid (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un motif dans la liste.'**
+  String get errorParcelIssueReasonInvalidMessage;
+
+  /// Message de 403 wrong-store quand le back nomme le magasin attendu (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis doit aller au magasin {store}.'**
+  String errorWrongStoreNamedMessage(String store);
+
+  /// Titre de l'écran « Mes magasins » et libellé de la ligne de la section GP Pro de Moi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes magasins'**
+  String get companyStoresTitle;
+
+  /// Sous-titre de la ligne « Mes magasins » (section GP Pro de Moi) : nombre de magasins actifs.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Ajoutez votre premier magasin} =1{1 magasin, ses horaires} other{{count} magasins, leurs horaires}}'**
+  String companyStoresRowSubtitle(int count);
+
+  /// Bouton principal collé en bas de « Mes magasins ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un magasin'**
+  String get companyStoresAdd;
+
+  /// Titre de l'état vide de « Mes magasins ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun magasin pour l\'instant'**
+  String get companyStoresEmptyTitle;
+
+  /// Texte de l'état vide de « Mes magasins » : dit quoi faire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez le lieu où vos clients déposent ou récupèrent leurs colis.'**
+  String get companyStoresEmptyDescription;
+
+  /// Pastille d'un magasin ouvert à l'instant, sans libellé du serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvert'**
+  String get storeStatusOpen;
+
+  /// Pastille d'un magasin fermé à l'instant, sans libellé du serveur ; aussi un jour fermé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermé'**
+  String get storeStatusClosed;
+
+  /// Pastille d'un magasin ouvert, suivie du libellé du serveur (« jusqu'à 18h »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvert · {next}'**
+  String storeStatusOpenNext(String next);
+
+  /// Pastille d'un magasin fermé, suivie du libellé du serveur (« ouvre lundi, 9h »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermé · {next}'**
+  String storeStatusClosedNext(String next);
+
+  /// Pastille du nombre de magasiniers d'un magasin (seulement si le serveur le donne).
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun magasinier} =1{1 magasinier} other{{count} magasiniers}}'**
+  String storeStorekeepers(int count);
+
+  /// Infobulle et nom accessible du menu ⋮ d'une carte de magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Options du magasin'**
+  String get storeOptions;
+
+  /// Entrée du menu d'une carte de magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archiver'**
+  String get storeArchive;
+
+  /// Titre de la confirmation d'archivage d'un magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archiver {name} ?'**
+  String storeArchiveTitle(String name);
+
+  /// Texte de la confirmation d'archivage d'un magasin (conséquences).
+  ///
+  /// In fr, this message translates to:
+  /// **'Il ne sera plus proposé pour vos trajets, et ses magasiniers quitteront votre équipe.'**
+  String get storeArchiveMessage;
+
+  /// Bouton de confirmation de l'archivage d'un magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archiver'**
+  String get storeArchiveConfirm;
+
+  /// Message après l'archivage d'un magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin archivé'**
+  String get storeArchived;
+
+  /// Résumé des horaires : les sept jours ont les mêmes horaires.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les jours'**
+  String get storeHoursEveryDay;
+
+  /// Résumé des horaires : suite de jours (« lundi au samedi »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{from} au {to}'**
+  String storeHoursDayRange(String from, String to);
+
+  /// Résumé des horaires : jours puis heures (« Lundi au samedi, 8h à 18h »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{days}, {hours}'**
+  String storeHoursLine(String days, String hours);
+
+  /// Une plage d'ouverture (« 8h à 18h »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{open} à {close}'**
+  String storeHoursRange(String open, String close);
+
+  /// Résumé des horaires d'un magasin qui n'ouvre aucun jour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermé tous les jours'**
+  String get storeHoursClosedAllWeek;
+
+  /// Motif intl DateFormat, pas un texte : heure pile d'un magasin (« 8h », « 8 AM ») (store_labels.dart, storeTimeLabel).
+  ///
+  /// In fr, this message translates to:
+  /// **'H\'h\''**
+  String get storeTimePatternHour;
+
+  /// Motif intl DateFormat, pas un texte : heure et minutes d'un magasin (« 17h30 », « 5:30 PM ») (store_labels.dart, storeTimeLabel).
+  ///
+  /// In fr, this message translates to:
+  /// **'H\'h\'mm'**
+  String get storeTimePatternHourMinutes;
+
+  /// Heure d'un magasin à minuit (ouverture ou fermeture).
+  ///
+  /// In fr, this message translates to:
+  /// **'minuit'**
+  String get storeTimeMidnight;
+
+  /// Titre du formulaire de création d'un magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau magasin'**
+  String get storeFormNewTitle;
+
+  /// Titre du formulaire de modification d'un magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le magasin'**
+  String get storeFormEditTitle;
+
+  /// Champ obligatoire du nom du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du magasin'**
+  String get storeFormNameLabel;
+
+  /// Exemple dans le champ du nom du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Magasin de Paris 18e'**
+  String get storeFormNameHint;
+
+  /// Erreur : nom du magasin vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donnez un nom au magasin.'**
+  String get storeFormNameMissing;
+
+  /// Champ obligatoire de l'adresse du magasin (recherche).
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse du magasin'**
+  String get storeFormAddressLabel;
+
+  /// Aide dans le champ de l'adresse du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tapez la rue ou le quartier'**
+  String get storeFormAddressHint;
+
+  /// Erreur : adresse du magasin vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez l\'adresse du magasin.'**
+  String get storeFormAddressMissing;
+
+  /// Erreur : adresse tapée mais jamais choisie dans les suggestions (pas de position).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez l\'adresse dans la liste pour la placer sur la carte.'**
+  String get storeFormAddressNotLocated;
+
+  /// Adresse choisie dans les suggestions mais pas placée sur la carte : pas de réseau (résolution échouée hors ligne).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de réseau. Réessayez de choisir l\'adresse.'**
+  String get storeFormAddressOffline;
+
+  /// Adresse choisie dans les suggestions mais pas placée sur la carte : échec du serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'adresse n\'a pas pu être placée sur la carte. Réessayez.'**
+  String get storeFormAddressResolveFailed;
+
+  /// Champ obligatoire de la ville du magasin, rempli par l'adresse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville'**
+  String get storeFormCityLabel;
+
+  /// Erreur : ville du magasin vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez la ville.'**
+  String get storeFormCityMissing;
+
+  /// Champ du pays du magasin, rempli par l'adresse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pays'**
+  String get storeFormCountryLabel;
+
+  /// Titre de la feuille de choix du pays du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pays du magasin'**
+  String get storeFormCountryPickerTitle;
+
+  /// Champ facultatif du téléphone du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone du magasin (facultatif)'**
+  String get storeFormPhoneLabel;
+
+  /// Exemple dans le champ du téléphone du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. +225 07 00 00 00 00'**
+  String get storeFormPhoneHint;
+
+  /// Aide sous le téléphone du magasin : qui le voit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les expéditeurs qui ont un colis chez vous voient ce numéro.'**
+  String get storeFormPhoneHelp;
+
+  /// Erreur : téléphone du magasin impossible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce numéro ne semble pas correct. Écrivez-le avec l\'indicatif, par exemple +225 07 00 00 00 00.'**
+  String get storeFormPhoneInvalid;
+
+  /// Bouton principal collé en bas du formulaire de magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get storeFormSave;
+
+  /// Message après la création ou la modification d'un magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin enregistré'**
+  String get storeFormSaved;
+
+  /// Message quand « Enregistrer » est touché avec des champs à corriger.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez les champs en rouge.'**
+  String get storeFormFixErrors;
+
+  /// Formulaire ouvert pour un magasin archivé ou inconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce magasin n\'existe plus.'**
+  String get storeFormNotFound;
+
+  /// Titre des jours d'ouverture (puces Lun à Dim) du formulaire de magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jours d\'ouverture'**
+  String get storeHoursDaysTitle;
+
+  /// Titre des horaires du formulaire de magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Horaires'**
+  String get storeHoursTimesTitle;
+
+  /// Interrupteur du formulaire de magasin : mêmes horaires pour tous les jours ouverts, sinon jour par jour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mêmes horaires tous les jours'**
+  String get storeHoursSameEveryDay;
+
+  /// Champ de l'heure d'ouverture d'une plage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvre à'**
+  String get storeHoursOpensAt;
+
+  /// Champ de l'heure de fermeture d'une plage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ferme à'**
+  String get storeHoursClosesAt;
+
+  /// Lien qui ajoute une plage d'ouverture (pause de midi), 3 au plus par jour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter d\'autres horaires'**
+  String get storeHoursAddRange;
+
+  /// Nom accessible du bouton qui retire une plage d'ouverture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer ces horaires'**
+  String get storeHoursRemoveRange;
+
+  /// Erreur : aucun jour d'ouverture coché.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez au moins un jour d\'ouverture.'**
+  String get storeHoursNoOpenDay;
+
+  /// Erreur : une plage ouvre après (ou à) sa fermeture.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'heure d\'ouverture doit être avant l\'heure de fermeture.'**
+  String get storeHoursOpenBeforeClose;
+
+  /// Erreur : deux plages d'un même jour se chevauchent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces horaires se chevauchent. Changez une des heures.'**
+  String get storeHoursOverlap;
+
+  /// Erreur : plus de 3 plages sur un jour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas plus de 3 horaires par jour.'**
+  String get storeHoursTooMany;
+
+  /// Titre de l'erreur company-member-self (error_catalog.dart) : la société s'invite elle-même par pseudo.
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est votre compte'**
+  String get errorCompanyMemberSelfTitle;
+
+  /// Message de l'erreur company-member-self (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas vous inviter vous-même. Saisissez le pseudo d\'une autre personne.'**
+  String get errorCompanyMemberSelfMessage;
+
+  /// Titre de l'erreur company-invitation-cooldown (error_catalog.dart) : réinvitation trop tôt après un refus, un départ ou un retrait.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un peu trop tôt'**
+  String get errorCompanyInvitationCooldownTitle;
+
+  /// Message de l'erreur company-invitation-cooldown (error_catalog.dart). Sans le nombre de jours du back.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne a quitté l\'équipe ou refusé il y a peu. Réessayez dans quelques jours.'**
+  String get errorCompanyInvitationCooldownMessage;
+
+  /// Titre de l'erreur company-invitation-limit (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop d\'invitations en attente'**
+  String get errorCompanyInvitationLimitTitle;
+
+  /// Message de l'erreur company-invitation-limit (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Attendez des réponses, ou annulez une invitation, avant d\'en envoyer d\'autres.'**
+  String get errorCompanyInvitationLimitMessage;
+
+  /// Titre de l'erreur company-member-state (error_catalog.dart) : demande déjà confirmée ou refusée ailleurs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà traité'**
+  String get errorCompanyMemberStateTitle;
+
+  /// Message de l'erreur company-member-state (error_catalog.dart). L'écran relit l'équipe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette demande a déjà reçu une réponse. La liste est mise à jour.'**
+  String get errorCompanyMemberStateMessage;
+
+  /// Titre de l'erreur company-member-not-found (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus dans l\'équipe'**
+  String get errorCompanyMemberNotFoundTitle;
+
+  /// Message de l'erreur company-member-not-found (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne ne fait plus partie de votre équipe.'**
+  String get errorCompanyMemberNotFoundMessage;
+
+  /// Message court (avec « Réessayer ») quand la relecture d'une liste déjà affichée échoue : « Mes magasins », « Mon équipe ».
+  ///
+  /// In fr, this message translates to:
+  /// **'La liste n\'a pas pu être mise à jour.'**
+  String get companyListRefreshFailed;
+
+  /// Titre de l'écran « Mon équipe » et libellé de la ligne de la section GP Pro de Moi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon équipe'**
+  String get companyTeamTitle;
+
+  /// Bouton principal collé en bas de « Mon équipe », et titre de la feuille d'invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une personne'**
+  String get companyTeamAdd;
+
+  /// Sous-titre de la ligne « Mon équipe » de Moi quand l'équipe est vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitez vos voyageurs et magasiniers'**
+  String get companyTeamRowEmpty;
+
+  /// Sous-titre de la ligne « Mon équipe » : nombre de voyageurs.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 voyageur} other{{count} voyageurs}}'**
+  String companyTeamRowTravelers(int count);
+
+  /// Sous-titre de la ligne « Mon équipe » : nombre de magasiniers.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 magasinier} other{{count} magasiniers}}'**
+  String companyTeamRowStorekeepers(int count);
+
+  /// Sous-titre de la ligne « Mon équipe » quand il y a des voyageurs et des magasiniers (ex. « 3 voyageurs et 2 magasiniers »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{travelers} et {storekeepers}'**
+  String companyTeamRowBoth(String travelers, String storekeepers);
+
+  /// Pastille de la ligne « Mon équipe » : personnes qui ont accepté un lien et attendent la confirmation de la société.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} à confirmer'**
+  String companyTeamRowPending(int count);
+
+  /// Titre de la section « À confirmer » de « Mon équipe » (en haut).
+  ///
+  /// In fr, this message translates to:
+  /// **'À confirmer ({count})'**
+  String companyTeamSectionPending(int count);
+
+  /// Titre de la section des voyageurs de « Mon équipe ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyageurs ({count})'**
+  String companyTeamSectionTravelers(int count);
+
+  /// Titre de la section des magasiniers de « Mon équipe ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasiniers ({count})'**
+  String companyTeamSectionStorekeepers(int count);
+
+  /// Titre de la section des liens d'invitation encore valables de « Mon équipe ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Liens envoyés ({count})'**
+  String companyTeamSectionLinks(int count);
+
+  /// Note en bas de la liste de « Mon équipe ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque personne a son propre compte Yadony. Vous l\'invitez par WhatsApp ou avec son pseudo.'**
+  String get companyTeamFooter;
+
+  /// Titre de l'état vide de « Mon équipe ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre équipe est vide'**
+  String get companyTeamEmptyTitle;
+
+  /// Texte de l'état vide de « Mon équipe » : dit quoi faire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitez vos voyageurs et vos magasiniers par WhatsApp : touchez « Ajouter une personne ».'**
+  String get companyTeamEmptyDescription;
+
+  /// Rôle d'un membre de l'équipe : voyageur (transporte les colis).
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyageur'**
+  String get teamRoleTraveler;
+
+  /// Rôle d'un membre de l'équipe : magasinier (reçoit et remet les colis au magasin).
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasinier'**
+  String get teamRoleStorekeeper;
+
+  /// Carte « À confirmer » : la personne a accepté un lien d'invitation, avec son rôle.
+  ///
+  /// In fr, this message translates to:
+  /// **'A accepté votre lien · {role}'**
+  String teamPendingAccepted(String role);
+
+  /// Carte « À confirmer » d'un magasinier : rôle et magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'A accepté votre lien · {role}, {store}'**
+  String teamPendingAcceptedStore(String role, String store);
+
+  /// Carte « À confirmer » d'un magasinier dont le magasin a été archivé : dit quoi faire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Son magasin n\'est plus actif. Choisissez-en un autre.'**
+  String get teamPendingStoreInactive;
+
+  /// Bouton principal d'une carte « À confirmer ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer'**
+  String get teamConfirm;
+
+  /// Bouton secondaire d'une carte « À confirmer ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get teamReject;
+
+  /// Sous-titre d'un membre invité par pseudo qui n'a pas encore répondu ; aussi message après une invitation par pseudo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitation envoyée'**
+  String get teamMemberInvited;
+
+  /// Pastille d'un membre invité par pseudo qui n'a pas encore répondu.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get teamMemberPendingPill;
+
+  /// Nom de repli d'un membre sans prénom ni pseudo connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Membre'**
+  String get teamMemberUnknown;
+
+  /// Choix du menu d'un membre : ouvre ses activités (colis reçus, remis, livrés).
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir ses activités'**
+  String get teamOptionActivity;
+
+  /// Choix du menu d'un magasinier, et lien d'une carte « À confirmer » dont le magasin est archivé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer de magasin'**
+  String get teamOptionChangeStore;
+
+  /// Choix du menu d'un membre : le retirer de l'équipe (demande confirmation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer de l\'équipe'**
+  String get teamOptionRemove;
+
+  /// Choix du menu d'un membre invité qui n'a pas répondu (demande confirmation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler l\'invitation'**
+  String get teamOptionCancelInvite;
+
+  /// Titre de la confirmation de retrait d'un membre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer {name} de l\'équipe ?'**
+  String teamRemoveTitle(String name);
+
+  /// Texte de la confirmation de retrait d'un membre : conséquences.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne ne pourra plus agir pour votre société. Vous pourrez l\'inviter de nouveau plus tard.'**
+  String get teamRemoveMessage;
+
+  /// Bouton de confirmation du retrait d'un membre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get teamRemoveConfirm;
+
+  /// Titre de la confirmation d'annulation d'une invitation par pseudo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler l\'invitation de {name} ?'**
+  String teamCancelInviteTitle(String name);
+
+  /// Texte de la confirmation d'annulation d'une invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne ne pourra plus l\'accepter.'**
+  String get teamCancelInviteMessage;
+
+  /// Bouton de confirmation de l'annulation d'une invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, annuler'**
+  String get teamCancelInviteConfirm;
+
+  /// Message après la confirmation d'une personne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouté à l\'équipe'**
+  String get teamDoneConfirmed;
+
+  /// Message après le refus d'une personne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande refusée'**
+  String get teamDoneRejected;
+
+  /// Message après le retrait d'un membre ou l'annulation d'une invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retiré de l\'équipe'**
+  String get teamDoneRemoved;
+
+  /// Message après le changement de magasin d'un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin changé'**
+  String get teamDoneStoreChanged;
+
+  /// Message après l'annulation d'un lien d'invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien annulé'**
+  String get teamDoneLinkRevoked;
+
+  /// Titre de la feuille de choix du magasin d'un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir son magasin'**
+  String get teamStorePickerTitle;
+
+  /// Ligne d'un lien d'invitation envoyé pour un voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien voyageur'**
+  String get teamLinkTraveler;
+
+  /// Ligne d'un lien d'invitation envoyé pour un magasinier, avec son magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien magasinier · {store}'**
+  String teamLinkStorekeeper(String store);
+
+  /// Sous-titre d'un lien d'invitation : date de fin de validité (ex. « 8 déc. »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Valable jusqu\'au {date}'**
+  String teamLinkExpires(String date);
+
+  /// Bouton texte d'un lien d'invitation : l'annule (il ne marchera plus).
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get teamLinkRevoke;
+
+  /// Titre du choix du rôle dans la feuille « Ajouter une personne ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Son rôle'**
+  String get teamAddRoleTitle;
+
+  /// Explication du rôle voyageur dans la feuille « Ajouter une personne ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Il transporte les colis.'**
+  String get teamAddRoleTravelerHint;
+
+  /// Explication du rôle magasinier dans la feuille « Ajouter une personne ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Il reçoit les colis et les remet aux destinataires.'**
+  String get teamAddRoleStorekeeperHint;
+
+  /// Rôle magasinier indisponible : la société n'a aucun magasin actif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez d\'abord un magasin.'**
+  String get teamAddNoStoreHint;
+
+  /// Titre du choix du magasin d'un magasinier dans la feuille « Ajouter une personne ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Son magasin'**
+  String get teamAddStoreTitle;
+
+  /// Erreur : magasinier sans magasin choisi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez son magasin.'**
+  String get teamAddStoreMissing;
+
+  /// Titre de l'encart d'explication du lien WhatsApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment ça marche'**
+  String get teamAddHowTitle;
+
+  /// Étape 1 de l'encart « Comment ça marche ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous envoyez un lien par WhatsApp.'**
+  String get teamAddHowStep1;
+
+  /// Étape 2 de l'encart « Comment ça marche ».
+  ///
+  /// In fr, this message translates to:
+  /// **'La personne installe Yadony et crée son compte.'**
+  String get teamAddHowStep2;
+
+  /// Étape 3 de l'encart « Comment ça marche ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Elle accepte, puis vous la confirmez ici.'**
+  String get teamAddHowStep3;
+
+  /// Bouton principal de la feuille « Ajouter une personne » : crée le lien et ouvre WhatsApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer par WhatsApp'**
+  String get teamAddWhatsApp;
+
+  /// Bouton secondaire de la feuille « Ajouter une personne » : inviter avec un pseudo Yadony.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher par pseudo'**
+  String get teamAddByUsername;
+
+  /// Champ du pseudo de la personne à inviter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Son pseudo Yadony'**
+  String get teamAddUsernameLabel;
+
+  /// Aide sous le champ du pseudo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par pseudo, la personne rejoint l\'équipe dès qu\'elle accepte.'**
+  String get teamAddUsernameHelp;
+
+  /// Erreur sous le champ : pseudo inconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun compte avec ce pseudo. Vérifiez l\'orthographe.'**
+  String get teamAddUsernameNotFound;
+
+  /// Bouton principal de l'invitation par pseudo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer l\'invitation'**
+  String get teamAddInvite;
+
+  /// Lien qui revient à l'envoi par WhatsApp depuis l'invitation par pseudo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer plutôt par WhatsApp'**
+  String get teamAddBackToWhatsApp;
+
+  /// Message après l'envoi d'un lien d'invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien envoyé. La personne apparaîtra dans « À confirmer ».'**
+  String get teamSharedDone;
+
+  /// Message WhatsApp prêt à envoyer avec un lien d'invitation voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour, {company} vous invite à rejoindre son équipe sur Yadony, comme voyageur. Ouvrez ce lien pour accepter : {url}\nIl ne marche qu\'une fois : ne le transférez pas.'**
+  String teamInviteMessageTraveler(String company, String url);
+
+  /// Message WhatsApp prêt à envoyer avec un lien d'invitation magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour, {company} vous invite à rejoindre son équipe sur Yadony, comme magasinier au magasin {store}. Ouvrez ce lien pour accepter : {url}\nIl ne marche qu\'une fois : ne le transférez pas.'**
+  String teamInviteMessageStorekeeper(String company, String store, String url);
+
+  /// Message WhatsApp d'un lien voyageur quand le nom de la société est inconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour, voici votre invitation à rejoindre une équipe sur Yadony, comme voyageur. Ouvrez ce lien pour accepter : {url}\nIl ne marche qu\'une fois : ne le transférez pas.'**
+  String teamInviteMessageTravelerAnon(String url);
+
+  /// Message WhatsApp d'un lien magasinier quand le nom de la société est inconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour, voici votre invitation à rejoindre une équipe sur Yadony, comme magasinier au magasin {store}. Ouvrez ce lien pour accepter : {url}\nIl ne marche qu\'une fois : ne le transférez pas.'**
+  String teamInviteMessageStorekeeperAnon(String store, String url);
+
+  /// Titre de l'écran des activités d'un membre, sans son prénom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activités'**
+  String get teamActivityTitle;
+
+  /// Titre de l'écran des activités d'un membre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activités de {name}'**
+  String teamActivityTitleNamed(String name);
+
+  /// Titre de l'état vide des activités d'un membre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune activité pour l\'instant'**
+  String get teamActivityEmptyTitle;
+
+  /// Texte de l'état vide des activités d'un membre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les colis reçus, remis ou livrés par cette personne apparaîtront ici.'**
+  String get teamActivityEmptyDescription;
+
+  /// Bouton en bas des activités d'un membre : charge les suivantes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir plus'**
+  String get teamActivityMore;
+
+  /// Message quand la page suivante des activités échoue.
+  ///
+  /// In fr, this message translates to:
+  /// **'La suite n\'a pas pu être chargée.'**
+  String get teamActivityMoreFailed;
+
+  /// Numéro de suivi d'un colis dans les activités d'un membre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis {number}'**
+  String teamActivityParcel(String number);
+
+  /// Libellé d'une étape quand le back n'en donne pas (ancien back).
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape du suivi'**
+  String get teamActivityStepFallback;
+
+  /// Titre du champ et de la feuille du voyageur d'un trajet de société (maquettes 6 et 30).
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyageur du trajet'**
+  String get tripCarrierTitle;
+
+  /// Aide sous le titre « Voyageur du trajet » de l'étape Lieux et capacité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui transporte les colis. Vous pouvez le choisir plus tard.'**
+  String get tripCarrierHelp;
+
+  /// Ligne du champ « Voyageur du trajet » quand personne n'est choisi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir un voyageur'**
+  String get tripCarrierChoose;
+
+  /// Choix « Aucun voyageur » de la feuille du voyageur du trajet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun voyageur'**
+  String get tripCarrierNone;
+
+  /// Explication du choix « Aucun voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Je transporte moi-même'**
+  String get tripCarrierNoneSubtitle;
+
+  /// Encadré de la feuille du voyageur du trajet : jusqu'à quand on peut changer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez changer jusqu\'au départ. Dès qu\'un colis est remis au voyageur, ce n\'est plus possible.'**
+  String get tripCarrierChangeNote;
+
+  /// Ligne « Voyageur du trajet » de l'écran du trajet quand personne n'est encore choisi.
+  ///
+  /// In fr, this message translates to:
+  /// **'À choisir'**
+  String get tripCarrierPending;
+
+  /// Ligne « Voyageur du trajet » de l'écran du trajet quand la société transporte elle-même.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous transportez les colis'**
+  String get tripCarrierSelf;
+
+  /// Feuille du voyageur du trajet quand l'équipe n'a aucun voyageur accepté.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez d\'abord un voyageur dans Mon équipe.'**
+  String get tripCarrierEmptyTeam;
+
+  /// Message après l'enregistrement du voyageur du trajet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyageur du trajet enregistré.'**
+  String get tripCarrierSaved;
+
+  /// Sous-titre de l'entrée « Voyageur du trajet » du menu de l'écran du trajet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui transporte les colis'**
+  String get tripCarrierMenuSubtitle;
+
+  /// Message sous le magasin de départ quand le serveur refuse de le changer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un colis est déjà passé par ce magasin : il ne peut plus changer.'**
+  String get tripStoreLockedDeparture;
+
+  /// Message sous le magasin d'arrivée quand le serveur refuse de le changer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un colis est déjà arrivé à ce magasin : il ne peut plus changer.'**
+  String get tripStoreLockedArrival;
+
+  /// Titre de l'erreur trip-already-started (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trajet déjà parti'**
+  String get errorTripAlreadyStartedTitle;
+
+  /// Message de l'erreur trip-already-started (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le trajet est parti : son voyageur ne peut plus changer.'**
+  String get errorTripAlreadyStartedMessage;
+
+  /// Titre de l'erreur carrier-locked-parcel-remitted (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyageur déjà en route'**
+  String get errorCarrierLockedTitle;
+
+  /// Message de l'erreur carrier-locked-parcel-remitted (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Un colis lui est déjà remis : le voyageur du trajet ne peut plus changer.'**
+  String get errorCarrierLockedMessage;
+
+  /// Titre de l'erreur carrier-not-member (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas dans votre équipe'**
+  String get errorCarrierNotMemberTitle;
+
+  /// Message de l'erreur carrier-not-member (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne n\'est plus dans votre équipe. Choisissez un autre voyageur.'**
+  String get errorCarrierNotMemberMessage;
+
+  /// Titre de l'erreur carrier-kyc-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Identité à vérifier'**
+  String get errorCarrierKycRequiredTitle;
+
+  /// Message de l'erreur carrier-kyc-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur du trajet doit d\'abord vérifier son identité.'**
+  String get errorCarrierKycRequiredMessage;
+
+  /// Titre de l'erreur weekly-limit-reached (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de trajets cette semaine'**
+  String get errorWeeklyLimitReachedTitle;
+
+  /// Message de repli neutre de l'erreur weekly-limit-reached (error_catalog.dart) : le code sert aussi au plafond d'un voyageur ordinaire. Le texte traduit du serveur est affiché quand il existe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Limite de trajets de la semaine atteinte.'**
+  String get errorWeeklyLimitReachedMessage;
+
+  /// Note de la feuille du voyageur du trajet : plafond de trajets par semaine d'un voyageur (3 par défaut côté back).
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Un voyageur peut avoir 1 trajet par semaine au plus.} other{Un voyageur peut avoir {count} trajets par semaine au plus.}}'**
+  String tripCarrierWeeklyLimit(int count);
+
+  /// Feuille « Voyageur du trajet » quand l'équipe n'a pas pu être lue (réseau) : au-dessus de « Réessayer ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre équipe n\'a pas pu être chargée. Vérifiez votre connexion, puis réessayez.'**
+  String get tripCarrierLoadFailed;
+
+  /// Reprise d'un brouillon de trajet dont le magasin n'existe plus (archivé) ou n'a pas pu être lu : l'adresse reste, sans lien au magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le magasin de votre brouillon n\'a pas été retrouvé : son adresse est gardée. Choisissez-le de nouveau si besoin.'**
+  String get tripDraftStoreMissing;
+
+  /// Bouton d'une carte de magasin (fiche colis, profil public) : ouvre le magasin dans l'app de cartes. Une seule ligne, 14 px au moins.
+  ///
+  /// In fr, this message translates to:
+  /// **'Itinéraire'**
+  String get storePlaceRoute;
+
+  /// Bouton d'une carte de magasin sur la fiche colis de l'expéditeur : ouvre le composeur. Affiché seulement si le serveur a donné le téléphone du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler'**
+  String get storePlaceCall;
+
+  /// Titre de section du profil public d'une société : ses magasins, avec horaires et ouvert ou fermé. Même style que « À PROPOS ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasins'**
+  String get profilePublicStoresSectionLabel;
+
+  /// Note en bas de la feuille Lieux d'un colis (maquette 8) : explique pourquoi les horaires et le téléphone sont montrés.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les horaires et le téléphone du magasin ne s\'affichent que pour vous, car vous avez un colis chez cette société.'**
+  String get storePlacesPrivateNote;
+
+  /// Encart gris sous les magasins du profil public d'une société (maquette 9) : dit où trouver le téléphone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le téléphone d\'un magasin apparaît dans la fiche de votre colis, une fois votre envoi confirmé.'**
+  String get profilePublicStoresPhoneNote;
+
+  /// Titre d'une ligne du bloc d'Activités d'un magasinier (maquette 11), nom de la société.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je travaille pour {company}'**
+  String workBlockTitle(String company);
+
+  /// Titre de la ligne quand la société n'a pas de nom lisible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je travaille pour une société'**
+  String get workBlockTitleFallback;
+
+  /// Tuile du bloc « Je travaille pour » : ouvre « Colis du magasin », onglet À recevoir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis à recevoir'**
+  String get workTileToReceiveTitle;
+
+  /// Sous-titre de la tuile « Colis à recevoir ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Attendus au magasin'**
+  String get workTileToReceiveSubtitle;
+
+  /// Tuile du bloc « Je travaille pour » : ouvre « Colis du magasin », onglet À livrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis à livrer'**
+  String get workTileToDeliverTitle;
+
+  /// Sous-titre de la tuile « Colis à livrer ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Le destinataire vient'**
+  String get workTileToDeliverSubtitle;
+
+  /// Tuile du bloc « Je travaille pour » : ouvre l'onglet Suivi sur ce magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scanner un colis'**
+  String get workTileScanTitle;
+
+  /// Sous-titre de la tuile « Scanner un colis ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Recevoir ou remettre'**
+  String get workTileScanSubtitle;
+
+  /// Lecteur d'écran : titre de la tuile et nombre de colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'{title} : {count}'**
+  String workTileCountSemantics(String title, int count);
+
+  /// Titre de l'écran « Colis du magasin » (maquette 31).
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis du magasin'**
+  String get storeParcelsTitle;
+
+  /// Sous-titre de « Colis du magasin » : magasin et société.
+  ///
+  /// In fr, this message translates to:
+  /// **'{store} · {company}'**
+  String storeParcelsSubtitle(String store, String company);
+
+  /// Onglet de « Colis du magasin » : colis attendus.
+  ///
+  /// In fr, this message translates to:
+  /// **'À recevoir'**
+  String get storeParcelsTabToReceive;
+
+  /// Onglet de « Colis du magasin » : colis arrivés, à remettre au destinataire.
+  ///
+  /// In fr, this message translates to:
+  /// **'À livrer'**
+  String get storeParcelsTabToDeliver;
+
+  /// Champ de recherche de « Colis du magasin » (le back cherche le numéro et le prénom).
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro ou prénom'**
+  String get storeParcelsSearchHint;
+
+  /// Bouton du bas de « Colis du magasin » : ouvre l'onglet Suivi sur ce magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scanner un colis'**
+  String get storeParcelsScan;
+
+  /// État vide de l'onglet À recevoir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun colis attendu'**
+  String get storeParcelsEmptyToReceiveTitle;
+
+  /// Texte de l'état vide de l'onglet À recevoir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les colis des trajets de votre société apparaîtront ici.'**
+  String get storeParcelsEmptyToReceiveBody;
+
+  /// État vide de l'onglet À livrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun colis à livrer'**
+  String get storeParcelsEmptyToDeliverTitle;
+
+  /// Texte de l'état vide de l'onglet À livrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les colis arrivés au magasin apparaîtront ici.'**
+  String get storeParcelsEmptyToDeliverBody;
+
+  /// Recherche sans résultat dans « Colis du magasin ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun colis trouvé'**
+  String get storeParcelsNoMatchTitle;
+
+  /// Texte sous « Aucun colis trouvé ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez le numéro ou le prénom.'**
+  String get storeParcelsNoMatchBody;
+
+  /// Bouton qui charge la page suivante de « Colis du magasin ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir plus'**
+  String get storeParcelsMore;
+
+  /// Message quand la page suivante de « Colis du magasin » échoue.
+  ///
+  /// In fr, this message translates to:
+  /// **'La suite n\'a pas pu se charger. Réessayez.'**
+  String get storeParcelsMoreFailed;
+
+  /// Erreur 403 wrong-store sur la liste d'un magasin (pas de nom de magasin attendu).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne travaillez plus pour ce magasin. Demandez à votre société.'**
+  String get storeParcelsWrongStore;
+
+  /// Pastille d'un colis accepté, attendu au magasin de départ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attendu'**
+  String get storeParcelStatusExpected;
+
+  /// Pastille d'un colis remis ou en route vers le magasin d'arrivée.
+  ///
+  /// In fr, this message translates to:
+  /// **'En route'**
+  String get storeParcelStatusOnTheWay;
+
+  /// Pastille d'un colis arrivé au magasin d'arrivée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au magasin'**
+  String get storeParcelStatusArrived;
+
+  /// Pastille d'un colis reçu au magasin de départ, à remettre au voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu, à remettre'**
+  String get storeParcelStatusToHandOver;
+
+  /// Poids d'un colis dans « Colis du magasin ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{weight} kg'**
+  String storeParcelWeight(String weight);
+
+  /// Expéditeur d'un colis, prénom et initiale.
+  ///
+  /// In fr, this message translates to:
+  /// **'de {name}'**
+  String storeParcelFrom(String name);
+
+  /// Destinataire d'un colis côté arrivée, prénom et initiale.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour {name}'**
+  String storeParcelFor(String name);
+
+  /// Date de départ et trajet d'un colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Départ {date}, {route}'**
+  String storeParcelDeparture(String date, String route);
+
+  /// Date de départ d'un colis sans trajet lisible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Départ {date}'**
+  String storeParcelDepartureNoRoute(String date);
+
+  /// Titre de la feuille Valider de l'onglet Suivi d'un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis à recevoir'**
+  String get storeReceivePanelTitle;
+
+  /// État vide de la feuille Valider d'un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scannez le QR du colis quand il arrive.'**
+  String get storeReceivePanelEmptyBody;
+
+  /// Titre des feuilles d'un colis scanné par un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis scanné'**
+  String get storeScanSheetTitle;
+
+  /// Frise du colis au magasin, étape 1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au départ'**
+  String get storeStepDeparture;
+
+  /// Frise du colis au magasin, étape 2.
+  ///
+  /// In fr, this message translates to:
+  /// **'En route'**
+  String get storeStepOnTheWay;
+
+  /// Frise du colis au magasin, étape 3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivé'**
+  String get storeStepArrived;
+
+  /// Frise du colis au magasin, étape 4.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livré'**
+  String get storeStepDelivered;
+
+  /// Lecture d'écran de la frise du colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape {current} sur 4 : {label}'**
+  String storeStepperSemantics(int current, String label);
+
+  /// Consigne du passage 1 (colis reçu au magasin de départ).
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'expéditeur vous remet ce colis. Vérifiez-le, puis confirmez.'**
+  String get storeReceiveDepartureLead;
+
+  /// Consigne du passage 3 (colis reçu au magasin d'arrivée).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur vous remet ce colis. Vérifiez-le, puis confirmez.'**
+  String get storeReceiveArrivalLead;
+
+  /// Note du passage 1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis reste au magasin jusqu\'au départ du voyageur.'**
+  String get storeReceiveDepartureNote;
+
+  /// Note du passage 3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand vous confirmez, le destinataire reçoit l\'adresse et les horaires du magasin.'**
+  String get storeReceiveArrivalNote;
+
+  /// Bouton vert des passages 1 et 3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis reçu'**
+  String get storeParcelReceived;
+
+  /// Consigne du passage 2 (remise au voyageur).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur vient chercher ce colis. Confirmez que vous le lui remettez.'**
+  String get storeHandoverLead;
+
+  /// Autres colis du même trajet au magasin, passage 2.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 autre colis de ce trajet est au magasin.} other{{count} autres colis de ce trajet sont au magasin.}}'**
+  String storeHandoverOthers(int count);
+
+  /// Bouton principal du passage 2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remettre ce colis'**
+  String get storeHandoverOne;
+
+  /// Bouton du lot du trajet, passage 2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remettre les {count} colis'**
+  String storeHandoverAll(int count);
+
+  /// Bandeau d'annulation d'un lot remis au voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} colis'**
+  String storeBatchLabel(int count);
+
+  /// Ligne de la carte d'un colis scanné.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trajet'**
+  String get storeRowRoute;
+
+  /// Ligne de la carte d'un colis scanné (prénom et initiale).
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyé par'**
+  String get storeRowSender;
+
+  /// Ligne de la carte d'un colis scanné (prénom et initiale).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour'**
+  String get storeRowRecipient;
+
+  /// Ligne de la carte d'un colis scanné.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenu'**
+  String get storeRowContent;
+
+  /// Ligne de « Colis déjà reçu ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu le'**
+  String get storeRowReceivedAt;
+
+  /// Ligne de « Colis déjà reçu » (prénom et initiale).
+  ///
+  /// In fr, this message translates to:
+  /// **'Par'**
+  String get storeRowBy;
+
+  /// Ligne de « Colis déjà reçu ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasin'**
+  String get storeRowStore;
+
+  /// Ligne de « Mauvais magasin ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis va à'**
+  String get storeRowGoesTo;
+
+  /// Ligne de « Mauvais magasin ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes à'**
+  String get storeRowYouAreAt;
+
+  /// Titre de l'écran 28.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis déjà reçu'**
+  String get storeAlreadyTitle;
+
+  /// Message de l'écran 28.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis est déjà au magasin. Rien à faire.'**
+  String get storeAlreadyLead;
+
+  /// Bouton de l'écran 28 : étapes du colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le colis'**
+  String get storeViewParcel;
+
+  /// Titre de l'écran 29.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mauvais magasin'**
+  String get storeWrongTitle;
+
+  /// Message de l'écran 29.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis n\'est pas pour votre magasin.'**
+  String get storeWrongLead;
+
+  /// Consigne de l'écran 29.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ne le prenez pas. Rendez-le à la personne qui vous l\'a donné.'**
+  String get storeWrongNote;
+
+  /// Titre du refus storekeeper-kyc-required.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre identité'**
+  String get storeKycTitle;
+
+  /// Message du refus storekeeper-kyc-required.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour recevoir ou remettre des colis, votre identité doit être vérifiée.'**
+  String get storeKycBody;
+
+  /// Colis scanné ou saisi inconnu du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis introuvable'**
+  String get storeNotFoundTitle;
+
+  /// Colis scanné ou saisi inconnu du magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis n\'est pas dans votre magasin. Vérifiez le numéro.'**
+  String get storeNotFoundBody;
+
+  /// QR scanné inconnu du magasin (sans numéro à vérifier).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis n\'est pas dans votre magasin.'**
+  String get storeNotFoundQrBody;
+
+  /// Bandeau hors ligne de l'onglet Suivi d'un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de réseau'**
+  String get storeOfflineTitle;
+
+  /// Ce qui marche sans réseau pour un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez recevoir les colis de votre liste : ils partiront au retour du réseau. Pour remettre un colis au voyageur, il faut du réseau.'**
+  String get storeOfflineBody;
+
+  /// Colis scanné sans réseau, inconnu de la liste.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis n\'est pas dans votre liste. Réessayez quand vous aurez du réseau.'**
+  String get storeOfflineUnknownBody;
+
+  /// Lecture d'un colis scanné en échec.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis non lu'**
+  String get storeFailureTitle;
+
+  /// Titre de la saisie du numéro sous la caméra d'un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le QR ne marche pas ?'**
+  String get storeNumberTitle;
+
+  /// Libellé du champ du numéro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro du colis'**
+  String get storeNumberLabel;
+
+  /// Exemple de numéro de colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'DON-…'**
+  String get storeNumberHint;
+
+  /// Bouton de la saisie du numéro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher le colis'**
+  String get storeNumberSearch;
+
+  /// Lien vers « Colis du magasin » pour chercher par prénom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher par nom'**
+  String get storeSearchByName;
+
+  /// Titre de l'écran de livraison au magasin (passage 4, maquette 19).
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrer le colis'**
+  String get storeDeliverTitle;
+
+  /// Écran de livraison : prénom et initiale du destinataire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour {name}'**
+  String storeDeliverFor(String name);
+
+  /// Consigne de l'écran de livraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandez à {name} son code à 6 chiffres.'**
+  String storeDeliverAskCode(String name);
+
+  /// Consigne de l'écran de livraison, sans prénom connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandez au destinataire son code à 6 chiffres.'**
+  String get storeDeliverAskCodeNoName;
+
+  /// Bouton principal de l'écran de livraison au magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis livré'**
+  String get storeDeliverButton;
+
+  /// Aide sous le bouton « Colis livré », code incomplet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le bouton s\'activera dès que les 6 chiffres seront entrés.'**
+  String get storeDeliverButtonHint;
+
+  /// Règle des essais sous le bouton « Colis livré » (maquette 27, 3 essais comme le back).
+  ///
+  /// In fr, this message translates to:
+  /// **'Après 3 essais, le code est bloqué. L\'expéditeur doit en créer un nouveau.'**
+  String get storeDeliverTriesRule;
+
+  /// Encadré d'un code faux à la livraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code incorrect'**
+  String get storeDeliverWrongTitle;
+
+  /// Encadré d'un code faux : essais restants.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Il vous reste 1 essai. Redemandez le code au destinataire ou à l\'expéditeur.} other{Il vous reste {count} essais. Redemandez le code au destinataire ou à l\'expéditeur.}}'**
+  String storeDeliverWrongBody(int count);
+
+  /// Encadré d'un code bloqué après 3 essais.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code bloqué'**
+  String get storeDeliverBlockedTitle;
+
+  /// Encadré d'un code bloqué : quoi faire.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'expéditeur doit créer un nouveau code dans l\'app. Revenez ensuite avec le nouveau code.'**
+  String get storeDeliverBlockedBody;
+
+  /// Encadré sans réseau : la livraison n'est jamais mise en file.
+  ///
+  /// In fr, this message translates to:
+  /// **'La livraison demande le réseau. Réessayez une fois connecté.'**
+  String get storeDeliverOfflineBody;
+
+  /// Lecture d'écran de la touche d'effacement du pavé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer'**
+  String get storeDeliverKeypadDelete;
+
+  /// Lecture d'écran des cases du code.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code saisi : {count} chiffres sur 6'**
+  String storeDeliverCodeSemantics(int count);
+
+  /// Écran de réussite de la livraison au magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis livré'**
+  String get storeDeliveredTitle;
+
+  /// Écran de réussite de la livraison au magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'{number} est livré. C\'est terminé.'**
+  String storeDeliveredBody(String number);
+
+  /// Titre de la feuille de confirmation avant « Colis livré » (maquette 26).
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer la livraison'**
+  String get storeConfirmDeliveryTitle;
+
+  /// Feuille de confirmation : numéro et prénom + initiale du destinataire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous livrez {number} à {name} ?'**
+  String storeConfirmDeliveryQuestion(String number, String name);
+
+  /// Feuille de confirmation sans prénom connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous livrez {number} ?'**
+  String storeConfirmDeliveryQuestionNoName(String number);
+
+  /// Feuille de confirmation : phrase d'irréversibilité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pourrez plus annuler.'**
+  String get storeConfirmDeliveryWarning;
+
+  /// Bouton principal de la feuille de confirmation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, livrer le colis'**
+  String get storeConfirmDeliveryYes;
+
+  /// Bouton secondaire de la feuille de confirmation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non, revenir'**
+  String get storeConfirmDeliveryNo;
+
+  /// Bouton qui ouvre WhatsApp vers le destinataire sans compte (maquette 18).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévenir par WhatsApp'**
+  String get storeNotifyButton;
+
+  /// Feuille après « Colis reçu » au magasin d'arrivée (maquette 18).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévenir {name}'**
+  String storeNotifyTitle(String name);
+
+  /// Feuille maquette 18 sans prénom connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévenir le destinataire'**
+  String get storeNotifyTitleNoName;
+
+  /// Feuille maquette 18 : le colis vient d'être reçu.
+  ///
+  /// In fr, this message translates to:
+  /// **'{number} est au magasin.'**
+  String storeNotifyLead(String number);
+
+  /// Feuille maquette 18 : explication du message WhatsApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le destinataire n\'a pas l\'app Yadony. Le message lui dit où et quand venir, avec son code.'**
+  String get storeNotifyBody;
+
+  /// Bouton secondaire de la feuille maquette 18.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus tard'**
+  String get storeNotifyLater;
+
+  /// Message quand WhatsApp ne s'ouvre pas.
+  ///
+  /// In fr, this message translates to:
+  /// **'WhatsApp ne s\'ouvre pas. Vérifiez qu\'il est installé.'**
+  String get storeNotifyNotOpened;
+
+  /// Message quand le back refuse le lien (destinataire avec compte, colis livré).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce destinataire ne peut plus être prévenu d\'ici.'**
+  String get storeNotifyUnavailable;
+
+  /// Message quand le lien WhatsApp ne peut pas être demandé hors ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de réseau. Réessayez une fois connecté.'**
+  String get storeNotifyOffline;
+
+  /// Message d'échec de « Prévenir par WhatsApp ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Le message n\'a pas pu être préparé. Réessayez.'**
+  String get storeNotifyFailed;
+
+  /// Titre de la feuille du problème au guichet (maquette 13), et lien des écrans « Colis reçu ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler un problème'**
+  String get storeIssueTitle;
+
+  /// Question de la feuille du problème au guichet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Que se passe-t-il avec {number} ?'**
+  String storeIssueQuestion(String number);
+
+  /// Motif PARCEL_DAMAGED.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis abîmé'**
+  String get storeIssueDamaged;
+
+  /// Motif PARCEL_OPENED.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis ouvert'**
+  String get storeIssueOpened;
+
+  /// Motif WRONG_PARCEL.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mauvais colis'**
+  String get storeIssueWrongParcel;
+
+  /// Motif PARCEL_MISSING.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis manquant'**
+  String get storeIssueMissing;
+
+  /// Bloc photo facultative du problème au guichet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre une photo'**
+  String get storeIssuePhoto;
+
+  /// Sous « Prendre une photo ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatif, mais ça aide.'**
+  String get storeIssuePhotoHint;
+
+  /// Bloc photo une fois la photo prise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo ajoutée'**
+  String get storeIssuePhotoAdded;
+
+  /// Lien pour retirer la photo prise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la photo'**
+  String get storeIssuePhotoRemove;
+
+  /// Photo illisible ou appareil refusé.
+  ///
+  /// In fr, this message translates to:
+  /// **'La photo n\'a pas pu être prise. Vous pouvez envoyer sans.'**
+  String get storeIssuePhotoFailed;
+
+  /// Au-dessus du bouton « Envoyer » du problème au guichet.
+  ///
+  /// In fr, this message translates to:
+  /// **'La société et l\'expéditeur seront prévenus.'**
+  String get storeIssueNotice;
+
+  /// Message après un signalement créé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème signalé. La société et l\'expéditeur sont prévenus.'**
+  String get storeIssueSent;
+
+  /// Signalement identique déjà ouvert (200) : pas de second message de succès.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce problème est déjà signalé. Rien à refaire.'**
+  String get storeIssueAlready;
+
+  /// Rejeu 200 d'une remise au voyageur (TRANSIT).
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà remis'**
+  String get storeHandedOverTitle;
+
+  /// Rejeu 200 d'une remise au voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis est déjà remis au voyageur. Rien à faire.'**
+  String get storeHandedOverLead;
+
+  /// Ligne de la carte « Déjà remis ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Remis le'**
+  String get storeRowHandedOverAt;
+
+  /// Colis scanné déjà livré au destinataire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis déjà livré'**
+  String get storeDeliveredAlreadyTitle;
+
+  /// Colis scanné déjà livré.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis est déjà livré au destinataire. Rien à faire.'**
+  String get storeDeliveredAlreadyLead;
+
+  /// Ligne de la carte « Colis déjà livré ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Livré le'**
+  String get storeRowDeliveredAt;
+
+  /// Feuille de confirmation sans numéro de colis connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous livrez ce colis ?'**
+  String get storeConfirmDeliveryQuestionGeneric;
+
+  /// Ligne du bloc « Je travaille pour » d'un voyageur d'équipe (maquette 12).
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes trajets à faire'**
+  String get carrierTripsTileTitle;
+
+  /// Sous-titre de la ligne « Mes trajets à faire ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Confiés par la société'**
+  String get carrierTripsTileSubtitle;
+
+  /// Titre de l'écran des trajets confiés au voyageur (maquette 12).
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes trajets à faire'**
+  String get carrierTripsTitle;
+
+  /// En-tête d'un groupe de trajets : nom de la société.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour {company}'**
+  String carrierTripsForCompany(String company);
+
+  /// État vide de « Mes trajets à faire ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun trajet pour l\'instant'**
+  String get carrierTripsEmptyTitle;
+
+  /// État vide de « Mes trajets à faire » : d'où viennent les trajets.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand votre société vous confie un trajet, il apparaît ici.'**
+  String get carrierTripsEmptyBody;
+
+  /// Trajet : ville de départ et ville d'arrivée.
+  ///
+  /// In fr, this message translates to:
+  /// **'{from} vers {to}'**
+  String carrierTripRoute(String from, String to);
+
+  /// Nombre de colis d'un trajet confié.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun colis} =1{1 colis} other{{count} colis}}'**
+  String carrierTripParcels(int count);
+
+  /// Titre du détail d'un trajet confié (maquette 32).
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon trajet'**
+  String get carrierTripDetailTitle;
+
+  /// En-tête de la liste des colis du trajet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les colis'**
+  String get carrierTripParcelsHeader;
+
+  /// Liste des colis vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun colis pour l\'instant.'**
+  String get carrierTripNoParcels;
+
+  /// Magasin de départ du trajet (nom et adresse).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre les colis : {store}'**
+  String carrierTripPickUpAt(String store);
+
+  /// Magasin d'arrivée du trajet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les déposer : {store}'**
+  String carrierTripDropAt(String store);
+
+  /// Texte fixe du voyageur d'équipe, trajet avec magasins.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne scannez rien. Le magasin s\'en occupe.'**
+  String get carrierTripNoScan;
+
+  /// Bouton facultatif : le voyageur a pris les colis au magasin de départ.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai pris les colis'**
+  String get carrierTripTookButton;
+
+  /// Bouton facultatif : le voyageur est arrivé (magasin d'arrivée seulement).
+  ///
+  /// In fr, this message translates to:
+  /// **'Je suis arrivé'**
+  String get carrierTripArrivedButton;
+
+  /// Explication sous les boutons du voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces boutons sont facultatifs. Le premier qui appuie compte : vous ou le magasinier.'**
+  String get carrierTripButtonsNote;
+
+  /// Lot du voyageur en attente du réseau.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de réseau. Ce sera envoyé dès son retour.'**
+  String get carrierTripQueuedNote;
+
+  /// Lot du voyageur enregistré.
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est noté.'**
+  String get carrierTripActionSaved;
+
+  /// Titre du message d'échec d'un lot du voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas envoyé'**
+  String get carrierTripActionFailed;
+
+  /// Statut d'un colis pas encore au magasin de départ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attendu'**
+  String get carrierTripStatusExpected;
+
+  /// Statut d'un colis reçu au magasin de départ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au magasin'**
+  String get carrierTripStatusAtStore;
+
+  /// Statut d'un colis pris par le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec vous'**
+  String get carrierTripStatusWithYou;
+
+  /// Statut d'un colis arrivé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déposé'**
+  String get carrierTripStatusArrived;
+
+  /// Statut d'un colis inconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get carrierTripStatusOther;
+
+  /// Trajet retiré, terminé ou plus confié.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce trajet n\'est plus à faire'**
+  String get carrierTripNotFoundTitle;
+
+  /// Trajet introuvable : explication.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre société l\'a peut-être retiré, ou il est terminé.'**
+  String get carrierTripNotFoundBody;
+
+  /// Encadré d'un code faux, prénom du destinataire connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Il vous reste 1 essai. Redemandez le code à {name}.} other{Il vous reste {count} essais. Redemandez le code à {name}.}}'**
+  String storeDeliverWrongBodyNamed(int count, String name);
+
+  /// Écran de réussite de la livraison, sans numéro connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis est livré. C\'est terminé.'**
+  String get storeDeliveredBodyGeneric;
+
+  /// Signalement au guichet, sans numéro connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Que se passe-t-il avec ce colis ?'**
+  String get storeIssueQuestionGeneric;
+
+  /// « Mon trajet » : le back n'ouvre pas encore les détails (fonction des magasins éteinte).
+  ///
+  /// In fr, this message translates to:
+  /// **'Les détails de ce trajet ne sont pas encore disponibles.'**
+  String get carrierTripDetailsPending;
+
+  /// Invitation à rejoindre une équipe : titre avec le nom de la société.
+  ///
+  /// In fr, this message translates to:
+  /// **'{company} vous invite'**
+  String inviteTitle(String company);
+
+  /// Invitation sans nom de société connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une société vous invite'**
+  String get inviteTitleAnon;
+
+  /// Rôle proposé avec le magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasinier · {store}'**
+  String inviteRoleStorekeeperAt(String store);
+
+  /// Invitation : ce que fait un voyageur d'équipe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous transporterez les colis de ses trajets.'**
+  String get inviteBodyTraveler;
+
+  /// Invitation : ce que fait un magasinier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous recevrez et remettrez les colis au magasin.'**
+  String get inviteBodyStorekeeper;
+
+  /// Invitation par lien : la société confirme après l'acceptation.
+  ///
+  /// In fr, this message translates to:
+  /// **'La société confirmera ensuite votre arrivée.'**
+  String get inviteConfirmNote;
+
+  /// Invitation de magasinier, identité non vérifiée : l'acceptation reste possible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez accepter. Votre identité sera demandée avant de scanner des colis.'**
+  String get invitationStorekeeperKycNotice;
+
+  /// Bouton principal : accepter l'invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter'**
+  String get inviteAccept;
+
+  /// Bouton secondaire : refuser l'invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get inviteRefuse;
+
+  /// Écran après l'acceptation d'un lien : la société doit confirmer.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de la société'**
+  String get inviteWaitingTitle;
+
+  /// Écran d'attente : explication.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous vous prévenons dès qu\'elle confirme.'**
+  String get inviteWaitingBody;
+
+  /// Étape 1 de l'écran d'attente.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte'**
+  String get inviteStepAccount;
+
+  /// Étape 2 de l'écran d'attente.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identité'**
+  String get inviteStepIdentity;
+
+  /// Étape 3 de l'écran d'attente : la société confirme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmation'**
+  String get inviteStepConfirmation;
+
+  /// État d'une étape terminée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fait'**
+  String get inviteStepDone;
+
+  /// État d'une étape qui attend la société.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get inviteStepPending;
+
+  /// Bouton de l'écran d'attente.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compris'**
+  String get inviteWaitingButton;
+
+  /// Lien d'invitation expiré, déjà utilisé ou annulé (même écran pour tous).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien ne marche plus'**
+  String get inviteInvalidTitle;
+
+  /// Lien invalide : dit quoi faire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un lien d\'invitation sert une seule fois et dure 7 jours. Demandez un nouveau lien à la société.'**
+  String get inviteInvalidBody;
+
+  /// Bouton du lien invalide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour à l\'accueil'**
+  String get inviteInvalidButton;
+
+  /// Bannière de Moi : plusieurs invitations en attente.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 invitation d\'équipe} other{{count} invitations d\'équipe}}'**
+  String invitationBannerMany(int count);
+
+  /// Bannière de Moi : sous-titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez pour répondre'**
+  String get invitationBannerHint;
+
+  /// Écran des invitations d'équipe reçues.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitations'**
+  String get invitationsTitle;
+
+  /// Écran des invitations : état vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune invitation en attente.'**
+  String get invitationsEmpty;
+
+  /// Message après l'acceptation d'une invitation par pseudo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous faites partie de l\'équipe.'**
+  String get invitationAcceptedMessage;
+
+  /// Message après le refus d'une invitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitation refusée.'**
+  String get invitationRefusedMessage;
+
+  /// Titre des écrans d'une invitation d'équipe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitation'**
+  String get inviteScreenTitle;
+
+  /// Aperçu d'un lien, identité non vérifiée : titre de l'encadré (maquette Lien-identite).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez d\'abord votre identité'**
+  String get inviteKycTitle;
+
+  /// Aperçu d'un lien, identité non vérifiée : ce qui se passe ensuite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Après la vérification, vous revenez ici et vous touchez Accepter.'**
+  String get inviteKycBody;
+
+  /// Bouton principal de l'aperçu quand l'identité n'est pas vérifiée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier mon identité'**
+  String get inviteVerifyIdentity;
+
+  /// Bouton secondaire de l'aperçu quand l'identité n'est pas vérifiée : l'invitation reste gardée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus tard'**
+  String get inviteLater;
+
+  /// Lien d'invitation alors que le back ne propose pas la fonction (404).
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitation indisponible'**
+  String get inviteUnavailableTitle;
+
+  /// Lien d'invitation, fonction absente : texte neutre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette invitation n\'est pas disponible pour le moment.'**
+  String get inviteUnavailableBody;
+
+  /// Écran du lien invalide : où trouver une invitation par pseudo (maquette Lien-expire).
+  ///
+  /// In fr, this message translates to:
+  /// **'Invité par pseudo ? Ouvrez Moi.'**
+  String get inviteInvalidUsernameNote;
+
+  /// Aperçu d'un lien, identité non vérifiée : pourquoi (encadré ambre, maquette Lien-identite).
+  ///
+  /// In fr, this message translates to:
+  /// **'Une personne qui reçoit des colis doit avoir une identité vérifiée. Cela prend quelques minutes, avec une pièce d\'identité et un selfie.'**
+  String get inviteKycWhy;
+
   /// Lien de sortie de la fenêtre des confirmations : ouvre la conversation du colis avec l'autre partie (confirmation_exits.dart). {name} = prénom coupé par buttonFirstName
   ///
   /// In fr, this message translates to:
@@ -41231,6 +43943,1698 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Déclaration retirée.'**
   String get parcelDeclarationWithdrawn;
+
+  /// Titre de l'en-tête des quatre écrans du parcours « Faire une demande » (create_bid_wizard_scaffold.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Faire une demande'**
+  String get bidWizardTitle;
+
+  /// Libellé lu par le lecteur d'écran sur la barre de progression du parcours « Faire une demande » (create_bid_progress_bar.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape {current} sur {total}'**
+  String bidWizardProgressLabel(int current, int total);
+
+  /// Bouton plein de la barre du bas du parcours « Faire une demande » : passe à l'écran suivant (create_bid_nav_bar.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivant'**
+  String get bidWizardNext;
+
+  /// Bouton à contour de la barre du bas du parcours « Faire une demande » : revient à l'écran précédent (create_bid_nav_bar.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Précédent'**
+  String get bidWizardPrevious;
+
+  /// Ligne au-dessus des boutons quand « Suivant » a été refusé faute de champs obligatoires, marqués en orange (create_bid_nav_bar.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Complétez ce qui est en orange'**
+  String get bidWizardMissingHint;
+
+  /// Titre de l'écran 1 du parcours « Faire une demande » sur un trajet au kilo (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Combien de kilos voulez-vous envoyer ?'**
+  String get bidWizardWeightTitle;
+
+  /// Titre de l'écran 1 sur un trajet à grille seule : les articles remplacent le poids (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Quels articles envoyez-vous ?'**
+  String get bidWizardItemsTitle;
+
+  /// Sous-titre de l'écran 1 : capacité restante du trajet, poids déjà mis en forme (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Il reste {kg} kg dans la valise du voyageur.'**
+  String bidWizardKgLeft(String kg);
+
+  /// Aide sous les raccourcis de poids de l'écran 1 (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Repère : un téléphone pèse environ 0,5 kg, une paire de chaussures environ 1 kg.'**
+  String get bidWizardWeightTip;
+
+  /// Titre de la carte de prix bleu clair de l'écran 1 (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix pour ce poids'**
+  String get bidWizardPriceForWeight;
+
+  /// Ligne sous le titre de la carte de prix de l'écran 1 : prix au kilo avec les frais de service, jamais « minimum » (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{price} / kg, frais de service inclus'**
+  String bidWizardPricePerKgIncl(String price);
+
+  /// Titre de la liste d'articles sous le poids, sur un trajet mixte kilo et grille (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Ou choisissez des articles'**
+  String get bidWizardOrChooseItems;
+
+  /// Message orange sous le poids quand « Suivant » est refusé faute de poids (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez le poids avec + ou un raccourci'**
+  String get bidWizardMissingWeight;
+
+  /// Message orange sous la liste d'articles quand « Suivant » est refusé faute d'article, trajet à grille seule (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez au moins un article'**
+  String get bidWizardMissingItems;
+
+  /// Message orange sous le champ « Votre prix » vide en proposition de prix (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez le prix que vous proposez'**
+  String get bidWizardMissingProposal;
+
+  /// Lecture d'écran du bouton moins du poids (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer 0,5 kg'**
+  String get bidWizardWeightLess;
+
+  /// Lecture d'écran du bouton plus du poids (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter 0,5 kg'**
+  String get bidWizardWeightMore;
+
+  /// Libellé du champ de prix proposé en négociation, avec le symbole de la devise du trajet (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre prix ({symbol})'**
+  String bidWizardYourPrice(String symbol);
+
+  /// Titre de l'écran 2 du parcours « Faire une demande » (parcel_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Montrez-nous votre colis'**
+  String get bidWizardParcelTitle;
+
+  /// Sous-titre de l'écran 2, photo et contenu du colis (parcel_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'La photo protège les deux parties si le colis remis ne correspond pas à la description.'**
+  String get bidWizardParcelSubtitle;
+
+  /// Question au-dessus des puces de contenu de l'écran 2 (parcel_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Qu\'y a-t-il dedans ?'**
+  String get bidWizardContentQuestion;
+
+  /// Dernière puce de contenu : l'expéditeur précise lui-même ce que contient le colis (parcel_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get bidWizardOtherChip;
+
+  /// Libellé du champ qui apparaît quand la puce « Autre » est cochée (parcel_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Précisez le contenu'**
+  String get bidWizardOtherLabel;
+
+  /// Exemple dans le champ « Précisez le contenu » (parcel_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. pièces de téléphone, jouets'**
+  String get bidWizardOtherHint;
+
+  /// Message orange sous la photo quand aucune photo n'est prête (parcel_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez une photo du colis'**
+  String get bidWizardMissingPhoto;
+
+  /// Message orange sous la photo quand elle est encore en cours d'envoi (parcel_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Patientez, la photo s\'envoie'**
+  String get bidWizardPhotoUploading;
+
+  /// Message orange sous les puces quand aucun contenu n'est coché (parcel_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez au moins un contenu'**
+  String get bidWizardMissingContent;
+
+  /// Message orange sous le champ « Autre » vide (parcel_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez ce que contient le colis'**
+  String get bidWizardMissingOther;
+
+  /// Titre de l'écran 3 du parcours Faire une demande (recipient_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui reçoit le colis ?'**
+  String get bidWizardRecipientTitle;
+
+  /// Case en carte de l'écran 3 : destinataire choisi par son identifiant Yadony (recipient_section.dart, disposition wizard)
+  ///
+  /// In fr, this message translates to:
+  /// **'Le destinataire a un compte Yadony'**
+  String get bidWizardYadonyAccount;
+
+  /// Sous-texte de la case compte Yadony, non cochée
+  ///
+  /// In fr, this message translates to:
+  /// **'Cochez pour le choisir par son identifiant.'**
+  String get bidWizardYadonyAccountOff;
+
+  /// Sous-texte de la case compte Yadony, cochée
+  ///
+  /// In fr, this message translates to:
+  /// **'Il suit le colis dans son app et confirme la réception.'**
+  String get bidWizardYadonyAccountOn;
+
+  /// Petit libellé au-dessus du champ nom du destinataire, écran 3
+  ///
+  /// In fr, this message translates to:
+  /// **'Prénom et nom'**
+  String get bidWizardNameLabel;
+
+  /// Petit libellé au-dessus du champ téléphone du destinataire, écran 3
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone, il recevra le code de retrait'**
+  String get bidWizardPhoneLabel;
+
+  /// Lien sous la carte nom et téléphone : ouvre le carnet de destinataires
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir dans mes destinataires'**
+  String get bidWizardPickSavedRecipient;
+
+  /// Sous-libellé de la ligne Valeur estimée du colis, variante compacte (parcel_value_field.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix d\'achat ou de remplacement'**
+  String get bidWizardValueSub;
+
+  /// Message orange : case compte Yadony cochée sans compte choisi
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez le compte du destinataire'**
+  String get bidWizardMissingAccount;
+
+  /// Message orange : nom du destinataire vide
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez le prénom et le nom'**
+  String get bidWizardMissingName;
+
+  /// Message orange : téléphone du destinataire vide
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez le numéro de téléphone'**
+  String get bidWizardMissingPhone;
+
+  /// Message orange : valeur estimée du colis vide
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez la valeur estimée du colis'**
+  String get bidWizardMissingValue;
+
+  /// Écran 4 du parcours « Faire une demande » : titre du récapitulatif
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout est bon ?'**
+  String get bidWizardSummaryTitle;
+
+  /// Écran 4 : nom lu par le lecteur d'écran sur une tuile du récapitulatif. {label} = libellé de la tuile (Poids, Colis…)
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier {label}'**
+  String bidWizardEditTile(String label);
+
+  /// Écran 4 : titre du choix du moyen de paiement
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment voulez-vous payer ?'**
+  String get bidWizardPayQuestion;
+
+  /// Écran 4 : phrase courte de la carte « Carte » non choisie
+  ///
+  /// In fr, this message translates to:
+  /// **'Argent protégé par Yadony'**
+  String get bidWizardCardShort;
+
+  /// Écran 4 : explication complète de la carte « Carte » choisie
+  ///
+  /// In fr, this message translates to:
+  /// **'Bloqué par Yadony, versé au voyageur à la livraison. Remboursé si le colis n\'arrive pas.'**
+  String get bidWizardCardLong;
+
+  /// Écran 4 : phrase courte de la carte « Mobile money » non choisie
+  ///
+  /// In fr, this message translates to:
+  /// **'Après l\'accord du voyageur'**
+  String get bidWizardMobileMoneyShort;
+
+  /// Écran 4 : explication complète de la carte « Mobile money » choisie
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous recevez la demande de paiement sur votre téléphone quand le voyageur accepte.'**
+  String get bidWizardMobileMoneyLong;
+
+  /// Écran 4 : phrase courte de la carte « Espèces » non choisie
+  ///
+  /// In fr, this message translates to:
+  /// **'En main propre, sans protection'**
+  String get bidWizardCashShort;
+
+  /// Écran 4 : explication complète de la carte « Espèces » choisie
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous payez le voyageur à la remise du colis. Yadony ne peut pas vous rembourser.'**
+  String get bidWizardCashLong;
+
+  /// Écran 4 : libellé du total quand la carte bancaire est choisie
+  ///
+  /// In fr, this message translates to:
+  /// **'Total par carte, frais inclus'**
+  String get bidWizardTotalCard;
+
+  /// Écran 4 : libellé du total quand le mobile money est choisi
+  ///
+  /// In fr, this message translates to:
+  /// **'Total par mobile money'**
+  String get bidWizardTotalMobileMoney;
+
+  /// Écran 4 : libellé du total quand les espèces sont choisies
+  ///
+  /// In fr, this message translates to:
+  /// **'Total en espèces'**
+  String get bidWizardTotalCash;
+
+  /// Écran 4 : bouton de paiement par carte. {amount} = total frais inclus, formaté dans la devise du trajet
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer {amount}'**
+  String bidWizardPayButton(String amount);
+
+  /// Écran 4 : bouton d'envoi en mobile money ou en espèces (rien n'est payé ici)
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer ma demande'**
+  String get bidWizardSendButton;
+
+  /// Écran 4 : lien qui ouvre la feuille du code promo
+  ///
+  /// In fr, this message translates to:
+  /// **'+ Code promo'**
+  String get bidWizardPromoLink;
+
+  /// Écran 4 : lien qui déplie le détail du prix (prix du voyageur + frais de service)
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le détail'**
+  String get bidWizardPriceDetail;
+
+  /// Feuille du code promo : bouton qui applique le code
+  ///
+  /// In fr, this message translates to:
+  /// **'Appliquer'**
+  String get bidWizardApplyPromo;
+
+  /// Écran 4 : libellé de la tuile du poids (ramène à l'écran 1)
+  ///
+  /// In fr, this message translates to:
+  /// **'Poids'**
+  String get bidWizardTileWeight;
+
+  /// Écran 4 : libellé de la tuile du colis, contenu et photos (ramène à l'écran 2)
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis'**
+  String get bidWizardTileParcel;
+
+  /// Écran 4 : libellé de la tuile du destinataire (ramène à l'écran 3)
+  ///
+  /// In fr, this message translates to:
+  /// **'Destinataire'**
+  String get bidWizardTileRecipient;
+
+  /// Écran 4 : libellé de la tuile de la valeur estimée du colis (ramène à l'écran 3)
+  ///
+  /// In fr, this message translates to:
+  /// **'Valeur'**
+  String get bidWizardTileValue;
+
+  /// Écran 4 : nombre de photos prêtes, dans la valeur de la tuile du colis
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{aucune photo} =1{1 photo} other{{count} photos}}'**
+  String bidWizardTilePhotos(int count);
+
+  /// Écran 4 : valeur de la tuile du colis. {contents} = contenus cochés, {photos} = bidWizardTilePhotos
+  ///
+  /// In fr, this message translates to:
+  /// **'{contents}, avec {photos}'**
+  String bidWizardTileParcelValue(String contents, String photos);
+
+  /// Écran 4 : valeur de la tuile Valeur, case de la douane signée. {value} = valeur estimée formatée dans la devise du trajet
+  ///
+  /// In fr, this message translates to:
+  /// **'{value}, douane signée'**
+  String bidWizardTileCustomsSigned(String value);
+
+  /// Écran 7 (expéditeur) : compteur de la validation automatique pour un colis payé par carte ou mobile money (`paymentMethod` STRIPE ou MOBILE_MONEY, yadony-back #811) : Yadony verse le paiement au voyageur à la validation. {hours} = heures restantes, {name} = prénom du voyageur
+  ///
+  /// In fr, this message translates to:
+  /// **'{hours, plural, =0{Sans réponse, la livraison sera validée automatiquement dans moins d\'une heure et le paiement versé à {name}.} other{Sans réponse, la livraison sera validée automatiquement dans {hours} h et le paiement versé à {name}.}}'**
+  String pendingConfirmDeliveryAutoPaid(int hours, String name);
+
+  /// Écran 7 (expéditeur) : même compteur pour un colis payé en espèces (`paymentMethod` CASH) : payé en main propre, aucun versement ni blocage à promettre. {hours} = heures restantes, {name} = prénom du voyageur
+  ///
+  /// In fr, this message translates to:
+  /// **'{hours, plural, =0{Colis payé en espèces : sans réponse, la livraison déclarée par {name} sera validée automatiquement dans moins d\'une heure.} other{Colis payé en espèces : sans réponse, la livraison déclarée par {name} sera validée automatiquement dans {hours} h.}}'**
+  String pendingConfirmDeliveryAutoCash(int hours, String name);
+
+  /// Écran 8 (voyageur) : bandeau pour un colis payé par carte ou mobile money (`paymentMethod` STRIPE ou MOBILE_MONEY) : le versement attend la fin du désaccord
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre paiement est bloqué tant que ce désaccord n\'est pas réglé.'**
+  String get pendingDeliveryDeniedBlockedPaid;
+
+  /// Écran 8 (voyageur) : bandeau pour un colis payé en espèces (`paymentMethod` CASH) : payé en main propre, aucun paiement bloqué à annoncer
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis payé en espèces : la livraison n\'est pas validée tant que ce désaccord n\'est pas réglé.'**
+  String get pendingDeliveryDeniedBlockedCash;
+
+  /// Erreur delivery-dispute-decided (409, yadony-back #811) : l'équipe a déjà tranché un litige sur la livraison de ce colis, le voyageur ne peut plus la déclarer (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison déjà tranchée'**
+  String get errorDeliveryDisputeDecidedTitle;
+
+  /// Message de l'erreur delivery-dispute-decided : que faire à la place (code de retrait, support)
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'équipe Yadony a déjà tranché un litige sur cette livraison : elle ne peut plus être déclarée. Utilisez le code de retrait du destinataire ou contactez le support.'**
+  String get errorDeliveryDisputeDecidedMessage;
+
+  /// Erreur declaration-list-empty (422, « J'ai tout reçu » envoyé avec une liste vide, yadony-back #811) (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun colis à confirmer'**
+  String get errorDeclarationListEmptyTitle;
+
+  /// Message de l'erreur declaration-list-empty
+  ///
+  /// In fr, this message translates to:
+  /// **'La liste des colis à confirmer est vide. Rien n\'a été confirmé : rafraîchissez l\'écran.'**
+  String get errorDeclarationListEmptyMessage;
+
+  /// Erreur noshow-already-reported (409) : une absence est déjà signalée pour ce colis, par l'une ou l'autre partie (report-noshow, report-traveler-noshow). La fiche du colis est relue (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Absence déjà signalée'**
+  String get errorNoShowAlreadyReportedTitle;
+
+  /// Message de l'erreur noshow-already-reported
+  ///
+  /// In fr, this message translates to:
+  /// **'Une absence a déjà été signalée pour ce colis.'**
+  String get errorNoShowAlreadyReportedMessage;
+
+  /// Erreur noshow-too-early (422, yadony-back #811) : l'heure limite de remise n'est pas encore passée. La fiche du colis est relue (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop tôt pour signaler une absence'**
+  String get errorNoShowTooEarlyTitle;
+
+  /// Message de l'erreur noshow-too-early
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pourrez signaler une absence une fois passée l\'heure limite de remise prévue.'**
+  String get errorNoShowTooEarlyMessage;
+
+  /// Erreur noshow-contestation-closed (422, yadony-back #811) : l'expéditeur conteste une déclaration d'absence après le délai. La fiche du colis est relue (error_catalog.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai de contestation dépassé'**
+  String get errorNoShowContestationClosedTitle;
+
+  /// Message de l'erreur noshow-contestation-closed
+  ///
+  /// In fr, this message translates to:
+  /// **'Le délai pour contester cette déclaration d\'absence est dépassé.'**
+  String get errorNoShowContestationClosedMessage;
+
+  /// Fiche du colis (voyageur) : bandeau à la place de la carte « J'ai livré » quand un litige de livraison a déjà été tranché par l'équipe (delivery-dispute-decided, yadony-back #811). Suivi du lien « Contacter le support » (declaration_card.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'équipe Yadony a déjà tranché un litige sur cette livraison : vous ne pouvez plus la déclarer. Utilisez le code de retrait du destinataire ou contactez le support.'**
+  String get parcelDeclarationDeliveryDecided;
+
+  /// Message orange sous le poids quand « Suivant » est refusé sur un trajet mixte (kilo et articles) sans poids ni article (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un poids ou un article'**
+  String get bidWizardMissingWeightOrItem;
+
+  /// Écran 4 : valeur de la tuile Poids pour des articles (grille, et hors grille en proposition de prix)
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 article} other{{count} articles}}'**
+  String bidWizardTileItems(int count);
+
+  /// Écran 4 : tuile Poids d'un colis mixte, ex. « 5 kg + 2 articles »
+  ///
+  /// In fr, this message translates to:
+  /// **'{weight} + {items}'**
+  String bidWizardTileWeightAndItems(String weight, String items);
+
+  /// Écran 4 en proposition de prix : libellé de la ligne du prix proposé, à la place du total ; la toucher ramène à l'écran 1 (summary_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre proposition'**
+  String get bidWizardSummaryProposal;
+
+  /// Écran 4 en proposition de prix : libellé lu par le lecteur d'écran sur la ligne du prix proposé
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier votre proposition : {amount}'**
+  String bidWizardEditProposal(String amount);
+
+  /// Pastille orange d'un colis hors Yadony (colis confié en main propre, hors paiement Yadony) sur sa carte, dans la feuille « Colis » du trajet et la liste des colis (external_badge.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors Yadony'**
+  String get externalParcelBadge;
+
+  /// Étape d'un colis hors Yadony : enregistré par le voyageur, pas encore remis (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistré'**
+  String get externalParcelStepAtDeparture;
+
+  /// Étape d'un colis hors Yadony : remis au voyageur (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Remis au voyageur'**
+  String get externalParcelStepWithTraveler;
+
+  /// Étape d'un colis hors Yadony : arrivé à destination (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivé'**
+  String get externalParcelStepArrived;
+
+  /// Étape d'un colis hors Yadony : livré au destinataire (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Livré'**
+  String get externalParcelStepDelivered;
+
+  /// Étape d'un colis hors Yadony : rendu à l'expéditeur (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendu à l\'expéditeur'**
+  String get externalParcelStepReturned;
+
+  /// Étape d'un colis hors Yadony : annulé (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulé'**
+  String get externalParcelStepCancelled;
+
+  /// Bouton d'une carte de colis hors Yadony arrivé : le voyageur déclare l'avoir livré (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai livré'**
+  String get externalParcelDelivered;
+
+  /// Bouton d'une carte de colis hors Yadony arrivé : prévenir l'expéditeur et le destinataire (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévenir'**
+  String get externalParcelNotify;
+
+  /// Titre d'une carte de colis hors Yadony : nature et poids ; {weight} est déjà formaté (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'{category} · {weight} kg'**
+  String externalParcelTitle(String category, String weight);
+
+  /// Numéro de suivi d'un colis hors Yadony sur sa carte ; {number} est le numéro DON (external_parcel_card.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'N° {number}'**
+  String externalParcelNumber(String number);
+
+  /// Puce de filtre du sheet « Colis » du trajet : seulement les colis hors Yadony (trip_activity_sheets.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors Yadony'**
+  String get externalParcelFilterExternal;
+
+  /// Ligne d'une carte de Mes colis, colis hors Yadony dont le lecteur est l'expéditeur : prénom du destinataire (external_shipment_card.dart, external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour {name}'**
+  String externalShipmentFor(String name);
+
+  /// Refus de rattachement par numéro saisi (403 external-parcel-not-yours) : texte neutre, le serveur ne dit jamais si le numéro existe ; convient aussi à une faute de frappe sur un numéro de colis Yadony payé (external_claim_result.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun colis trouvé avec ce numéro pour votre compte. Vérifiez le numéro, ou demandez au voyageur de vérifier votre téléphone.'**
+  String get externalClaimNotYours;
+
+  /// Refus de rattachement par lien de suivi (403 external-parcel-not-yours) : aucun numéro saisi, le colis n'est pas lié au téléphone du compte (external_claim_result.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis n\'est pas lié à votre numéro de téléphone. Demandez au voyageur de le vérifier.'**
+  String get externalClaimNotYoursLink;
+
+  /// Rattachement d'un colis hors Yadony refusé par limitation de débit (429) (external_claim_result.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop d\'essais. Réessayez dans quelques minutes.'**
+  String get externalClaimTooMany;
+
+  /// Titre du résultat après le rattachement d'un colis hors Yadony à Mes colis (external_claim_result.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouté à vos colis'**
+  String get externalClaimAdded;
+
+  /// Lien du résultat de rattachement vers Mes colis (/envois) (external_claim_result.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir mes colis'**
+  String get externalClaimSeeParcels;
+
+  /// Ligne d'une carte de Mes colis, colis hors Yadony dont le lecteur est le destinataire : prénom de l'expéditeur (external_shipment_card.dart, external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'De {name}'**
+  String externalShipmentFrom(String name);
+
+  /// Feuille de détail d'un colis hors Yadony : prénom du voyageur (external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Transporté par {name}'**
+  String externalShipmentCarriedBy(String name);
+
+  /// Titre de la feuille de détail d'un colis hors Yadony ouverte depuis Mes colis (external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis hors Yadony'**
+  String get externalShipmentDetailTitle;
+
+  /// Trajet d'un colis hors Yadony dans sa feuille de détail : ville de départ puis d'arrivée (external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'{from} → {to}'**
+  String externalShipmentRoute(String from, String to);
+
+  /// Titre de la liste des étapes datées dans la feuille de détail d'un colis hors Yadony (external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Étapes'**
+  String get externalShipmentStepsTitle;
+
+  /// Feuille de détail d'un colis hors Yadony : aucune étape reçue du serveur (external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune étape enregistrée pour le moment.'**
+  String get externalShipmentNoSteps;
+
+  /// Bouton du pied de la feuille de détail d'un colis hors Yadony : ouvre la page de suivi dans le navigateur (external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir le suivi'**
+  String get externalShipmentOpenTracking;
+
+  /// Message court quand la page de suivi d'un colis hors Yadony ne s'ouvre pas (external_parcel_detail_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir le suivi'**
+  String get externalShipmentTrackingOpenFailed;
+
+  /// Mes colis sans aucun colis Yadony : la lecture des colis hors Yadony a échoué, message discret sous l'état vide, avec « Réessayer » (shipment_list_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos colis hors Yadony n\'ont pas pu être chargés.'**
+  String get externalShipmentLoadFailed;
+
+  /// Titre de l'erreur 409 external-parcel-invalid-transition : le colis hors Yadony a déjà changé d'étape (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis déjà mis à jour'**
+  String get errorExternalParcelTransitionTitle;
+
+  /// Message de l'erreur 409 external-parcel-invalid-transition : la liste vient d'être relue (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis a changé d\'étape entre-temps. La liste vient d\'être actualisée.'**
+  String get errorExternalParcelTransitionMessage;
+
+  /// Titre de l'écran « Nouveau colis » : le voyageur enregistre un colis hors Yadony sur son trajet (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau colis'**
+  String get externalParcelFormTitle;
+
+  /// Titre de la section photo du formulaire « Nouveau colis » (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo du colis'**
+  String get externalParcelFormPhotoSection;
+
+  /// Titre de la section poids et nature du formulaire « Nouveau colis » (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis'**
+  String get externalParcelFormParcelSection;
+
+  /// Titre de la section expéditeur du formulaire « Nouveau colis » (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Expéditeur'**
+  String get externalParcelFormSenderSection;
+
+  /// Titre de la section destinataire du formulaire « Nouveau colis » (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Destinataire'**
+  String get externalParcelFormRecipientSection;
+
+  /// Titre de la case photo vide du formulaire « Nouveau colis » (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une photo'**
+  String get externalParcelFormPhotoAdd;
+
+  /// Sous-titre de la case photo vide du formulaire « Nouveau colis » (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prenez le colis en photo ou choisissez-en une.'**
+  String get externalParcelFormPhotoAddHint;
+
+  /// Action sur la photo déjà choisie du formulaire « Nouveau colis » (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer la photo'**
+  String get externalParcelFormPhotoChange;
+
+  /// Texte posé sur la photo pendant son envoi au serveur (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi de la photo…'**
+  String get externalParcelFormPhotoUploading;
+
+  /// Choix de la feuille de source de la photo : appareil photo (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre une photo'**
+  String get externalParcelFormTakePhoto;
+
+  /// Choix de la feuille de source de la photo : galerie (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir dans la galerie'**
+  String get externalParcelFormPickPhoto;
+
+  /// Libellé du champ poids du formulaire « Nouveau colis » ; astérisque ajouté par le champ (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Poids du colis (kg)'**
+  String get externalParcelFormWeightLabel;
+
+  /// Exemple de poids affiché en filigrane du champ poids (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'12,5'**
+  String get externalParcelFormWeightHint;
+
+  /// Place restante du trajet, sous le champ poids, quand le serveur refuse un poids trop lourd ; {weight} est déjà formaté avec son unité, ex. « 4,5 kg » (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Il reste {weight} sur ce trajet'**
+  String externalParcelFormWeightRemaining(String weight);
+
+  /// Libellé du sélecteur de nature du colis ; astérisque ajouté à l'écran (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Nature du colis'**
+  String get externalParcelFormCategoryLabel;
+
+  /// Indication du sélecteur de nature du colis (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Que contient le colis ?'**
+  String get externalParcelFormCategoryHint;
+
+  /// Libellé du champ nom de l'expéditeur (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de l\'expéditeur'**
+  String get externalParcelFormSenderNameLabel;
+
+  /// Libellé du champ téléphone de l'expéditeur (phone_with_dial_code_field.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone de l\'expéditeur'**
+  String get externalParcelFormSenderPhoneLabel;
+
+  /// Libellé du champ nom du destinataire (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du destinataire'**
+  String get externalParcelFormRecipientNameLabel;
+
+  /// Libellé du champ téléphone du destinataire (phone_with_dial_code_field.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone du destinataire'**
+  String get externalParcelFormRecipientPhoneLabel;
+
+  /// Bouton du bas du formulaire « Nouveau colis » : enregistre le colis (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer le colis'**
+  String get externalParcelFormSubmit;
+
+  /// Erreur sous la photo : aucune photo choisie (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez la photo du colis.'**
+  String get externalParcelFormPhotoRequired;
+
+  /// Erreur sous la photo : fichier trop lourd (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette photo est trop lourde. Choisissez-en une autre.'**
+  String get externalParcelFormPhotoTooLarge;
+
+  /// Erreur sous la photo : fichier qui n'est pas une image, ou photo refusée par le serveur (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce fichier n\'est pas une photo utilisable. Choisissez-en une autre.'**
+  String get externalParcelFormPhotoInvalid;
+
+  /// Erreur sous la photo : l'envoi au serveur a échoué (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'La photo n\'a pas pu être envoyée. Réessayez.'**
+  String get externalParcelFormPhotoUploadFailed;
+
+  /// Erreur sous la photo : enregistrement demandé pendant l'envoi de la photo (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'La photo est en cours d\'envoi. Patientez un instant.'**
+  String get externalParcelFormPhotoUploadingWait;
+
+  /// Erreur sous le poids : champ vide (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez le poids du colis.'**
+  String get externalParcelFormWeightRequired;
+
+  /// Erreur sous le poids : valeur qui n'est pas un poids accepté (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez un poids d\'au moins 0,1 kg.'**
+  String get externalParcelFormWeightInvalid;
+
+  /// Erreur sous le poids : le serveur refuse un poids supérieur à la place restante (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce poids dépasse la place disponible sur ce trajet.'**
+  String get externalParcelFormWeightExceeds;
+
+  /// Erreur sous la nature du colis : aucune nature choisie (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez la nature du colis.'**
+  String get externalParcelFormCategoryRequired;
+
+  /// Erreur sous la nature du colis : refusée par le serveur (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette nature n\'est pas reconnue. Choisissez-en une autre.'**
+  String get externalParcelFormCategoryInvalid;
+
+  /// Erreur sous un champ nom (expéditeur ou destinataire) : champ vide (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez un nom.'**
+  String get externalParcelFormNameRequired;
+
+  /// Erreur sous un champ téléphone (expéditeur ou destinataire) : champ vide (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez un numéro de téléphone.'**
+  String get externalParcelFormPhoneRequired;
+
+  /// Erreur sous un champ téléphone (expéditeur ou destinataire) : numéro refusé (external_parcel_form_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce numéro n\'est pas valide.'**
+  String get externalParcelFormPhoneInvalid;
+
+  /// Titre de l'erreur 422 external-parcel-trip-not-eligible : le trajet ne peut pas recevoir de colis hors Yadony (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trajet non éligible'**
+  String get errorExternalParcelNotEligibleTitle;
+
+  /// Message de l'erreur 422 external-parcel-trip-not-eligible (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce trajet ne peut pas recevoir de colis hors Yadony : il doit être ouvert, vendu au kilo et sans colis dédié.'**
+  String get errorExternalParcelNotEligibleMessage;
+
+  /// Titre de l'erreur 422 external-parcel-trip-limit (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de colis sur ce trajet'**
+  String get errorExternalParcelLimitTitle;
+
+  /// Message de l'erreur 422 external-parcel-trip-limit : 50 colis par trajet (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce trajet porte déjà le maximum de colis hors Yadony. Vous ne pouvez plus en ajouter.'**
+  String get errorExternalParcelLimitMessage;
+
+  /// Titre de l'erreur 404 feature-disabled : fonction éteinte côté serveur (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Fonction indisponible'**
+  String get errorFeatureDisabledTitle;
+
+  /// Message de l'erreur 404 feature-disabled (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette fonction n\'est pas disponible pour le moment. Réessayez plus tard.'**
+  String get errorFeatureDisabledMessage;
+
+  /// Titre de la feuille de partage d'un colis hors Yadony juste après son enregistrement : le voyageur prévient l'expéditeur (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévenir l\'expéditeur'**
+  String get externalParcelShareTitleSender;
+
+  /// Titre de la feuille de partage d'un colis hors Yadony arrivé : le voyageur prévient le destinataire (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévenir le destinataire'**
+  String get externalParcelShareTitleRecipient;
+
+  /// Phrase au-dessus du message prêt de la feuille de partage ; {name} est le nom de l'expéditeur ou du destinataire saisi par le voyageur (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Message prêt pour {name}. Yadony n\'envoie rien : il part depuis votre téléphone.'**
+  String externalParcelShareHint(String name);
+
+  /// Bouton qui ouvre WhatsApp sur le message prêt (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'WhatsApp'**
+  String get externalParcelShareWhatsApp;
+
+  /// Bouton qui ouvre l'application SMS du téléphone sur le message prêt (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'SMS'**
+  String get externalParcelShareSms;
+
+  /// Bouton qui copie le lien de suivi du colis dans le presse-papiers (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier le lien'**
+  String get externalParcelShareCopyLink;
+
+  /// Confirmation affichée après la copie du lien de suivi (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien copié'**
+  String get externalParcelShareLinkCopied;
+
+  /// Message quand WhatsApp ou l'application SMS ne s'ouvre pas, ou que le numéro est inutilisable (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir l\'app'**
+  String get externalParcelShareOpenFailed;
+
+  /// Titre quand le serveur a effacé les contacts d'un colis clos depuis longtemps (410 external-parcel-anonymized) : rien à envoyer (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Contacts effacés'**
+  String get externalParcelShareGoneTitle;
+
+  /// Explication de l'état « contacts effacés » de la feuille de partage (external_parcel_share_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis est clos depuis longtemps : les coordonnées ont été effacées, il n\'y a plus personne à prévenir.'**
+  String get externalParcelShareGoneBody;
+
+  /// Titre de la question bloquante d'un colis hors Yadony arrivé : le voyageur dit s'il l'a livré (external_delivery_screen.dart, fenêtre des confirmations, kind ASK_EXTERNAL_DELIVERY).
+  ///
+  /// In fr, this message translates to:
+  /// **'Avez-vous livré ce colis ?'**
+  String get externalDeliveryTitle;
+
+  /// Bouton principal de la question « Avez-vous livré ce colis ? » d'un colis hors Yadony : le colis est livré (external_delivery_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Livré'**
+  String get externalDeliveryYes;
+
+  /// Bouton secondaire de la question d'un colis hors Yadony : pas encore livré, la question revient plus tard (external_delivery_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore'**
+  String get externalDeliveryNotYet;
+
+  /// Bouton de la question d'un colis hors Yadony : le colis a été rendu à son expéditeur (external_delivery_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendu à l\'expéditeur'**
+  String get externalDeliveryReturned;
+
+  /// Titre de la feuille de détail d'un colis hors Yadony, vue du voyageur (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Détail du colis'**
+  String get externalParcelOwnerDetailTitle;
+
+  /// Bouton de la feuille de détail : le voyageur a rendu le colis à son expéditeur (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendu à l\'expéditeur'**
+  String get externalParcelReturnAction;
+
+  /// Bouton de la feuille de détail : annuler le colis avant le départ du trajet, ses kilos sont rendus (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler le colis'**
+  String get externalParcelCancelAction;
+
+  /// Titre du dialogue de confirmation du rendu à l'expéditeur (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendre ce colis à l\'expéditeur ?'**
+  String get externalParcelReturnConfirmTitle;
+
+  /// Corps du dialogue de confirmation du rendu à l'expéditeur (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis sera marqué comme rendu à son expéditeur. Vous ne pourrez plus le modifier.'**
+  String get externalParcelReturnConfirmBody;
+
+  /// Bouton de confirmation du dialogue de rendu à l'expéditeur (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, rendu'**
+  String get externalParcelReturnConfirmYes;
+
+  /// Titre du dialogue de confirmation de l'annulation d'un colis hors Yadony (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler ce colis ?'**
+  String get externalParcelCancelConfirmTitle;
+
+  /// Corps du dialogue de confirmation de l'annulation d'un colis hors Yadony (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis sera annulé et ses kilos redeviendront disponibles sur le trajet. Cette action est définitive.'**
+  String get externalParcelCancelConfirmBody;
+
+  /// Bouton de confirmation du dialogue d'annulation d'un colis hors Yadony (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler le colis'**
+  String get externalParcelCancelConfirmYes;
+
+  /// Note sous le détail d'un colis hors Yadony quand l'annulation n'est plus possible parce que le trajet est parti (external_parcel_owner_sheet.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le trajet est parti : ce colis ne peut plus être annulé, seulement livré ou rendu.'**
+  String get externalParcelCancelUnavailable;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trajets'**
+  String get gpShowcaseTabTrips;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix'**
+  String get gpShowcaseTabPrices;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Avis'**
+  String get gpShowcaseTabReviews;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Infos'**
+  String get gpShowcaseTabInfo;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Magasins'**
+  String get gpShowcaseTabStores;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{aucun avis} =1{1 avis} other{{count} avis}}'**
+  String gpShowcaseStatReviews(int count);
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'trajets faits'**
+  String get gpShowcaseStatTrips;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'pour répondre'**
+  String get gpShowcaseStatResponse;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun départ ouvert} =1{1 départ ouvert} other{{count} départs ouverts}}'**
+  String gpShowcaseOpenTrips(int count);
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonnez-vous pour être prévenu de son prochain départ.'**
+  String get gpShowcaseNoTripBody;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le prix de vos articles'**
+  String get gpShowcasePricesTitle;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix du voyageur, hors frais de service. Le total exact s\'affiche dans la demande.'**
+  String get gpShowcasePricesBeforeFee;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout le reste, au kilo'**
+  String get gpShowcasePerKgTitle;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout se paie au kilo'**
+  String get gpShowcasePerKgOnlyTitle;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Dès {price} le kilo'**
+  String gpShowcasePerKgFrom(String price);
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le prix dépend du trajet choisi'**
+  String get gpShowcasePerKgUnknown;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter : {label}'**
+  String gpShowcaseItemAdd(String label);
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer : {label}'**
+  String gpShowcaseItemRemove(String label);
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 article} other{{count} articles}}'**
+  String gpShowcaseSelection(int count);
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir un trajet'**
+  String get gpShowcaseChooseTrip;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer un colis'**
+  String get gpShowcaseSendParcel;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire'**
+  String get gpShowcaseMessage;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{sur 1 avis} other{sur {count} avis}}'**
+  String gpShowcaseReviewsOutOf(int count);
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore d\'avis'**
+  String get gpShowcaseNoReviewsTitle;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Les avis apparaissent après une livraison. Son identité est vérifiée par Yadony.'**
+  String get gpShowcaseNoReviewsBody;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Quel départ ?'**
+  String get gpShowcasePickTripTitle;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur quel départ ?'**
+  String get gpShowcasePickTripAskTitle;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'{kg} kg libres'**
+  String gpShowcaseTripKgFree(String kg);
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos articles passent'**
+  String get gpShowcaseTripItemsFit;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Au kilo seulement'**
+  String get gpShowcaseTripKgOnly;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce trajet ne propose pas : {labels}. Ajoutez-les au poids.'**
+  String gpShowcaseItemsMissing(String labels);
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun départ ouvert'**
+  String get gpShowcaseNoTripTitle;
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} n\'a pas de départ ouvert pour le moment. Abonnez-vous pour être prévenu du prochain.'**
+  String gpShowcaseNoTripMessage(String name);
+
+  /// Vitrine du profil d'un GP Pro (gp_pro_showcase_view.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes abonné : vous serez prévenu de son prochain départ.'**
+  String get gpShowcaseFollowing;
+
+  /// Vitrine du profil d'un GP Pro : départs illisibles (réseau).
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger ses départs pour le moment.'**
+  String get gpShowcaseTripsLoadError;
+
+  /// No description provided for @shellTabHome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accueil'**
+  String get shellTabHome;
+
+  /// No description provided for @homeHubServicesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nos services'**
+  String get homeHubServicesTitle;
+
+  /// No description provided for @homeHubSeeAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout voir'**
+  String get homeHubSeeAll;
+
+  /// No description provided for @homeHubCurrentTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'En ce moment'**
+  String get homeHubCurrentTitle;
+
+  /// No description provided for @homeHubActionsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 à faire} other{{count} à faire}}'**
+  String homeHubActionsCount(int count);
+
+  /// No description provided for @homeHubActionRequestsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 demande reçue} other{{count} demandes reçues}}'**
+  String homeHubActionRequestsTitle(int count);
+
+  /// No description provided for @homeHubActionRequestsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'À accepter ou refuser'**
+  String get homeHubActionRequestsSubtitle;
+
+  /// No description provided for @homeHubActionRequestsCta.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir'**
+  String get homeHubActionRequestsCta;
+
+  /// No description provided for @homeHubActionNegotiationsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 discussion de prix} other{{count} discussions de prix}}'**
+  String homeHubActionNegotiationsTitle(int count);
+
+  /// No description provided for @homeHubActionNegotiationsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'À vous de répondre'**
+  String get homeHubActionNegotiationsSubtitle;
+
+  /// No description provided for @homeHubActionNegotiationsCta.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répondre'**
+  String get homeHubActionNegotiationsCta;
+
+  /// No description provided for @homeHubServiceSendParcel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer un colis'**
+  String get homeHubServiceSendParcel;
+
+  /// No description provided for @homeHubServicePublishTrip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier un trajet'**
+  String get homeHubServicePublishTrip;
+
+  /// No description provided for @homeHubServiceFlights.
+  ///
+  /// In fr, this message translates to:
+  /// **'Billets d\'avion'**
+  String get homeHubServiceFlights;
+
+  /// No description provided for @homeHubServiceTrack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivre un colis'**
+  String get homeHubServiceTrack;
+
+  /// No description provided for @homeHubServiceScan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scanner un colis'**
+  String get homeHubServiceScan;
+
+  /// No description provided for @homeHubServiceAlerts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes alertes'**
+  String get homeHubServiceAlerts;
+
+  /// No description provided for @homeHubServiceWallet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon portefeuille'**
+  String get homeHubServiceWallet;
+
+  /// No description provided for @homeHubServiceReferral.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parrainage'**
+  String get homeHubServiceReferral;
+
+  /// No description provided for @homeHubServiceShopping.
+  ///
+  /// In fr, this message translates to:
+  /// **'Shopping'**
+  String get homeHubServiceShopping;
+
+  /// No description provided for @homeHubServiceTemplates.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modèles de trajet'**
+  String get homeHubServiceTemplates;
+
+  /// No description provided for @homeHubServiceMyParcels.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes colis'**
+  String get homeHubServiceMyParcels;
+
+  /// No description provided for @homeHubServiceMyTrips.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes trajets'**
+  String get homeHubServiceMyTrips;
+
+  /// No description provided for @homeHubServiceRecipients.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes destinataires'**
+  String get homeHubServiceRecipients;
+
+  /// No description provided for @homeHubServiceAddresses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes adresses'**
+  String get homeHubServiceAddresses;
+
+  /// No description provided for @homeHubServicePriceGrid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Grille de prix'**
+  String get homeHubServicePriceGrid;
+
+  /// No description provided for @homeHubServiceFavorites.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes favoris'**
+  String get homeHubServiceFavorites;
+
+  /// No description provided for @homeHubServiceHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aide et support'**
+  String get homeHubServiceHelp;
+
+  /// No description provided for @homeHubServiceAssistant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Assistant'**
+  String get homeHubServiceAssistant;
+
+  /// No description provided for @homeHubSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bientôt'**
+  String get homeHubSoon;
+
+  /// No description provided for @homeHubSoonMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bientôt disponible sur Yadony'**
+  String get homeHubSoonMessage;
+
+  /// No description provided for @homeHubAllServicesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les services'**
+  String get homeHubAllServicesTitle;
+
+  /// No description provided for @homeHubFamilySend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get homeHubFamilySend;
+
+  /// No description provided for @homeHubFamilyTravel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyager'**
+  String get homeHubFamilyTravel;
+
+  /// No description provided for @homeHubFamilyFlights.
+  ///
+  /// In fr, this message translates to:
+  /// **'Billets et alertes'**
+  String get homeHubFamilyFlights;
+
+  /// No description provided for @homeHubFamilyAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon compte'**
+  String get homeHubFamilyAccount;
+
+  /// No description provided for @homeHubFamilySoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bientôt'**
+  String get homeHubFamilySoon;
+
+  /// No description provided for @homeHubTravelersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyageurs disponibles'**
+  String get homeHubTravelersTitle;
+
+  /// No description provided for @homeHubParcelsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis à transporter'**
+  String get homeHubParcelsTitle;
+
+  /// No description provided for @homeHubSeeTravelers.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Voir le voyageur} other{Voir les {count} voyageurs}}'**
+  String homeHubSeeTravelers(int count);
+
+  /// No description provided for @homeHubSeeParcels.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Voir le colis} other{Voir les {count} colis}}'**
+  String homeHubSeeParcels(int count);
+
+  /// No description provided for @homeHubSeeAllResults.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir tout'**
+  String get homeHubSeeAllResults;
+
+  /// No description provided for @homeHubEmptyTravelers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun voyageur pour le moment'**
+  String get homeHubEmptyTravelers;
+
+  /// No description provided for @homeHubEmptyParcels.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun colis à transporter pour le moment'**
+  String get homeHubEmptyParcels;
+
+  /// No description provided for @homeHubOffersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nos offres'**
+  String get homeHubOffersTitle;
+
+  /// No description provided for @homeHubReferralBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parrainage'**
+  String get homeHubReferralBadge;
+
+  /// No description provided for @homeHubReferralTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitez vos proches'**
+  String get homeHubReferralTitle;
+
+  /// No description provided for @homeHubReferralBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une récompense pour vous quand leur premier colis est livré'**
+  String get homeHubReferralBody;
+
+  /// No description provided for @homeHubReferralCta.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager mon lien'**
+  String get homeHubReferralCta;
+
+  /// No description provided for @homeHubListTrips.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trajets'**
+  String get homeHubListTrips;
+
+  /// No description provided for @homeHubListParcels.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis'**
+  String get homeHubListParcels;
+
+  /// No description provided for @homeHubSeriesAlso.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aussi les {dates}'**
+  String homeHubSeriesAlso(String dates);
+
+  /// No description provided for @homeHubSeriesMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{+ 1 autre} other{+ {count} autres}}'**
+  String homeHubSeriesMore(int count);
+
+  /// No description provided for @homeHubSeriesSheetTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Le départ de {name}} other{Les {count} départs de {name}}}'**
+  String homeHubSeriesSheetTitle(int count, String name);
+
+  /// No description provided for @homeHubSeriesSheetSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Même personne, même trajet. Touchez un départ pour l\'ouvrir.'**
+  String get homeHubSeriesSheetSubtitle;
+
+  /// No description provided for @homeHubSeriesThisDeparture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce départ'**
+  String get homeHubSeriesThisDeparture;
+
+  /// No description provided for @composerQuickHintTrips.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville, voyageur ou n° de colis'**
+  String get composerQuickHintTrips;
+
+  /// No description provided for @composerQuickHintParcels.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville, expéditeur ou n° de colis'**
+  String get composerQuickHintParcels;
+
+  /// No description provided for @composerQuickTravelers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyageurs'**
+  String get composerQuickTravelers;
+
+  /// No description provided for @composerQuickSenders.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expéditeurs'**
+  String get composerQuickSenders;
+
+  /// No description provided for @composerQuickCities.
+  ///
+  /// In fr, this message translates to:
+  /// **'Villes'**
+  String get composerQuickCities;
+
+  /// No description provided for @composerQuickTrack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivre le colis {number}'**
+  String composerQuickTrack(String number);
+
+  /// No description provided for @composerQuickTravelerListings.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 départ en ligne} other{{count} départs en ligne}}'**
+  String composerQuickTravelerListings(int count);
+
+  /// No description provided for @composerQuickSenderListings.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 demande en ligne} other{{count} demandes en ligne}}'**
+  String composerQuickSenderListings(int count);
+
+  /// No description provided for @composerQuickNoResult.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun résultat pour « {query} »'**
+  String composerQuickNoResult(String query);
+
+  /// No description provided for @composerQuickFlexibleDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date flexible'**
+  String get composerQuickFlexibleDate;
+
+  /// No description provided for @composerRecentTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récemment'**
+  String get composerRecentTitle;
+
+  /// No description provided for @composerDestinationsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Destinations du moment'**
+  String get composerDestinationsTitle;
+
+  /// No description provided for @composerQuickClear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer la recherche'**
+  String get composerQuickClear;
+
+  /// No description provided for @composerSectionWhatISend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce que j\'envoie'**
+  String get composerSectionWhatISend;
 }
 
 class _AppLocalizationsDelegate

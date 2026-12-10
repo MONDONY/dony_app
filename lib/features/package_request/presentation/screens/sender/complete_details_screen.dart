@@ -305,12 +305,11 @@ class _CompleteDetailsViewState extends State<_CompleteDetailsView> {
   Widget _section(String label) => Padding(
     padding: const EdgeInsets.only(bottom: DonySpacing.sm),
     child: Text(
-      label.toUpperCase(),
+      label,
       style: Theme.of(context).textTheme.bodyMedium!.copyWith(
         fontSize: 12,
         fontWeight: FontWeight.w700,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
-        letterSpacing: 1.2,
       ),
     ),
   );

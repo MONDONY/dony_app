@@ -1,4 +1,7 @@
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/features/company_stores/data/models/store_model.dart';
+import 'package:dony/features/company_stores/presentation/widgets/store_place_card.dart';
+import 'package:dony/features/matching/data/models/address_data.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/address_location_row.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -38,6 +41,12 @@ const _kVisibleStatuses = <String>{
 /// La mini-carte ne montre que l'étape du moment : le lieu de remise tant que
 /// le colis n'est pas chez le voyageur, puis le lieu où le destinataire le
 /// récupère.
+///
+/// Quand le trajet d'une société a un magasin de départ ou d'arrivée, la
+/// carte de ce magasin ([StorePlaceCard] : nom, horaires, ouvert ou fermé,
+/// Itinéraire, et Appeler si le serveur a donné le téléphone) prend la place
+/// de la ligne d'adresse du même côté : l'adresse libre n'est pas écrite deux
+/// fois. Sans magasin (ancien back, drapeau éteint), rien ne change.
 class ParcelLocationsCard extends StatelessWidget {
   const ParcelLocationsCard({super.key, required this.bid});
 
@@ -45,14 +54,41 @@ class ParcelLocationsCard extends StatelessWidget {
 
   static bool shouldShow(BidModel bid) =>
       _kVisibleStatuses.contains(bid.status) &&
-      (bid.handoverAddress != null || bid.deliveryAddress != null);
+      (bid.handoverAddress != null ||
+          bid.deliveryAddress != null ||
+          hasStore(bid));
+
+  /// Le trajet a un magasin de départ ou d'arrivée à montrer.
+  static bool hasStore(BidModel bid) =>
+      bid.departureStore != null || bid.arrivalStore != null;
+
+  /// Le ou les noms des magasins du trajet (« Épicerie Awa · Boutique
+  /// Bamako »), `null` sans magasin : sous-titre de la tuile Lieux.
+  static String? storeNames(BidModel bid) {
+    final names = [
+      for (final store in [bid.departureStore, bid.arrivalStore])
+        if (store != null && store.name.trim().isNotEmpty) store.name.trim(),
+    ];
+    return names.isEmpty ? null : names.join(' · ');
+  }
+
+  /// Le point d'un magasin pour la mini-carte, quand le serveur n'a donné
+  /// aucune adresse libre de ce côté. Sans coordonnées lisibles (0, 0), rien.
+  static AddressData? _pointOf(StoreModel? store) =>
+      store == null || (store.lat == 0 && store.lng == 0)
+      ? null
+      : AddressData(label: store.addressLabel, lat: store.lat, lng: store.lng);
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final l = context.l10n;
-    final handover = bid.handoverAddress;
-    final delivery = bid.deliveryAddress;
+    final departureStore = bid.departureStore;
+    final arrivalStore = bid.arrivalStore;
+    final handover = bid.handoverAddress ?? _pointOf(departureStore);
+    final delivery = bid.deliveryAddress ?? _pointOf(arrivalStore);
+    final hasHandover = handover != null || departureStore != null;
+    final hasDelivery = delivery != null || arrivalStore != null;
     final handedOver = kParcelHandedOverStatuses.contains(bid.status);
     final delivered = _kDeliveredStatuses.contains(bid.status);
 
@@ -63,9 +99,32 @@ class ParcelLocationsCard extends StatelessWidget {
 
     final currentPill = AddressStepPill(
       label: l.parcelLocationsCurrentStep,
-      background: showDelivery ? DonyColors.accent : cs.primary,
-      foreground: Colors.white,
+      background: showDelivery ? cs.secondary : cs.primary,
+      // Les deux aplats sont clairs en thème sombre : onPrimary (blanc en
+      // clair, noir en sombre) reste lisible sur les deux.
+      foreground: cs.onPrimary,
     );
+
+    final handoverPill = handedOver
+        ? AddressStepPill(
+            label: l.parcelLocationsHandedOver,
+            background: cs.success.withValues(alpha: 0.12),
+            foreground: cs.success,
+          )
+        : currentPill;
+    final deliveryPill = delivered
+        ? AddressStepPill(
+            label: l.parcelLocationsDelivered,
+            background: cs.success.withValues(alpha: 0.12),
+            foreground: cs.success,
+          )
+        : showDelivery
+        ? currentPill
+        : AddressStepPill(
+            label: l.parcelLocationsOnArrival,
+            background: cs.surfaceContainerHighest,
+            foreground: cs.onSurfaceVariant,
+          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -77,7 +136,15 @@ class ParcelLocationsCard extends StatelessWidget {
                 ? BitmapDescriptor.hueOrange
                 : BitmapDescriptor.hueAzure,
           ),
-        if (handover != null)
+        if (departureStore != null)
+          StorePlaceCard(
+            key: const Key('parcel-location-handover'),
+            store: departureStore,
+            title: l.listingPickupParcelTitle,
+            dimmed: handedOver,
+            pill: handoverPill,
+          )
+        else if (handover != null)
           AddressLocationRow(
             key: const Key('parcel-location-handover'),
             iconAsset: handedOver ? 'check' : 'upload',
@@ -88,38 +155,28 @@ class ParcelLocationsCard extends StatelessWidget {
             title: l.listingPickupParcelTitle,
             address: handover,
             dimmed: handedOver,
-            pill: handedOver
-                ? AddressStepPill(
-                    label: l.parcelLocationsHandedOver,
-                    background: cs.success.withValues(alpha: 0.12),
-                    foreground: cs.success,
-                  )
-                : currentPill,
+            pill: handoverPill,
           ),
-        if (handover != null && delivery != null)
+        if (hasHandover && hasDelivery)
           Divider(height: 1, color: cs.surfaceContainerHighest),
-        if (delivery != null)
+        if (arrivalStore != null)
+          StorePlaceCard(
+            key: const Key('parcel-location-delivery'),
+            store: arrivalStore,
+            title: l.listingDeliveryPickupTitle,
+            dimmed: !showDelivery,
+            pill: deliveryPill,
+          )
+        else if (delivery != null)
           AddressLocationRow(
             key: const Key('parcel-location-delivery'),
             iconAsset: 'download',
-            iconColor: DonyColors.accent,
-            iconBackground: DonyColors.accentSoft,
+            iconColor: cs.secondary,
+            iconBackground: cs.secondaryContainer,
             title: l.listingDeliveryPickupTitle,
             address: delivery,
             dimmed: !showDelivery,
-            pill: delivered
-                ? AddressStepPill(
-                    label: l.parcelLocationsDelivered,
-                    background: cs.success.withValues(alpha: 0.12),
-                    foreground: cs.success,
-                  )
-                : showDelivery
-                ? currentPill
-                : AddressStepPill(
-                    label: l.parcelLocationsOnArrival,
-                    background: cs.surfaceContainerHighest,
-                    foreground: cs.onSurfaceVariant,
-                  ),
+            pill: deliveryPill,
           ),
       ],
     );

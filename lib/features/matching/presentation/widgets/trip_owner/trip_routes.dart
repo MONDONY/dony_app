@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dony/core/utils/maybe_read.dart';
+import 'package:dony/features/external_parcels/bloc/trip_external_parcels_cubit.dart';
 import 'package:dony/features/matching/bloc/announcement_bloc.dart';
 import 'package:dony/features/matching/bloc/announcement_event.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
@@ -37,6 +38,29 @@ void openTripPoster(BuildContext context, AnnouncementModel a) {
   );
 }
 
+/// Ouvre le formulaire d'un colis hors Yadony de [trip]
+/// (`/announcements/:id/external-parcels/new`), une seule fois même sur un
+/// double appui ([pushOncePerScreen]), puis relit le détail du trajet si le
+/// colis a été enregistré (`pop(true)`) : les compteurs et la jauge changent.
+Future<void> openTripAddExternalParcel(
+  BuildContext context,
+  AnnouncementModel trip,
+) async {
+  final bloc = maybeRead<AnnouncementBloc>(context);
+  final external = maybeRead<TripExternalParcelsCubit>(context);
+  final pushed = await pushOncePerScreen<bool>(
+    context,
+    '/announcements/${trip.id}/external-parcels/new',
+  );
+  if ((pushed?.result ?? false) && context.mounted) {
+    bloc?.add(AnnouncementDetailRequested(trip.id));
+    // Colis enregistré : la feuille et la liste doivent le montrer.
+    if (external != null && !external.isClosed) {
+      unawaited(external.load(trip.id));
+    }
+  }
+}
+
 /// Activité › Demandes, onglet « À traiter », restreint au trajet [tripId]
 /// (`/demandes?filter=aTraiter&announcement=<id>`).
 String tripRequestsLocation(String tripId) => Uri(
@@ -53,14 +77,32 @@ Future<void> openTripRequests(BuildContext context, String tripId) =>
 
 /// Ouvre la liste des colis du trajet [tripId] (`/announcements/:id/bids`,
 /// titre « Colis »), puis relit ses colis et le trajet au retour : la liste
-/// accepte, refuse et fait avancer les colis.
-Future<void> openTripParcelsList(BuildContext context, String tripId) =>
-    _pushThenReload(
-      context,
-      tripId,
-      '/announcements/$tripId/bids',
-      extra: <String, dynamic>{'title': context.l10n.tripOwnerParcelsTile},
-    );
+/// accepte, refuse et fait avancer les colis. [externalParcels] : la fonction
+/// « colis hors Yadony » est allumée pour ce trajet ([tripExternalParcelsOn]),
+/// la liste montre aussi ses colis hors Yadony ; sinon la clé n'est pas posée.
+/// [tripStatus] : statut du trajet, pour le détail d'un colis hors Yadony
+/// (l'annulation n'est permise qu'avant le départ) ; absent, elle n'est pas
+/// proposée.
+Future<void> openTripParcelsList(
+  BuildContext context,
+  String tripId, {
+  bool externalParcels = false,
+  String? tripStatus,
+}) => _pushThenReload(
+  context,
+  tripId,
+  '/announcements/$tripId/bids',
+  extra: <String, dynamic>{
+    'title': context.l10n.tripOwnerParcelsTile,
+    if (externalParcels) 'externalParcels': true,
+    if (externalParcels && tripStatus != null) 'tripStatus': tripStatus,
+  },
+  // La liste a son propre cubit : « J'ai livré » y change des colis hors
+  // Yadony que celui de l'écran du trajet ne connaît pas encore.
+  externalParcels: externalParcels
+      ? maybeRead<TripExternalParcelsCubit>(context)
+      : null,
+);
 
 /// Ouvre la fiche du colis [bidId] du trajet [tripId], puis relit les colis
 /// et le trajet au retour (remise, refus, arrivée faits sur la fiche).
@@ -110,6 +152,7 @@ Future<void> _pushThenReload(
   String tripId,
   String location, {
   Object? extra,
+  TripExternalParcelsCubit? externalParcels,
 }) async {
   final route = ModalRoute.of(context);
   // Blocs lus avant la navigation : le contexte peut être démonté au retour.
@@ -128,4 +171,7 @@ Future<void> _pushThenReload(
   // réponse, ni message d'erreur ou sortie de l'écran si elle échoue.
   bids?.add(BidListRequested(tripId, silent: true));
   announcement?.add(AnnouncementDetailRequested(tripId, silent: true));
+  if (externalParcels != null && !externalParcels.isClosed) {
+    unawaited(externalParcels.load(tripId));
+  }
 }

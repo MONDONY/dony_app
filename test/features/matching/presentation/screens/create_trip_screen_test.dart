@@ -20,6 +20,11 @@ import 'package:dony/features/city/bloc/city_search_bloc.dart';
 import 'package:dony/features/city/bloc/city_search_event.dart';
 import 'package:dony/features/city/bloc/city_search_state.dart';
 import 'package:dony/features/city/data/recent_city_store.dart';
+import 'package:dony/features/company_stores/bloc/carrier_picker_cubit.dart';
+import 'package:dony/features/company_stores/bloc/trip_stores_cubit.dart';
+import 'package:dony/features/company_stores/data/models/carrier_candidate_model.dart';
+import 'package:dony/features/company_stores/data/models/store_model.dart';
+import 'package:dony/features/company_stores/data/repositories/company_stores_repository.dart';
 import 'package:dony/features/content_categories/data/content_category_repository.dart';
 import 'package:dony/features/gp_pro/data/models/gp_pro_status.dart';
 import 'package:dony/features/gp_pro/data/repositories/gp_pro_repository.dart';
@@ -172,6 +177,9 @@ class _MockTravelerStatusRepository extends Mock
 class _MockGpProRepository extends Mock implements GpProRepository {}
 
 class _MockPriceGridRepository extends Mock implements PriceGridRepository {}
+
+class _MockCompanyStoresRepository extends Mock
+    implements CompanyStoresRepository {}
 
 class _MockContentCategoryRepository extends Mock
     implements IContentCategoryRepository {}
@@ -870,7 +878,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 600));
 
         // Toujours à l'étape 1 : la section dépôt (étape 1) reste visible.
-        expect(find.text('DÉPÔT DES COLIS'), findsOneWidget);
+        expect(find.text('Dépôt des colis'), findsOneWidget);
         expect(find.byKey(const Key('trip-missing-banner-0')), findsOneWidget);
       },
     );
@@ -990,7 +998,7 @@ void main() {
       await pumpAndDrain(tester, _wrapWithRouter(const CreateTripScreen()));
 
       // L'étape 0 porte la section « dépôt » avec sa ligne unique.
-      expect(find.text('DÉPÔT DES COLIS'), findsOneWidget);
+      expect(find.text('Dépôt des colis'), findsOneWidget);
       expect(find.text('Date limite de dépôt *'), findsOneWidget);
     });
 
@@ -6969,6 +6977,208 @@ void main() {
         );
       });
     }
+  });
+
+  // ── Trajet de société : magasins et voyageur du trajet (T4, round 1) ─────
+  group('CreateTripScreen — trajet de société', () {
+    late _MockAnnouncementBloc announcementBloc;
+    late _MockCompanyStoresRepository storesRepo;
+    late FormDraftStore store;
+
+    const paris18 = StoreModel(
+      id: 's-paris',
+      name: 'Magasin de Paris 18e',
+      addressLabel: '12 rue Marcadet',
+      lat: 48.89,
+      lng: 2.35,
+      openNow: true,
+    );
+    const moussa = CarrierCandidateModel(
+      id: 'u-moussa',
+      name: 'Moussa',
+      username: 'moussa.d',
+    );
+    final fr = lookupAppLocalizations(AppL10n.fr);
+
+    AuthState account({bool company = true}) => AuthAuthenticated(
+      UserModel(
+        id: 'co-1',
+        roles: const ['TRAVELER'],
+        kycStatus: 'VERIFIED',
+        status: 'ACTIVE',
+        travelerStatus: TravelerStatus.individual,
+        gpPro: company,
+        businessName: company ? 'ETS KONE' : null,
+        businessCountry: company ? 'FR' : null,
+      ),
+    );
+
+    setUp(() {
+      announcementBloc = _MockAnnouncementBloc();
+      when(() => announcementBloc.state).thenReturn(AnnouncementInitial());
+      when(
+        () => announcementBloc.stream,
+      ).thenAnswer((_) => const Stream.empty());
+      if (getIt.isRegistered<AnnouncementBloc>()) {
+        getIt.unregister<AnnouncementBloc>();
+      }
+      getIt.registerFactory<AnnouncementBloc>(() => announcementBloc);
+
+      storesRepo = _MockCompanyStoresRepository();
+      when(() => storesRepo.listStores()).thenAnswer((_) async => [paris18]);
+      when(
+        () => storesRepo.listCarrierCandidates(),
+      ).thenAnswer((_) async => [moussa]);
+      final analytics = getIt<AnalyticsService>();
+      getIt
+        ..registerFactory<TripStoresCubit>(
+          () => TripStoresCubit(storesRepo, analytics),
+        )
+        ..registerFactoryParam<CarrierPickerCubit, CarrierPickerArgs, void>(
+          (args, _) => CarrierPickerCubit(
+            storesRepo,
+            analytics,
+            announcementId: args.announcementId,
+            initialCarrier: args.carrier,
+          ),
+        );
+
+      store = testFormDraftStore(storage: InMemoryFormDraftStorage());
+      if (getIt.isRegistered<FormDraftCubit>()) {
+        getIt.unregister<FormDraftCubit>();
+      }
+      registerTestFormDraftCubit(store: store);
+      DonySnackbar.clearDedup();
+    });
+
+    tearDown(() {
+      getIt
+        ..unregister<TripStoresCubit>()
+        ..unregister<CarrierPickerCubit>()
+        ..unregister<AnnouncementBloc>();
+      getIt.registerFactory<AnnouncementBloc>(() {
+        final b = _MockAnnouncementBloc();
+        when(() => b.state).thenReturn(AnnouncementInitial());
+        when(() => b.stream).thenAnswer((_) => const Stream.empty());
+        return b;
+      });
+    });
+
+    /// Brouillon local repris à l'étape « Lieux et capacité » : adresse de
+    /// remise recopiée du magasin [departureStoreId] (comme à l'enregistrement).
+    TripFormDraft draft({String? departureStoreId}) {
+      final day = DateUtils.dateOnly(
+        DateTime.now().add(const Duration(days: 30)),
+      );
+      return TripFormDraft(
+        step: 1,
+        currency: 'EUR',
+        departureCity: 'Paris',
+        departureCountryCode: 'FR',
+        arrivalCity: 'Dakar',
+        arrivalCountryCode: 'SN',
+        departureDate: day,
+        departureTime: '10:00',
+        handoverDeadline: day.subtract(const Duration(days: 1)),
+        transportMode: 'PLANE',
+        priceOption: 0,
+        cashEnabled: true,
+        pickupAddress: const AddressData(
+          label: '12 rue Marcadet',
+          lat: 48.89,
+          lng: 2.35,
+        ),
+        deliveryAddress: const AddressData(
+          label: 'Plateau',
+          lat: 14.67,
+          lng: -17.43,
+        ),
+        departureStoreId: departureStoreId,
+      );
+    }
+
+    Future<void> pumpScreen(
+      WidgetTester tester,
+      TripFormDraft resume, {
+      bool company = true,
+    }) async {
+      tester.view.physicalSize = const Size(800, 1400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      registerCurrencyPreference('EUR');
+      await pumpAndDrain(
+        tester,
+        _wrapWithRouter(
+          CreateTripScreen(args: CreateTripArgs(resumeDraft: resume)),
+          authState: account(company: company),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+    }
+
+    testWidgets('brouillon repris : le magasin revient, puis magasin et '
+        'voyageur partent avec le trajet', (tester) async {
+      await pumpScreen(tester, draft(departureStoreId: 's-paris'));
+
+      // Le côté remise redevient le magasin (nom et adresse), pas une
+      // adresse libre.
+      expect(find.text('Magasin de Paris 18e'), findsOneWidget);
+      expect(find.text(fr.tripDraftStoreMissing), findsNothing);
+
+      // Voyageur du trajet choisi à l'étape « Lieux et capacité ».
+      await tester.ensureVisible(find.text(fr.tripCarrierChoose));
+      await tester.tap(find.text(fr.tripCarrierChoose));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Moussa'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(DonyButton, fr.commonSave));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('trip-step-continue')));
+      await tester.pump(const Duration(milliseconds: 600));
+      final preview = find.byKey(const Key('create-announcement-preview'));
+      await tester.ensureVisible(preview);
+      await tester.tap(preview);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.widgetWithText(DonyButton, 'Enregistrer comme brouillon'),
+      );
+      await tester.pumpAndSettle();
+
+      final sent = verify(
+        () => announcementBloc.add(
+          captureAny(that: isA<AnnouncementCreateRequested>()),
+        ),
+      ).captured.cast<AnnouncementCreateRequested>().single;
+      expect(sent.departureStoreId, 's-paris');
+      expect(sent.arrivalStoreId, isNull);
+      expect(sent.carrierId, 'u-moussa');
+      expect(sent.pickupAddress.label, '12 rue Marcadet');
+    });
+
+    testWidgets('magasin du brouillon disparu : adresse gardée, message '
+        'simple, aucun magasin envoyé', (tester) async {
+      when(() => storesRepo.listStores()).thenAnswer((_) async => []);
+      await pumpScreen(tester, draft(departureStoreId: 's-gone'));
+
+      expect(find.text(fr.tripDraftStoreMissing), findsOneWidget);
+      expect(find.text('Magasin de Paris 18e'), findsNothing);
+      expect(find.text('12 rue Marcadet'), findsOneWidget);
+    });
+
+    testWidgets('autre compte : ni magasins ni équipe lus, brouillon '
+        'd’avant', (tester) async {
+      await pumpScreen(tester, draft(), company: false);
+
+      verifyNever(() => storesRepo.listStores());
+      verifyNever(() => storesRepo.listCarrierCandidates());
+      expect(find.text(fr.tripCarrierChoose), findsNothing);
+      expect(find.text('12 rue Marcadet'), findsOneWidget);
+    });
   });
 }
 

@@ -1,4 +1,5 @@
 import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/matching/presentation/widgets/parcel_status_pill.dart';
 import 'package:dony/features/matching/presentation/widgets/shipment_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,7 +51,7 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 600));
 
-    expect(find.textContaining('EN TRANSIT'), findsOneWidget);
+    expect(find.textContaining('En transit'), findsOneWidget);
     expect(find.byType(ShipmentStepper), findsOneWidget);
     expect(find.textContaining('4,5 kg'), findsOneWidget);
     expect(find.textContaining('Mariama'), findsOneWidget);
@@ -64,7 +65,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
 
     expect(find.byType(ShipmentStepper), findsNothing);
-    expect(find.textContaining('EN ATTENTE'), findsOneWidget);
+    expect(find.textContaining('En attente'), findsOneWidget);
   });
 
   test('shipmentStepFor mappe les statuts vers les étapes', () {
@@ -83,7 +84,15 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 600));
 
-    expect(find.textContaining('ARRIVÉ'), findsOneWidget);
+    // Pastille de statut (« Arrivé » figure aussi dans le stepper et le
+    // sous-titre).
+    expect(
+      find.descendant(
+        of: find.byType(ParcelStatusPill),
+        matching: find.text('Arrivé'),
+      ),
+      findsOneWidget,
+    );
     expect(find.byType(ShipmentStepper), findsOneWidget);
     expect(find.textContaining('Arrivé, prêt à être récupéré'), findsOneWidget);
   });
@@ -144,7 +153,7 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 600));
 
-      expect(find.text('IN TRANSIT'), findsOneWidget);
+      expect(find.text('In transit'), findsOneWidget);
       expect(find.text('Track the parcel →'), findsOneWidget);
       // Décimale au point en anglais (avant ce correctif, la virgule
       // française restait figée par un `replaceAll('.', ',')`).
@@ -165,7 +174,7 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 600));
 
-      expect(find.text('DROP-OFF DUE'), findsOneWidget);
+      expect(find.text('Drop-off due'), findsOneWidget);
       expect(find.text('View the QR →'), findsOneWidget);
       expect(find.text('Drop-off with the traveler coming up'), findsOneWidget);
     });
@@ -177,7 +186,7 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 600));
 
-      expect(find.text('DECLINED'), findsOneWidget);
+      expect(find.text('Declined'), findsOneWidget);
     });
 
     testWidgets('en anglais : PENDING → badge "PENDING"', (tester) async {
@@ -187,7 +196,7 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 600));
 
-      expect(find.text('PENDING'), findsOneWidget);
+      expect(find.text('Pending'), findsOneWidget);
     });
   });
 }

@@ -139,15 +139,12 @@ class ActivityHeroTile extends StatelessWidget {
             onPressed: onCtaTap,
             style: FilledButton.styleFrom(
               backgroundColor: color,
-              foregroundColor: DonyColors.textOnBrand,
+              // color = cs.primary ou cs.secondary, clairs en thème sombre.
+              foregroundColor: cs.onPrimary,
               minimumSize: const Size.fromHeight(kDonyMinTapTarget),
               padding: const EdgeInsets.symmetric(horizontal: DonySpacing.sm),
             ),
-            icon: const DonyIcon(
-              'plus',
-              size: 16,
-              color: DonyColors.textOnBrand,
-            ),
+            icon: DonyIcon('plus', size: 16, color: cs.onPrimary),
             // Sur un écran de 360 dp la tuile ne fait que ~150 px : le libellé
             // rétrécit plutôt que de passer sur deux lignes.
             label: FittedBox(

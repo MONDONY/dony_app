@@ -114,7 +114,7 @@ class PackageRequestListCard extends StatelessWidget {
     // détachait pas (FLUTTER-Q1).
     return Material(
           color: cs.surface,
-          borderRadius: BorderRadius.circular(DonyRadius.card),
+          borderRadius: BorderRadius.circular(DonyRadius.tripCard),
           elevation: Theme.of(context).brightness == Brightness.light ? 2 : 0,
           shadowColor: cs.shadow,
           clipBehavior: Clip.antiAlias,
@@ -128,7 +128,7 @@ class PackageRequestListCard extends StatelessWidget {
                       : cs.outline,
                   width: isOwnRequest ? 1.5 : 1,
                 ),
-                borderRadius: BorderRadius.circular(DonyRadius.card),
+                borderRadius: BorderRadius.circular(DonyRadius.tripCard),
               ),
               child: IntrinsicHeight(
                 child: Row(
@@ -266,6 +266,12 @@ class PackageRequestListCard extends StatelessWidget {
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                       ),
+                                      if (item.highValueParcel) ...[
+                                        const SizedBox(height: DonySpacing.xxs),
+                                        _HighValuePill(
+                                          label: l.parcelValueBadge,
+                                        ),
+                                      ],
                                       SizedBox(
                                         height: compact
                                             ? DonySpacing.xxs
@@ -363,6 +369,38 @@ class PackageRequestListCard extends StatelessWidget {
           duration: 280.ms,
         )
         .slideY(begin: 0.04, curve: Curves.easeOutCubic);
+  }
+}
+
+/// Pastille « Colis > 500 € » : drapeau serveur, jamais recalculé ici.
+class _HighValuePill extends StatelessWidget {
+  const _HighValuePill({required this.label});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: DonySpacing.sm,
+          vertical: DonySpacing.xxs,
+        ),
+        decoration: BoxDecoration(
+          color: cs.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(DonyRadius.sm),
+        ),
+        child: Text(
+          label,
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.ellipsis,
+          style: tt.labelMedium?.copyWith(color: cs.onSurfaceVariant),
+        ),
+      ),
+    );
   }
 }
 
@@ -851,7 +889,7 @@ class MatchingRequestCard extends StatelessWidget {
     // détachait pas (FLUTTER-Q1).
     return Material(
           color: cs.surface,
-          borderRadius: BorderRadius.circular(DonyRadius.card),
+          borderRadius: BorderRadius.circular(DonyRadius.tripCard),
           elevation: Theme.of(context).brightness == Brightness.light ? 2 : 0,
           shadowColor: cs.shadow,
           clipBehavior: Clip.antiAlias,
@@ -860,7 +898,7 @@ class MatchingRequestCard extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                 border: Border.all(color: cs.outline),
-                borderRadius: BorderRadius.circular(DonyRadius.card),
+                borderRadius: BorderRadius.circular(DonyRadius.tripCard),
               ),
               child: IntrinsicHeight(
                 child: Row(

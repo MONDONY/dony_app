@@ -88,17 +88,17 @@ void main() {
       );
     });
 
-    test('libellés : pastille « DÉPÔT », prix « DÉPÔT EN COURS »', () {
+    test('libellés : pastille « Dépôt », prix « Dépôt en cours »', () {
       final l = lookupAppLocalizations(AppL10n.fr);
-      expect(ThreadStatusVariant.awaitingDeposit.badge(l), 'DÉPÔT');
+      expect(ThreadStatusVariant.awaitingDeposit.badge(l), 'Dépôt');
       expect(
         ThreadStatusVariant.awaitingDeposit.priceLabel(l),
-        'DÉPÔT EN COURS',
+        'Dépôt en cours',
       );
       expect(ThreadStatusVariant.awaitingDeposit.iconAsset, 'smartphone');
     });
 
-    testWidgets('la carte affiche « DÉPÔT EN COURS » et « DÉPÔT »', (
+    testWidgets('la carte affiche « Dépôt en cours » et « Dépôt »', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -111,8 +111,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('DÉPÔT EN COURS'), findsOneWidget);
-      expect(find.text('DÉPÔT'), findsOneWidget);
+      expect(find.text('Dépôt en cours'), findsOneWidget);
+      expect(find.text('Dépôt'), findsOneWidget);
     });
   });
 
@@ -132,9 +132,9 @@ void main() {
         await tester.pumpAndSettle();
         // Traveler sees net: "Vous recevez 42,00 €"
         expect(find.text('Vous recevez 42,00\u00A0€'), findsOneWidget);
-        expect(find.text('EN COURS'), findsOneWidget);
+        expect(find.text('En cours'), findsOneWidget);
         expect(find.text('Round 1/5'), findsOneWidget);
-        expect(find.text('PRIX ACTUEL'), findsOneWidget);
+        expect(find.text('Prix actuel'), findsOneWidget);
         // No last-round warning when roundsRemaining > 0
         expect(
           find.text('⚠ Dernier round : Accepter ou Refuser uniquement'),
@@ -219,8 +219,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('ATT. TRAJET'), findsOneWidget);
-      expect(find.text('ACCORD TROUVÉ'), findsOneWidget);
+      expect(find.text('Att. trajet'), findsOneWidget);
+      expect(find.text('Accord trouvé'), findsOneWidget);
       expect(find.text('Round 3/5'), findsOneWidget);
     });
 
@@ -235,8 +235,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('PAIEMENT'), findsOneWidget);
-      expect(find.text('À RÉGLER'), findsOneWidget);
+      expect(find.text('Paiement'), findsOneWidget);
+      expect(find.text('À régler'), findsOneWidget);
     });
 
     testWidgets('label "ACCEPTÉE" pour ACCEPTED', (tester) async {
@@ -250,8 +250,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('ACCEPTÉE'), findsOneWidget);
-      expect(find.text('DEMANDE ACCEPTÉE'), findsOneWidget);
+      expect(find.text('Acceptée'), findsOneWidget);
+      expect(find.text('Demande acceptée'), findsOneWidget);
     });
 
     testWidgets('label "TERMINÉ" pour rejected', (tester) async {
@@ -265,8 +265,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('TERMINÉ'), findsOneWidget);
-      expect(find.text('PRIX FINAL'), findsOneWidget);
+      expect(find.text('Terminé'), findsOneWidget);
+      expect(find.text('Prix final'), findsOneWidget);
     });
   });
 
@@ -285,8 +285,8 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.text('IN PROGRESS'), findsOneWidget);
-        expect(find.text('CURRENT PRICE'), findsOneWidget);
+        expect(find.text('In progress'), findsOneWidget);
+        expect(find.text('Current price'), findsOneWidget);
         expect(find.text('Round 1/5'), findsOneWidget);
       },
     );
@@ -310,12 +310,12 @@ void main() {
       expect(find.text('⚠ Last round: Accept or Decline only'), findsOneWidget);
     });
 
-    test('libellés DÉPÔT traduits', () {
+    test('libellés Dépôt traduits', () {
       final l = lookupAppLocalizations(AppL10n.en);
-      expect(ThreadStatusVariant.awaitingDeposit.badge(l), 'DEPOSIT');
+      expect(ThreadStatusVariant.awaitingDeposit.badge(l), 'Deposit');
       expect(
         ThreadStatusVariant.awaitingDeposit.priceLabel(l),
-        'DEPOSIT IN PROGRESS',
+        'Deposit in progress',
       );
     });
   });

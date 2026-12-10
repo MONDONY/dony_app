@@ -1048,7 +1048,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Top up · Step 1/2'), findsOneWidget);
-    expect(find.text('TOP-UP METHOD'), findsOneWidget);
+    expect(find.text('Top-up method'), findsOneWidget);
     expect(find.text('Credit card'), findsOneWidget);
     expect(find.text('Mobile money'), findsOneWidget);
 
@@ -1160,7 +1160,7 @@ void main() {
           find.byKey(const Key('wallet-topup-payer-phone-field')),
           findsNothing,
         );
-        expect(find.text('COMPTE QUI PAIE'), findsOneWidget);
+        expect(find.text('Compte qui paie'), findsOneWidget);
         // Les trois lignes du moyen restent visibles.
         expect(find.text('Carte bancaire'), findsOneWidget);
         expect(find.text("J'ai un code de recharge"), findsOneWidget);

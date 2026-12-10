@@ -45,13 +45,18 @@ AnnouncementModel ownerTrip({
   bool trackingActive = false,
   bool hidden = false,
   TripParcelsSummary? parcelsSummary,
+  int? externalParcelCount,
+  double? externalParcelKg,
+  String? capacityUnit,
+  double reservedKg = 0,
+  double availableKg = 20,
 }) => AnnouncementModel(
   id: 'trip-1',
   travelerId: 'trav-1',
   departureCity: 'Paris',
   arrivalCity: 'Dakar',
   departureDate: DateTime(2026, 11, 12),
-  availableKg: 20,
+  availableKg: availableKg,
   totalKg: 20,
   pricePerKg: 7,
   status: status,
@@ -65,6 +70,10 @@ AnnouncementModel ownerTrip({
   trackingActive: trackingActive,
   hidden: hidden,
   parcelsSummary: parcelsSummary,
+  externalParcelCount: externalParcelCount,
+  externalParcelKg: externalParcelKg,
+  capacityUnit: capacityUnit,
+  reservedKg: reservedKg,
   createdAt: DateTime(2026, 10),
   updatedAt: DateTime(2026, 10),
 );
@@ -152,6 +161,26 @@ Future<List<PushedRoute>> pumpTripOwnerScreen(
       GoRoute(path: '/demandes', builder: stub),
       GoRoute(path: '/trips/create', builder: stub),
       GoRoute(path: '/announcements/:id/affiche', builder: stub),
+      GoRoute(
+        path: '/announcements/:id/external-parcels/new',
+        builder: (context, state) {
+          pushed.add((location: state.uri.toString(), extra: state.extra));
+          return Scaffold(
+            body: Column(
+              children: [
+                TextButton(
+                  onPressed: () => context.pop(),
+                  child: const Text('back'),
+                ),
+                TextButton(
+                  onPressed: () => context.pop(true),
+                  child: const Text('saved'),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
       GoRoute(path: '/bids/:bidId', builder: stub),
       GoRoute(path: '/tracking/validate', builder: stub),
     ],

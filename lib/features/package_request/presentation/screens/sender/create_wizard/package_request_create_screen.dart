@@ -288,6 +288,9 @@ class _PackageRequestCreateScreenState
     s.negotiable,
     (s.acceptedPaymentMethods.map((e) => e.name).toList()..sort()).join(','),
     s.totalBudgetEur,
+    s.parcelValue,
+    s.parcelValueCurrency?.code,
+    s.customsRiskAcknowledged,
   ].join('|');
 
   /// Vrai si quelque chose a été saisi, dans le bloc ou dans l'étape courante.
@@ -815,6 +818,9 @@ class _PackageRequestCreateScreenState
                 1 => Step2Details(
                   key: _step2Key,
                   canContinueNotifier: _canContinueNotifier,
+                  // Même repli que l'étape 3 : la valeur du colis prend la
+                  // devise de la demande, sinon la devise active.
+                  fallbackCurrency: _activeCurrency,
                 ),
                 _ =>
                   BlocBuilder<MobileMoneyAccountBloc, MobileMoneyAccountState>(
@@ -841,6 +847,11 @@ class _PackageRequestCreateScreenState
               isSubmitting:
                   state.submissionStatus == FormSubmissionStatus.submitting,
               onPressed: () => _onCtaPressed(context, state),
+              // Étape 2 : « Continuer » grisé par la valeur du colis ou la
+              // case douane, un appui montre ce qui manque.
+              onDisabledTap: state.currentStep == 1
+                  ? () => _step2Key.currentState?.revealMissingRequirement()
+                  : null,
             ),
           ],
         ),
@@ -999,6 +1010,7 @@ class _StickyCta extends StatelessWidget {
     required this.isSubmitting,
     required this.onPressed,
     required this.canContinueNotifier,
+    this.onDisabledTap,
   });
 
   final int currentStep;
@@ -1008,6 +1020,31 @@ class _StickyCta extends StatelessWidget {
   /// Grise le bouton tant que l'étape courante est incomplète. Un bouton actif
   /// qui refuse l'action se lit comme une panne, pas comme un champ oublié.
   final ValueListenable<bool> canContinueNotifier;
+
+  /// Appui sur le bouton grisé : l'étape montre ce qui manque. `null` : le
+  /// bouton grisé ne fait rien.
+  final VoidCallback? onDisabledTap;
+
+  /// [button] dans une pile stable : l'appui sur le bouton grisé passe par une
+  /// zone translucide (le bouton reçoit aussi l'appui et perd l'arène), hors
+  /// sémantique (le lecteur d'écran garde le bouton désactivé). La pile reste
+  /// en place quand le bouton s'active, pour ne pas recréer le bouton.
+  Widget _withDisabledTap(Widget button, {required bool disabled}) => Stack(
+    fit: StackFit.passthrough,
+    children: [
+      button,
+      if (disabled)
+        if (onDisabledTap case final onTap?)
+          Positioned.fill(
+            child: GestureDetector(
+              key: const Key('request-continue-disabled-tap'),
+              behavior: HitTestBehavior.translucent,
+              excludeFromSemantics: true,
+              onTap: onTap,
+            ),
+          ),
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -1060,17 +1097,20 @@ class _StickyCta extends StatelessWidget {
                 Expanded(
                   child: ValueListenableBuilder<bool>(
                     valueListenable: canContinueNotifier,
-                    builder: (context, canContinue, _) => DonyButton(
-                      label: isSubmitting
-                          ? l10n.requestCreatePublishingLabel
-                          : isFinalStep
-                          ? l10n.requestCreatePreviewButton
-                          : l10n.commonContinue,
-                      iconRightAsset: 'arrow-right',
-                      onPressed: (isSubmitting || !canContinue)
-                          ? null
-                          : onPressed,
-                      isLoading: isSubmitting,
+                    builder: (context, canContinue, _) => _withDisabledTap(
+                      DonyButton(
+                        label: isSubmitting
+                            ? l10n.requestCreatePublishingLabel
+                            : isFinalStep
+                            ? l10n.requestCreatePreviewButton
+                            : l10n.commonContinue,
+                        iconRightAsset: 'arrow-right',
+                        onPressed: (isSubmitting || !canContinue)
+                            ? null
+                            : onPressed,
+                        isLoading: isSubmitting,
+                      ),
+                      disabled: !isSubmitting && !canContinue,
                     ),
                   ),
                 ),

@@ -102,6 +102,8 @@ class BidBloc extends Bloc<BidEvent, BidState> {
         recipientUsername: event.recipientUsername,
         photoKeys: event.photoKeys,
         gridItems: event.gridItems,
+        parcelValue: event.parcelValue,
+        customsRiskAcknowledged: event.customsRiskAcknowledged,
       );
       emit(BidCheckoutReady(response));
       // Offre carte créée en attente de paiement : sans cet événement, une
@@ -147,6 +149,8 @@ class BidBloc extends Bloc<BidEvent, BidState> {
         promoCode: event.promoCode,
         photoKeys: event.photoKeys,
         gridItems: event.gridItems,
+        parcelValue: event.parcelValue,
+        customsRiskAcknowledged: event.customsRiskAcknowledged,
       );
       emit(BidCreated(bid));
       unawaited(

@@ -136,7 +136,7 @@ void main() {
       );
       final l = lookupAppLocalizations(AppL10n.fr);
       expect(find.byType(PhotoSlot), findsNWidgets(4));
-      expect(find.text(l.pendingPhotosBadge(4).toUpperCase()), findsOneWidget);
+      expect(find.text(l.pendingPhotosBadge(4)), findsOneWidget);
       expect(find.text(l.pendingPhotoTaken), findsOneWidget);
       expect(
         find.text('${l.pendingPhotoFailed} · ${l.commonRetry}'),

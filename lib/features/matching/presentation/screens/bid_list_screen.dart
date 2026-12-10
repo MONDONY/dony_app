@@ -1,8 +1,17 @@
+import 'dart:async';
+
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/error_presenter.dart';
 import 'package:dony/core/widgets/dony_emoji.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
+import 'package:dony/features/external_parcels/bloc/trip_external_parcels_cubit.dart';
+import 'package:dony/features/external_parcels/data/models/external_parcel.dart';
+import 'package:dony/features/external_parcels/presentation/utils/external_parcel_search.dart';
+import 'package:dony/features/external_parcels/presentation/widgets/external_parcel_card.dart';
+import 'package:dony/features/external_parcels/presentation/widgets/external_parcel_owner_sheet.dart';
+import 'package:dony/features/external_parcels/presentation/widgets/external_parcel_share_sheet.dart';
+import 'package:dony/features/external_parcels/presentation/widgets/trip_external_parcels_scope.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/bloc/bid_list_filter_cubit.dart';
@@ -43,12 +52,26 @@ class BidListScreen extends StatelessWidget {
   /// ouvert depuis le bouton « Colis » du détail trajet.
   final String title;
 
+  /// La fonction « colis hors Yadony » est allumée pour ce trajet
+  /// (`tripExternalParcelsOn` sur sa fiche, posé par l'appelant qui la tient) :
+  /// l'écran lit alors ses colis hors Yadony et les montre avec les autres.
+  /// Faux (défaut, route sans la fiche) : liste inchangée, rien n'est lu.
+  final bool externalParcels;
+
+  /// Statut du trajet (`ACTIVE`, `FULL`, `IN_PROGRESS`…), posé par l'appelant
+  /// avec [externalParcels] : le détail d'un colis hors Yadony n'y propose
+  /// « Annuler le colis » que tant que le trajet n'est pas parti. Absent :
+  /// l'annulation n'est pas proposée.
+  final String? tripStatus;
+
   const BidListScreen({
     super.key,
     required this.announcementId,
     this.departureCityCode,
     this.arrivalCityCode,
     this.departureDate,
+    this.externalParcels = false,
+    this.tripStatus,
     this.initialTabIndex = 0,
     this.title =
         'Demandes', // i18n-ignore: repli const, le router fournit toujours un titre traduit
@@ -63,6 +86,11 @@ class BidListScreen extends StatelessWidget {
               getIt<BidBloc>()..add(BidListRequested(announcementId)),
         ),
         BlocProvider(create: (_) => getIt<BidListFilterCubit>()),
+        if (externalParcels)
+          BlocProvider(
+            create: (_) =>
+                getIt<TripExternalParcelsCubit>()..load(announcementId),
+          ),
       ],
       child: _BidListView(
         announcementId: announcementId,
@@ -70,6 +98,7 @@ class BidListScreen extends StatelessWidget {
         arrivalCityCode: arrivalCityCode,
         departureDate: departureDate,
         title: title,
+        tripStatus: tripStatus,
       ),
     );
   }
@@ -118,12 +147,14 @@ class _BidListView extends StatelessWidget {
   final String? arrivalCityCode;
   final DateTime? departureDate;
   final String title;
+  final String? tripStatus;
 
   const _BidListView({
     required this.announcementId,
     this.departureCityCode,
     this.arrivalCityCode,
     this.departureDate,
+    this.tripStatus,
     this.title =
         'Demandes', // i18n-ignore: repli const, le router fournit toujours un titre traduit
   });
@@ -285,6 +316,7 @@ class _BidListView extends StatelessWidget {
       return _AcceptedList(
         acceptedBids: acceptedBids,
         announcementId: announcementId,
+        tripStatus: tripStatus,
       );
     }
 
@@ -369,9 +401,13 @@ class _PendingTodoButton extends StatelessWidget {
 class _AcceptedList extends StatefulWidget {
   final List<BidModel> acceptedBids;
   final String announcementId;
+
+  /// Statut du trajet, pour le détail d'un colis hors Yadony.
+  final String? tripStatus;
   const _AcceptedList({
     required this.acceptedBids,
     required this.announcementId,
+    this.tripStatus,
   });
 
   @override
@@ -385,7 +421,22 @@ class _AcceptedListState extends State<_AcceptedList> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.acceptedBids.isEmpty) {
+    // Colis hors Yadony du trajet (cubit fourni par la route quand la fonction
+    // est allumée) : leurs cartes suivent celles des colis Yadony. Sans cubit,
+    // ou sans colis, la liste est celle d'avant.
+    return TripExternalParcelsBuilder(
+      builder: (context, external, externalCubit) =>
+          _buildList(context, external.parcels, external.busyId, externalCubit),
+    );
+  }
+
+  Widget _buildList(
+    BuildContext context,
+    List<ExternalParcel> externalParcels,
+    String? busyExternalId,
+    TripExternalParcelsCubit? externalCubit,
+  ) {
+    if (widget.acceptedBids.isEmpty && externalParcels.isEmpty) {
       final l = context.l10n;
       return DonyEmptyState(
         mascotte: DonyMascotteType.assis,
@@ -399,20 +450,39 @@ class _AcceptedListState extends State<_AcceptedList> {
         final queryFiltered = widget.acceptedBids
             .where((b) => bidMatchesQuery(b, filter.query))
             .toList();
-        final allCount = queryFiltered.length;
-        final activeCount = queryFiltered.where(isActiveBid).length;
-        final closedCount = queryFiltered.where(isClosedBid).length;
+        final externalFiltered = externalParcelsMatching(
+          externalParcels,
+          filter.query,
+        );
+        final allCount = queryFiltered.length + externalFiltered.length;
+        final activeCount =
+            queryFiltered.where(isActiveBid).length +
+            externalFiltered.where((p) => p.status.isOpen).length;
+        final closedCount =
+            queryFiltered.where(isClosedBid).length +
+            externalFiltered.where((p) => p.status.isClosed).length;
 
         List<BidModel> displayed;
+        List<ExternalParcel> displayedExternal;
         switch (filter.filter) {
           case AcceptedStatusFilter.all:
             displayed = queryFiltered;
+            displayedExternal = externalFiltered;
           case AcceptedStatusFilter.active:
             displayed = queryFiltered.where(isActiveBid).toList();
+            displayedExternal = externalFiltered
+                .where((p) => p.status.isOpen)
+                .toList();
           case AcceptedStatusFilter.closed:
             displayed = queryFiltered.where(isClosedBid).toList();
+            displayedExternal = externalFiltered
+                .where((p) => p.status.isClosed)
+                .toList();
         }
         displayed.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+        // Les plus récents d'abord, comme les colis Yadony.
+        displayedExternal = [...displayedExternal]
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
         final animate = !_hasAnimatedOnce;
         if (animate) {
@@ -439,13 +509,16 @@ class _AcceptedListState extends State<_AcceptedList> {
               closedCount: closedCount,
             ),
             const SizedBox(height: DonySpacing.base),
-            if (displayed.isEmpty)
+            if (displayed.isEmpty && displayedExternal.isEmpty)
               _SearchEmptyState(query: filter.query)
-            else
+            else ...[
               for (var i = 0; i < displayed.length; i++)
                 Padding(
                   padding: EdgeInsets.only(
-                    bottom: i == displayed.length - 1 ? 0 : DonySpacing.md,
+                    bottom:
+                        i == displayed.length - 1 && displayedExternal.isEmpty
+                        ? 0
+                        : DonySpacing.md,
                   ),
                   child: _maybeAnimate(
                     animate,
@@ -458,6 +531,49 @@ class _AcceptedListState extends State<_AcceptedList> {
                     ),
                   ),
                 ),
+              for (var i = 0; i < displayedExternal.length; i++)
+                Padding(
+                  padding: EdgeInsets.only(
+                    bottom: i == displayedExternal.length - 1
+                        ? 0
+                        : DonySpacing.md,
+                  ),
+                  child: _maybeAnimate(
+                    animate,
+                    displayed.length + i,
+                    ExternalParcelCard(
+                      key: Key('bid-list-external-${displayedExternal[i].id}'),
+                      parcel: displayedExternal[i],
+                      busy: busyExternalId == displayedExternal[i].id,
+                      query: filter.query,
+                      onDelivered: externalCubit == null
+                          ? null
+                          : () => externalCubit.act(
+                              displayedExternal[i].id,
+                              ExternalParcelAction.deliver,
+                            ),
+                      onNotify: () => openExternalParcelShare(
+                        context,
+                        displayedExternal[i],
+                        arrival: true,
+                      ),
+                      // Détail : rendre, annuler, livrer, prévenir. Le trajet
+                      // est relu par l'écran du trajet au retour de la liste
+                      // (`openTripParcelsList`), les kilos y sont mis à jour.
+                      onTap: externalCubit == null
+                          ? null
+                          : () => unawaited(
+                              openExternalParcelOwnerDetail(
+                                context,
+                                parcel: displayedExternal[i],
+                                cubit: externalCubit,
+                                tripStatus: widget.tripStatus,
+                              ),
+                            ),
+                    ),
+                  ),
+                ),
+            ],
           ],
         );
       },

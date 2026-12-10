@@ -2,6 +2,7 @@
 // la fiche colis (K3) : la date de départ du trajet (motif fixe branché par
 // langue, la locale 'fr_FR' codée en dur est devenue `locale`), la date limite
 // de dépôt (squelette yMd, non-régression), les sections et les adresses.
+import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/features/matching/data/models/address_data.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/bid_details_content.dart';
@@ -17,6 +18,10 @@ BidModel _bid({
   DateTime? departureDate,
   String? trackingNumber,
   String status = 'ACCEPTED',
+  double? parcelValue,
+  String? parcelValueCurrency,
+  bool highValueParcel = false,
+  String currency = 'EUR',
 }) => BidModel(
   id: 'bid-001',
   announcementId: 'ann-001',
@@ -27,6 +32,10 @@ BidModel _bid({
   handoverDeadline: handoverDeadline,
   departureDate: departureDate,
   trackingNumber: trackingNumber,
+  parcelValue: parcelValue,
+  parcelValueCurrency: parcelValueCurrency,
+  highValueParcel: highValueParcel,
+  currency: currency,
 );
 
 Widget _host(BidModel bid, {bool isSender = true}) => MaterialApp(
@@ -119,7 +128,7 @@ void main() {
     );
     await tester.pumpWidget(_host(bid));
 
-    expect(find.text('DEMANDE'), findsOneWidget);
+    expect(find.text('Demande'), findsOneWidget);
     // Sans numéro de suivi servi : début de l'identifiant.
     expect(find.text('ABCDEF12'), findsOneWidget);
     expect(find.text('Espèces à la remise'), findsOneWidget);
@@ -157,7 +166,7 @@ void main() {
       await tester.pumpWidget(_host(bid));
 
       expect(find.byKey(const Key('details-handover-address')), findsOneWidget);
-      expect(find.text("RÉCUPÉRATION À L'ARRIVÉE"), findsOneWidget);
+      expect(find.text("Récupération à l'arrivée"), findsOneWidget);
       expect(find.byKey(const Key('details-delivery-address')), findsOneWidget);
       expect(find.text('ACI 2000, Bamako'), findsOneWidget);
       expect(find.text("Appeler à l'arrivée"), findsOneWidget);
@@ -180,7 +189,7 @@ void main() {
 
     expect(find.text('22 Rue du Séminaire, Chevilly-Larue'), findsOneWidget);
     expect(find.byKey(const Key('details-handover-address')), findsNothing);
-    expect(find.text("RÉCUPÉRATION À L'ARRIVÉE"), findsNothing);
+    expect(find.text("Récupération à l'arrivée"), findsNothing);
   });
 
   testWidgets('numéro de suivi servi : libellé « Numéro de suivi », jamais '
@@ -327,8 +336,8 @@ void main() {
 
     expect(find.text('DON-E69EDCSG'), findsOneWidget);
     expect(find.text('Numéro de suivi'), findsOneWidget);
-    expect(find.text('LIEN DE SUIVI'), findsOneWidget);
-    expect(find.text('RESPONSABILITÉ LÉGALE'), findsOneWidget);
+    expect(find.text('Lien de suivi'), findsOneWidget);
+    expect(find.text('Responsabilité légale'), findsOneWidget);
     // Pas de titre « Plus de détails » : le sheet le porte.
     expect(find.text('Plus de détails'), findsNothing);
   });
@@ -355,6 +364,25 @@ void main() {
       ),
     );
 
-    expect(find.text('LIEN DE SUIVI'), findsNothing);
+    expect(find.text('Lien de suivi'), findsNothing);
+  });
+
+  testWidgets('bid_details_shows_estimated_value_row_when_present', (
+    tester,
+  ) async {
+    // Devise de la valeur (XOF) différente de celle du trajet (EUR).
+    await tester.pumpWidget(
+      _host(_bid(parcelValue: 300000, parcelValueCurrency: 'XOF')),
+    );
+
+    expect(find.text('Valeur estimée'), findsOneWidget);
+    expect(find.text(formatPriceIn(300000, 'XOF')), findsOneWidget);
+    expect(find.text(formatPriceIn(300000, 'EUR')), findsNothing);
+  });
+
+  testWidgets('bid_details_hides_row_when_null', (tester) async {
+    await tester.pumpWidget(_host(_bid()));
+
+    expect(find.text('Valeur estimée'), findsNothing);
   });
 }

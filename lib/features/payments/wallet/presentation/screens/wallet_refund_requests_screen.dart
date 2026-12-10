@@ -103,8 +103,8 @@ class _RefundRequestTile extends StatelessWidget {
 
   // Comparaisons sur `request.status`/`request.rail` : codes serveur.
   Color _statusColor(ColorScheme cs) => switch (request.status) {
-    'RESOLVED' || 'REFUNDED' => DonyColors.success500, // i18n-ignore
-    'FAILED' => DonyColors.terra600, // i18n-ignore
+    'RESOLVED' || 'REFUNDED' => cs.success, // i18n-ignore
+    'FAILED' => cs.secondary, // i18n-ignore
     _ => cs.primary,
   };
 

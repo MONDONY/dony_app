@@ -635,7 +635,7 @@ void main() {
           findsOneWidget,
         );
         expect(messageField, findsOneWidget);
-        expect(find.text('MESSAGE'), findsOneWidget);
+        expect(find.text('Message'), findsOneWidget);
         expect(
           find.widgetWithText(DonyButton, 'Envoyer l\'offre'),
           findsOneWidget,
@@ -727,7 +727,7 @@ void main() {
         expect(find.text('Faire une offre'), findsNothing);
 
         await toPriceStep(tester);
-        expect(find.text('PRIX FERME'), findsOneWidget);
+        expect(find.text('Prix ferme'), findsOneWidget);
         // Prix affiché EXACT (35,50), jamais arrondi à 36.
         expect(
           tester.widget<TextFormField>(priceField).controller!.text,
@@ -1052,7 +1052,7 @@ void main() {
       expect(find.text('Take this parcel'), findsWidgets);
       expect(find.text('Faire une offre'), findsNothing);
       await toPriceStep(tester);
-      expect(find.text('FIXED PRICE'), findsOneWidget);
+      expect(find.text('Fixed price'), findsOneWidget);
     });
 
     testWidgets('offre négociable : parcours entier traduit', (tester) async {
@@ -1065,8 +1065,8 @@ void main() {
 
       await toPriceStep(tester);
       expect(find.text('Step 2 of 3 · Price'), findsOneWidget);
-      expect(find.text('YOUR PRICE'), findsOneWidget);
-      expect(find.text('CAPACITY'), findsOneWidget);
+      expect(find.text('Your price'), findsOneWidget);
+      expect(find.text('Capacity'), findsOneWidget);
       expect(find.text('Enter a valid price'), findsOneWidget);
       expect(find.byTooltip('Raise the price'), findsOneWidget);
 
@@ -1077,7 +1077,7 @@ void main() {
 
       expect(find.text('Step 3 of 3 · Summary and message'), findsOneWidget);
       expect(find.text('Departure'), findsOneWidget);
-      expect(find.text('MESSAGE'), findsOneWidget);
+      expect(find.text('Message'), findsOneWidget);
       expect(find.textContaining('optional'), findsOneWidget);
       expect(find.widgetWithText(DonyButton, 'Send offer'), findsOneWidget);
     });

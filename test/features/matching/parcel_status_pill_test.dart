@@ -32,13 +32,13 @@ void main() {
         expect(badge.label, expected.$1, reason: status);
         expect(badge.fg, expected.$2, reason: status);
       });
-      expect(l.shipmentBadgeInTransit, 'EN TRANSIT');
+      expect(l.shipmentBadgeInTransit, 'En transit');
     });
 
     test('retour en cours : prime sur le statut, en avertissement', () {
       final l = AppL10n.current;
       final badge = parcelStatusBadge(cs, l, 'CANCELLED', returnPending: true)!;
-      expect(badge.label, 'RETOUR EN COURS');
+      expect(badge.label, 'Retour en cours');
       expect(badge.fg, cs.warning);
       expect(badge.bg, cs.warningLight);
     });
@@ -54,10 +54,10 @@ void main() {
     test('anglais', () {
       useEnglish();
       final l = AppL10n.current;
-      expect(parcelStatusBadge(cs, l, 'IN_TRANSIT')!.label, 'IN TRANSIT');
+      expect(parcelStatusBadge(cs, l, 'IN_TRANSIT')!.label, 'In transit');
       expect(
         parcelStatusBadge(cs, l, 'CANCELLED', returnPending: true)!.label,
-        'RETURN PENDING',
+        'Return pending',
       );
     });
   });
@@ -65,7 +65,7 @@ void main() {
   testWidgets('ParcelStatusPill : libellé et variante compacte', (
     tester,
   ) async {
-    final badge = (bg: cs.infoLight, fg: cs.info, label: 'EN TRANSIT');
+    final badge = (bg: cs.infoLight, fg: cs.info, label: 'En transit');
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -82,7 +82,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('EN TRANSIT'), findsNWidgets(2));
+    expect(find.text('En transit'), findsNWidgets(2));
     final regular = tester.getSize(find.byType(ParcelStatusPill).first);
     final compact = tester.getSize(find.byKey(const Key('compact')));
     expect(compact.height, lessThan(regular.height));

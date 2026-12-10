@@ -36,6 +36,20 @@ void main() {
       expect(old.measuredResponseMinutes, isNull);
       expect(old.lastSeenDaysAgo, isNull);
     });
+
+    test('trajets réalisés lus, absents sur un ancien back = nuls', () {
+      expect(
+        ProfilePublicModel.fromJson({
+          'userId': 'u1',
+          'completedTripsCount': 64,
+        }).completedTripsCount,
+        64,
+      );
+      expect(
+        ProfilePublicModel.fromJson({'userId': 'u1'}).completedTripsCount,
+        isNull,
+      );
+    });
   });
 
   group('ProfilePublicModel : numéro vérifié par Yadony', () {

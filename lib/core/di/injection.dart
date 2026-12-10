@@ -22,6 +22,7 @@ import 'package:dony/core/services/contact_picker_service.dart';
 import 'package:dony/core/services/device_id_service.dart';
 import 'package:dony/core/services/error_reporting_service.dart';
 import 'package:dony/core/services/external_url_launcher.dart';
+import 'package:dony/core/services/feature_flags_service.dart';
 import 'package:dony/core/services/firebase_session_probe.dart';
 import 'package:dony/core/services/gallery_save_service.dart';
 import 'package:dony/core/services/gdpr_helper.dart';
@@ -80,6 +81,19 @@ import 'package:dony/features/city/bloc/city_search_bloc.dart';
 import 'package:dony/features/city/data/city_datasource.dart';
 import 'package:dony/features/city/data/city_repository.dart';
 import 'package:dony/features/city/data/recent_city_store.dart';
+import 'package:dony/features/company_stores/bloc/carrier_picker_cubit.dart';
+import 'package:dony/features/company_stores/bloc/company_invitations_cubit.dart';
+import 'package:dony/features/company_stores/bloc/invite_accept_cubit.dart';
+import 'package:dony/features/company_stores/bloc/invite_links_cubit.dart';
+import 'package:dony/features/company_stores/bloc/member_activity_bloc.dart';
+import 'package:dony/features/company_stores/bloc/store_form_cubit.dart';
+import 'package:dony/features/company_stores/bloc/stores_bloc.dart';
+import 'package:dony/features/company_stores/bloc/team_bloc.dart';
+import 'package:dony/features/company_stores/bloc/trip_stores_cubit.dart';
+import 'package:dony/features/company_stores/data/datasources/company_stores_datasource.dart';
+import 'package:dony/features/company_stores/data/models/store_model.dart';
+import 'package:dony/features/company_stores/data/pending_invite_token_store.dart';
+import 'package:dony/features/company_stores/data/repositories/company_stores_repository.dart';
 import 'package:dony/features/config/data/config_datasource.dart';
 import 'package:dony/features/config/data/config_repository.dart';
 import 'package:dony/features/connect_onboarding/bloc/bank_account_link_cubit.dart';
@@ -105,6 +119,14 @@ import 'package:dony/features/delivery_addresses/data/repositories/delivery_addr
 import 'package:dony/features/disputes/bloc/dispute_list_bloc.dart';
 import 'package:dony/features/disputes/data/datasources/dispute_remote_datasource.dart';
 import 'package:dony/features/disputes/data/repositories/dispute_repository.dart';
+import 'package:dony/features/external_parcels/bloc/external_parcel_claim_cubit.dart';
+import 'package:dony/features/external_parcels/bloc/external_parcel_form_cubit.dart';
+import 'package:dony/features/external_parcels/bloc/external_parcel_share_cubit.dart';
+import 'package:dony/features/external_parcels/bloc/my_external_parcels_cubit.dart';
+import 'package:dony/features/external_parcels/bloc/trip_external_parcels_cubit.dart';
+import 'package:dony/features/external_parcels/data/datasources/external_parcel_datasource.dart';
+import 'package:dony/features/external_parcels/data/pending_external_claim_store.dart';
+import 'package:dony/features/external_parcels/data/repositories/external_parcel_repository.dart';
 import 'package:dony/features/favorites/bloc/favorite_ids_cubit.dart';
 import 'package:dony/features/favorites/bloc/favorite_requests_cubit.dart';
 import 'package:dony/features/favorites/bloc/favorite_trips_cubit.dart';
@@ -129,7 +151,9 @@ import 'package:dony/features/gp_pro/data/repositories/gp_pro_repository.dart';
 import 'package:dony/features/handover_confirmation/bloc/parcel_declaration_cubit.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_bloc.dart';
 import 'package:dony/features/handover_confirmation/data/repositories/handover_declaration_repository.dart';
+import 'package:dony/features/home/bloc/home_experience_cubit.dart';
 import 'package:dony/features/home/data/home_matching_default_store.dart';
+import 'package:dony/features/home/data/people_search_repository.dart';
 import 'package:dony/features/incident_report/bloc/incident_photos_cubit.dart';
 import 'package:dony/features/incident_report/bloc/incident_report_cubit.dart';
 import 'package:dony/features/incident_report/data/datasources/incident_report_remote_datasource.dart';
@@ -157,6 +181,7 @@ import 'package:dony/features/matching/bloc/bid_supplement/supplement_action_cub
 import 'package:dony/features/matching/bloc/bid_supplement/supplement_commission_flow.dart';
 import 'package:dony/features/matching/bloc/bid_supplement/supplement_request_cubit.dart';
 import 'package:dony/features/matching/bloc/contact_reveal/contact_reveal_bloc.dart';
+import 'package:dony/features/matching/bloc/create_bid_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/habitual_operator_cubit.dart';
 import 'package:dony/features/matching/bloc/kg_sold_cubit.dart';
 import 'package:dony/features/matching/bloc/mobile_money_payment_bloc.dart';
@@ -264,6 +289,7 @@ import 'package:dony/features/price_grid/bloc/price_grid_bloc.dart';
 import 'package:dony/features/price_grid/data/datasources/price_grid_datasource.dart';
 import 'package:dony/features/price_grid/data/repositories/price_grid_repository.dart';
 import 'package:dony/features/profile/bloc/faq_bloc.dart';
+import 'package:dony/features/profile/bloc/gp_pro_showcase_cubit.dart';
 import 'package:dony/features/profile/bloc/help_center_bloc.dart';
 import 'package:dony/features/profile/bloc/open_listings_cubit.dart';
 import 'package:dony/features/profile/bloc/profile_public_bloc.dart';
@@ -329,6 +355,16 @@ import 'package:dony/features/settings/data/repositories/business_prefs_reposito
 import 'package:dony/features/settings/data/repositories/notification_prefs_repository.dart';
 import 'package:dony/features/settings/data/repositories/privacy_settings_repository.dart';
 import 'package:dony/features/settings/data/repositories/user_language_repository.dart';
+import 'package:dony/features/store_work/bloc/carrier_trip_detail_cubit.dart';
+import 'package:dony/features/store_work/bloc/carrier_trips_cubit.dart';
+import 'package:dony/features/store_work/bloc/memberships_cubit.dart';
+import 'package:dony/features/store_work/bloc/parcel_issue_cubit.dart';
+import 'package:dony/features/store_work/bloc/store_delivery_cubit.dart';
+import 'package:dony/features/store_work/bloc/store_parcels_bloc.dart';
+import 'package:dony/features/store_work/bloc/store_scan_cubit.dart';
+import 'package:dony/features/store_work/data/datasources/store_work_datasource.dart';
+import 'package:dony/features/store_work/data/models/carrier_trip_model.dart';
+import 'package:dony/features/store_work/data/repositories/store_work_repository.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/stripe_account/data/stripe_account_datasource.dart';
 import 'package:dony/features/stripe_account/data/stripe_account_repository.dart';
@@ -347,8 +383,6 @@ import 'package:dony/features/tax_info/bloc/tax_info_prompt_cubit.dart';
 import 'package:dony/features/tax_info/bloc/tax_info_session.dart';
 import 'package:dony/features/tax_info/data/datasources/tax_info_remote_datasource.dart';
 import 'package:dony/features/tax_info/data/repositories/tax_info_repository.dart';
-import 'package:dony/features/tour/bloc/tour_cubit.dart';
-import 'package:dony/features/tour/data/tour_progress_store.dart';
 import 'package:dony/features/tracking/bloc/pickup_code_request_cubit.dart';
 import 'package:dony/features/tracking/bloc/position_reporter_cubit.dart';
 import 'package:dony/features/tracking/bloc/scan_hub_cubit.dart';
@@ -376,6 +410,9 @@ import 'package:dony/features/video_modal/bloc/video_modal_bloc.dart';
 import 'package:dony/features/video_modal/data/datasources/video_modal_local_datasource.dart';
 import 'package:dony/features/video_modal/data/datasources/video_modal_remote_datasource.dart';
 import 'package:dony/features/video_modal/data/repositories/video_modal_repository.dart';
+import 'package:dony/features/vitrine/bloc/my_vitrine_cubit.dart';
+import 'package:dony/features/vitrine/data/repositories/vitrine_repository.dart';
+import 'package:dony/features/vitrine/data/vitrine_refresh_notifier.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:get_it/get_it.dart';
@@ -396,6 +433,15 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<HiveService>(),
       remote: getIt<AnalyticsConsentRemote>(),
     ),
+  );
+  getIt.registerLazySingleton<FeatureFlagsService>(
+    () => FeatureFlagsService(getIt<AnalyticsService>()),
+  );
+  // Singleton : le groupe du test A/B de l'accueil reste le même pour toute
+  // la session (lot 1 : mesure seulement, l'écran ne change pas).
+  getIt.registerLazySingleton<HomeExperienceCubit>(
+    () =>
+        HomeExperienceCubit(getIt<FeatureFlagsService>(), getIt<HiveService>()),
   );
   getIt.registerLazySingleton<ConsentPrompt>(ConsentPrompt.new);
   getIt.registerLazySingleton<AiConsentService>(
@@ -555,6 +601,9 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<BidRepository>(),
       getIt<AnalyticsService>(),
     ),
+  );
+  getIt.registerLazySingleton<VitrineRefreshNotifier>(
+    VitrineRefreshNotifier.new,
   );
   getIt.registerLazySingleton<EnvoisRefreshNotifier>(
     () => EnvoisRefreshNotifier(),
@@ -863,6 +912,9 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   getIt.registerFactory<BidPhotosCubit>(
     () => BidPhotosCubit(getIt<BidRepository>(), getIt<AnalyticsService>()),
   );
+  getIt.registerFactory<CreateBidWizardCubit>(
+    () => CreateBidWizardCubit(getIt<AnalyticsService>()),
+  );
   getIt.registerFactory<ShipmentFilterCubit>(
     () => ShipmentFilterCubit(getIt<AnalyticsService>()),
   );
@@ -1061,6 +1113,223 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
     () => CancellationFeePreviewCubit(
       getIt<CancellationRepository>(),
       getIt<AnalyticsService>(),
+    ),
+  );
+
+  // Magasins, équipe et liens d'invitation d'une société
+  getIt.registerLazySingleton<CompanyStoresDatasource>(
+    () => CompanyStoresDatasource(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton<CompanyStoresRepository>(
+    () => CompanyStoresRepository(getIt<CompanyStoresDatasource>()),
+  );
+  getIt.registerFactory<StoresBloc>(
+    () =>
+        StoresBloc(getIt<CompanyStoresRepository>(), getIt<AnalyticsService>()),
+  );
+  // Formulaire d'un magasin : `storeId` nul = création ; `initial` = magasin
+  // déjà lu par la liste ; `defaultCountry` = pays proposé avant l'adresse.
+  getIt.registerFactoryParam<
+    StoreFormCubit,
+    ({String? storeId, StoreModel? initial}),
+    String
+  >(
+    (args, defaultCountry) => StoreFormCubit(
+      getIt<CompanyStoresRepository>(),
+      getIt<AnalyticsService>(),
+      storeId: args.storeId,
+      initial: args.initial,
+      defaultCountry: defaultCountry,
+    ),
+  );
+
+  // Équipe d'une société : liste, activités d'un membre (param : linkId),
+  // feuille d'invitation (param : magasins actifs de la société).
+  getIt.registerFactory<TeamBloc>(
+    () => TeamBloc(getIt<CompanyStoresRepository>(), getIt<AnalyticsService>()),
+  );
+  getIt.registerFactoryParam<MemberActivityBloc, String, void>(
+    (linkId, _) => MemberActivityBloc(
+      getIt<CompanyStoresRepository>(),
+      getIt<AnalyticsService>(),
+      linkId,
+    ),
+  );
+  getIt.registerFactoryParam<InviteLinksCubit, List<StoreModel>, void>(
+    (stores, _) => InviteLinksCubit(
+      getIt<CompanyStoresRepository>(),
+      getIt<AnalyticsService>(),
+      stores: stores,
+    ),
+  );
+  // Invitation à rejoindre une équipe : jeton d'un lien gardé 7 jours
+  // (jamais journalisé), aperçu et acceptation du lien, invitations par
+  // pseudo reçues (bannière de Moi).
+  getIt.registerLazySingleton<PendingInviteTokenStore>(
+    PendingInviteTokenStore.new,
+  );
+  getIt.registerFactory<InviteAcceptCubit>(
+    () => InviteAcceptCubit(
+      getIt<CompanyStoresRepository>(),
+      getIt<PendingInviteTokenStore>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  getIt.registerFactory<CompanyInvitationsCubit>(
+    () => CompanyInvitationsCubit(
+      getIt<CompanyStoresRepository>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  // Travail d'un membre d'équipe : appartenances (bloc « Je travaille
+  // pour » d'Activités, onglet Suivi d'un magasinier) et « Colis du
+  // magasin » (param : magasin et onglet).
+  getIt.registerLazySingleton<StoreWorkDatasource>(
+    () => StoreWorkDatasource(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton<StoreWorkRepository>(
+    () => StoreWorkRepository(
+      getIt<StoreWorkDatasource>(),
+      getIt<CompanyStoresRepository>(),
+    ),
+  );
+  // Colis hors Yadony : suivi voyageur et rattachement expéditeur ou
+  // destinataire.
+  getIt.registerLazySingleton<ExternalParcelDatasource>(
+    () => ExternalParcelDatasource(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton<ExternalParcelRepository>(
+    () => ExternalParcelRepository(getIt<ExternalParcelDatasource>()),
+  );
+  getIt.registerFactory<TripExternalParcelsCubit>(
+    () => TripExternalParcelsCubit(
+      getIt<ExternalParcelRepository>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  // Colis hors Yadony rattachés au compte, pour Mes colis : un cubit par
+  // ouverture de l'écran.
+  getIt.registerFactory<MyExternalParcelsCubit>(
+    () => MyExternalParcelsCubit(
+      getIt<ExternalParcelRepository>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  // Jeton d'un lien de suivi de colis hors Yadony (`/c/{jeton}`) : gardé le
+  // temps de se connecter, consommé une fois par Suivi, jamais journalisé.
+  getIt.registerLazySingleton<PendingExternalClaimStore>(
+    PendingExternalClaimStore.new,
+  );
+  // Rattachement d'un colis hors Yadony au compte (numéro saisi dans Suivi,
+  // ou lien de suivi) : un cubit par ouverture de l'écran Suivi.
+  getIt.registerFactory<ExternalParcelClaimCubit>(
+    () => ExternalParcelClaimCubit(
+      getIt<ExternalParcelRepository>(),
+      getIt<AnalyticsService>(),
+      getIt<EnvoisRefreshNotifier>(),
+    ),
+  );
+  // Formulaire « Nouveau colis » : un cubit par ouverture de l'écran, pour le
+  // trajet et le pays d'indicatif donnés.
+  getIt.registerFactoryParam<
+    ExternalParcelFormCubit,
+    ExternalParcelFormArgs,
+    void
+  >(
+    (args, _) => ExternalParcelFormCubit(
+      getIt<ExternalParcelRepository>(),
+      getIt<DonyMediaService>(),
+      getIt<AnalyticsService>(),
+      announcementId: args.announcementId,
+      defaultCountry: args.defaultCountry,
+    ),
+  );
+  // Feuille de partage (« Prévenir ») : un cubit par ouverture, pour le colis
+  // donné.
+  getIt.registerFactoryParam<
+    ExternalParcelShareCubit,
+    ExternalParcelShareArgs,
+    void
+  >(
+    (args, _) => ExternalParcelShareCubit(
+      getIt<ExternalParcelRepository>(),
+      getIt<AnalyticsService>(),
+      parcelId: args.parcelId,
+      arrival: args.arrival,
+    ),
+  );
+  getIt.registerFactory<MembershipsCubit>(
+    () => MembershipsCubit(
+      getIt<StoreWorkRepository>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  getIt.registerFactoryParam<StoreParcelsBloc, StoreParcelsArgs, void>(
+    (args, _) => StoreParcelsBloc(
+      getIt<StoreWorkRepository>(),
+      getIt<AnalyticsService>(),
+      args.storeId,
+      initialTab: args.initialTab,
+    ),
+  );
+  // Passages au guichet (colis reçu, remise au voyageur, arrivée) dans
+  // l'onglet Suivi du magasin (param : magasin).
+  getIt.registerFactoryParam<StoreScanCubit, String, void>(
+    (storeId, _) => StoreScanCubit(
+      getIt<StoreWorkRepository>(),
+      getIt<TrackingRepository>(),
+      getIt<AnalyticsService>(),
+      storeId,
+    ),
+  );
+  // Voyageur d'équipe : « Mes trajets à faire » et « Mon trajet » (param :
+  // trajet). La file hors ligne est lue au premier geste, pas ici.
+  getIt.registerFactory<CarrierTripsCubit>(
+    () => CarrierTripsCubit(
+      getIt<StoreWorkRepository>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  getIt.registerFactoryParam<CarrierTripDetailCubit, String, CarrierTripModel?>(
+    (announcementId, trip) => CarrierTripDetailCubit(
+      getIt<StoreWorkRepository>(),
+      getIt<OfflineSyncService>(),
+      getIt<AnalyticsService>(),
+      announcementId,
+      trip: trip,
+    ),
+  );
+  // Livraison au destinataire au magasin (passage 4) et problème au guichet.
+  getIt.registerFactoryParam<StoreDeliveryCubit, StoreDeliveryArgs, void>(
+    (args, _) => StoreDeliveryCubit(
+      getIt<TrackingRepository>(),
+      getIt<AnalyticsService>(),
+      args,
+    ),
+  );
+  getIt.registerFactoryParam<ParcelIssueCubit, ParcelIssueArgs, void>(
+    (args, _) => ParcelIssueCubit(
+      getIt<TrackingRepository>(),
+      getIt<IncidentReportRemoteDatasource>(),
+      getIt<DonyMediaService>(),
+      getIt<AnalyticsService>(),
+      args,
+    ),
+  );
+  // Trajet de société : « Mes magasins » dans les feuilles d'adresse et
+  // « Voyageur du trajet » (création et « Gérer mon trajet »).
+  getIt.registerFactory<TripStoresCubit>(
+    () => TripStoresCubit(
+      getIt<CompanyStoresRepository>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  getIt.registerFactoryParam<CarrierPickerCubit, CarrierPickerArgs, void>(
+    (args, _) => CarrierPickerCubit(
+      getIt<CompanyStoresRepository>(),
+      getIt<AnalyticsService>(),
+      announcementId: args.announcementId,
+      initialCarrier: args.carrier,
     ),
   );
 
@@ -1347,15 +1616,6 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
     ),
   );
 
-  // Petit tour de l'écran Rechercher : une seule instance, lue par le shell et
-  // par la bulle de l'assistant, relue à chaque changement de compte.
-  getIt.registerLazySingleton<TourProgressStore>(
-    () => TourProgressStore(getIt<HiveService>().userPrefs),
-  );
-  getIt.registerLazySingleton<TourCubit>(
-    () => TourCubit(getIt<TourProgressStore>(), getIt<AnalyticsService>()),
-  );
-
   // Assistant IA (dépôt REST, pas de cache ni de temps réel)
   getIt.registerLazySingleton<AssistantRepository>(
     () => AssistantRepository(getIt<ApiClient>()),
@@ -1568,6 +1828,18 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<RatingRepository>(),
     ),
   );
+  getIt.registerLazySingleton<VitrineRepository>(
+    () => VitrineRepository(getIt<ApiClient>()),
+  );
+  getIt.registerFactory<MyVitrineCubit>(
+    () => MyVitrineCubit(getIt<VitrineRepository>(), getIt<AnalyticsService>()),
+  );
+  getIt.registerFactory<GpProShowcaseCubit>(
+    () => GpProShowcaseCubit(
+      getIt<PriceGridRepository>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
   getIt.registerFactory<OpenListingsCubit>(
     () => OpenListingsCubit(
       getIt<ProfileRepository>(),
@@ -1603,6 +1875,7 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<HandoverDeclarationRepository>(),
       getIt<DonyMediaService>(),
       getIt<AnalyticsService>(),
+      getIt<ExternalParcelRepository>(),
       foregroundPushes: getIt<NotificationService>().foregroundPushStream,
     ),
   );
@@ -1709,6 +1982,11 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   // City autocomplete
   getIt.registerLazySingleton<CityDatasource>(
     () => CityDatasource(dio: getIt<ApiClient>().dio),
+  );
+  // Recherche d'une personne par son nom (yadony-back #831), écran de
+  // recherche du nouvel accueil.
+  getIt.registerLazySingleton<PeopleSearchRepository>(
+    () => PeopleSearchRepository(getIt<ApiClient>().dio),
   );
   getIt.registerLazySingleton<CityRepository>(
     () => CityRepository(datasource: getIt<CityDatasource>()),
@@ -2122,12 +2400,8 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
     () => TripLikeRepository(getIt<TripLikeRemoteDatasource>()),
   );
   getIt.registerLazySingleton<TripLikesCubit>(
-    () => TripLikesCubit(
-      getIt<TripLikeRepository>(),
-      getIt<AnalyticsService>(),
-      // Premier cœur : la bulle des favoris peut l'expliquer.
-      onLiked: () => getIt<TourCubit>().trigger(TourStep.favorites),
-    ),
+    () =>
+        TripLikesCubit(getIt<TripLikeRepository>(), getIt<AnalyticsService>()),
     dispose: (c) => c.close(),
   );
   getIt.registerFactory<FavoriteTripsCubit>(

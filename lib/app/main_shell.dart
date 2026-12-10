@@ -7,7 +7,6 @@ import 'package:dony/app/widgets/dony_nav_item.dart';
 import 'package:dony/app/widgets/dony_nav_orb.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/envois_refresh_notifier.dart';
-import 'package:dony/core/di/get_it_safe.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/services/app_badge_service.dart';
@@ -20,6 +19,7 @@ import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:dony/features/auth/guest_access_guard.dart';
 import 'package:dony/features/auth/presentation/widgets/auth_required_sheet.dart';
+import 'package:dony/features/home/bloc/home_experience_cubit.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/bloc/traveler_bids_bloc.dart';
@@ -44,13 +44,11 @@ import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/stripe_account/presentation/widgets/account_rejected_banner.dart';
 import 'package:dony/features/support/bloc/support_unread_cubit.dart';
 import 'package:dony/features/tax_info/bloc/tax_info_signal.dart';
-import 'package:dony/features/tour/bloc/tour_cubit.dart';
-import 'package:dony/features/tour/presentation/tour_anchors.dart';
-import 'package:dony/features/tour/presentation/tour_overlay.dart';
 import 'package:dony/features/video_modal/data/models/video_modal_campaign.dart';
 import 'package:dony/features/video_modal/data/models/video_modal_moment.dart';
 import 'package:dony/features/video_modal/data/video_modal_moments.dart';
 import 'package:dony/features/video_modal/presentation/video_modal_host.dart';
+import 'package:dony/features/vitrine/data/vitrine_refresh_notifier.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -209,9 +207,6 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    // Petit tour : l'avancée se lit pour le compte courant dès le premier
-    // affichage, puis à chaque changement de compte (voir le listener).
-    getItSafe<TourCubit>()?.sync(context.read<AuthBloc>().state.currentUserId);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
         return;
@@ -250,6 +245,13 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
           // Une push peut être une nouvelle demande reçue ou une offre de
           // négociation : rafraîchir les compteurs de l'onglet aussi.
           _loadActivityIndicators();
+        }
+        if (refresh.vitrine && getIt.isRegistered<VitrineRefreshNotifier>()) {
+          getIt<VitrineRefreshNotifier>().requestRefresh();
+        }
+        if (refresh.envois) {
+          // Mes colis : un colis hors Yadony vient de changer d'étape.
+          getIt<EnvoisRefreshNotifier>().requestRefresh();
         }
         if (refresh.profile) {
           final authBloc = context.read<AuthBloc>();
@@ -366,12 +368,6 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         child: MultiBlocListener(
           listeners: [
             NotificationBadgeListener(badge: getIt<AppBadgeService>()),
-            BlocListener<AuthBloc, AuthState>(
-              listenWhen: (previous, current) =>
-                  previous.currentUserId != current.currentUserId,
-              listener: (context, state) =>
-                  getItSafe<TourCubit>()?.sync(state.currentUserId),
-            ),
             BlocListener<RatingBloc, RatingState>(
               listener: (context, state) {
                 if (state is PendingRatingFound && !_ratingPromptShown) {
@@ -414,8 +410,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                   banner = const AccountRejectedBanner();
                 }
               }
-              final tour = getItSafe<TourCubit>();
-              final scaffold = Scaffold(
+              return Scaffold(
                 // Le contenu passe DERRIÈRE la bottom nav (bar ancrée dont le
                 // fond s'étend sous le home indicator). Scaffold injecte la
                 // hauteur de la nav dans MediaQuery.padding.bottom du body,
@@ -433,22 +428,6 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                 bottomNavigationBar: MainShellBottomNav(
                   currentIndex: widget.navigationShell.currentIndex,
                   onTap: _onTap,
-                ),
-              );
-              if (tour == null) return scaffold;
-              // Petit tour : par-dessus tout le shell, barre d'onglets
-              // comprise, sans capter de toucher hors de sa bulle.
-              return BlocProvider<TourCubit>.value(
-                value: tour,
-                child: Stack(
-                  children: [
-                    scaffold,
-                    Positioned.fill(
-                      child: TourOverlay(
-                        tabIndex: widget.navigationShell.currentIndex,
-                      ),
-                    ),
-                  ],
                 ),
               );
             },
@@ -515,8 +494,13 @@ class MainShellBottomNav extends StatelessWidget {
             const tab1IconAsset = 'layout-grid';
 
             return DecoratedBox(
+              // Coins du haut arrondis comme les feuilles (nouveau style,
+              // lot 2) : la barre se pose sur l'écran au lieu de le couper.
               decoration: BoxDecoration(
                 color: cs.surface,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(DonyRadius.sheet),
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: isDark
@@ -546,10 +530,7 @@ class MainShellBottomNav extends StatelessWidget {
                           children: [
                             // 0 — Accueil
                             Expanded(
-                              child: DonyNavItem(
-                                iconAsset: 'search',
-                                label: context.l10n.shellTabSearch,
-                                index: 0,
+                              child: _HomeTabItem(
                                 currentIndex: currentIndex,
                                 onTap: () => onTap(0),
                               ),
@@ -587,16 +568,13 @@ class MainShellBottomNav extends StatelessWidget {
                                       );
                                   final hasNew =
                                       pendingRequests > 0 || activeNegos > 0;
-                                  return TourAnchor(
-                                    step: TourStep.activities,
-                                    child: DonyNavItem(
-                                      iconAsset: tab1IconAsset,
-                                      label: tab1Label,
-                                      index: 1,
-                                      currentIndex: currentIndex,
-                                      onTap: () => onTap(1),
-                                      showDot: hasNew,
-                                    ),
+                                  return DonyNavItem(
+                                    iconAsset: tab1IconAsset,
+                                    label: tab1Label,
+                                    index: 1,
+                                    currentIndex: currentIndex,
+                                    onTap: () => onTap(1),
+                                    showDot: hasNew,
                                   );
                                 },
                               ),
@@ -614,59 +592,56 @@ class MainShellBottomNav extends StatelessWidget {
                             ),
                             // 3 — Messages
                             Expanded(
-                              child: TourAnchor(
-                                step: TourStep.support,
-                                child: Builder(
-                                  builder: (context) {
-                                    // `hasRealSession` : un visiteur a un uid
-                                    // anonyme parfaitement valide, mais aucune
-                                    // conversation. Ouvrir le stream sur cet uid
-                                    // n'apporterait qu'une écoute Firestore
-                                    // inutile, refusée par les règles d'accès.
-                                    final uid =
-                                        getIt<FirebaseSessionProbe>()
-                                            .hasRealSession
-                                        ? FirebaseAuth.instance.currentUser?.uid
-                                        : null;
-                                    if (uid == null || uid.isEmpty) {
-                                      // Pendant le sign-out, ou pour un
-                                      // visiteur : pas de stream Firestore
-                                      // (path vide invalide).
-                                      return DonyNavItem(
-                                        iconAsset: 'message-circle',
-                                        label: context.l10n.shellTabMessages,
-                                        index: 3,
-                                        currentIndex: currentIndex,
-                                        onTap: () => onTap(3),
-                                      );
-                                    }
-                                    return StreamBuilder<int>(
-                                      stream: getIt<FirestoreChatRepository>()
-                                          .totalUnreadStream(uid),
-                                      builder: (context, snapshot) {
-                                        return BlocBuilder<
-                                          SupportUnreadCubit,
-                                          int
-                                        >(
-                                          bloc: getIt<SupportUnreadCubit>(),
-                                          builder: (context, supportUnread) {
-                                            return DonyNavItem(
-                                              iconAsset: 'message-circle',
-                                              label:
-                                                  context.l10n.shellTabMessages,
-                                              index: 3,
-                                              currentIndex: currentIndex,
-                                              onTap: () => onTap(3),
-                                              badgeCount:
-                                                  (snapshot.data ?? 0) +
-                                                  supportUnread,
-                                            );
-                                          },
-                                        );
-                                      },
+                              child: Builder(
+                                builder: (context) {
+                                  // `hasRealSession` : un visiteur a un uid
+                                  // anonyme parfaitement valide, mais aucune
+                                  // conversation. Ouvrir le stream sur cet uid
+                                  // n'apporterait qu'une écoute Firestore
+                                  // inutile, refusée par les règles d'accès.
+                                  final uid =
+                                      getIt<FirebaseSessionProbe>()
+                                          .hasRealSession
+                                      ? FirebaseAuth.instance.currentUser?.uid
+                                      : null;
+                                  if (uid == null || uid.isEmpty) {
+                                    // Pendant le sign-out, ou pour un
+                                    // visiteur : pas de stream Firestore
+                                    // (path vide invalide).
+                                    return DonyNavItem(
+                                      iconAsset: 'message-circle',
+                                      label: context.l10n.shellTabMessages,
+                                      index: 3,
+                                      currentIndex: currentIndex,
+                                      onTap: () => onTap(3),
                                     );
-                                  },
-                                ),
+                                  }
+                                  return StreamBuilder<int>(
+                                    stream: getIt<FirestoreChatRepository>()
+                                        .totalUnreadStream(uid),
+                                    builder: (context, snapshot) {
+                                      return BlocBuilder<
+                                        SupportUnreadCubit,
+                                        int
+                                      >(
+                                        bloc: getIt<SupportUnreadCubit>(),
+                                        builder: (context, supportUnread) {
+                                          return DonyNavItem(
+                                            iconAsset: 'message-circle',
+                                            label:
+                                                context.l10n.shellTabMessages,
+                                            index: 3,
+                                            currentIndex: currentIndex,
+                                            onTap: () => onTap(3),
+                                            badgeCount:
+                                                (snapshot.data ?? 0) +
+                                                supportUnread,
+                                          );
+                                        },
+                                      );
+                                    },
+                                  );
+                                },
                               ),
                             ),
                             // 4 — Moi (photo de profil style Facebook)
@@ -734,7 +709,7 @@ class _SlidingNavIndicator extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: color,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(DonyRadius.full),
             boxShadow: [
               BoxShadow(
                 color: color.withValues(alpha: 0.32),
@@ -745,6 +720,37 @@ class _SlidingNavIndicator extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Premier onglet : « Rechercher » pour l'accueil actuel, « Accueil » (icône
+/// maison) pour le groupe `test` du test A/B, qui voit le nouvel accueil.
+class _HomeTabItem extends StatelessWidget {
+  const _HomeTabItem({required this.currentIndex, required this.onTap});
+
+  final int currentIndex;
+  final VoidCallback onTap;
+
+  Widget _item(BuildContext context, HomeExperience group) {
+    final hub = group == HomeExperience.test;
+    return DonyNavItem(
+      iconAsset: hub ? 'house' : 'search',
+      label: hub ? context.l10n.shellTabHome : context.l10n.shellTabSearch,
+      index: 0,
+      currentIndex: currentIndex,
+      onTap: onTap,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!getIt.isRegistered<HomeExperienceCubit>()) {
+      return _item(context, HomeExperience.control);
+    }
+    return BlocBuilder<HomeExperienceCubit, HomeExperience>(
+      bloc: getIt<HomeExperienceCubit>(),
+      builder: _item,
     );
   }
 }

@@ -7,7 +7,14 @@ import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/utils/maybe_read.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
-import 'package:dony/features/matching/bloc/announcement_bloc.dart';
+import 'package:dony/features/external_parcels/bloc/trip_external_parcels_cubit.dart';
+import 'package:dony/features/external_parcels/data/models/external_parcel.dart';
+import 'package:dony/features/external_parcels/presentation/utils/external_parcel_search.dart';
+import 'package:dony/features/external_parcels/presentation/utils/trip_external_parcels.dart';
+import 'package:dony/features/external_parcels/presentation/widgets/external_parcel_card.dart';
+import 'package:dony/features/external_parcels/presentation/widgets/external_parcel_owner_sheet.dart';
+import 'package:dony/features/external_parcels/presentation/widgets/trip_external_parcels_scope.dart';
+import 'package:dony/features/matching/bloc/announcement_event.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
@@ -28,8 +35,6 @@ import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_todo
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_todo_live.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_todo_tiles.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_parcel_rows.dart';
-import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
-import 'package:dony/features/tracking/bloc/trip_depart_cubit.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -102,6 +107,13 @@ enum TripActivitySource {
 ///   [tripTodoParcelIds]), et « Ouvrir la liste des colis » dans le pied ;
 ///   `trip_parcels_viewed` part à l'ouverture.
 ///
+/// Les colis hors Yadony du trajet ([TripExternalParcelsCubit] fourni au-dessus
+/// de [context], fonction allumée) suivent les colis Yadony dans
+/// [TripActivity.parcels] : carte avec badge « HORS YADONY », puce de filtre
+/// « Hors Yadony », recherche par destinataire, expéditeur ou numéro,
+/// « J'ai livré » sur un colis arrivé. [onNotifyExternal] : « Prévenir » d'un
+/// colis arrivé (feuille de partage) ; nul, le bouton est masqué.
+///
 /// Les actions qui mènent à un autre écran ferment d'abord le sheet, puis
 /// poussent la route depuis [context] (l'écran, contexte stable) et relisent
 /// ses colis et le trajet au retour ([openTripParcel],
@@ -112,6 +124,7 @@ Future<void> openTripActivitySheet(
   TripActivity activity, {
   List<BidModel>? bids,
   TripActivitySource source = TripActivitySource.tile,
+  ValueChanged<ExternalParcel>? onNotifyExternal,
 }) {
   final blocs = TripTodoBlocs.of(context);
   final answer = TripBidAnswerScope.maybeOf(context);
@@ -152,20 +165,7 @@ Future<void> openTripActivitySheet(
     ),
     analyticsName: 'trip-owner/activity-${activity.name}',
     wrapper: (content) {
-      final providers = [
-        if (blocs.announcement case final b?)
-          BlocProvider<AnnouncementBloc>.value(value: b),
-        if (blocs.bids case final b?) BlocProvider<BidBloc>.value(value: b),
-        if (blocs.stripe case final b?)
-          BlocProvider<StripeAccountBloc>.value(value: b),
-        // Suivi par `TripTodoLive` dès que l'écran le fournit : sans lui
-        // sous le navigateur racine, le contenu ne se construirait pas.
-        if (blocs.depart case final b?)
-          BlocProvider<TripDepartCubit>.value(value: b),
-      ];
-      final provided = providers.isEmpty
-          ? content
-          : MultiBlocProvider(providers: providers, child: content);
+      final provided = blocs.provide(content);
       return answer == null
           ? provided
           : TripBidAnswerScope.provide(answer, provided);
@@ -177,7 +177,14 @@ Future<void> openTripActivitySheet(
               label: sheetContext.l10n.tripActivityParcelsOpenList,
               onPressed: () {
                 if (!closeForAction(sheetContext)) return;
-                unawaited(openTripParcelsList(context, trip.id));
+                unawaited(
+                  openTripParcelsList(
+                    context,
+                    trip.id,
+                    externalParcels: tripExternalParcelsOn(trip),
+                    tripStatus: trip.status,
+                  ),
+                );
               },
             ),
           )
@@ -195,14 +202,41 @@ Future<void> openTripActivitySheet(
                 answered: answered,
                 onOpenParcel: (id) => openParcel(sheetContext, id),
               ),
-              TripActivity.parcels => _ParcelsContent(
-                tripId: live.trip.id,
-                // Mêmes colis embarqués que la ligne Colis du corps.
-                bids: tripBidsAfterAnswers(live.bids, answered),
-                // Mêmes colis « attendent votre geste » que la ligne Colis.
-                awaiting: tripTodoParcelIds(live.todo(answered: answered)),
-                gain: tripGainOf(live.trip, live.bids),
-                onOpenParcel: (id) => openParcel(sheetContext, id),
+              TripActivity.parcels => TripExternalParcelsBuilder(
+                builder: (context, external, externalCubit) => _ParcelsContent(
+                  tripId: live.trip.id,
+                  // Mêmes colis embarqués que la ligne Colis du corps.
+                  bids: tripBidsAfterAnswers(live.bids, answered),
+                  // Mêmes colis « attendent votre geste » que la ligne Colis.
+                  awaiting: tripTodoParcelIds(live.todo(answered: answered)),
+                  gain: tripGainOf(live.trip, live.bids),
+                  onOpenParcel: (id) => openParcel(sheetContext, id),
+                  external: external,
+                  onExternalNotify: onNotifyExternal,
+                  onExternalDelivered: externalCubit == null
+                      ? null
+                      : (p) => externalCubit.act(
+                          p.id,
+                          ExternalParcelAction.deliver,
+                        ),
+                  // Détail du colis : rendre, annuler, livrer, prévenir. Le
+                  // statut du trajet vient du suivi en direct (annulation
+                  // permise avant le départ seulement) ; un geste accepté
+                  // relit le trajet, les kilos changent.
+                  onExternalOpen: externalCubit == null
+                      ? null
+                      : (p) => unawaited(
+                          openExternalParcelOwnerDetail(
+                            sheetContext,
+                            parcel: p,
+                            cubit: externalCubit,
+                            tripStatus: live.trip.status,
+                            onChanged: () => blocs.announcement?.add(
+                              AnnouncementDetailRequested(trip.id),
+                            ),
+                          ),
+                        ),
+                ),
               ),
             },
           ),
@@ -363,6 +397,11 @@ class _AwaitingSenderPaymentNote extends StatelessWidget {
   }
 }
 
+/// Valeur de la puce « Hors Yadony » du sheet « Colis » (les autres valeurs
+/// sont des statuts de colis Yadony). Aussi la valeur `status` de
+/// `trip_parcels_filtered`.
+const _kExternalFilter = 'EXTERNAL';
+
 /// Contenu du sheet « Colis » : le gain estimé en tête ([gain], seulement
 /// s'il est positif : en ligne, en espèces, total, [TripGainContent]), puis
 /// tous les colis embarqués du trajet : résumé (sur tous, jamais sur le
@@ -389,6 +428,10 @@ class _ParcelsContent extends StatefulWidget {
     required this.gain,
     required this.onOpenParcel,
     this.awaiting = const {},
+    this.external = const TripExternalParcelsState(),
+    this.onExternalDelivered,
+    this.onExternalNotify,
+    this.onExternalOpen,
   });
 
   final String tripId;
@@ -402,6 +445,21 @@ class _ParcelsContent extends StatefulWidget {
   /// titre de la ligne Colis.
   final TripGain gain;
   final ValueChanged<String> onOpenParcel;
+
+  /// Colis hors Yadony du trajet (cubit du sheet) : leurs cartes suivent les
+  /// colis Yadony, filtrables par la puce « Hors Yadony » et trouvés par la
+  /// recherche. Vide, ou fonction éteinte : le sheet reste celui d'avant.
+  final TripExternalParcelsState external;
+
+  /// « J'ai livré » d'une carte arrivée ; nul : bouton masqué.
+  final ValueChanged<ExternalParcel>? onExternalDelivered;
+
+  /// « Prévenir » d'une carte arrivée ; nul : bouton masqué (la feuille de
+  /// partage arrive avec les messages à l'expéditeur et au destinataire).
+  final ValueChanged<ExternalParcel>? onExternalNotify;
+
+  /// Toucher la carte : feuille de détail du colis ; nul : carte inerte.
+  final ValueChanged<ExternalParcel>? onExternalOpen;
 
   @override
   State<_ParcelsContent> createState() => _ParcelsContentState();
@@ -474,11 +532,17 @@ class _ParcelsContentState extends State<_ParcelsContent> {
     final embarked = tripEmbarkedParcels(widget.bids);
     if (embarked == null) return;
     _searchLogged = key;
-    final matches = tripParcelsMatching(context.l10n, embarked, key).length;
+    final external = widget.external.parcels;
+    final matches =
+        tripParcelsMatching(context.l10n, embarked, key).length +
+        externalParcelsMatching(external, key).length;
     unawaited(
       getItSafe<AnalyticsService>()?.logEvent(
         AnalyticsEvents.tripParcelsSearched,
-        properties: {'matches': matches, 'total': embarked.length},
+        properties: {
+          'matches': matches,
+          'total': embarked.length + external.length,
+        },
       ),
     );
   }
@@ -510,7 +574,9 @@ class _ParcelsContentState extends State<_ParcelsContent> {
   @override
   Widget build(BuildContext context) {
     final gain = widget.gain;
-    final hasParcels = tripEmbarkedParcels(widget.bids)?.isNotEmpty ?? false;
+    final hasParcels =
+        (tripEmbarkedParcels(widget.bids)?.isNotEmpty ?? false) ||
+        widget.external.parcels.isNotEmpty;
     // Même arbre avec ou sans gain : un gain qui apparaît à une relecture ne
     // recrée pas le champ de recherche (saisie et clavier gardés).
     return Column(
@@ -555,8 +621,12 @@ class _ParcelsContentState extends State<_ParcelsContent> {
       );
     }
     final embarked = tripEmbarkedParcels(bids)!;
-    _logViewed(embarked.length);
-    if (embarked.isEmpty) {
+    final external = widget.external.parcels;
+    // Le total attend les colis hors Yadony tant qu'ils se lisent.
+    if (widget.external.status != TripExternalParcelsStatus.loading) {
+      _logViewed(embarked.length + external.length);
+    }
+    if (embarked.isEmpty && external.isEmpty) {
       return DonyEmptyState(
         key: const Key('trip-activity-parcels-empty'),
         iconAsset: 'inbox',
@@ -574,6 +644,7 @@ class _ParcelsContentState extends State<_ParcelsContent> {
         // Recherche ET statut : les puces comptent les colis trouvés ; le
         // résumé, lui, compte toujours tous les colis (FLUTTER-GS).
         final matched = tripParcelsMatching(l, embarked, query);
+        final matchedExternal = externalParcelsMatching(external, query);
         final counts = <String, int>{};
         for (final b in matched) {
           counts[b.status] = (counts[b.status] ?? 0) + 1;
@@ -583,16 +654,27 @@ class _ParcelsContentState extends State<_ParcelsContent> {
             if (counts.containsKey(s)) s,
           for (final s in counts.keys)
             if (!kTripParcelStatusOrder.contains(s)) s,
+          if (matchedExternal.isNotEmpty) _kExternalFilter,
         ];
+        final foundCount = matched.length + matchedExternal.length;
         // Filtre dont le statut a disparu (liste relue, recherche) : retour
         // à « Tous ».
         final filter = _filter.value;
-        final active = filter != null && counts.containsKey(filter)
+        final active =
+            filter != null &&
+                (filter == _kExternalFilter
+                    ? matchedExternal.isNotEmpty
+                    : counts.containsKey(filter))
             ? filter
             : null;
         final visible = active == null
             ? matched
+            : active == _kExternalFilter
+            ? const <BidModel>[]
             : matched.where((b) => b.status == active).toList();
+        final visibleExternal = active == null || active == _kExternalFilter
+            ? matchedExternal
+            : const <ExternalParcel>[];
         return Padding(
           padding: const EdgeInsets.only(bottom: DonySpacing.base),
           child: Column(
@@ -619,10 +701,10 @@ class _ParcelsContentState extends State<_ParcelsContent> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (searching && matched.isNotEmpty) ...[
+                    if (searching && foundCount > 0) ...[
                       const SizedBox(height: DonySpacing.sm),
                       Text(
-                        l.tripParcelsSearchResults(matched.length),
+                        l.tripParcelsSearchResults(foundCount),
                         key: const Key('trip-activity-parcels-search-count'),
                         style: tt.bodySmall?.copyWith(
                           color: cs.onSurfaceVariant,
@@ -631,7 +713,7 @@ class _ParcelsContentState extends State<_ParcelsContent> {
                       ),
                     ],
                     const SizedBox(height: DonySpacing.md),
-                    if (matched.isEmpty)
+                    if (foundCount == 0)
                       _SearchEmpty(query: query, onClear: _search.clear)
                     else ...[
                       if (present.length >= 2) ...[
@@ -642,10 +724,18 @@ class _ParcelsContentState extends State<_ParcelsContent> {
                             StatusChipData<String?>(
                               label: l.tripOwnerParcelsFilterAll,
                               value: null,
-                              count: matched.length,
+                              count: foundCount,
                             ),
                             for (final s in present)
                               () {
+                                if (s == _kExternalFilter) {
+                                  return StatusChipData<String?>(
+                                    label: l.externalParcelFilterExternal,
+                                    value: s,
+                                    count: matchedExternal.length,
+                                    dotColor: cs.warning,
+                                  );
+                                }
                                 final (label, color) = tripParcelStatusMeta(
                                   s,
                                   cs,
@@ -669,6 +759,25 @@ class _ParcelsContentState extends State<_ParcelsContent> {
                           bid: bid,
                           awaitsAction: widget.awaiting.contains(bid.id),
                           onTap: () => widget.onOpenParcel(bid.id),
+                        ),
+                      ],
+                      for (final (i, parcel) in visibleExternal.indexed) ...[
+                        if (visible.isNotEmpty || i > 0)
+                          const SizedBox(height: DonySpacing.sm),
+                        ExternalParcelCard(
+                          key: Key('trip-activity-external-${parcel.id}'),
+                          parcel: parcel,
+                          busy: widget.external.busyId == parcel.id,
+                          query: query,
+                          onDelivered: widget.onExternalDelivered == null
+                              ? null
+                              : () => widget.onExternalDelivered!(parcel),
+                          onNotify: widget.onExternalNotify == null
+                              ? null
+                              : () => widget.onExternalNotify!(parcel),
+                          onTap: widget.onExternalOpen == null
+                              ? null
+                              : () => widget.onExternalOpen!(parcel),
                         ),
                       ],
                     ],

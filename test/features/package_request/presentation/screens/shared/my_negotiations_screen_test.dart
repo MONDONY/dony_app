@@ -419,7 +419,7 @@ void main() {
         );
         await tester.pumpWidget(wrap());
         await tester.pumpAndSettle();
-        expect(find.text('NOUVEAU'), findsOneWidget);
+        expect(find.text('Nouveau'), findsOneWidget);
       },
     );
 
@@ -434,7 +434,7 @@ void main() {
       );
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
-      expect(find.text('NOUVEAU'), findsNothing);
+      expect(find.text('Nouveau'), findsNothing);
     });
 
     testWidgets('affiche la route départ → arrivée', (tester) async {
@@ -558,13 +558,13 @@ void main() {
 
   group('_StatusPill — tous les statuts', () {
     for (final entry in [
-      (NegotiationThreadStatus.awaitingTrip, 'ATT. TRAJET'),
-      (NegotiationThreadStatus.awaitingPayment, 'PAIEMENT'),
-      (NegotiationThreadStatus.awaitingDeposit, 'DÉPÔT'),
-      (NegotiationThreadStatus.accepted, 'ACCEPTÉE'),
-      (NegotiationThreadStatus.rejected, 'TERMINÉ'),
-      (NegotiationThreadStatus.autoRejected, 'TERMINÉ'),
-      (NegotiationThreadStatus.expired, 'TERMINÉ'),
+      (NegotiationThreadStatus.awaitingTrip, 'Att. trajet'),
+      (NegotiationThreadStatus.awaitingPayment, 'Paiement'),
+      (NegotiationThreadStatus.awaitingDeposit, 'Dépôt'),
+      (NegotiationThreadStatus.accepted, 'Acceptée'),
+      (NegotiationThreadStatus.rejected, 'Terminé'),
+      (NegotiationThreadStatus.autoRejected, 'Terminé'),
+      (NegotiationThreadStatus.expired, 'Terminé'),
     ]) {
       final status = entry.$1;
       final pillLabel = entry.$2;
@@ -635,7 +635,7 @@ void main() {
       );
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
-      expect(find.text('TERMINÉ'), findsOneWidget);
+      expect(find.text('Terminé'), findsOneWidget);
     });
 
     testWidgets('thread expired est terminal (badge TERMINÉ)', (tester) async {
@@ -647,7 +647,7 @@ void main() {
       );
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
-      expect(find.text('TERMINÉ'), findsOneWidget);
+      expect(find.text('Terminé'), findsOneWidget);
     });
 
     testWidgets('thread cancelled est terminal (badge TERMINÉ)', (
@@ -661,7 +661,7 @@ void main() {
       );
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
-      expect(find.text('TERMINÉ'), findsOneWidget);
+      expect(find.text('Terminé'), findsOneWidget);
     });
 
     testWidgets('thread open sans messages n\'affiche pas NOUVEAU', (
@@ -692,7 +692,7 @@ void main() {
       );
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
-      expect(find.text('NOUVEAU'), findsNothing);
+      expect(find.text('Nouveau'), findsNothing);
     });
   });
 
@@ -769,7 +769,7 @@ void main() {
   });
 
   group('awaitingPayment et awaitingTrip cards', () {
-    testWidgets('thread awaitingPayment affiche pill PAIEMENT', (tester) async {
+    testWidgets('thread awaitingPayment affiche pill Paiement', (tester) async {
       when(() => bloc.state).thenReturn(
         NegotiationListState(
           status: NegotiationListStatus.loaded,
@@ -778,10 +778,10 @@ void main() {
       );
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
-      expect(find.text('PAIEMENT'), findsOneWidget);
+      expect(find.text('Paiement'), findsOneWidget);
     });
 
-    testWidgets('thread awaitingTrip affiche pill ATT. TRAJET', (tester) async {
+    testWidgets('thread awaitingTrip affiche pill Att. trajet', (tester) async {
       when(() => bloc.state).thenReturn(
         NegotiationListState(
           status: NegotiationListStatus.loaded,
@@ -790,7 +790,7 @@ void main() {
       );
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
-      expect(find.text('ATT. TRAJET'), findsOneWidget);
+      expect(find.text('Att. trajet'), findsOneWidget);
     });
 
     testWidgets('thread accepted affiche pill ACCEPTÉE', (tester) async {
@@ -802,7 +802,7 @@ void main() {
       );
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
-      expect(find.text('ACCEPTÉE'), findsOneWidget);
+      expect(find.text('Acceptée'), findsOneWidget);
     });
   });
 
@@ -918,7 +918,7 @@ void main() {
       );
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
-      expect(find.text('DEPOSIT'), findsWidgets);
+      expect(find.text('Deposit'), findsWidgets);
       expect(find.text('deposit in progress'), findsOneWidget);
     });
 

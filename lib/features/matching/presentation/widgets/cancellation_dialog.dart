@@ -77,7 +77,7 @@ class _CancellationDialogState extends State<CancellationDialog> {
 
     return Dialog(
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(DonyRadius.xl),
+        borderRadius: BorderRadius.circular(DonyRadius.card),
       ),
       backgroundColor: cs.surface,
       insetPadding: const EdgeInsets.symmetric(
@@ -182,24 +182,24 @@ class _CancellationDialogState extends State<CancellationDialog> {
                           color: cs.onSurfaceVariant,
                         ),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(DonyRadius.md),
+                          borderRadius: BorderRadius.circular(DonyRadius.field),
                           borderSide: BorderSide(color: cs.outline),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(DonyRadius.md),
+                          borderRadius: BorderRadius.circular(DonyRadius.field),
                           borderSide: BorderSide(
                             color: _showReasonError ? cs.error : cs.outline,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(DonyRadius.md),
+                          borderRadius: BorderRadius.circular(DonyRadius.field),
                           borderSide: BorderSide(
                             color: _showReasonError ? cs.error : cs.primary,
                             width: 1.5,
                           ),
                         ),
                         errorBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(DonyRadius.md),
+                          borderRadius: BorderRadius.circular(DonyRadius.field),
                           borderSide: BorderSide(color: cs.error),
                         ),
                         errorText: _showReasonError
@@ -242,9 +242,6 @@ class _CancellationDialogState extends State<CancellationDialog> {
                       horizontal: DonySpacing.base,
                       vertical: DonySpacing.md,
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(DonyRadius.lg),
-                    ),
                   ),
                   child: _OneLineLabel(
                     l.bidCancelConfirmButton,
@@ -263,9 +260,6 @@ class _CancellationDialogState extends State<CancellationDialog> {
                     padding: const EdgeInsets.symmetric(
                       horizontal: DonySpacing.base,
                       vertical: DonySpacing.md,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(DonyRadius.lg),
                     ),
                   ),
                   child: _OneLineLabel(

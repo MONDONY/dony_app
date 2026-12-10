@@ -37,7 +37,7 @@ void main() {
       await tester.pumpWidget(_app(_userWithNothing));
       await tester.pump();
 
-      expect(find.text('TÉLÉPHONE'), findsNothing);
+      expect(find.text('Téléphone'), findsNothing);
     },
   );
 
@@ -49,7 +49,7 @@ void main() {
       await tester.pumpWidget(_app(_userWithNothing));
       await tester.pump();
 
-      expect(find.text('TÉLÉPHONE'), findsOneWidget);
+      expect(find.text('Téléphone'), findsOneWidget);
       expect(find.text('Non ajouté'), findsWidgets);
     },
   );
@@ -62,7 +62,7 @@ void main() {
       await tester.pumpWidget(_app(_userWithPhoneAndEmail));
       await tester.pump();
 
-      expect(find.text('TÉLÉPHONE'), findsNothing);
+      expect(find.text('Téléphone'), findsNothing);
       expect(find.text('+221701234567'), findsNothing);
     },
   );
@@ -87,7 +87,7 @@ void main() {
         );
         await tester.pump();
 
-        expect(find.text('TÉLÉPHONE'), findsNothing);
+        expect(find.text('Téléphone'), findsNothing);
         expect(find.text('Non ajouté'), findsNothing);
         expect(
           ProfileAccountSection.isVisible(
@@ -113,7 +113,7 @@ void main() {
     await tester.pumpWidget(_app(_userWithNothing));
     await tester.pump();
 
-    expect(find.text('E-MAIL'), findsOneWidget);
+    expect(find.text('E-mail'), findsOneWidget);
     expect(find.text('Non ajouté'), findsOneWidget);
   });
 
@@ -123,7 +123,7 @@ void main() {
     await tester.pumpWidget(_app(_userWithPhoneAndEmail));
     await tester.pump();
 
-    expect(find.text('E-MAIL'), findsNothing);
+    expect(find.text('E-mail'), findsNothing);
     expect(find.text('amadou@example.com'), findsNothing);
   });
 
@@ -175,10 +175,10 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('MON COMPTE'), findsNothing);
+      expect(find.text('Mon compte'), findsNothing);
       expect(find.text('Documents d\'identité'), findsNothing);
-      expect(find.text('TÉLÉPHONE'), findsNothing);
-      expect(find.text('E-MAIL'), findsNothing);
+      expect(find.text('Téléphone'), findsNothing);
+      expect(find.text('E-mail'), findsNothing);
     },
   );
 
@@ -189,9 +189,9 @@ void main() {
     await tester.pumpWidget(_app(_userWithNothing));
     await tester.pump();
 
-    expect(find.text('MY ACCOUNT'), findsOneWidget);
+    expect(find.text('My account'), findsOneWidget);
     expect(find.text('ID documents'), findsOneWidget);
-    expect(find.text('PHONE'), findsOneWidget);
+    expect(find.text('Phone'), findsOneWidget);
     expect(find.text('Not added'), findsWidgets);
   });
 

@@ -52,7 +52,7 @@ class TripBilletCard extends StatelessWidget {
     // clair de l'app, l'ancien ton `surfaceContainerLow` était exactement
     // celui de l'écran et le billet disparaissait (FLUTTER-Q1).
     final isLight = Theme.of(context).brightness == Brightness.light;
-    const radius = DonyRadius.card;
+    const radius = DonyRadius.tripCard;
     return Container(
       key: const Key('trip-billet-card'),
       decoration: BoxDecoration(

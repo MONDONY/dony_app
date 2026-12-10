@@ -106,8 +106,8 @@ void main() {
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
 
-    expect(find.text('RÉVERSIBLE'), findsOneWidget);
-    expect(find.text('IRRÉVERSIBLE'), findsOneWidget);
+    expect(find.text('Réversible'), findsOneWidget);
+    expect(find.text('Irréversible'), findsOneWidget);
   });
 
   testWidgets('affiche le groupe de raisons (optionnel)', (tester) async {

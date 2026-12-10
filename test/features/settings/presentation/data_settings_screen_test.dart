@@ -55,7 +55,7 @@ void main() {
     testWidgets('affiche la section VOS DONNÉES', (tester) async {
       await tester.pumpWidget(buildScreen());
       await tester.pumpAndSettle();
-      expect(find.text('VOS DONNÉES'), findsOneWidget);
+      expect(find.text('Vos données'), findsOneWidget);
     });
 
     testWidgets('affiche la tile "Télécharger mes données"', (tester) async {
@@ -164,7 +164,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('My data'), findsOneWidget);
-      expect(find.text('YOUR DATA'), findsOneWidget);
+      expect(find.text('Your data'), findsOneWidget);
       expect(find.text('Download my data'), findsOneWidget);
       expect(find.text('GDPR export in JSON format'), findsOneWidget);
       expect(find.text('Mes données'), findsNothing);

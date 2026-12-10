@@ -160,9 +160,9 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
-    expect(find.text('LIVRÉS'), findsOneWidget);
-    expect(find.text('NON ABOUTIS'), findsOneWidget);
-    expect(find.text('TERMINÉS'), findsNothing);
+    expect(find.text('Livrés'), findsOneWidget);
+    expect(find.text('Non aboutis'), findsOneWidget);
+    expect(find.text('Terminés'), findsNothing);
     expect(find.text('CLÔTURÉS'), findsNothing);
     expect(find.text('À remettre'), findsOneWidget);
     expect(find.text('Remis'), findsOneWidget);
@@ -193,8 +193,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Filter by status'), findsOneWidget);
-      expect(find.text('DELIVERED'), findsOneWidget);
-      expect(find.text('NOT COMPLETED'), findsOneWidget);
+      // « Delivered » : titre du groupe ET case du statut COMPLETED.
+      expect(find.text('Delivered'), findsNWidgets(2));
+      expect(find.text('Not completed'), findsOneWidget);
       expect(find.text('Drop-off due'), findsOneWidget);
       expect(find.text('Apply (1)'), findsOneWidget);
     });

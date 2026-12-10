@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/theme/app_theme.dart';
+import 'package:dony/core/design/widgets/dony_button.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/pricing/dony_pricing.dart';
@@ -13,6 +14,7 @@ import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/bloc/bid_photo_upload.dart';
 import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
+import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
 import 'package:dony/features/matching/data/models/address_data.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
@@ -29,6 +31,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/l10n_test_helpers.dart';
+import 'widgets/create_bid_wizard_test_helpers.dart';
 
 // ── Mocks ─────────────────────────────────────────────────────────────────────
 
@@ -130,9 +133,7 @@ void main() {
       const Stream<List<BidPhotoUpload>>.empty(),
       initialState: const <BidPhotoUpload>[],
     );
-    when(
-      () => photosCubit.readyKeys,
-    ).thenReturn(const <String>['bids/photo-1.jpg']);
+    stubReadyPhoto(photosCubit);
     whenListen(
       recipientBloc,
       const Stream<RecipientState>.empty(),
@@ -214,48 +215,41 @@ void main() {
     );
   }
 
-  Future<void> openSheet(WidgetTester tester) async {
-    // Grand viewport : tout le formulaire est visible sans scroll, ce qui
-    // fiabilise les finders (le scroll reste possible via _scrollTo).
-    tester.view.physicalSize = const Size(800, 5000);
+  /// Ouvre l'écran et parcourt les écrans 1 à 3 (5 kg) jusqu'au
+  /// récapitulatif, détail du prix déplié (`PriceBreakdown`).
+  Future<void> openSheet(WidgetTester tester, {Size? size}) async {
+    tester.view.physicalSize = size ?? const Size(800, 5000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(testApp());
     await tester.tap(find.byKey(const Key('open')));
     await tester.pumpAndSettle();
+    await goToStep(tester, CreateBidStep.summary);
+    await wizardTap(tester, find.byKey(const Key('summary-detail-link')));
   }
 
-  /// Scroll jusqu'à ce que [finder] soit visible dans l'écran.
-  Future<void> scrollTo(WidgetTester tester, Finder finder) async {
-    await tester.scrollUntilVisible(
-      finder,
-      80,
-      scrollable: find.byType(Scrollable).first,
-    );
-  }
+  /// « + Code promo » du récapitulatif : la feuille du code s'ouvre.
+  Future<void> openPromoSheet(WidgetTester tester) =>
+      wizardTap(tester, find.byKey(const Key('summary-promo-link')));
 
-  /// Poids par défaut = 0 depuis le fix "poids obligatoire" — ces tests
-  /// vérifient des montants calculés à 5 kg précis, donc on invoque le
-  /// callback du Slider directement plutôt que de simuler un drag (imprécis
-  /// en pixels sur un widget à divisions).
-  Future<void> setWeight(WidgetTester tester, double kg) async {
-    tester.widget<Slider>(find.byType(Slider)).onChanged!(kg);
-    await tester.pump();
-  }
+  final promoField = find.byKey(const Key('promo-code-field'));
+  final applyButton = find.byKey(const Key('promo-code-apply'));
 
   // ── 1. Affichage initial du champ ─────────────────────────────────────────
 
-  testWidgets('la section CODE PROMO est présente dans le sheet', (
+  testWidgets('« + Code promo » du récapitulatif ouvre la feuille CODE PROMO', (
     tester,
   ) async {
     await openSheet(tester);
-    await scrollTo(tester, find.text('CODE PROMO (OPTIONNEL)'));
-    expect(find.text('CODE PROMO (OPTIONNEL)'), findsOneWidget);
+    expect(find.text('+ Code promo'), findsOneWidget);
+    expect(find.text('Code promo (optionnel)'), findsNothing);
+    await openPromoSheet(tester);
+    expect(find.text('Code promo (optionnel)'), findsOneWidget);
   });
 
   testWidgets('le champ promo a le placeholder attendu', (tester) async {
     await openSheet(tester);
-    await scrollTo(tester, find.text('CODE PROMO (OPTIONNEL)'));
+    await openPromoSheet(tester);
     expect(find.text('Ex: WELCOME10'), findsOneWidget);
   });
 
@@ -263,7 +257,7 @@ void main() {
     tester,
   ) async {
     await openSheet(tester);
-    await scrollTo(tester, find.text('CODE PROMO (OPTIONNEL)'));
+    await openPromoSheet(tester);
     expect(
       find.text('Code promo Yadony (pas un code de parrainage).'),
       findsOneWidget,
@@ -274,15 +268,10 @@ void main() {
     tester,
   ) async {
     await openSheet(tester);
-    await scrollTo(tester, find.text('CODE PROMO (OPTIONNEL)'));
-
-    final promoField = find.ancestor(
-      of: find.text('Ex: WELCOME10'),
-      matching: find.byType(TextFormField),
-    );
+    await openPromoSheet(tester);
     await tester.enterText(promoField, 'PARRAIN42');
     await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Appliquer'));
+    await tester.tap(applyButton);
     await tester.pump();
 
     bidStream.add(
@@ -302,36 +291,70 @@ void main() {
 
   testWidgets('le bouton Appliquer est présent', (tester) async {
     await openSheet(tester);
-    await scrollTo(tester, find.text('CODE PROMO (OPTIONNEL)'));
-    expect(find.widgetWithText(FilledButton, 'Appliquer'), findsOneWidget);
+    await openPromoSheet(tester);
+    expect(applyButton, findsOneWidget);
   });
 
   testWidgets('Appliquer / Apply : une ligne, pleine largeur sous le champ, '
       'à 360 dp', (tester) async {
-    tester.view.physicalSize = const Size(360, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
     for (final (english, label, header) in [
-      (false, 'Appliquer', 'CODE PROMO (OPTIONNEL)'),
-      (true, 'Apply', 'PROMO CODE (OPTIONAL)'),
+      (false, 'Appliquer', 'Code promo (optionnel)'),
+      (true, 'Apply', 'Promo code (optional)'),
     ]) {
       if (english) useEnglish();
-      await openSheet(tester);
-      await scrollTo(tester, find.text(header));
-      final button = find.widgetWithText(FilledButton, label);
-      expect(button, findsOneWidget);
-      final text = tester.widget<Text>(find.text(label));
+      await openSheet(tester, size: const Size(360, 800));
+      await openPromoSheet(tester);
+      expect(find.text(header), findsOneWidget);
+      expect(applyButton, findsOneWidget);
+      final labelFinder = find.descendant(
+        of: applyButton,
+        matching: find.text(label),
+      );
+      final text = tester.widget<Text>(labelFinder);
       expect(text.maxLines, 1);
       expect(text.style?.fontSize, isNull);
-      expect(tester.getSize(button).height, 52);
-      final field = find.byType(TextFormField).last;
-      // Sous le champ, même largeur : le libellé n'est plus à l'étroit.
+      // Une seule ligne de texte, à sa taille (pas de réduction).
+      final style = DefaultTextStyle.of(tester.element(labelFinder)).style;
       expect(
-        tester.getRect(button).top,
-        greaterThanOrEqualTo(tester.getRect(field).bottom),
+        tester.getSize(labelFinder).height,
+        lessThan((style.fontSize ?? 14) * 2),
       );
-      expect(tester.getSize(button).width, tester.getSize(field).width);
+      // Sous le champ, même largeur : le libellé n'est pas à l'étroit.
+      expect(
+        tester.getRect(applyButton).top,
+        greaterThanOrEqualTo(tester.getRect(promoField).bottom),
+      );
+      expect(
+        tester.getSize(applyButton).width,
+        greaterThanOrEqualTo(tester.getSize(promoField).width),
+      );
+      // Libellé non réduit par le FittedBox : largeur affichée = naturelle.
+      expect(
+        tester.getRect(labelFinder).width,
+        moreOrLessEquals(tester.getSize(labelFinder).width, epsilon: 0.01),
+      );
       expect(tester.takeException(), isNull);
+
+      // Même hauteur qu'un DonyButton « OK » de même variante.
+      final applied = tester.widget<DonyButton>(applyButton);
+      final height = tester.getSize(applyButton).height;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(
+            body: Center(
+              child: DonyButton(
+                key: const Key('ref-ok'),
+                label: 'OK',
+                onPressed: () {},
+                variant: applied.variant,
+                flat: applied.flat,
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(height, tester.getSize(find.byKey(const Key('ref-ok'))).height);
     }
   });
 
@@ -341,18 +364,14 @@ void main() {
     tester,
   ) async {
     await openSheet(tester);
-    await scrollTo(tester, find.text('CODE PROMO (OPTIONNEL)'));
+    await openPromoSheet(tester);
 
     // Saisir un code promo
-    final promoField = find.ancestor(
-      of: find.text('Ex: WELCOME10'),
-      matching: find.byType(TextFormField),
-    );
     await tester.enterText(promoField, 'WELCOME10');
     await tester.pump();
 
     // Tapper Appliquer
-    await tester.tap(find.widgetWithText(FilledButton, 'Appliquer'));
+    await tester.tap(applyButton);
     await tester.pump();
 
     // Vérifier que l'événement a été envoyé au BLoC
@@ -374,15 +393,10 @@ void main() {
 
   testWidgets('code valide → label vert affiché', (tester) async {
     await openSheet(tester);
-    await scrollTo(tester, find.text('CODE PROMO (OPTIONNEL)'));
-
-    final promoField = find.ancestor(
-      of: find.text('Ex: WELCOME10'),
-      matching: find.byType(TextFormField),
-    );
+    await openPromoSheet(tester);
     await tester.enterText(promoField, 'WELCOME10');
     await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Appliquer'));
+    await tester.tap(applyButton);
     await tester.pump();
 
     // Le BLoC émet les états de succès
@@ -397,15 +411,10 @@ void main() {
 
   testWidgets('code valide → icône check verte visible', (tester) async {
     await openSheet(tester);
-    await scrollTo(tester, find.text('CODE PROMO (OPTIONNEL)'));
-
-    final promoField = find.ancestor(
-      of: find.text('Ex: WELCOME10'),
-      matching: find.byType(TextFormField),
-    );
+    await openPromoSheet(tester);
     await tester.enterText(promoField, 'PROMO5');
     await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Appliquer'));
+    await tester.tap(applyButton);
     await tester.pump();
 
     bidStream.add(BidQuoteLoaded(_promoQuote));
@@ -427,15 +436,10 @@ void main() {
     'code invalide → message du catalogue affiché, jamais le detail brut',
     (tester) async {
       await openSheet(tester);
-      await scrollTo(tester, find.text('CODE PROMO (OPTIONNEL)'));
-
-      final promoField = find.ancestor(
-        of: find.text('Ex: WELCOME10'),
-        matching: find.byType(TextFormField),
-      );
+      await openPromoSheet(tester);
       await tester.enterText(promoField, 'BADCODE');
       await tester.pump();
-      await tester.tap(find.widgetWithText(FilledButton, 'Appliquer'));
+      await tester.tap(applyButton);
       await tester.pump();
 
       // Le BLoC émet une erreur promo
@@ -468,15 +472,10 @@ void main() {
     (tester) async {
       useEnglish();
       await openSheet(tester);
-      await scrollTo(tester, find.text('PROMO CODE (OPTIONAL)'));
-
-      final promoField = find.ancestor(
-        of: find.text('E.g. WELCOME10'),
-        matching: find.byType(TextFormField),
-      );
+      await openPromoSheet(tester);
       await tester.enterText(promoField, 'BADCODE');
       await tester.pump();
-      await tester.tap(find.widgetWithText(FilledButton, 'Apply'));
+      await tester.tap(applyButton);
       await tester.pump();
 
       bidStream.add(
@@ -501,15 +500,10 @@ void main() {
     tester,
   ) async {
     await openSheet(tester);
-    await scrollTo(tester, find.text('CODE PROMO (OPTIONNEL)'));
-
-    final promoField = find.ancestor(
-      of: find.text('Ex: WELCOME10'),
-      matching: find.byType(TextFormField),
-    );
+    await openPromoSheet(tester);
     await tester.enterText(promoField, 'WELCOME10');
     await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Appliquer'));
+    await tester.tap(applyButton);
     await tester.pump();
 
     bidStream.add(BidQuoteLoading());
@@ -525,17 +519,12 @@ void main() {
     tester,
   ) async {
     await openSheet(tester);
-    await scrollTo(tester, find.text('CODE PROMO (OPTIONNEL)'));
-
-    final promoField = find.ancestor(
-      of: find.text('Ex: WELCOME10'),
-      matching: find.byType(TextFormField),
-    );
+    await openPromoSheet(tester);
 
     // Premier code → succès
     await tester.enterText(promoField, 'FIRST10');
     await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Appliquer'));
+    await tester.tap(applyButton);
     await tester.pump();
     bidStream.add(BidQuoteLoaded(_promoQuote));
     await tester.pumpAndSettle();
@@ -544,7 +533,7 @@ void main() {
     // Deuxième code → erreur (remplace le succès)
     await tester.enterText(promoField, 'INVALID');
     await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Appliquer'));
+    await tester.tap(applyButton);
     await tester.pump();
     bidStream.add(BidPromoError(const ServerException('Code expiré')));
     await tester.pumpAndSettle();
@@ -566,16 +555,10 @@ void main() {
     tester,
   ) async {
     await openSheet(tester);
-    await setWeight(tester, 5);
-    await scrollTo(tester, find.text('CODE PROMO (OPTIONNEL)'));
-
-    final promoField = find.ancestor(
-      of: find.text('Ex: WELCOME10'),
-      matching: find.byType(TextFormField),
-    );
+    await openPromoSheet(tester);
     await tester.enterText(promoField, 'WELCOME10');
     await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Appliquer'));
+    await tester.tap(applyButton);
     await tester.pump();
 
     // Devis serveur : net 60 € (5 kg × 12 €/kg), commission de base 12 %
@@ -596,7 +579,6 @@ void main() {
     await tester.pumpAndSettle();
 
     final totalFinder = find.byKey(const Key('bid-total-amount'));
-    await scrollTo(tester, totalFinder);
 
     // Le total à payer affiché reflète la remise (63,60 €), pas le tarif plein.
     expect(tester.widget<Text>(totalFinder).data, contains('63,60'));
@@ -611,7 +593,6 @@ void main() {
     "l'annonce",
     (tester) async {
       await openSheet(tester);
-      await setWeight(tester, 5);
 
       // L'annonce de la fixture ne déclare pas de devise (repli euro) ; le
       // devis serveur, lui, dit XOF : ses montants doivent s'afficher en
@@ -632,7 +613,6 @@ void main() {
       await tester.pumpAndSettle();
 
       final totalFinder = find.byKey(const Key('bid-total-amount'));
-      await scrollTo(tester, totalFinder);
       final total = tester.widget<Text>(totalFinder).data!;
       expect(total, contains('F CFA'));
       expect(total, isNot(contains('€')));
@@ -646,16 +626,10 @@ void main() {
     'promo à taux réduit → ligne commission ET ligne réduction affichées',
     (tester) async {
       await openSheet(tester);
-      await setWeight(tester, 5);
-      await scrollTo(tester, find.text('CODE PROMO (OPTIONNEL)'));
-
-      final promoField = find.ancestor(
-        of: find.text('Ex: WELCOME10'),
-        matching: find.byType(TextFormField),
-      );
+      await openPromoSheet(tester);
       await tester.enterText(promoField, 'WELCOME10');
       await tester.pump();
-      await tester.tap(find.widgetWithText(FilledButton, 'Appliquer'));
+      await tester.tap(applyButton);
       await tester.pump();
 
       // Le backend affiche toujours la commission au taux de BASE (12 %, non
@@ -676,8 +650,6 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-
-      await scrollTo(tester, find.text('Réduction code promo'));
       expect(find.text('Réduction code promo'), findsOneWidget);
       // Espace insécable entre le montant et le symbole (NumberFormat fr_FR) :
       // match partiel plutôt qu'une chaîne exacte fragile sur l'encodage.
@@ -693,15 +665,10 @@ void main() {
     '(pas de fausse économie affichée)',
     (tester) async {
       await openSheet(tester);
-      await scrollTo(tester, find.text('CODE PROMO (OPTIONNEL)'));
-
-      final promoField = find.ancestor(
-        of: find.text('Ex: WELCOME10'),
-        matching: find.byType(TextFormField),
-      );
+      await openPromoSheet(tester);
       await tester.enterText(promoField, 'WELCOME05');
       await tester.pump();
-      await tester.tap(find.widgetWithText(FilledButton, 'Appliquer'));
+      await tester.tap(applyButton);
       await tester.pump();
 
       // Le taux promo (12 %, pinné par ce fichier) égale le taux courant sans
@@ -721,8 +688,6 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-
-      await scrollTo(tester, find.byKey(const Key('bid-total-amount')));
       expect(find.text('Réduction code promo'), findsNothing);
 
       // Ni le badge "Promo" ni le prix barré ne doivent apparaître : sans
@@ -752,12 +717,10 @@ void main() {
   testWidgets('ligne "X kg × Yprix€" affiche le tarif EXPÉDITEUR, commission '
       'comprise — jamais le net du voyageur', (tester) async {
     await openSheet(tester);
-    await setWeight(tester, 5);
 
     // Poids choisi = 5 kg, prix/kg net voyageur = 12 € (fixture du fichier),
     // commission 12 % → l'expéditeur paie 13,44 €/kg, soit 67,20 € au total.
     // Calcul 100 % local, sans promo.
-    await scrollTo(tester, find.textContaining('5 kg × 13,44'));
     expect(find.textContaining('5 kg × 13,44'), findsOneWidget);
     // Le net du voyageur ne doit apparaître nulle part : ni son tarif au kilo
     // (12,00 €), ni son sous-total (60,00 €).
@@ -768,7 +731,6 @@ void main() {
     expect(find.textContaining('Frais de service Yadony ('), findsNothing);
 
     final totalFinder = find.byKey(const Key('bid-total-amount'));
-    await scrollTo(tester, totalFinder);
     expect(tester.widget<Text>(totalFinder).data, contains('67,20'));
   });
 }

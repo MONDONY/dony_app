@@ -382,9 +382,14 @@ class _AnnouncementMapViewState extends State<AnnouncementMapView>
     await _rebuildMarkers();
   }
 
+  /// Position à l'ouverture, seulement si elle est DÉJÀ accordée : la carte
+  /// est montée dès le démarrage (onglet Rechercher), sous la fenêtre des
+  /// confirmations et avant tout geste. La demande du système reste au bouton
+  /// « Près de moi » ([AnnouncementMapView.onNearMeToggle]) ; sans
+  /// autorisation, la carte montre toutes les annonces et le dit.
   Future<void> _initLocationOnOpen() async {
     _awaitingFirstLocation = true;
-    final access = await requestLocationAccess(widget.locationService);
+    final access = await checkLocationAccess(widget.locationService);
     if (mounted) setState(() => _locationAccess = access);
     if (access != LocationAccess.granted) {
       _awaitingFirstLocation = false;
@@ -962,13 +967,13 @@ class _NearMeFab extends StatelessWidget {
                     height: 18,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: isActive ? Colors.white : cs.primary,
+                      color: isActive ? cs.onPrimary : cs.primary,
                     ),
                   )
                 : DonyIcon(
                     'navigation',
                     size: 22,
-                    color: isActive ? Colors.white : cs.primary,
+                    color: isActive ? cs.onPrimary : cs.primary,
                   ),
           ),
         ),

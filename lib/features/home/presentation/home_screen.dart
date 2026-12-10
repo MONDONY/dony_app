@@ -20,13 +20,17 @@ import 'package:dony/features/auth/presentation/widgets/auth_required_sheet.dart
 import 'package:dony/features/corridor_alerts/data/models/alert_direction.dart';
 import 'package:dony/features/corridor_alerts/data/models/corridor_alert_model.dart';
 import 'package:dony/features/corridor_alerts/presentation/widgets/corridor_alert_form_sheet.dart';
-import 'package:dony/features/favorites/bloc/favorite_ids_cubit.dart';
+import 'package:dony/features/home/bloc/home_experience_cubit.dart';
 import 'package:dony/features/home/data/home_matching_default_store.dart';
 import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/home/domain/search_mode.dart';
 import 'package:dony/features/home/presentation/home_sheet_session.dart';
 import 'package:dony/features/home/presentation/sheet_controller_guard.dart';
+import 'package:dony/features/home/presentation/widgets/home_corridor_bar.dart';
+import 'package:dony/features/home/presentation/widgets/home_favorites_button.dart';
 import 'package:dony/features/home/presentation/widgets/home_filter_chips_row.dart';
+import 'package:dony/features/home/presentation/widgets/home_hub_back_button.dart';
+import 'package:dony/features/home/presentation/widgets/home_notification_bell.dart';
 import 'package:dony/features/home/presentation/widgets/home_publish_button.dart';
 import 'package:dony/features/home/presentation/widgets/no_active_trip_sheet.dart';
 import 'package:dony/features/home/presentation/widgets/search_mode_selector.dart';
@@ -52,12 +56,10 @@ import 'package:dony/features/matching/presentation/widgets/location_permission.
 import 'package:dony/features/matching/presentation/widgets/marker_bitmap_factory.dart';
 import 'package:dony/features/matching/presentation/widgets/near_me_radius_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/series_dates_sheet.dart';
+import 'package:dony/features/matching/presentation/widgets/series_departures.dart';
 import 'package:dony/features/matching/presentation/widgets/similar_trips_section.dart';
 import 'package:dony/features/matching/presentation/widgets/traveler_announcement_bottom_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/traveler_card.dart';
-import 'package:dony/features/notifications/bloc/notification_bloc.dart';
-import 'package:dony/features/notifications/bloc/notification_state.dart';
-import 'package:dony/features/notifications/presentation/notification_bottom_sheet.dart';
 import 'package:dony/features/package_request/bloc/package_request_search_bloc.dart';
 import 'package:dony/features/package_request/data/models/package_request_search_item.dart';
 import 'package:dony/features/package_request/data/models/parcel_size.dart';
@@ -67,8 +69,6 @@ import 'package:dony/features/package_request/presentation/widgets/package_reque
 import 'package:dony/features/package_request/presentation/widgets/package_request_preview_bottom_sheet.dart';
 import 'package:dony/features/receptions/bloc/receptions_prompt_cubit.dart';
 import 'package:dony/features/receptions/presentation/widgets/receptions_prompt_banner.dart';
-import 'package:dony/features/tour/bloc/tour_cubit.dart';
-import 'package:dony/features/tour/presentation/tour_anchors.dart';
 import 'package:dony/features/video_modal/data/models/video_modal_campaign.dart';
 import 'package:dony/features/video_modal/presentation/video_modal_gate.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -82,7 +82,28 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 // ── HomeScreen ───────────────────────────────────────────────────────────────
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({
+    super.key,
+    this.initialMode,
+    this.fromHub = false,
+    this.initialFilters,
+  });
+
+  /// Recherche complète ouverte depuis le nouvel accueil (groupe `test` du
+  /// test A/B, `/home/recherche`) : la liste s'ouvre toujours en premier et ne
+  /// se replie pas d'un glissement ; la carte ne s'ouvre que par le bouton
+  /// « Carte », et revient à la liste par « Trajets » ou « Colis ». La rangée
+  /// du haut porte la flèche de retour, la barre de recherche et les favoris.
+  final bool fromHub;
+
+  /// Recherche validée sur l'écran de recherche ouvert depuis la barre du
+  /// nouvel accueil : la liste s'ouvre déjà filtrée.
+  final HomeSearchFilters? initialFilters;
+
+  /// Mode imposé à l'ouverture (recherche complète ouverte depuis le nouvel
+  /// accueil, `/home/recherche?mode=parcels`). `null` : mode tiré de
+  /// l'intention déclarée, comme avant.
+  final SearchMode? initialMode;
 
   @override
   Widget build(BuildContext context) {
@@ -104,7 +125,11 @@ class HomeScreen extends StatelessWidget {
           },
         ),
       ],
-      child: const _MapSenderView(),
+      child: _MapSenderView(
+        initialMode: initialMode,
+        fromHub: fromHub,
+        initialFilters: initialFilters,
+      ),
     );
   }
 }
@@ -132,8 +157,8 @@ const double kHomeTopRowTinyWidth = 320;
 // Fonctions de premier niveau : un test les appelle sans monter l'écran
 // (`home_screen_messages_test.dart`).
 
-/// Libellé de la barre corridor : le corridor posé, ou son absence.
-@visibleForTesting
+/// Libellé de la barre corridor : le corridor posé, ou son absence. Aussi
+/// lu par le nouvel accueil (`HomeHubScreen`), sans filtre.
 String homeCorridorLabel(AppLocalizations l, HomeSearchFilters filters) {
   final dep = filters.departureCity;
   final arr = filters.arrivalCity;
@@ -285,7 +310,18 @@ String? homeListSubtitle(
 }
 
 class _MapSenderView extends StatefulWidget {
-  const _MapSenderView();
+  const _MapSenderView({
+    this.initialMode,
+    this.fromHub = false,
+    this.initialFilters,
+  });
+
+  final SearchMode? initialMode;
+  final bool fromHub;
+
+  /// Recherche validée sur l'écran de recherche ouvert depuis le nouvel
+  /// accueil : la liste s'ouvre déjà filtrée.
+  final HomeSearchFilters? initialFilters;
 
   @override
   State<_MapSenderView> createState() => _MapSenderViewState();
@@ -345,6 +381,15 @@ class _MapSenderViewState extends State<_MapSenderView> {
   /// varier. Une feuille recréée plus tard (« Près de moi ») repart repliée :
   /// [_activateNearMe] le remet à faux avant de la détruire.
   bool _sheetStartsFull = false;
+
+  /// Depuis le nouvel accueil : la carte a été demandée par le bouton
+  /// « Carte ». Tant que ce n'est pas le cas, la feuille ne descend pas sous
+  /// le plein écran (pas de carte ouverte d'un glissement involontaire).
+  bool _hubMapRequested = false;
+
+  /// Hauteur minimale de la feuille : plein écran tant que la carte n'a pas
+  /// été demandée depuis le nouvel accueil.
+  double get _sheetMinSize => widget.fromHub && !_hubMapRequested ? 1.0 : 0.0;
 
   /// Dernier cran de la feuille signalé à l'analytics, et temporisation qui
   /// attend qu'elle se soit posée avant de le mesurer.
@@ -431,6 +476,10 @@ class _MapSenderViewState extends State<_MapSenderView> {
   @override
   void initState() {
     super.initState();
+    // Groupe du test A/B de l'accueil, lu une fois par session (lot 1 :
+    // mesure seulement, l'écran est le même pour les deux groupes).
+    final experience = _experienceCubit;
+    if (experience != null) unawaited(experience.resolve());
     // Mode par défaut identique pour tout le monde : la recherche de trajets
     // fonctionne désormais pour un visiteur (Task 7), il n'y a plus de raison
     // de le distinguer d'un inscrit à l'ouverture de l'écran.
@@ -442,8 +491,12 @@ class _MapSenderViewState extends State<_MapSenderView> {
           ? activationState.status.intent
           : null,
     );
-    _mode = _intentMode;
-    if (HomeSheetSession.takeFullOpening()) {
+    _mode = widget.initialMode ?? _intentMode;
+    if (widget.fromHub) {
+      // Depuis le nouvel accueil : toujours la liste d'abord.
+      _sheetStartsFull = true;
+      _sheetSize = 1.0;
+    } else if (HomeSheetSession.takeFullOpening()) {
       _sheetStartsFull = true;
       _sheetSize = 1.0;
       // Le cran n'est pas un changement de taille : aucun écouteur ne le
@@ -491,6 +544,10 @@ class _MapSenderViewState extends State<_MapSenderView> {
       if (pending != null &&
           (pending.params != null || pending.hasParcelsForMyTrips)) {
         _consumePendingSearch();
+      } else if (widget.initialFilters case final filters?) {
+        // Recherche validée depuis le nouvel accueil : appliquée comme un
+        // retour de l'écran de recherche (mesure des filtres comprise).
+        _onFiltersChanged(filters);
       } else {
         _dispatchForMode();
       }
@@ -600,6 +657,12 @@ class _MapSenderViewState extends State<_MapSenderView> {
       const Duration(milliseconds: 400),
       _reportSheetSettled,
     );
+    // Depuis le nouvel accueil, revenu en plein écran : la liste se
+    // verrouille de nouveau (plus de glissement vers la carte).
+    if (widget.fromHub && _hubMapRequested && newSize >= 0.999) {
+      setState(() => _hubMapRequested = false);
+      return;
+    }
     // Rebuild quand on passe de la carte à la liste (en-tête, pastille).
     if (wasHidden != _isMapHidden || wasShown != _isSheetShown) {
       setState(() {});
@@ -626,10 +689,43 @@ class _MapSenderViewState extends State<_MapSenderView> {
     });
   }
 
+  /// Groupe du test A/B de l'accueil, absent des montages qui ne
+  /// l'enregistrent pas (tests d'écran) : l'accueil reste alors en `control`.
+  HomeExperienceCubit? get _experienceCubit =>
+      getIt.isRegistered<HomeExperienceCubit>()
+      ? getIt<HomeExperienceCubit>()
+      : null;
+
+  /// Chaque événement de l'accueil porte le groupe du test A/B de l'accueil
+  /// (`experience` : `control` / `test`) pour comparer les deux versions.
   void _trackHome(String event, Map<String, Object> properties) {
     unawaited(
-      getIt<AnalyticsService>().logEvent(event, properties: properties),
+      getIt<AnalyticsService>().logEvent(
+        event,
+        properties: {
+          ...properties,
+          'experience':
+              (_experienceCubit?.state ?? HomeExperience.control).name,
+        },
+      ),
     );
+  }
+
+  /// Trajets à autres départs déjà mesurés sur cet écran (`home_series_card_shown`).
+  final Set<String> _seriesCardsTracked = {};
+
+  /// Une fois par trajet et par écran, après l'image : le build ne doit pas
+  /// émettre lui-même.
+  void _trackSeriesCardShown(AnnouncementModel a) {
+    if (!a.hasOtherDates || !_seriesCardsTracked.add(a.id)) return;
+    final count = a.otherDates.length;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _trackHome(AnalyticsEvents.homeSeriesCardShown, {
+        'count': count,
+        'mode': _mode.name,
+      });
+    });
   }
 
   /// Tap sur un point de la carte (`home_map_marker_tapped`), et ouverture de
@@ -852,9 +948,6 @@ class _MapSenderViewState extends State<_MapSenderView> {
   /// [_openComposer], seul endroit où l'utilisateur valide vraiment une
   /// recherche via le bouton « Rechercher ».
   void _onFiltersChanged(HomeSearchFilters next) {
-    // Première fois qu'on touche à un filtre : la bulle du filtre Urgent
-    // pourra l'expliquer.
-    getItSafe<TourCubit>()?.trigger(TourStep.urgent);
     _trackFilterDiff(_filters, next);
     setState(() => _filters = next);
     _dispatchForMode();
@@ -1187,8 +1280,6 @@ class _MapSenderViewState extends State<_MapSenderView> {
   // recherche du mode courant.
   void _onUrgentToggle() {
     final next = !_filters.urgentOnly;
-    // Il vient de s'en servir : inutile de lui expliquer ce filtre.
-    unawaited(getItSafe<TourCubit>()?.markSeen(TourStep.urgent));
     unawaited(
       getIt<AnalyticsService>().logEvent(
         AnalyticsEvents.urgentFilterToggled,
@@ -1377,6 +1468,15 @@ class _MapSenderViewState extends State<_MapSenderView> {
   /// Bouton « Carte » de la liste : la carte reprend tout l'écran. Feuille
   /// détachée (Sentry 155532570) : voir [moveSheetWhenAttached].
   void _showMap() {
+    if (widget.fromHub && !_hubMapRequested) {
+      // La feuille doit d'abord pouvoir descendre : on relâche la hauteur
+      // minimale, puis on la déplace une fois l'écran reconstruit.
+      setState(() => _hubMapRequested = true);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showMap();
+      });
+      return;
+    }
     moveSheetWhenAttached(
       _sheetController,
       0,
@@ -1413,6 +1513,9 @@ class _MapSenderViewState extends State<_MapSenderView> {
         'filters': _filters,
         'activeTrips': activeTrips,
         'onPublishTrip': _onPublishTripRequested,
+        // Liste ouverte depuis le nouvel accueil : même écran de recherche
+        // que la barre de l'accueil (champ unique, « Récemment »).
+        'hubStyle': widget.fromHub,
       },
     );
     if (result == null || !mounted) return;
@@ -1769,7 +1872,7 @@ class _MapSenderViewState extends State<_MapSenderView> {
                       return DraggableScrollableSheet(
                         controller: _sheetController,
                         initialChildSize: _sheetStartsFull ? 1.0 : 0.0,
-                        minChildSize: 0,
+                        minChildSize: _sheetMinSize,
                         snap: true,
                         // Vue carte : la feuille est à hauteur 0. Elle reste
                         // construite (le contrôleur exige un défilant monté),
@@ -1949,7 +2052,11 @@ class _MapSenderViewState extends State<_MapSenderView> {
                       child: _HomeViewPill(
                         key: const Key('home-list-pill'),
                         iconName: 'list',
-                        label: context.l10n.homeListButton,
+                        label: !widget.fromHub
+                            ? context.l10n.homeListButton
+                            : _mode.isTrips
+                            ? context.l10n.homeHubListTrips
+                            : context.l10n.homeHubListParcels,
                         onTap: _showList,
                       ),
                     ),
@@ -2147,12 +2254,35 @@ class _MapSenderViewState extends State<_MapSenderView> {
         final compact = width < kHomeTopRowCompactWidth;
         final buttonSize = compact ? 44.0 : 48.0;
         final gap = compact ? DonySpacing.xs : DonySpacing.sm;
+        if (widget.fromHub) {
+          // Depuis le nouvel accueil : flèche de retour, recherche et favoris
+          // sur une ligne (on garde un trajet et on retrouve ses favoris sans
+          // repasser par l'accueil) ; « + » et cloche restent sur l'accueil.
+          return Row(
+            children: [
+              HomeHubBackButton(size: buttonSize),
+              SizedBox(width: gap),
+              Expanded(
+                child: HomeCorridorBar(
+                  key: barKey,
+                  label: _corridorLabel,
+                  activeFilterCount: _activeFilterCount,
+                  onTap: () => _openComposer(context),
+                  compact: true,
+                  showSearchIcon: width >= kHomeTopRowTinyWidth,
+                ),
+              ),
+              SizedBox(width: gap),
+              HomeFavoritesButton(size: buttonSize),
+            ],
+          );
+        }
         return Row(
           children: [
-            _FavoritesButton(size: buttonSize),
+            HomeFavoritesButton(size: buttonSize),
             SizedBox(width: gap),
             Expanded(
-              child: _CorridorBar(
+              child: HomeCorridorBar(
                 key: barKey,
                 label: _corridorLabel,
                 activeFilterCount: _activeFilterCount,
@@ -2164,7 +2294,7 @@ class _MapSenderViewState extends State<_MapSenderView> {
             SizedBox(width: gap),
             HomePublishButton(size: buttonSize),
             SizedBox(width: gap),
-            _NotificationBell(size: buttonSize),
+            HomeNotificationBell(size: buttonSize),
           ],
         );
       },
@@ -2316,8 +2446,12 @@ class _MapSenderViewState extends State<_MapSenderView> {
           if (_isMapHidden) SizedBox(height: statusBarHeight),
           GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onVerticalDragUpdate: (d) => _onHandleDrag(ctx, d),
-            onVerticalDragEnd: (_) => _snapSheet(),
+            // Depuis le nouvel accueil, la poignée ne replie pas la liste :
+            // la carte s'ouvre par le bouton « Carte ».
+            onVerticalDragUpdate: widget.fromHub
+                ? null
+                : (d) => _onHandleDrag(ctx, d),
+            onVerticalDragEnd: widget.fromHub ? null : (_) => _snapSheet(),
             child: Center(
               child: Container(
                 margin: const EdgeInsets.symmetric(vertical: DonySpacing.md),
@@ -2896,6 +3030,7 @@ class _MapSenderViewState extends State<_MapSenderView> {
       }
     }
 
+    _trackSeriesCardShown(a);
     return TravelerCard(
       announcement: a,
       index: index,
@@ -2908,7 +3043,22 @@ class _MapSenderViewState extends State<_MapSenderView> {
       unmetReasons: unmetReasons,
       // cœur, partage et signet en pied de carte, liste comme carte.
       showActions: true,
-      onTap: openThisTrip,
+      // Depuis le nouvel accueil : bandeau « Aussi les… », actions avec
+      // libellé, et toucher la carte d'un trajet à plusieurs départs ouvre
+      // la feuille des départs.
+      hubStyle: widget.fromHub,
+      onTap: widget.fromHub && a.hasOtherDates
+          ? () => unawaited(
+              _openSeriesDatesSheet(
+                context,
+                a,
+                onOwnDate: openThisTrip,
+                isOwn: isOwn,
+                bids: myActiveBidsByAnnouncement,
+                source: 'card',
+              ),
+            )
+          : openThisTrip,
       onSeriesDateTap: (id) => unawaited(
         _openSeriesDate(
           context,
@@ -2984,15 +3134,29 @@ class _MapSenderViewState extends State<_MapSenderView> {
     required VoidCallback onOwnDate,
     required bool isOwn,
     required Map<String, BidModel> bids,
+    String? source,
   }) async {
+    _trackHome(AnalyticsEvents.homeSeriesDatesOpened, {
+      'count': a.otherDates.length,
+      'source': source ?? (widget.fromHub ? 'banner' : 'more_chip'),
+      'mode': _mode.name,
+    });
     final name =
         a.traveler?.travelerName(context.l10n) ??
         context.l10n.tripTravelerFallbackName;
-    final picked = await showSeriesDatesSheet(
-      context,
-      announcement: a,
-      travelerName: name,
-    );
+    // Nouvel accueil : une carte par départ ; accueil actuel : la liste
+    // des dates. Même retour : l'identifiant du départ choisi.
+    final picked = widget.fromHub
+        ? await showSeriesDeparturesSheet(
+            context,
+            announcement: a,
+            travelerName: name,
+          )
+        : await showSeriesDatesSheet(
+            context,
+            announcement: a,
+            travelerName: name,
+          );
     if (picked == null || !context.mounted) return;
     if (picked == a.id) {
       onOwnDate();
@@ -3005,131 +3169,6 @@ class _MapSenderViewState extends State<_MapSenderView> {
 // ══════════════════════════════════════════════════════════════════════════════
 // MAP SENDER — sub-widgets
 // ══════════════════════════════════════════════════════════════════════════════
-
-// ── _CorridorBar ──────────────────────────────────────────────────────────────
-
-class _CorridorBar extends StatelessWidget {
-  const _CorridorBar({
-    super.key,
-    required this.label,
-    required this.activeFilterCount,
-    required this.onTap,
-    this.compact = false,
-    this.showSearchIcon = true,
-  });
-
-  final String label;
-  final int activeFilterCount;
-  final VoidCallback onTap;
-
-  /// Rangée du haut serrée (petit écran) : marges intérieures réduites.
-  final bool compact;
-
-  /// Loupe en tête de barre, retirée sur les écrans les plus étroits.
-  final bool showSearchIcon;
-
-  bool get _hasActive => activeFilterCount > 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 48,
-        decoration: BoxDecoration(
-          color: cs.surface,
-          borderRadius: BorderRadius.circular(DonyRadius.full),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.10),
-              blurRadius: 12,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        padding: EdgeInsets.only(
-          left: compact ? DonySpacing.md : DonySpacing.base,
-          // Compact : 6 = (48 - 36) / 2, la pastille des filtres devient
-          // concentrique à la pilule au lieu de flotter à 16 du bord.
-          right: compact ? 6 : DonySpacing.base,
-        ),
-        child: Row(
-          children: [
-            if (showSearchIcon) ...[
-              DonyIcon('search', size: 18, color: cs.onSurfaceVariant),
-              const SizedBox(width: DonySpacing.sm),
-            ],
-            Expanded(
-              child: Text(
-                label,
-                style: tt.bodyMedium?.copyWith(
-                  color: cs.onSurface,
-                  fontWeight: FontWeight.w600,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: _hasActive
-                        ? cs.primary
-                        : Theme.of(context).scaffoldBackgroundColor,
-                    shape: BoxShape.circle,
-                  ),
-                  child: DonyIcon(
-                    'sliders-horizontal',
-                    size: 18,
-                    color: _hasActive ? cs.surface : cs.onSurface,
-                  ),
-                ),
-                if (_hasActive)
-                  Positioned(
-                    top: -4,
-                    right: -4,
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      constraints: const BoxConstraints(
-                        minWidth: 16,
-                        minHeight: 16,
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: DonySpacing.xs,
-                      ),
-                      decoration: BoxDecoration(
-                        color: cs.error,
-                        borderRadius: const BorderRadius.all(
-                          Radius.circular(DonyRadius.sm),
-                        ),
-                      ),
-                      child: Text(
-                        '$activeFilterCount',
-                        style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: DonyColors.white,
-                          height: 1.6,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 // ── _CrossDiscoveryTile ───────────────────────────────────────────────────────
 
@@ -3580,7 +3619,7 @@ class _DatePresetSheetState extends State<_DatePresetSheet> {
                     height: 50,
                     decoration: BoxDecoration(
                       color: Theme.of(context).scaffoldBackgroundColor,
-                      borderRadius: BorderRadius.circular(DonyRadius.card),
+                      borderRadius: BorderRadius.circular(DonyRadius.button),
                       border: Border.all(color: cs.outline),
                     ),
                     child: Center(
@@ -3739,7 +3778,7 @@ class _RatingFilterSheetState extends State<_RatingFilterSheet> {
                     height: 50,
                     decoration: BoxDecoration(
                       color: Theme.of(context).scaffoldBackgroundColor,
-                      borderRadius: BorderRadius.circular(DonyRadius.card),
+                      borderRadius: BorderRadius.circular(DonyRadius.button),
                       border: Border.all(color: cs.outline),
                     ),
                     child: Center(
@@ -3893,7 +3932,7 @@ class _WeightRangeSheetState extends State<_WeightRangeSheet> {
                     height: 50,
                     decoration: BoxDecoration(
                       color: Theme.of(context).scaffoldBackgroundColor,
-                      borderRadius: BorderRadius.circular(DonyRadius.card),
+                      borderRadius: BorderRadius.circular(DonyRadius.button),
                       border: Border.all(color: cs.outline),
                     ),
                     child: Center(
@@ -4040,7 +4079,7 @@ class _PriceFilterSheetState extends State<_PriceFilterSheet> {
                     height: 50,
                     decoration: BoxDecoration(
                       color: Theme.of(context).scaffoldBackgroundColor,
-                      borderRadius: BorderRadius.circular(DonyRadius.card),
+                      borderRadius: BorderRadius.circular(DonyRadius.button),
                       border: Border.all(color: cs.outline),
                     ),
                     child: Center(
@@ -4067,182 +4106,6 @@ class _PriceFilterSheetState extends State<_PriceFilterSheet> {
           ),
         ],
       ),
-    );
-  }
-}
-
-// ── _FavoritesButton ──────────────────────────────────────────────────────────
-
-/// Bouton cœur en haut à gauche de l'overlay accueil (à gauche de la barre de
-/// recherche). Même style que [_NotificationBell] : cercle 48×48, fond
-/// [ColorScheme.surface], shadow `Colors.black @10% blur 12 offset(0,3)`.
-/// Icône signet, remplie [DonyColors.primary] si des favoris existent.
-/// Pastille de comptage rouge conservée (convention de badge).
-/// Navigue vers `/favoris` au tap via GoRouter.
-class _FavoritesButton extends StatelessWidget {
-  const _FavoritesButton({this.size = 48});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<FavoriteIdsCubit, FavoriteIdsState>(
-      buildWhen: (prev, next) => prev.count != next.count,
-      builder: (context, state) {
-        final cs = Theme.of(context).colorScheme;
-        final count = state.count;
-        return TourAnchor(
-          step: TourStep.favorites,
-          child: GestureDetector(
-            key: const Key('favorites-button'),
-            // Les favoris sont accessibles à un visiteur : c'est le seul
-            // contenu qu'une session invitée peut conserver (backend et
-            // routeur les autorisent déjà — `GuestAccessGuard.isPublicGuestPath`).
-            onTap: () => context.push('/favoris'),
-            behavior: HitTestBehavior.opaque,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Container(
-                  width: size,
-                  height: size,
-                  decoration: BoxDecoration(
-                    color: cs.surface,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.10),
-                        blurRadius: 12,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: Icon(
-                    count > 0 ? Icons.bookmark : Icons.bookmark_border,
-                    size: 22,
-                    color: count > 0 ? DonyColors.primary : cs.onSurfaceVariant,
-                  ),
-                ),
-                if (count > 0)
-                  Positioned(
-                    top: -4,
-                    right: -4,
-                    child: Container(
-                      key: const Key('favorites-badge'),
-                      constraints: const BoxConstraints(
-                        minWidth: 16,
-                        minHeight: 16,
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 3),
-                      decoration: BoxDecoration(
-                        color: DonyColors.favorite,
-                        borderRadius: BorderRadius.circular(DonyRadius.full),
-                      ),
-                      child: Text(
-                        count > 99 ? '99+' : '$count',
-                        style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: DonyColors.white,
-                          height: 1.6,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-// ── _NotificationBell ─────────────────────────────────────────────────────────
-
-class _NotificationBell extends StatelessWidget {
-  const _NotificationBell({this.size = 48});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<NotificationBloc, NotificationState>(
-      buildWhen: (prev, next) {
-        final prevCount = prev is NotificationLoaded ? prev.unreadCount : 0;
-        final nextCount = next is NotificationLoaded ? next.unreadCount : 0;
-        return prevCount != nextCount;
-      },
-      builder: (context, state) {
-        final cs = Theme.of(context).colorScheme;
-        final unreadCount = state is NotificationLoaded ? state.unreadCount : 0;
-        return GestureDetector(
-          onTap: () {
-            // Session Firebase, pas AuthBloc : le profil peut ne pas être
-            // chargé (AuthLoading, AuthError) chez un utilisateur bien
-            // connecté, qui voyait alors « Connexion requise » (FLUTTER-7X).
-            if (!getIt<FirebaseSessionProbe>().hasRealSession) {
-              AuthRequiredSheet.show(context);
-              return;
-            }
-            showNotificationBottomSheet(context);
-          },
-          behavior: HitTestBehavior.opaque,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Container(
-                width: size,
-                height: size,
-                decoration: BoxDecoration(
-                  color: cs.surface,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.10),
-                      blurRadius: 12,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: DonyIcon(
-                  'bell',
-                  size: 22,
-                  color: unreadCount > 0 ? cs.primary : cs.onSurfaceVariant,
-                ),
-              ),
-              if (unreadCount > 0)
-                Positioned(
-                  top: -4,
-                  right: -4,
-                  child: Container(
-                    key: const Key('notification-badge'),
-                    constraints: const BoxConstraints(
-                      minWidth: 16,
-                      minHeight: 16,
-                    ),
-                    padding: const EdgeInsets.symmetric(horizontal: 3),
-                    decoration: BoxDecoration(
-                      color: DonyColors.error,
-                      borderRadius: BorderRadius.circular(DonyRadius.full),
-                    ),
-                    child: Text(
-                      unreadCount > 99 ? '99+' : '$unreadCount',
-                      style: const TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: DonyColors.white,
-                        height: 1.6,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        );
-      },
     );
   }
 }

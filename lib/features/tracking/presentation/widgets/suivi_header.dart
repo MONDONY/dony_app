@@ -169,7 +169,7 @@ class SuiviModeTabs extends StatelessWidget {
           color: onDark
               ? DonyColors.neutral0.withValues(alpha: 0.12)
               : cs.onSurface.withValues(alpha: 0.06),
-          borderRadius: BorderRadius.circular(DonyRadius.lg),
+          borderRadius: BorderRadius.circular(DonyRadius.full),
         ),
         child: Row(
           children: [
@@ -236,9 +236,13 @@ class _ModeTab extends StatelessWidget {
     } else if (onDark && neutralWhenSelected) {
       bg = DonyColors.neutral0;
       fg = DonyColors.ink800;
-    } else {
+    } else if (onDark) {
+      // Sur la caméra, le bleu marine se confondrait avec le fond sombre.
       bg = cs.primary;
       fg = cs.onPrimary;
+    } else {
+      bg = cs.inverseSurface;
+      fg = cs.onInverseSurface;
     }
 
     return Semantics(
@@ -256,7 +260,7 @@ class _ModeTab extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: bg,
-            borderRadius: BorderRadius.circular(DonyRadius.md),
+            borderRadius: BorderRadius.circular(DonyRadius.button),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,

@@ -47,6 +47,13 @@ class BidNegotiationProposeRequested extends BidNegotiationEvent {
   final List<Map<String, dynamic>>? customItems;
   final List<Map<String, dynamic>>? gridItems;
 
+  /// Valeur estimée du colis, dans la devise de l'annonce.
+  final double parcelValue;
+
+  /// Signature de la version longue de la carte douane (colis de plus de
+  /// 500 €). Faux sous le seuil.
+  final bool customsRiskAcknowledged;
+
   const BidNegotiationProposeRequested({
     required this.announcementId,
     required this.weightKg,
@@ -61,6 +68,8 @@ class BidNegotiationProposeRequested extends BidNegotiationEvent {
     this.photoKeys,
     this.customItems,
     this.gridItems,
+    required this.parcelValue,
+    required this.customsRiskAcknowledged,
   });
 
   @override
@@ -78,6 +87,8 @@ class BidNegotiationProposeRequested extends BidNegotiationEvent {
     photoKeys,
     customItems,
     gridItems,
+    parcelValue,
+    customsRiskAcknowledged,
   ];
 }
 

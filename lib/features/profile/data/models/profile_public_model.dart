@@ -1,3 +1,4 @@
+import 'package:dony/features/company_stores/data/models/store_model.dart';
 import 'package:dony/features/traveler_status/data/traveler_status.dart';
 
 class ProfilePublicModel {
@@ -27,6 +28,11 @@ class ProfilePublicModel {
     this.businessName,
     this.businessRegistrationNumber,
     this.businessCountry,
+    this.stores = const [],
+    this.completedTripsCount,
+    this.posterUrl,
+    this.posterFocalY = 0.5,
+    this.tagline,
   });
 
   final String userId;
@@ -75,6 +81,25 @@ class ProfilePublicModel {
   final String? businessRegistrationNumber;
   final String? businessCountry;
 
+  /// Magasins d'une société : nom, adresse, horaires, ouvert ou fermé. Jamais
+  /// de téléphone (le back ne l'envoie pas, et l'app l'écarte si besoin).
+  /// Vide pour un particulier, drapeau éteint ou back antérieur.
+  final List<StoreModel> stores;
+
+  /// Trajets réalisés comme voyageur, sans les envois ; nul sur un back
+  /// antérieur (le chiffre est alors masqué).
+  final int? completedTripsCount;
+
+  /// Affiche de couverture d'un GP Pro, validée par l'équipe ; nulle sinon
+  /// (ou serveur antérieur) : le bandeau reste gris.
+  final String? posterUrl;
+
+  /// Partie de l'affiche montrée dans le bandeau : 0 = haut, 1 = bas.
+  final double posterFocalY;
+
+  /// Phrase d'accroche du GP Pro, sous son nom.
+  final String? tagline;
+
   factory ProfilePublicModel.fromJson(Map<String, dynamic> json) {
     return ProfilePublicModel(
       userId: json['userId'] as String? ?? '',
@@ -111,6 +136,61 @@ class ProfilePublicModel {
       businessName: json['businessName'] as String?,
       businessRegistrationNumber: json['businessRegistrationNumber'] as String?,
       businessCountry: json['businessCountry'] as String?,
+      stores: [
+        for (final store in storesFromJson(json['stores']))
+          store.withoutPhone(),
+      ],
+      completedTripsCount: (json['completedTripsCount'] as num?)?.toInt(),
+      posterUrl: _nonBlank(json['posterUrl'] as String?),
+      posterFocalY: ((json['posterFocalY'] as num?)?.toDouble() ?? 0.5).clamp(
+        0.0,
+        1.0,
+      ),
+      tagline: _nonBlank(json['tagline'] as String?),
     );
+  }
+
+  /// Même profil avec l'affiche et la phrase de « Ma vitrine », pour l'aperçu
+  /// du pro (son affiche en attente n'est pas encore sur le profil public).
+  ProfilePublicModel withVitrine({
+    String? posterUrl,
+    double posterFocalY = 0.5,
+    String? tagline,
+  }) => ProfilePublicModel(
+    userId: userId,
+    displayName: displayName,
+    avatarUrl: avatarUrl,
+    kycVerified: kycVerified,
+    isProAccount: isProAccount,
+    gpPro: gpPro,
+    completedBidsCount: completedBidsCount,
+    averageRating: averageRating,
+    ratingCount: ratingCount,
+    memberSince: memberSince,
+    badges: badges,
+    contactMode: contactMode,
+    responseDelayHours: responseDelayHours,
+    bio: bio,
+    languages: languages,
+    phoneVerified: phoneVerified,
+    phoneYadonyVerified: phoneYadonyVerified,
+    emailVerified: emailVerified,
+    residenceCountry: residenceCountry,
+    measuredResponseMinutes: measuredResponseMinutes,
+    lastSeenDaysAgo: lastSeenDaysAgo,
+    travelerStatus: travelerStatus,
+    businessName: businessName,
+    businessRegistrationNumber: businessRegistrationNumber,
+    businessCountry: businessCountry,
+    stores: stores,
+    completedTripsCount: completedTripsCount,
+    posterUrl: posterUrl,
+    posterFocalY: posterFocalY,
+    tagline: tagline,
+  );
+
+  static String? _nonBlank(String? value) {
+    final text = value?.trim();
+    return text == null || text.isEmpty ? null : text;
   }
 }

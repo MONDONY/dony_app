@@ -5,6 +5,7 @@ import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/retrait_code_sheet.dart';
+import 'package:dony/features/matching/presentation/widgets/billet/talon_retrait_code_view.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
 import 'package:dony/features/tracking/bloc/tracking_event.dart';
 import 'package:dony/features/tracking/bloc/tracking_state.dart';
@@ -13,6 +14,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../../helpers/l10n_test_helpers.dart';
+
+/// Le titre de la feuille et l'étiquette de la carte du code portent le même
+/// texte : on compte les deux, puis on vérifie que l'un est bien dans la carte.
+void _expectSheetTitleAndCardLabel(String text) {
+  expect(find.text(text), findsNWidgets(2));
+  expect(
+    find.descendant(
+      of: find.byType(TalonRetraitCodeView),
+      matching: find.text(text),
+    ),
+    findsOneWidget,
+  );
+}
 
 class _MockTrackingBloc extends MockBloc<TrackingEvent, TrackingState>
     implements TrackingBloc {}
@@ -67,7 +81,7 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
-    expect(find.text('CODE DE RETRAIT'), findsOneWidget);
+    _expectSheetTitleAndCardLabel('Code de retrait');
     for (final d in '4729'.split('')) {
       expect(find.text(d), findsWidgets);
     }
@@ -87,7 +101,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(find.text('CODE DE RETRAIT'), findsNothing);
+    expect(find.text('Code de retrait'), findsNothing);
   });
 
   testWidgets('anglais — titre du sheet "Pickup code" traduit', (tester) async {
@@ -96,7 +110,7 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Pickup code'), findsOneWidget);
+    _expectSheetTitleAndCardLabel('Pickup code');
 
     // Drain des timers d'animation.
     await tester.tapAt(const Offset(10, 10));

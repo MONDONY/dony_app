@@ -6,6 +6,7 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/error/error_presenter.dart';
+import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/services/firebase_session_probe.dart';
@@ -19,6 +20,8 @@ import 'package:dony/features/content_categories/presentation/content_category_l
 import 'package:dony/features/favorites/bloc/favorite_ids_cubit.dart';
 import 'package:dony/features/favorites/presentation/widgets/favorite_heart_button.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
+import 'package:dony/features/matching/presentation/widgets/detail_card.dart'
+    show InfoRow;
 import 'package:dony/features/package_request/bloc/negotiation_bloc.dart';
 import 'package:dony/features/package_request/bloc/request_sender_cubit.dart';
 import 'package:dony/features/package_request/data/models/package_request.dart';
@@ -303,7 +306,7 @@ class _PackageRequestPublicDetailScreenState
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                       fontSize: 14,
-                      color: kError,
+                      color: cs.error,
                     ),
                   ),
                 ),
@@ -489,6 +492,18 @@ class PackageRequestPublicDetailBody extends StatelessWidget {
                       size: _sizeLabel,
                       sizeLabel: _parcelHint(l),
                     ),
+
+                    // ── Valeur estimée (dans sa propre devise) ───────────────
+                    if (r.parcelValue != null) ...[
+                      const SizedBox(height: DonySpacing.sm),
+                      _ParcelValueCard(
+                        label: l.parcelValueRowLabel,
+                        value: formatPriceIn(
+                          r.parcelValue!,
+                          r.parcelValueCurrency,
+                        ),
+                      ),
+                    ],
 
                     // ── Expéditeur (FLUTTER-GF) ──────────────────────────────────
                     if (showSenderRow) ...[
@@ -1456,6 +1471,31 @@ class _FactsCard extends StatelessWidget {
   }
 }
 
+class _ParcelValueCard extends StatelessWidget {
+  const _ParcelValueCard({required this.label, required this.value});
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      key: const Key('request-parcel-value-card'),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: DonySpacing.md,
+        vertical: DonySpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(DonyRadius.card),
+        border: Border.all(color: cs.outline),
+      ),
+      child: InfoRow(label: label, value: value),
+    );
+  }
+}
+
 class _Fact extends StatelessWidget {
   const _Fact({required this.icon, required this.value, required this.label});
   final String icon;
@@ -1533,9 +1573,6 @@ class _ReportButton extends StatelessWidget {
           style: OutlinedButton.styleFrom(
             foregroundColor: cs.onSurfaceVariant,
             side: BorderSide(color: cs.outline),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(DonyRadius.md),
-            ),
           ),
         ),
       ),

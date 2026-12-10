@@ -77,7 +77,7 @@ void main() {
       },
     );
 
-    testWidgets('Espèces → icône billet, texte espèces, badge CASH', (
+    testWidgets('Espèces → icône billet, texte espèces, badge Espèces', (
       tester,
     ) async {
       final bid = _bid(paymentMethod: BidPaymentMethod.cash);
@@ -93,7 +93,7 @@ void main() {
         findsOneWidget,
       );
       final badge = tester.widget<DonyBadge>(find.byType(DonyBadge));
-      expect(badge.label, 'CASH');
+      expect(badge.label, 'Espèces');
       expect(badge.type, DonyBadgeType.warning);
     });
 
@@ -118,7 +118,7 @@ void main() {
           findsOneWidget,
         );
         final badge = tester.widget<DonyBadge>(find.byType(DonyBadge));
-        expect(badge.label, 'MOBILE MONEY');
+        expect(badge.label, 'Mobile money');
         expect(badge.type, DonyBadgeType.info);
       },
     );
@@ -228,7 +228,7 @@ void main() {
       expect(find.text('${amount(bid)} à régler'), findsOneWidget);
       expect(find.textContaining('gardé en sécurité'), findsNothing);
       final badge = tester.widget<DonyBadge>(find.byType(DonyBadge));
-      expect(badge.label, 'MOBILE MONEY');
+      expect(badge.label, 'Mobile money');
     });
 
     testWidgets('mobile money + ACCEPTED → texte sécurisé inchangé', (

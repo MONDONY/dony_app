@@ -639,6 +639,9 @@ class _PhoneInputStep extends StatelessWidget {
                           color: cs.onSurfaceVariant,
                         ),
                         border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        filled: false,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: DonySpacing.md,
                         ),
@@ -863,6 +866,9 @@ class _EmailInputStep extends StatelessWidget {
                   hintText: 'exemple@email.com',
                   hintStyle: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
                   border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  filled: false,
                   prefixIcon: DonyIcon(
                     'mail',
                     color: cs.onSurfaceVariant,

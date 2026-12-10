@@ -46,6 +46,27 @@ void main() {
   });
 
   group('resolveOpenDeepLink', () {
+    test('colis hors Yadony : externalParcelId repris, Mes colis ouvert', () {
+      expect(
+        resolveOpenDeepLink(
+          Uri.parse(
+            'https://yadony.com/ouvrir?type=EXTERNAL_PARCEL_UPDATE'
+            '&externalParcelId=$bid',
+          ),
+        ),
+        '/envois',
+      );
+      expect(
+        resolveOpenDeepLink(
+          Uri.parse(
+            'https://yadony.com/ouvrir?type=EXTERNAL_PARCEL_UPDATE'
+            '&externalParcelId=../x',
+          ),
+        ),
+        isNull,
+      );
+    });
+
     test('même écran que le toucher du push', () {
       expect(
         resolveOpenDeepLink(

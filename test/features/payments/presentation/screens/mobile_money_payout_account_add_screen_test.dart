@@ -164,7 +164,7 @@ void main() {
       expect(find.text('Ajouter un compte'), findsOneWidget);
       expect(find.byType(DonyFeedbackButton), findsOneWidget);
       expect(find.byType(DonyAppBarBackButton), findsOneWidget);
-      expect(find.text('COMPTE QUI REÇOIT'), findsOneWidget);
+      expect(find.text('Compte qui reçoit'), findsOneWidget);
       final section = tester.widget<PayerAccountSection>(
         find.byType(PayerAccountSection),
       );
@@ -542,7 +542,7 @@ void main() {
       await pumpScreen(tester, locale: AppL10n.en);
 
       expect(find.text('Add an account'), findsOneWidget);
-      expect(find.text('RECEIVING ACCOUNT'), findsOneWidget);
+      expect(find.text('Receiving account'), findsOneWidget);
       expect(find.text('Continue'), findsOneWidget);
     });
 

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dio/dio.dart';
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/envois_refresh_notifier.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_events.dart';
@@ -14,6 +15,16 @@ import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_event.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
+import 'package:dony/features/company_stores/data/models/team_member_model.dart';
+import 'package:dony/features/company_stores/data/stores_unavailable_exception.dart';
+import 'package:dony/features/connectivity/bloc/connectivity_cubit.dart';
+import 'package:dony/features/connectivity/bloc/connectivity_state.dart';
+import 'package:dony/features/external_parcels/bloc/external_parcel_claim_cubit.dart';
+import 'package:dony/features/external_parcels/data/models/external_parcel.dart';
+import 'package:dony/features/external_parcels/data/models/my_external_parcel.dart';
+import 'package:dony/features/external_parcels/data/pending_external_claim_store.dart';
+import 'package:dony/features/external_parcels/data/repositories/external_parcel_repository.dart';
+import 'package:dony/features/external_parcels/presentation/widgets/external_shipment_card.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
@@ -27,12 +38,19 @@ import 'package:dony/features/receptions/data/repositories/reception_repository.
 import 'package:dony/features/recipients/bloc/incoming_invitations_cubit.dart';
 import 'package:dony/features/recipients/data/models/recipient_invitation.dart';
 import 'package:dony/features/recipients/data/repositories/recipient_invitation_repository.dart';
+import 'package:dony/features/store_work/bloc/memberships_cubit.dart';
+import 'package:dony/features/store_work/bloc/store_delivery_cubit.dart';
+import 'package:dony/features/store_work/bloc/store_parcels_bloc.dart';
+import 'package:dony/features/store_work/bloc/store_scan_cubit.dart';
+import 'package:dony/features/store_work/data/models/store_parcel_model.dart';
+import 'package:dony/features/store_work/data/repositories/store_work_repository.dart';
 import 'package:dony/features/tracking/bloc/scan_hub_cubit.dart';
 import 'package:dony/features/tracking/bloc/suivi_cubit.dart';
 import 'package:dony/features/tracking/bloc/suivi_validation_cubit.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
 import 'package:dony/features/tracking/bloc/tracking_event.dart';
 import 'package:dony/features/tracking/bloc/tracking_state.dart';
+import 'package:dony/features/tracking/data/models/offline_queue_entry.dart';
 import 'package:dony/features/tracking/data/models/scan_method.dart';
 import 'package:dony/features/tracking/data/models/tracking_event_model.dart';
 import 'package:dony/features/tracking/data/models/tracking_search_model.dart';
@@ -53,6 +71,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
     implements AuthBloc {}
@@ -70,12 +89,19 @@ class _MockTrackingRepo extends Mock implements TrackingRepository {}
 
 class _MockReceptionRepo extends Mock implements ReceptionRepository {}
 
+class _MockExternalRepo extends Mock implements ExternalParcelRepository {}
+
 class _MockInvitationRepo extends Mock
     implements RecipientInvitationRepository {}
 
 class _MockOfflineSync extends Mock implements OfflineSyncService {}
 
 class _MockLocator extends Mock implements ScanLocator {}
+
+class _MockStoreWorkRepo extends Mock implements StoreWorkRepository {}
+
+class _MockConnectivity extends MockCubit<ConnectivityState>
+    implements ConnectivityCubit {}
 
 const _here = ScanPosition(lat: 14.7, lon: -17.4, label: 'Dakar');
 
@@ -161,6 +187,9 @@ void main() {
   late _MockBidRepo bidRepo;
   late _MockTrackingRepo trackingRepo;
   late _MockReceptionRepo receptionRepo;
+  late _MockExternalRepo externalRepo;
+  late PendingExternalClaimStore claimStore;
+  late EnvoisRefreshNotifier envoisRefresh;
   late _MockInvitationRepo invitationRepo;
   late _MockAnalytics analytics;
   late _MockOfflineSync offlineSync;
@@ -176,6 +205,7 @@ void main() {
     await initializeDateFormatting('fr');
     registerFallbackValue(<String>{});
     registerFallbackValue(ScanMethod.qr);
+    registerFallbackValue(StoreParcelTab.toReceive);
   });
 
   void stubTrips(
@@ -239,6 +269,10 @@ void main() {
     bidRepo = _MockBidRepo();
     trackingRepo = _MockTrackingRepo();
     receptionRepo = _MockReceptionRepo();
+    externalRepo = _MockExternalRepo();
+    SharedPreferences.setMockInitialValues({});
+    claimStore = PendingExternalClaimStore();
+    envoisRefresh = EnvoisRefreshNotifier();
     // Personne ne reçoit de colis par défaut : la section reste masquée.
     when(() => receptionRepo.getReceptions()).thenAnswer((_) async => []);
     // Aucune demande d'expéditeur par défaut : le bandeau reste masqué.
@@ -309,11 +343,14 @@ void main() {
     );
     when(() => offlineSync.pendingCountFor(any())).thenReturn(0);
     when(() => offlineSync.awaitingDecisionCountFor(any())).thenReturn(0);
+    when(() => offlineSync.awaitingDecisionCount).thenReturn(0);
     when(() => offlineSync.queueChanges).thenReturn(queue);
     when(() => offlineSync.lostPhotoChanges).thenReturn(queue);
     when(() => offlineSync.lostPhotosFor(any())).thenReturn(const []);
     when(() => offlineSync.closedScanChanges).thenReturn(queue);
     when(() => offlineSync.closedScansFor(any())).thenReturn(const []);
+    when(() => offlineSync.blockedEntryChanges).thenReturn(queue);
+    when(() => offlineSync.blockedEntries).thenReturn(const []);
 
     _unregisterAll();
     getIt
@@ -326,6 +363,9 @@ void main() {
       ..registerFactory<IncomingInvitationsCubit>(
         () => IncomingInvitationsCubit(invitationRepo, analytics),
       )
+      ..registerFactory<ExternalParcelClaimCubit>(
+        () => ExternalParcelClaimCubit(externalRepo, analytics, envoisRefresh),
+      )
       ..registerFactory<ScanHubCubit>(
         () => ScanHubCubit(annRepo, bidRepo, analytics, trackingRepo),
       )
@@ -337,11 +377,13 @@ void main() {
         when(() => bloc.state).thenReturn(TrackingEventsLoaded(const []));
         return bloc;
       })
-      ..registerSingleton<OfflineSyncService>(offlineSync);
+      ..registerSingleton<OfflineSyncService>(offlineSync)
+      ..registerSingleton<PendingExternalClaimStore>(claimStore);
   });
 
   tearDown(() {
     queue.dispose();
+    envoisRefresh.dispose();
     _unregisterAll();
   });
 
@@ -377,6 +419,7 @@ void main() {
     List<AuthState> authLater = const [],
     bool qrTutorial = false,
     ThemeMode themeMode = ThemeMode.light,
+    ConnectivityCubit? connectivity,
   }) async {
     final auth = _MockAuthBloc();
     whenListen(
@@ -393,6 +436,14 @@ void main() {
             requestedMode: suiviModeFromQuery(
               state.uri.queryParameters['mode'],
             ),
+            cameraBuilder: fakeCamera,
+          ),
+        ),
+        GoRoute(
+          path: '/tracking/store/:storeId',
+          builder: (_, state) => SuiviScreen(
+            requestedMode: SuiviMode.valider,
+            storeId: state.pathParameters['storeId'],
             cameraBuilder: fakeCamera,
           ),
         ),
@@ -414,9 +465,11 @@ void main() {
         ),
         stub('/profile/help/tutorial/:id'),
         stub('/tracking/offline-queue'),
+        stub('/tracking/store/:storeId/deliver/:bidId'),
         stub('/announcements/trips'),
         stub('/bids/:id'),
         stub('/recipient-invitations'),
+        stub('/envois'),
         stub('/receptions/:bidId'),
         stub(
           '/tracking/scan/qr-picker',
@@ -437,6 +490,8 @@ void main() {
       MultiBlocProvider(
         providers: [
           BlocProvider<AuthBloc>.value(value: auth),
+          if (connectivity != null)
+            BlocProvider<ConnectivityCubit>.value(value: connectivity),
           BlocProvider<HelpCenterBloc>(
             create: (_) => HelpCenterBloc(
               HelpCenterRepository(
@@ -764,6 +819,242 @@ void main() {
       expect(route('Lyon', 'Abidjan'), findsWidgets);
       // Colis d'un tiers retrouvé par numéro : pas de « Voir le colis ».
       expect(find.byKey(const Key('tracking-open-parcel')), findsNothing);
+    });
+
+    group('numéro DON inconnu : rattachement tenté directement', () {
+      DioException notFound() => DioException(
+        requestOptions: RequestOptions(path: '/tracking/search'),
+        error: const NotFoundException(),
+        type: DioExceptionType.badResponse,
+      );
+
+      MyExternalParcel claimedParcel() => MyExternalParcel(
+        id: 'ext-1',
+        trackingNumber: 'DON-77B1MN3P',
+        role: ExternalParcelRole.recipient,
+        status: ExternalParcelStatus.withTraveler,
+        departureCity: 'Marseille',
+        arrivalCity: 'Conakry',
+        departureAt: DateTime.utc(2026, 12, 20),
+        weightKg: 12,
+        contentCategory: 'VETEMENTS',
+        photoUrl: null,
+        counterpartFirstName: 'Khady',
+        travelerFirstName: 'Ibrahima',
+        trackingUrl: 'https://yadony.com/t/abc',
+        steps: const [],
+      );
+
+      Future<void> search(WidgetTester tester, String number) async {
+        await tester.enterText(
+          find.byKey(const Key('suivi-number-field')),
+          number,
+        );
+        await tester.tap(find.byKey(const Key('suivi-number-submit')));
+        await settle(tester);
+      }
+
+      /// Le message « introuvable » d'avant le lot (404 de la recherche sur
+      /// un texte sans rattachement possible).
+      String oldNotFoundMessage(WidgetTester tester) => tester
+          .widget<Text>(find.byKey(const Key('suivi-search-error')))
+          .data!;
+
+      testWidgets('le rattachement part sans proposition ni bouton, puis le '
+          'colis rattaché, Mes colis relu, lien vers /envois', (tester) async {
+        when(
+          () => trackingRepo.searchByTrackingNumber('DON-77B1MN3P'),
+        ).thenThrow(notFound());
+        final pending = Completer<MyExternalParcel>();
+        when(
+          () => externalRepo.claimByNumber('DON-77B1MN3P'),
+        ).thenAnswer((_) => pending.future);
+        var refreshed = 0;
+        envoisRefresh.addListener(() => refreshed++);
+        await pump(tester, roles: ['SENDER']);
+
+        await search(tester, 'don-77b1mn3p');
+
+        // Pendant le rattachement : un indicateur, aucun texte ni bouton qui
+        // annonce la fonction ; l'ancienne erreur n'est pas affichée non plus.
+        verify(() => externalRepo.claimByNumber('DON-77B1MN3P')).called(1);
+        expect(
+          find.byKey(const Key('external-claim-claiming')),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Ajouter'), findsNothing);
+        expect(find.byKey(const Key('suivi-search-error')), findsNothing);
+        expect(find.byType(ExternalShipmentCard), findsNothing);
+
+        pending.complete(claimedParcel());
+        await settle(tester);
+
+        expect(text('Ajouté à vos colis'), findsOneWidget);
+        expect(find.byType(ExternalShipmentCard), findsOneWidget);
+        expect(text('Marseille'), findsOneWidget);
+        expect(text('Conakry'), findsOneWidget);
+        expect(refreshed, 1);
+        verify(
+          () => analytics.logEvent(
+            AnalyticsEvents.externalParcelClaimed,
+            properties: {'via': 'number'},
+          ),
+        ).called(1);
+
+        final link = find.byKey(const Key('external-claim-see-parcels'));
+        await tester.ensureVisible(link);
+        await tester.tap(link);
+        await settle(tester);
+        expect(visited, contains('/envois'));
+      });
+
+      testWidgets('refus : message de la maquette, saisie modifiée → effacé', (
+        tester,
+      ) async {
+        when(
+          () => trackingRepo.searchByTrackingNumber('DON-77B1MN3P'),
+        ).thenThrow(notFound());
+        when(() => externalRepo.claimByNumber(any())).thenThrow(
+          const ForbiddenException('refus', 'external-parcel-not-yours'),
+        );
+        await pump(tester, roles: ['SENDER']);
+
+        await search(tester, 'DON-77B1MN3P');
+
+        expect(
+          text(
+            'Aucun colis trouvé avec ce numéro pour votre compte. Vérifiez le '
+            'numéro, ou demandez au voyageur de vérifier votre téléphone.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.byType(ExternalShipmentCard), findsNothing);
+        verify(
+          () => analytics.logEvent(
+            AnalyticsEvents.externalParcelClaimFailed,
+            properties: {
+              'error_code': 'external-parcel-not-yours',
+              'via': 'number',
+            },
+          ),
+        ).called(1);
+
+        await tester.enterText(
+          find.byKey(const Key('suivi-number-field')),
+          'DON-77B1MN3',
+        );
+        await settle(tester, rounds: 1);
+        expect(find.byKey(const Key('external-claim-card')), findsNothing);
+      });
+
+      testWidgets('429 : message de patience', (tester) async {
+        when(
+          () => trackingRepo.searchByTrackingNumber('DON-77B1MN3P'),
+        ).thenThrow(notFound());
+        when(
+          () => externalRepo.claimByNumber(any()),
+        ).thenThrow(const RateLimitException());
+        await pump(tester, roles: ['SENDER']);
+        await search(tester, 'DON-77B1MN3P');
+        expect(
+          text('Trop d\'essais. Réessayez dans quelques minutes.'),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('drapeau éteint (404 du rattachement) : rendu identique à '
+          'l\'ancien « introuvable », aucun texte nouveau', (tester) async {
+        // Référence : le message d'un 404 sur un texte non DON (jamais de
+        // rattachement), puis le même écran pour un numéro DON.
+        when(
+          () => trackingRepo.searchByTrackingNumber('ABC123'),
+        ).thenThrow(notFound());
+        when(
+          () => trackingRepo.searchByTrackingNumber('DON-77B1MN3P'),
+        ).thenThrow(notFound());
+        when(
+          () => externalRepo.claimByNumber(any()),
+        ).thenThrow(const NotFoundException(apiCode: 'feature-disabled'));
+        await pump(tester, roles: ['SENDER']);
+
+        await search(tester, 'abc123');
+        final reference = oldNotFoundMessage(tester);
+
+        await search(tester, 'DON-77B1MN3P');
+        expect(oldNotFoundMessage(tester), reference);
+        expect(find.byKey(const Key('suivi-search-error')), findsOneWidget);
+        // Rien d'autre que l'ancien message : ni carte, ni indicateur, ni
+        // bouton, ni texte du lot.
+        expect(find.byKey(const Key('external-claim-card')), findsNothing);
+        expect(find.byKey(const Key('external-claim-claiming')), findsNothing);
+        expect(find.textContaining('Ajout'), findsNothing);
+        expect(find.textContaining('colis hors'), findsNothing);
+        expect(find.byType(ExternalShipmentCard), findsNothing);
+      });
+
+      testWidgets('404 sur un texte qui n\'est pas un numéro DON : erreur '
+          'habituelle, aucun rattachement', (tester) async {
+        when(
+          () => trackingRepo.searchByTrackingNumber('ABC123'),
+        ).thenThrow(notFound());
+        await pump(tester, roles: ['SENDER']);
+        await search(tester, 'abc123');
+        expect(find.byKey(const Key('suivi-search-error')), findsOneWidget);
+        verifyNever(() => externalRepo.claimByNumber(any()));
+      });
+
+      testWidgets('nouvelle recherche : le résultat précédent disparaît', (
+        tester,
+      ) async {
+        when(
+          () => trackingRepo.searchByTrackingNumber('DON-77B1MN3P'),
+        ).thenThrow(notFound());
+        when(
+          () => externalRepo.claimByNumber(any()),
+        ).thenAnswer((_) async => claimedParcel());
+        when(
+          () => trackingRepo.searchByTrackingNumber('DON-ABC123'),
+        ).thenAnswer(
+          (_) async => const TrackingSearchModel(
+            trackingNumber: 'DON-ABC123',
+            bidId: 'bid-9',
+            departureCity: 'Lyon',
+            arrivalCity: 'Abidjan',
+            currentStep: 'IN_TRANSIT',
+            stepLabel: 'En transit',
+            paymentStatus: 'ESCROWED',
+          ),
+        );
+        await pump(tester, roles: ['SENDER']);
+        await search(tester, 'DON-77B1MN3P');
+        expect(text('Ajouté à vos colis'), findsOneWidget);
+
+        await search(tester, 'DON-ABC123');
+        expect(text('Suivi en lecture seule'), findsOneWidget);
+        expect(text('Ajouté à vos colis'), findsNothing);
+      });
+
+      testWidgets('changement de mode : le résultat périmé ne revient pas au '
+          'retour', (tester) async {
+        stubDefaultTrips();
+        when(
+          () => trackingRepo.searchByTrackingNumber('DON-77B1MN3P'),
+        ).thenThrow(notFound());
+        when(() => externalRepo.claimByNumber(any())).thenThrow(
+          const ForbiddenException('refus', 'external-parcel-not-yours'),
+        );
+        await pump(tester, location: '/?mode=suivre');
+        await search(tester, 'DON-77B1MN3P');
+        expect(find.byKey(const Key('external-claim-card')), findsOneWidget);
+
+        // Valider puis retour à Suivre : champ vide, aucun refus affiché.
+        await tester.tap(find.byKey(const Key('suivi-mode-valider')));
+        await settle(tester);
+        await tester.tap(find.byKey(const Key('suivi-mode-suivre')));
+        await settle(tester);
+        expect(find.byKey(const Key('suivi-number-field')), findsOneWidget);
+        expect(find.byKey(const Key('external-claim-card')), findsNothing);
+      });
     });
 
     testWidgets(
@@ -1463,6 +1754,28 @@ void main() {
         ),
         findsOneWidget,
       );
+      await tester.tap(find.byKey(const Key('suivi-pending-scans')));
+      await settle(tester);
+      expect(visited, contains('/tracking/offline-queue'));
+    });
+
+    // Relecture T6, round 1 : la trace d'un envoi refusé reste atteignable
+    // même quand plus rien n'attend dans la file.
+    testWidgets('envoi refusé au rejeu → bannière « Voir » vers la file', (
+      tester,
+    ) async {
+      when(() => offlineSync.blockedEntries).thenReturn(const [
+        BlockedQueueEntry(
+          kind: QueueEntryKind.arrivedBatch,
+          code: 'wrong-store',
+          announcementId: 'trip-1',
+        ),
+      ]);
+      stubDefaultTrips();
+      await pump(tester);
+
+      expect(text('1 étape non envoyée · Voir'), findsOneWidget);
+      expect(find.textContaining('retour du réseau'), findsNothing);
       await tester.tap(find.byKey(const Key('suivi-pending-scans')));
       await settle(tester);
       expect(visited, contains('/tracking/offline-queue'));
@@ -2279,6 +2592,160 @@ void main() {
     });
   });
 
+  group('lien de suivi d\'un colis hors Yadony (jeton du store)', () {
+    const token = 'Zr7yJ3kQ0aB9cD8eF7gH6iJ5kL4mN3oP2qR1sT0uV9w';
+
+    MyExternalParcel linkedParcel() => MyExternalParcel(
+      id: 'ext-9',
+      trackingNumber: 'DON-LIEN0001',
+      role: ExternalParcelRole.recipient,
+      status: ExternalParcelStatus.withTraveler,
+      departureCity: 'Marseille',
+      arrivalCity: 'Conakry',
+      departureAt: DateTime.utc(2026, 12, 20),
+      weightKg: 12,
+      contentCategory: 'VETEMENTS',
+      photoUrl: null,
+      counterpartFirstName: 'Khady',
+      travelerFirstName: 'Ibrahima',
+      trackingUrl: 'https://yadony.com/t/abc',
+      steps: const [],
+    );
+
+    testWidgets('jeton gardé avant l\'ouverture : rattaché une fois, effacé', (
+      tester,
+    ) async {
+      await claimStore.save(token);
+      when(
+        () => externalRepo.claimByToken(token),
+      ).thenAnswer((_) async => linkedParcel());
+      await pump(tester, roles: ['SENDER']);
+      await settle(tester);
+
+      verify(() => externalRepo.claimByToken(token)).called(1);
+      expect(claimStore.current, isNull);
+      expect(text('Ajouté à vos colis'), findsOneWidget);
+      expect(find.byType(ExternalShipmentCard), findsOneWidget);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.externalParcelClaimed,
+          properties: {'via': 'link'},
+        ),
+      ).called(1);
+    });
+
+    testWidgets('sans jeton : aucun rattachement', (tester) async {
+      await pump(tester, roles: ['SENDER']);
+      await settle(tester);
+      verifyNever(() => externalRepo.claimByToken(any()));
+      expect(find.byKey(const Key('external-claim-card')), findsNothing);
+    });
+
+    testWidgets('lien reçu pendant que Suivi est ouvert : consommé aussitôt', (
+      tester,
+    ) async {
+      when(
+        () => externalRepo.claimByToken(token),
+      ).thenAnswer((_) async => linkedParcel());
+      await pump(tester, roles: ['SENDER']);
+      await settle(tester);
+      verifyNever(() => externalRepo.claimByToken(any()));
+
+      await claimStore.save(token);
+      await settle(tester);
+
+      verify(() => externalRepo.claimByToken(token)).called(1);
+      expect(claimStore.current, isNull);
+      expect(text('Ajouté à vos colis'), findsOneWidget);
+    });
+
+    testWidgets('un second lien après le premier est rattaché à son tour', (
+      tester,
+    ) async {
+      const second = 'Aa7yJ3kQ0aB9cD8eF7gH6iJ5kL4mN3oP2qR1sT0uV9w';
+      when(
+        () => externalRepo.claimByToken(any()),
+      ).thenAnswer((_) async => linkedParcel());
+      await claimStore.save(token);
+      await pump(tester, roles: ['SENDER']);
+      await settle(tester);
+      await claimStore.save(second);
+      await settle(tester);
+      verify(() => externalRepo.claimByToken(token)).called(1);
+      verify(() => externalRepo.claimByToken(second)).called(1);
+      expect(claimStore.current, isNull);
+    });
+
+    testWidgets('refus du serveur : refus affiché, jeton effacé, pas de '
+        'nouvel essai', (tester) async {
+      await claimStore.save(token);
+      when(() => externalRepo.claimByToken(token)).thenThrow(
+        const ForbiddenException('refus', 'external-parcel-not-yours'),
+      );
+      await pump(tester, roles: ['SENDER']);
+      await settle(tester);
+      await settle(tester);
+
+      verify(() => externalRepo.claimByToken(token)).called(1);
+      expect(claimStore.current, isNull);
+      expect(find.byKey(const Key('external-claim-card')), findsOneWidget);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.externalParcelClaimFailed,
+          properties: {
+            'error_code': 'external-parcel-not-yours',
+            'via': 'link',
+          },
+        ),
+      ).called(1);
+    });
+
+    testWidgets('voyageur en mode Valider : un jeton force le mode Suivre, '
+        'sans suivi_mode_changed', (tester) async {
+      stubDefaultTrips();
+      await claimStore.save(token);
+      when(
+        () => externalRepo.claimByToken(token),
+      ).thenAnswer((_) async => linkedParcel());
+      await pump(tester, location: '/?mode=valider');
+      await settle(tester);
+
+      verify(() => externalRepo.claimByToken(token)).called(1);
+      expect(claimStore.current, isNull);
+      expect(text('Ajouté à vos colis'), findsOneWidget);
+      verifyNever(
+        () => analytics.logEvent(
+          AnalyticsEvents.suiviModeChanged,
+          properties: any(named: 'properties'),
+        ),
+      );
+    });
+
+    testWidgets(
+      'mode Valider choisi après l\'ouverture, puis un nouveau lien : '
+      'bascule en Suivre et rattache',
+      (tester) async {
+        stubDefaultTrips();
+        when(
+          () => externalRepo.claimByToken(token),
+        ).thenAnswer((_) async => linkedParcel());
+        await pump(tester, location: '/?mode=suivre');
+        await settle(tester);
+        await tester.tap(find.byKey(const Key('suivi-mode-valider')));
+        await settle(tester);
+        verifyNever(() => externalRepo.claimByToken(any()));
+
+        await claimStore.save(token);
+        await settle(tester);
+
+        verify(() => externalRepo.claimByToken(token)).called(1);
+        expect(claimStore.current, isNull);
+        expect(text('Ajouté à vos colis'), findsOneWidget);
+        expect(find.byKey(const Key('suivi-number-field')), findsOneWidget);
+      },
+    );
+  });
+
   group('provenance et aide', () {
     testWidgets('derniers scans : étape suivie de QR ou numéro', (
       tester,
@@ -2529,6 +2996,396 @@ void main() {
       });
     }
   });
+
+  // T7 : onglet Suivi d'un magasinier. Review Focus 4 : sa liste vient de
+  // « Colis du magasin », jamais de `getMyAnnouncements`.
+  group('magasinier', () {
+    late _MockStoreWorkRepo storeRepo;
+
+    const keeper = MembershipModel(
+      linkId: 'l1',
+      companyId: 'c1',
+      companyName: 'ETS KONE',
+      role: 'STOREKEEPER',
+      storeId: 's1',
+      storeName: 'Cocody',
+    );
+
+    setUp(() {
+      storeRepo = _MockStoreWorkRepo();
+      when(
+        () => storeRepo.parcelCount(any(), any()),
+      ).thenAnswer((_) async => 0);
+      when(
+        () => storeRepo.listStoreParcels(
+          any(),
+          tab: any(named: 'tab'),
+          query: any(named: 'query'),
+          page: any(named: 'page'),
+          size: any(named: 'size'),
+        ),
+      ).thenAnswer(
+        (_) async => StoreParcelPage(
+          content: [
+            StoreParcelModel.fromJson({
+              'bidId': 'p1',
+              'trackingNumber': 'DON-STORE1',
+              'content': 'Vêtements',
+              'senderShortName': 'Awa S.',
+              'status': 'ACCEPTED',
+              'recipientPhone': '+2250701020304',
+            }),
+          ],
+          page: 0,
+          last: true,
+          totalElements: 1,
+        ),
+      );
+      getIt
+        ..registerFactory<MembershipsCubit>(
+          () => MembershipsCubit(storeRepo, analytics),
+        )
+        ..registerFactoryParam<StoreParcelsBloc, StoreParcelsArgs, void>(
+          (args, _) => StoreParcelsBloc(
+            storeRepo,
+            analytics,
+            args.storeId,
+            initialTab: args.initialTab,
+          ),
+        )
+        ..registerFactoryParam<StoreScanCubit, String, void>(
+          (storeId, _) =>
+              StoreScanCubit(storeRepo, trackingRepo, analytics, storeId),
+        );
+      // Bandeau de file du magasin (T8) : toute la file.
+      when(() => offlineSync.pendingCount).thenReturn(0);
+    });
+
+    tearDown(() {
+      getIt
+        ..unregister<MembershipsCubit>()
+        ..unregister<StoreParcelsBloc>()
+        ..unregister<StoreScanCubit>();
+    });
+
+    // T8 : passages au guichet depuis l'onglet du magasin.
+    group('passages (T8)', () {
+      Future<void> openStore(WidgetTester tester) async {
+        await pump(tester, roles: ['SENDER'], location: '/tracking/store/s1');
+        await settle(tester);
+      }
+
+      testWidgets('QR d’un colis accepté : « Colis scanné », « Colis reçu » '
+          'programmé (DEPART, 10 s pour annuler)', (tester) async {
+        await openStore(tester);
+        scan!('p1');
+        await settle(tester);
+
+        expect(find.text('Colis scanné'), findsOneWidget);
+        expect(find.text('DON-STORE1'), findsWidgets);
+        await tester.tap(find.byKey(const Key('store-received-confirm')));
+        await settle(tester);
+
+        verify(
+          () => offlineSync.queueScan(
+            bidId: 'p1',
+            eventType: 'DEPART',
+            scanMethod: ScanMethod.qr,
+            notBefore: any(named: 'notBefore'),
+          ),
+        ).called(1);
+        // Rien ne part avant la fin des 10 s d'annulation.
+        verifyNever(
+          () => offlineSync.sendScheduled(
+            any(),
+            position: any(named: 'position'),
+            canShowRefusal: any(named: 'canShowRefusal'),
+          ),
+        );
+        verifyNever(() => annRepo.getMyAnnouncements());
+        await tester.pump(const Duration(seconds: 11));
+        await settle(tester);
+        expect(tester.takeException(), isNull);
+      });
+
+      // T9 (critère a) : un colis « À livrer » scanné ouvre la livraison
+      // (passage 4), jamais « Colis déjà reçu », et rien n'entre en file.
+      testWidgets('QR d’un colis « À livrer » : « Livrer le colis » s’ouvre', (
+        tester,
+      ) async {
+        when(
+          () => storeRepo.listStoreParcels(
+            any(),
+            tab: StoreParcelTab.toDeliver,
+            query: any(named: 'query'),
+            page: any(named: 'page'),
+            size: any(named: 'size'),
+          ),
+        ).thenAnswer(
+          (_) async => const StoreParcelPage(
+            content: [
+              StoreParcelModel(
+                bidId: 'p9',
+                trackingNumber: 'DON-DELIV9',
+                recipientShortName: 'Mariam K.',
+                status: 'ARRIVED',
+                side: 'ARRIVAL',
+                canNotifyRecipient: true,
+              ),
+            ],
+            page: 0,
+            last: true,
+            totalElements: 1,
+          ),
+        );
+        await openStore(tester);
+        scan!('p9');
+        await settle(tester);
+
+        expect(visited, contains('/tracking/store/:storeId/deliver/:bidId'));
+        final args = lastExtraObject! as StoreDeliveryArgs;
+        expect(args.bidId, 'p9');
+        expect(args.number, 'DON-DELIV9');
+        expect(args.recipientShortName, 'Mariam K.');
+        expect(args.canNotifyRecipient, isTrue);
+        expect(find.text('Colis déjà reçu'), findsNothing);
+        verifyNever(
+          () => offlineSync.queueScan(
+            bidId: any(named: 'bidId'),
+            eventType: any(named: 'eventType'),
+            scanMethod: any(named: 'scanMethod'),
+            notBefore: any(named: 'notBefore'),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('numéro saisi sous la caméra : le colis est trouvé', (
+        tester,
+      ) async {
+        await openStore(tester);
+        await tester.enterText(
+          find.byKey(const Key('store-number-field')),
+          'don-store1',
+        );
+        await tester.tap(find.byKey(const Key('store-number-search')));
+        await settle(tester);
+
+        expect(find.text('Colis scanné'), findsOneWidget);
+        expect(find.byKey(const Key('store-received-confirm')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('envoi refusé 403 wrong-store : « Mauvais magasin », sans '
+          'message d’erreur en double', (tester) async {
+        when(
+          () => offlineSync.sendScheduled(
+            any(),
+            position: any(named: 'position'),
+            canShowRefusal: any(named: 'canShowRefusal'),
+          ),
+        ).thenThrow(
+          const ForbiddenException('refus', 'wrong-store', {
+            'expectedStoreName': 'Paris 18e',
+          }),
+        );
+        when(() => storeRepo.myMemberships()).thenAnswer((_) async => [keeper]);
+        await openStore(tester);
+        scan!('p1');
+        await settle(tester);
+        await tester.tap(find.byKey(const Key('store-received-confirm')));
+        await settle(tester);
+        await tester.pump(const Duration(seconds: 11));
+        await settle(tester);
+
+        expect(find.text('Mauvais magasin'), findsOneWidget);
+        expect(find.text('Paris 18e'), findsOneWidget);
+        expect(find.text('Cocody'), findsOneWidget);
+        expect(find.byType(SnackBar), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('hors ligne, petit écran 360x640 : « Pas de réseau » '
+          'au-dessus de la caméra, pas dans la feuille, rien ne déborde', (
+        tester,
+      ) async {
+        tester.view.devicePixelRatio = 3.0;
+        tester.view.physicalSize = const Size(360 * 3, 640 * 3);
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final connectivity = _MockConnectivity();
+        whenListen(
+          connectivity,
+          const Stream<ConnectivityState>.empty(),
+          initialState: const ConnectivityState(
+            status: ConnectivityStatus.offline,
+          ),
+        );
+        await pump(
+          tester,
+          roles: ['SENDER'],
+          location: '/tracking/store/s1',
+          connectivity: connectivity,
+        );
+        await settle(tester);
+
+        final banner = find.byKey(const Key('store-offline-banner'));
+        expect(banner, findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('store-receive-panel')),
+            matching: banner,
+          ),
+          findsNothing,
+        );
+        // Le bandeau est au-dessus de la feuille repliée, le cadre aussi.
+        final sheetTop = tester
+            .getTopLeft(find.byKey(const Key('suivi-sheet')))
+            .dy;
+        expect(tester.getBottomLeft(banner).dy, lessThanOrEqualTo(sheetTop));
+        expect(
+          tester.getBottomLeft(find.byType(QrScanFrame)).dy,
+          lessThanOrEqualTo(sheetTop),
+        );
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('bandeau des étapes en attente aussi en mode magasin', (
+        tester,
+      ) async {
+        when(() => offlineSync.pendingCount).thenReturn(2);
+        await openStore(tester);
+        expect(find.byKey(const Key('suivi-pending-scans')), findsOneWidget);
+      });
+    });
+
+    testWidgets(
+      'scan_hub_for_storekeeper_does_not_call_getMyAnnouncements : magasinier '
+      'non voyageur, Valider sur ses colis « À recevoir »',
+      (tester) async {
+        when(() => storeRepo.myMemberships()).thenAnswer((_) async => [keeper]);
+        await pump(tester, roles: ['SENDER']);
+        await settle(tester);
+
+        expect(find.byKey(const Key('fake-camera')), findsOneWidget);
+        expect(find.byKey(const Key('store-receive-panel')), findsOneWidget);
+        expect(find.text('DON-STORE1'), findsOneWidget);
+        expect(find.textContaining('+225'), findsNothing);
+        verifyNever(() => annRepo.getMyAnnouncements());
+        // Lecture légère : ni mesure du bloc d'Activités, ni comptages.
+        verifyNever(
+          () => analytics.logEvent(
+            AnalyticsEvents.storeWorkBlockShown,
+            properties: any(named: 'properties'),
+          ),
+        );
+        // Seul le compteur de l'autre onglet de la liste est lu (une fois) : la
+        // lecture des appartenances n'en ajoute aucun.
+        verify(() => storeRepo.parcelCount(any(), any())).called(1);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    // Revue finale : hors ligne au démarrage, la lecture des appartenances
+    // échoue ; au retour au premier plan, elle est relue et l'onglet du
+    // magasin apparaît.
+    testWidgets('magasinier hors ligne au démarrage : relu au premier plan', (
+      tester,
+    ) async {
+      when(() => storeRepo.myMemberships()).thenThrow(Exception('offline'));
+      await pump(tester, roles: ['SENDER']);
+      await settle(tester);
+      expect(find.byKey(const Key('store-receive-panel')), findsNothing);
+
+      when(() => storeRepo.myMemberships()).thenAnswer((_) async => [keeper]);
+      for (final s in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(s);
+      }
+      await settle(tester);
+      expect(find.byKey(const Key('store-receive-panel')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+      'voyageur et magasinier : « Scanner un colis » puis retour, l’onglet '
+      'Suivi montre ses trajets',
+      (tester) async {
+        stubDefaultTrips();
+        when(() => storeRepo.myMemberships()).thenAnswer((_) async => [keeper]);
+        await pump(tester);
+        await settle(tester);
+        expect(find.byKey(const Key('suivi-selected-trip')), findsOneWidget);
+
+        final router = GoRouter.of(tester.element(find.byType(SuiviScreen)));
+        unawaited(router.push('/tracking/store/s1'));
+        await settle(tester);
+        expect(find.byKey(const Key('store-receive-panel')), findsOneWidget);
+
+        router.pop();
+        await settle(tester);
+        expect(find.byKey(const Key('store-receive-panel')), findsNothing);
+        expect(find.byKey(const Key('suivi-selected-trip')), findsOneWidget);
+        expect(selectedTrip(tester), ('Bobo-Dioulasso', 'Yaoundé'));
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('magasin imposé par la route poussée (« Scanner un colis »)', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        roles: ['SENDER', 'TRAVELER'],
+        location: '/tracking/store/s1',
+      );
+      await settle(tester);
+      expect(find.byKey(const Key('store-receive-panel')), findsOneWidget);
+      verifyNever(() => annRepo.getMyAnnouncements());
+      verifyNever(() => storeRepo.myMemberships());
+    });
+
+    testWidgets('sans équipe : onglet identique (Suivre seul, pas de caméra)', (
+      tester,
+    ) async {
+      when(() => storeRepo.myMemberships()).thenAnswer((_) async => []);
+      await pump(tester, roles: ['SENDER']);
+      await settle(tester);
+      expect(find.byKey(const Key('fake-camera')), findsNothing);
+      expect(find.byKey(const Key('suivi-number-field')), findsOneWidget);
+      expect(find.byKey(const Key('store-receive-panel')), findsNothing);
+    });
+
+    testWidgets('unavailable_404_hides_everything : back ancien, identique', (
+      tester,
+    ) async {
+      when(
+        () => storeRepo.myMemberships(),
+      ).thenThrow(const StoresUnavailableException(status: 404));
+      await pump(tester, roles: ['SENDER']);
+      await settle(tester);
+      expect(find.byKey(const Key('fake-camera')), findsNothing);
+      expect(find.byKey(const Key('suivi-number-field')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('voyageur ordinaire : aucune appartenance lue, ses trajets', (
+      tester,
+    ) async {
+      stubDefaultTrips();
+      await pump(tester);
+      await settle(tester);
+      verifyNever(() => storeRepo.myMemberships());
+      verify(() => annRepo.getMyAnnouncements()).called(greaterThan(0));
+      expect(find.byKey(const Key('store-receive-panel')), findsNothing);
+    });
+  });
 }
 
 /// `flutter_animate` et les feuilles laissent des animations finies : on
@@ -2547,6 +3404,12 @@ void _unregisterAll() {
   }
   if (getIt.isRegistered<IncomingInvitationsCubit>()) {
     getIt.unregister<IncomingInvitationsCubit>();
+  }
+  if (getIt.isRegistered<ExternalParcelClaimCubit>()) {
+    getIt.unregister<ExternalParcelClaimCubit>();
+  }
+  if (getIt.isRegistered<PendingExternalClaimStore>()) {
+    getIt.unregister<PendingExternalClaimStore>();
   }
   if (getIt.isRegistered<ScanHubCubit>()) getIt.unregister<ScanHubCubit>();
   if (getIt.isRegistered<SuiviValidationCubit>()) {

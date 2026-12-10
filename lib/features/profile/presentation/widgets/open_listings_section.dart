@@ -92,10 +92,9 @@ class _Frame extends StatelessWidget {
       child: Row(
         children: [
           Text(
-            l.openListingsTitle.toUpperCase(),
+            l.openListingsTitle,
             style: tt.labelSmall?.copyWith(
               color: cs.onSurfaceVariant,
-              letterSpacing: 0.7,
               fontWeight: FontWeight.w800,
             ),
           ),

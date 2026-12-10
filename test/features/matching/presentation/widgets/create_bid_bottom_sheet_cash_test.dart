@@ -11,13 +11,16 @@ import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/bloc/bid_photo_upload.dart';
 import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
+import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_checkout_response_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/parcel_step.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/recipient_step.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/summary_step.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/weight_step.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid_bottom_sheet.dart';
-import 'package:dony/features/matching/presentation/widgets/reimbursement_info_banner.dart';
 import 'package:dony/features/payments/bloc/payment_bloc.dart';
-import 'package:dony/features/payments/presentation/widgets/payment_method_names.dart';
 import 'package:dony/features/payments/wallet/bloc/wallet_bloc.dart';
 import 'package:dony/features/recipients/bloc/recipient_bloc.dart';
 import 'package:flutter/material.dart';
@@ -26,6 +29,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
+
+import 'create_bid_wizard_test_helpers.dart';
 
 // ── Mocks ──────────────────────────────────────────────────────────────────────
 
@@ -239,59 +244,39 @@ Future<void> _openSheet(
   await tester.pumpAndSettle();
 }
 
-// Selects a category + checks disclaimer so canSubmit becomes true. Also
-// sets a weight when a Slider is rendered: on a kg-priced trip weight now
-// starts at 0 (mandatory field), so leaving it untouched keeps the submit
-// button disabled on any non-grid announcement.
-// Label issu du catalogue unifié (PR #139) : 'Vêtements & tissus'.
-Future<void> _enableSubmitButton(WidgetTester tester) async {
-  final slider = find.byType(Slider);
-  if (slider.evaluate().isNotEmpty) {
-    tester.widget<Slider>(slider).onChanged!(5);
-    await tester.pump();
-  }
-  await tester.tap(find.byKey(const Key('bid-content-field')));
-  await tester.pumpAndSettle();
-  await tester.tap(
-    find.byKey(const Key('bid-content-item-Vêtements & tissus')),
-  );
-  await tester.pumpAndSettle();
-  FocusManager.instance.primaryFocus?.unfocus();
-  await tester.pumpAndSettle();
-  await tester.pump();
-  await tester.tap(find.byType(Checkbox).first);
-  await tester.pump();
-}
-
-// Fills all mandatory text fields so _submit() passes validation.
-Future<void> _fillMandatoryFields(WidgetTester tester) async {
-  // at(0) = input inline contenu (ignoré) ; at(1)=description, at(2)=valeur, at(3)=nom, at(4)=tel
-  await tester.enterText(find.byType(TextField).at(1), 'Médicaments');
-  await tester.pump();
-  await tester.pump();
-  await tester.enterText(find.byType(TextField).at(2), 'Amadou Diallo');
-  await tester.pump();
-  await tester.enterText(find.byType(TextField).at(3), '+221 77 000 00 00');
-  await tester.pump();
-}
-
-// Navigue de l'étape "form" vers l'étape "paymentPicker".
-// Nécessite une annonce avec des méthodes de paiement alternatives (cash/wave/orange) :
-// remplit les champs obligatoires puis soumet via le bouton "Envoyer".
-Future<void> _goToPaymentPicker(WidgetTester tester) async {
-  await _enableSubmitButton(tester);
-  await _fillMandatoryFields(tester);
-  await tester.tap(find.text('Envoyer'));
-  await tester.pumpAndSettle();
-}
+/// Écrans 1 à 3 remplis (poids, premier contenu, destinataire, valeur,
+/// douane) : le récapitulatif et son choix de paiement. Les paramètres sont
+/// ceux de [goToStep].
+Future<void> _goToPaymentPicker(
+  WidgetTester tester, {
+  num? weightKg = 5,
+  Future<void> Function(WidgetTester)? fillWeight,
+  Future<void> Function(WidgetTester)? fillParcel,
+}) => goToStep(
+  tester,
+  CreateBidStep.summary,
+  weightKg: weightKg,
+  fillWeight: fillWeight,
+  fillParcel: fillParcel,
+  recipientName: 'Amadou Diallo',
+  recipientPhone: '+221 77 000 00 00',
+);
 
 // ── Tests ──────────────────────────────────────────────────────────────────────
 
-/// Libellé du bouton de confirmation en espèces. Il porte désormais le montant
-/// à remettre (« Confirmer 67,20 € en espèces ») : on cible donc le motif, pas
-/// une chaîne exacte, pour que ces tests ne cassent pas au moindre changement de
-/// tarif de fixture. Le montant lui-même est asserté par les tests de prix.
-final RegExp cashCtaLabel = RegExp(r'^Confirmer .* en espèces$');
+/// Bouton final en espèces ou mobile money : rien n'est payé dans l'app.
+const _sendCta = 'Envoyer ma demande';
+
+/// Bouton final par carte : « Payer » suivi du total affiché au récapitulatif.
+String _payLabel(WidgetTester tester) {
+  final total = tester
+      .widget<Text>(find.byKey(const Key('summary-total-amount')))
+      .data!;
+  return 'Payer $total';
+}
+
+DonyButton _payButton(WidgetTester tester) =>
+    tester.widget<DonyButton>(find.byKey(const Key('summary-pay-button')));
 
 void main() {
   setUpAll(() async {
@@ -300,6 +285,8 @@ void main() {
     registerFallbackValue(const PaymentInitial());
     registerFallbackValue(
       BidCreateRequested(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: '',
         weightKg: 0,
         description: '',
@@ -310,6 +297,8 @@ void main() {
     );
     registerFallbackValue(
       BidCheckoutRequested(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: '',
         weightKg: 0,
         description: '',
@@ -371,9 +360,7 @@ void main() {
       () => _currentPhotosCubit.stream,
     ).thenAnswer((_) => const Stream.empty());
     when(() => _currentPhotosCubit.close()).thenAnswer((_) async {});
-    when(
-      () => _currentPhotosCubit.readyKeys,
-    ).thenReturn(const <String>['bids/photo-1.jpg']);
+    stubReadyPhoto(_currentPhotosCubit);
 
     _currentRecipientBloc = _MockRecipientBloc();
     when(() => _currentRecipientBloc.state).thenReturn(const RecipientState());
@@ -384,83 +371,80 @@ void main() {
     when(() => _currentRecipientBloc.add(any())).thenReturn(null);
   });
 
-  // ── 1. Visibilité du sélecteur ─────────────────────────────────────────────
+  // ── 1. Visibilité du choix de paiement (récapitulatif) ──────────────────────
 
   group('Politique de remboursement', () {
-    testWidgets(
-      'le champ valeur déclarée est absent, le banner remboursement présent',
-      (tester) async {
-        await _openSheet(tester, _announcement());
+    testWidgets('aucun champ « valeur déclarée », la vérification à la remise '
+        '(remboursement) est annoncée au récapitulatif', (tester) async {
+      await _openSheet(tester, _announcement());
+      expect(find.text('VALEUR DÉCLARÉE (€)'), findsNothing);
 
-        expect(find.text('VALEUR DÉCLARÉE (€)'), findsNothing);
-        expect(find.byType(ReimbursementInfoBanner), findsOneWidget);
-      },
-    );
+      await _goToPaymentPicker(tester);
+      expect(find.text('VALEUR DÉCLARÉE (€)'), findsNothing);
+      expect(find.byKey(const Key('summary-notice-handover')), findsOneWidget);
+    });
   });
 
-  group('Visibilité du sélecteur de paiement', () {
-    testWidgets('annonce Stripe-only → sélecteur non affiché', (tester) async {
+  group('Visibilité du choix de paiement', () {
+    testWidgets('annonce Stripe-only → pas de choix à l\'écran 1, carte seule '
+        'au récapitulatif', (tester) async {
       await _openSheet(tester, _announcement());
 
       expect(find.text('Comment voulez-vous payer ?'), findsNothing);
-      expect(find.byKey(const Key('payment-method-cash')), findsNothing);
+      expect(find.byKey(const Key('summary-pay-cash')), findsNothing);
+
+      await _goToPaymentPicker(tester);
+      expect(find.byKey(const Key('summary-pay-stripe')), findsOneWidget);
+      expect(find.byKey(const Key('summary-pay-cash')), findsNothing);
     });
 
-    testWidgets('annonce CASH+STRIPE → sélecteur affiché avec 2 tuiles', (
+    testWidgets('annonce CASH+STRIPE → récapitulatif avec 2 cartes', (
       tester,
     ) async {
       await _openSheet(tester, _announcement(cashEnabled: true));
       await _goToPaymentPicker(tester);
 
       expect(find.text('Comment voulez-vous payer ?'), findsOneWidget);
-      expect(find.byKey(const Key('payment-method-stripe')), findsOneWidget);
-      expect(find.byKey(const Key('payment-method-cash')), findsOneWidget);
-      // La tuile STRIPE annonce les wallets via les logos de marque.
-      expect(find.byType(PaymentMethodNames), findsOneWidget);
+      expect(find.byKey(const Key('summary-pay-stripe')), findsOneWidget);
+      expect(find.byKey(const Key('summary-pay-cash')), findsOneWidget);
     });
 
-    testWidgets('Stripe sélectionné par défaut → bouton affiche Bloquer', (
+    testWidgets('Stripe sélectionné par défaut → bouton « Payer {total} »', (
       tester,
     ) async {
       await _openSheet(tester, _announcement(cashEnabled: true));
       await _goToPaymentPicker(tester);
 
-      // Bouton sticky du picker : "Bloquer X€ & payer" (mode Stripe par défaut).
-      expect(find.textContaining('Bloquer'), findsWidgets);
-      // Le bouton ne dit pas "Envoyer (paiement en espèces)".
-      expect(find.textContaining(cashCtaLabel), findsNothing);
+      expect(find.text(_payLabel(tester)), findsOneWidget);
+      expect(find.text(_sendCta), findsNothing);
     });
   });
 
   // ── 2. Changement de mode ──────────────────────────────────────────────────
 
   group('Changement de mode de paiement', () {
-    testWidgets('taper CASH → bouton libellé change en espèces', (
-      tester,
-    ) async {
+    testWidgets('taper CASH → bouton « Envoyer ma demande »', (tester) async {
       await _openSheet(tester, _announcement(cashEnabled: true));
       await _goToPaymentPicker(tester);
 
-      await tester.tap(find.byKey(const Key('payment-method-cash')));
-      await tester.pump();
+      await wizardChoosePayment(tester, 'cash');
 
-      expect(find.textContaining(cashCtaLabel), findsOneWidget);
-      expect(find.textContaining('Bloquer'), findsNothing);
+      expect(find.text(_sendCta), findsOneWidget);
+      expect(find.textContaining('Payer '), findsNothing);
+      expect(find.text('Total en espèces'), findsOneWidget);
     });
 
-    testWidgets('taper STRIPE après CASH → libellé bouton revient à Bloquer', (
+    testWidgets('taper STRIPE après CASH → le bouton revient à « Payer »', (
       tester,
     ) async {
       await _openSheet(tester, _announcement(cashEnabled: true));
       await _goToPaymentPicker(tester);
 
-      await tester.tap(find.byKey(const Key('payment-method-cash')));
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('payment-method-stripe')));
-      await tester.pump();
+      await wizardChoosePayment(tester, 'cash');
+      await wizardChoosePayment(tester, 'stripe');
 
-      expect(find.textContaining('Bloquer'), findsWidgets);
-      expect(find.textContaining(cashCtaLabel), findsNothing);
+      expect(find.text(_payLabel(tester)), findsOneWidget);
+      expect(find.text(_sendCta), findsNothing);
     });
   });
 
@@ -468,18 +452,20 @@ void main() {
 
   group('Trajet cash-only — Stripe indisponible', () {
     testWidgets(
-      'chip Stripe absente, cash sélectionné par défaut, note séquestre visible',
+      'carte Stripe absente, cash sélectionné par défaut, note séquestre '
+      'visible',
       (tester) async {
         await _openSheet(tester, _cashOnlyAnnouncement());
         await _goToPaymentPicker(tester);
 
-        expect(find.byKey(const Key('payment-method-stripe')), findsNothing);
-        expect(find.byKey(const Key('payment-method-cash')), findsOneWidget);
+        expect(find.byKey(const Key('summary-pay-stripe')), findsNothing);
+        expect(find.byKey(const Key('summary-pay-cash')), findsOneWidget);
+        expect(find.byKey(const Key('summary-pay-check')), findsOneWidget);
 
-        // Cash est le mode par défaut (Stripe indisponible) → le bouton sticky
-        // affiche directement le libellé « espèces », jamais « Bloquer ».
-        expect(find.textContaining(cashCtaLabel), findsOneWidget);
-        expect(find.textContaining('Bloquer'), findsNothing);
+        // Cash est le mode par défaut (Stripe indisponible) : le bouton
+        // n'annonce aucun paiement dans l'app.
+        expect(find.text(_sendCta), findsOneWidget);
+        expect(find.textContaining('Payer '), findsNothing);
 
         // Note D5 : absence de séquestre en paiement cash.
         expect(
@@ -498,8 +484,7 @@ void main() {
         await _openSheet(tester, _cashOnlyAnnouncement());
         await _goToPaymentPicker(tester);
 
-        await tester.tap(find.textContaining(cashCtaLabel));
-        await tester.pump();
+        await wizardPay(tester);
 
         verify(
           () => _currentBidBloc.add(
@@ -527,16 +512,17 @@ void main() {
       await _goToPaymentPicker(tester);
 
       expect(find.textContaining('pas de séquestre'), findsNothing);
+      expect(find.byType(CashEscrowWarning), findsNothing);
     });
 
     testWidgets('tap sur CASH → note séquestre apparaît', (tester) async {
       await _openSheet(tester, _announcement(cashEnabled: true));
       await _goToPaymentPicker(tester);
 
-      await tester.tap(find.byKey(const Key('payment-method-cash')));
-      await tester.pump();
+      await wizardChoosePayment(tester, 'cash');
 
       expect(find.textContaining('pas de séquestre'), findsOneWidget);
+      expect(find.byType(CashEscrowWarning), findsOneWidget);
     });
 
     testWidgets('retour à STRIPE après CASH → note séquestre disparaît', (
@@ -545,12 +531,10 @@ void main() {
       await _openSheet(tester, _announcement(cashEnabled: true));
       await _goToPaymentPicker(tester);
 
-      await tester.tap(find.byKey(const Key('payment-method-cash')));
-      await tester.pump();
+      await wizardChoosePayment(tester, 'cash');
       expect(find.textContaining('pas de séquestre'), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('payment-method-stripe')));
-      await tester.pump();
+      await wizardChoosePayment(tester, 'stripe');
       expect(find.textContaining('pas de séquestre'), findsNothing);
     });
   });
@@ -559,16 +543,13 @@ void main() {
 
   group('Soumission du formulaire', () {
     testWidgets(
-      'mode CASH + formulaire complet → BidCreateRequested paymentMethod=cash',
+      'mode CASH + parcours complet → BidCreateRequested paymentMethod=cash',
       (tester) async {
         await _openSheet(tester, _announcement(cashEnabled: true));
         await _goToPaymentPicker(tester);
 
-        await tester.tap(find.byKey(const Key('payment-method-cash')));
-        await tester.pump();
-
-        await tester.tap(find.textContaining(cashCtaLabel));
-        await tester.pump();
+        await wizardChoosePayment(tester, 'cash');
+        await wizardPay(tester);
 
         verify(
           () => _currentBidBloc.add(
@@ -588,14 +569,12 @@ void main() {
     );
 
     testWidgets(
-      'mode STRIPE (défaut) + formulaire complet → BidCheckoutRequested dispatché',
+      'mode STRIPE (défaut) + parcours complet → BidCheckoutRequested dispatché',
       (tester) async {
         await _openSheet(tester, _announcement(cashEnabled: true));
         await _goToPaymentPicker(tester);
 
-        // Stripe sélectionné par défaut sur le picker → bouton "Bloquer X€ & payer".
-        await tester.tap(find.textContaining('& payer'));
-        await tester.pump();
+        await wizardPay(tester);
 
         verify(
           () => _currentBidBloc.add(any(that: isA<BidCheckoutRequested>())),
@@ -610,7 +589,7 @@ void main() {
   // ── 4. Navigation sur BidCreated ──────────────────────────────────────────
 
   group('Navigation après BidCreated', () {
-    testWidgets('BidCreated → sheet fermé, DonySuccessScreen affiché, '
+    testWidgets('BidCreated → écran fermé, DonySuccessScreen affiché, '
         'CTA « Voir mon envoi » navigue vers /bids/{id}', (tester) async {
       final stateController = StreamController<BidState>.broadcast();
       addTearDown(stateController.close);
@@ -621,8 +600,8 @@ void main() {
 
       await _openSheet(tester, _announcement(cashEnabled: true));
 
-      // Sheet is open.
-      expect(find.text('Faire une demande'), findsOneWidget);
+      // L'écran est ouvert.
+      expect(find.byType(CreateBidScreen), findsOneWidget);
 
       // Simulate successful bid creation.
       stateController.add(BidCreated(BidModel.skeleton('bid-xyz')));
@@ -632,7 +611,7 @@ void main() {
       // Depuis PR #141 (écrans de succès unifiés) : l'écran de création est
       // fermé et DonySuccessScreen « Offre envoyée ! » s'affiche — la
       // navigation vers le détail du bid n'a lieu qu'après le CTA.
-      expect(find.text('Faire une demande'), findsNothing);
+      expect(find.byType(CreateBidScreen), findsNothing);
       expect(find.byType(DonySuccessScreen), findsOneWidget);
       expect(find.text('Offre envoyée !'), findsOneWidget);
       expect(find.text('Bid détail'), findsNothing);
@@ -644,199 +623,124 @@ void main() {
     });
   });
 
-  // ── 5. Mode MIXED — poids optionnel ───────────────────────────────────────
+  // ── 5. Mode MIXED — poids ou articles ─────────────────────────────────────
 
-  group('Mode MIXED — poids optionnel', () {
-    testWidgets('annonce MIXED → label "Poids du colis (optionnel)" affiché', (
-      tester,
-    ) async {
+  group('Mode MIXED — poids ou articles', () {
+    testWidgets('annonce MIXED → le poids, puis « Ou choisissez des '
+        'articles »', (tester) async {
       await _openSheet(tester, _mixedAnnouncement());
 
-      expect(find.text('Poids du colis (optionnel)'), findsOneWidget);
+      expect(find.byKey(const Key('weight-field')), findsOneWidget);
+      expect(find.text('Ou choisissez des articles'), findsOneWidget);
+      expect(find.byKey(const Key('grid-item-add-item-1')), findsOneWidget);
     });
 
-    testWidgets(
-      'annonce KG → label "Poids du colis" affiché sans "(optionnel)"',
-      (tester) async {
-        await _openSheet(tester, _announcement());
-
-        expect(find.text('Poids du colis'), findsOneWidget);
-        expect(find.text('Poids du colis (optionnel)'), findsNothing);
-      },
-    );
-
-    testWidgets('annonce MIXED → bouton "Choisir mes articles" visible', (
-      tester,
-    ) async {
-      await _openSheet(tester, _mixedAnnouncement());
-
-      // The new grid section shows a tappable card with the section header
-      // and the "Choisir mes articles" button text.
-      expect(find.text('ARTICLES'), findsOneWidget);
-      expect(find.text('Choisir mes articles'), findsOneWidget);
-    });
-
-    testWidgets(
-      'annonce MIXED + poids > 0 (slider réglé à 5 kg) → soumission possible',
-      (tester) async {
-        await _openSheet(tester, _mixedAnnouncement());
-
-        // Poids obligatoirement choisi (part à 0 depuis le fix "poids
-        // obligatoire" — y compris en mode mixte, où il reste optionnel pour
-        // la soumission mais plus pré-rempli).
-        tester.widget<Slider>(find.byType(Slider)).onChanged!(5);
-        await tester.pump();
-
-        // Select a category and accept disclaimer; hasWeight = true.
-        await tester.tap(find.byKey(const Key('bid-content-field')));
-        await tester.pumpAndSettle();
-        await tester.tap(
-          find.byKey(const Key('bid-content-item-Vêtements & tissus')),
-        );
-        await tester.pumpAndSettle();
-        FocusManager.instance.primaryFocus?.unfocus();
-        await tester.pumpAndSettle();
-        await tester.pump();
-        await tester.tap(find.byType(Checkbox).first);
-        await tester.pump();
-
-        // canSubmit is true (hasWeight). Fill mandatory fields and tap the submit button.
-        await _fillMandatoryFields(tester);
-        await tester.tap(find.text('Envoyer'));
-        await tester.pump();
-
-        // BidCheckoutRequested should have been dispatched.
-        verify(
-          () => _currentBidBloc.add(any(that: isA<BidCheckoutRequested>())),
-        ).called(1);
-      },
-    );
-
-    testWidgets(
-      'annonce MIXED + poids > 0 sans articles → soumission via weight seul',
-      (tester) async {
-        await _openSheet(tester, _mixedAnnouncement());
-
-        // Poids réglé explicitement (part à 0 par défaut désormais).
-        tester.widget<Slider>(find.byType(Slider)).onChanged!(5);
-        await tester.pump();
-
-        // Select a category and accept disclaimer; weight > 0.
-        await tester.tap(find.byKey(const Key('bid-content-field')));
-        await tester.pumpAndSettle();
-        await tester.tap(
-          find.byKey(const Key('bid-content-item-Vêtements & tissus')),
-        );
-        await tester.pumpAndSettle();
-        FocusManager.instance.primaryFocus?.unfocus();
-        await tester.pumpAndSettle();
-        await tester.pump();
-        await tester.tap(find.byType(Checkbox).first);
-        await tester.pump();
-
-        // canSubmit is true (hasWeight). Fill mandatory fields and tap submit.
-        await _fillMandatoryFields(tester);
-        await tester.tap(find.text('Envoyer'));
-        await tester.pump();
-
-        // BidCheckoutRequested should have been dispatched.
-        verify(
-          () => _currentBidBloc.add(any(that: isA<BidCheckoutRequested>())),
-        ).called(1);
-      },
-    );
-
-    testWidgets(
-      'annonce KG + poids=0 → soumission bloquée (comportement KG inchangé)',
-      (tester) async {
-        await _openSheet(tester, _announcement());
-
-        // Select a category and accept disclaimer.
-        await tester.tap(find.byKey(const Key('bid-content-field')));
-        await tester.pumpAndSettle();
-        await tester.tap(
-          find.byKey(const Key('bid-content-item-Vêtements & tissus')),
-        );
-        await tester.pumpAndSettle();
-        FocusManager.instance.primaryFocus?.unfocus();
-        await tester.pumpAndSettle();
-        await tester.pump();
-        await tester.tap(find.byType(Checkbox).first);
-        await tester.pump();
-
-        // Drag slider all the way left → weight = 1 (min in KG mode).
-        final slider = find.byType(Slider);
-        final sliderRect = tester.getRect(slider);
-        await tester.drag(slider, Offset(-(sliderRect.width), 0));
-        await tester.pump();
-
-        // Even at min (1 kg), KG mode should allow submission.
-        await _fillMandatoryFields(tester);
-        await tester.tap(find.text('Envoyer'));
-        await tester.pump();
-
-        verify(
-          () => _currentBidBloc.add(any(that: isA<BidCheckoutRequested>())),
-        ).called(1);
-      },
-    );
-  });
-
-  // ── 5b. Validation _submit() ──────────────────────────────────────────────
-
-  group('Validation _submit()', () {
-    testWidgets('description vide → snackbar "Description obligatoire"', (
+    testWidgets('annonce KG → le poids seul, pas de liste d\'articles', (
       tester,
     ) async {
       await _openSheet(tester, _announcement());
-      await _enableSubmitButton(tester);
-      // Laisser la description vide, remplir le reste
-      await tester.pump();
-      await tester.enterText(find.byType(TextField).at(2), 'Amadou');
-      await tester.pump();
-      await tester.enterText(find.byType(TextField).at(3), '+221770000000');
-      await tester.pump();
 
-      await tester.tap(find.text('Envoyer'));
-      await tester.pump();
+      expect(find.byKey(const Key('weight-field')), findsOneWidget);
+      expect(find.text('Ou choisissez des articles'), findsNothing);
+      expect(find.byKey(const Key('grid-item-add-item-1')), findsNothing);
+    });
 
-      expect(find.text('Description obligatoire'), findsOneWidget);
+    testWidgets('annonce MIXED + poids > 0 (5 kg) → soumission possible', (
+      tester,
+    ) async {
+      await _openSheet(tester, _mixedAnnouncement());
+      await _goToPaymentPicker(tester);
+      await wizardPay(tester);
+
+      verify(
+        () => _currentBidBloc.add(any(that: isA<BidCheckoutRequested>())),
+      ).called(1);
     });
 
     testWidgets(
-      'nom destinataire vide → snackbar "Nom du destinataire obligatoire"',
+      'annonce MIXED + poids > 0 sans articles → soumission via le poids seul',
       (tester) async {
-        await _openSheet(tester, _announcement());
-        await _enableSubmitButton(tester);
-        await tester.enterText(find.byType(TextField).at(1), 'Médicaments');
-        await tester.pump();
-        await tester.pump();
-        // Laisser nom et téléphone vides
-        await tester.tap(find.text('Envoyer'));
-        await tester.pump();
+        await _openSheet(tester, _mixedAnnouncement());
+        await _goToPaymentPicker(tester);
+        await wizardPay(tester);
 
-        expect(find.text('Nom du destinataire obligatoire'), findsOneWidget);
+        final event =
+            verify(
+                  () => _currentBidBloc.add(
+                    captureAny(that: isA<BidCheckoutRequested>()),
+                  ),
+                ).captured.single
+                as BidCheckoutRequested;
+        expect(event.weightKg, 5);
+        expect(event.gridItems, anyOf(isNull, isEmpty));
       },
     );
 
+    testWidgets('annonce KG + poids = 0 → « Suivant » refusé ; 1 kg (le '
+        'minimum) → soumission possible', (tester) async {
+      await _openSheet(tester, _announcement());
+
+      await wizardNext(tester);
+      expect(
+        find.text('Choisissez le poids avec + ou un raccourci'),
+        findsOneWidget,
+      );
+      expect(find.byType(WeightStep), findsOneWidget);
+
+      await _goToPaymentPicker(tester, weightKg: 1);
+      await wizardPay(tester);
+
+      final event =
+          verify(
+                () => _currentBidBloc.add(
+                  captureAny(that: isA<BidCheckoutRequested>()),
+                ),
+              ).captured.single
+              as BidCheckoutRequested;
+      expect(event.weightKg, 1);
+    });
+  });
+
+  // ── 5b. Champs obligatoires ───────────────────────────────────────────────
+
+  group('Champs obligatoires (« Suivant » refusé)', () {
+    testWidgets('aucun contenu coché → message à l\'écran 2', (tester) async {
+      await _openSheet(tester, _announcement());
+      await goToStep(tester, CreateBidStep.parcel);
+
+      await wizardNext(tester);
+
+      expect(find.text('Touchez au moins un contenu'), findsOneWidget);
+      expect(find.byType(ParcelStep), findsOneWidget);
+    });
+
+    testWidgets('nom destinataire vide → « Indiquez le prénom et le nom »', (
+      tester,
+    ) async {
+      await _openSheet(tester, _announcement());
+      await goToStep(tester, CreateBidStep.recipient);
+      // Laisser nom et téléphone vides.
+      await fillRecipientStep(tester, name: null, phone: null);
+
+      await wizardNext(tester);
+
+      expect(find.text('Indiquez le prénom et le nom'), findsOneWidget);
+      expect(find.byType(RecipientStep), findsOneWidget);
+    });
+
     testWidgets(
-      'téléphone destinataire vide → snackbar "Téléphone du destinataire obligatoire"',
+      'téléphone destinataire vide → « Indiquez le numéro de téléphone »',
       (tester) async {
         await _openSheet(tester, _announcement());
-        await _enableSubmitButton(tester);
-        await tester.enterText(find.byType(TextField).at(1), 'Médicaments');
-        await tester.pump();
-        await tester.pump();
-        await tester.enterText(find.byType(TextField).at(2), 'Amadou');
-        await tester.pump();
-        // Laisser le téléphone vide
-        await tester.tap(find.text('Envoyer'));
-        await tester.pump();
+        await goToStep(tester, CreateBidStep.recipient);
+        // Laisser le téléphone vide.
+        await fillRecipientStep(tester, name: 'Amadou', phone: null);
 
-        expect(
-          find.text('Téléphone du destinataire obligatoire'),
-          findsOneWidget,
-        );
+        await wizardNext(tester);
+
+        expect(find.text('Indiquez le numéro de téléphone'), findsOneWidget);
+        expect(find.text('Indiquez le prénom et le nom'), findsNothing);
+        expect(find.byType(RecipientStep), findsOneWidget);
       },
     );
   });
@@ -900,140 +804,145 @@ void main() {
       // Un SnackBar ou texte d'erreur doit apparaître.
       expect(find.textContaining('réseau', findRichText: true), findsWidgets);
     });
+
+    testWidgets('BidError après le bouton final → le bouton revient', (
+      tester,
+    ) async {
+      final ctrl = StreamController<BidState>.broadcast();
+      addTearDown(ctrl.close);
+      when(() => _currentBidBloc.stream).thenAnswer((_) => ctrl.stream);
+
+      await _openSheet(tester, _announcement());
+      await _goToPaymentPicker(tester);
+      await wizardPay(tester);
+      expect(_payButton(tester).isLoading, isTrue);
+
+      ctrl.add(BidError(const NetworkException('Erreur réseau')));
+      await tester.pumpAndSettle();
+
+      expect(_payButton(tester).isLoading, isFalse);
+      expect(_payButton(tester).onPressed, isNotNull);
+    });
   });
 
   // ── 6. Capacité initiale — branches availableKg ───────────────────────────
 
   group('Capacité initiale', () {
-    testWidgets(
-      'availableKg = 0 (KG mode) → affiche "Aucune capacité disponible"',
-      (tester) async {
-        // sliderMin = 0.0 désormais (poids obligatoirement à 0 au départ,
-        // même en mode kilo pur) : le seul cas restant sans capacité
-        // exploitable est maxKg <= 0.
-        final noCapAnnouncement = AnnouncementModel(
-          id: 'ann-nocap',
-          travelerId: 'trav-1',
-          departureCity: 'Paris',
-          arrivalCity: 'Dakar',
-          departureDate: DateTime(2026, 8, 15),
-          availableKg: 0,
-          totalKg: 10,
-          pricePerKg: 8,
-          status: 'ACTIVE',
-          createdAt: DateTime(2026),
-          updatedAt: DateTime(2026),
-        );
-        await _openSheet(tester, noCapAnnouncement);
-        expect(find.text('Aucune capacité disponible'), findsOneWidget);
-      },
+    AnnouncementModel withCapacity(double kg) => AnnouncementModel(
+      id: 'ann-cap',
+      travelerId: 'trav-1',
+      departureCity: 'Paris',
+      arrivalCity: 'Dakar',
+      departureDate: DateTime(2026, 8, 15),
+      availableKg: kg,
+      totalKg: 10,
+      pricePerKg: 8,
+      status: 'ACTIVE',
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
     );
 
-    testWidgets(
-      'availableKg = 1 (KG mode) → slider fonctionnel de 0 à 1 kg (plus '
-      'bloqué)',
-      (tester) async {
-        final oneKgAnnouncement = AnnouncementModel(
-          id: 'ann-1kg',
-          travelerId: 'trav-1',
-          departureCity: 'Paris',
-          arrivalCity: 'Dakar',
-          departureDate: DateTime(2026, 8, 15),
-          availableKg: 1,
-          totalKg: 10,
-          pricePerKg: 8,
-          status: 'ACTIVE',
-          createdAt: DateTime(2026),
-          updatedAt: DateTime(2026),
-        );
-        await _openSheet(tester, oneKgAnnouncement);
+    testWidgets('availableKg = 0 (KG mode) → « Aucune capacité disponible », '
+        'ni − / + ni raccourcis, « Suivant » refusé (R21)', (tester) async {
+      await _openSheet(tester, withCapacity(0));
 
-        expect(find.text('Aucune capacité disponible'), findsNothing);
-        expect(find.byType(Slider), findsOneWidget);
-      },
-    );
+      expect(find.text('Aucune capacité disponible'), findsOneWidget);
+      expect(find.textContaining('Il reste'), findsNothing);
+      expect(find.byKey(const Key('weight-chip-1')), findsNothing);
+      expect(find.byKey(const Key('weight-increment')), findsNothing);
+      expect(find.byKey(const Key('weight-decrement')), findsNothing);
+      await wizardNext(tester);
+      expect(find.byType(WeightStep), findsOneWidget);
+    });
 
-    testWidgets('availableKg = 3 (< 5, KG mode) → sheet ouvre sans erreur', (
+    testWidgets('trajet mixte à 0 kg → un article suffit pour avancer (R21)', (
       tester,
     ) async {
-      // Covers the else branch: initialWeight = availableKg (not 5)
-      final smallKgAnnouncement = AnnouncementModel(
-        id: 'ann-small',
+      final full = AnnouncementModel(
+        id: 'ann-mixed-full',
         travelerId: 'trav-1',
         departureCity: 'Paris',
         arrivalCity: 'Dakar',
         departureDate: DateTime(2026, 8, 15),
-        availableKg: 3,
+        availableKg: 0,
         totalKg: 10,
         pricePerKg: 8,
         status: 'ACTIVE',
+        pricingMode: 'MIXED',
+        priceGridItems: const [
+          AnnouncementGridItemModel(
+            id: 'item-1',
+            label: 'Téléphone',
+            unitPriceNet: 10,
+            unitPriceDisplay: 11.20,
+          ),
+        ],
         createdAt: DateTime(2026),
         updatedAt: DateTime(2026),
       );
-      await _openSheet(tester, smallKgAnnouncement);
-      expect(find.text('Faire une demande'), findsOneWidget);
+      await _openSheet(tester, full);
+      expect(find.text('Aucune capacité disponible'), findsOneWidget);
+
+      await wizardTap(tester, find.byKey(const Key('grid-item-add-item-1')));
+      await wizardNext(tester);
+
+      expect(find.byType(ParcelStep), findsOneWidget);
+    });
+
+    testWidgets('availableKg = 1 (KG mode) → poids choisi de 0 à 1 kg', (
+      tester,
+    ) async {
+      await _openSheet(tester, withCapacity(1));
+
+      expect(find.byKey(const Key('weight-chip-1')), findsOneWidget);
+      expect(find.byKey(const Key('weight-chip-3')), findsNothing);
+      await wizardTap(tester, find.byKey(const Key('weight-chip-1')));
+      await wizardNext(tester);
+      expect(find.byType(ParcelStep), findsOneWidget);
+    });
+
+    testWidgets('availableKg = 3 (< 5, KG mode) → écran ouvert sans erreur', (
+      tester,
+    ) async {
+      await _openSheet(tester, withCapacity(3));
+      expect(find.byType(WeightStep), findsOneWidget);
+      expect(find.byKey(const Key('weight-chip-3')), findsOneWidget);
+      expect(find.byKey(const Key('weight-chip-5')), findsNothing);
+      expect(tester.takeException(), isNull);
     });
   });
 
   // ── 7. Sélection d'articles grille ───────────────────────────────────────
 
   group('Sélection d\'articles grille', () {
-    testWidgets(
-      'sélectionner un article → affiche "1 article sélectionné" et total',
-      (tester) async {
-        await _openSheet(tester, _mixedAnnouncement());
+    testWidgets('ajouter un article → ligne « Articles » au détail du prix', (
+      tester,
+    ) async {
+      await _openSheet(tester, _mixedAnnouncement());
+      await _goToPaymentPicker(
+        tester,
+        fillWeight: (tester) =>
+            wizardTap(tester, find.byKey(const Key('grid-item-add-item-1'))),
+      );
 
-        // Open the GridItemSelectionSheet by tapping the grid card.
-        await tester.tap(find.text('Choisir mes articles'));
-        await tester.pump();
-        await tester.pumpAndSettle();
-
-        // Add item-1 (Téléphone) once.
-        await tester.tap(find.byKey(const Key('grid-item-add-item-1')));
-        await tester.pump();
-
-        // Confirm the selection.
-        await tester.tap(find.byKey(const Key('grid-sheet-confirm')));
-        await tester.pumpAndSettle();
-
-        // Main sheet now shows the selected-items state.
-        expect(find.textContaining('article sélectionné'), findsOneWidget);
-        // Le breakdown de prix affiche la ligne « Articles » (grille > 0).
-        expect(find.text('Articles'), findsOneWidget);
-      },
-    );
-
-    testWidgets(
-      'sélectionner puis déconfirmer (null) → état non-sélectionné conservé',
-      (tester) async {
-        await _openSheet(tester, _mixedAnnouncement());
-
-        // Tap grid card, then close sheet without confirming (tap outside).
-        await tester.tap(find.text('Choisir mes articles'));
-        await tester.pump();
-        await tester.pumpAndSettle();
-
-        // Close by tapping the backdrop (dismiss the modal).
-        await tester.tapAt(const Offset(400, 100));
-        await tester.pumpAndSettle();
-
-        // Still showing the "no selection" state.
-        expect(find.text('Choisir mes articles'), findsOneWidget);
-      },
-    );
+      await wizardTap(tester, find.byKey(const Key('summary-detail-link')));
+      // Le breakdown de prix affiche la ligne « Articles » (grille > 0).
+      expect(find.text('Articles'), findsOneWidget);
+    });
   });
 
   // ── 7b. KG_FREE — capacité non bloquée ───────────────────────────────────
 
   group('KG_FREE — pas de blocage capacité', () {
-    testWidgets(
-      'annonce KG_FREE (availableKg=1) → PAS de "Aucune capacité disponible"',
-      (tester) async {
-        await _openSheet(tester, _kgFreeAnnouncement());
+    testWidgets('annonce KG_FREE (availableKg=1) → toutes les puces, pas de '
+        'plafond', (tester) async {
+      await _openSheet(tester, _kgFreeAnnouncement());
 
-        expect(find.text('Aucune capacité disponible'), findsNothing);
-      },
-    );
+      expect(find.byKey(const Key('weight-chip-32')), findsOneWidget);
+      await wizardTap(tester, find.byKey(const Key('weight-chip-23')));
+      await wizardNext(tester);
+      expect(find.byType(ParcelStep), findsOneWidget);
+    });
 
     testWidgets('annonce KG_FREE → saisie libre (stepper) au lieu du slider', (
       tester,
@@ -1047,183 +956,117 @@ void main() {
       expect(find.byKey(const Key('weight-field')), findsOneWidget);
     });
 
-    testWidgets(
-      'annonce KG_FREE → formulaire ouvre normalement (titre visible)',
-      (tester) async {
-        await _openSheet(tester, _kgFreeAnnouncement());
+    testWidgets('annonce KG_FREE → écran ouvert normalement (titre visible)', (
+      tester,
+    ) async {
+      await _openSheet(tester, _kgFreeAnnouncement());
 
-        expect(find.text('Faire une demande'), findsOneWidget);
-      },
-    );
+      expect(
+        find.text('Combien de kilos voulez-vous envoyer ?'),
+        findsOneWidget,
+      );
+    });
   });
 
   // ── 8. hasGridPricing / hasKgPricing flags ────────────────────────────────
 
   group('hasGridPricing / hasKgPricing flags', () {
-    testWidgets('bouton "Choisir mes articles" visible si hasGridPricing', (
-      tester,
-    ) async {
+    Future<void> addGridItem(WidgetTester tester) =>
+        wizardTap(tester, find.byKey(const Key('grid-item-add-item-1')));
+
+    testWidgets('liste d\'articles visible si hasGridPricing', (tester) async {
       await _openSheet(tester, _mixedGridOnlyAnnouncement());
-      expect(find.text('Choisir mes articles'), findsOneWidget);
+      expect(find.byKey(const Key('grid-item-add-item-1')), findsOneWidget);
     });
 
-    testWidgets('slider poids absent si !hasKgPricing', (tester) async {
+    testWidgets('poids absent si !hasKgPricing', (tester) async {
       await _openSheet(tester, _mixedGridOnlyAnnouncement());
       expect(find.byType(Slider), findsNothing);
+      expect(find.byKey(const Key('weight-field')), findsNothing);
     });
 
-    testWidgets('canSubmit = false sans articles sélectionnés', (tester) async {
+    testWidgets('sans article choisi → « Suivant » refusé', (tester) async {
       await _openSheet(tester, _mixedGridOnlyAnnouncement());
 
-      // Grille pure : pas de combobox contenu à remplir (déduit des
-      // articles). Accepter le disclaimer — mais aucun article choisi.
-      await tester.tap(find.byType(Checkbox).first);
-      await tester.pump();
+      await wizardNext(tester);
 
-      // The submit button should remain disabled (no grid items selected).
-      final submitFinder = find.text('Envoyer');
-      expect(submitFinder, findsOneWidget);
-      final donyBtnFinder = find.ancestor(
-        of: submitFinder,
-        matching: find.byType(DonyButton),
-      );
-      if (donyBtnFinder.evaluate().isNotEmpty) {
-        final btn = tester.widget<DonyButton>(donyBtnFinder.first);
-        expect(btn.onPressed, isNull);
-      }
+      expect(find.text('Choisissez au moins un article'), findsOneWidget);
+      expect(find.byType(WeightStep), findsOneWidget);
     });
 
-    testWidgets(
-      'CONTENU DU COLIS masqué en grille pure (hasGridPricing && !hasKgPricing)',
-      (tester) async {
-        await _openSheet(tester, _mixedGridOnlyAnnouncement());
-
-        expect(find.text('CONTENU DU COLIS'), findsNothing);
-        expect(find.byKey(const Key('bid-content-field')), findsNothing);
-      },
-    );
-
-    testWidgets(
-      'canSubmit = true avec un article choisi, sans catégorie manuelle (déduite)',
-      (tester) async {
-        await _openSheet(tester, _mixedGridOnlyAnnouncement());
-
-        await tester.tap(find.text('Choisir mes articles'));
-        await tester.pump();
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('grid-item-add-item-1')));
-        await tester.pump();
-        await tester.tap(find.byKey(const Key('grid-sheet-confirm')));
-        await tester.pumpAndSettle();
-
-        await tester.tap(find.byType(Checkbox).first);
-        await tester.pump();
-
-        final submitFinder = find.text('Envoyer');
-        final donyBtnFinder = find.ancestor(
-          of: submitFinder,
-          matching: find.byType(DonyButton),
-        );
-        final btn = tester.widget<DonyButton>(donyBtnFinder.first);
-        expect(btn.onPressed, isNotNull);
-      },
-    );
-
-    testWidgets(
-      'trajet mixte, articles de grille seuls : ni contenu ni description '
-      'réclamés (FLUTTER-B7)',
-      (tester) async {
-        await _openSheet(tester, _mixedAnnouncement());
-        expect(find.text('CONTENU DU COLIS'), findsOneWidget);
-        expect(find.text('DESCRIPTION (AU VOYAGEUR)'), findsOneWidget);
-
-        await tester.tap(find.text('Choisir mes articles'));
-        await tester.pump();
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('grid-item-add-item-1')));
-        await tester.pump();
-        await tester.tap(find.byKey(const Key('grid-sheet-confirm')));
-        await tester.pumpAndSettle();
-
-        expect(find.text('CONTENU DU COLIS'), findsNothing);
-        expect(find.text('DESCRIPTION (OPTIONNELLE)'), findsOneWidget);
-
-        await tester.tap(find.byType(Checkbox).first);
-        await tester.pump();
-        final btn = tester.widget<DonyButton>(
-          find
-              .ancestor(
-                of: find.text('Envoyer'),
-                matching: find.byType(DonyButton),
-              )
-              .first,
-        );
-        expect(btn.onPressed, isNotNull);
-      },
-    );
-
-    // FLUTTER-ET : en mixte, saisir un poids grisait le bouton alors que des
-    // articles de grille étaient cochés : ils ne comptaient pas comme contenu.
-    group('poids + articles de grille (FLUTTER-ET)', () {
-      DonyButton submitButton(WidgetTester tester) => tester.widget<DonyButton>(
-        find
-            .ancestor(
-              of: find.text('Envoyer'),
-              matching: find.byType(DonyButton),
-            )
-            .first,
+    testWidgets('grille pure : un article suffit, aucun contenu à cocher à '
+        'l\'écran 2 (déduit des articles)', (tester) async {
+      await _openSheet(tester, _mixedGridOnlyAnnouncement());
+      await addGridItem(tester);
+      await goToStep(
+        tester,
+        CreateBidStep.recipient,
+        weightKg: null,
+        fillParcel: (_) async {},
       );
 
-      Future<void> pickGridItem(WidgetTester tester) async {
-        await tester.tap(find.text('Choisir mes articles'));
-        await tester.pump();
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('grid-item-add-item-1')));
-        await tester.pump();
-        await tester.tap(find.byKey(const Key('grid-sheet-confirm')));
-        await tester.pumpAndSettle();
-      }
+      expect(find.text('Touchez au moins un contenu'), findsNothing);
+    });
 
-      const contentHint =
-          'Précisez le contenu du colis : choisissez une catégorie ou des '
-          'articles.';
+    testWidgets('grille pure : un article choisi, envoi sans catégorie '
+        'manuelle (déduite)', (tester) async {
+      await _openSheet(tester, _mixedGridOnlyAnnouncement());
+      await addGridItem(tester);
+      await _goToPaymentPicker(
+        tester,
+        weightKg: null,
+        fillParcel: (_) async {},
+      );
+      await wizardPay(tester);
 
-      testWidgets('poids + article coché, sans catégorie → bouton actif', (
+      final event =
+          verify(
+                () => _currentBidBloc.add(
+                  captureAny(that: isA<BidCheckoutRequested>()),
+                ),
+              ).captured.single
+              as BidCheckoutRequested;
+      expect(event.contentCategory, 'Valise cabine');
+      expect(event.gridItems, hasLength(1));
+    });
+
+    testWidgets('trajet mixte, articles de grille seuls : aucun contenu '
+        'réclamé (FLUTTER-B7)', (tester) async {
+      await _openSheet(tester, _mixedAnnouncement());
+      await addGridItem(tester);
+      await goToStep(
+        tester,
+        CreateBidStep.recipient,
+        weightKg: null,
+        fillParcel: (_) async {},
+      );
+
+      expect(find.text('Touchez au moins un contenu'), findsNothing);
+    });
+
+    // FLUTTER-ET : en mixte, des articles de grille cochés avec un poids
+    // comptent comme contenu.
+    group('poids + articles de grille (FLUTTER-ET)', () {
+      testWidgets('poids + article coché, sans catégorie → écran 2 complet', (
         tester,
       ) async {
         await _openSheet(tester, _mixedAnnouncement());
-        await pickGridItem(tester);
-        tester.widget<Slider>(find.byType(Slider)).onChanged!(5);
-        await tester.pump();
-        await tester.tap(find.byType(Checkbox).first);
-        await tester.pump();
+        await addGridItem(tester);
+        await goToStep(
+          tester,
+          CreateBidStep.recipient,
+          fillParcel: (_) async {},
+        );
 
-        expect(submitButton(tester).onPressed, isNotNull);
-        expect(find.text(contentHint), findsNothing);
-        // La description reprend les articles : elle devient facultative.
-        expect(find.text('DESCRIPTION (OPTIONNELLE)'), findsOneWidget);
-        await tester.pumpAndSettle();
+        expect(find.text('Touchez au moins un contenu'), findsNothing);
       });
 
-      testWidgets('envoi sans description → articles en description et '
+      testWidgets('envoi sans contenu coché → articles en description et '
           'contenu', (tester) async {
         await _openSheet(tester, _mixedAnnouncement());
-        await pickGridItem(tester);
-        tester.widget<Slider>(find.byType(Slider)).onChanged!(5);
-        await tester.pump();
-        await tester.tap(find.byType(Checkbox).first);
-        await tester.pump();
-        // at(0) = input contenu, at(1) = description (laissée vide).
-        await tester.enterText(find.byType(TextField).at(2), 'Amadou Diallo');
-        await tester.pump();
-        await tester.enterText(
-          find.byType(TextField).at(3),
-          '+221 77 000 00 00',
-        );
-        await tester.pump();
-
-        await tester.tap(find.text('Envoyer'));
-        await tester.pump();
+        await addGridItem(tester);
+        await _goToPaymentPicker(tester, fillParcel: (_) async {});
+        await wizardPay(tester);
 
         final event =
             verify(
@@ -1237,61 +1080,42 @@ void main() {
         expect(event.weightKg, 5);
       });
 
-      testWidgets('poids seul, ni catégorie ni article → aide visible, '
-          'bouton grisé', (tester) async {
+      testWidgets('poids seul, ni catégorie ni article → écran 2 refusé', (
+        tester,
+      ) async {
         await _openSheet(tester, _mixedAnnouncement());
-        tester.widget<Slider>(find.byType(Slider)).onChanged!(5);
-        await tester.pump();
-        await tester.tap(find.byType(Checkbox).first);
-        await tester.pump();
+        await goToStep(tester, CreateBidStep.parcel);
 
-        expect(submitButton(tester).onPressed, isNull);
-        expect(find.byKey(const Key('bid-submit-hint')), findsOneWidget);
-        expect(find.text(contentHint), findsOneWidget);
+        await wizardNext(tester);
+
+        expect(find.text('Touchez au moins un contenu'), findsOneWidget);
+        expect(find.byType(ParcelStep), findsOneWidget);
       });
 
-      testWidgets('poids + catégorie → aide retirée', (tester) async {
+      testWidgets('poids + catégorie → écran 2 complet', (tester) async {
         await _openSheet(tester, _mixedAnnouncement());
-        await _enableSubmitButton(tester);
+        await goToStep(tester, CreateBidStep.recipient);
 
-        expect(find.text(contentHint), findsNothing);
-        expect(submitButton(tester).onPressed, isNotNull);
+        expect(find.text('Touchez au moins un contenu'), findsNothing);
       });
 
-      testWidgets('trajet au kilo seul : pas d\'aide contenu', (tester) async {
+      testWidgets('trajet au kilo seul : pas de message de contenu à '
+          'l\'écran 1', (tester) async {
         await _openSheet(tester, _announcement());
-        tester.widget<Slider>(find.byType(Slider)).onChanged!(5);
-        await tester.pump();
+        await enterWeight(tester, 5);
+        await wizardNext(tester);
 
-        expect(find.text(contentHint), findsNothing);
+        expect(find.text('Touchez au moins un contenu'), findsNothing);
+        expect(find.byType(ParcelStep), findsOneWidget);
       });
     });
   });
 
   group('Article de grille à confirmer et photo obligatoire (lot 3)', () {
-    DonyButton submitButton(WidgetTester tester) => tester.widget<DonyButton>(
-      find
-          .ancestor(of: find.text('Envoyer'), matching: find.byType(DonyButton))
-          .first,
-    );
-
-    /// Poids 5 kg, catégorie électronique, avertissement signé.
+    /// Poids 5 kg, puis à l'écran 2 la catégorie électronique.
     Future<void> declarePhoneByKg(WidgetTester tester) async {
-      tester.widget<Slider>(find.byType(Slider)).onChanged!(5);
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('bid-content-field')));
-      await tester.pumpAndSettle();
-      // L'item est hors de la zone visible de la liste : on la filtre.
-      await tester.enterText(find.byType(TextField).at(0), 'Téléphone');
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(const Key('bid-content-item-Téléphone & électronique')),
-      );
-      await tester.pumpAndSettle();
-      FocusManager.instance.primaryFocus?.unfocus();
-      await tester.pumpAndSettle();
-      await tester.tap(find.byType(Checkbox).first);
-      await tester.pump();
+      await goToStep(tester, CreateBidStep.parcel);
+      await pickContent(tester, label: 'Téléphone & électronique');
     }
 
     Finder banner() => find.textContaining(
@@ -1299,32 +1123,32 @@ void main() {
       findRichText: true,
     );
 
-    testWidgets('électronique au kilo : bandeau et envoi bloqué', (
+    testWidgets('électronique au kilo : bandeau et « Suivant » refusé', (
       tester,
     ) async {
       await _openSheet(tester, _mixedAnnouncement());
       await declarePhoneByKg(tester);
 
       expect(banner(), findsOneWidget);
+      await wizardNext(tester);
       expect(
         find.text('Indiquez si votre colis contient « Téléphone ».'),
         findsOneWidget,
       );
-      expect(submitButton(tester).onPressed, isNull);
+      expect(find.byType(ParcelStep), findsOneWidget);
     });
 
-    testWidgets('« Ajouter » coche l\'article et débloque l\'envoi', (
+    testWidgets('« Ajouter » coche l\'article et débloque l\'écran', (
       tester,
     ) async {
       await _openSheet(tester, _mixedAnnouncement());
       await declarePhoneByKg(tester);
 
-      await tester.tap(find.text('Ajouter « Téléphone »'));
-      await tester.pumpAndSettle();
+      await wizardTap(tester, find.text('Ajouter « Téléphone »'));
 
       expect(banner(), findsNothing);
-      expect(find.text('1 article sélectionné'), findsOneWidget);
-      expect(submitButton(tester).onPressed, isNotNull);
+      await wizardNext(tester);
+      expect(find.byType(RecipientStep), findsOneWidget);
     });
 
     testWidgets('« Mon colis n\'en contient pas » écarte le bandeau', (
@@ -1333,49 +1157,64 @@ void main() {
       await _openSheet(tester, _mixedAnnouncement());
       await declarePhoneByKg(tester);
 
-      await tester.tap(find.text('Mon colis n\'en contient pas'));
-      await tester.pumpAndSettle();
+      await wizardTap(tester, find.text('Mon colis n\'en contient pas'));
 
       expect(banner(), findsNothing);
-      expect(submitButton(tester).onPressed, isNotNull);
+      await wizardNext(tester);
+      expect(find.byType(RecipientStep), findsOneWidget);
     });
 
-    testWidgets('description « iPhone » sans catégorie électronique', (
+    testWidgets('« Autre » : « Un iPhone 13 » sans catégorie électronique', (
       tester,
     ) async {
       await _openSheet(tester, _mixedAnnouncement());
-      await _enableSubmitButton(tester);
+      await goToStep(tester, CreateBidStep.parcel);
       expect(banner(), findsNothing);
 
-      await tester.enterText(find.byType(TextField).at(1), 'Un iPhone 13');
+      await wizardTap(
+        tester,
+        find.byKey(const Key('parcel-content-chip-other')),
+      );
+      await tester.enterText(
+        find.byKey(const Key('parcel-other-field')),
+        'Un iPhone 13',
+      );
       await tester.pumpAndSettle();
 
       expect(banner(), findsOneWidget);
-      expect(submitButton(tester).onPressed, isNull);
+      await wizardNext(tester);
+      expect(find.byType(ParcelStep), findsOneWidget);
     });
 
-    testWidgets('sans photo prête : aide affichée et envoi bloqué', (
+    testWidgets('sans photo prête : message et « Suivant » refusé', (
       tester,
     ) async {
+      when(
+        () => _currentPhotosCubit.state,
+      ).thenReturn(const <BidPhotoUpload>[]);
       when(() => _currentPhotosCubit.readyKeys).thenReturn(const <String>[]);
       await _openSheet(tester, _announcement());
-      await _enableSubmitButton(tester);
+      await goToStep(tester, CreateBidStep.parcel);
+      await pickContent(tester);
 
-      expect(find.text('Ajoutez au moins une photo du colis.'), findsOneWidget);
-      expect(submitButton(tester).onPressed, isNull);
+      await wizardNext(tester);
+
+      expect(find.text('Ajoutez une photo du colis'), findsOneWidget);
+      expect(find.byType(ParcelStep), findsOneWidget);
     });
 
     testWidgets('mention de la vérification à la remise', (tester) async {
       await _openSheet(tester, _announcement());
+      await _goToPaymentPicker(tester);
 
       expect(
-        find.text(
+        find.textContaining(
           'À la remise, le voyageur vérifie le colis. S\'il ne correspond pas '
           'à votre déclaration, il peut le refuser : vous êtes alors remboursé.',
+          findRichText: true,
         ),
         findsOneWidget,
       );
-      expect(find.text('PHOTOS DU COLIS'), findsOneWidget);
     });
   });
 }

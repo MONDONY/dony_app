@@ -14,6 +14,10 @@ const _excludedPrefixes = <String>[
   // Caméra et scan QR plein écran.
   '/tracking/scan',
   '/tracking/validate',
+  // Caméra du magasinier (mode magasin, route poussée).
+  '/tracking/store',
+  // Invitation d'équipe par lien : une seule décision à prendre.
+  '/invite',
   // Paiement.
   '/payments/',
   '/payment/',

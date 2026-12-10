@@ -137,6 +137,24 @@ final class SuiviParcelUnknown extends SuiviEffect {
   final String bidId;
 }
 
+/// QR lu par un magasinier dans l'onglet de son magasin : l'écran cherche
+/// le passage à faire (colis reçu, remise au voyageur, arrivée).
+final class SuiviStoreParcelScanned extends SuiviEffect {
+  const SuiviStoreParcelScanned(this.bidId);
+  final String bidId;
+}
+
+/// Le numéro `DON-…` saisi en mode Suivre n'est pas un colis réservé sur
+/// Yadony (404 de la recherche) : l'écran tente de le rattacher aux colis de
+/// l'utilisateur (colis confié hors Yadony), sans rien proposer ni dire du
+/// colis.
+final class SuiviOfferExternalClaim extends SuiviEffect {
+  const SuiviOfferExternalClaim(this.number);
+
+  /// Numéro saisi, normalisé (majuscules, sans espaces de bord).
+  final String number;
+}
+
 /// Parcours d'un colis en lecture seule.
 final class SuiviShowTimeline extends SuiviEffect {
   const SuiviShowTimeline({
@@ -335,6 +353,8 @@ class SuiviCubit extends Cubit<SuiviState> {
         hub.hasParcelToValidate ? SuiviMode.valider : SuiviMode.suivre,
       ScanHubEmpty() => SuiviMode.suivre,
       ScanHubError() => SuiviMode.valider,
+      // Magasinier : sa liste « À recevoir » est la raison d'être de l'onglet.
+      ScanHubStore() => SuiviMode.valider,
     };
     if (mode != null) {
       _modeIsDefault = true;
@@ -501,7 +521,9 @@ class SuiviCubit extends Cubit<SuiviState> {
     final loaded = hub is ScanHubLoaded ? hub : null;
     final located = loaded == null ? null : _locate(bidId, loaded);
     final String outcome;
-    if (located == null) {
+    if (hub is ScanHubStore) {
+      outcome = 'store';
+    } else if (located == null) {
       outcome = 'unknown';
     } else if (located.trip.id == loaded!.selectedTripId) {
       outcome = 'own_trip';
@@ -516,7 +538,13 @@ class SuiviCubit extends Cubit<SuiviState> {
       ),
     );
 
-    if (mode == SuiviMode.suivre) {
+    // Magasinier : pas de trajet à lui, l'écran cherche le passage à faire
+    // au guichet de son magasin (« Colis reçu », « Remettre ce colis »).
+    if (hub is ScanHubStore && mode == SuiviMode.valider) {
+      _emitEffect(SuiviStoreParcelScanned(bidId));
+      return;
+    }
+    if (mode == SuiviMode.suivre || hub is ScanHubStore) {
       _openTimeline(
         bidId,
         source: 'qr',
@@ -738,6 +766,14 @@ class SuiviCubit extends Cubit<SuiviState> {
     }
   }
 
+  /// Numéro demandé par l'URL (`/tracking?mode=suivre&number=DON-…`, depuis
+  /// l'écran de recherche du nouvel accueil) : suivi tout de suite, comme un
+  /// numéro saisi. Sans numéro, rien.
+  void trackRequestedNumber(String? number) {
+    if (number == null || number.trim().isEmpty) return;
+    unawaited(trackNumber(number));
+  }
+
   /// Numéro de suivi saisi : on retrouve le colis puis on ouvre son parcours.
   Future<void> trackNumber(String raw) async {
     final number = raw.trim().toUpperCase();
@@ -770,14 +806,29 @@ class SuiviCubit extends Cubit<SuiviState> {
         ),
       );
     } catch (e) {
+      final error = unwrapDioError(e);
+      // Numéro inconnu de la recherche : peut-être un colis confié hors
+      // Yadony. Seul un 404 sur un numéro `DON-…` le propose ; le 403 d'un
+      // colis réservé d'autrui garde son message.
+      if (error is NotFoundException && _looksLikeDonNumber(number)) {
+        emit(
+          state._copy(
+            searchStatus: SuiviLoadStatus.idle,
+            effect: SuiviOfferExternalClaim(number),
+          ),
+        );
+        return;
+      }
       emit(
-        state._copy(
-          searchStatus: SuiviLoadStatus.error,
-          searchError: unwrapDioError(e),
-        ),
+        state._copy(searchStatus: SuiviLoadStatus.error, searchError: error),
       );
     }
   }
+
+  /// `DON-…` (ou `DON …`, que le serveur normalise aussi), en majuscules.
+  static final _donNumber = RegExp(r'^DON[-\s]+[A-Z0-9]');
+
+  static bool _looksLikeDonNumber(String number) => _donNumber.hasMatch(number);
 
   void _openTimeline(
     String bidId, {

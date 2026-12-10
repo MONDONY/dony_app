@@ -85,7 +85,7 @@ class SenderCancelConfirmDialog extends StatelessWidget {
             : body;
         return AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(DonyRadius.sheet),
+            borderRadius: BorderRadius.circular(DonyRadius.card),
           ),
           title: Text(title, style: tt.headlineMedium),
           content: CancellationFeePreviewSection(
@@ -110,11 +110,11 @@ class SenderCancelConfirmDialog extends StatelessWidget {
               onPressed: state.busy ? null : () => _confirm(context),
               style: FilledButton.styleFrom(
                 backgroundColor: cs.error,
-                foregroundColor: DonyColors.textOnBrand,
+                foregroundColor: cs.onError,
                 // Lecture de l'aperçu (une fraction de seconde) : le bouton
                 // garde sa couleur, un indicateur remplace le libellé.
                 disabledBackgroundColor: cs.error,
-                disabledForegroundColor: DonyColors.textOnBrand,
+                disabledForegroundColor: cs.onError,
                 elevation: 0,
               ),
               child: _BusyLabel(
@@ -223,11 +223,11 @@ class _BusyLabel extends StatelessWidget {
           child: child,
         ),
         if (busy)
-          const SizedBox.square(
+          SizedBox.square(
             dimension: 16,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: DonyColors.textOnBrand,
+              color: Theme.of(context).colorScheme.onError,
             ),
           ),
       ],

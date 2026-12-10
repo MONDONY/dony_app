@@ -156,10 +156,10 @@ class _ModifyButton extends StatelessWidget {
     final enabled = onTap != null;
     return Material(
       color: enabled ? cs.primaryContainer : cs.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(DonyRadius.sm),
+      borderRadius: BorderRadius.circular(DonyRadius.button),
       child: InkWell(
         key: const Key('trip-tile-modify-button'),
-        borderRadius: BorderRadius.circular(DonyRadius.sm),
+        borderRadius: BorderRadius.circular(DonyRadius.button),
         onTap: onTap,
         child: Padding(
           // vertical 16 : hauteur rendue ~50pt → cible tactile ≥ 44 (HIG).

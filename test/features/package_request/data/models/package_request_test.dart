@@ -227,4 +227,64 @@ void main() {
       expect(PackageRequest.fromJson(json()).commissionGridId, isNull);
     });
   });
+
+  group('valeur du colis (yadony-back #810)', () {
+    Map<String, dynamic> json() => {
+      'id': '1',
+      'senderId': 's',
+      'departureCity': 'Paris',
+      'arrivalCity': 'Dakar',
+      'weightKg': 5,
+      'parcelSize': 'SMALL',
+      'status': 'OPEN',
+      'currency': 'XOF',
+      'createdAt': '2026-12-01T10:00:00Z',
+    };
+
+    test('PackageRequest_fromJson_reads_parcel_fields', () {
+      final pr = PackageRequest.fromJson(
+        json()
+          ..['parcelValue'] = 450000
+          ..['parcelValueCurrency'] = 'XOF'
+          ..['highValueParcel'] = true,
+      );
+      expect(pr.parcelValue, 450000.0);
+      expect(pr.parcelValueCurrency, 'XOF');
+      expect(pr.highValueParcel, isTrue);
+    });
+
+    test('PackageRequest_fromJson_without_parcel_fields_defaults_false', () {
+      // Back antérieur : les clés sont absentes.
+      final pr = PackageRequest.fromJson(json());
+      expect(pr.parcelValue, isNull);
+      expect(pr.parcelValueCurrency, isNull);
+      expect(pr.highValueParcel, isFalse);
+    });
+
+    test('null explicite (visiteur, demande sans valeur) : null / false', () {
+      final pr = PackageRequest.fromJson(
+        json()
+          ..['parcelValue'] = null
+          ..['parcelValueCurrency'] = null
+          ..['highValueParcel'] = null,
+      );
+      expect(pr.parcelValue, isNull);
+      expect(pr.parcelValueCurrency, isNull);
+      expect(pr.highValueParcel, isFalse);
+    });
+
+    test('les trois champs entrent dans l égalité', () {
+      final a = PackageRequest.fromJson(json()..['parcelValue'] = 100);
+      final b = PackageRequest.fromJson(json()..['parcelValue'] = 200);
+      final c = PackageRequest.fromJson(json()..['highValueParcel'] = true);
+      final d = PackageRequest.fromJson(
+        json()..['parcelValueCurrency'] = 'EUR',
+      );
+      final base = PackageRequest.fromJson(json());
+      expect(a, isNot(b));
+      expect(base, isNot(c));
+      expect(base, isNot(d));
+      expect(PackageRequest.fromJson(json()), base);
+    });
+  });
 }

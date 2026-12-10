@@ -10,6 +10,7 @@ const Set<PendingConfirmationKind> kSupportedPendingKinds = {
   PendingConfirmationKind.confirmDelivery,
   PendingConfirmationKind.handoverDeniedNotice,
   PendingConfirmationKind.deliveryDenied,
+  PendingConfirmationKind.askExternalDelivery,
 };
 
 /// Écran que la fenêtre des confirmations montre.
@@ -21,12 +22,23 @@ sealed class PendingScreen extends Equatable {
   /// Lignes affichées, dans l'ordre du back.
   List<PendingConfirmation> get items;
 
-  List<String> get bidIds => [for (final i in items) i.bidId];
+  /// Offres des lignes (une ligne hors Yadony n'en a pas).
+  List<String> get bidIds => [
+    for (final i in items)
+      if (i.bidId != null) i.bidId!,
+  ];
 
-  List<String> get declarationIds => [for (final i in items) i.declarationId];
+  /// Déclarations des lignes (une ligne hors Yadony n'en a pas).
+  List<String> get declarationIds => [
+    for (final i in items)
+      if (i.declarationId != null) i.declarationId!,
+  ];
+
+  /// Identifiant de chaque ligne, colis hors Yadony compris : clé de l'écran.
+  List<String> get rowKeys => [for (final i in items) i.rowKey];
 }
 
-/// Une seule ligne : écrans 1, 5, 6, 7 et 8.
+/// Une seule ligne : écrans 1, 5, 6, 7, 8 et HY8 (colis hors Yadony).
 final class SinglePendingScreen extends PendingScreen {
   const SinglePendingScreen(this.item);
 

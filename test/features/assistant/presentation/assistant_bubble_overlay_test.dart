@@ -18,14 +18,11 @@ import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:dony/features/settings/bloc/app_preferences_bloc.dart';
 import 'package:dony/features/settings/data/models/user_preferences_model.dart';
 import 'package:dony/features/support/data/support_repository.dart';
-import 'package:dony/features/tour/bloc/tour_cubit.dart';
-import 'package:dony/features/tour/data/tour_progress_store.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hive_flutter/hive_flutter.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/mock_analytics_backend.dart';
@@ -44,10 +41,6 @@ class _FakeAppPreferencesEvent extends Fake implements AppPreferencesEvent {}
 class _MockAssistantRepository extends Mock implements AssistantRepository {}
 
 class _MockSupportRepository extends Mock implements SupportRepository {}
-
-class _MockHiveBox extends Mock implements Box<dynamic> {}
-
-class _MockAnalyticsService extends Mock implements AnalyticsService {}
 
 const _bubbleKey = ValueKey('assistant-bubble');
 const _homeButtonKey = ValueKey('home-button');
@@ -100,7 +93,9 @@ void main() {
     ).thenReturn(const AssistantState(available: true));
     when(() => authBloc.state).thenReturn(AuthAuthenticated(_user));
     when(() => prefsBloc.state).thenReturn(
-      const AppPreferencesState(preferences: UserPreferencesModel()),
+      const AppPreferencesState(
+        preferences: UserPreferencesModel(assistantBubbleEnabled: true),
+      ),
     );
     if (getIt.isRegistered<AssistantBloc>()) getIt.unregister<AssistantBloc>();
     getIt.registerSingleton<AssistantBloc>(assistantBloc);
@@ -278,9 +273,7 @@ void main() {
 
     testWidgets('absente quand l’utilisateur l’a masquée', (tester) async {
       when(() => prefsBloc.state).thenReturn(
-        const AppPreferencesState(
-          preferences: UserPreferencesModel(assistantBubbleEnabled: false),
-        ),
+        const AppPreferencesState(preferences: UserPreferencesModel()),
       );
       await pump(tester);
       expect(bubble(), findsNothing);
@@ -393,7 +386,10 @@ void main() {
     ) async {
       when(() => prefsBloc.state).thenReturn(
         const AppPreferencesState(
-          preferences: UserPreferencesModel(assistantHintSeen: true),
+          preferences: UserPreferencesModel(
+            assistantBubbleEnabled: true,
+            assistantHintSeen: true,
+          ),
         ),
       );
       await pump(tester);
@@ -418,7 +414,10 @@ void main() {
     ) async {
       when(() => prefsBloc.state).thenReturn(
         const AppPreferencesState(
-          preferences: UserPreferencesModel(assistantHintSeen: true),
+          preferences: UserPreferencesModel(
+            assistantBubbleEnabled: true,
+            assistantHintSeen: true,
+          ),
         ),
       );
       await pump(tester);
@@ -444,6 +443,7 @@ void main() {
       when(() => prefsBloc.state).thenReturn(
         const AppPreferencesState(
           preferences: UserPreferencesModel(
+            assistantBubbleEnabled: true,
             assistantBubbleY: 1,
             assistantHintSeen: true,
           ),
@@ -461,7 +461,10 @@ void main() {
     testWidgets('côté gauche lu dans les préférences', (tester) async {
       when(() => prefsBloc.state).thenReturn(
         const AppPreferencesState(
-          preferences: UserPreferencesModel(assistantBubbleSide: 'left'),
+          preferences: UserPreferencesModel(
+            assistantBubbleEnabled: true,
+            assistantBubbleSide: 'left',
+          ),
         ),
       );
       await pump(tester);
@@ -669,7 +672,10 @@ void main() {
     ) async {
       when(() => prefsBloc.state).thenReturn(
         const AppPreferencesState(
-          preferences: UserPreferencesModel(assistantHintSeen: true),
+          preferences: UserPreferencesModel(
+            assistantBubbleEnabled: true,
+            assistantHintSeen: true,
+          ),
         ),
       );
       await pump(tester);
@@ -831,92 +837,6 @@ void main() {
     });
   });
 
-  group('petit tour', () {
-    const mascotteKey = ValueKey('assistant-mascotte');
-    late TourCubit tour;
-    var allSeen = false;
-
-    setUp(() {
-      allSeen = false;
-      final box = _MockHiveBox();
-      when(() => box.get(any())).thenAnswer((inv) {
-        final key = inv.positionalArguments.first as String;
-        return allSeen && key.startsWith(TourProgressStore.seenPrefix)
-            ? (1 << TourStep.values.length) - 1
-            : null;
-      });
-      when(() => box.put(any(), any())).thenAnswer((_) async {});
-      final analytics = _MockAnalyticsService();
-      when(
-        () => analytics.logEvent(any(), properties: any(named: 'properties')),
-      ).thenAnswer((_) async {});
-      tour = TourCubit(TourProgressStore(box), analytics);
-      when(() => prefsBloc.state).thenReturn(
-        const AppPreferencesState(
-          preferences: UserPreferencesModel(assistantHintSeen: true),
-        ),
-      );
-      if (getIt.isRegistered<TourCubit>()) getIt.unregister<TourCubit>();
-      getIt.registerSingleton<TourCubit>(tour);
-      addTearDown(() async {
-        if (getIt.isRegistered<TourCubit>()) getIt.unregister<TourCubit>();
-        await tour.close();
-      });
-    });
-
-    Future<void> play(WidgetTester tester, Duration d) async {
-      var left = d;
-      while (left > Duration.zero) {
-        const step = Duration(milliseconds: 100);
-        final next = left < step ? left : step;
-        await tester.pump(next);
-        left -= next;
-      }
-    }
-
-    testWidgets('tour en cours : la mascotte ne sort pas', (tester) async {
-      tour.sync('u1');
-      await pump(tester);
-      await play(tester, const Duration(seconds: 10));
-      expect(find.byKey(mascotteKey), findsNothing);
-    });
-
-    testWidgets('tour et bulles vus : la mascotte vient proposer son aide', (
-      tester,
-    ) async {
-      tour.sync('u1');
-      await pump(tester);
-      await play(tester, const Duration(seconds: 2));
-      expect(find.byKey(mascotteKey), findsNothing);
-
-      // Toutes les bulles vues : l'assistant n'attend plus rien.
-      allSeen = true;
-      tour.sync('u2');
-      tour.sync('u1');
-      await play(
-        tester,
-        kAssistantMascotteFirstDelay + const Duration(seconds: 4),
-      );
-      expect(find.byKey(mascotteKey), findsOneWidget);
-    });
-
-    testWidgets('tour passé mais bulles en attente : il patiente', (
-      tester,
-    ) async {
-      tour.sync('u1');
-      await pump(tester);
-      await tour.skip();
-      await play(tester, const Duration(seconds: 10));
-      expect(find.byKey(mascotteKey), findsNothing);
-    });
-
-    testWidgets('tour pas encore lu : l\'assistant attend', (tester) async {
-      await pump(tester);
-      await play(tester, const Duration(seconds: 10));
-      expect(find.byKey(mascotteKey), findsNothing);
-    });
-  });
-
   group('mascotte de la bulle', () {
     const mascotteKey = ValueKey('assistant-mascotte');
 
@@ -924,6 +844,7 @@ void main() {
         when(() => prefsBloc.state).thenReturn(
           AppPreferencesState(
             preferences: UserPreferencesModel(
+              assistantBubbleEnabled: true,
               assistantHintSeen: true,
               assistantQuestionAsked: questionAsked,
             ),
@@ -1010,6 +931,7 @@ void main() {
       when(() => prefsBloc.state).thenReturn(
         const AppPreferencesState(
           preferences: UserPreferencesModel(
+            assistantBubbleEnabled: true,
             assistantHintSeen: true,
             assistantMascottePasses: 2,
           ),
@@ -1029,6 +951,7 @@ void main() {
       when(() => prefsBloc.state).thenReturn(
         const AppPreferencesState(
           preferences: UserPreferencesModel(
+            assistantBubbleEnabled: true,
             assistantHintSeen: true,
             assistantMascottePasses: 1,
           ),

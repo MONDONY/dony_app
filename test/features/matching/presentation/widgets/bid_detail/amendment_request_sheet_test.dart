@@ -188,8 +188,8 @@ void main() {
   testWidgets('sheet_showsKgLabelAndGridItems', (tester) async {
     await open(tester);
 
-    expect(_txt('KILOS EN PLUS · 5,13 €/KG · 6 KG LIBRES'), findsOneWidget);
-    expect(_txt('ARTICLES DE LA GRILLE DE MOUSSA'), findsOneWidget);
+    expect(_txt('Kilos en plus · 5,13 €/kg · 6 kg libres'), findsOneWidget);
+    expect(_txt('Articles de la grille de Moussa'), findsOneWidget);
     expect(_txt('Téléphone'), findsOneWidget);
     expect(_txt('+0 kg'), findsOneWidget);
   });
@@ -363,7 +363,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(calls, 2);
-    expect(_txt('ARTICLES DE LA GRILLE DE MOUSSA'), findsOneWidget);
+    expect(_txt('Articles de la grille de Moussa'), findsOneWidget);
   });
 
   testWidgets('sheet_subtitle_showsTravelerAndCorridor', (tester) async {

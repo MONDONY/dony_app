@@ -6,6 +6,7 @@ AnnouncementModel _ann({
   required String unit,
   required double total,
   required double available,
+  double? externalKg,
 }) => AnnouncementModel(
   id: 'a1',
   travelerId: 't1',
@@ -17,6 +18,7 @@ AnnouncementModel _ann({
   capacityUnit: unit,
   pricePerKg: 12,
   status: 'ACTIVE',
+  externalParcelKg: externalKg,
   createdAt: DateTime(2026, 5),
   updatedAt: DateTime(2026, 5),
 );
@@ -105,6 +107,50 @@ void main() {
         _ann(unit: 'SUITCASE_32KG', total: 64, available: 0),
       )!;
       expect(c.remainingPerSuitcase, [0, 0]);
+    });
+  });
+  group('TripCapacity.externalKg', () {
+    test('absent : zéro', () {
+      final c = TripCapacity.fromAnnouncement(
+        _ann(unit: 'SUITCASE_23KG', total: 46, available: 32),
+      )!;
+      expect(c.externalKg, 0);
+      expect(c.externalPerSuitcase, [0, 0]);
+    });
+
+    test('pris dans la part réservée, sans toucher aux kilos libres', () {
+      // 14 kg réservés, dont 6 hors Yadony : la première valise les porte.
+      final c = TripCapacity.fromAnnouncement(
+        _ann(unit: 'SUITCASE_23KG', total: 46, available: 32, externalKg: 6),
+      )!;
+      expect(c.externalKg, 6);
+      expect(c.availableKg, 32);
+      expect(c.remainingPerSuitcase, [9, 23]);
+      expect(c.externalPerSuitcase, [6, 0]);
+    });
+
+    test('déborde sur la valise suivante', () {
+      // 30 kg réservés, dont 25 hors Yadony.
+      final c = TripCapacity.fromAnnouncement(
+        _ann(unit: 'SUITCASE_23KG', total: 46, available: 16, externalKg: 25),
+      )!;
+      expect(c.remainingPerSuitcase, [0, 16]);
+      expect(c.externalPerSuitcase, [23, 2]);
+    });
+
+    test('jamais plus que le réservé : borné', () {
+      final c = TripCapacity.fromAnnouncement(
+        _ann(unit: 'SUITCASE_23KG', total: 46, available: 32, externalKg: 99),
+      )!;
+      expect(c.externalKg, 14);
+      expect(c.externalPerSuitcase, [14, 0]);
+    });
+
+    test('négatif : zéro', () {
+      final c = TripCapacity.fromAnnouncement(
+        _ann(unit: 'SUITCASE_23KG', total: 46, available: 32, externalKg: -3),
+      )!;
+      expect(c.externalKg, 0);
     });
   });
 }

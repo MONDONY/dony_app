@@ -285,7 +285,7 @@ void main() {
       );
       await tester.pumpWidget(_wrap(bloc));
       await tester.pump(const Duration(milliseconds: 600));
-      expect(find.text('PAR DÉFAUT'), findsOneWidget);
+      expect(find.text('Par défaut'), findsOneWidget);
     });
 
     testWidgets('shows no badge when no recipient is default', (tester) async {
@@ -297,7 +297,7 @@ void main() {
       );
       await tester.pumpWidget(_wrap(bloc));
       await tester.pump(const Duration(milliseconds: 600));
-      expect(find.text('PAR DÉFAUT'), findsNothing);
+      expect(find.text('Par défaut'), findsNothing);
     });
   });
 
@@ -501,7 +501,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
 
     expect(find.text('My recipients'), findsOneWidget);
-    expect(find.text('DEFAULT'), findsOneWidget);
+    expect(find.text('Default'), findsOneWidget);
   });
 
   testWidgets(

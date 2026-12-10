@@ -423,6 +423,40 @@ void main() {
     });
   });
 
+  group('magasinier (ScanHubStore)', () {
+    test('QR en mode Suivre : toujours en lecture', () {
+      final c = build()
+        ..start(canValidate: true, requested: SuiviMode.suivre)
+        ..onQrScanned('parcel-1', const ScanHubStore('s1'));
+      expect(c.state.effect, isA<SuiviShowTimeline>());
+    });
+
+    test('mode par défaut : Valider', () {
+      final c = build()
+        ..start(canValidate: true)
+        ..resolveDefaultMode(const ScanHubStore('s1'));
+      expect(c.state.mode, SuiviMode.valider);
+    });
+
+    // T8 : le QR mène au passage du guichet (spec §6) ; la lecture seule
+    // de T7 était provisoire (rapport T7, réserve 3).
+    test('QR en mode Valider : passage au guichet cherché, outcome store', () {
+      final c = build()
+        ..start(canValidate: true, requested: SuiviMode.valider)
+        ..onQrScanned('parcel-1', const ScanHubStore('s1'));
+      final effect = c.state.effect;
+      expect(effect, isA<SuiviStoreParcelScanned>());
+      expect((effect! as SuiviStoreParcelScanned).bidId, 'parcel-1');
+      expect(c.state.busy, isTrue);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.suiviQrScanned,
+          properties: {'mode': 'valider', 'outcome': 'store'},
+        ),
+      ).called(1);
+    });
+  });
+
   group('onQrScanned en mode Valider', () {
     SuiviCubit validating() =>
         build()..start(canValidate: true, requested: SuiviMode.valider);
@@ -606,6 +640,33 @@ void main() {
       ).called(1);
     });
 
+    test(
+      'trackRequestedNumber : numéro de l URL suivi, absent = rien',
+      () async {
+        when(
+          () => trackingRepo.searchByTrackingNumber('DON-XY1234'),
+        ).thenAnswer(
+          (_) async => const TrackingSearchModel(
+            trackingNumber: 'DON-XY1234',
+            bidId: 'bid-1',
+            departureCity: 'Paris',
+            arrivalCity: 'Dakar',
+            currentStep: 'IN_TRANSIT',
+            stepLabel: 'En transit',
+            paymentStatus: 'ESCROWED',
+          ),
+        );
+        final c = build()
+          ..start(canValidate: false)
+          ..trackRequestedNumber(null)
+          ..trackRequestedNumber('  ');
+        verifyNever(() => trackingRepo.searchByTrackingNumber(any()));
+        c.trackRequestedNumber('DON-XY1234');
+        await pumpEventQueue();
+        expect((c.state.effect! as SuiviShowTimeline).bidId, 'bid-1');
+      },
+    );
+
     test('trackNumber : numéro introuvable → erreur, vide → rien', () async {
       when(
         () => trackingRepo.searchByTrackingNumber(any()),
@@ -618,6 +679,101 @@ void main() {
       expect(c.state.searchStatus, SuiviLoadStatus.error);
       expect(c.state.searchError, isNotNull);
       expect(c.state.busy, isFalse);
+    });
+
+    group('numéro DON inconnu (404) : proposition « Ajouter à mes colis »', () {
+      DioException notFound() => DioException(
+        requestOptions: RequestOptions(path: '/tracking/search'),
+        error: const NotFoundException(),
+        type: DioExceptionType.badResponse,
+      );
+
+      test('404 sur un numéro DON : effet SuiviOfferExternalClaim', () async {
+        when(
+          () => trackingRepo.searchByTrackingNumber('DON-77B1MN3P'),
+        ).thenThrow(notFound());
+        final c = build()..start(canValidate: false);
+        await c.trackNumber(' don-77b1mn3p ');
+        final effect = c.state.effect;
+        expect(effect, isA<SuiviOfferExternalClaim>());
+        expect((effect! as SuiviOfferExternalClaim).number, 'DON-77B1MN3P');
+        // Ni erreur affichée ni écran occupé : la proposition suffit.
+        expect(c.state.searchStatus, SuiviLoadStatus.idle);
+        expect(c.state.searchError, isNull);
+        expect(c.state.busy, isFalse);
+      });
+
+      test('numéro avec espace (« don 77b1mn3p ») : proposé aussi', () async {
+        when(
+          () => trackingRepo.searchByTrackingNumber('DON 77B1MN3P'),
+        ).thenThrow(notFound());
+        final c = build()..start(canValidate: false);
+        await c.trackNumber('don 77b1mn3p');
+        expect(c.state.effect, isA<SuiviOfferExternalClaim>());
+      });
+
+      test('404 sur un texte qui n\'est pas un numéro DON : erreur', () async {
+        when(
+          () => trackingRepo.searchByTrackingNumber('ABC123'),
+        ).thenThrow(notFound());
+        final c = build()..start(canValidate: false);
+        await c.trackNumber('abc123');
+        expect(c.state.effect, isNull);
+        expect(c.state.searchStatus, SuiviLoadStatus.error);
+        expect(c.state.searchError, isA<NotFoundException>());
+      });
+
+      test(
+        '403 (colis d\'autrui) : le message actuel, pas de proposition',
+        () async {
+          when(
+            () => trackingRepo.searchByTrackingNumber('DON-77B1MN3P'),
+          ).thenThrow(
+            DioException(
+              requestOptions: RequestOptions(path: '/tracking/search'),
+              error: const ForbiddenException('interdit'),
+              type: DioExceptionType.badResponse,
+            ),
+          );
+          final c = build()..start(canValidate: false);
+          await c.trackNumber('DON-77B1MN3P');
+          expect(c.state.effect, isNull);
+          expect(c.state.searchError, isA<ForbiddenException>());
+        },
+      );
+
+      test('numéro trouvé : comportement actuel (parcours)', () async {
+        when(
+          () => trackingRepo.searchByTrackingNumber('DON-77B1MN3P'),
+        ).thenAnswer(
+          (_) async => const TrackingSearchModel(
+            trackingNumber: 'DON-77B1MN3P',
+            bidId: 'bid-9',
+            departureCity: 'Paris',
+            arrivalCity: 'Dakar',
+            currentStep: 'IN_TRANSIT',
+            stepLabel: 'En transit',
+            paymentStatus: 'ESCROWED',
+          ),
+        );
+        final c = build()..start(canValidate: false);
+        await c.trackNumber('DON-77B1MN3P');
+        expect(c.state.effect, isA<SuiviShowTimeline>());
+      });
+
+      test('la mesure de la recherche part, sans le numéro', () async {
+        when(
+          () => trackingRepo.searchByTrackingNumber('DON-77B1MN3P'),
+        ).thenThrow(notFound());
+        final c = build()..start(canValidate: false);
+        await c.trackNumber('DON-77B1MN3P');
+        verify(
+          () => analytics.logEvent(
+            AnalyticsEvents.suiviTrackSubmitted,
+            properties: {'source': 'number'},
+          ),
+        ).called(1);
+      });
     });
 
     test('traitement en cours : scans ignorés jusqu\'à releaseScan', () {

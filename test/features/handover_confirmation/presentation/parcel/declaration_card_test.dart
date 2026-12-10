@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/features/handover_confirmation/bloc/parcel_declaration_cubit.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_bloc.dart';
+import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_event.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_state.dart';
 import 'package:dony/features/handover_confirmation/data/models/bid_declaration.dart';
 import 'package:dony/features/handover_confirmation/data/models/declaration_actions.dart';
@@ -15,6 +19,7 @@ import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/bid_fakes.dart';
@@ -32,6 +37,7 @@ void main() {
     await loadAppFonts();
     setUpPendingFakes();
     registerFallbackValue(BidDetailRequested('b'));
+    registerFallbackValue(const PendingDeliveryDecidedNoted('b'));
   });
 
   setUp(() async {
@@ -133,6 +139,22 @@ void main() {
             as BidDetailRequested;
     expect(event.bidId, 'b1');
     expect(find.text(l.parcelDeclarationSent('Moussa')), findsOneWidget);
+  });
+
+  testWidgets('404 feature-disabled : « Fonction indisponible », pas '
+      '« Introuvable »', (tester) async {
+    when(
+      () => repository.declare(any(), any(), photoKey: any(named: 'photoKey')),
+    ).thenThrow(const NotFoundException(apiCode: 'feature-disabled'));
+    await pump(tester);
+    final l = lookupAppLocalizations(AppL10n.fr);
+    await tester.tap(find.text(l.parcelDeclarationHandoverButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.pendingAskHandoverYes));
+    await tester.pumpAndSettle();
+    expect(l.errorFeatureDisabledTitle, 'Fonction indisponible');
+    expect(find.text(l.errorFeatureDisabledMessage), findsOneWidget);
+    expect(find.text(l.errorNotFoundMessage), findsNothing);
   });
 
   for (final locale in [AppL10n.fr, AppL10n.en]) {
@@ -246,6 +268,166 @@ void main() {
     // Feuille fermée, message pour l'expéditeur.
     expect(find.text(l.pendingAskDeliveryYes), findsNothing);
     expect(find.text(l.parcelDeclarationSent('Awa')), findsOneWidget);
+  });
+
+  // yadony-back #811 : l'équipe a déjà tranché un litige sur la livraison.
+  group('livraison déjà tranchée', () {
+    final departed = DateTime.now().subtract(const Duration(days: 1));
+
+    BidModel traveled({List<BidDeclaration> declarations = const []}) =>
+        fakeBid(
+          status: 'ARRIVED',
+          departureAt: departed,
+          declarations: declarations,
+        );
+
+    const superseded = BidDeclaration(
+      id: 'x1',
+      stage: 'DELIVERY',
+      status: 'SUPERSEDED',
+      declaredBy: 'TRAVELER',
+    );
+
+    /// Fiche du voyageur montée sous un vrai routeur, avec la page du support.
+    Future<void> pumpTraveler(
+      WidgetTester tester,
+      BidModel bid, {
+      Locale locale = AppL10n.fr,
+    }) async {
+      tester.view.physicalSize = const Size(360, 780);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => BlocProvider<BidBloc>.value(
+              value: bidBloc,
+              child: Scaffold(
+                body: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: DeclarationCard(bid: bid, isSender: false),
+                ),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/support',
+            builder: (_, _) => const Scaffold(body: Text('page-support')),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          theme: AppTheme.light(),
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      );
+      await tester.pump();
+    }
+
+    for (final locale in [AppL10n.fr, AppL10n.en]) {
+      testWidgets('fiche : bandeau au lieu de « J ai livré », libellés sur '
+          'une ligne à 360 dp (${locale.languageCode})', (tester) async {
+        final bid = traveled(declarations: const [superseded]);
+        await pumpTraveler(tester, bid, locale: locale);
+        final l = lookupAppLocalizations(locale);
+        expect(DeclarationCard.shows(bid, isSender: false), isTrue);
+        expect(find.text(l.parcelDeclarationDeliveryDecided), findsOneWidget);
+        expect(find.text(l.parcelDeclarationDeliveredButton), findsNothing);
+        expect(find.byType(DonyButton), findsNothing);
+        expect(find.text(l.supportContactCta), findsOneWidget);
+        expectLabelsFit(tester);
+      });
+    }
+
+    testWidgets('le lien du bandeau ouvre le support', (tester) async {
+      await pumpTraveler(tester, traveled(declarations: const [superseded]));
+      final l = lookupAppLocalizations(AppL10n.fr);
+      await tester.tap(find.text(l.supportContactCta));
+      await tester.pumpAndSettle();
+      expect(find.text('page-support'), findsOneWidget);
+    });
+
+    testWidgets('refus déjà reçu dans la session : bandeau', (tester) async {
+      when(() => pending.state).thenReturn(
+        const PendingConfirmationState(
+          availability: PendingAvailability.available,
+          deliveryDecidedBidIds: {'b1'},
+        ),
+      );
+      final bid = traveled();
+      expect(DeclarationCard.shows(bid, isSender: false), isTrue);
+      await pumpTraveler(tester, bid);
+      final l = lookupAppLocalizations(AppL10n.fr);
+      expect(find.text(l.parcelDeclarationDeliveryDecided), findsOneWidget);
+      expect(find.text(l.parcelDeclarationDeliveredButton), findsNothing);
+    });
+
+    testWidgets('expéditeur : « Reçu » reste proposé', (tester) async {
+      await pump(tester, bid: traveled(declarations: const [superseded]));
+      final l = lookupAppLocalizations(AppL10n.fr);
+      expect(find.text(l.parcelDeclarationReceivedTitle), findsOneWidget);
+      expect(find.text(l.parcelDeclarationDeliveryDecided), findsNothing);
+    });
+
+    testWidgets('« Oui, je l ai livré » refusé en 409 : feuille fermée, '
+        'message avec le support, puis bandeau', (tester) async {
+      final states = StreamController<PendingConfirmationState>();
+      addTearDown(states.close);
+      const available = PendingConfirmationState(
+        availability: PendingAvailability.available,
+      );
+      whenListen(pending, states.stream, initialState: available);
+      when(
+        () =>
+            repository.declare(any(), any(), photoKey: any(named: 'photoKey')),
+      ).thenThrow(
+        const ConflictException('x', code: 'delivery-dispute-decided'),
+      );
+      await pumpTraveler(tester, traveled());
+      final l = lookupAppLocalizations(AppL10n.fr);
+      await tester.tap(find.text(l.parcelDeclarationDeliveredButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.pendingAskDeliveryYes));
+      await tester.pump();
+      await tester.pump();
+
+      // Le refus est retenu pour la session.
+      final noted = verify(
+        () => pending.add(captureAny()),
+      ).captured.whereType<PendingDeliveryDecidedNoted>().single;
+      expect(noted.bidId, 'b1');
+      await tester.pumpAndSettle();
+      // Feuille fermée, message du catalogue avec « Contacter le support ».
+      expect(find.text(l.pendingAskDeliveryYes), findsNothing);
+      expect(find.text(l.errorDeliveryDisputeDecidedMessage), findsOneWidget);
+      expect(find.text(l.supportContactCta), findsOneWidget);
+
+      // Le bloc a retenu le colis : la carte devient le bandeau.
+      states.add(
+        const PendingConfirmationState(
+          availability: PendingAvailability.available,
+          deliveryDecidedBidIds: {'b1'},
+        ),
+      );
+      // Flux du bloc factice : un passage pour l'événement, un pour l'image.
+      await tester.pump();
+      await tester.pump();
+      expect(find.text(l.parcelDeclarationDeliveryDecided), findsOneWidget);
+      expect(find.text(l.parcelDeclarationDeliveredButton), findsNothing);
+
+      // L'action du message mène au support.
+      await tester.tap(
+        find.widgetWithText(SnackBarAction, l.supportContactCta),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('page-support'), findsOneWidget);
+    });
   });
 
   group('état de la déclaration', () {

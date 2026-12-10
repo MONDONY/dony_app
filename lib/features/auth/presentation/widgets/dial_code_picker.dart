@@ -101,7 +101,7 @@ class _DialCodePickerState extends State<DialCodePicker> {
               filled: true,
               fillColor: cs.surfaceContainerHighest,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(DonyRadius.md),
+                borderRadius: BorderRadius.circular(DonyRadius.field),
                 borderSide: BorderSide.none,
               ),
             ),

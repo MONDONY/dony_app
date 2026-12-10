@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/services/media_service.dart';
+import 'package:dony/features/external_parcels/data/models/external_parcel.dart';
+import 'package:dony/features/external_parcels/data/repositories/external_parcel_repository.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_bloc.dart';
 import 'package:dony/features/handover_confirmation/data/models/declaration_actions.dart';
 import 'package:dony/features/handover_confirmation/data/models/declaration_result.dart';
@@ -12,6 +14,9 @@ import 'package:mocktail/mocktail.dart';
 
 class MockHandoverDeclarationRepository extends Mock
     implements HandoverDeclarationRepository {}
+
+class MockExternalParcelRepository extends Mock
+    implements ExternalParcelRepository {}
 
 class MockDonyMediaService extends Mock implements DonyMediaService {}
 
@@ -42,6 +47,7 @@ PendingConfirmation fakePending({
   DateTime? arrivalDate,
   String? recipientName,
   String? deliveryPlace,
+  String? paymentMethod,
 }) => PendingConfirmation(
   declarationId: id,
   kind: kind,
@@ -63,6 +69,46 @@ PendingConfirmation fakePending({
   arrivalDate: arrivalDate,
   recipientName: recipientName,
   deliveryPlace: deliveryPlace,
+  paymentMethod: paymentMethod,
+);
+
+/// Ligne « Avez-vous livré ce colis ? » d'un colis hors Yadony : ni
+/// déclaration ni offre, un `externalParcelId`.
+PendingConfirmation fakeExternalPending({
+  String parcelId = 'e1',
+  String announcementId = 'a1',
+  String tripLabel = 'Paris → Dakar, 28 nov.',
+  String counterpartName = 'Awa S.',
+  String? recipientName = 'Fatou N.',
+  String parcelSummary = 'Vêtements · 12 kg',
+  String? trackingNumber = 'DON-HY-4F2K9',
+  DateTime? snoozedUntil,
+}) => PendingConfirmation(
+  kind: PendingConfirmationKind.askExternalDelivery,
+  externalParcelId: parcelId,
+  announcementId: announcementId,
+  tripLabel: tripLabel,
+  counterpartName: counterpartName,
+  recipientName: recipientName,
+  parcelSummary: parcelSummary,
+  trackingNumber: trackingNumber,
+  snoozedUntil: snoozedUntil,
+);
+
+/// Colis hors Yadony rendu par `answerDelivery` des doubles.
+final kExternalParcelOk = ExternalParcel(
+  id: 'e1',
+  announcementId: 'a1',
+  trackingNumber: 'DON-HY-4F2K9',
+  status: ExternalParcelStatus.delivered,
+  weightKg: 12,
+  contentCategory: 'VETEMENTS',
+  photoUrl: null,
+  senderName: 'Awa Sow',
+  senderPhone: '+33612345678',
+  recipientName: 'Fatou Ndiaye',
+  recipientPhone: '+221771234567',
+  createdAt: DateTime.utc(2026, 12, 6),
 );
 
 /// Réglages communs des doubles (`registerFallbackValue`, analytics muet).
@@ -70,6 +116,7 @@ void setUpPendingFakes() {
   registerFallbackValue(DeclareAction.handedOver);
   registerFallbackValue(RespondAction.confirm);
   registerFallbackValue(ImageSource.camera);
+  registerFallbackValue(ExternalDeliveryAnswer.delivered);
 }
 
 void stubAnalytics(MockAnalyticsService analytics) {
@@ -89,6 +136,7 @@ PendingConfirmationBloc buildPendingBloc({
   required MockHandoverDeclarationRepository repository,
   required MockAnalyticsService analytics,
   MockDonyMediaService? media,
+  MockExternalParcelRepository? externalRepository,
   Stream<Map<String, dynamic>>? pushes,
   bool live = true,
   Set<PendingConfirmationKind> supported = const {
@@ -99,6 +147,7 @@ PendingConfirmationBloc buildPendingBloc({
   repository,
   media ?? MockDonyMediaService(),
   analytics,
+  externalRepository ?? MockExternalParcelRepository(),
   foregroundPushes: pushes ?? const Stream.empty(),
   live: live,
   supported: supported,

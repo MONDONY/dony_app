@@ -394,7 +394,7 @@ class _Pill extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeOutCubic,
         decoration: BoxDecoration(
-          color: isActive ? cs.primary : null,
+          color: isActive ? cs.inverseSurface : null,
           borderRadius: BorderRadius.circular(DonyRadius.full),
         ),
         alignment: Alignment.center,
@@ -407,7 +407,7 @@ class _Pill extends StatelessWidget {
             Text(
               label,
               style: tt.labelMedium?.copyWith(
-                color: isActive ? cs.onPrimary : cs.onSurfaceVariant,
+                color: isActive ? cs.onInverseSurface : cs.onSurfaceVariant,
                 fontWeight: FontWeight.w600,
               ),
             ),

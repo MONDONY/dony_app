@@ -94,7 +94,7 @@ void main() {
 
     testWidgets('defaults to code tab showing OPTION 2 · CODE', (tester) async {
       await _pump(tester);
-      expect(find.text('OPTION 2 · CODE'), findsOneWidget);
+      expect(find.text('Option 2 · code'), findsOneWidget);
     });
 
     testWidgets('CTA is disabled when code is empty', (tester) async {
@@ -157,7 +157,7 @@ void main() {
       await _pump(tester);
       await tester.tap(find.text('Lire le QR'));
       await tester.pump();
-      expect(find.text('OPTION 2 · CODE'), findsNothing);
+      expect(find.text('Option 2 · code'), findsNothing);
       expect(find.text('Lire le QR code'), findsOneWidget);
     });
 

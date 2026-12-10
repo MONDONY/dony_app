@@ -10,6 +10,7 @@ import 'package:dony/features/matching/data/models/trip_legs_info.dart';
 import 'package:dony/features/matching/data/models/trip_reschedule_result.dart';
 import 'package:dony/features/matching/data/models/trip_series_result.dart';
 import 'package:dony/features/matching/data/models/trip_stops.dart';
+import 'package:dony/features/matching/data/models/trip_store_update.dart';
 import 'package:dony/features/matching/data/models/trips_summary_model.dart';
 
 export 'package:dony/features/matching/data/models/transport_mode.dart';
@@ -45,6 +46,9 @@ class AnnouncementRepository {
     bool negotiable = false,
     bool saveAsDraft = false,
     String? currency,
+    String? departureStoreId,
+    String? arrivalStoreId,
+    String? carrierId,
   }) async {
     return _remoteDatasource.createAnnouncement(
       idempotencyKey: idempotencyKey,
@@ -72,6 +76,9 @@ class AnnouncementRepository {
       negotiable: negotiable,
       saveAsDraft: saveAsDraft,
       currency: currency,
+      departureStoreId: departureStoreId,
+      arrivalStoreId: arrivalStoreId,
+      carrierId: carrierId,
     );
   }
 
@@ -308,6 +315,7 @@ class AnnouncementRepository {
     required DateTime handoverDeadline,
     bool negotiable = false,
     String? currency,
+    TripStoreUpdate stores = TripStoreUpdate.none,
   }) async {
     return _remoteDatasource.updateAnnouncement(
       id: id,
@@ -334,6 +342,7 @@ class AnnouncementRepository {
       handoverDeadline: handoverDeadline,
       negotiable: negotiable,
       currency: currency,
+      stores: stores,
     );
   }
 

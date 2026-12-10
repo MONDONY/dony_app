@@ -124,6 +124,8 @@ void main() {
         }, '/bids/checkout');
       });
       await ds.checkoutBid(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'ann-1',
         weightKg: 2,
         description: 'd',
@@ -149,6 +151,8 @@ void main() {
         }, '/bids/checkout');
       });
       await ds.checkoutBid(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'ann-1',
         weightKg: 2,
         description: 'd',
@@ -170,6 +174,8 @@ void main() {
         return _ok(_bidJson, '/announcements/ann-1/bids');
       });
       await ds.createBid(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'ann-1',
         weightKg: 2,
         description: 'd',
@@ -177,6 +183,8 @@ void main() {
         recipientUsername: 'awa.n',
       );
       await ds.createBid(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'ann-1',
         weightKg: 2,
         description: 'd',
@@ -233,6 +241,8 @@ void main() {
         return _ok(_threadJson, '/announcements/ann-1/bids/negotiation');
       });
       await ds.propose(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'ann-1',
         weightKg: 2,
         description: 'd',
@@ -265,6 +275,8 @@ void main() {
       'BidCheckoutRequested / BidCreateRequested : compat et identifiant',
       () {
         final a = BidCheckoutRequested(
+          parcelValue: 120,
+          customsRiskAcknowledged: false,
           announcementId: 'a',
           weightKg: 1,
           description: 'd',
@@ -275,6 +287,8 @@ void main() {
         expect(a.recipientName, 'n');
         expect(a.recipientUsername, isNull);
         final b = BidCreateRequested(
+          parcelValue: 120,
+          customsRiskAcknowledged: false,
           announcementId: 'a',
           weightKg: 1,
           description: 'd',
@@ -288,6 +302,8 @@ void main() {
 
     test('BidNegotiationProposeRequested : props contient l\'identifiant', () {
       const a = BidNegotiationProposeRequested(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'a',
         weightKg: 1,
         description: 'd',
@@ -296,6 +312,8 @@ void main() {
         proposedTotalEur: 10,
       );
       const b = BidNegotiationProposeRequested(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: 'a',
         weightKg: 1,
         description: 'd',
@@ -320,6 +338,8 @@ void main() {
       build: () {
         when(
           () => repo.checkoutBid(
+            parcelValue: any(named: 'parcelValue'),
+            customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
             announcementId: any(named: 'announcementId'),
             weightKg: any(named: 'weightKg'),
             description: any(named: 'description'),
@@ -342,6 +362,8 @@ void main() {
       },
       act: (b) => b.add(
         BidCheckoutRequested(
+          parcelValue: 120,
+          customsRiskAcknowledged: false,
           announcementId: 'a',
           weightKg: 1,
           description: 'd',
@@ -352,6 +374,8 @@ void main() {
       verify: (_) {
         final c = verify(
           () => repo.checkoutBid(
+            parcelValue: any(named: 'parcelValue'),
+            customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
             announcementId: any(named: 'announcementId'),
             weightKg: any(named: 'weightKg'),
             description: any(named: 'description'),
@@ -372,6 +396,8 @@ void main() {
       build: () {
         when(
           () => repo.createBid(
+            parcelValue: any(named: 'parcelValue'),
+            customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
             announcementId: any(named: 'announcementId'),
             weightKg: any(named: 'weightKg'),
             description: any(named: 'description'),
@@ -390,6 +416,8 @@ void main() {
       },
       act: (b) => b.add(
         BidCreateRequested(
+          parcelValue: 120,
+          customsRiskAcknowledged: false,
           announcementId: 'a',
           weightKg: 1,
           description: 'd',
@@ -400,6 +428,8 @@ void main() {
       verify: (_) {
         verify(
           () => repo.createBid(
+            parcelValue: any(named: 'parcelValue'),
+            customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
             announcementId: any(named: 'announcementId'),
             weightKg: any(named: 'weightKg'),
             description: any(named: 'description'),
@@ -425,6 +455,8 @@ void main() {
         final repo = _MockNegoRepo();
         when(
           () => repo.propose(
+            parcelValue: any(named: 'parcelValue'),
+            customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
             announcementId: any(named: 'announcementId'),
             weightKg: any(named: 'weightKg'),
             description: any(named: 'description'),
@@ -446,6 +478,8 @@ void main() {
       },
       act: (b) => b.add(
         const BidNegotiationProposeRequested(
+          parcelValue: 120,
+          customsRiskAcknowledged: false,
           announcementId: 'a',
           weightKg: 1,
           description: 'd',
@@ -457,6 +491,8 @@ void main() {
       verify: (_) {
         verify(
           () => _negoRepo.propose(
+            parcelValue: any(named: 'parcelValue'),
+            customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
             announcementId: any(named: 'announcementId'),
             weightKg: any(named: 'weightKg'),
             description: any(named: 'description'),

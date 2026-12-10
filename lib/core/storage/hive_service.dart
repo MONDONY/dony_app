@@ -11,7 +11,6 @@ class HiveService {
       'call_lock_screen_prompt_shown';
 
   // Carte d'introduction du hub Activités, fermée manuellement (X).
-  static const String kHubIntroDismissed = 'hub_intro_dismissed';
 
   /// Relance du consentement de mesure d'usage (feuille de l'accueil) pour un
   /// compte qui n'a pas répondu : nombre d'affichages et date du dernier
@@ -102,8 +101,12 @@ class HiveService {
   static const String kAppLockBiometric = 'app_lock_biometric'; // bool
 
   // ── Assistant IA : bulle flottante ───────────────────────────────────────
+  // Clé « v2 » depuis le 10/12/2026 : la bulle est désormais éteinte par
+  // défaut. L'ancienne clé `assistant_bubble_enabled` valait `true` chez
+  // presque tout le monde (les préférences sont réécrites en bloc à chaque
+  // réglage) ; une nouvelle clé l'éteint aussi chez les comptes existants.
   static const String kAssistantBubbleEnabled =
-      'assistant_bubble_enabled'; // bool
+      'assistant_bubble_enabled_v2'; // bool
   static const String kAssistantBubbleSide =
       'assistant_bubble_side'; // 'left' | 'right'
   // Hauteur relative de la bulle, de 0 à 1. Lue bornée, voir UserPreferencesModel.
@@ -136,6 +139,14 @@ class HiveService {
   // true une fois le SDK PostHog vérifié/réparé (identify parti en opt-out).
   static const String kPosthogIdentityRepaired =
       'posthog_identity_repaired_v1'; // bool
+  // Groupe du test A/B de l'accueil (`control` / `test`), gardé dès qu'il est
+  // reçu du flag PostHog pour ne pas changer d'un lancement à l'autre.
+  static const String kHomeExperience = 'home_experience_v1'; // String?
+
+  /// Raccourcis « Récemment » de l'écran de recherche du nouvel accueil :
+  /// dernières recherches (villes) et personnes ouvertes, par mode
+  /// (`SearchRecentsStore`). Vidé avec `user_prefs` à la déconnexion.
+  static const String kSearchRecents = 'search_recents_v1'; // List<Map>
   // Code ISO-3166-1 alpha-2 détecté par GPS (ex: 'FR', 'SN'). Absent = non détecté.
   static const String kDetectedCountryCode = 'detected_country_code'; // String?
 

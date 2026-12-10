@@ -74,7 +74,12 @@ class AskQuestionTile extends StatelessWidget {
     return BlocProvider<AskQuestionCubit>(
       create: (_) => cubit ?? getIt<AskQuestionCubit>(),
       child: BlocConsumer<AskQuestionCubit, AskQuestionState>(
-        listener: _onOutcome,
+        listener: (context, state) => handleOutcome(
+          context,
+          state,
+          onOpenChat: onOpenChat,
+          onFollowUp: onFollowUp,
+        ),
         builder: (context, state) {
           if (state.hidden) return const SizedBox.shrink();
           return _AskQuestionTileBody(
@@ -92,7 +97,15 @@ class AskQuestionTile extends StatelessWidget {
     );
   }
 
-  void _onOutcome(BuildContext context, AskQuestionState state) {
+  /// Suite donnée à l'issue d'une demande de question, partagée avec le
+  /// bouton « Écrire » de la vitrine d'un GP Pro.
+  static void handleOutcome(
+    BuildContext context,
+    AskQuestionState state, {
+    required void Function(ConversationModel conversation) onOpenChat,
+    required void Function(Future<void> Function(BuildContext rootContext) run)
+    onFollowUp,
+  }) {
     switch (state) {
       case AskQuestionChatReady(:final conversation):
         onOpenChat(conversation);
@@ -118,7 +131,11 @@ class AskQuestionTile extends StatelessWidget {
         );
       case AskQuestionFailed(:final error):
         unawaited(ErrorPresenter.show(context, error));
-      case AskQuestionIdle() || AskQuestionLoading() || AskQuestionHidden():
+      // Repli propre à la vitrine, géré par son écran.
+      case AskQuestionIdle() ||
+          AskQuestionLoading() ||
+          AskQuestionHidden() ||
+          AskQuestionNoTripFallback():
         break;
     }
   }

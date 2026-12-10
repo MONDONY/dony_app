@@ -96,6 +96,34 @@ void main() {
   setUpAll(() => initializeDateFormatting('fr'));
 
   group('TravelerCard', () {
+    // Décision du propriétaire (08/12/2026) : les cartes de trajet gardent leur
+    // dessin. 16 en dur pour qu'un changement de jeton casse ce test.
+    testWidgets("la carte garde l'arrondi 16", (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          TravelerCard(
+            announcement: _makeAnn(),
+            index: 0,
+            isOwnAnnouncement: false,
+            onTap: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final box = tester.widget<Container>(
+        find
+            .descendant(
+              of: find.byKey(const Key('traveler-card-opacity')),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      expect(
+        (box.decoration! as BoxDecoration).borderRadius,
+        BorderRadius.circular(16),
+      );
+    });
+
     // FLUTTER-GE : les escales sont portées par la ligne du corridor.
     testWidgets('escales sur la ligne du corridor, seulement si renseignées', (
       tester,

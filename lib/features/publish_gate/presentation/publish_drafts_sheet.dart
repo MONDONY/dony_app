@@ -212,11 +212,10 @@ class _SectionLabel extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: DonySpacing.sm),
       child: Text(
-        text.toUpperCase(),
+        text,
         style: tt.labelMedium?.copyWith(
           color: cs.onSurfaceVariant,
           fontWeight: FontWeight.w800,
-          letterSpacing: 0.6,
         ),
       ),
     );

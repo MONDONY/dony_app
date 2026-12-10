@@ -10,6 +10,7 @@ import 'package:dony/features/cancellation/bloc/cancellation_bloc.dart';
 import 'package:dony/features/cancellation/bloc/cancellation_event.dart';
 import 'package:dony/features/cancellation/bloc/cancellation_state.dart';
 import 'package:dony/features/cancellation/presentation/widgets/delivery_noshow_cta_cell.dart';
+import 'package:dony/features/company_stores/data/models/store_model.dart';
 import 'package:dony/features/matching/bloc/bid_amendment/amendment_action_cubit.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_event.dart';
@@ -125,7 +126,11 @@ BidModel _bid({
   TripRescheduleInfo? reschedule,
   String? cancellationNoShowStatus,
   bool recipientIsSender = false,
+  StoreModel? departureStore,
+  StoreModel? arrivalStore,
 }) => BidModel(
+  departureStore: departureStore,
+  arrivalStore: arrivalStore,
   recipientIsSender: recipientIsSender,
   reschedule: reschedule,
   cancellationNoShowStatus: cancellationNoShowStatus,
@@ -988,6 +993,57 @@ void main() {
       expect(tester.widget<DonyActionTile>(_tile('Lieux')).badge, isNull);
     });
 
+    testWidgets('lieux_tile_subtitle_names_the_stores', (tester) async {
+      await pumpBody(
+        tester,
+        _bid(
+          status: 'IN_TRANSIT',
+          departureStore: const StoreModel(id: 'a', name: 'Épicerie Awa'),
+          arrivalStore: const StoreModel(id: 'b', name: 'Boutique Bamako'),
+        ),
+      );
+
+      expect(
+        tester.widget<DonyActionTile>(_tile('Lieux')).subtitle,
+        'Épicerie Awa · Boutique Bamako',
+      );
+    });
+
+    testWidgets('Lieux avec un seul magasin : son nom seul', (tester) async {
+      await pumpBody(
+        tester,
+        _bid(
+          departureStore: const StoreModel(id: 'a', name: 'Épicerie Awa'),
+        ),
+      );
+
+      expect(
+        tester.widget<DonyActionTile>(_tile('Lieux')).subtitle,
+        'Épicerie Awa',
+      );
+    });
+
+    testWidgets('Lieux sans magasin : sous-titre d\'avant (résumé du hero)', (
+      tester,
+    ) async {
+      final bid = _bid(
+        handoverAddress: const AddressData(
+          label: '1 rue A',
+          lat: 48.8,
+          lng: 2.3,
+        ),
+      );
+      await pumpBody(tester, bid);
+
+      expect(
+        tester.widget<DonyActionTile>(_tile('Lieux')).subtitle,
+        SenderHeroCard.statusLine(
+          tester.element(find.byType(ColisBillet)),
+          bid,
+        ),
+      );
+    });
+
     testWidgets('tuile Plus de détails : sous-titre fixe', (tester) async {
       await pumpBody(tester, _bid());
       expect(
@@ -1694,7 +1750,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
 
       expect(find.byType(AmendmentSenderCard), findsOneWidget);
-      expect(find.text('MODIFICATION DU COLIS'), findsOneWidget);
+      expect(find.text('Modification du colis'), findsOneWidget);
       expect(find.text('À traiter'), findsNothing);
       expect(_tile('Modification du colis'), findsNothing);
       verify(

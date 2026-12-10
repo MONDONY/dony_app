@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
@@ -44,6 +45,9 @@ PackageRequest _req({
   String departureCity = 'Paris',
   String arrivalCity = 'Dakar',
   Set<PaymentMethod> acceptedPaymentMethods = const {},
+  double? parcelValue,
+  String? parcelValueCurrency,
+  bool highValueParcel = false,
 }) => PackageRequest(
   id: 'pr-1',
   senderId: 'sender-1',
@@ -63,6 +67,9 @@ PackageRequest _req({
   photoUrls: photoUrls,
   viewerThreadId: viewerThreadId,
   acceptedPaymentMethods: acceptedPaymentMethods,
+  parcelValue: parcelValue,
+  parcelValueCurrency: parcelValueCurrency,
+  highValueParcel: highValueParcel,
 );
 
 void main() {
@@ -79,12 +86,27 @@ void main() {
         ),
       );
 
+  testWidgets('request_detail_shows_value_row', (tester) async {
+    await tester.pumpWidget(
+      wrap(_req(parcelValue: 300000, parcelValueCurrency: 'XOF')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Valeur estimée'), findsOneWidget);
+    expect(find.text(formatPriceIn(300000, 'XOF')), findsOneWidget);
+  });
+
+  testWidgets('request_detail hides value row when null', (tester) async {
+    await tester.pumpWidget(wrap(_req()));
+    await tester.pumpAndSettle();
+    expect(find.text('Valeur estimée'), findsNothing);
+  });
+
   testWidgets('identité colis-first + chip statut Ouverte + CTA', (
     tester,
   ) async {
     await tester.pumpWidget(wrap(_req()));
     await tester.pumpAndSettle();
-    expect(find.text('DEMANDE D\'ENVOI'), findsOneWidget);
+    expect(find.text('Demande d\'envoi'), findsOneWidget);
     expect(find.text('Ouverte'), findsOneWidget);
     expect(find.text('Vêtements'), findsOneWidget);
     expect(find.text('5 kg'), findsOneWidget);
@@ -751,11 +773,11 @@ void main() {
       wrap(_req(categories: const ['Vêtements & tissus'])),
     );
     await tester.pumpAndSettle();
-    expect(find.text('SHIPPING REQUEST'), findsOneWidget);
+    expect(find.text('Shipping request'), findsOneWidget);
     expect(find.text('Open'), findsOneWidget);
     expect(find.text('Clothing & fabrics'), findsOneWidget);
     expect(find.text('Propose my trip'), findsOneWidget);
-    expect(find.text('DEMANDE D\'ENVOI'), findsNothing);
+    expect(find.text('Demande d\'envoi'), findsNothing);
   });
 
   testWidgets('en anglais : prix ferme avec montant → « Take it for »', (

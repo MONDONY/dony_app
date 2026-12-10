@@ -32,6 +32,8 @@ class BidRemoteDatasource {
     String? recipientUsername,
     List<String>? photoKeys,
     List<Map<String, dynamic>>? gridItems,
+    required double parcelValue,
+    required bool customsRiskAcknowledged,
   }) async {
     final body = <String, dynamic>{
       'announcementId': announcementId,
@@ -39,6 +41,10 @@ class BidRemoteDatasource {
       'contentCategory': contentCategory,
       ..._recipientFields(recipientName, recipientPhone, recipientUsername),
       'disclaimerSigned': true,
+      // Valeur dans la devise de l'annonce ; le back refuse (422
+      // `customs-risk-not-acknowledged`) plus de 500 € sans signature.
+      'parcelValue': parcelValue,
+      'customsRiskAcknowledged': customsRiskAcknowledged,
     };
     // Poids omis en mode GRID pur (le backend exige ≥ 0.1 kg s'il est présent).
     if (weightKg > 0) body['weightKg'] = weightKg;
@@ -88,12 +94,16 @@ class BidRemoteDatasource {
     String? promoCode,
     List<String>? photoKeys,
     List<Map<String, dynamic>>? gridItems,
+    required double parcelValue,
+    required bool customsRiskAcknowledged,
   }) async {
     final body = <String, dynamic>{
       'description': description,
       'contentCategory': contentCategory,
       ..._recipientFields(recipientName, recipientPhone, recipientUsername),
       'disclaimerSigned': true,
+      'parcelValue': parcelValue,
+      'customsRiskAcknowledged': customsRiskAcknowledged,
       'paymentMethod': paymentMethod.apiValue,
     };
     // Poids omis en mode GRID pur (le backend exige ≥ 0.1 kg s'il est présent).

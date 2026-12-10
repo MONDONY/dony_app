@@ -82,7 +82,7 @@ void main() {
     await tester.pumpWidget(buildScreen());
     await tester.pumpAndSettle();
 
-    expect(find.text('MES TRAJETS'), findsNothing);
+    expect(find.text('Mes trajets'), findsNothing);
     expect(find.text('Poids par défaut'), findsNothing);
   });
 
@@ -98,12 +98,12 @@ void main() {
     // La tuile « Devise d'affichage » (lot 8) a poussé la section sous la
     // fenêtre du ListView lazy : la faire entrer dans le viewport d'abord.
     await tester.scrollUntilVisible(
-      find.text('MES TRAJETS'),
+      find.text('Mes trajets'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
 
-    expect(find.text('MES TRAJETS'), findsOneWidget);
+    expect(find.text('Mes trajets'), findsOneWidget);
     expect(find.text('Poids par défaut'), findsOneWidget);
     expect(find.text('Prix minimum par kg'), findsOneWidget);
     expect(
@@ -163,12 +163,12 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
-      find.text('MES TRAJETS'),
+      find.text('Mes trajets'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
 
-    expect(find.text('MES TRAJETS'), findsOneWidget);
+    expect(find.text('Mes trajets'), findsOneWidget);
   });
 
   testWidgets('section MES TRAJETS masquée si non authentifié', (tester) async {
@@ -176,7 +176,7 @@ void main() {
     await tester.pumpWidget(buildScreen());
     await tester.pumpAndSettle();
 
-    expect(find.text('MES TRAJETS'), findsNothing);
+    expect(find.text('Mes trajets'), findsNothing);
   });
 
   testWidgets('banner erreur affiché si hasSyncError est vrai', (tester) async {
@@ -271,8 +271,8 @@ void main() {
 
     expect(find.text('Rechercher un pays'), findsOneWidget);
     // Les 38 pays sont groupés par zone, pas listés à plat.
-    expect(find.text('EUROPE'), findsOneWidget);
-    expect(find.text('AFRIQUE DE L\'OUEST'), findsOneWidget);
+    expect(find.text('Europe'), findsOneWidget);
+    expect(find.text('Afrique de l\'Ouest'), findsOneWidget);
     expect(find.text('France'), findsOneWidget);
   });
 
@@ -321,7 +321,7 @@ void main() {
       await tester.tap(find.text('Choose my country'));
       await tester.pumpAndSettle();
 
-      expect(find.text('WEST AFRICA'), findsOneWidget);
+      expect(find.text('West Africa'), findsOneWidget);
       expect(find.text('Germany'), findsOneWidget);
       expect(find.text('Allemagne'), findsNothing);
     },

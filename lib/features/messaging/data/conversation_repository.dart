@@ -125,6 +125,56 @@ class ConversationRepository {
     }
   }
 
+  /// Le back ne connaît pas encore la question à un GP Pro sans trajet
+  /// (`{travelerId}`) : la vitrine retombe sur la feuille « pas de départ
+  /// ouvert », sans plus d'appel. Distinct de [inquiryUnsupported] : un back
+  /// qui ne connaît que la question sur un trajet garde celle-ci.
+  bool get travelerInquiryUnsupported => _travelerInquiryUnsupported;
+  bool _travelerInquiryUnsupported = false;
+
+  /// Ouvre (ou rouvre) la question de l'utilisateur courant à un GP Pro
+  /// [travelerId], hors de tout trajet (`POST /conversations/inquiry`
+  /// `{travelerId}`, idempotent côté back). La conversation rendue n'a pas
+  /// d'`announcementId`.
+  ///
+  /// Erreurs : 403 `kyc-required` → [InquiryKycRequiredException] ; 422
+  /// [kInquiryTravelerNotGpPro] et 404 [kUserNotFound] →
+  /// [InquiryUnavailableException] ; 400 sans [kInquiryTargetInvalid] ou 422
+  /// d'un autre code (un ancien back exige `announcementId`), 405, ou 404
+  /// sans code →
+  /// [InquiryUnsupportedException], mémorisé dans
+  /// [travelerInquiryUnsupported]. Les autres gardent leur [DioException].
+  Future<ConversationModel> openTravelerInquiry(String travelerId) async {
+    if (_travelerInquiryUnsupported || _inquiryUnsupported) {
+      throw const InquiryUnsupportedException();
+    }
+    try {
+      final response = await _api.dio.post(
+        '/conversations/inquiry',
+        data: {'travelerId': travelerId},
+      );
+      return ConversationModel.fromJson(response.data as Map<String, dynamic>);
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      final code = _problemCode(e);
+      if (status == 403 && code == 'kyc-required') {
+        throw const InquiryKycRequiredException();
+      }
+      if ((status == 422 && code == kInquiryTravelerNotGpPro) ||
+          (status == 404 && code == kUserNotFound)) {
+        throw InquiryUnavailableException(code!);
+      }
+      if ((status == 400 && code != kInquiryTargetInvalid) ||
+          status == 422 ||
+          status == 405 ||
+          (status == 404 && code == null)) {
+        _travelerInquiryUnsupported = true;
+        throw const InquiryUnsupportedException();
+      }
+      rethrow;
+    }
+  }
+
   /// Code métier du problem+json : lu sur l'exception déjà convertie par
   /// `ApiClient`, à défaut dans le corps de la réponse.
   static String? _problemCode(DioException e) {
@@ -364,6 +414,16 @@ const kAnnouncementNotFound = 'announcement-not-found';
 
 /// Code métier d'une annonce qui n'accepte plus de question (422).
 const kInquiryAnnouncementClosed = 'inquiry-announcement-closed';
+
+/// Code du 422 : le voyageur n'est pas GP Pro, il ne prend de question que
+/// sur un trajet ouvert.
+const kInquiryTravelerNotGpPro = 'inquiry-traveler-not-gp-pro';
+
+/// Code du 404 : voyageur inconnu, supprimé ou bloqué.
+const kUserNotFound = 'user-not-found';
+
+/// Code du 400 du nouveau back : ni trajet ni voyageur, ou les deux.
+const kInquiryTargetInvalid = 'inquiry-target-invalid';
 
 /// L'annonce n'accepte plus de question : introuvable, bloquée, brouillon
 /// (404 [kAnnouncementNotFound]) ou fermée (422 [kInquiryAnnouncementClosed]).

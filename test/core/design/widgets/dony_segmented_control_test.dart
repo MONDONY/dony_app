@@ -43,6 +43,34 @@ Future<void> _pump(
 );
 
 void main() {
+  testWidgets('segment actif en bleu marine, compteur lisible, 46 de haut', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      selected: _Seg.a,
+      onSelect: (_) {},
+      countA: 3,
+      countB: 4,
+      style: DonySegmentCountStyle.neutral,
+    );
+    final cs = AppTheme.light().colorScheme;
+    Color? colorOf(String text) =>
+        tester.widget<Text>(find.text(text)).style!.color;
+    expect(colorOf('Alpha'), cs.onInverseSurface);
+    expect(colorOf('3'), cs.onInverseSurface);
+    expect(colorOf('Beta'), cs.onSurfaceVariant);
+    expect(colorOf('4'), cs.onSurfaceVariant);
+    final capsule = tester
+        .widgetList<Container>(find.byType(Container))
+        .map((c) => c.decoration)
+        .whereType<BoxDecoration>()
+        .where((d) => d.color == cs.inverseSurface);
+    expect(capsule, hasLength(1));
+    expect(capsule.single.borderRadius, BorderRadius.circular(DonyRadius.full));
+    expect(tester.getSize(find.byType(DonySegmentedControl<_Seg>)).height, 46);
+  });
+
   testWidgets('tap → onSelect avec la valeur du segment', (tester) async {
     _Seg? tapped;
     await _pump(tester, selected: _Seg.a, onSelect: (v) => tapped = v);

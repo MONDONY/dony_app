@@ -284,7 +284,7 @@ class _HeaderSummary extends StatelessWidget {
               child: DonyIcon(
                 i < rounded ? 'star-fill' : 'star',
                 size: 18,
-                color: i < rounded ? DonyColors.warning500 : cs.outline,
+                color: i < rounded ? cs.warning : cs.outline,
               ),
             );
           }),
@@ -358,7 +358,7 @@ class _RatingBar extends StatelessWidget {
               vertical: DonySpacing.xs + 2,
             ),
             decoration: BoxDecoration(
-              color: selected ? DonyColors.primarySoft : Colors.transparent,
+              color: selected ? cs.primaryContainer : Colors.transparent,
               borderRadius: BorderRadius.circular(DonyRadius.sm),
             ),
             child: Row(
@@ -381,7 +381,7 @@ class _RatingBar extends StatelessWidget {
                       value: ratio,
                       backgroundColor: selected
                           ? cs.surface
-                          : DonyColors.primarySoft,
+                          : cs.primaryContainer,
                       color: disabled ? cs.outline : cs.primary,
                       minHeight: 7,
                     ),
@@ -416,12 +416,12 @@ class _ReviewItem extends StatelessWidget {
   final RatingItem item;
   final int index;
 
-  /// Corridor « VILLE → VILLE » si les deux villes sont connues, sinon null.
+  /// Corridor « Ville → Ville » si les deux villes sont connues, sinon null.
   String? get _corridor {
     final dep = item.departureCity?.trim();
     final arr = item.arrivalCity?.trim();
     if (dep == null || dep.isEmpty || arr == null || arr.isEmpty) return null;
-    return '${dep.toUpperCase()} → ${arr.toUpperCase()}';
+    return '$dep → $arr';
   }
 
   @override
@@ -429,9 +429,7 @@ class _ReviewItem extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final l = context.l10n;
-    final dateStr = DateFormat.yMMMd(
-      l.localeName,
-    ).format(item.createdAt).toUpperCase();
+    final dateStr = DateFormat.yMMMd(l.localeName).format(item.createdAt);
     final name = (item.authorName?.trim().isNotEmpty ?? false)
         ? item.authorName!.trim()
         : l.ratingAuthorFallbackName;
@@ -483,9 +481,7 @@ class _ReviewItem extends StatelessWidget {
                       return DonyIcon(
                         i < item.stars ? 'star-fill' : 'star',
                         size: 15,
-                        color: i < item.stars
-                            ? DonyColors.warning500
-                            : cs.outline,
+                        color: i < item.stars ? cs.warning : cs.outline,
                       );
                     }),
                   ),

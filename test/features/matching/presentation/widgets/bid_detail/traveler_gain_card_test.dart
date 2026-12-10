@@ -47,14 +47,14 @@ void main() {
 
   testWidgets('Stripe actif → "Vous recevez" + séquestré', (tester) async {
     await _pump(tester, _bid(status: 'ACCEPTED'));
-    expect(find.text('VOUS RECEVEZ'), findsOneWidget);
+    expect(find.text('Vous recevez'), findsOneWidget);
     expect(find.textContaining('48'), findsOneWidget);
     expect(find.textContaining('séquestré'), findsOneWidget);
   });
 
   testWidgets('Stripe COMPLETED → "Vous avez reçu" + Reçu', (tester) async {
     await _pump(tester, _bid(status: 'COMPLETED'));
-    expect(find.text('VOUS AVEZ REÇU'), findsOneWidget);
+    expect(find.text('Vous avez reçu'), findsOneWidget);
     expect(find.textContaining('Reçu'), findsOneWidget);
   });
 
@@ -70,7 +70,7 @@ void main() {
       tester,
       _bid(status: 'ACCEPTED', method: BidPaymentMethod.cash),
     );
-    expect(find.text('VOUS ENCAISSEZ'), findsOneWidget);
+    expect(find.text('Vous encaissez'), findsOneWidget);
     expect(find.text('${formatPriceIn(48, 'EUR')} en espèces'), findsOneWidget);
     expect(
       find.text(
@@ -189,10 +189,10 @@ void main() {
         tester,
         _bid(status: 'ACCEPTED', method: BidPaymentMethod.mobileMoney),
       );
-      expect(find.text('VOUS RECEVEZ'), findsOneWidget);
+      expect(find.text('Vous recevez'), findsOneWidget);
       expect(find.textContaining('mobile money'), findsWidgets);
       expect(find.textContaining('espèces'), findsNothing);
-      expect(find.text('VOUS ENCAISSEZ'), findsNothing);
+      expect(find.text('Vous encaissez'), findsNothing);
     },
   );
 
@@ -203,7 +203,7 @@ void main() {
       tester,
       _bid(status: 'COMPLETED', method: BidPaymentMethod.mobileMoney),
     );
-    expect(find.text('VOUS AVEZ REÇU'), findsOneWidget);
+    expect(find.text('Vous avez reçu'), findsOneWidget);
     expect(find.textContaining('Versé'), findsWidgets);
     expect(find.textContaining('espèces'), findsNothing);
   });
@@ -242,9 +242,9 @@ void main() {
       'Stripe → « PAIEMENT » / « Paiement annulé. », sans séquestre',
       (tester) async {
         await _pump(tester, _bid(status: 'PARCEL_REFUSED'));
-        expect(find.text('PAIEMENT'), findsOneWidget);
+        expect(find.text('Paiement'), findsOneWidget);
         expect(find.text('Paiement annulé.'), findsOneWidget);
-        expect(find.text('VOUS RECEVEZ'), findsNothing);
+        expect(find.text('Vous recevez'), findsNothing);
         expect(find.textContaining('séquestré'), findsNothing);
         expect(find.text('Libéré à la livraison.'), findsNothing);
       },
@@ -257,10 +257,10 @@ void main() {
         tester,
         _bid(status: 'PARCEL_REFUSED', method: BidPaymentMethod.mobileMoney),
       );
-      expect(find.text('PAIEMENT'), findsOneWidget);
+      expect(find.text('Paiement'), findsOneWidget);
       expect(find.text('Paiement annulé.'), findsOneWidget);
       expect(find.textContaining('mobile money'), findsNothing);
-      expect(find.text('VOUS RECEVEZ'), findsNothing);
+      expect(find.text('Vous recevez'), findsNothing);
     });
   });
 
@@ -318,16 +318,16 @@ void main() {
       for (final status in inProgress) {
         testWidgets('${method.name} · $status → séquestré', (tester) async {
           await _pump(tester, _bid(status: status, method: method));
-          expect(find.text('VOUS RECEVEZ'), findsOneWidget);
+          expect(find.text('Vous recevez'), findsOneWidget);
           expect(find.text('Libéré à la livraison.'), findsOneWidget);
           expect(find.text('🔒 séquestré'), findsOneWidget);
-          expect(find.text('PAIEMENT'), findsNothing);
+          expect(find.text('Paiement'), findsNothing);
         });
       }
       for (final status in done) {
         testWidgets('${method.name} · $status → reçu', (tester) async {
           await _pump(tester, _bid(status: status, method: method));
-          expect(find.text('VOUS AVEZ REÇU'), findsOneWidget);
+          expect(find.text('Vous avez reçu'), findsOneWidget);
           expect(find.text('● Reçu'), findsOneWidget);
           expect(find.text('🔒 séquestré'), findsNothing);
         });
@@ -337,9 +337,9 @@ void main() {
           tester,
         ) async {
           await _pump(tester, _bid(status: status, method: method));
-          expect(find.text('PAIEMENT'), findsOneWidget);
+          expect(find.text('Paiement'), findsOneWidget);
           expect(find.text('Paiement annulé.'), findsOneWidget);
-          expect(find.text('VOUS RECEVEZ'), findsNothing);
+          expect(find.text('Vous recevez'), findsNothing);
           expect(find.text('🔒 séquestré'), findsNothing);
         });
       }
@@ -351,13 +351,13 @@ void main() {
           tester,
           _bid(status: status, method: BidPaymentMethod.mobileMoney),
         );
-        expect(find.text('VOUS RECEVEZ'), findsOneWidget);
+        expect(find.text('Vous recevez'), findsOneWidget);
         expect(
           find.text('Versé sur votre compte mobile money à la livraison.'),
           findsOneWidget,
         );
         expect(find.text('📱 mobile money'), findsOneWidget);
-        expect(find.text('VOUS ENCAISSEZ'), findsNothing);
+        expect(find.text('Vous encaissez'), findsNothing);
       });
     }
     for (final status in done) {
@@ -366,7 +366,7 @@ void main() {
           tester,
           _bid(status: status, method: BidPaymentMethod.mobileMoney),
         );
-        expect(find.text('VOUS AVEZ REÇU'), findsOneWidget);
+        expect(find.text('Vous avez reçu'), findsOneWidget);
         expect(
           find.text('Versé sur votre compte mobile money.'),
           findsOneWidget,
@@ -380,7 +380,7 @@ void main() {
           tester,
           _bid(status: status, method: BidPaymentMethod.mobileMoney),
         );
-        expect(find.text('PAIEMENT'), findsOneWidget);
+        expect(find.text('Paiement'), findsOneWidget);
         expect(find.text('Paiement annulé.'), findsOneWidget);
         expect(find.text('📱 mobile money'), findsNothing);
         expect(find.text('● Versé'), findsNothing);
@@ -401,13 +401,13 @@ void main() {
             senderTotal: 50.4,
           ),
         );
-        expect(find.text('VOUS ENCAISSEZ'), findsOneWidget);
-        expect(find.text('ESPÈCES'), findsOneWidget);
+        expect(find.text('Vous encaissez'), findsOneWidget);
+        expect(find.text('Espèces'), findsOneWidget);
         expect(
           find.text('${formatPriceIn(50.4, 'EUR')} en espèces'),
           findsOneWidget,
         );
-        expect(find.text('PAIEMENT'), findsNothing);
+        expect(find.text('Paiement'), findsNothing);
         expect(find.text('🔒 séquestré'), findsNothing);
       });
     }
@@ -424,12 +424,12 @@ void main() {
             senderTotal: 50.4,
           ),
         );
-        expect(find.text('PAIEMENT'), findsOneWidget);
+        expect(find.text('Paiement'), findsOneWidget);
         expect(find.text('Paiement annulé.'), findsOneWidget);
-        expect(find.text('VOUS ENCAISSEZ'), findsNothing);
-        expect(find.text('ESPÈCES'), findsNothing);
+        expect(find.text('Vous encaissez'), findsNothing);
+        expect(find.text('Espèces'), findsNothing);
         expect(find.textContaining('en espèces'), findsNothing);
-        expect(find.text('VOUS RECEVEZ'), findsNothing);
+        expect(find.text('Vous recevez'), findsNothing);
         expect(find.textContaining('séquestré'), findsNothing);
       });
     }
@@ -465,8 +465,8 @@ void main() {
             _bid(status: status, method: method, breakdown: breakdown),
           );
           expect(find.byType(MoneyBreakdownCard), findsOneWidget);
-          expect(find.text('VOUS ENCAISSEZ'), findsNothing);
-          expect(find.text('PAIEMENT'), findsNothing);
+          expect(find.text('Vous encaissez'), findsNothing);
+          expect(find.text('Paiement'), findsNothing);
         });
       }
     }
@@ -480,7 +480,7 @@ void main() {
           tester,
           _bid(status: 'PARCEL_REFUSED', netWithSupplement: 63),
         );
-        expect(find.text('PAIEMENT'), findsOneWidget);
+        expect(find.text('Paiement'), findsOneWidget);
         expect(find.text(formatPriceIn(63, 'EUR')), findsOneWidget);
       },
     );
@@ -569,9 +569,9 @@ void main() {
             currency: 'XOF',
           ),
         );
-        expect(find.text('PAIEMENT'), findsOneWidget);
+        expect(find.text('Paiement'), findsOneWidget);
         expect(find.text('Paiement annulé.'), findsOneWidget);
-        expect(find.text('VOUS ENCAISSEZ'), findsNothing);
+        expect(find.text('Vous encaissez'), findsNothing);
         expect(find.textContaining('€'), findsNothing);
       });
     }
@@ -589,7 +589,7 @@ void main() {
             currency: 'XOF',
           ),
         );
-        expect(find.text('VOUS ENCAISSEZ'), findsOneWidget);
+        expect(find.text('Vous encaissez'), findsOneWidget);
         expect(find.textContaining('€'), findsNothing);
       });
     }
@@ -599,7 +599,7 @@ void main() {
     ) async {
       await _pump(tester, _bid(status: 'PARCEL_REFUSED', total: null));
       expect(find.text('-'), findsOneWidget);
-      expect(find.text('PAIEMENT'), findsOneWidget);
+      expect(find.text('Paiement'), findsOneWidget);
     });
   });
 }

@@ -205,9 +205,15 @@ class _DonyButtonState extends State<DonyButton> {
         onPressed: widget.isLoading ? null : widget.onPressed,
         style: OutlinedButton.styleFrom(
           foregroundColor: cs.primary,
+          backgroundColor: cs.primaryContainer,
+          disabledBackgroundColor: cs.primaryContainer.withValues(alpha: 0.5),
           minimumSize: minSize,
           padding: padding,
-          side: BorderSide(color: cs.primary, width: 1.5),
+          // Le fond clair suffit à délimiter le bouton ; en contraste élevé,
+          // il se confondrait avec l'écran et le contour revient.
+          side: hc
+              ? BorderSide(color: cs.primary, width: 1.5)
+              : BorderSide.none,
         ),
         child: content,
       ),
@@ -298,7 +304,7 @@ class _GlowButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(DonyRadius.lg);
+    final radius = BorderRadius.circular(DonyRadius.button);
     final isDisabled = onPressed == null;
 
     final fill = isDisabled

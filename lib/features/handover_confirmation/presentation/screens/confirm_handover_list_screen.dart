@@ -69,7 +69,7 @@ class ConfirmHandoverListScreen extends StatelessWidget {
         toMessages: single == null,
         onWrite: single == null
             ? exits.openMessages
-            : () => exits.writeTo(single.bidId),
+            : () => exits.writeTo(single.bidId!),
         onSupport: exits.openSupport,
       ),
       children: [
@@ -89,10 +89,10 @@ class ConfirmHandoverListScreen extends StatelessWidget {
           _ParcelToConfirm(
             item: item,
             onDenied: () => bloc.add(
-              PendingStepRequested(PendingDenyOne(item.declarationId)),
+              PendingStepRequested(PendingDenyOne(item.declarationId!)),
             ),
             onReceived: () => bloc.add(
-              PendingStepRequested(PendingConfirmOne(item.declarationId)),
+              PendingStepRequested(PendingConfirmOne(item.declarationId!)),
             ),
           ),
           const SizedBox(height: DonySpacing.md),

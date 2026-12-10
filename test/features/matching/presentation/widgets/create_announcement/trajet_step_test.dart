@@ -430,7 +430,7 @@ void main() {
       (tester) async {
         // Les deux villes ne sont plus deux champs isolés à emoji
         // décollage/atterrissage : elles partagent la carte « billet »
-        // commune à la recherche et aux alertes, labels courts en capitales.
+        // commune à la recherche et aux alertes, labels courts.
         await tester.pumpWidget(
           _buildSubject(
             departureCityBloc: departureCityBloc,
@@ -441,9 +441,17 @@ void main() {
 
         expect(find.byType(CityCorridorFields), findsOneWidget);
         // `textContaining` et non `text` : le corridor est obligatoire ici,
-        // donc le label porte l'astérisque (« DÉPART * »).
-        expect(find.textContaining('DÉPART'), findsOneWidget);
-        expect(find.textContaining('ARRIVÉE'), findsOneWidget);
+        // donc le label porte l'astérisque (« Départ * »). Cherché dans la
+        // carte : « Départ » apparaît aussi ailleurs dans l'étape.
+        for (final label in ['Départ', 'Arrivée']) {
+          expect(
+            find.descendant(
+              of: find.byType(CityCorridorFields),
+              matching: find.textContaining(label),
+            ),
+            findsOneWidget,
+          );
+        }
       },
     );
 

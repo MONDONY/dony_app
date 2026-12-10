@@ -3,6 +3,7 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/storage/form_draft_cubit.dart';
 import 'package:dony/core/storage/form_draft_store.dart';
+import 'package:dony/core/widgets/customs_notice_card.dart';
 import 'package:dony/features/city/bloc/city_search_bloc.dart';
 import 'package:dony/features/city/data/city_repository.dart';
 import 'package:dony/features/content_categories/data/content_category_model.dart';
@@ -266,6 +267,94 @@ void main() {
     expect(saved?.data['categories'], ['Vêtements']);
     expect(wizardOpen(), isFalse);
   });
+
+  testWidgets(
+    'bouton « Brouillon » à l\'étape 2 : garde valeur, devise et case douane',
+    (tester) async {
+      await open(
+        tester,
+        extra: PackageRequestDraftResume({
+          ...draftData(),
+          'parcelValue': 900,
+          'parcelValueCurrency': 'EUR',
+          'customsRiskAcknowledged': true,
+        }),
+      );
+      expect(find.widgetWithText(TextFormField, '900'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('request-save-draft')));
+      await tester.pumpAndSettle();
+
+      final saved = await store.read(FormDraftKind.packageRequest);
+      expect(saved?.data['parcelValue'], 900.0);
+      expect(saved?.data['parcelValueCurrency'], 'EUR');
+      expect(saved?.data['customsRiskAcknowledged'], isTrue);
+    },
+  );
+
+  testWidgets(
+    'ancien brouillon de la porte KYC à l\'étape 3, sans valeur : repris à '
+    'l\'étape 2 pour la saisir, puis l\'étape 3 s\'ouvre',
+    (tester) async {
+      await open(
+        tester,
+        extra: PackageRequestDraftResume({
+          ...draftData(step: 2),
+          'kycGate': true,
+          'totalBudgetEur': 60,
+        }),
+      );
+
+      expect(find.text('2 / 3'), findsOneWidget);
+      final continueButton = find.widgetWithText(DonyButton, 'Continuer');
+      expect(tester.widget<DonyButton>(continueButton).onPressed, isNull);
+
+      await tester.enterText(
+        find.byKey(const Key('request-parcel-value-field')),
+        '120',
+      );
+      await tester.pump();
+      // Valeur seule : la case douane reste à cocher, quelle que soit la
+      // valeur.
+      expect(tester.widget<DonyButton>(continueButton).onPressed, isNull);
+      final box = find.descendant(
+        of: find.byType(CustomsNoticeCard),
+        matching: find.byType(Checkbox),
+      );
+      await tester.ensureVisible(box);
+      await tester.tap(box);
+      await tester.pump();
+      expect(tester.widget<DonyButton>(continueButton).onPressed, isNotNull);
+
+      await tester.tap(continueButton);
+      await tester.pumpAndSettle();
+      expect(find.text('3 / 3'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'étape 2 : « Continuer » grisé par la case douane, un appui la montre',
+    (tester) async {
+      await open(
+        tester,
+        extra: PackageRequestDraftResume({
+          ...draftData(),
+          'parcelValue': 900,
+          'parcelValueCurrency': 'EUR',
+        }),
+      );
+      final continueButton = find.widgetWithText(DonyButton, 'Continuer');
+      expect(tester.widget<DonyButton>(continueButton).onPressed, isNull);
+      expect(find.text('Cochez la case pour continuer.'), findsNothing);
+
+      await tester.tap(continueButton);
+      await tester.pumpAndSettle();
+
+      // Rien n'avance : la case passe en rouge avec son message.
+      expect(find.text('2 / 3'), findsOneWidget);
+      expect(find.text('Cochez la case pour continuer.'), findsOneWidget);
+    },
+  );
 
   testWidgets('bouton « Brouillon » sur un formulaire vierge : rien à garder', (
     tester,

@@ -302,14 +302,15 @@ class _BSectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    // Les teintes des titres (violet, ambre…) sont foncées : sur le fond
+    // sombre elles sont rapprochées du texte principal pour rester lisibles.
+    final c = cs.brightness == Brightness.light
+        ? color
+        : Color.lerp(color, cs.onSurface, 0.5)!;
     return Text(
-      label.toUpperCase(),
-      style: TextStyle(
-        fontSize: 10,
-        fontWeight: FontWeight.w800,
-        color: color,
-        letterSpacing: 0.7,
-      ),
+      label,
+      style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: c),
     );
   }
 }

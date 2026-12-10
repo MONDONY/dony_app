@@ -10,8 +10,14 @@
 // ouvert depuis le corps ; FR / EN, 360 dp × 1,3.
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/models/connect_account_status.dart';
 import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/features/external_parcels/bloc/external_parcel_share_cubit.dart';
+import 'package:dony/features/external_parcels/bloc/trip_external_parcels_cubit.dart';
+import 'package:dony/features/external_parcels/data/models/external_parcel.dart';
+import 'package:dony/features/external_parcels/data/models/external_parcel_share.dart';
+import 'package:dony/features/external_parcels/data/repositories/external_parcel_repository.dart';
 import 'package:dony/features/matching/bloc/announcement_bloc.dart';
 import 'package:dony/features/matching/bloc/announcement_state.dart';
 import 'package:dony/features/matching/bloc/bid_acceptance_state.dart' as acs;
@@ -68,6 +74,7 @@ AnnouncementModel _trip({
   String? groupId,
   bool trackingActive = false,
   int? remainingReschedules,
+  int? externalParcelCount,
 }) => AnnouncementModel(
   id: 'trip-1',
   travelerId: 'trav-1',
@@ -87,6 +94,7 @@ AnnouncementModel _trip({
   tripGroupId: groupId,
   trackingActive: trackingActive,
   remainingReschedules: remainingReschedules,
+  externalParcelCount: externalParcelCount,
 );
 
 BidModel _bid(String id, String status) => BidModel(
@@ -131,6 +139,9 @@ final _legs = TripLegsInfo.fromJson(const {
   ],
 });
 
+class _MockExternalRepository extends Mock
+    implements ExternalParcelRepository {}
+
 void main() {
   late AnswerHarness h;
 
@@ -165,6 +176,7 @@ void main() {
     bool isOwner = true,
     bool group = false,
     bool stripeReady = false,
+    TripExternalParcelsCubit? externalParcels,
     Locale locale = const Locale('fr'),
     double textScale = 1,
     Size size = const Size(400, 3200),
@@ -236,6 +248,10 @@ void main() {
               BlocProvider<TripAudienceCubit>.value(value: audience),
               BlocProvider<TripGroupCubit>.value(value: groupCubit),
               BlocProvider<TripDepartCubit>.value(value: depart),
+              if (externalParcels != null)
+                BlocProvider<TripExternalParcelsCubit>.value(
+                  value: externalParcels,
+                ),
               BlocProvider<StripeAccountBloc>.value(
                 value: stripeReady
                     ? stubStripeAccountBloc(
@@ -680,6 +696,154 @@ void main() {
       expect(key('trip-activity-parcels-gain'), findsOneWidget);
       expect(key('trip-gain-total'), findsOneWidget);
       expect(key('trip-activity-parcel-p1'), findsOneWidget);
+    });
+  });
+
+  group('colis hors Yadony à bord : « Arrivé à destination »', () {
+    Future<TripExternalParcelsCubit> externalCubit(
+      List<ExternalParcelStatus> statuses,
+    ) async {
+      final repository = _MockExternalRepository();
+      when(() => repository.listForTrip('trip-1')).thenAnswer(
+        (_) async => [
+          for (final (i, st) in statuses.indexed)
+            ExternalParcel(
+              id: 'e$i',
+              announcementId: 'trip-1',
+              trackingNumber: 'DON-HY-$i',
+              status: st,
+              weightKg: 12,
+              contentCategory: 'VETEMENTS',
+              photoUrl: null,
+              senderName: 'Awa Diop',
+              senderPhone: '+33612345678',
+              recipientName: 'Moussa Ba',
+              recipientPhone: '+221771234567',
+              createdAt: DateTime.utc(2026, 12, 6),
+            ),
+        ],
+      );
+      final cubit = TripExternalParcelsCubit(repository, h.analytics);
+      addTearDown(cubit.close);
+      await cubit.load('trip-1');
+      return cubit;
+    }
+
+    testWidgets('trajet parti, aucun colis Yadony, un colis hors Yadony à '
+        'bord : l\'action est en tête de « À traiter »', (tester) async {
+      final external = await externalCubit([ExternalParcelStatus.withTraveler]);
+      await pump(
+        tester,
+        trip: _trip(status: 'IN_PROGRESS', externalParcelCount: 1),
+        externalParcels: external,
+      );
+      expect(shown(key('trip-todo-next-arrive')), isTrue);
+    });
+
+    testWidgets('cubit non fourni (fonction éteinte) : aucune action', (
+      tester,
+    ) async {
+      await pump(tester, trip: _trip(status: 'IN_PROGRESS'));
+      expect(shown(key('trip-todo-next-arrive')), isFalse);
+    });
+
+    testWidgets('colis hors Yadony pas à bord : aucune action', (tester) async {
+      final external = await externalCubit([
+        ExternalParcelStatus.atDepartureStore,
+        ExternalParcelStatus.arrived,
+      ]);
+      await pump(
+        tester,
+        trip: _trip(status: 'IN_PROGRESS', externalParcelCount: 2),
+        externalParcels: external,
+      );
+      expect(shown(key('trip-todo-next-arrive')), isFalse);
+    });
+
+    testWidgets('colis Yadony arrivés, un hors Yadony encore à bord : pas de '
+        'carte « arrivé », l\'arrivée reste à faire', (tester) async {
+      final external = await externalCubit([ExternalParcelStatus.withTraveler]);
+      await pump(
+        tester,
+        trip: _trip(
+          status: 'IN_PROGRESS',
+          summary: _summary,
+          externalParcelCount: 1,
+        ),
+        bids: _parcels(1, 'ARRIVED'),
+        externalParcels: external,
+      );
+      expect(key('trip-status-card-arrived'), findsNothing);
+      expect(shown(key('trip-todo-next-arrive')), isTrue);
+    });
+  });
+
+  group('colis hors Yadony arrivé : « Prévenir »', () {
+    testWidgets('la ligne Colis ouvre la feuille ; « Prévenir » ouvre la '
+        'feuille de partage du destinataire', (tester) async {
+      final repository = _MockExternalRepository();
+      final arrived = ExternalParcel(
+        id: 'e1',
+        announcementId: 'trip-1',
+        trackingNumber: 'DON-HY-1',
+        status: ExternalParcelStatus.arrived,
+        weightKg: 12,
+        contentCategory: 'VETEMENTS',
+        photoUrl: null,
+        senderName: 'Awa Diop',
+        senderPhone: '+33612345678',
+        recipientName: 'Moussa Ba',
+        recipientPhone: '+221771234567',
+        createdAt: DateTime.utc(2026, 12, 6),
+      );
+      when(
+        () => repository.listForTrip('trip-1'),
+      ).thenAnswer((_) async => [arrived]);
+      when(() => repository.share('e1')).thenAnswer(
+        (_) async => const ExternalParcelShare(
+          trackingUrl: 'https://yadony.com/t/abc',
+          appUrl: 'https://yadony.com/app',
+          senderMessage: 'Bonjour Awa',
+          recipientArrivalMessage: 'Bonjour Moussa, votre colis est arrivé.',
+          senderPhone: '+33612345678',
+          recipientPhone: '+221771234567',
+        ),
+      );
+      getIt.registerFactoryParam<
+        ExternalParcelShareCubit,
+        ExternalParcelShareArgs,
+        void
+      >(
+        (args, _) => ExternalParcelShareCubit(
+          repository,
+          h.analytics,
+          parcelId: args.parcelId,
+          arrival: args.arrival,
+        ),
+      );
+      final external = TripExternalParcelsCubit(repository, h.analytics);
+      addTearDown(external.close);
+      await external.load('trip-1');
+
+      await pump(
+        tester,
+        trip: _trip(externalParcelCount: 1, summary: _summary),
+        bids: _parcels(1, 'HANDED_OVER'),
+        externalParcels: external,
+      );
+      await tester.tap(parcelsLine());
+      await settle(tester);
+      expect(find.text('Prévenir'), findsOneWidget);
+
+      await tester.tap(key('external-parcel-notify-e1'));
+      await settle(tester);
+
+      expect(find.text('Prévenir le destinataire'), findsOneWidget);
+      expect(
+        find.text('Bonjour Moussa, votre colis est arrivé.'),
+        findsOneWidget,
+      );
+      verify(() => repository.share('e1')).called(1);
     });
   });
 

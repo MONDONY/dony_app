@@ -14,6 +14,25 @@ DioException _err(int status, {Object? data}) {
 }
 
 void main() {
+  test('403 wrong-store garde expectedStoreName dans les extensions', () {
+    final e = mapHttpError(
+      _err(
+        403,
+        data: {
+          'code': 'wrong-store',
+          'detail': 'x',
+          'expectedStoreName': 'Épicerie Awa',
+        },
+      ),
+    );
+    expect(e, isA<ForbiddenException>());
+    expect(e.code, 'wrong-store');
+    expect(
+      (e as ForbiddenException).extensions?['expectedStoreName'],
+      'Épicerie Awa',
+    );
+  });
+
   test('401 sans detail → repli français', () {
     final e = mapHttpError(_err(401));
     expect(e, isA<UnauthorizedException>());

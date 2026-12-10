@@ -461,11 +461,11 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
                         filled: true,
                         fillColor: cs.surfaceContainerHighest,
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(DonyRadius.md),
+                          borderRadius: BorderRadius.circular(DonyRadius.field),
                           borderSide: BorderSide(color: cs.outline),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(DonyRadius.md),
+                          borderRadius: BorderRadius.circular(DonyRadius.field),
                           borderSide: BorderSide(color: cs.primary, width: 2),
                         ),
                         contentPadding: const EdgeInsets.symmetric(
@@ -507,7 +507,7 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(DonyRadius.sheet),
+          borderRadius: BorderRadius.circular(DonyRadius.card),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -540,9 +540,6 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
               },
               style: FilledButton.styleFrom(
                 backgroundColor: Theme.of(context).colorScheme.primary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(DonyRadius.lg),
-                ),
               ),
               child: Text(l.commonDone),
             ),
@@ -593,7 +590,7 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(DonyRadius.sheet),
+          borderRadius: BorderRadius.circular(DonyRadius.card),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -635,9 +632,6 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
                 // Encre sombre fixe : l'ambre reste clair dans les deux
                 // thèmes (7,15:1 en clair, 8,63:1 en sombre).
                 foregroundColor: DonyColors.ink800,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(DonyRadius.lg),
-                ),
               ),
               child: Text(l.scanUnderstoodButton),
             ),

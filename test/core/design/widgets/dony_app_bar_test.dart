@@ -1,5 +1,4 @@
 import 'package:dony/core/design/theme/app_theme.dart';
-import 'package:dony/core/design/tokens/spacing_tokens.dart';
 import 'package:dony/core/design/widgets/dony_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -67,11 +66,11 @@ Widget wrapSliver({bool showBack = true}) {
 Iterable<Container> styledContainers(WidgetTester tester) =>
     tester.widgetList<Container>(find.byType(Container)).where((c) {
       final decoration = c.decoration;
-      if (decoration is BoxDecoration) {
-        return decoration.borderRadius ==
-            BorderRadius.circular(DonyRadius.iconBtn);
-      }
-      return false;
+      final cs = AppTheme.light().colorScheme;
+      return decoration is BoxDecoration &&
+          decoration.shape == BoxShape.circle &&
+          decoration.color == cs.surfaceContainerHighest &&
+          c.constraints == BoxConstraints.tight(const Size.square(40));
     });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -80,21 +79,14 @@ Iterable<Container> styledContainers(WidgetTester tester) =>
 
 void main() {
   group('DonyAppBar', () {
-    // ── Container with BorderRadius(10) ───────────────────────────────────────
+    // ── Bouton retour rond ────────────────────────────────────────────────────
 
-    testWidgets(
-      'renders a Container with BorderRadius(10) when showBackButton',
-      (tester) async {
-        await tester.pumpWidget(wrapAppBar(const DonyAppBar(title: 'Test')));
-        await tester.pump();
+    testWidgets('bouton retour rond de 40, fond neutre', (tester) async {
+      await tester.pumpWidget(wrapAppBar(const DonyAppBar(title: 'Test')));
+      await tester.pump();
 
-        expect(
-          styledContainers(tester),
-          isNotEmpty,
-          reason: 'Expected a Container with BorderRadius.circular(10)',
-        );
-      },
-    );
+      expect(styledContainers(tester), isNotEmpty);
+    });
 
     testWidgets('titre aligné à gauche par défaut, centré sur demande', (
       tester,
@@ -248,17 +240,11 @@ void main() {
   // ─────────────────────────────────────────────────────────────────────────────
 
   group('DonySliverAppBar', () {
-    testWidgets('renders Container with BorderRadius(10) when showBackButton', (
-      tester,
-    ) async {
+    testWidgets('bouton retour rond de 40, fond neutre', (tester) async {
       await tester.pumpWidget(wrapSliver());
       await tester.pump();
 
-      expect(
-        styledContainers(tester),
-        isNotEmpty,
-        reason: 'DonySliverAppBar should have a Container with radius 10',
-      );
+      expect(styledContainers(tester), isNotEmpty);
     });
 
     testWidgets('uses chevron_left_rounded icon', (tester) async {

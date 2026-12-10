@@ -6,7 +6,6 @@ import 'package:dony/core/di/envois_refresh_notifier.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
-import 'package:dony/core/storage/hive_service.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/corridor_alerts/bloc/corridor_alert_summary_cubit.dart';
 import 'package:dony/features/flights/bloc/flight_alerts_cubit.dart';
@@ -32,6 +31,8 @@ import 'package:dony/features/matching/presentation/widgets/tools_completion_car
 import 'package:dony/features/package_request/bloc/negotiation_list_bloc.dart';
 import 'package:dony/features/package_request/bloc/package_request_bloc.dart';
 import 'package:dony/features/payments/money/presentation/widgets/money_header_button.dart';
+import 'package:dony/features/store_work/bloc/memberships_cubit.dart';
+import 'package:dony/features/store_work/presentation/widgets/work_block.dart';
 import 'package:dony/features/video_modal/data/models/video_modal_campaign.dart';
 import 'package:dony/features/video_modal/presentation/video_modal_gate.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -135,6 +136,9 @@ class ActivitesHubScreen extends StatelessWidget {
         // allumer la pastille de la carte Demandes quand une demande envoyée
         // est en négociation.
         BlocProvider.value(value: getIt<PackageRequestBloc>()),
+        // Bloc « Je travaille pour » (magasinier) : muet sans équipe.
+        if (getIt.isRegistered<MembershipsCubit>())
+          BlocProvider(create: (_) => getIt<MembershipsCubit>()),
       ],
       child: const _ActivitesHubView(),
     );
@@ -159,7 +163,6 @@ class _ActivitesHubView extends StatefulWidget {
 
 class _ActivitesHubViewState extends State<_ActivitesHubView> {
   late final EnvoisRefreshNotifier _refreshNotifier;
-  late bool _showIntro;
   DateTime? _lastLoadAt;
 
   // En dessous de ce délai, un retour sur l'onglet ne redéclenche pas les 6
@@ -176,33 +179,7 @@ class _ActivitesHubViewState extends State<_ActivitesHubView> {
     // Le shell notifie ce singleton au retour sur l'onglet (main_shell._onTap).
     _refreshNotifier = getIt<EnvoisRefreshNotifier>();
     _refreshNotifier.addListener(_onTabRefreshRequested);
-    _showIntro = !_introDismissed();
     _loadAll();
-  }
-
-  /// Hive indisponible (tests, init en échec) → carte masquée : elle est un
-  /// bonus d'accueil, jamais un bloqueur.
-  bool _introDismissed() {
-    if (!getIt.isRegistered<HiveService>()) {
-      return true;
-    }
-    try {
-      return getIt<HiveService>().userPrefs.get(
-            HiveService.kHubIntroDismissed,
-            defaultValue: false,
-          )
-          as bool;
-    } catch (_) {
-      return true;
-    }
-  }
-
-  void _dismissIntro() {
-    _logEvent(AnalyticsEvents.activitesHubIntroDismissed);
-    unawaited(
-      getIt<HiveService>().userPrefs.put(HiveService.kHubIntroDismissed, true),
-    );
-    setState(() => _showIntro = false);
   }
 
   @override
@@ -243,6 +220,8 @@ class _ActivitesHubViewState extends State<_ActivitesHubView> {
     if (flightAlertsRowAvailable()) {
       unawaited(context.read<FlightAlertsCubit>().load(silent: true));
     }
+    final memberships = context.read<MembershipsCubit?>();
+    if (memberships != null) unawaited(memberships.load());
   }
 
   Future<void> _onRefresh() async {
@@ -407,11 +386,10 @@ class _ActivitesHubViewState extends State<_ActivitesHubView> {
                 sliver: SliverList.list(
                   children: [
                     _Header(onMenu: _openMenu),
-                    if (_showIntro) ...[
-                      const SizedBox(height: DonySpacing.md),
-                      _IntroCard(onDismiss: _dismissIntro),
-                    ],
                     const SizedBox(height: DonySpacing.base),
+                    // Magasinier : son travail d'abord (maquette 11). Rien
+                    // sans équipe ni sur un back sans la fonction.
+                    const WorkBlock(),
                     Text(l.activitySectionCurrent, style: tt.titleMedium),
                     const SizedBox(height: DonySpacing.md),
                     const _ActivityGrid(),
@@ -592,7 +570,7 @@ class _Header extends StatelessWidget {
         DonySpacing.sm * 2 +
         DonySpacing.xs;
     final titlePainter = TextPainter(
-      text: TextSpan(text: l.activityHubTitle, style: tt.headlineLarge),
+      text: TextSpan(text: l.activityHubTitle, style: DonyTypography.tabTitle),
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
@@ -628,7 +606,10 @@ class _Header extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerStart,
-            child: Text(l.activityHubTitle, style: tt.headlineLarge),
+            child: Text(
+              l.activityHubTitle,
+              style: DonyTypography.tabTitle.copyWith(color: cs.onSurface),
+            ),
           ),
         ),
         const SizedBox(width: DonySpacing.sm),
@@ -643,64 +624,6 @@ class _Header extends StatelessWidget {
           maxWidth: (width - fixed - titleWidth).clamp(0, double.infinity),
         ),
       ],
-    );
-  }
-}
-
-// ── Carte d'introduction ─────────────────────────────────────────────────────
-
-/// Explique le modèle double rôle une bonne fois, au premier lancement.
-/// Fermée d'un X, elle ne revient jamais (flag Hive).
-class _IntroCard extends StatelessWidget {
-  const _IntroCard({required this.onDismiss});
-
-  final VoidCallback onDismiss;
-
-  @override
-  Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    final l = context.l10n;
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(
-        DonySpacing.base,
-        DonySpacing.base,
-        DonySpacing.sm,
-        DonySpacing.base,
-      ),
-      decoration: BoxDecoration(
-        color: cs.primaryContainer,
-        borderRadius: BorderRadius.circular(DonyRadius.card),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l.activityIntroTitle,
-                  style: tt.titleSmall?.copyWith(color: cs.onPrimaryContainer),
-                ),
-                const SizedBox(height: DonySpacing.xs),
-                Text(
-                  l.activityIntroBody,
-                  style: tt.bodySmall?.copyWith(color: cs.onPrimaryContainer),
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            key: const Key('hub-intro-dismiss'),
-            onPressed: onDismiss,
-            tooltip: l.commonClose,
-            visualDensity: VisualDensity.compact,
-            icon: DonyIcon('x', size: 16, color: cs.onPrimaryContainer),
-          ),
-        ],
-      ),
     );
   }
 }

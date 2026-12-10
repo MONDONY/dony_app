@@ -7,6 +7,8 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/models/connect_account_status.dart';
+import 'package:dony/features/external_parcels/bloc/trip_external_parcels_cubit.dart';
+import 'package:dony/features/external_parcels/data/models/external_parcel.dart';
 import 'package:dony/features/matching/bloc/announcement_bloc.dart';
 import 'package:dony/features/matching/bloc/announcement_event.dart';
 import 'package:dony/features/matching/bloc/announcement_state.dart';
@@ -34,6 +36,25 @@ class _MockBidBloc extends MockBloc<BidEvent, BidState> implements BidBloc {}
 
 class _MockDepart extends MockCubit<TripDepartState>
     implements TripDepartCubit {}
+
+class _MockExternal extends MockCubit<TripExternalParcelsState>
+    implements TripExternalParcelsCubit {}
+
+ExternalParcel _external(String id, ExternalParcelStatus status) =>
+    ExternalParcel(
+      id: id,
+      announcementId: 'trip-1',
+      trackingNumber: 'DON-HY-$id',
+      status: status,
+      weightKg: 5,
+      contentCategory: 'VETEMENTS',
+      photoUrl: null,
+      senderName: 'Awa Diop',
+      senderPhone: '+33612345678',
+      recipientName: 'Moussa Ba',
+      recipientPhone: '+221771234567',
+      createdAt: DateTime.utc(2026, 12, 6),
+    );
 
 const _ready = StripeAccountReady(
   ConnectAccountStatus(status: 'ONBOARDING_COMPLETE'),
@@ -308,5 +329,141 @@ void main() {
     expect(item.count, 2);
     expect(last().todo(answered: {'b1'}).single.bidIds, ['b2']);
     expect(last().todo(answered: {'b1', 'b2'}), isEmpty);
+  });
+
+  group('colis hors Yadony à bord', () {
+    late _MockExternal external;
+    late StreamController<TripExternalParcelsState> externalStates;
+
+    setUp(() {
+      external = _MockExternal();
+      externalStates = StreamController<TripExternalParcelsState>.broadcast();
+      addTearDown(externalStates.close);
+    });
+
+    Future<void> pumpWithExternal(
+      WidgetTester tester,
+      TripExternalParcelsState initial, {
+      List<BidModel> bids = const [],
+    }) async {
+      final t = _trip(status: 'IN_PROGRESS');
+      whenListen(
+        annBloc,
+        annStates.stream,
+        initialState: AnnouncementDetailLoaded(t),
+      );
+      whenListen(bidBloc, bidStates.stream, initialState: BidListLoaded(bids));
+      whenListen(stripeBloc, stripeStates.stream, initialState: _ready);
+      whenListen(
+        departCubit,
+        departStates.stream,
+        initialState: const TripDepartState(),
+      );
+      whenListen(external, externalStates.stream, initialState: initial);
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<AnnouncementBloc>.value(value: annBloc),
+            BlocProvider<BidBloc>.value(value: bidBloc),
+            BlocProvider<StripeAccountBloc>.value(value: stripeBloc),
+            BlocProvider<TripDepartCubit>.value(value: departCubit),
+            BlocProvider<TripExternalParcelsCubit>.value(value: external),
+          ],
+          child: Builder(
+            builder: (context) => TripTodoLive(
+              trip: t,
+              blocs: TripTodoBlocs.of(context),
+              builder: (context, data) {
+                seen.add(data);
+                return const SizedBox();
+              },
+            ),
+          ),
+        ),
+      );
+    }
+
+    TripExternalParcelsState loaded(List<ExternalParcelStatus> statuses) =>
+        TripExternalParcelsState(
+          status: TripExternalParcelsStatus.loaded,
+          parcels: [for (final (i, s) in statuses.indexed) _external('e$i', s)],
+        );
+
+    testWidgets('cubit fourni : seuls les colis à bord comptent, et « arrivé '
+        'à destination » s\'ouvre', (tester) async {
+      await pumpWithExternal(
+        tester,
+        loaded([
+          ExternalParcelStatus.withTraveler,
+          ExternalParcelStatus.withTraveler,
+          ExternalParcelStatus.atDepartureStore,
+          ExternalParcelStatus.arrived,
+        ]),
+      );
+      expect(last().externalOnBoard, 2);
+      expect(last().todo().map((i) => i.kind), [TripTodoKind.arrive]);
+    });
+
+    testWidgets('lecture en cours ou en échec : le dernier compte reste', (
+      tester,
+    ) async {
+      await pumpWithExternal(
+        tester,
+        loaded([ExternalParcelStatus.withTraveler]),
+      );
+      final builds = seen.length;
+      externalStates.add(
+        const TripExternalParcelsState(
+          status: TripExternalParcelsStatus.loading,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(seen.length, builds, reason: 'aucune reconstruction');
+      expect(last().externalOnBoard, 1);
+
+      externalStates.add(loaded([ExternalParcelStatus.arrived]));
+      await tester.pumpAndSettle();
+      expect(last().externalOnBoard, 0, reason: 'relu après « arrivé »');
+      expect(last().todo(), isEmpty);
+    });
+
+    testWidgets('cubit pas lu (idle) : 0', (tester) async {
+      await pumpWithExternal(tester, const TripExternalParcelsState());
+      expect(last().externalOnBoard, 0);
+      expect(last().todo(), isEmpty);
+    });
+
+    testWidgets('cubit absent (fonction éteinte) : 0', (tester) async {
+      await pump(
+        tester,
+        trip: _trip(status: 'IN_PROGRESS'),
+        bidState: BidListLoaded(const []),
+      );
+      expect(last().externalOnBoard, 0);
+      expect(last().todo(), isEmpty);
+    });
+
+    testWidgets('TripTodoBlocs.of lit le cubit des colis hors Yadony', (
+      tester,
+    ) async {
+      whenListen(
+        external,
+        externalStates.stream,
+        initialState: const TripExternalParcelsState(),
+      );
+      late TripTodoBlocs blocs;
+      await tester.pumpWidget(
+        BlocProvider<TripExternalParcelsCubit>.value(
+          value: external,
+          child: Builder(
+            builder: (context) {
+              blocs = TripTodoBlocs.of(context);
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      expect(blocs.externalParcels, same(external));
+    });
   });
 }

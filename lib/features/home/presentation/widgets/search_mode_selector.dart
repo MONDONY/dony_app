@@ -3,8 +3,6 @@ import 'dart:ui';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/home/domain/search_mode.dart';
-import 'package:dony/features/tour/bloc/tour_cubit.dart';
-import 'package:dony/features/tour/presentation/tour_anchors.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -15,7 +13,7 @@ import 'package:flutter/material.dart';
 /// l'écart des chips de filtre. Les testeurs lisaient « Trajets » / « Colis »,
 /// dessinés comme les chips voisines, comme deux filtres de plus et non comme
 /// l'interrupteur qui change ce que la liste contient. Chaque segment nomme
-/// donc l'intention (« J'envoie un colis », « Je voyage »).
+/// donc l'intention (« J'envoie », « Je voyage »).
 ///
 /// Une seule ligne par segment : le sous-titre (« Voyageurs disponibles »)
 /// prenait de la hauteur à la liste, il ne reste que pour le lecteur d'écran.
@@ -62,13 +60,13 @@ class SearchModeSelector extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final l = context.l10n;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(DonyRadius.card),
+      borderRadius: BorderRadius.circular(DonyRadius.button),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
         child: Container(
           decoration: BoxDecoration(
             color: cs.surfaceContainerHighest.withValues(alpha: 0.88),
-            borderRadius: BorderRadius.circular(DonyRadius.card),
+            borderRadius: BorderRadius.circular(DonyRadius.button),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.10),
@@ -86,38 +84,32 @@ class SearchModeSelector extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
-                  child: TourAnchor(
-                    step: TourStep.modeTrips,
-                    child: _Segment(
-                      key: const Key('search_mode_segment_trips'),
-                      iconName: 'package',
-                      title: tripsTitle(l),
-                      subtitle: _subtitle(l, SearchMode.trips),
-                      count: _countShown(SearchMode.trips)
-                          ? otherModeCount
-                          : null,
-                      isActive: mode.isTrips,
-                      onTap: () =>
-                          mode.isTrips ? null : onChanged(SearchMode.trips),
-                    ),
+                  child: _Segment(
+                    key: const Key('search_mode_segment_trips'),
+                    iconName: 'package',
+                    title: tripsTitle(l),
+                    subtitle: _subtitle(l, SearchMode.trips),
+                    count: _countShown(SearchMode.trips)
+                        ? otherModeCount
+                        : null,
+                    isActive: mode.isTrips,
+                    onTap: () =>
+                        mode.isTrips ? null : onChanged(SearchMode.trips),
                   ),
                 ),
                 const SizedBox(width: DonySpacing.xs),
                 Expanded(
-                  child: TourAnchor(
-                    step: TourStep.modeParcels,
-                    child: _Segment(
-                      key: const Key('search_mode_segment_colis'),
-                      iconName: 'plane',
-                      title: parcelsTitle(l),
-                      subtitle: _subtitle(l, SearchMode.parcels),
-                      count: _countShown(SearchMode.parcels)
-                          ? otherModeCount
-                          : null,
-                      isActive: mode.isParcels,
-                      onTap: () =>
-                          mode.isParcels ? null : onChanged(SearchMode.parcels),
-                    ),
+                  child: _Segment(
+                    key: const Key('search_mode_segment_colis'),
+                    iconName: 'plane',
+                    title: parcelsTitle(l),
+                    subtitle: _subtitle(l, SearchMode.parcels),
+                    count: _countShown(SearchMode.parcels)
+                        ? otherModeCount
+                        : null,
+                    isActive: mode.isParcels,
+                    onTap: () =>
+                        mode.isParcels ? null : onChanged(SearchMode.parcels),
                   ),
                 ),
               ],
@@ -159,7 +151,7 @@ class _Segment extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final titleColor = isActive ? cs.onSurface : cs.onSurfaceVariant;
+    final titleColor = isActive ? cs.onInverseSurface : cs.onSurfaceVariant;
     return Semantics(
       button: true,
       selected: isActive,
@@ -177,18 +169,8 @@ class _Segment extends StatelessWidget {
             vertical: DonySpacing.xs,
           ),
           decoration: BoxDecoration(
-            color: isActive ? cs.surface : Colors.transparent,
-            borderRadius: BorderRadius.circular(DonyRadius.md),
-            border: isActive ? Border.all(color: cs.primary, width: 1.5) : null,
-            boxShadow: isActive
-                ? [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 4,
-                      offset: const Offset(0, 1),
-                    ),
-                  ]
-                : const [],
+            color: isActive ? cs.inverseSurface : Colors.transparent,
+            borderRadius: BorderRadius.circular(DonyRadius.button),
           ),
           // Icône, titre et pastille forment une ligne centrée. Le titre est
           // Flexible : sur un écran étroit ou en grande police, c'est lui qui

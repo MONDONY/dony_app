@@ -15,6 +15,7 @@ import 'package:dony/features/matching/bloc/bid_negotiation_state.dart';
 import 'package:dony/features/matching/bloc/bid_photo_upload.dart';
 import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
+import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid_bottom_sheet.dart';
@@ -30,14 +31,15 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../cancellation/cancellation_fee_test_support.dart';
+import 'create_bid_wizard_test_helpers.dart';
 
-// Tests du choix du mode « Mobile money » (pawaPay) dans l'offre de
-// l'expéditeur. Le numéro qui paiera ne se saisit plus ici : il se choisit sur
-// l'écran « Payer le colis » une fois l'offre acceptée. Harnais copié de
-// create_bid_bottom_sheet_cash_test.dart (helpers privés, non partageables
-// entre fichiers de test), avec un AuthBloc optionnel pour prouver que le
-// numéro du compte n'est plus repris, et un BidNegotiationBloc pour couvrir le
-// second site d'appel du sélecteur (mode négociation).
+// Ligne « Annulation : des frais peuvent s'appliquer… Voir le barème »
+// (`CancellationFeeScaleNotice`) au récapitulatif du parcours « Faire une
+// demande » (écran 4) : visible par carte et mobile money quand les frais
+// d'annulation sont en vigueur, absente en espèces, frais éteints, sans
+// configuration (back antérieur) et en proposition de prix. Vérifie aussi la
+// mise en page à 360 dp, texte x2, avec le bouton final. Harnais propre à ce
+// fichier (helpers privés), navigation par create_bid_wizard_test_helpers.dart.
 
 // ── Mocks ──────────────────────────────────────────────────────────────────────
 
@@ -98,7 +100,7 @@ AnnouncementModel _announcement({
   negotiable: negotiable,
 );
 
-// ── Harness (site direct — étape « picker ») ───────────────────────────────────
+// ── Harness (site direct — récapitulatif) ───────────────────────────────────
 
 const _kSize = Size(800, 5000);
 
@@ -161,43 +163,10 @@ Future<void> _openSheet(
   await tester.pumpAndSettle();
 }
 
-// Sélectionne une catégorie + coche le disclaimer (canSubmit = true) et règle
-// le poids si un Slider est rendu — même logique que le fichier espèces.
-Future<void> _enableSubmitButton(WidgetTester tester) async {
-  final slider = find.byType(Slider);
-  if (slider.evaluate().isNotEmpty) {
-    tester.widget<Slider>(slider).onChanged!(5);
-    await tester.pump();
-  }
-  await tester.tap(find.byKey(const Key('bid-content-field')));
-  await tester.pumpAndSettle();
-  await tester.tap(
-    find.byKey(const Key('bid-content-item-Vêtements & tissus')),
-  );
-  await tester.pumpAndSettle();
-  FocusManager.instance.primaryFocus?.unfocus();
-  await tester.pumpAndSettle();
-  await tester.pump();
-  await tester.tap(find.byType(Checkbox).first);
-  await tester.pump();
-}
-
-Future<void> _fillMandatoryFields(WidgetTester tester) async {
-  await tester.enterText(find.byType(TextField).at(1), 'Médicaments');
-  await tester.pump();
-  await tester.pump();
-  await tester.enterText(find.byType(TextField).at(2), 'Amadou Diallo');
-  await tester.pump();
-  await tester.enterText(find.byType(TextField).at(3), '+221 77 000 00 00');
-  await tester.pump();
-}
-
-Future<void> _goToPaymentPicker(WidgetTester tester) async {
-  await _enableSubmitButton(tester);
-  await _fillMandatoryFields(tester);
-  await tester.tap(find.text('Envoyer'));
-  await tester.pumpAndSettle();
-}
+/// Écrans 1 à 3 remplis (5 kg, premier contenu, destinataire, valeur,
+/// douane) : le récapitulatif et son choix de paiement.
+Future<void> _goToPaymentPicker(WidgetTester tester) =>
+    goToStep(tester, CreateBidStep.summary);
 
 // ── Harness (site négociation — formulaire puis étape paiement) ────────────────
 //
@@ -236,48 +205,9 @@ Future<void> _openNegotiation(
   await tester.pump(_kSettle);
 }
 
-/// Remplit le formulaire de proposition jusqu'au disclaimer, sans soumettre.
-Future<void> _fillNegotiationForm(WidgetTester tester) async {
-  await tester.drag(find.byType(Slider), const Offset(200, 0));
-  await tester.pump(_kSettle);
-
-  await tester.ensureVisible(find.byKey(const Key('bid-content-field')));
-  await tester.tap(find.byKey(const Key('bid-content-field')));
-  await tester.pump(_kSettle);
-  await tester.pump(_kSettle);
-  await tester.enterText(
-    find.byKey(const Key('bid-content-field')),
-    'Chaussures',
-  );
-  await tester.pump(_kSettle);
-  await tester.pump(_kSettle);
-  await tester.tap(find.byKey(const Key('bid-content-item-Chaussures')));
-  await tester.pump(_kSettle);
-
-  await tester.enterText(
-    find.widgetWithText(
-      TextFormField,
-      'Médicaments pour diabète + 2 tee-shirts enfants',
-    ),
-    'Deux paires de chaussures',
-  );
-  await tester.pump(_kSettle);
-  await tester.enterText(
-    find.widgetWithText(TextFormField, 'Prénom et nom du destinataire'),
-    'Awa Diop',
-  );
-  await tester.pump(_kSettle);
-  await tester.enterText(
-    find.widgetWithText(TextFormField, 'Téléphone du destinataire'),
-    '+221700000000',
-  );
-  await tester.pump(_kSettle);
-
-  await tester.ensureVisible(find.text('Je signe & j\'accepte'));
-  await tester.tap(find.text('Je signe & j\'accepte'));
-  await tester.pump(_kSettle);
-  await tester.pump(_kSettle);
-}
+/// Parcourt les écrans 1 à 3 jusqu'au récapitulatif, sans soumettre.
+Future<void> _fillNegotiationForm(WidgetTester tester) =>
+    goToStep(tester, CreateBidStep.summary);
 
 void main() {
   setUpAll(() async {
@@ -286,6 +216,8 @@ void main() {
     registerFallbackValue(const PaymentInitial());
     registerFallbackValue(
       BidCreateRequested(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: '',
         weightKg: 0,
         description: '',
@@ -296,6 +228,8 @@ void main() {
     );
     registerFallbackValue(
       BidCheckoutRequested(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: '',
         weightKg: 0,
         description: '',
@@ -307,6 +241,8 @@ void main() {
     registerFallbackValue(const BidNegotiationFetchRequested('fallback'));
     registerFallbackValue(
       const BidNegotiationProposeRequested(
+        parcelValue: 120,
+        customsRiskAcknowledged: false,
         announcementId: '',
         weightKg: null,
         description: '',
@@ -369,9 +305,7 @@ void main() {
       () => _currentPhotosCubit.stream,
     ).thenAnswer((_) => const Stream.empty());
     when(() => _currentPhotosCubit.close()).thenAnswer((_) async {});
-    when(
-      () => _currentPhotosCubit.readyKeys,
-    ).thenReturn(const <String>['bids/photo-1.jpg']);
+    stubReadyPhoto(_currentPhotosCubit);
 
     _currentRecipientBloc = _MockRecipientBloc();
     when(() => _currentRecipientBloc.state).thenReturn(const RecipientState());
@@ -425,7 +359,7 @@ void main() {
   group('Ligne du barème au-dessus du bouton de paiement', () {
     testWidgets('frais allumés, carte : ligne visible', (tester) async {
       await openPicker(tester, config: inForce);
-      await tester.tap(find.byKey(const Key('payment-method-stripe')));
+      await tester.tap(find.byKey(const Key('summary-pay-stripe')));
       await tester.pumpAndSettle();
       expect(notice, findsOneWidget);
       expect(find.textContaining('Voir le barème'), findsOneWidget);
@@ -433,31 +367,31 @@ void main() {
 
     testWidgets('frais allumés, mobile money : ligne visible', (tester) async {
       await openPicker(tester, config: inForce, currency: 'XOF');
-      await tester.tap(find.byKey(const Key('payment-method-mobile-money')));
+      await tester.tap(find.byKey(const Key('summary-pay-mobileMoney')));
       await tester.pumpAndSettle();
       expect(notice, findsOneWidget);
     });
 
     testWidgets('espèces : ligne absente', (tester) async {
       await openPicker(tester, config: inForce);
-      await tester.tap(find.byKey(const Key('payment-method-cash')));
+      await tester.tap(find.byKey(const Key('summary-pay-cash')));
       await tester.pumpAndSettle();
       expect(notice, findsNothing);
     });
 
     testWidgets('carte puis espèces : la ligne disparaît', (tester) async {
       await openPicker(tester, config: inForce);
-      await tester.tap(find.byKey(const Key('payment-method-stripe')));
+      await tester.tap(find.byKey(const Key('summary-pay-stripe')));
       await tester.pumpAndSettle();
       expect(notice, findsOneWidget);
-      await tester.tap(find.byKey(const Key('payment-method-cash')));
+      await tester.tap(find.byKey(const Key('summary-pay-cash')));
       await tester.pumpAndSettle();
       expect(notice, findsNothing);
     });
 
     testWidgets('frais éteints : aucune ligne', (tester) async {
       await openPicker(tester, config: CancellationFeeConfigModel.inactive);
-      await tester.tap(find.byKey(const Key('payment-method-stripe')));
+      await tester.tap(find.byKey(const Key('summary-pay-stripe')));
       await tester.pumpAndSettle();
       expect(notice, findsNothing);
     });
@@ -466,14 +400,14 @@ void main() {
       tester,
     ) async {
       await openPicker(tester);
-      await tester.tap(find.byKey(const Key('payment-method-stripe')));
+      await tester.tap(find.byKey(const Key('summary-pay-stripe')));
       await tester.pumpAndSettle();
       expect(notice, findsNothing);
     });
 
     testWidgets('toucher « Voir le barème » ouvre la feuille', (tester) async {
       await openPicker(tester, config: inForce);
-      await tester.tap(find.byKey(const Key('payment-method-stripe')));
+      await tester.tap(find.byKey(const Key('summary-pay-stripe')));
       await tester.pumpAndSettle();
       await tester.tap(notice);
       await tester.pumpAndSettle();
@@ -499,15 +433,15 @@ void main() {
         ),
       );
       await _goToPaymentPicker(tester);
-      // Étape de paiement atteinte (formulaire rempli à largeur normale),
+      // Récapitulatif atteint (écrans remplis à largeur normale),
       // puis téléphone étroit et texte doublé.
       tester.view.physicalSize = const Size(360, 5000);
       addTearDown(tester.platformDispatcher.clearAllTestValues);
       tester.platformDispatcher.textScaleFactorTestValue = 2.0;
       await tester.pumpAndSettle();
-      final button = find.byKey(const Key('bid-submit-btn'));
+      final button = find.byKey(const Key('summary-pay-button'));
 
-      await tester.tap(find.byKey(const Key('payment-method-cash')));
+      await tester.tap(find.byKey(const Key('summary-pay-cash')));
       await tester.pumpAndSettle();
       expect(notice, findsNothing);
       // Débordement de 30 px déjà présent à ce réglage extrême, sans la ligne
@@ -516,7 +450,7 @@ void main() {
       tester.takeException();
       final heightWithout = tester.getSize(button).height;
 
-      await tester.tap(find.byKey(const Key('payment-method-stripe')));
+      await tester.tap(find.byKey(const Key('summary-pay-stripe')));
       await tester.pumpAndSettle();
       expect(notice, findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -542,7 +476,7 @@ void main() {
         ),
       );
       await _fillNegotiationForm(tester);
-      expect(find.byKey(const Key('bid-submit-btn')), findsOneWidget);
+      expect(find.byKey(const Key('summary-pay-button')), findsOneWidget);
       expect(notice, findsNothing);
     });
   });

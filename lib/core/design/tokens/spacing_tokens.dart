@@ -29,12 +29,17 @@ abstract final class DonySpacing {
 abstract final class DonyRadius {
   static const double xs = 4;
   static const double sm = 8;
-  static const double iconBtn =
-      10; // pill container for icon buttons (AppBar back/close)
+  static const double iconBtn = 10; // tuiles d'icônes
   static const double md = 12;
-  static const double lg = 14; // boutons ★
-  static const double card = 16; // cards ★
+  static const double lg = 14;
+
+  /// Cartes de trajet et de demande d'envoi, leurs squelettes et l'affiche
+  /// partagée : leur dessin est figé, il ne suit pas [card].
+  static const double tripCard = 16;
   static const double xl = 20;
-  static const double sheet = 24; // bottom sheets
+  static const double field = 20; // champs de formulaire ★
+  static const double card = 23; // cards ★
+  static const double sheet = 30; // bottom sheets
+  static const double button = 999; // boutons ★
   static const double full = 999;
 }

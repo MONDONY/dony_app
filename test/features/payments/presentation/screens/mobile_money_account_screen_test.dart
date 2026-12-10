@@ -235,7 +235,7 @@ void main() {
     ) async {
       await pumpScreen(tester, loaded(const [_orangeCi, _mtnCi]));
 
-      expect(find.text('VOS COMPTES'), findsOneWidget);
+      expect(find.text('Vos comptes'), findsOneWidget);
       expect(find.text('Orange Money'), findsOneWidget);
       expect(find.text('MTN MoMo'), findsOneWidget);
       expect(find.text("+225 •••• 56 · Côte d'Ivoire"), findsOneWidget);
@@ -309,7 +309,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('VOS COMPTES'), findsNothing);
+      expect(find.text('Vos comptes'), findsNothing);
       expect(
         find.widgetWithText(DonyButton, 'Ajouter un compte'),
         findsOneWidget,
@@ -627,7 +627,7 @@ void main() {
       );
 
       expect(find.text('Mobile money payout'), findsOneWidget);
-      expect(find.text('YOUR ACCOUNTS'), findsOneWidget);
+      expect(find.text('Your accounts'), findsOneWidget);
       expect(find.text('Add an account'), findsOneWidget);
       expect(
         find.textContaining('Senders pay you with Orange Money and MTN MoMo.'),

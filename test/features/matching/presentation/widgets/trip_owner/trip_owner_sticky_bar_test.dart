@@ -239,6 +239,129 @@ void main() {
       );
     });
 
+    group('colis hors Yadony : « Ajouter un colis »', () {
+      const addParcel = (
+        primary: TripFooterButton.addExternalParcel,
+        secondary: null,
+      );
+
+      TripFooter? footer(
+        AnnouncementModel trip,
+        List<BidModel>? bids, {
+        bool isOwner = true,
+      }) => tripFooterFor(
+        trip: trip,
+        bids: bids,
+        isOwner: isOwner,
+        todo: _todoFor(trip, bids),
+      );
+
+      test(
+        'trajet au kilo sans kilo libre : pas de bouton (l\'affiche reprend)',
+        () {
+          final full = ownerTrip(externalParcelCount: 0, availableKg: 0);
+          expect(footer(full, const [])?.primary, isNot(addParcel.primary));
+          // Un trajet en capacité libre garde le bouton, même sans kilo restant.
+          final free = ownerTrip(
+            externalParcelCount: 0,
+            availableKg: 0,
+            capacityUnit: 'KG_FREE',
+          );
+          expect(footer(free, const []), addParcel);
+        },
+      );
+
+      test('trajet ouvert, FULL ou parti, fonction allumée : bouton seul', () {
+        for (final status in ['ACTIVE', 'FULL', 'IN_PROGRESS']) {
+          expect(
+            footer(ownerTrip(status: status, externalParcelCount: 0), const []),
+            addParcel,
+            reason: status,
+          );
+        }
+        expect(
+          footer(ownerTrip(externalParcelCount: 3), [
+            ownerBid('b1', 'REJECTED'),
+          ]),
+          addParcel,
+        );
+        // Colis Yadony à bord : « Je pars » ou « Arrivé » restent en tête.
+        expect(
+          footer(ownerTrip(status: 'IN_PROGRESS', externalParcelCount: 3), [
+            ownerBid('b1', 'IN_TRANSIT'),
+          ])?.primary,
+          TripFooterButton.todo,
+        );
+      });
+
+      test('prend la place de « Modifier » | « Partager l\'affiche »', () {
+        expect(footer(ownerTrip(), const []), _posterEdit);
+        expect(footer(ownerTrip(externalParcelCount: 0), const []), addParcel);
+      });
+
+      test(
+        'compteur absent (drapeau éteint) : pied d\'avant, à l\'identique',
+        () {
+          for (final status in kTripStatuses) {
+            for (final p in _Parcels.values) {
+              expect(
+                footer(_tripFor(status, p), _bidsFor(p)),
+                _expected(status, p),
+                reason: '$status × ${p.name}',
+              );
+            }
+          }
+        },
+      );
+
+      test('règle 1 (action « À traiter ») reste prioritaire', () {
+        final trip = ownerTrip(status: 'DRAFT', externalParcelCount: 0);
+        expect(footer(trip, const [])?.primary, TripFooterButton.todo);
+        final fullTrip = ownerTrip(status: 'FULL', externalParcelCount: 0);
+        expect(
+          footer(fullTrip, [ownerBid('b1', 'PAYMENT_ESCROWED')])?.primary,
+          TripFooterButton.todo,
+        );
+      });
+
+      test('règle 2 (demandes pas encore à traiter) reste prioritaire', () {
+        expect(
+          footer(ownerTrip(externalParcelCount: 0), [
+            ownerBid('b1', 'PENDING'),
+          ]),
+          _requests,
+        );
+        expect(
+          footer(ownerTrip(externalParcelCount: 0, pendingBidCount: 2), null),
+          _requests,
+        );
+      });
+
+      test('trajets terminés, annulés, brouillons : pas de bouton', () {
+        for (final status in ['COMPLETED', 'CANCELLED', 'REMOVED_BY_ADMIN']) {
+          expect(
+            footer(ownerTrip(status: status, externalParcelCount: 0), const []),
+            isNull,
+            reason: status,
+          );
+        }
+      });
+
+      test('trajet dédié : pas de bouton, le pied d\'avant reste', () {
+        expect(
+          footer(ownerTrip(externalParcelCount: 0, reservedKg: 8), const []),
+          _posterEdit,
+        );
+      });
+
+      test('visiteur : aucun pied', () {
+        expect(
+          footer(ownerTrip(externalParcelCount: 0), const [], isOwner: false),
+          isNull,
+        );
+      });
+    });
+
     test('suggestions facultatives (carte, notation) : jamais au pied', () {
       const ready = StripeAccountReady(
         ConnectAccountStatus(status: 'ONBOARDING_COMPLETE'),
@@ -355,9 +478,15 @@ void main() {
       Locale locale = const Locale('fr'),
       double textScale = 1,
       Size size = const Size(360, 800),
+      int externalOnBoard = 0,
     }) => pumpTripOwnerScreen(
       tester,
-      bottomBar: TripOwnerStickyBar(trip: trip, bids: bids, isOwner: isOwner),
+      bottomBar: TripOwnerStickyBar(
+        trip: trip,
+        bids: bids,
+        isOwner: isOwner,
+        externalOnBoard: externalOnBoard,
+      ),
       announcement: annBloc,
       bids: bidBloc,
       locale: locale,
@@ -528,6 +657,81 @@ void main() {
       expect(identical(pushed.single.extra, trip), isTrue);
     });
 
+    group('Ajouter un colis', () {
+      Finder button() => key(TripFooterButton.addExternalParcel);
+
+      testWidgets('libellé FR et EN, icône +, pleine largeur, une ligne', (
+        tester,
+      ) async {
+        for (final (locale, label) in [
+          (const Locale('fr'), 'Ajouter un colis'),
+          (const Locale('en'), 'Add a parcel'),
+        ]) {
+          await pumpBar(
+            tester,
+            trip: ownerTrip(externalParcelCount: 0),
+            bids: const [],
+            locale: locale,
+          );
+          expect(tester.takeException(), isNull);
+          expect(find.text(label), findsOneWidget);
+          expect(find.byType(DonyButton), findsOneWidget);
+          final bar = tester.getRect(
+            find.byKey(const Key('trip-owner-sticky-bar')),
+          );
+          final rect = tester.getRect(button());
+          final h = DonyLayout.hPadding(tester.element(button()));
+          expect(rect.width, closeTo(bar.width - 2 * h, 0.5));
+          expect(rect.height, 52);
+          final text = find.descendant(
+            of: button(),
+            matching: find.text(label),
+          );
+          expect(tester.getSize(text).height, lessThan(26));
+          expect(
+            tester.widget<DonyButton>(button()).iconAsset,
+            'plus',
+            reason: label,
+          );
+        }
+      });
+
+      testWidgets('ouvre le formulaire puis relit la fiche si enregistré', (
+        tester,
+      ) async {
+        final pushed = await pumpBar(
+          tester,
+          trip: ownerTrip(externalParcelCount: 0),
+          bids: const [],
+        );
+        await tester.tap(button());
+        await tester.pumpAndSettle();
+        expect(
+          pushed.single.location,
+          '/announcements/trip-1/external-parcels/new',
+        );
+        verifyNever(() => annBloc.add(any()));
+        await tester.tap(find.text('saved'));
+        await tester.pumpAndSettle();
+        final reload = verify(() => annBloc.add(captureAny())).captured.single;
+        expect(reload, isA<AnnouncementDetailRequested>());
+        expect((reload as AnnouncementDetailRequested).id, 'trip-1');
+      });
+
+      testWidgets('retour sans enregistrer : pas de relecture', (tester) async {
+        await pumpBar(
+          tester,
+          trip: ownerTrip(externalParcelCount: 0),
+          bids: const [],
+        );
+        await tester.tap(button());
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('back'));
+        await tester.pumpAndSettle();
+        verifyNever(() => annBloc.add(any()));
+      });
+    });
+
     testWidgets('Voir les demandes ouvre /demandes puis relit au retour', (
       tester,
     ) async {
@@ -551,6 +755,93 @@ void main() {
       verify(
         () => annBloc.add(any(that: isA<AnnouncementDetailRequested>())),
       ).called(1);
+    });
+
+    // Trajet qui ne porte que des colis hors Yadony : l'arrivée se propose
+    // dès qu'un d'eux est à bord (`externalOnBoard`, lu du cubit par l'écran),
+    // le lot back les passe ARRIVED.
+    group('colis hors Yadony à bord', () {
+      testWidgets('trajet parti, 0 colis Yadony, 1 hors Yadony à bord : '
+          '« Arrivé à destination » au pied', (tester) async {
+        await pumpBar(
+          tester,
+          trip: ownerTrip(status: 'IN_PROGRESS', externalParcelCount: 1),
+          bids: const [],
+          externalOnBoard: 1,
+        );
+        expect(todoKey(TripTodoKind.arrive), findsOneWidget);
+        expect(find.text('Arrivé à destination'), findsOneWidget);
+      });
+
+      testWidgets('aucun à bord (fonction éteinte ou colis pas à bord) : '
+          'aucun pied', (tester) async {
+        await pumpBar(
+          tester,
+          trip: ownerTrip(status: 'IN_PROGRESS'),
+          bids: const [],
+        );
+        expect(todoKey(TripTodoKind.arrive), findsNothing);
+        expect(find.byType(DonyButton), findsNothing);
+      });
+
+      testWidgets('trajet pas parti (ACTIVE) : jamais d\'arrivée', (
+        tester,
+      ) async {
+        await pumpBar(
+          tester,
+          trip: ownerTrip(externalParcelCount: 1),
+          bids: const [],
+          externalOnBoard: 1,
+        );
+        expect(todoKey(TripTodoKind.arrive), findsNothing);
+      });
+
+      testWidgets('tape sur le pied : la feuille d\'arrivée s\'ouvre', (
+        tester,
+      ) async {
+        await pumpBar(
+          tester,
+          trip: ownerTrip(status: 'IN_PROGRESS', externalParcelCount: 1),
+          bids: const [],
+          externalOnBoard: 1,
+        );
+        await tester.tap(todoKey(TripTodoKind.arrive));
+        await tester.pumpAndSettle();
+        expect(find.byType(ArrivalInstructionsBottomSheet), findsOneWidget);
+      });
+
+      test('tripFooterFor : l\'étape d\'arrivée garde « Modifier » à '
+          'l\'écart, comme avec un colis Yadony', () {
+        final trip = ownerTrip(status: 'IN_PROGRESS', externalParcelCount: 1);
+        final todo = tripTodoFor(
+          trip: trip,
+          bids: const [],
+          isOwner: true,
+          now: _now,
+          departed: false,
+          stripe: const StripeAccountInitial(),
+          externalOnBoard: 1,
+        );
+        expect(
+          tripFooterFor(
+            trip: trip,
+            bids: const [],
+            isOwner: true,
+            todo: todo,
+            externalOnBoard: 1,
+          ),
+          _todo,
+        );
+        expect(
+          tripFooterFor(
+            trip: trip,
+            bids: const [],
+            isOwner: true,
+            todo: _todoFor(trip, const []),
+          ),
+          isNot(_todo),
+        );
+      });
     });
 
     testWidgets('Arrivé à destination ouvre la feuille de l’arrivée', (
@@ -794,6 +1085,11 @@ void main() {
           [ownerBid('b1', 'ACCEPTED', voyageurConfirmed: true)],
         ),
         ('présence', ownerTrip(status: 'FULL'), [ownerBid('b1', 'ACCEPTED')]),
+        (
+          'ajouter un colis',
+          ownerTrip(externalParcelCount: 0),
+          const <BidModel>[],
+        ),
       ];
 
       for (final locale in const [Locale('fr'), Locale('en')]) {
@@ -832,6 +1128,8 @@ void main() {
                       12,
                     ),
                     TripFooterButton.sharePoster => l.tripPosterShareButton,
+                    TripFooterButton.addExternalParcel =>
+                      l.tripFooterAddExternalParcel,
                   };
                   final finder = b == TripFooterButton.todo
                       ? find.byKey(

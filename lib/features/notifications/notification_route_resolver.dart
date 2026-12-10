@@ -1,4 +1,5 @@
 import 'package:dony/features/auth/presentation/screens/first_steps_screen.dart';
+import 'package:dony/features/company_stores/presentation/invite_routes.dart';
 import 'package:dony/features/kyc/presentation/kyc_return_route.dart';
 
 // Résout la route GoRouter correspondant à un type + payload de notification —
@@ -289,6 +290,19 @@ String? resolveNotificationRoute(String? type, Map<String, dynamic> data) {
     'automation_loyal_sender' when _isUuid(announcementId) =>
       '/traveler/$announcementId',
 
+    // Colis hors Yadony (lot 2 app). Question « Avez-vous livré ? » : l'écran
+    // Trajet du voyageur, où il voit ses colis (le deeplink du back vise la
+    // fiche publique `traveler/{trajet}`, voir `routeForNotification`). La
+    // fenêtre des confirmations s'ouvre d'elle-même par-dessus.
+    'EXTERNAL_DELIVERY_QUESTION' when _isUuid(announcementId) =>
+      '/announcements/$announcementId/trip',
+    // Étape franchie d'un colis hors Yadony (voyageur → expéditeur, ou →
+    // destinataire) : Mes colis, qui liste les deux rôles. Le back ne pose
+    // aucun deeplink ; l'identifiant du colis est validé, pas intégré.
+    'EXTERNAL_PARCEL_UPDATE' || 'EXTERNAL_PARCEL_RECIPIENT_UPDATE'
+        when _isUuid(field('externalParcelId')) =>
+      '/envois',
+
     'ACCOUNT_SUSPENDED' => '/account/disabled',
     // Relance d'un onboarding Connect abandonné : la seule action utile est de
     // le reprendre, on ouvre donc directement l'écran d'inscription.
@@ -313,6 +327,10 @@ String? resolveNotificationRoute(String? type, Map<String, dynamic> data) {
     // notification mène au début de l'envoi d'un colis. Le type suffit, le
     // champ `route` de la push n'est pas lu.
     'REFERRAL_WELCOME' => '/parcels/send-intro',
+    // Affiche de « Ma vitrine » validée ou refusée par l'équipe (lot B du
+    // profil du voyageur pro) : l'écran dit l'état et le motif.
+    'VITRINE_POSTER_APPROVED' ||
+    'VITRINE_POSTER_REJECTED' => '/profile/vitrine',
     // Décision de l'équipe sur la demande GP Pro (yadony-back #560) : l'écran
     // GP Pro montre le badge, le motif d'un refus ou d'un retrait.
     'GP_PRO_APPROVED' ||
@@ -338,6 +356,12 @@ String? resolveNotificationRoute(String? type, Map<String, dynamic> data) {
     'SUPPORT_MESSAGE' when _isUuid(field('ticketId')) =>
       '/support/tickets/${field('ticketId')}',
     'SUPPORT_MESSAGE' => '/support',
+
+    // Invitation par pseudo à rejoindre l'équipe d'une société (yadony-back
+    // #805) : l'écran des invitations ouvre la feuille de celle-ci.
+    'COMPANY_INVITATION' when _isUuid(field('linkId')) =>
+      '$kCompanyInvitationsRoute?$kCompanyInvitationLinkParam=${field('linkId')}',
+    'COMPANY_INVITATION' => kCompanyInvitationsRoute,
 
     // PROMO et types inconnus : aucune cible connue, reste sur l'inbox
     _ => null,

@@ -488,7 +488,7 @@ void main() {
 
       await pumpScreen(tester);
 
-      expect(find.text('COMPTE QUI PAIE'), findsOneWidget);
+      expect(find.text('Compte qui paie'), findsOneWidget);
       expect(find.byKey(const Key('mm-country-field')), findsOneWidget);
       expect(tester.widget<DonyButton>(payButton()).onPressed, isNull);
 
@@ -977,7 +977,7 @@ void main() {
         find.byKey(const Key('mobile-money-legacy-phone-field')),
         findsOneWidget,
       );
-      expect(find.text('COMPTE QUI PAIE'), findsNothing);
+      expect(find.text('Compte qui paie'), findsNothing);
       // Champ vide : « Payer » grisé, le back ne doit jamais payer avec le
       // numéro du compte.
       expect(tester.widget<DonyButton>(payButton()).onPressed, isNull);

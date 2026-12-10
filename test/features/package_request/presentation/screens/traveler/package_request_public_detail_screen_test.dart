@@ -277,7 +277,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(PackageRequestPublicDetailScreen), findsOneWidget);
-      expect(find.text('Demande d\'envoi'), findsOneWidget);
+      // Titre de l'AppBar (le badge de la fiche porte le même texte).
+      expect(
+        find.descendant(
+          of: find.byType(DonyAppBar),
+          matching: find.text('Demande d\'envoi'),
+        ),
+        findsOneWidget,
+      );
     },
   );
 
@@ -1047,7 +1054,14 @@ void main() {
 
       expect(find.byKey(const Key('request-sender-row')), findsNothing);
       expect(find.byKey(const Key('request-sender-skeleton')), findsNothing);
-      expect(find.text('Demande d\'envoi'), findsOneWidget);
+      // Titre de l'AppBar (le badge de la fiche porte le même texte).
+      expect(
+        find.descendant(
+          of: find.byType(DonyAppBar),
+          matching: find.text('Demande d\'envoi'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('expéditeur invité sans nom → nom de repli traduit', (

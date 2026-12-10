@@ -1,3 +1,4 @@
+import 'package:dony/features/company_stores/data/models/store_model.dart';
 import 'package:dony/features/matching/data/models/address_data.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_tiles.dart';
@@ -17,7 +18,11 @@ BidModel _bid(
   AddressData? handoverAddress = _handover,
   TravelerTrackingModel? travelerTracking,
   bool recipientIsSender = false,
+  StoreModel? departureStore,
+  StoreModel? arrivalStore,
 }) => BidModel(
+  departureStore: departureStore,
+  arrivalStore: arrivalStore,
   recipientIsSender: recipientIsSender,
   id: 'bid-001',
   announcementId: 'ann-001',
@@ -30,6 +35,8 @@ BidModel _bid(
   handoverAddress: handoverAddress,
   travelerTracking: travelerTracking,
 );
+
+const _store = StoreModel(id: 's1', name: 'Épicerie Awa');
 
 TravelerTrackingModel _tracking() => TravelerTrackingModel(
   status: TravelerTrackingStatus.enRoute,
@@ -155,6 +162,60 @@ void main() {
           SenderTile.details,
         ], reason: status);
       }
+    });
+  });
+
+  group('lieux avec un magasin', () {
+    test('lieux_tile_appears_from_accepted_to_arrived_when_a_store_exists', () {
+      for (final status in [
+        'ACCEPTED',
+        'HANDED_OVER',
+        'IN_TRANSIT',
+        'ARRIVED',
+      ]) {
+        expect(
+          senderTilesFor(_bid(status, departureStore: _store)),
+          contains(SenderTile.lieux),
+          reason: status,
+        );
+        expect(
+          senderTilesFor(_bid(status, arrivalStore: _store)),
+          contains(SenderTile.lieux),
+          reason: status,
+        );
+      }
+    });
+
+    test('un magasin suffit, même sans adresse libre', () {
+      expect(
+        senderTilesFor(
+          _bid('ACCEPTED', handoverAddress: null, departureStore: _store),
+        ),
+        contains(SenderTile.lieux),
+      );
+    });
+
+    test('la tuile Suivi reste là après la remise', () {
+      expect(
+        senderTilesFor(_bid('IN_TRANSIT', departureStore: _store)),
+        containsAllInOrder([SenderTile.suivi, SenderTile.lieux]),
+      );
+    });
+
+    test('pas de tuile Lieux livré, annulé, ou sans magasin', () {
+      expect(
+        senderTilesFor(_bid('COMPLETED', departureStore: _store)),
+        isNot(contains(SenderTile.lieux)),
+      );
+      expect(
+        senderTilesFor(_bid('CANCELLED', departureStore: _store)),
+        isNot(contains(SenderTile.lieux)),
+      );
+      // Ancien back : exactement la grille d'avant.
+      expect(
+        senderTilesFor(_bid('IN_TRANSIT')),
+        isNot(contains(SenderTile.lieux)),
+      );
     });
   });
 }

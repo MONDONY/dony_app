@@ -23,6 +23,55 @@ Map<String, dynamic> _json({
 };
 
 void main() {
+  group('invariant du constructeur', () {
+    test('ligne hors Yadony sans externalParcelId : refusée', () {
+      expect(
+        () => PendingConfirmation(
+          kind: PendingConfirmationKind.askExternalDelivery,
+        ),
+        throwsA(isA<AssertionError>()),
+      );
+    });
+
+    test('autre kind sans declarationId ou sans bidId : refusé', () {
+      expect(
+        // Non const : l'assertion se vérifie à l'exécution.
+        // ignore: prefer_const_constructors
+        () => PendingConfirmation(
+          kind: PendingConfirmationKind.confirmDelivery,
+          bidId: 'b1',
+        ),
+        throwsA(isA<AssertionError>()),
+      );
+      expect(
+        // ignore: prefer_const_constructors
+        () => PendingConfirmation(
+          kind: PendingConfirmationKind.confirmDelivery,
+          declarationId: 'd1',
+        ),
+        throwsA(isA<AssertionError>()),
+      );
+    });
+
+    test('lignes cohérentes : acceptées', () {
+      expect(
+        const PendingConfirmation(
+          kind: PendingConfirmationKind.askExternalDelivery,
+          externalParcelId: 'e1',
+        ).rowKey,
+        'e1',
+      );
+      expect(
+        const PendingConfirmation(
+          kind: PendingConfirmationKind.confirmDelivery,
+          declarationId: 'd1',
+          bidId: 'b1',
+        ).rowKey,
+        'd1',
+      );
+    });
+  });
+
   group('PendingConfirmation.fromJson', () {
     test('kind_inconnu_rend_null', () {
       expect(
@@ -38,6 +87,63 @@ void main() {
         isNull,
       );
       expect(PendingConfirmation.fromJson(_json()..remove('bidId')), isNull);
+    });
+
+    test('ligne hors Yadony complète décodée', () {
+      final item = PendingConfirmation.fromJson({
+        'kind': 'ASK_EXTERNAL_DELIVERY',
+        'declarationId': null,
+        'bidId': null,
+        'externalParcelId': 'e1',
+        'announcementId': 'a1',
+        'tripLabel': 'Paris → Dakar, 28 nov.',
+        'counterpartName': 'Awa S.',
+        'recipientName': 'Fatou N.',
+        'parcelSummary': 'Vêtements · 12 kg',
+        'trackingNumber': 'DON-HY-4F2K9',
+        'declaredAt': null,
+        'snoozedUntil': '2026-12-06T18:00:00',
+      })!;
+      expect(item.kind, PendingConfirmationKind.askExternalDelivery);
+      expect(item.kind.isQuestion, isTrue);
+      expect(item.kind.analytics, 'ask_external_delivery');
+      expect(item.declarationId, isNull);
+      expect(item.bidId, isNull);
+      expect(item.externalParcelId, 'e1');
+      expect(item.counterpartName, 'Awa S.');
+      expect(item.recipientName, 'Fatou N.');
+      expect(item.parcelSummary, 'Vêtements · 12 kg');
+      expect(item.trackingNumber, 'DON-HY-4F2K9');
+      expect(item.tripLabel, 'Paris → Dakar, 28 nov.');
+      expect(item.announcementId, 'a1');
+      expect(item.snoozedUntil, DateTime.utc(2026, 12, 6, 18));
+      expect(item.declaredAt, isNull);
+      expect(item.rowKey, 'e1');
+    });
+
+    test('ligne hors Yadony sans externalParcelId rend null', () {
+      expect(
+        PendingConfirmation.fromJson({
+          'kind': 'ASK_EXTERNAL_DELIVERY',
+          'declarationId': null,
+          'bidId': null,
+        }),
+        isNull,
+      );
+      // Les identifiants d'un colis Yadony ne remplacent pas celui du colis
+      // hors Yadony.
+      expect(
+        PendingConfirmation.fromJson({
+          'kind': 'ASK_EXTERNAL_DELIVERY',
+          'declarationId': 'd1',
+          'bidId': 'b1',
+        }),
+        isNull,
+      );
+    });
+
+    test('ligne Yadony : rowKey est la déclaration', () {
+      expect(PendingConfirmation.fromJson(_json())!.rowKey, 'd1');
     });
 
     test('champs_facultatifs_absents_acceptes', () {
@@ -169,6 +275,72 @@ void main() {
         _json()..remove('counterpartInitials'),
       )!;
       expect(item.counterpartInitials, 'MD');
+    });
+
+    // yadony-back #811 : mode de paiement du colis sur chaque ligne.
+    test('mode de paiement lu sur tous les kind', () {
+      for (final kind in PendingConfirmationKind.values) {
+        final item = PendingConfirmation.fromJson(
+          _json(
+            kind: kind.wire,
+            extra: {'paymentMethod': 'CASH', 'externalParcelId': 'e1'},
+          ),
+        )!;
+        expect(item.paymentMethod, 'CASH', reason: kind.wire);
+        expect(item.payment, PendingPayment.cash, reason: kind.wire);
+      }
+      final lower = PendingConfirmation.fromJson(
+        _json(extra: {'paymentMethod': ' mobile_money '}),
+      )!;
+      expect(lower.paymentMethod, 'MOBILE_MONEY');
+      expect(lower.payment, PendingPayment.heldByYadony);
+    });
+
+    test('mode de paiement absent : ancien contrat, texte neutre', () {
+      final absent = PendingConfirmation.fromJson(_json())!;
+      expect(absent.paymentMethod, isNull);
+      expect(absent.payment, PendingPayment.unknown);
+      for (final empty in [null, '', '  ', 42]) {
+        final item = PendingConfirmation.fromJson(
+          _json(extra: {'paymentMethod': empty}),
+        )!;
+        expect(item.paymentMethod, isNull, reason: '$empty');
+        expect(item.payment, PendingPayment.unknown, reason: '$empty');
+      }
+    });
+
+    test('le mode de paiement compte dans l égalité', () {
+      final cash = PendingConfirmation.fromJson(
+        _json(extra: {'paymentMethod': 'CASH'}),
+      );
+      final card = PendingConfirmation.fromJson(
+        _json(extra: {'paymentMethod': 'STRIPE'}),
+      );
+      expect(cash, isNot(card));
+    });
+  });
+
+  group('PendingPayment.fromWire', () {
+    test('carte et mobile money passent par Yadony', () {
+      expect(PendingPayment.fromWire('STRIPE'), PendingPayment.heldByYadony);
+      expect(
+        PendingPayment.fromWire('MOBILE_MONEY'),
+        PendingPayment.heldByYadony,
+      );
+    });
+
+    test('espèces', () {
+      expect(PendingPayment.fromWire('CASH'), PendingPayment.cash);
+    });
+
+    test('modes anciens, inconnus ou absents : neutre', () {
+      for (final method in [null, 'WAVE', 'ORANGE_MONEY', 'PAYPAL', '']) {
+        expect(
+          PendingPayment.fromWire(method),
+          PendingPayment.unknown,
+          reason: '$method',
+        );
+      }
     });
   });
 

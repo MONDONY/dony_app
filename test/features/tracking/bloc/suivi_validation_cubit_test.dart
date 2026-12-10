@@ -8,6 +8,8 @@ import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/storage/hive_service.dart';
 import 'package:dony/features/tracking/bloc/suivi_validation_cubit.dart';
+import 'package:dony/features/tracking/data/models/batch_result.dart';
+import 'package:dony/features/tracking/data/models/offline_queue_entry.dart';
 import 'package:dony/features/tracking/data/models/scan_method.dart';
 import 'package:dony/features/tracking/data/models/tracking_event_model.dart';
 import 'package:dony/features/tracking/data/offline_sync_service.dart';
@@ -38,7 +40,10 @@ final _event = TrackingEventModel(
 const _here = ScanPosition(lat: 14.7, lon: -17.4, label: 'Dakar');
 
 void main() {
-  setUpAll(() => registerFallbackValue(ScanMethod.qr));
+  setUpAll(() {
+    registerFallbackValue(ScanMethod.qr);
+    registerFallbackValue(QueueEntryKind.handoverBatch);
+  });
 
   late _MockLocator locator;
   late _MockAnalytics analytics;
@@ -189,6 +194,261 @@ void main() {
         );
         unawaited(c.close());
         async.flushMicrotasks();
+      });
+    });
+
+    // T6 : gestes au guichet d'un magasin, 10 s pour « Annuler ».
+    test('undo_within_10s_removes_store_arrival_entry', () {
+      fakeAsync((async) {
+        final c = build();
+        final id = c.schedule(
+          bidId: 'bid-1',
+          step: 'STORE_ARRIVAL',
+          parcelLabel: 'Madou',
+          method: ScanMethod.qr,
+        )!;
+        expect(
+          c.state.pending.single.deadline,
+          DateTime(2026, 9, 28, 12, 0, 10),
+        );
+        verify(
+          () => queue.queueScan(
+            bidId: 'bid-1',
+            eventType: 'STORE_ARRIVAL',
+            scanMethod: ScanMethod.qr,
+            notBefore: DateTime(2026, 9, 28, 12, 0, 12),
+          ),
+        ).called(1);
+
+        // Passé les 5 s habituels : toujours annulable.
+        async.elapse(const Duration(seconds: 9));
+        verifyNeverSent();
+        c.undo(id);
+        async.flushMicrotasks();
+
+        expect(c.state.pending, isEmpty);
+        verify(() => queue.discard(7)).called(1);
+        async.elapse(const Duration(seconds: 10));
+        verifyNeverSent();
+        unawaited(c.close());
+        async.flushMicrotasks();
+      });
+    });
+
+    test('DEPART au magasin : 10 s ; DEPART du voyageur : 5 s inchangés', () {
+      fakeAsync((async) {
+        final c = build();
+        c.schedule(
+          bidId: 'bid-1',
+          step: 'DEPART',
+          parcelLabel: 'Madou',
+          method: ScanMethod.qr,
+          atStore: true,
+        );
+        c.schedule(
+          bidId: 'bid-2',
+          step: 'DEPART',
+          parcelLabel: 'Awa',
+          method: ScanMethod.qr,
+        );
+        expect(c.state.pending.map((p) => p.deadline), [
+          DateTime(2026, 9, 28, 12, 0, 10),
+          DateTime(2026, 9, 28, 12, 0, 5),
+        ]);
+        unawaited(c.close());
+        async.flushMicrotasks();
+      });
+    });
+
+    test('ARRIVEE (code du destinataire) : jamais programmée ni en file', () {
+      fakeAsync((async) {
+        final c = build();
+        expect(
+          c.schedule(
+            bidId: 'bid-1',
+            step: 'ARRIVEE',
+            parcelLabel: 'Madou',
+            method: ScanMethod.manual,
+          ),
+          isNull,
+        );
+        verifyNever(
+          () => queue.queueScan(
+            bidId: any(named: 'bidId'),
+            eventType: any(named: 'eventType'),
+            photoPath: any(named: 'photoPath'),
+            gpsLat: any(named: 'gpsLat'),
+            gpsLon: any(named: 'gpsLon'),
+            gpsLabel: any(named: 'gpsLabel'),
+            scanMethod: any(named: 'scanMethod'),
+            notBefore: any(named: 'notBefore'),
+          ),
+        );
+        expect(c.state.pending, isEmpty);
+        unawaited(c.close());
+        async.flushMicrotasks();
+      });
+    });
+
+    group('lots (« Remettre les N colis », « Je suis arrivé »)', () {
+      setUp(() {
+        when(
+          () => queue.queueBatch(
+            announcementId: any(named: 'announcementId'),
+            kind: any(named: 'kind'),
+            notBefore: any(named: 'notBefore'),
+          ),
+        ).thenAnswer((_) async => 9);
+        when(() => queue.hasQueuedBatch(any(), any())).thenReturn(false);
+        when(
+          () => queue.sendScheduledBatch(
+            any(),
+            canShowRefusal: any(named: 'canShowRefusal'),
+          ),
+        ).thenAnswer((_) async => const BatchResult(done: 3, alreadyDone: 0));
+      });
+
+      test('une seule entrée, envoyée après 10 s', () {
+        fakeAsync((async) {
+          final c = build();
+          final id = c.scheduleBatch(
+            announcementId: 'trip-1',
+            kind: QueueEntryKind.handoverBatch,
+            label: '3 colis',
+          );
+          expect(id, isNotNull);
+          // Même lot déjà en attente : pas de doublon.
+          expect(
+            c.scheduleBatch(
+              announcementId: 'trip-1',
+              kind: QueueEntryKind.handoverBatch,
+              label: '3 colis',
+            ),
+            isNull,
+          );
+          final pending = c.state.pending.single;
+          expect(pending.kind, QueueEntryKind.handoverBatch);
+          expect(pending.announcementId, 'trip-1');
+          expect(pending.deadline, DateTime(2026, 9, 28, 12, 0, 10));
+          verify(
+            () => queue.queueBatch(
+              announcementId: 'trip-1',
+              kind: QueueEntryKind.handoverBatch,
+              notBefore: DateTime(2026, 9, 28, 12, 0, 12),
+            ),
+          ).called(1);
+
+          async.elapse(const Duration(seconds: 9));
+          verifyNever(
+            () => queue.sendScheduledBatch(
+              any(),
+              canShowRefusal: any(named: 'canShowRefusal'),
+            ),
+          );
+          async.elapse(const Duration(seconds: 2));
+          async.flushMicrotasks();
+
+          verify(() => queue.sendScheduledBatch(9)).called(1);
+          verifyNeverSent();
+          final outcome = c.state.outcome! as SuiviValidationSent;
+          expect(outcome.step, 'handover_batch');
+          expect(outcome.batch?.done, 3);
+          verify(
+            () => analytics.logEvent(
+              AnalyticsEvents.suiviStepValidated,
+              properties: {'step': 'handover_batch', 'method': 'batch'},
+            ),
+          ).called(1);
+          unawaited(c.close());
+          async.flushMicrotasks();
+        });
+      });
+
+      // Relecture T6, round 1 : un « Annuler » ne doit jamais effacer ni
+      // laisser filer une remise déjà en file.
+      test('lot déjà en file : second geste non annulable, première entrée '
+          'intacte', () {
+        fakeAsync((async) {
+          when(
+            () => queue.hasQueuedBatch('trip-1', QueueEntryKind.handoverBatch),
+          ).thenReturn(true);
+          final c = build();
+
+          final id = c.scheduleBatch(
+            announcementId: 'trip-1',
+            kind: QueueEntryKind.handoverBatch,
+            label: '3 colis',
+          );
+
+          expect(id, isNull);
+          expect(c.state.pending, isEmpty);
+          final outcome = c.state.outcome! as SuiviValidationAlreadyQueued;
+          expect(outcome.step, 'handover_batch');
+          expect(c.state.outcomeId, 1);
+          async.elapse(const Duration(seconds: 20));
+          verifyNever(
+            () => queue.queueBatch(
+              announcementId: any(named: 'announcementId'),
+              kind: any(named: 'kind'),
+              notBefore: any(named: 'notBefore'),
+            ),
+          );
+          verifyNever(() => queue.discard(any()));
+          verifyNever(
+            () => queue.sendScheduledBatch(
+              any(),
+              canShowRefusal: any(named: 'canShowRefusal'),
+            ),
+          );
+          unawaited(c.close());
+          async.flushMicrotasks();
+        });
+      });
+
+      test('Annuler un lot : retiré de la file, rien envoyé', () {
+        fakeAsync((async) {
+          final c = build();
+          final id = c.scheduleBatch(
+            announcementId: 'trip-1',
+            kind: QueueEntryKind.arrivedBatch,
+            label: '2 colis',
+          )!;
+          async.elapse(const Duration(seconds: 8));
+          c.undo(id);
+          async.flushMicrotasks();
+          verify(() => queue.discard(9)).called(1);
+          async.elapse(const Duration(seconds: 10));
+          verifyNever(
+            () => queue.sendScheduledBatch(
+              any(),
+              canShowRefusal: any(named: 'canShowRefusal'),
+            ),
+          );
+          unawaited(c.close());
+          async.flushMicrotasks();
+        });
+      });
+
+      test('lot resté en file (réseau) : issue « en attente »', () {
+        fakeAsync((async) {
+          when(
+            () => queue.sendScheduledBatch(
+              any(),
+              canShowRefusal: any(named: 'canShowRefusal'),
+            ),
+          ).thenAnswer((_) async => null);
+          final c = build();
+          c.scheduleBatch(
+            announcementId: 'trip-1',
+            kind: QueueEntryKind.arrivedBatch,
+            label: '2 colis',
+          );
+          async.elapse(const Duration(seconds: 11));
+          async.flushMicrotasks();
+          expect(c.state.outcome, isA<SuiviValidationQueued>());
+          unawaited(c.close());
+          async.flushMicrotasks();
+        });
       });
     });
 

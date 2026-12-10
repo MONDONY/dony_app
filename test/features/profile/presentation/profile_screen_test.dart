@@ -26,6 +26,7 @@ import 'package:dony/features/payments/wallet/bloc/wallet_bloc.dart';
 import 'package:dony/features/payments/wallet/data/models/wallet_model.dart';
 import 'package:dony/features/profile/presentation/profile_screen.dart';
 import 'package:dony/features/profile/presentation/widgets/pending_deletion_banner.dart';
+import 'package:dony/features/profile/presentation/widgets/profile_sections.dart';
 import 'package:dony/features/profile/presentation/widgets/profile_skeleton.dart';
 import 'package:dony/features/profile/presentation/widgets/wallet_balance_card.dart';
 import 'package:dony/features/referral/bloc/referral_bloc.dart';
@@ -461,19 +462,24 @@ void main() {
       await pumpWith(tester, _dualRoleUser);
 
       for (final label in [
-        'MON COMPTE',
-        'ARGENT',
-        'MA RÉPUTATION',
-        'MES AVANTAGES',
-        'SUIVI',
-        'AIDE',
+        'Mon compte',
+        'Argent',
+        'Ma réputation',
+        'Mes avantages',
+        'Suivi',
+        'Aide',
       ]) {
-        await _scrollTo(tester, find.text(label));
-        expect(find.text(label), findsOneWidget, reason: 'section $label');
+        // Titre de section (un libellé de ligne peut porter le même texte).
+        final section = find.descendant(
+          of: find.byType(ProfileSectionLabel),
+          matching: find.text(label),
+        );
+        await _scrollTo(tester, section);
+        expect(section, findsOneWidget, reason: 'section $label');
       }
     });
 
-    testWidgets('la section GP PRO est entre ARGENT et MA RÉPUTATION', (
+    testWidgets('la section GP Pro est entre Argent et Ma réputation', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(800, 6000);
@@ -482,9 +488,9 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       await pumpWith(tester, _dualRoleUser);
 
-      final money = tester.getTopLeft(find.text('ARGENT')).dy;
-      final gpPro = tester.getTopLeft(find.text('GP PRO')).dy;
-      final reputation = tester.getTopLeft(find.text('MA RÉPUTATION')).dy;
+      final money = tester.getTopLeft(find.text('Argent')).dy;
+      final gpPro = tester.getTopLeft(find.text('GP Pro')).dy;
+      final reputation = tester.getTopLeft(find.text('Ma réputation')).dy;
       expect(money, lessThan(gpPro));
       expect(gpPro, lessThan(reputation));
       // Sans cubit GP Pro dans le graphe (tests), la ligne se dégrade.
@@ -495,7 +501,7 @@ void main() {
       tester,
     ) async {
       await pumpWith(tester, _dualRoleUser);
-      await _scrollTo(tester, find.text('AIDE'));
+      await _scrollTo(tester, find.text('Aide'));
 
       expect(find.text('Mes négociations'), findsNothing);
       expect(find.text('Mes colis'), findsNothing);
@@ -506,9 +512,9 @@ void main() {
       useEnglish();
       await pumpWith(tester, _dualRoleUser);
 
-      await _scrollTo(tester, find.text('MONEY'));
-      expect(find.text('MONEY'), findsOneWidget);
-      expect(find.text('ARGENT'), findsNothing);
+      await _scrollTo(tester, find.text('Money'));
+      expect(find.text('Money'), findsOneWidget);
+      expect(find.text('Argent'), findsNothing);
     });
   });
 
@@ -1010,8 +1016,8 @@ void main() {
 
         expect(find.text('Utilisateur'), findsNothing);
         expect(find.text('Email manquant'), findsNothing);
-        expect(find.text('MON COMPTE'), findsNothing);
-        expect(find.text('ARGENT'), findsNothing);
+        expect(find.text('Mon compte'), findsNothing);
+        expect(find.text('Argent'), findsNothing);
       },
     );
 
@@ -1076,7 +1082,7 @@ void main() {
 
         expect(find.byType(ProfileScreenSkeleton), findsNothing);
         expect(find.textContaining('Dual'), findsWidgets);
-        expect(find.text('MON COMPTE'), findsOneWidget);
+        expect(find.text('Mon compte'), findsOneWidget);
       },
     );
 
@@ -1096,7 +1102,7 @@ void main() {
         expect(find.byType(ProfileScreenSkeleton), findsNothing);
         expect(find.text('Réessayer'), findsNothing);
         expect(find.textContaining('Dual'), findsWidgets);
-        expect(find.text('MON COMPTE'), findsOneWidget);
+        expect(find.text('Mon compte'), findsOneWidget);
       },
     );
   });
@@ -1203,7 +1209,8 @@ void main() {
     ) async {
       await openMenu(tester, _dualRoleUser);
 
-      expect(find.text('Mon compte'), findsOneWidget);
+      // Titre de la feuille du menu + titre de section de la page dessous.
+      expect(find.text('Mon compte'), findsNWidgets(2));
       expect(find.byKey(const Key('profile-menu-edit')), findsOneWidget);
       verify(
         () => analyticsService.logEvent(AnalyticsEvents.profileMenuOpened),
@@ -1216,7 +1223,7 @@ void main() {
       tester,
     ) async {
       await pumpWith(tester, _dualRoleUser);
-      await _scrollTo(tester, find.text('AIDE'));
+      await _scrollTo(tester, find.text('Aide'));
 
       expect(find.text('Paramètres'), findsNothing);
       expect(find.bySemanticsLabel('Modifier le profil'), findsNothing);

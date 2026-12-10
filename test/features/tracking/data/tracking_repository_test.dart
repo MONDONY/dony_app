@@ -86,4 +86,103 @@ void main() {
       expect(result.requestedAt, isNull);
     });
   });
+
+  // T9 : « Prévenir par WhatsApp » et problème au guichet.
+  group('notifyLink', () {
+    test('lit l’URL wa.me du magasin et du colis', () async {
+      when(
+        () => dio.get<Object?>('/company/stores/s1/parcels/bid-1/notify-link'),
+      ).thenAnswer(
+        (_) async => Response(
+          requestOptions: RequestOptions(),
+          data: {'url': 'https://wa.me/2250700000000?text=Bonjour'},
+        ),
+      );
+
+      final url = await repository.notifyLink(storeId: 's1', bidId: 'bid-1');
+
+      expect(url, 'https://wa.me/2250700000000?text=Bonjour');
+    });
+
+    test('réponse sans URL : StateError (rien à ouvrir)', () async {
+      when(
+        () => dio.get<Object?>('/company/stores/s1/parcels/bid-1/notify-link'),
+      ).thenAnswer(
+        (_) async => Response(requestOptions: RequestOptions(), data: const {}),
+      );
+
+      expect(
+        () => repository.notifyLink(storeId: 's1', bidId: 'bid-1'),
+        throwsStateError,
+      );
+    });
+  });
+
+  group('parcelIssue', () {
+    test(
+      '201 : signalement créé, corps {bidId, reason, photoKey, side}',
+      () async {
+        when(
+          () => dio.post<Object?>(
+            '/reports/parcel-issue',
+            data: any(named: 'data'),
+          ),
+        ).thenAnswer(
+          (_) async => Response(
+            requestOptions: RequestOptions(),
+            statusCode: 201,
+            data: {'id': 'r1'},
+          ),
+        );
+
+        final created = await repository.parcelIssue(
+          bidId: 'bid-1',
+          reason: 'PARCEL_DAMAGED',
+          photoKey: 'reports/u/1.jpg',
+          side: 'ARRIVAL',
+        );
+
+        expect(created, isTrue);
+        verify(
+          () => dio.post<Object?>(
+            '/reports/parcel-issue',
+            data: {
+              'bidId': 'bid-1',
+              'reason': 'PARCEL_DAMAGED',
+              'photoKey': 'reports/u/1.jpg',
+              'side': 'ARRIVAL',
+            },
+          ),
+        ).called(1);
+      },
+    );
+
+    test('200 : même signalement déjà ouvert, rien de créé', () async {
+      when(
+        () => dio.post<Object?>(
+          '/reports/parcel-issue',
+          data: any(named: 'data'),
+        ),
+      ).thenAnswer(
+        (_) async => Response(
+          requestOptions: RequestOptions(),
+          statusCode: 200,
+          data: {'id': 'r1'},
+        ),
+      );
+
+      final created = await repository.parcelIssue(
+        bidId: 'bid-1',
+        reason: 'PARCEL_MISSING',
+      );
+
+      expect(created, isFalse);
+      verify(
+        () => dio.post<Object?>(
+          '/reports/parcel-issue',
+          data: {'bidId': 'bid-1', 'reason': 'PARCEL_MISSING'},
+        ),
+      ).called(1);
+    });
+  });
 }

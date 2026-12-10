@@ -13,7 +13,8 @@ enum PendingAnswer {
   acknowledge('acknowledge'),
   withdraw('withdraw'),
   contest('contest'),
-  delivered('delivered');
+  delivered('delivered'),
+  returned('returned');
 
   const PendingAnswer(this.analytics);
 
@@ -80,6 +81,15 @@ final class PendingDeliveryPhotoRemoved extends PendingConfirmationEvent {
 /// « Terminer », « Passer » ou « Passer sans photo » de l'écran des photos.
 final class PendingPhotosFinished extends PendingConfirmationEvent {
   const PendingPhotosFinished();
+}
+
+/// Le back a refusé la déclaration de livraison de [bidId] (409
+/// `delivery-dispute-decided`) : l'équipe a déjà tranché un litige sur cette
+/// livraison. Retenu pour la session, « J'ai livré » n'est plus proposé.
+final class PendingDeliveryDecidedNoted extends PendingConfirmationEvent {
+  const PendingDeliveryDecidedNoted(this.bidId);
+
+  final String bidId;
 }
 
 /// Sortie touchée (conversation, messages, support) : mesure seulement.
