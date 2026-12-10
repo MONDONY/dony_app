@@ -7653,7 +7653,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'ratingQueueNoticeSendFailed': (l) => l.ratingQueueNoticeSendFailed,
   'ratingQueueTripLine': (l) => l.ratingQueueTripLine(placeholderMarker('from'), placeholderMarker('to'), placeholderMarker('date')),
   'ratingQueueParcelLine': (l) => l.ratingQueueParcelLine(intPlaceholderValue, placeholderMarker('weight'), placeholderMarker('date')),
-  'ratingQueueIdentity': (l) => l.ratingQueueIdentity,
   'ratingQueueMeaningTitle': (l) => l.ratingQueueMeaningTitle(intPlaceholderValue, placeholderMarker('title')),
   'ratingQueueSerious': (l) => l.ratingQueueSerious,
   'ratingQueueVisibleWhen': (l) => l.ratingQueueVisibleWhen(placeholderMarker('name')),

@@ -60,8 +60,14 @@ class _RatingQueueScreenState extends State<RatingQueueScreen> {
     );
   }
 
+  /// Retour à l'écran précédent ; ouvert à la racine (lien profond par
+  /// `go`), il n'y en a pas : on rejoint l'accueil.
   void _close() {
-    if (context.canPop()) context.pop();
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/home');
+    }
   }
 
   /// « Plus tard » (et la croix pendant la file) : le bloc le mesure, puis
@@ -140,7 +146,8 @@ class _RatingQueueScreenState extends State<RatingQueueScreen> {
                   body: const Center(child: CircularProgressIndicator()),
                 ),
                 RatingQueueReady() => _Frame(
-                  onClose: _snooze,
+                  // Pas de fermeture pendant un envoi : l'avis part peut-être.
+                  onClose: state.submitting ? null : _snooze,
                   progress: (state.index + 1, state.items.length),
                   body: _ReadyBody(
                     state: state,
@@ -208,7 +215,7 @@ class _Frame extends StatelessWidget {
     this.bottom,
   });
 
-  final VoidCallback onClose;
+  final VoidCallback? onClose;
   final Widget body;
   final (int, int)? progress;
   final Widget? bottom;
@@ -229,7 +236,8 @@ class _Frame extends StatelessWidget {
 class _Header extends StatelessWidget {
   const _Header({required this.onClose, this.progress});
 
-  final VoidCallback onClose;
+  /// Absent : croix désactivée.
+  final VoidCallback? onClose;
   final (int, int)? progress;
 
   @override
@@ -249,18 +257,25 @@ class _Header extends StatelessWidget {
           Semantics(
             button: true,
             label: l.commonClose,
+            enabled: onClose != null,
             excludeSemantics: true,
             child: GestureDetector(
               onTap: onClose,
-              child: Container(
-                width: kDonyMinTapTarget,
-                height: kDonyMinTapTarget,
-                decoration: BoxDecoration(
-                  color: colors.blueSoft,
-                  shape: BoxShape.circle,
+              child: AnimatedOpacity(
+                opacity: onClose == null ? 0.4 : 1,
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : DonyDuration.micro,
+                child: Container(
+                  width: kDonyMinTapTarget,
+                  height: kDonyMinTapTarget,
+                  decoration: BoxDecoration(
+                    color: colors.blueSoft,
+                    shape: BoxShape.circle,
+                  ),
+                  alignment: Alignment.center,
+                  child: DonyIcon('x', size: 20, color: colors.blueStrong),
                 ),
-                alignment: Alignment.center,
-                child: DonyIcon('x', size: 20, color: colors.blueStrong),
               ),
             ),
           ),
@@ -388,21 +403,25 @@ class _ReadyBody extends StatelessWidget {
                   ),
           ),
           const SizedBox(height: DonySpacing.lg),
-          Text(
-            l.ratingQueueComment,
-            style: text.labelLarge?.copyWith(color: cs.onSurface),
+          // Le titre visible est aussi le nom du champ pour le lecteur
+          // d'écran : lu une fois, sur le champ.
+          ExcludeSemantics(
+            child: Text(
+              l.ratingQueueComment,
+              style: text.labelLarge?.copyWith(color: cs.onSurface),
+            ),
           ),
           const SizedBox(height: DonySpacing.sm),
-          TextField(
-            controller: comment,
-            enabled: !state.submitting,
-            minLines: 2,
-            maxLines: 4,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(DonyRadius.field),
-              ),
+          Semantics(
+            label: l.ratingQueueComment,
+            child: TextField(
+              controller: comment,
+              enabled: !state.submitting,
+              minLines: 2,
+              maxLines: 4,
+              // Limite du back pour le commentaire d'un avis.
+              maxLength: 200,
+              textCapitalization: TextCapitalization.sentences,
             ),
           ),
         ],

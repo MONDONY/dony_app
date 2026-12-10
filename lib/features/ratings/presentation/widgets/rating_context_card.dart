@@ -63,7 +63,7 @@ class RatingContextCard extends StatelessWidget {
                     if (request.identityVerified)
                       _IdentityChip(
                         colors: colors,
-                        label: l.ratingQueueIdentity,
+                        label: l.listingIdentityBadge,
                       ),
                   ],
                 ),

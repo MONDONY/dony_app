@@ -26580,10 +26580,6 @@
       }
     }
   },
-  "ratingQueueIdentity": "identité",
-  "@ratingQueueIdentity": {
-    "description": "File d'avis : pastille d'identité vérifiée à côté du nom."
-  },
   "ratingQueueMeaningTitle": "{stars} ★  {title}",
   "@ratingQueueMeaningTitle": {
     "description": "File d'avis : titre de la boîte de sens (nombre d'étoiles et sens).",

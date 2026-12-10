@@ -77,7 +77,9 @@ class _TagChip extends StatelessWidget {
         : cs.onSurface;
 
     return Semantics(
+      container: true,
       button: true,
+      enabled: onTap != null,
       selected: selected,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,

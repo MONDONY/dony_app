@@ -28717,9 +28717,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get ratingQueueIdentity => 'ID verified';
-
-  @override
   String ratingQueueMeaningTitle(int stars, String title) {
     return '$stars ★  $title';
   }

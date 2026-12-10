@@ -46002,12 +46002,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 colis} other{{count} colis}} · {weight} kg · remis le {date}'**
   String ratingQueueParcelLine(int count, String weight, String date);
 
-  /// File d'avis : pastille d'identité vérifiée à côté du nom.
-  ///
-  /// In fr, this message translates to:
-  /// **'identité'**
-  String get ratingQueueIdentity;
-
   /// File d'avis : titre de la boîte de sens (nombre d'étoiles et sens).
   ///
   /// In fr, this message translates to:

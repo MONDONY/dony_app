@@ -28904,9 +28904,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get ratingQueueIdentity => 'identité';
-
-  @override
   String ratingQueueMeaningTitle(int stars, String title) {
     return '$stars ★  $title';
   }

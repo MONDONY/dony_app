@@ -67,10 +67,11 @@ void main() {
     WidgetTester tester,
     RatingQueueBloc bloc, {
     Locale locale = AppL10n.fr,
+    bool atRoot = false,
   }) async {
     final incidentExtras = <Object?>[];
     final router = GoRouter(
-      initialLocation: '/home',
+      initialLocation: atRoot ? '/ratings/pending' : '/home',
       routes: [
         GoRoute(
           path: '/home',
@@ -102,7 +103,7 @@ void main() {
         routerConfig: router,
       ),
     );
-    unawaited(router.push('/ratings/pending'));
+    if (!atRoot) unawaited(router.push('/ratings/pending'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
@@ -139,7 +140,7 @@ void main() {
     expect(find.text('vos avis à donner'), findsOneWidget);
     expect(find.text('1 sur 2'), findsOneWidget);
     expect(find.text('Fatou Diop'), findsOneWidget);
-    expect(find.text('identité'), findsOneWidget);
+    expect(find.text('Identité'), findsOneWidget);
     expect(find.textContaining('Paris → Dakar'), findsOneWidget);
     expect(find.textContaining('3 colis · 8 kg · remis le'), findsOneWidget);
     expect(find.text('comment ça s\'est passé avec Fatou ?'), findsOneWidget);
@@ -238,6 +239,56 @@ void main() {
 
     verify(() => bloc.add(const RatingQueueSnoozed())).called(1);
     expect(find.text('accueil-test'), findsOneWidget);
+  });
+
+  testWidgets('la croix pendant la file envoie Snoozed et ferme', (
+    tester,
+  ) async {
+    final bloc = mockBloc(RatingQueueReady(items: [_fatou, _moussa]));
+    await pumpScreen(tester, bloc);
+
+    await tester.tap(find.bySemanticsLabel('Fermer'));
+    await tester.pumpAndSettle();
+
+    verify(() => bloc.add(const RatingQueueSnoozed())).called(1);
+    expect(find.text('accueil-test'), findsOneWidget);
+  });
+
+  testWidgets('pendant un envoi, la croix ne fait rien', (tester) async {
+    final bloc = mockBloc(
+      RatingQueueReady(items: [_fatou, _moussa], stars: 4, submitting: true),
+    );
+    await pumpScreen(tester, bloc);
+
+    await tester.tap(find.bySemanticsLabel('Fermer'));
+    await tester.pump();
+
+    verifyNever(() => bloc.add(const RatingQueueSnoozed()));
+    expect(find.text('vos avis à donner'), findsOneWidget);
+  });
+
+  testWidgets('ouvert à la racine, « retour » rejoint l\'accueil', (
+    tester,
+  ) async {
+    final bloc = mockBloc(const RatingQueueEmpty());
+    await pumpScreen(tester, bloc, atRoot: true);
+
+    await tester.tap(find.text('retour'));
+    await tester.pumpAndSettle();
+    expect(find.text('accueil-test'), findsOneWidget);
+  });
+
+  testWidgets('le champ commentaire est nommé et borné à 200 caractères', (
+    tester,
+  ) async {
+    final bloc = mockBloc(RatingQueueReady(items: [_fatou], stars: 4));
+    await pumpScreen(tester, bloc);
+
+    expect(
+      find.bySemanticsLabel(RegExp('un mot pour les autres')),
+      findsOneWidget,
+    );
+    expect(tester.widget<TextField>(find.byType(TextField)).maxLength, 200);
   });
 
   testWidgets('une notice s\'affiche en message', (tester) async {
