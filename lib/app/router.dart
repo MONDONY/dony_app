@@ -228,6 +228,7 @@ import 'package:dony/features/profile/presentation/screens/upgrade_to_pro_screen
 import 'package:dony/features/profile/presentation/widgets/add_contact_sheets.dart';
 import 'package:dony/features/ratings/bloc/my_reviews_bloc.dart';
 import 'package:dony/features/ratings/bloc/rating_bloc.dart';
+import 'package:dony/features/ratings/presentation/rating_routes.dart';
 import 'package:dony/features/ratings/presentation/screens/my_reviews_screen.dart';
 import 'package:dony/features/receptions/bloc/parcel_link_cubit.dart';
 import 'package:dony/features/receptions/presentation/screens/parcel_link_screen.dart';
@@ -713,6 +714,9 @@ final GoRouter appRouter = GoRouter(
           // geste à faire ; sinon (et toujours côté voyageur) la fiche amène
           // la carte de la modification à l'écran.
           focusAmendment: action == 'amendment',
+          // Notifications DELIVERY_CONFIRMED et RATING_REQUESTED : la fiche
+          // s'ouvre, puis la file des avis passe par-dessus, une seule fois.
+          openRatingQueue: action == 'rate',
         );
       },
     ),
@@ -2101,6 +2105,11 @@ final GoRouter appRouter = GoRouter(
         child: const TaxInfoScreen(),
       ),
     ),
+
+    // ── File des avis après livraison (hors shell) ───────────────────
+    // Ouverte par la fiche d'un colis (`?action=rate`), la push de rappel
+    // RATING_REMINDER et le lien `yadony://ratings/pending`.
+    buildRatingQueueRoute(),
 
     // ── Mes avis reçus (hors shell) ──────────────────────────────────
     GoRoute(

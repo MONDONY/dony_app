@@ -177,6 +177,7 @@ Future<GoRouter> _pump(
   bool openCodeRenewal = false,
   bool focusSupplement = false,
   bool focusAmendment = false,
+  bool openRatingQueue = false,
   Size size = const Size(800, 3000),
 }) async {
   await initializeDateFormatting('fr_FR');
@@ -196,8 +197,14 @@ Future<GoRouter> _pump(
             openCodeRenewal: openCodeRenewal,
             focusSupplement: focusSupplement,
             focusAmendment: focusAmendment,
+            openRatingQueue: openRatingQueue,
           ),
         ),
+      ),
+      GoRoute(
+        path: '/ratings/pending',
+        builder: (_, state) =>
+            Scaffold(body: Text('Avis ${state.uri.queryParameters}')),
       ),
       GoRoute(
         path: '/home',
@@ -810,6 +817,52 @@ void main() {
       await _pump(tester, bid: bid, authBloc: senderAuth());
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text(sheetTitle), findsNothing);
+    });
+  });
+
+  // Notifications DELIVERY_CONFIRMED et RATING_REQUESTED (`?action=rate`) : la
+  // fiche s'ouvre, puis la file d'avis passe par-dessus, une seule fois.
+  group('?action=rate', () {
+    testWidgets('pousse la file d\'avis du colis, source push', (tester) async {
+      final bid = _makeBid(paymentMethod: BidPaymentMethod.stripe);
+      await _pump(
+        tester,
+        bid: bid,
+        authBloc: senderAuth(),
+        openRatingQueue: true,
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(
+        find.text('Avis {focus: ${bid.id}, source: push}'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('retour sur la fiche : la file ne se rouvre pas', (
+      tester,
+    ) async {
+      final bid = _makeBid(paymentMethod: BidPaymentMethod.stripe);
+      final router = await _pump(
+        tester,
+        bid: bid,
+        authBloc: senderAuth(),
+        openRatingQueue: true,
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      router.pop();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.textContaining('Avis {'), findsNothing);
+    });
+
+    testWidgets('sans le paramètre : la file ne s\'ouvre pas', (tester) async {
+      final bid = _makeBid(paymentMethod: BidPaymentMethod.stripe);
+      await _pump(tester, bid: bid, authBloc: senderAuth());
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.textContaining('Avis {'), findsNothing);
     });
   });
 

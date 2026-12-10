@@ -41,6 +41,7 @@ import 'package:dony/features/payments/wallet/presentation/commission_funding_op
 import 'package:dony/features/payments/wallet/presentation/commission_shortfall_text.dart';
 import 'package:dony/features/ratings/bloc/rating_bloc.dart';
 import 'package:dony/features/ratings/bloc/rating_state.dart';
+import 'package:dony/features/ratings/presentation/rating_routes.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
 import 'package:dony/features/tracking/presentation/tracking_consent_prompt.dart';
 import 'package:dony/features/video_modal/data/video_modal_moments.dart';
@@ -73,6 +74,11 @@ class BidDetailScreen extends StatelessWidget {
   /// carte à l'écran.
   final bool focusAmendment;
 
+  /// Ouvert depuis `DELIVERY_CONFIRMED` ou `RATING_REQUESTED`
+  /// (`?action=rate`) : après le premier rendu, la file des avis passe par-
+  /// dessus la fiche, une seule fois (`/ratings/pending?focus=<colis>`).
+  final bool openRatingQueue;
+
   const BidDetailScreen({
     super.key,
     required this.bid,
@@ -80,6 +86,7 @@ class BidDetailScreen extends StatelessWidget {
     this.openCodeRenewal = false,
     this.focusSupplement = false,
     this.focusAmendment = false,
+    this.openRatingQueue = false,
   });
 
   @override
@@ -99,6 +106,7 @@ class BidDetailScreen extends StatelessWidget {
         openCodeRenewal: openCodeRenewal,
         focusSupplement: focusSupplement,
         focusAmendment: focusAmendment,
+        openRatingQueue: openRatingQueue,
       ),
     );
   }
@@ -110,12 +118,14 @@ class _BidDetailView extends StatefulWidget {
   final bool openCodeRenewal;
   final bool focusSupplement;
   final bool focusAmendment;
+  final bool openRatingQueue;
   const _BidDetailView({
     required this.initialBid,
     this.fromPayment = false,
     this.openCodeRenewal = false,
     this.focusSupplement = false,
     this.focusAmendment = false,
+    this.openRatingQueue = false,
   });
 
   @override
@@ -167,6 +177,23 @@ class _BidDetailViewState extends State<_BidDetailView>
   StreamSubscription<String>? _arrivalSub;
   StreamSubscription<String>? _ratedSub;
 
+  /// `?action=rate` : la file des avis s'ouvre par-dessus la fiche, une seule
+  /// fois par ouverture de l'écran. Planifiée dans `initState` (un seul
+  /// passage) : ni un rebuild ni le retour sur la fiche ne la rouvrent.
+  void _maybeOpenRatingQueue() {
+    if (!widget.openRatingQueue) return;
+    final bidId = _bid.id;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.push(
+        Uri(
+          path: kRatingQueueRoute,
+          queryParameters: {'focus': bidId, 'source': 'push'},
+        ).toString(),
+      );
+    });
+  }
+
   /// La feuille de régénération (`?action=new-code`) ne s'ouvre qu'une fois,
   /// au premier chargement où l'expéditeur a un code à renouveler.
   bool _codeRenewalPrompted = false;
@@ -188,6 +215,7 @@ class _BidDetailViewState extends State<_BidDetailView>
     _skeletonLoading = _bid.isSkeleton;
     _lastUserId = context.read<AuthBloc>().state.currentUserId;
     context.read<BidBloc>().add(BidDetailRequested(_bid.id));
+    _maybeOpenRatingQueue();
     _maybeWarmUpFeeConfig(context);
     // Colis squelette (notification, lien profond) : le rôle n'est connu qu'au
     // chargement, la lecture du paiement attend `BidDetailLoaded`.

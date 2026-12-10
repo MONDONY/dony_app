@@ -55,12 +55,40 @@ void main() {
     });
   });
 
+  // File d'avis après livraison (yadony-back #833) : le back n'envoie qu'un
+  // bidId (jamais de ratingRequestId), la fiche du colis ouvre la file.
+  group('resolveNotificationRoute — avis après livraison', () {
+    for (final type in ['DELIVERY_CONFIRMED', 'RATING_REQUESTED']) {
+      test('$type ouvre le colis avec action=rate', () {
+        expect(
+          resolveNotificationRoute(type, {'bidId': bidId}),
+          '/bids/$bidId?action=rate',
+        );
+      });
+
+      test('$type sans bidId valide n\'ouvre rien', () {
+        expect(resolveNotificationRoute(type, {}), isNull);
+        expect(resolveNotificationRoute(type, {'bidId': '../x'}), isNull);
+      });
+    }
+
+    test('RATING_REMINDER ouvre la file, sans colis', () {
+      expect(
+        resolveNotificationRoute('RATING_REMINDER', {}),
+        '/ratings/pending?source=reminder',
+      );
+      expect(
+        resolveNotificationRoute('RATING_REMINDER', {'bidId': bidId}),
+        '/ratings/pending?source=reminder',
+      );
+    });
+  });
+
   // Notifications qui ouvrent la fiche colis du voyageur : sans bidId valide,
   // aucune cible (jamais une fiche vide).
   group('resolveNotificationRoute — fiche colis voyageur', () {
     for (final type in [
       'BID_ACCEPTED',
-      'DELIVERY_CONFIRMED',
       'PAYMENT_RELEASED',
       'DISPUTE_OPENED',
       'BID_EXPIRED',
