@@ -98,3 +98,9 @@ final class PendingExitTapped extends PendingConfirmationEvent {
 
   final PendingExit exit;
 }
+
+/// La file des avis a été ouverte (ou écartée) pour le colis retenu après
+/// « Reçu » : la fenêtre l'oublie.
+final class PendingRatingPromptConsumed extends PendingConfirmationEvent {
+  const PendingRatingPromptConsumed();
+}

@@ -121,6 +121,7 @@ class PendingConfirmationState extends Equatable {
     this.listChanged = false,
     this.deliveryPhotoPath,
     this.deliveryDecidedBidIds = const {},
+    this.receivedBidId,
   });
 
   final PendingAvailability availability;
@@ -152,6 +153,12 @@ class PendingConfirmationState extends Equatable {
   /// plus proposé. Vidé à la déconnexion.
   final Set<String> deliveryDecidedBidIds;
 
+  /// Colis dont l'expéditeur vient de confirmer la réception (écran 7,
+  /// « Reçu ») : la fenêtre ouvre la file des avis placée sur lui une fois
+  /// toutes les confirmations traitées, puis l'oublie
+  /// (`PendingRatingPromptConsumed`). Vidé à la déconnexion.
+  final String? receivedBidId;
+
   /// La fenêtre recouvre l'app.
   bool get blocking => screen != null || step is PendingPhotos;
 
@@ -166,6 +173,7 @@ class PendingConfirmationState extends Equatable {
     bool? listChanged,
     String? Function()? deliveryPhotoPath,
     Set<String>? deliveryDecidedBidIds,
+    String? Function()? receivedBidId,
   }) => PendingConfirmationState(
     availability: availability ?? this.availability,
     items: items ?? this.items,
@@ -179,6 +187,7 @@ class PendingConfirmationState extends Equatable {
         ? deliveryPhotoPath()
         : this.deliveryPhotoPath,
     deliveryDecidedBidIds: deliveryDecidedBidIds ?? this.deliveryDecidedBidIds,
+    receivedBidId: receivedBidId != null ? receivedBidId() : this.receivedBidId,
   );
 
   @override
@@ -193,5 +202,6 @@ class PendingConfirmationState extends Equatable {
     listChanged,
     deliveryPhotoPath,
     deliveryDecidedBidIds,
+    receivedBidId,
   ];
 }

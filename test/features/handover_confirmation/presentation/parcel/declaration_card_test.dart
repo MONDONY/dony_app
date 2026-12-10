@@ -15,6 +15,7 @@ import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/ratings/data/rating_entry_resolver.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -27,6 +28,8 @@ import '../../helpers/gate_harness.dart';
 import '../../helpers/pending_fakes.dart';
 
 class _MockBidBloc extends MockBloc<BidEvent, BidState> implements BidBloc {}
+
+class _MockResolver extends Mock implements RatingEntryResolver {}
 
 void main() {
   late MockHandoverDeclarationRepository repository;
@@ -187,6 +190,104 @@ void main() {
     await tester.pumpAndSettle();
     verify(() => repository.declare('b1', DeclareAction.received)).called(1);
     expect(find.text(l.parcelDeclarationReceivedDone), findsOneWidget);
+  });
+
+  group('« Reçu » puis la file des avis', () {
+    Future<List<String>> pumpRouted(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(360, 780);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final pushed = <String>[];
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => BlocProvider<BidBloc>.value(
+              value: bidBloc,
+              child: Scaffold(
+                body: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: DeclarationCard(
+                    bid: fakeBid(
+                      status: 'ARRIVED',
+                      departureAt: DateTime.now().subtract(
+                        const Duration(days: 1),
+                      ),
+                    ),
+                    isSender: true,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/ratings/pending',
+            builder: (_, state) {
+              pushed.add(state.uri.toString());
+              return const Scaffold(body: Text('file-test'));
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          theme: AppTheme.light(),
+          locale: AppL10n.fr,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      );
+      await tester.pump();
+      return pushed;
+    }
+
+    Future<void> answerReceived(WidgetTester tester) async {
+      final l = lookupAppLocalizations(AppL10n.fr);
+      await tester.tap(find.text(l.pendingReceived));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.parcelDeclarationReceivedConfirm));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('file servie : la file s\'ouvre sur ce colis', (tester) async {
+      final resolver = _MockResolver();
+      when(resolver.queueAvailable).thenAnswer((_) async => true);
+      getIt.registerSingleton<RatingEntryResolver>(resolver);
+      final pushed = await pumpRouted(tester);
+
+      await answerReceived(tester);
+
+      expect(pushed, ['/ratings/pending?focus=b1&source=received']);
+    });
+
+    testWidgets('back sans file : rien ne s\'ouvre', (tester) async {
+      final resolver = _MockResolver();
+      when(resolver.queueAvailable).thenAnswer((_) async => false);
+      getIt.registerSingleton<RatingEntryResolver>(resolver);
+      final pushed = await pumpRouted(tester);
+
+      await answerReceived(tester);
+
+      expect(pushed, isEmpty);
+    });
+
+    testWidgets('échec de la déclaration : rien ne s\'ouvre', (tester) async {
+      final resolver = _MockResolver();
+      when(resolver.queueAvailable).thenAnswer((_) async => true);
+      getIt.registerSingleton<RatingEntryResolver>(resolver);
+      when(
+        () =>
+            repository.declare(any(), any(), photoKey: any(named: 'photoKey')),
+      ).thenThrow(const NetworkException('hors ligne'));
+      final pushed = await pumpRouted(tester);
+
+      await answerReceived(tester);
+
+      expect(pushed, isEmpty);
+      verifyNever(resolver.queueAvailable);
+    });
   });
 
   // D-4 : en espèces, le voyageur est payé en main propre. « Reçu » valide la

@@ -19,12 +19,14 @@ import 'package:dony/features/payments/data/models/payment_status.dart';
 import 'package:dony/features/ratings/bloc/rating_bloc.dart';
 import 'package:dony/features/ratings/bloc/rating_event.dart';
 import 'package:dony/features/ratings/bloc/rating_state.dart';
+import 'package:dony/features/ratings/data/rating_entry_resolver.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
 import 'package:dony/features/tracking/bloc/tracking_event.dart';
 import 'package:dony/features/tracking/bloc/tracking_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../../helpers/l10n_test_helpers.dart';
@@ -43,6 +45,8 @@ class _MockTrackingBloc extends MockBloc<TrackingEvent, TrackingState>
 
 class _MockRatingBloc extends MockBloc<RatingEvent, RatingState>
     implements RatingBloc {}
+
+class _MockResolver extends Mock implements RatingEntryResolver {}
 
 // ── Fixture helper ────────────────────────────────────────────────────────────
 
@@ -1439,6 +1443,99 @@ void main() {
           reason: status,
         );
       }
+    });
+  });
+
+  // ── « Noter le voyageur » : la file des avis, sinon l'ancienne feuille ──────
+
+  group('Noter le voyageur et la file des avis', () {
+    late _MockResolver resolver;
+    late _MockRatingBloc ratingBloc;
+
+    setUp(() {
+      resolver = _MockResolver();
+      ratingBloc = _MockRatingBloc();
+      whenListen<RatingState>(
+        ratingBloc,
+        const Stream.empty(),
+        initialState: const RatingInitial(),
+      );
+      getIt.registerSingleton<RatingEntryResolver>(resolver);
+    });
+
+    tearDown(() async => getIt.unregister<RatingEntryResolver>());
+
+    Future<List<String>> pumpRouted(WidgetTester tester) async {
+      final bloc = _MockBidBloc();
+      whenListen<BidState>(
+        bloc,
+        const Stream.empty(),
+        initialState: BidInitial(),
+      );
+      final pushed = <String>[];
+      final router = GoRouter(
+        initialLocation: '/bids/bid-test-1',
+        routes: [
+          GoRoute(
+            path: '/bids/:id',
+            builder: (_, _) => BlocProvider<BidBloc>.value(
+              value: bloc,
+              child: BlocProvider<RatingBloc>.value(
+                value: ratingBloc,
+                child: Scaffold(
+                  bottomNavigationBar: SenderStickyBar(
+                    bid: _bid(status: 'COMPLETED'),
+                    isLoading: false,
+                    paymentLoaded: true,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/ratings/pending',
+            builder: (_, state) {
+              pushed.add(state.uri.toString());
+              return const Scaffold(body: Text('file-test'));
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
+      );
+      await tester.pumpAndSettle();
+      return pushed;
+    }
+
+    testWidgets('colis dans la file : la file, placée sur ce colis', (
+      tester,
+    ) async {
+      when(
+        () => resolver.forBid('bid-test-1'),
+      ).thenAnswer((_) async => RatingEntry.queue);
+      final pushed = await pumpRouted(tester);
+
+      await tester.tap(find.text('Noter le voyageur'));
+      await tester.pumpAndSettle();
+
+      expect(pushed, ['/ratings/pending?focus=bid-test-1&source=button']);
+    });
+
+    testWidgets('colis hors de la file : l\'ancienne feuille de note', (
+      tester,
+    ) async {
+      when(
+        () => resolver.forBid('bid-test-1'),
+      ).thenAnswer((_) async => RatingEntry.legacy);
+      final pushed = await pumpRouted(tester);
+
+      await tester.tap(find.text('Noter le voyageur'));
+      await tester.pumpAndSettle();
+
+      expect(pushed, isEmpty);
+      expect(find.textContaining('Évaluer'), findsOneWidget);
     });
   });
 }

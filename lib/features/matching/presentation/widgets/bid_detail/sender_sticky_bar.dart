@@ -16,6 +16,7 @@ import 'package:dony/features/matching/presentation/widgets/bid_detail/supplemen
 import 'package:dony/features/matching/presentation/widgets/bid_detail/tracking_actions.dart';
 import 'package:dony/features/matching/presentation/widgets/counterpart_call_launcher.dart';
 import 'package:dony/features/payments/data/models/payment_model.dart';
+import 'package:dony/features/ratings/presentation/open_rating.dart';
 import 'package:dony/features/ratings/presentation/widgets/rating_bottom_sheet.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -390,15 +391,19 @@ class SenderStickyBar extends StatelessWidget {
       _SenderFooterAction.rate => DonyButton(
         label: context.l10n.bidDetailRateTraveler,
         iconAsset: 'star',
-        onPressed: () {
-          RatingBottomSheet.show(
+        // La file des avis si une demande contient ce colis, sinon
+        // l'ancienne feuille (colis retourné, absence, back sans file).
+        onPressed: () => openRatingForBid(
+          context,
+          bidId: bid.id,
+          legacy: () => RatingBottomSheet.show(
             context,
             bidId: bid.id,
             travelerName:
                 bid.travelerName ??
                 context.l10n.bidDetailSenderTravelerFallback,
-          );
-        },
+          ),
+        ),
       ),
     };
   }

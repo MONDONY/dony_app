@@ -18,6 +18,7 @@ import 'package:dony/features/package_request/presentation/widgets/request_detai
 import 'package:dony/features/package_request/presentation/widgets/request_detail/request_detail_view.dart';
 import 'package:dony/features/package_request/presentation/widgets/request_detail/request_owner_menu_sheet.dart';
 import 'package:dony/features/ratings/bloc/rating_bloc.dart';
+import 'package:dony/features/ratings/presentation/open_rating.dart';
 import 'package:dony/features/ratings/presentation/widgets/rating_bottom_sheet.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -381,11 +382,17 @@ class _DetailBottomBar extends StatelessWidget {
         if (context.mounted) unawaited(cubit.load());
       case RequestPrimaryAction.rate:
         if (bidId == null) return;
-        await RatingBottomSheet.show(
+        // La file des avis si une demande contient ce colis, sinon
+        // l'ancienne feuille (colis retourné, absence, back sans file).
+        await openRatingForBid(
           context,
           bidId: bidId,
-          travelerName:
-              travelerName ?? context.l10n.requestTravelerFallbackNameLower,
+          legacy: () => RatingBottomSheet.show(
+            context,
+            bidId: bidId,
+            travelerName:
+                travelerName ?? context.l10n.requestTravelerFallbackNameLower,
+          ),
         );
         if (context.mounted) unawaited(cubit.load());
       case RequestPrimaryAction.republish:

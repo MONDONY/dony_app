@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:dony/app/deep_link_gate.dart';
 import 'package:dony/core/design/widgets/dony_replay_mask.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_bloc.dart';
+import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_event.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_state.dart';
 import 'package:dony/features/handover_confirmation/presentation/pending_confirmation_host.dart';
+import 'package:dony/features/ratings/presentation/open_rating.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -103,11 +105,16 @@ class PendingConfirmationGate extends StatefulWidget {
     required this.routing,
     required this.child,
     this.host,
+    this.onDeliveryReceived,
   });
 
   final PendingConfirmationBloc bloc;
   final GateRouting routing;
   final Widget child;
+
+  /// « Reçu » de l'écran 7 confirmé, fenêtre vide : ouvre la file des avis
+  /// placée sur le colis (par défaut [openRatingQueueAfterReceived]).
+  final void Function(String bidId, GateRouting routing)? onDeliveryReceived;
 
   /// Contenu de la fenêtre (par défaut [PendingConfirmationHost]).
   final Widget Function(BuildContext context, GateRouting routing)? host;
@@ -118,19 +125,51 @@ class PendingConfirmationGate extends StatefulWidget {
 
   static Widget _defaultHost(BuildContext context, GateRouting routing) =>
       PendingConfirmationHost(routing: routing);
+
+  static void _defaultDeliveryReceived(String bidId, GateRouting routing) =>
+      unawaited(openRatingQueueAfterReceived(routing.push, bidId));
 }
 
 class _PendingConfirmationGateState extends State<PendingConfirmationGate> {
-  late DeferredRouteChanges _routeChanges = DeferredRouteChanges(
+  late DeferredRouteChanges _routeChanges = _watchRoutes(
     widget.routing.changes,
   );
+
+  /// Colis pour lequel la file des avis vient d'être ouverte : l'oubli par le
+  /// bloc arrive après, une relecture entre-temps ne la rouvre pas.
+  String? _ratingOpenedFor;
+
+  DeferredRouteChanges _watchRoutes(Listenable source) =>
+      DeferredRouteChanges(source)..addListener(_onRouteChanged);
+
+  void _onRouteChanged() => _maybeOpenRatingQueue(widget.bloc.state);
+
+  /// La file des avis s'ouvre après « Reçu » seulement quand plus rien ne
+  /// bloque (une route poussée sous la fenêtre resterait cachée) et hors des
+  /// écrans-portes ; sinon elle attend le prochain changement.
+  void _maybeOpenRatingQueue(PendingConfirmationState state) {
+    final bidId = state.receivedBidId;
+    if (bidId == null) {
+      _ratingOpenedFor = null;
+      return;
+    }
+    if (state.blocking || bidId == _ratingOpenedFor) return;
+    if (isDeepLinkGateLocation(widget.routing.topLocation())) return;
+    _ratingOpenedFor = bidId;
+    widget.bloc.add(const PendingRatingPromptConsumed());
+    (widget.onDeliveryReceived ??
+        PendingConfirmationGate._defaultDeliveryReceived)(
+      bidId,
+      widget.routing,
+    );
+  }
 
   @override
   void didUpdateWidget(PendingConfirmationGate oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.routing.changes, widget.routing.changes)) {
       _routeChanges.dispose();
-      _routeChanges = DeferredRouteChanges(widget.routing.changes);
+      _routeChanges = _watchRoutes(widget.routing.changes);
     }
   }
 
@@ -146,26 +185,33 @@ class _PendingConfirmationGateState extends State<PendingConfirmationGate> {
     final routing = widget.routing;
     return BlocProvider<PendingConfirmationBloc>.value(
       value: bloc,
-      child: ListenableBuilder(
-        listenable: _routeChanges,
-        builder: (context, _) =>
-            BlocBuilder<PendingConfirmationBloc, PendingConfirmationState>(
-              bloc: bloc,
-              builder: (context, state) {
-                final visible = shouldShowPendingGate(
-                  state,
-                  routing.topLocation(),
-                );
-                return _GateLayers(
-                  visible: visible,
-                  window: (widget.host ?? PendingConfirmationGate._defaultHost)(
-                    context,
-                    routing,
-                  ),
-                  child: widget.child,
-                );
-              },
-            ),
+      child: BlocListener<PendingConfirmationBloc, PendingConfirmationState>(
+        bloc: bloc,
+        listenWhen: (a, b) =>
+            a.receivedBidId != b.receivedBidId || a.blocking != b.blocking,
+        listener: (_, state) => _maybeOpenRatingQueue(state),
+        child: ListenableBuilder(
+          listenable: _routeChanges,
+          builder: (context, _) =>
+              BlocBuilder<PendingConfirmationBloc, PendingConfirmationState>(
+                bloc: bloc,
+                builder: (context, state) {
+                  final visible = shouldShowPendingGate(
+                    state,
+                    routing.topLocation(),
+                  );
+                  return _GateLayers(
+                    visible: visible,
+                    window:
+                        (widget.host ?? PendingConfirmationGate._defaultHost)(
+                          context,
+                          routing,
+                        ),
+                    child: widget.child,
+                  );
+                },
+              ),
+        ),
       ),
     );
   }
