@@ -974,7 +974,7 @@ void _quickTests() {
     expect(find.byKey(const Key('composer-quick-field')), findsOneWidget);
     expect(find.text('Ville, voyageur ou n° de colis'), findsOneWidget);
     expect(find.byKey(const Key('composer-destinations')), findsOneWidget);
-    expect(find.text("CE QUE J'ENVOIE"), findsOneWidget);
+    expect(find.text("Ce que j'envoie"), findsOneWidget);
 
     await tester.pumpWidget(const _Harness());
     await tester.pumpAndSettle();
@@ -1019,14 +1019,14 @@ void _quickTests() {
 
     expect(find.byKey(const Key('composer-quick-results')), findsOneWidget);
     expect(find.text('Koro D.'), findsOneWidget);
-    expect(find.text('VOYAGEURS'), findsOneWidget);
-    expect(find.text('QUAND'), findsNothing);
+    expect(find.text('Voyageurs'), findsOneWidget);
+    expect(find.text('Quand'), findsNothing);
 
     await tester.tap(find.byKey(const Key('composer-quick-city-Dakar')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('composer-quick-results')), findsNothing);
-    expect(find.text('QUAND'), findsOneWidget);
+    expect(find.text('Quand'), findsOneWidget);
     final field = tester.widget<TextField>(
       find.byKey(const Key('composer-quick-field')),
     );
@@ -1064,7 +1064,7 @@ void _quickTests() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('composer-quick-field')), 'ba');
     await tester.pumpAndSettle();
-    expect(find.text('VOYAGEURS'), findsNothing);
+    expect(find.text('Voyageurs'), findsNothing);
     expect(find.text('Bamako'), findsOneWidget);
     expect(quick.state.peopleAvailable, isFalse);
   });

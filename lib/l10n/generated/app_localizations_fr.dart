@@ -28682,13 +28682,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get composerQuickHintParcels => 'Ville, expéditeur ou n° de colis';
 
   @override
-  String get composerQuickTravelers => 'VOYAGEURS';
+  String get composerQuickTravelers => 'Voyageurs';
 
   @override
-  String get composerQuickSenders => 'EXPÉDITEURS';
+  String get composerQuickSenders => 'Expéditeurs';
 
   @override
-  String get composerQuickCities => 'VILLES';
+  String get composerQuickCities => 'Villes';
 
   @override
   String composerQuickTrack(String number) {
@@ -28726,7 +28726,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get composerQuickFlexibleDate => 'Date flexible';
 
   @override
-  String get composerRecentTitle => 'RÉCEMMENT';
+  String get composerRecentTitle => 'Récemment';
 
   @override
   String get composerDestinationsTitle => 'Destinations du moment';
@@ -28735,5 +28735,5 @@ class AppLocalizationsFr extends AppLocalizations {
   String get composerQuickClear => 'Effacer la recherche';
 
   @override
-  String get composerSectionWhatISend => 'CE QUE J\'ENVOIE';
+  String get composerSectionWhatISend => 'Ce que j\'envoie';
 }

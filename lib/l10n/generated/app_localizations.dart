@@ -45657,19 +45657,19 @@ abstract class AppLocalizations {
   /// No description provided for @composerQuickTravelers.
   ///
   /// In fr, this message translates to:
-  /// **'VOYAGEURS'**
+  /// **'Voyageurs'**
   String get composerQuickTravelers;
 
   /// No description provided for @composerQuickSenders.
   ///
   /// In fr, this message translates to:
-  /// **'EXPÉDITEURS'**
+  /// **'Expéditeurs'**
   String get composerQuickSenders;
 
   /// No description provided for @composerQuickCities.
   ///
   /// In fr, this message translates to:
-  /// **'VILLES'**
+  /// **'Villes'**
   String get composerQuickCities;
 
   /// No description provided for @composerQuickTrack.
@@ -45705,7 +45705,7 @@ abstract class AppLocalizations {
   /// No description provided for @composerRecentTitle.
   ///
   /// In fr, this message translates to:
-  /// **'RÉCEMMENT'**
+  /// **'Récemment'**
   String get composerRecentTitle;
 
   /// No description provided for @composerDestinationsTitle.
@@ -45723,7 +45723,7 @@ abstract class AppLocalizations {
   /// No description provided for @composerSectionWhatISend.
   ///
   /// In fr, this message translates to:
-  /// **'CE QUE J\'ENVOIE'**
+  /// **'Ce que j\'envoie'**
   String get composerSectionWhatISend;
 }
 

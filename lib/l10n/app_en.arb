@@ -14169,9 +14169,9 @@
   "homeHubSeriesThisDeparture": "This departure",
   "composerQuickHintTrips": "City, traveler or parcel number",
   "composerQuickHintParcels": "City, sender or parcel number",
-  "composerQuickTravelers": "TRAVELERS",
-  "composerQuickSenders": "SENDERS",
-  "composerQuickCities": "CITIES",
+  "composerQuickTravelers": "Travelers",
+  "composerQuickSenders": "Senders",
+  "composerQuickCities": "Cities",
   "composerQuickTrack": "Track parcel {number}",
   "@composerQuickTrack": {"placeholders": {"number": {"type": "String"}}},
   "composerQuickTravelerListings": "{count, plural, =1{1 open departure} other{{count} open departures}}",
@@ -14181,8 +14181,8 @@
   "composerQuickNoResult": "No results for “{query}”",
   "@composerQuickNoResult": {"placeholders": {"query": {"type": "String"}}},
   "composerQuickFlexibleDate": "Flexible date",
-  "composerRecentTitle": "RECENT",
+  "composerRecentTitle": "Recent",
   "composerDestinationsTitle": "Popular destinations",
   "composerQuickClear": "Clear search",
-  "composerSectionWhatISend": "WHAT I'M SENDING"
+  "composerSectionWhatISend": "What I'm sending"
 }
