@@ -45984,6 +45984,12 @@ abstract class AppLocalizations {
   /// **'vérifiez les cases cochées'**
   String get ratingQueueNoticeTagsInvalid;
 
+  /// File d'avis : message quand l'envoi échoue (réseau, erreur serveur), on reste sur l'avis.
+  ///
+  /// In fr, this message translates to:
+  /// **'envoi impossible, réessayez'**
+  String get ratingQueueNoticeSendFailed;
+
   /// Feuille d'ouverture de l'app : titre avec le nombre d'avis à donner.
   ///
   /// In fr, this message translates to:

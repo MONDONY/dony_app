@@ -28885,6 +28885,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ratingQueueNoticeTagsInvalid => 'vérifiez les cases cochées';
 
   @override
+  String get ratingQueueNoticeSendFailed => 'envoi impossible, réessayez';
+
+  @override
   String ratingPendingSheetTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

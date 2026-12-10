@@ -73,7 +73,7 @@ void main() {
 
     test('404 : service indisponible', () async {
       api.on('GET', '/ratings/requests', null, status: 404);
-      expect(await repo.fetchQueue(), isA<RatingQueueUnavailable>());
+      expect(await repo.fetchQueue(), isA<RatingQueueNotSupported>());
     });
 
     test('500 : lève une ServerException', () async {

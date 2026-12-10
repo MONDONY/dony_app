@@ -10,6 +10,9 @@ enum RatingQueueNotice {
 
   /// 422 `rating-tags-invalid` : une case cochée n'est pas acceptée.
   tagsInvalid,
+
+  /// Tout autre échec (réseau, 500, autre code) : on reste sur l'avis.
+  sendFailed,
 }
 
 sealed class RatingQueueState extends Equatable {

@@ -15,8 +15,8 @@ final class RatingQueueLoaded extends RatingQueueResult {
 }
 
 /// Route absente (back antérieur à yadony-back #833) : rien à proposer.
-final class RatingQueueUnavailable extends RatingQueueResult {
-  const RatingQueueUnavailable();
+final class RatingQueueNotSupported extends RatingQueueResult {
+  const RatingQueueNotSupported();
 }
 
 /// File d'avis après livraison (yadony-back #833). Toute erreur autre qu'un
@@ -50,7 +50,7 @@ class RatingQueueRepository {
       return RatingQueueLoaded(requests);
     } catch (e) {
       final error = unwrapDioError(e);
-      if (error is NotFoundException) return const RatingQueueUnavailable();
+      if (error is NotFoundException) return const RatingQueueNotSupported();
       throw error;
     }
   }

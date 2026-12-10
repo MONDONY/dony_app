@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_events.dart';
@@ -7,8 +8,7 @@ import 'package:dony/core/services/store_review_service.dart';
 import 'package:dony/features/ratings/bloc/rating_queue_event.dart';
 import 'package:dony/features/ratings/bloc/rating_queue_state.dart';
 import 'package:dony/features/ratings/data/models/rating_request.dart';
-import 'package:dony/features/ratings/data/rating_queue_repository.dart'
-    as queue;
+import 'package:dony/features/ratings/data/rating_queue_repository.dart';
 import 'package:dony/features/ratings/presentation/rating_tag_catalog.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -34,7 +34,7 @@ class RatingQueueBloc extends Bloc<RatingQueueEvent, RatingQueueState> {
   /// reproche) ; au-dessus, elle est positive.
   static const _maxNegativeStars = 2;
 
-  final queue.RatingQueueRepository _repository;
+  final RatingQueueRepository _repository;
   final AnalyticsService _analytics;
 
   /// Avis sur la fiche du Store proposé après une note de 4 ou 5 étoiles,
@@ -52,9 +52,9 @@ class RatingQueueBloc extends Bloc<RatingQueueEvent, RatingQueueState> {
     try {
       final result = await _repository.fetchQueue();
       switch (result) {
-        case queue.RatingQueueUnavailable():
+        case RatingQueueNotSupported():
           emit(const RatingQueueUnavailable());
-        case queue.RatingQueueLoaded(:final requests):
+        case RatingQueueLoaded(:final requests):
           if (requests.isEmpty) {
             emit(const RatingQueueEmpty());
             return;
@@ -142,7 +142,10 @@ class RatingQueueBloc extends Bloc<RatingQueueEvent, RatingQueueState> {
           'stars': current.stars,
           'tags_count': current.tags.length,
           'role': request.raterRole.name,
-          'delay_hours': _clock().difference(request.lastDeliveredAt).inHours,
+          'delay_hours': max(
+            0,
+            _clock().difference(request.lastDeliveredAt).inHours,
+          ),
         },
       ),
     );
@@ -182,7 +185,7 @@ class RatingQueueBloc extends Bloc<RatingQueueEvent, RatingQueueState> {
         notice:
             error is ValidationException && error.code == 'rating-tags-invalid'
             ? RatingQueueNotice.tagsInvalid
-            : null,
+            : RatingQueueNotice.sendFailed,
       ),
     );
   }

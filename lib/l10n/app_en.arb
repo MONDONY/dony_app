@@ -14241,6 +14241,7 @@
   "ratingQueueEmpty": "nothing to rate for now",
   "ratingQueueNoticeClosed": "this review is no longer needed",
   "ratingQueueNoticeTagsInvalid": "check the boxes you ticked",
+  "ratingQueueNoticeSendFailed": "couldn't send, try again",
   "ratingPendingSheetTitle": "{count, plural, =1{1 review to give} other{{count} reviews to give}}",
   "@ratingPendingSheetTitle": {
     "placeholders": {

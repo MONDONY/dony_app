@@ -26546,6 +26546,10 @@
   "@ratingQueueNoticeTagsInvalid": {
     "description": "File d'avis : message quand une case cochée est refusée (422)."
   },
+  "ratingQueueNoticeSendFailed": "envoi impossible, réessayez",
+  "@ratingQueueNoticeSendFailed": {
+    "description": "File d'avis : message quand l'envoi échoue (réseau, erreur serveur), on reste sur l'avis."
+  },
   "ratingPendingSheetTitle": "{count, plural, =1{1 avis à donner} other{{count} avis à donner}}",
   "@ratingPendingSheetTitle": {
     "description": "Feuille d'ouverture de l'app : titre avec le nombre d'avis à donner.",

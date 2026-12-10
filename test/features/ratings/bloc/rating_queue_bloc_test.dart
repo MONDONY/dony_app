@@ -6,13 +6,13 @@ import 'package:dony/features/ratings/bloc/rating_queue_bloc.dart';
 import 'package:dony/features/ratings/bloc/rating_queue_event.dart';
 import 'package:dony/features/ratings/bloc/rating_queue_state.dart';
 import 'package:dony/features/ratings/data/models/rating_request.dart';
-import 'package:dony/features/ratings/data/rating_queue_repository.dart' as q;
+import 'package:dony/features/ratings/data/rating_queue_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/mock_analytics_backend.dart';
 
-class _MockRepo extends Mock implements q.RatingQueueRepository {}
+class _MockRepo extends Mock implements RatingQueueRepository {}
 
 class _MockStoreReview extends Mock implements StoreReviewService {}
 
@@ -68,7 +68,7 @@ void main() {
   void stubQueue(List<RatingRequest> items) {
     when(
       () => repo.fetchQueue(),
-    ).thenAnswer((_) async => q.RatingQueueLoaded(items));
+    ).thenAnswer((_) async => RatingQueueLoaded(items));
   }
 
   void stubSubmit({Object? error, bool published = false}) {
@@ -139,7 +139,7 @@ void main() {
       build: () {
         when(
           () => repo.fetchQueue(),
-        ).thenAnswer((_) async => const q.RatingQueueUnavailable());
+        ).thenAnswer((_) async => const RatingQueueNotSupported());
         return makeBloc();
       },
       act: (bloc) =>
@@ -432,7 +432,7 @@ void main() {
     );
 
     blocTest<RatingQueueBloc, RatingQueueState>(
-      'autre erreur : reste sur l\'élément, sans notice, envoi rouvert',
+      'autre erreur (réseau, 500) : reste sur l\'élément, notice sendFailed, envoi rouvert',
       build: () {
         stubQueue([_request('a')]);
         stubSubmit(error: const OfflineException());
@@ -449,8 +449,57 @@ void main() {
         isA<RatingQueueReady>()
             .having((s) => s.index, 'index', 0)
             .having((s) => s.submitting, 'submitting', false)
-            .having((s) => s.notice, 'notice', isNull),
+            .having((s) => s.notice, 'notice', RatingQueueNotice.sendFailed),
       ],
+    );
+
+    blocTest<RatingQueueBloc, RatingQueueState>(
+      'erreur serveur 500 : notice sendFailed, bouton réactivé',
+      build: () {
+        stubQueue([_request('a')]);
+        stubSubmit(error: const ServerException('boom'));
+        return makeBloc();
+      },
+      act: (bloc) async {
+        bloc.add(const RatingQueueLoadRequested(source: 's'));
+        await bloc.stream.firstWhere((s) => s is RatingQueueReady);
+        bloc.add(const RatingQueueStarsChanged(5));
+        bloc.add(const RatingQueueSubmitRequested());
+      },
+      skip: 4,
+      expect: () => [
+        isA<RatingQueueReady>()
+            .having((s) => s.submitting, 'submitting', false)
+            .having((s) => s.canSubmit, 'canSubmit', true)
+            .having((s) => s.notice, 'notice', RatingQueueNotice.sendFailed),
+      ],
+    );
+
+    blocTest<RatingQueueBloc, RatingQueueState>(
+      'delay_hours jamais négatif (horloge en retard sur la livraison)',
+      build: () {
+        stubQueue([_request('a', lastDeliveredAt: DateTime.utc(2026, 12, 11))]);
+        stubSubmit();
+        return makeBloc();
+      },
+      act: (bloc) async {
+        bloc.add(const RatingQueueLoadRequested(source: 's'));
+        await bloc.stream.firstWhere((s) => s is RatingQueueReady);
+        bloc.add(const RatingQueueStarsChanged(3));
+        bloc.add(const RatingQueueSubmitRequested());
+        await bloc.stream.firstWhere((s) => s is RatingQueueDone);
+      },
+      wait: const Duration(milliseconds: 10),
+      verify: (_) {
+        verify(
+          () => backend.capture(AnalyticsEvents.ratingSubmitted, {
+            'stars': 3,
+            'tags_count': 0,
+            'role': 'sender',
+            'delay_hours': 0,
+          }),
+        ).called(1);
+      },
     );
 
     blocTest<RatingQueueBloc, RatingQueueState>(

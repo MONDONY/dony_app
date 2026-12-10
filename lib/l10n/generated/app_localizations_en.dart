@@ -28698,6 +28698,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ratingQueueNoticeTagsInvalid => 'check the boxes you ticked';
 
   @override
+  String get ratingQueueNoticeSendFailed => 'couldn\'t send, try again';
+
+  @override
   String ratingPendingSheetTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
