@@ -15,6 +15,18 @@ enum RatingQueueNotice {
   sendFailed,
 }
 
+/// Un avis envoyé pendant la session : la personne notée et la note, pour
+/// l'écran de fin (« ★ 4 · visible quand Fatou aura noté »).
+final class RatingQueueRated extends Equatable {
+  const RatingQueueRated({required this.name, required this.stars});
+
+  final String name;
+  final int stars;
+
+  @override
+  List<Object?> get props => [name, stars];
+}
+
 sealed class RatingQueueState extends Equatable {
   const RatingQueueState();
 
@@ -36,6 +48,7 @@ final class RatingQueueReady extends RatingQueueState {
     this.submitting = false,
     this.notice,
     this.submitted = 0,
+    this.rated = const [],
   });
 
   final List<RatingRequest> items;
@@ -47,6 +60,9 @@ final class RatingQueueReady extends RatingQueueState {
 
   /// Avis déjà envoyés dans cette session (pour l'écran de fin).
   final int submitted;
+
+  /// Avis envoyés dans cette session, dans l'ordre.
+  final List<RatingQueueRated> rated;
 
   RatingRequest get current => items[index];
 
@@ -69,6 +85,7 @@ final class RatingQueueReady extends RatingQueueState {
     RatingQueueNotice? notice,
     bool clearNotice = false,
     int? submitted,
+    List<RatingQueueRated>? rated,
   }) {
     return RatingQueueReady(
       items: items,
@@ -78,6 +95,7 @@ final class RatingQueueReady extends RatingQueueState {
       submitting: submitting ?? this.submitting,
       notice: notice ?? (clearNotice ? null : this.notice),
       submitted: submitted ?? this.submitted,
+      rated: rated ?? this.rated,
     );
   }
 
@@ -90,17 +108,21 @@ final class RatingQueueReady extends RatingQueueState {
     submitting,
     notice,
     submitted,
+    rated,
   ];
 }
 
 /// Tous les avis sont traités ; [submitted] est le nombre réellement envoyé.
 final class RatingQueueDone extends RatingQueueState {
-  const RatingQueueDone(this.submitted);
+  const RatingQueueDone(this.submitted, {this.rated = const []});
 
   final int submitted;
 
+  /// Les avis envoyés, pour la liste de l'écran de fin.
+  final List<RatingQueueRated> rated;
+
   @override
-  List<Object?> get props => [submitted];
+  List<Object?> get props => [submitted, rated];
 }
 
 final class RatingQueueEmpty extends RatingQueueState {

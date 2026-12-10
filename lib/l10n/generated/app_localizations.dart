@@ -45990,6 +45990,72 @@ abstract class AppLocalizations {
   /// **'envoi impossible, réessayez'**
   String get ratingQueueNoticeSendFailed;
 
+  /// File d'avis : trajet et date de départ, dans la carte de contexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'{from} → {to} · {date}'**
+  String ratingQueueTripLine(String from, String to, String date);
+
+  /// File d'avis : colis livrés, poids total et date de la dernière livraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 colis} other{{count} colis}} · {weight} kg · remis le {date}'**
+  String ratingQueueParcelLine(int count, String weight, String date);
+
+  /// File d'avis : pastille d'identité vérifiée à côté du nom.
+  ///
+  /// In fr, this message translates to:
+  /// **'identité'**
+  String get ratingQueueIdentity;
+
+  /// File d'avis : titre de la boîte de sens (nombre d'étoiles et sens).
+  ///
+  /// In fr, this message translates to:
+  /// **'{stars} ★  {title}'**
+  String ratingQueueMeaningTitle(int stars, String title);
+
+  /// File d'avis : question au-dessus du lien de signalement, à 1 ou 2 étoiles.
+  ///
+  /// In fr, this message translates to:
+  /// **'un problème sérieux avec le colis ?'**
+  String get ratingQueueSerious;
+
+  /// File d'avis, fin : quand l'avis devient visible.
+  ///
+  /// In fr, this message translates to:
+  /// **'visible quand {name} aura noté'**
+  String ratingQueueVisibleWhen(String name);
+
+  /// File d'avis, fin : note donnée.
+  ///
+  /// In fr, this message translates to:
+  /// **'★ {stars}'**
+  String ratingQueueDoneStars(int stars);
+
+  /// File d'avis, fin : bouton de fermeture.
+  ///
+  /// In fr, this message translates to:
+  /// **'terminé'**
+  String get ratingQueueDoneButton;
+
+  /// File d'avis : bouton retour de l'état vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'retour'**
+  String get ratingQueueBack;
+
+  /// File d'avis : échec de lecture.
+  ///
+  /// In fr, this message translates to:
+  /// **'impossible de charger vos avis'**
+  String get ratingQueueLoadFailed;
+
+  /// File d'avis : bouton pour relire la file.
+  ///
+  /// In fr, this message translates to:
+  /// **'réessayer'**
+  String get ratingQueueRetry;
+
   /// Feuille d'ouverture de l'app : titre avec le nombre d'avis à donner.
   ///
   /// In fr, this message translates to:

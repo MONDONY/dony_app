@@ -14242,6 +14242,17 @@
   "ratingQueueNoticeClosed": "this review is no longer needed",
   "ratingQueueNoticeTagsInvalid": "check the boxes you ticked",
   "ratingQueueNoticeSendFailed": "couldn't send, try again",
+  "ratingQueueTripLine": "{from} → {to} · {date}",
+  "ratingQueueParcelLine": "{count, plural, =1{1 parcel} other{{count} parcels}} · {weight} kg · delivered {date}",
+  "ratingQueueIdentity": "ID verified",
+  "ratingQueueMeaningTitle": "{stars} ★  {title}",
+  "ratingQueueSerious": "a serious problem with the parcel?",
+  "ratingQueueVisibleWhen": "visible once {name} has rated",
+  "ratingQueueDoneStars": "★ {stars}",
+  "ratingQueueDoneButton": "done",
+  "ratingQueueBack": "back",
+  "ratingQueueLoadFailed": "couldn't load your reviews",
+  "ratingQueueRetry": "try again",
   "ratingPendingSheetTitle": "{count, plural, =1{1 review to give} other{{count} reviews to give}}",
   "@ratingPendingSheetTitle": {
     "placeholders": {

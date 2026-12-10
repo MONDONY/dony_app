@@ -16,6 +16,10 @@ class StarSelector extends StatelessWidget {
     required this.selected,
     required this.onSelect,
     this.padding = EdgeInsets.zero,
+    this.iconSize = 44,
+    this.targetSize,
+    this.filledColor,
+    this.emptyColor,
   });
 
   /// Note actuellement choisie, de 0 (aucune) à 5.
@@ -24,6 +28,18 @@ class StarSelector extends StatelessWidget {
 
   /// Marge autour de la rangée. Le sheet en met, l'écran non.
   final EdgeInsetsGeometry padding;
+
+  /// Taille du dessin de chaque étoile.
+  final double iconSize;
+
+  /// Zone tappable carrée de chaque étoile. Absente : l'étoile plus une marge
+  /// de [DonySpacing.xs] de chaque côté.
+  final double? targetSize;
+
+  /// Couleur des étoiles pleines ([DonyColors.starGold] par défaut) et des
+  /// étoiles vides (`outlineVariant` du thème par défaut).
+  final Color? filledColor;
+  final Color? emptyColor;
 
   @override
   Widget build(BuildContext context) {
@@ -46,21 +62,20 @@ class StarSelector extends StatelessWidget {
               container: true,
               excludeSemantics: true,
               child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
                 onTap: () => onSelect(index),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: DonySpacing.xs,
-                  ),
-                  child: AnimatedSwitcher(
+                child: _target(
+                  AnimatedSwitcher(
                     duration: const Duration(milliseconds: 180),
                     child: Builder(
                       builder: (context) => DonyIcon(
                         filled ? 'star-fill' : 'star',
                         key: ValueKey(filled),
-                        size: 44,
+                        size: iconSize,
                         color: filled
-                            ? DonyColors.starGold
-                            : Theme.of(context).colorScheme.outlineVariant,
+                            ? (filledColor ?? DonyColors.starGold)
+                            : (emptyColor ??
+                                  Theme.of(context).colorScheme.outlineVariant),
                       ),
                     ),
                   ),
@@ -70,6 +85,20 @@ class StarSelector extends StatelessWidget {
           }),
         ),
       ),
+    );
+  }
+
+  Widget _target(Widget star) {
+    final size = targetSize;
+    if (size == null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: DonySpacing.xs),
+        child: star,
+      );
+    }
+    return SizedBox.square(
+      dimension: size,
+      child: Center(child: star),
     );
   }
 }

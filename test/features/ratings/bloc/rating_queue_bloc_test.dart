@@ -325,7 +325,12 @@ void main() {
             .having((s) => s.submitting, 'submitting', false),
         isA<RatingQueueReady>().having((s) => s.stars, 'stars', 3),
         isA<RatingQueueReady>().having((s) => s.submitting, 'submitting', true),
-        isA<RatingQueueDone>().having((s) => s.submitted, 'submitted', 2),
+        isA<RatingQueueDone>().having((s) => s.submitted, 'submitted', 2)
+        // Pour l'écran de fin : qui a été noté, et combien.
+        .having((s) => s.rated, 'rated', const [
+          RatingQueueRated(name: 'Awa a', stars: 5),
+          RatingQueueRated(name: 'Awa b', stars: 3),
+        ]),
       ],
       verify: (_) {
         verify(
@@ -402,7 +407,9 @@ void main() {
       },
       skip: 4,
       expect: () => [
-        isA<RatingQueueDone>().having((s) => s.submitted, 'submitted', 0),
+        isA<RatingQueueDone>()
+            .having((s) => s.submitted, 'submitted', 0)
+            .having((s) => s.rated, 'rated', isEmpty),
       ],
     );
 

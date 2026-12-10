@@ -284,6 +284,9 @@ const _sameInBothLanguages = <String>{
   'pendingExitMessages', // « Messages » se dit pareil
   'pendingExitSupport', // « Support » se dit pareil
   'pendingCertifyTotal', // « Total » se dit pareil
+  'ratingQueueTripLine', // « {from} → {to} · {date} » : villes et date déjà formatées
+  'ratingQueueMeaningTitle', // « {stars} ★  {title} » : nombre et titre déjà traduit
+  'ratingQueueDoneStars', // « ★ {stars} » : symbole et nombre
 };
 
 void main() {

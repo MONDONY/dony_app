@@ -160,7 +160,15 @@ class RatingQueueBloc extends Bloc<RatingQueueEvent, RatingQueueState> {
         ),
       );
     }
-    _advance(current, emit, submitted: current.submitted + 1);
+    _advance(
+      current,
+      emit,
+      submitted: current.submitted + 1,
+      rated: [
+        ...current.rated,
+        RatingQueueRated(name: request.otherPartyName, stars: current.stars),
+      ],
+    );
   }
 
   void _onSubmitFailed(
@@ -174,6 +182,7 @@ class RatingQueueBloc extends Bloc<RatingQueueEvent, RatingQueueState> {
         current,
         emit,
         submitted: current.submitted,
+        rated: current.rated,
         notice: RatingQueueNotice.closed,
       );
       return;
@@ -194,11 +203,12 @@ class RatingQueueBloc extends Bloc<RatingQueueEvent, RatingQueueState> {
     RatingQueueReady current,
     Emitter<RatingQueueState> emit, {
     required int submitted,
+    required List<RatingQueueRated> rated,
     RatingQueueNotice? notice,
   }) {
     final next = current.index + 1;
     if (next >= current.items.length) {
-      emit(RatingQueueDone(submitted));
+      emit(RatingQueueDone(submitted, rated: rated));
       return;
     }
     emit(
@@ -207,6 +217,7 @@ class RatingQueueBloc extends Bloc<RatingQueueEvent, RatingQueueState> {
         index: next,
         notice: notice,
         submitted: submitted,
+        rated: rated,
       ),
     );
   }

@@ -28888,6 +28888,55 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ratingQueueNoticeSendFailed => 'envoi impossible, réessayez';
 
   @override
+  String ratingQueueTripLine(String from, String to, String date) {
+    return '$from → $to · $date';
+  }
+
+  @override
+  String ratingQueueParcelLine(int count, String weight, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count colis',
+      one: '1 colis',
+    );
+    return '$_temp0 · $weight kg · remis le $date';
+  }
+
+  @override
+  String get ratingQueueIdentity => 'identité';
+
+  @override
+  String ratingQueueMeaningTitle(int stars, String title) {
+    return '$stars ★  $title';
+  }
+
+  @override
+  String get ratingQueueSerious => 'un problème sérieux avec le colis ?';
+
+  @override
+  String ratingQueueVisibleWhen(String name) {
+    return 'visible quand $name aura noté';
+  }
+
+  @override
+  String ratingQueueDoneStars(int stars) {
+    return '★ $stars';
+  }
+
+  @override
+  String get ratingQueueDoneButton => 'terminé';
+
+  @override
+  String get ratingQueueBack => 'retour';
+
+  @override
+  String get ratingQueueLoadFailed => 'impossible de charger vos avis';
+
+  @override
+  String get ratingQueueRetry => 'réessayer';
+
+  @override
   String ratingPendingSheetTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

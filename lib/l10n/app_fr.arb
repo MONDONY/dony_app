@@ -26550,6 +26550,90 @@
   "@ratingQueueNoticeSendFailed": {
     "description": "File d'avis : message quand l'envoi échoue (réseau, erreur serveur), on reste sur l'avis."
   },
+  "ratingQueueTripLine": "{from} → {to} · {date}",
+  "@ratingQueueTripLine": {
+    "description": "File d'avis : trajet et date de départ, dans la carte de contexte.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingQueueParcelLine": "{count, plural, =1{1 colis} other{{count} colis}} · {weight} kg · remis le {date}",
+  "@ratingQueueParcelLine": {
+    "description": "File d'avis : colis livrés, poids total et date de la dernière livraison.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "weight": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingQueueIdentity": "identité",
+  "@ratingQueueIdentity": {
+    "description": "File d'avis : pastille d'identité vérifiée à côté du nom."
+  },
+  "ratingQueueMeaningTitle": "{stars} ★  {title}",
+  "@ratingQueueMeaningTitle": {
+    "description": "File d'avis : titre de la boîte de sens (nombre d'étoiles et sens).",
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingQueueSerious": "un problème sérieux avec le colis ?",
+  "@ratingQueueSerious": {
+    "description": "File d'avis : question au-dessus du lien de signalement, à 1 ou 2 étoiles."
+  },
+  "ratingQueueVisibleWhen": "visible quand {name} aura noté",
+  "@ratingQueueVisibleWhen": {
+    "description": "File d'avis, fin : quand l'avis devient visible.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingQueueDoneStars": "★ {stars}",
+  "@ratingQueueDoneStars": {
+    "description": "File d'avis, fin : note donnée.",
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingQueueDoneButton": "terminé",
+  "@ratingQueueDoneButton": {
+    "description": "File d'avis, fin : bouton de fermeture."
+  },
+  "ratingQueueBack": "retour",
+  "@ratingQueueBack": {
+    "description": "File d'avis : bouton retour de l'état vide."
+  },
+  "ratingQueueLoadFailed": "impossible de charger vos avis",
+  "@ratingQueueLoadFailed": {
+    "description": "File d'avis : échec de lecture."
+  },
+  "ratingQueueRetry": "réessayer",
+  "@ratingQueueRetry": {
+    "description": "File d'avis : bouton pour relire la file."
+  },
   "ratingPendingSheetTitle": "{count, plural, =1{1 avis à donner} other{{count} avis à donner}}",
   "@ratingPendingSheetTitle": {
     "description": "Feuille d'ouverture de l'app : titre avec le nombre d'avis à donner.",
