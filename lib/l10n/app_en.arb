@@ -14239,6 +14239,8 @@
   },
   "ratingQueueHiddenNote": "your review stays hidden until the other person has rated, or for 14 days at most.",
   "ratingQueueEmpty": "nothing to rate for now",
+  "ratingQueueNoticeClosed": "this review is no longer needed",
+  "ratingQueueNoticeTagsInvalid": "check the boxes you ticked",
   "ratingPendingSheetTitle": "{count, plural, =1{1 review to give} other{{count} reviews to give}}",
   "@ratingPendingSheetTitle": {
     "placeholders": {

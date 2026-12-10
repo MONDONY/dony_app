@@ -26538,6 +26538,14 @@
   "@ratingQueueEmpty": {
     "description": "File d'avis : état vide."
   },
+  "ratingQueueNoticeClosed": "cet avis n'est plus à donner",
+  "@ratingQueueNoticeClosed": {
+    "description": "File d'avis : message quand l'avis est clos (409), on passe au suivant."
+  },
+  "ratingQueueNoticeTagsInvalid": "vérifiez les cases cochées",
+  "@ratingQueueNoticeTagsInvalid": {
+    "description": "File d'avis : message quand une case cochée est refusée (422)."
+  },
   "ratingPendingSheetTitle": "{count, plural, =1{1 avis à donner} other{{count} avis à donner}}",
   "@ratingPendingSheetTitle": {
     "description": "Feuille d'ouverture de l'app : titre avec le nombre d'avis à donner.",

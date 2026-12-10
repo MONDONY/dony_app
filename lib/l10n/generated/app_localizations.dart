@@ -45972,6 +45972,18 @@ abstract class AppLocalizations {
   /// **'rien à noter pour l\'instant'**
   String get ratingQueueEmpty;
 
+  /// File d'avis : message quand l'avis est clos (409), on passe au suivant.
+  ///
+  /// In fr, this message translates to:
+  /// **'cet avis n\'est plus à donner'**
+  String get ratingQueueNoticeClosed;
+
+  /// File d'avis : message quand une case cochée est refusée (422).
+  ///
+  /// In fr, this message translates to:
+  /// **'vérifiez les cases cochées'**
+  String get ratingQueueNoticeTagsInvalid;
+
   /// Feuille d'ouverture de l'app : titre avec le nombre d'avis à donner.
   ///
   /// In fr, this message translates to:

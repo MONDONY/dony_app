@@ -616,6 +616,14 @@ abstract final class AnalyticsEvents {
   // Ratings
   static const ratingSubmitted = 'rating_submitted';
 
+  /// File d'avis après livraison ouverte avec au moins un avis à donner
+  /// (`RatingQueueBloc`). Propriétés `source`, `count`.
+  static const ratingQueueShown = 'rating_queue_shown';
+
+  /// « Plus tard » touché dans la file d'avis. Propriété `remaining` (avis
+  /// restant à donner, celui en cours compris).
+  static const ratingSnoozed = 'rating_snoozed';
+
   /// Fenêtre native d'avis Store demandée après une note de 4 ou 5 étoiles
   /// donnée à l'autre partie (`StoreReviewService.requestAfterRating`).
   /// Propriétés `stars`, `role_rated`. Le système peut ne rien afficher.

@@ -28692,6 +28692,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ratingQueueEmpty => 'nothing to rate for now';
 
   @override
+  String get ratingQueueNoticeClosed => 'this review is no longer needed';
+
+  @override
+  String get ratingQueueNoticeTagsInvalid => 'check the boxes you ticked';
+
+  @override
   String ratingPendingSheetTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

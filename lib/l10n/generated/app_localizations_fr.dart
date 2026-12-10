@@ -28879,6 +28879,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ratingQueueEmpty => 'rien à noter pour l\'instant';
 
   @override
+  String get ratingQueueNoticeClosed => 'cet avis n\'est plus à donner';
+
+  @override
+  String get ratingQueueNoticeTagsInvalid => 'vérifiez les cases cochées';
+
+  @override
   String ratingPendingSheetTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

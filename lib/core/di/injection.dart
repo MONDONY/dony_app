@@ -305,6 +305,7 @@ import 'package:dony/features/publish_gate/data/models/publish_commitments.dart'
 import 'package:dony/features/publish_gate/data/repositories/publish_commitment_repository.dart';
 import 'package:dony/features/ratings/bloc/my_reviews_bloc.dart';
 import 'package:dony/features/ratings/bloc/rating_bloc.dart';
+import 'package:dony/features/ratings/bloc/rating_queue_bloc.dart';
 import 'package:dony/features/ratings/data/rating_prompt_tracker.dart';
 import 'package:dony/features/ratings/data/rating_queue_repository.dart';
 import 'package:dony/features/ratings/data/rating_repository.dart';
@@ -1819,6 +1820,13 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<AnalyticsService>(),
       ratingEvents: getIt<RatingEventsService>(),
       promptTracker: getIt<RatingPromptTracker>(),
+      storeReview: getIt<StoreReviewService>(),
+    ),
+  );
+  getIt.registerFactory<RatingQueueBloc>(
+    () => RatingQueueBloc(
+      getIt<RatingQueueRepository>(),
+      getIt<AnalyticsService>(),
       storeReview: getIt<StoreReviewService>(),
     ),
   );
