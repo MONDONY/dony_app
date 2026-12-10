@@ -36,6 +36,18 @@ class FeatureFlagsService {
   final AnalyticsService _analytics;
   final FeatureFlagBackend _backend;
   final Duration _timeout;
+  final _reloaded = StreamController<void>.broadcast();
+
+  /// Émis chaque fois que le SDK a rechargé les flags : au démarrage, puis
+  /// après chaque identification (connexion, changement de compte). Un flag
+  /// lu avant la connexion l'a été pour un visiteur anonyme : qui en dépend
+  /// le relit ici.
+  Stream<void> get reloaded => _reloaded.stream;
+
+  /// Appelé par le rappel `onFeatureFlags` du SDK (`main.dart`).
+  void notifyReloaded() {
+    if (!_reloaded.isClosed) _reloaded.add(null);
+  }
 
   /// Variante d'un flag multivarié (`control`, `test`…), ou `null` : mesure
   /// inactive, flag absent, éteint (`false`), booléen, erreur ou délai dépassé.

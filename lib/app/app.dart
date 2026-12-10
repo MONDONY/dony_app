@@ -46,6 +46,7 @@ import 'package:dony/features/favorites/data/favorites_migration.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_bloc.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_event.dart';
 import 'package:dony/features/handover_confirmation/presentation/pending_confirmation_gate.dart';
+import 'package:dony/features/home/bloc/home_experience_cubit.dart';
 import 'package:dony/features/kyc/bloc/kyc_bloc.dart';
 import 'package:dony/features/likes/bloc/trip_likes_cubit.dart';
 import 'package:dony/features/maintenance/bloc/maintenance_cubit.dart';
@@ -618,6 +619,11 @@ class _DonyAppState extends State<DonyApp> {
                     syncCallSession(state, getIt<CallSessionService>()),
                   );
                   if (AccountResetGuard.shouldResetAccountScopedBlocs(state)) {
+                    // Groupe du test A/B de l'accueil : le compte suivant
+                    // relit le sien à sa connexion.
+                    if (getIt.isRegistered<HomeExperienceCubit>()) {
+                      getIt<HomeExperienceCubit>().reset();
+                    }
                     getIt<TrackingConsentCubit>().onLoggedOut();
                     getIt<PositionReporterCubit>().onLoggedOut();
                     // `BusinessPrefsBloc`/`StripeAccountBloc` sont des

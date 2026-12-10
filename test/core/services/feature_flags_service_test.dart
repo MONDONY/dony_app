@@ -99,4 +99,18 @@ void main() {
       expect(calls.single.method, 'getFeatureFlag');
     });
   });
+
+  test('notifyReloaded prévient les abonnés de reloaded', () async {
+    final service = await enabledService();
+    final seen = <void>[];
+    final sub = service.reloaded.listen(seen.add);
+    addTearDown(sub.cancel);
+
+    service
+      ..notifyReloaded()
+      ..notifyReloaded();
+    await pumpEventQueue();
+
+    expect(seen, hasLength(2));
+  });
 }
