@@ -47,8 +47,9 @@ void main() {
   testWidgets('la pastille du DonyChip garde sa taille visuelle', (
     tester,
   ) async {
-    // La correction agrandit la zone tappable, pas le dessin. Si la pastille
-    // grossissait, tous les filtres de recherche doubleraient de hauteur.
+    // Nouveau style (lot 3a) : la pastille dessinée fait 44, la taille de la
+    // zone tappable. Si elle grossissait au-delà, tous les filtres de
+    // recherche grandiraient avec elle.
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light(),
@@ -63,8 +64,12 @@ void main() {
     final pastille = tester.getSize(find.byType(AnimatedContainer).first);
     expect(
       pastille.height,
-      lessThan(kDonyMinTapTarget),
-      reason: 'la pastille doit rester plus fine que sa zone tappable',
+      44,
+      reason: 'la pastille fait 44, pas plus que sa zone tappable',
+    );
+    expect(
+      tester.getSize(find.byType(GestureDetector).first).height,
+      kDonyMinTapTarget,
     );
   });
 

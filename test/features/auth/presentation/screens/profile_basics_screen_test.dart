@@ -514,7 +514,7 @@ void main() {
         expect(buttons, findsNWidgets(2));
         for (var i = 0; i < 2; i++) {
           final button = buttons.at(i);
-          expect(tester.getSize(button).height, 52);
+          expect(tester.getSize(button).height, 54);
           // `DonyButton` rétrécit un libellé trop long (FittedBox scaleDown)
           // au lieu de le couper : il doit tenir à sa taille normale.
           final fitted = find

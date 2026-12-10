@@ -682,7 +682,7 @@ void main() {
           final rect = tester.getRect(button());
           final h = DonyLayout.hPadding(tester.element(button()));
           expect(rect.width, closeTo(bar.width - 2 * h, 0.5));
-          expect(rect.height, 52);
+          expect(rect.height, 54);
           final text = find.descendant(
             of: button(),
             matching: find.text(label),
@@ -1136,7 +1136,7 @@ void main() {
                           Key('trip-footer-todo-${todo.first.kind.name}'),
                         )
                       : key(b);
-                  expect(tester.getSize(finder).height, 52, reason: label);
+                  expect(tester.getSize(finder).height, 54, reason: label);
                   expect(
                     labelScale(tester, finder, label),
                     closeTo(1, 0.001),

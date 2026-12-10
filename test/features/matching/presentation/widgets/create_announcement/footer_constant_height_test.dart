@@ -4,10 +4,10 @@
 // même hauteur à l'étape 0 (1 bouton) et aux étapes 1-2 (2 boutons côte à côte).
 //
 // Raison pour laquelle le footer est déjà stable :
-//   - DonyButton a une hauteur fixe de 52px (GlowButton : AnimatedContainer
-//     height:52 ; secondary/ghost : minimumSize Size.fromHeight(52)).
+//   - DonyButton a une hauteur fixe de 54px (GlowButton : AnimatedContainer
+//     height:54 ; secondary/ghost : minimumSize Size.fromHeight(54)).
 //   - Row([Expanded(btn1)]) == Row([Expanded(btn2), SizedBox, Expanded(btn3)])
-//     en hauteur, car max(52) == max(52, 0, 52) == 52.
+//     en hauteur, car max(54) == max(54, 0, 54) == 54.
 //   - Le padding du Container footer est identique quelle que soit l'étape.
 //
 // Ce test est un filet de régression : si quelqu'un modifie DonyButton,
@@ -164,7 +164,7 @@ void main() {
       },
     );
 
-    testWidgets('DonyButton primary pleine largeur a une hauteur de 52 px', (
+    testWidgets('DonyButton primary pleine largeur a une hauteur de 54 px', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(800, 1600);
@@ -191,12 +191,12 @@ void main() {
       final size = tester.getSize(find.byKey(const Key('btn-primary')));
       expect(
         size.height,
-        equals(52),
-        reason: 'DonyButton primary doit avoir exactement 52 px de haut',
+        equals(54),
+        reason: 'DonyButton primary doit avoir exactement 54 px de haut',
       );
     });
 
-    testWidgets('DonyButton secondary pleine largeur a une hauteur de 52 px', (
+    testWidgets('DonyButton secondary pleine largeur a une hauteur de 54 px', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(800, 1600);
@@ -224,8 +224,8 @@ void main() {
       final size = tester.getSize(find.byKey(const Key('btn-secondary')));
       expect(
         size.height,
-        equals(52),
-        reason: 'DonyButton secondary doit avoir exactement 52 px de haut',
+        equals(54),
+        reason: 'DonyButton secondary doit avoir exactement 54 px de haut',
       );
     });
   });

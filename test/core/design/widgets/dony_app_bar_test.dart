@@ -70,7 +70,7 @@ Iterable<Container> styledContainers(WidgetTester tester) =>
       return decoration is BoxDecoration &&
           decoration.shape == BoxShape.circle &&
           decoration.color == cs.surfaceContainerHighest &&
-          c.constraints == BoxConstraints.tight(const Size.square(40));
+          c.constraints == BoxConstraints.tight(const Size.square(44));
     });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -81,7 +81,7 @@ void main() {
   group('DonyAppBar', () {
     // ── Bouton retour rond ────────────────────────────────────────────────────
 
-    testWidgets('bouton retour rond de 40, fond neutre', (tester) async {
+    testWidgets('bouton retour rond de 44, fond neutre', (tester) async {
       await tester.pumpWidget(wrapAppBar(const DonyAppBar(title: 'Test')));
       await tester.pump();
 
@@ -240,7 +240,7 @@ void main() {
   // ─────────────────────────────────────────────────────────────────────────────
 
   group('DonySliverAppBar', () {
-    testWidgets('bouton retour rond de 40, fond neutre', (tester) async {
+    testWidgets('bouton retour rond de 44, fond neutre', (tester) async {
       await tester.pumpWidget(wrapSliver());
       await tester.pump();
 

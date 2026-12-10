@@ -72,7 +72,7 @@ class DonyChip extends StatelessWidget {
                   horizontal: DonySpacing.base,
                   vertical: 10,
                 ),
-                constraints: const BoxConstraints(minHeight: 40),
+                constraints: const BoxConstraints(minHeight: 44),
                 decoration: BoxDecoration(
                   color: bg,
                   borderRadius: BorderRadius.circular(DonyRadius.full),

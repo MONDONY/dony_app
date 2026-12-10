@@ -595,7 +595,7 @@ void main() {
               tester.getSize(text).width,
               lessThanOrEqualTo(tester.getSize(fitted).width),
             );
-            expect(tester.getSize(find.byWidget(button.widget)).height, 52);
+            expect(tester.getSize(find.byWidget(button.widget)).height, 54);
           }
         }
       });

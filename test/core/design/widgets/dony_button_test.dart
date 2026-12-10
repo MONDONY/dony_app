@@ -39,7 +39,7 @@ void main() {
       DonyButtonVariant.destructive,
       DonyButtonVariant.accent,
     ]) {
-      testWidgets('${variant.name} : entièrement arrondi, 52 de haut', (
+      testWidgets('${variant.name} : entièrement arrondi, 54 de haut', (
         tester,
       ) async {
         await tester.pumpWidget(
@@ -52,11 +52,11 @@ void main() {
           (box.decoration! as BoxDecoration).borderRadius,
           BorderRadius.circular(DonyRadius.button),
         );
-        expect(tester.getSize(find.byType(DonyButton)).height, 52);
+        expect(tester.getSize(find.byType(DonyButton)).height, 54);
       });
     }
 
-    testWidgets('secondary : fond clair, sans contour, 52 de haut', (
+    testWidgets('secondary : fond clair, sans contour, 54 de haut', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -73,7 +73,7 @@ void main() {
       expect(style.backgroundColor!.resolve({}), cs.primaryContainer);
       expect(style.foregroundColor!.resolve({}), cs.primary);
       expect(style.side!.resolve({}), BorderSide.none);
-      expect(tester.getSize(find.byType(DonyButton)).height, 52);
+      expect(tester.getSize(find.byType(DonyButton)).height, 54);
     });
 
     testWidgets('secondary désactivé : le fond reste visible', (tester) async {
@@ -133,7 +133,7 @@ void main() {
           ),
         );
         expect(tester.takeException(), isNull);
-        expect(tester.getSize(find.byType(DonyButton)).height, 52);
+        expect(tester.getSize(find.byType(DonyButton)).height, 54);
       });
     }
   });

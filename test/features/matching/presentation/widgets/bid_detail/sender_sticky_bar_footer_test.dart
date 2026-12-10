@@ -158,8 +158,8 @@ void main() {
         final payRect = tester.getRect(pay);
         // Même ligne
         expect(cancelRect.top, payRect.top);
-        expect(cancelRect.height, 52);
-        expect(payRect.height, 52);
+        expect(cancelRect.height, 54);
+        expect(payRect.height, 54);
         // Annuler à gauche, principal à droite
         expect(cancelRect.right, lessThan(payRect.left));
         // 1/3 – 2/3 : le principal fait le double d'Annuler
@@ -203,7 +203,7 @@ void main() {
       '(aucun saut de mise en page)', (tester) async {
     await pumpBar(tester, _bid(status: 'PENDING'), paymentLoaded: false);
     final loadingHeight = tester.getSize(find.byType(SenderStickyBar)).height;
-    expect(tester.getSize(find.byType(DonyButton)).height, 52);
+    expect(tester.getSize(find.byType(DonyButton)).height, 54);
 
     await pumpBar(tester, _bid(status: 'PENDING'));
     final loadedHeight = tester.getSize(find.byType(SenderStickyBar)).height;

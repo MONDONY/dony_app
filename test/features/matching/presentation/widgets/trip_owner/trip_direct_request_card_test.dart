@@ -923,7 +923,7 @@ void main() {
       (const Locale('en'), ['Decline', 'Accept', 'See all 8 requests']),
     ]) {
       testWidgets('${locale.languageCode} : libellés sur une ligne, à taille '
-          'nominale, boutons de 52 dp', (tester) async {
+          'nominale, boutons de 54 dp', (tester) async {
         await pumpCard(
           tester,
           bids: [
@@ -954,7 +954,7 @@ void main() {
             of: text,
             matching: find.byType(DonyButton),
           );
-          expect(tester.getSize(btn).height, inInclusiveRange(46, 52));
+          expect(tester.getSize(btn).height, inInclusiveRange(46, 54));
         }
         // Lien sur une ligne.
         expect(tester.getSize(find.text(labels[2])).height, lessThan(30));

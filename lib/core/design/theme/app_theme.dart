@@ -172,12 +172,37 @@ abstract final class AppTheme {
           color: isLight ? DonyColors.textSubtle : DonyColors.neutralDark400,
         ),
       ),
+      // Puces de choix Material (ChoiceChip) : même forme que les filtres du
+      // nouveau style, pilule, choisie en bleu nuit, sans coche ni contour
+      // (lot 3a).
+      chipTheme: ChipThemeData(
+        shape: const StadiumBorder(),
+        side: BorderSide.none,
+        showCheckmark: false,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+        color: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? cs.onSurface
+              : cs.surfaceContainerHighest,
+        ),
+        labelStyle: DonyTypography.textTheme.labelLarge?.copyWith(
+          color: WidgetStateColor.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? cs.surface : cs.onSurface,
+          ),
+        ),
+      ),
+      // Feuilles ouvertes sans DonyBottomSheet : même arrondi de 30 (lot 3a).
+      bottomSheetTheme: const BottomSheetThemeData(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+        ),
+      ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: cs.primary,
           // Noir en thème sombre, blanc en clair : voir `onPrimary`.
           foregroundColor: cs.onPrimary,
-          minimumSize: const Size.fromHeight(52),
+          minimumSize: const Size.fromHeight(54),
           shape: buttonShape,
           textStyle: DonyTypography.textTheme.labelLarge,
           elevation: 0,
@@ -189,7 +214,7 @@ abstract final class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: cs.onSurface,
-          minimumSize: const Size.fromHeight(52),
+          minimumSize: const Size.fromHeight(54),
           shape: buttonShape,
           side: BorderSide(color: cs.outline, width: borderWidth),
           textStyle: DonyTypography.textTheme.labelLarge,

@@ -590,7 +590,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(Dialog),
-          matching: find.widgetWithText(OutlinedButton, 'Annuler'),
+          matching: find.widgetWithText(FilledButton, 'Annuler'),
         ),
       );
       await tester.pumpAndSettle();
@@ -1216,7 +1216,7 @@ void main() {
           expect(tester.takeException(), isNull);
           for (final MapEntry(key: key, value: label) in labels.entries) {
             final button = find.byKey(key);
-            expect(tester.getSize(button).height, 52, reason: label);
+            expect(tester.getSize(button).height, 54, reason: label);
             expect(labelScale(tester, button, label), closeTo(1, 0.001));
           }
         });

@@ -47,7 +47,7 @@ void main() {
     expect(find.text('Suivant'), findsOneWidget);
     expect(find.text('Précédent'), findsNothing);
     expect(tester.getSize(find.byType(DonyButton)).width, 320);
-    expect(tester.getSize(find.byType(DonyButton)).height, 52);
+    expect(tester.getSize(find.byType(DonyButton)).height, 54);
   });
 
   for (final step in [CreateBidStep.parcel, CreateBidStep.recipient]) {
@@ -67,8 +67,8 @@ void main() {
       final next = tester.getRect(find.byType(DonyButton).at(1));
       expect(previous.right, lessThan(next.left));
       expect(next.width, greaterThan(previous.width));
-      expect(previous.height, 52);
-      expect(next.height, 52);
+      expect(previous.height, 54);
+      expect(next.height, 54);
     });
   }
 
@@ -158,7 +158,7 @@ void main() {
           tester.getSize(text).width,
           lessThanOrEqualTo(tester.getSize(fitted).width),
         );
-        expect(tester.getSize(find.byWidget(button.widget)).height, 52);
+        expect(tester.getSize(find.byWidget(button.widget)).height, 54);
       }
     });
   }

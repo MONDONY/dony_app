@@ -138,8 +138,8 @@ class _DonyButtonState extends State<DonyButton> {
           );
 
     final minSize = widget.fullWidth
-        ? const Size.fromHeight(52)
-        : const Size(120, 52);
+        ? const Size.fromHeight(54)
+        : const Size(120, 54);
     const padding = EdgeInsets.symmetric(horizontal: DonySpacing.base);
 
     // Couleurs unies, jamais de dégradé (demande du propriétaire). Le haut
@@ -315,7 +315,7 @@ class _GlowButton extends StatelessWidget {
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 120),
-      height: 52,
+      height: 54,
       width: fullWidth ? double.infinity : null,
       decoration: BoxDecoration(
         color: fill,

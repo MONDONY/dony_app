@@ -45,7 +45,7 @@ void _expectSheetTitleOnly(String text) {
 
 /// Barres collantes de la fiche colis, cases du tableau du spec §6.2
 /// (rappels à chaque étape du colis) : un test par ligne, libellé FR et EN
-/// sur une ligne, à taille normale, bouton de 52 dp à 360 dp, y compris avec
+/// sur une ligne, à taille normale, bouton de 54 dp à 360 dp, y compris avec
 /// le prénom le plus long ; les autres statuts ne changent pas.
 class _MockBidBloc extends MockBloc<BidEvent, BidState> implements BidBloc {}
 
@@ -134,7 +134,7 @@ Future<void> _loadAppFonts() async {
 }
 
 /// Le libellé du [DonyButton] [button] tient sur une ligne, sans être réduit
-/// par le `FittedBox(scaleDown)` du bouton, et le bouton garde 52 dp.
+/// par le `FittedBox(scaleDown)` du bouton, et le bouton garde 54 dp.
 void _expectNominal(WidgetTester tester, Finder button, String label) {
   expect(button, findsOneWidget, reason: label);
   final fitted = find.descendant(
@@ -161,7 +161,7 @@ void _expectNominal(WidgetTester tester, Finder button, String label) {
       .toSet()
       .length;
   expect(lines, 1, reason: '« $label » sur $lines lignes');
-  expect(tester.getSize(button).height, 52, reason: label);
+  expect(tester.getSize(button).height, 54, reason: label);
 }
 
 void main() {
@@ -254,7 +254,7 @@ void main() {
       for (final locale in const [AppL10n.fr, AppL10n.en]) {
         final l = lookupAppLocalizations(locale);
         testWidgets('$status ${locale.languageCode} : '
-            '« ${l.bidDetailSendCodeTo('Fatou')} », une ligne, 52 dp', (
+            '« ${l.bidDetailSendCodeTo('Fatou')} », une ligne, 54 dp', (
           tester,
         ) async {
           await pump(tester, sender(_bid(status: status)), locale: locale);
@@ -325,7 +325,7 @@ void main() {
     for (final locale in const [AppL10n.fr, AppL10n.en]) {
       final l = lookupAppLocalizations(locale);
       testWidgets('${locale.languageCode} : '
-          '« ${l.bidDetailResendCodeTo('Fatou')} », une ligne, 52 dp', (
+          '« ${l.bidDetailResendCodeTo('Fatou')} », une ligne, 54 dp', (
         tester,
       ) async {
         await pump(tester, sender(_bid(status: 'ARRIVED')), locale: locale);

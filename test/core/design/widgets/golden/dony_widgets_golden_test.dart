@@ -126,7 +126,7 @@ ThemeData _testTheme(Brightness brightness) {
       style: FilledButton.styleFrom(
         backgroundColor: cs.primary,
         foregroundColor: cs.onPrimary,
-        minimumSize: const Size.fromHeight(52),
+        minimumSize: const Size.fromHeight(54),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(DonyRadius.button),
         ),
@@ -136,7 +136,7 @@ ThemeData _testTheme(Brightness brightness) {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: cs.onSurface,
-        minimumSize: const Size.fromHeight(52),
+        minimumSize: const Size.fromHeight(54),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(DonyRadius.button),
         ),

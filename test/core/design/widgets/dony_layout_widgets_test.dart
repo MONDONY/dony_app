@@ -275,14 +275,18 @@ void main() {
       expect(find.text('Non'), findsOneWidget);
     });
 
-    testWidgets('info variant renders OutlinedButton and FilledButton', (
-      tester,
-    ) async {
+    testWidgets('info variant renders two FilledButtons, cancel without '
+        'outline on primaryContainer', (tester) async {
       await tester.pumpWidget(dialogTrigger(title: 'Info Dialog'));
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
-      expect(find.byType(OutlinedButton), findsOneWidget);
-      expect(find.byType(FilledButton), findsOneWidget);
+      expect(find.byType(OutlinedButton), findsNothing);
+      expect(find.byType(FilledButton), findsNWidgets(2));
+      final cancel = find.widgetWithText(FilledButton, 'Annuler');
+      final cs = Theme.of(tester.element(cancel)).colorScheme;
+      final style = tester.widget<FilledButton>(cancel).style!;
+      expect(style.backgroundColor!.resolve({}), cs.primaryContainer);
+      expect(style.side?.resolve({}), isNull);
     });
 
     testWidgets('destructive variant renders dialog with error colors', (
@@ -293,7 +297,8 @@ void main() {
       );
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
-      expect(find.byType(FilledButton), findsOneWidget);
+      // Confirmer (rouge) + Annuler (bleu clair), deux FilledButton.
+      expect(find.byType(FilledButton), findsNWidgets(2));
     });
 
     testWidgets('icon is displayed when provided', (tester) async {

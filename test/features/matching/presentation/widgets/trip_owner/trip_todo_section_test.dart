@@ -956,7 +956,7 @@ void main() {
           // « Noter » ni le destinataire refusé.
           final footer = inBar(key('trip-footer-todo-${kind.name}'));
           if (kind.drivesFooter) {
-            expect(tester.getSize(footer).height, 52, reason: label);
+            expect(tester.getSize(footer).height, 54, reason: label);
             expect(labelScale(tester, footer, label), closeTo(1, 0.001));
           } else {
             expect(footer, findsNothing, reason: kind.name);
@@ -965,7 +965,7 @@ void main() {
           // vérifiée par son propre test).
           if (kind != TripTodoKind.requests) {
             final card = key('trip-todo-next-button');
-            expect(tester.getSize(card).height, 52, reason: label);
+            expect(tester.getSize(card).height, 54, reason: label);
             expect(
               labelScale(tester, card, label),
               closeTo(1, 0.001),

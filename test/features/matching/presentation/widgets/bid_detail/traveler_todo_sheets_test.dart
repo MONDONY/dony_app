@@ -818,7 +818,7 @@ void main() {
           (confirmButton(), l.supplementCommissionConfirm),
           (withdrawButton(), l.supplementWithdraw),
         ]) {
-          expect(tester.getSize(button).height, 52, reason: label);
+          expect(tester.getSize(button).height, 54, reason: label);
           expect(labelScale(tester, button, label), closeTo(1, 0.001));
         }
       });
