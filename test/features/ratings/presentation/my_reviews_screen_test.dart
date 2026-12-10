@@ -47,9 +47,9 @@ final _summaryWithReviews = RatingSummary(
   totalPages: 1,
 );
 
-// Régression finale F : 'd MMM yyyy' fixe (AppL10n.localeName) + toUpperCase
-// → DateFormat.yMMMd(l.localeName).toUpperCase(). Rendu fr identique à
-// l'ancien motif.
+// Régression finale F : 'd MMM yyyy' fixe (AppL10n.localeName)
+// → DateFormat.yMMMd(l.localeName), sans majuscules depuis le lot 2a
+// (« 6 oct. 2026 »).
 final _summaryWithDatedReview = RatingSummary(
   averageRating: 5,
   ratingCount: 1,
@@ -161,7 +161,7 @@ void main() {
     await tester.pumpWidget(_wrap(bloc));
     await tester.pump(const Duration(milliseconds: 600));
 
-    expect(find.text('6 OCT. 2026'), findsOneWidget);
+    expect(find.text('6 oct. 2026'), findsOneWidget);
   });
 
   testWidgets('shows review date in English', (tester) async {
@@ -175,7 +175,7 @@ void main() {
 
     final expected = DateFormat.yMMMd(
       'en',
-    ).format(DateTime(2026, 10, 6, 14, 5)).toUpperCase();
+    ).format(DateTime(2026, 10, 6, 14, 5));
     expect(find.text(expected), findsOneWidget);
   });
 
@@ -278,7 +278,7 @@ void main() {
 
     expect(find.text('Tout afficher'), findsOneWidget);
     // _summaryWithReviews a 1 avis 5★ et 1 avis 4★ → filtre 5★ ⇒ 1 visible.
-    expect(find.text('AVIS 5★ · 1'), findsOneWidget);
+    expect(find.text('Avis 5★ · 1'), findsOneWidget);
   });
 
   testWidgets('titre et en-têtes traduits en anglais', (tester) async {
@@ -290,8 +290,8 @@ void main() {
     await tester.pumpWidget(_wrap(bloc));
     await tester.pump(const Duration(milliseconds: 600));
 
-    expect(find.text('Reviews received'), findsOneWidget);
-    expect(find.text('REVIEWS RECEIVED'), findsOneWidget);
+    // Titre de l'écran + en-tête de la liste des avis.
+    expect(find.text('Reviews received'), findsNWidgets(2));
     expect(find.text('From 3 reviews'), findsOneWidget);
     expect(find.text('“Excellent envoi !”'), findsOneWidget);
     expect(find.text('« Excellent envoi ! »'), findsNothing);

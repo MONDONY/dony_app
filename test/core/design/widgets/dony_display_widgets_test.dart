@@ -183,7 +183,7 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('VÉRIFIÉ'), findsOneWidget);
+      expect(find.text('Vérifié'), findsOneWidget);
     });
 
     testWidgets('onTap callback fires on tap', (tester) async {
@@ -505,11 +505,13 @@ void main() {
   // DonyListSection
   // ---------------------------------------------------------------------------
   group('DonyListSection', () {
-    testWidgets('renders section title in uppercase', (tester) async {
+    testWidgets('renders section title as given, without uppercasing', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _wrap(
           const DonyListSection(
-            title: 'compte',
+            title: 'Compte',
             tiles: [
               DonyListTile(label: 'Profil'),
               DonyListTile(label: 'Sécurité'),
@@ -518,7 +520,8 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('COMPTE'), findsOneWidget);
+      expect(find.text('Compte'), findsOneWidget);
+      expect(find.text('COMPTE'), findsNothing);
     });
 
     testWidgets('hides title when null', (tester) async {

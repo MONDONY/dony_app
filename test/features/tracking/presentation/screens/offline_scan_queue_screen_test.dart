@@ -66,7 +66,7 @@ void main() {
     testWidgets('shows FILE D\'ATTENTE — 0 when empty', (tester) async {
       await tester.pumpWidget(_buildApp());
       await tester.pump();
-      expect(find.text("FILE D'ATTENTE (0)"), findsOneWidget);
+      expect(find.text("File d'attente (0)"), findsOneWidget);
     });
 
     testWidgets('shows empty state message when queue is empty', (
@@ -130,7 +130,7 @@ void main() {
     testWidgets('shows correct count in section header', (tester) async {
       await tester.pumpWidget(_buildApp());
       await tester.pump();
-      expect(find.text("FILE D'ATTENTE (2)"), findsOneWidget);
+      expect(find.text("File d'attente (2)"), findsOneWidget);
     });
 
     testWidgets('shows short bid codes for each item', (tester) async {
@@ -183,7 +183,7 @@ void main() {
       await tester.pump();
       expect(find.text('Offline scans'), findsOneWidget);
       expect(find.text('Offline'), findsOneWidget);
-      expect(find.text('QUEUE (2)'), findsOneWidget);
+      expect(find.text('Queue (2)'), findsOneWidget);
       expect(
         find.text('Keep scanning even without a network connection.'),
         findsOneWidget,
@@ -326,7 +326,7 @@ void main() {
     testWidgets('nomme l\'arrivée au magasin et les lots', (tester) async {
       await tester.pumpWidget(_buildApp());
       await tester.pump();
-      expect(find.text("FILE D'ATTENTE (3)"), findsOneWidget);
+      expect(find.text("File d'attente (3)"), findsOneWidget);
       expect(find.text('Arrivé au magasin'), findsOneWidget);
       expect(find.textContaining('Colis reçu au magasin'), findsOneWidget);
       expect(find.textContaining('colis #C123'), findsOneWidget);

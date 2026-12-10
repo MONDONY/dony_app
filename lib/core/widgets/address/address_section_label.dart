@@ -15,11 +15,10 @@ class AddressSectionLabel extends StatelessWidget {
         left: DonySpacing.xs,
       ),
       child: Text(
-        text.toUpperCase(),
+        text,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
           color: cs.onSurfaceVariant,
           fontWeight: FontWeight.w700,
-          letterSpacing: 0.5,
         ),
       ),
     );

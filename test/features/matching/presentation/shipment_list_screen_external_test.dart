@@ -19,6 +19,7 @@ import 'package:dony/features/matching/bloc/bid_state.dart';
 import 'package:dony/features/matching/bloc/shipment_filter_cubit.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/screens/shipment_list_screen.dart';
+import 'package:dony/features/matching/presentation/widgets/activity_header_widgets.dart';
 import 'package:dony/features/payments/bloc/payment_bloc.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -30,6 +31,12 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/app_fonts.dart';
 import '../../../helpers/mock_analytics_backend.dart';
 import '../../../helpers/recording_url_launcher.dart';
+
+/// Puce de filtre rapide (« En attente » est aussi le badge des cartes).
+Finder _chip(String text) => find.descendant(
+  of: find.byWidgetPredicate((w) => w is StatusChipsRow),
+  matching: find.text(text),
+);
 
 class _MockBidBloc extends MockBloc<BidEvent, BidState> implements BidBloc {}
 
@@ -250,7 +257,7 @@ void main() {
       when(() => repository.mine()).thenAnswer((_) async => [_external('x1')]);
       await pump(tester);
 
-      await tester.tap(find.text('En attente'));
+      await tester.tap(_chip('En attente'));
       await tester.pumpAndSettle();
 
       expect(find.text('Bamako'), findsOneWidget);

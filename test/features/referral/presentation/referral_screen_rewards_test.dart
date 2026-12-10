@@ -191,7 +191,7 @@ void main() {
     await tester.pumpWidget(wrap());
     await tester.pump(const Duration(milliseconds: 800));
 
-    expect(find.text('VOS FILLEULS'), findsOneWidget);
+    expect(find.text('Vos filleuls'), findsOneWidget);
     expect(find.text('FD'), findsOneWidget);
     expect(find.text('À choisir'), findsOneWidget);
     expect(find.text('Obtenue'), findsNWidgets(2));
@@ -254,9 +254,9 @@ void main() {
     await tester.pumpWidget(wrap());
     await tester.pump(const Duration(milliseconds: 800));
 
-    expect(find.text('VOS FILLEULS'), findsNothing);
+    expect(find.text('Vos filleuls'), findsNothing);
     expect(find.text('Récompense disponible'), findsNothing);
-    expect(find.text('COMMENT ÇA MARCHE'), findsOneWidget);
+    expect(find.text('Comment ça marche'), findsOneWidget);
   });
 
   testWidgets('erreur sur les filleuls : Réessayer relance la liste', (
@@ -290,7 +290,7 @@ void main() {
     await tester.pumpWidget(wrap());
     await tester.pump(const Duration(milliseconds: 800));
 
-    expect(find.text('COMMENT ÇA MARCHE'), findsOneWidget);
+    expect(find.text('Comment ça marche'), findsOneWidget);
     expect(find.text('Partagez votre lien'), findsOneWidget);
     expect(find.text('Votre proche envoie un colis'), findsOneWidget);
     expect(find.text('Vous choisissez'), findsOneWidget);

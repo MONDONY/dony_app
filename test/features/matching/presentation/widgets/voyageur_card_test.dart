@@ -56,8 +56,8 @@ void main() {
   testWidgets('repli traduit quand le voyageur n a pas de nom', (tester) async {
     await _pump(tester, _bid());
 
-    expect(find.text('Voyageur'), findsOneWidget);
-    expect(find.text('VOYAGEUR'), findsOneWidget);
+    // Étiquette de rôle « Voyageur » + nom de repli « Voyageur ».
+    expect(find.text('Voyageur'), findsNWidgets(2));
   });
 
   testWidgets('nombre de trajets composé via travelerTripsCount', (
@@ -66,6 +66,8 @@ void main() {
     await _pump(tester, _bid(travelerName: 'Moussa D.', travelerTotalTrips: 3));
 
     expect(find.textContaining('· 3 trajets'), findsOneWidget);
+    // Avec un nom, « Voyageur » n'est plus que l'étiquette de rôle.
+    expect(find.text('Voyageur'), findsOneWidget);
   });
 
   testWidgets('sans travelerGpPro : pas de badge GP Pro', (tester) async {
@@ -94,8 +96,8 @@ void main() {
     useEnglish();
     await _pump(tester, _bid(travelerTotalTrips: 1));
 
-    expect(find.text('TRAVELER'), findsOneWidget);
-    expect(find.text('Traveler'), findsOneWidget);
+    // Étiquette de rôle « Traveler » + nom de repli « Traveler ».
+    expect(find.text('Traveler'), findsNWidgets(2));
     expect(find.textContaining('· 1 trip'), findsOneWidget);
   });
 }

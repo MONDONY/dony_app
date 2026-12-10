@@ -85,23 +85,23 @@ void main() {
   testWidgets('sans cubit fourni, la section ne montre rien', (tester) async {
     await pump(tester, state: const OpenListingsInitial(), withCubit: false);
 
-    expect(find.text('EN COURS'), findsNothing);
+    expect(find.text('En cours'), findsNothing);
   });
 
   testWidgets('avant le chargement et après un échec, rien n\'est affiché', (
     tester,
   ) async {
     await pump(tester, state: const OpenListingsInitial());
-    expect(find.text('EN COURS'), findsNothing);
+    expect(find.text('En cours'), findsNothing);
 
     await pump(tester, state: const OpenListingsFailed());
-    expect(find.text('EN COURS'), findsNothing);
+    expect(find.text('En cours'), findsNothing);
   });
 
   testWidgets('pendant le chargement : titre et indicateur', (tester) async {
     await pump(tester, state: const OpenListingsLoading());
 
-    expect(find.text('EN COURS'), findsOneWidget);
+    expect(find.text('En cours'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
@@ -110,7 +110,7 @@ void main() {
   ) async {
     await pump(tester, state: const OpenListingsLoaded(items: []));
 
-    expect(find.text('EN COURS'), findsOneWidget);
+    expect(find.text('En cours'), findsOneWidget);
     expect(find.text('Rien en cours pour le moment.'), findsOneWidget);
     expect(find.byType(DonySegmentedControl<OpenListingsFilter>), findsNothing);
   });
@@ -153,7 +153,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('EN COURS'), findsOneWidget);
+      expect(find.text('En cours'), findsOneWidget);
       expect(find.text('2'), findsOneWidget);
       expect(find.byKey(const Key('open-listings-chevron')), findsOneWidget);
       expect(find.byType(PackageRequestListCard), findsNothing);

@@ -68,11 +68,10 @@ class ShipmentStatusFilterSheet {
                   DonySpacing.xxs,
                 ),
                 child: Text(
-                  entry.key.toUpperCase(),
+                  entry.key,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: 0.6,
                   ),
                 ),
               ),

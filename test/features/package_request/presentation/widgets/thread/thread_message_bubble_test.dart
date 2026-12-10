@@ -49,7 +49,7 @@ void main() {
             ),
           ),
         );
-        expect(find.text('PROPOSITION'), findsOneWidget);
+        expect(find.text('Proposition'), findsOneWidget);
         // Traveler sees net: "Vous recevez 35,00 €"
         expect(find.text('Vous recevez 35,00 €'), findsOneWidget);
         expect(find.text('09:51'), findsOneWidget);
@@ -70,7 +70,7 @@ void main() {
             ),
           ),
         );
-        expect(find.text('CONTRE-OFFRE'), findsOneWidget);
+        expect(find.text('Contre-offre'), findsOneWidget);
         expect(find.text('Vous payez 33,60 €'), findsOneWidget);
       },
     );
@@ -187,10 +187,10 @@ void main() {
 
     testWidgets('rend les 4 kinds avec labels FR corrects', (tester) async {
       for (final pair in [
-        (NegotiationMessageKind.proposal, 'PROPOSITION'),
-        (NegotiationMessageKind.counter, 'CONTRE-OFFRE'),
-        (NegotiationMessageKind.accept, 'ACCEPTÉE'),
-        (NegotiationMessageKind.reject, 'REJETÉE'),
+        (NegotiationMessageKind.proposal, 'Proposition'),
+        (NegotiationMessageKind.counter, 'Contre-offre'),
+        (NegotiationMessageKind.accept, 'Acceptée'),
+        (NegotiationMessageKind.reject, 'Rejetée'),
       ]) {
         await tester.pumpWidget(
           wrap(
@@ -224,7 +224,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('NOUVEAU'), findsOneWidget);
+      expect(find.text('Nouveau'), findsOneWidget);
     });
 
     testWidgets('highlight=true + mine=true → pas de badge NOUVEAU', (
@@ -241,7 +241,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('NOUVEAU'), findsNothing);
+      expect(find.text('Nouveau'), findsNothing);
     });
 
     testWidgets('prix absent → pas de "€"', (tester) async {
@@ -256,7 +256,7 @@ void main() {
         ),
       );
       expect(find.textContaining('€'), findsNothing);
-      expect(find.text('REJETÉE'), findsOneWidget);
+      expect(find.text('Rejetée'), findsOneWidget);
     });
 
     testWidgets('en anglais : labels et badge NOUVEAU traduits', (
@@ -274,8 +274,8 @@ void main() {
           ),
         ),
       );
-      expect(find.text('COUNTER-OFFER'), findsOneWidget);
-      expect(find.text('NEW'), findsOneWidget);
+      expect(find.text('Counter-offer'), findsOneWidget);
+      expect(find.text('New'), findsOneWidget);
     });
   });
 }

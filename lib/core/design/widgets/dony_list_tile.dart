@@ -163,7 +163,7 @@ class DonyListSection extends StatelessWidget {
               bottom: DonySpacing.sm,
             ),
             child: Text(
-              title!.toUpperCase(),
+              title!,
               style: tt.labelMedium?.copyWith(color: cs.onSurfaceVariant),
             ),
           ),

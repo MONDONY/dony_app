@@ -21,8 +21,10 @@ import 'package:dony/features/matching/bloc/bid_state.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/commission_shortfall.dart';
 import 'package:dony/features/matching/presentation/screens/bid_detail_screen.dart';
+import 'package:dony/features/matching/presentation/widgets/bid_detail/expediteur_contact_card.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_detail_body.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/traveler_detail_body.dart';
+import 'package:dony/features/matching/presentation/widgets/bid_detail/voyageur_contact_card.dart';
 import 'package:dony/features/matching/presentation/widgets/billet/colis_billet.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
@@ -244,7 +246,7 @@ void main() {
 
   // ── Task 4 : Badge CASH (redesign) ───────────────────────────────────────────
   // Dans le redesign voyageur, le paiement en espèces est affiché via
-  // TravelerGainCard (label 'ESPÈCES'), et non plus via un badge 'CASH' inline.
+  // TravelerGainCard (label 'Espèces'), et non plus via un badge 'CASH' inline.
 
   group('Badge CASH', () {
     testWidgets('paymentMethod=cash → label ESPÈCES visible (TravelerGainCard)', (
@@ -260,9 +262,9 @@ void main() {
 
       await _pump(tester, bid: _makeBid(), authBloc: authBloc);
 
-      // Dans le redesign, TravelerGainCard affiche 'ESPÈCES' pour les paiements cash.
-      expect(find.text('ESPÈCES'), findsOneWidget);
-      expect(find.text('VOUS ENCAISSEZ'), findsOneWidget);
+      // Dans le redesign, TravelerGainCard affiche 'Espèces' pour les paiements cash.
+      expect(find.text('Espèces'), findsOneWidget);
+      expect(find.text('Vous encaissez'), findsOneWidget);
     });
 
     testWidgets('cash + colis refusé (REJECTED) → paiement annulé, pas '
@@ -281,8 +283,8 @@ void main() {
         authBloc: authBloc,
       );
 
-      expect(find.text('ESPÈCES'), findsNothing);
-      expect(find.text('VOUS ENCAISSEZ'), findsNothing);
+      expect(find.text('Espèces'), findsNothing);
+      expect(find.text('Vous encaissez'), findsNothing);
       expect(find.text('Paiement annulé.'), findsOneWidget);
     });
 
@@ -304,7 +306,7 @@ void main() {
         authBloc: authBloc,
       );
 
-      expect(find.text('ESPÈCES'), findsNothing);
+      expect(find.text('Espèces'), findsNothing);
     });
   });
 
@@ -827,8 +829,11 @@ void main() {
 
         await _pump(tester, bid: _makeBid(), authBloc: authBloc);
 
-        expect(find.text('VOYAGEUR'), findsOneWidget);
-        expect(find.text('EXPÉDITEUR'), findsNothing);
+        // « Voyageur » est à la fois l'étiquette de rôle et le nom de repli
+        // (voyageur sans nom) : on vérifie la carte elle-même.
+        expect(find.byType(VoyageurContactCard), findsOneWidget);
+        expect(find.byType(ExpediteurContactCard), findsNothing);
+        expect(find.text('Expéditeur'), findsNothing);
       },
     );
   });

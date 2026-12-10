@@ -303,13 +303,8 @@ class _BSectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      label.toUpperCase(),
-      style: TextStyle(
-        fontSize: 10,
-        fontWeight: FontWeight.w800,
-        color: color,
-        letterSpacing: 0.7,
-      ),
+      label,
+      style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: color),
     );
   }
 }

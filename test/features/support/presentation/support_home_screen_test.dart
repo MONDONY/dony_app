@@ -191,7 +191,7 @@ void main() {
     expect(find.text('Mes tickets'), findsOneWidget);
     expect(find.text('Paiement bloque'), findsOneWidget);
     // DonyBadge rend son libellé en majuscules.
-    expect(find.text('RÉPONSE REÇUE'), findsOneWidget);
+    expect(find.text('Réponse reçue'), findsOneWidget);
     expect(find.text('Paiement'), findsOneWidget);
   });
 
@@ -227,7 +227,7 @@ void main() {
     expect(find.text('Support'), findsOneWidget);
     expect(find.text('My tickets'), findsOneWidget);
     // DonyBadge rend son libellé en majuscules.
-    expect(find.text('REPLY RECEIVED'), findsOneWidget);
+    expect(find.text('Reply received'), findsOneWidget);
     expect(find.text('Payment'), findsOneWidget);
     // Avec une conversation, le bouton fixe devient « New request ».
     expect(find.text('New request'), findsOneWidget);
@@ -638,7 +638,7 @@ void main() {
       await tester.pumpWidget(_harness(bloc));
       await tester.pumpAndSettle();
 
-      expect(find.text('RÉSOLU'), findsOneWidget);
+      expect(find.text('Résolu'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('support-ticket-hide-ticket-9')),
         findsOneWidget,

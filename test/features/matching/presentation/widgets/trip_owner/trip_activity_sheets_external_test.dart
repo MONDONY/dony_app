@@ -140,7 +140,7 @@ void main() {
     await open(tester, external: [_external('e1'), _external('e2')]);
     expect(card('e1'), findsOneWidget);
     expect(card('e2'), findsOneWidget);
-    expect(find.text('HORS YADONY'), findsNWidgets(2));
+    expect(find.text('Hors Yadony'), findsNWidgets(2));
     expect(find.text('Remis au voyageur'), findsNWidgets(2));
     expect(
       tester.getTopLeft(card('e1')).dy,
@@ -174,7 +174,7 @@ void main() {
   group('fonction éteinte ou sans colis : rendu d\'avant', () {
     testWidgets('aucun cubit', (tester) async {
       await open(tester);
-      expect(find.text('HORS YADONY'), findsNothing);
+      expect(find.text('Hors Yadony'), findsNothing);
       expect(find.text('Tous · 2'), findsOneWidget);
       expect(row('a1'), findsOneWidget);
       verify(
@@ -185,7 +185,7 @@ void main() {
 
     testWidgets('cubit sans colis', (tester) async {
       await open(tester, external: const []);
-      expect(find.text('HORS YADONY'), findsNothing);
+      expect(find.text('Hors Yadony'), findsNothing);
       expect(find.text('Tous · 2'), findsOneWidget);
       verify(
         () =>
@@ -201,7 +201,7 @@ void main() {
         listError: const NotFoundException(apiCode: 'feature-disabled'),
         externalCount: 0,
       );
-      expect(find.text('HORS YADONY'), findsNothing);
+      expect(find.text('Hors Yadony'), findsNothing);
       expect(find.text('Tous · 2'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -210,7 +210,7 @@ void main() {
       tester,
     ) async {
       await open(tester, listError: const OfflineException(), externalCount: 3);
-      expect(find.text('HORS YADONY'), findsNothing);
+      expect(find.text('Hors Yadony'), findsNothing);
       expect(row('a1'), findsOneWidget);
     });
   });
@@ -456,7 +456,7 @@ void main() {
         expect(card('e1'), findsOneWidget);
         expect(
           find.text(
-            locale.languageCode == 'fr' ? 'HORS YADONY' : 'OUTSIDE YADONY',
+            locale.languageCode == 'fr' ? 'Hors Yadony' : 'Outside Yadony',
           ),
           findsOneWidget,
         );
@@ -469,7 +469,7 @@ void main() {
         external: [_external('e1')],
         locale: const Locale('en'),
       );
-      expect(find.text('OUTSIDE YADONY'), findsOneWidget);
+      expect(find.text('Outside Yadony'), findsOneWidget);
       expect(find.text('Handed to the traveler'), findsOneWidget);
     });
   });

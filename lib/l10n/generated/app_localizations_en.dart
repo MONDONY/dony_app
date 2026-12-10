@@ -1457,7 +1457,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your number is only used to secure your account and your Yadony messages.';
 
   @override
-  String get authPhoneNumberLabel => 'PHONE NUMBER';
+  String get authPhoneNumberLabel => 'Phone number';
 
   @override
   String get authPhoneEnterNumber => 'Enter your number';
@@ -1964,7 +1964,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cityChooseFromList => 'Choose a city from the list';
 
   @override
-  String get cityRecentSection => 'RECENT';
+  String get cityRecentSection => 'Recent';
 
   @override
   String get cityDepartureLabel => 'Departure';
@@ -2391,10 +2391,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Content type, transport, rating, stops, payment';
 
   @override
-  String get homeComposerSectionWhen => 'WHEN';
+  String get homeComposerSectionWhen => 'When';
 
   @override
-  String get homeComposerSectionAroundMe => 'AROUND ME';
+  String get homeComposerSectionAroundMe => 'Around me';
 
   @override
   String get homeComposerSearch => 'Search';
@@ -2405,16 +2405,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeComposerSectionWeightPrice => 'WEIGHT AND PRICE';
+  String get homeComposerSectionWeightPrice => 'Weight and price';
 
   @override
-  String get homeComposerSectionContents => 'MY PARCEL CONTAINS';
+  String get homeComposerSectionContents => 'My parcel contains';
 
   @override
   String get homeComposerContentHint => 'Search for a content type…';
 
   @override
-  String get homeComposerSectionQuickFilters => 'QUICK FILTERS';
+  String get homeComposerSectionQuickFilters => 'Quick filters';
 
   @override
   String get homeComposerMinRating => 'Rating ≥ 4.5';
@@ -2426,16 +2426,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeComposerVerifiedIdentity => 'Verified identity';
 
   @override
-  String get homeComposerSectionUrgency => 'DEPARTURE URGENCY';
+  String get homeComposerSectionUrgency => 'Departure urgency';
 
   @override
   String get homeComposerUrgencyHint => 'Filter trips by how soon they leave';
 
   @override
-  String get homeComposerSectionMaxWeight => 'MAXIMUM WEIGHT';
+  String get homeComposerSectionMaxWeight => 'Maximum weight';
 
   @override
-  String get homeComposerSectionParcelSize => 'PARCEL SIZE';
+  String get homeComposerSectionParcelSize => 'Parcel size';
 
   @override
   String get homeComposerForMyTrips => 'For my trips';
@@ -2512,10 +2512,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeFilterChipsSuitcase23 => '🧳 23 kg suitcase';
 
   @override
-  String get homeFilterFieldsPeriod => 'PERIOD';
+  String get homeFilterFieldsPeriod => 'Period';
 
   @override
-  String get homeFilterFieldsMaxPrice => 'MAX PRICE';
+  String get homeFilterFieldsMaxPrice => 'Max price';
 
   @override
   String get homeFilterFieldsAll => 'Any';
@@ -2524,7 +2524,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeFilterFieldsChoose => 'Choose';
 
   @override
-  String get homeFilterFieldsMinWeight => 'MIN WEIGHT';
+  String get homeFilterFieldsMinWeight => 'Min weight';
 
   @override
   String get homeFilterFieldsMinWeightTitle => 'Minimum trip weight';
@@ -2562,10 +2562,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNoActiveTripPublish => 'Post a trip';
 
   @override
-  String get homeFilterFieldsTransport => 'TRANSPORT';
+  String get homeFilterFieldsTransport => 'Transport';
 
   @override
-  String get homeFilterFieldsDate => 'DATE';
+  String get homeFilterFieldsDate => 'Date';
 
   @override
   String get homeNearMeTitle => 'Near me';
@@ -2772,7 +2772,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get tripPublishDropoffSectionLabel => 'PARCEL DROP-OFF';
+  String get tripPublishDropoffSectionLabel => 'Parcel drop-off';
 
   @override
   String get tripPublishHandoverDeadlineLabel => 'Drop-off deadline';
@@ -3172,10 +3172,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addressUseCurrentLocation => 'Use my current location';
 
   @override
-  String get addressRecentSearchesHeader => 'RECENT SEARCHES';
+  String get addressRecentSearchesHeader => 'Recent searches';
 
   @override
-  String get addressSavedAddressesHeader => 'MY SAVED ADDRESSES';
+  String get addressSavedAddressesHeader => 'My saved addresses';
 
   @override
   String get addressAddNewTitle => 'Add an address';
@@ -3417,7 +3417,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Schedule the recurring trip';
 
   @override
-  String get tripTemplateNameSectionLabel => 'TEMPLATE NAME';
+  String get tripTemplateNameSectionLabel => 'Template name';
 
   @override
   String get tripTemplateNameFieldLabel => 'Name';
@@ -3426,10 +3426,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripTemplateNameFieldHint => 'E.g. My Paris → Dakar';
 
   @override
-  String get tripTemplateTripSectionLabel => 'TRIP';
+  String get tripTemplateTripSectionLabel => 'Trip';
 
   @override
-  String get tripTemplateScheduleSectionLabel => 'SCHEDULE';
+  String get tripTemplateScheduleSectionLabel => 'Schedule';
 
   @override
   String get tripTemplateDepartureTimeFieldLabel => 'Departure time';
@@ -3444,7 +3444,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripTemplateArrivalShortLabel => 'Arrival';
 
   @override
-  String get tripTemplateHandoverDeadlineSectionLabel => 'DROP-OFF DEADLINE';
+  String get tripTemplateHandoverDeadlineSectionLabel => 'Drop-off deadline';
 
   @override
   String get tripTemplateHandoverDeadlineHint =>
@@ -3504,11 +3504,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'This template has no price per kg';
 
   @override
-  String get tripTemplateRepeatDaysSectionLabel => 'REPEAT DAYS';
+  String get tripTemplateRepeatDaysSectionLabel => 'Repeat days';
 
   @override
   String get tripTemplateRecurrenceDepartureTimeSectionLabel =>
-      'DEPARTURE TIME';
+      'Departure time';
 
   @override
   String get tripTemplateOptionalTimeHint => 'Optional: pick a time';
@@ -3517,7 +3517,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripTemplateClearTimeSemantic => 'Clear the departure time';
 
   @override
-  String get tripTemplateLocationsSectionLabel => 'LOCATIONS';
+  String get tripTemplateLocationsSectionLabel => 'Locations';
 
   @override
   String get tripTemplatePickupFieldLabel => 'Parcel drop-off location *';
@@ -3753,7 +3753,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get requestCreateAirplaneOnlyMode => 'only mode available';
 
   @override
-  String get requestCreateTrajetSectionLabel => 'TRIP';
+  String get requestCreateTrajetSectionLabel => 'Trip';
 
   @override
   String get requestCreateTrajetQuestion => 'Where from, where to?';
@@ -4210,25 +4210,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get requestListEditCta => 'Edit →';
 
   @override
-  String get requestListStatusDraft => 'DRAFT';
+  String get requestListStatusDraft => 'Draft';
 
   @override
-  String get requestListStatusOpen => 'OPEN';
+  String get requestListStatusOpen => 'Open';
 
   @override
-  String get requestListStatusNegotiating => 'NEGOTIATING';
+  String get requestListStatusNegotiating => 'Negotiating';
 
   @override
-  String get requestListStatusAccepted => 'ACCEPTED';
+  String get requestListStatusAccepted => 'Accepted';
 
   @override
-  String get requestListStatusCompleted => 'DELIVERED';
+  String get requestListStatusCompleted => 'Delivered';
 
   @override
-  String get requestListStatusExpired => 'EXPIRED';
+  String get requestListStatusExpired => 'Expired';
 
   @override
-  String get requestListStatusCancelled => 'CANCELED';
+  String get requestListStatusCancelled => 'Canceled';
 
   @override
   String get requestListTimeJustNow => 'just now';
@@ -4651,10 +4651,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get requestPublicReportError => 'Can\'t report right now';
 
   @override
-  String get requestPublicBadge => 'SHIPPING REQUEST';
+  String get requestPublicBadge => 'Shipping request';
 
   @override
-  String get requestPublicFirmPriceBadge => 'FIXED PRICE';
+  String get requestPublicFirmPriceBadge => 'Fixed price';
 
   @override
   String requestPublicDesiredDate(String date, String tolerance) {
@@ -4671,7 +4671,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get requestPublicParcelHintSuitcase => 'Suitcase';
 
   @override
-  String get requestPublicCategoriesLabel => 'CATEGORIES';
+  String get requestPublicCategoriesLabel => 'Categories';
 
   @override
   String get requestPublicBudget => 'Budget';
@@ -5039,7 +5039,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listingEmptyAllDesc => 'No trips match your search.';
 
   @override
-  String get listingHeroTripLabelCaps => 'TRIP';
+  String get listingHeroTripLabelCaps => 'Trip';
 
   @override
   String get listingCapacityAvailableSuffix => 'available';
@@ -5077,22 +5077,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listingSenderNoteTitle => 'Note to senders';
 
   @override
-  String get listingBadgeActive => '● ACTIVE';
+  String get listingBadgeActive => '● Active';
 
   @override
-  String get listingBadgeDraft => '✎ DRAFT';
+  String get listingBadgeDraft => '✎ Draft';
 
   @override
-  String get listingBadgeFull => '● FULL';
+  String get listingBadgeFull => '● Full';
 
   @override
-  String get listingBadgeInProgress => '● IN PROGRESS';
+  String get listingBadgeInProgress => '● In progress';
 
   @override
-  String get listingBadgeCompleted => '✓ COMPLETED';
+  String get listingBadgeCompleted => '✓ Completed';
 
   @override
-  String get listingBadgeCancelled => '✕ CANCELED';
+  String get listingBadgeCancelled => '✕ Canceled';
 
   @override
   String listingReservedKgLabel(String kg) {
@@ -5511,7 +5511,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get listingQuickFiltersTitle => 'QUICK FILTERS';
+  String get listingQuickFiltersTitle => 'Quick filters';
 
   @override
   String get listingRatingChip => 'Rating ≥ 4.5';
@@ -5520,10 +5520,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listingWeekendChip => 'Weekend';
 
   @override
-  String get listingContentContainsTitle => 'MY PARCEL CONTAINS';
+  String get listingContentContainsTitle => 'My parcel contains';
 
   @override
-  String get listingDepartureUrgencyTitle => 'DEPARTURE URGENCY';
+  String get listingDepartureUrgencyTitle => 'Departure urgency';
 
   @override
   String get listingDepartureUrgencyDesc =>
@@ -5599,7 +5599,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bidCreateRecipientPhoneHint => 'e.g.: +221 77 000 00 00';
 
   @override
-  String get bidCreatePromoSectionLabel => 'PROMO CODE (OPTIONAL)';
+  String get bidCreatePromoSectionLabel => 'Promo code (optional)';
 
   @override
   String get bidCreatePromoCodeHint => 'E.g. WELCOME10';
@@ -5608,11 +5608,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bidCreatePromoAppliedDefaultLabel => 'Code applied';
 
   @override
-  String get bidCreatePaymentMethodSectionLabel => 'PAYMENT METHOD';
+  String get bidCreatePaymentMethodSectionLabel => 'Payment method';
 
   @override
   String get bidCreateRefusedByTravelerSectionLabel =>
-      'REFUSED BY THE TRAVELER';
+      'Refused by the traveler';
 
   @override
   String get bidCreatePaymentNotConfirmedError =>
@@ -6078,7 +6078,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get blockConfirmButton => 'Block';
 
   @override
-  String get bidTravelerRoleTag => 'TRAVELER';
+  String get bidTravelerRoleTag => 'Traveler';
 
   @override
   String get voyageurCardCallSemanticLabel => 'Call';
@@ -6087,47 +6087,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voyageurCardOpenChatSemanticLabel => 'Open the conversation';
 
   @override
-  String get negotiationStatusBadgeOpen => 'IN PROGRESS';
+  String get negotiationStatusBadgeOpen => 'In progress';
 
   @override
-  String get negotiationStatusBadgeAwaitingTrip => 'AWAITING TRIP';
+  String get negotiationStatusBadgeAwaitingTrip => 'Awaiting trip';
 
   @override
-  String get negotiationStatusBadgeAwaitingPayment => 'PAYMENT';
+  String get negotiationStatusBadgeAwaitingPayment => 'Payment';
 
   @override
-  String get negotiationStatusBadgeAwaitingCommission => 'FEE';
+  String get negotiationStatusBadgeAwaitingCommission => 'Fee';
 
   @override
-  String get negotiationStatusBadgeAwaitingDeposit => 'DEPOSIT';
+  String get negotiationStatusBadgeAwaitingDeposit => 'Deposit';
 
   @override
-  String get negotiationStatusBadgeAccepted => 'ACCEPTED';
+  String get negotiationStatusBadgeAccepted => 'Accepted';
 
   @override
-  String get negotiationStatusBadgeTerminal => 'CLOSED';
+  String get negotiationStatusBadgeTerminal => 'Closed';
 
   @override
-  String get negotiationStatusPriceLabelOpen => 'CURRENT PRICE';
+  String get negotiationStatusPriceLabelOpen => 'Current price';
 
   @override
-  String get negotiationStatusPriceLabelAwaitingTrip => 'DEAL AGREED';
+  String get negotiationStatusPriceLabelAwaitingTrip => 'Deal agreed';
 
   @override
-  String get negotiationStatusPriceLabelAwaitingPayment => 'DUE';
+  String get negotiationStatusPriceLabelAwaitingPayment => 'Due';
 
   @override
-  String get negotiationStatusPriceLabelAwaitingCommission => 'SERVICE FEE DUE';
+  String get negotiationStatusPriceLabelAwaitingCommission => 'Service fee due';
 
   @override
   String get negotiationStatusPriceLabelAwaitingDeposit =>
-      'DEPOSIT IN PROGRESS';
+      'Deposit in progress';
 
   @override
-  String get negotiationStatusPriceLabelAccepted => 'REQUEST ACCEPTED';
+  String get negotiationStatusPriceLabelAccepted => 'Request accepted';
 
   @override
-  String get negotiationStatusPriceLabelTerminal => 'FINAL PRICE';
+  String get negotiationStatusPriceLabelTerminal => 'Final price';
 
   @override
   String get negotiationLastRoundWarning =>
@@ -6139,16 +6139,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get negotiationMessageNewBadge => 'NEW';
+  String get negotiationMessageNewBadge => 'New';
 
   @override
-  String get negotiationMessageKindProposalBadge => 'PROPOSAL';
+  String get negotiationMessageKindProposalBadge => 'Proposal';
 
   @override
-  String get negotiationMessageKindCounterBadge => 'COUNTER-OFFER';
+  String get negotiationMessageKindCounterBadge => 'Counter-offer';
 
   @override
-  String get negotiationMessageKindRejectedBadge => 'DECLINED';
+  String get negotiationMessageKindRejectedBadge => 'Declined';
 
   @override
   String get negotiationNudgeSentMessage => 'Reminder sent';
@@ -6550,13 +6550,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get negotiationMakeOfferSelectTrip => 'Select or create a trip';
 
   @override
-  String get negotiationMakeOfferYourPriceLabel => 'YOUR PRICE';
+  String get negotiationMakeOfferYourPriceLabel => 'Your price';
 
   @override
-  String get negotiationMakeOfferCapacityLabel => 'CAPACITY';
+  String get negotiationMakeOfferCapacityLabel => 'Capacity';
 
   @override
-  String get negotiationMakeOfferTravelDateLabel => 'TRAVEL DATE';
+  String get negotiationMakeOfferTravelDateLabel => 'Travel date';
 
   @override
   String negotiationMakeOfferTravelDateHint(
@@ -6581,7 +6581,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get negotiationMakeOfferSelectDatePlaceholder => 'Select…';
 
   @override
-  String get negotiationMakeOfferMessageLabel => 'MESSAGE';
+  String get negotiationMakeOfferMessageLabel => 'Message';
 
   @override
   String get negotiationMakeOfferMessageOptional => 'optional';
@@ -7099,7 +7099,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bidDetailGainCashTopLabel => 'YOU COLLECT';
+  String get bidDetailGainCashTopLabel => 'You collect';
 
   @override
   String bidDetailGainCashAmount(String amount) {
@@ -7116,10 +7116,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bidDetailGainCashPill => 'CASH';
+  String get bidDetailGainCashPill => 'Cash';
 
   @override
-  String get bidDetailGainReceivedTopLabel => 'YOU RECEIVED';
+  String get bidDetailGainReceivedTopLabel => 'You received';
 
   @override
   String get bidDetailGainMobileMoneyPaidNote =>
@@ -7129,7 +7129,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bidDetailGainPaidPill => '● Paid';
 
   @override
-  String get bidDetailGainReceivingTopLabel => 'YOU RECEIVE';
+  String get bidDetailGainReceivingTopLabel => 'You receive';
 
   @override
   String get bidDetailGainMobileMoneyPendingNote =>
@@ -7142,7 +7142,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bidDetailGainReceivedPill => '● Received';
 
   @override
-  String get bidDetailGainCancelledTopLabel => 'PAYMENT';
+  String get bidDetailGainCancelledTopLabel => 'Payment';
 
   @override
   String get bidDetailGainCancelledNote => 'Payment canceled.';
@@ -7553,7 +7553,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get travelerTileDetailsSubtitle => 'Reference, drop-off, trip';
 
   @override
-  String get bidDetailSectionDropoff => 'PARCEL DROP-OFF';
+  String get bidDetailSectionDropoff => 'Parcel drop-off';
 
   @override
   String get bidDetailLocationLabel => 'Location';
@@ -7577,10 +7577,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bidDetailPricePerKgLabel => 'Price per kg';
 
   @override
-  String get bidDetailSectionTrackingLink => 'TRACKING LINK';
+  String get bidDetailSectionTrackingLink => 'Tracking link';
 
   @override
-  String get bidDetailSectionLegal => 'LEGAL LIABILITY';
+  String get bidDetailSectionLegal => 'Legal liability';
 
   @override
   String get bidDetailDisclaimerSignedNoDate => 'Disclaimer signed';
@@ -7834,7 +7834,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bidDetailMobileMoneyBadge => 'MOBILE MONEY';
+  String get bidDetailMobileMoneyBadge => 'Mobile money';
 
   @override
   String bidDetailCashAtDropoffAmountLabel(String amount) {
@@ -7842,7 +7842,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bidDetailCashBadge => 'CASH';
+  String get bidDetailCashBadge => 'Cash';
 
   @override
   String get bidDetailPaymentReleasedLabel => 'Payment released ✓';
@@ -7927,7 +7927,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bidSenderRoleTag => 'SENDER';
+  String get bidSenderRoleTag => 'Sender';
 
   @override
   String get bidDetailRatingSentBadge => 'Rating sent';
@@ -8031,13 +8031,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'The drop-off deadline has passed: request cancelled.';
 
   @override
-  String get ticketMiniStatWeightLabel => 'WEIGHT';
+  String get ticketMiniStatWeightLabel => 'Weight';
 
   @override
-  String get ticketMiniStatCategoryLabel => 'TYPE';
+  String get ticketMiniStatCategoryLabel => 'Type';
 
   @override
-  String get ticketPickupCodeSectionLabel => 'PICKUP CODE';
+  String get ticketPickupCodeSectionLabel => 'Pickup code';
 
   @override
   String get ticketCopyCodeButton => 'Copy the code';
@@ -8133,7 +8133,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get ticketTrackingNumberSectionLabel => 'TRACKING NUMBER';
+  String get ticketTrackingNumberSectionLabel => 'Tracking number';
 
   @override
   String get ticketTrackingNumberCopiedSnackbar => 'Number copied';
@@ -8148,40 +8148,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ticketArrivalLabel => 'Arrival';
 
   @override
-  String get shipmentBadgeInTransit => 'IN TRANSIT';
+  String get shipmentBadgeInTransit => 'In transit';
 
   @override
-  String get shipmentBadgeArrived => 'ARRIVED';
+  String get shipmentBadgeArrived => 'Arrived';
 
   @override
-  String get shipmentBadgeHandedOver => 'HANDED OVER';
+  String get shipmentBadgeHandedOver => 'Handed over';
 
   @override
-  String get shipmentBadgeToHandOver => 'DROP-OFF DUE';
+  String get shipmentBadgeToHandOver => 'Drop-off due';
 
   @override
-  String get shipmentBadgeWaiting => 'PENDING';
+  String get shipmentBadgeWaiting => 'Pending';
 
   @override
-  String get shipmentBadgeDelivered => 'DELIVERED';
+  String get shipmentBadgeDelivered => 'Delivered';
 
   @override
-  String get shipmentBadgeCancelled => 'CANCELED';
+  String get shipmentBadgeCancelled => 'Canceled';
 
   @override
-  String get shipmentBadgeRejected => 'DECLINED';
+  String get shipmentBadgeRejected => 'Declined';
 
   @override
-  String get shipmentBadgeNoShow => 'NO-SHOW';
+  String get shipmentBadgeNoShow => 'No-show';
 
   @override
-  String get shipmentBadgeExpired => 'EXPIRED';
+  String get shipmentBadgeExpired => 'Expired';
 
   @override
-  String get shipmentBadgeParcelRefused => 'PARCEL REFUSED';
+  String get shipmentBadgeParcelRefused => 'Parcel refused';
 
   @override
-  String get shipmentBadgeReturnPending => 'RETURN PENDING';
+  String get shipmentBadgeReturnPending => 'Return pending';
 
   @override
   String get shipmentStepAcceptedLabel =>
@@ -8623,7 +8623,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripOwnerProLimitTitle => 'Monthly limit reached';
 
   @override
-  String get bidListCardAmountLabel => 'AMOUNT';
+  String get bidListCardAmountLabel => 'Amount';
 
   @override
   String get bidListCardFlatRateLabel => 'Flat rate';
@@ -9020,13 +9020,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get activitySectionTools => 'Tools';
-
-  @override
-  String get activityIntroTitle => 'Send or carry, you choose';
-
-  @override
-  String get activityIntroBody =>
-      'Send your parcels with trusted travelers, or carry parcels during your trips to earn money. Everything is tracked from this screen.';
 
   @override
   String get activityTileTripsLabel => 'Active trips';
@@ -9809,7 +9802,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletTopupMethodTitle => 'Top up · Step 1/2';
 
   @override
-  String get walletTopupMethodSectionLabel => 'TOP-UP METHOD';
+  String get walletTopupMethodSectionLabel => 'Top-up method';
 
   @override
   String get walletTopupMethodNextCta => 'Next → Amount';
@@ -10419,13 +10412,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get conversationFilterDone => 'Done';
 
   @override
-  String get conversationSectionToday => 'TODAY';
+  String get conversationSectionToday => 'Today';
 
   @override
-  String get conversationSectionThisWeek => 'THIS WEEK';
+  String get conversationSectionThisWeek => 'This week';
 
   @override
-  String get conversationSectionOlder => 'OLDER';
+  String get conversationSectionOlder => 'Older';
 
   @override
   String get conversationArchiveAction => 'Archive';
@@ -10754,7 +10747,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String scanOfflineQueueSectionTitle(int count) {
-    return 'QUEUE ($count)';
+    return 'Queue ($count)';
   }
 
   @override
@@ -10836,7 +10829,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Ask the traveler to show the QR code on their phone.';
 
   @override
-  String get receptionCodeOptionLabel => 'OPTION 2 · CODE';
+  String get receptionCodeOptionLabel => 'Option 2 · code';
 
   @override
   String get receptionCodeTitle => 'Enter the code you received';
@@ -11082,11 +11075,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ratingLoadErrorTitle => 'Couldn\'t load reviews';
 
   @override
-  String get ratingReceivedHeader => 'REVIEWS RECEIVED';
+  String get ratingReceivedHeader => 'Reviews received';
 
   @override
   String ratingFilteredHeader(int stars, int count) {
-    return '$stars★ REVIEWS · $count';
+    return '$stars★ reviews · $count';
   }
 
   @override
@@ -11345,10 +11338,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kycOnboardingIdSelfieRequired => 'ID document + selfie required';
 
   @override
-  String get profileSectionAccount => 'MY ACCOUNT';
+  String get profileSectionAccount => 'My account';
 
   @override
-  String get profileSectionMoney => 'MONEY';
+  String get profileSectionMoney => 'Money';
 
   @override
   String get profileMoneyReceivePayments => 'Get paid';
@@ -11374,7 +11367,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileMoneyPreferencesSubtitle => 'Currency, country, units';
 
   @override
-  String get profileSectionReputation => 'MY REPUTATION';
+  String get profileSectionReputation => 'My reputation';
 
   @override
   String get profileReputationPublicProfile => 'My public profile';
@@ -11386,7 +11379,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileReputationMyReviews => 'Reviews received';
 
   @override
-  String get profileSectionAdvantages => 'MY BENEFITS';
+  String get profileSectionAdvantages => 'My benefits';
 
   @override
   String get profileAdvantagesProProfile => 'My Pro profile';
@@ -11404,7 +11397,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileAdvantagesHaveReferralCode => 'I have a referral code';
 
   @override
-  String get profileSectionTracking => 'TRACKING';
+  String get profileSectionTracking => 'Tracking';
 
   @override
   String get profileTrackingDisputes => 'My disputes';
@@ -11420,7 +11413,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The travelers whose trips you follow';
 
   @override
-  String get profileSectionHelp => 'HELP';
+  String get profileSectionHelp => 'Help';
 
   @override
   String get profileHelpFaq => 'FAQ & help';
@@ -11448,10 +11441,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileHelpRateAppSubtitle => 'Your review helps others find us';
 
   @override
-  String get profileContactTypePhone => 'PHONE';
+  String get profileContactTypePhone => 'Phone';
 
   @override
-  String get profileContactTypeEmail => 'EMAIL';
+  String get profileContactTypeEmail => 'Email';
 
   @override
   String get profileNotAdded => 'Not added';
@@ -11611,7 +11604,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contactPhoneAddedSuccess => 'Number added successfully!';
 
   @override
-  String get contactPhoneNumberLabel => 'PHONE NUMBER';
+  String get contactPhoneNumberLabel => 'Phone number';
 
   @override
   String get contactPhoneOtpNotice =>
@@ -11627,7 +11620,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contactEmailVerifiedSuccess => 'Email verified successfully!';
 
   @override
-  String get contactEmailAddressLabel => 'EMAIL ADDRESS';
+  String get contactEmailAddressLabel => 'Email address';
 
   @override
   String get contactEmailOtpNotice =>
@@ -11700,13 +11693,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileEditSectionContact => 'Contact details';
 
   @override
-  String get profileFieldEmailAllCaps => 'EMAIL';
+  String get profileFieldEmailAllCaps => 'Email';
 
   @override
   String get profileEditSectionPersonalInfo => 'Personal information';
 
   @override
-  String get profileFieldCityAllCaps => 'CITY';
+  String get profileFieldCityAllCaps => 'City';
 
   @override
   String get profileEditCityPlaceholder => 'Not provided';
@@ -11715,7 +11708,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileEditSectionPreferences => 'Preferences';
 
   @override
-  String get profileFieldLanguagesAllCaps => 'LANGUAGES SPOKEN';
+  String get profileFieldLanguagesAllCaps => 'Languages spoken';
 
   @override
   String get profileEditLanguagesPlaceholder => 'Not provided';
@@ -11908,13 +11901,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profilePublicStatDeliveriesLabel => 'Deliveries';
 
   @override
-  String get profilePublicAboutSectionLabel => 'ABOUT';
+  String get profilePublicAboutSectionLabel => 'About';
 
   @override
-  String get profilePublicLanguagesSectionLabel => 'LANGUAGES';
+  String get profilePublicLanguagesSectionLabel => 'Languages';
 
   @override
-  String get profilePublicBadgesSectionLabel => 'BADGES';
+  String get profilePublicBadgesSectionLabel => 'Badges';
 
   @override
   String get profilePublicContactCallLabel => 'Reachable by call';
@@ -11926,7 +11919,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profilePublicContactBothLabel => 'Call & message';
 
   @override
-  String get profilePublicAvailabilitySectionLabel => 'AVAILABILITY';
+  String get profilePublicAvailabilitySectionLabel => 'Availability';
 
   @override
   String profilePublicRespondsWithin(int hours) {
@@ -11934,7 +11927,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profilePublicRecentReviewsSectionLabel => 'RECENT REVIEWS';
+  String get profilePublicRecentReviewsSectionLabel => 'Recent reviews';
 
   @override
   String get profilePublicNoReviewsYet => 'No reviews yet.';
@@ -12379,7 +12372,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTitle => 'Settings';
 
   @override
-  String get settingsSectionAppearance => 'APPEARANCE';
+  String get settingsSectionAppearance => 'Appearance';
 
   @override
   String get settingsThemeLabel => 'Theme';
@@ -12441,10 +12434,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsThemeAuto => 'Auto';
 
   @override
-  String get settingsSectionLanguage => 'LANGUAGE & COMMUNICATION';
+  String get settingsSectionLanguage => 'Language & communication';
 
   @override
-  String get settingsSectionSecurityData => 'SECURITY & DATA';
+  String get settingsSectionSecurityData => 'Security & data';
 
   @override
   String get securityTitle => 'Security';
@@ -12465,7 +12458,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsMyDataSubtitle => 'GDPR export';
 
   @override
-  String get settingsSectionPersonalization => 'PERSONALIZATION';
+  String get settingsSectionPersonalization => 'Personalization';
 
   @override
   String get settingsNotificationsLabel => 'Notifications';
@@ -12487,10 +12480,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAccessibilitySubtitle => 'Contrast, font size';
 
   @override
-  String get settingsSectionInformation => 'INFORMATION';
+  String get settingsSectionInformation => 'Information';
 
   @override
-  String get settingsSectionAssistant => 'ASSISTANT';
+  String get settingsSectionAssistant => 'Assistant';
 
   @override
   String get settingsAssistantBubbleLabel => 'Assistant bubble';
@@ -12532,7 +12525,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'PIN removed, the app will open without a code';
 
   @override
-  String get securitySectionPayments => 'PAYMENTS';
+  String get securitySectionPayments => 'Payments';
 
   @override
   String get securityBiometricBeforePayment => 'Biometrics before payment';
@@ -12544,7 +12537,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get securityUnavailableOnDevice => 'Not available on this device';
 
   @override
-  String get securitySectionApplication => 'APPLICATION';
+  String get securitySectionApplication => 'Application';
 
   @override
   String get securityAppLockTitle => 'App lock';
@@ -12558,7 +12551,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Requires enabling the PIN code below';
 
   @override
-  String get securitySectionAuthentication => 'AUTHENTICATION';
+  String get securitySectionAuthentication => 'Authentication';
 
   @override
   String get securityPinOnLaunchTitle => 'PIN on launch';
@@ -12578,7 +12571,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get securityPinCodeLength => '6-digit code';
 
   @override
-  String get securitySectionSession => 'SESSION';
+  String get securitySectionSession => 'Session';
 
   @override
   String get pinCreateTitle => 'Create a PIN';
@@ -12680,19 +12673,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legalPageLoadErrorHint => 'Check your connection and try again.';
 
   @override
-  String get diagnosticsSectionApplication => 'APPLICATION';
+  String get diagnosticsSectionApplication => 'Application';
 
   @override
   String get diagnosticsVersionLabel => 'Version';
 
   @override
-  String get diagnosticsSectionConnectivity => 'CONNECTIVITY';
+  String get diagnosticsSectionConnectivity => 'Connectivity';
 
   @override
   String get diagnosticsApiStatusLabel => 'API status';
 
   @override
-  String get diagnosticsSectionSupport => 'SUPPORT';
+  String get diagnosticsSectionSupport => 'Support';
 
   @override
   String get diagnosticsReportBugLabel => 'Report a bug';
@@ -12716,7 +12709,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diagnosticsIdCopiedMessage => 'ID copied to clipboard';
 
   @override
-  String get dataSettingsSectionYourData => 'YOUR DATA';
+  String get dataSettingsSectionYourData => 'Your data';
 
   @override
   String get dataSettingsDownloadLabel => 'Download my data';
@@ -12753,7 +12746,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Setting not saved, check your connection.';
 
   @override
-  String get privacySectionWhoCanContact => 'WHO CAN CONTACT ME';
+  String get privacySectionWhoCanContact => 'Who can contact me';
 
   @override
   String get privacyKycOnlyLabel => 'Verified profiles only';
@@ -12770,10 +12763,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your number is never shared, even after an offer is accepted. Your exchanges go through Yadony messaging.';
 
   @override
-  String get privacySectionBlocking => 'BLOCKING';
+  String get privacySectionBlocking => 'Blocking';
 
   @override
-  String get privacySectionAppImprovement => 'APP IMPROVEMENT';
+  String get privacySectionAppImprovement => 'App improvement';
 
   @override
   String get privacyDataFooterNote =>
@@ -12869,7 +12862,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get a11yTitle => 'Accessibility';
 
   @override
-  String get a11ySectionText => 'TEXT';
+  String get a11ySectionText => 'Text';
 
   @override
   String get a11yFollowSystemLabel => 'Follow phone settings';
@@ -12885,7 +12878,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get a11yBoldTextSubtitle => 'Thickens all text in the app';
 
   @override
-  String get a11ySectionDisplay => 'DISPLAY';
+  String get a11ySectionDisplay => 'Display';
 
   @override
   String get a11yHighContrastLabel => 'High contrast';
@@ -12909,7 +12902,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Adds an icon and a word to statuses indicated by color';
 
   @override
-  String get a11ySectionMotion => 'MOTION';
+  String get a11ySectionMotion => 'Motion';
 
   @override
   String get a11yReduceMotionLabel => 'Reduce animations';
@@ -12919,7 +12912,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Removes transitions, fade-ins and loading effects';
 
   @override
-  String get a11ySectionMessagesActions => 'MESSAGES AND ACTIONS';
+  String get a11ySectionMessagesActions => 'Messages and actions';
 
   @override
   String get a11yPersistentMessagesLabel => 'Keep messages displayed';
@@ -13026,7 +13019,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationSettingsTitle => 'Notifications';
 
   @override
-  String get notificationSettingsSectionCritical => 'CRITICAL PROTECTIONS';
+  String get notificationSettingsSectionCritical => 'Critical protections';
 
   @override
   String get notificationSettingsDeliveryConfirmedLabel => 'Delivery confirmed';
@@ -13054,7 +13047,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationSettingsDisputeOpenedLabel => 'Dispute opened';
 
   @override
-  String get notificationSettingsSectionActivity => 'ACTIVITY';
+  String get notificationSettingsSectionActivity => 'Activity';
 
   @override
   String get notificationSettingsBidsLabel => 'My parcels';
@@ -13152,7 +13145,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tracking of parcels sent to you';
 
   @override
-  String get notificationSettingsSectionEmails => 'EMAILS';
+  String get notificationSettingsSectionEmails => 'Emails';
 
   @override
   String get notificationSettingsEmailRecapsLabel => 'Summaries';
@@ -13183,13 +13176,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prefsTitle => 'Preferences';
 
   @override
-  String get prefsSectionUnits => 'UNITS';
+  String get prefsSectionUnits => 'Units';
 
   @override
   String get prefsWeightUnitLabel => 'Weight unit';
 
   @override
-  String get prefsSectionCurrency => 'CURRENCY';
+  String get prefsSectionCurrency => 'Currency';
 
   @override
   String get prefsCountryLabel => 'Country of residence';
@@ -13265,7 +13258,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prefsAutoCurrencySubtitle => 'Follow my account\'s currency';
 
   @override
-  String get prefsSectionMyTrips => 'MY TRIPS';
+  String get prefsSectionMyTrips => 'My trips';
 
   @override
   String get prefsTravelerBadge => 'Traveler';
@@ -13321,7 +13314,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deletionModeSoftTitle => '30-day pause';
 
   @override
-  String get deletionModeSoftBadge => 'REVERSIBLE';
+  String get deletionModeSoftBadge => 'Reversible';
 
   @override
   String get deletionModeSoftDescription =>
@@ -13331,7 +13324,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deletionModeHardTitle => 'Delete permanently';
 
   @override
-  String get deletionModeHardBadge => 'IRREVERSIBLE';
+  String get deletionModeHardBadge => 'Irreversible';
 
   @override
   String get deletionModeHardDescription =>
@@ -13569,10 +13562,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Refund on hold during the review. The Yadony team decides within 72 business hours.';
 
   @override
-  String get disputeDetailTimelineSectionTitle => 'TRACKING';
+  String get disputeDetailTimelineSectionTitle => 'Tracking';
 
   @override
-  String get disputeDetailDecisionSectionTitle => 'DECISION';
+  String get disputeDetailDecisionSectionTitle => 'Decision';
 
   @override
   String get disputeDetailResolvedInFavor => 'Resolved in your favor';
@@ -14527,7 +14520,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'A Pro account highlights your activity as a traveler and gives you access to benefits reserved for professionals.';
 
   @override
-  String get proPitchIncludesLabel => 'WHAT\'S INCLUDED WITH A PRO ACCOUNT';
+  String get proPitchIncludesLabel => 'What\'s included with a PRO account';
 
   @override
   String get proAdvantageBadge => 'Pro badge';
@@ -14542,7 +14535,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proAdvantageDedicatedSupport => 'Dedicated support';
 
   @override
-  String get proPitchPricingLabel => 'PRICING';
+  String get proPitchPricingLabel => 'Pricing';
 
   @override
   String proPricePerMonth(String price) {
@@ -14892,7 +14885,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recipientPickerTitle => '👤  Recipient';
 
   @override
-  String get recipientPickerSectionHeader => 'MY RECIPIENTS';
+  String get recipientPickerSectionHeader => 'My recipients';
 
   @override
   String get recipientPickerConfirmButton => 'Confirm this recipient';
@@ -16003,7 +15996,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The drop-off deadline for this trip has passed. The request can no longer be accepted, paid or renegotiated.';
 
   @override
-  String get bidDetailSectionRequest => 'REQUEST';
+  String get bidDetailSectionRequest => 'Request';
 
   @override
   String get bidDetailReferenceLabel => 'Reference';
@@ -16177,7 +16170,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'You ticked “Other”: specify what you accept before publishing.';
 
   @override
-  String get profilePublicVerificationsSectionLabel => 'VERIFICATIONS';
+  String get profilePublicVerificationsSectionLabel => 'Verifications';
 
   @override
   String get profilePublicVerificationPhone => 'Phone number';
@@ -16588,7 +16581,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get receptionDetailsTitle => 'DETAILS';
+  String get receptionDetailsTitle => 'Details';
 
   @override
   String get receptionTimelineHandedOver => 'Parcel handed to the traveler';
@@ -16635,10 +16628,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receptionWeightLabel => 'Weight';
 
   @override
-  String get receptionInstructionsTitle => 'PICKUP INSTRUCTIONS';
+  String get receptionInstructionsTitle => 'Pickup instructions';
 
   @override
-  String get receptionDetailCodeTitle => 'YOUR PICKUP CODE';
+  String get receptionDetailCodeTitle => 'Your pickup code';
 
   @override
   String receptionCodeSemantics(String code) {
@@ -17396,7 +17389,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Yadony calls show up even when your phone is locked.';
 
   @override
-  String get notificationSettingsSectionCalls => 'CALLS';
+  String get notificationSettingsSectionCalls => 'Calls';
 
   @override
   String get scanConfirmCodeIncomplete => 'The pickup code has 6 digits.';
@@ -17481,7 +17474,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get parcelLocationsOnArrival => 'On arrival';
 
   @override
-  String get bidDetailSectionPickup => 'PICKUP ON ARRIVAL';
+  String get bidDetailSectionPickup => 'Pickup on arrival';
 
   @override
   String payoutContactEmailLabel(String email) {
@@ -18267,7 +18260,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripStopsDetailLabel => 'Stops';
 
   @override
-  String get homeComposerSectionStops => 'STOPS';
+  String get homeComposerSectionStops => 'Stops';
 
   @override
   String get homeComposerStopsDirectOnly => 'Direct only';
@@ -18283,7 +18276,7 @@ class AppLocalizationsEn extends AppLocalizations {
       '“Direct only” leaves out trips whose stops are not specified.';
 
   @override
-  String get homeComposerSectionPaymentMethods => 'PAYMENT METHODS';
+  String get homeComposerSectionPaymentMethods => 'Payment methods';
 
   @override
   String get homeComposerPaymentMethodsHint =>
@@ -19442,10 +19435,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get flightsCitySearchHint => 'Type a city';
 
   @override
-  String get flightsCitySuggestions => 'SUGGESTED CITIES';
+  String get flightsCitySuggestions => 'Suggested cities';
 
   @override
-  String get flightsCityResults => 'RESULTS';
+  String get flightsCityResults => 'Results';
 
   @override
   String get flightsCityNoResult => 'No city found';
@@ -21610,7 +21603,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mobileMoneyPayerSectionLabel => 'PAYING ACCOUNT';
+  String get mobileMoneyPayerSectionLabel => 'Paying account';
 
   @override
   String get mobileMoneyCountrySearchHint => 'Search a country';
@@ -22416,7 +22409,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This wallet cannot pay the service fee. Choose another one.';
 
   @override
-  String get mobileMoneyPayoutAccountsSectionLabel => 'YOUR ACCOUNTS';
+  String get mobileMoneyPayoutAccountsSectionLabel => 'Your accounts';
 
   @override
   String get mobileMoneyPayoutAccountAdd => 'Add an account';
@@ -22451,7 +22444,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This account has already been removed.';
 
   @override
-  String get mobileMoneyPayoutSectionLabel => 'RECEIVING ACCOUNT';
+  String get mobileMoneyPayoutSectionLabel => 'Receiving account';
 
   @override
   String get mobileMoneyOperatorAdded => 'Added';
@@ -22761,7 +22754,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String amendmentSheetKgLabel(String price, String free) {
-    return 'EXTRA KILOS · $price/KG · $free KG FREE';
+    return 'Extra kilos · $price/kg · $free kg free';
   }
 
   @override
@@ -22771,11 +22764,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String amendmentSheetItemsLabel(String name) {
-    return '$name\'S PRICE GRID ITEMS';
+    return '$name\'s price grid items';
   }
 
   @override
-  String get amendmentSheetPayLabel => 'PAY THE DIFFERENCE BY';
+  String get amendmentSheetPayLabel => 'Pay the difference by';
 
   @override
   String get amendmentRailCard => 'Card';
@@ -22804,7 +22797,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get amendmentSenderTitle => 'PARCEL EDIT';
+  String get amendmentSenderTitle => 'Parcel edit';
 
   @override
   String amendmentSenderPendingStatus(String name) {
@@ -22847,7 +22840,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get amendmentPaymentTitle => 'PAYMENT';
+  String get amendmentPaymentTitle => 'Payment';
 
   @override
   String amendmentPaymentInitial(String method) {
@@ -22860,7 +22853,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get amendmentPaymentPendingBadge => 'PENDING';
+  String get amendmentPaymentPendingBadge => 'Pending';
 
   @override
   String get amendmentPaymentTotal => 'Parcel total';
@@ -22915,7 +22908,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get amendmentNotBrought => 'The extra kilos aren\'t here';
 
   @override
-  String get amendmentGainTitle => 'WHAT YOU RECEIVE';
+  String get amendmentGainTitle => 'What you receive';
 
   @override
   String amendmentGainInitial(String method) {
@@ -22966,7 +22959,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String amendmentSheetKgLabelOpen(String price) {
-    return 'EXTRA KILOS · $price/KG';
+    return 'Extra kilos · $price/kg';
   }
 
   @override
@@ -23267,7 +23260,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackingConsentDecline => 'Not now';
 
   @override
-  String get trackingConsentSettingsSection => 'TRIP TRACKING';
+  String get trackingConsentSettingsSection => 'Trip tracking';
 
   @override
   String get trackingConsentSettingsLabel => 'Share my trip progress';
@@ -24018,7 +24011,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'To travel professionally, send a GP Pro application.';
 
   @override
-  String get profileFieldTravelerStatusAllCaps => 'TRAVELER STATUS';
+  String get profileFieldTravelerStatusAllCaps => 'Traveler status';
 
   @override
   String get bidCreateIndividualTravelerTitle =>
@@ -24214,7 +24207,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get videoModalDontShowAgain => 'Don\'t show again';
 
   @override
-  String get profileSectionGpPro => 'GP PRO';
+  String get profileSectionGpPro => 'GP Pro';
 
   @override
   String get profileGpProBecome => 'Become a GP Pro';
@@ -24713,7 +24706,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profileEditUsernameLabel => 'YADONY USERNAME';
+  String get profileEditUsernameLabel => 'YAdony username';
 
   @override
   String get usernameUnavailableNow => 'Unavailable right now';
@@ -26169,7 +26162,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storePlaceCall => 'Call';
 
   @override
-  String get profilePublicStoresSectionLabel => 'STORES';
+  String get profilePublicStoresSectionLabel => 'Stores';
 
   @override
   String get storePlacesPrivateNote =>
@@ -27795,7 +27788,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get externalParcelBadge => 'OUTSIDE YADONY';
+  String get externalParcelBadge => 'Outside Yadony';
 
   @override
   String get externalParcelStepAtDeparture => 'Registered';

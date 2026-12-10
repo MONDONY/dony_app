@@ -538,7 +538,7 @@ void main() {
       expect(find.text('Le voyageur va récupérer le colis'), findsOneWidget);
       expect(find.byKey(const Key('reception-code')), findsNothing);
       expect(find.byKey(const Key('reception-code-pending')), findsOneWidget);
-      expect(find.text('INSTRUCTIONS DE RETRAIT'), findsNothing);
+      expect(find.text('Instructions de retrait'), findsNothing);
     });
 
     testWidgets('arrivé : ville d\'arrivée dans l\'étape', (tester) async {
@@ -660,7 +660,7 @@ void main() {
 
       expect(find.text('Incoming parcel'), findsOneWidget);
       expect(find.text('Arrived in Dakar'), findsOneWidget);
-      expect(find.text('YOUR PICKUP CODE'), findsOneWidget);
+      expect(find.text('Your pickup code'), findsOneWidget);
       expect(find.text('View tracking'), findsOneWidget);
     });
   });

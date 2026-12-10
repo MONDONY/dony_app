@@ -392,7 +392,7 @@ void main() {
       when(() => bloc.state).thenReturn(ConversationListLoaded([_conv]));
       await _pump(tester, bloc);
 
-      expect(find.text("AUJOURD'HUI"), findsOneWidget);
+      expect(find.text("Aujourd'hui"), findsOneWidget);
     });
 
     testWidgets('affiche section CETTE SEMAINE pour message de 3 jours', (
@@ -402,7 +402,7 @@ void main() {
       when(() => bloc.state).thenReturn(ConversationListLoaded([_convDaysAgo]));
       await _pump(tester, bloc);
 
-      expect(find.text('CETTE SEMAINE'), findsOneWidget);
+      expect(find.text('Cette semaine'), findsOneWidget);
       expect(find.text('Fatoumata'), findsOneWidget);
     });
 
@@ -415,7 +415,7 @@ void main() {
       ).thenReturn(ConversationListLoaded([_convWeeksAgo]));
       await _pump(tester, bloc);
 
-      expect(find.text('PLUS ANCIEN'), findsOneWidget);
+      expect(find.text('Plus ancien'), findsOneWidget);
       expect(find.text('Oumar'), findsOneWidget);
     });
 
@@ -658,7 +658,7 @@ void main() {
 
         expect(find.text('Kadiatou'), findsOneWidget);
         expect(find.text('just now'), findsOneWidget);
-        expect(find.text('TODAY'), findsOneWidget);
+        expect(find.text('Today'), findsOneWidget);
       },
     );
 

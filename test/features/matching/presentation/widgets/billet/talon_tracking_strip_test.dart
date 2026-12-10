@@ -120,8 +120,8 @@ void main() {
     testWidgets('en anglais : étiquette "TRACKING NUMBER"', (tester) async {
       useEnglish();
       await _pump(tester);
-      expect(find.text('TRACKING NUMBER'), findsOneWidget);
-      expect(find.text('NUMÉRO DE SUIVI'), findsNothing);
+      expect(find.text('Tracking number'), findsOneWidget);
+      expect(find.text('Numéro de suivi'), findsNothing);
     });
   });
 
@@ -225,7 +225,7 @@ void main() {
   testWidgets('libellé « Numéro de suivi » et aide : public, pas un code de '
       'remise (FLUTTER-J2)', (tester) async {
     await _pump(tester);
-    expect(find.text('NUMÉRO DE SUIVI'), findsOneWidget);
+    expect(find.text('Numéro de suivi'), findsOneWidget);
     expect(
       find.text(
         'Identifiant public du colis, ce n\'est pas un code de remise.',

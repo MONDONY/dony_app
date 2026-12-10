@@ -400,7 +400,7 @@ void main() {
     await tester.tap(find.byKey(const Key('flights-destination')));
     await tester.pumpAndSettle();
     expect(find.text('Où allez-vous ?'), findsOneWidget);
-    expect(find.text('DESTINATIONS DE LA DIASPORA'), findsOneWidget);
+    expect(find.text('Destinations de la diaspora'), findsOneWidget);
     await tester.tap(find.byKey(const Key('flight-city-DKR')));
     await tester.pumpAndSettle();
     expect(find.text('Où allez-vous ?'), findsNothing);

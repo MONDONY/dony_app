@@ -26,7 +26,7 @@ void main() {
       bloc: bloc,
     );
     final l = lookupAppLocalizations(AppL10n.fr);
-    expect(find.text(l.pendingDeniedNoticeBadge.toUpperCase()), findsOneWidget);
+    expect(find.text(l.pendingDeniedNoticeBadge), findsOneWidget);
     expect(find.text(l.pendingDeniedNoticeTitle('Moussa')), findsOneWidget);
     expect(find.textContaining("l'avoir remis le 28 nov."), findsOneWidget);
     expect(find.text(l.pendingDeniedNoticeProofTitle), findsOneWidget);

@@ -18,10 +18,10 @@ DonyNegoHeroCard _hero({
   background: DonyColors.ink800,
   shadowColor: DonyColors.blue500,
   iconAsset: 'handshake',
-  caption: 'PRIX ACTUEL',
+  caption: 'Prix actuel',
   amount: '42,00 €',
   amountKey: const Key('amount'),
-  badgeLabel: 'EN COURS',
+  badgeLabel: 'En cours',
   roundLabel: 'Tour $rounds sur $max',
   roundsCount: rounds,
   maxRounds: max,
@@ -45,10 +45,10 @@ void main() {
     ) async {
       await tester.pumpWidget(_wrap(_hero()));
 
-      expect(find.text('PRIX ACTUEL'), findsOneWidget);
+      expect(find.text('Prix actuel'), findsOneWidget);
       expect(find.byKey(const Key('amount')), findsOneWidget);
       expect(find.text('42,00 €'), findsOneWidget);
-      expect(find.text('EN COURS'), findsOneWidget);
+      expect(find.text('En cours'), findsOneWidget);
       expect(find.text('Tour 2 sur 5'), findsOneWidget);
     });
 
@@ -128,9 +128,9 @@ void main() {
             background: DonyColors.ink800,
             shadowColor: DonyColors.blue500,
             iconAsset: 'handshake',
-            caption: 'À RÉGLER',
+            caption: 'À régler',
             amount: r'$65.00',
-            badgeLabel: 'PAIEMENT',
+            badgeLabel: 'Paiement',
             roundLabel: 'Round 4/5',
             roundsCount: 4,
             maxRounds: 5,
@@ -140,7 +140,7 @@ void main() {
 
       expect(find.byKey(const Key('nego-hero-compact')), findsOneWidget);
       expect(find.textContaining(r'$65.00'), findsOneWidget);
-      expect(find.text('PAIEMENT'), findsOneWidget);
+      expect(find.text('Paiement'), findsOneWidget);
       expect(find.text('Round 4/5'), findsNothing);
       expect(_segments(tester), isEmpty);
     });
@@ -180,7 +180,7 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           DonyNegoBubble(
-            kindLabel: 'PROPOSITION',
+            kindLabel: 'Proposition',
             mine: true,
             priceText: '42,00 €',
             body: 'Bonjour',
@@ -189,7 +189,7 @@ void main() {
         ),
       );
 
-      expect(find.text('PROPOSITION'), findsOneWidget);
+      expect(find.text('Proposition'), findsOneWidget);
       expect(find.text('42,00 €'), findsOneWidget);
       expect(find.text('Bonjour'), findsOneWidget);
       expect(find.textContaining('9:51'), findsOneWidget);
@@ -210,14 +210,14 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           const DonyNegoBubble(
-            kindLabel: 'CONTRE-OFFRE',
+            kindLabel: 'Contre-offre',
             mine: false,
             highlight: true,
           ),
         ),
       );
 
-      expect(find.text('NOUVEAU'), findsOneWidget);
+      expect(find.text('Nouveau'), findsOneWidget);
       final align = tester.widget<Align>(
         find
             .descendant(
@@ -233,12 +233,12 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        _wrap(const DonyNegoBubble(kindLabel: 'REJETÉE', mine: false)),
+        _wrap(const DonyNegoBubble(kindLabel: 'Rejetée', mine: false)),
       );
 
       final texts = tester.widgetList<Text>(find.byType(Text)).toList();
       expect(texts, hasLength(1));
-      expect(texts.single.data, 'REJETÉE');
+      expect(texts.single.data, 'Rejetée');
     });
 
     testWidgets('la pastille NOUVEAU ne s affiche jamais sur ma bulle', (
@@ -250,7 +250,7 @@ void main() {
         ),
       );
 
-      expect(find.text('NOUVEAU'), findsNothing);
+      expect(find.text('Nouveau'), findsNothing);
     });
   });
 }

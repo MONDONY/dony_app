@@ -541,7 +541,7 @@ void main() {
     for (final (t, title) in [
       (TravelerTile.lieux, 'Remise du colis'),
       (TravelerTile.colis, 'Awa'),
-      (TravelerTile.details, 'DEMANDE'),
+      (TravelerTile.details, 'Demande'),
     ]) {
       testWidgets(t.name, (tester) async {
         await pump(tester, _bid());

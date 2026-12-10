@@ -624,7 +624,7 @@ class _SectionHeader extends StatelessWidget {
         border: Border(top: BorderSide(color: cs.outline)),
       ),
       child: Text(
-        section.label(context.l10n).toUpperCase(),
+        section.label(context.l10n),
         style: tt.labelMedium?.copyWith(color: cs.onSurfaceVariant),
       ),
     );

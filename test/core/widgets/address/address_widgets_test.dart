@@ -12,7 +12,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(home: Scaffold(body: AddressSectionLabel('Étiquette'))),
     );
-    expect(find.text('ÉTIQUETTE'), findsOneWidget);
+    expect(find.text('Étiquette'), findsOneWidget);
   });
 
   testWidgets('AddressLabelChips fills controller on tap', (tester) async {

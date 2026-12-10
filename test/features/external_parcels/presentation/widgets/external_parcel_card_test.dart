@@ -69,7 +69,7 @@ void main() {
     expect(find.text('Vêtements & tissus · 12 kg'), findsOneWidget);
     expect(find.text('Moussa Ba'), findsOneWidget);
     expect(find.byType(ExternalBadge), findsOneWidget);
-    expect(find.text('HORS YADONY'), findsOneWidget);
+    expect(find.text('Hors Yadony'), findsOneWidget);
     expect(find.text('Remis au voyageur'), findsOneWidget);
     expect(find.text('N° DON-HY-483920'), findsOneWidget);
     expect(find.textContaining('€'), findsNothing);
@@ -347,7 +347,7 @@ void main() {
     tester,
   ) async {
     await _pump(tester, const ExternalBadge(), locale: const Locale('en'));
-    expect(find.text('OUTSIDE YADONY'), findsOneWidget);
+    expect(find.text('Outside Yadony'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

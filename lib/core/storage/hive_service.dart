@@ -11,7 +11,6 @@ class HiveService {
       'call_lock_screen_prompt_shown';
 
   // Carte d'introduction du hub Activités, fermée manuellement (X).
-  static const String kHubIntroDismissed = 'hub_intro_dismissed';
 
   /// Relance du consentement de mesure d'usage (feuille de l'accueil) pour un
   /// compte qui n'a pas répondu : nombre d'affichages et date du dernier

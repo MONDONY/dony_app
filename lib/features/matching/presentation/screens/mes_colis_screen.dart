@@ -249,7 +249,6 @@ class _MesColisHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
     final canGoBack = context.canPop();
 
     return Container(
@@ -276,10 +275,8 @@ class _MesColisHeader extends StatelessWidget {
                   Expanded(
                     child: Text(
                       context.l10n.shipmentMesColisHeaderTitle,
-                      style: tt.titleLarge?.copyWith(
+                      style: DonyTypography.tabTitle.copyWith(
                         color: cs.onSurface,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),

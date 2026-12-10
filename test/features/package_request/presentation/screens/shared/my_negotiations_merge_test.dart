@@ -283,7 +283,7 @@ void main() {
       loadBoth(summaries: [_summary(myTurn: true)]);
       await pumpBody(tester);
 
-      expect(find.text('EN COURS'), findsOneWidget);
+      expect(find.text('En cours'), findsOneWidget);
       expect(find.text('À vous de jouer'), findsOneWidget);
       final amount = tester.widget<Text>(
         find.byKey(const Key('trip-nego-amount-bid-1')),
@@ -315,7 +315,7 @@ void main() {
       loadBoth(summaries: [_summary(status: 'AWAITING_PAYMENT')]);
       await pumpBody(tester);
 
-      expect(find.text('PAIEMENT'), findsOneWidget);
+      expect(find.text('Paiement'), findsOneWidget);
       expect(find.text('Au tour de Awa Diop'), findsNothing);
     });
 
@@ -323,21 +323,21 @@ void main() {
       loadBoth(summaries: [_summary(status: 'PENDING')]);
       await pumpBody(tester);
 
-      expect(find.text('FRAIS'), findsOneWidget);
+      expect(find.text('Frais'), findsOneWidget);
     });
 
     testWidgets('accepté : pastille ACCEPTÉE', (tester) async {
       loadBoth(summaries: [_summary(status: 'ACCEPTED')]);
       await pumpBody(tester);
 
-      expect(find.text('ACCEPTÉE'), findsOneWidget);
+      expect(find.text('Acceptée'), findsOneWidget);
     });
 
     testWidgets('terminé : pastille TERMINÉ', (tester) async {
       loadBoth(summaries: [_summary(status: 'NEGOTIATION_CLOSED')]);
       await pumpBody(tester);
 
-      expect(find.text('TERMINÉ'), findsOneWidget);
+      expect(find.text('Terminé'), findsOneWidget);
     });
 
     testWidgets('voyageur : aucun montant brut sur la carte', (tester) async {

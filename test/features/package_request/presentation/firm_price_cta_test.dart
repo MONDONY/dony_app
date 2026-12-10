@@ -11,6 +11,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/package_request/bloc/negotiation_bloc.dart';
 import 'package:dony/features/package_request/data/models/negotiation_message.dart';
@@ -174,13 +175,26 @@ void main() {
       expect(find.text('Faire une offre'), findsNothing);
     });
 
-    testWidgets('negotiable=false → badge "PRIX FERME" affiché', (
+    testWidgets('negotiable=false → badge "Prix ferme" affiché', (
       tester,
     ) async {
       await tester.pumpWidget(wrap(_firmRequest()));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('PRIX FERME'), findsOneWidget);
+      // Le badge (cadenas + « Prix ferme ») ; la légende du prix porte aussi
+      // « Prix ferme », hors du badge.
+      final badgeRow = find
+          .ancestor(
+            of: find.byWidgetPredicate(
+              (w) => w is DonyIcon && w.name == 'lock',
+            ),
+            matching: find.byType(Row),
+          )
+          .first;
+      expect(
+        find.descendant(of: badgeRow, matching: find.text('Prix ferme')),
+        findsOneWidget,
+      );
     });
 
     testWidgets(

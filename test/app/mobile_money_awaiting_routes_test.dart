@@ -161,7 +161,7 @@ void main() {
       verify(
         () => bloc.add(MobileMoneyPaymentOpened(scope: c.scope)),
       ).called(1);
-      expect(find.text('COMPTE QUI PAIE'), findsOneWidget);
+      expect(find.text('Compte qui paie'), findsOneWidget);
     });
   }
 

@@ -312,9 +312,7 @@ class _ItemsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SectionLabel(
-          l.amendmentSheetItemsLabel(_travelerName(context, bid).toUpperCase()),
-        ),
+        _SectionLabel(l.amendmentSheetItemsLabel(_travelerName(context, bid))),
         for (final item in options.gridItems)
           Builder(
             builder: (context) {

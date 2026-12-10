@@ -452,7 +452,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('BROUILLON'), findsOneWidget);
+      expect(find.textContaining('Brouillon'), findsOneWidget);
     },
   );
 
@@ -501,7 +501,7 @@ void main() {
 
       expect(find.textContaining('brouillon'), findsNothing);
       expect(find.text('Publier'), findsNothing);
-      expect(find.textContaining('BROUILLON'), findsNothing);
+      expect(find.textContaining('Brouillon'), findsNothing);
     },
   );
 

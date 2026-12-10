@@ -1211,7 +1211,6 @@ abstract final class AnalyticsEvents {
   static const activitesHubWalletOpened = 'activites_hub_wallet_opened';
   static const activitesHubHistoryOpened = 'activites_hub_history_opened';
   static const activitesHubHelpOpened = 'activites_hub_help_opened';
-  static const activitesHubIntroDismissed = 'activites_hub_intro_dismissed';
 
   // ── Onglet Moi : feuille de menu du burger ─────────────────────────────────
   static const profileMenuOpened = 'profile_menu_opened';

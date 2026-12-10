@@ -149,7 +149,7 @@ void main() {
       await tester.pumpWidget(_wrap(mockBloc: mockBloc));
       await tester.pumpAndSettle();
 
-      expect(find.text('QUI PEUT ME CONTACTER'), findsOneWidget);
+      expect(find.text('Qui peut me contacter'), findsOneWidget);
     });
 
     testWidgets('affiche la tuile "Profils vérifiés uniquement"', (
@@ -165,7 +165,7 @@ void main() {
       await tester.pumpWidget(_wrap(mockBloc: mockBloc));
       await tester.pumpAndSettle();
 
-      expect(find.text('BLOCAGE'), findsOneWidget);
+      expect(find.text('Blocage'), findsOneWidget);
     });
 
     testWidgets('affiche la tuile "Utilisateurs bloqués"', (tester) async {
@@ -566,9 +566,9 @@ void main() {
 
       expect(find.text('Privacy'), findsOneWidget);
       expect(find.text('Your number is protected'), findsOneWidget);
-      expect(find.text('WHO CAN CONTACT ME'), findsOneWidget);
+      expect(find.text('Who can contact me'), findsOneWidget);
       expect(find.text('Verified profiles only'), findsOneWidget);
-      expect(find.text('BLOCKING'), findsOneWidget);
+      expect(find.text('Blocking'), findsOneWidget);
       expect(find.text('Blocked users'), findsOneWidget);
       expect(find.text('Hide my number'), findsOneWidget);
     });

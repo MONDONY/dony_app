@@ -286,7 +286,7 @@ void main() {
       title: '#BID-00',
       sections: ['billet', 'hero', 'expediteur', 'gain', 'transport'],
       footer: ['Refuser', 'Accepter'],
-      gain: 'VOUS RECEVEZ',
+      gain: 'Vous recevez',
       hero: 'vous demande de transporter son colis',
     ),
     'PAYMENT_ESCROWED': _Scenario(
@@ -295,7 +295,7 @@ void main() {
       title: '#BID-00',
       sections: ['billet', 'hero', 'expediteur', 'gain', 'transport'],
       footer: ['Refuser', 'Accepter'],
-      gain: 'VOUS RECEVEZ',
+      gain: 'Vous recevez',
       hero: 'vous demande de transporter son colis',
     ),
     'AWAITING_PAYMENT': _Scenario(
@@ -304,7 +304,7 @@ void main() {
       title: '#BID-00',
       sections: ['billet', 'hero', 'expediteur', 'gain', 'transport'],
       talon: "En attente du paiement de l'expéditeur",
-      gain: 'VOUS RECEVEZ',
+      gain: 'Vous recevez',
     ),
     'ACCEPTED (présence à confirmer)': _Scenario(
       bid: _bid('ACCEPTED'),
@@ -312,7 +312,7 @@ void main() {
       title: '#BID-00',
       sections: ['billet', 'next-action', 'expediteur', 'gain', 'transport'],
       footer: ['Confirmer ma présence'],
-      gain: 'VOUS RECEVEZ',
+      gain: 'Vous recevez',
     ),
     'ACCEPTED (présence confirmée)': _Scenario(
       bid: _bid('ACCEPTED', voyageurConfirmed: true),
@@ -320,7 +320,7 @@ void main() {
       title: '#BID-00',
       sections: ['billet', 'next-action', 'expediteur', 'gain', 'transport'],
       footer: ['Lire le QR du colis'],
-      gain: 'VOUS RECEVEZ',
+      gain: 'Vous recevez',
     ),
     // Date limite dépassée, présence non confirmée × état de la déclaration
     // d'absence de l'expéditeur, table écrite à la main.
@@ -347,7 +347,7 @@ void main() {
         'transport',
       ],
       footer: ['Lire le QR du colis'],
-      gain: 'VOUS RECEVEZ',
+      gain: 'Vous recevez',
       todo: "Signaler l'absence de l'expéditeur",
     ),
     'ACCEPTED, date limite dépassée, absence PENDING_CONFIRMATION': _Scenario(
@@ -367,7 +367,7 @@ void main() {
         'transport',
       ],
       footer: ['Lire le QR du colis'],
-      gain: 'VOUS RECEVEZ',
+      gain: 'Vous recevez',
       hero: 'Absence signalée',
     ),
     'ACCEPTED, date limite dépassée, absence CONTESTED': _Scenario(
@@ -379,7 +379,7 @@ void main() {
       stamp: 'Confirmé',
       title: '#BID-00',
       sections: ['billet', 'hero', 'expediteur', 'gain', 'transport'],
-      gain: 'VOUS RECEVEZ',
+      gain: 'Vous recevez',
       hero: 'Absence contestée',
     ),
     'ACCEPTED, date limite dépassée, absence CONFIRMED': _Scenario(
@@ -391,7 +391,7 @@ void main() {
       stamp: 'Confirmé',
       title: '#BID-00',
       sections: ['billet', 'expediteur', 'gain', 'transport'],
-      gain: 'VOUS RECEVEZ',
+      gain: 'Vous recevez',
     ),
     'ACCEPTED, date limite dépassée, absence RESOLVED': _Scenario(
       bid: _bid(
@@ -403,7 +403,7 @@ void main() {
       title: '#BID-00',
       sections: ['billet', 'next-action', 'expediteur', 'gain', 'transport'],
       footer: ['Lire le QR du colis'],
-      gain: 'VOUS RECEVEZ',
+      gain: 'Vous recevez',
     ),
     'HANDED_OVER': _Scenario(
       bid: _bid('HANDED_OVER', departureAt: _past, trackingNumber: 'YAD-0042'),
@@ -418,8 +418,8 @@ void main() {
         'transport',
       ],
       footer: ['Valider la remise'],
-      talon: 'NUMÉRO DE SUIVI',
-      gain: 'VOUS RECEVEZ',
+      talon: 'Numéro de suivi',
+      gain: 'Vous recevez',
     ),
     'IN_TRANSIT': _Scenario(
       bid: _bid('IN_TRANSIT', departureAt: _past, trackingNumber: 'YAD-0042'),
@@ -434,8 +434,8 @@ void main() {
         'transport',
       ],
       footer: ['Valider la remise'],
-      talon: 'NUMÉRO DE SUIVI',
-      gain: 'VOUS RECEVEZ',
+      talon: 'Numéro de suivi',
+      gain: 'Vous recevez',
     ),
     'ARRIVED': _Scenario(
       bid: _bid('ARRIVED', departureAt: _past, trackingNumber: 'YAD-0042'),
@@ -450,8 +450,8 @@ void main() {
         'transport',
       ],
       footer: ['Valider avec le code'],
-      talon: 'NUMÉRO DE SUIVI',
-      gain: 'VOUS RECEVEZ',
+      talon: 'Numéro de suivi',
+      gain: 'Vous recevez',
     ),
     'COMPLETED': _Scenario(
       bid: _bid('COMPLETED', trackingNumber: 'YAD-0042'),
@@ -459,7 +459,7 @@ void main() {
       title: '#YAD-0042',
       sections: ['billet', 'expediteur', 'gain', 'transport'],
       talon: 'Colis livré',
-      gain: 'VOUS AVEZ REÇU',
+      gain: 'Vous avez reçu',
     ),
     'REJECTED': _Scenario(
       bid: _bid('REJECTED'),
@@ -467,7 +467,7 @@ void main() {
       title: '#BID-00',
       sections: ['billet', 'expediteur', 'gain', 'transport'],
       talon: 'Cette demande est terminée.',
-      gain: 'PAIEMENT',
+      gain: 'Paiement',
     ),
     'CANCELLED': _Scenario(
       bid: _bid('CANCELLED'),
@@ -475,14 +475,14 @@ void main() {
       title: '#BID-00',
       sections: ['billet', 'expediteur', 'gain', 'transport'],
       talon: 'Cette demande est terminée.',
-      gain: 'PAIEMENT',
+      gain: 'Paiement',
     ),
     'NO_SHOW': _Scenario(
       bid: _bid('NO_SHOW'),
       stamp: 'Absent',
       title: '#BID-00',
       sections: ['billet', 'expediteur', 'gain', 'transport'],
-      gain: 'PAIEMENT',
+      gain: 'Paiement',
       talon: 'Cette demande est terminée.',
       talonReason: 'Absence constatée',
     ),
@@ -491,7 +491,7 @@ void main() {
       stamp: 'Colis refusé',
       title: '#BID-00',
       sections: ['billet', 'expediteur', 'gain', 'transport'],
-      gain: 'PAIEMENT',
+      gain: 'Paiement',
       talon: 'Cette demande est terminée.',
       talonReason: 'Colis refusé à la remise',
     ),
@@ -500,7 +500,7 @@ void main() {
       stamp: 'Expiré',
       title: '#BID-00',
       sections: ['billet', 'expediteur', 'gain', 'transport'],
-      gain: 'PAIEMENT',
+      gain: 'Paiement',
       talon: 'Cette demande est terminée.',
       talonReason: 'Demande expirée',
     ),
@@ -510,7 +510,7 @@ void main() {
       title: '#BID-00',
       sections: ['billet', 'expediteur', 'gain', 'transport'],
       talon: 'Date limite de dépôt passée',
-      gain: 'PAIEMENT',
+      gain: 'Paiement',
     ),
   };
 
@@ -613,12 +613,12 @@ void main() {
   });
 
   group('colis payé en espèces', () {
-    testWidgets('en cours : « VOUS ENCAISSEZ »', (tester) async {
+    testWidgets('en cours : « Vous encaissez »', (tester) async {
       await pumpScreen(
         tester,
         _bid('ACCEPTED', paymentMethod: BidPaymentMethod.cash),
       );
-      expect(_in('gain', find.text('VOUS ENCAISSEZ')), findsOneWidget);
+      expect(_in('gain', find.text('Vous encaissez')), findsOneWidget);
     });
 
     for (final status in [
@@ -628,16 +628,16 @@ void main() {
       'EXPIRED',
       'PARCEL_REFUSED',
     ]) {
-      testWidgets('$status : « PAIEMENT » / « Paiement annulé. »', (
+      testWidgets('$status : « Paiement » / « Paiement annulé. »', (
         tester,
       ) async {
         await pumpScreen(
           tester,
           _bid(status, paymentMethod: BidPaymentMethod.cash),
         );
-        expect(_in('gain', find.text('PAIEMENT')), findsOneWidget);
+        expect(_in('gain', find.text('Paiement')), findsOneWidget);
         expect(_in('gain', find.text('Paiement annulé.')), findsOneWidget);
-        expect(find.text('VOUS ENCAISSEZ'), findsNothing);
+        expect(find.text('Vous encaissez'), findsNothing);
       });
     }
   });

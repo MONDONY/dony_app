@@ -556,7 +556,12 @@ class _MessagesHeader extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Text(l.conversationListTitle, style: tt.headlineLarge),
+                Text(
+                  l.conversationListTitle,
+                  style: DonyTypography.tabTitle.copyWith(
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                ),
                 const Spacer(),
                 const _AssistantHeaderButton(),
                 // L'accès aux archives est la ligne « Archivées » en tête de

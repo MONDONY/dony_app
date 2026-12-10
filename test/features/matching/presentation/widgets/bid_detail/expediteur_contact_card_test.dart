@@ -103,7 +103,7 @@ void main() {
       tester,
     ) async {
       await _pump(tester, _bid());
-      expect(find.text('EXPÉDITEUR'), findsOneWidget);
+      expect(find.text('Expéditeur'), findsOneWidget);
       expect(find.text('Mariama D.'), findsOneWidget);
       expect(_contactIcon, findsOneWidget);
       expect(_phoneIcon, findsNothing);
@@ -513,7 +513,8 @@ void main() {
 
     testWidgets('sans nom → « Expéditeur »', (tester) async {
       await _pump(tester, _bid(senderName: null));
-      expect(find.text('Expéditeur'), findsOneWidget);
+      // Étiquette de rôle « Expéditeur » + nom de repli « Expéditeur ».
+      expect(find.text('Expéditeur'), findsNWidgets(2));
     });
 
     testWidgets('chevron vers le profil si senderId connu', (tester) async {
@@ -531,7 +532,7 @@ void main() {
     ) async {
       useEnglish();
       await _pump(tester, _bid(senderTotalShipments: 3));
-      expect(find.text('SENDER'), findsOneWidget);
+      expect(find.text('Sender'), findsOneWidget);
       expect(find.text('Mariama D.'), findsOneWidget);
       expect(find.textContaining('3 shipments'), findsOneWidget);
     });

@@ -468,7 +468,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(DonyAppBar), findsOneWidget);
-    expect(find.text('Trajet'), findsOneWidget);
+    // Titre de l'AppBar (le billet porte aussi l'étiquette « Trajet »).
+    expect(
+      find.descendant(
+        of: find.byType(DonyAppBar),
+        matching: find.text('Trajet'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('trip-billet-label')), findsOneWidget);
     expect(find.byType(DonyFeedbackButton), findsOneWidget);
     // Corridor rendu par la tête du trajet (TripOwnerHeader).
     expect(find.bySemanticsLabel('Paris → Dakar'), findsOneWidget);
@@ -1543,7 +1551,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Trip'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(DonyAppBar),
+          matching: find.text('Trip'),
+        ),
+        findsOneWidget,
+      );
       // Pied, et l'action en tête de « À traiter » (titre et bouton).
       expect(
         find.descendant(

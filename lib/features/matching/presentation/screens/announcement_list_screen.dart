@@ -538,9 +538,8 @@ class _HeaderBar extends StatelessWidget implements PreferredSizeWidget {
                           ),
                         Text(
                           l.listingHeaderTitle,
-                          style: tt.displaySmall?.copyWith(
+                          style: DonyTypography.tabTitle.copyWith(
                             color: cs.onSurface,
-                            fontWeight: FontWeight.w800,
                           ),
                         ),
                       ],

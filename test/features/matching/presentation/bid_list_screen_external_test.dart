@@ -160,7 +160,7 @@ void main() {
     );
     expect(card('e1'), findsOneWidget);
     expect(card('e2'), findsOneWidget);
-    expect(find.text('HORS YADONY'), findsNWidgets(2));
+    expect(find.text('Hors Yadony'), findsNWidgets(2));
     expect(find.text('Tous (3)'), findsOneWidget);
     final bidCard = find.text('Moussa Traoré');
     expect(
@@ -334,13 +334,13 @@ void main() {
   group('rendu d\'avant', () {
     testWidgets('sans cubit', (tester) async {
       await pump(tester, bids: [_bid('b1', 'ACCEPTED')]);
-      expect(find.text('HORS YADONY'), findsNothing);
+      expect(find.text('Hors Yadony'), findsNothing);
       expect(find.text('Tous (1)'), findsOneWidget);
     });
 
     testWidgets('sans colis hors Yadony', (tester) async {
       await pump(tester, bids: [_bid('b1', 'ACCEPTED')], external: const []);
-      expect(find.text('HORS YADONY'), findsNothing);
+      expect(find.text('Hors Yadony'), findsNothing);
       expect(find.text('Tous (1)'), findsOneWidget);
     });
 
@@ -357,7 +357,7 @@ void main() {
         bids: [_bid('b1', 'ACCEPTED')],
         listError: const NotFoundException(apiCode: 'feature-disabled'),
       );
-      expect(find.text('HORS YADONY'), findsNothing);
+      expect(find.text('Hors Yadony'), findsNothing);
       expect(find.text('Tous (1)'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -377,7 +377,7 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(
         find.text(
-          locale.languageCode == 'fr' ? 'HORS YADONY' : 'OUTSIDE YADONY',
+          locale.languageCode == 'fr' ? 'Hors Yadony' : 'Outside Yadony',
         ),
         findsOneWidget,
       );
@@ -496,7 +496,7 @@ void main() {
     testWidgets('par défaut : rien n\'est lu, liste d\'avant', (tester) async {
       await mount(tester, on: false);
       verifyNever(() => repository.listForTrip(any()));
-      expect(find.text('HORS YADONY'), findsNothing);
+      expect(find.text('Hors Yadony'), findsNothing);
       expect(find.text('Tous (1)'), findsOneWidget);
     });
   });

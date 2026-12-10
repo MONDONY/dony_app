@@ -312,7 +312,7 @@ void main() {
         step(accepted: const ['Documents'], refused: const ['Hi-fi']),
       );
 
-      expect(find.text('REFUSÉ PAR LE VOYAGEUR'), findsOneWidget);
+      expect(find.text('Refusé par le voyageur'), findsOneWidget);
       expect(find.text('Hi-fi'), findsOneWidget);
       // Pas une puce de choix.
       expect(chip('Hi-fi'), findsNothing);
@@ -326,7 +326,7 @@ void main() {
     testWidgets('sans contenu refusé : pas de section', (tester) async {
       await pump(tester, step());
 
-      expect(find.text('REFUSÉ PAR LE VOYAGEUR'), findsNothing);
+      expect(find.text('Refusé par le voyageur'), findsNothing);
     });
   });
 
@@ -532,7 +532,7 @@ void main() {
       expect(find.text('Please wait, the photo is uploading'), findsOneWidget);
       expect(find.text('Tap at least one content type'), findsOneWidget);
       expect(find.text('Write what the parcel contains'), findsOneWidget);
-      expect(find.text('REFUSED BY THE TRAVELER'), findsOneWidget);
+      expect(find.text('Refused by the traveler'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

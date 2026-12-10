@@ -524,8 +524,13 @@ class MainShellBottomNav extends StatelessWidget {
             const tab1IconAsset = 'layout-grid';
 
             return DecoratedBox(
+              // Coins du haut arrondis comme les feuilles (nouveau style,
+              // lot 2) : la barre se pose sur l'écran au lieu de le couper.
               decoration: BoxDecoration(
                 color: cs.surface,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(DonyRadius.sheet),
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: isDark
@@ -740,7 +745,7 @@ class _SlidingNavIndicator extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: color,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(DonyRadius.full),
             boxShadow: [
               BoxShadow(
                 color: color.withValues(alpha: 0.32),

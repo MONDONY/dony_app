@@ -178,16 +178,16 @@ void main() {
     // Corridor
     expect(find.bySemanticsLabel('Paris → Dakar'), findsOneWidget);
     // Status badge ACTIF
-    expect(find.text('● ACTIF'), findsOneWidget);
+    expect(find.text('● Actif'), findsOneWidget);
     // Pastilles kilos et prix.
     expect(find.text('10 kg'), findsOneWidget);
     expect(find.textContaining('€/kg'), findsOneWidget);
     // Sections passées dans les sheets « Votre trajet ».
-    expect(find.text('LIEUX DE REMISE'), findsNothing);
-    expect(find.text('DÉPÔT DES COLIS'), findsNothing);
-    expect(find.text('PAIEMENTS ACCEPTÉS'), findsNothing);
-    expect(find.text('CE QUE J\'ACCEPTE'), findsNothing);
-    expect(find.text('NOTE AUX EXPÉDITEURS'), findsNothing);
+    expect(find.text('Lieux de remise'), findsNothing);
+    expect(find.text('Dépôt des colis'), findsNothing);
+    expect(find.text('Paiements acceptés'), findsNothing);
+    expect(find.text('Ce que j\'accepte'), findsNothing);
+    expect(find.text('Note aux expéditeurs'), findsNothing);
     // Compteurs remplacés par les cartes Demandes et Colis.
     expect(find.byKey(const Key('parcel-stat-accepted')), findsNothing);
     expect(find.byKey(const Key('parcel-stat-pending')), findsNothing);
@@ -224,7 +224,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.bySemanticsLabel('Lyon → Bamako'), findsOneWidget);
-    expect(find.text('● ACTIF'), findsOneWidget);
+    expect(find.text('● Actif'), findsOneWidget);
   });
 
   testWidgets('date de départ proche → badge urgent affiché', (tester) async {
@@ -279,7 +279,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const Key('trip-billet-card')),
-        matching: find.text('● ACTIF'),
+        matching: find.text('● Actif'),
       ),
       findsOneWidget,
     );
@@ -467,7 +467,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      final status = find.text('● ACTIF');
+      final status = find.text('● Actif');
       expect(
         tester.getTopLeft(pill).dx,
         lessThan(tester.getTopLeft(status).dx),
@@ -557,7 +557,7 @@ void main() {
       await pumpHeader(tester, trip(hidden: true));
       expect(find.byKey(const Key('trip-hidden-badge')), findsOneWidget);
       expect(find.text('Caché'), findsOneWidget);
-      expect(find.text('● ACTIF'), findsOneWidget);
+      expect(find.text('● Actif'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

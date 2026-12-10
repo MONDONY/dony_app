@@ -1144,10 +1144,9 @@ class _SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      label.toUpperCase(),
+      label,
       style: Theme.of(context).textTheme.labelMedium?.copyWith(
         color: Theme.of(context).colorScheme.onSurfaceVariant,
-        letterSpacing: 0.8,
       ),
     );
   }

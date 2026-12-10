@@ -303,7 +303,7 @@ void main() {
         ),
       );
 
-      expect(find.text('AMOUNT'), findsOneWidget);
+      expect(find.text('Amount'), findsOneWidget);
       expect(find.text('Decline'), findsOneWidget);
       expect(find.text('Accept'), findsOneWidget);
       expect(find.textContaining('Cash payment'), findsOneWidget);

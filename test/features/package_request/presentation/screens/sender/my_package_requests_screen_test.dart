@@ -216,7 +216,7 @@ void main() {
       );
       await tester.pumpWidget(wrapCard(_request()));
       await tester.pumpAndSettle();
-      expect(find.text('OUVERTE'), findsOneWidget);
+      expect(find.text('Ouverte'), findsOneWidget);
     });
 
     testWidgets('affiche le badge NÉGOCIATION pour status=negotiating', (
@@ -230,7 +230,7 @@ void main() {
       );
       await tester.pumpWidget(wrapCard(_request()));
       await tester.pumpAndSettle();
-      expect(find.text('NÉGOCIATION'), findsOneWidget);
+      expect(find.text('Négociation'), findsOneWidget);
     });
 
     testWidgets('n\'affiche pas les demandes acceptées (parties dans Envois)', (
@@ -245,7 +245,7 @@ void main() {
       await tester.pumpWidget(wrapCard(_request()));
       await tester.pumpAndSettle();
       // La carte n'est pas rendue → on retombe sur l'état vide global.
-      expect(find.text('ACCEPTÉE'), findsNothing);
+      expect(find.text('Acceptée'), findsNothing);
       expect(find.text('Vous n\'avez encore rien envoyé'), findsOneWidget);
     });
 
@@ -258,7 +258,7 @@ void main() {
       );
       await tester.pumpWidget(wrapCard(_request()));
       await tester.pumpAndSettle();
-      expect(find.text('EXPIRÉE'), findsOneWidget);
+      expect(find.text('Expirée'), findsOneWidget);
     });
 
     testWidgets('affiche "Modifier →" dans le footer pour open', (
@@ -372,7 +372,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Paris → Bamako'), findsOneWidget);
-      expect(find.text('BROUILLON'), findsOneWidget);
+      expect(find.text('Brouillon'), findsOneWidget);
       expect(find.text('Paris → Dakar'), findsNothing);
     });
 
@@ -424,7 +424,7 @@ void main() {
   });
 
   group('_StatusBadge — tous les statuts', () {
-    for (final entry in [(PackageRequestStatus.cancelled, 'ANNULÉE')]) {
+    for (final entry in [(PackageRequestStatus.cancelled, 'Annulée')]) {
       final status = entry.$1;
       final label = entry.$2;
       testWidgets('affiche le badge $label pour status=${status.name}', (
@@ -738,7 +738,7 @@ void main() {
         expect(find.text('City, category…'), findsOneWidget);
         expect(find.text('All (1)'), findsOneWidget);
         expect(find.text('Open (1)'), findsOneWidget);
-        expect(find.text('OPEN'), findsOneWidget);
+        expect(find.text('Open'), findsOneWidget);
         expect(find.textContaining('Edit'), findsOneWidget);
         expect(find.text('Mes demandes'), findsNothing);
       },

@@ -1025,41 +1025,30 @@ void main() {
       getIt.registerLazySingleton<HiveService>(() => hive);
     });
 
-    void introDismissed({required bool value}) => when(
-      () => box.get(
-        HiveService.kHubIntroDismissed,
-        defaultValue: any<Object?>(named: 'defaultValue'),
-      ),
-    ).thenReturn(value);
-
-    testWidgets('visible au premier lancement, le X la ferme et persiste', (
-      tester,
-    ) async {
-      introDismissed(value: false);
-
-      await _pump(tester);
-
-      expect(find.textContaining('voyageurs de confiance'), findsOneWidget);
-
-      await tester.tap(find.byKey(const Key('hub-intro-dismiss')));
-      await tester.pump();
-
-      expect(find.textContaining('voyageurs de confiance'), findsNothing);
-      verify(() => box.put(HiveService.kHubIntroDismissed, true)).called(1);
-    });
-
-    testWidgets('absente une fois fermée', (tester) async {
-      introDismissed(value: true);
+    testWidgets('plus de carte d\'introduction, même au premier lancement '
+        '(nouveau style, lot 2)', (tester) async {
+      when(
+        () => box.get(
+          any<String>(),
+          defaultValue: any<Object?>(named: 'defaultValue'),
+        ),
+      ).thenReturn(false);
 
       await _pump(tester);
 
       expect(find.textContaining('voyageurs de confiance'), findsNothing);
+      expect(find.byKey(const Key('hub-intro-dismiss')), findsNothing);
     });
 
     testWidgets(
       'aucune carte tutoriel, même quand le catalogue en propose un',
       (tester) async {
-        introDismissed(value: false);
+        when(
+          () => box.get(
+            any<String>(),
+            defaultValue: any<Object?>(named: 'defaultValue'),
+          ),
+        ).thenReturn(false);
 
         await _pump(tester, helpConfigJson: _activitiesHelpConfigJson);
         await tester.pump();

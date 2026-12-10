@@ -171,7 +171,7 @@ void main() {
   ) async {
     await pumpLoaded(tester);
 
-    expect(find.text('DESTINATAIRE'), findsOneWidget);
+    expect(find.text('Destinataire'), findsOneWidget);
     expect(find.text('Choisir un destinataire'), findsOneWidget);
     // The 3 raw fields are still there, unchanged, as RecipientSection's
     // children.

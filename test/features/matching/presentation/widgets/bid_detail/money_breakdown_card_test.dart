@@ -80,7 +80,7 @@ void main() {
         tester,
         MoneyBreakdownCard(bid: _bid(_travelerCashBreakdown), isSender: false),
       );
-      expect(find.text('CE QUE VOUS RECEVEZ'), findsOneWidget);
+      expect(find.text('Ce que vous recevez'), findsOneWidget);
       expect(find.text('Demande initiale · carte'), findsOneWidget);
       expect(find.text('Modification · espèces'), findsOneWidget);
       expect(find.text('54,00\u00a0€'), findsNWidgets(2)); // ligne + versé
@@ -146,7 +146,7 @@ void main() {
         tester,
         MoneyBreakdownCard(bid: _bid(_senderCashBreakdown), isSender: true),
       );
-      expect(find.text('PAIEMENT'), findsOneWidget);
+      expect(find.text('Paiement'), findsOneWidget);
       expect(find.text('Colis initial · carte'), findsOneWidget);
       expect(find.text('Modification · espèces'), findsOneWidget);
       expect(find.text('61,20\u00a0€'), findsNWidgets(2));
@@ -250,7 +250,7 @@ void main() {
         cashAmount: 0,
       );
       await _pump(tester, MoneyBreakdownCard(bid: _bid(b), isSender: true));
-      expect(find.text('EN ATTENTE'), findsOneWidget);
+      expect(find.text('En attente'), findsOneWidget);
       expect(find.text('12,00\u00a0€'), findsOneWidget);
       // Le total affiché est celui du serveur : 61,20 (ligne + total + gardé).
       expect(find.text('61,20\u00a0€'), findsNWidgets(3));

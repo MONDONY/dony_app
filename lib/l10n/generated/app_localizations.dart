@@ -2627,7 +2627,7 @@ abstract class AppLocalizations {
   /// No description provided for @authPhoneNumberLabel.
   ///
   /// In fr, this message translates to:
-  /// **'NUMÉRO DE TÉLÉPHONE'**
+  /// **'Numéro de téléphone'**
   String get authPhoneNumberLabel;
 
   /// No description provided for @authPhoneEnterNumber.
@@ -3521,7 +3521,7 @@ abstract class AppLocalizations {
   /// No description provided for @cityRecentSection.
   ///
   /// In fr, this message translates to:
-  /// **'RÉCENTS'**
+  /// **'Récents'**
   String get cityRecentSection;
 
   /// No description provided for @cityDepartureLabel.
@@ -4049,13 +4049,13 @@ abstract class AppLocalizations {
   /// No description provided for @homeComposerSectionWhen.
   ///
   /// In fr, this message translates to:
-  /// **'QUAND'**
+  /// **'Quand'**
   String get homeComposerSectionWhen;
 
   /// No description provided for @homeComposerSectionAroundMe.
   ///
   /// In fr, this message translates to:
-  /// **'AUTOUR DE MOI'**
+  /// **'Autour de moi'**
   String get homeComposerSectionAroundMe;
 
   /// No description provided for @homeComposerSearch.
@@ -4073,13 +4073,13 @@ abstract class AppLocalizations {
   /// No description provided for @homeComposerSectionWeightPrice.
   ///
   /// In fr, this message translates to:
-  /// **'POIDS ET PRIX'**
+  /// **'Poids et prix'**
   String get homeComposerSectionWeightPrice;
 
   /// No description provided for @homeComposerSectionContents.
   ///
   /// In fr, this message translates to:
-  /// **'MON COLIS CONTIENT'**
+  /// **'Mon colis contient'**
   String get homeComposerSectionContents;
 
   /// No description provided for @homeComposerContentHint.
@@ -4091,7 +4091,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeComposerSectionQuickFilters.
   ///
   /// In fr, this message translates to:
-  /// **'FILTRES RAPIDES'**
+  /// **'Filtres rapides'**
   String get homeComposerSectionQuickFilters;
 
   /// No description provided for @homeComposerMinRating.
@@ -4115,7 +4115,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeComposerSectionUrgency.
   ///
   /// In fr, this message translates to:
-  /// **'URGENCE DU DÉPART'**
+  /// **'Urgence du départ'**
   String get homeComposerSectionUrgency;
 
   /// No description provided for @homeComposerUrgencyHint.
@@ -4127,13 +4127,13 @@ abstract class AppLocalizations {
   /// No description provided for @homeComposerSectionMaxWeight.
   ///
   /// In fr, this message translates to:
-  /// **'POIDS MAXIMAL'**
+  /// **'Poids maximal'**
   String get homeComposerSectionMaxWeight;
 
   /// No description provided for @homeComposerSectionParcelSize.
   ///
   /// In fr, this message translates to:
-  /// **'TAILLE DU COLIS'**
+  /// **'Taille du colis'**
   String get homeComposerSectionParcelSize;
 
   /// No description provided for @homeComposerForMyTrips.
@@ -4253,13 +4253,13 @@ abstract class AppLocalizations {
   /// Libellé du champ du composeur de recherche qui ouvre le calendrier de période (un jour ou du … au …), sous les presets de date (search_filter_fields.dart)
   ///
   /// In fr, this message translates to:
-  /// **'PÉRIODE'**
+  /// **'Période'**
   String get homeFilterFieldsPeriod;
 
   /// No description provided for @homeFilterFieldsMaxPrice.
   ///
   /// In fr, this message translates to:
-  /// **'PRIX MAX'**
+  /// **'Prix max'**
   String get homeFilterFieldsMaxPrice;
 
   /// Valeur d'un champ de filtre (prix max, mode de transport) quand aucun filtre n'est choisi
@@ -4277,7 +4277,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeFilterFieldsMinWeight.
   ///
   /// In fr, this message translates to:
-  /// **'POIDS MIN'**
+  /// **'Poids min'**
   String get homeFilterFieldsMinWeight;
 
   /// No description provided for @homeFilterFieldsMinWeightTitle.
@@ -4349,13 +4349,13 @@ abstract class AppLocalizations {
   /// No description provided for @homeFilterFieldsTransport.
   ///
   /// In fr, this message translates to:
-  /// **'TRANSPORT'**
+  /// **'Transport'**
   String get homeFilterFieldsTransport;
 
   /// No description provided for @homeFilterFieldsDate.
   ///
   /// In fr, this message translates to:
-  /// **'DATE'**
+  /// **'Date'**
   String get homeFilterFieldsDate;
 
   /// No description provided for @homeNearMeTitle.
@@ -4733,7 +4733,7 @@ abstract class AppLocalizations {
   /// Titre de section (étape Trajet) pour la date limite de dépôt des colis
   ///
   /// In fr, this message translates to:
-  /// **'DÉPÔT DES COLIS'**
+  /// **'Dépôt des colis'**
   String get tripPublishDropoffSectionLabel;
 
   /// Libellé de la ligne date limite de dépôt des colis
@@ -5390,13 +5390,13 @@ abstract class AppLocalizations {
   /// En-tête de section des adresses récentes (sélecteurs d'adresse pickup/delivery)
   ///
   /// In fr, this message translates to:
-  /// **'RECHERCHES RÉCENTES'**
+  /// **'Recherches récentes'**
   String get addressRecentSearchesHeader;
 
   /// En-tête de section des adresses enregistrées (sélecteurs d'adresse pickup/delivery)
   ///
   /// In fr, this message translates to:
-  /// **'MES ADRESSES ENREGISTRÉES'**
+  /// **'Mes adresses enregistrées'**
   String get addressSavedAddressesHeader;
 
   /// Titre de la tuile d'ajout d'adresse (sélecteurs d'adresse pickup/delivery)
@@ -5810,7 +5810,7 @@ abstract class AppLocalizations {
   /// Titre de section, étape Trajet du formulaire de modèle (trip_template_edit_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'NOM DU MODÈLE'**
+  /// **'Nom du modèle'**
   String get tripTemplateNameSectionLabel;
 
   /// Libellé du champ nom du modèle (trip_template_edit_screen.dart)
@@ -5828,13 +5828,13 @@ abstract class AppLocalizations {
   /// Titre de section, étape Trajet du formulaire de modèle (trip_template_edit_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'TRAJET'**
+  /// **'Trajet'**
   String get tripTemplateTripSectionLabel;
 
   /// Titre de section, étape Trajet du formulaire de modèle (trip_template_edit_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'HORAIRES'**
+  /// **'Horaires'**
   String get tripTemplateScheduleSectionLabel;
 
   /// Libellé complet du champ heure de départ, utilisé au placeholder et en annonce d'accessibilité (trip_template_edit_screen.dart)
@@ -5864,7 +5864,7 @@ abstract class AppLocalizations {
   /// Titre de section, étape Trajet du formulaire de modèle (trip_template_edit_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'DÉLAI DE REMISE'**
+  /// **'Délai de remise'**
   String get tripTemplateHandoverDeadlineSectionLabel;
 
   /// Texte d'aide sous le titre de la section délai de remise (trip_template_edit_screen.dart)
@@ -5954,13 +5954,13 @@ abstract class AppLocalizations {
   /// Titre de section de l'écran de récurrence (trip_recurrence_edit_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'JOURS DE RÉPÉTITION'**
+  /// **'Jours de répétition'**
   String get tripTemplateRepeatDaysSectionLabel;
 
   /// Titre de section de l'écran de récurrence (trip_recurrence_edit_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'HEURE DE DÉPART'**
+  /// **'Heure de départ'**
   String get tripTemplateRecurrenceDepartureTimeSectionLabel;
 
   /// Placeholder du champ heure de départ tant qu'aucune heure n'est posée (trip_recurrence_edit_screen.dart)
@@ -5978,7 +5978,7 @@ abstract class AppLocalizations {
   /// Titre de section de l'écran de récurrence (trip_recurrence_edit_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'LIEUX'**
+  /// **'Lieux'**
   String get tripTemplateLocationsSectionLabel;
 
   /// Libellé du champ adresse de remise de l'écran de récurrence (trip_recurrence_edit_screen.dart)
@@ -6356,7 +6356,7 @@ abstract class AppLocalizations {
   /// Libellé de section en tête de l'étape 1 (step_1_trajet_colis.dart)
   ///
   /// In fr, this message translates to:
-  /// **'TRAJET'**
+  /// **'Trajet'**
   String get requestCreateTrajetSectionLabel;
 
   /// Titre de l'étape 1 (step_1_trajet_colis.dart)
@@ -7152,43 +7152,43 @@ abstract class AppLocalizations {
   /// Badge de statut, tout en majuscules (my_package_requests_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'BROUILLON'**
+  /// **'Brouillon'**
   String get requestListStatusDraft;
 
   /// Badge de statut, tout en majuscules (my_package_requests_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'OUVERTE'**
+  /// **'Ouverte'**
   String get requestListStatusOpen;
 
   /// Badge de statut, tout en majuscules (my_package_requests_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'NÉGOCIATION'**
+  /// **'Négociation'**
   String get requestListStatusNegotiating;
 
   /// Badge de statut, tout en majuscules (my_package_requests_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'ACCEPTÉE'**
+  /// **'Acceptée'**
   String get requestListStatusAccepted;
 
   /// Badge de statut, tout en majuscules (my_package_requests_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'LIVRÉE'**
+  /// **'Livrée'**
   String get requestListStatusCompleted;
 
   /// Badge de statut, tout en majuscules (my_package_requests_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'EXPIRÉE'**
+  /// **'Expirée'**
   String get requestListStatusExpired;
 
   /// Badge de statut, tout en majuscules (my_package_requests_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'ANNULÉE'**
+  /// **'Annulée'**
   String get requestListStatusCancelled;
 
   /// Horodatage relatif d'une carte de la liste (my_package_requests_screen.dart)
@@ -7828,13 +7828,13 @@ abstract class AppLocalizations {
   /// Micro-label majuscule du corridor (package_request_public_detail_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'DEMANDE D\'ENVOI'**
+  /// **'Demande d\'envoi'**
   String get requestPublicBadge;
 
   /// Badge majuscule affiché quand la demande n'est pas négociable (package_request_public_detail_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'PRIX FERME'**
+  /// **'Prix ferme'**
   String get requestPublicFirmPriceBadge;
 
   /// Date souhaitée + tolérance compacte entre parenthèses (package_request_public_detail_screen.dart)
@@ -7864,7 +7864,7 @@ abstract class AppLocalizations {
   /// Titre de la section catégories (package_request_public_detail_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'CATÉGORIES'**
+  /// **'Catégories'**
   String get requestPublicCategoriesLabel;
 
   /// Titre de la carte budget et libellé quand la demande est négociable (package_request_public_detail_screen.dart) ; réutilisé pour le titre de l'étape 3 et la ligne budget de la décomposition (step_3_recap_budget.dart)
@@ -8494,7 +8494,7 @@ abstract class AppLocalizations {
   /// Petit libellé capitalisé au-dessus du corridor (écran du trajet, ex-corps de détail, traveler_announcement_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
-  /// **'TRAJET'**
+  /// **'Trajet'**
   String get listingHeroTripLabelCaps;
 
   /// Libellé secondaire de la pastille capacité disponible (écran du trajet, ex-corps de détail)
@@ -8566,37 +8566,37 @@ abstract class AppLocalizations {
   /// Badge de statut compact ACTIVE (écran du trajet, ex-corps de détail)
   ///
   /// In fr, this message translates to:
-  /// **'● ACTIF'**
+  /// **'● Actif'**
   String get listingBadgeActive;
 
   /// Badge de statut compact DRAFT (écran du trajet, ex-corps de détail)
   ///
   /// In fr, this message translates to:
-  /// **'✎ BROUILLON'**
+  /// **'✎ Brouillon'**
   String get listingBadgeDraft;
 
   /// Badge de statut compact FULL (écran du trajet, ex-corps de détail)
   ///
   /// In fr, this message translates to:
-  /// **'● COMPLET'**
+  /// **'● Complet'**
   String get listingBadgeFull;
 
   /// Badge de statut compact IN_PROGRESS (écran du trajet, ex-corps de détail)
   ///
   /// In fr, this message translates to:
-  /// **'● EN COURS'**
+  /// **'● En cours'**
   String get listingBadgeInProgress;
 
   /// Badge de statut compact COMPLETED (écran du trajet, ex-corps de détail)
   ///
   /// In fr, this message translates to:
-  /// **'✓ TERMINÉ'**
+  /// **'✓ Terminé'**
   String get listingBadgeCompleted;
 
   /// Badge de statut compact CANCELLED (écran du trajet, ex-corps de détail)
   ///
   /// In fr, this message translates to:
-  /// **'✕ ANNULÉ'**
+  /// **'✕ Annulé'**
   String get listingBadgeCancelled;
 
   /// Répartition kg réservés d'un trajet dédié au surplus (écran du trajet, ex-corps de détail)
@@ -9190,7 +9190,7 @@ abstract class AppLocalizations {
   /// Titre de section des chips de filtres rapides (search_form_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
-  /// **'FILTRES RAPIDES'**
+  /// **'Filtres rapides'**
   String get listingQuickFiltersTitle;
 
   /// Chip de filtre note minimale (search_form_bottom_sheet.dart)
@@ -9208,13 +9208,13 @@ abstract class AppLocalizations {
   /// Titre de section du filtre type de contenu (search_form_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
-  /// **'MON COLIS CONTIENT'**
+  /// **'Mon colis contient'**
   String get listingContentContainsTitle;
 
   /// Titre de section du filtre urgence du départ (search_form_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
-  /// **'URGENCE DU DÉPART'**
+  /// **'Urgence du départ'**
   String get listingDepartureUrgencyTitle;
 
   /// Description du filtre urgence du départ (search_form_bottom_sheet.dart)
@@ -9334,7 +9334,7 @@ abstract class AppLocalizations {
   /// Titre de la section code promo du formulaire d'offre (create_bid_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
-  /// **'CODE PROMO (OPTIONNEL)'**
+  /// **'Code promo (optionnel)'**
   String get bidCreatePromoSectionLabel;
 
   /// Exemple affiché dans le champ code promo (create_bid_bottom_sheet.dart)
@@ -9352,13 +9352,13 @@ abstract class AppLocalizations {
   /// Titre de la section mode de paiement en mode négociation (create_bid_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
-  /// **'MODE DE PAIEMENT'**
+  /// **'Mode de paiement'**
   String get bidCreatePaymentMethodSectionLabel;
 
   /// Titre de la section des contenus refusés par le voyageur (create_bid_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
-  /// **'REFUSÉ PAR LE VOYAGEUR'**
+  /// **'Refusé par le voyageur'**
   String get bidCreateRefusedByTravelerSectionLabel;
 
   /// Erreur affichée si l'authentification avant paiement échoue (create_bid_bottom_sheet.dart)
@@ -10130,7 +10130,7 @@ abstract class AppLocalizations {
   /// Étiquette de rôle en tête de la carte voyageur (voyageur_card.dart, et partie D pour voyageur_contact_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'VOYAGEUR'**
+  /// **'Voyageur'**
   String get bidTravelerRoleTag;
 
   /// Libellé d'accessibilité du bouton d'appel (voyageur_card.dart)
@@ -10148,85 +10148,85 @@ abstract class AppLocalizations {
   /// Pastille de statut OPEN (thread_hero_card.dart, réutilisée par _StatusPill de my_negotiations_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'EN COURS'**
+  /// **'En cours'**
   String get negotiationStatusBadgeOpen;
 
   /// Pastille de statut AWAITING_TRIP (thread_hero_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'ATT. TRAJET'**
+  /// **'Att. trajet'**
   String get negotiationStatusBadgeAwaitingTrip;
 
   /// Pastille de statut AWAITING_PAYMENT (thread_hero_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'PAIEMENT'**
+  /// **'Paiement'**
   String get negotiationStatusBadgeAwaitingPayment;
 
   /// Pastille de statut AWAITING_COMMISSION (thread_hero_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'FRAIS'**
+  /// **'Frais'**
   String get negotiationStatusBadgeAwaitingCommission;
 
   /// Pastille de statut AWAITING_DEPOSIT (thread_hero_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'DÉPÔT'**
+  /// **'Dépôt'**
   String get negotiationStatusBadgeAwaitingDeposit;
 
   /// Pastille de statut ACCEPTED (thread_hero_card.dart) — aussi le libellé du message système « acceptée » dans thread_message_bubble.dart, texte identique
   ///
   /// In fr, this message translates to:
-  /// **'ACCEPTÉE'**
+  /// **'Acceptée'**
   String get negotiationStatusBadgeAccepted;
 
   /// Pastille de statut terminal (rejected/autoRejected/expired/cancelled) (thread_hero_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'TERMINÉ'**
+  /// **'Terminé'**
   String get negotiationStatusBadgeTerminal;
 
   /// Libellé au-dessus du prix pour OPEN (thread_hero_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'PRIX ACTUEL'**
+  /// **'Prix actuel'**
   String get negotiationStatusPriceLabelOpen;
 
   /// Libellé au-dessus du prix pour AWAITING_TRIP (thread_hero_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'ACCORD TROUVÉ'**
+  /// **'Accord trouvé'**
   String get negotiationStatusPriceLabelAwaitingTrip;
 
   /// Libellé au-dessus du prix pour AWAITING_PAYMENT (thread_hero_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'À RÉGLER'**
+  /// **'À régler'**
   String get negotiationStatusPriceLabelAwaitingPayment;
 
   /// Libellé au-dessus du prix pour AWAITING_COMMISSION (thread_hero_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'FRAIS DE SERVICE DUS'**
+  /// **'Frais de service dus'**
   String get negotiationStatusPriceLabelAwaitingCommission;
 
   /// Libellé au-dessus du prix pour AWAITING_DEPOSIT (thread_hero_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'DÉPÔT EN COURS'**
+  /// **'Dépôt en cours'**
   String get negotiationStatusPriceLabelAwaitingDeposit;
 
   /// Libellé au-dessus du prix pour ACCEPTED (thread_hero_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'DEMANDE ACCEPTÉE'**
+  /// **'Demande acceptée'**
   String get negotiationStatusPriceLabelAccepted;
 
   /// Libellé au-dessus du prix pour un statut terminal (thread_hero_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'PRIX FINAL'**
+  /// **'Prix final'**
   String get negotiationStatusPriceLabelTerminal;
 
   /// Alerte dernier round sans contre-offre possible (thread_hero_card.dart)
@@ -10244,25 +10244,25 @@ abstract class AppLocalizations {
   /// Badge « nouveau message » (thread_message_bubble.dart, réutilisé par la carte de liste my_negotiations_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'NOUVEAU'**
+  /// **'Nouveau'**
   String get negotiationMessageNewBadge;
 
   /// Libellé capitales du type de message « proposition » (thread_message_bubble.dart)
   ///
   /// In fr, this message translates to:
-  /// **'PROPOSITION'**
+  /// **'Proposition'**
   String get negotiationMessageKindProposalBadge;
 
   /// Libellé capitales du type de message « contre-offre » (thread_message_bubble.dart)
   ///
   /// In fr, this message translates to:
-  /// **'CONTRE-OFFRE'**
+  /// **'Contre-offre'**
   String get negotiationMessageKindCounterBadge;
 
   /// Libellé capitales du type de message « rejetée » (thread_message_bubble.dart)
   ///
   /// In fr, this message translates to:
-  /// **'REJETÉE'**
+  /// **'Rejetée'**
   String get negotiationMessageKindRejectedBadge;
 
   /// Snackbar de succès après relance (thread_state_cta_bar.dart)
@@ -10934,19 +10934,19 @@ abstract class AppLocalizations {
   /// Label majuscule du champ prix, offre négociable (make_offer_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
-  /// **'VOTRE PRIX'**
+  /// **'Votre prix'**
   String get negotiationMakeOfferYourPriceLabel;
 
   /// Label majuscule du champ capacité (make_offer_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
-  /// **'CAPACITÉ'**
+  /// **'Capacité'**
   String get negotiationMakeOfferCapacityLabel;
 
   /// Label majuscule du champ date (make_offer_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
-  /// **'DATE DE VOYAGE'**
+  /// **'Date de voyage'**
   String get negotiationMakeOfferTravelDateLabel;
 
   /// Aide sous le champ date de la feuille d'offre : fenêtre permise (date souhaitée ± tolérance, jamais avant aujourd'hui) — make_offer_bottom_sheet.dart (FLUTTER-E7)
@@ -10981,7 +10981,7 @@ abstract class AppLocalizations {
   /// Label majuscule du champ message, identique dans les deux langues (make_offer_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
-  /// **'MESSAGE'**
+  /// **'Message'**
   String get negotiationMakeOfferMessageLabel;
 
   /// Sous-label du champ message (make_offer_bottom_sheet.dart)
@@ -11815,7 +11815,7 @@ abstract class AppLocalizations {
   /// Libelle du haut, paiement en especes (traveler_gain_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'VOUS ENCAISSEZ'**
+  /// **'Vous encaissez'**
   String get bidDetailGainCashTopLabel;
 
   /// Montant affiche, paiement en especes (traveler_gain_card.dart)
@@ -11839,13 +11839,13 @@ abstract class AppLocalizations {
   /// Pastille, paiement en especes (traveler_gain_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'ESPÈCES'**
+  /// **'Espèces'**
   String get bidDetailGainCashPill;
 
   /// Libelle du haut, paiement terminal (mobile money verse ou carte recue) (traveler_gain_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'VOUS AVEZ REÇU'**
+  /// **'Vous avez reçu'**
   String get bidDetailGainReceivedTopLabel;
 
   /// Note, mobile money verse (statut terminal) (traveler_gain_card.dart)
@@ -11863,7 +11863,7 @@ abstract class AppLocalizations {
   /// Libelle du haut, paiement encore en attente (mobile money ou carte sequestree) (traveler_gain_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'VOUS RECEVEZ'**
+  /// **'Vous recevez'**
   String get bidDetailGainReceivingTopLabel;
 
   /// Note, mobile money en attente de livraison (traveler_gain_card.dart)
@@ -11887,7 +11887,7 @@ abstract class AppLocalizations {
   /// Libelle du haut, envoi annule (traveler_gain_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'PAIEMENT'**
+  /// **'Paiement'**
   String get bidDetailGainCancelledTopLabel;
 
   /// Note, envoi annule (traveler_gain_card.dart)
@@ -12517,7 +12517,7 @@ abstract class AppLocalizations {
   /// Titre de section 1 de « Plus de détails » (bid_details_content.dart)
   ///
   /// In fr, this message translates to:
-  /// **'DÉPÔT DU COLIS'**
+  /// **'Dépôt du colis'**
   String get bidDetailSectionDropoff;
 
   /// InfoRow lieu de remise (bid_details_content.dart)
@@ -12565,13 +12565,13 @@ abstract class AppLocalizations {
   /// Titre de section 3 de « Plus de détails » (bid_details_content.dart)
   ///
   /// In fr, this message translates to:
-  /// **'LIEN DE SUIVI'**
+  /// **'Lien de suivi'**
   String get bidDetailSectionTrackingLink;
 
   /// Titre de section 4 de « Plus de détails » (bid_details_content.dart)
   ///
   /// In fr, this message translates to:
-  /// **'RESPONSABILITÉ LÉGALE'**
+  /// **'Responsabilité légale'**
   String get bidDetailSectionLegal;
 
   /// Disclaimer sans date de signature (bid_details_content.dart)
@@ -13015,7 +13015,7 @@ abstract class AppLocalizations {
   /// Badge de la carte paiement, méthode mobile money (paiement_card.dart) - identique en anglais
   ///
   /// In fr, this message translates to:
-  /// **'MOBILE MONEY'**
+  /// **'Mobile money'**
   String get bidDetailMobileMoneyBadge;
 
   /// Corps de la carte paiement, méthode cash/Wave/Orange Money (paiement_card.dart)
@@ -13027,7 +13027,7 @@ abstract class AppLocalizations {
   /// Badge de la carte paiement, méthode cash (paiement_card.dart) - identique en anglais
   ///
   /// In fr, this message translates to:
-  /// **'CASH'**
+  /// **'Espèces'**
   String get bidDetailCashBadge;
 
   /// Corps de la carte paiement, stripe statut terminal (paiement_card.dart)
@@ -13147,7 +13147,7 @@ abstract class AppLocalizations {
   /// Étiquette de rôle en tête de la carte expéditeur (expediteur_contact_card.dart, tâche D2)
   ///
   /// In fr, this message translates to:
-  /// **'EXPÉDITEUR'**
+  /// **'Expéditeur'**
   String get bidSenderRoleTag;
 
   /// Pill affichée quand l'évaluation du voyageur a déjà été soumise (sender_detail_body.dart)
@@ -13339,19 +13339,19 @@ abstract class AppLocalizations {
   /// Libellé de la mini-stat poids du talon voyageur, casse conservée telle quelle dans le code source (billet_talon.dart)
   ///
   /// In fr, this message translates to:
-  /// **'POIDS'**
+  /// **'Poids'**
   String get ticketMiniStatWeightLabel;
 
   /// Libellé de la mini-stat catégorie du talon voyageur, mot identique dans les deux langues, casse conservée telle quelle (billet_talon.dart)
   ///
   /// In fr, this message translates to:
-  /// **'TYPE'**
+  /// **'Type'**
   String get ticketMiniStatCategoryLabel;
 
   /// Étiquette de section au-dessus des chiffres du code, casse conservée telle quelle (talon_retrait_code_view.dart)
   ///
   /// In fr, this message translates to:
-  /// **'CODE DE RETRAIT'**
+  /// **'Code de retrait'**
   String get ticketPickupCodeSectionLabel;
 
   /// Bouton copier le code de retrait (talon_retrait_code_view.dart)
@@ -13513,7 +13513,7 @@ abstract class AppLocalizations {
   /// Étiquette de section au-dessus du numéro de suivi, casse conservée telle quelle (talon_tracking_strip.dart)
   ///
   /// In fr, this message translates to:
-  /// **'NUMÉRO DE SUIVI'**
+  /// **'Numéro de suivi'**
   String get ticketTrackingNumberSectionLabel;
 
   /// Snackbar après copie du numéro de suivi (talon_tracking_strip.dart)
@@ -13543,73 +13543,73 @@ abstract class AppLocalizations {
   /// Badge pill de statut IN_TRANSIT, casse conservée telle quelle (shipment_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'EN TRANSIT'**
+  /// **'En transit'**
   String get shipmentBadgeInTransit;
 
   /// Badge pill de statut ARRIVED (shipment_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'ARRIVÉ'**
+  /// **'Arrivé'**
   String get shipmentBadgeArrived;
 
   /// Badge pill de statut HANDED_OVER (shipment_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'REMIS'**
+  /// **'Remis'**
   String get shipmentBadgeHandedOver;
 
   /// Badge pill de statut ACCEPTED (shipment_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'À REMETTRE'**
+  /// **'À remettre'**
   String get shipmentBadgeToHandOver;
 
   /// Badge pill de statut PENDING/AWAITING_PAYMENT/PAYMENT_ESCROWED (shipment_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'EN ATTENTE'**
+  /// **'En attente'**
   String get shipmentBadgeWaiting;
 
   /// Badge pill de statut COMPLETED (shipment_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'LIVRÉ'**
+  /// **'Livré'**
   String get shipmentBadgeDelivered;
 
   /// Badge pill de statut CANCELLED, orthographe américaine (R38) (shipment_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'ANNULÉ'**
+  /// **'Annulé'**
   String get shipmentBadgeCancelled;
 
   /// Badge pill de statut REJECTED (shipment_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'REFUSÉ'**
+  /// **'Refusé'**
   String get shipmentBadgeRejected;
 
   /// Badge pill de statut NO_SHOW (shipment_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'ABSENT'**
+  /// **'Absent'**
   String get shipmentBadgeNoShow;
 
   /// Badge pill de statut EXPIRED (shipment_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'EXPIRÉ'**
+  /// **'Expiré'**
   String get shipmentBadgeExpired;
 
   /// Badge pill de statut PARCEL_REFUSED (shipment_card.dart)
   ///
   /// In fr, this message translates to:
-  /// **'COLIS REFUSÉ'**
+  /// **'Colis refusé'**
   String get shipmentBadgeParcelRefused;
 
   /// Badge d'état : colis annulé après remise, en attente de restitution à l'expéditeur (parcel_status_pill.dart, liste des conversations, FLUTTER-EZ)
   ///
   /// In fr, this message translates to:
-  /// **'RETOUR EN COURS'**
+  /// **'Retour en cours'**
   String get shipmentBadgeReturnPending;
 
   /// Libellé d'étape ACCEPTED sous le stepper (shipment_card.dart)
@@ -14299,7 +14299,7 @@ abstract class AppLocalizations {
   /// Libellé du montant, en majuscules dans le code (bid_card.dart).
   ///
   /// In fr, this message translates to:
-  /// **'MONTANT'**
+  /// **'Montant'**
   String get bidListCardAmountLabel;
 
   /// Pastille de poids en mode grille tarifaire (bid_card.dart).
@@ -14979,18 +14979,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Outils'**
   String get activitySectionTools;
-
-  /// Titre de la carte d'introduction du hub (activites_hub_screen.dart _IntroCard).
-  ///
-  /// In fr, this message translates to:
-  /// **'Envoyez ou transportez, c\'est vous qui choisissez'**
-  String get activityIntroTitle;
-
-  /// Corps de la carte d'introduction du hub (activites_hub_screen.dart _IntroCard).
-  ///
-  /// In fr, this message translates to:
-  /// **'Envoyez vos colis avec des voyageurs de confiance, ou transportez des colis pendant vos trajets pour gagner de l\'argent. Tout se suit depuis cet écran.'**
-  String get activityIntroBody;
 
   /// Libellé de la tuile Trajets actifs de la grille d'activité (activites_hub_screen.dart).
   ///
@@ -16234,7 +16222,7 @@ abstract class AppLocalizations {
   /// Libellé de section au-dessus des tuiles de méthode (wallet_topup_method_screen.dart).
   ///
   /// In fr, this message translates to:
-  /// **'MÉTHODE DE RECHARGE'**
+  /// **'Méthode de recharge'**
   String get walletTopupMethodSectionLabel;
 
   /// Bouton sticky de l'écran de choix de méthode (wallet_topup_method_screen.dart).
@@ -17242,19 +17230,19 @@ abstract class AppLocalizations {
   /// Titre de section (en majuscules) du regroupement temporel du jour, conversation_list_screen.dart.
   ///
   /// In fr, this message translates to:
-  /// **'AUJOURD\'HUI'**
+  /// **'Aujourd\'hui'**
   String get conversationSectionToday;
 
   /// Titre de section (en majuscules) du regroupement temporel de la semaine, conversation_list_screen.dart.
   ///
   /// In fr, this message translates to:
-  /// **'CETTE SEMAINE'**
+  /// **'Cette semaine'**
   String get conversationSectionThisWeek;
 
   /// Titre de section (en majuscules) du regroupement temporel plus ancien, conversation_list_screen.dart.
   ///
   /// In fr, this message translates to:
-  /// **'PLUS ANCIEN'**
+  /// **'Plus ancien'**
   String get conversationSectionOlder;
 
   /// Libellé du SlidableAction d'archivage de conversation_list_screen.dart.
@@ -17758,7 +17746,7 @@ abstract class AppLocalizations {
   /// Titre de section de la file d'attente hors-ligne (offline_scan_queue_screen.dart).
   ///
   /// In fr, this message translates to:
-  /// **'FILE D\'ATTENTE ({count})'**
+  /// **'File d\'attente ({count})'**
   String scanOfflineQueueSectionTitle(int count);
 
   /// Message vide de la file d'attente hors-ligne (offline_scan_queue_screen.dart).
@@ -17902,7 +17890,7 @@ abstract class AppLocalizations {
   /// Étiquette d'en-tête de l'onglet code de reception_confirm_screen.dart (_CodeTabContent). Identique en anglais : « OPTION »/« CODE » se disent pareil (voir _sameInBothLanguages).
   ///
   /// In fr, this message translates to:
-  /// **'OPTION 2 · CODE'**
+  /// **'Option 2 · code'**
   String get receptionCodeOptionLabel;
 
   /// Titre du contenu de l'onglet code de reception_confirm_screen.dart (_CodeTabContent).
@@ -18274,13 +18262,13 @@ abstract class AppLocalizations {
   /// En-tête de section quand aucun filtre n'est actif (my_reviews_screen.dart, _LoadedView).
   ///
   /// In fr, this message translates to:
-  /// **'AVIS REÇUS'**
+  /// **'Avis reçus'**
   String get ratingReceivedHeader;
 
   /// En-tête de section quand un filtre par note est actif (my_reviews_screen.dart, _LoadedView).
   ///
   /// In fr, this message translates to:
-  /// **'AVIS {stars}★ · {count}'**
+  /// **'Avis {stars}★ · {count}'**
   String ratingFilteredHeader(int stars, int count);
 
   /// Bouton de réinitialisation du filtre par note (my_reviews_screen.dart, _LoadedView).
@@ -18706,13 +18694,13 @@ abstract class AppLocalizations {
   /// Libellé de section de l'onglet Moi (profile_sections.dart, ProfileAccountSection).
   ///
   /// In fr, this message translates to:
-  /// **'MON COMPTE'**
+  /// **'Mon compte'**
   String get profileSectionAccount;
 
   /// Libellé de section de l'onglet Moi (profile_sections.dart, ProfileMoneySection).
   ///
   /// In fr, this message translates to:
-  /// **'ARGENT'**
+  /// **'Argent'**
   String get profileSectionMoney;
 
   /// Tuile de la section ARGENT, active seulement identité vérifiée (profile_sections.dart).
@@ -18760,7 +18748,7 @@ abstract class AppLocalizations {
   /// Libellé de section de l'onglet Moi (profile_sections.dart, ProfileReputationSection).
   ///
   /// In fr, this message translates to:
-  /// **'MA RÉPUTATION'**
+  /// **'Ma réputation'**
   String get profileSectionReputation;
 
   /// Tuile de la section MA RÉPUTATION (profile_sections.dart).
@@ -18784,7 +18772,7 @@ abstract class AppLocalizations {
   /// Libellé de section de l'onglet Moi (profile_sections.dart, ProfileAdvantagesSection).
   ///
   /// In fr, this message translates to:
-  /// **'MES AVANTAGES'**
+  /// **'Mes avantages'**
   String get profileSectionAdvantages;
 
   /// Tuile PRO de la section MES AVANTAGES, compte déjà PRO (profile_sections.dart).
@@ -18820,7 +18808,7 @@ abstract class AppLocalizations {
   /// Libellé de section de l'onglet Moi (profile_sections.dart, ProfileFollowUpSection).
   ///
   /// In fr, this message translates to:
-  /// **'SUIVI'**
+  /// **'Suivi'**
   String get profileSectionTracking;
 
   /// Tuile de la section SUIVI (profile_sections.dart).
@@ -18850,7 +18838,7 @@ abstract class AppLocalizations {
   /// Libellé de section de l'onglet Moi (profile_sections.dart, ProfileHelpSection).
   ///
   /// In fr, this message translates to:
-  /// **'AIDE'**
+  /// **'Aide'**
   String get profileSectionHelp;
 
   /// Tuile de la section AIDE (profile_sections.dart).
@@ -18904,13 +18892,13 @@ abstract class AppLocalizations {
   /// Type de ligne « à renseigner » dans MON COMPTE (profile_sections.dart, _ContactRow) ; réutilisé pour le libellé TÉLÉPHONE de edit_profile_screen.dart (même feature, même texte).
   ///
   /// In fr, this message translates to:
-  /// **'TÉLÉPHONE'**
+  /// **'Téléphone'**
   String get profileContactTypePhone;
 
   /// Type de ligne « à renseigner » dans MON COMPTE (profile_sections.dart, _ContactRow).
   ///
   /// In fr, this message translates to:
-  /// **'E-MAIL'**
+  /// **'E-mail'**
   String get profileContactTypeEmail;
 
   /// Valeur affichée pour un contact non renseigné (profile_sections.dart, _ContactRow) ; réutilisé dans edit_profile_screen.dart (même feature, même texte).
@@ -19210,7 +19198,7 @@ abstract class AppLocalizations {
   /// Libellé du champ numéro (add_contact_sheets.dart, _PhoneInputStep).
   ///
   /// In fr, this message translates to:
-  /// **'NUMÉRO DE TÉLÉPHONE'**
+  /// **'Numéro de téléphone'**
   String get contactPhoneNumberLabel;
 
   /// Note sous le champ numéro (add_contact_sheets.dart, _PhoneInputStep).
@@ -19240,7 +19228,7 @@ abstract class AppLocalizations {
   /// Libellé du champ email (add_contact_sheets.dart, _EmailInputStep).
   ///
   /// In fr, this message translates to:
-  /// **'ADRESSE EMAIL'**
+  /// **'Adresse email'**
   String get contactEmailAddressLabel;
 
   /// Note sous le champ email (add_contact_sheets.dart, _EmailInputStep).
@@ -19372,7 +19360,7 @@ abstract class AppLocalizations {
   /// Libellé de la ligne email, toujours en lecture (edit_profile_screen.dart, _ContactInfoRow).
   ///
   /// In fr, this message translates to:
-  /// **'EMAIL'**
+  /// **'Email'**
   String get profileFieldEmailAllCaps;
 
   /// Libellé de section (edit_profile_screen.dart, _SectionLabel — rendu en majuscules par toUpperCase()).
@@ -19384,7 +19372,7 @@ abstract class AppLocalizations {
   /// Libellé de la ville en lecture (edit_profile_screen.dart, _StaticInfoRow).
   ///
   /// In fr, this message translates to:
-  /// **'VILLE'**
+  /// **'Ville'**
   String get profileFieldCityAllCaps;
 
   /// Placeholder de la ville en lecture, vide (edit_profile_screen.dart, _StaticInfoRow).
@@ -19402,7 +19390,7 @@ abstract class AppLocalizations {
   /// Libellé des langues parlées en lecture (edit_profile_screen.dart, _StaticInfoRow).
   ///
   /// In fr, this message translates to:
-  /// **'LANGUES PARLÉES'**
+  /// **'Langues parlées'**
   String get profileFieldLanguagesAllCaps;
 
   /// Placeholder des langues parlées en lecture, vide (edit_profile_screen.dart, _StaticInfoRow).
@@ -19750,19 +19738,19 @@ abstract class AppLocalizations {
   /// Titre de la section bio (profile_public_screen.dart, _AboutSection)
   ///
   /// In fr, this message translates to:
-  /// **'À PROPOS'**
+  /// **'À propos'**
   String get profilePublicAboutSectionLabel;
 
   /// Titre de la section langues parlées (profile_public_screen.dart, _TravelerInfoSection)
   ///
   /// In fr, this message translates to:
-  /// **'LANGUES'**
+  /// **'Langues'**
   String get profilePublicLanguagesSectionLabel;
 
   /// Titre de la section badges, identique dans les deux langues (profile_public_screen.dart, _BadgesSection)
   ///
   /// In fr, this message translates to:
-  /// **'BADGES'**
+  /// **'Badges'**
   String get profilePublicBadgesSectionLabel;
 
   /// Puce de disponibilité : contactMode == call (profile_public_screen.dart, _ContactInfoSection)
@@ -19786,7 +19774,7 @@ abstract class AppLocalizations {
   /// Titre de la section disponibilité (profile_public_screen.dart, _ContactInfoSection)
   ///
   /// In fr, this message translates to:
-  /// **'DISPONIBILITÉ'**
+  /// **'Disponibilité'**
   String get profilePublicAvailabilitySectionLabel;
 
   /// Puce du délai de réponse moyen (profile_public_screen.dart, _ContactInfoSection)
@@ -19798,7 +19786,7 @@ abstract class AppLocalizations {
   /// Titre de la section avis récents (profile_public_screen.dart, _RecentReviewsSection)
   ///
   /// In fr, this message translates to:
-  /// **'AVIS RÉCENTS'**
+  /// **'Avis récents'**
   String get profilePublicRecentReviewsSectionLabel;
 
   /// Message d'état vide des avis, partagé par l'aperçu et la feuille « tous les avis » (profile_public_screen.dart, all_reviews_bottom_sheet.dart)
@@ -20566,7 +20554,7 @@ abstract class AppLocalizations {
   /// En-tête de section (settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'APPARENCE'**
+  /// **'Apparence'**
   String get settingsSectionAppearance;
 
   /// Libellé de la tuile de choix du thème (settings_screen.dart)
@@ -20650,13 +20638,13 @@ abstract class AppLocalizations {
   /// En-tête de section (settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'LANGUE & COMMUNICATION'**
+  /// **'Langue & communication'**
   String get settingsSectionLanguage;
 
   /// En-tête de section (settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'SÉCURITÉ & DONNÉES'**
+  /// **'Sécurité & données'**
   String get settingsSectionSecurityData;
 
   /// Libellé de la tuile de navigation (settings_screen.dart) et titre de l'AppBar de l'écran de sécurité (security_settings_screen.dart) : même écran, un seul texte.
@@ -20698,7 +20686,7 @@ abstract class AppLocalizations {
   /// En-tête de section (settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'PERSONNALISATION'**
+  /// **'Personnalisation'**
   String get settingsSectionPersonalization;
 
   /// Libellé de la tuile de navigation vers les réglages de notifications (settings_screen.dart)
@@ -20740,13 +20728,13 @@ abstract class AppLocalizations {
   /// En-tête de section (settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'INFORMATIONS'**
+  /// **'Informations'**
   String get settingsSectionInformation;
 
   /// En-tête de section des réglages de l'assistant IA (settings_screen.dart). Section visible seulement si l'assistant est disponible.
   ///
   /// In fr, this message translates to:
-  /// **'ASSISTANT'**
+  /// **'Assistant'**
   String get settingsSectionAssistant;
 
   /// Libellé de l'interrupteur qui affiche ou masque la bulle flottante de l'assistant (settings_screen.dart)
@@ -20824,7 +20812,7 @@ abstract class AppLocalizations {
   /// En-tête de section (security_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'PAIEMENTS'**
+  /// **'Paiements'**
   String get securitySectionPayments;
 
   /// Libellé de la tuile de bascule biométrie avant paiement (security_settings_screen.dart)
@@ -20848,7 +20836,7 @@ abstract class AppLocalizations {
   /// En-tête de section (security_settings_screen.dart) ; identique en anglais.
   ///
   /// In fr, this message translates to:
-  /// **'APPLICATION'**
+  /// **'Application'**
   String get securitySectionApplication;
 
   /// Libellé de la tuile de verrouillage de l'app (security_settings_screen.dart)
@@ -20872,7 +20860,7 @@ abstract class AppLocalizations {
   /// En-tête de section (security_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'AUTHENTIFICATION'**
+  /// **'Authentification'**
   String get securitySectionAuthentication;
 
   /// Libellé de la tuile de bascule du code PIN à l'ouverture (security_settings_screen.dart)
@@ -20908,7 +20896,7 @@ abstract class AppLocalizations {
   /// En-tête de section (security_settings_screen.dart) ; identique en anglais.
   ///
   /// In fr, this message translates to:
-  /// **'SESSION'**
+  /// **'Session'**
   String get securitySectionSession;
 
   /// Titre de l'AppBar en mode création (change_pin_screen.dart)
@@ -21070,7 +21058,7 @@ abstract class AppLocalizations {
   /// En-tête de section (diagnostics_screen.dart) ; identique en anglais.
   ///
   /// In fr, this message translates to:
-  /// **'APPLICATION'**
+  /// **'Application'**
   String get diagnosticsSectionApplication;
 
   /// Libellé de la tuile de version (diagnostics_screen.dart) ; identique en anglais.
@@ -21082,7 +21070,7 @@ abstract class AppLocalizations {
   /// En-tête de section (diagnostics_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'CONNECTIVITÉ'**
+  /// **'Connectivité'**
   String get diagnosticsSectionConnectivity;
 
   /// Libellé de la tuile de statut API (diagnostics_screen.dart)
@@ -21094,7 +21082,7 @@ abstract class AppLocalizations {
   /// En-tête de section (diagnostics_screen.dart) ; identique en anglais.
   ///
   /// In fr, this message translates to:
-  /// **'SUPPORT'**
+  /// **'Support'**
   String get diagnosticsSectionSupport;
 
   /// Libellé de la tuile de signalement de bug (diagnostics_screen.dart)
@@ -21142,7 +21130,7 @@ abstract class AppLocalizations {
   /// En-tête de section (data_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'VOS DONNÉES'**
+  /// **'Vos données'**
   String get dataSettingsSectionYourData;
 
   /// Libellé de la tuile de téléchargement (data_settings_screen.dart)
@@ -21196,7 +21184,7 @@ abstract class AppLocalizations {
   /// En-tête de section (privacy_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'QUI PEUT ME CONTACTER'**
+  /// **'Qui peut me contacter'**
   String get privacySectionWhoCanContact;
 
   /// Libellé du réglage contactKycOnly (privacy_settings_screen.dart)
@@ -21226,13 +21214,13 @@ abstract class AppLocalizations {
   /// En-tête de section (privacy_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'BLOCAGE'**
+  /// **'Blocage'**
   String get privacySectionBlocking;
 
   /// En-tête de section (privacy_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'AMÉLIORATION DE L\'APP'**
+  /// **'Amélioration de l\'app'**
   String get privacySectionAppImprovement;
 
   /// Note de pied de page vers Données (privacy_settings_screen.dart)
@@ -21376,7 +21364,7 @@ abstract class AppLocalizations {
   /// En-tête de section (accessibility_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'TEXTE'**
+  /// **'Texte'**
   String get a11ySectionText;
 
   /// Libellé du réglage followSystemTextScale (accessibility_settings_screen.dart)
@@ -21406,7 +21394,7 @@ abstract class AppLocalizations {
   /// En-tête de section (accessibility_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'AFFICHAGE'**
+  /// **'Affichage'**
   String get a11ySectionDisplay;
 
   /// Libellé de ligne et titre de sheet du réglage highContrast (accessibility_settings_screen.dart) : même texte, même écran cible (R42).
@@ -21448,7 +21436,7 @@ abstract class AppLocalizations {
   /// En-tête de section (accessibility_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'MOUVEMENT'**
+  /// **'Mouvement'**
   String get a11ySectionMotion;
 
   /// Libellé de ligne et titre de sheet du réglage reduceMotion (accessibility_settings_screen.dart) : même texte, même écran cible (R42).
@@ -21466,7 +21454,7 @@ abstract class AppLocalizations {
   /// En-tête de section (accessibility_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'MESSAGES ET ACTIONS'**
+  /// **'Messages et actions'**
   String get a11ySectionMessagesActions;
 
   /// Libellé du réglage persistentMessages (accessibility_settings_screen.dart)
@@ -21652,7 +21640,7 @@ abstract class AppLocalizations {
   /// En-tête de section (notification_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'PROTECTIONS CRITIQUES'**
+  /// **'Protections critiques'**
   String get notificationSettingsSectionCritical;
 
   /// Libellé de la tuile verrouillée « Livraison confirmée » (notification_settings_screen.dart)
@@ -21700,7 +21688,7 @@ abstract class AppLocalizations {
   /// En-tête de section (notification_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'ACTIVITÉ'**
+  /// **'Activité'**
   String get notificationSettingsSectionActivity;
 
   /// Libellé de la tuile push_activity_bids (notification_settings_screen.dart)
@@ -21868,7 +21856,7 @@ abstract class AppLocalizations {
   /// En-tête de la section des e-mails de notification (notification_settings_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'E-MAILS'**
+  /// **'E-mails'**
   String get notificationSettingsSectionEmails;
 
   /// Tuile email_recaps : e-mails des étapes d'un colis (notification_settings_screen.dart)
@@ -21922,7 +21910,7 @@ abstract class AppLocalizations {
   /// En-tête de section (business_prefs_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'UNITÉS'**
+  /// **'Unités'**
   String get prefsSectionUnits;
 
   /// Libellé du sélecteur d'unité de poids (business_prefs_screen.dart)
@@ -21934,7 +21922,7 @@ abstract class AppLocalizations {
   /// En-tête de section (business_prefs_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'DEVISE'**
+  /// **'Devise'**
   String get prefsSectionCurrency;
 
   /// Libellé de la tuile pays et titre de la sheet de sélection (business_prefs_screen.dart) : même texte, même écran cible (R42).
@@ -22060,7 +22048,7 @@ abstract class AppLocalizations {
   /// En-tête de section voyageur (business_prefs_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'MES TRAJETS'**
+  /// **'Mes trajets'**
   String get prefsSectionMyTrips;
 
   /// Badge de rôle à côté de « Mes trajets » (business_prefs_screen.dart)
@@ -22168,7 +22156,7 @@ abstract class AppLocalizations {
   /// Badge de la carte de mode « pause » (delete_account_bottom_sheet.dart _ModeCard).
   ///
   /// In fr, this message translates to:
-  /// **'RÉVERSIBLE'**
+  /// **'Réversible'**
   String get deletionModeSoftBadge;
 
   /// Description de la carte de mode « pause » (delete_account_bottom_sheet.dart _ModeCard).
@@ -22186,7 +22174,7 @@ abstract class AppLocalizations {
   /// Badge de la carte de mode « suppression définitive » (delete_account_bottom_sheet.dart _ModeCard).
   ///
   /// In fr, this message translates to:
-  /// **'IRRÉVERSIBLE'**
+  /// **'Irréversible'**
   String get deletionModeHardBadge;
 
   /// Description de la carte de mode « suppression définitive » (delete_account_bottom_sheet.dart _ModeCard).
@@ -22558,13 +22546,13 @@ abstract class AppLocalizations {
   /// En-tête de section au-dessus de la frise (dispute_detail_screen.dart).
   ///
   /// In fr, this message translates to:
-  /// **'SUIVI'**
+  /// **'Suivi'**
   String get disputeDetailTimelineSectionTitle;
 
   /// En-tête de section au-dessus du bloc décision (dispute_detail_screen.dart).
   ///
   /// In fr, this message translates to:
-  /// **'DÉCISION'**
+  /// **'Décision'**
   String get disputeDetailDecisionSectionTitle;
 
   /// Verdict affiché quand l'utilisateur est bénéficiaire de la décision (dispute_detail_screen.dart).
@@ -24100,7 +24088,7 @@ abstract class AppLocalizations {
   /// Libellé de section des avantages, page de vente du compte PRO (upgrade_to_pro_screen.dart, _ProPitchView).
   ///
   /// In fr, this message translates to:
-  /// **'CE QUE COMPREND LE COMPTE PRO'**
+  /// **'Ce que comprend le compte PRO'**
   String get proPitchIncludesLabel;
 
   /// Avantage listé sur la page de vente du compte PRO (upgrade_to_pro_screen.dart, _ProPitchView).
@@ -24130,7 +24118,7 @@ abstract class AppLocalizations {
   /// Libellé de section des tarifs, page de vente du compte PRO (upgrade_to_pro_screen.dart, _ProPitchView).
   ///
   /// In fr, this message translates to:
-  /// **'TARIFS'**
+  /// **'Tarifs'**
   String get proPitchPricingLabel;
 
   /// Prix mensuel de l'abonnement PRO, déjà formaté par la devise (upgrade_to_pro_screen.dart, _ProPitchView).
@@ -24766,7 +24754,7 @@ abstract class AppLocalizations {
   /// En-tête de section de la liste des destinataires enregistrés (recipient_picker_sheet.dart).
   ///
   /// In fr, this message translates to:
-  /// **'MES DESTINATAIRES'**
+  /// **'Mes destinataires'**
   String get recipientPickerSectionHeader;
 
   /// Bouton de confirmation de la sélection (recipient_picker_sheet.dart).
@@ -26428,7 +26416,7 @@ abstract class AppLocalizations {
   /// Plus de détails d'une demande (bid_details_content.dart)
   ///
   /// In fr, this message translates to:
-  /// **'DEMANDE'**
+  /// **'Demande'**
   String get bidDetailSectionRequest;
 
   /// Plus de détails d'une demande (bid_details_content.dart)
@@ -26716,7 +26704,7 @@ abstract class AppLocalizations {
   /// Profil public, section Vérifications (profile_public_screen.dart, FLUTTER-4H)
   ///
   /// In fr, this message translates to:
-  /// **'VÉRIFICATIONS'**
+  /// **'Vérifications'**
   String get profilePublicVerificationsSectionLabel;
 
   /// Profil public, section Vérifications (profile_public_screen.dart, FLUTTER-4H)
@@ -27316,7 +27304,7 @@ abstract class AppLocalizations {
   /// Titre de la carte des détails du colis (reception_detail_screen.dart).
   ///
   /// In fr, this message translates to:
-  /// **'DÉTAILS'**
+  /// **'Détails'**
   String get receptionDetailsTitle;
 
   /// Écran Réceptions (vue destinataire), reception_detail_screen.dart : étapes libellées du colis et carte voyageur (Sentry FLUTTER-6E/6G/6H).
@@ -27406,13 +27394,13 @@ abstract class AppLocalizations {
   /// Titre de la carte des instructions de retrait laissées par le voyageur (reception_detail_screen.dart).
   ///
   /// In fr, this message translates to:
-  /// **'INSTRUCTIONS DE RETRAIT'**
+  /// **'Instructions de retrait'**
   String get receptionInstructionsTitle;
 
   /// Titre de la carte du code de retrait (reception_detail_screen.dart).
   ///
   /// In fr, this message translates to:
-  /// **'VOTRE CODE DE RETRAIT'**
+  /// **'Votre code de retrait'**
   String get receptionDetailCodeTitle;
 
   /// Lecture d'écran du code de retrait (reception_detail_screen.dart).
@@ -28642,7 +28630,7 @@ abstract class AppLocalizations {
   /// Appels Yadony sur l'écran verrouillé (FLUTTER-92).
   ///
   /// In fr, this message translates to:
-  /// **'APPELS'**
+  /// **'Appels'**
   String get notificationSettingsSectionCalls;
 
   /// Confirmation de remise : code saisi incomplet (FLUTTER-BA)
@@ -28792,7 +28780,7 @@ abstract class AppLocalizations {
   /// Section de l'adresse de récupération du destinataire, Plus de détails (bid_details_content.dart)
   ///
   /// In fr, this message translates to:
-  /// **'RÉCUPÉRATION À L\'ARRIVÉE'**
+  /// **'Récupération à l\'arrivée'**
   String get bidDetailSectionPickup;
 
   /// Email de contact connu, transmis à Stripe, affiché sur l'écran des paiements (payout_onboarding_screen.dart _ContactEmailRow).
@@ -30094,7 +30082,7 @@ abstract class AppLocalizations {
   /// Filtres de recherche de trajets : section escales (FLUTTER-GD)
   ///
   /// In fr, this message translates to:
-  /// **'ESCALES'**
+  /// **'Escales'**
   String get homeComposerSectionStops;
 
   /// Filtre escales : vols directs seulement (FLUTTER-GD)
@@ -30124,7 +30112,7 @@ abstract class AppLocalizations {
   /// Filtres de recherche de trajets : section moyens de paiement (FLUTTER-G0)
   ///
   /// In fr, this message translates to:
-  /// **'MOYENS DE PAIEMENT'**
+  /// **'Moyens de paiement'**
   String get homeComposerSectionPaymentMethods;
 
   /// Filtre moyens de paiement : explication (FLUTTER-G0)
@@ -31828,13 +31816,13 @@ abstract class AppLocalizations {
   /// Titre de section : villes proposées à vide.
   ///
   /// In fr, this message translates to:
-  /// **'SUGGESTIONS'**
+  /// **'Suggestions'**
   String get flightsCitySuggestions;
 
   /// Titre de section : villes trouvées.
   ///
   /// In fr, this message translates to:
-  /// **'RÉSULTATS'**
+  /// **'Résultats'**
   String get flightsCityResults;
 
   /// Recherche de ville sans résultat.
@@ -35157,7 +35145,7 @@ abstract class AppLocalizations {
   /// Titre de la section « compte qui paie » (pays, opérateur, numéro) de l'écran Recharger, en majuscules comme les autres titres de section (payer_account_section.dart).
   ///
   /// In fr, this message translates to:
-  /// **'COMPTE QUI PAIE'**
+  /// **'Compte qui paie'**
   String get mobileMoneyPayerSectionLabel;
 
   /// Texte d'aide du champ de recherche du pays mobile money qui paie (mobile_money_country_field.dart).
@@ -36432,7 +36420,7 @@ abstract class AppLocalizations {
   /// Titre de section au-dessus de la liste des comptes de versement (mobile_money_account_screen.dart).
   ///
   /// In fr, this message translates to:
-  /// **'VOS COMPTES'**
+  /// **'Vos comptes'**
   String get mobileMoneyPayoutAccountsSectionLabel;
 
   /// Ligne et bouton pour ajouter un compte de versement, et titre de l'écran d'ajout (mobile_money_account_screen.dart, mobile_money_payout_account_add_screen.dart).
@@ -36486,7 +36474,7 @@ abstract class AppLocalizations {
   /// Titre du bloc pays, opérateur, numéro sur l'écran d'ajout d'un compte de versement (mobile_money_payout_account_add_screen.dart).
   ///
   /// In fr, this message translates to:
-  /// **'COMPTE QUI REÇOIT'**
+  /// **'Compte qui reçoit'**
   String get mobileMoneyPayoutSectionLabel;
 
   /// Libellé sous un opérateur grisé pour lequel le voyageur a déjà un compte de versement (mobile_money_payout_account_add_screen.dart).
@@ -36981,7 +36969,7 @@ abstract class AppLocalizations {
   /// Titre du sélecteur de kilos. {price} : prix au kilo formaté, {free} : kilos libres
   ///
   /// In fr, this message translates to:
-  /// **'KILOS EN PLUS · {price}/KG · {free} KG LIBRES'**
+  /// **'Kilos en plus · {price}/kg · {free} kg libres'**
   String amendmentSheetKgLabel(String price, String free);
 
   /// Valeur du sélecteur de kilos
@@ -36993,13 +36981,13 @@ abstract class AppLocalizations {
   /// Titre de la liste d'articles. {name} : prénom du voyageur (majuscules en français)
   ///
   /// In fr, this message translates to:
-  /// **'ARTICLES DE LA GRILLE DE {name}'**
+  /// **'Articles de la grille de {name}'**
   String amendmentSheetItemsLabel(String name);
 
   /// Titre du choix du moyen de paiement
   ///
   /// In fr, this message translates to:
-  /// **'PAYER LA DIFFÉRENCE PAR'**
+  /// **'Payer la différence par'**
   String get amendmentSheetPayLabel;
 
   /// Moyen de paiement : carte
@@ -37047,7 +37035,7 @@ abstract class AppLocalizations {
   /// Titre de la carte de modification (expéditeur et voyageur)
   ///
   /// In fr, this message translates to:
-  /// **'MODIFICATION DU COLIS'**
+  /// **'Modification du colis'**
   String get amendmentSenderTitle;
 
   /// Statut côté expéditeur. {name} : prénom du voyageur
@@ -37105,7 +37093,7 @@ abstract class AppLocalizations {
   /// Titre de la carte Paiement
   ///
   /// In fr, this message translates to:
-  /// **'PAIEMENT'**
+  /// **'Paiement'**
   String get amendmentPaymentTitle;
 
   /// Ligne du colis initial. {method} : moyen de paiement
@@ -37123,7 +37111,7 @@ abstract class AppLocalizations {
   /// Pastille d'une modification en attente
   ///
   /// In fr, this message translates to:
-  /// **'EN ATTENTE'**
+  /// **'En attente'**
   String get amendmentPaymentPendingBadge;
 
   /// Total du colis, modifications comprises
@@ -37205,7 +37193,7 @@ abstract class AppLocalizations {
   /// Titre de la carte gain du voyageur
   ///
   /// In fr, this message translates to:
-  /// **'CE QUE VOUS RECEVEZ'**
+  /// **'Ce que vous recevez'**
   String get amendmentGainTitle;
 
   /// Ligne gain initial
@@ -37283,7 +37271,7 @@ abstract class AppLocalizations {
   /// Titre du sélecteur de kilos quand la capacité est libre. {price} : prix au kilo formaté
   ///
   /// In fr, this message translates to:
-  /// **'KILOS EN PLUS · {price}/KG'**
+  /// **'Kilos en plus · {price}/kg'**
   String amendmentSheetKgLabelOpen(String price);
 
   /// Options de modification introuvables
@@ -37737,7 +37725,7 @@ abstract class AppLocalizations {
   /// En-tête de la section du réglage de partage du trajet (Confidentialité).
   ///
   /// In fr, this message translates to:
-  /// **'SUIVI DE TRAJET'**
+  /// **'Suivi de trajet'**
   String get trackingConsentSettingsSection;
 
   /// Titre de la ligne de réglage du partage de l'avancée du trajet.
@@ -38697,7 +38685,7 @@ abstract class AppLocalizations {
   /// Libellé en capitales de la ligne du statut légal du voyageur dans « Modifier le profil » (edit_profile_screen.dart, _TravelerStatusRow).
   ///
   /// In fr, this message translates to:
-  /// **'STATUT DE VOYAGEUR'**
+  /// **'Statut de voyageur'**
   String get profileFieldTravelerStatusAllCaps;
 
   /// Titre de l'encart d'information avant le paiement quand le voyageur de l'annonce voyage à titre personnel (create_bid_bottom_sheet.dart). Texte à faire valider par un avocat.
@@ -39003,7 +38991,7 @@ abstract class AppLocalizations {
   /// Titre de la section GP Pro de l'écran Profil, entre Argent et Ma réputation (profile_gp_pro_section.dart).
   ///
   /// In fr, this message translates to:
-  /// **'GP PRO'**
+  /// **'GP Pro'**
   String get profileSectionGpPro;
 
   /// Libellé de la ligne GP Pro du Profil quand le voyageur n'est pas GP Pro et n'a aucune demande ouverte (profile_gp_pro_section.dart).
@@ -39831,7 +39819,7 @@ abstract class AppLocalizations {
   /// Ligne « Identifiant » de Modifier le profil.
   ///
   /// In fr, this message translates to:
-  /// **'IDENTIFIANT YADONY'**
+  /// **'Identifiant Yadony'**
   String get profileEditUsernameLabel;
 
   /// Route absente (ancien back) : la feuille ne peut pas vérifier ni enregistrer.
@@ -42045,7 +42033,7 @@ abstract class AppLocalizations {
   /// Titre de section du profil public d'une société : ses magasins, avec horaires et ouvert ou fermé. Même style que « À PROPOS ».
   ///
   /// In fr, this message translates to:
-  /// **'MAGASINS'**
+  /// **'Magasins'**
   String get profilePublicStoresSectionLabel;
 
   /// Note en bas de la feuille Lieux d'un colis (maquette 8) : explique pourquoi les horaires et le téléphone sont montrés.
@@ -44553,7 +44541,7 @@ abstract class AppLocalizations {
   /// Pastille orange d'un colis hors Yadony (colis confié en main propre, hors paiement Yadony) sur sa carte, dans la feuille « Colis » du trajet et la liste des colis (external_badge.dart).
   ///
   /// In fr, this message translates to:
-  /// **'HORS YADONY'**
+  /// **'Hors Yadony'**
   String get externalParcelBadge;
 
   /// Étape d'un colis hors Yadony : enregistré par le voyageur, pas encore remis (external_parcel_card.dart).

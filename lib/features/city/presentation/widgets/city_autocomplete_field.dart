@@ -514,7 +514,7 @@ class _CityAutocompleteFieldState extends State<CityAutocompleteField> {
       fontWeight: FontWeight.w700,
       letterSpacing: 0.3,
     );
-    final label = widget.label.toUpperCase();
+    final label = widget.label;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,

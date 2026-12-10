@@ -297,7 +297,7 @@ class _GroupHeader extends StatelessWidget {
         DonySpacing.md,
       ),
       child: Text(
-        label.toUpperCase(),
+        label,
         style: tt.labelMedium?.copyWith(color: cs.onSurfaceVariant),
       ),
     );
