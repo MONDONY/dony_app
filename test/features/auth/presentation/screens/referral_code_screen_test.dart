@@ -286,7 +286,7 @@ void main() {
             expect(buttons, findsNWidgets(2));
             for (var i = 0; i < 2; i++) {
               final button = buttons.at(i);
-              expect(tester.getSize(button).height, 52);
+              expect(tester.getSize(button).height, 54);
               final fitted = find
                   .ancestor(
                     of: find.descendant(

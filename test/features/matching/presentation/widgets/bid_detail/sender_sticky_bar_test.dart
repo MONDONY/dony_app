@@ -280,7 +280,7 @@ void main() {
   // Test 8: PENDING stripe paymentLoaded=false → « Payer mon envoi » désactivé
   // en chargement (même hauteur que le bouton réel : aucun saut de mise en page)
   testWidgets(
-    '8. PENDING stripe paymentLoaded=false → DonyButton désactivé en chargement, 52 px',
+    '8. PENDING stripe paymentLoaded=false → DonyButton désactivé en chargement, 54 px',
     (tester) async {
       final bloc = _MockBidBloc();
       whenListen<BidState>(
@@ -297,7 +297,7 @@ void main() {
       expect(button.label, 'Payer mon envoi');
       expect(button.isLoading, isTrue);
       expect(button.onPressed, isNull);
-      expect(tester.getSize(find.byType(DonyButton)).height, 52);
+      expect(tester.getSize(find.byType(DonyButton)).height, 54);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
       // Aucun autre bouton d'action

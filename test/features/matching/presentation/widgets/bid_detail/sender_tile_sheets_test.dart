@@ -914,7 +914,7 @@ void main() {
           );
 
           expect(tester.takeException(), isNull);
-          expect(tester.getSize(footerButton()).height, 52);
+          expect(tester.getSize(footerButton()).height, 54);
           expect(labelScale(tester, label), closeTo(1, 0.001));
         });
       }

@@ -170,7 +170,7 @@ void main() {
 
   group('V1 : ligne [Refuser | Accepter]', () {
     for (final status in ['PENDING', 'PAYMENT_ESCROWED']) {
-      testWidgets('$status : deux DonyButton de 52 sur une ligne, Refuser à '
+      testWidgets('$status : deux DonyButton de 54 sur une ligne, Refuser à '
           'gauche en 1/3, Accepter à droite en 2/3', (tester) async {
         await pumpBar(tester, _bid(status: status));
 
@@ -192,8 +192,8 @@ void main() {
         final d = tester.getRect(decline);
         final a = tester.getRect(accept);
         expect(d.top, a.top);
-        expect(d.height, 52);
-        expect(a.height, 52);
+        expect(d.height, 54);
+        expect(a.height, 54);
         expect(d.right, lessThan(a.left));
         expect(a.width, closeTo(d.width * 2, 0.5));
         // Aucun OutlinedButton / FilledButton brut dans le footer.

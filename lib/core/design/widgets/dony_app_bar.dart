@@ -142,8 +142,8 @@ class _LeadingCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
     decoration: BoxDecoration(
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
       shape: BoxShape.circle,

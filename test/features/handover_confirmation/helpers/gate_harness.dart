@@ -127,7 +127,7 @@ void expectLabelsFit(WidgetTester tester) {
     }
     expect(
       tester.getSize(find.byWidget(widget)).height,
-      52,
+      54,
       reason: '« ${widget.label} » sur plusieurs lignes',
     );
   }

@@ -289,7 +289,7 @@ void main() {
       expect(tester.takeException(), isNull);
       for (final key in const ['first-steps-browse', 'first-steps-later']) {
         final button = find.byKey(Key(key));
-        expect(tester.getSize(button).height, 52, reason: key);
+        expect(tester.getSize(button).height, 54, reason: key);
         final label = find.descendant(of: button, matching: find.byType(Text));
         expect(tester.getSize(label).height, lessThan(24), reason: key);
       }

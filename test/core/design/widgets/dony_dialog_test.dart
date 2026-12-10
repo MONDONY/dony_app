@@ -71,8 +71,16 @@ void main() {
     await tester.tap(find.text('ouvrir'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(OutlinedButton), findsOneWidget);
-    expect(find.byType(FilledButton), findsOneWidget);
+    // Nouveau style (lot 3a) : le secondaire est un FilledButton bleu clair,
+    // sans contour, plus un OutlinedButton.
+    expect(find.byType(OutlinedButton), findsNothing);
+    expect(find.byType(FilledButton), findsNWidgets(2));
+    final cancel = find.widgetWithText(FilledButton, 'Non');
+    final cs = Theme.of(tester.element(cancel)).colorScheme;
+    final style = tester.widget<FilledButton>(cancel).style!;
+    expect(style.backgroundColor!.resolve({}), cs.primaryContainer);
+    expect(style.foregroundColor!.resolve({}), cs.primary);
+    expect(style.side?.resolve({}), isNull);
 
     await tester.tap(find.text('Non'));
     await tester.pumpAndSettle();
@@ -332,7 +340,7 @@ void main() {
         ),
       );
       final cancelRect = tester.getRect(
-        find.widgetWithText(OutlinedButton, 'Annuler'),
+        find.widgetWithText(FilledButton, 'Annuler'),
       );
       expect(confirmRect.bottom, lessThanOrEqualTo(cancelRect.top));
       expect(confirmRect.width, cancelRect.width);
@@ -344,7 +352,7 @@ void main() {
         find.widgetWithText(FilledButton, 'Oui'),
       );
       final cancelRect = tester.getRect(
-        find.widgetWithText(OutlinedButton, 'Non'),
+        find.widgetWithText(FilledButton, 'Non'),
       );
       expect(confirmRect.top, cancelRect.top);
     });

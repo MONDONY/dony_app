@@ -713,7 +713,7 @@ void main() {
           find.byKey(const Key('tax_info_learn_more')),
         );
         // Même hauteur pour les deux boutons : aucun libellé n'en change.
-        expect(tester.getSize(saveFinder).height, 52);
+        expect(tester.getSize(saveFinder).height, 54);
         expect(
           tester.getSize(laterFinder).height,
           tester.getSize(saveFinder).height,

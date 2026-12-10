@@ -124,9 +124,12 @@ class CreateBidWizardScaffold extends StatelessWidget {
                 controller: scrollController,
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
+                // Haut à 20 (et non 24) : avec des boutons de 54 (lot 3a),
+                // l'encart douane de l'étape « Destinataire » reste visible
+                // sans défiler sur un 390 × 844.
                 padding: const EdgeInsets.fromLTRB(
                   DonySpacing.lg,
-                  DonySpacing.xl,
+                  DonySpacing.lg,
                   DonySpacing.lg,
                   DonySpacing.xxl,
                 ),

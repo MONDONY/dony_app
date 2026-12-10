@@ -329,8 +329,13 @@ class _DialogActions extends StatelessWidget {
     );
     final cancel = cancelLabel == null
         ? null
-        : OutlinedButton(
+        // Bouton secondaire du nouveau style : bleu clair, sans contour.
+        : FilledButton(
             onPressed: () => Navigator.of(context).pop(false),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+              foregroundColor: Theme.of(context).colorScheme.primary,
+            ),
             child: Text(cancelLabel!, maxLines: 1, softWrap: false),
           );
 

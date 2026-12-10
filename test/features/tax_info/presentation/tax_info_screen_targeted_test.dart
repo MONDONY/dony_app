@@ -643,7 +643,7 @@ void main() {
         expect(tester.takeException(), isNull);
         expectOneLineNotShrunk(tester, save());
         expectOneLineNotShrunk(tester, byKey('tax_info_later'));
-        expect(tester.getSize(save()).height, 52);
+        expect(tester.getSize(save()).height, 54);
         expect(
           tester.getSize(byKey('tax_info_later')).height,
           tester.getSize(save()).height,

@@ -146,8 +146,8 @@ void main() {
         expect(tester.takeException(), isNull);
         final accept = find.byKey(const Key('consent-sheet-accept'));
         final decline = find.byKey(const Key('consent-sheet-decline'));
-        expect(tester.getSize(accept).height, 52);
-        expect(tester.getSize(decline).height, 52);
+        expect(tester.getSize(accept).height, 54);
+        expect(tester.getSize(decline).height, 54);
         // Empilés : « Accepter » au-dessus, pleine largeur.
         expect(
           tester.getTopLeft(accept).dy < tester.getTopLeft(decline).dy,
