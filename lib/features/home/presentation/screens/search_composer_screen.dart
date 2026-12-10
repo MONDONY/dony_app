@@ -24,11 +24,13 @@ import 'package:dony/features/city/data/city_model.dart';
 import 'package:dony/features/city/presentation/widgets/city_corridor_fields.dart';
 import 'package:dony/features/content_categories/data/content_category_repository.dart';
 import 'package:dony/features/content_categories/presentation/content_category_selector.dart';
+import 'package:dony/features/home/bloc/composer_quick_search_cubit.dart';
 import 'package:dony/features/home/bloc/search_composer_bloc.dart';
 import 'package:dony/features/home/bloc/search_composer_event.dart';
 import 'package:dony/features/home/bloc/search_composer_state.dart';
 import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/home/domain/search_mode.dart';
+import 'package:dony/features/home/presentation/widgets/composer_quick_search.dart';
 import 'package:dony/features/home/presentation/widgets/no_active_trip_sheet.dart';
 import 'package:dony/features/home/presentation/widgets/search_filter_fields.dart';
 import 'package:dony/features/home/presentation/widgets/search_section_label.dart';
@@ -51,6 +53,7 @@ class SearchComposerScreen extends StatefulWidget {
     required this.initialFilters,
     this.activeTrips,
     this.onPublishTrip,
+    this.hubStyle = false,
   });
 
   final SearchMode mode;
@@ -63,6 +66,13 @@ class SearchComposerScreen extends StatefulWidget {
 
   /// Publication d'un trajet demandée depuis le garde-fou « Pour mes trajets ».
   final VoidCallback? onPublishTrip;
+
+  /// Écran ouvert depuis le nouvel accueil (groupe `test` du test A/B) :
+  /// champ unique « Ville, voyageur ou n° de colis » en tête (et
+  /// `ComposerQuickSearchCubit` fourni par la route), « Récemment »,
+  /// destinations du moment sous les villes, et « Ce que j'envoie » sorti de
+  /// « Plus de filtres ». Le groupe `control` garde l'écran d'avant.
+  final bool hubStyle;
 
   @override
   State<SearchComposerScreen> createState() => _SearchComposerScreenState();
@@ -140,55 +150,87 @@ class _SearchComposerScreenState extends State<SearchComposerScreen> {
         },
         builder: (context, state) {
           final f = state.filters;
+          final quickActive =
+              widget.hubStyle &&
+              context.select((ComposerQuickSearchCubit c) => c.state.active);
           return ListView(
             // Pas de titre au-dessus des villes : la carte départ/arrivée ouvre
             // l'écran, ses deux champs portent déjà leur libellé.
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
             children: [
-              // « Tout effacer » vit dans le corps et non dans la barre : à
-              // 360 dp il ne laissait pas la place au titre, qui se coupait
-              // alors que c'est lui qui distingue Trajets de Colis.
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size(44, 44),
-                    tapTargetSize: MaterialTapTargetSize.padded,
+              if (widget.hubStyle) ...[
+                const SizedBox(height: DonySpacing.sm),
+                const ComposerQuickSearchField(),
+                ComposerRecents(
+                  onCorridor: (r) => _update(
+                    f
+                        .copyWith(clearCorridor: true)
+                        .copyWith(
+                          departureCity: r.departureCity,
+                          arrivalCity: r.arrivalCity,
+                        ),
                   ),
-                  onPressed: () => context.read<SearchComposerBloc>().add(
-                    const SearchComposerCleared(),
-                  ),
-                  child: Text(l.homeComposerClearAll),
                 ),
-              ),
-              CityCorridorFields(
-                departureValue: f.departureCity,
-                arrivalValue: f.arrivalCity,
-                departureFieldKey: const Key('composer-departure-city'),
-                arrivalFieldKey: const Key('composer-arrival-city'),
-                onDepartureSelected: (CityModel city) =>
-                    _update(f.copyWith(departureCity: city.name)),
-                onArrivalSelected: (CityModel city) =>
-                    _update(f.copyWith(arrivalCity: city.name)),
-                onDepartureCleared: () => _clearDeparture(f),
-                onArrivalCleared: () => _clearArrival(f),
-                onSwap: () => _update(f.swapCorridor()),
-                allowFreeText: true,
-              ).animate().fadeIn(duration: 250.ms),
+              ],
+              if (quickActive)
+                ComposerQuickResults(onCity: (c) => _onQuickCity(f, c))
+              else ...[
+                // « Tout effacer » vit dans le corps et non dans la barre : à
+                // 360 dp il ne laissait pas la place au titre, qui se coupait
+                // alors que c'est lui qui distingue Trajets de Colis.
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(44, 44),
+                      tapTargetSize: MaterialTapTargetSize.padded,
+                    ),
+                    onPressed: () => context.read<SearchComposerBloc>().add(
+                      const SearchComposerCleared(),
+                    ),
+                    child: Text(l.homeComposerClearAll),
+                  ),
+                ),
+                CityCorridorFields(
+                  departureValue: f.departureCity,
+                  arrivalValue: f.arrivalCity,
+                  departureFieldKey: const Key('composer-departure-city'),
+                  arrivalFieldKey: const Key('composer-arrival-city'),
+                  onDepartureSelected: (CityModel city) =>
+                      _update(f.copyWith(departureCity: city.name)),
+                  onArrivalSelected: (CityModel city) =>
+                      _update(f.copyWith(arrivalCity: city.name)),
+                  onDepartureCleared: () => _clearDeparture(f),
+                  onArrivalCleared: () => _clearArrival(f),
+                  onSwap: () => _update(f.swapCorridor()),
+                  allowFreeText: true,
+                ).animate().fadeIn(duration: 250.ms),
+                if (widget.hubStyle)
+                  ComposerDestinations(
+                    selected: f.arrivalCity,
+                    onSelected: (city) =>
+                        _update(f.copyWith(arrivalCity: city)),
+                  ),
 
-              SearchSectionLabel(l.homeComposerSectionWhen),
-              DatePresetsField(
-                value: f,
-                onChanged: _update,
-              ).animate().fadeIn(delay: 20.ms),
+                SearchSectionLabel(l.homeComposerSectionWhen),
+                DatePresetsField(
+                  value: f,
+                  onChanged: _update,
+                ).animate().fadeIn(delay: 20.ms),
 
-              if (widget.mode.isTrips)
-                ..._tripsBlocks(context, f)
-              else
-                ..._parcelsBlocks(context, f),
+                if (widget.hubStyle && widget.mode.isTrips) ...[
+                  SearchSectionLabel(l.composerSectionWhatISend),
+                  _contentSelector(f),
+                ],
 
-              SearchSectionLabel(l.homeComposerSectionAroundMe),
-              _AroundMeBlock(filters: f).animate().fadeIn(delay: 120.ms),
+                if (widget.mode.isTrips)
+                  ..._tripsBlocks(context, f)
+                else
+                  ..._parcelsBlocks(context, f),
+
+                SearchSectionLabel(l.homeComposerSectionAroundMe),
+                _AroundMeBlock(filters: f).animate().fadeIn(delay: 120.ms),
+              ],
             ],
           );
         },
@@ -217,6 +259,14 @@ class _SearchComposerScreenState extends State<SearchComposerScreen> {
                 // filtres qui reviennent, pas une capture périmée.
                 onPressed: () {
                   final latest = context.read<SearchComposerBloc>().state;
+                  if (widget.hubStyle) {
+                    unawaited(
+                      context.read<ComposerQuickSearchCubit>().rememberCorridor(
+                        departure: latest.filters.departureCity,
+                        arrival: latest.filters.arrivalCity,
+                      ),
+                    );
+                  }
                   context.pop(latest.filters);
                 },
               );
@@ -308,7 +358,7 @@ class _SearchComposerScreenState extends State<SearchComposerScreen> {
       // Les filtres rares, repliés. Un filtre de ce bloc déjà actif l'ouvre
       // d'office (voir `_MoreFiltersSection`).
       _MoreFiltersSection(
-        activeCount: _moreFiltersActiveCount(f),
+        activeCount: _moreFiltersActiveCount(f, hubStyle: widget.hubStyle),
         children: [
           Row(
             children: [
@@ -332,22 +382,10 @@ class _SearchComposerScreenState extends State<SearchComposerScreen> {
             ],
           ),
 
-          SearchSectionLabel(l.homeComposerSectionContents),
-          // Autocomplétion plutôt que les onze types dépliés : la liste
-          // occuperait l'écran entier. `singleSelection` conserve la sémantique
-          // du filtre.
-          ContentCategorySelector(
-            repository: getIt<IContentCategoryRepository>(),
-            keyPrefix: 'filter-content',
-            singleSelection: true,
-            hint: l.homeComposerContentHint,
-            selected: f.contentType == null ? const [] : [f.contentType!],
-            onChanged: (sel) => _update(
-              sel.isEmpty
-                  ? f.copyWith(clearContentType: true)
-                  : f.copyWith(contentType: sel.last),
-            ),
-          ),
+          if (!widget.hubStyle) ...[
+            SearchSectionLabel(l.homeComposerSectionContents),
+            _contentSelector(f),
+          ],
 
           const SizedBox(height: DonySpacing.base),
           Wrap(
@@ -471,9 +509,42 @@ class _SearchComposerScreenState extends State<SearchComposerScreen> {
 
   /// Nombre de filtres actifs rangés sous « Plus de filtres ». Il s'affiche en
   /// pastille sur l'en-tête replié et ouvre le bloc d'office s'il n'est pas nul.
-  static int _moreFiltersActiveCount(HomeSearchFilters f) =>
+  // Autocomplétion plutôt que les onze types dépliés : la liste occuperait
+  // l'écran entier. `singleSelection` conserve la sémantique du filtre.
+  Widget _contentSelector(HomeSearchFilters f) => ContentCategorySelector(
+    repository: getIt<IContentCategoryRepository>(),
+    keyPrefix: 'filter-content',
+    singleSelection: true,
+    hint: context.l10n.homeComposerContentHint,
+    selected: f.contentType == null ? const [] : [f.contentType!],
+    onChanged: (sel) => _update(
+      sel.isEmpty
+          ? f.copyWith(clearContentType: true)
+          : f.copyWith(contentType: sel.last),
+    ),
+  );
+
+  /// Ville touchée parmi les suggestions : posée en arrivée, ou en départ
+  /// quand seule l'arrivée est déjà choisie. Le champ se vide et l'écran
+  /// revient à ses blocs.
+  void _onQuickCity(HomeSearchFilters f, CityModel city) {
+    final asDeparture = f.departureCity == null && f.arrivalCity != null;
+    _update(
+      asDeparture
+          ? f.copyWith(departureCity: city.name)
+          : f.copyWith(arrivalCity: city.name),
+    );
+    context.read<ComposerQuickSearchCubit>().queryChanged('');
+  }
+
+  /// « Contenus » compte dans « Plus de filtres » sauf pour le groupe test,
+  /// où il est sorti du bloc (« Ce que j'envoie »).
+  static int _moreFiltersActiveCount(
+    HomeSearchFilters f, {
+    required bool hubStyle,
+  }) =>
       (f.transportMode != null ? 1 : 0) +
-      (f.contentType != null ? 1 : 0) +
+      (!hubStyle && f.contentType != null ? 1 : 0) +
       (f.minRating != null ? 1 : 0) +
       (f.weekendOnly ? 1 : 0) +
       (f.stopsFilter != null ? 1 : 0) +

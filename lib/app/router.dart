@@ -40,6 +40,7 @@ import 'package:dony/features/calls/presentation/call_screen.dart';
 import 'package:dony/features/cancellation/bloc/cancellation_bloc.dart';
 import 'package:dony/features/cancellation/data/models/cancellation_model.dart';
 import 'package:dony/features/cancellation/presentation/screens/rematch_search_screen.dart';
+import 'package:dony/features/city/data/city_repository.dart';
 import 'package:dony/features/company_stores/bloc/company_invitations_cubit.dart';
 import 'package:dony/features/company_stores/bloc/invite_accept_cubit.dart';
 import 'package:dony/features/company_stores/bloc/member_activity_bloc.dart';
@@ -88,7 +89,10 @@ import 'package:dony/features/flights/presentation/flight_city_picker_screen.dar
 import 'package:dony/features/flights/presentation/flights_screen.dart';
 import 'package:dony/features/gp_pro/bloc/gp_pro_cubit.dart';
 import 'package:dony/features/gp_pro/presentation/screens/gp_pro_screen.dart';
+import 'package:dony/features/home/bloc/composer_quick_search_cubit.dart';
 import 'package:dony/features/home/bloc/search_composer_bloc.dart';
+import 'package:dony/features/home/data/people_search_repository.dart';
+import 'package:dony/features/home/data/search_recents_store.dart';
 import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/home/domain/search_mode.dart';
 import 'package:dony/features/home/presentation/home_entry_screen.dart';
@@ -2345,17 +2349,34 @@ final GoRouter appRouter = GoRouter(
         final filters =
             (extra['filters'] as HomeSearchFilters?) ??
             const HomeSearchFilters();
-        return BlocProvider(
-          create: (_) => SearchComposerBloc(
-            getIt<AnnouncementRepository>(),
-            getIt<PackageRequestRepository>(),
-            getIt<AnalyticsService>(),
-            mode: mode,
-            initialFilters: filters,
-          ),
+        // Nouvel accueil (groupe `test`) : champ unique et « Récemment ».
+        final hubStyle = extra['hubStyle'] == true;
+        return MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) => SearchComposerBloc(
+                getIt<AnnouncementRepository>(),
+                getIt<PackageRequestRepository>(),
+                getIt<AnalyticsService>(),
+                mode: mode,
+                initialFilters: filters,
+              ),
+            ),
+            if (hubStyle)
+              BlocProvider(
+                create: (_) => ComposerQuickSearchCubit(
+                  mode: mode,
+                  cities: getIt<CityRepository>(),
+                  people: getIt<PeopleSearchRepository>(),
+                  recents: SearchRecentsStore(getIt<HiveService>().userPrefs),
+                  analytics: getIt<AnalyticsService>(),
+                ),
+              ),
+          ],
           child: SearchComposerScreen(
             mode: mode,
             initialFilters: filters,
+            hubStyle: hubStyle,
             activeTrips: extra['activeTrips'] as int?,
             onPublishTrip: extra['onPublishTrip'] as VoidCallback?,
           ),
@@ -2467,6 +2488,7 @@ final GoRouter appRouter = GoRouter(
                 requestedSegment: suiviSegmentFromQuery(
                   state.uri.queryParameters['segment'],
                 ),
+                requestedNumber: state.uri.queryParameters['number'],
               ),
             ),
           ],

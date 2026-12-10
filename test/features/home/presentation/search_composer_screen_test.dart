@@ -16,10 +16,14 @@ import 'package:dony/core/design/theme/app_theme.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/city/bloc/city_search_bloc.dart';
+import 'package:dony/features/city/data/city_model.dart';
 import 'package:dony/features/city/data/city_repository.dart';
 import 'package:dony/features/content_categories/data/content_category_model.dart';
 import 'package:dony/features/content_categories/data/content_category_repository.dart';
+import 'package:dony/features/home/bloc/composer_quick_search_cubit.dart';
 import 'package:dony/features/home/bloc/search_composer_bloc.dart';
+import 'package:dony/features/home/data/people_search_repository.dart';
+import 'package:dony/features/home/data/search_recents_store.dart';
 import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/home/domain/search_mode.dart';
 import 'package:dony/features/home/presentation/screens/search_composer_screen.dart';
@@ -33,6 +37,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geolocator_platform_interface/geolocator_platform_interface.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
@@ -224,6 +229,8 @@ void main() {
     }
     unregisterFakeRecentCityStore();
   });
+
+  group('nouvel accueil : champ unique', _quickTests);
 
   // Les blocs doivent tous être là : le lot est un échec si un filtre disparaît.
   testWidgets('les blocs, dans l\'ordre, « Plus de filtres » replié', (
@@ -900,6 +907,179 @@ void main() {
   });
 }
 
+// ── Nouvel accueil (groupe test) : champ unique ─────────────────────────────
+
+class _MockPeople extends Mock implements PeopleSearchRepository {}
+
+class _MemoryBox extends Fake implements Box<dynamic> {
+  final _map = <dynamic, dynamic>{};
+  @override
+  dynamic get(dynamic key, {dynamic defaultValue}) => _map[key] ?? defaultValue;
+  @override
+  Future<void> put(dynamic key, dynamic value) async => _map[key] = value;
+}
+
+ComposerQuickSearchCubit _quick({
+  SearchMode mode = SearchMode.trips,
+  List<CityModel> cities = const [],
+  List<PersonHit>? people = const [],
+  _MemoryBox? box,
+}) {
+  final cityRepo = _MockCityRepository();
+  when(() => cityRepo.searchCities(any())).thenAnswer((_) async => cities);
+  final peopleRepo = _MockPeople();
+  when(() => peopleRepo.travelers(any())).thenAnswer((_) async => people);
+  when(() => peopleRepo.authors(any())).thenAnswer((_) async => people);
+  final analytics = _MockAnalytics();
+  when(
+    () => analytics.logEvent(any(), properties: any(named: 'properties')),
+  ).thenAnswer((_) async {});
+  return ComposerQuickSearchCubit(
+    mode: mode,
+    cities: cityRepo,
+    people: peopleRepo,
+    recents: SearchRecentsStore(box ?? _MemoryBox()),
+    analytics: analytics,
+    debounce: Duration.zero,
+  );
+}
+
+const _koro = PersonHit(
+  id: 'u-koro',
+  displayName: 'Koro D.',
+  listingCount: 2,
+  listings: [
+    PersonListing(id: 't-1', departureCity: 'Paris', arrivalCity: 'Dakar'),
+  ],
+);
+
+void _quickTests() {
+  testWidgets('groupe test : champ unique en tête ; control : absent', (
+    tester,
+  ) async {
+    _vueHaute(tester);
+    await tester.pumpWidget(_Harness(quickCubit: _quick()));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('composer-quick-field')), findsOneWidget);
+    expect(find.text('Ville, voyageur ou n° de colis'), findsOneWidget);
+    expect(find.byKey(const Key('composer-destinations')), findsOneWidget);
+    expect(find.text("CE QUE J'ENVOIE"), findsOneWidget);
+
+    await tester.pumpWidget(const _Harness());
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('composer-quick-field')), findsNothing);
+    expect(find.byKey(const Key('composer-destinations')), findsNothing);
+  });
+
+  testWidgets('mode colis : « Ville, expéditeur ou n° de colis »', (
+    tester,
+  ) async {
+    _vueHaute(tester);
+    await tester.pumpWidget(
+      _Harness(
+        mode: SearchMode.parcels,
+        quickCubit: _quick(mode: SearchMode.parcels),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Ville, expéditeur ou n° de colis'), findsOneWidget);
+  });
+
+  testWidgets('frappe : voyageurs et villes remplacent les blocs ; une '
+      'ville touchée devient l arrivée et le champ se vide', (tester) async {
+    _vueHaute(tester);
+    final quick = _quick(
+      people: const [_koro],
+      cities: const [
+        CityModel(
+          name: 'Dakar',
+          countryCode: 'SN',
+          countryName: 'Sénégal',
+          lat: 0,
+          lng: 0,
+        ),
+      ],
+    );
+    await tester.pumpWidget(_Harness(quickCubit: quick));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('composer-quick-field')), 'da');
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('composer-quick-results')), findsOneWidget);
+    expect(find.text('Koro D.'), findsOneWidget);
+    expect(find.text('VOYAGEURS'), findsOneWidget);
+    expect(find.text('QUAND'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('composer-quick-city-Dakar')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('composer-quick-results')), findsNothing);
+    expect(find.text('QUAND'), findsOneWidget);
+    final field = tester.widget<TextField>(
+      find.byKey(const Key('composer-quick-field')),
+    );
+    expect(field.controller!.text, isEmpty);
+  });
+
+  testWidgets('numéro DON : ligne « Suivre le colis »', (tester) async {
+    _vueHaute(tester);
+    await tester.pumpWidget(_Harness(quickCubit: _quick()));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('composer-quick-field')),
+      'don-abc123',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Suivre le colis DON-ABC123'), findsOneWidget);
+  });
+
+  testWidgets('recherche par nom indisponible (403, 404) : pas de section '
+      'personnes, les villes restent', (tester) async {
+    _vueHaute(tester);
+    final quick = _quick(
+      people: null,
+      cities: const [
+        CityModel(
+          name: 'Bamako',
+          countryCode: 'ML',
+          countryName: 'Mali',
+          lat: 0,
+          lng: 0,
+        ),
+      ],
+    );
+    await tester.pumpWidget(_Harness(quickCubit: quick));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('composer-quick-field')), 'ba');
+    await tester.pumpAndSettle();
+    expect(find.text('VOYAGEURS'), findsNothing);
+    expect(find.text('Bamako'), findsOneWidget);
+    expect(quick.state.peopleAvailable, isFalse);
+  });
+
+  testWidgets('« Récemment » : une recherche gardée pose ses deux villes', (
+    tester,
+  ) async {
+    _vueHaute(tester);
+    final box = _MemoryBox();
+    await SearchRecentsStore(box).add(
+      const SearchRecent.corridor(
+        mode: SearchMode.trips,
+        departureCity: 'Paris',
+        arrivalCity: 'Abidjan',
+      ),
+    );
+    await tester.pumpWidget(_Harness(quickCubit: _quick(box: box)));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('composer-recents')), findsOneWidget);
+    await tester.tap(find.text('Paris → Abidjan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Abidjan'), findsWidgets);
+  });
+}
+
 /// Monte `SearchComposerScreen` sur une route fille d'un `GoRouter` minimal —
 /// `context.pop(filters)` dans l'écran l'exige, voir `dony_app_bar_test.dart`.
 ///
@@ -912,7 +1092,11 @@ class _Harness extends StatelessWidget {
     this.announcementRepo,
     this.initialFilters = const HomeSearchFilters(),
     this.theme,
+    this.quickCubit,
   });
+
+  /// Nouvel accueil (groupe `test`) : écran en `hubStyle`, champ unique.
+  final ComposerQuickSearchCubit? quickCubit;
 
   final _MockAnnouncementRepo? announcementRepo;
   final SearchMode mode;
@@ -1000,11 +1184,18 @@ class _Harness extends StatelessWidget {
           routes: [
             GoRoute(
               path: 'child',
-              builder: (_, _) => BlocProvider<SearchComposerBloc>.value(
-                value: bloc,
+              builder: (_, _) => MultiBlocProvider(
+                providers: [
+                  BlocProvider<SearchComposerBloc>.value(value: bloc),
+                  if (quickCubit != null)
+                    BlocProvider<ComposerQuickSearchCubit>.value(
+                      value: quickCubit!,
+                    ),
+                ],
                 child: SearchComposerScreen(
                   mode: mode,
                   initialFilters: initialFilters,
+                  hubStyle: quickCubit != null,
                 ),
               ),
             ),

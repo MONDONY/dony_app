@@ -640,6 +640,33 @@ void main() {
       ).called(1);
     });
 
+    test(
+      'trackRequestedNumber : numéro de l URL suivi, absent = rien',
+      () async {
+        when(
+          () => trackingRepo.searchByTrackingNumber('DON-XY1234'),
+        ).thenAnswer(
+          (_) async => const TrackingSearchModel(
+            trackingNumber: 'DON-XY1234',
+            bidId: 'bid-1',
+            departureCity: 'Paris',
+            arrivalCity: 'Dakar',
+            currentStep: 'IN_TRANSIT',
+            stepLabel: 'En transit',
+            paymentStatus: 'ESCROWED',
+          ),
+        );
+        final c = build()
+          ..start(canValidate: false)
+          ..trackRequestedNumber(null)
+          ..trackRequestedNumber('  ');
+        verifyNever(() => trackingRepo.searchByTrackingNumber(any()));
+        c.trackRequestedNumber('DON-XY1234');
+        await pumpEventQueue();
+        expect((c.state.effect! as SuiviShowTimeline).bidId, 'bid-1');
+      },
+    );
+
     test('trackNumber : numéro introuvable → erreur, vide → rien', () async {
       when(
         () => trackingRepo.searchByTrackingNumber(any()),

@@ -26312,5 +26312,23 @@
     }
   },
   "homeHubSeriesSheetSubtitle": "Même personne, même trajet. Touchez un départ pour l'ouvrir.",
-  "homeHubSeriesThisDeparture": "Ce départ"
+  "homeHubSeriesThisDeparture": "Ce départ",
+  "composerQuickHintTrips": "Ville, voyageur ou n° de colis",
+  "composerQuickHintParcels": "Ville, expéditeur ou n° de colis",
+  "composerQuickTravelers": "VOYAGEURS",
+  "composerQuickSenders": "EXPÉDITEURS",
+  "composerQuickCities": "VILLES",
+  "composerQuickTrack": "Suivre le colis {number}",
+  "@composerQuickTrack": {"placeholders": {"number": {"type": "String"}}},
+  "composerQuickTravelerListings": "{count, plural, =1{1 départ en ligne} other{{count} départs en ligne}}",
+  "@composerQuickTravelerListings": {"placeholders": {"count": {"type": "int"}}},
+  "composerQuickSenderListings": "{count, plural, =1{1 demande en ligne} other{{count} demandes en ligne}}",
+  "@composerQuickSenderListings": {"placeholders": {"count": {"type": "int"}}},
+  "composerQuickNoResult": "Aucun résultat pour « {query} »",
+  "@composerQuickNoResult": {"placeholders": {"query": {"type": "String"}}},
+  "composerQuickFlexibleDate": "Date flexible",
+  "composerRecentTitle": "RÉCEMMENT",
+  "composerDestinationsTitle": "Destinations du moment",
+  "composerQuickClear": "Effacer la recherche",
+  "composerSectionWhatISend": "CE QUE J'ENVOIE"
 }

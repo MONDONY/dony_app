@@ -14168,5 +14168,23 @@
     }
   },
   "homeHubSeriesSheetSubtitle": "Same person, same trip. Tap a departure to open it.",
-  "homeHubSeriesThisDeparture": "This departure"
+  "homeHubSeriesThisDeparture": "This departure",
+  "composerQuickHintTrips": "City, traveler or parcel number",
+  "composerQuickHintParcels": "City, sender or parcel number",
+  "composerQuickTravelers": "TRAVELERS",
+  "composerQuickSenders": "SENDERS",
+  "composerQuickCities": "CITIES",
+  "composerQuickTrack": "Track parcel {number}",
+  "@composerQuickTrack": {"placeholders": {"number": {"type": "String"}}},
+  "composerQuickTravelerListings": "{count, plural, =1{1 open departure} other{{count} open departures}}",
+  "@composerQuickTravelerListings": {"placeholders": {"count": {"type": "int"}}},
+  "composerQuickSenderListings": "{count, plural, =1{1 open request} other{{count} open requests}}",
+  "@composerQuickSenderListings": {"placeholders": {"count": {"type": "int"}}},
+  "composerQuickNoResult": "No results for “{query}”",
+  "@composerQuickNoResult": {"placeholders": {"query": {"type": "String"}}},
+  "composerQuickFlexibleDate": "Flexible date",
+  "composerRecentTitle": "RECENT",
+  "composerDestinationsTitle": "Popular destinations",
+  "composerQuickClear": "Clear search",
+  "composerSectionWhatISend": "WHAT I'M SENDING"
 }

@@ -1519,6 +1519,9 @@ class _MapSenderViewState extends State<_MapSenderView> {
         'filters': _filters,
         'activeTrips': activeTrips,
         'onPublishTrip': _onPublishTripRequested,
+        // Liste ouverte depuis le nouvel accueil : même écran de recherche
+        // que la barre de l'accueil (champ unique, « Récemment »).
+        'hubStyle': widget.fromHub,
       },
     );
     if (result == null || !mounted) return;
