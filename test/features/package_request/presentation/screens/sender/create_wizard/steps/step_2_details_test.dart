@@ -14,6 +14,7 @@ import 'package:dony/features/package_request/bloc/package_request_photos_cubit.
 import 'package:dony/features/package_request/data/models/parcel_size.dart';
 import 'package:dony/features/package_request/data/package_request_repository.dart';
 import 'package:dony/features/package_request/presentation/screens/sender/create_wizard/steps/step_2_details.dart';
+import 'package:dony/core/widgets/customs_notice_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,13 +34,20 @@ class _FakeContentCategoryRepository implements IContentCategoryRepository {
   Future<List<ContentCategory>> getCategories() async => fallbackCatalog;
 }
 
-/// Valeur estimée du colis, obligatoire depuis yadony-back #810 : sans elle,
-/// l'étape ne se valide plus.
+/// Valeur estimée du colis, obligatoire depuis yadony-back #810, et case
+/// douane, à cocher quelle que soit la valeur : sans elles, l'étape ne se
+/// valide plus.
 Future<void> _enterParcelValue(WidgetTester tester, String value) async {
   await tester.enterText(
     find.byKey(const Key('request-parcel-value-field')),
     value,
   );
+  await tester.pump();
+  // Coche par le rappel de l'encart : la liste des contenus, encore ouverte
+  // dans certains cas, recouvrirait la case.
+  tester
+      .widget<CustomsNoticeCard>(find.byType(CustomsNoticeCard))
+      .onChanged(true);
   await tester.pump();
 }
 
@@ -288,7 +296,7 @@ void main() {
             categories: ['Vêtements & tissus'],
             parcelValue: 120,
             parcelValueCurrency: SupportedCurrency.eur,
-            customsRiskAcknowledged: false,
+            customsRiskAcknowledged: true,
           ),
         ),
       ).called(1);
@@ -457,7 +465,7 @@ void main() {
             description: 'Vêtements et un peu de cash',
             parcelValue: 120,
             parcelValueCurrency: SupportedCurrency.eur,
-            customsRiskAcknowledged: false,
+            customsRiskAcknowledged: true,
           ),
         ),
       ).called(1);

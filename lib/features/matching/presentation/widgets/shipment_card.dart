@@ -60,7 +60,11 @@ class ShipmentCard extends StatelessWidget {
   /// badge connu affiche son code brut en neutre.
   ParcelStatusBadge _badge(ColorScheme cs, AppLocalizations l) =>
       parcelStatusBadge(cs, l, bid.status) ??
-      (bg: DonyColors.neutral100, fg: cs.onSurfaceVariant, label: bid.status);
+      (
+        bg: cs.surfaceContainerHighest,
+        fg: cs.onSurfaceVariant,
+        label: bid.status,
+      );
 
   /// Label describing the current stepper step.
   String _stepLabel(AppLocalizations l) => switch (bid.status) {
@@ -331,7 +335,7 @@ class ShipmentStepper extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: (i + 1) < currentStep
                         ? cs.primary
-                        : DonyColors.neutral100,
+                        : cs.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(DonyRadius.full),
                   ),
                 ),
@@ -395,7 +399,7 @@ class _StepPastille extends StatelessWidget {
       );
     } else {
       // Pending/future step
-      bg = DonyColors.neutral100;
+      bg = cs.surfaceContainerHighest;
       iconColor = cs.onSurfaceVariant;
       displayAsset = iconAsset;
       decoration = BoxDecoration(color: bg, shape: BoxShape.circle);

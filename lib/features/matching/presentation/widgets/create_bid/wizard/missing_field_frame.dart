@@ -116,6 +116,7 @@ class _Message extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Semantics(
@@ -123,16 +124,16 @@ class _Message extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
-              padding: EdgeInsets.only(top: 1),
-              child: DonyIcon('info', size: 16, color: DonyColors.terra700),
+            Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: DonyIcon('info', size: 16, color: cs.onSecondaryContainer),
             ),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
                 text,
-                style: const TextStyle(
-                  color: DonyColors.terra700,
+                style: TextStyle(
+                  color: cs.onSecondaryContainer,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   height: 1.3,

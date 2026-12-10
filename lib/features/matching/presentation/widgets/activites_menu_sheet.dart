@@ -54,6 +54,10 @@ class _ActivitesMenuContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final l = context.l10n;
+    // Violet et ambre foncés : trop sombres pour une icône sur fond sombre.
+    final isLight = cs.brightness == Brightness.light;
+    final violet = isLight ? DonyColors.violet : DonyColors.violetLight;
+    final amber = isLight ? DonyColors.amberDark : cs.warning;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -98,7 +102,7 @@ class _ActivitesMenuContent extends StatelessWidget {
                   key: const Key('menu-quick-settings'),
                   iconAsset: 'sliders-horizontal',
                   label: l.activityMenuSettings,
-                  color: DonyColors.neutral600,
+                  color: cs.onSurfaceVariant,
                   choice: const ActivitesMenuChoice(
                     AnalyticsEvents.activitesHubSettingsOpened,
                     '/settings',
@@ -130,7 +134,7 @@ class _ActivitesMenuContent extends StatelessWidget {
           tool: ToolKey.tripTemplates,
           iconAsset: 'bookmark',
           label: l.activityToolTitleTemplates,
-          color: DonyColors.violet,
+          color: violet,
           event: AnalyticsEvents.activitesHubTemplatesOpened,
           tools: tools,
         ),
@@ -157,7 +161,7 @@ class _ActivitesMenuContent extends StatelessWidget {
           tool: ToolKey.recipients,
           iconAsset: 'contact',
           label: l.activityToolTitleRecipients,
-          color: DonyColors.violet,
+          color: violet,
           event: AnalyticsEvents.activitesHubRecipientsOpened,
           tools: tools,
         ),
@@ -202,7 +206,7 @@ class _ActivitesMenuContent extends StatelessWidget {
           itemKey: const Key('menu-item-help'),
           iconAsset: 'circle-help',
           label: l.activityHelpTitleMenu,
-          color: DonyColors.amberDark,
+          color: amber,
           choice: const ActivitesMenuChoice(
             AnalyticsEvents.activitesHubHelpOpened,
             '/profile/help/faq',
@@ -259,7 +263,9 @@ class _QuickAction extends StatelessWidget {
                   child: DonyIcon(
                     iconAsset,
                     size: 20,
-                    color: DonyColors.neutral0,
+                    // Aplats clairs en thème sombre (primary, secondary,
+                    // onSurfaceVariant) : icône noire, blanche en clair.
+                    color: cs.onPrimary,
                   ),
                 ),
               ),

@@ -5675,15 +5675,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'Sont interdits : armes, drogues, liquides inflammables et espèces.';
 
   @override
-  String get bidCreateDisclaimerAcceptLabel => 'Je signe & j\'accepte';
-
-  @override
   String get customsHighValueLead => 'Colis de grande valeur.';
 
   @override
   String customsHighValueBody(String threshold) {
     return 'Au-delà de $threshold, votre colis peut faire l\'objet d\'un contrôle douanier et, dans certains cas, d\'une saisie. Dans cette situation, les démarches auprès de la douane restent à votre charge. Yadony n\'a pas la possibilité d\'intervenir pour récupérer un colis saisi. Pour envoyer sereinement, déclarez la valeur réelle de votre colis et privilégiez les articles autorisés.';
   }
+
+  @override
+  String get customsSeizureBody =>
+      'Votre colis peut faire l\'objet d\'un contrôle douanier et, dans certains cas, d\'une saisie, quelle que soit sa valeur. Dans cette situation, les démarches auprès de la douane restent à votre charge. Yadony n\'a pas la possibilité d\'intervenir pour récupérer un colis saisi. Déclarez la valeur réelle de votre colis et privilégiez les articles autorisés.';
 
   @override
   String get customsHighValueAcceptLabel =>
@@ -17889,60 +17890,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get listingPreviewNextEdit =>
       'Vous pouvez modifier ou annuler votre trajet ensuite.';
-
-  @override
-  String get tourStepPlusBody =>
-      'Publiez ici un trajet si vous voyagez, ou une demande d\'envoi si vous avez un colis.';
-
-  @override
-  String get tourStepModeTripsBody =>
-      'Vous avez un colis : voici les voyageurs qui partent vers votre destination. Touchez un trajet pour le consulter et faire une demande.';
-
-  @override
-  String get tourStepModeParcelsBody =>
-      'Vous voyagez : voici les colis à emporter qui correspondent à vos trajets. Touchez un colis pour vous proposer.';
-
-  @override
-  String get tourStepActivitiesBody =>
-      'Vos trajets, vos colis, les demandes reçues et les discussions de prix, au même endroit.';
-
-  @override
-  String get tourStepPlusTitle => 'Le bouton +';
-
-  @override
-  String tourCounter(int position, int total) {
-    return '$position sur $total';
-  }
-
-  @override
-  String get tourSkip => 'Passer le tour';
-
-  @override
-  String get tourNext => 'Suivant';
-
-  @override
-  String get tourDone => 'Terminer';
-
-  @override
-  String get tourStepUrgentTitle => 'Urgent';
-
-  @override
-  String get tourStepUrgentBody =>
-      'Les trajets qui partent dans moins de 7 jours.';
-
-  @override
-  String get tourStepFavoritesBody =>
-      'Le trajet que vous venez d\'aimer est ici, avec tous les autres.';
-
-  @override
-  String get tourStepSupportTitle => 'Besoin d\'aide ?';
-
-  @override
-  String get tourStepSupportBody =>
-      'Une question ? Ouvrez Messages : l\'équipe Yadony vous répond là, dans une conversation.';
-
-  @override
-  String get tourGotIt => 'Compris';
 
   @override
   String get homePublishTripSubtitle => 'Proposez vos kilos disponibles';

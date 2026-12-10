@@ -194,7 +194,8 @@ void main() {
       find.descendant(of: _valueField, matching: find.text('€')),
       findsOneWidget,
     );
-    expect(_card, findsNothing);
+    // L'encart douane suit toujours le champ, même sans valeur saisie.
+    expect(_card, findsOneWidget);
   });
 
   testWidgets('continue_disabled_until_weight_categories_and_value_filled', (
@@ -210,6 +211,9 @@ void main() {
     expect(gate.value, isFalse);
 
     await typeValue(tester, '120');
+    // Valeur sans la case douane : toujours grisé.
+    expect(gate.value, isFalse);
+    await tickBox(tester);
     expect(gate.value, isTrue);
 
     await typeValue(tester, '');
@@ -222,7 +226,9 @@ void main() {
     expect(gate.value, isFalse);
   });
 
-  testWidgets('value_500_shows_no_card_and_continue_enabled', (tester) async {
+  testWidgets('value_500_shows_seizure_card_and_requires_the_box', (
+    tester,
+  ) async {
     final gate = ValueNotifier<bool>(false);
     addTearDown(gate.dispose);
     await pumpStep(tester, gate: gate);
@@ -230,13 +236,18 @@ void main() {
 
     await typeValue(tester, '500');
 
-    // 500 € pile reste un colis ordinaire : ni carte ni case.
-    expect(_card, findsNothing);
-    expect(find.byType(Checkbox), findsNothing);
+    // 500 € pile n'est pas « grande valeur », mais le risque de saisie et sa
+    // case s'affichent quelle que soit la valeur.
+    expect(_card, findsOneWidget);
+    expect(find.text(_longLabel), findsOneWidget);
+    expect(find.textContaining('Colis de grande valeur.'), findsNothing);
+    expect(find.textContaining('quelle que soit sa valeur'), findsOneWidget);
     expect(
       find.text('Prix d\'achat ou valeur de remplacement.'),
       findsOneWidget,
     );
+    expect(gate.value, isFalse);
+    await tickBox(tester);
     expect(gate.value, isTrue);
   });
 
@@ -288,9 +299,12 @@ void main() {
     expect(boxChecked(tester), isTrue);
     expect(gate.value, isTrue);
 
-    // Sous le seuil : plus de carte, la case retombe.
+    // Sous le seuil : le texte change, la case retombe et est à recocher.
     await typeValue(tester, '400');
-    expect(_card, findsNothing);
+    expect(_card, findsOneWidget);
+    expect(boxChecked(tester), isFalse);
+    expect(gate.value, isFalse);
+    await tickBox(tester);
     expect(gate.value, isTrue);
 
     // De nouveau au-dessus : la case est à recocher.
@@ -365,12 +379,13 @@ void main() {
     ).called(1);
   });
 
-  testWidgets('submit below the threshold sends the acknowledgement false', (
+  testWidgets('submit below the threshold sends the acknowledgement true', (
     tester,
   ) async {
     final key = await pumpStep(tester, bloc: mockBloc);
     await fillWeightAndCategory(tester);
     await typeValue(tester, '120,50');
+    await tickBox(tester);
 
     key.currentState!.submit();
     await tester.pump();
@@ -383,7 +398,7 @@ void main() {
           categories: ['Vêtements & tissus'],
           parcelValue: 120.5,
           parcelValueCurrency: SupportedCurrency.eur,
-          customsRiskAcknowledged: false,
+          customsRiskAcknowledged: true,
         ),
       ),
     ).called(1);
@@ -538,7 +553,9 @@ void main() {
       final key = await pumpStep(tester, bloc: mockBloc, gate: gate);
       await tester.pump();
 
-      expect(_card, findsNothing);
+      // L'encart s'affiche à toute valeur, case déjà cochée.
+      expect(_card, findsOneWidget);
+      expect(boxChecked(tester), isTrue);
       expect(gate.value, isTrue);
       // Aucune fausse modification : pas de dialogue de sortie.
       expect(key.currentState!.hasUnsubmittedInput, isFalse);
@@ -561,8 +578,10 @@ void main() {
     },
   );
 
-  testWidgets('edit of a published high-value request: ack dropped once the '
-      'value changes', (tester) async {
+  // L'avertissement de saisie est le même à toute valeur sous le seuil : un
+  // changement de valeur qui ne franchit pas 500 € garde la case cochée.
+  testWidgets('edit of a published request: ack kept when the new value '
+      'stays on the same side of the threshold', (tester) async {
     when(() => mockBloc.state).thenReturn(
       const PackageRequestFormState(
         currency: SupportedCurrency.xof,
@@ -576,7 +595,7 @@ void main() {
     final key = await pumpStep(tester, bloc: mockBloc);
     await typeValue(tester, '300 000');
 
-    expect(key.currentState!.draftInput['customsRiskAcknowledged'], isFalse);
+    expect(key.currentState!.draftInput['customsRiskAcknowledged'], isTrue);
     expect(key.currentState!.hasUnsubmittedInput, isTrue);
   });
 

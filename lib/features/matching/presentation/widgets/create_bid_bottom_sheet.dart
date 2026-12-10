@@ -277,12 +277,10 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     return value != null && isHighValueParcel(value, _currency);
   }
 
-  /// Accusé de lecture à envoyer : la signature longue n'est enregistrée que
-  /// si la carte longue était celle montrée à la dernière édition de la valeur
-  /// ([_wasHighValue]). Un taux qui bouge ensuite ne transforme jamais une
-  /// signature de carte courte en signature longue.
-  bool get _customsRiskAcknowledged =>
-      _wasHighValue && _disclaimerNotifier.value;
+  /// Accusé de lecture à envoyer : l'encart montre le risque de saisie
+  /// douanière quelle que soit la valeur, la case cochée part donc toujours.
+  /// Le back l'exige au-delà de 500 € et l'enregistre en dessous.
+  bool get _customsRiskAcknowledged => _disclaimerNotifier.value;
 
   // ── Garde-fou de sortie ─────────────────────────────────────────────────────
   /// Signature du formulaire à l'ouverture. Nulle tant que les post-frames

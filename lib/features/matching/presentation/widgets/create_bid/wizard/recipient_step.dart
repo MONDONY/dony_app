@@ -252,6 +252,7 @@ class _RecipientStepState extends State<RecipientStep> {
   /// lignes. Chaque ligne a son cadre orange et son message.
   Widget _buildContactCard(BuildContext context, CreateBidField? first) {
     final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
     final h = widget.highlighted;
     final phoneInvalid = h.contains(CreateBidField.recipientPhoneInvalid);
     const rowRadius = BorderRadius.all(Radius.circular(DonyRadius.md));
@@ -277,12 +278,12 @@ class _RecipientStepState extends State<RecipientStep> {
               textCapitalization: TextCapitalization.words,
             ),
           ),
-          const Divider(
+          Divider(
             height: 1,
             thickness: 1,
             indent: DonySpacing.sm,
             endIndent: DonySpacing.sm,
-            color: DonyColors.neutral200,
+            color: cs.outline,
           ),
           MissingFieldFrame(
             active: h.contains(CreateBidField.recipientPhone) || phoneInvalid,
@@ -322,12 +323,13 @@ class _WhiteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: DonyColors.neutral0,
+        color: cs.surface,
         borderRadius: BorderRadius.circular(DonyRadius.card),
-        border: Border.all(color: DonyColors.neutral200),
+        border: Border.all(color: cs.outline),
       ),
       child: child,
     );

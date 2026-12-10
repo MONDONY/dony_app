@@ -96,7 +96,10 @@ final _cardCheckbox = find.descendant(
   matching: find.byType(Checkbox),
 );
 
-const _shortLabel = 'Je signe & j\'accepte';
+/// Texte de l'encart sous le seuil : le risque de saisie s'affiche à toute
+/// valeur (demande du propriétaire, 10/12), avec la même case que la grande
+/// valeur.
+const _lowValueText = 'quelle que soit sa valeur';
 const _longLabel =
     'J\'ai pris connaissance du risque de saisie douanière, je signe & '
     'j\'accepte';
@@ -340,15 +343,16 @@ void main() {
     expect(await _canContinue(tester), isFalse);
   });
 
-  testWidgets('value_500_keeps_short_card_and_next_allowed_after_accept', (
+  testWidgets('value_500_shows_seizure_card_and_next_allowed_after_accept', (
     tester,
   ) async {
     await _open(tester, _announcement());
     await _fillForm(tester);
     await _typeValue(tester, '500');
 
-    expect(find.text(_shortLabel), findsOneWidget);
-    expect(find.text(_longLabel), findsNothing);
+    expect(find.textContaining(_lowValueText), findsOneWidget);
+    expect(find.text(_longLabel), findsOneWidget);
+    expect(find.textContaining('Colis de grande valeur.'), findsNothing);
     expect(await _canContinue(tester), isFalse);
 
     await _tickBox(tester);
@@ -363,7 +367,7 @@ void main() {
       await _typeValue(tester, '500,01');
 
       expect(find.text(_longLabel), findsOneWidget);
-      expect(find.text(_shortLabel), findsNothing);
+      expect(find.textContaining(_lowValueText), findsNothing);
       expect(await _canContinue(tester), isFalse);
 
       await _tickBox(tester);
@@ -483,7 +487,7 @@ void main() {
     );
 
     await _typeValue(tester, '327 000');
-    expect(find.text(_shortLabel), findsOneWidget);
+    expect(find.textContaining(_lowValueText), findsOneWidget);
 
     await _typeValue(tester, '400 000');
     expect(find.text(_longLabel), findsOneWidget);
@@ -502,7 +506,7 @@ void main() {
     await _fillForm(tester);
 
     await _typeValue(tester, '450,50');
-    expect(find.text(_shortLabel), findsOneWidget);
+    expect(find.textContaining(_lowValueText), findsOneWidget);
 
     await _typeValue(tester, '1 200,50');
     expect(find.text(_longLabel), findsOneWidget);
@@ -561,7 +565,7 @@ void main() {
     expect(_valueEditable(tester).controller.text, '350 000');
     // 350 000 F CFA ≈ 534 € : carte longue, jamais la courte d'un colis à 350.
     expect(find.text(_longLabel), findsOneWidget);
-    expect(find.text(_shortLabel), findsNothing);
+    expect(find.textContaining(_lowValueText), findsNothing);
 
     await _tickBox(tester);
     // Récapitulatif : espèces, seul moyen du trajet.
@@ -581,7 +585,7 @@ void main() {
     // voit 1,20 et non une valeur lue en silence.
     await _typeKeys(tester, '1,200');
     expect(_valueEditable(tester).controller.text, '1,20');
-    expect(find.text(_shortLabel), findsOneWidget);
+    expect(find.textContaining(_lowValueText), findsOneWidget);
 
     // Plafond du back (100 000 000) : rien au-delà.
     await _typeValue(tester, '');
@@ -609,7 +613,7 @@ void main() {
     );
   });
 
-  testWidgets('cash_create_sends_parcel_value_without_ack_below_threshold', (
+  testWidgets('cash_create_sends_parcel_value_and_ack_below_threshold', (
     tester,
   ) async {
     await _open(
@@ -630,10 +634,10 @@ void main() {
     ).captured.whereType<BidCreateRequested>().single;
     expect(event.paymentMethod, BidPaymentMethod.cash);
     expect(event.parcelValue, 120);
-    expect(event.customsRiskAcknowledged, isFalse);
+    expect(event.customsRiskAcknowledged, isTrue);
   });
 
-  testWidgets('ack_never_true_for_a_short_card_even_if_rates_change_later', (
+  testWidgets('ack_sent_for_the_seizure_card_even_if_rates_change_later', (
     tester,
   ) async {
     await _open(
@@ -641,9 +645,9 @@ void main() {
       _announcement(currency: 'XOF', methods: const {BidPaymentMethod.cash}),
     );
     await _fillForm(tester);
-    // 300 000 F CFA = 457 € : carte courte, signée.
+    // 300 000 F CFA = 457 € : carte sans grande valeur, signée.
     await _typeValue(tester, '300 000');
-    expect(find.text(_shortLabel), findsOneWidget);
+    expect(find.textContaining(_lowValueText), findsOneWidget);
     await _tickBox(tester);
 
     // Le taux serveur bouge après la signature : la valeur passe au-dessus de
@@ -656,7 +660,8 @@ void main() {
       () => _currentBidBloc.add(captureAny()),
     ).captured.whereType<BidCreateRequested>().single;
     expect(event.parcelValue, 300000);
-    expect(event.customsRiskAcknowledged, isFalse);
+    // La case porte le risque de saisie à toute valeur : elle part cochée.
+    expect(event.customsRiskAcknowledged, isTrue);
   });
 
   testWidgets('negotiation_propose_sends_parcel_value_and_ack', (tester) async {

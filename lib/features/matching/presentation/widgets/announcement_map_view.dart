@@ -967,13 +967,13 @@ class _NearMeFab extends StatelessWidget {
                     height: 18,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: isActive ? Colors.white : cs.primary,
+                      color: isActive ? cs.onPrimary : cs.primary,
                     ),
                   )
                 : DonyIcon(
                     'navigation',
                     size: 22,
-                    color: isActive ? Colors.white : cs.primary,
+                    color: isActive ? cs.onPrimary : cs.primary,
                   ),
           ),
         ),

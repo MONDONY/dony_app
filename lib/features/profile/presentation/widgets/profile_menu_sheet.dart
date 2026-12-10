@@ -103,7 +103,7 @@ class _ProfileMenuContent extends StatelessWidget {
           itemKey: const Key('profile-menu-logout'),
           iconAsset: 'log-out',
           label: l.profileLogoutAction,
-          color: DonyColors.neutral600,
+          color: cs.onSurfaceVariant,
           action: ProfileMenuAction.logout,
           showDivider: canDeleteAccount,
         ),

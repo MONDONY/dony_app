@@ -344,11 +344,11 @@ class _ItemsSection extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: on
-                                    ? const Center(
+                                    ? Center(
                                         child: DonyIcon(
                                           'check',
                                           size: 14,
-                                          color: Colors.white,
+                                          color: cs.onPrimary,
                                         ),
                                       )
                                     : null,

@@ -18,11 +18,18 @@ class CommissionCardExpirationBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     if (status == ExpirationStatus.valid) return const SizedBox.shrink();
     final isExpired = status == ExpirationStatus.expired;
+    final cs = Theme.of(context).colorScheme;
+    // Le texte suit le thème (clair en sombre) : en sombre, le fond pastel
+    // passe au conteneur d'état sombre, sinon texte clair sur fond clair.
+    final isLight = cs.brightness == Brightness.light;
+    final background = isExpired
+        ? (isLight ? Colors.red.shade50 : cs.errorLight)
+        : (isLight ? Colors.amber.shade50 : cs.warningLight);
     return Container(
       padding: const EdgeInsets.all(12),
       margin: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
-        color: isExpired ? Colors.red.shade50 : Colors.amber.shade50,
+        color: background,
         border: Border.all(color: isExpired ? Colors.red : Colors.amber),
         borderRadius: BorderRadius.circular(8),
       ),

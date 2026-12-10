@@ -619,8 +619,10 @@ class _GroupHeader extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
+              // Pastille sur cs.primary ou cs.secondary, deux aplats clairs en
+              // thème sombre : onPrimary (blanc en clair, noir en sombre).
               style: tt.labelMedium?.copyWith(
-                color: DonyColors.neutral0,
+                color: cs.onPrimary,
                 fontWeight: FontWeight.w800,
               ),
             ),

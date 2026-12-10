@@ -73,11 +73,11 @@ class _ParcelNotice extends StatelessWidget {
           width: 48,
           height: 48,
           alignment: Alignment.center,
-          decoration: const BoxDecoration(
-            color: DonyColors.accentSoft,
+          decoration: BoxDecoration(
+            color: cs.secondaryContainer,
             shape: BoxShape.circle,
           ),
-          child: const DonyIcon('package', size: 22, color: DonyColors.accent),
+          child: DonyIcon('package', size: 22, color: cs.secondary),
         ),
         const SizedBox(height: DonySpacing.base),
         Text(title, style: tt.headlineMedium),
@@ -202,7 +202,11 @@ class _NumberRecap extends StatelessWidget {
                         child: Text(
                           label.characters.first.toUpperCase(),
                           style: tt.titleMedium?.copyWith(
-                            color: DonyColors.terra800,
+                            // Brun foncé en clair, terre claire en sombre : le
+                            // brun disparaissait sur le sable sombre.
+                            color: cs.brightness == Brightness.light
+                                ? DonyColors.terra800
+                                : cs.onSecondaryContainer,
                           ),
                         ),
                       ),
@@ -269,7 +273,7 @@ class _NumberRecap extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const DonyIcon('camera', size: 18, color: DonyColors.accent),
+                DonyIcon('camera', size: 18, color: cs.secondary),
                 const SizedBox(width: DonySpacing.md),
                 Expanded(
                   child: Text(

@@ -1,4 +1,3 @@
-import 'package:dony/core/design/tokens/color_tokens.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -98,7 +97,8 @@ class DonyIcon3d extends StatelessWidget {
 
 /// Raccourci pratique : icône SVG teintée en couleur primaire Yadony.
 ///
-/// Équivaut à `DonyIcon(name, color: DonyColors.primary)`.
+/// Équivaut à `DonyIcon(name, color: cs.primary)` : bleu de marque en clair,
+/// bleu clair lisible en sombre.
 class DonyIconPrimary extends StatelessWidget {
   const DonyIconPrimary(
     this.name, {
@@ -116,7 +116,7 @@ class DonyIconPrimary extends StatelessWidget {
     return DonyIcon(
       name,
       size: size,
-      color: DonyColors.primary,
+      color: Theme.of(context).colorScheme.primary,
       semanticLabel: semanticLabel,
     );
   }

@@ -70,22 +70,22 @@ class _RefuseTripConfirmSheetState extends State<_RefuseTripConfirmSheet> {
         Container(
           padding: const EdgeInsets.all(DonySpacing.md),
           decoration: BoxDecoration(
-            color: kError.withValues(alpha: 0.08),
+            color: cs.error.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(DonyRadius.sm),
-            border: Border.all(color: kError.withValues(alpha: 0.3)),
+            border: Border.all(color: cs.error.withValues(alpha: 0.3)),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const DonyIcon('triangle-alert', color: kError, size: 20),
+              DonyIcon('triangle-alert', color: cs.error, size: 20),
               const SizedBox(width: DonySpacing.sm),
               Expanded(
                 child: Text(
                   l.negotiationRefuseTripWarning,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: DonyTypography.fontBody,
                     fontSize: 13,
-                    color: kError,
+                    color: cs.error,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

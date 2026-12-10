@@ -101,8 +101,12 @@ class HiveService {
   static const String kAppLockBiometric = 'app_lock_biometric'; // bool
 
   // ── Assistant IA : bulle flottante ───────────────────────────────────────
+  // Clé « v2 » depuis le 10/12/2026 : la bulle est désormais éteinte par
+  // défaut. L'ancienne clé `assistant_bubble_enabled` valait `true` chez
+  // presque tout le monde (les préférences sont réécrites en bloc à chaque
+  // réglage) ; une nouvelle clé l'éteint aussi chez les comptes existants.
   static const String kAssistantBubbleEnabled =
-      'assistant_bubble_enabled'; // bool
+      'assistant_bubble_enabled_v2'; // bool
   static const String kAssistantBubbleSide =
       'assistant_bubble_side'; // 'left' | 'right'
   // Hauteur relative de la bulle, de 0 à 1. Lue bornée, voir UserPreferencesModel.

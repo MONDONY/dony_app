@@ -288,7 +288,7 @@ class _CompactValueRowState extends State<_CompactValueRow> {
                           decoration: InputDecoration(
                             isDense: true,
                             filled: true,
-                            fillColor: DonyColors.neutral100,
+                            fillColor: cs.surfaceContainerHighest,
                             hintText: '0',
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: DonySpacing.md,

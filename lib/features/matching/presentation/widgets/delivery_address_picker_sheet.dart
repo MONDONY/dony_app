@@ -1019,7 +1019,7 @@ class _RecentAddressRow extends StatelessWidget {
           border: Border.all(color: selected ? color : cs.outline, width: 2),
         ),
         child: selected
-            ? const DonyIcon('check', color: Colors.white, size: 12)
+            ? DonyIcon('check', color: cs.onPrimary, size: 12)
             : null,
       ),
     );
@@ -1107,7 +1107,7 @@ class _DeliveryAddressRow extends StatelessWidget {
           ),
         ),
         child: isSelected
-            ? const DonyIcon('check', color: Colors.white, size: 12)
+            ? DonyIcon('check', color: cs.onPrimary, size: 12)
             : null,
       ),
     );

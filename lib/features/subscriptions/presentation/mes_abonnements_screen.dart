@@ -252,19 +252,22 @@ class _MesAbonnementsScreenState extends State<MesAbonnementsScreen> {
             // de revenir en arrière.
             onPressed: (_) => _confirmUnsubscribe(context, item),
             backgroundColor: Theme.of(context).colorScheme.error,
-            foregroundColor: Colors.white,
+            foregroundColor: Theme.of(context).colorScheme.onError,
             borderRadius: BorderRadius.circular(DonyRadius.card),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const DonyIcon('bell-off', color: Colors.white),
+                DonyIcon(
+                  'bell-off',
+                  color: Theme.of(context).colorScheme.onError,
+                ),
                 const SizedBox(height: DonySpacing.xs),
                 Text(
                   context.l10n.followUnsubscribeSwipeLabel,
                   textAlign: TextAlign.center,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelSmall?.copyWith(color: Colors.white),
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onError,
+                  ),
                 ),
               ],
             ),
@@ -341,7 +344,7 @@ class _CountLine extends StatelessWidget {
               child: Text(
                 nouveaux,
                 style: tt.labelMedium?.copyWith(
-                  color: DonyColors.accent,
+                  color: cs.secondary,
                   fontWeight: FontWeight.w700,
                 ),
                 maxLines: 1,

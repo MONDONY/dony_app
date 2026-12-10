@@ -50,7 +50,7 @@ class UserPreferencesModel {
     this.hidePhoneNumber = false,
     this.biometricEnabled = false,
     this.appLockBiometricEnabled = true,
-    this.assistantBubbleEnabled = true,
+    this.assistantBubbleEnabled = false,
     this.assistantBubbleSide = kBubbleSideRight,
     this.assistantBubbleY = kDefaultAssistantBubbleY,
     this.assistantHintSeen = false,
@@ -112,7 +112,7 @@ class UserPreferencesModel {
     assistantBubbleEnabled: _readBool(
       box,
       HiveService.kAssistantBubbleEnabled,
-      defaultValue: true,
+      defaultValue: false,
     ),
     assistantBubbleSide: normalizeBubbleSide(
       box.get(HiveService.kAssistantBubbleSide, defaultValue: kBubbleSideRight),

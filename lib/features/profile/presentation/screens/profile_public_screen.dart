@@ -907,7 +907,7 @@ class _StatsRow extends StatelessWidget {
                   : '-',
               label: l.profilePublicStatRatingLabel,
               iconAsset: 'star',
-              iconColor: DonyColors.warning500,
+              iconColor: cs.warning,
             ),
           ),
           VerticalDivider(
@@ -1652,9 +1652,7 @@ class _FlatReviewRow extends StatelessWidget {
                     return DonyIcon(
                       i < item.stars ? 'star-fill' : 'star',
                       size: 13,
-                      color: i < item.stars
-                          ? DonyColors.warning500
-                          : cs.onSurfaceVariant,
+                      color: i < item.stars ? cs.warning : cs.onSurfaceVariant,
                     );
                   }),
                 ),

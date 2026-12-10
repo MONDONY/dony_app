@@ -981,7 +981,7 @@ class _AmountChip extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         decoration: BoxDecoration(
-          color: isActive ? DonyColors.blue50 : cs.surface,
+          color: isActive ? cs.primaryContainer : cs.surface,
           borderRadius: BorderRadius.circular(DonyRadius.full),
           border: Border.all(
             color: isActive ? cs.primary : cs.outline,

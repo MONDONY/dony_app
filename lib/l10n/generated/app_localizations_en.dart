@@ -5647,15 +5647,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Prohibited: weapons, drugs, flammable liquids and cash.';
 
   @override
-  String get bidCreateDisclaimerAcceptLabel => 'I sign & accept';
-
-  @override
   String get customsHighValueLead => 'High-value parcel.';
 
   @override
   String customsHighValueBody(String threshold) {
     return 'Above $threshold, your parcel may be subject to a customs check and, in some cases, seized. In that situation, dealing with customs remains your responsibility. Yadony cannot step in to recover a seized parcel. To ship with peace of mind, declare the true value of your parcel and stick to permitted items.';
   }
+
+  @override
+  String get customsSeizureBody =>
+      'Your parcel may be subject to a customs check and, in some cases, seized, whatever its value. In that situation, dealing with customs remains your responsibility. Yadony cannot step in to recover a seized parcel. Declare the true value of your parcel and stick to permitted items.';
 
   @override
   String get customsHighValueAcceptLabel =>
@@ -17768,59 +17769,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get listingPreviewNextEdit =>
       'You can edit or cancel your trip afterwards.';
-
-  @override
-  String get tourStepPlusBody =>
-      'Post a trip here if you\'re traveling, or a shipping request if you have a parcel.';
-
-  @override
-  String get tourStepModeTripsBody =>
-      'You have a parcel: these are the travelers heading to your destination. Tap a trip to view it and make a request.';
-
-  @override
-  String get tourStepModeParcelsBody =>
-      'You\'re traveling: these are the parcels to carry that match your trips. Tap a parcel to offer your trip.';
-
-  @override
-  String get tourStepActivitiesBody =>
-      'Your trips, your parcels, the requests you received and the price discussions, all in one place.';
-
-  @override
-  String get tourStepPlusTitle => 'The + button';
-
-  @override
-  String tourCounter(int position, int total) {
-    return '$position of $total';
-  }
-
-  @override
-  String get tourSkip => 'Skip the tour';
-
-  @override
-  String get tourNext => 'Next';
-
-  @override
-  String get tourDone => 'Done';
-
-  @override
-  String get tourStepUrgentTitle => 'Urgent';
-
-  @override
-  String get tourStepUrgentBody => 'Trips leaving in less than 7 days.';
-
-  @override
-  String get tourStepFavoritesBody =>
-      'The trip you just liked is here, with all the others.';
-
-  @override
-  String get tourStepSupportTitle => 'Need help?';
-
-  @override
-  String get tourStepSupportBody =>
-      'A question? Open Messages: the Yadony team answers you there, in a conversation.';
-
-  @override
-  String get tourGotIt => 'Got it';
 
   @override
   String get homePublishTripSubtitle => 'Offer your available kilos';

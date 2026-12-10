@@ -131,15 +131,14 @@ class Step2DetailsState extends State<Step2Details> {
       _loadedValue != null &&
       _parcelValueNotifier.value == _loadedValue;
 
-  /// Case douane cochée sur un colis de grande valeur : ce qui part au back.
+  /// Case douane cochée : ce qui part au back. L'encart est affiché quelle
+  /// que soit la valeur, la case est donc toujours à cocher.
   bool get _customsAcknowledged =>
-      (_isHighValue && _customsAcceptedNotifier.value) ||
-      _keepsLoadedAcknowledgement;
+      _customsAcceptedNotifier.value || _keepsLoadedAcknowledgement;
 
-  /// Valeur lisible et, au-delà de 500 €, case cochée.
+  /// Valeur lisible et case douane cochée.
   bool get _isValueComplete =>
-      _parcelValueNotifier.value != null &&
-      (!_isHighValue || _customsAcceptedNotifier.value);
+      _parcelValueNotifier.value != null && _customsAcknowledged;
 
   void _sync({bool markTouched = false}) {
     if (markTouched) _touched = true;
@@ -248,7 +247,7 @@ class Step2DetailsState extends State<Step2Details> {
     _loadedValue = _parcelValueNotifier.value;
     // Édition d'une demande publiée signée, ou retour à l'étape : la case
     // reprend l'état du bloc, seulement si la carte est affichée.
-    _customsAcceptedNotifier.value = _wasHighValue && s.customsRiskAcknowledged;
+    _customsAcceptedNotifier.value = s.customsRiskAcknowledged;
     unawaited(_loadCatalog());
     _weightCtrl.addListener(_onWeightChanged);
     _parcelValueCtrl.addListener(_onParcelValueTextChanged);
@@ -297,7 +296,7 @@ class Step2DetailsState extends State<Step2Details> {
       if (scroll) _scrollTo(_parcelValueContext, alignment: 0.5);
       return;
     }
-    if (_isHighValue && !_customsAcceptedNotifier.value) {
+    if (!_customsAcknowledged) {
       _customsErrorNotifier.value = true;
       // Bas de la carte en bas de l'écran : la case reste visible même quand
       // la version longue dépasse la hauteur disponible.
@@ -487,8 +486,8 @@ class Step2DetailsState extends State<Step2Details> {
             const SizedBox(height: DonySpacing.base),
 
             // ── Valeur estimée et carte douane ─────────────────────────────
-            // Juste après le poids. Au-delà de 500 €, la carte s'affiche sous
-            // le champ pendant la frappe. Builder à part : une frappe ne
+            // Juste après le poids. L'encart douane suit toujours le champ,
+            // quelle que soit la valeur (case obligatoire). Builder à part : une frappe ne
             // reconstruit pas toute l'étape.
             ListenableBuilder(
               listenable: Listenable.merge([
@@ -522,22 +521,19 @@ class Step2DetailsState extends State<Step2Details> {
                         );
                       },
                     ),
-                    if (highValue) ...[
-                      const SizedBox(height: DonySpacing.md),
-                      Builder(
-                        builder: (cardContext) {
-                          _customsCardContext = cardContext;
-                          return CustomsNoticeCard(
-                            highValue: true,
-                            currency: _valueCurrency,
-                            accepted: _customsAcceptedNotifier.value,
-                            onChanged: (v) =>
-                                _customsAcceptedNotifier.value = v,
-                            showError: _customsErrorNotifier.value,
-                          );
-                        },
-                      ),
-                    ],
+                    const SizedBox(height: DonySpacing.md),
+                    Builder(
+                      builder: (cardContext) {
+                        _customsCardContext = cardContext;
+                        return CustomsNoticeCard(
+                          highValue: highValue,
+                          currency: _valueCurrency,
+                          accepted: _customsAcceptedNotifier.value,
+                          onChanged: (v) => _customsAcceptedNotifier.value = v,
+                          showError: _customsErrorNotifier.value,
+                        );
+                      },
+                    ),
                   ],
                 );
               },

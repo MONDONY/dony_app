@@ -1513,8 +1513,8 @@ class _LocationsCard extends StatelessWidget {
             AddressLocationRow(
               key: const Key('location-delivery'),
               iconAsset: 'download',
-              iconColor: DonyColors.accent,
-              iconBackground: DonyColors.accentSoft,
+              iconColor: cs.secondary,
+              iconBackground: cs.secondaryContainer,
               title: l.listingDeliveryPickupTitle,
               address: delivery,
             ),

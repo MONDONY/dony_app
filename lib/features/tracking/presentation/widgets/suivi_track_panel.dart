@@ -412,7 +412,9 @@ class _ShipmentRow extends StatelessWidget {
                 Text(
                   l.suiviShipmentStatus(bid.status),
                   style: tt.labelLarge?.copyWith(
-                    color: moving ? DonyColors.terra700 : cs.onSurfaceVariant,
+                    color: moving
+                        ? cs.onSecondaryContainer
+                        : cs.onSurfaceVariant,
                   ),
                 ),
               ],

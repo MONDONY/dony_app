@@ -8,7 +8,6 @@ import 'package:dony/features/package_request/data/models/negotiation_thread.dar
 import 'package:dony/features/package_request/data/models/payment_method.dart';
 import 'package:dony/features/package_request/data/models/price_display.dart';
 import 'package:dony/features/package_request/data/models/thread_pricing.dart';
-import 'package:dony/features/package_request/presentation/_theme.dart';
 import 'package:dony/features/package_request/presentation/widgets/accept_offer_bottom_sheet.dart';
 import 'package:dony/features/package_request/presentation/widgets/counter_offer_bottom_sheet.dart';
 import 'package:dony/features/package_request/presentation/widgets/payment_recap_bottom_sheet.dart';
@@ -149,7 +148,7 @@ class ThreadStateCtaBar extends StatelessWidget {
             disabled: actionInProgress,
             banner: ThreadStateBanner(
               iconAsset: 'hourglass',
-              tint: kWarning,
+              tint: cs.warning,
               message: l.negotiationOpenAwaitingReplyTitle,
               subtitle: l.negotiationOpenAwaitingReplySubtitle,
             ),
@@ -172,7 +171,7 @@ class ThreadStateCtaBar extends StatelessWidget {
             disabled: actionInProgress,
             banner: ThreadStateBanner(
               iconAsset: 'hourglass',
-              tint: kWarning,
+              tint: cs.warning,
               message: l.negotiationAwaitingTripSenderTitle,
               subtitle: l.negotiationAwaitingTripSenderSubtitle,
             ),
@@ -223,7 +222,7 @@ class ThreadStateCtaBar extends StatelessWidget {
             : _TravelerAwaitingPayment(
                 banner: ThreadStateBanner(
                   iconAsset: 'banknote',
-                  tint: kGreenPrimary,
+                  tint: cs.primary,
                   message: l.negotiationAwaitingPaymentTravelerTitle,
                   subtitle: l.negotiationAwaitingPaymentTravelerSubtitle,
                 ),
@@ -238,7 +237,7 @@ class ThreadStateCtaBar extends StatelessWidget {
           return _TravelerAwaitingPayment(
             banner: ThreadStateBanner(
               iconAsset: 'smartphone',
-              tint: kGreenPrimary,
+              tint: cs.primary,
               message: l.negotiationAwaitingDepositTravelerTitle,
               subtitle: l.negotiationAwaitingDepositTravelerSubtitle,
             ),
@@ -280,7 +279,7 @@ class ThreadStateCtaBar extends StatelessWidget {
           children: [
             ThreadStateBanner(
               iconAsset: 'circle-check',
-              tint: kSuccess,
+              tint: cs.success,
               message: paidOnline
                   ? l.negotiationAcceptedPaidTitle
                   : l.negotiationAcceptedTitle,

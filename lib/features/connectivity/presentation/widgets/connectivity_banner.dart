@@ -93,6 +93,11 @@ class _ConnectivityBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Les trois aplats (cs.success, cs.error, cs.warning) sont foncés en
+    // clair et clairs en sombre : le libellé suit, blanc en clair, noir en
+    // sombre (le blanc sur l'ambre sombre tombait sous 2:1). `onError` porte
+    // exactement cette bascule.
+    final fg = Theme.of(context).colorScheme.onError;
     return Material(
       color: config.color,
       child: SafeArea(
@@ -105,13 +110,13 @@ class _ConnectivityBar extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              DonyIcon(config.iconName, size: 14, color: Colors.white),
+              DonyIcon(config.iconName, size: 14, color: fg),
               const SizedBox(width: DonySpacing.xs),
               Flexible(
                 child: Text(
                   config.label,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: fg,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),

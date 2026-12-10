@@ -1,4 +1,3 @@
-import 'package:dony/core/design/tokens/color_tokens.dart';
 import 'package:dony/core/design/widgets/dony_button.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
@@ -76,18 +75,19 @@ class _MissingHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Semantics(
       liveRegion: true,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const DonyIcon('info', size: 16, color: DonyColors.terra700),
+          DonyIcon('info', size: 16, color: cs.onSecondaryContainer),
           const SizedBox(width: 6),
           Flexible(
             child: Text(
               context.l10n.bidWizardMissingHint,
-              style: const TextStyle(
-                color: DonyColors.terra700,
+              style: TextStyle(
+                color: cs.onSecondaryContainer,
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
               ),
