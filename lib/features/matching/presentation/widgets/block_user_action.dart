@@ -43,7 +43,7 @@ void showBlockMenu(
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: const Color(0xFFE9ECEF),
+              color: Theme.of(context).colorScheme.outline,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -161,6 +161,11 @@ class _BlockConfirmDialogView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final firstName = displayName.split(' ').first;
+    final cs = Theme.of(context).colorScheme;
+    // Le dialogue suit le thème : textes et filet aussi.
+    final bodyColor = cs.brightness == Brightness.light
+        ? const Color(0xFF6B7A8D)
+        : cs.onSurfaceVariant;
 
     return Dialog(
       shape: RoundedRectangleBorder(
@@ -175,20 +180,20 @@ class _BlockConfirmDialogView extends StatelessWidget {
           children: [
             Text(
               context.l10n.blockConfirmTitle(firstName),
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: DonyTypography.fontBody,
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF0D1B2A),
+                color: cs.onSurface,
               ),
             ),
             const SizedBox(height: 10),
             Text(
               context.l10n.blockConfirmBody,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: DonyTypography.fontBody,
                 fontSize: 13,
-                color: Color(0xFF6B7A8D),
+                color: bodyColor,
                 height: 1.6,
               ),
             ),
@@ -221,14 +226,14 @@ class _BlockConfirmDialogView extends StatelessWidget {
                         : () => Navigator.of(context).pop(),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 12),
-                      side: const BorderSide(color: Color(0xFFE9ECEF)),
+                      side: BorderSide(color: cs.outline),
                     ),
                     child: Text(
                       context.l10n.commonCancel,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: DonyTypography.fontBody,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF0D1B2A),
+                        color: cs.onSurface,
                       ),
                     ),
                   ),

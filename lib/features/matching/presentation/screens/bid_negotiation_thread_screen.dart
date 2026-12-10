@@ -821,6 +821,13 @@ class _ThreadActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    // Le violet et l'orange foncés du fil ne se lisent pas sur le fond sombre :
+    // teintes claires en thème sombre (texte du bandeau = teinte).
+    final isLight = cs.brightness == Brightness.light;
+    final violetTint = isLight
+        ? DonyColors.threadStatusViolet
+        : DonyColors.violetLight;
+    final orangeTint = isLight ? DonyColors.threadStatusOrange : cs.secondary;
 
     // Même bandeau d'état que le fil « demande de colis » : icône et teinte
     // disent l'étape d'un coup d'œil, la phrase la détaille.
@@ -852,7 +859,7 @@ class _ThreadActions extends StatelessWidget {
               l.negotiationThreadPayHint,
               'nego-pay-hint',
               icon: 'smartphone',
-              tint: DonyColors.threadStatusViolet,
+              tint: violetTint,
             ),
             const SizedBox(height: DonySpacing.md),
             DonyButton(
@@ -897,7 +904,7 @@ class _ThreadActions extends StatelessWidget {
               l.negotiationThreadPayHint,
               'nego-pay-hint',
               icon: 'credit-card',
-              tint: DonyColors.threadStatusViolet,
+              tint: violetTint,
             ),
             const SizedBox(height: DonySpacing.md),
             DonyButton(
@@ -930,9 +937,7 @@ class _ThreadActions extends StatelessWidget {
             : l.negotiationThreadCashSenderHint,
         'nego-awaiting-traveler-hint',
         icon: 'banknote',
-        tint: negotiation.isTravelerView
-            ? DonyColors.threadStatusOrange
-            : cs.success,
+        tint: negotiation.isTravelerView ? orangeTint : cs.success,
       );
     }
 
@@ -1227,7 +1232,10 @@ class _TravelerCashCommissionBar extends StatelessWidget {
                   key: const Key('nego-awaiting-traveler-hint'),
                   message: l.negotiationThreadCashTravelerHint,
                   iconAsset: 'banknote',
-                  tint: DonyColors.threadStatusOrange,
+                  // Orange foncé illisible sur fond sombre (texte = teinte).
+                  tint: cs.brightness == Brightness.light
+                      ? DonyColors.threadStatusOrange
+                      : cs.secondary,
                 ),
                 if (commission != null) ...[
                   const SizedBox(height: DonySpacing.sm),

@@ -432,7 +432,7 @@ class _QrCameraViewState extends State<QrCameraView>
                       context.l10n.qrForeignCodeNotice,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: DonyColors.neutral0,
+                        color: Theme.of(context).colorScheme.onError,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

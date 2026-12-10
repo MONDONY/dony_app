@@ -465,7 +465,7 @@ class _YadonyAccountCard extends StatelessWidget {
       child: AnimatedContainer(
         duration: DonyDuration.micro,
         decoration: BoxDecoration(
-          color: checked ? DonyColors.blue50 : DonyColors.neutral0,
+          color: checked ? cs.primaryContainer : cs.surface,
           borderRadius: radius,
         ),
         foregroundDecoration: BoxDecoration(
@@ -532,12 +532,13 @@ class _CheckSquare extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return AnimatedContainer(
       duration: DonyDuration.micro,
       width: 24,
       height: 24,
       decoration: BoxDecoration(
-        color: checked ? DonyColors.primary : DonyColors.neutral0,
+        color: checked ? DonyColors.primary : cs.surface,
         borderRadius: BorderRadius.circular(DonyRadius.xs + 2),
         border: Border.all(
           color: checked ? DonyColors.primary : DonyColors.neutral300,

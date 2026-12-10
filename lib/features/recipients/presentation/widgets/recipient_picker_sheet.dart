@@ -519,7 +519,7 @@ class _RecipientRow extends StatelessWidget {
           ),
         ),
         child: isSelected
-            ? const DonyIcon('check', color: Colors.white, size: 12)
+            ? DonyIcon('check', color: cs.onPrimary, size: 12)
             : null,
       ),
     );

@@ -106,10 +106,11 @@ class HomeCorridorBar extends StatelessWidget {
                       ),
                       child: Text(
                         '$activeFilterCount',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
-                          color: DonyColors.white,
+                          // Sur cs.error, clair en thème sombre.
+                          color: cs.onError,
                           height: 1.6,
                         ),
                         textAlign: TextAlign.center,

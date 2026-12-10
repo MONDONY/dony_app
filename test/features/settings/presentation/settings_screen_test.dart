@@ -183,6 +183,7 @@ void main() {
       expect(find.byKey(key), findsOneWidget);
     }
 
+    // Bulle éteinte par défaut (10/12) : le premier appui l'allume.
     testWidgets('interrupteur de la bulle : événement et analytics', (
       tester,
     ) async {
@@ -199,12 +200,12 @@ void main() {
       await tester.pump();
 
       verify(
-        () => _prefsBloc.add(const AssistantBubbleToggled(false)),
+        () => _prefsBloc.add(const AssistantBubbleToggled(true)),
       ).called(1);
       verify(
         () => mockAnalytics.logEvent(
           AnalyticsEvents.assistantBubbleToggled,
-          properties: {'enabled': false},
+          properties: {'enabled': true},
         ),
       ).called(1);
     });
@@ -216,14 +217,12 @@ void main() {
       await tester.pump();
 
       verify(
-        () => _prefsBloc.add(const AssistantBubbleToggled(false)),
+        () => _prefsBloc.add(const AssistantBubbleToggled(true)),
       ).called(1);
     });
 
     testWidgets("bulle éteinte : l'interrupteur la rallume", (tester) async {
-      await tester.pumpWidget(
-        _wrap(prefs: const UserPreferencesModel(assistantBubbleEnabled: false)),
-      );
+      await tester.pumpWidget(_wrap(prefs: const UserPreferencesModel()));
       await tester.pumpAndSettle();
       await scrollToEnd(tester);
       expect(

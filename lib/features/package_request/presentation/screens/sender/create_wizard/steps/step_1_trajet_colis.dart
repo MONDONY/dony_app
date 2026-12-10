@@ -571,7 +571,7 @@ class OptionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    final fg = selected ? Colors.white : cs.onSurface;
+    final fg = selected ? cs.onPrimary : cs.onSurface;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(DonyRadius.lg),

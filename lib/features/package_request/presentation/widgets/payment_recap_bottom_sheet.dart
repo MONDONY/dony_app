@@ -394,7 +394,7 @@ class _TrustBanner extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
 
     final Color bgColor = isCash ? cs.warningLight : cs.infoLight;
-    final Color iconColor = isCash ? DonyColors.warning500 : DonyColors.info500;
+    final Color iconColor = isCash ? cs.warning : cs.info;
     final String icon = isCash
         ? 'banknote'
         : isMobileMoney

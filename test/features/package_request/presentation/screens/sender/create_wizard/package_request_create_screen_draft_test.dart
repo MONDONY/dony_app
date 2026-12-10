@@ -3,6 +3,7 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/storage/form_draft_cubit.dart';
 import 'package:dony/core/storage/form_draft_store.dart';
+import 'package:dony/core/widgets/customs_notice_card.dart';
 import 'package:dony/features/city/bloc/city_search_bloc.dart';
 import 'package:dony/features/city/data/city_repository.dart';
 import 'package:dony/features/content_categories/data/content_category_model.dart';
@@ -312,6 +313,16 @@ void main() {
         find.byKey(const Key('request-parcel-value-field')),
         '120',
       );
+      await tester.pump();
+      // Valeur seule : la case douane reste à cocher, quelle que soit la
+      // valeur.
+      expect(tester.widget<DonyButton>(continueButton).onPressed, isNull);
+      final box = find.descendant(
+        of: find.byType(CustomsNoticeCard),
+        matching: find.byType(Checkbox),
+      );
+      await tester.ensureVisible(box);
+      await tester.tap(box);
       await tester.pump();
       expect(tester.widget<DonyButton>(continueButton).onPressed, isNotNull);
 

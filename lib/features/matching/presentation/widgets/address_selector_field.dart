@@ -298,7 +298,7 @@ class _FilledCard extends StatelessWidget {
               width: 24,
               height: 24,
               decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              child: const DonyIcon('check', color: Colors.white, size: 14),
+              child: DonyIcon('check', color: cs.onPrimary, size: 14),
             ),
           ],
         ),

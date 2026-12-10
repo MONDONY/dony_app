@@ -971,7 +971,7 @@ class _TxTile extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final isCredit = tx.isCredit;
     final isRefundProcessing = tx.isRefundProcessing;
-    final amountColor = isCredit ? DonyColors.success500 : DonyColors.terra600;
+    final amountColor = isCredit ? cs.success : cs.secondary;
     final amountPrefix = isCredit ? '+' : '';
     // La ligne porte sa propre devise (une recharge XOF dans un portefeuille
     // actif EUR reste en F CFA). Sans devise (ancien contrat back) : devise
@@ -991,7 +991,7 @@ class _TxTile extends StatelessWidget {
             decoration: BoxDecoration(
               color: isRefundProcessing
                   ? cs.warningLight
-                  : (isCredit ? DonyColors.blue50 : DonyColors.terra50),
+                  : (isCredit ? cs.primaryContainer : cs.secondaryContainer),
               borderRadius: BorderRadius.circular(DonyRadius.md),
             ),
             child: DonyIcon(

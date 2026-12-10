@@ -80,7 +80,7 @@ void _confirmRemoval(
           onPressed: () => Navigator.of(ctx).pop(true),
           style: FilledButton.styleFrom(
             backgroundColor: cs.error,
-            foregroundColor: DonyColors.white,
+            foregroundColor: cs.onError,
             elevation: 0,
           ),
           child: Text(l.commonDelete, style: tt.labelLarge),

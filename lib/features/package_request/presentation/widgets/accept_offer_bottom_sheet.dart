@@ -390,6 +390,9 @@ class _NegotiationPriceBreakdown extends StatelessWidget {
         ? originalTotal! - totalEur
         : 0.0;
     final hasRealSavings = savings > 0.005;
+    // Encart sur fond bleu pâle en clair ; en sombre, le conteneur primaire
+    // du thème et son encre, pour ne pas poser un pastel clair sur fond noir.
+    final ink = _ink(cs);
 
     final rows = <Widget>[];
     if (isTraveler) {
@@ -450,12 +453,12 @@ class _NegotiationPriceBreakdown extends StatelessWidget {
           Row(
             key: const Key('negotiation-promo-ineffective'),
             children: [
-              const DonyIcon('info', size: 16, color: kGreenDark),
+              DonyIcon('info', size: 16, color: ink),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   l.promoIneffectiveCommissionMinimum,
-                  style: tt.bodySmall?.copyWith(color: kGreenDark),
+                  style: tt.bodySmall?.copyWith(color: ink),
                 ),
               ),
             ],
@@ -474,7 +477,9 @@ class _NegotiationPriceBreakdown extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(DonySpacing.base),
       decoration: BoxDecoration(
-        color: kGreenLight,
+        color: cs.brightness == Brightness.light
+            ? kGreenLight
+            : cs.primaryContainer,
         borderRadius: BorderRadius.circular(DonyRadius.card),
       ),
       child: Column(
@@ -483,7 +488,7 @@ class _NegotiationPriceBreakdown extends StatelessWidget {
         children: [
           for (final r in rows) ...[r, const SizedBox(height: DonySpacing.xs)],
           if (rows.isNotEmpty) ...[
-            Divider(color: kGreenDark.withValues(alpha: 0.2)),
+            Divider(color: ink.withValues(alpha: 0.2)),
             const SizedBox(height: DonySpacing.xs),
           ],
           SizedBox(
@@ -498,10 +503,7 @@ class _NegotiationPriceBreakdown extends StatelessWidget {
                   children: [
                     Text(
                       totalLabel,
-                      style: tt.bodyMedium?.copyWith(
-                        fontSize: 13,
-                        color: kGreenDark,
-                      ),
+                      style: tt.bodyMedium?.copyWith(fontSize: 13, color: ink),
                     ),
                     if (!isTraveler && hasRealSavings) ...[
                       const SizedBox(width: 8),
@@ -533,7 +535,7 @@ class _NegotiationPriceBreakdown extends StatelessWidget {
                       Text(
                         PriceDisplay.money(originalTotal!, currency),
                         style: tt.bodySmall?.copyWith(
-                          color: kGreenDark.withValues(alpha: 0.6),
+                          color: ink.withValues(alpha: 0.6),
                           decoration: TextDecoration.lineThrough,
                         ),
                       ),
@@ -544,7 +546,7 @@ class _NegotiationPriceBreakdown extends StatelessWidget {
                       style: tt.bodyMedium?.copyWith(
                         fontSize: 28,
                         fontWeight: FontWeight.w800,
-                        color: kGreenPrimary,
+                        color: cs.primary,
                       ),
                     ),
                   ],
@@ -557,6 +559,9 @@ class _NegotiationPriceBreakdown extends StatelessWidget {
     );
   }
 
+  static Color _ink(ColorScheme cs) =>
+      cs.brightness == Brightness.light ? kGreenDark : cs.onPrimaryContainer;
+
   Widget _line(
     TextTheme tt,
     ColorScheme cs,
@@ -566,14 +571,14 @@ class _NegotiationPriceBreakdown extends StatelessWidget {
   }) => Row(
     children: [
       Expanded(
-        child: Text(label, style: tt.bodyMedium?.copyWith(color: kGreenDark)),
+        child: Text(label, style: tt.bodyMedium?.copyWith(color: _ink(cs))),
       ),
       const SizedBox(width: DonySpacing.sm),
       Text(
         value,
         style: tt.bodyMedium?.copyWith(
           fontWeight: FontWeight.w600,
-          color: valueColor ?? kGreenDark,
+          color: valueColor ?? _ink(cs),
         ),
       ),
     ],

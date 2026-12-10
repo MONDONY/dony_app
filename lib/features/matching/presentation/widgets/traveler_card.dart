@@ -162,7 +162,10 @@ class TravelerCard extends StatelessWidget {
         return (
           border: cs.warning,
           chipBg: cs.warningLight,
-          chipFg: DonyColors.amberDark,
+          // Ambre foncé illisible sur warningLight sombre.
+          chipFg: cs.brightness == Brightness.light
+              ? DonyColors.amberDark
+              : cs.warning,
           label: l.listingBidStatusPending,
         );
     }
@@ -1082,7 +1085,9 @@ class _FullTripChip extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: DonyColors.amberDark,
+          color: cs.brightness == Brightness.light
+              ? DonyColors.amberDark
+              : cs.warning,
           fontWeight: FontWeight.w700,
         ),
       ),

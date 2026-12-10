@@ -69,7 +69,6 @@ import 'package:dony/features/package_request/presentation/widgets/package_reque
 import 'package:dony/features/package_request/presentation/widgets/package_request_preview_bottom_sheet.dart';
 import 'package:dony/features/receptions/bloc/receptions_prompt_cubit.dart';
 import 'package:dony/features/receptions/presentation/widgets/receptions_prompt_banner.dart';
-import 'package:dony/features/tour/bloc/tour_cubit.dart';
 import 'package:dony/features/video_modal/data/models/video_modal_campaign.dart';
 import 'package:dony/features/video_modal/presentation/video_modal_gate.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -949,9 +948,6 @@ class _MapSenderViewState extends State<_MapSenderView> {
   /// [_openComposer], seul endroit où l'utilisateur valide vraiment une
   /// recherche via le bouton « Rechercher ».
   void _onFiltersChanged(HomeSearchFilters next) {
-    // Première fois qu'on touche à un filtre : la bulle du filtre Urgent
-    // pourra l'expliquer.
-    getItSafe<TourCubit>()?.trigger(TourStep.urgent);
     _trackFilterDiff(_filters, next);
     setState(() => _filters = next);
     _dispatchForMode();
@@ -1284,8 +1280,6 @@ class _MapSenderViewState extends State<_MapSenderView> {
   // recherche du mode courant.
   void _onUrgentToggle() {
     final next = !_filters.urgentOnly;
-    // Il vient de s'en servir : inutile de lui expliquer ce filtre.
-    unawaited(getItSafe<TourCubit>()?.markSeen(TourStep.urgent));
     unawaited(
       getIt<AnalyticsService>().logEvent(
         AnalyticsEvents.urgentFilterToggled,

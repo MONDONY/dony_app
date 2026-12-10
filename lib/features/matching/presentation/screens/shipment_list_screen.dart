@@ -548,11 +548,11 @@ class _DeleteBackground extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const DonyIcon('trash-2', color: DonyColors.white, size: 26),
+          DonyIcon('trash-2', color: cs.onError, size: 26),
           const SizedBox(height: DonySpacing.xs),
           Text(
             context.l10n.commonDelete,
-            style: tt.labelSmall?.copyWith(color: DonyColors.white),
+            style: tt.labelSmall?.copyWith(color: cs.onError),
           ),
         ],
       ),

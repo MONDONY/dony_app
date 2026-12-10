@@ -156,7 +156,7 @@ class _StepModeRow extends StatelessWidget {
                         : l.suiviStepModeAuto,
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
-                      color: forced ? DonyColors.accent : null,
+                      color: forced ? cs.secondary : null,
                     ),
                   ),
                 ],
@@ -536,7 +536,13 @@ class _ParcelRow extends StatelessWidget {
                 backgroundColor: cs.surfaceWarm,
                 child: Text(
                   label.characters.first.toUpperCase(),
-                  style: tt.labelLarge?.copyWith(color: DonyColors.terra800),
+                  style: tt.labelLarge?.copyWith(
+                    // Brun foncé en clair, terre claire en sombre : le brun
+                    // disparaissait sur le sable sombre de l'avatar.
+                    color: cs.brightness == Brightness.light
+                        ? DonyColors.terra800
+                        : cs.onSecondaryContainer,
+                  ),
                 ),
               ),
             ),

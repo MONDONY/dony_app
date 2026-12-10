@@ -40,19 +40,32 @@ void main() {
     ),
   );
 
-  testWidgets('shows_short_text_and_signe_label_when_not_high_value', (
+  // Demande du propriétaire (10/12) : l'avertissement de saisie et sa case
+  // s'affichent quelle que soit la valeur, même 20 €.
+  testWidgets('shows_seizure_text_and_seizure_label_when_not_high_value', (
     tester,
   ) async {
     await tester.pumpWidget(host(highValue: false));
     expect(find.text('Disclaimer douane.'), findsOneWidget);
+    expect(
+      find.textContaining(
+        "contrôle douanier et, dans certains cas, d'une saisie, quelle que soit sa valeur",
+      ),
+      findsOneWidget,
+    );
     expect(
       find.text(
         'Sont interdits : armes, drogues, liquides inflammables et espèces.',
       ),
       findsOneWidget,
     );
-    expect(find.text("Je signe & j'accepte"), findsOneWidget);
-    expect(find.text('Colis de grande valeur.'), findsNothing);
+    expect(
+      find.text(
+        "J'ai pris connaissance du risque de saisie douanière, je signe & j'accepte",
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Colis de grande valeur.'), findsNothing);
   });
 
   testWidgets('shows_long_text_and_long_label_when_high_value', (tester) async {
@@ -72,7 +85,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text("Je signe & j'accepte"), findsNothing);
+    expect(find.textContaining('quelle que soit sa valeur'), findsNothing);
   });
 
   testWidgets('tap_on_checkbox_calls_onChanged', (tester) async {
@@ -83,7 +96,7 @@ void main() {
     await tester.tap(find.byType(Checkbox));
     expect(value, isTrue);
     value = null;
-    await tester.tap(find.text("Je signe & j'accepte"));
+    await tester.tap(find.textContaining("J'ai pris connaissance"));
     expect(value, isTrue);
   });
 

@@ -110,13 +110,13 @@ class DismissBackground extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const DonyIcon('trash-2', color: DonyColors.neutral0, size: 28),
+          DonyIcon('trash-2', color: cs.onError, size: 28),
           const SizedBox(height: DonySpacing.xs),
           Text(
             context.l10n.commonDelete,
             style: Theme.of(
               context,
-            ).textTheme.labelSmall?.copyWith(color: DonyColors.neutral0),
+            ).textTheme.labelSmall?.copyWith(color: cs.onError),
           ),
         ],
       ),

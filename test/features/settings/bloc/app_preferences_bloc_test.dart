@@ -257,7 +257,7 @@ void main() {
       test('valeurs par défaut de la bulle', () {
         final bloc = AppPreferencesBloc(mockBox);
         final prefs = bloc.state.preferences;
-        expect(prefs.assistantBubbleEnabled, isTrue);
+        expect(prefs.assistantBubbleEnabled, isFalse);
         expect(prefs.assistantBubbleSide, 'right');
         expect(prefs.assistantBubbleY, 0.65);
         expect(prefs.assistantHintSeen, isFalse);
@@ -506,7 +506,7 @@ void main() {
           stubGet(HiveService.kAssistantBubbleEnabled, 'oui');
           expect(
             UserPreferencesModel.fromHive(mockBox).assistantBubbleEnabled,
-            isTrue,
+            isFalse,
           );
           stubGet(HiveService.kAssistantHintSeen, 1);
           expect(

@@ -9415,12 +9415,6 @@ abstract class AppLocalizations {
   /// **'Sont interdits : armes, drogues, liquides inflammables et espèces.'**
   String get bidCreateDisclaimerBody;
 
-  /// Libellé de la case à cocher du disclaimer (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Je signe & j\'accepte'**
-  String get bidCreateDisclaimerAcceptLabel;
-
   /// Début en gras de l'encart douane d'un colis de plus de 500 €
   ///
   /// In fr, this message translates to:
@@ -9432,6 +9426,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Au-delà de {threshold}, votre colis peut faire l\'objet d\'un contrôle douanier et, dans certains cas, d\'une saisie. Dans cette situation, les démarches auprès de la douane restent à votre charge. Yadony n\'a pas la possibilité d\'intervenir pour récupérer un colis saisi. Pour envoyer sereinement, déclarez la valeur réelle de votre colis et privilégiez les articles autorisés.'**
   String customsHighValueBody(String threshold);
+
+  /// Encart douane, colis jusqu'à 500 € : risque de saisie, affiché quelle que soit la valeur
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre colis peut faire l\'objet d\'un contrôle douanier et, dans certains cas, d\'une saisie, quelle que soit sa valeur. Dans cette situation, les démarches auprès de la douane restent à votre charge. Yadony n\'a pas la possibilité d\'intervenir pour récupérer un colis saisi. Déclarez la valeur réelle de votre colis et privilégiez les articles autorisés.'**
+  String get customsSeizureBody;
 
   /// Libellé de la case à cocher de l'encart douane d'un colis de grande valeur
   ///
@@ -29274,96 +29274,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vous pouvez modifier ou annuler votre trajet ensuite.'**
   String get listingPreviewNextEdit;
-
-  /// Bulle du petit tour sur le bouton + de la recherche.
-  ///
-  /// In fr, this message translates to:
-  /// **'Publiez ici un trajet si vous voyagez, ou une demande d\'envoi si vous avez un colis.'**
-  String get tourStepPlusBody;
-
-  /// Bulle du petit tour sur l'onglet « J'envoie » de la recherche.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous avez un colis : voici les voyageurs qui partent vers votre destination. Touchez un trajet pour le consulter et faire une demande.'**
-  String get tourStepModeTripsBody;
-
-  /// Bulle du petit tour sur l'onglet « Je voyage » de la recherche.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous voyagez : voici les colis à emporter qui correspondent à vos trajets. Touchez un colis pour vous proposer.'**
-  String get tourStepModeParcelsBody;
-
-  /// Bulle du petit tour sur l'onglet Activités.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vos trajets, vos colis, les demandes reçues et les discussions de prix, au même endroit.'**
-  String get tourStepActivitiesBody;
-
-  /// Titre de la bulle du petit tour sur le bouton +.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le bouton +'**
-  String get tourStepPlusTitle;
-
-  /// Rang de la bulle dans le petit tour.
-  ///
-  /// In fr, this message translates to:
-  /// **'{position} sur {total}'**
-  String tourCounter(int position, int total);
-
-  /// Écarte toutes les bulles restantes du petit tour.
-  ///
-  /// In fr, this message translates to:
-  /// **'Passer le tour'**
-  String get tourSkip;
-
-  /// Passe à la bulle suivante du petit tour.
-  ///
-  /// In fr, this message translates to:
-  /// **'Suivant'**
-  String get tourNext;
-
-  /// Ferme la dernière bulle du petit tour.
-  ///
-  /// In fr, this message translates to:
-  /// **'Terminer'**
-  String get tourDone;
-
-  /// Titre de la bulle sur le filtre Urgent de la recherche.
-  ///
-  /// In fr, this message translates to:
-  /// **'Urgent'**
-  String get tourStepUrgentTitle;
-
-  /// Bulle sur le filtre Urgent de la recherche, la première fois qu'on touche à un filtre.
-  ///
-  /// In fr, this message translates to:
-  /// **'Les trajets qui partent dans moins de 7 jours.'**
-  String get tourStepUrgentBody;
-
-  /// Bulle sur le bouton des favoris, après le premier cœur.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le trajet que vous venez d\'aimer est ici, avec tous les autres.'**
-  String get tourStepFavoritesBody;
-
-  /// Titre de la bulle sur l'onglet Messages.
-  ///
-  /// In fr, this message translates to:
-  /// **'Besoin d\'aide ?'**
-  String get tourStepSupportTitle;
-
-  /// Bulle sur l'onglet Messages, quelques jours après l'arrivée : le support y a sa conversation.
-  ///
-  /// In fr, this message translates to:
-  /// **'Une question ? Ouvrez Messages : l\'équipe Yadony vous répond là, dans une conversation.'**
-  String get tourStepSupportBody;
-
-  /// Ferme une bulle d'explication isolée.
-  ///
-  /// In fr, this message translates to:
-  /// **'Compris'**
-  String get tourGotIt;
 
   /// Sous-titre du choix « Publier un trajet » de la feuille « + Publier ».
   ///

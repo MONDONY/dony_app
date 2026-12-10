@@ -695,7 +695,7 @@ class _BlockedUsersCardView extends StatelessWidget {
                       vertical: DonySpacing.xs,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF4F6F8),
+                      color: cs.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(DonyRadius.sm),
                     ),
                     child: Text(
@@ -708,11 +708,7 @@ class _BlockedUsersCardView extends StatelessWidget {
                   ),
                   const SizedBox(width: DonySpacing.xs),
                 ],
-                const DonyIcon(
-                  'chevron-right',
-                  color: Color(0xFF1A6B3C),
-                  size: 20,
-                ),
+                DonyIcon('chevron-right', color: cs.success, size: 20),
               ],
             ),
           ),

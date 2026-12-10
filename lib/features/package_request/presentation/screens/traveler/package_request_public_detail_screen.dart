@@ -306,7 +306,7 @@ class _PackageRequestPublicDetailScreenState
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                       fontSize: 14,
-                      color: kError,
+                      color: cs.error,
                     ),
                   ),
                 ),

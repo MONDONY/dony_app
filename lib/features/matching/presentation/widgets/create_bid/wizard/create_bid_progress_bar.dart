@@ -1,4 +1,3 @@
-import 'package:dony/core/design/tokens/color_tokens.dart';
 import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -29,7 +28,7 @@ class CreateBidProgressBar extends StatelessWidget {
         height: _height,
         child: ColoredBox(
           key: const Key('bid-progress-track'),
-          color: DonyColors.neutral200,
+          color: cs.outline,
           child: AnimatedFractionallySizedBox(
             alignment: AlignmentDirectional.centerStart,
             widthFactor: current / kCreateBidStepCount,

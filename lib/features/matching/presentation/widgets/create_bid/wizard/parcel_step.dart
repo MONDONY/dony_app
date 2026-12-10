@@ -354,6 +354,7 @@ class _ContentChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final radius = BorderRadius.circular(DonyRadius.xl);
     return Semantics(
       button: true,
@@ -362,13 +363,13 @@ class _ContentChip extends StatelessWidget {
         duration: DonyDuration.micro,
         constraints: const BoxConstraints(minHeight: 44),
         decoration: BoxDecoration(
-          color: selected ? DonyColors.blue50 : DonyColors.neutral0,
+          color: selected ? cs.primaryContainer : cs.surface,
           borderRadius: radius,
         ),
         foregroundDecoration: BoxDecoration(
           borderRadius: radius,
           border: Border.all(
-            color: selected ? DonyColors.primary : DonyColors.neutral200,
+            color: selected ? cs.primary : cs.outline,
             width: selected ? 1.5 : 1,
           ),
         ),
@@ -386,11 +387,11 @@ class _ContentChip extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (selected) ...[
-                    const DonyIcon(
+                    DonyIcon(
                       'check',
-                      key: Key('parcel-chip-check'),
+                      key: const Key('parcel-chip-check'),
                       size: 16,
-                      color: DonyColors.primary,
+                      color: cs.primary,
                     ),
                     const SizedBox(width: 6),
                   ],
@@ -403,9 +404,7 @@ class _ContentChip extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
-                        color: selected
-                            ? DonyColors.primary
-                            : DonyColors.textPrimary,
+                        color: selected ? cs.primary : cs.onSurface,
                       ),
                     ),
                   ),

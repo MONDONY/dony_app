@@ -8,8 +8,9 @@ import 'package:flutter/material.dart';
 const _kAccentBorder = 3.0;
 
 /// Encart douane partagé (formulaire de demande, assistant d'envoi, vues du
-/// voyageur) : rappel des objets interdits et, pour un colis de plus de 500 €,
-/// avertissement de saisie douanière avec case d'acceptation.
+/// voyageur) : avertissement de saisie douanière, quelle que soit la valeur du
+/// colis, rappel des objets interdits et case d'acceptation. Un colis de plus
+/// de 500 € y ajoute « Colis de grande valeur. » et le seuil.
 ///
 /// Même habillage que l'ancien encart du formulaire de demande : fond
 /// `secondaryContainer`, bordure gauche, icône `triangle-alert`.
@@ -23,7 +24,8 @@ class CustomsNoticeCard extends StatelessWidget {
     this.showError = false,
   });
 
-  /// Colis de grande valeur : version longue et libellé d'acceptation dédié.
+  /// Colis de grande valeur : « Colis de grande valeur. » et le seuil dans le
+  /// texte. Sinon, l'avertissement de saisie reste affiché, sans seuil.
   final bool highValue;
 
   /// Devise dans laquelle le seuil est montré à l'utilisateur.
@@ -71,7 +73,7 @@ class CustomsNoticeCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: DonySpacing.xxs),
-                    if (highValue) ...[
+                    if (highValue)
                       Text.rich(
                         TextSpan(
                           children: [
@@ -89,9 +91,10 @@ class CustomsNoticeCard extends StatelessWidget {
                           ],
                         ),
                         style: bodyStyle,
-                      ),
-                      const SizedBox(height: DonySpacing.sm),
-                    ],
+                      )
+                    else
+                      Text(l.customsSeizureBody, style: bodyStyle),
+                    const SizedBox(height: DonySpacing.sm),
                     Text(l.bidCreateDisclaimerBody, style: bodyStyle),
                   ],
                 ),
@@ -120,9 +123,7 @@ class CustomsNoticeCard extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.only(top: DonySpacing.xs),
                     child: Text(
-                      highValue
-                          ? l.customsHighValueAcceptLabel
-                          : l.bidCreateDisclaimerAcceptLabel,
+                      l.customsHighValueAcceptLabel,
                       style: tt.bodySmall?.copyWith(
                         color: cs.onSurface,
                         fontWeight: FontWeight.w600,

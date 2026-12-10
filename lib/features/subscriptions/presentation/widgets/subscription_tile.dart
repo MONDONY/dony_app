@@ -242,7 +242,7 @@ class _LastTripLine extends StatelessWidget {
         DonyIcon(
           'plane',
           size: 13,
-          color: highlight ? DonyColors.accent : cs.onSurfaceVariant,
+          color: highlight ? cs.secondary : cs.onSurfaceVariant,
         ),
         const SizedBox(width: DonySpacing.xs),
         // Le corridor s'abrège, jamais le prix : c'est lui qu'on vient lire, et

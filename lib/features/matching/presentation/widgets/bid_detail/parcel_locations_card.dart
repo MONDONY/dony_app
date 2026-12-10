@@ -99,8 +99,10 @@ class ParcelLocationsCard extends StatelessWidget {
 
     final currentPill = AddressStepPill(
       label: l.parcelLocationsCurrentStep,
-      background: showDelivery ? DonyColors.accent : cs.primary,
-      foreground: Colors.white,
+      background: showDelivery ? cs.secondary : cs.primary,
+      // Les deux aplats sont clairs en thème sombre : onPrimary (blanc en
+      // clair, noir en sombre) reste lisible sur les deux.
+      foreground: cs.onPrimary,
     );
 
     final handoverPill = handedOver
@@ -169,8 +171,8 @@ class ParcelLocationsCard extends StatelessWidget {
           AddressLocationRow(
             key: const Key('parcel-location-delivery'),
             iconAsset: 'download',
-            iconColor: DonyColors.accent,
-            iconBackground: DonyColors.accentSoft,
+            iconColor: cs.secondary,
+            iconBackground: cs.secondaryContainer,
             title: l.listingDeliveryPickupTitle,
             address: delivery,
             dimmed: !showDelivery,

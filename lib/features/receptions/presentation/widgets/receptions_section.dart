@@ -133,7 +133,9 @@ class _ReceptionRow extends StatelessWidget {
                   Text(
                     l.receptionsRowStep(reception.bidStatus),
                     style: tt.labelLarge?.copyWith(
-                      color: moving ? DonyColors.terra700 : cs.onSurfaceVariant,
+                      color: moving
+                          ? cs.onSecondaryContainer
+                          : cs.onSurfaceVariant,
                     ),
                   ),
               ],

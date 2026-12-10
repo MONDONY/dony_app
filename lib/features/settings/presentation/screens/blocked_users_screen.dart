@@ -24,17 +24,20 @@ class BlockedUsersScreen extends StatelessWidget {
         scrolledUnderElevation: 0,
         title: Text(
           l.blockedUsersTitle,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: DonyTypography.fontBody,
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF0D1B2A),
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         centerTitle: false,
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: Color(0xFFE9ECEF)),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(
+            height: 1,
+            color: Theme.of(context).colorScheme.outline,
+          ),
         ),
       ),
       body: BlocBuilder<BlockedUsersBloc, BlockedUsersState>(
@@ -88,6 +91,7 @@ class _UserList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -95,10 +99,10 @@ class _UserList extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
           child: Text(
             context.l10n.blockedUsersListIntro,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: DonyTypography.fontBody,
               fontSize: 12,
-              color: Color(0xFF6B7A8D),
+              color: cs.onSurfaceVariant,
               height: 1.5,
             ),
           ),
@@ -150,6 +154,7 @@ class _UserTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
     final displayName = user.displayName.isEmpty
         ? l.profileUserFallback
         : user.displayName;
@@ -157,9 +162,9 @@ class _UserTile extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cs.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE9ECEF)),
+        border: Border.all(color: cs.outline),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
@@ -193,20 +198,20 @@ class _UserTile extends StatelessWidget {
                   displayName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: DonyTypography.fontBody,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF0D1B2A),
+                    color: cs.onSurface,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   _formatDate(l, user.blockedAt),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: DonyTypography.fontBody,
                     fontSize: 11,
-                    color: Color(0xFF6B7A8D),
+                    color: cs.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -215,12 +220,12 @@ class _UserTile extends StatelessWidget {
           const SizedBox(width: 8),
           // Bouton Débloquer
           isUnlocking
-              ? const SizedBox(
+              ? SizedBox(
                   width: 20,
                   height: 20,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Color(0xFF1A6B3C),
+                    color: cs.success,
                   ),
                 )
               : GestureDetector(
@@ -233,16 +238,16 @@ class _UserTile extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      border: Border.all(color: const Color(0xFFE9ECEF)),
+                      border: Border.all(color: cs.outline),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
                       l.blockedUsersUnblock,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: DonyTypography.fontBody,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF1A6B3C),
+                        color: cs.success,
                       ),
                     ),
                   ),
@@ -258,6 +263,7 @@ class _EmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 40),
@@ -269,21 +275,21 @@ class _EmptyView extends StatelessWidget {
                     const SizedBox(height: 16),
                     Text(
                       context.l10n.blockedUsersEmptyTitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: DonyTypography.fontBody,
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF0D1B2A),
+                        color: cs.onSurface,
                       ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
                     Text(
                       context.l10n.blockedUsersEmptySubtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: DonyTypography.fontBody,
                         fontSize: 13,
-                        color: Color(0xFF6B7A8D),
+                        color: cs.onSurfaceVariant,
                         height: 1.5,
                       ),
                       textAlign: TextAlign.center,
@@ -306,20 +312,21 @@ class _ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 40),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const DonyIcon('circle-alert', size: 48, color: Color(0xFF6B7A8D)),
+            DonyIcon('circle-alert', size: 48, color: cs.onSurfaceVariant),
             const SizedBox(height: 16),
             Text(
               message,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: DonyTypography.fontBody,
                 fontSize: 14,
-                color: Color(0xFF6B7A8D),
+                color: cs.onSurfaceVariant,
               ),
               textAlign: TextAlign.center,
             ),
@@ -328,9 +335,9 @@ class _ErrorView extends StatelessWidget {
               onPressed: onRetry,
               child: Text(
                 context.l10n.commonRetry,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: DonyTypography.fontBody,
-                  color: Color(0xFF1A6B3C),
+                  color: cs.success,
                   fontWeight: FontWeight.w600,
                 ),
               ),

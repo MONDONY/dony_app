@@ -248,12 +248,15 @@ class _ListContentState extends State<_ListContent> {
               await PackageRequestCreateWizard.show(context);
             },
             backgroundColor: Theme.of(context).colorScheme.primary,
-            icon: const DonyIcon('plus', color: Colors.white),
+            icon: DonyIcon(
+              'plus',
+              color: Theme.of(context).colorScheme.onPrimary,
+            ),
             label: Text(
               context.l10n.requestListNewFab,
               style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                 fontWeight: FontWeight.w600,
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.onPrimary,
               ),
             ),
           ),
@@ -606,48 +609,50 @@ class _StatusBadge extends StatelessWidget {
   const _StatusBadge({required this.status});
   final PackageRequestStatus status;
 
-  ({Color bg, Color fg, String label}) _config(AppLocalizations l) =>
-      switch (status) {
-        PackageRequestStatus.draft => (
-          bg: DonyColors.neutral100,
-          fg: DonyColors.neutral500,
-          label: l.requestListStatusDraft,
-        ),
-        PackageRequestStatus.open => (
-          bg: DonyColors.success50,
-          fg: DonyColors.success500,
-          label: l.requestListStatusOpen,
-        ),
-        PackageRequestStatus.negotiating => (
-          bg: DonyColors.warning50,
-          fg: DonyColors.warning500,
-          label: l.requestListStatusNegotiating,
-        ),
-        PackageRequestStatus.accepted => (
-          bg: DonyColors.success50,
-          fg: DonyColors.success500,
-          label: l.requestListStatusAccepted,
-        ),
-        PackageRequestStatus.completed => (
-          bg: DonyColors.success50,
-          fg: DonyColors.success500,
-          label: l.requestListStatusCompleted,
-        ),
-        PackageRequestStatus.expired => (
-          bg: DonyColors.neutral100,
-          fg: DonyColors.neutral500,
-          label: l.requestListStatusExpired,
-        ),
-        PackageRequestStatus.cancelled => (
-          bg: DonyColors.danger50,
-          fg: DonyColors.danger500,
-          label: l.requestListStatusCancelled,
-        ),
-      };
+  ({Color bg, Color fg, String label}) _config(
+    AppLocalizations l,
+    ColorScheme cs,
+  ) => switch (status) {
+    PackageRequestStatus.draft => (
+      bg: cs.surfaceContainerHighest,
+      fg: DonyColors.neutral500,
+      label: l.requestListStatusDraft,
+    ),
+    PackageRequestStatus.open => (
+      bg: cs.successLight,
+      fg: cs.success,
+      label: l.requestListStatusOpen,
+    ),
+    PackageRequestStatus.negotiating => (
+      bg: cs.warningLight,
+      fg: cs.warning,
+      label: l.requestListStatusNegotiating,
+    ),
+    PackageRequestStatus.accepted => (
+      bg: cs.successLight,
+      fg: cs.success,
+      label: l.requestListStatusAccepted,
+    ),
+    PackageRequestStatus.completed => (
+      bg: cs.successLight,
+      fg: cs.success,
+      label: l.requestListStatusCompleted,
+    ),
+    PackageRequestStatus.expired => (
+      bg: cs.surfaceContainerHighest,
+      fg: DonyColors.neutral500,
+      label: l.requestListStatusExpired,
+    ),
+    PackageRequestStatus.cancelled => (
+      bg: cs.errorLight,
+      fg: cs.error,
+      label: l.requestListStatusCancelled,
+    ),
+  };
 
   @override
   Widget build(BuildContext context) {
-    final cfg = _config(context.l10n);
+    final cfg = _config(context.l10n, Theme.of(context).colorScheme);
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: DonySpacing.sm,

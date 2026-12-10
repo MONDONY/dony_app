@@ -524,7 +524,7 @@ void main() {
     expect(checkout.recipientPhone, '+221771234567');
     expect(checkout.recipientUsername, isNull);
     expect(checkout.parcelValue, 120);
-    expect(checkout.customsRiskAcknowledged, isFalse);
+    expect(checkout.customsRiskAcknowledged, isTrue);
     expect(checkout.photoKeys, ['bids/photo-1.jpg']);
   });
 

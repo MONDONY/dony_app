@@ -29,7 +29,7 @@ ParcelStatusBadge? parcelStatusBadge(
     );
   }
   ParcelStatusBadge closed(String label) =>
-      (bg: DonyColors.neutral100, fg: cs.onSurfaceVariant, label: label);
+      (bg: cs.surfaceContainerHighest, fg: cs.onSurfaceVariant, label: label);
   return switch (status) {
     'IN_TRANSIT' => (
       bg: cs.infoLight,

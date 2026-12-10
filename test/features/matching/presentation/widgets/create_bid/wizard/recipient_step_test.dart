@@ -239,8 +239,8 @@ void main() {
   });
 
   group('valeur et douane', () {
-    testWidgets('valeur 120 → encart sans paragraphe grande valeur, case '
-        '« Je signe & j\'accepte »', (tester) async {
+    testWidgets('valeur 120 → encart sans paragraphe grande valeur, avec '
+        'le risque de saisie et sa case', (tester) async {
       await pump(tester, step());
       await tester.enterText(valueField, '120');
       await tester.pump();
@@ -248,7 +248,14 @@ void main() {
       expect(find.text('Valeur estimée du colis'), findsOneWidget);
       expect(find.text("Prix d'achat ou de remplacement"), findsOneWidget);
       expect(richText('Colis de grande valeur.'), findsNothing);
-      expect(find.text("Je signe & j'accepte"), findsOneWidget);
+      expect(find.textContaining('quelle que soit sa valeur'), findsOneWidget);
+      expect(
+        find.text(
+          "J'ai pris connaissance du risque de saisie douanière, je signe & "
+          "j'accepte",
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('valeur 800 → paragraphe « Colis de grande valeur. » et case '

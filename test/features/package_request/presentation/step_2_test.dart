@@ -1,5 +1,6 @@
 // Step 2 widget test — catégories multiples (chips multi + input libre + ajout).
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/widgets/customs_notice_card.dart';
 import 'package:dony/features/content_categories/data/content_category_model.dart';
 import 'package:dony/features/content_categories/data/content_category_repository.dart';
 import 'package:dony/features/package_request/bloc/package_request_form_bloc.dart';
@@ -10,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+
 import '../../../helpers/mock_analytics_backend.dart';
 
 class _MockPackageRepo extends Mock implements PackageRequestRepository {}
@@ -159,6 +161,14 @@ void main() {
         find.byKey(const Key('request-parcel-value-field')),
         '80',
       );
+      await tester.pump();
+      // Case douane, à cocher quelle que soit la valeur.
+      final box = find.descendant(
+        of: find.byType(CustomsNoticeCard),
+        matching: find.byType(Checkbox),
+      );
+      await tester.ensureVisible(box);
+      await tester.tap(box);
       await tester.pump();
 
       key.currentState!.submit();
