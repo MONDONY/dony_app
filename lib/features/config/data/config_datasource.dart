@@ -49,6 +49,13 @@ class ConfigDatasource {
     return data['enabled'] as bool;
   }
 
+  /// Partage de numéro de téléphone autorisé dans le chat : `{"enabled": bool}`.
+  Future<bool> getChatPhoneSharing() async {
+    final response = await _client.dio.get('/config/chat-phone-sharing');
+    final data = response.data as Map<String, dynamic>;
+    return data['enabled'] as bool;
+  }
+
   Future<bool> getProEnabled() async {
     final response = await _client.dio.get('/config/pro-enabled');
     final data = response.data as Map<String, dynamic>;

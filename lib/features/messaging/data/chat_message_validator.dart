@@ -101,6 +101,13 @@ abstract final class ChatMessageRules {
     unicode: true,
   );
 
+  /// 16 chiffres ou plus (carte bancaire, RIB, IBAN espacé), séparés par
+  /// espace, point, parenthèses ou tiret. Seul rempart bancaire quand le
+  /// partage de numéro est autorisé : la regex téléphone (8 chiffres) les
+  /// attrapait par ricochet. Un numéro international avec préfixe 00 (15
+  /// chiffres au plus) reste un téléphone.
+  static final RegExp _longDigits = RegExp(r'\d(?:[\s.()-]*\d){15}');
+
   /// IBAN compact (FR7630006000011234567890189).
   static final RegExp _iban = RegExp(
     r'\b[A-Z]{2}\d{2}[A-Z0-9]{10,30}\b',
@@ -120,8 +127,15 @@ abstract final class ChatMessageRules {
   );
 
   /// Premier extrait « coordonnées » trouvé dans [text], ou `null`.
-  static String? contactTerm(String text) {
-    for (final re in [_email, _apps, _phone, _phoneDashed, _handle]) {
+  ///
+  /// [allowPhone] : le partage de numéro est autorisé (réglage admin
+  /// `chat_phone_sharing_enabled`) ; seul le téléphone s'ouvre, l'e-mail, les
+  /// apps de messagerie et les pseudos restent bloqués.
+  static String? contactTerm(String text, {bool allowPhone = false}) {
+    final detectors = allowPhone
+        ? [_email, _apps, _handle]
+        : [_email, _apps, _phone, _phoneDashed, _handle];
+    for (final re in detectors) {
       final m = re.firstMatch(text);
       if (m != null) return m.group(0)!.trim();
     }
@@ -132,11 +146,13 @@ abstract final class ChatMessageRules {
 
 class ChatMessageValidator {
   /// Valide [raw] pour envoi. [recent] = envois récents de l'utilisateur
-  /// (ordre quelconque). [now] injectable pour les tests.
+  /// (ordre quelconque). [now] injectable pour les tests. [allowPhone] : le
+  /// numéro de téléphone est autorisé (réglage admin), le reste est inchangé.
   ChatValidation validate(
     String raw, {
     List<SentRecord> recent = const [],
     DateTime? now,
+    bool allowPhone = false,
   }) {
     final clock = now ?? DateTime.now();
     final text = raw.trim();
@@ -169,8 +185,13 @@ class ChatMessageValidator {
         ChatMessageRules._ibanSpaced.hasMatch(text)) {
       return const ChatValidationBlocked('banking');
     }
+    // 4 bis. Partage de numéro autorisé : cartes, RIB et IBAN espacés restent
+    // bloqués (sans partage, la regex téléphone les attrape déjà, en `contact`).
+    if (allowPhone && ChatMessageRules._longDigits.hasMatch(text)) {
+      return const ChatValidationBlocked('banking');
+    }
     // 2. Anti-contournement
-    final term = ChatMessageRules.contactTerm(text);
+    final term = ChatMessageRules.contactTerm(text, allowPhone: allowPhone);
     if (term != null) {
       return ChatValidationBlocked('contact', term: term);
     }

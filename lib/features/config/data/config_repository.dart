@@ -12,6 +12,10 @@ abstract class IConfigRepository {
   Future<bool> getSmsEnabled();
   Future<bool> getProEnabled();
   Future<bool> getFlightsEnabled();
+
+  /// Les numéros de téléphone sont-ils autorisés dans les messages du chat ?
+  /// Réglage admin ; l'appelant retombe sur `false` à la moindre erreur.
+  Future<bool> getChatPhoneSharing();
   Future<Map<String, double>> getExchangeRates();
 
   /// Grilles en vigueur et suivante. [CommissionGridConfig.none] quand le back
@@ -73,6 +77,15 @@ class ConfigRepository implements IConfigRepository {
   Future<bool> getFlightsEnabled() async {
     try {
       return await _datasource.getFlightsEnabled();
+    } catch (e) {
+      throw unwrapDioError(e);
+    }
+  }
+
+  @override
+  Future<bool> getChatPhoneSharing() async {
+    try {
+      return await _datasource.getChatPhoneSharing();
     } catch (e) {
       throw unwrapDioError(e);
     }

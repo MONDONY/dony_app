@@ -66,6 +66,88 @@ void main() {
     });
   });
 
+  group('partage de numéro autorisé (allowPhone)', () {
+    for (final p in [
+      '0612345678',
+      '06 12 34 56 78',
+      '06.12.34.56.78',
+      '06-12-34-56-78',
+      '+33 6 12 34 56 78',
+      '+221 77 123 45 67',
+      'appelle moi au 0789456123',
+    ]) {
+      test('téléphone accepté: "$p"', () {
+        expect(
+          v.validate(p, now: now, allowPhone: true),
+          isA<ChatValidationOk>(),
+        );
+      });
+      test('même texte bloqué par défaut: "$p"', () {
+        expect(blockReason(v.validate(p, now: now)), 'contact');
+      });
+    }
+
+    for (final t in [
+      'écris à moussa@gmail.com',
+      'mon numéro 06 12 34 56 78 et mon insta @kadi_221',
+      'appelle-moi sur whatsapp au 06 12 34 56 78',
+      'écris-moi sur t.me/kadi',
+      'regarde www.exemple.com 06 12 34 56 78',
+    ]) {
+      test('reste bloqué même avec allowPhone: "$t"', () {
+        expect(
+          v.validate(t, now: now, allowPhone: true),
+          isA<ChatValidationBlocked>(),
+        );
+      });
+    }
+
+    test('IBAN reste bloqué (banking) même avec allowPhone', () {
+      expect(
+        blockReason(
+          v.validate('FR7630006000011234567890189', now: now, allowPhone: true),
+        ),
+        'banking',
+      );
+    });
+
+    for (final t in [
+      'carte 4970 1012 3456 7890 exp 12/27',
+      '4970101234567890',
+      '4970-1012-3456-7890',
+      'RIB 30006 00001 12345678901 89',
+      'fr76 3000 6000 0112 3456 7890 189',
+    ]) {
+      test('carte, RIB ou IBAN espacé reste bloqué avec allowPhone: "$t"', () {
+        expect(
+          blockReason(v.validate(t, now: now, allowPhone: true)),
+          'banking',
+        );
+      });
+    }
+
+    test(
+      'numéro international avec préfixe 00 (15 chiffres) reste accepté',
+      () {
+        expect(
+          v.validate('00225 07 12 34 56 78', now: now, allowPhone: true),
+          isA<ChatValidationOk>(),
+        );
+      },
+    );
+
+    test('contactTerm ignore le téléphone avec allowPhone, pas l’email', () {
+      expect(
+        ChatMessageRules.contactTerm('06 12 34 56 78', allowPhone: true),
+        isNull,
+      );
+      expect(
+        ChatMessageRules.contactTerm('a@b.fr', allowPhone: true),
+        'a@b.fr',
+      );
+    });
+  });
+
   group('faux positifs (FLUTTER-80/81/84/85) : mots courants autorisés', () {
     for (final t in [
       'ok un instant svp',
