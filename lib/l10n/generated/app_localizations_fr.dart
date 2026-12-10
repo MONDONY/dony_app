@@ -4676,9 +4676,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de signaler pour le moment';
 
   @override
-  String get requestPublicBadge => 'Demande d\'envoi';
-
-  @override
   String get requestPublicFirmPriceBadge => 'Prix ferme';
 
   @override
@@ -8088,9 +8085,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ticketMiniStatCategoryLabel => 'Type';
-
-  @override
-  String get ticketPickupCodeSectionLabel => 'Code de retrait';
 
   @override
   String get ticketCopyCodeButton => 'Copier le code';
@@ -12187,6 +12181,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get parcelStatusLeadTraveler => 'Ce colis est';
+
+  @override
+  String get profileGpProActiveLabel => 'Mon badge';
 
   @override
   String get profileUserFallback => 'Utilisateur';

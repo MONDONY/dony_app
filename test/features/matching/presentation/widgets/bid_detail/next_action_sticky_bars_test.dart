@@ -29,16 +29,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
-/// Le titre de la feuille et l'étiquette de la carte du code portent le même
-/// texte : on compte les deux, puis on vérifie que l'un est bien dans la carte.
-void _expectSheetTitleAndCardLabel(String text) {
-  expect(find.text(text), findsNWidgets(2));
+/// Le titre de la feuille dit déjà « Code de retrait » : la carte du code ne
+/// le répète plus (nouveau style, lot 2c). Une seule occurrence, hors carte.
+void _expectSheetTitleOnly(String text) {
+  expect(find.byType(TalonRetraitCodeView), findsOneWidget);
+  expect(find.text(text), findsOneWidget);
   expect(
     find.descendant(
       of: find.byType(TalonRetraitCodeView),
       matching: find.text(text),
     ),
-    findsOneWidget,
+    findsNothing,
   );
 }
 
@@ -424,7 +425,7 @@ void main() {
       await tester.tap(button('Voir mon code'));
       await tester.pumpAndSettle();
 
-      _expectSheetTitleAndCardLabel('Code de retrait');
+      _expectSheetTitleOnly('Code de retrait');
     });
 
     testWidgets('sans code : « Suivi du colis »', (tester) async {

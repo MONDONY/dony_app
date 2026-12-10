@@ -152,16 +152,9 @@ class _TalonRetraitCodeViewState extends State<TalonRetraitCodeView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                l.ticketPickupCodeSectionLabel,
-                style: tt.bodySmall?.copyWith(
-                  color: cs.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.8,
-                ),
-              ),
-              // Secret, contrairement au numéro de suivi public (FLUTTER-J2).
-              const SizedBox(height: DonySpacing.xxs),
+              // Pas d'étiquette « Code de retrait » : la feuille porte déjà ce
+              // titre (nouveau style, lot 2c). Secret, contrairement au numéro
+              // de suivi public (FLUTTER-J2).
               Text(
                 l.ticketPickupCodeSecretHint,
                 key: const Key('pickup-code-secret-hint'),

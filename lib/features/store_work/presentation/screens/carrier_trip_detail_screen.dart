@@ -386,6 +386,8 @@ class _ExternalRow extends StatelessWidget {
     return ExternalParcelCard(
       key: Key('carrier-trip-external-${parcel.id}'),
       parcel: parcel,
+      // L'en-tête de section dit déjà « Hors Yadony » (lot 2c).
+      showBadge: false,
       busy: busy,
       onDelivered: cubit == null
           ? null

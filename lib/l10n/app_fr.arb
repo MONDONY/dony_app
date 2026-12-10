@@ -3735,10 +3735,6 @@
   "@requestPublicReportError": {
     "description": "Snackbar d'échec du signalement (package_request_public_detail_screen.dart)"
   },
-  "requestPublicBadge": "Demande d'envoi",
-  "@requestPublicBadge": {
-    "description": "Micro-label majuscule du corridor (package_request_public_detail_screen.dart)"
-  },
   "requestPublicFirmPriceBadge": "Prix ferme",
   "@requestPublicFirmPriceBadge": {
     "description": "Badge majuscule affiché quand la demande n'est pas négociable (package_request_public_detail_screen.dart)"
@@ -8171,10 +8167,6 @@
   "ticketMiniStatCategoryLabel": "Type",
   "@ticketMiniStatCategoryLabel": {
     "description": "Libellé de la mini-stat catégorie du talon voyageur, mot identique dans les deux langues, casse conservée telle quelle (billet_talon.dart)"
-  },
-  "ticketPickupCodeSectionLabel": "Code de retrait",
-  "@ticketPickupCodeSectionLabel": {
-    "description": "Étiquette de section au-dessus des chiffres du code, casse conservée telle quelle (talon_retrait_code_view.dart)"
   },
   "ticketCopyCodeButton": "Copier le code",
   "@ticketCopyCodeButton": {
@@ -13128,6 +13120,8 @@
   "@parcelStatusLeadTraveler": {
     "description": "Petite phrase au-dessus de l'état d'un colis, en tête de la fiche du colis vue par le voyageur (« Ce colis est » / « Confirmé »)."
   },
+  "profileGpProActiveLabel": "Mon badge",
+  "@profileGpProActiveLabel": {"description": "Ligne de la section GP Pro de Moi quand le badge est accordé, à côté de la pastille « Actif » : la section s'appelle déjà « GP Pro » (profile_gp_pro_section.dart)."},
   "profileUserFallback": "Utilisateur",
   "@profileUserFallback": {
     "description": "Nom de repli d'un auteur d'avis sans displayName (profile_public_screen.dart, all_reviews_bottom_sheet.dart)"

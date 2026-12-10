@@ -674,6 +674,40 @@ void main() {
       },
     );
 
+    testWidgets('nom connu → étiquette « Voyageur » au-dessus du nom', (
+      tester,
+    ) async {
+      final bid = _bid(travelerName: 'Oumar Diallo');
+
+      await tester.pumpWidget(_hostVoyageur(bid, bloc));
+
+      expect(find.text('Oumar Diallo'), findsOneWidget);
+      expect(find.text('Voyageur'), findsOneWidget);
+    });
+
+    testWidgets('sans nom → pas d\'étiquette, le repli dit « Voyageur »', (
+      tester,
+    ) async {
+      final bid = _bid();
+
+      await tester.pumpWidget(_hostVoyageur(bid, bloc));
+
+      // Une seule occurrence : le nom de repli, sans étiquette en doublon.
+      expect(find.text('Voyageur'), findsOneWidget);
+    });
+
+    testWidgets('anglais, nom connu → étiquette « Traveler » présente', (
+      tester,
+    ) async {
+      useEnglish();
+      final bid = _bid(travelerName: 'Oumar Diallo');
+
+      await tester.pumpWidget(_hostVoyageur(bid, bloc));
+
+      expect(find.text('Oumar Diallo'), findsOneWidget);
+      expect(find.text('Traveler'), findsOneWidget);
+    });
+
     testWidgets('travelerAverageRating null → shows "★ -"', (tester) async {
       final bid = _bid();
 
@@ -692,8 +726,9 @@ void main() {
 
         await tester.pumpWidget(_hostVoyageur(bid, bloc));
 
-        // Étiquette de rôle « Traveler » + nom de repli « Traveler ».
-        expect(find.text('Traveler'), findsNWidgets(2));
+        // Sans nom, seul le repli « Traveler » s'affiche : plus d'étiquette
+        // de rôle au-dessus qui dirait la même chose (nouveau style, lot 2c).
+        expect(find.text('Traveler'), findsOneWidget);
         expect(find.textContaining('3 trips'), findsOneWidget);
         expect(
           find.byWidgetPredicate(

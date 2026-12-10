@@ -399,15 +399,17 @@ void main() {
       expect(find.byType(TalonRetraitCodeView), findsNothing);
       await tester.tap(find.text('Code de retrait'));
       await tester.pumpAndSettle();
-      // La carte riche apparaît maintenant dans le sheet (bouton du talon,
-      // titre du sheet et étiquette de la carte portent le même texte).
+      // La carte riche apparaît maintenant dans le sheet. Le bouton du talon
+      // et le titre du sheet disent « Code de retrait » ; la carte ne le
+      // répète plus (nouveau style, lot 2c).
       expect(find.byType(TalonRetraitCodeView), findsOneWidget);
+      expect(find.text('Code de retrait'), findsNWidgets(2));
       expect(
         find.descendant(
           of: find.byType(TalonRetraitCodeView),
           matching: find.text('Code de retrait'),
         ),
-        findsOneWidget,
+        findsNothing,
       );
       expect(find.text('Copier le code'), findsOneWidget);
       // Ferme le sheet pour drainer les timers d'animation.

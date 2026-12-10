@@ -6,6 +6,7 @@ import 'package:dony/features/external_parcels/bloc/trip_external_parcels_cubit.
 import 'package:dony/features/external_parcels/data/models/external_parcel.dart';
 import 'package:dony/features/external_parcels/data/repositories/external_parcel_repository.dart';
 import 'package:dony/features/external_parcels/presentation/widgets/external_badge.dart';
+import 'package:dony/features/external_parcels/presentation/widgets/external_parcel_card.dart';
 import 'package:dony/features/store_work/bloc/carrier_trip_detail_cubit.dart';
 import 'package:dony/features/store_work/bloc/carrier_trips_cubit.dart';
 import 'package:dony/features/store_work/data/models/carrier_trip_model.dart';
@@ -681,15 +682,11 @@ void main() {
         _external(ExternalParcelStatus.cancelled, id: 'x2', weightKg: 9),
       ]);
       await open(tester);
-      // En-tête « Hors Yadony » + le badge « Hors Yadony » de chaque carte.
-      expect(
-        find.descendant(
-          of: find.byType(ExternalBadge),
-          matching: find.text(fr.externalParcelBadge),
-        ),
-        findsNWidgets(2),
-      );
-      expect(find.text(fr.externalParcelFilterExternal), findsNWidgets(3));
+      // L'en-tête « Hors Yadony » le dit pour toute la section : plus de
+      // pastille « Hors Yadony » sur chaque carte (nouveau style, lot 2c).
+      expect(find.byType(ExternalParcelCard), findsNWidgets(2));
+      expect(find.byType(ExternalBadge), findsNothing);
+      expect(find.text(fr.externalParcelFilterExternal), findsOneWidget);
       expect(find.text('Ibrahim Kone'), findsNWidgets(2));
       expect(find.text(fr.carrierTripNoParcels), findsNothing);
       expect(find.text(fr.carrierTripParcelsHeader), findsNothing);

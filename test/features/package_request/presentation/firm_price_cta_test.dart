@@ -175,26 +175,33 @@ void main() {
       expect(find.text('Faire une offre'), findsNothing);
     });
 
-    testWidgets('negotiable=false → badge "Prix ferme" affiché', (
+    testWidgets('negotiable=false → pas de badge, la légende du prix reste', (
       tester,
     ) async {
       await tester.pumpWidget(wrap(_firmRequest()));
       await tester.pumpAndSettle();
 
-      // Le badge (cadenas + « Prix ferme ») ; la légende du prix porte aussi
-      // « Prix ferme », hors du badge.
-      final badgeRow = find
-          .ancestor(
-            of: find.byWidgetPredicate(
-              (w) => w is DonyIcon && w.name == 'lock',
-            ),
-            matching: find.byType(Row),
-          )
-          .first;
+      final hero = find.byKey(const Key('request-hero-card'));
+      // Plus de badge cadenas « Prix ferme » en tête de carte (nouveau style,
+      // lot 2c) : la légende de la ligne du prix le dit déjà, une seule fois.
       expect(
-        find.descendant(of: badgeRow, matching: find.text('Prix ferme')),
+        find.descendant(
+          of: hero,
+          matching: find.byWidgetPredicate(
+            (w) => w is DonyIcon && w.name == 'lock',
+          ),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: hero, matching: find.text('Prix ferme')),
         findsOneWidget,
       );
+      final legend = tester.getRect(
+        find.descendant(of: hero, matching: find.text('Prix ferme')),
+      );
+      final price = tester.getRect(find.byKey(const Key('request-hero-price')));
+      expect((legend.bottom - price.bottom).abs(), lessThan(40));
     });
 
     testWidgets(

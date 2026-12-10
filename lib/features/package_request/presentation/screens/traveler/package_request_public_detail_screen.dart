@@ -1300,56 +1300,11 @@ class _HeroCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Ni badge « Demande d'envoi » (titre de l'écran) ni « Prix ferme »
+          // (dit par la ligne du prix) : l'état seul (nouveau style, lot 2c).
           RequestHeaderRow(
-            leading: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DonyIcon('package', size: 14, color: cs.warning),
-                const SizedBox(width: DonySpacing.xxs),
-                Flexible(
-                  child: Text(
-                    l.requestPublicBadge,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: tt.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.6,
-                      color: cs.warning,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            trailing: [
-              if (!r.negotiable)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: DonySpacing.sm,
-                    vertical: DonySpacing.xxs,
-                  ),
-                  decoration: BoxDecoration(
-                    color: cs.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(DonyRadius.sm),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      DonyIcon('lock', size: 11, color: cs.onSurfaceVariant),
-                      const SizedBox(width: DonySpacing.xxs),
-                      Text(
-                        l.requestPublicFirmPriceBadge,
-                        style: tt.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.4,
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              packageStatusChip(context, r.status),
-              if (isUrgent) const DonyUrgentBadge(),
-            ],
+            leading: packageStatusChip(context, r.status),
+            trailing: [if (isUrgent) const DonyUrgentBadge()],
           ),
           const SizedBox(height: DonySpacing.md),
           RequestCorridor(
