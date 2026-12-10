@@ -14152,5 +14152,109 @@
   "composerRecentTitle": "Recent",
   "composerDestinationsTitle": "Popular destinations",
   "composerQuickClear": "Clear search",
-  "composerSectionWhatISend": "What I'm sending"
+  "composerSectionWhatISend": "What I'm sending",
+  "ratingMeaningTraveler1Title": "very bad",
+  "ratingMeaningTraveler1Body": "Serious problem: parcel not as described, no-show at the handover, or unacceptable behaviour.",
+  "ratingMeaningTraveler2Title": "disappointing",
+  "ratingMeaningTraveler2Body": "Several issues: major delay, unreachable or badly packed parcel.",
+  "ratingMeaningTraveler3Title": "okay",
+  "ratingMeaningTraveler3Body": "The parcel left, but there was a real problem.",
+  "ratingMeaningTraveler4Title": "good",
+  "ratingMeaningTraveler4Body": "Everything went well, with one small detail to improve.",
+  "ratingMeaningTraveler5Title": "perfect",
+  "ratingMeaningTraveler5Body": "On time, parcel as announced. I recommend.",
+  "ratingMeaningSender1Title": "very bad",
+  "ratingMeaningSender1Body": "Serious problem: parcel lost, damaged or never delivered, or unacceptable behaviour.",
+  "ratingMeaningSender2Title": "disappointing",
+  "ratingMeaningSender2Body": "Several issues: major delivery delay, unreachable or parcel mishandled.",
+  "ratingMeaningSender3Title": "okay",
+  "ratingMeaningSender3Body": "The parcel arrived, but with a real problem (delay, little news).",
+  "ratingMeaningSender4Title": "good",
+  "ratingMeaningSender4Body": "Well delivered, with one small detail to improve.",
+  "ratingMeaningSender5Title": "perfect",
+  "ratingMeaningSender5Body": "Delivered on time, in good condition, always reachable. I recommend.",
+  "ratingTagTravelerOnTime": "on time",
+  "ratingTagTravelerParcelAsDescribed": "parcel as described",
+  "ratingTagTravelerWellPacked": "well packed",
+  "ratingTagTravelerReachable": "reachable",
+  "ratingTagTravelerPleasant": "pleasant",
+  "ratingTagTravelerNoShow": "no-show at the handover",
+  "ratingTagTravelerParcelNotAsDescribed": "parcel not as described",
+  "ratingTagTravelerBadlyPacked": "badly packed",
+  "ratingTagTravelerUnreachable": "unreachable",
+  "ratingTagTravelerVeryLate": "very late",
+  "ratingTagTravelerBehaviour": "behaviour",
+  "ratingTagSenderOnTime": "on time",
+  "ratingTagSenderGoodCondition": "parcel in good condition",
+  "ratingTagSenderReachable": "reachable",
+  "ratingTagSenderKeptInformed": "kept me informed",
+  "ratingTagSenderPleasant": "pleasant",
+  "ratingTagSenderParcelDamaged": "parcel damaged",
+  "ratingTagSenderNotDelivered": "parcel not delivered",
+  "ratingTagSenderVeryLate": "very late",
+  "ratingTagSenderUnreachable": "unreachable",
+  "ratingTagSenderNoNews": "no news",
+  "ratingTagSenderBehaviour": "behaviour",
+  "ratingQueueTitle": "your reviews to give",
+  "ratingQueueProgress": "{current} of {total}",
+  "@ratingQueueProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingQueueQuestion": "how did it go with {name}?",
+  "@ratingQueueQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingQueueGoodTags": "what went well (optional)",
+  "ratingQueueBadTags": "what went wrong? (at least one choice)",
+  "ratingQueueComment": "a word for others (optional)",
+  "ratingQueueNext": "next: {name}",
+  "@ratingQueueNext": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingQueueSend": "send",
+  "ratingQueueLater": "later",
+  "ratingQueueReport": "report",
+  "ratingQueueDoneTitle": "thank you, {count, plural, =1{your review is sent} other{your {count} reviews are sent}}",
+  "@ratingQueueDoneTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingQueueHiddenNote": "your review stays hidden until the other person has rated, or for 14 days at most.",
+  "ratingQueueEmpty": "nothing to rate for now",
+  "ratingPendingSheetTitle": "{count, plural, =1{1 review to give} other{{count} reviews to give}}",
+  "@ratingPendingSheetTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingPendingSheetBody": "it takes a minute and helps other members choose.",
+  "ratingPendingSheetCta": "give my reviews",
+  "ratingPendingSheetDaysLeft": "{days, plural, =0{last day to rate} =1{1 day left to rate} other{{days} days left to rate}}",
+  "@ratingPendingSheetDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  }
 }

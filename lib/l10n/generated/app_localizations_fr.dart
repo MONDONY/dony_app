@@ -28686,4 +28686,225 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get composerSectionWhatISend => 'Ce que j\'envoie';
+
+  @override
+  String get ratingMeaningTraveler1Title => 'très mauvais';
+
+  @override
+  String get ratingMeaningTraveler1Body =>
+      'Grave problème : colis non conforme, absent au rendez-vous ou comportement inacceptable.';
+
+  @override
+  String get ratingMeaningTraveler2Title => 'décevant';
+
+  @override
+  String get ratingMeaningTraveler2Body =>
+      'Plusieurs soucis : gros retard, injoignable ou colis mal emballé.';
+
+  @override
+  String get ratingMeaningTraveler3Title => 'correct';
+
+  @override
+  String get ratingMeaningTraveler3Body =>
+      'Le colis est parti, mais il y a eu un vrai souci.';
+
+  @override
+  String get ratingMeaningTraveler4Title => 'bien';
+
+  @override
+  String get ratingMeaningTraveler4Body =>
+      'Tout s\'est bien passé, avec un petit détail à améliorer.';
+
+  @override
+  String get ratingMeaningTraveler5Title => 'parfait';
+
+  @override
+  String get ratingMeaningTraveler5Body =>
+      'Ponctuel, colis conforme à ce qui était annoncé. Je recommande.';
+
+  @override
+  String get ratingMeaningSender1Title => 'très mauvais';
+
+  @override
+  String get ratingMeaningSender1Body =>
+      'Grave problème : colis perdu, abîmé ou jamais livré, ou comportement inacceptable.';
+
+  @override
+  String get ratingMeaningSender2Title => 'décevant';
+
+  @override
+  String get ratingMeaningSender2Body =>
+      'Plusieurs soucis : gros retard de livraison, injoignable ou colis mal traité.';
+
+  @override
+  String get ratingMeaningSender3Title => 'correct';
+
+  @override
+  String get ratingMeaningSender3Body =>
+      'Le colis est arrivé, mais avec un vrai souci (retard, peu de nouvelles).';
+
+  @override
+  String get ratingMeaningSender4Title => 'bien';
+
+  @override
+  String get ratingMeaningSender4Body =>
+      'Bien livré, avec un petit détail à améliorer.';
+
+  @override
+  String get ratingMeaningSender5Title => 'parfait';
+
+  @override
+  String get ratingMeaningSender5Body =>
+      'Livré à l\'heure, en bon état, toujours joignable. Je recommande.';
+
+  @override
+  String get ratingTagTravelerOnTime => 'ponctuel';
+
+  @override
+  String get ratingTagTravelerParcelAsDescribed => 'colis conforme';
+
+  @override
+  String get ratingTagTravelerWellPacked => 'bien emballé';
+
+  @override
+  String get ratingTagTravelerReachable => 'joignable';
+
+  @override
+  String get ratingTagTravelerPleasant => 'agréable';
+
+  @override
+  String get ratingTagTravelerNoShow => 'absent au rendez-vous';
+
+  @override
+  String get ratingTagTravelerParcelNotAsDescribed => 'colis non conforme';
+
+  @override
+  String get ratingTagTravelerBadlyPacked => 'mal emballé';
+
+  @override
+  String get ratingTagTravelerUnreachable => 'injoignable';
+
+  @override
+  String get ratingTagTravelerVeryLate => 'gros retard';
+
+  @override
+  String get ratingTagTravelerBehaviour => 'comportement';
+
+  @override
+  String get ratingTagSenderOnTime => 'à l\'heure';
+
+  @override
+  String get ratingTagSenderGoodCondition => 'colis en bon état';
+
+  @override
+  String get ratingTagSenderReachable => 'joignable';
+
+  @override
+  String get ratingTagSenderKeptInformed => 'm\'a tenu au courant';
+
+  @override
+  String get ratingTagSenderPleasant => 'agréable';
+
+  @override
+  String get ratingTagSenderParcelDamaged => 'colis abîmé';
+
+  @override
+  String get ratingTagSenderNotDelivered => 'colis pas livré';
+
+  @override
+  String get ratingTagSenderVeryLate => 'gros retard';
+
+  @override
+  String get ratingTagSenderUnreachable => 'injoignable';
+
+  @override
+  String get ratingTagSenderNoNews => 'pas de nouvelles';
+
+  @override
+  String get ratingTagSenderBehaviour => 'comportement';
+
+  @override
+  String get ratingQueueTitle => 'vos avis à donner';
+
+  @override
+  String ratingQueueProgress(int current, int total) {
+    return '$current sur $total';
+  }
+
+  @override
+  String ratingQueueQuestion(String name) {
+    return 'comment ça s\'est passé avec $name ?';
+  }
+
+  @override
+  String get ratingQueueGoodTags => 'ce qui s\'est bien passé (facultatif)';
+
+  @override
+  String get ratingQueueBadTags =>
+      'qu\'est-ce qui n\'a pas été ? (au moins un choix)';
+
+  @override
+  String get ratingQueueComment => 'un mot pour les autres (facultatif)';
+
+  @override
+  String ratingQueueNext(String name) {
+    return 'suivant : $name';
+  }
+
+  @override
+  String get ratingQueueSend => 'envoyer';
+
+  @override
+  String get ratingQueueLater => 'plus tard';
+
+  @override
+  String get ratingQueueReport => 'signaler';
+
+  @override
+  String ratingQueueDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'vos $count avis sont envoyés',
+      one: 'votre avis est envoyé',
+    );
+    return 'merci, $_temp0';
+  }
+
+  @override
+  String get ratingQueueHiddenNote =>
+      'votre avis reste caché tant que l\'autre personne n\'a pas noté, ou 14 jours au plus.';
+
+  @override
+  String get ratingQueueEmpty => 'rien à noter pour l\'instant';
+
+  @override
+  String ratingPendingSheetTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avis à donner',
+      one: '1 avis à donner',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ratingPendingSheetBody =>
+      'ça prend une minute et ça aide les autres membres à choisir.';
+
+  @override
+  String get ratingPendingSheetCta => 'donner mes avis';
+
+  @override
+  String ratingPendingSheetDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'encore $days jours pour noter',
+      one: 'encore 1 jour pour noter',
+      zero: 'dernier jour pour noter',
+    );
+    return '$_temp0';
+  }
 }
