@@ -6,6 +6,7 @@ import 'package:dony/core/services/address_autocomplete_service.dart';
 import 'package:dony/core/utils/maybe_read.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/company_stores/bloc/trip_stores_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_address_search_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_address_suggestions_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
@@ -17,7 +18,6 @@ import 'package:dony/features/matching/presentation/widgets/current_location_flo
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:uuid/uuid.dart';
 
 /// Écran 3 « Où remettre et récupérer les colis ? » : deux blocs (remise dans
 /// la ville de départ, retrait dans la ville d'arrivée) qui se remplissent en
@@ -125,10 +125,18 @@ class _PlacesStepState extends State<PlacesStep> {
       return head.address;
     }
 
+    // Un côté dont le serveur a figé le magasin ne change plus : rien n'y est
+    // choisi d'office, sous peine d'un nouveau refus à la publication.
+    final departureLocked = stores?.state.departureLocked ?? false;
+    final arrivalLocked = stores?.state.arrivalLocked ?? false;
     _wizard.update(
       (d) => d.copyWith(
-        pickup: d.pickup ?? first(TripAddressSide.pickup),
-        delivery: d.delivery ?? first(TripAddressSide.delivery),
+        pickup:
+            d.pickup ??
+            (departureLocked ? null : first(TripAddressSide.pickup)),
+        delivery:
+            d.delivery ??
+            (arrivalLocked ? null : first(TripAddressSide.delivery)),
       ),
     );
   }
@@ -823,8 +831,9 @@ class _Pill extends StatelessWidget {
 }
 
 /// Recherche d'adresse sur l'écran : champ, puis suggestions juste dessous
-/// (pas de liste flottante). La ville du bloc est jointe à la requête pour
-/// que « Almadies » mène à Dakar.
+/// (pas de liste flottante). L'état (suggestions, chargement, messages) vit
+/// dans un [TripAddressSearchCubit] propre au champ ; ce `State` ne garde que
+/// le contrôleur de texte et le cubit, qu'il libère dans `dispose`.
 class _AddressSearch extends StatefulWidget {
   const _AddressSearch({
     super.key,
@@ -845,107 +854,22 @@ class _AddressSearch extends StatefulWidget {
 
 class _AddressSearchState extends State<_AddressSearch> {
   final _controller = TextEditingController();
-  Timer? _debounce;
-  List<AddressSuggestion> _suggestions = const [];
-  bool _loading = false;
-  bool _offline = false;
-  bool _noResult = false;
-  String? _token;
-  DateTime? _tokenAt;
+  late final TripAddressSearchCubit _search = TripAddressSearchCubit(
+    widget.service(),
+  );
 
   @override
   void dispose() {
-    _debounce?.cancel();
     _controller.dispose();
+    unawaited(_search.close());
     super.dispose();
   }
 
-  /// Un jeton de session par saisie, renouvelé après 3 minutes.
-  String _sessionToken() {
-    final now = DateTime.now();
-    if (_token == null ||
-        _tokenAt == null ||
-        now.difference(_tokenAt!) > const Duration(minutes: 3)) {
-      _token = const Uuid().v4();
-      _tokenAt = now;
-    }
-    return _token!;
-  }
-
-  void _onChanged(String text) {
-    _debounce?.cancel();
-    final query = text.trim();
-    if (query.isEmpty) {
-      setState(() {
-        _suggestions = const [];
-        _loading = false;
-        _offline = false;
-        _noResult = false;
-      });
-      return;
-    }
-    _debounce = Timer(
-      const Duration(milliseconds: 300),
-      () => unawaited(_search(query)),
-    );
-  }
-
-  Future<void> _search(String query) async {
-    if (!mounted) return;
-    setState(() {
-      _loading = true;
-      _offline = false;
-      _noResult = false;
-    });
-    try {
-      final city = widget.city;
-      final results = await widget.service().search(
-        city.isEmpty ? query : '$query, $city',
-        _sessionToken(),
-      );
-      if (!mounted || _controller.text.trim() != query) return;
-      setState(() {
-        _suggestions = results;
-        _noResult = results.isEmpty;
-        _loading = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _suggestions = const [];
-        _loading = false;
-        _offline = true;
-      });
-    }
-  }
-
   Future<void> _select(AddressSuggestion suggestion) async {
-    _debounce?.cancel();
-    setState(() => _loading = true);
-    try {
-      final address = await widget.service().resolvePlace(
-        suggestion.placeId,
-        _sessionToken(),
-        placeName: suggestion.mainText,
-      );
-      _token = null;
-      _tokenAt = null;
-      if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _suggestions = const [];
-      });
-      _controller.clear();
-      widget.onSelected(address);
-    } catch (_) {
-      _token = null;
-      _tokenAt = null;
-      if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _offline = true;
-      });
-    }
+    final address = await _search.select(suggestion);
+    if (address == null || !mounted) return;
+    _controller.clear();
+    widget.onSelected(address);
   }
 
   @override
@@ -954,85 +878,88 @@ class _AddressSearchState extends State<_AddressSearch> {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final city = widget.city;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        DonyTextField(
-          controller: _controller,
-          focusNode: widget.focusNode,
-          hint: city.isEmpty
-              ? l.tripWizardPlacesSearchHintNoCity
-              : l.tripWizardPlacesSearchHint(city),
-          prefixIcon: Icons.search_rounded,
-          textInputAction: TextInputAction.search,
-          onChanged: _onChanged,
-          suffixIcon: _loading
-              ? Padding(
-                  padding: const EdgeInsets.all(DonySpacing.md),
-                  child: SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: cs.primary,
+    return BlocBuilder<TripAddressSearchCubit, TripAddressSearchState>(
+      bloc: _search,
+      builder: (context, state) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DonyTextField(
+            controller: _controller,
+            focusNode: widget.focusNode,
+            hint: city.isEmpty
+                ? l.tripWizardPlacesSearchHintNoCity
+                : l.tripWizardPlacesSearchHint(city),
+            prefixIcon: Icons.search_rounded,
+            textInputAction: TextInputAction.search,
+            onChanged: (text) => _search.queryChanged(text, city: city),
+            suffixIcon: state.loading
+                ? Padding(
+                    padding: const EdgeInsets.all(DonySpacing.md),
+                    child: SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: cs.primary,
+                      ),
                     ),
-                  ),
-                )
-              : null,
-        ),
-        if (_suggestions.isNotEmpty) ...[
-          const SizedBox(height: DonySpacing.sm),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: cs.surface,
-              borderRadius: BorderRadius.circular(DonyRadius.field),
-              border: donyCardBorder(context),
-              boxShadow: DonyShadow.sm,
+                  )
+                : null,
+          ),
+          if (state.suggestions.isNotEmpty) ...[
+            const SizedBox(height: DonySpacing.sm),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: cs.surface,
+                borderRadius: BorderRadius.circular(DonyRadius.field),
+                border: donyCardBorder(context),
+                boxShadow: DonyShadow.sm,
+              ),
+              child: Column(
+                children: [
+                  for (var i = 0; i < state.suggestions.length; i++) ...[
+                    if (i > 0)
+                      Divider(
+                        height: 1,
+                        thickness: 1,
+                        indent: 56,
+                        color: cs.outlineVariant,
+                      ),
+                    _SuggestionRow(
+                      suggestion: state.suggestions[i],
+                      onTap: () => unawaited(_select(state.suggestions[i])),
+                    ),
+                  ],
+                ],
+              ),
             ),
-            child: Column(
-              children: [
-                for (var i = 0; i < _suggestions.length; i++) ...[
-                  if (i > 0)
-                    Divider(
-                      height: 1,
-                      thickness: 1,
-                      indent: 56,
-                      color: cs.outlineVariant,
+          ],
+          if (state.offline)
+            Padding(
+              padding: const EdgeInsets.only(top: DonySpacing.sm),
+              child: Row(
+                children: [
+                  DonyIcon('wifi-off', size: 14, color: cs.warning),
+                  const SizedBox(width: DonySpacing.xs),
+                  Expanded(
+                    child: Text(
+                      l.addressOfflineInlineMessage,
+                      style: tt.bodySmall?.copyWith(color: cs.warning),
                     ),
-                  _SuggestionRow(
-                    suggestion: _suggestions[i],
-                    onTap: () => unawaited(_select(_suggestions[i])),
                   ),
                 ],
-              ],
+              ),
             ),
-          ),
+          if (state.noResult && !state.offline)
+            Padding(
+              padding: const EdgeInsets.only(top: DonySpacing.sm),
+              child: Text(
+                l.addressFieldNoResultsHint,
+                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+              ),
+            ),
         ],
-        if (_offline)
-          Padding(
-            padding: const EdgeInsets.only(top: DonySpacing.sm),
-            child: Row(
-              children: [
-                DonyIcon('wifi-off', size: 14, color: cs.warning),
-                const SizedBox(width: DonySpacing.xs),
-                Expanded(
-                  child: Text(
-                    l.addressOfflineInlineMessage,
-                    style: tt.bodySmall?.copyWith(color: cs.warning),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        if (_noResult && !_offline)
-          Padding(
-            padding: const EdgeInsets.only(top: DonySpacing.sm),
-            child: Text(
-              l.addressFieldNoResultsHint,
-              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-            ),
-          ),
-      ],
+      ),
     );
   }
 }

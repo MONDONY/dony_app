@@ -67,7 +67,33 @@ class CreateTripWizardScreen extends StatelessWidget {
             create: (_) => getIt<TripStoresCubit>()..load(isCompany: isCompany),
           ),
       ],
-      child: const _WizardView(),
+      child: const _LockedSidesSync(child: _WizardView()),
+    );
+  }
+}
+
+/// Dit au [TripWizardCubit] quels côtés le serveur a figés (magasin déjà
+/// passé par un colis), pour que changer de ville à l'écran 1 n'en vide pas
+/// l'adresse. Vit au niveau du parcours : le verrou tombe à la publication,
+/// quand l'écran 3 n'est plus affiché.
+class _LockedSidesSync extends StatelessWidget {
+  const _LockedSidesSync({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (maybeRead<TripStoresCubit>(context) == null) return child;
+    return BlocListener<TripStoresCubit, TripStoresState>(
+      listenWhen: (a, b) =>
+          a.departureLocked != b.departureLocked ||
+          a.arrivalLocked != b.arrivalLocked,
+      listener: (context, state) =>
+          context.read<TripWizardCubit>().setLockedSides(
+            departure: state.departureLocked,
+            arrival: state.arrivalLocked,
+          ),
+      child: child,
     );
   }
 }

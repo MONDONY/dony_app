@@ -44,6 +44,19 @@ class TripWizardCubit extends Cubit<TripWizardState> {
   bool _cardUsable = false;
   bool _mobileMoneyUsable = false;
 
+  // Côtés dont le serveur a figé le magasin (409 `…-store-locked`) : leur
+  // adresse ne doit plus bouger, même quand la ville change.
+  bool _departureLocked = false;
+  bool _arrivalLocked = false;
+
+  /// Le serveur a figé le magasin d'un côté (ou levé le verrou) : l'adresse
+  /// de ce côté n'est plus retirée quand sa ville change. Appelé par l'écran
+  /// du parcours quand `TripStoresCubit` change.
+  void setLockedSides({required bool departure, required bool arrival}) {
+    _departureLocked = departure;
+    _arrivalLocked = arrival;
+  }
+
   /// La saisie diffère de celle de l'ouverture.
   bool get isDirty => state.data != _baseline;
 
@@ -65,7 +78,8 @@ class TripWizardCubit extends Cubit<TripWizardState> {
   /// été choisie à la main, elle suit la date et l'heure de départ. Changer la
   /// ville d'un côté retire l'adresse de remise ou de livraison de l'ancienne
   /// ville (la ville de l'adresse, ou son libellé à défaut, ne correspond plus ;
-  /// une nouvelle ville vide n'efface rien).
+  /// une nouvelle ville vide n'efface rien). Un côté dont le magasin est figé
+  /// par le serveur (`setLockedSides`) garde son adresse.
   void update(TripWizardData Function(TripWizardData data) change) {
     final before = state.data;
     var data = change(before);
@@ -86,13 +100,15 @@ class TripWizardCubit extends Cubit<TripWizardState> {
     // Une adresse n'appartient qu'à sa ville : quand la ville d'un côté
     // change, l'adresse de l'ancienne ville est retirée.
     final pickup = data.pickup;
-    if (data.departureCity != before.departureCity &&
+    if (!_departureLocked &&
+        data.departureCity != before.departureCity &&
         pickup != null &&
         !addressMatchesCity(pickup, data.departureCity)) {
       data = data.copyWith(pickup: null);
     }
     final delivery = data.delivery;
-    if (data.arrivalCity != before.arrivalCity &&
+    if (!_arrivalLocked &&
+        data.arrivalCity != before.arrivalCity &&
         delivery != null &&
         !addressMatchesCity(delivery, data.arrivalCity)) {
       data = data.copyWith(delivery: null);

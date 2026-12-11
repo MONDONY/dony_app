@@ -625,6 +625,43 @@ void main() {
       c.close();
     });
 
+    test('changing the city keeps a locked store side', () {
+      final c = build(initial: withAddresses());
+      c.setLockedSides(departure: true, arrival: true);
+
+      c.update(
+        (d) => d.copyWith(departureCity: 'Lyon', arrivalCity: 'Abidjan'),
+      );
+
+      expect(c.state.data.pickup, _address);
+      expect(c.state.data.delivery, dakar);
+      c.close();
+    });
+
+    test('only the locked side is kept, the other still follows its city', () {
+      final c = build(initial: withAddresses());
+      c.setLockedSides(departure: true, arrival: false);
+
+      c.update(
+        (d) => d.copyWith(departureCity: 'Lyon', arrivalCity: 'Abidjan'),
+      );
+
+      expect(c.state.data.pickup, _address);
+      expect(c.state.data.delivery, isNull);
+      c.close();
+    });
+
+    test('lifting the lock restores the clearing', () {
+      final c = build(initial: withAddresses());
+      c.setLockedSides(departure: true, arrival: true);
+      c.setLockedSides(departure: false, arrival: false);
+
+      c.update((d) => d.copyWith(departureCity: 'Lyon'));
+
+      expect(c.state.data.pickup, isNull);
+      c.close();
+    });
+
     test('an address chosen after the city is not touched', () {
       final c = build(initial: _route());
 

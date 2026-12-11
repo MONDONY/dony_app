@@ -434,10 +434,7 @@ void main() {
       await c.load();
 
       expect(
-        c.optionsFor(
-          city: 'Paris',
-          side: TripAddressSide.pickup,
-        ),
+        c.optionsFor(city: 'Paris', side: TripAddressSide.pickup),
         isEmpty,
       );
     });

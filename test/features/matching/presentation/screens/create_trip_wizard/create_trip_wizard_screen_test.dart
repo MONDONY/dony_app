@@ -1,6 +1,8 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/services/address_autocomplete_service.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
@@ -18,6 +20,7 @@ import 'package:dony/features/matching/bloc/trip_wizard/trip_address_suggestions
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
+import 'package:dony/features/matching/data/models/store_address_data.dart';
 import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_wizard/create_trip_wizard_screen.dart';
 import 'package:dony/features/pickup_addresses/data/repositories/pickup_address_repository.dart';
@@ -37,6 +40,8 @@ class _MockAnalytics extends Mock implements AnalyticsService {}
 
 class _MockCitySearchBloc extends MockBloc<CitySearchEvent, CitySearchState>
     implements CitySearchBloc {}
+
+class _MockAddressService extends Mock implements AddressAutocompleteService {}
 
 class _MockPickups extends Mock implements PickupAddressRepository {}
 
@@ -72,6 +77,11 @@ void main() {
       );
       return b;
     });
+    // L'écran 3 pose une recherche d'adresse, qui lit le service dans GetIt.
+    if (getIt.isRegistered<AddressAutocompleteService>()) {
+      getIt.unregister<AddressAutocompleteService>();
+    }
+    getIt.registerSingleton<AddressAutocompleteService>(_MockAddressService());
     analytics = _MockAnalytics();
     when(
       () => analytics.logEvent(any(), properties: any(named: 'properties')),
@@ -100,6 +110,9 @@ void main() {
   });
 
   tearDown(() {
+    if (getIt.isRegistered<AddressAutocompleteService>()) {
+      getIt.unregister<AddressAutocompleteService>();
+    }
     unregisterFakeRecentCityStore();
     if (getIt.isRegistered<CitySearchBloc>()) {
       getIt.unregister<CitySearchBloc>();
@@ -266,6 +279,46 @@ void main() {
     expect(find.text('Boutique Paris 18'), findsOneWidget);
     expect(find.text('Vos magasins'), findsOneWidget);
     expect(cubit.state.data.pickup, isNotNull);
+  });
+
+  testWidgets('a store side locked by the server survives a city change', (
+    tester,
+  ) async {
+    final storesRepository = _MockStoresRepository();
+    when(() => storesRepository.listStores()).thenAnswer((_) async => const []);
+    getIt.registerFactory<TripStoresCubit>(
+      () => TripStoresCubit(storesRepository, analytics),
+    );
+    addTearDown(() => getIt.unregister<TripStoresCubit>());
+    await pumpScreen(tester);
+    final cubit = cubitOf(tester);
+    const store = StoreModel(
+      id: 'm1',
+      name: 'Boutique Paris 18',
+      addressLabel: '1 rue Ordener, Paris',
+      city: 'Paris',
+      lat: 48.89,
+      lng: 2.35,
+    );
+    cubit.update(
+      (d) => d.copyWith(
+        departureCity: 'Paris',
+        arrivalCity: 'Dakar',
+        pickup: StoreAddressData(store),
+      ),
+    );
+
+    // Le serveur fige le magasin de départ (409), puis la ville change.
+    tester
+        .element(find.byType(StepWizardScaffold))
+        .read<TripStoresCubit>()
+        .lockFromError(
+          const NetworkException('verrou', code: 'departure-store-locked'),
+        );
+    await settle(tester);
+    cubit.update((d) => d.copyWith(departureCity: 'Lyon'));
+
+    expect(cubit.state.data.pickup, isA<StoreAddressData>());
   });
 
   testWidgets('works in English', (tester) async {

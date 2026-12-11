@@ -168,6 +168,7 @@ void main() {
     TripWizardData data = const TripWizardData(),
     bool isCompany = false,
     bool withSuggestions = true,
+    String? lockedStore,
     Locale locale = AppL10n.fr,
     double width = 360,
   }) async {
@@ -183,6 +184,9 @@ void main() {
       analytics,
     );
     stores = TripStoresCubit(storesRepository, analytics);
+    if (lockedStore != null) {
+      stores.lockFromError(NetworkException('verrou', code: lockedStore));
+    }
     unawaited(stores.load(isCompany: isCompany));
     addTearDown(wizard.close);
     addTearDown(suggestions.close);
@@ -552,6 +556,25 @@ void main() {
       expect(find.byKey(const Key('places-delivery-current')), findsOneWidget);
     });
 
+    testWidgets('one character does not query the service', (tester) async {
+      when(
+        () => service.search(any(), any()),
+      ).thenAnswer((_) async => const []);
+      await pump(tester, data: _route(to: 'Bamako'));
+
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('places-delivery-search')),
+          matching: find.byType(TextField),
+        ),
+        'H',
+      );
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pump();
+
+      verifyNever(() => service.search(any(), any()));
+    });
+
     testWidgets('clearing the query empties the suggestions', (tester) async {
       when(() => service.search(any(), any())).thenAnswer(
         (_) async => const [
@@ -835,6 +858,21 @@ void main() {
       expect(wizard.state.data.pickup, locked);
       // L'autre côté reste libre.
       expect(find.byKey(const Key('places-delivery-option-0')), findsOneWidget);
+    });
+
+    testWidgets('preselect skips a locked side', (tester) async {
+      await pump(tester, data: _route(), lockedStore: 'departure-store-locked');
+
+      // Le départ figé n'est pas rempli d'office ; l'arrivée l'est.
+      expect(wizard.state.data.pickup, isNull);
+      expect(wizard.state.data.delivery, _dakar);
+    });
+
+    testWidgets('preselect skips a locked arrival side', (tester) async {
+      await pump(tester, data: _route(), lockedStore: 'arrival-store-locked');
+
+      expect(wizard.state.data.pickup, _parisNew);
+      expect(wizard.state.data.delivery, isNull);
     });
 
     testWidgets('locked arrival side shows its own message', (tester) async {
