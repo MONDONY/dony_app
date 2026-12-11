@@ -55,10 +55,43 @@ void main() {
       expect(e.negotiable, isTrue);
     });
 
+    test('recomputes a stale default deadline at publication', () {
+      // Défaut posé la veille (18 à 20:00), publication le 18 à 21:00 : la
+      // date limite envoyée n'est jamais passée.
+      final late = DateTime(2026, 12, 18, 21);
+      final e = buildWizardCreateRequest(
+        completeData().copyWith(handoverDeadline: DateTime(2026, 12, 18, 20)),
+        idempotencyKey: 'k',
+        saveAsDraft: false,
+        hasGrid: false,
+        cardUsable: false,
+        mobileMoneyUsable: false,
+        now: late,
+      );
+      expect(e.handoverDeadline.isBefore(late), isFalse);
+    });
+
+    test('keeps an edited deadline at publication, even past', () {
+      final e = buildWizardCreateRequest(
+        completeData().copyWith(
+          handoverDeadline: DateTime(2026, 12, 18, 20),
+          handoverEdited: true,
+        ),
+        idempotencyKey: 'k',
+        saveAsDraft: false,
+        hasGrid: false,
+        cardUsable: false,
+        mobileMoneyUsable: false,
+        now: DateTime(2026, 12, 18, 21),
+      );
+      expect(e.handoverDeadline, DateTime(2026, 12, 18, 20));
+    });
+
     test('keeps a deadline chosen by hand, arrival day and description', () {
       final e = buildWizardCreateRequest(
         completeData().copyWith(
           handoverDeadline: DateTime(2026, 12, 17, 9),
+          handoverEdited: true,
           arrivalTime: const TimeOfDay(hour: 6, minute: 0),
           arrivalDayOffset: 1,
           description: '  au métro  ',
@@ -116,9 +149,7 @@ void main() {
         'MOBILE_MONEY',
       ]);
       expect(methods(cardUsable: false, mmUsable: false), ['CASH']);
-      expect(methods(card: false, cardUsable: true, mmUsable: false), [
-        'CASH',
-      ]);
+      expect(methods(card: false, cardUsable: true, mmUsable: false), ['CASH']);
     });
 
     test('missing price falls back to the suggested one, then 0', () {
@@ -201,7 +232,9 @@ void main() {
         TripWizardStep.capacity,
       );
       expect(
-        stepForServerError(const ValidationException('x', code: 'invalid-price')),
+        stepForServerError(
+          const ValidationException('x', code: 'invalid-price'),
+        ),
         TripWizardStep.capacity,
       );
     });
@@ -232,7 +265,12 @@ void main() {
 
     test('422 field goes to the screen of the field', () {
       TripWizardStep? forField(String f) => stepForServerError(
-        ValidationException('x', errors: {f: const ['bad']}),
+        ValidationException(
+          'x',
+          errors: {
+            f: const ['bad'],
+          },
+        ),
       );
       expect(forField('departureCity'), TripWizardStep.route);
       expect(forField('arrivalCity'), TripWizardStep.route);

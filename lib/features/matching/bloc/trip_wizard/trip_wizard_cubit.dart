@@ -431,9 +431,10 @@ class TripWizardCubit extends Cubit<TripWizardState> {
 
   /// Reprend un brouillon, un modèle ou une saisie enregistrée : la saisie
   /// devient la référence (rien n'a « changé ») et l'on se place sur [step].
-  /// Une date de départ sans date limite (choisie à la main ou non) reçoit la
-  /// date limite par défaut, comme après une saisie. Avant [opened], aucun
-  /// écran n'est mesuré : [opened] mesure celui-ci.
+  /// Tant que la date limite n'a pas été choisie à la main, elle est recalculée
+  /// à la reprise ([defaultHandoverDeadline] avec l'heure du moment) : un
+  /// brouillon repris le lendemain ne garde pas une date limite passée. Avant
+  /// [opened], aucun écran n'est mesuré : [opened] mesure celui-ci.
   ///
   /// [itemPricesSettled] : la saisie reprise a déjà tranché les prix par
   /// article ; sinon la valeur d'office ([applyItemPricesDefault]) s'applique
@@ -447,7 +448,7 @@ class TripWizardCubit extends Cubit<TripWizardState> {
   }) {
     var restored = data;
     final day = data.departureDate;
-    if (day != null && data.handoverDeadline == null && !data.handoverEdited) {
+    if (day != null && !data.handoverEdited) {
       restored = data.copyWith(
         handoverDeadline: defaultHandoverDeadline(
           departureDate: day,

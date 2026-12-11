@@ -50,8 +50,10 @@ String _hhmm(TimeOfDay t) =>
 /// l'ancien formulaire ([buildTripCreateRequest]).
 ///
 /// La saisie doit être complète (villes, date et heure, adresses) : la
-/// publication le vérifie avant. Sans date limite (brouillon repris), celle
-/// d'office est prise ([defaultHandoverDeadline]). Sans prix au kilo,
+/// publication le vérifie avant. Une date limite choisie à la main part telle
+/// quelle ; sinon celle d'office est recalculée avec [now]
+/// ([defaultHandoverDeadline]) : la saisie a pu attendre et le défaut posé
+/// alors être passé. Sans prix au kilo,
 /// [fallbackPricePerKg] (prix conseillé), sinon 0.
 AnnouncementCreateRequested buildWizardCreateRequest(
   TripWizardData d, {
@@ -98,13 +100,13 @@ AnnouncementCreateRequested buildWizardCreateRequest(
         itemPricesOn: d.itemPricesOn,
         hasGrid: hasGrid,
       ),
-      handoverDeadline:
-          d.handoverDeadline ??
-          defaultHandoverDeadline(
-            departureDate: departureDate,
-            departureTime: departureTime,
-            now: now,
-          ),
+      handoverDeadline: d.handoverEdited && d.handoverDeadline != null
+          ? d.handoverDeadline!
+          : defaultHandoverDeadline(
+              departureDate: departureDate,
+              departureTime: departureTime,
+              now: now,
+            ),
       negotiable: d.negotiable,
       saveAsDraft: saveAsDraft,
       currency: wizardCurrency(d).code,
@@ -185,10 +187,9 @@ TripWizardStep? stepForServerError(AppException e) =>
     step: TripWizardStep.when,
     fields: {TripWizardField.handoverDeadline},
   ),
-  'arrivalTime' || 'arrivalDate' || 'stops' => (
-    step: TripWizardStep.when,
-    fields: const {},
-  ),
+  'arrivalTime' ||
+  'arrivalDate' ||
+  'stops' => (step: TripWizardStep.when, fields: const {}),
   'pickupAddress' || 'departureStoreId' => (
     step: TripWizardStep.places,
     fields: {TripWizardField.pickupAddress},
@@ -202,14 +203,12 @@ TripWizardStep? stepForServerError(AppException e) =>
     step: TripWizardStep.capacity,
     fields: {TripWizardField.availableKg},
   ),
-  'pricePerKg' || 'pricingMode' || 'capacityUnit' || 'negotiable' => (
-    step: TripWizardStep.capacity,
-    fields: const {},
-  ),
-  'acceptedContentTypes' || 'refusedTypes' => (
-    step: TripWizardStep.content,
-    fields: const {},
-  ),
+  'pricePerKg' ||
+  'pricingMode' ||
+  'capacityUnit' ||
+  'negotiable' => (step: TripWizardStep.capacity, fields: const {}),
+  'acceptedContentTypes' ||
+  'refusedTypes' => (step: TripWizardStep.content, fields: const {}),
   'acceptedPaymentMethods' => (
     step: TripWizardStep.summary,
     fields: {TripWizardField.paymentMethod},

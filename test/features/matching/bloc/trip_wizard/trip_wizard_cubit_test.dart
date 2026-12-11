@@ -333,6 +333,30 @@ void main() {
       c.close();
     });
 
+    test('restore recomputes a stale default deadline (resumed next day)', () {
+      // Brouillon saisi le 17 à 10:00 : défaut = veille du départ, 20:00.
+      // Repris le 18 à 21:00 : ce moment est passé, le défaut est refait.
+      final now = DateTime(2026, 12, 18, 21);
+      final c = TripWizardCubit(
+        analytics,
+        isCompany: false,
+        isGpPro: false,
+        now: () => now,
+      );
+      c.restore(
+        _route().copyWith(
+          departureDate: DateTime(2026, 12, 19),
+          departureTime: const TimeOfDay(hour: 10, minute: 0),
+          handoverDeadline: DateTime(2026, 12, 18, 20),
+        ),
+        TripWizardStep.summary,
+      );
+      expect(c.state.data.handoverDeadline!.isBefore(now), isFalse);
+      expect(c.state.data.handoverDeadline, isNot(DateTime(2026, 12, 18, 20)));
+      expect(c.isDirty, isFalse);
+      c.close();
+    });
+
     test('restore keeps a deadline chosen by hand and leaves none to edit', () {
       final c = build();
       final chosen = DateTime(2026, 12, 17, 18);
