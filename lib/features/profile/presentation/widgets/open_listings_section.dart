@@ -60,7 +60,7 @@ class OpenListingsSection extends StatelessWidget {
   }
 }
 
-/// Filet fin, marges et titre, comme les autres sections du profil public.
+/// Carte et titre, comme les autres rubriques du profil public.
 ///
 /// Avec [onToggle], l'en-tête replie ou déplie le contenu : le profil est long et
 /// la section « En cours » repousse les avis tout en bas (retour de testeur
@@ -93,8 +93,8 @@ class _Frame extends StatelessWidget {
         children: [
           Text(
             l.openListingsTitle,
-            style: tt.labelSmall?.copyWith(
-              color: cs.onSurfaceVariant,
+            style: tt.titleMedium?.copyWith(
+              color: cs.onSurface,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -139,11 +139,18 @@ class _Frame extends StatelessWidget {
       ),
     );
 
-    return DecoratedBox(
+    return Container(
+      margin: const EdgeInsets.fromLTRB(
+        DonySpacing.base,
+        0,
+        DonySpacing.base,
+        DonySpacing.md,
+      ),
       decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: cs.outline.withValues(alpha: 0.6)),
-        ),
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(DonyRadius.card),
+        border: donyCardBorder(context),
+        boxShadow: DonyShadow.sm,
       ),
       child: Padding(
         padding: const EdgeInsets.all(DonySpacing.lg),

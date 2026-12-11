@@ -214,105 +214,115 @@ class TripParcelsLine extends StatelessWidget {
       button: true,
       label: [content.title, ?subtitle, ?awaitingLabel].join('. '),
       excludeSemantics: true,
-      child: Material(
-        color: cs.surface,
-        borderRadius: radius,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          key: const Key('trip-parcels-line'),
-          onTap: onOpen,
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 56),
-            padding: const EdgeInsets.symmetric(
-              horizontal: DonySpacing.base,
-              vertical: DonySpacing.md,
-            ),
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              border: Border.all(
-                color: awaitingLabel != null ? cs.warning : cs.outline,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          boxShadow: DonyShadow.sm,
+        ),
+        child: Material(
+          color: cs.surface,
+          borderRadius: radius,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: const Key('trip-parcels-line'),
+            onTap: onOpen,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 56),
+              padding: const EdgeInsets.symmetric(
+                horizontal: DonySpacing.base,
+                vertical: DonySpacing.md,
               ),
-            ),
-            child: Row(
-              children: [
-                if (content.faces.isEmpty)
-                  const DonyIconContainer(
-                    key: Key('trip-parcels-line-icon'),
-                    iconAsset: 'package',
-                    size: DonyIconContainerSize.sm,
-                  )
-                else
-                  _Faces(bids: content.faces),
-                const SizedBox(width: DonySpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        content.title,
-                        key: const Key('trip-parcels-line-title'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: tt.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: cs.onSurface,
+              decoration: BoxDecoration(
+                borderRadius: radius,
+                border: awaitingLabel != null
+                    ? Border.all(color: cs.warning)
+                    : donyCardBorder(context),
+              ),
+              child: Row(
+                children: [
+                  if (content.faces.isEmpty)
+                    const DonyIconContainer(
+                      key: Key('trip-parcels-line-icon'),
+                      iconAsset: 'package',
+                      size: DonyIconContainerSize.sm,
+                    )
+                  else
+                    _Faces(bids: content.faces),
+                  const SizedBox(width: DonySpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          content.title,
+                          key: const Key('trip-parcels-line-title'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tt.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: cs.onSurface,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                        if (subtitle != null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            subtitle,
+                            key: const Key('trip-parcels-line-subtitle'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: tt.bodySmall?.copyWith(
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                        if (awaitingLabel != null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            awaitingLabel,
+                            key: const Key('trip-parcels-line-awaiting'),
+                            style: tt.labelMedium?.copyWith(
+                              color: cs.warning,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  if (awaitingLabel != null) ...[
+                    const SizedBox(width: DonySpacing.sm),
+                    Container(
+                      key: const Key('trip-parcels-line-awaiting-count'),
+                      constraints: const BoxConstraints(minWidth: 24),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: DonySpacing.sm,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: cs.warningLight,
+                        borderRadius: BorderRadius.circular(DonyRadius.full),
+                      ),
+                      child: Text(
+                        '${awaiting.length}',
+                        textAlign: TextAlign.center,
+                        style: tt.labelMedium?.copyWith(
+                          color: cs.warning,
+                          fontWeight: FontWeight.w800,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
-                      if (subtitle != null) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          subtitle,
-                          key: const Key('trip-parcels-line-subtitle'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: tt.bodySmall?.copyWith(
-                            color: cs.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                      if (awaitingLabel != null) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          awaitingLabel,
-                          key: const Key('trip-parcels-line-awaiting'),
-                          style: tt.labelMedium?.copyWith(
-                            color: cs.warning,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                if (awaitingLabel != null) ...[
+                    ),
+                  ],
                   const SizedBox(width: DonySpacing.sm),
-                  Container(
-                    key: const Key('trip-parcels-line-awaiting-count'),
-                    constraints: const BoxConstraints(minWidth: 24),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: DonySpacing.sm,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: cs.warningLight,
-                      borderRadius: BorderRadius.circular(DonyRadius.full),
-                    ),
-                    child: Text(
-                      '${awaiting.length}',
-                      textAlign: TextAlign.center,
-                      style: tt.labelMedium?.copyWith(
-                        color: cs.warning,
-                        fontWeight: FontWeight.w800,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
+                  DonyIcon(
+                    'chevron-right',
+                    size: 18,
+                    color: cs.onSurfaceVariant,
                   ),
                 ],
-                const SizedBox(width: DonySpacing.sm),
-                DonyIcon('chevron-right', size: 18, color: cs.onSurfaceVariant),
-              ],
+              ),
             ),
           ),
         ),

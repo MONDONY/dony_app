@@ -48,18 +48,19 @@ class TripBilletCard extends StatelessWidget {
     final notch = notchColor ?? cs.surface;
     final capacity = TripCapacity.fromAnnouncement(announcement);
 
-    // Billet blanc, bordé, avec un bandeau teinté en tête : sur le fond gris
-    // clair de l'app, l'ancien ton `surfaceContainerLow` était exactement
-    // celui de l'écran et le billet disparaissait (FLUTTER-Q1).
+    // Billet blanc avec un bandeau teinté en tête, arrondi et ombre des autres
+    // cartes : sur le fond gris clair de l'app, l'ancien ton
+    // `surfaceContainerLow` était exactement celui de l'écran et le billet
+    // disparaissait (FLUTTER-Q1).
     final isLight = Theme.of(context).brightness == Brightness.light;
-    const radius = DonyRadius.tripCard;
+    const radius = DonyRadius.card;
     return Container(
       key: const Key('trip-billet-card'),
       decoration: BoxDecoration(
         color: cs.surface,
         borderRadius: BorderRadius.circular(radius),
         border: donyCardBorder(context),
-        boxShadow: isLight ? DonyShadow.md : null,
+        boxShadow: isLight ? DonyShadow.sm : null,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

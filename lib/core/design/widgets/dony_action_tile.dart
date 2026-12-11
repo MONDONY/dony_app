@@ -70,7 +70,6 @@ class DonyActionTile extends StatelessWidget {
                         size: DonyIconContainerSize.sm,
                         backgroundColor: color.withValues(alpha: 0.12),
                         iconColor: color,
-                        borderRadius: DonyRadius.iconBtn,
                       ),
                       if (showNotificationDot)
                         Positioned(

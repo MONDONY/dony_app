@@ -511,7 +511,7 @@ class _LoadedView extends StatelessWidget {
   }
 }
 
-// ─── Flat section wrapper — hairline top border, horizontal padding ───────────
+// ─── Carte d'une rubrique ─────────────────────────────────────────────────────
 
 class _FlatSection extends StatelessWidget {
   const _FlatSection({required this.child});
@@ -521,19 +521,22 @@ class _FlatSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return DecoratedBox(
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(
+        DonySpacing.base,
+        0,
+        DonySpacing.base,
+        DonySpacing.md,
+      ),
+      padding: const EdgeInsets.all(DonySpacing.lg),
       decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: cs.outline.withValues(alpha: 0.6)),
-        ),
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(DonyRadius.card),
+        border: donyCardBorder(context),
+        boxShadow: DonyShadow.sm,
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: DonySpacing.lg,
-          vertical: DonySpacing.lg,
-        ),
-        child: child,
-      ),
+      child: child,
     );
   }
 }
@@ -910,11 +913,7 @@ class _StatsRow extends StatelessWidget {
               iconColor: cs.warning,
             ),
           ),
-          VerticalDivider(
-            color: cs.outline.withValues(alpha: 0.6),
-            width: 1,
-            thickness: 1,
-          ),
+          const SizedBox(width: DonySpacing.sm),
           Expanded(
             child: _StatItem(
               value: '${profile.completedBidsCount}',
@@ -926,11 +925,7 @@ class _StatsRow extends StatelessWidget {
           // Mesuré sur ses réponses aux demandes (FLUTTER-4H partie 2) ;
           // absent tant qu'il n'y a pas assez de décisions pour être juste.
           if (profile.measuredResponseMinutes != null) ...[
-            VerticalDivider(
-              color: cs.outline.withValues(alpha: 0.6),
-              width: 1,
-              thickness: 1,
-            ),
+            const SizedBox(width: DonySpacing.sm),
             Expanded(
               child: _StatItem(
                 key: const Key('profile-response-time'),
@@ -966,8 +961,12 @@ class _StatItem extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: DonySpacing.xs),
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: DonySpacing.md),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(DonyRadius.card),
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -1009,9 +1008,8 @@ class _SectionLabel extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     return Text(
       text,
-      style: tt.labelSmall?.copyWith(
-        color: cs.onSurfaceVariant,
-        letterSpacing: 0.7,
+      style: tt.titleMedium?.copyWith(
+        color: cs.onSurface,
         fontWeight: FontWeight.w800,
       ),
     );

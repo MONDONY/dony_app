@@ -557,7 +557,6 @@ class _ContactRow extends StatelessWidget {
                   iconAsset: iconAsset,
                   backgroundColor: iconBg,
                   iconColor: iconColor,
-                  borderRadius: DonyRadius.sm,
                   size: DonyIconContainerSize.sm,
                 ),
                 const SizedBox(width: DonySpacing.md),
@@ -570,7 +569,6 @@ class _ContactRow extends StatelessWidget {
                         style: tt.labelSmall?.copyWith(
                           color: cs.onSurfaceVariant,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: 0.5,
                         ),
                       ),
                       const SizedBox(height: DonySpacing.xxs),
@@ -647,11 +645,9 @@ class ProfileSectionLabel extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-          color: cs.onSurfaceVariant,
-          letterSpacing: 1.2,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w800,
+          color: cs.onSurface,
         ),
       ),
     );
@@ -866,7 +862,7 @@ class ProfileCompletionBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: tier.light,
         borderRadius: BorderRadius.circular(DonyRadius.card),
-        border: Border.all(color: tier.base.withValues(alpha: 0.3)),
+        border: donyCardBorder(context),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -983,17 +979,17 @@ class _MissingChip extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(DonyRadius.sm),
+          borderRadius: BorderRadius.circular(DonyRadius.full),
           child: Container(
-            constraints: const BoxConstraints(minHeight: 32),
+            constraints: const BoxConstraints(minHeight: 36),
             padding: const EdgeInsets.symmetric(
-              horizontal: DonySpacing.sm,
+              horizontal: DonySpacing.md,
               vertical: DonySpacing.xs,
             ),
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(DonyRadius.sm),
-              border: Border.all(color: color.withValues(alpha: 0.3)),
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.circular(DonyRadius.full),
+              border: donyCardBorder(context),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
