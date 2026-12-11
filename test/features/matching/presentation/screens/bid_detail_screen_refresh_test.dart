@@ -60,8 +60,12 @@ import 'package:dony/features/payments/data/models/payment_model.dart';
 import 'package:dony/features/payments/data/models/payment_status.dart';
 import 'package:dony/features/payments/data/repositories/payment_repository.dart';
 import 'package:dony/features/ratings/bloc/rating_bloc.dart';
+import 'package:dony/features/ratings/bloc/rating_entry_cubit.dart';
 import 'package:dony/features/ratings/bloc/rating_event.dart';
 import 'package:dony/features/ratings/bloc/rating_state.dart';
+import 'package:dony/features/ratings/data/models/rating_request.dart';
+import 'package:dony/features/ratings/data/rating_entry_resolver.dart';
+import 'package:dony/features/ratings/data/rating_queue_repository.dart';
 import 'package:dony/features/ratings/data/rating_repository.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
 import 'package:dony/features/tracking/bloc/tracking_event.dart';
@@ -100,6 +104,25 @@ class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
 class _MockPaymentRepository extends Mock implements PaymentRepository {}
 
 class _MockRatingRepository extends Mock implements RatingRepository {}
+
+class _MockRatingQueueRepository extends Mock
+    implements RatingQueueRepository {}
+
+RatingRequest _ratingRequest(String bidId) => RatingRequest(
+  id: 'req-001',
+  raterRole: RaterRole.sender,
+  otherPartyId: 'traveler-001',
+  otherPartyName: 'Fatou Diop',
+  identityVerified: true,
+  departureCity: 'Paris',
+  arrivalCity: 'Dakar',
+  departureDate: DateTime.utc(2026, 12),
+  parcelCount: 1,
+  totalWeightKg: 3,
+  lastDeliveredAt: DateTime.utc(2026, 12, 2),
+  expiresAt: DateTime.utc(2026, 12, 16),
+  bidIds: [bidId],
+);
 
 class _MockNotificationService extends Mock implements NotificationService {}
 
@@ -823,6 +846,21 @@ void main() {
   // Notifications DELIVERY_CONFIRMED et RATING_REQUESTED (`?action=rate`) : la
   // fiche s'ouvre, puis la file d'avis passe par-dessus, une seule fois.
   group('?action=rate', () {
+    late _MockRatingQueueRepository queue;
+
+    setUp(() {
+      queue = _MockRatingQueueRepository();
+      when(
+        () => queue.fetchQueue(),
+      ).thenAnswer((_) async => RatingQueueLoaded([_ratingRequest('bid-001')]));
+      final cubit = RatingEntryCubit(RatingEntryResolver(queue));
+      getIt.registerSingleton<RatingEntryCubit>(cubit);
+      addTearDown(() async {
+        await getIt.unregister<RatingEntryCubit>();
+        await cubit.close();
+      });
+    });
+
     void detailLoads(BidModel bid) => when(
       () => bidBloc.stream,
     ).thenAnswer((_) => Stream<BidState>.value(BidDetailLoaded(bid)));
@@ -842,6 +880,37 @@ void main() {
         find.text('Avis {focus: ${bid.id}, source: push}'),
         findsOneWidget,
       );
+    });
+
+    Future<void> expectNoPush(WidgetTester tester) async {
+      final bid = _makeBid(paymentMethod: BidPaymentMethod.stripe);
+      detailLoads(bid);
+      await _pump(
+        tester,
+        bid: bid,
+        authBloc: senderAuth(),
+        openRatingQueue: true,
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+
+      verify(() => queue.fetchQueue()).called(1);
+      expect(find.textContaining('Avis {'), findsNothing);
+    }
+
+    testWidgets('back sans la file (404) : rien ne s\'ouvre', (tester) async {
+      when(
+        () => queue.fetchQueue(),
+      ).thenAnswer((_) async => const RatingQueueNotSupported());
+      await expectNoPush(tester);
+    });
+
+    testWidgets('colis déjà noté (absent de la file) : rien ne s\'ouvre', (
+      tester,
+    ) async {
+      when(() => queue.fetchQueue()).thenAnswer(
+        (_) async => RatingQueueLoaded([_ratingRequest('autre-colis')]),
+      );
+      await expectNoPush(tester);
     });
 
     testWidgets('retour sur la fiche : la file ne se rouvre pas', (

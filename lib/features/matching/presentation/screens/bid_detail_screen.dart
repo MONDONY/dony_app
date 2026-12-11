@@ -40,8 +40,10 @@ import 'package:dony/features/payments/data/repositories/payment_repository.dart
 import 'package:dony/features/payments/wallet/presentation/commission_funding_options.dart';
 import 'package:dony/features/payments/wallet/presentation/commission_shortfall_text.dart';
 import 'package:dony/features/ratings/bloc/rating_bloc.dart';
+import 'package:dony/features/ratings/bloc/rating_entry_cubit.dart';
 import 'package:dony/features/ratings/bloc/rating_state.dart';
-import 'package:dony/features/ratings/presentation/rating_routes.dart';
+import 'package:dony/features/ratings/data/rating_entry_resolver.dart';
+import 'package:dony/features/ratings/presentation/open_rating.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
 import 'package:dony/features/tracking/presentation/tracking_consent_prompt.dart';
 import 'package:dony/features/video_modal/data/video_modal_moments.dart';
@@ -187,15 +189,21 @@ class _BidDetailViewState extends State<_BidDetailView>
   void _maybeOpenRatingQueue(BidModel bid) {
     if (!widget.openRatingQueue || _ratingQueuePrompted) return;
     _ratingQueuePrompted = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      context.push(
-        Uri(
-          path: kRatingQueueRoute,
-          queryParameters: {'focus': bid.id, 'source': 'push'},
-        ).toString(),
-      );
-    });
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => unawaited(_openRatingQueue(bid.id)),
+    );
+  }
+
+  /// La file ne passe par-dessus la fiche que si elle contient ce colis : sur
+  /// un back sans la file (404) ou un colis déjà noté, on reste sur la fiche
+  /// plutôt que d'afficher « rien à noter » par-dessus.
+  Future<void> _openRatingQueue(String bidId) async {
+    if (!mounted || !getIt.isRegistered<RatingEntryCubit>()) return;
+    final entry = await getIt<RatingEntryCubit>().resolve(bidId);
+    if (!mounted || entry != RatingEntry.queue) return;
+    unawaited(
+      context.push(ratingQueueLocation(focusBidId: bidId, source: 'push')),
+    );
   }
 
   /// La feuille de régénération (`?action=new-code`) ne s'ouvre qu'une fois,
