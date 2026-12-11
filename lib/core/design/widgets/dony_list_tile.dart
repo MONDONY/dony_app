@@ -89,7 +89,6 @@ class DonyListTile extends StatelessWidget {
                       iconAsset: iconAsset,
                       backgroundColor: effectiveIconBg,
                       iconColor: effectiveIconColor,
-                      borderRadius: DonyRadius.sm,
                     ),
                     const SizedBox(width: DonySpacing.md),
                   ],

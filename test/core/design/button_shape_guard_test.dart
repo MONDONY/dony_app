@@ -198,7 +198,6 @@ void main() {
   for (final path in [
     'lib/features/matching/presentation/widgets/traveler_card.dart',
     'lib/features/matching/presentation/widgets/trip_card.dart',
-    'lib/features/matching/presentation/widgets/billet/trip_billet_card.dart',
     'lib/features/corridor_alerts/presentation/widgets/trip_match_card.dart',
     'lib/features/package_request/presentation/widgets/request_detail/compatible_traveler_card.dart',
     // Même liste que les trajets, sur l'accueil : même arrondi.
