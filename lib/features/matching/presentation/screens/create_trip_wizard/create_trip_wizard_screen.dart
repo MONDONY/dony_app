@@ -13,6 +13,7 @@ import 'package:dony/features/ai_form_draft/presentation/widgets/ai_entry_card.d
 import 'package:dony/features/ai_form_draft/presentation/widgets/ai_filled_banner.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
+import 'package:dony/features/company_stores/bloc/carrier_picker_cubit.dart';
 import 'package:dony/features/company_stores/bloc/trip_stores_cubit.dart';
 import 'package:dony/features/company_stores/data/company_account.dart';
 import 'package:dony/features/kyc/presentation/kyc_return_route.dart';
@@ -22,6 +23,7 @@ import 'package:dony/features/matching/bloc/trip_legs_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_price_suggestion_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_address_suggestions_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_company_trips_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_content_catalog_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
@@ -77,6 +79,19 @@ class CreateTripWizardScreen extends StatelessWidget {
             param1: (isCompany: isCompany, isGpPro: isGpPro),
           ),
         ),
+        // Écran 1 (société) : équipe et derniers trajets pour « Qui fait ce
+        // voyage ? ». Au niveau de l'écran : lus une fois, revenir sur
+        // l'écran 1 ne les relit pas.
+        if (isCompany && getIt.isRegistered<CarrierPickerCubit>())
+          BlocProvider<CarrierPickerCubit>(
+            create: (_) =>
+                getIt<CarrierPickerCubit>(param1: const CarrierPickerArgs())
+                  ..load(isCompany: true),
+          ),
+        if (isCompany && getIt.isRegistered<TripWizardCompanyTripsCubit>())
+          BlocProvider<TripWizardCompanyTripsCubit>(
+            create: (_) => getIt<TripWizardCompanyTripsCubit>()..load(),
+          ),
         // Au niveau de l'écran, pas de l'écran 2 : la récurrence choisie
         // survit au changement d'écran, et la publication y lit les dates de
         // la série.

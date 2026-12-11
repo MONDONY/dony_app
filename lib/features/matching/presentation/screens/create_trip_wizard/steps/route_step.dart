@@ -1,7 +1,6 @@
-import 'dart:async';
-
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/utils/maybe_read.dart';
 import 'package:dony/core/widgets/dony_emoji.dart';
 import 'package:dony/features/city/bloc/city_search_bloc.dart';
 import 'package:dony/features/city/data/city_model.dart';
@@ -9,11 +8,11 @@ import 'package:dony/features/city/data/recent_city_store.dart';
 import 'package:dony/features/city/presentation/widgets/city_autocomplete_field.dart';
 import 'package:dony/features/company_stores/bloc/carrier_picker_cubit.dart';
 import 'package:dony/features/company_stores/presentation/widgets/carrier_quick_picker.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_company_trips_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_state.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
-import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
 import 'package:dony/features/matching/presentation/utils/city_flags.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -70,7 +69,7 @@ class RouteStep extends StatelessWidget {
               arrivalCityBloc: arrivalCityBloc,
             ),
             if (state.isCompany &&
-                getIt.isRegistered<CarrierPickerCubit>()) ...[
+                maybeRead<CarrierPickerCubit>(context) != null) ...[
               const SizedBox(height: DonySpacing.xxl),
               _CarrierBlock(data: state.data),
             ],
@@ -293,12 +292,15 @@ class _SwapButton extends StatelessWidget {
   }
 }
 
-/// « Qui fait ce voyage ? » (société) : charge l'équipe et les derniers
-/// trajets, et ne montre rien si l'équipe n'a personne à proposer ou ne se
-/// lit pas.
+/// « Qui fait ce voyage ? » (société) : montre l'équipe et les porteurs déjà
+/// partis sur la route, et ne montre rien si l'équipe n'a personne à proposer
+/// ou ne se lit pas.
 ///
-/// Le porteur choisi est gardé dans `TripWizardData.carrierId` ; le
-/// [CarrierPickerCubit] ne sert ici qu'à lire l'équipe.
+/// L'équipe ([CarrierPickerCubit]) et les derniers trajets
+/// ([TripWizardCompanyTripsCubit]) sont fournis par l'écran du parcours,
+/// lus une fois : revenir sur l'écran 1 ne les relit pas. Sans équipe
+/// fournie, rien n'est montré. Le porteur choisi est gardé dans
+/// `TripWizardData.carrierId`.
 class _CarrierBlock extends StatefulWidget {
   const _CarrierBlock({required this.data});
 
@@ -309,32 +311,24 @@ class _CarrierBlock extends StatefulWidget {
 }
 
 class _CarrierBlockState extends State<_CarrierBlock> {
-  late final CarrierPickerCubit _carrier;
-  late final Future<List<AnnouncementModel>> _trips;
-
   @override
   void initState() {
     super.initState();
-    _carrier = getIt<CarrierPickerCubit>(param1: const CarrierPickerArgs())
-      ..load(isCompany: true);
-    _trips = _loadTrips();
-  }
-
-  /// Derniers trajets de la société. Une lecture ratée ne bloque rien : on
-  /// propose alors « La société » et l'équipe, sans récents.
-  Future<List<AnnouncementModel>> _loadTrips() async {
-    try {
-      final mine = await getIt<AnnouncementRepository>().getMyAnnouncements();
-      return mine.announcements;
-    } catch (_) {
-      return const [];
-    }
+    // Équipe déjà lue lors d'une visite précédente : le porteur périmé est
+    // retiré dès l'affichage (l'écouteur ne voit que les changements).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final carrier = mounted ? maybeRead<CarrierPickerCubit>(context) : null;
+      if (carrier != null) _dropStaleCarrier(context, carrier.state);
+    });
   }
 
   /// Un porteur gardé dans la saisie (reprise d'un brouillon) qui n'est plus
   /// dans l'équipe est remis à « La société », dès que l'équipe est lue.
   /// Une lecture en échec ne dit rien de l'équipe : on ne touche à rien.
-  void _dropStaleCarrier(BuildContext context, CarrierPickerState state) {
+  static void _dropStaleCarrier(
+    BuildContext context,
+    CarrierPickerState state,
+  ) {
     final id = context.read<TripWizardCubit>().state.data.carrierId;
     if (id == null) return;
     final stale = switch (state.status) {
@@ -352,24 +346,38 @@ class _CarrierBlockState extends State<_CarrierBlock> {
   }
 
   @override
-  void dispose() {
-    unawaited(_carrier.close());
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final carrier = maybeRead<CarrierPickerCubit>(context);
+    if (carrier == null) return const SizedBox.shrink();
+    final trips = maybeRead<TripWizardCompanyTripsCubit>(context);
+    final data = widget.data;
     return BlocConsumer<CarrierPickerCubit, CarrierPickerState>(
-      bloc: _carrier,
+      bloc: carrier,
       listenWhen: (a, b) => a.status != b.status,
       listener: _dropStaleCarrier,
       builder: (context, state) {
         if (!state.visible) return const SizedBox.shrink();
-        final from = widget.data.departureCity?.trim() ?? '';
-        final to = widget.data.arrivalCity?.trim() ?? '';
+        final from = data.departureCity?.trim() ?? '';
+        final to = data.arrivalCity?.trim() ?? '';
+        Widget picker(BuildContext context, List<AnnouncementModel> recent) =>
+            CarrierQuickPicker(
+              candidates: state.candidates,
+              recentIds: from.isEmpty || to.isEmpty
+                  ? const []
+                  : recentCarrierIds(
+                      recent,
+                      departureCity: from,
+                      arrivalCity: to,
+                    ),
+              selectedId: data.carrierId,
+              routeLabel: from.isEmpty || to.isEmpty ? null : '$from → $to',
+              onChanged: (id) => context.read<TripWizardCubit>().update(
+                (d) => d.copyWith(carrierId: id),
+              ),
+            );
         return Column(
           key: const Key('route-carrier-block'),
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -385,24 +393,13 @@ class _CarrierBlockState extends State<_CarrierBlock> {
               ),
             ),
             const SizedBox(height: DonySpacing.md),
-            FutureBuilder<List<AnnouncementModel>>(
-              future: _trips,
-              builder: (context, snapshot) => CarrierQuickPicker(
-                candidates: state.candidates,
-                recentIds: from.isEmpty || to.isEmpty
-                    ? const []
-                    : recentCarrierIds(
-                        snapshot.data ?? const [],
-                        departureCity: from,
-                        arrivalCity: to,
-                      ),
-                selectedId: widget.data.carrierId,
-                routeLabel: from.isEmpty || to.isEmpty ? null : '$from → $to',
-                onChanged: (id) => context.read<TripWizardCubit>().update(
-                  (d) => d.copyWith(carrierId: id),
-                ),
+            if (trips == null)
+              picker(context, const [])
+            else
+              BlocBuilder<TripWizardCompanyTripsCubit, List<AnnouncementModel>>(
+                bloc: trips,
+                builder: picker,
               ),
-            ),
             const SizedBox(height: DonySpacing.md),
             Text(
               l.tripWizardCarrierHelp,

@@ -206,6 +206,7 @@ import 'package:dony/features/matching/bloc/trip_published_item_prices_cubit.dar
 import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_series_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_address_suggestions_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_company_trips_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_content_catalog_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_grid_cubit.dart';
@@ -956,6 +957,9 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   );
   getIt.registerFactory<TripWizardGridCubit>(
     () => TripWizardGridCubit(getIt<PriceGridRepository>()),
+  );
+  getIt.registerFactory<TripWizardCompanyTripsCubit>(
+    () => TripWizardCompanyTripsCubit(getIt<AnnouncementRepository>()),
   );
   getIt.registerFactory<TripWizardContentCatalogCubit>(
     () => TripWizardContentCatalogCubit(getIt<IContentCategoryRepository>()),

@@ -10,6 +10,7 @@ import 'package:dony/features/city/data/city_model.dart';
 import 'package:dony/features/company_stores/bloc/carrier_picker_cubit.dart';
 import 'package:dony/features/company_stores/data/models/carrier_candidate_model.dart';
 import 'package:dony/features/company_stores/data/repositories/company_stores_repository.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_company_trips_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
@@ -131,6 +132,7 @@ void main() {
     Locale locale = AppL10n.fr,
     double width = 360,
     CitySearchState cities = const CitySearchInitial(),
+    ValueNotifier<bool>? visible,
   }) async {
     tester.view.physicalSize = Size(width * 3, 800 * 3);
     tester.view.devicePixelRatio = 3;
@@ -142,6 +144,9 @@ void main() {
       initialData: data,
     );
     addTearDown(cubit.close);
+    final shown = visible ?? ValueNotifier<bool>(true);
+    // Comme l'écran du parcours : l'équipe et les derniers trajets d'une
+    // société sont fournis au-dessus des écrans, lus une fois.
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light(),
@@ -149,14 +154,32 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: BlocProvider.value(
-            value: cubit,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: RouteStep(
-                departureCityBloc: cityBloc(cities),
-                arrivalCityBloc: cityBloc(cities),
-              ),
+          body: MultiBlocProvider(
+            providers: [
+              BlocProvider.value(value: cubit),
+              if (isCompany && getIt.isRegistered<CarrierPickerCubit>())
+                BlocProvider<CarrierPickerCubit>(
+                  create: (_) => getIt<CarrierPickerCubit>(
+                    param1: const CarrierPickerArgs(),
+                  )..load(isCompany: true),
+                ),
+              if (isCompany)
+                BlocProvider<TripWizardCompanyTripsCubit>(
+                  create: (_) =>
+                      TripWizardCompanyTripsCubit(announcements)..load(),
+                ),
+            ],
+            child: ValueListenableBuilder<bool>(
+              valueListenable: shown,
+              builder: (context, on, _) => on
+                  ? SingleChildScrollView(
+                      padding: const EdgeInsets.all(20),
+                      child: RouteStep(
+                        departureCityBloc: cityBloc(cities),
+                        arrivalCityBloc: cityBloc(cities),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
             ),
           ),
         ),
@@ -508,6 +531,26 @@ void main() {
       getIt.unregister<CarrierPickerCubit>();
       await pump(tester, data: _paris, isCompany: true);
       expect(find.byKey(const Key('route-carrier-block')), findsNothing);
+    });
+
+    testWidgets('team and recent trips are read once across visits', (
+      tester,
+    ) async {
+      when(() => stores.listCarrierCandidates()).thenAnswer((_) async => team);
+      final visible = ValueNotifier<bool>(true);
+      addTearDown(visible.dispose);
+      await pump(tester, data: _paris, isCompany: true, visible: visible);
+      expect(find.byKey(const Key('route-carrier-block')), findsOneWidget);
+
+      visible.value = false;
+      await settle(tester);
+      visible.value = true;
+      await settle(tester);
+      await settle(tester);
+
+      expect(find.byKey(const Key('route-carrier-block')), findsOneWidget);
+      verify(() => stores.listCarrierCandidates()).called(1);
+      verify(() => announcements.getMyAnnouncements()).called(1);
     });
 
     testWidgets('fits at 360 dp in EN with no overflow', (tester) async {

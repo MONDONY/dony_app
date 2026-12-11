@@ -24,6 +24,7 @@ import 'package:dony/features/matching/bloc/trip_legs_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_price_suggestion_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_address_suggestions_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_company_trips_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_content_catalog_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
@@ -350,6 +351,9 @@ void main() {
       () => TripPriceSuggestionCubit(suggestions, analytics),
     );
     register<TripWizardGridCubit>(() => TripWizardGridCubit(grid));
+    register<TripWizardCompanyTripsCubit>(
+      () => TripWizardCompanyTripsCubit(announcements),
+    );
     register<TripWizardContentCatalogCubit>(
       () => TripWizardContentCatalogCubit(categories),
     );
