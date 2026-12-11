@@ -29229,4 +29229,98 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get tripWizardContentAlwaysForbidden =>
       'Armes, drogues, liquides inflammables et espèces sont toujours interdits.';
+
+  @override
+  String get tripWizardSummaryTileRoute => 'Trajet';
+
+  @override
+  String get tripWizardSummaryTileDeparture => 'Départ';
+
+  @override
+  String get tripWizardSummaryTilePlaces => 'Lieux';
+
+  @override
+  String get tripWizardSummaryTileKg => 'Kilos et prix';
+
+  @override
+  String get tripWizardSummaryTileContent => 'Contenu';
+
+  @override
+  String tripWizardSummaryHandover(String when) {
+    return 'remise avant le $when';
+  }
+
+  @override
+  String get tripWizardSummaryModalities => 'modalités précisées';
+
+  @override
+  String tripWizardSummaryPricePerKg(String price) {
+    return '$price le kilo';
+  }
+
+  @override
+  String get tripWizardSummaryNegotiable => 'propositions acceptées';
+
+  @override
+  String get tripWizardSummaryItemPrices => 'prix par article inclus';
+
+  @override
+  String get tripWizardSummaryNotSpecified => 'non précisé';
+
+  @override
+  String tripWizardSummaryAccepted(String list) {
+    return 'accepte : $list';
+  }
+
+  @override
+  String tripWizardSummaryRefused(String list) {
+    return 'refuse : $list';
+  }
+
+  @override
+  String tripWizardSummaryEdit(String section) {
+    return 'Modifier : $section';
+  }
+
+  @override
+  String get tripWizardPaymentTitle => 'Comment voulez-vous être payé ?';
+
+  @override
+  String get tripWizardPaymentCashSubtitle =>
+      'L\'expéditeur vous paie à la remise du colis. Frais de service avancés sur votre solde.';
+
+  @override
+  String get tripWizardPaymentCardSubtitle =>
+      'Paiement protégé : l\'argent est bloqué puis versé à la livraison.';
+
+  @override
+  String get tripWizardPaymentActivate => 'Activer';
+
+  @override
+  String get tripWizardPaymentMissing => 'Gardez au moins un moyen de paiement';
+
+  @override
+  String tripWizardCurrencyLine(String currency, String code) {
+    return 'Prix en $currency ($code)';
+  }
+
+  @override
+  String tripWizardCurrencyLineDefault(String currency, String code) {
+    return 'Prix en $currency ($code), devise du pays de départ';
+  }
+
+  @override
+  String get tripWizardCurrencyChange => 'Changer';
+
+  @override
+  String get tripWizardLegsQuestion => 'Vous continuez vers une autre ville ?';
+
+  @override
+  String get tripWizardLegsAdd => 'Ajouter une étape';
+
+  @override
+  String get tripWizardPublishButton => 'Publier mon trajet';
+
+  @override
+  String get tripWizardSaveDraft => 'Enregistrer en brouillon';
 }

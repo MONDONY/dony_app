@@ -6,6 +6,7 @@ import 'package:dony/features/content_categories/data/content_category_repositor
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_content_catalog_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_publish.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_wizard/steps/content_step.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';

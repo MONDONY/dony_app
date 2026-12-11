@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:dony/core/currency/active_currency.dart';
 import 'package:dony/core/currency/country_catalog.dart';
 import 'package:dony/core/currency/supported_currency.dart';
+import 'package:dony/core/pricing/kg_price_stepper.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/matching/bloc/trip_create_request.dart';
+import 'package:dony/features/matching/bloc/trip_price_suggestion_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_address_city.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_state.dart';
@@ -257,6 +259,93 @@ class TripWizardCubit extends Cubit<TripWizardState> {
       ),
     );
     return false;
+  }
+
+  /// Publication : chaque écran de saisie (1 à 5) doit être complet. Le
+  /// premier incomplet s'affiche avec ses champs en orange, comme après un
+  /// « Suivant » refusé (même mesure). Renvoie `true` si rien ne manque.
+  bool ensureStepsComplete({
+    required bool cardUsable,
+    required bool mobileMoneyUsable,
+  }) {
+    for (final step in TripWizardStep.values) {
+      if (step == TripWizardStep.summary) break;
+      final missing = missingFieldsFor(
+        step,
+        state.data,
+        cardUsable: cardUsable,
+        mobileMoneyUsable: mobileMoneyUsable,
+      );
+      if (missing.isEmpty) continue;
+      if (state.step != step) _move(step);
+      next(cardUsable: cardUsable, mobileMoneyUsable: mobileMoneyUsable);
+      return false;
+    }
+    return true;
+  }
+
+  /// Publication : au moins un moyen de paiement utilisable. Sinon le
+  /// récapitulatif s'affiche avec la carte « paiement » en orange, et l'arrêt
+  /// est mesuré (`trip_publish_blocked_payment`, [action] : `publish` ou
+  /// `draft`, comme l'ancien formulaire). Renvoie `true` si un moyen reste.
+  bool ensurePaymentMethod(
+    String action, {
+    required bool cardUsable,
+    required bool mobileMoneyUsable,
+  }) {
+    _cardUsable = cardUsable;
+    _mobileMoneyUsable = mobileMoneyUsable;
+    final missing = missingFieldsFor(
+      TripWizardStep.summary,
+      state.data,
+      cardUsable: cardUsable,
+      mobileMoneyUsable: mobileMoneyUsable,
+    );
+    if (missing.isEmpty) return true;
+    if (state.step != TripWizardStep.summary) _move(TripWizardStep.summary);
+    emit(
+      state.copyWith(highlighted: missing.toSet(), attempt: state.attempt + 1),
+    );
+    unawaited(
+      _analytics?.logEvent(
+        AnalyticsEvents.tripPublishBlockedPayment,
+        properties: {'action': action, 'flow': 'wizard'},
+      ),
+    );
+    return false;
+  }
+
+  /// Refus du serveur qui vise un écran : on y revient, [fields] en orange.
+  void showServerError(TripWizardStep step, Set<TripWizardField> fields) {
+    if (state.step != step) _move(step);
+    emit(state.copyWith(highlighted: fields, attempt: state.attempt + 1));
+  }
+
+  /// « Changer » de la ligne devise du récapitulatif : la devise devient un
+  /// choix du voyageur (jamais remplacée ensuite par le pays de départ). Le
+  /// prix n'est pas converti : un prix conseillé, ou sorti des bornes de la
+  /// nouvelle devise, devient le prix conseillé de celle-ci (même règle que
+  /// l'ancien formulaire). Le mobile money hors zone CFA est retiré.
+  void setCurrency(SupportedCurrency currency) {
+    update((d) {
+      if (d.currency == currency.code) return d.copyWith(currencyChosen: true);
+      final price = d.pricePerKg;
+      final bounds = kgPriceStepperBoundsFor(currency);
+      final keep =
+          d.priceTouched &&
+          price != null &&
+          price >= bounds.min &&
+          price <= bounds.max;
+      return d.copyWith(
+        currency: currency.code,
+        currencyChosen: true,
+        pricePerKg: keep
+            ? price
+            : TripPriceSuggestionState(currency: currency).suggestedPricePerKg,
+        priceTouched: keep,
+        mobileMoney: currency.isMobileMoneyEligible && d.mobileMoney,
+      );
+    });
   }
 
   /// Écran précédent, la saisie est gardée. Sans effet sur le premier écran.

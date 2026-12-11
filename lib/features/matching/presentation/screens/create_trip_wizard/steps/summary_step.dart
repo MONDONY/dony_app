@@ -1,18 +1,890 @@
+import 'dart:async';
+
+import 'package:dony/core/currency/currency_formatter.dart';
+import 'package:dony/core/currency/currency_labels.dart';
+import 'package:dony/core/currency/supported_currency.dart';
+import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/utils/maybe_read.dart';
+import 'package:dony/core/widgets/dony_icon.dart';
+import 'package:dony/features/content_categories/presentation/content_category_labels.dart';
+import 'package:dony/features/matching/bloc/announcement_bloc.dart';
+import 'package:dony/features/matching/bloc/announcement_state.dart';
+import 'package:dony/features/matching/bloc/trip_legs_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_payment_rules.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_publish.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_state.dart';
+import 'package:dony/features/matching/data/models/trip_leg_draft.dart';
+import 'package:dony/features/matching/presentation/screens/create_trip_wizard/trip_wizard_publisher.dart';
+import 'package:dony/features/matching/presentation/widgets/create_announcement/currency_selection_banner.dart';
+import 'package:dony/features/matching/presentation/widgets/create_announcement/currency_switch_confirm_sheet.dart';
+import 'package:dony/features/matching/presentation/widgets/create_announcement/trip_legs_section.dart';
+import 'package:dony/features/payments/bloc/mobile_money_account_active.dart';
+import 'package:dony/features/payments/bloc/mobile_money_account_bloc.dart';
+import 'package:dony/features/payments/bloc/mobile_money_account_event.dart';
+import 'package:dony/features/payments/bloc/mobile_money_account_state.dart';
+import 'package:dony/features/settings/bloc/business_prefs_bloc.dart';
+import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
+import 'package:dony/l10n/country_names.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
-/// Écran 6 « Tout est bon ? » (tâche 11).
+/// Écran 6 « Tout est bon ? » : tuiles du récapitulatif (chacune ramène à son
+/// écran), moyens de paiement avec les règles de l'ancien formulaire, ligne
+/// devise, et lien vers le voyage à plusieurs étapes.
 ///
-/// Corps provisoire : il ne montre que le titre. Le vrai contenu lit le
-/// `TripWizardCubit` du contexte.
-class SummaryStep extends StatelessWidget {
+/// La saisie vit dans le [TripWizardCubit] du contexte. Les comptes de
+/// paiement sont lus dans `StripeAccountBloc` et `MobileMoneyAccountBloc`
+/// quand ils sont fournis ; sans eux (tests isolés), carte et mobile money
+/// restent indisponibles. Seul état local : l'ouverture de la section des
+/// étapes ajoutées (geste du voyageur).
+class SummaryStep extends StatefulWidget {
   const SummaryStep({super.key});
 
   @override
+  State<SummaryStep> createState() => _SummaryStepState();
+}
+
+class _SummaryStepState extends State<SummaryStep> {
+  final ValueNotifier<bool> _legsOpen = ValueNotifier<bool>(false);
+
+  @override
+  void dispose() {
+    _legsOpen.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Text(
-      context.l10n.tripWizardStepSummaryTitle,
-      style: Theme.of(context).textTheme.headlineLarge,
+    final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
+    return BlocBuilder<TripWizardCubit, TripWizardState>(
+      builder: (context, state) {
+        final data = state.data;
+        final currency = wizardCurrency(data);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l.tripWizardStepSummaryTitle,
+              style: TextStyle(
+                fontFamily: DonyTypography.fontDisplay,
+                fontSize: 32,
+                fontWeight: FontWeight.w700,
+                height: 1.15,
+                color: cs.onSurface,
+              ),
+            ),
+            const SizedBox(height: DonySpacing.xl),
+            _SummaryTiles(data: data, currency: currency),
+            const SizedBox(height: DonySpacing.xxl),
+            _PaymentCard(
+              data: data,
+              currency: currency,
+              missing: state.highlighted.contains(
+                TripWizardField.paymentMethod,
+              ),
+              attempt: state.attempt,
+            ),
+            const SizedBox(height: DonySpacing.base),
+            _CurrencyLine(data: data, currency: currency),
+            if (maybeRead<TripLegsCubit>(context) != null)
+              _LegsBlock(data: data, currency: currency, open: _legsOpen),
+          ],
+        );
+      },
+    );
+  }
+}
+
+// ── Tuiles ──────────────────────────────────────────────────────────────────
+
+class _SummaryTiles extends StatelessWidget {
+  const _SummaryTiles({required this.data, required this.currency});
+
+  final TripWizardData data;
+  final SupportedCurrency currency;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final locale = l.localeName;
+    final cubit = context.read<TripWizardCubit>();
+    String clean(String? s) => s?.trim() ?? '';
+
+    final route = '${clean(data.departureCity)} → ${clean(data.arrivalCity)}';
+    final fromCountry = data.departureCountryCode;
+    final toCountry = data.arrivalCountryCode;
+    final countries = fromCountry != null && toCountry != null
+        ? '${countryName(l, fromCountry)} → ${countryName(l, toCountry)}'
+        : null;
+
+    final date = data.departureDate;
+    final time = data.departureTime;
+    final deadline = data.handoverDeadline;
+    final when = [
+      if (date != null) DateFormat('EEE d MMM', locale).format(date),
+      if (time != null)
+        DateFormat.Hm(
+          locale,
+        ).format(DateTime(2000, 1, 1, time.hour, time.minute)),
+    ].join(' · ');
+
+    final price = data.pricePerKg;
+    final accepted = acceptedContentForPublish(data);
+    final refused = refusedContentForPublish(data);
+    String labels(List<String> list) =>
+        list.map((c) => contentCategoryDisplayName(l, c)).join(', ');
+
+    Widget tile(
+      TripWizardStep step,
+      String title,
+      List<String> lines, {
+      bool muted = false,
+    }) => _SummaryTile(
+      key: Key('summary-tile-${step.name}'),
+      title: title,
+      lines: lines,
+      muted: muted,
+      onEdit: () => cubit.goTo(step),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: tile(
+                  TripWizardStep.route,
+                  l.tripWizardSummaryTileRoute,
+                  [route, ?countries],
+                ),
+              ),
+              const SizedBox(width: DonySpacing.md),
+              Expanded(
+                child: tile(
+                  TripWizardStep.when,
+                  l.tripWizardSummaryTileDeparture,
+                  [
+                    when,
+                    if (deadline != null)
+                      l.tripWizardSummaryHandover(
+                        l.commonDateAtTime(
+                          DateFormat('EEE d MMM', locale).format(deadline),
+                          DateFormat.Hm(locale).format(deadline),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: DonySpacing.md),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: tile(
+                  TripWizardStep.places,
+                  l.tripWizardSummaryTilePlaces,
+                  [
+                    '${data.pickup?.label ?? ''} → ${data.delivery?.label ?? ''}',
+                    if (data.description.trim().isNotEmpty)
+                      l.tripWizardSummaryModalities,
+                  ],
+                ),
+              ),
+              const SizedBox(width: DonySpacing.md),
+              Expanded(
+                child: tile(
+                  TripWizardStep.capacity,
+                  l.tripWizardSummaryTileKg,
+                  [
+                    l.tripWizardCapacityKgValue('${data.availableKg.round()}'),
+                    if (price != null)
+                      l.tripWizardSummaryPricePerKg(
+                        CurrencyFormatter.formatOrPlain(price, currency),
+                      ),
+                    if (data.itemPricesOn) l.tripWizardSummaryItemPrices,
+                    if (data.negotiable) l.tripWizardSummaryNegotiable,
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: DonySpacing.md),
+        if (accepted.isEmpty && refused.isEmpty)
+          tile(TripWizardStep.content, l.tripWizardSummaryTileContent, [
+            l.tripWizardSummaryNotSpecified,
+          ], muted: true)
+        else
+          tile(TripWizardStep.content, l.tripWizardSummaryTileContent, [
+            if (accepted.isNotEmpty)
+              l.tripWizardSummaryAccepted(labels(accepted)),
+            if (refused.isNotEmpty) l.tripWizardSummaryRefused(labels(refused)),
+          ]),
+      ],
+    );
+  }
+}
+
+class _SummaryTile extends StatelessWidget {
+  const _SummaryTile({
+    super.key,
+    required this.title,
+    required this.lines,
+    required this.onEdit,
+    this.muted = false,
+  });
+
+  final String title;
+  final List<String> lines;
+  final VoidCallback onEdit;
+  final bool muted;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final shown = lines.where((s) => s.trim().isNotEmpty).toList();
+    return DonyCard(
+      padding: const EdgeInsets.fromLTRB(
+        DonySpacing.base,
+        DonySpacing.md,
+        DonySpacing.xs,
+        DonySpacing.md,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: tt.bodySmall?.copyWith(
+                    fontSize: 12,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: DonySpacing.xs),
+                for (var i = 0; i < shown.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 2),
+                    child: Text(
+                      shown[i],
+                      style: i == 0 && !muted
+                          ? tt.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: cs.onSurface,
+                            )
+                          : tt.bodySmall?.copyWith(
+                              fontSize: 13,
+                              color: cs.onSurfaceVariant,
+                            ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: context.l10n.tripWizardSummaryEdit(title),
+            onPressed: onEdit,
+            icon: DonyIcon('pencil', size: 18, color: cs.primary),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Paiement ────────────────────────────────────────────────────────────────
+
+class _PaymentCard extends StatelessWidget {
+  const _PaymentCard({
+    required this.data,
+    required this.currency,
+    required this.missing,
+    required this.attempt,
+  });
+
+  final TripWizardData data;
+  final SupportedCurrency currency;
+  final bool missing;
+  final int attempt;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final cubit = context.read<TripWizardCubit>();
+    return MissingFieldFrame(
+      active: missing,
+      message: l.tripWizardPaymentMissing,
+      attempt: attempt,
+      scrollTarget: true,
+      child: DonyCard(
+        key: const Key('summary-payment-card'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l.tripWizardPaymentTitle,
+              style: tt.titleMedium?.copyWith(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: cs.onSurface,
+              ),
+            ),
+            const SizedBox(height: DonySpacing.sm),
+            _PaymentRow(
+              key: const Key('summary-payment-cash'),
+              icon: 'banknote',
+              title: l.tripPublishCashLabel,
+              subtitle: l.tripWizardPaymentCashSubtitle,
+              trailing: Switch(
+                key: const Key('summary-cash-switch'),
+                value: data.cash,
+                activeThumbColor: cs.primary,
+                onChanged: (v) => cubit.update((d) => d.copyWith(cash: v)),
+              ),
+            ),
+            _CardRow(data: data, currency: currency),
+            if (currency.isMobileMoneyEligible)
+              _MobileMoneyRow(data: data, currency: currency),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CardRow extends StatelessWidget {
+  const _CardRow({required this.data, required this.currency});
+
+  final TripWizardData data;
+  final SupportedCurrency currency;
+
+  @override
+  Widget build(BuildContext context) {
+    final stripe = maybeRead<StripeAccountBloc>(context);
+    if (stripe == null) return _build(context, const StripeAccountInitial());
+    return BlocBuilder<StripeAccountBloc, StripeAccountState>(
+      bloc: stripe,
+      builder: _build,
+    );
+  }
+
+  Widget _build(BuildContext context, StripeAccountState stripe) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final status = tripCardStatusFor(stripe, currency);
+    final residence =
+        maybeRead<BusinessPrefsBloc>(
+          context,
+        )?.state.country?.trim().toUpperCase() ??
+        '';
+    final (subtitle, trailing) = switch (status) {
+      TripCardStatus.active => (
+        l.tripWizardPaymentCardSubtitle,
+        Switch(
+              key: const Key('summary-card-switch'),
+              value: data.card,
+              activeThumbColor: cs.primary,
+              onChanged: (v) => context.read<TripWizardCubit>().update(
+                (d) => d.copyWith(card: v),
+              ),
+            )
+            as Widget?,
+      ),
+      TripCardStatus.checking => (
+        l.tripPublishCardCheckingSubtitle,
+        const SizedBox.square(
+          key: Key('summary-card-checking'),
+          dimension: 20,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      ),
+      TripCardStatus.notConfigured => (
+        l.tripPublishCardNotConfiguredSubtitle,
+        _LightButton(
+          key: const Key('summary-card-activate'),
+          label: l.tripWizardPaymentActivate,
+          onTap: () => unawaited(context.push('/connect/onboarding/intro')),
+        ),
+      ),
+      TripCardStatus.countryUnavailable => (
+        residence.isEmpty
+            ? l.tripPublishCashOnlyBannerNoConnect
+            : l.tripPublishCashOnlyBannerNoConnectCountry(
+                countryName(l, residence),
+              ),
+        null,
+      ),
+      TripCardStatus.currencyUnavailable => (
+        l.tripPublishCardCurrencyUnavailableNotice(currency.code),
+        null,
+      ),
+    };
+    return _PaymentRow(
+      key: const Key('summary-payment-card-row'),
+      icon: 'credit-card',
+      title: l.tripPublishCardPaymentTitle,
+      subtitle: subtitle,
+      trailing: trailing,
+      greyed: trailing == null,
+    );
+  }
+}
+
+class _MobileMoneyRow extends StatelessWidget {
+  const _MobileMoneyRow({required this.data, required this.currency});
+
+  final TripWizardData data;
+  final SupportedCurrency currency;
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = maybeRead<MobileMoneyAccountBloc>(context);
+    if (bloc == null) {
+      return _build(context, const MobileMoneyAccountInitial());
+    }
+    return BlocBuilder<MobileMoneyAccountBloc, MobileMoneyAccountState>(
+      bloc: bloc,
+      builder: _build,
+    );
+  }
+
+  Widget _build(BuildContext context, MobileMoneyAccountState state) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final active = mobileMoneyAccountActiveFrom(state);
+    final currencies = mobileMoneyAccountCurrenciesFrom(state);
+    final usable = tripMobileMoneyUsable(
+      currency,
+      accountActive: active,
+      accountCurrencies: currencies,
+    );
+    const title = 'Mobile money'; // i18n-ignore : mot identique en anglais
+    if (usable) {
+      return _PaymentRow(
+        key: const Key('summary-payment-mobile-money'),
+        icon: 'smartphone',
+        title: title,
+        subtitle: 'Orange Money, MTN, Moov', // i18n-ignore : noms de marques
+        trailing: Switch(
+          key: const Key('summary-mobile-money-switch'),
+          value: data.mobileMoney,
+          activeThumbColor: cs.primary,
+          onChanged: (v) => context.read<TripWizardCubit>().update(
+            (d) => d.copyWith(mobileMoney: v),
+          ),
+        ),
+      );
+    }
+    if (!active) {
+      return _PaymentRow(
+        key: const Key('summary-payment-mobile-money'),
+        icon: 'smartphone',
+        title: title,
+        subtitle: l.tripPublishMobileMoneyInactiveSubtitle,
+        trailing: _LightButton(
+          key: const Key('summary-mobile-money-activate'),
+          label: l.tripWizardPaymentActivate,
+          onTap: () async {
+            await context.push<void>('/payments/mobile-money/account');
+            // L'écran d'activation a sa propre instance du bloc : on relit
+            // les comptes au retour.
+            if (context.mounted) {
+              maybeRead<MobileMoneyAccountBloc>(
+                context,
+              )?.add(const MobileMoneyAccountsRequested());
+            }
+          },
+        ),
+      );
+    }
+    // Compte dans une autre devise : on l'explique et, s'il n'y en a qu'une,
+    // on propose de publier dans celle-ci (« Publier en XOF »).
+    final targets = {
+      for (final code in currencies)
+        if (SupportedCurrency.fromCode(code)?.isMobileMoneyEligible ?? false)
+          SupportedCurrency.fromCode(code)!,
+    };
+    final target = targets.length == 1 ? targets.first : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _PaymentRow(
+          key: const Key('summary-payment-mobile-money'),
+          icon: 'smartphone',
+          title: title,
+          subtitle: target == null
+              ? l.tripPublishMobileMoneyCurrencyNoticeGeneric(currency.code)
+              : l.tripPublishMobileMoneyCurrencyNotice(
+                  target.code,
+                  currency.code,
+                ),
+          trailing: null,
+          greyed: true,
+        ),
+        if (target != null)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: _LightButton(
+              key: const Key('summary-mobile-money-switch-currency'),
+              label: l.tripPublishSwitchCurrencyCta(target.code),
+              onTap: () async {
+                final legs = maybeRead<TripLegsCubit>(context)?.state.legs;
+                final confirmed = await CurrencySwitchConfirmSheet.show(
+                  context,
+                  target: target,
+                  legCurrencies: [
+                    for (final leg in legs ?? const <TripLegDraft>[])
+                      TripLegCurrency.of(leg, currency),
+                  ],
+                );
+                if (confirmed && context.mounted) {
+                  context.read<TripWizardCubit>().setCurrency(target);
+                }
+              },
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _PaymentRow extends StatelessWidget {
+  const _PaymentRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.trailing,
+    this.greyed = false,
+  });
+
+  final String icon;
+  final String title;
+  final String subtitle;
+  final Widget? trailing;
+
+  /// Moyen indisponible sur ce trajet : la ligne est grisée et dit pourquoi.
+  final bool greyed;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final color = greyed ? cs.onSurfaceVariant : cs.onSurface;
+    final action = trailing;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: DonySpacing.sm),
+      child: Row(
+        children: [
+          DonyIcon(icon, size: 20, color: color),
+          const SizedBox(width: DonySpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        title,
+                        style: tt.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: color,
+                        ),
+                      ),
+                    ),
+                    if (greyed) ...[
+                      const SizedBox(width: DonySpacing.xs),
+                      DonyIcon('lock', size: 14, color: cs.onSurfaceVariant),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: tt.bodySmall?.copyWith(
+                    fontSize: 13,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (action != null) ...[
+            const SizedBox(width: DonySpacing.sm),
+            action,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _LightButton extends StatelessWidget {
+  const _LightButton({super.key, required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final radius = BorderRadius.circular(DonyRadius.full);
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: cs.primaryContainer,
+        borderRadius: radius,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: kDonyMinTapTarget),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: DonySpacing.base),
+              child: Center(
+                widthFactor: 1,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelLarge?.copyWith(color: cs.primary),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Devise ──────────────────────────────────────────────────────────────────
+
+class _CurrencyLine extends StatelessWidget {
+  const _CurrencyLine({required this.data, required this.currency});
+
+  final TripWizardData data;
+  final SupportedCurrency currency;
+
+  Future<void> _change(BuildContext context) async {
+    final cubit = context.read<TripWizardCubit>();
+    // Le sélecteur partagé écrit dans un notifier : il ne sert qu'à ce geste.
+    final notifier = ValueNotifier<SupportedCurrency>(currency);
+    try {
+      await CurrencySelectionBanner.openSelector(context, notifier);
+      if (notifier.value != currency) cubit.setCurrency(notifier.value);
+    } finally {
+      notifier.dispose();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final name = currency.name(l);
+    final text = data.currencyChosen
+        ? l.tripWizardCurrencyLine(name, currency.code)
+        : l.tripWizardCurrencyLineDefault(name, currency.code);
+    final canChange = maybeRead<StripeAccountBloc>(context) != null;
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            text,
+            key: const Key('summary-currency-line'),
+            style: tt.bodySmall?.copyWith(
+              fontSize: 13,
+              color: cs.onSurfaceVariant,
+            ),
+          ),
+        ),
+        if (canChange)
+          TextButton(
+            key: const Key('summary-currency-change'),
+            onPressed: () => unawaited(_change(context)),
+            child: Text(
+              l.tripWizardCurrencyChange,
+              maxLines: 1,
+              softWrap: false,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+// ── Voyage à plusieurs étapes ───────────────────────────────────────────────
+
+class _LegsBlock extends StatelessWidget {
+  const _LegsBlock({
+    required this.data,
+    required this.currency,
+    required this.open,
+  });
+
+  final TripWizardData data;
+  final SupportedCurrency currency;
+  final ValueNotifier<bool> open;
+
+  TripLegOrigin? _origin() {
+    final city = data.arrivalCity?.trim() ?? '';
+    final date = data.departureDate;
+    if (city.isEmpty || date == null) return null;
+    final offset = data.arrivalTime != null ? data.arrivalDayOffset : 0;
+    return TripLegOrigin(
+      city: city,
+      countryCode: data.arrivalCountryCode,
+      arrivalDay: DateUtils.dateOnly(date).add(Duration(days: offset)),
+      address: data.delivery,
+    );
+  }
+
+  TripLegPaymentRails Function() _rails(BuildContext context) => () {
+    final flags = tripWizardPaymentFlags(context, data);
+    final stripe = maybeRead<StripeAccountBloc>(context)?.state;
+    final mm = maybeRead<MobileMoneyAccountBloc>(context)?.state;
+    return TripLegPaymentRails(
+      stripeConfigured:
+          flags.cardUsable ||
+          (stripe is StripeAccountReady && stripe.accountStatus.isComplete),
+      mobileMoneyAccountActive: mm != null && mobileMoneyAccountActiveFrom(mm),
+      mobileMoneyAccountCurrencies: mm == null
+          ? const {}
+          : mobileMoneyAccountCurrenciesFrom(mm),
+    );
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    return BlocBuilder<TripLegsCubit, TripLegsState>(
+      builder: (context, legs) => ValueListenableBuilder<bool>(
+        valueListenable: open,
+        builder: (context, isOpen, _) {
+          if (isOpen || legs.legs.isNotEmpty) {
+            return TripLegsSection(
+              origin: _origin(),
+              showPrice: true,
+              tripCurrency: currency,
+              paymentRails: _rails(context),
+              defaultKg: data.availableKg,
+              defaultPrice: data.pricePerKg,
+              showStops: true,
+              defaultStops: data.stops,
+            );
+          }
+          return Padding(
+            padding: const EdgeInsets.only(top: DonySpacing.base),
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  l.tripWizardLegsQuestion,
+                  style: tt.bodySmall?.copyWith(
+                    fontSize: 13,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                TextButton(
+                  key: const Key('summary-legs-add'),
+                  onPressed: () => open.value = true,
+                  child: Text(
+                    l.tripWizardLegsAdd,
+                    maxLines: 1,
+                    softWrap: false,
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+// ── Barre du bas ────────────────────────────────────────────────────────────
+
+/// Barre du bas de l'écran 6 : « Publier mon trajet » en pleine largeur, puis
+/// « Enregistrer en brouillon » (brouillon serveur) et « Précédent », empilés.
+/// Les deux actions passent par le [TripWizardPublisher] du contexte.
+class SummaryNavBar extends StatelessWidget {
+  const SummaryNavBar({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final bloc = maybeRead<AnnouncementBloc>(context);
+    Widget bar(AnnouncementState? state) {
+      final busy = state is AnnouncementLoading || state is AnnouncementCreated;
+      final publisher = maybeRead<TripWizardPublisher>(context);
+      final cubit = context.read<TripWizardCubit>();
+      void run({required bool draft}) {
+        if (busy || publisher == null) return;
+        unawaited(publisher.publish(context, saveAsDraft: draft));
+      }
+
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DonyButton(
+            key: const Key('summary-publish'),
+            label: l.tripWizardPublishButton,
+            isLoading: state is AnnouncementLoading,
+            flat: true,
+            onPressed: busy ? null : () => run(draft: false),
+          ),
+          const SizedBox(height: DonySpacing.xs),
+          TextButton(
+            key: const Key('summary-save-draft'),
+            onPressed: busy ? null : () => run(draft: true),
+            child: Text(l.tripWizardSaveDraft, maxLines: 1, softWrap: false),
+          ),
+          TextButton(
+            key: const Key('summary-previous'),
+            onPressed: cubit.previous,
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            child: Text(l.bidWizardPrevious, maxLines: 1, softWrap: false),
+          ),
+        ],
+      );
+    }
+
+    if (bloc == null) return bar(null);
+    return BlocBuilder<AnnouncementBloc, AnnouncementState>(
+      bloc: bloc,
+      builder: (context, state) => bar(state),
     );
   }
 }

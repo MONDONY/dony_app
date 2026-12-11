@@ -3,29 +3,13 @@ import 'package:dony/core/utils/maybe_read.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/content_categories/data/content_category_model.dart';
 import 'package:dony/features/content_categories/presentation/content_category_labels.dart';
+import 'package:dony/features/matching/bloc/trip_content_rules.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_content_catalog_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
-import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_state.dart';
-import 'package:dony/features/matching/presentation/widgets/create_announcement/prix_conditions_step.dart'
-    show acceptedContentWithPrecision, kOtherContentLabel;
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-/// Contenus acceptés à envoyer au serveur pour [data] (publication, tâche 11).
-///
-/// « Autre » est remplacé par la précision du voyageur (virgules retirées, le
-/// serveur découpe sur « , »). Cet écran étant facultatif, « Autre » sans
-/// précision n'est **pas** une erreur : il est simplement écarté.
-List<String> acceptedContentForPublish(TripWizardData data) {
-  final merged = acceptedContentWithPrecision(
-    selected: data.accepted.toSet(),
-    custom: const {},
-    otherPrecision: data.otherPrecision,
-  );
-  return merged ?? data.accepted.where((c) => c != kOtherContentLabel).toList();
-}
 
 /// Écran 5 « Que prenez-vous dans votre valise ? » : contenus acceptés et
 /// refusés, entièrement facultatifs (« Passer » est dans l'en-tête, « Suivant »

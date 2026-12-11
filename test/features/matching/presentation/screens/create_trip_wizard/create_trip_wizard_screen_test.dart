@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/models/connect_account_status.dart';
 import 'package:dony/core/services/address_autocomplete_service.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
@@ -17,6 +18,10 @@ import 'package:dony/features/company_stores/data/models/store_model.dart';
 import 'package:dony/features/company_stores/data/repositories/company_stores_repository.dart';
 import 'package:dony/features/content_categories/data/content_category_model.dart';
 import 'package:dony/features/content_categories/data/content_category_repository.dart';
+import 'package:dony/features/matching/bloc/announcement_bloc.dart';
+import 'package:dony/features/matching/bloc/announcement_event.dart';
+import 'package:dony/features/matching/bloc/announcement_state.dart';
+import 'package:dony/features/matching/bloc/trip_legs_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_price_suggestion_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_address_suggestions_cubit.dart';
@@ -30,8 +35,11 @@ import 'package:dony/features/matching/data/models/trip_price_suggestion.dart';
 import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
 import 'package:dony/features/matching/data/repositories/price_suggestion_repository.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_wizard/create_trip_wizard_screen.dart';
+import 'package:dony/features/payments/bloc/mobile_money_account_bloc.dart';
+import 'package:dony/features/payments/bloc/mobile_money_account_state.dart';
 import 'package:dony/features/pickup_addresses/data/repositories/pickup_address_repository.dart';
 import 'package:dony/features/price_grid/data/repositories/price_grid_repository.dart';
+import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -43,6 +51,13 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../../features/matching/presentation/widgets/trip_owner/trip_card_harness.dart'
     show loadAppFonts;
 import '../../../../../helpers/mock_recent_city_store.dart';
+import '../../../../../helpers/stripe_account_test_doubles.dart';
+import 'summary_harness.dart'
+    show
+        MockAnnouncementBloc,
+        MockMobileMoneyAccountBloc,
+        SummaryHarness,
+        completeWizardData;
 
 class _MockAnalytics extends Mock implements AnalyticsService {}
 
@@ -506,6 +521,82 @@ void main() {
         ),
       ).called(1);
       verifyNever(() => priceGrid.getItems());
+    });
+  });
+
+  group('écran 6', () {
+    late MockAnnouncementBloc announcementBloc;
+    late MockStripeAccountBloc stripe;
+
+    setUpAll(SummaryHarness.registerFallbacks);
+
+    setUp(() {
+      announcementBloc = MockAnnouncementBloc();
+      whenListen(
+        announcementBloc,
+        const Stream<AnnouncementState>.empty(),
+        initialState: AnnouncementInitial(),
+      );
+      getIt.registerFactory<AnnouncementBloc>(() => announcementBloc);
+      stripe = stubStripeAccountBloc(
+        state: const StripeAccountReady(
+          ConnectAccountStatus(status: 'ONBOARDING_COMPLETE'),
+        ),
+      );
+      getIt.registerSingleton<StripeAccountBloc>(stripe);
+      getIt.registerFactory<MobileMoneyAccountBloc>(() {
+        final mm = MockMobileMoneyAccountBloc();
+        when(() => mm.state).thenReturn(const MobileMoneyAccountInitial());
+        when(() => mm.stream).thenAnswer((_) => const Stream.empty());
+        return mm;
+      });
+      getIt.registerFactory<TripLegsCubit>(() => TripLegsCubit(analytics));
+    });
+
+    tearDown(() {
+      getIt
+        ..unregister<AnnouncementBloc>()
+        ..unregister<StripeAccountBloc>()
+        ..unregister<MobileMoneyAccountBloc>()
+        ..unregister<TripLegsCubit>();
+    });
+
+    testWidgets('summary bottom publishes with the real payment flags', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      verify(
+        () =>
+            stripe.add(const StripeAccountStatusRefreshed(showProgress: true)),
+      ).called(1);
+      cubitOf(tester).restore(
+        completeWizardData().copyWith(
+          departureDate: DateTime(2030, 6, 19),
+          handoverDeadline: DateTime(2030, 6, 18, 20),
+        ),
+        TripWizardStep.summary,
+      );
+      await settle(tester);
+      await settle(tester);
+
+      expect(find.text('Publier mon trajet'), findsOneWidget);
+      expect(find.text('Suivant'), findsNothing);
+      await tester.tap(find.byKey(const Key('summary-publish')));
+      await settle(tester);
+
+      final sent =
+          verify(() => announcementBloc.add(captureAny())).captured.single
+              as AnnouncementCreateRequested;
+      expect(sent.acceptedPaymentMethods, ['STRIPE', 'CASH']);
+    });
+
+    testWidgets('next on step 5 goes to the summary', (tester) async {
+      await pumpScreen(tester);
+      cubitOf(tester).restore(completeWizardData(), TripWizardStep.content);
+      await settle(tester);
+      await tester.tap(find.text('Suivant'));
+      await settle(tester);
+      expect(cubitOf(tester).state.step, TripWizardStep.summary);
     });
   });
 

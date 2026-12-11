@@ -7,6 +7,8 @@ import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/company_stores/bloc/trip_stores_cubit.dart';
 import 'package:dony/features/company_stores/data/company_account.dart';
+import 'package:dony/features/matching/bloc/announcement_bloc.dart';
+import 'package:dony/features/matching/bloc/trip_legs_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_price_suggestion_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_address_suggestions_cubit.dart';
@@ -22,6 +24,10 @@ import 'package:dony/features/matching/presentation/screens/create_trip_wizard/s
 import 'package:dony/features/matching/presentation/screens/create_trip_wizard/steps/route_step.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_wizard/steps/summary_step.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_wizard/steps/when_step.dart';
+import 'package:dony/features/matching/presentation/screens/create_trip_wizard/trip_wizard_publisher.dart';
+import 'package:dony/features/payments/bloc/mobile_money_account_bloc.dart';
+import 'package:dony/features/payments/bloc/mobile_money_account_event.dart';
+import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -81,6 +87,25 @@ class CreateTripWizardScreen extends StatelessWidget {
             lazy: false,
             create: (_) => getIt<TripWizardGridCubit>()..load(),
           ),
+        // Écran 6 : publication et moyens de paiement. `.value` pour le
+        // statut Stripe : singleton de l'app, jamais fermé par cet écran.
+        if (getIt.isRegistered<AnnouncementBloc>())
+          BlocProvider<AnnouncementBloc>(
+            create: (_) => getIt<AnnouncementBloc>(),
+          ),
+        if (getIt.isRegistered<StripeAccountBloc>())
+          BlocProvider<StripeAccountBloc>.value(
+            value: getIt<StripeAccountBloc>(),
+          ),
+        if (getIt.isRegistered<MobileMoneyAccountBloc>())
+          BlocProvider<MobileMoneyAccountBloc>(
+            create: (_) =>
+                getIt<MobileMoneyAccountBloc>()
+                  ..add(const MobileMoneyAccountsRequested()),
+          ),
+        // Voyage à plusieurs étapes (lien de l'écran 6).
+        if (getIt.isRegistered<TripLegsCubit>())
+          BlocProvider<TripLegsCubit>(create: (_) => getIt<TripLegsCubit>()),
         // Écran 5 : catalogue des contenus de colis. Au niveau de l'écran :
         // lu une fois, le va-et-vient entre les écrans ne le relit pas.
         if (getIt.isRegistered<TripWizardContentCatalogCubit>())
@@ -89,7 +114,9 @@ class CreateTripWizardScreen extends StatelessWidget {
             create: (_) => getIt<TripWizardContentCatalogCubit>()..load(),
           ),
       ],
-      child: const _LockedSidesSync(child: _WizardView()),
+      child: const _LockedSidesSync(
+        child: TripWizardPublishScope(child: _WizardView()),
+      ),
     );
   }
 }
@@ -138,6 +165,12 @@ class _WizardViewState extends State<_WizardView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) context.read<TripWizardCubit>().opened();
     });
+    // La ligne « Carte bancaire » de l'écran 6 se lit sur le statut Stripe :
+    // il est relu à chaque ouverture, comme l'ancien formulaire (FLUTTER-CS).
+    final stripe = maybeRead<StripeAccountBloc>(context);
+    if (stripe != null && !stripe.isClosed) {
+      stripe.add(const StripeAccountStatusRefreshed(showProgress: true));
+    }
   }
 
   @override
@@ -212,14 +245,20 @@ class _WizardViewState extends State<_WizardView> {
                 )
               : null,
           body: _body(state.step),
-          bottom: StepNavBar(
-            isFirst: state.step == TripWizardStep.route,
-            showMissingHint: state.highlighted.isNotEmpty,
-            onPrevious: cubit.previous,
-            // Les drapeaux réels (carte, mobile money) arrivent avec l'écran 6.
-            onNext: () =>
-                cubit.next(cardUsable: false, mobileMoneyUsable: false),
-          ),
+          bottom: state.step == TripWizardStep.summary
+              ? const SummaryNavBar()
+              : StepNavBar(
+                  isFirst: state.step == TripWizardStep.route,
+                  showMissingHint: state.highlighted.isNotEmpty,
+                  onPrevious: cubit.previous,
+                  onNext: () {
+                    final flags = tripWizardPaymentFlags(context, state.data);
+                    cubit.next(
+                      cardUsable: flags.cardUsable,
+                      mobileMoneyUsable: flags.mobileMoneyUsable,
+                    );
+                  },
+                ),
           onClose: () => unawaited(_requestExit()),
           onBack: _onBack,
         );

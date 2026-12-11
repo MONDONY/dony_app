@@ -46505,6 +46505,162 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Armes, drogues, liquides inflammables et espèces sont toujours interdits.'**
   String get tripWizardContentAlwaysForbidden;
+
+  /// Écran 6 : titre de la tuile des villes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trajet'**
+  String get tripWizardSummaryTileRoute;
+
+  /// Écran 6 : titre de la tuile date et heure.
+  ///
+  /// In fr, this message translates to:
+  /// **'Départ'**
+  String get tripWizardSummaryTileDeparture;
+
+  /// Écran 6 : titre de la tuile des adresses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lieux'**
+  String get tripWizardSummaryTilePlaces;
+
+  /// Écran 6 : titre de la tuile kilos et prix.
+  ///
+  /// In fr, this message translates to:
+  /// **'Kilos et prix'**
+  String get tripWizardSummaryTileKg;
+
+  /// Écran 6 : titre de la tuile des contenus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenu'**
+  String get tripWizardSummaryTileContent;
+
+  /// Écran 6 : date limite de remise ; {when} = « jeu. 18 déc. à 20:00 ».
+  ///
+  /// In fr, this message translates to:
+  /// **'remise avant le {when}'**
+  String tripWizardSummaryHandover(String when);
+
+  /// Écran 6 : le voyageur a écrit comment remettre le colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'modalités précisées'**
+  String get tripWizardSummaryModalities;
+
+  /// Écran 6 : prix au kilo ; {price} déjà formaté avec la devise.
+  ///
+  /// In fr, this message translates to:
+  /// **'{price} le kilo'**
+  String tripWizardSummaryPricePerKg(String price);
+
+  /// Écran 6 : le voyageur accepte les propositions de prix.
+  ///
+  /// In fr, this message translates to:
+  /// **'propositions acceptées'**
+  String get tripWizardSummaryNegotiable;
+
+  /// Écran 6 : prix par article du profil inclus.
+  ///
+  /// In fr, this message translates to:
+  /// **'prix par article inclus'**
+  String get tripWizardSummaryItemPrices;
+
+  /// Écran 6 : aucun contenu choisi (écran 5 passé).
+  ///
+  /// In fr, this message translates to:
+  /// **'non précisé'**
+  String get tripWizardSummaryNotSpecified;
+
+  /// Écran 6 : contenus acceptés, séparés par des virgules.
+  ///
+  /// In fr, this message translates to:
+  /// **'accepte : {list}'**
+  String tripWizardSummaryAccepted(String list);
+
+  /// Écran 6 : contenus refusés, séparés par des virgules.
+  ///
+  /// In fr, this message translates to:
+  /// **'refuse : {list}'**
+  String tripWizardSummaryRefused(String list);
+
+  /// Écran 6 : info-bulle du crayon d'une tuile ; {section} = titre de la tuile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier : {section}'**
+  String tripWizardSummaryEdit(String section);
+
+  /// Écran 6 : titre de la carte des moyens de paiement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment voulez-vous être payé ?'**
+  String get tripWizardPaymentTitle;
+
+  /// Écran 6 : phrase sous « Espèces ».
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'expéditeur vous paie à la remise du colis. Frais de service avancés sur votre solde.'**
+  String get tripWizardPaymentCashSubtitle;
+
+  /// Écran 6 : phrase sous « Carte bancaire » quand elle est active.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement protégé : l\'argent est bloqué puis versé à la livraison.'**
+  String get tripWizardPaymentCardSubtitle;
+
+  /// Écran 6 : bouton qui ouvre l'activation d'un moyen de paiement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activer'**
+  String get tripWizardPaymentActivate;
+
+  /// Écran 6 : message orange quand tout est désactivé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gardez au moins un moyen de paiement'**
+  String get tripWizardPaymentMissing;
+
+  /// Écran 6 : devise choisie par le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix en {currency} ({code})'**
+  String tripWizardCurrencyLine(String currency, String code);
+
+  /// Écran 6 : devise posée d'office d'après le pays de départ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix en {currency} ({code}), devise du pays de départ'**
+  String tripWizardCurrencyLineDefault(String currency, String code);
+
+  /// Écran 6 : lien qui ouvre le sélecteur de devise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer'**
+  String get tripWizardCurrencyChange;
+
+  /// Écran 6 : question au-dessus du lien d'étape.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous continuez vers une autre ville ?'**
+  String get tripWizardLegsQuestion;
+
+  /// Écran 6 : lien qui ouvre le voyage à plusieurs étapes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une étape'**
+  String get tripWizardLegsAdd;
+
+  /// Écran 6 : bouton principal de publication.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier mon trajet'**
+  String get tripWizardPublishButton;
+
+  /// Écran 6 : lien sous le bouton, brouillon serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer en brouillon'**
+  String get tripWizardSaveDraft;
 }
 
 class _AppLocalizationsDelegate

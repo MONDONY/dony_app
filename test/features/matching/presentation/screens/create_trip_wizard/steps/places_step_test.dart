@@ -860,6 +860,36 @@ void main() {
       expect(find.byKey(const Key('places-delivery-option-0')), findsOneWidget);
     });
 
+    testWidgets('a store refused at publication comes back in orange', (
+      tester,
+    ) async {
+      when(
+        () => storesRepository.listStores(),
+      ).thenAnswer((_) async => [_store('a', 'Paris')]);
+      await pump(tester, data: _route(), isCompany: true);
+      stores.lockFromError(
+        const NetworkException('verrou', code: 'departure-store-locked'),
+      );
+      wizard.showServerError(TripWizardStep.places, {
+        TripWizardField.pickupAddress,
+      });
+      await settle(tester);
+      await settle(tester);
+
+      expect(find.byKey(const Key('places-pickup-locked')), findsOneWidget);
+      final frame = tester.widget<MissingFieldFrame>(
+        find.ancestor(
+          of: find.byKey(const Key('places-pickup-locked')),
+          matching: find.byType(MissingFieldFrame),
+        ),
+      );
+      expect(frame.active, isTrue);
+      expect(
+        frame.message,
+        'Un colis est déjà passé par ce magasin : il ne peut plus changer.',
+      );
+    });
+
     testWidgets('preselect skips a locked side', (tester) async {
       await pump(tester, data: _route(), lockedStore: 'departure-store-locked');
 

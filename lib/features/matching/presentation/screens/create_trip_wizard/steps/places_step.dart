@@ -388,6 +388,35 @@ class _PlaceBlock extends StatelessWidget {
     );
 
     if (locked && current != null) {
+      final lockedMessage = _isPickup
+          ? l.tripStoreLockedDeparture
+          : l.tripStoreLockedArrival;
+      // Refus du serveur à la publication (magasin figé) : ce côté revient
+      // en orange, avec l'explication du verrou.
+      if (missing) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            titleText,
+            const SizedBox(height: DonySpacing.md),
+            MissingFieldFrame(
+              active: true,
+              message: lockedMessage,
+              attempt: attempt,
+              scrollTarget: scrollTarget,
+              radius: BorderRadius.circular(DonyRadius.field),
+              child: _OptionCard(
+                key: Key('places-${side.analytics}-locked'),
+                address: current,
+                selected: true,
+                tag: null,
+                onTap: null,
+                leadingLock: true,
+              ),
+            ),
+          ],
+        );
+      }
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -403,7 +432,7 @@ class _PlaceBlock extends StatelessWidget {
           ),
           const SizedBox(height: DonySpacing.sm),
           Text(
-            _isPickup ? l.tripStoreLockedDeparture : l.tripStoreLockedArrival,
+            lockedMessage,
             style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
           ),
         ],
