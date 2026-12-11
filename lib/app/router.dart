@@ -123,6 +123,7 @@ import 'package:dony/features/matching/bloc/traveler_bids_state.dart';
 import 'package:dony/features/matching/bloc/trip_audience_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_filter_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_group_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_wizard_experiment_cubit.dart';
 import 'package:dony/features/matching/bloc/trips_summary_cubit.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
@@ -136,6 +137,7 @@ import 'package:dony/features/matching/presentation/screens/bid_detail_screen.da
 import 'package:dony/features/matching/presentation/screens/bid_list_screen.dart';
 import 'package:dony/features/matching/presentation/screens/bid_negotiation_thread_screen.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_screen.dart';
+import 'package:dony/features/matching/presentation/screens/create_trip_wizard/create_trip_wizard_screen.dart';
 import 'package:dony/features/matching/presentation/screens/demandes_screen.dart';
 import 'package:dony/features/matching/presentation/screens/mes_colis_screen.dart';
 import 'package:dony/features/matching/presentation/screens/mobile_money_awaiting_screen.dart';
@@ -1021,11 +1023,20 @@ final GoRouter appRouter = GoRouter(
         final args = state.extra is CreateTripArgs
             ? state.extra as CreateTripArgs
             : null;
+        // Test A/B `creation-trajet-etapes` : la variante `test` ouvre le
+        // parcours en six écrans pour une création simple ; modification,
+        // trajet verrouillé et négociation gardent le formulaire actuel.
+        // Groupe inconnu ou cubit absent : `control`.
+        final useWizard =
+            getIt.isRegistered<TripWizardExperimentCubit>() &&
+            getIt<TripWizardExperimentCubit>().state.useWizard;
         return CustomTransitionPage<bool>(
           // `name` alimente route.settings.name, que PosthogObserver lit pour
           // le $screen. Sans lui (page custom), cet écran n'était pas tracké.
           name: '/trips/create',
-          child: CreateTripScreen(args: args),
+          child: shouldUseTripWizard(args, useWizard: useWizard)
+              ? CreateTripWizardScreen(args: args)
+              : CreateTripScreen(args: args),
           reverseTransitionDuration: const Duration(milliseconds: 250),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             return SlideTransition(

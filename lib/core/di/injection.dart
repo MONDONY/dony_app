@@ -206,6 +206,7 @@ import 'package:dony/features/matching/bloc/trip_published_item_prices_cubit.dar
 import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_series_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_wizard_experiment_cubit.dart';
 import 'package:dony/features/matching/bloc/trips_summary_cubit.dart';
 import 'package:dony/features/matching/data/datasources/announcement_remote_datasource.dart';
 import 'package:dony/features/matching/data/datasources/bid_amendment_remote_datasource.dart';
@@ -450,6 +451,15 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   getIt.registerLazySingleton<HomeExperienceCubit>(
     () =>
         HomeExperienceCubit(getIt<FeatureFlagsService>(), getIt<HiveService>()),
+  );
+  // Singleton : le groupe du test A/B de la création de trajet est lu de façon
+  // synchrone par le routeur (`/trips/create`), chargé à la connexion.
+  getIt.registerLazySingleton<TripWizardExperimentCubit>(
+    () => TripWizardExperimentCubit(
+      getIt<FeatureFlagsService>(),
+      getIt<HiveService>(),
+      analytics: getIt<AnalyticsService>(),
+    ),
   );
   getIt.registerLazySingleton<ConsentPrompt>(ConsentPrompt.new);
   getIt.registerLazySingleton<AiConsentService>(

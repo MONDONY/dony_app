@@ -117,6 +117,11 @@ abstract final class AnalyticsEvents {
   static const tripCreateStepSkipped = 'trip_create_step_skipped';
   static const tripAddressOptionChosen = 'trip_address_option_chosen';
 
+  /// Groupe du test A/B du parcours de création de trajet, émis une fois par
+  /// session quand le flag `creation-trajet-etapes` répond. Propriété
+  /// `variant` (`control` / `test`).
+  static const tripWizardVariantAssigned = 'trip_wizard_variant_assigned';
+
   /// Brouillon local d'un formulaire de publication (trajet ou demande
   /// d'envoi), à n'importe quelle étape : enregistré, supprimé. La reprise
   /// se mesure par `publish_draft_chosen` (`choice: local`).
