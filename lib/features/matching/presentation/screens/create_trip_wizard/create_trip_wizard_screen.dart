@@ -2,12 +2,16 @@ import 'dart:async';
 
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/storage/form_draft_cubit.dart';
+import 'package:dony/core/storage/form_draft_store.dart';
 import 'package:dony/core/utils/maybe_read.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/company_stores/bloc/trip_stores_cubit.dart';
 import 'package:dony/features/company_stores/data/company_account.dart';
+import 'package:dony/features/kyc/presentation/kyc_return_route.dart';
 import 'package:dony/features/matching/bloc/announcement_bloc.dart';
+import 'package:dony/features/matching/bloc/announcement_state.dart';
 import 'package:dony/features/matching/bloc/trip_legs_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_price_suggestion_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
@@ -16,7 +20,12 @@ import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_content_cata
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_grid_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_import.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_publish.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_state.dart';
+import 'package:dony/features/matching/data/models/address_data.dart';
+import 'package:dony/features/matching/data/models/store_address_data.dart';
+import 'package:dony/features/matching/data/models/trip_form_draft.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_screen.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_wizard/steps/capacity_step.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_wizard/steps/content_step.dart';
@@ -37,9 +46,10 @@ import 'package:intl/intl.dart';
 /// Nouveau parcours « Publier un trajet » en six écrans (création seulement).
 ///
 /// Cette coque porte l'en-tête, la barre de progression et la barre du bas ;
-/// chaque écran est un widget à part dans `steps/`. Les [args] (brouillon ou
-/// modèle à reprendre) sont lus par la reprise de brouillon, pas encore
-/// branchée.
+/// chaque écran est un widget à part dans `steps/`. Les [args] portent le
+/// brouillon local ou le modèle à reprendre (`trip_wizard_import.dart`) ; un
+/// brouillon gardé par la vérification d'identité (`fromKycGate`) mesure sa
+/// publication en `publish_kyc_gate_resumed`.
 class CreateTripWizardScreen extends StatelessWidget {
   const CreateTripWizardScreen({super.key, this.args});
 
@@ -114,9 +124,7 @@ class CreateTripWizardScreen extends StatelessWidget {
             create: (_) => getIt<TripWizardContentCatalogCubit>()..load(),
           ),
       ],
-      child: const _LockedSidesSync(
-        child: TripWizardPublishScope(child: _WizardView()),
-      ),
+      child: _LockedSidesSync(child: _WizardSession(args: args)),
     );
   }
 }
@@ -145,6 +153,168 @@ class _LockedSidesSync extends StatelessWidget {
       child: child,
     );
   }
+}
+
+/// Brouillon local, reprise et publication du parcours : reprend le modèle
+/// ou le brouillon des [args] à l'ouverture, garde la saisie en brouillon
+/// local (sortie, vérification d'identité) et l'efface une fois le trajet
+/// créé.
+class _WizardSession extends StatefulWidget {
+  const _WizardSession({required this.args});
+
+  final CreateTripArgs? args;
+
+  @override
+  State<_WizardSession> createState() => _WizardSessionState();
+}
+
+class _WizardSessionState extends State<_WizardSession> {
+  late final FormDraftCubit? _draftCubit = getIt.isRegistered<FormDraftCubit>()
+      ? getIt<FormDraftCubit>(param1: FormDraftKind.trip)
+      : null;
+
+  /// Publication : la vérification d'identité garde la saisie en brouillon
+  /// local puis, une fois l'identité vérifiée, rouvre le formulaire rempli
+  /// par l'écran des engagements (`?resume=kyc`), comme l'ancien formulaire.
+  late final TripWizardPublisher _publisher = TripWizardPublisher(
+    resumedFromKycGate: widget.args?.fromKycGate ?? false,
+    saveLocalDraft: _draftCubit == null ? null : _saveForKycGate,
+    kycReturnTo: kycResumeTripRoute,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _importArgs();
+  }
+
+  @override
+  void dispose() {
+    unawaited(_draftCubit?.close());
+    super.dispose();
+  }
+
+  Future<bool> _saveForKycGate() async {
+    final draftCubit = _draftCubit;
+    if (draftCubit == null || !mounted) return false;
+    return draftCubit.save(
+      tripWizardDraftOf(context).toJson(),
+      source: FormDraftSource.kycGate,
+    );
+  }
+
+  /// Modèle ou brouillon local des [CreateTripArgs] : saisie reprise, écran
+  /// d'ouverture, étapes ajoutées, rythme d'un trajet régulier et magasins
+  /// de la société.
+  void _importArgs() {
+    final args = widget.args;
+    final template = args?.template;
+    final draft = args?.resumeDraft;
+    final TripWizardImport imported;
+    if (draft != null) {
+      imported = importLocalDraft(draft);
+    } else if (template != null) {
+      imported = importTemplate(
+        template,
+        suggestedPricePerKg: fallbackSuggestedPrice(
+          wizardCurrency(
+            TripWizardData(
+              currency: template.currency,
+              departureCountryCode: template.departureCountryCode,
+            ),
+          ),
+        ),
+      );
+    } else {
+      return;
+    }
+    final wizard = context.read<TripWizardCubit>()
+      ..restore(imported.data, imported.step);
+    if (draft != null) maybeRead<TripLegsCubit>(context)?.restore(draft.legs);
+    // Le rythme seul est gardé : les dates se recalculent depuis le départ.
+    final rhythm = wizard.state.data.recurrence;
+    if (rhythm != null) {
+      context.read<TripRecurrenceCubit>()
+        ..departureDateChanged(wizard.state.data.departureDate)
+        ..restore(enabled: true, frequency: rhythm);
+    }
+    if (draft != null) unawaited(_relinkStores(draft));
+    if (template != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        DonySnackbar.show(
+          context,
+          message: context.l10n.tripPublishTemplateAppliedMessage(
+            template.label,
+          ),
+          type: DonySnackbarType.success,
+        );
+      });
+    }
+  }
+
+  /// Brouillon d'un trajet de société : l'adresse gardée redevient le
+  /// magasin dès que les magasins sont lus. Un magasin archivé ou retiré
+  /// laisse l'adresse recopiée ; un côté changé entre-temps n'est pas touché.
+  Future<void> _relinkStores(TripFormDraft draft) async {
+    final departureId = draft.departureStoreId;
+    final arrivalId = draft.arrivalStoreId;
+    if (departureId == null && arrivalId == null) return;
+    final cubit = maybeRead<TripStoresCubit>(context);
+    if (cubit == null) return;
+    TripStoresState stores;
+    try {
+      stores = await cubit.whenLoaded();
+    } on StateError {
+      return; // Parcours fermé pendant la lecture.
+    }
+    if (!mounted) return;
+    AddressData? relink(AddressData? current, String? id) {
+      final store = stores.activeStore(id);
+      if (store == null || current == null || current is StoreAddressData) {
+        return current;
+      }
+      return StoreAddressData(store);
+    }
+
+    context.read<TripWizardCubit>().adjust(
+      (d) => d.copyWith(
+        pickup: relink(d.pickup, departureId),
+        delivery: relink(d.delivery, arrivalId),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final draftCubit = _draftCubit;
+    Widget child = TripWizardPublishScope(
+      publisher: _publisher,
+      child: const _WizardView(),
+    );
+    if (draftCubit == null) return child;
+    // Trajet créé (publié ou brouillon serveur) : la saisie locale est
+    // devenue inutile.
+    if (maybeRead<AnnouncementBloc>(context) != null) {
+      child = BlocListener<AnnouncementBloc, AnnouncementState>(
+        listenWhen: (_, next) => next is AnnouncementCreated,
+        listener: (_, _) => unawaited(draftCubit.clear()),
+        child: child,
+      );
+    }
+    return BlocProvider<FormDraftCubit>.value(value: draftCubit, child: child);
+  }
+}
+
+/// Saisie courante du parcours au format du brouillon local, à l'écran
+/// affiché, étapes ajoutées comprises.
+TripFormDraft tripWizardDraftOf(BuildContext context) {
+  final state = context.read<TripWizardCubit>().state;
+  return wizardDraftFrom(
+    state.data,
+    state.step,
+    legs: maybeRead<TripLegsCubit>(context)?.state.legs ?? const [],
+  );
 }
 
 class _WizardView extends StatefulWidget {
@@ -187,11 +357,9 @@ class _WizardViewState extends State<_WizardView> {
     }
   }
 
-  /// Croix, ou retour sur le premier écran. Sans saisie on sort directement ;
-  /// sinon on confirme.
-  ///
-  // TODO(abou): tâche 12, remplacer la confirmation par `confirmExitWithDraft`
-  /// (garder en brouillon, jeter, rester) quand le brouillon local sera branché.
+  /// Croix, ou retour sur le premier écran. Sans saisie (ou saisie reprise
+  /// intacte) on sort directement ; sinon : garder en brouillon, quitter sans
+  /// enregistrer, ou rester (comme l'ancien formulaire).
   Future<void> _requestExit() async {
     if (!context.read<TripWizardCubit>().isDirty) {
       _leave();
@@ -199,10 +367,42 @@ class _WizardViewState extends State<_WizardView> {
     }
     if (_confirmingExit) return;
     _confirmingExit = true;
-    final confirmed = await DonyDialog.confirmDiscard(context);
+    final draftCubit = maybeRead<FormDraftCubit>(context);
+    if (draftCubit == null) {
+      final confirmed = await DonyDialog.confirmDiscard(context);
+      _confirmingExit = false;
+      if (!mounted || confirmed != true) return;
+      _leave();
+      return;
+    }
+    final choice = await DonyDialog.confirmExitWithDraft(context);
     _confirmingExit = false;
-    if (!mounted || confirmed != true) return;
-    _leave();
+    if (!mounted || choice == null) return;
+    switch (choice) {
+      case DraftExitChoice.save:
+        await _saveDraftAndLeave(draftCubit);
+      case DraftExitChoice.discard:
+        await draftCubit.discard(source: FormDraftSource.exitDialog);
+        if (mounted) _leave();
+    }
+  }
+
+  /// Garde la saisie en brouillon local, à l'écran affiché, puis quitte. En
+  /// cas d'échec, le voyageur reste sur sa saisie.
+  Future<void> _saveDraftAndLeave(FormDraftCubit draftCubit) async {
+    final saved = await draftCubit.save(
+      tripWizardDraftOf(context).toJson(),
+      source: FormDraftSource.exitDialog,
+    );
+    if (!mounted) return;
+    DonySnackbar.show(
+      context,
+      message: saved
+          ? context.l10n.formDraftSavedMessage
+          : context.l10n.formDraftSaveFailedMessage,
+      type: saved ? DonySnackbarType.success : DonySnackbarType.error,
+    );
+    if (saved) _leave();
   }
 
   void _onBack() {

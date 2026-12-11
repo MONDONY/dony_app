@@ -343,7 +343,9 @@ class _CarrierBlockState extends State<_CarrierBlock> {
       _ => false,
     };
     if (stale) {
-      context.read<TripWizardCubit>().update(
+      // Sans geste du voyageur : un brouillon repris n'en devient pas
+      // « modifié ».
+      context.read<TripWizardCubit>().adjust(
         (d) => d.copyWith(carrierId: null),
       );
     }

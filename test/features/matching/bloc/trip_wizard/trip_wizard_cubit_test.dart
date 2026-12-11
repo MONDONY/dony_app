@@ -298,6 +298,81 @@ void main() {
       c.close();
     });
 
+    test('restore before opening logs nothing, opened logs that screen', () {
+      final c = build();
+      c.restore(_route(), TripWizardStep.summary);
+      verifyNever(
+        () => analytics.logEvent(any(), properties: any(named: 'properties')),
+      );
+      c.opened();
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.tripCreateStepViewed,
+          properties: {'step': 6, 'company': false, 'gp_pro': false},
+        ),
+      ).called(1);
+      c.restore(_route(), TripWizardStep.when);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.tripCreateStepViewed,
+          properties: {'step': 2, 'company': false, 'gp_pro': false},
+        ),
+      ).called(1);
+      c.close();
+    });
+
+    test('restore recomputes the default handover deadline', () {
+      final c = build();
+      final data = _route().copyWith(
+        departureDate: DateTime(2026, 12, 19),
+        departureTime: const TimeOfDay(hour: 10, minute: 0),
+      );
+      c.restore(data, TripWizardStep.summary);
+      expect(c.state.data.handoverDeadline, isNotNull);
+      expect(c.isDirty, isFalse);
+      c.close();
+    });
+
+    test('restore keeps a deadline chosen by hand and leaves none to edit', () {
+      final c = build();
+      final chosen = DateTime(2026, 12, 17, 18);
+      c.restore(
+        _route().copyWith(
+          departureDate: DateTime(2026, 12, 19),
+          handoverDeadline: chosen,
+          handoverEdited: true,
+        ),
+        TripWizardStep.summary,
+      );
+      expect(c.state.data.handoverDeadline, chosen);
+      c.restore(
+        _route().copyWith(
+          departureDate: DateTime(2026, 12, 19),
+          handoverEdited: true,
+        ),
+        TripWizardStep.summary,
+      );
+      expect(c.state.data.handoverDeadline, isNull);
+      c.close();
+    });
+
+    test('adjust on an intact input keeps it clean', () {
+      final c = build();
+      c.restore(_route(), TripWizardStep.places);
+      c.adjust((d) => d.copyWith(pickup: _address));
+      expect(c.state.data.pickup, _address);
+      expect(c.isDirty, isFalse);
+      c.ensureCurrency();
+      c.applySuggestedPrice(8);
+      expect(c.isDirty, isFalse);
+      c.update((d) => d.copyWith(description: 'x'));
+      expect(c.isDirty, isTrue);
+      // Déjà modifiée : un réglage d'office ne la remet pas à « intacte ».
+      c.adjust((d) => d.copyWith(carrierId: null));
+      expect(c.isDirty, isTrue);
+      c.close();
+    });
+
     test('restore on the current screen logs no view', () {
       final c = build();
       c.restore(_route(), TripWizardStep.route);

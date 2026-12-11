@@ -129,7 +129,8 @@ class _PlacesStepState extends State<PlacesStep> {
     // choisi d'office, sous peine d'un nouveau refus à la publication.
     final departureLocked = stores?.state.departureLocked ?? false;
     final arrivalLocked = stores?.state.arrivalLocked ?? false;
-    _wizard.update(
+    // Choix d'office : un brouillon repris n'en devient pas « modifié ».
+    _wizard.adjust(
       (d) => d.copyWith(
         pickup:
             d.pickup ??

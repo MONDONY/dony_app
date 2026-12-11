@@ -397,7 +397,9 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
   /// précédentes sont toujours complètes.
   void _resumeLocalDraft(TripFormDraft restored) {
     _restoreDraft?.call(restored);
-    var step = restored.step;
+    // Brouillon du parcours en six écrans (test A/B rebasculé) : écrans 1-2
+    // → Trajet, 3-4 → Lieux et capacité, 5-6 → Prix et conditions.
+    var step = restored.wizard ? restored.step ~/ 2 : restored.step;
     if (step >= 1 && !_canContinueNotifier.value) step = 0;
     if (step >= 2 && !_canContinueStep1Notifier.value) step = 1;
     _currentStepNotifier.value = step;

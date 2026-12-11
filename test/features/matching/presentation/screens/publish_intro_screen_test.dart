@@ -670,6 +670,35 @@ void main() {
       expect(find.text('Créer un nouveau trajet'), findsOneWidget);
     });
 
+    testWidgets('drafts sheet shows étape 3 sur 6 for wizard draft', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        role: PublishIntroRole.trip,
+        kycStatus: 'VERIFIED',
+        commitmentRequired: false,
+        localDraft: {
+          'step': 2,
+          'wizard': true,
+          'wizardData': {'departureCity': 'Marseille', 'arrivalCity': 'Douala'},
+          'departureCity': 'Marseille',
+          'arrivalCity': 'Douala',
+        },
+        serverDrafts: [tripFixture(id: 'srv')],
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('étape 3 sur 6'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('publish-draft-local')));
+      await tester.pumpAndSettle();
+      final args = extras.single! as CreateTripArgs;
+      expect(args.resumeDraft?.wizard, isTrue);
+      expect(args.resumeDraft?.step, 2);
+      expect(args.resumeDraft?.wizardData?['arrivalCity'], 'Douala');
+    });
+
     testWidgets('trajet : terminer le brouillon local le recharge', (
       tester,
     ) async {

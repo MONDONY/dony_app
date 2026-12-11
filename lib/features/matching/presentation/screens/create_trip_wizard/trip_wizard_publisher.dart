@@ -299,6 +299,14 @@ class TripWizardPublisher {
         unawaited(showTripDraftSaved(context, announcement));
         return;
       }
+      // Brouillon gardé par la vérification puis repris : la feuille ne
+      // s'est pas rouverte (identité vérifiée entre-temps), la reprise se
+      // mesure quand même (`publish_kyc_gate_resumed`).
+      if (resumedFromKycGate &&
+          _kycGate == null &&
+          getIt.isRegistered<PublishKycGateCubit>()) {
+        _ensureKycGate();
+      }
       _kycGate?.publicationSucceeded();
       // Série choisie à l'écran 2 : elle part depuis la carte de l'écran de
       // succès (trajet direct seulement).

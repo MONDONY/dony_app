@@ -6,6 +6,8 @@ import 'package:dony/core/models/connect_account_status.dart';
 import 'package:dony/core/services/address_autocomplete_service.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/core/storage/form_draft_cubit.dart';
+import 'package:dony/core/storage/form_draft_store.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_event.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
@@ -18,6 +20,7 @@ import 'package:dony/features/company_stores/data/models/store_model.dart';
 import 'package:dony/features/company_stores/data/repositories/company_stores_repository.dart';
 import 'package:dony/features/content_categories/data/content_category_model.dart';
 import 'package:dony/features/content_categories/data/content_category_repository.dart';
+import 'package:dony/features/kyc/presentation/kyc_return_route.dart';
 import 'package:dony/features/matching/bloc/announcement_bloc.dart';
 import 'package:dony/features/matching/bloc/announcement_event.dart';
 import 'package:dony/features/matching/bloc/announcement_state.dart';
@@ -29,17 +32,23 @@ import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_content_cata
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_grid_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_import.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/store_address_data.dart';
+import 'package:dony/features/matching/data/models/trip_form_draft.dart';
 import 'package:dony/features/matching/data/models/trip_price_suggestion.dart';
 import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
 import 'package:dony/features/matching/data/repositories/price_suggestion_repository.dart';
+import 'package:dony/features/matching/presentation/screens/create_trip_screen.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_wizard/create_trip_wizard_screen.dart';
+import 'package:dony/features/matching/presentation/screens/create_trip_wizard/trip_wizard_publisher.dart';
 import 'package:dony/features/payments/bloc/mobile_money_account_bloc.dart';
 import 'package:dony/features/payments/bloc/mobile_money_account_state.dart';
 import 'package:dony/features/pickup_addresses/data/repositories/pickup_address_repository.dart';
 import 'package:dony/features/price_grid/data/repositories/price_grid_repository.dart';
+import 'package:dony/features/publish_gate/bloc/publish_kyc_gate_cubit.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
+import 'package:dony/features/trip_templates/data/models/trip_template.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -50,6 +59,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../../features/matching/presentation/widgets/trip_owner/trip_card_harness.dart'
     show loadAppFonts;
+import '../../../../../helpers/form_draft_test_doubles.dart';
 import '../../../../../helpers/mock_recent_city_store.dart';
 import '../../../../../helpers/stripe_account_test_doubles.dart';
 import 'summary_harness.dart'
@@ -159,6 +169,7 @@ void main() {
     WidgetTester tester, {
     AuthBloc? authBloc,
     Locale locale = AppL10n.fr,
+    CreateTripArgs? args,
   }) async {
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);
     tester.view.devicePixelRatio = 3;
@@ -172,7 +183,7 @@ void main() {
         ),
         GoRoute(
           path: '/wizard',
-          builder: (_, _) => const CreateTripWizardScreen(),
+          builder: (_, _) => CreateTripWizardScreen(args: args),
         ),
       ],
     );
@@ -445,6 +456,240 @@ void main() {
     await tester.tap(find.text('Quitter'));
     await tester.pumpAndSettle();
     expect(find.text('home-page'), findsOneWidget);
+  });
+
+  group('modèles et brouillons', () {
+    late FormDraftStore store;
+
+    setUp(() {
+      store = testFormDraftStore();
+      if (getIt.isRegistered<FormDraftCubit>()) {
+        getIt.unregister<FormDraftCubit>();
+      }
+      getIt.registerFactoryParam<FormDraftCubit, FormDraftKind, void>(
+        (kind, _) => FormDraftCubit(store, analytics, kind),
+      );
+      if (getIt.isRegistered<PublishKycGateCubit>()) {
+        getIt.unregister<PublishKycGateCubit>();
+      }
+      getIt.registerFactoryParam<PublishKycGateCubit, KycGateSubject, bool>(
+        (subject, resumed) => PublishKycGateCubit(
+          subject: subject,
+          analytics: analytics,
+          resumedFromGate: resumed,
+        ),
+      );
+    });
+
+    tearDown(() {
+      if (getIt.isRegistered<FormDraftCubit>()) {
+        getIt.unregister<FormDraftCubit>();
+      }
+      if (getIt.isRegistered<PublishKycGateCubit>()) {
+        getIt.unregister<PublishKycGateCubit>();
+      }
+    });
+
+    TripFormDraft wizardDraft(TripWizardData data, TripWizardStep step) =>
+        TripFormDraft.fromJson(
+          wizardDraftFrom(data, step).toJson(),
+          now: DateTime(2026, 12, 11),
+        );
+
+    testWidgets('template opens on the date screen, prefilled', (tester) async {
+      const template = TripTemplate(
+        id: 't1',
+        label: 'Paris Dakar',
+        departureCity: 'Paris',
+        departureCountryCode: 'FR',
+        arrivalCity: 'Dakar',
+        arrivalCountryCode: 'SN',
+        transportMode: 'BOAT',
+        capacityUnit: 'SUITCASE_32KG',
+        availableKg: 32,
+        pricePerKg: null,
+        pricingMode: 'MIXED',
+        acceptedCategories: [],
+        currency: 'EUR',
+      );
+      await pumpScreen(tester, args: const CreateTripArgs(template: template));
+      await settle(tester);
+
+      final cubit = cubitOf(tester);
+      expect(cubit.state.step, TripWizardStep.when);
+      expect(cubit.state.data.arrivalCity, 'Dakar');
+      expect(cubit.state.data.availableKg, 32);
+      expect(cubit.state.data.itemPricesOn, isTrue);
+      expect(cubit.state.data.pricePerKg, isNotNull);
+      expect(cubit.isDirty, isFalse);
+      expect(find.textContaining('Paris Dakar'), findsWidgets);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.tripCreateStepViewed,
+          properties: {'step': 2, 'company': false, 'gp_pro': false},
+        ),
+      ).called(1);
+      verifyNever(
+        () => analytics.logEvent(
+          AnalyticsEvents.tripCreateStepViewed,
+          properties: {'step': 1, 'company': false, 'gp_pro': false},
+        ),
+      );
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    testWidgets('wizard draft reopens its screen with its recurrence', (
+      tester,
+    ) async {
+      final data = const TripWizardData(
+        departureCity: 'Paris',
+        departureCountryCode: 'FR',
+        arrivalCity: 'Dakar',
+        arrivalCountryCode: 'SN',
+        recurrence: TripRecurrenceFrequency.weekly,
+      ).copyWith(departureDate: DateTime(2026, 12, 19));
+      await pumpScreen(
+        tester,
+        args: CreateTripArgs(
+          resumeDraft: wizardDraft(data, TripWizardStep.when),
+        ),
+      );
+      await settle(tester);
+
+      final cubit = cubitOf(tester);
+      expect(cubit.state.step, TripWizardStep.when);
+      expect(cubit.state.data.departureDate, DateTime(2026, 12, 19));
+      // Date limite par défaut recalculée à la reprise.
+      expect(cubit.state.data.handoverDeadline, isNotNull);
+      final rec = tester
+          .element(find.byType(StepWizardScaffold))
+          .read<TripRecurrenceCubit>();
+      expect(rec.state.enabled, isTrue);
+      expect(rec.state.frequency, TripRecurrenceFrequency.weekly);
+      expect(rec.state.seriesDates, isNotEmpty);
+
+      // Reprise intacte : la croix sort sans rien demander.
+      expect(cubit.isDirty, isFalse);
+      await tester.tap(find.byTooltip('Fermer'));
+      await tester.pumpAndSettle();
+      expect(find.text('home-page'), findsOneWidget);
+    });
+
+    testWidgets('exit dialog saves a wizard draft at the current screen', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      cubitOf(tester).update((d) => d.copyWith(departureCity: 'Paris'));
+      await settle(tester);
+
+      await tester.tap(find.byTooltip('Fermer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('draft-exit-save')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('home-page'), findsOneWidget);
+      final saved = await store.read(FormDraftKind.trip);
+      expect(saved, isNotNull);
+      expect(saved!.data['wizard'], isTrue);
+      expect(saved.step, 0);
+      final back = importLocalDraft(TripFormDraft.fromJson(saved.data));
+      expect(back.data.departureCity, 'Paris');
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.formDraftSaved,
+          properties: {'kind': 'trip', 'step': 0, 'source': 'exit_dialog'},
+        ),
+      ).called(1);
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    testWidgets('exit dialog discards the draft, stay keeps the screen', (
+      tester,
+    ) async {
+      await store.save(FormDraftKind.trip, const {'step': 1});
+      await pumpScreen(tester);
+      cubitOf(tester).update((d) => d.copyWith(departureCity: 'Paris'));
+      await settle(tester);
+
+      await tester.tap(find.byTooltip('Fermer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('draft-exit-stay')));
+      await tester.pumpAndSettle();
+      expect(find.text('Où allez-vous ?'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Fermer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('draft-exit-discard')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('home-page'), findsOneWidget);
+      expect(await store.read(FormDraftKind.trip), isNull);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.formDraftDiscarded,
+          properties: {'kind': 'trip', 'source': 'exit_dialog'},
+        ),
+      ).called(1);
+    });
+
+    testWidgets('a failed save keeps the traveler on the form', (tester) async {
+      final storage = InMemoryFormDraftStorage()..failWrites = true;
+      store = testFormDraftStore(storage: storage);
+      await pumpScreen(tester);
+      cubitOf(tester).update((d) => d.copyWith(departureCity: 'Paris'));
+      await settle(tester);
+
+      await tester.tap(find.byTooltip('Fermer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('draft-exit-save')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('home-page'), findsNothing);
+      expect(find.text('Où allez-vous ?'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    testWidgets('kyc gate keeps a wizard draft and returns to the intro', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        args: CreateTripArgs(
+          resumeDraft: wizardDraft(
+            completeWizardData(),
+            TripWizardStep.capacity,
+          ),
+          fromKycGate: true,
+        ),
+      );
+      await settle(tester);
+
+      final publisher = tester
+          .element(find.byType(StepWizardScaffold))
+          .read<TripWizardPublisher>();
+      expect(publisher.resumedFromKycGate, isTrue);
+      expect(publisher.kycReturnTo, kycResumeTripRoute);
+      expect(publisher.saveLocalDraft, isNotNull);
+
+      expect(await publisher.saveLocalDraft!(), isTrue);
+      final saved = await store.read(FormDraftKind.trip);
+      expect(FormDraftCubit.isFromKycGate(saved!.data), isTrue);
+      expect(saved.data['wizard'], isTrue);
+      expect(saved.step, TripWizardStep.capacity.index);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.formDraftSaved,
+          properties: {'kind': 'trip', 'step': 3, 'source': 'kyc_gate'},
+        ),
+      ).called(1);
+
+      // Ce que l'écran des engagements rouvre au retour (`?resume=kyc`) :
+      // la même saisie, au même écran, dans le parcours.
+      final reopened = importLocalDraft(TripFormDraft.fromJson(saved.data));
+      expect(reopened.step, TripWizardStep.capacity);
+      expect(reopened.data.arrivalCity, completeWizardData().arrivalCity);
+      await tester.pump(const Duration(seconds: 5));
+    });
   });
 
   group('écran 4', () {

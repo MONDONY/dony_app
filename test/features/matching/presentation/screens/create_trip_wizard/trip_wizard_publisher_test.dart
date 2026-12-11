@@ -2,6 +2,7 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/models/connect_account_status.dart';
+import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
@@ -265,6 +266,43 @@ void main() {
     await h.settle(tester);
 
     expect(find.byType(DonySuccessScreen), findsOneWidget);
+  });
+
+  testWidgets('a draft resumed from the kyc gate logs its publication', (
+    tester,
+  ) async {
+    registerTestPublishKycGateCubit();
+    await h.pump(
+      tester,
+      stripeState: _ready,
+      data: _farData(),
+      publisher: TripWizardPublisher(resumedFromKycGate: true),
+    );
+    h.annStates.add(AnnouncementCreated(_announcement()));
+    await h.settle(tester);
+
+    verify(
+      () => h.analytics.logEvent(
+        AnalyticsEvents.publishKycGateResumed,
+        properties: {'role': 'traveler'},
+      ),
+    ).called(1);
+  });
+
+  testWidgets('a plain publication logs no kyc gate resumption', (
+    tester,
+  ) async {
+    registerTestPublishKycGateCubit();
+    await h.pump(tester, stripeState: _ready, data: _farData());
+    h.annStates.add(AnnouncementCreated(_announcement()));
+    await h.settle(tester);
+
+    verifyNever(
+      () => h.analytics.logEvent(
+        AnalyticsEvents.publishKycGateResumed,
+        properties: any(named: 'properties'),
+      ),
+    );
   });
 
   testWidgets('a draft opens the draft saved screen', (tester) async {

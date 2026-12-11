@@ -83,13 +83,29 @@ class TripWizardCubit extends Cubit<TripWizardState> {
     _arrivalLocked = arrival;
   }
 
-  /// La saisie diffère de celle de l'ouverture.
+  // Le parcours s'est affiché ([opened]) : avant, une reprise ([restore]) ne
+  // mesure pas d'écran, [opened] mesure celui où elle a placé le voyageur.
+  bool _opened = false;
+
+  /// Le voyageur a changé quelque chose depuis l'ouverture ou la dernière
+  /// reprise ([restore]). Les réglages faits d'office par les écrans
+  /// ([adjust] : adresse présélectionnée, porteur périmé retiré, devise et
+  /// prix conseillé posés) n'en sont pas.
   bool get isDirty => state.data != _baseline;
+
+  /// Réglage fait d'office par un écran, sans geste du voyageur : comme
+  /// [update], mais une saisie encore intacte le reste.
+  void adjust(TripWizardData Function(TripWizardData data) change) {
+    final clean = !isDirty;
+    update(change);
+    if (clean) _baseline = state.data;
+  }
 
   /// Ouverture du parcours : `trip_create_started` et le premier écran sont
   /// mesurés une fois, par l'écran qui s'affiche. Les écrans suivants le sont
   /// par [next], [previous], [goTo] et [skipContent].
   void opened() {
+    _opened = true;
     unawaited(
       _analytics?.logEvent(
         AnalyticsEvents.tripCreateStarted,
@@ -165,7 +181,7 @@ class TripWizardCubit extends Cubit<TripWizardState> {
   void ensureCurrency() {
     if (state.data.currency != null) return;
     final currency = tripCurrencyForCountry(state.data.departureCountryCode);
-    update((d) => d.copyWith(currency: currency.code));
+    adjust((d) => d.copyWith(currency: currency.code));
   }
 
   /// Le voyageur règle le prix au kilo (« − », « + ») : le prix conseillé ne
@@ -177,7 +193,7 @@ class TripWizardCubit extends Cubit<TripWizardState> {
   /// le voyageur n'y a pas touché.
   void applySuggestedPrice(double price) {
     if (state.data.priceTouched) return;
-    update((d) => d.copyWith(pricePerKg: price));
+    adjust((d) => d.copyWith(pricePerKg: price));
   }
 
   /// « Revenir au prix conseillé » : le prix suit de nouveau la route.
@@ -197,7 +213,7 @@ class TripWizardCubit extends Cubit<TripWizardState> {
       isGpPro: state.isGpPro,
     );
     if (on == state.data.itemPricesOn) return;
-    update((d) => d.copyWith(itemPricesOn: on));
+    adjust((d) => d.copyWith(itemPricesOn: on));
   }
 
   /// La grille connue est vide alors que les prix par article sont inclus
@@ -206,7 +222,7 @@ class TripWizardCubit extends Cubit<TripWizardState> {
   void dropItemPricesWithoutGrid() {
     _itemPricesSettled = true;
     if (!state.data.itemPricesOn) return;
-    update((d) => d.copyWith(itemPricesOn: false));
+    adjust((d) => d.copyWith(itemPricesOn: false));
   }
 
   /// Le voyageur inclut (ou écarte) ses prix par article dans ce trajet.
@@ -415,12 +431,26 @@ class TripWizardCubit extends Cubit<TripWizardState> {
 
   /// Reprend un brouillon, un modèle ou une saisie enregistrée : la saisie
   /// devient la référence (rien n'a « changé ») et l'on se place sur [step].
+  /// Une date de départ sans date limite (choisie à la main ou non) reçoit la
+  /// date limite par défaut, comme après une saisie. Avant [opened], aucun
+  /// écran n'est mesuré : [opened] mesure celui-ci.
   void restore(TripWizardData data, TripWizardStep step) {
-    _baseline = data;
+    var restored = data;
+    final day = data.departureDate;
+    if (day != null && data.handoverDeadline == null && !data.handoverEdited) {
+      restored = data.copyWith(
+        handoverDeadline: defaultHandoverDeadline(
+          departureDate: day,
+          departureTime: data.departureTime,
+          now: _now(),
+        ),
+      );
+    }
+    _baseline = restored;
     _itemPricesSettled = true;
     final changed = step != state.step;
-    emit(state.copyWith(data: data, step: step, highlighted: const {}));
-    if (changed) _logStepViewed(step);
+    emit(state.copyWith(data: restored, step: step, highlighted: const {}));
+    if (changed && _opened) _logStepViewed(step);
   }
 
   void _move(TripWizardStep step) {
