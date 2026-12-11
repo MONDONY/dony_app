@@ -196,13 +196,7 @@ class BilletTalon extends StatelessWidget {
       // voyageur ne peut plus s'en servir (FLUTTER-G2).
       'HANDED_OVER' ||
       'IN_TRANSIT' ||
-      'ARRIVED' when !bid.needsNewPickupCode => Row(
-        children: [
-          Expanded(child: _QrTalonButton(bid: bid)),
-          const SizedBox(width: DonySpacing.sm),
-          Expanded(child: _RetraitTalonButton(bid: bid)),
-        ],
-      ),
+      'ARRIVED' when !bid.needsNewPickupCode => _TalonButtonPair(bid: bid),
       // Colis remis sans code : le serveur l'a effacé après trois essais
       // faux du voyageur, ou à l'expiration (FLUTTER-G1). Le QR seul
       // laissait le colis inconfirmable : l'expéditeur peut en générer un
@@ -715,6 +709,68 @@ class _QrTalonButton extends StatelessWidget {
             )
           : Text(text, textAlign: TextAlign.center),
       style: _talonButtonStyle(context),
+    );
+  }
+}
+
+/// « QR du colis » et « Code de retrait » : côte à côte quand les deux
+/// libellés tiennent sur une ligne à leur taille normale, empilés en pleine
+/// largeur sinon (texte agrandi, écran étroit). Jamais de libellé coupé sur
+/// deux lignes ni rétréci.
+class _TalonButtonPair extends StatelessWidget {
+  const _TalonButtonPair({required this.bid});
+
+  final BidModel bid;
+
+  /// Icône (20) + écart icône-libellé (8) + marges horizontales du bouton.
+  static const double _chrome = 20 + 8 + 2 * DonySpacing.md;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final style = Theme.of(context).textTheme.labelLarge;
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    double labelWidth(String text) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: direction,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      return width;
+    }
+
+    final widest = [
+      l10n.ticketQrButtonCompact,
+      l10n.ticketPickupCode,
+    ].map(labelWidth).reduce((a, b) => a > b ? a : b);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final half = (constraints.maxWidth - DonySpacing.sm) / 2;
+        // Un pixel de marge : la mesure et la mise en page n'arrondissent pas
+        // toujours pareil.
+        if (widest + _chrome + 1 <= half) {
+          return Row(
+            children: [
+              Expanded(child: _QrTalonButton(bid: bid)),
+              const SizedBox(width: DonySpacing.sm),
+              Expanded(child: _RetraitTalonButton(bid: bid)),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _RetraitTalonButton(bid: bid),
+            const SizedBox(height: DonySpacing.sm),
+            _QrTalonButton(bid: bid),
+          ],
+        );
+      },
     );
   }
 }

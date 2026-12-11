@@ -203,7 +203,7 @@ class ComposerQuickResults extends StatelessWidget {
           if (number != null)
             _Row(
               key: const Key('composer-quick-track'),
-              icon: 'package-search',
+              icon: 'package',
               title: l.composerQuickTrack(number),
               onTap: () {
                 cubit.resultTapped('tracking');
