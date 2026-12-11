@@ -7,6 +7,9 @@ import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_event.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
+import 'package:dony/features/city/bloc/city_search_bloc.dart';
+import 'package:dony/features/city/bloc/city_search_event.dart';
+import 'package:dony/features/city/bloc/city_search_state.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_wizard/create_trip_wizard_screen.dart';
@@ -20,8 +23,12 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../../features/matching/presentation/widgets/trip_owner/trip_card_harness.dart'
     show loadAppFonts;
+import '../../../../../helpers/mock_recent_city_store.dart';
 
 class _MockAnalytics extends Mock implements AnalyticsService {}
+
+class _MockCitySearchBloc extends MockBloc<CitySearchEvent, CitySearchState>
+    implements CitySearchBloc {}
 
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
     implements AuthBloc {}
@@ -30,12 +37,27 @@ void main() {
   late _MockAnalytics analytics;
 
   setUpAll(() async {
+    registerCityFallbackValues();
     await loadAppFonts();
     await initializeDateFormatting('fr');
     await initializeDateFormatting('en');
   });
 
   setUp(() {
+    // L'écran 1 pose deux champs de ville : suggestions et récents factices.
+    registerFakeRecentCityStore();
+    if (getIt.isRegistered<CitySearchBloc>()) {
+      getIt.unregister<CitySearchBloc>();
+    }
+    getIt.registerFactory<CitySearchBloc>(() {
+      final b = _MockCitySearchBloc();
+      whenListen(
+        b,
+        const Stream<CitySearchState>.empty(),
+        initialState: const CitySearchInitial(),
+      );
+      return b;
+    });
     analytics = _MockAnalytics();
     when(
       () => analytics.logEvent(any(), properties: any(named: 'properties')),
@@ -58,6 +80,10 @@ void main() {
   });
 
   tearDown(() {
+    unregisterFakeRecentCityStore();
+    if (getIt.isRegistered<CitySearchBloc>()) {
+      getIt.unregister<CitySearchBloc>();
+    }
     if (getIt.isRegistered<TripWizardCubit>()) {
       getIt.unregister<TripWizardCubit>();
     }

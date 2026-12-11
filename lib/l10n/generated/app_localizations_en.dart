@@ -28805,4 +28805,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripWizardStepSummaryTitle => 'All good?';
+
+  @override
+  String get tripWizardRouteSubtitle =>
+      'Senders find you through these two cities.';
+
+  @override
+  String get tripWizardMissingDepartureCity => 'Choose the departure city';
+
+  @override
+  String get tripWizardMissingArrivalCity => 'Choose the arrival city';
+
+  @override
+  String get tripWizardMissingBothCities =>
+      'Choose the departure and arrival cities';
+
+  @override
+  String get tripWizardCarrierTitle => 'Who is making this trip?';
+
+  @override
+  String get tripWizardCarrierHelp =>
+      'The carrier receives the parcels and the trip\'s notifications.';
+
+  @override
+  String get tripWizardCarrierCompany => 'The company';
+
+  @override
+  String tripWizardCarrierTeam(int count) {
+    return 'Whole team ($count)';
+  }
+
+  @override
+  String get tripWizardCarrierSearchHint => 'Name or username';
+
+  @override
+  String tripWizardCarrierRecent(String route) {
+    return 'Recent on $route';
+  }
+
+  @override
+  String get tripWizardCarrierRecentPlain => 'Recent';
+
+  @override
+  String tripWizardCarrierTeamSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return 'Whole team · $_temp0';
+  }
+
+  @override
+  String tripWizardCarrierChoose(String name) {
+    return 'Choose $name';
+  }
+
+  @override
+  String get tripWizardCarrierChooseEmpty => 'Choose';
+
+  @override
+  String tripWizardCarrierNoResult(String query) {
+    return 'Nobody matches \"$query\".';
+  }
 }

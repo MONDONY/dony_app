@@ -46127,6 +46127,96 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Tout est bon ?'**
   String get tripWizardStepSummaryTitle;
+
+  /// Sous-titre de l'écran 1 « Où allez-vous ? » du parcours « Publier un trajet » en étapes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les expéditeurs vous trouvent par ces deux villes.'**
+  String get tripWizardRouteSubtitle;
+
+  /// Écran 1 du parcours en étapes : message orange quand la ville de départ manque.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez la ville de départ'**
+  String get tripWizardMissingDepartureCity;
+
+  /// Écran 1 du parcours en étapes : message orange quand la ville d'arrivée manque.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez la ville d\'arrivée'**
+  String get tripWizardMissingArrivalCity;
+
+  /// Écran 1 du parcours en étapes : message orange quand les deux villes manquent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez les villes de départ et d\'arrivée'**
+  String get tripWizardMissingBothCities;
+
+  /// Société, écran 1 du parcours en étapes : titre du bloc et de la feuille de choix du porteur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui fait ce voyage ?'**
+  String get tripWizardCarrierTitle;
+
+  /// Société, écran 1 : phrase sous les puces de choix du porteur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le porteur reçoit les colis et les notifications du trajet.'**
+  String get tripWizardCarrierHelp;
+
+  /// Puce « aucun voyageur » : la société transporte elle-même (carrierId nul).
+  ///
+  /// In fr, this message translates to:
+  /// **'La société'**
+  String get tripWizardCarrierCompany;
+
+  /// Dernière puce du choix du porteur : ouvre la feuille de recherche dans l'équipe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toute l\'équipe ({count})'**
+  String tripWizardCarrierTeam(int count);
+
+  /// Champ de recherche de la feuille de choix du porteur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom ou identifiant'**
+  String get tripWizardCarrierSearchHint;
+
+  /// Section de la feuille du porteur : derniers porteurs de ce corridor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récents sur {route}'**
+  String tripWizardCarrierRecent(String route);
+
+  /// Section de la feuille du porteur quand le corridor n'est pas connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récents'**
+  String get tripWizardCarrierRecentPlain;
+
+  /// Section de la feuille du porteur : l'équipe, avec le nombre de personnes affichées.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toute l\'équipe · {count, plural, =1{1 personne} other{{count} personnes}}'**
+  String tripWizardCarrierTeamSection(int count);
+
+  /// Bouton collé en bas de la feuille du porteur, avec le prénom retenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir {name}'**
+  String tripWizardCarrierChoose(String name);
+
+  /// Bouton de la feuille du porteur tant que personne n'est retenu (désactivé).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir'**
+  String get tripWizardCarrierChooseEmpty;
+
+  /// Feuille du porteur : recherche sans résultat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne ne correspond à « {query} ».'**
+  String tripWizardCarrierNoResult(String query);
 }
 
 class _AppLocalizationsDelegate
