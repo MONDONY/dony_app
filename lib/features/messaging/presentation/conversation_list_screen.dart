@@ -693,6 +693,7 @@ class _MessagesHeader extends StatelessWidget {
 
 // ── Pill de filtre ─────────────────────────────────────────────────────────────
 
+// Forme du filtre commun (`DonyChip`, nouveau style lot 3b) : 44 de haut.
 class _FilterPill extends StatelessWidget {
   final String label;
   final bool isActive;
@@ -706,32 +707,12 @@ class _FilterPill extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(
-          horizontal: DonySpacing.base,
-          vertical: 10,
-        ),
-        decoration: BoxDecoration(
-          color: isActive ? cs.inverseSurface : cs.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(DonyRadius.full),
-        ),
-        child: Text(
-          label,
-          style: tt.labelMedium?.copyWith(
-            color: isActive ? cs.onInverseSurface : cs.onSurfaceVariant,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => DonyChip(
+    label: label,
+    selected: isActive,
+    onTap: onTap,
+    singleLine: true,
+  );
 }
 
 // ── Section label ──────────────────────────────────────────────────────────────

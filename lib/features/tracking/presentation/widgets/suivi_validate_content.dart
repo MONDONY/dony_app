@@ -654,13 +654,9 @@ class _EnterNumberButton extends StatelessWidget {
     return OutlinedButton.icon(
       key: const Key('suivi-enter-number'),
       onPressed: onTap,
-      icon: DonyIcon('square-pen', size: 17, color: cs.onSurface),
+      icon: DonyIcon('square-pen', size: 17, color: cs.primary),
       label: Text(context.l10n.suiviEnterNumber, textAlign: TextAlign.center),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: cs.onSurface,
-        minimumSize: const Size.fromHeight(48),
-        side: BorderSide(color: cs.outline),
-      ),
+      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
     );
   }
 }

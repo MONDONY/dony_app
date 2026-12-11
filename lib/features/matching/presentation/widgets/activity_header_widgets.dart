@@ -217,73 +217,37 @@ class _ChipItem<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-
     final label = data.count != null
         ? '${data.label} · ${data.count}'
         : data.label;
 
-    // Active : fond ink800 (quasi-noir texturé), texte blanc pour contraste max.
-    // Inactive : fond surface, bordure outline standard.
-    // inverseSurface = ink800 en clair, blanc en sombre (texte inversé).
-    final bgColor = active ? cs.inverseSurface : cs.surface;
-    final borderColor = active ? cs.inverseSurface : cs.outline;
-    final textColor = active ? cs.onInverseSurface : cs.onSurfaceVariant;
-
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 150),
-      curve: Curves.easeOutCubic,
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(DonyRadius.full),
-        border: Border.all(color: borderColor),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(DonyRadius.full),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: DonySpacing.md,
-            vertical: DonySpacing.sm - 1,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (data.dotColor != null) ...[
-                Container(
-                  width: 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: data.dotColor,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: DonySpacing.xs + 1),
-              ],
-              Text(
-                label,
-                style: tt.titleSmall?.copyWith(
-                  fontSize: 12,
-                  fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                  color: textColor,
-                ),
+    // Forme du filtre commun (`DonyChip`, nouveau style lot 3b) : choisi en
+    // bleu nuit, sinon gris clair, sans contour.
+    return DonyChip(
+      label: label,
+      selected: active,
+      onTap: onTap,
+      singleLine: true,
+      leading: data.dotColor == null
+          ? null
+          : (_) => Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(
+                color: data.dotColor,
+                shape: BoxShape.circle,
               ),
-              if (data.hasNew) ...[
-                const SizedBox(width: 5),
-                Container(
-                  width: 7,
-                  height: 7,
-                  decoration: const BoxDecoration(
-                    color: DonyColors.danger500,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
+            ),
+      trailing: data.hasNew
+          ? (_) => Container(
+              width: 7,
+              height: 7,
+              decoration: const BoxDecoration(
+                color: DonyColors.danger500,
+                shape: BoxShape.circle,
+              ),
+            )
+          : null,
     );
   }
 }

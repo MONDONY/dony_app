@@ -241,7 +241,7 @@ class _ProtectedNumberBanner extends StatelessWidget {
         // Vert foncé fixe : le blanc à 85 % y reste au-dessus de 4.5:1 dans
         // les deux thèmes, ce que le vert clair du thème sombre ne permet pas.
         color: DonyColors.success700,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(DonyRadius.card),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -362,7 +362,7 @@ class _SettingsToggleRow extends StatelessWidget {
             height: 36,
             decoration: BoxDecoration(
               color: emojiBackground,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(DonyRadius.iconBtn),
             ),
             child: Center(
               child: Text(emoji, style: const TextStyle(fontSize: 16)),
@@ -653,7 +653,7 @@ class _BlockedUsersCardView extends StatelessWidget {
                   height: 36,
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFF0F0),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(DonyRadius.iconBtn),
                   ),
                   child: const Center(
                     child: Text('🚫', style: TextStyle(fontSize: 16)),

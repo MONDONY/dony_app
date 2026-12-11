@@ -654,7 +654,7 @@ class _RulesCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: cs.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(DonyRadius.card),
         border: donyCardBorder(context),
         boxShadow: DonyShadow.sm,
       ),

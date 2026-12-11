@@ -254,8 +254,6 @@ class _CancellationDialogState extends State<CancellationDialog> {
                   key: const Key('cancellation_dialog_keep'),
                   onPressed: () => context.pop(),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: cs.onSurface,
-                    side: BorderSide(color: cs.outline),
                     minimumSize: const Size.fromHeight(48),
                     padding: const EdgeInsets.symmetric(
                       horizontal: DonySpacing.base,
@@ -264,7 +262,7 @@ class _CancellationDialogState extends State<CancellationDialog> {
                   ),
                   child: _OneLineLabel(
                     l.bidCancelKeepButton,
-                    style: tt.labelLarge,
+                    style: tt.labelLarge?.copyWith(color: cs.primary),
                   ),
                 ),
               ],

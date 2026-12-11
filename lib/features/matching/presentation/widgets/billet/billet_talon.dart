@@ -369,8 +369,6 @@ class _CancelledBlock extends StatelessWidget {
         textAlign: TextAlign.center,
       ),
       style: OutlinedButton.styleFrom(
-        foregroundColor: cs.primary,
-        side: BorderSide(color: cs.primary),
         padding: const EdgeInsets.symmetric(vertical: DonySpacing.md),
       ),
     );
@@ -572,8 +570,6 @@ class _TeamSupportCta extends StatelessWidget {
       icon: DonyIcon('headset', size: 20, color: cs.primary),
       label: Text(l.supportContactCta, textAlign: TextAlign.center),
       style: OutlinedButton.styleFrom(
-        foregroundColor: cs.primary,
-        side: BorderSide(color: cs.primary),
         padding: const EdgeInsets.symmetric(vertical: DonySpacing.md),
       ),
     );
@@ -638,8 +634,6 @@ class _RematchCta extends StatelessWidget {
         textAlign: TextAlign.center,
       ),
       style: OutlinedButton.styleFrom(
-        foregroundColor: cs.primary,
-        side: BorderSide(color: cs.primary),
         padding: const EdgeInsets.symmetric(vertical: DonySpacing.md),
       ),
     );

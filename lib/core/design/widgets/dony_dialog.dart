@@ -135,20 +135,21 @@ class _DraftExitDialog extends StatelessWidget {
             ),
             const SizedBox(height: DonySpacing.xl),
             // Trois issues de poids différent, empilées : l'action conseillée
-            // en plein, la destructive en contour rouge, rester en texte.
+            // en plein, la destructive en texte rouge (sans contour, nouveau
+            // style lot 3b), rester en texte.
             FilledButton(
               key: const Key('draft-exit-save'),
               onPressed: () => Navigator.of(context).pop(DraftExitChoice.save),
               child: Text(l.formDraftExitSave),
             ),
             const SizedBox(height: DonySpacing.sm),
-            OutlinedButton(
+            TextButton(
               key: const Key('draft-exit-discard'),
               onPressed: () =>
                   Navigator.of(context).pop(DraftExitChoice.discard),
-              style: OutlinedButton.styleFrom(
+              style: TextButton.styleFrom(
                 foregroundColor: cs.error,
-                side: BorderSide(color: cs.error),
+                minimumSize: const Size.fromHeight(54),
               ),
               child: Text(l.formDraftExitDiscard),
             ),

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:dony/core/design/widgets/dony_mascotte.dart';
+import 'package:dony/core/design/design_system.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -415,7 +415,7 @@ class _AssistantMascottePeekState extends State<AssistantMascottePeek>
                         color: cs.inverseSurface,
                         elevation: 4,
                         shadowColor: cs.shadow.withValues(alpha: 0.3),
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(DonyRadius.lg),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,

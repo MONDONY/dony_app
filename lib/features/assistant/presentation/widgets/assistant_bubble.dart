@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:dony/core/design/design_system.dart';
 import 'package:dony/features/assistant/presentation/widgets/assistant_mascotte_peek.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/gestures.dart' show DragStartBehavior;
@@ -458,7 +459,7 @@ class _AssistantBubbleState extends State<AssistantBubble>
           color: cs.inverseSurface,
           elevation: 4,
           shadowColor: cs.shadow.withValues(alpha: 0.3),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(DonyRadius.card),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: widget.onHintDismissed,

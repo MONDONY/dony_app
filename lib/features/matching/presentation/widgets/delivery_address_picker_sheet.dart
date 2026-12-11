@@ -1074,7 +1074,7 @@ class _DeliveryAddressRow extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
                 color: activeColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(99),
+                borderRadius: BorderRadius.circular(DonyRadius.full),
               ),
               child: Text(
                 context.l10n.addressDefaultBadge,

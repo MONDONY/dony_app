@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:dony/core/design/tokens/color_tokens.dart';
+import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -28,7 +28,7 @@ class MissingFieldFrame extends StatefulWidget {
     required this.child,
     this.scrollTarget = false,
     this.focusNode,
-    this.radius = const BorderRadius.all(Radius.circular(16)),
+    this.radius = const BorderRadius.all(Radius.circular(DonyRadius.card)),
   });
 
   final bool active;

@@ -136,8 +136,6 @@ class _ValidationToastState extends State<_ValidationToast>
                             .read<SuiviValidationCubit>()
                             .undo(pending.id),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: cs.onSurface,
-                          side: BorderSide(color: cs.outline),
                           minimumSize: const Size(44, 44),
                         ),
                         child: Text(l.suiviUndo),

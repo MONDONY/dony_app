@@ -361,25 +361,21 @@ class _OperatorPill extends StatelessWidget {
           child: AnimatedContainer(
             duration: duration,
             curve: Curves.easeOut,
-            height: disallowed == null ? 36 : null,
+            height: disallowed == null ? kDonyMinTapTarget : null,
             padding: EdgeInsets.only(
               left: DonySpacing.xs + 2,
               right: DonySpacing.md,
               top: disallowed == null ? 0 : DonySpacing.xxs,
               bottom: disallowed == null ? 0 : DonySpacing.xxs,
             ),
+            // Forme du filtre commun (nouveau style lot 3b) : choisi en bleu
+            // nuit, sinon gris clair, sans contour sauf en contraste élevé.
             decoration: BoxDecoration(
-              color: selected
-                  ? Color.alphaBlend(
-                      cs.primary.withValues(alpha: 0.10),
-                      cs.surface,
-                    )
-                  : cs.surfaceContainerHighest,
+              color: selected ? cs.inverseSurface : cs.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(DonyRadius.full),
-              border: Border.all(
-                color: selected ? cs.primary : Colors.transparent,
-                width: 1.5,
-              ),
+              border: context.a11y.highContrast && !selected
+                  ? Border.all(color: cs.outline, width: 1.5)
+                  : null,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -391,7 +387,7 @@ class _OperatorPill extends StatelessWidget {
                     operator.label,
                     style: tt.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w600,
-                      color: selected ? cs.primary : cs.onSurface,
+                      color: selected ? cs.onInverseSurface : cs.onSurface,
                     ),
                   )
                 else

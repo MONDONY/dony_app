@@ -304,43 +304,31 @@ class _FilterRow extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            SizedBox(
-              width: 112,
-              child: _FilterChip(
-                label: '${l.requestListFilterAllLabel} ($total)',
-                active: current == RequestQuickFilter.all,
-                onTap: () => onChanged(RequestQuickFilter.all),
-              ),
+            _FilterChip(
+              label: '${l.requestListFilterAllLabel} ($total)',
+              active: current == RequestQuickFilter.all,
+              onTap: () => onChanged(RequestQuickFilter.all),
             ),
             const SizedBox(width: DonySpacing.xs + 2),
-            SizedBox(
-              width: 120,
-              child: _FilterChip(
-                label: '${l.requestListFilterOpenLabel} ($openCount)',
-                active: current == RequestQuickFilter.open,
-                hasNew:
-                    negotiatingCount > 0 && current != RequestQuickFilter.open,
-                onTap: () => onChanged(RequestQuickFilter.open),
-              ),
+            _FilterChip(
+              label: '${l.requestListFilterOpenLabel} ($openCount)',
+              active: current == RequestQuickFilter.open,
+              hasNew:
+                  negotiatingCount > 0 && current != RequestQuickFilter.open,
+              onTap: () => onChanged(RequestQuickFilter.open),
             ),
             const SizedBox(width: DonySpacing.xs + 2),
-            SizedBox(
-              width: 140,
-              child: _FilterChip(
-                label: '${l.requestListFilterClosedLabel} ($closedCount)',
-                active: current == RequestQuickFilter.closed,
-                onTap: () => onChanged(RequestQuickFilter.closed),
-              ),
+            _FilterChip(
+              label: '${l.requestListFilterClosedLabel} ($closedCount)',
+              active: current == RequestQuickFilter.closed,
+              onTap: () => onChanged(RequestQuickFilter.closed),
             ),
             if (draftCount > 0) ...[
               const SizedBox(width: DonySpacing.xs + 2),
-              SizedBox(
-                width: 132,
-                child: _FilterChip(
-                  label: '${l.requestListFilterDraftLabel} ($draftCount)',
-                  active: current == RequestQuickFilter.draft,
-                  onTap: () => onChanged(RequestQuickFilter.draft),
-                ),
+              _FilterChip(
+                label: '${l.requestListFilterDraftLabel} ($draftCount)',
+                active: current == RequestQuickFilter.draft,
+                onTap: () => onChanged(RequestQuickFilter.draft),
               ),
             ],
           ],
@@ -350,6 +338,9 @@ class _FilterRow extends StatelessWidget {
   }
 }
 
+// Forme du filtre commun (`DonyChip`, nouveau style lot 3b). Plus de largeur
+// fixe ni de FittedBox : le libellé gardait sa taille seulement s'il tenait,
+// sinon il rapetissait. La rangée défile, chaque puce prend sa largeur.
 class _FilterChip extends StatelessWidget {
   const _FilterChip({
     required this.label,
@@ -364,53 +355,22 @@ class _FilterChip extends StatelessWidget {
   final bool hasNew;
 
   @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(vertical: DonySpacing.xs + 2),
-        decoration: BoxDecoration(
-          color: active ? cs.inverseSurface : Colors.transparent,
-          borderRadius: BorderRadius.circular(DonyRadius.full),
-          border: Border.all(
-            color: active ? cs.inverseSurface : cs.outline,
-            width: 1.5,
-          ),
-        ),
-        child: Center(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  label,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: active ? cs.onInverseSurface : cs.onSurfaceVariant,
-                  ),
-                ),
-                if (hasNew) ...[
-                  const SizedBox(width: 5),
-                  Container(
-                    width: 7,
-                    height: 7,
-                    decoration: const BoxDecoration(
-                      color: DonyColors.danger500,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ],
-              ],
+  Widget build(BuildContext context) => DonyChip(
+    label: label,
+    selected: active,
+    onTap: onTap,
+    singleLine: true,
+    trailing: hasNew
+        ? (_) => Container(
+            width: 7,
+            height: 7,
+            decoration: const BoxDecoration(
+              color: DonyColors.danger500,
+              shape: BoxShape.circle,
             ),
-          ),
-        ),
-      ),
-    );
-  }
+          )
+        : null,
+  );
 }
 
 class _FilterEmptyState extends StatelessWidget {

@@ -53,7 +53,7 @@ class ReimbursementInfoBanner extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: cs.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(DonyRadius.card),
             border: donyCardBorder(context),
           ),
           child: Row(

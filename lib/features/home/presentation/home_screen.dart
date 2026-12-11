@@ -3423,43 +3423,36 @@ class _NearMeRadiusPill extends StatelessWidget {
   /// Croix de la puce : coupe le filtre « Près de moi ».
   final VoidCallback onClear;
 
+  // Filtre actif : forme du filtre commun choisi (nouveau style lot 3b),
+  // bleu nuit, 44 de haut, sans ombre.
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    return Container(
-      height: 36,
-      decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: BorderRadius.circular(DonyRadius.full),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.12),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+    final fg = cs.onInverseSurface;
+    return Material(
+      color: cs.inverseSurface,
+      shape: const StadiumBorder(),
+      clipBehavior: Clip.antiAlias,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           InkWell(
             onTap: onTap,
-            borderRadius: const BorderRadius.horizontal(
-              left: Radius.circular(DonyRadius.full),
-            ),
             child: Padding(
               padding: const EdgeInsets.only(
                 left: DonySpacing.base,
                 right: DonySpacing.xs,
               ),
               child: SizedBox(
-                height: 36,
+                height: kDonyMinTapTarget,
                 child: Center(
                   child: Text(
                     context.l10n.homeRadiusKm(radiusKm.round()),
+                    maxLines: 1,
+                    softWrap: false,
                     style: tt.labelLarge?.copyWith(
-                      color: cs.primary,
+                      color: fg,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -3473,15 +3466,12 @@ class _NearMeRadiusPill extends StatelessWidget {
             child: InkWell(
               key: const Key('near-me-radius-clear'),
               onTap: onClear,
-              borderRadius: const BorderRadius.horizontal(
-                right: Radius.circular(DonyRadius.full),
-              ),
               child: SizedBox(
-                width: 36,
-                height: 36,
+                width: kDonyMinTapTarget,
+                height: kDonyMinTapTarget,
                 child: Center(
                   child: ExcludeSemantics(
-                    child: DonyIcon('x', size: 14, color: cs.primary),
+                    child: DonyIcon('x', size: 14, color: fg),
                   ),
                 ),
               ),
@@ -3609,29 +3599,14 @@ class _DatePresetSheetState extends State<_DatePresetSheet> {
           Row(
             children: [
               Expanded(
-                child: GestureDetector(
-                  onTap: () => Navigator.of(context).pop((
+                child: DonyButton(
+                  label: context.l10n.commonClear,
+                  variant: DonyButtonVariant.secondary,
+                  onPressed: () => Navigator.of(context).pop((
                     preset: DonyDatePreset.none,
                     start: null as DateTime?,
                     end: null as DateTime?,
                   )),
-                  child: Container(
-                    height: 50,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).scaffoldBackgroundColor,
-                      borderRadius: BorderRadius.circular(DonyRadius.button),
-                      border: Border.all(color: cs.outline),
-                    ),
-                    child: Center(
-                      child: Text(
-                        context.l10n.commonClear,
-                        style: tt.labelLarge?.copyWith(
-                          color: cs.onSurface,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
                 ),
               ),
               const SizedBox(width: DonySpacing.sm),
@@ -3772,25 +3747,10 @@ class _RatingFilterSheetState extends State<_RatingFilterSheet> {
           Row(
             children: [
               Expanded(
-                child: GestureDetector(
-                  onTap: () => Navigator.of(context).pop(-1.0),
-                  child: Container(
-                    height: 50,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).scaffoldBackgroundColor,
-                      borderRadius: BorderRadius.circular(DonyRadius.button),
-                      border: Border.all(color: cs.outline),
-                    ),
-                    child: Center(
-                      child: Text(
-                        context.l10n.commonClear,
-                        style: tt.labelLarge?.copyWith(
-                          color: cs.onSurface,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
+                child: DonyButton(
+                  label: context.l10n.commonClear,
+                  variant: DonyButtonVariant.secondary,
+                  onPressed: () => Navigator.of(context).pop(-1.0),
                 ),
               ),
               const SizedBox(width: DonySpacing.sm),
@@ -3925,26 +3885,11 @@ class _WeightRangeSheetState extends State<_WeightRangeSheet> {
           Row(
             children: [
               Expanded(
-                child: GestureDetector(
-                  onTap: () =>
+                child: DonyButton(
+                  label: context.l10n.commonClear,
+                  variant: DonyButtonVariant.secondary,
+                  onPressed: () =>
                       Navigator.of(context).pop((min: null, max: null)),
-                  child: Container(
-                    height: 50,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).scaffoldBackgroundColor,
-                      borderRadius: BorderRadius.circular(DonyRadius.button),
-                      border: Border.all(color: cs.outline),
-                    ),
-                    child: Center(
-                      child: Text(
-                        context.l10n.commonClear,
-                        style: tt.labelLarge?.copyWith(
-                          color: cs.onSurface,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
                 ),
               ),
               const SizedBox(width: DonySpacing.sm),
@@ -4073,25 +4018,10 @@ class _PriceFilterSheetState extends State<_PriceFilterSheet> {
           Row(
             children: [
               Expanded(
-                child: GestureDetector(
-                  onTap: () => Navigator.of(context).pop(-1.0),
-                  child: Container(
-                    height: 50,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).scaffoldBackgroundColor,
-                      borderRadius: BorderRadius.circular(DonyRadius.button),
-                      border: Border.all(color: cs.outline),
-                    ),
-                    child: Center(
-                      child: Text(
-                        context.l10n.commonClear,
-                        style: tt.labelLarge?.copyWith(
-                          color: cs.onSurface,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
+                child: DonyButton(
+                  label: context.l10n.commonClear,
+                  variant: DonyButtonVariant.secondary,
+                  onPressed: () => Navigator.of(context).pop(-1.0),
                 ),
               ),
               const SizedBox(width: DonySpacing.sm),

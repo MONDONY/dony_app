@@ -59,7 +59,7 @@ class WizardSummaryCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
       decoration: BoxDecoration(
         color: p.blue50,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(DonyRadius.md),
         border: Border.all(color: p.summaryBorder),
       ),
       child: Row(

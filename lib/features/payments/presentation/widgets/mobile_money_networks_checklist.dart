@@ -102,7 +102,7 @@ class MobileMoneyNetworksSkeleton extends StatelessWidget {
                     height: 40,
                     decoration: BoxDecoration(
                       color: cs.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(DonyRadius.iconBtn),
                     ),
                   ),
                   const SizedBox(width: DonySpacing.md),

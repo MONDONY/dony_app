@@ -853,7 +853,7 @@ class _TravelerAnnouncementContent extends StatelessWidget {
                 key: const Key('report-announcement-link'),
                 iconAsset: 'flag',
                 label: l.listingReportTripLink,
-                color: cs.onSurface,
+                color: cs.primary,
                 onTap: () {
                   const location = '/settings/report-incident';
                   final extra = {
@@ -878,6 +878,7 @@ class _TravelerAnnouncementContent extends StatelessWidget {
                   iconAsset: 'ban',
                   label: l.listingBlockTravelerLink,
                   color: cs.error,
+                  destructive: true,
                   onTap: () => showBlockMenu(
                     context,
                     userId: _voyageurBloquable!.id,
@@ -895,8 +896,10 @@ class _TravelerAnnouncementContent extends StatelessWidget {
   }
 }
 
-/// Bouton bordé « Signaler » / « Bloquer » de la feuille du trajet : icône et
-/// libellé, cible d'au moins 44 pt.
+/// Bouton « Signaler » / « Bloquer » de la feuille du trajet : icône et
+/// libellé, cible d'au moins 44 pt. Nouveau style lot 3b : « Signaler » en
+/// bouton secondaire (bleu clair), « Bloquer » en texte rouge, sans contour
+/// gris ; le contour ne revient qu'en contraste élevé.
 class _SafetyButton extends StatelessWidget {
   const _SafetyButton({
     super.key,
@@ -904,12 +907,14 @@ class _SafetyButton extends StatelessWidget {
     required this.label,
     required this.color,
     required this.onTap,
+    this.destructive = false,
   });
 
   final String iconAsset;
   final String label;
   final Color color;
   final VoidCallback onTap;
+  final bool destructive;
 
   @override
   Widget build(BuildContext context) {
@@ -928,8 +933,11 @@ class _SafetyButton extends StatelessWidget {
             vertical: DonySpacing.sm,
           ),
           decoration: BoxDecoration(
+            color: destructive ? null : cs.primaryContainer,
             borderRadius: BorderRadius.circular(DonyRadius.button),
-            border: Border.all(color: cs.outline),
+            border: context.a11y.highContrast
+                ? Border.all(color: color, width: 1.5)
+                : null,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,

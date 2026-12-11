@@ -194,7 +194,9 @@ abstract final class AppTheme {
       // Feuilles ouvertes sans DonyBottomSheet : même arrondi de 30 (lot 3a).
       bottomSheetTheme: const BottomSheetThemeData(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(DonyRadius.sheet),
+          ),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -211,12 +213,20 @@ abstract final class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(shape: buttonShape),
       ),
+      // Un OutlinedButton est le bouton secondaire du nouveau style (lot 3b) :
+      // fond bleu clair, texte bleu, sans contour gris, comme
+      // `DonyButtonVariant.secondary`. Le contour ne revient qu'en contraste
+      // élevé, où le fond clair se confondrait avec l'écran.
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: cs.onSurface,
+          foregroundColor: cs.primary,
+          backgroundColor: cs.primaryContainer,
+          disabledBackgroundColor: cs.primaryContainer.withValues(alpha: 0.5),
           minimumSize: const Size.fromHeight(54),
           shape: buttonShape,
-          side: BorderSide(color: cs.outline, width: borderWidth),
+          side: hc
+              ? BorderSide(color: cs.primary, width: 1.5)
+              : BorderSide.none,
           textStyle: DonyTypography.textTheme.labelLarge,
         ),
       ),

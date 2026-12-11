@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:dony/core/design/design_system.dart';
 import 'package:dony/features/auth/bloc/active_role_cubit.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
@@ -27,7 +28,7 @@ class RoleModePill extends StatelessWidget {
         return BlocBuilder<ActiveRoleCubit, ActiveRole>(
           builder: (context, activeRole) {
             return ClipRRect(
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(DonyRadius.full),
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
                 child: AnimatedContainer(
@@ -35,7 +36,7 @@ class RoleModePill extends StatelessWidget {
                   curve: Curves.easeOutCubic,
                   decoration: BoxDecoration(
                     color: cs.surface.withValues(alpha: 0.72),
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(DonyRadius.full),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.10),
@@ -94,7 +95,7 @@ class _PillTab extends StatelessWidget {
         height: 44,
         decoration: BoxDecoration(
           color: isActive ? cs.primary : Colors.transparent,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(DonyRadius.full),
         ),
         child: Center(child: Text(emoji, style: const TextStyle(fontSize: 20))),
       ),

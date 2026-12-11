@@ -367,10 +367,8 @@ class _InviteLinkCard extends StatelessWidget {
                     icon: DonyIcon('share-curved', size: 18, color: cs.primary),
                     label: Text(l.commonShare),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: cs.primary,
                       minimumSize: const Size.fromHeight(48),
                       textStyle: tt.titleLarge,
-                      side: BorderSide(color: cs.primary, width: 1.5),
                     ),
                     // Le bon récompense qui invite, pas qui est invité : le
                     // message ne promet rien au filleul.

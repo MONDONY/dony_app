@@ -1227,7 +1227,7 @@ class _Hero extends StatelessWidget {
             decoration: BoxDecoration(
               color: Theme.of(context).scaffoldBackgroundColor,
               borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(22),
+                top: Radius.circular(DonyRadius.sheet),
               ),
             ),
           ),
@@ -1528,12 +1528,8 @@ class _ReportButton extends StatelessWidget {
         child: OutlinedButton.icon(
           key: const Key('request-public-report-button'),
           onPressed: onPressed,
-          icon: DonyIcon('flag', size: 16, color: cs.onSurfaceVariant),
+          icon: DonyIcon('flag', size: 16, color: cs.primary),
           label: Text(l.requestPublicReportSheetTitle),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: cs.onSurfaceVariant,
-            side: BorderSide(color: cs.outline),
-          ),
         ),
       ),
     );

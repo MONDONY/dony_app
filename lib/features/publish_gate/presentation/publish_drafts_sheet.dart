@@ -156,7 +156,7 @@ class _DraftRow extends StatelessWidget {
                 height: 40,
                 decoration: BoxDecoration(
                   color: cs.primaryContainer,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(DonyRadius.md),
                 ),
                 alignment: Alignment.center,
                 child: DonyIcon(
@@ -250,7 +250,7 @@ class _TemplateRow extends StatelessWidget {
                 height: 40,
                 decoration: BoxDecoration(
                   color: cs.surface,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(DonyRadius.md),
                 ),
                 alignment: Alignment.center,
                 child: DonyIcon('bookmark', size: 20, color: cs.primary),

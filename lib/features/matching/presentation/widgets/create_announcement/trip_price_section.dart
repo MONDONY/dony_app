@@ -649,8 +649,6 @@ class _EmptyItemPricesCard extends StatelessWidget {
               onPressed: onAdd,
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
-                side: BorderSide(color: cs.primary),
-                foregroundColor: cs.primary,
               ),
               icon: DonyIcon('plus', size: 18, color: cs.primary),
               label: Text(

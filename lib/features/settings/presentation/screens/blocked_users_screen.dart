@@ -163,7 +163,7 @@ class _UserTile extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: cs.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(DonyRadius.card),
         border: donyCardBorder(context),
         boxShadow: DonyShadow.sm,
       ),
@@ -229,26 +229,41 @@ class _UserTile extends StatelessWidget {
                     color: cs.success,
                   ),
                 )
+              // Bouton secondaire du nouveau style (lot 3b) : fond bleu
+              // clair, sans contour gris ; zone tappable de 44.
               : GestureDetector(
+                  behavior: HitTestBehavior.opaque,
                   onTap: () => context.read<BlockedUsersBloc>().add(
                     BlockedUserUnblockRequested(user.userId),
                   ),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 6,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: kDonyMinTapTarget,
                     ),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: cs.outline),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      l.blockedUsersUnblock,
-                      style: TextStyle(
-                        fontFamily: DonyTypography.fontBody,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: cs.success,
+                    child: Center(
+                      widthFactor: 1,
+                      heightFactor: 1,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: DonySpacing.sm,
+                        ),
+                        decoration: BoxDecoration(
+                          color: cs.primaryContainer,
+                          borderRadius: BorderRadius.circular(DonyRadius.full),
+                          border: context.a11y.highContrast
+                              ? Border.all(color: cs.primary, width: 1.5)
+                              : null,
+                        ),
+                        child: Text(
+                          l.blockedUsersUnblock,
+                          style: TextStyle(
+                            fontFamily: DonyTypography.fontBody,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: cs.primary,
+                          ),
+                        ),
                       ),
                     ),
                   ),
