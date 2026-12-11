@@ -14247,6 +14247,7 @@
   "ratingQueueMeaningTitle": "{stars} ★  {title}",
   "ratingQueueSerious": "a serious problem with the parcel?",
   "ratingQueueVisibleWhen": "visible once {name} has rated",
+  "ratingQueuePublished": "review published",
   "ratingQueueDoneStars": "★ {stars}",
   "ratingQueueDoneButton": "done",
   "ratingQueueBack": "back",

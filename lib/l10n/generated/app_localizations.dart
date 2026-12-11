@@ -46020,6 +46020,12 @@ abstract class AppLocalizations {
   /// **'visible quand {name} aura noté'**
   String ratingQueueVisibleWhen(String name);
 
+  /// File d'avis, fin : l'avis est déjà visible, l'autre personne avait noté.
+  ///
+  /// In fr, this message translates to:
+  /// **'avis publié'**
+  String get ratingQueuePublished;
+
   /// File d'avis, fin : note donnée.
   ///
   /// In fr, this message translates to:

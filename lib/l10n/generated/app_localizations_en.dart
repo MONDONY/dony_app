@@ -28730,6 +28730,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get ratingQueuePublished => 'review published';
+
+  @override
   String ratingQueueDoneStars(int stars) {
     return '★ $stars';
   }

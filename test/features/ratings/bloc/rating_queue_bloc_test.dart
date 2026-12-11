@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/rating_events_service.dart';
 import 'package:dony/core/services/store_review_service.dart';
 import 'package:dony/features/ratings/bloc/rating_queue_bloc.dart';
 import 'package:dony/features/ratings/bloc/rating_queue_event.dart';
@@ -42,11 +43,17 @@ void main() {
   late _MockStoreReview storeReview;
   late MockAnalyticsBackend backend;
   final now = DateTime.utc(2026, 12, 10, 12);
+  late RatingEventsService events;
+  late List<String> notified;
 
   setUp(() {
     repo = _MockRepo();
     storeReview = _MockStoreReview();
     backend = MockAnalyticsBackend();
+    events = RatingEventsService();
+    notified = [];
+    events.rated.listen(notified.add);
+    addTearDown(events.dispose);
     when(
       () => storeReview.requestAfterRating(
         stars: any(named: 'stars'),
@@ -61,6 +68,7 @@ void main() {
       repo,
       analytics,
       storeReview: storeReview,
+      ratingEvents: events,
       clock: () => now,
     );
   }
@@ -292,6 +300,70 @@ void main() {
       expect: () => [
         isA<RatingQueueReady>().having((s) => s.tags, 'tags', isEmpty),
       ],
+    );
+  });
+
+  group('colis notés signalés aux écrans', () {
+    Future<void> submitOne(RatingQueueBloc bloc) async {
+      bloc.add(const RatingQueueLoadRequested(source: 's'));
+      await bloc.stream.firstWhere((s) => s is RatingQueueReady);
+      bloc.add(const RatingQueueStarsChanged(5));
+      bloc.add(const RatingQueueSubmitRequested());
+    }
+
+    blocTest<RatingQueueBloc, RatingQueueState>(
+      'envoi réussi : chaque colis de l\'avis',
+      build: () {
+        stubQueue([
+          _request('a', bidIds: ['b1', 'b2']),
+        ]);
+        stubSubmit();
+        return makeBloc();
+      },
+      act: submitOne,
+      wait: const Duration(milliseconds: 10),
+      verify: (_) => expect(notified, ['b1', 'b2']),
+    );
+
+    blocTest<RatingQueueBloc, RatingQueueState>(
+      '409 rating-request-closed : les colis sont relus aussi',
+      build: () {
+        stubQueue([
+          _request('a', bidIds: ['b1', 'b2']),
+        ]);
+        stubSubmit(
+          error: const ConflictException('clos', code: 'rating-request-closed'),
+        );
+        return makeBloc();
+      },
+      act: submitOne,
+      wait: const Duration(milliseconds: 10),
+      verify: (_) => expect(notified, ['b1', 'b2']),
+    );
+
+    blocTest<RatingQueueBloc, RatingQueueState>(
+      'échec d\'envoi : rien n\'est signalé',
+      build: () {
+        stubQueue([_request('a')]);
+        stubSubmit(error: const OfflineException());
+        return makeBloc();
+      },
+      act: submitOne,
+      wait: const Duration(milliseconds: 10),
+      verify: (_) => expect(notified, isEmpty),
+    );
+
+    blocTest<RatingQueueBloc, RatingQueueState>(
+      'published rendu par le serveur : reporté sur l\'écran de fin',
+      build: () {
+        stubQueue([_request('a')]);
+        stubSubmit(published: true);
+        return makeBloc();
+      },
+      act: submitOne,
+      wait: const Duration(milliseconds: 10),
+      verify: (bloc) =>
+          expect((bloc.state as RatingQueueDone).rated.single.published, true),
     );
   });
 

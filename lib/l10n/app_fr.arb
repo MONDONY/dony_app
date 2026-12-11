@@ -26605,6 +26605,10 @@
       }
     }
   },
+  "ratingQueuePublished": "avis publié",
+  "@ratingQueuePublished": {
+    "description": "File d'avis, fin : l'avis est déjà visible, l'autre personne avait noté."
+  },
   "ratingQueueDoneStars": "★ {stars}",
   "@ratingQueueDoneStars": {
     "description": "File d'avis, fin : note donnée.",

@@ -73,28 +73,31 @@ class RatingQueueDoneView extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: DonySpacing.base),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(DonySpacing.base),
-            decoration: BoxDecoration(
-              color: colors.blueSoft,
-              borderRadius: BorderRadius.circular(DonyRadius.xl - 2),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                DonyIcon('info', size: 18, color: colors.blueStrong),
-                const SizedBox(width: DonySpacing.sm),
-                Expanded(
-                  child: Text(
-                    l.ratingQueueHiddenNote,
-                    style: text.bodyMedium?.copyWith(color: cs.onSurface),
+          // Rappel du double aveugle : inutile quand tout est déjà publié.
+          if (rated.isEmpty || rated.any((r) => !r.published)) ...[
+            const SizedBox(height: DonySpacing.base),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(DonySpacing.base),
+              decoration: BoxDecoration(
+                color: colors.blueSoft,
+                borderRadius: BorderRadius.circular(DonyRadius.xl - 2),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  DonyIcon('info', size: 18, color: colors.blueStrong),
+                  const SizedBox(width: DonySpacing.sm),
+                  Expanded(
+                    child: Text(
+                      l.ratingQueueHiddenNote,
+                      style: text.bodyMedium?.copyWith(color: cs.onSurface),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -127,7 +130,9 @@ class _RatedRow extends StatelessWidget {
                   style: text.titleLarge?.copyWith(color: cs.onSurface),
                 ),
                 Text(
-                  l.ratingQueueVisibleWhen(firstName(entry.name)),
+                  entry.published
+                      ? l.ratingQueuePublished
+                      : l.ratingQueueVisibleWhen(firstName(entry.name)),
                   style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                 ),
               ],

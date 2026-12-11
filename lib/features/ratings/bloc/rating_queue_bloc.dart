@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/core/services/rating_events_service.dart';
 import 'package:dony/core/services/store_review_service.dart';
 import 'package:dony/features/ratings/bloc/rating_queue_event.dart';
 import 'package:dony/features/ratings/bloc/rating_queue_state.dart';
@@ -19,8 +20,10 @@ class RatingQueueBloc extends Bloc<RatingQueueEvent, RatingQueueState> {
     this._repository,
     this._analytics, {
     StoreReviewService? storeReview,
+    RatingEventsService? ratingEvents,
     DateTime Function()? clock,
   }) : _storeReview = storeReview,
+       _ratingEvents = ratingEvents,
        _clock = clock ?? DateTime.now,
        super(const RatingQueueLoading()) {
     on<RatingQueueLoadRequested>(_onLoad);
@@ -40,6 +43,10 @@ class RatingQueueBloc extends Bloc<RatingQueueEvent, RatingQueueState> {
   /// Avis sur la fiche du Store proposé après une note de 4 ou 5 étoiles,
   /// comme pour l'avis historique d'un colis. Absent : aucune fenêtre.
   final StoreReviewService? _storeReview;
+
+  /// Prévient les écrans ouverts (fiche d'un colis) que ses colis sont notés :
+  /// sans ce signal, la fiche garde « Noter » et un nouvel appui finit en 409.
+  final RatingEventsService? _ratingEvents;
   final DateTime Function() _clock;
 
   static bool _isNegative(int stars) => stars <= _maxNegativeStars;
@@ -124,8 +131,9 @@ class RatingQueueBloc extends Bloc<RatingQueueEvent, RatingQueueState> {
     final request = current.current;
     emit(current.copyWith(submitting: true, clearNotice: true));
     final comment = event.comment?.trim();
+    final bool published;
     try {
-      await _repository.submit(
+      published = await _repository.submit(
         request.id,
         stars: current.stars,
         tags: current.tags.toList(),
@@ -135,6 +143,7 @@ class RatingQueueBloc extends Bloc<RatingQueueEvent, RatingQueueState> {
       _onSubmitFailed(unwrapDioError(e), current, emit);
       return;
     }
+    _notifyRated(request);
     unawaited(
       _analytics.logEvent(
         AnalyticsEvents.ratingSubmitted,
@@ -166,7 +175,11 @@ class RatingQueueBloc extends Bloc<RatingQueueEvent, RatingQueueState> {
       submitted: current.submitted + 1,
       rated: [
         ...current.rated,
-        RatingQueueRated(name: request.otherPartyName, stars: current.stars),
+        RatingQueueRated(
+          name: request.otherPartyName,
+          stars: current.stars,
+          published: published,
+        ),
       ],
     );
   }
@@ -178,6 +191,7 @@ class RatingQueueBloc extends Bloc<RatingQueueEvent, RatingQueueState> {
   ) {
     if (error is ConflictException && error.code == 'rating-request-closed') {
       // L'avis n'est plus à donner : on passe au suivant en le disant.
+      _notifyRated(current.current);
       _advance(
         current,
         emit,
@@ -197,6 +211,12 @@ class RatingQueueBloc extends Bloc<RatingQueueEvent, RatingQueueState> {
             : RatingQueueNotice.sendFailed,
       ),
     );
+  }
+
+  void _notifyRated(RatingRequest request) {
+    final events = _ratingEvents;
+    if (events == null) return;
+    request.bidIds.forEach(events.notifyRated);
   }
 
   void _advance(

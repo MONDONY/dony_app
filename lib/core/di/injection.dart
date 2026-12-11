@@ -1858,6 +1858,7 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<RatingQueueRepository>(),
       getIt<AnalyticsService>(),
       storeReview: getIt<StoreReviewService>(),
+      ratingEvents: getIt<RatingEventsService>(),
     ),
   );
   getIt.registerLazySingleton<MyReviewsBloc>(

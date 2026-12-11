@@ -28917,6 +28917,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get ratingQueuePublished => 'avis publié';
+
+  @override
   String ratingQueueDoneStars(int stars) {
     return '★ $stars';
   }

@@ -18,13 +18,21 @@ enum RatingQueueNotice {
 /// Un avis envoyé pendant la session : la personne notée et la note, pour
 /// l'écran de fin (« ★ 4 · visible quand Fatou aura noté »).
 final class RatingQueueRated extends Equatable {
-  const RatingQueueRated({required this.name, required this.stars});
+  const RatingQueueRated({
+    required this.name,
+    required this.stars,
+    this.published = false,
+  });
 
   final String name;
   final int stars;
 
+  /// L'avis est déjà visible (l'autre partie avait noté) ; faux tant qu'il
+  /// reste caché (double aveugle).
+  final bool published;
+
   @override
-  List<Object?> get props => [name, stars];
+  List<Object?> get props => [name, stars, published];
 }
 
 sealed class RatingQueueState extends Equatable {
