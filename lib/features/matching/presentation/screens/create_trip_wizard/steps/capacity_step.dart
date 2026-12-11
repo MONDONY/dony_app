@@ -388,16 +388,16 @@ class _RoundButton extends StatelessWidget {
     final enabled = onTap != null;
     final background = filled ? cs.primary : cs.surfaceContainerHighest;
     final foreground = filled ? cs.onPrimary : cs.onSurface;
-    return Semantics(
-      button: true,
-      enabled: enabled,
-      label: semanticLabel,
-      excludeSemantics: true,
-      child: Opacity(
-        opacity: enabled ? 1 : 0.4,
-        child: Material(
-          color: background,
-          shape: const CircleBorder(),
+    return Opacity(
+      opacity: enabled ? 1 : 0.4,
+      child: Material(
+        color: background,
+        shape: const CircleBorder(),
+        child: Semantics(
+          button: true,
+          enabled: enabled,
+          label: semanticLabel,
+          excludeSemantics: true,
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: onTap,

@@ -527,9 +527,26 @@ void main() {
                 step,
               );
               await settle(tester);
-              cubit.next(cardUsable: true, mobileMoneyUsable: false);
+              final moved = cubit.next(
+                cardUsable: true,
+                mobileMoneyUsable: false,
+              );
               await settle(tester);
               final reason = '${locale.languageCode}/$profile/${step.name}';
+              // Le refus a bien eu lieu : l'écran ne change pas, des champs
+              // sont en orange et le bandeau l'annonce.
+              expect(moved, isFalse, reason: reason);
+              expect(cubit.state.step, step, reason: reason);
+              expect(cubit.state.highlighted, isNotEmpty, reason: reason);
+              expect(
+                find.text(
+                  AppLocalizations.of(
+                    tester.element(find.byType(StepWizardScaffold)),
+                  ).bidWizardMissingHint,
+                ),
+                findsOneWidget,
+                reason: reason,
+              );
               expect(tester.takeException(), isNull, reason: reason);
               _expectButtonsOneLine(tester, reason);
               _expectTextRules(tester, reason);
