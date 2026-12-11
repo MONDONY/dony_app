@@ -389,6 +389,74 @@ void main() {
       expect(find.byKey(const Key('carrier-chip-d')), findsOneWidget);
     });
 
+    testWidgets('a stale carrier id is reset once the team is ready', (
+      tester,
+    ) async {
+      when(() => stores.listCarrierCandidates()).thenAnswer((_) async => team);
+      final cubit = await pump(
+        tester,
+        data: _paris.copyWith(carrierId: 'ghost'),
+        isCompany: true,
+      );
+      expect(cubit.state.data.carrierId, isNull);
+    });
+
+    testWidgets('a carrier still in the team is kept', (tester) async {
+      when(() => stores.listCarrierCandidates()).thenAnswer((_) async => team);
+      final cubit = await pump(
+        tester,
+        data: _paris.copyWith(carrierId: 'b'),
+        isCompany: true,
+      );
+      expect(cubit.state.data.carrierId, 'b');
+      expect(find.byKey(const Key('carrier-chip-b')), findsOneWidget);
+    });
+
+    testWidgets('a carrier id is reset when the team ends up empty', (
+      tester,
+    ) async {
+      when(() => stores.listCarrierCandidates()).thenAnswer((_) async => []);
+      final cubit = await pump(
+        tester,
+        data: _paris.copyWith(carrierId: 'ghost'),
+        isCompany: true,
+      );
+      expect(cubit.state.data.carrierId, isNull);
+    });
+
+    testWidgets('a carrier id is kept when the team cannot be read', (
+      tester,
+    ) async {
+      when(
+        () => stores.listCarrierCandidates(),
+      ).thenThrow(const ServerException());
+      final cubit = await pump(
+        tester,
+        data: _paris.copyWith(carrierId: 'ghost'),
+        isCompany: true,
+      );
+      expect(cubit.state.data.carrierId, 'ghost');
+      expect(find.byKey(const Key('route-carrier-block')), findsNothing);
+    });
+
+    testWidgets('choosing the company in the sheet clears the carrier', (
+      tester,
+    ) async {
+      when(() => stores.listCarrierCandidates()).thenAnswer((_) async => team);
+      final cubit = await pump(
+        tester,
+        data: _paris.copyWith(carrierId: 'd'),
+        isCompany: true,
+      );
+      await tester.tap(find.byKey(const Key('carrier-chip-team')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('carrier-recent-company')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('carrier-sheet-choose')));
+      await tester.pumpAndSettle();
+      expect(cubit.state.data.carrierId, isNull);
+    });
+
     testWidgets('small team: all as chips, no team chip', (tester) async {
       when(
         () => stores.listCarrierCandidates(),

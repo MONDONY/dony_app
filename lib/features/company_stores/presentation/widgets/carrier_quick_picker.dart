@@ -82,25 +82,33 @@ class CarrierQuickPicker extends StatelessWidget {
   /// « Paris → Dakar », pour la section « Récents » de la feuille.
   final String? routeLabel;
 
-  /// Les personnes à montrer en puces, dans l'ordre : le porteur choisi,
-  /// puis les récents, puis (petite équipe) le reste de l'équipe.
+  /// Les personnes à montrer en puces, dans un ordre qui ne bouge pas quand
+  /// on choisit : les récents, puis (petite équipe) le reste de l'équipe dans
+  /// son ordre. Grande équipe : un porteur choisi hors des récents prend la
+  /// dernière place des puces.
   List<CarrierCandidateModel> _chipPeople() {
     final byId = {for (final c in candidates) c.id: c};
     final people = <CarrierCandidateModel>[];
-    void add(String? id) {
-      final c = id == null ? null : byId[id];
+    void add(String id) {
+      final c = byId[id];
       if (c != null && !people.contains(c)) people.add(c);
     }
 
+    recentIds.forEach(add);
     if (candidates.length <= kCarrierChipsOnlyMax) {
-      add(selectedId);
-      recentIds.forEach(add);
       candidates.map((c) => c.id).forEach(add);
       return people;
     }
-    add(selectedId);
-    recentIds.forEach(add);
-    return people.take(kCarrierRecentMax).toList();
+    final shown = people.take(kCarrierRecentMax).toList();
+    final chosen = selectedId == null ? null : byId[selectedId];
+    if (chosen != null && !shown.contains(chosen)) {
+      if (shown.length < kCarrierRecentMax) {
+        shown.add(chosen);
+      } else {
+        shown[kCarrierRecentMax - 1] = chosen;
+      }
+    }
+    return shown;
   }
 
   @override
@@ -136,14 +144,14 @@ class CarrierQuickPicker extends StatelessWidget {
   }
 
   Future<void> _openSheet(BuildContext context) async {
-    final picked = await CarrierSearchSheet.show(
+    final result = await CarrierSearchSheet.show(
       context,
       candidates: candidates,
       recentIds: recentIds,
       selectedId: selectedId,
       routeLabel: routeLabel,
     );
-    if (picked != null) onChanged(picked);
+    if (result != null) onChanged(result.carrierId);
   }
 }
 

@@ -46206,12 +46206,6 @@ abstract class AppLocalizations {
   /// **'Choisir {name}'**
   String tripWizardCarrierChoose(String name);
 
-  /// Bouton de la feuille du porteur tant que personne n'est retenu (désactivé).
-  ///
-  /// In fr, this message translates to:
-  /// **'Choisir'**
-  String get tripWizardCarrierChooseEmpty;
-
   /// Feuille du porteur : recherche sans résultat.
   ///
   /// In fr, this message translates to:

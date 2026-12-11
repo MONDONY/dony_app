@@ -211,6 +211,56 @@ void main() {
       expect(find.text('Éléonore'), findsNothing);
     });
 
+    testWidgets('chips keep their order when the choice changes', (
+      tester,
+    ) async {
+      Future<List<String>> order(String? selected) async {
+        await pump(
+          tester,
+          candidates: _team(),
+          recentIds: const ['u-hamed', 'u-eleo'],
+          selectedId: selected,
+          onChanged: (_) {},
+        );
+        // Les puces passent à la ligne : on lit l'ordre (ligne, colonne).
+        double pos(String id) {
+          final p = tester.getTopLeft(find.byKey(Key('carrier-chip-$id')));
+          return p.dy * 1000 + p.dx;
+        }
+
+        final ids = ['company', 'u-hamed', 'u-eleo']
+          ..sort((a, b) => pos(a).compareTo(pos(b)));
+        return ids;
+      }
+
+      final none = await order(null);
+      expect(none, ['company', 'u-hamed', 'u-eleo']);
+      // Choisir le second récent ne le remonte pas devant le premier.
+      expect(await order('u-eleo'), none);
+      expect(await order('u-hamed'), none);
+    });
+
+    testWidgets('a chosen member outside the recents takes the last slot', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        candidates: _team(),
+        recentIds: const ['u-hamed', 'u-eleo'],
+        selectedId: 'u7',
+        onChanged: (_) {},
+      );
+      expect(find.byKey(const Key('carrier-chip-u-hamed')), findsOneWidget);
+      expect(find.byKey(const Key('carrier-chip-u7')), findsOneWidget);
+      expect(find.byKey(const Key('carrier-chip-u-eleo')), findsNothing);
+      double pos(String id) {
+        final p = tester.getTopLeft(find.byKey(Key('carrier-chip-$id')));
+        return p.dy * 1000 + p.dx;
+      }
+
+      expect(pos('u-hamed'), lessThan(pos('u7')));
+    });
+
     testWidgets('recents unknown to the team are ignored', (tester) async {
       await pump(
         tester,
@@ -237,13 +287,8 @@ void main() {
       expect(find.text('Qui fait ce voyage ?'), findsOneWidget);
       expect(find.text('Récents sur Paris → Dakar'), findsOneWidget);
       expect(find.text('Toute l\'équipe · 30 personnes'), findsOneWidget);
-      // Rien de choisi : bouton grisé.
-      final disabled = tester.widget<DonyButton>(
-        find.byKey(const Key('carrier-sheet-choose')),
-      );
-      expect(disabled.onPressed, isNull);
-      expect(find.text('Choisir'), findsOneWidget);
-
+      // Aucun porteur retenu = La société : le bouton le dit.
+      expect(find.text('Choisir La société'), findsOneWidget);
       await tester.tap(find.byKey(const Key('carrier-row-u-eleo')));
       await tester.pump();
       expect(find.text('Choisir Éléonore'), findsOneWidget);
@@ -288,7 +333,7 @@ void main() {
       List<String> recentIds = const [],
       String? selectedId,
       String? routeLabel,
-      ValueChanged<String?>? onResult,
+      ValueChanged<CarrierSheetResult?>? onResult,
     }) async {
       tester.view.physicalSize = const Size(360 * 3, 800 * 3);
       tester.view.devicePixelRatio = 3;
@@ -381,7 +426,7 @@ void main() {
     testWidgets('opens on the current choice and returns the new one', (
       tester,
     ) async {
-      String? result = 'unset';
+      CarrierSheetResult? result;
       await open(
         tester,
         candidates: _team(),
@@ -394,7 +439,76 @@ void main() {
       expect(find.text('Choisir Membre02'), findsOneWidget);
       await tester.tap(find.byKey(const Key('carrier-sheet-choose')));
       await tester.pumpAndSettle();
-      expect(result, 'u2');
+      expect(result?.carrierId, 'u2');
+    });
+
+    testWidgets('the company heads the recents and can be chosen', (
+      tester,
+    ) async {
+      CarrierSheetResult? result;
+      await open(
+        tester,
+        candidates: _team(),
+        recentIds: const ['u-hamed'],
+        selectedId: 'u-hamed',
+        routeLabel: 'Paris → Dakar',
+        onResult: (r) => result = r,
+      );
+      final company = find.byKey(const Key('carrier-recent-company'));
+      expect(company, findsOneWidget);
+      expect(find.text('La société'), findsOneWidget);
+      // Elle ouvre la section, avant les derniers porteurs.
+      expect(
+        tester.getTopLeft(company).dy,
+        lessThan(
+          tester.getTopLeft(find.byKey(const Key('carrier-recent-u-hamed'))).dy,
+        ),
+      );
+      expect(find.text('Choisir Hamed'), findsOneWidget);
+
+      await tester.tap(company);
+      await tester.pump();
+      expect(find.text('Choisir La société'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('carrier-sheet-choose')));
+      await tester.pumpAndSettle();
+      // Un résultat, avec « aucun porteur » : pas une fermeture sans choix.
+      expect(result, isNotNull);
+      expect(result!.carrierId, isNull);
+    });
+
+    testWidgets('the company row is hidden while searching', (tester) async {
+      await open(tester, candidates: _team());
+      expect(find.byKey(const Key('carrier-recent-company')), findsOneWidget);
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('carrier-sheet-search')),
+          matching: find.byType(TextField),
+        ),
+        'hamed',
+      );
+      await tester.pump();
+      expect(find.byKey(const Key('carrier-recent-company')), findsNothing);
+    });
+
+    testWidgets('closing without a choice gives no result', (tester) async {
+      var calls = 0;
+      CarrierSheetResult? result;
+      await open(
+        tester,
+        candidates: _team(),
+        selectedId: 'u-hamed',
+        onResult: (r) {
+          calls++;
+          result = r;
+        },
+      );
+      // Fermée par un geste (retour, balayage) : aucun choix.
+      Navigator.of(
+        tester.element(find.byKey(const Key('carrier-sheet-choose'))),
+      ).pop();
+      await tester.pumpAndSettle();
+      expect(calls, 1);
+      expect(result, isNull);
     });
 
     testWidgets('a long name is cut so the button stays on one line', (

@@ -7687,7 +7687,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'tripWizardCarrierRecentPlain': (l) => l.tripWizardCarrierRecentPlain,
   'tripWizardCarrierTeamSection': (l) => l.tripWizardCarrierTeamSection(intPlaceholderValue),
   'tripWizardCarrierChoose': (l) => l.tripWizardCarrierChoose(placeholderMarker('name')),
-  'tripWizardCarrierChooseEmpty': (l) => l.tripWizardCarrierChooseEmpty,
   'tripWizardCarrierNoResult': (l) => l.tripWizardCarrierNoResult(placeholderMarker('query')),
 };
 

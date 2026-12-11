@@ -26714,8 +26714,6 @@
   "@tripWizardCarrierTeamSection": {"description": "Section de la feuille du porteur : l'équipe, avec le nombre de personnes affichées.", "placeholders": {"count": {"type": "int"}}},
   "tripWizardCarrierChoose": "Choisir {name}",
   "@tripWizardCarrierChoose": {"description": "Bouton collé en bas de la feuille du porteur, avec le prénom retenu.", "placeholders": {"name": {"type": "String"}}},
-  "tripWizardCarrierChooseEmpty": "Choisir",
-  "@tripWizardCarrierChooseEmpty": {"description": "Bouton de la feuille du porteur tant que personne n'est retenu (désactivé)."},
   "tripWizardCarrierNoResult": "Personne ne correspond à « {query} ».",
   "@tripWizardCarrierNoResult": {"description": "Feuille du porteur : recherche sans résultat.", "placeholders": {"query": {"type": "String"}}}
 }

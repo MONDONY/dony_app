@@ -30,23 +30,33 @@ List<CarrierCandidateModel> filterCarrierCandidates(
 String shortCarrierName(String name, {int max = 14}) =>
     name.length <= max ? name : '${name.substring(0, max - 1).trimRight()}…';
 
+/// Choix fait dans [CarrierSearchSheet]. [carrierId] `null` = « La société »
+/// (aucun voyageur) : le `null` du `Future` de la feuille, lui, veut dire
+/// « fermée sans choix ».
+class CarrierSheetResult {
+  const CarrierSheetResult(this.carrierId);
+
+  final String? carrierId;
+}
+
 /// Feuille « Qui fait ce voyage ? » des grandes équipes : recherche, récents
 /// de la route, puis toute l'équipe par ordre alphabétique. Le bouton
 /// « Choisir {nom} » est collé en bas (`stickyBottom`).
 ///
-/// Rend l'identifiant de la personne choisie, ou `null` si la feuille est
-/// fermée sans choix.
+/// Rend un [CarrierSheetResult] (la personne choisie, ou « La société »), ou
+/// `null` si la feuille est fermée sans choix.
 abstract final class CarrierSearchSheet {
-  static Future<String?> show(
+  static Future<CarrierSheetResult?> show(
     BuildContext context, {
     required List<CarrierCandidateModel> candidates,
     required List<String> recentIds,
     String? selectedId,
     String? routeLabel,
   }) {
-    // Écrit par les seuls gestes de l'utilisateur : libéré à la fermeture.
+    // Part du choix en cours (`null` = La société). Écrit par les seuls gestes
+    // de l'utilisateur : libéré à la fermeture.
     final selection = ValueNotifier<String?>(selectedId);
-    return DonyBottomSheet.show<String>(
+    return DonyBottomSheet.show<CarrierSheetResult>(
       context,
       title: context.l10n.tripWizardCarrierTitle,
       analyticsName: 'trip-create/carrier',
@@ -76,12 +86,11 @@ class _ChooseButton extends StatelessWidget {
         final chosen = candidates.where((c) => c.id == id).firstOrNull;
         return DonyButton(
           key: const Key('carrier-sheet-choose'),
-          label: chosen == null
-              ? l.tripWizardCarrierChooseEmpty
-              : l.tripWizardCarrierChoose(shortCarrierName(chosen.name)),
-          onPressed: chosen == null
-              ? null
-              : () => Navigator.of(context).pop(chosen.id),
+          label: l.tripWizardCarrierChoose(
+            shortCarrierName(chosen?.name ?? l.tripWizardCarrierCompany),
+          ),
+          onPressed: () =>
+              Navigator.of(context).pop(CarrierSheetResult(chosen?.id)),
         );
       },
     );
@@ -158,18 +167,31 @@ class _SearchBodyState extends State<_SearchBody> {
       builder: (context, selectedId, _) {
         Widget row(CarrierCandidateModel c, String keyPrefix) => _CarrierRow(
           key: Key('$keyPrefix-${c.id}'),
-          candidate: c,
+          name: c.name,
+          subtitle: c.username.isNotEmpty && c.name != '@${c.username}'
+              ? '@${c.username}'
+              : null,
+          leading: CarrierAvatar(initials: c.initials),
           selected: c.id == selectedId,
           onTap: () => widget.selection.value = c.id,
         );
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (recents.isNotEmpty) ...[
+            // « La société » ouvre les récents : elle reste un choix valable
+            // tant qu'on ne cherche personne.
+            if (!searching) ...[
               _SectionTitle(
                 route == null || route.isEmpty
                     ? l.tripWizardCarrierRecentPlain
                     : l.tripWizardCarrierRecent(route),
+              ),
+              _CarrierRow(
+                key: const Key('carrier-recent-company'),
+                name: l.tripWizardCarrierCompany,
+                leading: const _CompanyAvatar(),
+                selected: selectedId == null,
+                onTap: () => widget.selection.value = null,
               ),
               for (final c in recents) row(c, 'carrier-recent'),
               const SizedBox(height: DonySpacing.base),
@@ -217,15 +239,41 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
+/// Pastille de « La société » : ni initiales ni photo, une icône d'équipe.
+class _CompanyAvatar extends StatelessWidget {
+  const _CompanyAvatar();
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return ExcludeSemantics(
+      child: Container(
+        width: 40,
+        height: 40,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: cs.surfaceContainerHighest,
+          shape: BoxShape.circle,
+        ),
+        child: DonyIcon('users', size: 20, color: cs.onSurfaceVariant),
+      ),
+    );
+  }
+}
+
 class _CarrierRow extends StatelessWidget {
   const _CarrierRow({
     super.key,
-    required this.candidate,
+    required this.name,
+    required this.leading,
     required this.selected,
     required this.onTap,
+    this.subtitle,
   });
 
-  final CarrierCandidateModel candidate;
+  final String name;
+  final String? subtitle;
+  final Widget leading;
   final bool selected;
   final VoidCallback onTap;
 
@@ -233,9 +281,7 @@ class _CarrierRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final showUsername =
-        candidate.username.isNotEmpty &&
-        candidate.name != '@${candidate.username}';
+    final subtitle = this.subtitle;
     return Semantics(
       button: true,
       selected: selected,
@@ -248,23 +294,23 @@ class _CarrierRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: DonySpacing.xs),
             child: Row(
               children: [
-                CarrierAvatar(initials: candidate.initials),
+                leading,
                 const SizedBox(width: DonySpacing.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        candidate.name,
+                        name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: tt.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      if (showUsername)
+                      if (subtitle != null)
                         Text(
-                          '@${candidate.username}',
+                          subtitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: tt.bodySmall?.copyWith(

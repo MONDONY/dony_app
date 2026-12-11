@@ -29050,9 +29050,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get tripWizardCarrierChooseEmpty => 'Choisir';
-
-  @override
   String tripWizardCarrierNoResult(String query) {
     return 'Personne ne correspond à « $query ».';
   }

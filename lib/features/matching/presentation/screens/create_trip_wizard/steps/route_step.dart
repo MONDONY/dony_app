@@ -331,6 +331,24 @@ class _CarrierBlockState extends State<_CarrierBlock> {
     }
   }
 
+  /// Un porteur gardé dans la saisie (reprise d'un brouillon) qui n'est plus
+  /// dans l'équipe est remis à « La société », dès que l'équipe est lue.
+  /// Une lecture en échec ne dit rien de l'équipe : on ne touche à rien.
+  void _dropStaleCarrier(BuildContext context, CarrierPickerState state) {
+    final id = context.read<TripWizardCubit>().state.data.carrierId;
+    if (id == null) return;
+    final stale = switch (state.status) {
+      CarrierPickerStatus.ready => state.candidates.every((c) => c.id != id),
+      CarrierPickerStatus.hidden => true,
+      _ => false,
+    };
+    if (stale) {
+      context.read<TripWizardCubit>().update(
+        (d) => d.copyWith(carrierId: null),
+      );
+    }
+  }
+
   @override
   void dispose() {
     unawaited(_carrier.close());
@@ -342,8 +360,10 @@ class _CarrierBlockState extends State<_CarrierBlock> {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    return BlocBuilder<CarrierPickerCubit, CarrierPickerState>(
+    return BlocConsumer<CarrierPickerCubit, CarrierPickerState>(
       bloc: _carrier,
+      listenWhen: (a, b) => a.status != b.status,
+      listener: _dropStaleCarrier,
       builder: (context, state) {
         if (!state.visible) return const SizedBox.shrink();
         final from = widget.data.departureCity?.trim() ?? '';

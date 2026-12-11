@@ -14311,8 +14311,6 @@
   "@tripWizardCarrierTeamSection": {"placeholders": {"count": {"type": "int"}}},
   "tripWizardCarrierChoose": "Choose {name}",
   "@tripWizardCarrierChoose": {"placeholders": {"name": {"type": "String"}}},
-  "tripWizardCarrierChooseEmpty": "Choose",
-  "@tripWizardCarrierChooseEmpty": {},
   "tripWizardCarrierNoResult": "Nobody matches \"{query}\".",
   "@tripWizardCarrierNoResult": {"placeholders": {"query": {"type": "String"}}}
 }
