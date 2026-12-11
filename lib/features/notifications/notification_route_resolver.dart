@@ -1,6 +1,7 @@
 import 'package:dony/features/auth/presentation/screens/first_steps_screen.dart';
 import 'package:dony/features/company_stores/presentation/invite_routes.dart';
 import 'package:dony/features/kyc/presentation/kyc_return_route.dart';
+import 'package:dony/features/ratings/presentation/rating_routes.dart';
 
 // Résout la route GoRouter correspondant à un type + payload de notification —
 // utilisé à la fois par le tap sur push (foreground/background/terminated) et
@@ -57,7 +58,18 @@ String? resolveNotificationRoute(String? type, Map<String, dynamic> data) {
     // même cible que le lien du back. La fenêtre des confirmations s'ouvre
     // d'elle-même par-dessus, la notification relit la liste.
     'HANDOVER_CONFIRMATION_PENDING' when _isUuid(bidId) => '/bids/$bidId',
-    'DELIVERY_CONFIRMED' when _isUuid(bidId) => '/bids/$bidId',
+    // Avis après livraison (yadony-back #833) : le back n'envoie qu'un bidId
+    // (jamais de ratingRequestId, le colis peut grouper plusieurs avis). La
+    // fiche du colis s'ouvre, puis la file des avis passe par-dessus. Même
+    // cible que le lien du back (`bids/{id}?action=rate`).
+    'DELIVERY_CONFIRMED' ||
+    'RATING_REQUESTED' when _isUuid(bidId) => '/bids/$bidId?action=rate',
+    // Demande d'avis sans colis exploitable : la file elle-même (un avis à
+    // donner reste un avis à donner). DELIVERY_CONFIRMED sans bidId n'a, lui,
+    // aucune cible.
+    'RATING_REQUESTED' => '$kRatingQueueRoute?source=push',
+    // Rappel d'avis : la file elle-même, aucun colis visé.
+    'RATING_REMINDER' => '$kRatingQueueRoute?source=reminder',
     'PAYMENT_RELEASED' when _isUuid(bidId) => '/bids/$bidId',
     'DISPUTE_OPENED' when _isUuid(bidId) => '/bids/$bidId',
     'PARCEL_REFUSED' when _isUuid(bidId) => '/bids/$bidId',

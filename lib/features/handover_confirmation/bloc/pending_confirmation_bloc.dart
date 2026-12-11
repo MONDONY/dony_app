@@ -58,6 +58,7 @@ class _AnswerPlan {
     this.count = 1,
     this.extra = const {},
     this.bidId,
+    this.receivedBidId,
   });
 
   /// Rend l'étape suivante (photos), ou `null` pour relire la liste.
@@ -68,6 +69,10 @@ class _AnswerPlan {
   /// Colis d'une déclaration de livraison (écran 6), pour retenir un refus
   /// `delivery-dispute-decided`.
   final String? bidId;
+
+  /// Colis dont la réception est confirmée (écran 7, « Reçu ») : la file des
+  /// avis s'ouvre sur lui une fois la fenêtre vide.
+  final String? receivedBidId;
 }
 
 /// Type de la notification « Avez-vous livré ce colis ? » d'un colis hors
@@ -110,6 +115,9 @@ class PendingConfirmationBloc
     on<PendingPhotosFinished>(_onPhotosFinished);
     on<PendingExitTapped>(_onExit);
     on<PendingDeliveryDecidedNoted>(_onDeliveryDecided);
+    on<PendingRatingPromptConsumed>(
+      (_, emit) => emit(state.copyWith(receivedBidId: () => null)),
+    );
     _pushSub = foregroundPushes.listen(_onPush);
   }
 
@@ -385,6 +393,9 @@ class PendingConfirmationBloc
                   kind == PendingConfirmationKind.askTravelerDelivery
               ? () => null
               : null,
+          receivedBidId: plan.receivedBidId == null
+              ? null
+              : () => plan.receivedBidId,
         ),
       );
     } on AppException catch (e) {
@@ -504,6 +515,7 @@ class PendingConfirmationBloc
           () => _repository
               .respond(target.declarationId!, RespondAction.confirm)
               .then(done),
+          receivedBidId: target.bidId,
         );
       case (PendingAnswer.notReceived, PendingConfirmationKind.confirmDelivery):
         if (target == null) return null;

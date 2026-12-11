@@ -728,6 +728,55 @@ void main() {
       await bloc.close();
     });
 
+    test('recu_retient_le_colis_pour_la_file_des_avis', () async {
+      final bloc = await started([
+        [confirm],
+        const [],
+      ]);
+      await answer(bloc, PendingAnswer.received);
+      expect(bloc.state.receivedBidId, 'b-d1');
+
+      bloc.add(const PendingRatingPromptConsumed());
+      await settle();
+      expect(bloc.state.receivedBidId, isNull);
+      await bloc.close();
+    });
+
+    test('pas_recu_ne_retient_aucun_colis', () async {
+      final bloc = await started([
+        [confirm],
+        const [],
+      ]);
+      await answer(bloc, PendingAnswer.notReceived);
+      expect(bloc.state.receivedBidId, isNull);
+      await bloc.close();
+    });
+
+    test('recu_en_echec_ne_retient_aucun_colis', () async {
+      when(
+        () => repository.respond(any(), any()),
+      ).thenThrow(const NetworkException('hors ligne'));
+      final bloc = await started([
+        [confirm],
+        [confirm],
+      ]);
+      await answer(bloc, PendingAnswer.received);
+      expect(bloc.state.receivedBidId, isNull);
+      await bloc.close();
+    });
+
+    test('deconnexion_oublie_le_colis_retenu', () async {
+      final bloc = await started([
+        [confirm],
+        const [],
+      ]);
+      await answer(bloc, PendingAnswer.received);
+      bloc.add(const PendingConfirmationsResetRequested());
+      await settle();
+      expect(bloc.state.receivedBidId, isNull);
+      await bloc.close();
+    });
+
     test('pas_recu_dement_et_relit', () async {
       final bloc = await started([
         [confirm],

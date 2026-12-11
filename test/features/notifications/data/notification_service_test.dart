@@ -1112,13 +1112,13 @@ void main() {
       );
     });
 
-    test('DELIVERY_CONFIRMED routes to bid detail', () {
+    test('DELIVERY_CONFIRMED routes to bid detail with action=rate', () {
       expect(
         service.testRouteForMessage({
           'type': 'DELIVERY_CONFIRMED',
           'bidId': bidId,
         }),
-        '/bids/$bidId',
+        '/bids/$bidId?action=rate',
       );
     });
 

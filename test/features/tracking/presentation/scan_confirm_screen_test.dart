@@ -11,9 +11,14 @@ import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_event.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
+import 'package:dony/features/auth/data/models/user_model.dart';
+import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/matching/data/repositories/bid_repository.dart';
+import 'package:dony/features/ratings/bloc/delivery_rating_cubit.dart';
 import 'package:dony/features/ratings/bloc/rating_bloc.dart';
 import 'package:dony/features/ratings/bloc/rating_event.dart';
 import 'package:dony/features/ratings/bloc/rating_state.dart';
+import 'package:dony/features/ratings/data/rating_entry_resolver.dart';
 import 'package:dony/features/ratings/presentation/widgets/rating_bottom_sheet.dart';
 import 'package:dony/features/tracking/bloc/pickup_code_request_cubit.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
@@ -44,9 +49,48 @@ class MockRatingBloc extends MockBloc<RatingEvent, RatingState>
 }
 
 class MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {
-  MockAuthBloc() {
-    when(() => state).thenReturn(const AuthInitial());
+  MockAuthBloc([AuthState initial = const AuthInitial()]) {
+    when(() => state).thenReturn(initial);
   }
+}
+
+class _MockBids extends Mock implements BidRepository {}
+
+class _MockResolver extends Mock implements RatingEntryResolver {}
+
+/// Identifiant du compte connecté dans les tests de notation.
+const _me = 'traveler-me';
+
+AuthState _signedIn(String id) => AuthAuthenticated(
+  UserModel(id: id, roles: const [], kycStatus: 'VERIFIED', status: 'ACTIVE'),
+);
+
+/// Notation après la livraison : [travelerId] est le titulaire de l'annonce
+/// lu sur le colis, [entry] ce que dit la file des avis.
+DeliveryRatingCubit _ratingCubit({
+  String? travelerId,
+  RatingEntry entry = RatingEntry.legacy,
+  Future<RatingEntry>? pending,
+  List<_MockResolver>? resolverOut,
+}) {
+  final bids = _MockBids();
+  final resolver = _MockResolver();
+  resolverOut?.add(resolver);
+  when(() => bids.getBidById(any())).thenAnswer(
+    (_) async => BidModel(
+      id: 'bid-123',
+      announcementId: 'a1',
+      senderId: 's1',
+      travelerId: travelerId,
+      status: 'DELIVERED',
+      createdAt: DateTime(2026, 12),
+      updatedAt: DateTime(2026, 12),
+    ),
+  );
+  when(
+    () => resolver.forBid(any()),
+  ).thenAnswer((_) => pending ?? Future.value(entry));
+  return DeliveryRatingCubit(bids, resolver);
 }
 
 class _MockTrackingRepository extends Mock implements TrackingRepository {}
@@ -71,6 +115,8 @@ Widget _wrap(
   String? gpsLabel,
   ScanMethod? scanMethod,
   DeliveryWindow? deliveryWindow,
+  DeliveryRatingCubit? ratingCubit,
+  AuthState auth = const AuthInitial(),
 }) {
   // Vraie route de l'écran : la fin du scan referme les étapes du flux
   // (`leaveScanFlow`), puis retombe sur l'onglet Suivi s'il n'y a rien dessous.
@@ -83,7 +129,10 @@ Widget _wrap(
           providers: [
             BlocProvider<TrackingBloc>.value(value: bloc),
             BlocProvider<RatingBloc>(create: (_) => MockRatingBloc()),
-            BlocProvider<AuthBloc>(create: (_) => MockAuthBloc()),
+            BlocProvider<AuthBloc>(create: (_) => MockAuthBloc(auth)),
+            BlocProvider<DeliveryRatingCubit>(
+              create: (_) => ratingCubit ?? _ratingCubit(),
+            ),
           ],
           child: ScanConfirmScreen(
             bidId: 'bid-123',
@@ -101,6 +150,10 @@ Widget _wrap(
       GoRoute(
         path: '/tracking',
         builder: (_, _) => const Scaffold(body: Text('hub')),
+      ),
+      GoRoute(
+        path: '/ratings/pending',
+        builder: (_, state) => Scaffold(body: Text('file ${state.uri}')),
       ),
     ],
   );
@@ -566,8 +619,8 @@ void main() {
 
   // ─── DeliveryConfirmSuccess — tap Terminer : RatingBottomSheet puis /tracking
   testWidgets(
-    'DeliveryConfirmSuccess — tap Terminer affiche RatingBottomSheet puis '
-    'navigue vers /tracking après fermeture',
+    'DeliveryConfirmSuccess — titulaire, colis hors file : tap Terminer '
+    'affiche RatingBottomSheet puis navigue vers /tracking après fermeture',
     (tester) async {
       final bloc = MockTrackingBloc();
       when(() => bloc.state).thenReturn(TrackingInitial());
@@ -577,7 +630,14 @@ void main() {
           DeliveryConfirmSuccess(_fakeEvent(eventType: 'ARRIVEE')),
         ]),
       );
-      await tester.pumpWidget(_wrap('ARRIVEE', bloc));
+      await tester.pumpWidget(
+        _wrap(
+          'ARRIVEE',
+          bloc,
+          auth: _signedIn(_me),
+          ratingCubit: _ratingCubit(travelerId: _me),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(DonySuccessScreen), findsOneWidget);
 
@@ -600,6 +660,111 @@ void main() {
       expect(find.text('hub'), findsOneWidget);
     },
   );
+
+  // ─── Notation : seulement le voyageur titulaire de l'annonce ─────────────
+  group('Terminer et la file des avis', () {
+    MockTrackingBloc delivered() {
+      final bloc = MockTrackingBloc();
+      when(() => bloc.state).thenReturn(TrackingInitial());
+      whenListen(
+        bloc,
+        Stream.fromIterable([
+          DeliveryConfirmSuccess(_fakeEvent(eventType: 'ARRIVEE')),
+        ]),
+      );
+      return bloc;
+    }
+
+    testWidgets('titulaire : Terminer ouvre la file placée sur le colis', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          'ARRIVEE',
+          delivered(),
+          auth: _signedIn(_me),
+          ratingCubit: _ratingCubit(travelerId: _me, entry: RatingEntry.queue),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Terminer'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('file /ratings/pending?focus=bid-123&source=scan'),
+        findsOneWidget,
+      );
+      expect(find.byType(RatingBottomSheet), findsNothing);
+    });
+
+    testWidgets('double appui sur Terminer : chargeur, file ouverte une fois', (
+      tester,
+    ) async {
+      final gate = Completer<RatingEntry>();
+      final resolvers = <_MockResolver>[];
+      await tester.pumpWidget(
+        _wrap(
+          'ARRIVEE',
+          delivered(),
+          auth: _signedIn(_me),
+          ratingCubit: _ratingCubit(
+            travelerId: _me,
+            pending: gate.future,
+            resolverOut: resolvers,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Terminer'));
+      await tester.pump();
+      await tester.pump();
+      final cta = tester.widget<DonyButton>(
+        find
+            .descendant(
+              of: find.byType(DonySuccessScreen),
+              matching: find.byType(DonyButton),
+            )
+            .first,
+      );
+      expect(cta.isLoading, isTrue);
+      await tester.tap(find.byWidget(cta), warnIfMissed: false);
+      await tester.pump();
+
+      gate.complete(RatingEntry.queue);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('file /ratings/pending?focus=bid-123&source=scan'),
+        findsOneWidget,
+      );
+      verify(() => resolvers.single.forBid('bid-123')).called(1);
+    });
+
+    testWidgets('porteur d\'une société : aucune notation, Terminer ramène '
+        'au Suivi', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          'ARRIVEE',
+          delivered(),
+          auth: _signedIn('porteur'),
+          ratingCubit: _ratingCubit(
+            travelerId: 'societe',
+            entry: RatingEntry.queue,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Terminer'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RatingBottomSheet), findsNothing);
+      expect(find.textContaining('/ratings/pending'), findsNothing);
+      expect(find.text('hub'), findsOneWidget);
+    });
+  });
 
   // ─── Livraison avant le départ du trajet (FLUTTER-CB, back #419) ─────────
   group('ARRIVEE — verrou avant le départ', () {

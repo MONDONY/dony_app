@@ -45,6 +45,8 @@ void main() {
       profileBasicsRoute,
       referralCodeRoute,
       '/trips/create',
+      // File des avis après livraison (push, lien du back).
+      '/ratings/pending',
     ];
 
     for (final route in protectedRoutes) {

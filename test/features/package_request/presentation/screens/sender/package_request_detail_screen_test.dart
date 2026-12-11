@@ -23,8 +23,10 @@ import 'package:dony/features/package_request/presentation/widgets/request_detai
 import 'package:dony/features/package_request/presentation/widgets/request_detail/request_detail_skeleton.dart';
 import 'package:dony/features/package_request/presentation/widgets/request_detail/request_offer_card.dart';
 import 'package:dony/features/ratings/bloc/rating_bloc.dart';
+import 'package:dony/features/ratings/bloc/rating_entry_cubit.dart';
 import 'package:dony/features/ratings/bloc/rating_event.dart';
 import 'package:dony/features/ratings/bloc/rating_state.dart';
+import 'package:dony/features/ratings/data/rating_entry_resolver.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -32,6 +34,8 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../../helpers/l10n_test_helpers.dart';
+
+class _MockResolver extends Mock implements RatingEntryResolver {}
 
 class _MockPackageRequestRepository extends Mock
     implements PackageRequestRepository {}
@@ -129,6 +133,10 @@ List<RouteBase> _fakeDestinations() => [
       appBar: AppBar(title: const Text('trip')),
       body: Text('TRIP ${state.pathParameters['id']}'),
     ),
+  ),
+  GoRoute(
+    path: '/ratings/pending',
+    builder: (_, state) => Scaffold(body: Text('FILE ${state.uri}')),
   ),
   GoRoute(
     path: '/package-requests/new',
@@ -747,6 +755,109 @@ void main() {
         await tester.pumpAndSettle();
 
         verify(() => repo.getById('pr-1')).called(2);
+      },
+    );
+
+    testWidgets(
+      'Noter (colis dans la file des avis) → la file, placée sur ce colis',
+      (tester) async {
+        final resolver = _MockResolver();
+        when(
+          () => resolver.forBid('bid-1'),
+        ).thenAnswer((_) async => RatingEntry.queue);
+        getIt
+          ..registerSingleton<RatingEntryResolver>(resolver)
+          ..registerSingleton<RatingEntryCubit>(RatingEntryCubit(resolver));
+        addTearDown(() async {
+          await getIt.unregister<RatingEntryCubit>();
+          await getIt.unregister<RatingEntryResolver>();
+        });
+        when(() => repo.getById('pr-1')).thenAnswer(
+          (_) async => _fakeRequest(status: PackageRequestStatus.accepted),
+        );
+        when(() => repo.listThreadsForRequest('pr-1')).thenAnswer(
+          (_) async => [
+            _thread(status: NegotiationThreadStatus.accepted, bidId: 'bid-1'),
+          ],
+        );
+        when(() => bids.getBidById('bid-1')).thenAnswer(
+          (_) async => BidModel(
+            id: 'bid-1',
+            announcementId: 'a',
+            senderId: 'sender-1',
+            weightKg: 5,
+            status: 'COMPLETED',
+            createdAt: DateTime(2026, 9),
+            updatedAt: DateTime(2026, 9),
+          ),
+        );
+
+        await tester.pumpWidget(_buildApp(requestId: 'pr-1'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.textContaining('Noter'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('FILE /ratings/pending?focus=bid-1&source=button'),
+          findsOneWidget,
+        );
+        expect(find.text('Évaluer Awa K.'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'Noter : double appui pendant la lecture → la file une seule fois',
+      (tester) async {
+        final resolver = _MockResolver();
+        final gate = Completer<RatingEntry>();
+        when(() => resolver.forBid('bid-1')).thenAnswer((_) => gate.future);
+        getIt
+          ..registerSingleton<RatingEntryResolver>(resolver)
+          ..registerSingleton<RatingEntryCubit>(RatingEntryCubit(resolver));
+        addTearDown(() async {
+          await getIt.unregister<RatingEntryCubit>();
+          await getIt.unregister<RatingEntryResolver>();
+        });
+        when(() => repo.getById('pr-1')).thenAnswer(
+          (_) async => _fakeRequest(status: PackageRequestStatus.accepted),
+        );
+        when(() => repo.listThreadsForRequest('pr-1')).thenAnswer(
+          (_) async => [
+            _thread(status: NegotiationThreadStatus.accepted, bidId: 'bid-1'),
+          ],
+        );
+        when(() => bids.getBidById('bid-1')).thenAnswer(
+          (_) async => BidModel(
+            id: 'bid-1',
+            announcementId: 'a',
+            senderId: 'sender-1',
+            weightKg: 5,
+            status: 'COMPLETED',
+            createdAt: DateTime(2026, 9),
+            updatedAt: DateTime(2026, 9),
+          ),
+        );
+
+        await tester.pumpWidget(_buildApp(requestId: 'pr-1'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.textContaining('Noter'));
+        await tester.pump();
+        // Pendant la lecture, le bouton porte le chargeur ; un second appui
+        // ne relance rien.
+        final loading = find.byWidgetPredicate(
+          (w) => w is DonyButton && w.isLoading,
+        );
+        expect(loading, findsOneWidget);
+        await tester.tap(loading, warnIfMissed: false);
+        await tester.pump();
+        gate.complete(RatingEntry.queue);
+        await tester.pumpAndSettle();
+        expect(
+          find.text('FILE /ratings/pending?focus=bid-1&source=button'),
+          findsOneWidget,
+        );
+        verify(() => resolver.forBid('bid-1')).called(1);
       },
     );
 

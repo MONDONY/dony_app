@@ -7,7 +7,10 @@ import 'package:dony/core/widgets/dony_emoji.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_event.dart';
+import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/matching/presentation/widgets/counterpart_call_launcher.dart';
+import 'package:dony/features/ratings/bloc/delivery_rating_cubit.dart';
+import 'package:dony/features/ratings/presentation/open_rating.dart';
 import 'package:dony/features/ratings/presentation/widgets/rating_bottom_sheet.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
 import 'package:dony/features/tracking/bloc/tracking_event.dart';
@@ -555,27 +558,52 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
     required String finalBidId,
   }) {
     final l = context.l10n;
+    final ratingCubit = context.read<DeliveryRatingCubit>();
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => DonySuccessScreen(
-          mascotteType: DonyMascotteType.succes,
-          title: l.scanParcelDeliveredTitle,
-          subtitle: label,
-          ctaLabel: l.scanTerminateButton,
-          ctaVariant: DonyButtonVariant.success,
-          onCta: () async {
-            await RatingBottomSheet.show(
-              context,
-              bidId: finalBidId,
-              isTravelerRating: true,
-            );
-            if (!context.mounted) return;
-            context.read<AuthBloc>().add(const AuthProfileRefreshRequested());
-            leaveScanFlow(context);
-          },
-          analyticsContext: 'delivery_confirmed',
-          modalMoment: VideoModalMoment.action(
-            VideoModalTrigger.deliveryConfirmed,
+        builder: (_) => BlocBuilder<DeliveryRatingCubit, DeliveryRatingState>(
+          bloc: ratingCubit,
+          buildWhen: (a, b) => a.busy != b.busy,
+          builder: (_, ratingState) => DonySuccessScreen(
+            ctaLoading: ratingState.busy,
+            mascotteType: DonyMascotteType.succes,
+            title: l.scanParcelDeliveredTitle,
+            subtitle: label,
+            ctaLabel: l.scanTerminateButton,
+            ctaVariant: DonyButtonVariant.success,
+            onCta: () async {
+              // Notation réservée au voyageur titulaire de l'annonce : un
+              // porteur de société ou un magasinier termine sans noter (le
+              // titulaire reçoit la demande d'avis par push).
+              final router = GoRouter.of(context);
+              // Appui reçu pendant la lecture : ignoré (`null`).
+              final target = await ratingCubit.targetFor(
+                bidId: finalBidId,
+                userId: context.read<AuthBloc>().state.currentUserId,
+              );
+              if (target == null || !context.mounted) return;
+              switch (target) {
+                case DeliveryRatingTarget.queue:
+                  await router.push<void>(
+                    ratingQueueLocation(focusBidId: finalBidId, source: 'scan'),
+                  );
+                case DeliveryRatingTarget.legacy:
+                  await RatingBottomSheet.show(
+                    context,
+                    bidId: finalBidId,
+                    isTravelerRating: true,
+                  );
+                case DeliveryRatingTarget.none:
+                  break;
+              }
+              if (!context.mounted) return;
+              context.read<AuthBloc>().add(const AuthProfileRefreshRequested());
+              leaveScanFlow(context);
+            },
+            analyticsContext: 'delivery_confirmed',
+            modalMoment: VideoModalMoment.action(
+              VideoModalTrigger.deliveryConfirmed,
+            ),
           ),
         ),
       ),

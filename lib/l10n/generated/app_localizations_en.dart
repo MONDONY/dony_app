@@ -28500,4 +28500,282 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get composerSectionWhatISend => 'What I\'m sending';
+
+  @override
+  String get ratingMeaningTraveler1Title => 'very bad';
+
+  @override
+  String get ratingMeaningTraveler1Body =>
+      'Serious problem: parcel not as described, no-show at the handover, or unacceptable behaviour.';
+
+  @override
+  String get ratingMeaningTraveler2Title => 'disappointing';
+
+  @override
+  String get ratingMeaningTraveler2Body =>
+      'Several issues: major delay, unreachable or badly packed parcel.';
+
+  @override
+  String get ratingMeaningTraveler3Title => 'okay';
+
+  @override
+  String get ratingMeaningTraveler3Body =>
+      'The parcel left, but there was a real problem.';
+
+  @override
+  String get ratingMeaningTraveler4Title => 'good';
+
+  @override
+  String get ratingMeaningTraveler4Body =>
+      'Everything went well, with one small detail to improve.';
+
+  @override
+  String get ratingMeaningTraveler5Title => 'perfect';
+
+  @override
+  String get ratingMeaningTraveler5Body =>
+      'On time, parcel as announced. I recommend.';
+
+  @override
+  String get ratingMeaningSender1Title => 'very bad';
+
+  @override
+  String get ratingMeaningSender1Body =>
+      'Serious problem: parcel lost, damaged or never delivered, or unacceptable behaviour.';
+
+  @override
+  String get ratingMeaningSender2Title => 'disappointing';
+
+  @override
+  String get ratingMeaningSender2Body =>
+      'Several issues: major delivery delay, unreachable or parcel mishandled.';
+
+  @override
+  String get ratingMeaningSender3Title => 'okay';
+
+  @override
+  String get ratingMeaningSender3Body =>
+      'The parcel arrived, but with a real problem (delay, little news).';
+
+  @override
+  String get ratingMeaningSender4Title => 'good';
+
+  @override
+  String get ratingMeaningSender4Body =>
+      'Well delivered, with one small detail to improve.';
+
+  @override
+  String get ratingMeaningSender5Title => 'perfect';
+
+  @override
+  String get ratingMeaningSender5Body =>
+      'Delivered on time, in good condition, always reachable. I recommend.';
+
+  @override
+  String get ratingTagTravelerOnTime => 'on time';
+
+  @override
+  String get ratingTagTravelerParcelAsDescribed => 'parcel as described';
+
+  @override
+  String get ratingTagTravelerWellPacked => 'well packed';
+
+  @override
+  String get ratingTagTravelerReachable => 'reachable';
+
+  @override
+  String get ratingTagTravelerPleasant => 'pleasant';
+
+  @override
+  String get ratingTagTravelerNoShow => 'no-show at the handover';
+
+  @override
+  String get ratingTagTravelerParcelNotAsDescribed => 'parcel not as described';
+
+  @override
+  String get ratingTagTravelerBadlyPacked => 'badly packed';
+
+  @override
+  String get ratingTagTravelerUnreachable => 'unreachable';
+
+  @override
+  String get ratingTagTravelerVeryLate => 'very late';
+
+  @override
+  String get ratingTagTravelerBehaviour => 'behaviour';
+
+  @override
+  String get ratingTagSenderOnTime => 'on time';
+
+  @override
+  String get ratingTagSenderGoodCondition => 'parcel in good condition';
+
+  @override
+  String get ratingTagSenderReachable => 'reachable';
+
+  @override
+  String get ratingTagSenderKeptInformed => 'kept me informed';
+
+  @override
+  String get ratingTagSenderPleasant => 'pleasant';
+
+  @override
+  String get ratingTagSenderParcelDamaged => 'parcel damaged';
+
+  @override
+  String get ratingTagSenderNotDelivered => 'parcel not delivered';
+
+  @override
+  String get ratingTagSenderVeryLate => 'very late';
+
+  @override
+  String get ratingTagSenderUnreachable => 'unreachable';
+
+  @override
+  String get ratingTagSenderNoNews => 'no news';
+
+  @override
+  String get ratingTagSenderBehaviour => 'behaviour';
+
+  @override
+  String get ratingQueueTitle => 'your reviews to give';
+
+  @override
+  String ratingQueueProgress(int current, int total) {
+    return '$current of $total';
+  }
+
+  @override
+  String ratingQueueQuestion(String name) {
+    return 'how did it go with $name?';
+  }
+
+  @override
+  String get ratingQueueGoodTags => 'what went well (optional)';
+
+  @override
+  String get ratingQueueBadTags => 'what went wrong? (at least one choice)';
+
+  @override
+  String get ratingQueueComment => 'a word for others (optional)';
+
+  @override
+  String ratingQueueNext(String name) {
+    return 'next: $name';
+  }
+
+  @override
+  String get ratingQueueSend => 'send';
+
+  @override
+  String get ratingQueueLater => 'later';
+
+  @override
+  String get ratingQueueReport => 'report';
+
+  @override
+  String ratingQueueDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'your $count reviews are sent',
+      one: 'your review is sent',
+    );
+    return 'thank you, $_temp0';
+  }
+
+  @override
+  String get ratingQueueHiddenNote =>
+      'your review stays hidden until the other person has rated, or for 14 days at most.';
+
+  @override
+  String get ratingQueueEmpty => 'nothing to rate for now';
+
+  @override
+  String get ratingQueueNoticeClosed => 'this review is no longer needed';
+
+  @override
+  String get ratingQueueNoticeTagsInvalid => 'check the boxes you ticked';
+
+  @override
+  String get ratingQueueNoticeSendFailed => 'couldn\'t send, try again';
+
+  @override
+  String ratingQueueTripLine(String from, String to, String date) {
+    return '$from → $to · $date';
+  }
+
+  @override
+  String ratingQueueParcelLine(int count, String weight, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parcels',
+      one: '1 parcel',
+    );
+    return '$_temp0 · $weight kg · delivered $date';
+  }
+
+  @override
+  String ratingQueueMeaningTitle(int stars, String title) {
+    return '$stars ★  $title';
+  }
+
+  @override
+  String get ratingQueueSerious => 'a serious problem with the parcel?';
+
+  @override
+  String ratingQueueVisibleWhen(String name) {
+    return 'visible once $name has rated';
+  }
+
+  @override
+  String get ratingQueuePublished => 'review published';
+
+  @override
+  String ratingQueueDoneStars(int stars) {
+    return '★ $stars';
+  }
+
+  @override
+  String get ratingQueueDoneButton => 'done';
+
+  @override
+  String get ratingQueueBack => 'back';
+
+  @override
+  String get ratingQueueLoadFailed => 'couldn\'t load your reviews';
+
+  @override
+  String get ratingQueueRetry => 'try again';
+
+  @override
+  String ratingPendingSheetTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reviews to give',
+      one: '1 review to give',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ratingPendingSheetBody =>
+      'it takes a minute and helps other members choose.';
+
+  @override
+  String get ratingPendingSheetCta => 'give my reviews';
+
+  @override
+  String ratingPendingSheetDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left to rate',
+      one: '1 day left to rate',
+      zero: 'last day to rate',
+    );
+    return '$_temp0';
+  }
 }

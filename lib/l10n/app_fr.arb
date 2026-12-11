@@ -26294,5 +26294,370 @@
   "composerRecentTitle": "Récemment",
   "composerDestinationsTitle": "Destinations du moment",
   "composerQuickClear": "Effacer la recherche",
-  "composerSectionWhatISend": "Ce que j'envoie"
+  "composerSectionWhatISend": "Ce que j'envoie",
+  "ratingMeaningTraveler1Title": "très mauvais",
+  "@ratingMeaningTraveler1Title": {
+    "description": "File d'avis : intitulé de 1 étoile(s). Le voyageur note l'expéditeur."
+  },
+  "ratingMeaningTraveler1Body": "Grave problème : colis non conforme, absent au rendez-vous ou comportement inacceptable.",
+  "@ratingMeaningTraveler1Body": {
+    "description": "File d'avis : sens de 1 étoile(s). Le voyageur note l'expéditeur."
+  },
+  "ratingMeaningTraveler2Title": "décevant",
+  "@ratingMeaningTraveler2Title": {
+    "description": "File d'avis : intitulé de 2 étoile(s). Le voyageur note l'expéditeur."
+  },
+  "ratingMeaningTraveler2Body": "Plusieurs soucis : gros retard, injoignable ou colis mal emballé.",
+  "@ratingMeaningTraveler2Body": {
+    "description": "File d'avis : sens de 2 étoile(s). Le voyageur note l'expéditeur."
+  },
+  "ratingMeaningTraveler3Title": "correct",
+  "@ratingMeaningTraveler3Title": {
+    "description": "File d'avis : intitulé de 3 étoile(s). Le voyageur note l'expéditeur."
+  },
+  "ratingMeaningTraveler3Body": "Le colis est parti, mais il y a eu un vrai souci.",
+  "@ratingMeaningTraveler3Body": {
+    "description": "File d'avis : sens de 3 étoile(s). Le voyageur note l'expéditeur."
+  },
+  "ratingMeaningTraveler4Title": "bien",
+  "@ratingMeaningTraveler4Title": {
+    "description": "File d'avis : intitulé de 4 étoile(s). Le voyageur note l'expéditeur."
+  },
+  "ratingMeaningTraveler4Body": "Tout s'est bien passé, avec un petit détail à améliorer.",
+  "@ratingMeaningTraveler4Body": {
+    "description": "File d'avis : sens de 4 étoile(s). Le voyageur note l'expéditeur."
+  },
+  "ratingMeaningTraveler5Title": "parfait",
+  "@ratingMeaningTraveler5Title": {
+    "description": "File d'avis : intitulé de 5 étoile(s). Le voyageur note l'expéditeur."
+  },
+  "ratingMeaningTraveler5Body": "Ponctuel, colis conforme à ce qui était annoncé. Je recommande.",
+  "@ratingMeaningTraveler5Body": {
+    "description": "File d'avis : sens de 5 étoile(s). Le voyageur note l'expéditeur."
+  },
+  "ratingMeaningSender1Title": "très mauvais",
+  "@ratingMeaningSender1Title": {
+    "description": "File d'avis : intitulé de 1 étoile(s). L'expéditeur note le voyageur."
+  },
+  "ratingMeaningSender1Body": "Grave problème : colis perdu, abîmé ou jamais livré, ou comportement inacceptable.",
+  "@ratingMeaningSender1Body": {
+    "description": "File d'avis : sens de 1 étoile(s). L'expéditeur note le voyageur."
+  },
+  "ratingMeaningSender2Title": "décevant",
+  "@ratingMeaningSender2Title": {
+    "description": "File d'avis : intitulé de 2 étoile(s). L'expéditeur note le voyageur."
+  },
+  "ratingMeaningSender2Body": "Plusieurs soucis : gros retard de livraison, injoignable ou colis mal traité.",
+  "@ratingMeaningSender2Body": {
+    "description": "File d'avis : sens de 2 étoile(s). L'expéditeur note le voyageur."
+  },
+  "ratingMeaningSender3Title": "correct",
+  "@ratingMeaningSender3Title": {
+    "description": "File d'avis : intitulé de 3 étoile(s). L'expéditeur note le voyageur."
+  },
+  "ratingMeaningSender3Body": "Le colis est arrivé, mais avec un vrai souci (retard, peu de nouvelles).",
+  "@ratingMeaningSender3Body": {
+    "description": "File d'avis : sens de 3 étoile(s). L'expéditeur note le voyageur."
+  },
+  "ratingMeaningSender4Title": "bien",
+  "@ratingMeaningSender4Title": {
+    "description": "File d'avis : intitulé de 4 étoile(s). L'expéditeur note le voyageur."
+  },
+  "ratingMeaningSender4Body": "Bien livré, avec un petit détail à améliorer.",
+  "@ratingMeaningSender4Body": {
+    "description": "File d'avis : sens de 4 étoile(s). L'expéditeur note le voyageur."
+  },
+  "ratingMeaningSender5Title": "parfait",
+  "@ratingMeaningSender5Title": {
+    "description": "File d'avis : intitulé de 5 étoile(s). L'expéditeur note le voyageur."
+  },
+  "ratingMeaningSender5Body": "Livré à l'heure, en bon état, toujours joignable. Je recommande.",
+  "@ratingMeaningSender5Body": {
+    "description": "File d'avis : sens de 5 étoile(s). L'expéditeur note le voyageur."
+  },
+  "ratingTagTravelerOnTime": "ponctuel",
+  "@ratingTagTravelerOnTime": {
+    "description": "File d'avis : case à cocher. Le voyageur note l'expéditeur."
+  },
+  "ratingTagTravelerParcelAsDescribed": "colis conforme",
+  "@ratingTagTravelerParcelAsDescribed": {
+    "description": "File d'avis : case à cocher. Le voyageur note l'expéditeur."
+  },
+  "ratingTagTravelerWellPacked": "bien emballé",
+  "@ratingTagTravelerWellPacked": {
+    "description": "File d'avis : case à cocher. Le voyageur note l'expéditeur."
+  },
+  "ratingTagTravelerReachable": "joignable",
+  "@ratingTagTravelerReachable": {
+    "description": "File d'avis : case à cocher. Le voyageur note l'expéditeur."
+  },
+  "ratingTagTravelerPleasant": "agréable",
+  "@ratingTagTravelerPleasant": {
+    "description": "File d'avis : case à cocher. Le voyageur note l'expéditeur."
+  },
+  "ratingTagTravelerNoShow": "absent au rendez-vous",
+  "@ratingTagTravelerNoShow": {
+    "description": "File d'avis : case à cocher. Le voyageur note l'expéditeur."
+  },
+  "ratingTagTravelerParcelNotAsDescribed": "colis non conforme",
+  "@ratingTagTravelerParcelNotAsDescribed": {
+    "description": "File d'avis : case à cocher. Le voyageur note l'expéditeur."
+  },
+  "ratingTagTravelerBadlyPacked": "mal emballé",
+  "@ratingTagTravelerBadlyPacked": {
+    "description": "File d'avis : case à cocher. Le voyageur note l'expéditeur."
+  },
+  "ratingTagTravelerUnreachable": "injoignable",
+  "@ratingTagTravelerUnreachable": {
+    "description": "File d'avis : case à cocher. Le voyageur note l'expéditeur."
+  },
+  "ratingTagTravelerVeryLate": "gros retard",
+  "@ratingTagTravelerVeryLate": {
+    "description": "File d'avis : case à cocher. Le voyageur note l'expéditeur."
+  },
+  "ratingTagTravelerBehaviour": "comportement",
+  "@ratingTagTravelerBehaviour": {
+    "description": "File d'avis : case à cocher. Le voyageur note l'expéditeur."
+  },
+  "ratingTagSenderOnTime": "à l'heure",
+  "@ratingTagSenderOnTime": {
+    "description": "File d'avis : case à cocher. L'expéditeur note le voyageur."
+  },
+  "ratingTagSenderGoodCondition": "colis en bon état",
+  "@ratingTagSenderGoodCondition": {
+    "description": "File d'avis : case à cocher. L'expéditeur note le voyageur."
+  },
+  "ratingTagSenderReachable": "joignable",
+  "@ratingTagSenderReachable": {
+    "description": "File d'avis : case à cocher. L'expéditeur note le voyageur."
+  },
+  "ratingTagSenderKeptInformed": "m'a tenu au courant",
+  "@ratingTagSenderKeptInformed": {
+    "description": "File d'avis : case à cocher. L'expéditeur note le voyageur."
+  },
+  "ratingTagSenderPleasant": "agréable",
+  "@ratingTagSenderPleasant": {
+    "description": "File d'avis : case à cocher. L'expéditeur note le voyageur."
+  },
+  "ratingTagSenderParcelDamaged": "colis abîmé",
+  "@ratingTagSenderParcelDamaged": {
+    "description": "File d'avis : case à cocher. L'expéditeur note le voyageur."
+  },
+  "ratingTagSenderNotDelivered": "colis pas livré",
+  "@ratingTagSenderNotDelivered": {
+    "description": "File d'avis : case à cocher. L'expéditeur note le voyageur."
+  },
+  "ratingTagSenderVeryLate": "gros retard",
+  "@ratingTagSenderVeryLate": {
+    "description": "File d'avis : case à cocher. L'expéditeur note le voyageur."
+  },
+  "ratingTagSenderUnreachable": "injoignable",
+  "@ratingTagSenderUnreachable": {
+    "description": "File d'avis : case à cocher. L'expéditeur note le voyageur."
+  },
+  "ratingTagSenderNoNews": "pas de nouvelles",
+  "@ratingTagSenderNoNews": {
+    "description": "File d'avis : case à cocher. L'expéditeur note le voyageur."
+  },
+  "ratingTagSenderBehaviour": "comportement",
+  "@ratingTagSenderBehaviour": {
+    "description": "File d'avis : case à cocher. L'expéditeur note le voyageur."
+  },
+  "ratingQueueTitle": "vos avis à donner",
+  "@ratingQueueTitle": {
+    "description": "File d'avis : titre de l'écran."
+  },
+  "ratingQueueProgress": "{current} sur {total}",
+  "@ratingQueueProgress": {
+    "description": "File d'avis : avancement (avis courant sur nombre d'avis).",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingQueueQuestion": "comment ça s'est passé avec {name} ?",
+  "@ratingQueueQuestion": {
+    "description": "File d'avis : question au-dessus des étoiles.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingQueueGoodTags": "ce qui s'est bien passé (facultatif)",
+  "@ratingQueueGoodTags": {
+    "description": "File d'avis : titre des cases positives."
+  },
+  "ratingQueueBadTags": "qu'est-ce qui n'a pas été ? (au moins un choix)",
+  "@ratingQueueBadTags": {
+    "description": "File d'avis : titre des cases négatives, au moins une obligatoire."
+  },
+  "ratingQueueComment": "un mot pour les autres (facultatif)",
+  "@ratingQueueComment": {
+    "description": "File d'avis : titre du champ de commentaire."
+  },
+  "ratingQueueNext": "suivant : {name}",
+  "@ratingQueueNext": {
+    "description": "File d'avis : bouton vers l'avis suivant.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingQueueSend": "envoyer",
+  "@ratingQueueSend": {
+    "description": "File d'avis : bouton d'envoi du dernier avis."
+  },
+  "ratingQueueLater": "plus tard",
+  "@ratingQueueLater": {
+    "description": "File d'avis : bouton pour reporter."
+  },
+  "ratingQueueReport": "signaler",
+  "@ratingQueueReport": {
+    "description": "File d'avis : lien de signalement."
+  },
+  "ratingQueueDoneTitle": "merci, {count, plural, =1{votre avis est envoyé} other{vos {count} avis sont envoyés}}",
+  "@ratingQueueDoneTitle": {
+    "description": "File d'avis : titre de fin de file.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingQueueHiddenNote": "votre avis reste caché tant que l'autre personne n'a pas noté, ou 14 jours au plus.",
+  "@ratingQueueHiddenNote": {
+    "description": "File d'avis : note sur la visibilité de l'avis (publié quand l'autre a noté, ou à 14 jours)."
+  },
+  "ratingQueueEmpty": "rien à noter pour l'instant",
+  "@ratingQueueEmpty": {
+    "description": "File d'avis : état vide."
+  },
+  "ratingQueueNoticeClosed": "cet avis n'est plus à donner",
+  "@ratingQueueNoticeClosed": {
+    "description": "File d'avis : message quand l'avis est clos (409), on passe au suivant."
+  },
+  "ratingQueueNoticeTagsInvalid": "vérifiez les cases cochées",
+  "@ratingQueueNoticeTagsInvalid": {
+    "description": "File d'avis : message quand une case cochée est refusée (422)."
+  },
+  "ratingQueueNoticeSendFailed": "envoi impossible, réessayez",
+  "@ratingQueueNoticeSendFailed": {
+    "description": "File d'avis : message quand l'envoi échoue (réseau, erreur serveur), on reste sur l'avis."
+  },
+  "ratingQueueTripLine": "{from} → {to} · {date}",
+  "@ratingQueueTripLine": {
+    "description": "File d'avis : trajet et date de départ, dans la carte de contexte.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingQueueParcelLine": "{count, plural, =1{1 colis} other{{count} colis}} · {weight} kg · remis le {date}",
+  "@ratingQueueParcelLine": {
+    "description": "File d'avis : colis livrés, poids total et date de la dernière livraison.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "weight": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingQueueMeaningTitle": "{stars} ★  {title}",
+  "@ratingQueueMeaningTitle": {
+    "description": "File d'avis : titre de la boîte de sens (nombre d'étoiles et sens).",
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingQueueSerious": "un problème sérieux avec le colis ?",
+  "@ratingQueueSerious": {
+    "description": "File d'avis : question au-dessus du lien de signalement, à 1 ou 2 étoiles."
+  },
+  "ratingQueueVisibleWhen": "visible quand {name} aura noté",
+  "@ratingQueueVisibleWhen": {
+    "description": "File d'avis, fin : quand l'avis devient visible.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingQueuePublished": "avis publié",
+  "@ratingQueuePublished": {
+    "description": "File d'avis, fin : l'avis est déjà visible, l'autre personne avait noté."
+  },
+  "ratingQueueDoneStars": "★ {stars}",
+  "@ratingQueueDoneStars": {
+    "description": "File d'avis, fin : note donnée.",
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingQueueDoneButton": "terminé",
+  "@ratingQueueDoneButton": {
+    "description": "File d'avis, fin : bouton de fermeture."
+  },
+  "ratingQueueBack": "retour",
+  "@ratingQueueBack": {
+    "description": "File d'avis : bouton retour de l'état vide."
+  },
+  "ratingQueueLoadFailed": "impossible de charger vos avis",
+  "@ratingQueueLoadFailed": {
+    "description": "File d'avis : échec de lecture."
+  },
+  "ratingQueueRetry": "réessayer",
+  "@ratingQueueRetry": {
+    "description": "File d'avis : bouton pour relire la file."
+  },
+  "ratingPendingSheetTitle": "{count, plural, =1{1 avis à donner} other{{count} avis à donner}}",
+  "@ratingPendingSheetTitle": {
+    "description": "Feuille d'ouverture de l'app : titre avec le nombre d'avis à donner.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingPendingSheetBody": "ça prend une minute et ça aide les autres membres à choisir.",
+  "@ratingPendingSheetBody": {
+    "description": "Feuille d'ouverture de l'app : explication."
+  },
+  "ratingPendingSheetCta": "donner mes avis",
+  "@ratingPendingSheetCta": {
+    "description": "Feuille d'ouverture de l'app : bouton vers la file."
+  },
+  "ratingPendingSheetDaysLeft": "{days, plural, =0{dernier jour pour noter} =1{encore 1 jour pour noter} other{encore {days} jours pour noter}}",
+  "@ratingPendingSheetDaysLeft": {
+    "description": "Feuille d'ouverture de l'app : délai restant avant la clôture des avis (jours).",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  }
 }

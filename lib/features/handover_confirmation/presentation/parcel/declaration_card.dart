@@ -14,6 +14,7 @@ import 'package:dony/features/handover_confirmation/presentation/parcel/delivere
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/ratings/presentation/open_rating.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -228,6 +229,19 @@ class _DeclarationCardBody extends StatelessWidget {
         switch (state.status) {
           case ParcelDeclarationStatus.success:
             context.read<BidBloc>().add(BidDetailRequested(bid.id));
+            // « Reçu » : la livraison est close, l'expéditeur arrive sur la
+            // file des avis placée sur ce colis (si le back la sert).
+            final router = GoRouter.maybeOf(context);
+            if (router != null &&
+                state.lastResponse == null &&
+                state.lastAction == DeclareAction.received) {
+              unawaited(
+                openRatingQueueAfterReceived(
+                  (location) => unawaited(router.push<void>(location)),
+                  bid.id,
+                ),
+              );
+            }
             DonySnackbar.show(
               context,
               message: switch ((state.lastResponse, state.lastAction)) {

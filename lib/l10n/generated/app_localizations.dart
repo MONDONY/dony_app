@@ -45641,6 +45641,444 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce que j\'envoie'**
   String get composerSectionWhatISend;
+
+  /// File d'avis : intitulé de 1 étoile(s). Le voyageur note l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'très mauvais'**
+  String get ratingMeaningTraveler1Title;
+
+  /// File d'avis : sens de 1 étoile(s). Le voyageur note l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Grave problème : colis non conforme, absent au rendez-vous ou comportement inacceptable.'**
+  String get ratingMeaningTraveler1Body;
+
+  /// File d'avis : intitulé de 2 étoile(s). Le voyageur note l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'décevant'**
+  String get ratingMeaningTraveler2Title;
+
+  /// File d'avis : sens de 2 étoile(s). Le voyageur note l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plusieurs soucis : gros retard, injoignable ou colis mal emballé.'**
+  String get ratingMeaningTraveler2Body;
+
+  /// File d'avis : intitulé de 3 étoile(s). Le voyageur note l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'correct'**
+  String get ratingMeaningTraveler3Title;
+
+  /// File d'avis : sens de 3 étoile(s). Le voyageur note l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis est parti, mais il y a eu un vrai souci.'**
+  String get ratingMeaningTraveler3Body;
+
+  /// File d'avis : intitulé de 4 étoile(s). Le voyageur note l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'bien'**
+  String get ratingMeaningTraveler4Title;
+
+  /// File d'avis : sens de 4 étoile(s). Le voyageur note l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout s\'est bien passé, avec un petit détail à améliorer.'**
+  String get ratingMeaningTraveler4Body;
+
+  /// File d'avis : intitulé de 5 étoile(s). Le voyageur note l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'parfait'**
+  String get ratingMeaningTraveler5Title;
+
+  /// File d'avis : sens de 5 étoile(s). Le voyageur note l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ponctuel, colis conforme à ce qui était annoncé. Je recommande.'**
+  String get ratingMeaningTraveler5Body;
+
+  /// File d'avis : intitulé de 1 étoile(s). L'expéditeur note le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'très mauvais'**
+  String get ratingMeaningSender1Title;
+
+  /// File d'avis : sens de 1 étoile(s). L'expéditeur note le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Grave problème : colis perdu, abîmé ou jamais livré, ou comportement inacceptable.'**
+  String get ratingMeaningSender1Body;
+
+  /// File d'avis : intitulé de 2 étoile(s). L'expéditeur note le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'décevant'**
+  String get ratingMeaningSender2Title;
+
+  /// File d'avis : sens de 2 étoile(s). L'expéditeur note le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plusieurs soucis : gros retard de livraison, injoignable ou colis mal traité.'**
+  String get ratingMeaningSender2Body;
+
+  /// File d'avis : intitulé de 3 étoile(s). L'expéditeur note le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'correct'**
+  String get ratingMeaningSender3Title;
+
+  /// File d'avis : sens de 3 étoile(s). L'expéditeur note le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis est arrivé, mais avec un vrai souci (retard, peu de nouvelles).'**
+  String get ratingMeaningSender3Body;
+
+  /// File d'avis : intitulé de 4 étoile(s). L'expéditeur note le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'bien'**
+  String get ratingMeaningSender4Title;
+
+  /// File d'avis : sens de 4 étoile(s). L'expéditeur note le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bien livré, avec un petit détail à améliorer.'**
+  String get ratingMeaningSender4Body;
+
+  /// File d'avis : intitulé de 5 étoile(s). L'expéditeur note le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'parfait'**
+  String get ratingMeaningSender5Title;
+
+  /// File d'avis : sens de 5 étoile(s). L'expéditeur note le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livré à l\'heure, en bon état, toujours joignable. Je recommande.'**
+  String get ratingMeaningSender5Body;
+
+  /// File d'avis : case à cocher. Le voyageur note l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'ponctuel'**
+  String get ratingTagTravelerOnTime;
+
+  /// File d'avis : case à cocher. Le voyageur note l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'colis conforme'**
+  String get ratingTagTravelerParcelAsDescribed;
+
+  /// File d'avis : case à cocher. Le voyageur note l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'bien emballé'**
+  String get ratingTagTravelerWellPacked;
+
+  /// File d'avis : case à cocher. Le voyageur note l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'joignable'**
+  String get ratingTagTravelerReachable;
+
+  /// File d'avis : case à cocher. Le voyageur note l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'agréable'**
+  String get ratingTagTravelerPleasant;
+
+  /// File d'avis : case à cocher. Le voyageur note l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'absent au rendez-vous'**
+  String get ratingTagTravelerNoShow;
+
+  /// File d'avis : case à cocher. Le voyageur note l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'colis non conforme'**
+  String get ratingTagTravelerParcelNotAsDescribed;
+
+  /// File d'avis : case à cocher. Le voyageur note l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'mal emballé'**
+  String get ratingTagTravelerBadlyPacked;
+
+  /// File d'avis : case à cocher. Le voyageur note l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'injoignable'**
+  String get ratingTagTravelerUnreachable;
+
+  /// File d'avis : case à cocher. Le voyageur note l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'gros retard'**
+  String get ratingTagTravelerVeryLate;
+
+  /// File d'avis : case à cocher. Le voyageur note l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'comportement'**
+  String get ratingTagTravelerBehaviour;
+
+  /// File d'avis : case à cocher. L'expéditeur note le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'à l\'heure'**
+  String get ratingTagSenderOnTime;
+
+  /// File d'avis : case à cocher. L'expéditeur note le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'colis en bon état'**
+  String get ratingTagSenderGoodCondition;
+
+  /// File d'avis : case à cocher. L'expéditeur note le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'joignable'**
+  String get ratingTagSenderReachable;
+
+  /// File d'avis : case à cocher. L'expéditeur note le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'m\'a tenu au courant'**
+  String get ratingTagSenderKeptInformed;
+
+  /// File d'avis : case à cocher. L'expéditeur note le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'agréable'**
+  String get ratingTagSenderPleasant;
+
+  /// File d'avis : case à cocher. L'expéditeur note le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'colis abîmé'**
+  String get ratingTagSenderParcelDamaged;
+
+  /// File d'avis : case à cocher. L'expéditeur note le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'colis pas livré'**
+  String get ratingTagSenderNotDelivered;
+
+  /// File d'avis : case à cocher. L'expéditeur note le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'gros retard'**
+  String get ratingTagSenderVeryLate;
+
+  /// File d'avis : case à cocher. L'expéditeur note le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'injoignable'**
+  String get ratingTagSenderUnreachable;
+
+  /// File d'avis : case à cocher. L'expéditeur note le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'pas de nouvelles'**
+  String get ratingTagSenderNoNews;
+
+  /// File d'avis : case à cocher. L'expéditeur note le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'comportement'**
+  String get ratingTagSenderBehaviour;
+
+  /// File d'avis : titre de l'écran.
+  ///
+  /// In fr, this message translates to:
+  /// **'vos avis à donner'**
+  String get ratingQueueTitle;
+
+  /// File d'avis : avancement (avis courant sur nombre d'avis).
+  ///
+  /// In fr, this message translates to:
+  /// **'{current} sur {total}'**
+  String ratingQueueProgress(int current, int total);
+
+  /// File d'avis : question au-dessus des étoiles.
+  ///
+  /// In fr, this message translates to:
+  /// **'comment ça s\'est passé avec {name} ?'**
+  String ratingQueueQuestion(String name);
+
+  /// File d'avis : titre des cases positives.
+  ///
+  /// In fr, this message translates to:
+  /// **'ce qui s\'est bien passé (facultatif)'**
+  String get ratingQueueGoodTags;
+
+  /// File d'avis : titre des cases négatives, au moins une obligatoire.
+  ///
+  /// In fr, this message translates to:
+  /// **'qu\'est-ce qui n\'a pas été ? (au moins un choix)'**
+  String get ratingQueueBadTags;
+
+  /// File d'avis : titre du champ de commentaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'un mot pour les autres (facultatif)'**
+  String get ratingQueueComment;
+
+  /// File d'avis : bouton vers l'avis suivant.
+  ///
+  /// In fr, this message translates to:
+  /// **'suivant : {name}'**
+  String ratingQueueNext(String name);
+
+  /// File d'avis : bouton d'envoi du dernier avis.
+  ///
+  /// In fr, this message translates to:
+  /// **'envoyer'**
+  String get ratingQueueSend;
+
+  /// File d'avis : bouton pour reporter.
+  ///
+  /// In fr, this message translates to:
+  /// **'plus tard'**
+  String get ratingQueueLater;
+
+  /// File d'avis : lien de signalement.
+  ///
+  /// In fr, this message translates to:
+  /// **'signaler'**
+  String get ratingQueueReport;
+
+  /// File d'avis : titre de fin de file.
+  ///
+  /// In fr, this message translates to:
+  /// **'merci, {count, plural, =1{votre avis est envoyé} other{vos {count} avis sont envoyés}}'**
+  String ratingQueueDoneTitle(int count);
+
+  /// File d'avis : note sur la visibilité de l'avis (publié quand l'autre a noté, ou à 14 jours).
+  ///
+  /// In fr, this message translates to:
+  /// **'votre avis reste caché tant que l\'autre personne n\'a pas noté, ou 14 jours au plus.'**
+  String get ratingQueueHiddenNote;
+
+  /// File d'avis : état vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'rien à noter pour l\'instant'**
+  String get ratingQueueEmpty;
+
+  /// File d'avis : message quand l'avis est clos (409), on passe au suivant.
+  ///
+  /// In fr, this message translates to:
+  /// **'cet avis n\'est plus à donner'**
+  String get ratingQueueNoticeClosed;
+
+  /// File d'avis : message quand une case cochée est refusée (422).
+  ///
+  /// In fr, this message translates to:
+  /// **'vérifiez les cases cochées'**
+  String get ratingQueueNoticeTagsInvalid;
+
+  /// File d'avis : message quand l'envoi échoue (réseau, erreur serveur), on reste sur l'avis.
+  ///
+  /// In fr, this message translates to:
+  /// **'envoi impossible, réessayez'**
+  String get ratingQueueNoticeSendFailed;
+
+  /// File d'avis : trajet et date de départ, dans la carte de contexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'{from} → {to} · {date}'**
+  String ratingQueueTripLine(String from, String to, String date);
+
+  /// File d'avis : colis livrés, poids total et date de la dernière livraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 colis} other{{count} colis}} · {weight} kg · remis le {date}'**
+  String ratingQueueParcelLine(int count, String weight, String date);
+
+  /// File d'avis : titre de la boîte de sens (nombre d'étoiles et sens).
+  ///
+  /// In fr, this message translates to:
+  /// **'{stars} ★  {title}'**
+  String ratingQueueMeaningTitle(int stars, String title);
+
+  /// File d'avis : question au-dessus du lien de signalement, à 1 ou 2 étoiles.
+  ///
+  /// In fr, this message translates to:
+  /// **'un problème sérieux avec le colis ?'**
+  String get ratingQueueSerious;
+
+  /// File d'avis, fin : quand l'avis devient visible.
+  ///
+  /// In fr, this message translates to:
+  /// **'visible quand {name} aura noté'**
+  String ratingQueueVisibleWhen(String name);
+
+  /// File d'avis, fin : l'avis est déjà visible, l'autre personne avait noté.
+  ///
+  /// In fr, this message translates to:
+  /// **'avis publié'**
+  String get ratingQueuePublished;
+
+  /// File d'avis, fin : note donnée.
+  ///
+  /// In fr, this message translates to:
+  /// **'★ {stars}'**
+  String ratingQueueDoneStars(int stars);
+
+  /// File d'avis, fin : bouton de fermeture.
+  ///
+  /// In fr, this message translates to:
+  /// **'terminé'**
+  String get ratingQueueDoneButton;
+
+  /// File d'avis : bouton retour de l'état vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'retour'**
+  String get ratingQueueBack;
+
+  /// File d'avis : échec de lecture.
+  ///
+  /// In fr, this message translates to:
+  /// **'impossible de charger vos avis'**
+  String get ratingQueueLoadFailed;
+
+  /// File d'avis : bouton pour relire la file.
+  ///
+  /// In fr, this message translates to:
+  /// **'réessayer'**
+  String get ratingQueueRetry;
+
+  /// Feuille d'ouverture de l'app : titre avec le nombre d'avis à donner.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 avis à donner} other{{count} avis à donner}}'**
+  String ratingPendingSheetTitle(int count);
+
+  /// Feuille d'ouverture de l'app : explication.
+  ///
+  /// In fr, this message translates to:
+  /// **'ça prend une minute et ça aide les autres membres à choisir.'**
+  String get ratingPendingSheetBody;
+
+  /// Feuille d'ouverture de l'app : bouton vers la file.
+  ///
+  /// In fr, this message translates to:
+  /// **'donner mes avis'**
+  String get ratingPendingSheetCta;
+
+  /// Feuille d'ouverture de l'app : délai restant avant la clôture des avis (jours).
+  ///
+  /// In fr, this message translates to:
+  /// **'{days, plural, =0{dernier jour pour noter} =1{encore 1 jour pour noter} other{encore {days} jours pour noter}}'**
+  String ratingPendingSheetDaysLeft(int days);
 }
 
 class _AppLocalizationsDelegate

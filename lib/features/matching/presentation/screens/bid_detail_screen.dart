@@ -40,7 +40,10 @@ import 'package:dony/features/payments/data/repositories/payment_repository.dart
 import 'package:dony/features/payments/wallet/presentation/commission_funding_options.dart';
 import 'package:dony/features/payments/wallet/presentation/commission_shortfall_text.dart';
 import 'package:dony/features/ratings/bloc/rating_bloc.dart';
+import 'package:dony/features/ratings/bloc/rating_entry_cubit.dart';
 import 'package:dony/features/ratings/bloc/rating_state.dart';
+import 'package:dony/features/ratings/data/rating_entry_resolver.dart';
+import 'package:dony/features/ratings/presentation/open_rating.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
 import 'package:dony/features/tracking/presentation/tracking_consent_prompt.dart';
 import 'package:dony/features/video_modal/data/video_modal_moments.dart';
@@ -73,6 +76,11 @@ class BidDetailScreen extends StatelessWidget {
   /// carte à l'écran.
   final bool focusAmendment;
 
+  /// Ouvert depuis `DELIVERY_CONFIRMED` ou `RATING_REQUESTED`
+  /// (`?action=rate`) : après le premier rendu, la file des avis passe par-
+  /// dessus la fiche, une seule fois (`/ratings/pending?focus=<colis>`).
+  final bool openRatingQueue;
+
   const BidDetailScreen({
     super.key,
     required this.bid,
@@ -80,6 +88,7 @@ class BidDetailScreen extends StatelessWidget {
     this.openCodeRenewal = false,
     this.focusSupplement = false,
     this.focusAmendment = false,
+    this.openRatingQueue = false,
   });
 
   @override
@@ -99,6 +108,7 @@ class BidDetailScreen extends StatelessWidget {
         openCodeRenewal: openCodeRenewal,
         focusSupplement: focusSupplement,
         focusAmendment: focusAmendment,
+        openRatingQueue: openRatingQueue,
       ),
     );
   }
@@ -110,12 +120,14 @@ class _BidDetailView extends StatefulWidget {
   final bool openCodeRenewal;
   final bool focusSupplement;
   final bool focusAmendment;
+  final bool openRatingQueue;
   const _BidDetailView({
     required this.initialBid,
     this.fromPayment = false,
     this.openCodeRenewal = false,
     this.focusSupplement = false,
     this.focusAmendment = false,
+    this.openRatingQueue = false,
   });
 
   @override
@@ -166,6 +178,33 @@ class _BidDetailViewState extends State<_BidDetailView>
   StreamSubscription<Map<String, dynamic>>? _pushSub;
   StreamSubscription<String>? _arrivalSub;
   StreamSubscription<String>? _ratedSub;
+
+  /// `?action=rate` : la file des avis s'ouvre par-dessus la fiche, une seule
+  /// fois par ouverture de l'écran, après le premier chargement du colis (et
+  /// non sur le squelette : un colis introuvable n'ouvre rien). Le drapeau
+  /// tient lieu de garde : ni un relevé, ni un rebuild, ni le retour sur la
+  /// fiche ne la rouvrent.
+  bool _ratingQueuePrompted = false;
+
+  void _maybeOpenRatingQueue(BidModel bid) {
+    if (!widget.openRatingQueue || _ratingQueuePrompted) return;
+    _ratingQueuePrompted = true;
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => unawaited(_openRatingQueue(bid.id)),
+    );
+  }
+
+  /// La file ne passe par-dessus la fiche que si elle contient ce colis : sur
+  /// un back sans la file (404) ou un colis déjà noté, on reste sur la fiche
+  /// plutôt que d'afficher « rien à noter » par-dessus.
+  Future<void> _openRatingQueue(String bidId) async {
+    if (!mounted || !getIt.isRegistered<RatingEntryCubit>()) return;
+    final entry = await getIt<RatingEntryCubit>().resolve(bidId);
+    if (!mounted || entry != RatingEntry.queue) return;
+    unawaited(
+      context.push(ratingQueueLocation(focusBidId: bidId, source: 'push')),
+    );
+  }
 
   /// La feuille de régénération (`?action=new-code`) ne s'ouvre qu'une fois,
   /// au premier chargement où l'expéditeur a un code à renouveler.
@@ -745,6 +784,7 @@ class _BidDetailViewState extends State<_BidDetailView>
                   _bid = state.bid;
                   _skeletonLoading = false;
                   _maybeOpenCodeRenewal(context, state.bid);
+                  _maybeOpenRatingQueue(state.bid);
                   _maybeWarmUpFeeConfig(context);
                   _maybeNotifyParcelStep(context, state.bid);
                   if (state.bid.id != previousBidId) {

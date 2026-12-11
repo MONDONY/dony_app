@@ -303,10 +303,17 @@ import 'package:dony/features/publish_gate/bloc/publish_gate_cubit.dart';
 import 'package:dony/features/publish_gate/bloc/publish_kyc_gate_cubit.dart';
 import 'package:dony/features/publish_gate/data/models/publish_commitments.dart';
 import 'package:dony/features/publish_gate/data/repositories/publish_commitment_repository.dart';
+import 'package:dony/features/ratings/bloc/delivery_rating_cubit.dart';
 import 'package:dony/features/ratings/bloc/my_reviews_bloc.dart';
 import 'package:dony/features/ratings/bloc/rating_bloc.dart';
+import 'package:dony/features/ratings/bloc/rating_entry_cubit.dart';
+import 'package:dony/features/ratings/bloc/rating_prompt_cubit.dart';
+import 'package:dony/features/ratings/bloc/rating_queue_bloc.dart';
+import 'package:dony/features/ratings/data/rating_entry_resolver.dart';
 import 'package:dony/features/ratings/data/rating_prompt_tracker.dart';
+import 'package:dony/features/ratings/data/rating_queue_repository.dart';
 import 'package:dony/features/ratings/data/rating_repository.dart';
+import 'package:dony/features/ratings/data/rating_sheet_throttle.dart';
 import 'package:dony/features/receptions/bloc/parcel_link_cubit.dart';
 import 'package:dony/features/receptions/bloc/reception_detail_cubit.dart';
 import 'package:dony/features/receptions/bloc/receptions_cubit.dart';
@@ -1796,6 +1803,34 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   getIt.registerLazySingleton<RatingRepository>(
     () => RatingRepository(getIt<ApiClient>()),
   );
+  getIt.registerLazySingleton<RatingQueueRepository>(
+    () => RatingQueueRepository(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton<RatingEntryResolver>(
+    () => RatingEntryResolver(getIt<RatingQueueRepository>()),
+  );
+  // Boutons « Noter » : verrou par colis pendant la lecture de la file.
+  getIt.registerLazySingleton<RatingEntryCubit>(
+    () => RatingEntryCubit(getIt<RatingEntryResolver>()),
+    dispose: (c) => c.close(),
+  );
+  // Feuille « N avis à donner » du shell : au plus une par 24 h, horodatage
+  // dans user_prefs (vidé à la déconnexion).
+  getIt.registerLazySingleton<RatingSheetThrottle>(
+    () => RatingSheetThrottle(getIt<HiveService>().userPrefs),
+  );
+  getIt.registerFactory<DeliveryRatingCubit>(
+    () => DeliveryRatingCubit(
+      getIt<BidRepository>(),
+      getIt<RatingEntryResolver>(),
+    ),
+  );
+  getIt.registerFactory<RatingPromptCubit>(
+    () => RatingPromptCubit(
+      getIt<RatingQueueRepository>(),
+      getIt<RatingSheetThrottle>(),
+    ),
+  );
   // Singleton : une note envoyée depuis n'importe quelle instance de
   // RatingBloc (invite racine, détail d'un colis, scan) rafraîchit le détail
   // du colis déjà ouvert (FLUTTER-HQ).
@@ -1816,6 +1851,14 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       ratingEvents: getIt<RatingEventsService>(),
       promptTracker: getIt<RatingPromptTracker>(),
       storeReview: getIt<StoreReviewService>(),
+    ),
+  );
+  getIt.registerFactory<RatingQueueBloc>(
+    () => RatingQueueBloc(
+      getIt<RatingQueueRepository>(),
+      getIt<AnalyticsService>(),
+      storeReview: getIt<StoreReviewService>(),
+      ratingEvents: getIt<RatingEventsService>(),
     ),
   );
   getIt.registerLazySingleton<MyReviewsBloc>(

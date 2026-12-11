@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_bloc.dart';
@@ -60,11 +62,14 @@ void main() {
     appTaps = 0;
   });
 
+  final received = <String>[];
+
   Future<void> pumpGate(
     WidgetTester tester,
     PendingConfirmationState state, {
     Stream<PendingConfirmationState>? states,
   }) async {
+    received.clear();
     whenListen(
       bloc,
       states ?? const Stream<PendingConfirmationState>.empty(),
@@ -79,6 +84,7 @@ void main() {
           bloc: bloc,
           routing: fake.routing,
           host: (_, _) => const Center(child: Text('fenetre')),
+          onDeliveryReceived: (bidId, _) => received.add(bidId),
           child: Scaffold(
             body: Column(
               children: [
@@ -95,6 +101,53 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  group('file des avis après « Reçu »', () {
+    const cleared = PendingConfirmationState(
+      availability: PendingAvailability.available,
+      receivedBidId: 'b1',
+    );
+    final stillBlocking = PendingConfirmationState(
+      availability: PendingAvailability.available,
+      items: [fakePending(id: 'd2')],
+      screen: SinglePendingScreen(fakePending(id: 'd2')),
+      receivedBidId: 'b1',
+    );
+
+    testWidgets('d_autres_confirmations_attendent_puis_la_file_s_ouvre', (
+      tester,
+    ) async {
+      registerFallbackValue(const PendingRatingPromptConsumed());
+      final states = StreamController<PendingConfirmationState>();
+      addTearDown(states.close);
+      await pumpGate(tester, _blocking, states: states.stream);
+
+      states.add(stillBlocking);
+      await tester.pumpAndSettle();
+      expect(received, isEmpty, reason: 'jamais sous la fenêtre');
+
+      states.add(cleared);
+      await tester.pumpAndSettle();
+      expect(received, ['b1']);
+      verify(() => bloc.add(const PendingRatingPromptConsumed())).called(1);
+    });
+
+    testWidgets('sur_une_porte_la_file_attend_la_sortie', (tester) async {
+      final states = StreamController<PendingConfirmationState>();
+      addTearDown(states.close);
+      await pumpGate(tester, _blocking, states: states.stream);
+      fake.location.value = '/auth/local';
+      await tester.pumpAndSettle();
+
+      states.add(cleared);
+      await tester.pumpAndSettle();
+      expect(received, isEmpty);
+
+      fake.location.value = '/home';
+      await tester.pumpAndSettle();
+      expect(received, ['b1']);
+    });
+  });
 
   group('garde', () {
     testWidgets('rien_en_attente_app_utilisable', (tester) async {
