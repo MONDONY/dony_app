@@ -40,6 +40,7 @@ import 'package:dony/features/matching/bloc/announcement_form_bloc.dart';
 import 'package:dony/features/matching/bloc/announcement_form_event.dart';
 import 'package:dony/features/matching/bloc/announcement_form_state.dart';
 import 'package:dony/features/matching/bloc/announcement_state.dart';
+import 'package:dony/features/matching/bloc/trip_create_request.dart';
 import 'package:dony/features/matching/bloc/trip_creation_keys.dart';
 import 'package:dony/features/matching/bloc/trip_legs_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_missing_fields_cubit.dart';
@@ -1795,21 +1796,13 @@ class _TripFormContentState extends State<_TripFormContent> {
   bool _isHandoverDeadlineInvalid() {
     final deadline = _resolveHandoverDeadline();
     if (deadline == null) return false;
-    final bound = _departureBound();
-    if (bound == null) return false;
-    return deadline.isAfter(bound);
-  }
-
-  /// Instant du départ, même calcul qu'à l'envoi : jour et heure de départ.
-  /// Sans heure de départ, la fin du jour du départ : seul le jour se
-  /// compare alors.
-  DateTime? _departureBound() {
     final date = _departureDateNotifier.value;
-    if (date == null) return null;
-    final time = _departureTimeNotifier.value;
-    return time == null
-        ? DateTime(date.year, date.month, date.day, 23, 59, 59)
-        : DateTime(date.year, date.month, date.day, time.hour, time.minute);
+    if (date == null) return false;
+    return isHandoverDeadlineInvalid(
+      deadline,
+      departureDate: date,
+      departureTime: _departureTimeNotifier.value,
+    );
   }
 
   static bool _hasTime(DateTime d) => d.hour != 0 || d.minute != 0;
@@ -1848,14 +1841,11 @@ class _TripFormContentState extends State<_TripFormContent> {
   }
 
   /// Heure de repli d'un jour limite choisi sans heure.
-  DateTime _fallbackHandoverDeadline(DateTime day) {
-    final date = _departureDateNotifier.value;
-    final time = _departureTimeNotifier.value;
-    if (date != null && time != null && DateUtils.isSameDay(day, date)) {
-      return DateTime(day.year, day.month, day.day, time.hour, time.minute);
-    }
-    return DateTime(day.year, day.month, day.day, 23, 59);
-  }
+  DateTime _fallbackHandoverDeadline(DateTime day) => fallbackHandoverDeadline(
+    day,
+    departureDate: _departureDateNotifier.value,
+    departureTime: _departureTimeNotifier.value,
+  );
 
   /// Date limite telle qu'elle partira au serveur, jour et heure.
   String? _handoverDeadlineDisplay(AppLocalizations l) {
@@ -2138,14 +2128,12 @@ class _TripFormContentState extends State<_TripFormContent> {
   /// être vide, et [_ensurePaymentMethod] arrête alors la publication au lieu
   /// d'ajouter les espèces en silence.
   List<String> _paymentMethods() {
-    final stripeConfigured =
-        _isStripeConfigured() && _currency.isStripeEligible;
-    final cardOn = stripeConfigured && _cardEnabledNotifier.value;
-    return [
-      if (cardOn) 'STRIPE',
-      if (_cashEnabledNotifier.value) 'CASH',
-      if (_mobileMoneyEnabledNotifier.value) 'MOBILE_MONEY',
-    ];
+    return acceptedPaymentMethods(
+      cash: _cashEnabledNotifier.value,
+      card: _cardEnabledNotifier.value,
+      cardUsable: _isStripeConfigured() && _currency.isStripeEligible,
+      mobileMoney: _mobileMoneyEnabledNotifier.value,
+    );
   }
 
   /// Moyens de paiement possibles pour une étape ajoutée (FLUTTER-HP), lus à
@@ -2479,14 +2467,11 @@ class _TripFormContentState extends State<_TripFormContent> {
       );
       return;
     }
-    final departureBound = DateTime(
-      departureDate.year,
-      departureDate.month,
-      departureDate.day,
-      departureTimeVal.hour,
-      departureTimeVal.minute,
-    );
-    if (handoverDeadline.isAfter(departureBound)) {
+    if (isHandoverDeadlineInvalid(
+      handoverDeadline,
+      departureDate: departureDate,
+      departureTime: departureTimeVal,
+    )) {
       _showError(context.l10n.tripPublishHandoverDeadlineBeforeDeparture);
       return;
     }
@@ -2537,40 +2522,43 @@ class _TripFormContentState extends State<_TripFormContent> {
       // Voyage à plusieurs étapes (FLUTTER-4D) : toutes les étapes partent
       // ensemble, en une transaction côté serveur.
       final extraLegs = context.read<TripLegsCubit>().state.legs;
-      final createEvent = AnnouncementCreateRequested(
-        idempotencyKey: _creationKeys.keyFor(
+      final createEvent = buildTripCreateRequest(
+        TripCreateInput(
+          idempotencyKey: _creationKeys.keyFor(
+            saveAsDraft: saveAsDraft,
+            multiLeg: extraLegs.isNotEmpty,
+          ),
+          departureCity: departureCity,
+          arrivalCity: arrivalCity,
+          departureCountryCode: formBlocState.departureCountryCode,
+          arrivalCountryCode: formBlocState.arrivalCountryCode,
+          departureDate: departureDate,
+          departureTime: departureTime,
+          arrivalTime: arrivalTime,
+          arrivalDayOffset: arrivalOffset,
+          pickupAddress: _pickupAddress!,
+          deliveryAddress: _deliveryAddress!,
+          availableKg: _availableKgToSubmit,
+          pricePerKg: pricePerKgToSubmit,
+          transportMode: transportMode,
+          stops: stops,
+          description: description,
+          acceptedContentTypes: allAccepted,
+          refusedTypes: refused,
+          acceptedPaymentMethods: paymentMethods,
+          capacityUnit: formBlocState.capacityUnit,
+          // Création : jamais de prix au kilo « ajouté » ni gardé vide, le
+          // mode se lit donc directement dans le formulaire.
+          pricingMode: formBlocState.pricingMode,
+          handoverDeadline: handoverDeadline,
+          negotiable: _negotiableNotifier.value,
           saveAsDraft: saveAsDraft,
-          multiLeg: extraLegs.isNotEmpty,
+          currency: _currency.code,
+          fromAi: context.read<AiFilledFieldsCubit>().isFromAi,
+          // Trajet de société : magasins choisis (portés par les adresses) et
+          // voyageur du trajet.
+          carrierId: maybeRead<CarrierPickerCubit>(context)?.state.selectedId,
         ),
-        departureCity: departureCity,
-        arrivalCity: arrivalCity,
-        departureCountryCode: formBlocState.departureCountryCode,
-        arrivalCountryCode: formBlocState.arrivalCountryCode,
-        departureDate: departureDate,
-        departureTime: departureTime,
-        arrivalTime: arrivalTime,
-        arrivalDate: arrivalDate,
-        pickupAddress: _pickupAddress!,
-        deliveryAddress: _deliveryAddress!,
-        availableKg: _availableKgToSubmit,
-        pricePerKg: pricePerKgToSubmit,
-        transportMode: transportMode,
-        stops: stops,
-        description: description,
-        acceptedContentTypes: allAccepted,
-        refusedTypes: refused,
-        acceptedPaymentMethods: paymentMethods,
-        capacityUnit: capacityUnitWire,
-        pricingMode: pricingModeWire,
-        handoverDeadline: handoverDeadline,
-        negotiable: _negotiableNotifier.value,
-        saveAsDraft: saveAsDraft,
-        currency: _currency.code,
-        fromAi: context.read<AiFilledFieldsCubit>().isFromAi,
-        // Trajet de société : magasins choisis et voyageur du trajet.
-        departureStoreId: storeIdOf(_pickupAddress),
-        arrivalStoreId: storeIdOf(_deliveryAddress),
-        carrierId: maybeRead<CarrierPickerCubit>(context)?.state.selectedId,
       );
       if (extraLegs.isEmpty) {
         context.read<AnnouncementBloc>().add(createEvent);
