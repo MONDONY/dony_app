@@ -38,6 +38,7 @@ class AnnouncementFormBloc
     on<FormResetRequested>(_onFormReset);
     on<AnnouncementPricingModeSetRequested>(_onPricingModeSet);
     on<AnnouncementGridPreviewLoadRequested>(_onGridPreviewLoad);
+    on<AnnouncementItemPricesToggled>(_onItemPricesToggled);
     on<AnnouncementPricePerKgClearedRequested>(_onPricePerKgCleared);
     on<AnnouncementPublishBlockedPaymentRequested>(_onPublishBlockedPayment);
   }
@@ -216,15 +217,46 @@ class AnnouncementFormBloc
     AnnouncementPricingModeSetRequested event,
     Emitter<AnnouncementFormState> emit,
   ) {
-    // Grille déjà lue : le mode en découle (cf. [_onGridPreviewLoad]), un
-    // brouillon ou un modèle ne le contredit pas.
-    if (state.gridLoaded) return;
+    // Trajet modifié, brouillon ou modèle « au kilo » : ses prix par article
+    // restent écartés, même avec une grille remplie.
+    final excluded = event.mode == PricingMode.kg;
+    if (state.gridLoaded) {
+      emit(
+        state.copyWith(
+          itemPricesExcluded: excluded,
+          pricingMode: _modeFor(state.gridPreviewItems.isEmpty, excluded),
+        ),
+      );
+      return;
+    }
     final wasAlreadyMixed = state.pricingMode == PricingMode.mixed;
-    emit(state.copyWith(pricingMode: event.mode));
+    emit(state.copyWith(pricingMode: event.mode, itemPricesExcluded: excluded));
     if (event.mode == PricingMode.mixed && !wasAlreadyMixed) {
       add(const AnnouncementGridPreviewLoadRequested());
     }
   }
+
+  void _onItemPricesToggled(
+    AnnouncementItemPricesToggled event,
+    Emitter<AnnouncementFormState> emit,
+  ) {
+    final excluded = !event.included;
+    emit(
+      state.copyWith(
+        itemPricesExcluded: excluded,
+        pricingMode: _modeFor(state.gridPreviewItems.isEmpty, excluded),
+      ),
+    );
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.tripItemPricesToggled,
+        properties: {'enabled': event.included},
+      ),
+    );
+  }
+
+  static PricingMode _modeFor(bool gridEmpty, bool excluded) =>
+      gridEmpty || excluded ? PricingMode.kg : PricingMode.mixed;
 
   Future<void> _onGridPreviewLoad(
     AnnouncementGridPreviewLoadRequested event,
@@ -243,16 +275,13 @@ class AnnouncementFormBloc
             ),
           )
           .toList();
-      // Le mode de tarification se déduit des prix par article : une grille
-      // remplie publie en MIXED (articles + reste au kilo), une grille vide
-      // au kilo. Le choix n'est plus une bascule de l'écran.
+      // Une grille remplie publie en MIXED (articles + reste au kilo), sauf
+      // si le voyageur l'a écartée de ce trajet ; une grille vide, au kilo.
       emit(
         state.copyWith(
           gridPreviewItems: previewItems,
           gridLoaded: true,
-          pricingMode: previewItems.isEmpty
-              ? PricingMode.kg
-              : PricingMode.mixed,
+          pricingMode: _modeFor(previewItems.isEmpty, state.itemPricesExcluded),
         ),
       );
     } catch (_) {

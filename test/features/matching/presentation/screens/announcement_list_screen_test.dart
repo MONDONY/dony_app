@@ -15,8 +15,10 @@ import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/trips_summary_model.dart';
 import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
 import 'package:dony/features/matching/presentation/screens/announcement_list_screen.dart';
+import 'package:dony/features/matching/presentation/widgets/activity_header_widgets.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_card.dart';
 import 'package:dony/features/package_request/bloc/negotiation_list_bloc.dart';
+import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +27,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/app_fonts.dart';
 import '../../../../helpers/l10n_test_helpers.dart';
 
 class _FakeAnnouncementDeleteRequested extends Fake
@@ -88,8 +91,10 @@ Future<void> _pump(
   bool showBackButton = false,
   TripStatusFilter? initialFilter,
   PinnedTripsCubit? pinCubit,
+  Size size = const Size(800, 1400),
+  Locale? locale,
 }) async {
-  tester.view.physicalSize = const Size(800, 1400);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.resetPhysicalSize);
 
@@ -145,7 +150,17 @@ Future<void> _pump(
   );
 
   await tester.pumpWidget(
-    MaterialApp.router(routerConfig: router, theme: AppTheme.light()),
+    MaterialApp.router(
+      routerConfig: router,
+      theme: AppTheme.light(),
+      locale: locale,
+      localizationsDelegates: locale == null
+          ? null
+          : AppLocalizations.localizationsDelegates,
+      supportedLocales: locale == null
+          ? const [Locale('en', 'US')]
+          : AppLocalizations.supportedLocales,
+    ),
   );
   // settle initial frame
   await tester.pump();
@@ -165,6 +180,34 @@ void main() {
 
   setUp(() {
     bloc = MockAnnouncementBloc();
+  });
+
+  group('en-tête sur petit écran', () {
+    for (final width in [360.0, 390.0]) {
+      for (final locale in const [Locale('fr'), Locale('en')]) {
+        testWidgets('$width dp ${locale.languageCode} : retour et « + Trajet » '
+            'tiennent dans l\'écran', (tester) async {
+          await loadAppFonts();
+          when(() => bloc.state).thenReturn(AnnouncementListLoaded(const []));
+          when(() => bloc.stream).thenAnswer((_) => const Stream.empty());
+
+          await _pump(
+            tester,
+            bloc,
+            showBackButton: true,
+            size: Size(width, 800),
+            locale: locale,
+          );
+          await tester.pump(const Duration(milliseconds: 400));
+
+          expect(tester.takeException(), isNull);
+          final pill = tester.getRect(find.byType(HeaderPill).first);
+          expect(pill.right, lessThanOrEqualTo(width - DonySpacing.base + 0.5));
+          final back = tester.getRect(find.byKey(const Key('activites-back')));
+          expect(back.left, greaterThanOrEqualTo(DonySpacing.xs));
+        });
+      }
+    }
   });
 
   // ── Task 9 required assertions ──────────────────────────────────────────────

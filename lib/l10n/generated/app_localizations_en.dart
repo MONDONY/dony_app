@@ -4989,7 +4989,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listingHeaderTitle => 'My trips';
 
   @override
-  String get listingNewTripPill => '+ New';
+  String get listingNewTripPill => '+ Trip';
 
   @override
   String get listingLoadErrorTitle => 'We couldn\'t load your trips';
@@ -12110,6 +12110,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileGpProActiveLabel => 'My badge';
+
+  @override
+  String get tripPublishItemPricesToggle => 'Add these prices to this trip';
+
+  @override
+  String get tripPublishItemPricesExcluded =>
+      'This trip will be priced per kilo only. Your item prices stay saved.';
 
   @override
   String get profileUserFallback => 'User';

@@ -10,6 +10,7 @@ import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/core/pricing/kg_price_stepper.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/matching/bloc/announcement_form_bloc.dart';
+import 'package:dony/features/matching/bloc/announcement_form_event.dart';
 import 'package:dony/features/matching/bloc/announcement_form_state.dart';
 import 'package:dony/features/matching/bloc/trip_price_suggestion_cubit.dart';
 import 'package:dony/features/matching/data/models/grid_preview_item.dart';
@@ -494,7 +495,9 @@ class ItemPricesCard extends StatelessWidget {
       currency: currency,
       builder: (context, suggestion, cubit) =>
           BlocBuilder<AnnouncementFormBloc, AnnouncementFormState>(
-            buildWhen: (p, c) => p.gridPreviewItems != c.gridPreviewItems,
+            buildWhen: (p, c) =>
+                p.gridPreviewItems != c.gridPreviewItems ||
+                p.itemPricesExcluded != c.itemPricesExcluded,
             builder: (context, formState) {
               final items = formState.gridPreviewItems;
               if (items.isEmpty) {
@@ -518,6 +521,10 @@ class ItemPricesCard extends StatelessWidget {
                 customPriceNotifier: customPriceNotifier,
                 customPriceCtrl: customPriceCtrl,
                 kgPriceShown: kgPriceShown,
+                included: !formState.itemPricesExcluded,
+                onIncludedChanged: (value) => context
+                    .read<AnnouncementFormBloc>()
+                    .add(AnnouncementItemPricesToggled(value)),
                 onEdit: () => _open(
                   context,
                   cubit,
@@ -676,9 +683,15 @@ class _FilledItemPricesCard extends StatelessWidget {
     required this.customPriceCtrl,
     required this.onEdit,
     this.kgPriceShown,
+    required this.included,
+    required this.onIncludedChanged,
   });
 
   final ValueListenable<bool>? kgPriceShown;
+
+  /// Les prix par article partent avec ce trajet.
+  final bool included;
+  final ValueChanged<bool> onIncludedChanged;
 
   final SupportedCurrency currency;
   final SupportedCurrency? gridCurrency;
@@ -731,7 +744,36 @@ class _FilledItemPricesCard extends StatelessWidget {
               ),
             ],
           ),
-          for (var i = 0; i < items.length; i++)
+          // Sans prix au kilo, les articles sont le seul prix du trajet : pas
+          // d'interrupteur.
+          ListenableBuilder(
+            listenable: Listenable.merge([?kgPriceShown]),
+            builder: (context, _) => included && kgPriceShown?.value == false
+                ? const SizedBox.shrink()
+                : Material(
+                    type: MaterialType.transparency,
+                    child: SwitchListTile(
+                      key: const Key('item-prices-toggle'),
+                      contentPadding: EdgeInsets.zero,
+                      value: included,
+                      onChanged: onIncludedChanged,
+                      title: Text(
+                        l.tripPublishItemPricesToggle,
+                        style: tt.bodyMedium,
+                      ),
+                    ),
+                  ),
+          ),
+          if (!included)
+            Text(
+              l.tripPublishItemPricesExcluded,
+              key: const Key('item-prices-excluded'),
+              style: tt.bodySmall?.copyWith(
+                fontSize: 13,
+                color: cs.onSurfaceVariant,
+              ),
+            ),
+          for (var i = 0; included && i < items.length; i++)
             Container(
               padding: const EdgeInsets.symmetric(vertical: DonySpacing.sm + 2),
               decoration: BoxDecoration(
@@ -764,43 +806,44 @@ class _FilledItemPricesCard extends StatelessWidget {
                 ],
               ),
             ),
-          GridConvertedNote(display: display),
+          if (included) GridConvertedNote(display: display),
           const SizedBox(height: DonySpacing.xs),
-          ListenableBuilder(
-            listenable: Listenable.merge([
-              priceOptionNotifier,
-              customPriceNotifier,
-              customPriceCtrl,
-              ?kgPriceShown,
-            ]),
-            builder: (context, _) {
-              if (kgPriceShown?.value == false) {
-                return const SizedBox.shrink();
-              }
-              final price =
-                  currentKgPrice(
-                    currency: currency,
-                    priceOption: priceOptionNotifier.value,
-                    customPrice: customPriceNotifier.value,
-                    customPriceText: customPriceCtrl.text,
-                  ) ??
-                  suggestion.suggestedPricePerKg;
-              return Text(
-                l.tripPublishItemPricesRestPerKg(
-                  CurrencyFormatter.formatOrPlain(
-                    price,
-                    currency,
-                    compact: true,
+          if (included)
+            ListenableBuilder(
+              listenable: Listenable.merge([
+                priceOptionNotifier,
+                customPriceNotifier,
+                customPriceCtrl,
+                ?kgPriceShown,
+              ]),
+              builder: (context, _) {
+                if (kgPriceShown?.value == false) {
+                  return const SizedBox.shrink();
+                }
+                final price =
+                    currentKgPrice(
+                      currency: currency,
+                      priceOption: priceOptionNotifier.value,
+                      customPrice: customPriceNotifier.value,
+                      customPriceText: customPriceCtrl.text,
+                    ) ??
+                    suggestion.suggestedPricePerKg;
+                return Text(
+                  l.tripPublishItemPricesRestPerKg(
+                    CurrencyFormatter.formatOrPlain(
+                      price,
+                      currency,
+                      compact: true,
+                    ),
                   ),
-                ),
-                key: const Key('item-prices-rest-per-kg'),
-                style: tt.bodySmall?.copyWith(
-                  fontSize: 13,
-                  color: cs.onSurfaceVariant,
-                ),
-              );
-            },
-          ),
+                  key: const Key('item-prices-rest-per-kg'),
+                  style: tt.bodySmall?.copyWith(
+                    fontSize: 13,
+                    color: cs.onSurfaceVariant,
+                  ),
+                );
+              },
+            ),
         ],
       ),
     );

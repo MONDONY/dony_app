@@ -1474,6 +1474,7 @@ abstract final class AnalyticsEvents {
   // Négociation du prix d'un trajet. L'entonnoir se lit dans cet ordre :
   // ouverture du mode → première proposition → contre-offres → issue.
   // Bascule « J'accepte les propositions de prix » à la création du trajet.
+  static const tripItemPricesToggled = 'trip_item_prices_toggled';
   static const tripNegotiableToggled = 'trip_negotiable_toggled';
   static const tripNegotiationOpened = 'trip_negotiation_opened';
   static const tripNegotiationProposed = 'trip_negotiation_proposed';

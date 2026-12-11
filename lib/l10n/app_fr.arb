@@ -4177,7 +4177,7 @@
   "@listingHeaderTitle": {
     "description": "Titre de l'en-tête de l'écran « Mes trajets » (announcement_list_screen.dart)"
   },
-  "listingNewTripPill": "+ Nouveau",
+  "listingNewTripPill": "+ Trajet",
   "@listingNewTripPill": {
     "description": "Pill de création d'un nouveau trajet (announcement_list_screen.dart)"
   },
@@ -13122,6 +13122,10 @@
   },
   "profileGpProActiveLabel": "Mon badge",
   "@profileGpProActiveLabel": {"description": "Ligne de la section GP Pro de Moi quand le badge est accordé, à côté de la pastille « Actif » : la section s'appelle déjà « GP Pro » (profile_gp_pro_section.dart)."},
+  "tripPublishItemPricesToggle": "Ajouter ces prix à ce trajet",
+  "@tripPublishItemPricesToggle": {"description": "Interrupteur de la carte des prix par article à la publication d'un trajet (trip_price_section.dart)."},
+  "tripPublishItemPricesExcluded": "Ce trajet sera au kilo seulement. Vos prix par article restent enregistrés.",
+  "@tripPublishItemPricesExcluded": {"description": "Texte affiché quand les prix par article sont écartés du trajet (trip_price_section.dart)."},
   "profileUserFallback": "Utilisateur",
   "@profileUserFallback": {
     "description": "Nom de repli d'un auteur d'avis sans displayName (profile_public_screen.dart, all_reviews_bottom_sheet.dart)"
