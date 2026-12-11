@@ -414,14 +414,17 @@ class _ReadyBody extends StatelessWidget {
           const SizedBox(height: DonySpacing.sm),
           Semantics(
             label: l.ratingQueueComment,
-            child: TextField(
-              controller: comment,
-              enabled: !state.submitting,
-              minLines: 2,
-              maxLines: 4,
-              // Limite du back pour le commentaire d'un avis.
-              maxLength: 200,
-              textCapitalization: TextCapitalization.sentences,
+            // Texte libre : masqué dans le replay de session.
+            child: DonyReplayMask(
+              child: TextField(
+                controller: comment,
+                enabled: !state.submitting,
+                minLines: 2,
+                maxLines: 4,
+                // Limite du back pour le commentaire d'un avis.
+                maxLength: 200,
+                textCapitalization: TextCapitalization.sentences,
+              ),
             ),
           ),
         ],
