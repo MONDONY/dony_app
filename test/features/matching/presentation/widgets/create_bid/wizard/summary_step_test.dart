@@ -610,7 +610,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     final barTop = tester
-        .getTopLeft(find.byKey(const Key('bid-wizard-bottom-bar')))
+        .getTopLeft(find.byKey(const Key('step-wizard-bottom-bar')))
         .dy;
     expect(
       tester.getBottomLeft(card(BidPaymentMethod.cash)).dy,

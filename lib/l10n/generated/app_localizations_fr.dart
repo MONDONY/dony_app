@@ -27604,7 +27604,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bidWizardTitle => 'Faire une demande';
 
   @override
-  String bidWizardProgressLabel(int current, int total) {
+  String stepProgressSemantics(int current, int total) {
     return 'Étape $current sur $total';
   }
 

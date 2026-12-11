@@ -13573,8 +13573,8 @@
   "@parcelDeclarationWithdrawn": {},
   "bidWizardTitle": "Make a request",
   "@bidWizardTitle": {},
-  "bidWizardProgressLabel": "Step {current} of {total}",
-  "@bidWizardProgressLabel": {
+  "stepProgressSemantics": "Step {current} of {total}",
+  "@stepProgressSemantics": {
     "placeholders": {
       "current": {
         "type": "int"

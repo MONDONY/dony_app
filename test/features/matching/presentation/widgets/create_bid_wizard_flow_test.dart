@@ -20,7 +20,6 @@ import 'package:dony/features/matching/bloc/create_bid_wizard_cubit.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_quote_response.dart';
-import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/create_bid_progress_bar.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/create_bid_wizard_scaffold.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid_bottom_sheet.dart';
 import 'package:dony/features/payments/bloc/payment_bloc.dart';
@@ -343,7 +342,7 @@ void main() {
       tester
           .widget<FractionallySizedBox>(
             find.descendant(
-              of: find.byType(CreateBidProgressBar),
+              of: find.byType(StepProgressBar),
               matching: find.byType(FractionallySizedBox),
             ),
           )

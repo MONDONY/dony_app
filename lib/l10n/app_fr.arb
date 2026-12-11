@@ -25527,9 +25527,9 @@
   "@bidWizardTitle": {
     "description": "Titre de l'en-tête des quatre écrans du parcours « Faire une demande » (create_bid_wizard_scaffold.dart)"
   },
-  "bidWizardProgressLabel": "Étape {current} sur {total}",
-  "@bidWizardProgressLabel": {
-    "description": "Libellé lu par le lecteur d'écran sur la barre de progression du parcours « Faire une demande » (create_bid_progress_bar.dart)",
+  "stepProgressSemantics": "Étape {current} sur {total}",
+  "@stepProgressSemantics": {
+    "description": "Libellé lu par le lecteur d'écran sur la barre de progression d'un parcours en étapes : étape courante sur nombre d'étapes (step_progress_bar.dart)",
     "placeholders": {
       "current": {
         "type": "int"

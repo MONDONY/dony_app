@@ -1,6 +1,5 @@
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
-import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/create_bid_progress_bar.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/create_bid_wizard_scaffold.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -38,7 +37,7 @@ void main() {
 
     expect(find.text('Faire une demande'), findsOneWidget);
     expect(find.text('Paris → Dakar'), findsOneWidget);
-    expect(find.byType(CreateBidProgressBar), findsOneWidget);
+    expect(find.byType(StepProgressBar), findsOneWidget);
     expect(find.text('contenu'), findsOneWidget);
     expect(find.text('pied'), findsOneWidget);
   });
@@ -130,7 +129,7 @@ void main() {
     await tester.pumpWidget(scaffold());
 
     final bar = tester.widget<DecoratedBox>(
-      find.byKey(const Key('bid-wizard-bottom-bar')),
+      find.byKey(const Key('step-wizard-bottom-bar')),
     );
     final deco = bar.decoration as BoxDecoration;
     expect(deco.color, AppTheme.light().colorScheme.surface);
@@ -188,7 +187,7 @@ void main() {
   });
 
   double bottomGap(WidgetTester tester) =>
-      tester.getRect(find.byKey(const Key('bid-wizard-bottom-bar'))).bottom -
+      tester.getRect(find.byKey(const Key('step-wizard-bottom-bar'))).bottom -
       tester.getRect(find.text('pied')).bottom;
 
   testWidgets('sans clavier, la barre garde la zone sûre du bas', (

@@ -37,15 +37,15 @@ void main() {
 
     final cs = AppTheme.light().colorScheme;
     final track = tester.widget<ColoredBox>(
-      find.byKey(const Key('bid-progress-track')),
+      find.byKey(const Key('step-progress-track')),
     );
     expect(track.color, DonyColors.neutral200);
     expect(
-      tester.getSize(find.byKey(const Key('bid-progress-track'))).height,
+      tester.getSize(find.byKey(const Key('step-progress-track'))).height,
       6,
     );
     final fill = tester.widget<ColoredBox>(
-      find.byKey(const Key('bid-progress-fill')),
+      find.byKey(const Key('step-progress-fill')),
     );
     expect(fill.color, cs.primary);
     expect(

@@ -43968,11 +43968,11 @@ abstract class AppLocalizations {
   /// **'Faire une demande'**
   String get bidWizardTitle;
 
-  /// Libellé lu par le lecteur d'écran sur la barre de progression du parcours « Faire une demande » (create_bid_progress_bar.dart)
+  /// Libellé lu par le lecteur d'écran sur la barre de progression d'un parcours en étapes : étape courante sur nombre d'étapes (step_progress_bar.dart)
   ///
   /// In fr, this message translates to:
   /// **'Étape {current} sur {total}'**
-  String bidWizardProgressLabel(int current, int total);
+  String stepProgressSemantics(int current, int total);
 
   /// Bouton plein de la barre du bas du parcours « Faire une demande » : passe à l'écran suivant (create_bid_nav_bar.dart)
   ///

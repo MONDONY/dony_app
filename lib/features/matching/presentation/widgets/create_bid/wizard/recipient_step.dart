@@ -3,7 +3,6 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/widgets/customs_notice_card.dart';
 import 'package:dony/core/widgets/parcel_value_field.dart';
 import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
-import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/missing_field_frame.dart';
 import 'package:dony/features/recipients/bloc/designate_yadony_user_cubit.dart';
 import 'package:dony/features/recipients/bloc/recipient_bloc.dart';
 import 'package:dony/features/recipients/presentation/widgets/recipient_section.dart';
