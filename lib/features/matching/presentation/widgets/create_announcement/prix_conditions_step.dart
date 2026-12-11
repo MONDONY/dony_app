@@ -12,6 +12,8 @@ import 'package:dony/features/content_categories/data/content_category_model.dar
 import 'package:dony/features/content_categories/presentation/content_category_selector.dart';
 import 'package:dony/features/matching/bloc/announcement_form_bloc.dart';
 import 'package:dony/features/matching/bloc/announcement_form_event.dart';
+import 'package:dony/features/matching/bloc/trip_content_rules.dart';
+import 'package:dony/features/matching/bloc/trip_payment_rules.dart';
 import 'package:dony/features/matching/bloc/trip_price_suggestion_cubit.dart';
 import 'package:dony/features/matching/presentation/widgets/cash_commission_notice.dart';
 import 'package:dony/features/matching/presentation/widgets/create_announcement/_shared_widgets.dart';
@@ -28,6 +30,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+
+export 'package:dony/features/matching/bloc/trip_content_rules.dart'
+    show acceptedContentWithPrecision, kOtherContentLabel;
 
 /// Corps de l'étape 2 (Prix & Conditions) du formulaire de création d'annonce.
 ///
@@ -352,7 +357,7 @@ class PrixConditionsStep extends StatelessWidget {
                                 l,
                                 cardStatus: cardStatus,
                                 currency: currencyValue,
-                                cardOn: cardStatus == _CardStatus.active,
+                                cardOn: cardStatus == TripCardStatus.active,
                               );
                             }
                             return ValueListenableBuilder<bool>(
@@ -366,7 +371,7 @@ class PrixConditionsStep extends StatelessWidget {
                                     cardStatus: cardStatus,
                                     currency: currencyValue,
                                     cardOn:
-                                        cardStatus == _CardStatus.active &&
+                                        cardStatus == TripCardStatus.active &&
                                         cardWanted,
                                   ),
                             );
@@ -564,21 +569,10 @@ class PrixConditionsStep extends StatelessWidget {
   /// soumission (`create_trip_screen.dart`, `_isStripeConfigured() &&
   /// _currency.isStripeEligible`) : l'écran n'affiche jamais une carte
   /// « activée » qui ne partirait pas au serveur.
-  static _CardStatus _cardStatusFor(
+  static TripCardStatus _cardStatusFor(
     StripeAccountState stripeState,
     SupportedCurrency currency,
-  ) {
-    if (!currency.isStripeEligible) return _CardStatus.currencyUnavailable;
-    if (stripeState is StripeAccountReady &&
-        stripeState.accountStatus.isComplete) {
-      return _CardStatus.active;
-    }
-    if (stripeState is StripeAccountLoading) return _CardStatus.checking;
-    if (!stripeState.connectAvailableInCountry) {
-      return _CardStatus.countryUnavailable;
-    }
-    return _CardStatus.notConfigured;
-  }
+  ) => tripCardStatusFor(stripeState, currency);
 
   /// Section « Modes de paiement acceptés ». Chaque mode indisponible dit
   /// pourquoi, et mène à sa configuration quand l'utilisateur peut la faire.
@@ -587,13 +581,13 @@ class PrixConditionsStep extends StatelessWidget {
     ColorScheme cs,
     BuildContext ctx,
     AppLocalizations l, {
-    required _CardStatus cardStatus,
+    required TripCardStatus cardStatus,
     required SupportedCurrency currency,
     required bool cardOn,
   }) {
     // Disponible (Stripe prêt, devise éligible) n'est plus synonyme de
     // cochée : le voyageur peut refuser la carte sur ce trajet (FLUTTER-FT).
-    final cardActive = cardStatus == _CardStatus.active;
+    final cardActive = cardStatus == TripCardStatus.active;
     final cardNotifier = cardEnabledNotifier;
     // Carte indisponible dans le pays : c'est le pays de résidence du profil
     // qui décide, pas le pays où se trouve le voyageur. On le nomme et on
@@ -630,10 +624,10 @@ class PrixConditionsStep extends StatelessWidget {
             key: const Key('payment-method-stripe'),
             value: cardOn,
             onChanged: switch (cardStatus) {
-              _CardStatus.checking => null,
+              TripCardStatus.checking => null,
               // Décochable (FLUTTER-FT). Les espèces prennent alors le relais,
               // verrouillées : un trajet garde toujours un moyen de paiement.
-              _CardStatus.active when cardNotifier != null => (wanted) {
+              TripCardStatus.active when cardNotifier != null => (wanted) {
                 cardNotifier.value = wanted;
                 if (lockCashWithoutCard &&
                     !wanted &&
@@ -644,18 +638,18 @@ class PrixConditionsStep extends StatelessWidget {
                   );
                 }
               },
-              _CardStatus.active => (_) => DonySnackbar.show(
+              TripCardStatus.active => (_) => DonySnackbar.show(
                 ctx,
                 message: l.tripPublishCardActiveExplanation,
               ),
-              _CardStatus.notConfigured => (_) => ctx.push(
+              TripCardStatus.notConfigured => (_) => ctx.push(
                 '/connect/onboarding/intro',
               ),
-              _CardStatus.countryUnavailable => (_) => DonySnackbar.show(
+              TripCardStatus.countryUnavailable => (_) => DonySnackbar.show(
                 ctx,
                 message: noConnectMessage,
               ),
-              _CardStatus.currencyUnavailable => (_) => DonySnackbar.show(
+              TripCardStatus.currencyUnavailable => (_) => DonySnackbar.show(
                 ctx,
                 message: l.tripPublishCardCurrencyUnavailableNotice(
                   currency.code,
@@ -682,7 +676,7 @@ class PrixConditionsStep extends StatelessWidget {
                 ),
                 // Le cadenas ne sert qu'à dire « pas disponible ici » : sur une
                 // carte active, il se lisait comme un blocage.
-                if (cardStatus == _CardStatus.checking) ...[
+                if (cardStatus == TripCardStatus.checking) ...[
                   const SizedBox(width: DonySpacing.sm),
                   const SizedBox.square(
                     key: Key('card-status-checking'),
@@ -696,12 +690,12 @@ class PrixConditionsStep extends StatelessWidget {
               ],
             ),
             subtitle: Text(switch (cardStatus) {
-              _CardStatus.active => l.tripPublishCardPaymentSubtitle,
-              _CardStatus.checking => l.tripPublishCardCheckingSubtitle,
-              _CardStatus.notConfigured =>
+              TripCardStatus.active => l.tripPublishCardPaymentSubtitle,
+              TripCardStatus.checking => l.tripPublishCardCheckingSubtitle,
+              TripCardStatus.notConfigured =>
                 l.tripPublishCardNotConfiguredSubtitle,
-              _CardStatus.countryUnavailable ||
-              _CardStatus.currencyUnavailable =>
+              TripCardStatus.countryUnavailable ||
+              TripCardStatus.currencyUnavailable =>
                 l.tripPublishCardUnavailableSubtitle,
             }, style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
             contentPadding: const EdgeInsets.symmetric(
@@ -728,9 +722,9 @@ class PrixConditionsStep extends StatelessWidget {
                       ).animate().fadeIn(duration: 200.ms),
                     ),
             ),
-          if (!cardActive && cardStatus != _CardStatus.checking)
+          if (!cardActive && cardStatus != TripCardStatus.checking)
             _noticePadding(switch (cardStatus) {
-              _CardStatus.notConfigured => PaymentSetupNotice(
+              TripCardStatus.notConfigured => PaymentSetupNotice(
                 key: const Key('card-setup-notice'),
                 message: l.tripPublishCardConnectInactiveNotice,
                 ctaLabel: l.tripPublishActivateCardPaymentsCta,
@@ -739,16 +733,16 @@ class PrixConditionsStep extends StatelessWidget {
                 // StripeAccountBloc global (connect_onboarding_intro_screen).
                 onCtaTap: () => ctx.push('/connect/onboarding/intro'),
               ),
-              _CardStatus.countryUnavailable => PaymentSetupNotice(
+              TripCardStatus.countryUnavailable => PaymentSetupNotice(
                 key: const Key('card-setup-notice'),
                 message: noConnectMessage,
                 ctaLabel: l.negotiationCardCapabilityChangeCountryButton,
                 ctaKey: const Key('change-residence-country-cta'),
                 onCtaTap: () => unawaited(openResidenceCountrySettings(ctx)),
               ),
-              _CardStatus.currencyUnavailable ||
-              _CardStatus.active ||
-              _CardStatus.checking => PaymentSetupNotice(
+              TripCardStatus.currencyUnavailable ||
+              TripCardStatus.active ||
+              TripCardStatus.checking => PaymentSetupNotice(
                 key: const Key('card-setup-notice'),
                 message: l.tripPublishCardCurrencyUnavailableNotice(
                   currency.code,
@@ -855,7 +849,11 @@ class PrixConditionsStep extends StatelessWidget {
     final covered =
         mobileMoneyCurrencies.isEmpty ||
         mobileMoneyCurrencies.contains(currency.code);
-    final usable = eligible && mobileMoneyAccountActive && covered;
+    final usable = tripMobileMoneyUsable(
+      currency,
+      accountActive: mobileMoneyAccountActive,
+      accountCurrencies: mobileMoneyCurrencies,
+    );
     return Column(
       children: [
         ValueListenableBuilder<bool>(
@@ -984,25 +982,6 @@ class PrixConditionsStep extends StatelessWidget {
       },
     );
   }
-}
-
-/// Ce que la ligne « Carte bancaire » peut offrir sur un trajet donné.
-enum _CardStatus {
-  /// Onboarding Stripe terminé et devise compatible : la carte est acceptée.
-  active,
-
-  /// Stripe couvre le pays mais l'onboarding n'est pas fait.
-  notConfigured,
-
-  /// Stripe n'ouvre pas de compte connecté dans le pays de l'utilisateur.
-  countryUnavailable,
-
-  /// La devise du trajet ne se paie pas par carte (zone CFA notamment).
-  currencyUnavailable,
-
-  /// Statut Stripe en cours de rechargement : ni « activé » ni « non
-  /// configuré » tant que la réponse n'est pas arrivée.
-  checking,
 }
 
 /// Cadre de la section « Modes de paiement acceptés ». Passe en orange, avec
@@ -1258,26 +1237,4 @@ class _LockedAgreedPriceCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Libellé de la catégorie « Autre » du catalogue (valeur de donnée).
-const kOtherContentLabel = 'Autre'; // i18n-ignore : valeur ContentCategory
-
-/// Contenus acceptés envoyés au back : « Autre » est remplacé par la
-/// précision du voyageur (FLUTTER-4G). `null` quand « Autre » est coché sans
-/// précision : l'appelant doit bloquer la publication.
-List<String>? acceptedContentWithPrecision({
-  required Set<String> selected,
-  required Set<String> custom,
-  required String otherPrecision,
-}) {
-  final all = {...selected, ...custom};
-  if (!all.contains(kOtherContentLabel)) return all.toList();
-  // Le back découpe les contenus sur « , » : pas de virgule dans un libellé.
-  final precision = otherPrecision
-      .replaceAll(',', ' ')
-      .replaceAll(RegExp(r'\s+'), ' ')
-      .trim();
-  if (precision.isEmpty) return null;
-  return {...all.where((c) => c != kOtherContentLabel), precision}.toList();
 }
