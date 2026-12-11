@@ -158,10 +158,7 @@ void main() {
 
     test('summary ignores card when not usable and mobile money likewise', () {
       final c = build(
-        initial: const TripWizardData(
-          cash: false,
-          mobileMoney: true,
-        ),
+        initial: const TripWizardData(cash: false, mobileMoney: true),
       );
       c.goTo(TripWizardStep.summary);
 
@@ -475,6 +472,87 @@ void main() {
         ),
         [TripWizardField.departureCity, TripWizardField.arrivalCity],
       );
+    });
+    group('date limite de remise à l\'écran 2', () {
+      List<TripWizardField> missing(TripWizardData d) => missingFieldsFor(
+        TripWizardStep.when,
+        d,
+        cardUsable: false,
+        mobileMoneyUsable: false,
+      );
+
+      final base = TripWizardData(
+        departureDate: DateTime(2026, 12, 19),
+        departureTime: const TimeOfDay(hour: 10, minute: 0),
+      );
+
+      test('a missing deadline never blocks', () {
+        expect(missing(base), isEmpty);
+      });
+
+      test('a deadline before or at departure is fine', () {
+        expect(
+          missing(base.copyWith(handoverDeadline: DateTime(2026, 12, 18, 20))),
+          isEmpty,
+        );
+        expect(
+          missing(base.copyWith(handoverDeadline: DateTime(2026, 12, 19, 10))),
+          isEmpty,
+        );
+      });
+
+      test('a deadline after departure blocks', () {
+        expect(
+          missing(
+            base.copyWith(
+              handoverDeadline: DateTime(2026, 12, 19, 10, 1),
+              handoverEdited: true,
+            ),
+          ),
+          [TripWizardField.handoverDeadline],
+        );
+      });
+
+      test('an unset time leaves the whole day open, a midnight time does not', () {
+        final noTime = TripWizardData(
+          departureDate: DateTime(2026, 12, 19),
+          departureTime: const TimeOfDay(hour: 0, minute: 0),
+          handoverDeadline: DateTime(2026, 12, 19, 8),
+        );
+        expect(missing(noTime), [TripWizardField.handoverDeadline]);
+        expect(
+          missing(
+            TripWizardData(
+              departureDate: DateTime(2026, 12, 19),
+              handoverDeadline: DateTime(2026, 12, 19, 8),
+            ),
+          ),
+          [TripWizardField.departureTime],
+        );
+      });
+
+      test('next blocks, then moving the time clears the highlight', () {
+        final c = build(
+          initial: _route().copyWith(
+            departureDate: DateTime(2026, 12, 19),
+            departureTime: const TimeOfDay(hour: 10, minute: 0),
+            handoverDeadline: DateTime(2026, 12, 19, 18),
+            handoverEdited: true,
+          ),
+        );
+        next(c); // route -> when
+        expect(next(c), isFalse);
+        expect(c.state.highlighted, {TripWizardField.handoverDeadline});
+        // Le départ recule : la date limite choisie reste, et devient valide.
+        c.update(
+          (d) =>
+              d.copyWith(departureTime: const TimeOfDay(hour: 20, minute: 0)),
+        );
+        expect(c.state.data.handoverDeadline, DateTime(2026, 12, 19, 18));
+        expect(c.state.highlighted, isEmpty);
+        expect(next(c), isTrue);
+        c.close();
+      });
     });
   });
 }

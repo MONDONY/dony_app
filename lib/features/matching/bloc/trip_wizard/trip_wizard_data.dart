@@ -1,3 +1,4 @@
+import 'package:dony/features/matching/bloc/trip_create_request.dart';
 import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
 import 'package:dony/features/matching/data/models/address_data.dart';
 import 'package:dony/features/matching/data/models/trip_stops.dart';
@@ -19,6 +20,9 @@ enum TripWizardField {
   // Écran 2 : quand partez-vous
   departureDate,
   departureTime,
+  // Date limite de remise postérieure au départ (jamais « absente » : elle est
+  // préremplie).
+  handoverDeadline,
   // Écran 3 : où remettre et récupérer
   pickupAddress,
   deliveryAddress,
@@ -365,6 +369,19 @@ TimeOfDay? _timeFromWire(Object? raw) {
   return TimeOfDay(hour: h, minute: m);
 }
 
+/// La date limite de remise est choisie et tombe après le départ. Une date
+/// limite absente ne bloque jamais : elle est préremplie.
+bool _handoverAfterDeparture(TripWizardData d) {
+  final deadline = d.handoverDeadline;
+  final day = d.departureDate;
+  if (deadline == null || day == null) return false;
+  return isHandoverDeadlineInvalid(
+    deadline,
+    departureDate: day,
+    departureTime: d.departureTime,
+  );
+}
+
 /// Champs obligatoires encore vides à l'écran [step], dans l'ordre
 /// d'affichage. L'écran 5 n'en a jamais. À l'écran 6, [TripWizardField.paymentMethod]
 /// manque quand aucun moyen n'est utilisable : la carte ne compte que si
@@ -386,6 +403,7 @@ List<TripWizardField> missingFieldsFor(
       return [
         if (d.departureDate == null) TripWizardField.departureDate,
         if (d.departureTime == null) TripWizardField.departureTime,
+        if (_handoverAfterDeparture(d)) TripWizardField.handoverDeadline,
       ];
     case TripWizardStep.places:
       return [

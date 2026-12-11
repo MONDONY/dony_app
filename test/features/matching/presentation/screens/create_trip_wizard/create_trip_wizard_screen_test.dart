@@ -10,6 +10,7 @@ import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:dony/features/city/bloc/city_search_bloc.dart';
 import 'package:dony/features/city/bloc/city_search_event.dart';
 import 'package:dony/features/city/bloc/city_search_state.dart';
+import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_wizard/create_trip_wizard_screen.dart';
@@ -65,6 +66,12 @@ void main() {
     if (getIt.isRegistered<TripWizardCubit>()) {
       getIt.unregister<TripWizardCubit>();
     }
+    if (getIt.isRegistered<TripRecurrenceCubit>()) {
+      getIt.unregister<TripRecurrenceCubit>();
+    }
+    getIt.registerFactory<TripRecurrenceCubit>(
+      () => TripRecurrenceCubit(analytics),
+    );
     getIt.registerFactoryParam<
       TripWizardCubit,
       ({bool isCompany, bool isGpPro}),
@@ -86,6 +93,9 @@ void main() {
     }
     if (getIt.isRegistered<TripWizardCubit>()) {
       getIt.unregister<TripWizardCubit>();
+    }
+    if (getIt.isRegistered<TripRecurrenceCubit>()) {
+      getIt.unregister<TripRecurrenceCubit>();
     }
   });
 

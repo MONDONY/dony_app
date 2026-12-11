@@ -28866,4 +28866,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String tripWizardCarrierNoResult(String query) {
     return 'Nobody matches \"$query\".';
   }
+
+  @override
+  String get tripWizardMissingDate => 'Choose the departure date';
+
+  @override
+  String get tripWizardMissingTime => 'Choose the departure time';
+
+  @override
+  String get tripWizardMissingDateAndTime =>
+      'Choose the departure date and time';
+
+  @override
+  String get tripWizardHandoverPrefix => 'Parcels handed over by ';
+
+  @override
+  String get tripWizardHandoverHintEve =>
+      'Chosen for you: the day before departure.';
+
+  @override
+  String get tripWizardHandoverHintBefore =>
+      'Chosen for you: before departure.';
+
+  @override
+  String get tripWizardHandoverHintEdited => 'Chosen by you.';
+
+  @override
+  String get tripWizardHandoverEdit => 'Edit';
+
+  @override
+  String get tripWizardMoreOptionsTitle => 'More options';
+
+  @override
+  String get tripWizardMoreOptionsSubtitle =>
+      'Arrival time, stops, regular trip';
+
+  @override
+  String get tripWizardOptionalShort => 'optional';
+
+  @override
+  String get tripWizardAddStops => '+ Add';
+
+  @override
+  String get tripWizardRecurrenceNo => 'No';
 }

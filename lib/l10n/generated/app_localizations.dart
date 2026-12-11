@@ -46211,6 +46211,84 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Personne ne correspond à « {query} ».'**
   String tripWizardCarrierNoResult(String query);
+
+  /// Écran 2 du parcours en étapes : message orange quand la date de départ manque.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez la date de départ'**
+  String get tripWizardMissingDate;
+
+  /// Écran 2 : message orange quand l'heure de départ manque.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez l\'heure de départ'**
+  String get tripWizardMissingTime;
+
+  /// Écran 2 : message orange quand la date et l'heure de départ manquent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez la date et l\'heure de départ'**
+  String get tripWizardMissingDateAndTime;
+
+  /// Écran 2 : début de la phrase de la date limite de remise ; la date et l'heure suivent en gras.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis remis au plus tard le '**
+  String get tripWizardHandoverPrefix;
+
+  /// Écran 2 : explication sous la date limite quand elle est la veille du départ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisi pour vous : la veille du départ.'**
+  String get tripWizardHandoverHintEve;
+
+  /// Écran 2 : explication sous la date limite quand le départ est trop proche pour la veille.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisi pour vous : avant le départ.'**
+  String get tripWizardHandoverHintBefore;
+
+  /// Écran 2 : explication sous la date limite quand le voyageur l'a modifiée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisie par vous.'**
+  String get tripWizardHandoverHintEdited;
+
+  /// Écran 2 : petit bouton pour changer la date limite de remise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get tripWizardHandoverEdit;
+
+  /// Écran 2 : titre de la ligne qui ouvre les options facultatives.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus d\'options'**
+  String get tripWizardMoreOptionsTitle;
+
+  /// Écran 2 : sous-titre de la ligne des options facultatives.
+  ///
+  /// In fr, this message translates to:
+  /// **'Heure d\'arrivée, escales, trajet régulier'**
+  String get tripWizardMoreOptionsSubtitle;
+
+  /// Écran 2 : mention à côté d'un champ facultatif.
+  ///
+  /// In fr, this message translates to:
+  /// **'facultatif'**
+  String get tripWizardOptionalShort;
+
+  /// Écran 2 : lien qui ouvre le choix des escales.
+  ///
+  /// In fr, this message translates to:
+  /// **'+ Ajouter'**
+  String get tripWizardAddStops;
+
+  /// Écran 2 : puce « ce trajet n'est pas régulier ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Non'**
+  String get tripWizardRecurrenceNo;
 }
 
 class _AppLocalizationsDelegate

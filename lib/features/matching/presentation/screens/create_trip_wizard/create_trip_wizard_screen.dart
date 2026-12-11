@@ -6,6 +6,7 @@ import 'package:dony/core/utils/maybe_read.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/company_stores/data/company_account.dart';
+import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_state.dart';
@@ -38,10 +39,20 @@ class CreateTripWizardScreen extends StatelessWidget {
     final user = maybeRead<AuthBloc>(context)?.state.currentUser;
     final isCompany = isCompanyAccount(user);
     final isGpPro = user?.gpPro ?? false;
-    return BlocProvider<TripWizardCubit>(
-      create: (_) => getIt<TripWizardCubit>(
-        param1: (isCompany: isCompany, isGpPro: isGpPro),
-      ),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<TripWizardCubit>(
+          create: (_) => getIt<TripWizardCubit>(
+            param1: (isCompany: isCompany, isGpPro: isGpPro),
+          ),
+        ),
+        // Au niveau de l'écran, pas de l'écran 2 : la récurrence choisie
+        // survit au changement d'écran, et la publication y lit les dates de
+        // la série.
+        BlocProvider<TripRecurrenceCubit>(
+          create: (_) => getIt<TripRecurrenceCubit>(),
+        ),
+      ],
       child: const _WizardView(),
     );
   }

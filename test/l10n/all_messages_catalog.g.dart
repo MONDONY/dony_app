@@ -7688,6 +7688,19 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'tripWizardCarrierTeamSection': (l) => l.tripWizardCarrierTeamSection(intPlaceholderValue),
   'tripWizardCarrierChoose': (l) => l.tripWizardCarrierChoose(placeholderMarker('name')),
   'tripWizardCarrierNoResult': (l) => l.tripWizardCarrierNoResult(placeholderMarker('query')),
+  'tripWizardMissingDate': (l) => l.tripWizardMissingDate,
+  'tripWizardMissingTime': (l) => l.tripWizardMissingTime,
+  'tripWizardMissingDateAndTime': (l) => l.tripWizardMissingDateAndTime,
+  'tripWizardHandoverPrefix': (l) => l.tripWizardHandoverPrefix,
+  'tripWizardHandoverHintEve': (l) => l.tripWizardHandoverHintEve,
+  'tripWizardHandoverHintBefore': (l) => l.tripWizardHandoverHintBefore,
+  'tripWizardHandoverHintEdited': (l) => l.tripWizardHandoverHintEdited,
+  'tripWizardHandoverEdit': (l) => l.tripWizardHandoverEdit,
+  'tripWizardMoreOptionsTitle': (l) => l.tripWizardMoreOptionsTitle,
+  'tripWizardMoreOptionsSubtitle': (l) => l.tripWizardMoreOptionsSubtitle,
+  'tripWizardOptionalShort': (l) => l.tripWizardOptionalShort,
+  'tripWizardAddStops': (l) => l.tripWizardAddStops,
+  'tripWizardRecurrenceNo': (l) => l.tripWizardRecurrenceNo,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui

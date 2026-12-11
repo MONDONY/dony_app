@@ -29053,4 +29053,47 @@ class AppLocalizationsFr extends AppLocalizations {
   String tripWizardCarrierNoResult(String query) {
     return 'Personne ne correspond à « $query ».';
   }
+
+  @override
+  String get tripWizardMissingDate => 'Choisissez la date de départ';
+
+  @override
+  String get tripWizardMissingTime => 'Choisissez l\'heure de départ';
+
+  @override
+  String get tripWizardMissingDateAndTime =>
+      'Choisissez la date et l\'heure de départ';
+
+  @override
+  String get tripWizardHandoverPrefix => 'Colis remis au plus tard le ';
+
+  @override
+  String get tripWizardHandoverHintEve =>
+      'Choisi pour vous : la veille du départ.';
+
+  @override
+  String get tripWizardHandoverHintBefore =>
+      'Choisi pour vous : avant le départ.';
+
+  @override
+  String get tripWizardHandoverHintEdited => 'Choisie par vous.';
+
+  @override
+  String get tripWizardHandoverEdit => 'Modifier';
+
+  @override
+  String get tripWizardMoreOptionsTitle => 'Plus d\'options';
+
+  @override
+  String get tripWizardMoreOptionsSubtitle =>
+      'Heure d\'arrivée, escales, trajet régulier';
+
+  @override
+  String get tripWizardOptionalShort => 'facultatif';
+
+  @override
+  String get tripWizardAddStops => '+ Ajouter';
+
+  @override
+  String get tripWizardRecurrenceNo => 'Non';
 }
