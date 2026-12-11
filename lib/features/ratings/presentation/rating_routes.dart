@@ -12,6 +12,21 @@ const String kRatingQueueRoute = '/ratings/pending';
 /// Source par défaut d'un lien sans `source` (deeplink du back, e-mail).
 const String kRatingQueueDefaultSource = 'link';
 
+/// Les sources connues. `source` vient d'une URL (lien profond) et part dans
+/// la mesure : toute autre valeur est ramenée à la source par défaut.
+const Set<String> _kRatingQueueSources = {
+  'scan',
+  'push',
+  'reminder',
+  'app_open',
+  'button',
+  'received',
+  kRatingQueueDefaultSource,
+};
+
+String ratingQueueSource(String? raw) =>
+    _kRatingQueueSources.contains(raw) ? raw! : kRatingQueueDefaultSource;
+
 /// La route de la file, isolée du routeur pour être montée dans un test. Le
 /// [RatingQueueBloc] naît avec l'écran (fabrique GetIt) et l'écran lui demande
 /// la file.
@@ -21,7 +36,7 @@ GoRoute buildRatingQueueRoute() => GoRoute(
     create: (_) => getIt<RatingQueueBloc>(),
     child: RatingQueueScreen(
       focusBidId: state.uri.queryParameters['focus'],
-      source: state.uri.queryParameters['source'] ?? kRatingQueueDefaultSource,
+      source: ratingQueueSource(state.uri.queryParameters['source']),
     ),
   ),
 );

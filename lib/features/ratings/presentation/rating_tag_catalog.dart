@@ -15,7 +15,7 @@ class RatingTagOption {
   final String Function(AppLocalizations) label;
 }
 
-final _travelerPositive = <RatingTagOption>[
+final _travelerPositive = List<RatingTagOption>.unmodifiable([
   RatingTagOption(
     code: 'ON_TIME',
     negative: false,
@@ -41,9 +41,9 @@ final _travelerPositive = <RatingTagOption>[
     negative: false,
     label: (l) => l.ratingTagTravelerPleasant,
   ),
-];
+]);
 
-final _travelerNegative = <RatingTagOption>[
+final _travelerNegative = List<RatingTagOption>.unmodifiable([
   RatingTagOption(
     code: 'NO_SHOW',
     negative: true,
@@ -74,9 +74,9 @@ final _travelerNegative = <RatingTagOption>[
     negative: true,
     label: (l) => l.ratingTagTravelerBehaviour,
   ),
-];
+]);
 
-final _senderPositive = <RatingTagOption>[
+final _senderPositive = List<RatingTagOption>.unmodifiable([
   RatingTagOption(
     code: 'ON_TIME',
     negative: false,
@@ -102,9 +102,9 @@ final _senderPositive = <RatingTagOption>[
     negative: false,
     label: (l) => l.ratingTagSenderPleasant,
   ),
-];
+]);
 
-final _senderNegative = <RatingTagOption>[
+final _senderNegative = List<RatingTagOption>.unmodifiable([
   RatingTagOption(
     code: 'PARCEL_DAMAGED',
     negative: true,
@@ -135,7 +135,7 @@ final _senderNegative = <RatingTagOption>[
     negative: true,
     label: (l) => l.ratingTagSenderBehaviour,
   ),
-];
+]);
 
 /// Les cases proposées à [role] : positives ou négatives selon [negative].
 ///

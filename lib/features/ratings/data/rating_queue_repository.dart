@@ -1,5 +1,6 @@
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/network/api_client.dart';
+import 'package:dony/core/services/app_log.dart';
 import 'package:dony/features/ratings/data/models/rating_request.dart';
 
 /// Résultat d'une lecture de la file des avis à donner.
@@ -40,10 +41,10 @@ class RatingQueueRepository {
             requests.add(
               RatingRequest.fromJson(Map<String, dynamic>.from(row)),
             );
-          } on FormatException {
-            continue;
-          } on TypeError {
-            continue;
+          } on FormatException catch (e) {
+            _warnDropped(e);
+          } on TypeError catch (e) {
+            _warnDropped(e);
           }
         }
       }
@@ -54,6 +55,12 @@ class RatingQueueRepository {
       throw error;
     }
   }
+
+  /// Le type de l'erreur seulement : la ligne porte des noms.
+  void _warnDropped(Object error) => AppLog.warn(
+    'rating_queue_row_unreadable',
+    data: {'error': '${error.runtimeType}'},
+  );
 
   /// `POST /ratings/requests/{id}`. Rend `published` : faux tant que l'autre
   /// partie n'a pas donné son avis (double aveugle). Erreurs métier :

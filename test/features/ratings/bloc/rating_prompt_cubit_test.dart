@@ -115,6 +115,8 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(states.whereType<RatingPromptLegacy>(), hasLength(1));
+    // Le back ne servira pas la file pendant cette session : plus de lecture.
+    verify(() => repo.fetchQueue()).called(1);
     await sub.cancel();
     await cubit.close();
   });

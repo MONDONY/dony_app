@@ -105,6 +105,13 @@ void main() {
     await cubit.close();
   });
 
+  test('écran déjà fermé : « Terminer » ne fait rien, sans erreur', () async {
+    final cubit = build();
+    await cubit.close();
+    expect(await cubit.targetFor(bidId: 'b1', userId: 'me'), isNull);
+    verifyNever(() => bids.getBidById(any()));
+  });
+
   test('double appui sur « Terminer » : le second est ignoré', () async {
     when(
       () => bids.getBidById('b1'),

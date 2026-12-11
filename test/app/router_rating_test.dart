@@ -110,6 +110,51 @@ void main() {
     expect(screen.source, 'link');
   });
 
+  testWidgets('source inconnue d\'un lien : ramenée à « link »', (
+    tester,
+  ) async {
+    final bloc = _MockQueueBloc();
+    when(() => bloc.state).thenReturn(const RatingQueueLoading());
+    getIt.registerFactory<RatingQueueBloc>(() => bloc);
+
+    final router = GoRouter(
+      initialLocation: '/ratings/pending?source=jean%40exemple.com',
+      routes: [buildRatingQueueRoute()],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.light(),
+        locale: AppL10n.fr,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    );
+    await tester.pump();
+
+    expect(
+      tester.widget<RatingQueueScreen>(find.byType(RatingQueueScreen)).source,
+      'link',
+    );
+  });
+
+  test('les sources de l\'app sont gardées telles quelles', () {
+    for (final source in [
+      'scan',
+      'push',
+      'reminder',
+      'app_open',
+      'button',
+      'received',
+      'link',
+    ]) {
+      expect(ratingQueueSource(source), source);
+    }
+    expect(ratingQueueSource(null), 'link');
+    expect(ratingQueueSource('autre'), 'link');
+  });
+
   // La boîte de notifications suit d'abord le lien du serveur : les deux
   // formes du back doivent atterrir sur une route que l'app connaît.
   group('boîte de notifications : liens du back', () {

@@ -55,9 +55,10 @@ class RatingPromptCubit extends Cubit<RatingPromptState> {
   bool _legacyDone = false;
 
   /// Vérifie la file. Rien si la feuille a été montrée il y a moins de 24 h,
-  /// si une lecture est déjà en cours ou si une feuille attend d'être montrée.
+  /// si une lecture est déjà en cours, si une feuille attend d'être montrée ou
+  /// si le back n'a pas la file (ancien chemin déjà suivi dans cette session).
   Future<void> check() async {
-    if (_checking || state is RatingPromptSheet) return;
+    if (_checking || _legacyDone || state is RatingPromptSheet) return;
     if (!_throttle.canShow(_now())) return;
     _checking = true;
     try {
@@ -70,7 +71,6 @@ class RatingPromptCubit extends Cubit<RatingPromptState> {
           break;
         case RatingQueueNotSupported():
           // L'ancien chemin, comme avant la file : une fois par session.
-          if (_legacyDone) return;
           _legacyDone = true;
           emit(const RatingPromptLegacy());
           emit(const RatingPromptIdle());

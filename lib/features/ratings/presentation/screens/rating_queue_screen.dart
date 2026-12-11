@@ -6,6 +6,7 @@ import 'package:dony/features/ratings/bloc/rating_queue_event.dart';
 import 'package:dony/features/ratings/bloc/rating_queue_state.dart';
 import 'package:dony/features/ratings/data/models/rating_request.dart';
 import 'package:dony/features/ratings/presentation/rating_tag_catalog.dart';
+import 'package:dony/features/ratings/presentation/utf16_length_formatter.dart';
 import 'package:dony/features/ratings/presentation/widgets/rating_context_card.dart';
 import 'package:dony/features/ratings/presentation/widgets/rating_meaning_box.dart';
 import 'package:dony/features/ratings/presentation/widgets/rating_queue_colors.dart';
@@ -38,6 +39,10 @@ class RatingQueueScreen extends StatefulWidget {
 
 class _RatingQueueScreenState extends State<RatingQueueScreen> {
   final _comment = TextEditingController();
+
+  /// Le report est déjà mesuré (« plus tard », croix) : la fermeture qui suit
+  /// ne le compte pas une seconde fois.
+  bool _snoozed = false;
 
   @override
   void initState() {
@@ -73,8 +78,30 @@ class _RatingQueueScreenState extends State<RatingQueueScreen> {
   /// « Plus tard » (et la croix pendant la file) : le bloc le mesure, puis
   /// l'écran se ferme.
   void _snooze() {
-    context.read<RatingQueueBloc>().add(const RatingQueueSnoozed());
+    _markSnoozed();
     _close();
+  }
+
+  void _markSnoozed() {
+    if (_snoozed) return;
+    _snoozed = true;
+    context.read<RatingQueueBloc>().add(const RatingQueueSnoozed());
+  }
+
+  /// Retour du système (bouton ou geste Android, balayage iOS) : pendant la
+  /// file, il vaut « plus tard ».
+  void _onPop(bool didPop) {
+    final state = context.read<RatingQueueBloc>().state;
+    if (didPop) {
+      if (state is RatingQueueReady) _markSnoozed();
+      return;
+    }
+    // Bloqué pendant un envoi : l'avis part peut-être.
+    if (state is RatingQueueReady) {
+      if (!state.submitting) _snooze();
+    } else {
+      _close();
+    }
   }
 
   void _submit() {
@@ -123,6 +150,19 @@ class _RatingQueueScreenState extends State<RatingQueueScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Ouvert à la racine, le retour quitterait l'app : il mène à l'accueil.
+    final hasPrevious = ModalRoute.of(context)?.canPop ?? false;
+    return BlocSelector<RatingQueueBloc, RatingQueueState, bool>(
+      selector: (state) => state is RatingQueueReady && state.submitting,
+      builder: (context, submitting) => PopScope<Object?>(
+        canPop: hasPrevious && !submitting,
+        onPopInvokedWithResult: (didPop, _) => _onPop(didPop),
+        child: _screen(context),
+      ),
+    );
+  }
+
+  Widget _screen(BuildContext context) {
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -423,6 +463,7 @@ class _ReadyBody extends StatelessWidget {
                 maxLines: 4,
                 // Limite du back pour le commentaire d'un avis.
                 maxLength: 200,
+                inputFormatters: const [Utf16LengthLimitingFormatter(200)],
                 textCapitalization: TextCapitalization.sentences,
               ),
             ),

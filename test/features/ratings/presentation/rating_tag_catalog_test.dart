@@ -46,6 +46,17 @@ void main() {
   };
 
   group('ratingTagOptions', () {
+    test('les listes rendues ne sont pas modifiables', () {
+      for (final role in RaterRole.values) {
+        for (final negative in [true, false]) {
+          expect(
+            () => ratingTagOptions(role, negative: negative).clear(),
+            throwsUnsupportedError,
+          );
+        }
+      }
+    });
+
     for (final role in RaterRole.values) {
       test('${role.name} : codes positifs du back, dans l\'ordre', () {
         final codes = ratingTagOptions(

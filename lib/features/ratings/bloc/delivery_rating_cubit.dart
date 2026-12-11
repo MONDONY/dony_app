@@ -85,7 +85,7 @@ class DeliveryRatingCubit extends Cubit<DeliveryRatingState> {
     required String bidId,
     required String? userId,
   }) async {
-    if (state.busy) return null;
+    if (isClosed || state.busy) return null;
     emit(state.copyWith(busy: true));
     try {
       prepare(bidId: bidId, userId: userId);

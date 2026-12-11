@@ -254,6 +254,64 @@ void main() {
     expect(find.text('accueil-test'), findsOneWidget);
   });
 
+  testWidgets('retour Android pendant la file : Snoozed puis fermeture', (
+    tester,
+  ) async {
+    final bloc = mockBloc(RatingQueueReady(items: [_fatou, _moussa]));
+    await pumpScreen(tester, bloc);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    verify(() => bloc.add(const RatingQueueSnoozed())).called(1);
+    expect(find.text('accueil-test'), findsOneWidget);
+  });
+
+  testWidgets('retour Android, file ouverte à la racine : Snoozed et accueil', (
+    tester,
+  ) async {
+    final bloc = mockBloc(RatingQueueReady(items: [_fatou, _moussa]));
+    await pumpScreen(tester, bloc, atRoot: true);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    verify(() => bloc.add(const RatingQueueSnoozed())).called(1);
+    expect(find.text('accueil-test'), findsOneWidget);
+  });
+
+  testWidgets('retour Android pendant un envoi : rien', (tester) async {
+    final bloc = mockBloc(
+      RatingQueueReady(items: [_fatou, _moussa], stars: 4, submitting: true),
+    );
+    await pumpScreen(tester, bloc);
+
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    verifyNever(() => bloc.add(const RatingQueueSnoozed()));
+    expect(find.text('vos avis à donner'), findsOneWidget);
+  });
+
+  testWidgets('Done avec un avis déjà publié : « avis publié »', (
+    tester,
+  ) async {
+    final bloc = mockBloc(
+      const RatingQueueDone(
+        1,
+        rated: [
+          RatingQueueRated(name: 'Fatou Diop', stars: 4, published: true),
+        ],
+      ),
+    );
+    await pumpScreen(tester, bloc);
+
+    expect(find.text('avis publié'), findsOneWidget);
+    expect(find.text('visible quand Fatou aura noté'), findsNothing);
+    expect(find.textContaining('reste caché'), findsNothing);
+  });
+
   testWidgets('pendant un envoi, la croix ne fait rien', (tester) async {
     final bloc = mockBloc(
       RatingQueueReady(items: [_fatou, _moussa], stars: 4, submitting: true),
@@ -289,6 +347,26 @@ void main() {
       findsOneWidget,
     );
     expect(tester.widget<TextField>(find.byType(TextField)).maxLength, 200);
+  });
+
+  testWidgets('commentaire : 200 unités UTF-16 au plus, emojis entiers', (
+    tester,
+  ) async {
+    final bloc = mockBloc(RatingQueueReady(items: [_fatou], stars: 4));
+    await pumpScreen(tester, bloc);
+    String typed() =>
+        tester.widget<TextField>(find.byType(TextField)).controller!.text;
+
+    // 150 emojis = 150 caractères affichés mais 300 unités pour le back.
+    await tester.enterText(find.byType(TextField), '👍' * 150);
+    await tester.pump();
+    expect(typed(), '👍' * 100);
+
+    // Un emoji qui chevauche la limite est retiré en entier.
+    await tester.enterText(find.byType(TextField), '');
+    await tester.enterText(find.byType(TextField), '${'a' * 199}👍');
+    await tester.pump();
+    expect(typed(), 'a' * 199);
   });
 
   testWidgets('une notice s\'affiche en message', (tester) async {

@@ -84,7 +84,7 @@ class RatingContextCard extends StatelessWidget {
                   l.ratingQueueParcelLine(
                     request.parcelCount,
                     weight.format(request.totalWeightKg),
-                    day.format(request.lastDeliveredAt),
+                    day.format(request.lastDeliveredAt.toLocal()),
                   ),
                   style: text.bodyMedium?.copyWith(
                     fontSize: 13,
