@@ -12159,7 +12159,7 @@
   "@usernameCopied": {"description": "Confirmation après copie de l'identifiant depuis le profil."},
   "usernameCopySemantics": "Username {username}, tap to copy",
   "@usernameCopySemantics": {"description": "Libellé accessibilité de la puce identifiant du profil ({username}).", "placeholders": {"username": {"type": "String", "example": "awa.diallo"}}},
-  "profileEditUsernameLabel": "YAdony username",
+  "profileEditUsernameLabel": "Yadony username",
   "@profileEditUsernameLabel": {"description": "Ligne « Identifiant » de Modifier le profil."},
   "usernameUnavailableNow": "Unavailable right now",
   "@usernameUnavailableNow": {"description": "Route absente (ancien back) : la feuille ne peut pas vérifier ni enregistrer."},

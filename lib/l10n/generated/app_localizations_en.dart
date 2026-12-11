@@ -24657,7 +24657,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profileEditUsernameLabel => 'YAdony username';
+  String get profileEditUsernameLabel => 'Yadony username';
 
   @override
   String get usernameUnavailableNow => 'Unavailable right now';

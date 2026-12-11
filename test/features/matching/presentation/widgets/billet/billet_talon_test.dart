@@ -359,6 +359,85 @@ void main() {
     },
   );
 
+  for (final english in [false, true]) {
+    testWidgets(
+      '${english ? 'EN' : 'FR'}, 360 dp : « QR du colis » et « Code de '
+      'retrait » côte à côte tiennent chacun sur une ligne',
+      (tester) async {
+        await _loadAppFonts();
+        if (english) useEnglish();
+        tester.view
+          ..physicalSize = const Size(360, 800)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        await _pump(
+          tester,
+          _bid(status: 'IN_TRANSIT', confirmationCode: '4729'),
+          true,
+          bodyMargins: true,
+        );
+        expect(tester.takeException(), isNull);
+        for (final text
+            in english
+                ? ['Parcel QR', 'Pickup code']
+                : ['QR du colis', 'Code de retrait']) {
+          final paragraph = tester.renderObject<RenderParagraph>(
+            find.text(text),
+          );
+          expect(
+            paragraph.size.height,
+            paragraph.getMinIntrinsicHeight(double.infinity),
+            reason: text,
+          );
+          expect(paragraph.didExceedMaxLines, isFalse, reason: text);
+        }
+      },
+    );
+  }
+
+  for (final english in [false, true]) {
+    testWidgets(
+      '${english ? 'EN' : 'FR'}, 360 dp, texte ×1,3 : les deux boutons '
+      's\'empilent, chaque libellé reste sur une ligne',
+      (tester) async {
+        await _loadAppFonts();
+        if (english) useEnglish();
+        tester.view
+          ..physicalSize = const Size(360, 800)
+          ..devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+        await _pump(
+          tester,
+          _bid(status: 'IN_TRANSIT', confirmationCode: '4729'),
+          true,
+          bodyMargins: true,
+        );
+        expect(tester.takeException(), isNull);
+        final qr = english ? 'Parcel QR' : 'QR du colis';
+        final code = english ? 'Pickup code' : 'Code de retrait';
+        for (final text in [qr, code]) {
+          final paragraph = tester.renderObject<RenderParagraph>(
+            find.text(text),
+          );
+          expect(
+            paragraph.size.height,
+            paragraph.getMinIntrinsicHeight(double.infinity),
+            reason: text,
+          );
+        }
+        // Empilés : le code de retrait au-dessus du QR.
+        expect(
+          tester.getCenter(find.text(code)).dy,
+          lessThan(tester.getCenter(find.text(qr)).dy),
+        );
+      },
+    );
+  }
+
   testWidgets(
     'sender + IN_TRANSIT sans confirmationCode → QR + « Générer un nouveau code »',
     (tester) async {
