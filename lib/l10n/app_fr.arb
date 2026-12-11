@@ -26663,5 +26663,29 @@
         "type": "int"
       }
     }
+  },
+  "tripWizardStepRouteTitle": "Où allez-vous ?",
+  "@tripWizardStepRouteTitle": {
+    "description": "Titre de l'écran 1 du parcours « Publier un trajet » en étapes (create_trip_wizard/steps/route_step.dart)"
+  },
+  "tripWizardStepWhenTitle": "Quand partez-vous ?",
+  "@tripWizardStepWhenTitle": {
+    "description": "Titre de l'écran 2 du parcours « Publier un trajet » en étapes"
+  },
+  "tripWizardStepPlacesTitle": "Où remettre et récupérer les colis ?",
+  "@tripWizardStepPlacesTitle": {
+    "description": "Titre de l'écran 3 du parcours « Publier un trajet » en étapes"
+  },
+  "tripWizardStepCapacityTitle": "Combien de kilos, à quel prix ?",
+  "@tripWizardStepCapacityTitle": {
+    "description": "Titre de l'écran 4 du parcours « Publier un trajet » en étapes"
+  },
+  "tripWizardStepContentTitle": "Que prenez-vous dans votre valise ?",
+  "@tripWizardStepContentTitle": {
+    "description": "Titre de l'écran 5 du parcours « Publier un trajet » en étapes"
+  },
+  "tripWizardStepSummaryTitle": "Tout est bon ?",
+  "@tripWizardStepSummaryTitle": {
+    "description": "Titre de l'écran 6 (récapitulatif) du parcours « Publier un trajet » en étapes"
   }
 }

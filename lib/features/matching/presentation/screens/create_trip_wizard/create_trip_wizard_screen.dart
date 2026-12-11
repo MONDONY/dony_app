@@ -1,0 +1,166 @@
+import 'dart:async';
+
+import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/utils/maybe_read.dart';
+import 'package:dony/features/auth/bloc/auth_bloc.dart';
+import 'package:dony/features/auth/bloc/auth_state.dart';
+import 'package:dony/features/company_stores/data/company_account.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_state.dart';
+import 'package:dony/features/matching/presentation/screens/create_trip_screen.dart';
+import 'package:dony/features/matching/presentation/screens/create_trip_wizard/steps/capacity_step.dart';
+import 'package:dony/features/matching/presentation/screens/create_trip_wizard/steps/content_step.dart';
+import 'package:dony/features/matching/presentation/screens/create_trip_wizard/steps/places_step.dart';
+import 'package:dony/features/matching/presentation/screens/create_trip_wizard/steps/route_step.dart';
+import 'package:dony/features/matching/presentation/screens/create_trip_wizard/steps/summary_step.dart';
+import 'package:dony/features/matching/presentation/screens/create_trip_wizard/steps/when_step.dart';
+import 'package:dony/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+
+/// Nouveau parcours « Publier un trajet » en six écrans (création seulement).
+///
+/// Cette coque porte l'en-tête, la barre de progression et la barre du bas ;
+/// chaque écran est un widget à part dans `steps/`. Les [args] (brouillon ou
+/// modèle à reprendre) sont lus par la reprise de brouillon, pas encore
+/// branchée.
+class CreateTripWizardScreen extends StatelessWidget {
+  const CreateTripWizardScreen({super.key, this.args});
+
+  final CreateTripArgs? args;
+
+  @override
+  Widget build(BuildContext context) {
+    final user = maybeRead<AuthBloc>(context)?.state.currentUser;
+    final isCompany = isCompanyAccount(user);
+    final isGpPro = user?.gpPro ?? false;
+    return BlocProvider<TripWizardCubit>(
+      create: (_) => getIt<TripWizardCubit>(
+        param1: (isCompany: isCompany, isGpPro: isGpPro),
+      ),
+      child: const _WizardView(),
+    );
+  }
+}
+
+class _WizardView extends StatefulWidget {
+  const _WizardView();
+
+  @override
+  State<_WizardView> createState() => _WizardViewState();
+}
+
+class _WizardViewState extends State<_WizardView> {
+  final ScrollController _scroll = ScrollController();
+  bool _confirmingExit = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Vue d'ouverture : `trip_create_started` et le premier écran.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<TripWizardCubit>().opened();
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _leave() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/home');
+    }
+  }
+
+  /// Croix, ou retour sur le premier écran. Sans saisie on sort directement ;
+  /// sinon on confirme.
+  ///
+  // TODO(abou): tâche 12, remplacer la confirmation par `confirmExitWithDraft`
+  /// (garder en brouillon, jeter, rester) quand le brouillon local sera branché.
+  Future<void> _requestExit() async {
+    if (!context.read<TripWizardCubit>().isDirty) {
+      _leave();
+      return;
+    }
+    if (_confirmingExit) return;
+    _confirmingExit = true;
+    final confirmed = await DonyDialog.confirmDiscard(context);
+    _confirmingExit = false;
+    if (!mounted || confirmed != true) return;
+    _leave();
+  }
+
+  void _onBack() {
+    final cubit = context.read<TripWizardCubit>();
+    if (cubit.state.step == TripWizardStep.route) {
+      unawaited(_requestExit());
+    } else {
+      cubit.previous();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<TripWizardCubit, TripWizardState>(
+      listenWhen: (a, b) => a.step != b.step,
+      listener: (context, state) {
+        // Chaque écran s'ouvre en haut, pas au milieu du précédent.
+        if (_scroll.hasClients) _scroll.jumpTo(0);
+      },
+      builder: (context, state) {
+        final cubit = context.read<TripWizardCubit>();
+        return StepWizardScaffold(
+          title: context.l10n.tripPublishTitle,
+          subtitle: tripWizardSubtitle(
+            state.data,
+            Localizations.localeOf(context).toString(),
+          ),
+          step: state.step.index,
+          total: kTripWizardStepCount,
+          scrollController: _scroll,
+          body: _body(state.step),
+          bottom: StepNavBar(
+            isFirst: state.step == TripWizardStep.route,
+            showMissingHint: state.highlighted.isNotEmpty,
+            onPrevious: cubit.previous,
+            // Les drapeaux réels (carte, mobile money) arrivent avec l'écran 6.
+            onNext: () =>
+                cubit.next(cardUsable: false, mobileMoneyUsable: false),
+          ),
+          onClose: () => unawaited(_requestExit()),
+          onBack: _onBack,
+        );
+      },
+    );
+  }
+
+  Widget _body(TripWizardStep step) => switch (step) {
+    TripWizardStep.route => const RouteStep(),
+    TripWizardStep.when => const WhenStep(),
+    TripWizardStep.places => const PlacesStep(),
+    TripWizardStep.capacity => const CapacityStep(),
+    TripWizardStep.content => const ContentStep(),
+    TripWizardStep.summary => const SummaryStep(),
+  };
+}
+
+/// Sous-titre de l'en-tête : « Paris → Dakar · ven. 19 déc. ». Absent tant
+/// que les deux villes ne sont pas choisies ; la date s'ajoute dès qu'elle
+/// est connue.
+String? tripWizardSubtitle(TripWizardData data, String locale) {
+  final from = data.departureCity?.trim() ?? '';
+  final to = data.arrivalCity?.trim() ?? '';
+  if (from.isEmpty || to.isEmpty) return null;
+  final date = data.departureDate;
+  if (date == null) return '$from → $to';
+  return '$from → $to · ${DateFormat.MMMEd(locale).format(date)}';
+}

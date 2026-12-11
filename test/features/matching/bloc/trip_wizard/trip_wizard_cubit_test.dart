@@ -1,0 +1,480 @@
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_state.dart';
+import 'package:dony/features/matching/data/models/address_data.dart';
+import 'package:dony/features/matching/data/models/trip_stops.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockAnalytics extends Mock implements AnalyticsService {}
+
+const _address = AddressData(
+  label: '12 rue de la Paix, Paris',
+  lat: 48.86,
+  lng: 2.33,
+  city: 'Paris',
+  country: 'FR',
+);
+
+TripWizardData _route() => const TripWizardData(
+  departureCity: 'Paris',
+  departureCountryCode: 'FR',
+  arrivalCity: 'Dakar',
+  arrivalCountryCode: 'SN',
+);
+
+void main() {
+  late _MockAnalytics analytics;
+  final fixedNow = DateTime(2026, 12, 11, 10);
+
+  setUp(() {
+    analytics = _MockAnalytics();
+    when(
+      () => analytics.logEvent(any(), properties: any(named: 'properties')),
+    ).thenAnswer((_) async {});
+  });
+
+  TripWizardCubit build({
+    bool isCompany = false,
+    bool isGpPro = false,
+    TripWizardData initial = const TripWizardData(),
+  }) => TripWizardCubit(
+    analytics,
+    isCompany: isCompany,
+    isGpPro: isGpPro,
+    initialData: initial,
+    now: () => fixedNow,
+  );
+
+  bool next(TripWizardCubit c, {bool card = false, bool mobileMoney = false}) =>
+      c.next(cardUsable: card, mobileMoneyUsable: mobileMoney);
+
+  group('next', () {
+    test('next on route without arrival city highlights it and stays', () {
+      final c = build(initial: const TripWizardData(departureCity: 'Paris'));
+
+      expect(next(c), isFalse);
+
+      expect(c.state.step, TripWizardStep.route);
+      expect(c.state.highlighted, {TripWizardField.arrivalCity});
+      expect(c.state.attempt, 1);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.tripStepBlockedMissingFields,
+          properties: {
+            'step': 1,
+            'count': 1,
+            'fields': ['arrivalCity'],
+            'flow': 'wizard',
+          },
+        ),
+      ).called(1);
+      c.close();
+    });
+
+    test('next on a complete screen advances and clears highlights', () {
+      final c = build();
+      expect(next(c), isFalse);
+      expect(c.state.highlighted, {
+        TripWizardField.departureCity,
+        TripWizardField.arrivalCity,
+      });
+      c.update((_) => _route());
+      expect(c.state.highlighted, isEmpty);
+
+      expect(next(c), isTrue);
+
+      expect(c.state.step, TripWizardStep.when);
+      expect(c.state.highlighted, isEmpty);
+      c.close();
+    });
+
+    test('highlight leaves only fields still missing while typing', () {
+      final c = build();
+      next(c);
+      c.update((d) => d.copyWith(departureCity: 'Paris'));
+      expect(c.state.highlighted, {TripWizardField.arrivalCity});
+      c.close();
+    });
+
+    test('next reports each missing field of the screen in order', () {
+      final c = build(initial: _route());
+      next(c); // route -> when
+      expect(next(c), isFalse);
+      expect(c.state.highlighted, {
+        TripWizardField.departureDate,
+        TripWizardField.departureTime,
+      });
+      c.update(
+        (d) => d.copyWith(
+          departureDate: DateTime(2026, 12, 19),
+          departureTime: const TimeOfDay(hour: 14, minute: 30),
+        ),
+      );
+      expect(next(c), isTrue);
+      expect(c.state.step, TripWizardStep.places);
+      expect(next(c), isFalse);
+      expect(c.state.highlighted, {
+        TripWizardField.pickupAddress,
+        TripWizardField.deliveryAddress,
+      });
+      c.update((d) => d.copyWith(pickup: _address, delivery: _address));
+      expect(next(c), isTrue);
+      expect(c.state.step, TripWizardStep.capacity);
+      c.update((d) => d.copyWith(availableKg: 0));
+      expect(next(c), isFalse);
+      expect(c.state.highlighted, {TripWizardField.availableKg});
+      c.close();
+    });
+
+    test('next on content always passes', () {
+      final c = build();
+      c.goTo(TripWizardStep.content);
+
+      expect(next(c), isTrue);
+
+      expect(c.state.step, TripWizardStep.summary);
+      c.close();
+    });
+
+    test('summary requires one payment method', () {
+      final c = build(initial: const TripWizardData(cash: false, card: false));
+      c.goTo(TripWizardStep.summary);
+
+      expect(next(c), isFalse);
+      expect(c.state.highlighted, {TripWizardField.paymentMethod});
+      expect(c.state.step, TripWizardStep.summary);
+
+      c.update((d) => d.copyWith(cash: true));
+      expect(c.state.highlighted, isEmpty);
+      expect(next(c), isTrue);
+      expect(c.state.step, TripWizardStep.summary);
+      c.close();
+    });
+
+    test('summary ignores card when not usable and mobile money likewise', () {
+      final c = build(
+        initial: const TripWizardData(
+          cash: false,
+          mobileMoney: true,
+        ),
+      );
+      c.goTo(TripWizardStep.summary);
+
+      expect(next(c), isFalse);
+      expect(next(c, card: true), isTrue);
+      expect(next(c, mobileMoney: true), isTrue);
+      c.close();
+    });
+  });
+
+  group('deadline', () {
+    test('changing departure date moves default deadline', () {
+      final c = build();
+
+      c.update((d) => d.copyWith(departureDate: DateTime(2026, 12, 19)));
+      expect(c.state.data.handoverDeadline, DateTime(2026, 12, 18, 20));
+
+      c.update((d) => d.copyWith(departureDate: DateTime(2026, 12, 24)));
+      expect(c.state.data.handoverDeadline, DateTime(2026, 12, 23, 20));
+      c.close();
+    });
+
+    test('edited deadline is not moved', () {
+      final c = build();
+      c.update((d) => d.copyWith(departureDate: DateTime(2026, 12, 19)));
+      c.update(
+        (d) => d.copyWith(
+          handoverDeadline: DateTime(2026, 12, 17, 9),
+          handoverEdited: true,
+        ),
+      );
+
+      c.update((d) => d.copyWith(departureDate: DateTime(2026, 12, 24)));
+
+      expect(c.state.data.handoverDeadline, DateTime(2026, 12, 17, 9));
+      c.close();
+    });
+
+    test('departure today falls back and never before now', () {
+      final c = build();
+      c.update((d) => d.copyWith(departureDate: DateTime(2026, 12, 11)));
+      expect(c.state.data.handoverDeadline!.isBefore(fixedNow), isFalse);
+      c.close();
+    });
+
+    test('clearing the departure date clears the default deadline', () {
+      final c = build();
+      c.update((d) => d.copyWith(departureDate: DateTime(2026, 12, 19)));
+      c.update((d) => d.copyWith(departureDate: null));
+      expect(c.state.data.handoverDeadline, isNull);
+      c.close();
+    });
+
+    test('update with the same data emits nothing', () {
+      final c = build();
+      final states = <TripWizardState>[];
+      final sub = c.stream.listen(states.add);
+      c.update((d) => d);
+      expect(states, isEmpty);
+      sub.cancel();
+      c.close();
+    });
+  });
+
+  group('navigation', () {
+    test('previous keeps data', () {
+      final c = build(initial: _route());
+      next(c);
+      c.update((d) => d.copyWith(departureDate: DateTime(2026, 12, 19)));
+
+      c.previous();
+
+      expect(c.state.step, TripWizardStep.route);
+      expect(c.state.data.departureDate, DateTime(2026, 12, 19));
+      expect(c.state.data.departureCity, 'Paris');
+      c.close();
+    });
+
+    test('previous on the first screen does nothing', () {
+      final c = build();
+      c.previous();
+      expect(c.state.step, TripWizardStep.route);
+      verifyNever(
+        () => analytics.logEvent(any(), properties: any(named: 'properties')),
+      );
+      c.close();
+    });
+
+    test('goTo clears highlights, same screen logs nothing', () {
+      final c = build();
+      next(c);
+      expect(c.state.highlighted, isNotEmpty);
+      clearInteractions(analytics);
+
+      c.goTo(TripWizardStep.route);
+
+      expect(c.state.highlighted, isEmpty);
+      verifyNever(
+        () => analytics.logEvent(any(), properties: any(named: 'properties')),
+      );
+      c.goTo(TripWizardStep.route); // déjà propre : sans effet
+      c.close();
+    });
+
+    test('skipContent logs the skip and lands on the summary', () {
+      final c = build();
+      c.goTo(TripWizardStep.content);
+
+      c.skipContent();
+
+      expect(c.state.step, TripWizardStep.summary);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.tripCreateStepSkipped,
+          properties: {'step': 5},
+        ),
+      ).called(1);
+      c.close();
+    });
+
+    test('skipContent outside the content screen does nothing', () {
+      final c = build();
+      c.skipContent();
+      expect(c.state.step, TripWizardStep.route);
+      c.close();
+    });
+
+    test('restore sets data and step and becomes the baseline', () {
+      final c = build();
+      c.restore(_route(), TripWizardStep.summary);
+
+      expect(c.state.step, TripWizardStep.summary);
+      expect(c.state.data.arrivalCity, 'Dakar');
+      expect(c.isDirty, isFalse);
+      c.update((d) => d.copyWith(description: 'x'));
+      expect(c.isDirty, isTrue);
+      c.close();
+    });
+
+    test('restore on the current screen logs no view', () {
+      final c = build();
+      c.restore(_route(), TripWizardStep.route);
+      verifyNever(
+        () => analytics.logEvent(any(), properties: any(named: 'properties')),
+      );
+      c.close();
+    });
+  });
+
+  group('analytics', () {
+    test('step viewed logged with 1-based index', () {
+      final c = build(isCompany: true, isGpPro: true, initial: _route());
+
+      c.opened();
+      next(c);
+
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.tripCreateStarted,
+          properties: {'flow': 'wizard'},
+        ),
+      ).called(1);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.tripCreateStepViewed,
+          properties: {'step': 1, 'company': true, 'gp_pro': true},
+        ),
+      ).called(1);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.tripCreateStepViewed,
+          properties: {'step': 2, 'company': true, 'gp_pro': true},
+        ),
+      ).called(1);
+      c.close();
+    });
+
+    test('without analytics nothing is logged and nothing throws', () {
+      final c = TripWizardCubit(null, isCompany: false, isGpPro: false);
+      c.opened();
+      c.next(cardUsable: false, mobileMoneyUsable: false);
+      c.close();
+    });
+  });
+
+  group('data', () {
+    test('defaults', () {
+      const d = TripWizardData();
+      expect(d.availableKg, 23);
+      expect(d.negotiable, isTrue);
+      expect(d.cash, isTrue);
+      expect(d.card, isTrue);
+      expect(d.mobileMoney, isFalse);
+      expect(d.itemPricesOn, isFalse);
+      expect(d.priceTouched, isFalse);
+      expect(d.handoverEdited, isFalse);
+      expect(d.arrivalDayOffset, 0);
+      expect(d.description, '');
+    });
+
+    test('data json round trip', () {
+      final full = TripWizardData(
+        departureCity: 'Paris',
+        departureCountryCode: 'FR',
+        arrivalCity: 'Dakar',
+        arrivalCountryCode: 'SN',
+        departureDate: DateTime(2026, 12, 19),
+        departureTime: const TimeOfDay(hour: 7, minute: 5),
+        handoverDeadline: DateTime(2026, 12, 18, 20),
+        handoverEdited: true,
+        arrivalTime: const TimeOfDay(hour: 22, minute: 40),
+        arrivalDayOffset: 1,
+        stops: TripStops.one,
+        recurrence: TripRecurrenceFrequency.biweekly,
+        pickup: _address,
+        delivery: _address,
+        description: 'Appelez-moi en arrivant',
+        availableKg: 32,
+        pricePerKg: 8.5,
+        priceTouched: true,
+        itemPricesOn: true,
+        negotiable: false,
+        accepted: const ['CLOTHING', 'FOOD'],
+        refused: const ['LIQUIDS'],
+        otherPrecision: 'livres',
+        cash: false,
+        mobileMoney: true,
+        currency: 'XOF',
+        carrierId: 'carrier-1',
+      );
+
+      final back = TripWizardData.fromJson(full.toJson());
+
+      expect(back, full);
+      expect(
+        TripWizardData.fromJson(const TripWizardData().toJson()),
+        const TripWizardData(),
+      );
+    });
+
+    test('fromJson is tolerant to missing and wrong values', () {
+      final d = TripWizardData.fromJson(const {
+        'departureTime': '99:99',
+        'arrivalTime': 'abc',
+        'departureDate': 'pas une date',
+        'pickup': 'x',
+        'availableKg': 'beaucoup',
+        'accepted': ['A', 3],
+        'stops': -1,
+        'recurrence': 'daily',
+      });
+      expect(d.departureTime, isNull);
+      expect(d.arrivalTime, isNull);
+      expect(d.departureDate, isNull);
+      expect(d.pickup, isNull);
+      expect(d.availableKg, 23);
+      expect(d.accepted, ['A']);
+      expect(d.stops, isNull);
+      expect(d.recurrence, isNull);
+      expect(
+        TripWizardData.fromJson(const {
+          'pickup': {'label': 1},
+        }).pickup,
+        isNull,
+      );
+    });
+
+    test('copyWith keeps omitted values and clears explicit nulls', () {
+      final d = _route().copyWith(
+        pickup: _address,
+        stops: TripStops.direct,
+        recurrence: TripRecurrenceFrequency.weekly,
+        currency: 'EUR',
+        carrierId: 'c',
+        pricePerKg: 5.0,
+        arrivalTime: const TimeOfDay(hour: 1, minute: 0),
+      );
+      final cleared = d.copyWith(
+        departureCity: null,
+        departureCountryCode: null,
+        arrivalCity: null,
+        arrivalCountryCode: null,
+        pickup: null,
+        delivery: null,
+        stops: null,
+        recurrence: null,
+        currency: null,
+        carrierId: null,
+        pricePerKg: null,
+        arrivalTime: null,
+      );
+      expect(cleared.departureCity, isNull);
+      expect(cleared.arrivalCountryCode, isNull);
+      expect(cleared.pickup, isNull);
+      expect(cleared.stops, isNull);
+      expect(cleared.recurrence, isNull);
+      expect(cleared.currency, isNull);
+      expect(cleared.carrierId, isNull);
+      expect(cleared.pricePerKg, isNull);
+      expect(cleared.arrivalTime, isNull);
+      expect(d.copyWith().departureCity, 'Paris');
+    });
+
+    test('blank cities count as missing', () {
+      expect(
+        missingFieldsFor(
+          TripWizardStep.route,
+          const TripWizardData(departureCity: '  ', arrivalCity: ''),
+          cardUsable: false,
+          mobileMoneyUsable: false,
+        ),
+        [TripWizardField.departureCity, TripWizardField.arrivalCity],
+      );
+    });
+  });
+}

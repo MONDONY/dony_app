@@ -1,0 +1,287 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/features/auth/bloc/auth_bloc.dart';
+import 'package:dony/features/auth/bloc/auth_event.dart';
+import 'package:dony/features/auth/bloc/auth_state.dart';
+import 'package:dony/features/auth/data/models/user_model.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
+import 'package:dony/features/matching/presentation/screens/create_trip_wizard/create_trip_wizard_screen.dart';
+import 'package:dony/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../../../features/matching/presentation/widgets/trip_owner/trip_card_harness.dart'
+    show loadAppFonts;
+
+class _MockAnalytics extends Mock implements AnalyticsService {}
+
+class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
+    implements AuthBloc {}
+
+void main() {
+  late _MockAnalytics analytics;
+
+  setUpAll(() async {
+    await loadAppFonts();
+    await initializeDateFormatting('fr');
+    await initializeDateFormatting('en');
+  });
+
+  setUp(() {
+    analytics = _MockAnalytics();
+    when(
+      () => analytics.logEvent(any(), properties: any(named: 'properties')),
+    ).thenAnswer((_) async {});
+    if (getIt.isRegistered<TripWizardCubit>()) {
+      getIt.unregister<TripWizardCubit>();
+    }
+    getIt.registerFactoryParam<
+      TripWizardCubit,
+      ({bool isCompany, bool isGpPro}),
+      void
+    >(
+      (p, _) => TripWizardCubit(
+        analytics,
+        isCompany: p.isCompany,
+        isGpPro: p.isGpPro,
+        now: () => DateTime(2026, 12, 11, 10),
+      ),
+    );
+  });
+
+  tearDown(() {
+    if (getIt.isRegistered<TripWizardCubit>()) {
+      getIt.unregister<TripWizardCubit>();
+    }
+  });
+
+  Future<void> pumpScreen(
+    WidgetTester tester, {
+    AuthBloc? authBloc,
+    Locale locale = AppL10n.fr,
+  }) async {
+    tester.view.physicalSize = const Size(390 * 3, 844 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final router = GoRouter(
+      initialLocation: '/wizard',
+      routes: [
+        GoRoute(
+          path: '/home',
+          builder: (_, _) => const Scaffold(body: Text('home-page')),
+        ),
+        GoRoute(
+          path: '/wizard',
+          builder: (_, _) => const CreateTripWizardScreen(),
+        ),
+      ],
+    );
+    Widget app = MaterialApp.router(
+      theme: AppTheme.light(),
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      routerConfig: router,
+    );
+    if (authBloc != null) {
+      app = BlocProvider<AuthBloc>.value(value: authBloc, child: app);
+    }
+    await tester.pumpWidget(app);
+    await tester.pump();
+  }
+
+  /// Laisse le temps aux animations (barre de progression) et au flux du cubit.
+  Future<void> settle(WidgetTester tester) =>
+      tester.pump(const Duration(milliseconds: 400));
+
+  TripWizardCubit cubitOf(WidgetTester tester) =>
+      tester.element(find.byType(StepWizardScaffold)).read<TripWizardCubit>();
+
+  testWidgets('opens on step 1 with progress 1 of 6', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpScreen(tester);
+
+    expect(find.text('Publier un trajet'), findsOneWidget);
+    expect(find.text('Où allez-vous ?'), findsOneWidget);
+    expect(find.bySemanticsLabel('Étape 1 sur 6'), findsOneWidget);
+    expect(find.text('Précédent'), findsNothing);
+    expect(find.text('Suivant'), findsOneWidget);
+    verify(
+      () => analytics.logEvent(
+        AnalyticsEvents.tripCreateStarted,
+        properties: {'flow': 'wizard'},
+      ),
+    ).called(1);
+    verify(
+      () => analytics.logEvent(
+        AnalyticsEvents.tripCreateStepViewed,
+        properties: {'step': 1, 'company': false, 'gp_pro': false},
+      ),
+    ).called(1);
+    handle.dispose();
+  });
+
+  testWidgets('company and gp pro flags come from the signed-in user', (
+    tester,
+  ) async {
+    final auth = _MockAuthBloc();
+    const user = UserModel(
+      id: 'u1',
+      roles: ['TRAVELER'],
+      kycStatus: 'VERIFIED',
+      status: 'ACTIVE',
+      gpPro: true,
+      businessName: 'Sahel Express',
+      businessCountry: 'FR',
+    );
+    whenListen(
+      auth,
+      const Stream<AuthState>.empty(),
+      initialState: const AuthAuthenticated(user),
+    );
+    await pumpScreen(tester, authBloc: auth);
+
+    verify(
+      () => analytics.logEvent(
+        AnalyticsEvents.tripCreateStepViewed,
+        properties: {'step': 1, 'company': true, 'gp_pro': true},
+      ),
+    ).called(1);
+  });
+
+  testWidgets('works in English', (tester) async {
+    await pumpScreen(tester, locale: AppL10n.en);
+    expect(find.text('Post a trip'), findsOneWidget);
+    expect(find.text('Where are you going?'), findsOneWidget);
+  });
+
+  testWidgets('next on an incomplete screen shows the missing hint', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+
+    await tester.tap(find.text('Suivant'));
+    await settle(tester);
+
+    expect(find.text('Complétez ce qui est en orange'), findsOneWidget);
+    expect(find.text('Où allez-vous ?'), findsOneWidget);
+  });
+
+  testWidgets('next moves on, subtitle shows route and date, back returns', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+    cubitOf(tester).update(
+      (d) => d.copyWith(
+        departureCity: 'Paris',
+        arrivalCity: 'Dakar',
+        departureDate: DateTime(2026, 12, 19),
+      ),
+    );
+    await settle(tester);
+    expect(find.text('Paris → Dakar · sam. 19 déc.'), findsOneWidget);
+
+    await tester.tap(find.text('Suivant'));
+    await settle(tester);
+    expect(find.text('Quand partez-vous ?'), findsOneWidget);
+    expect(find.text('Précédent'), findsOneWidget);
+    expect(find.text('Où allez-vous ?'), findsNothing);
+
+    // Retour système : écran précédent, sans confirmation.
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.text('Où allez-vous ?'), findsOneWidget);
+    expect(find.text('Quitter sans enregistrer ?'), findsNothing);
+    expect(cubitOf(tester).state.data.departureCity, 'Paris');
+  });
+
+  testWidgets('each screen shows its own body', (tester) async {
+    await pumpScreen(tester);
+    final cubit = cubitOf(tester);
+    const titles = {
+      TripWizardStep.when: 'Quand partez-vous ?',
+      TripWizardStep.places: 'Où remettre et récupérer les colis ?',
+      TripWizardStep.capacity: 'Combien de kilos, à quel prix ?',
+      TripWizardStep.content: 'Que prenez-vous dans votre valise ?',
+      TripWizardStep.summary: 'Tout est bon ?',
+    };
+    for (final e in titles.entries) {
+      cubit.goTo(e.key);
+      await settle(tester);
+      expect(find.text(e.value), findsOneWidget, reason: e.key.name);
+    }
+  });
+
+  testWidgets('closing without any input leaves straight away', (tester) async {
+    await pumpScreen(tester);
+
+    await tester.tap(find.byTooltip('Fermer'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('home-page'), findsOneWidget);
+    expect(find.text('Quitter sans enregistrer ?'), findsNothing);
+  });
+
+  testWidgets('back on step 1 asks to leave when data changed', (tester) async {
+    await pumpScreen(tester);
+    cubitOf(tester).update((d) => d.copyWith(departureCity: 'Paris'));
+    await settle(tester);
+
+    // Retour système sur l'écran 1 : confirmation, on reste.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Quitter sans enregistrer ?'), findsOneWidget);
+    await tester.tap(find.text('Continuer la saisie'));
+    await tester.pumpAndSettle();
+    expect(find.text('Où allez-vous ?'), findsOneWidget);
+    expect(find.text('home-page'), findsNothing);
+
+    // La croix demande aussi, et « Quitter » ramène à l'accueil.
+    await tester.tap(find.byTooltip('Fermer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Quitter sans enregistrer ?'), findsOneWidget);
+    await tester.tap(find.text('Quitter'));
+    await tester.pumpAndSettle();
+    expect(find.text('home-page'), findsOneWidget);
+  });
+
+  group('tripWizardSubtitle', () {
+    test('needs both cities', () {
+      expect(tripWizardSubtitle(const TripWizardData(), 'fr'), isNull);
+      expect(
+        tripWizardSubtitle(const TripWizardData(departureCity: 'Paris'), 'fr'),
+        isNull,
+      );
+      expect(
+        tripWizardSubtitle(
+          const TripWizardData(departureCity: 'Paris', arrivalCity: ' '),
+          'fr',
+        ),
+        isNull,
+      );
+    });
+
+    test('cities only, then with the date', () {
+      const cities = TripWizardData(
+        departureCity: 'Paris',
+        arrivalCity: 'Dakar',
+      );
+      expect(tripWizardSubtitle(cities, 'fr'), 'Paris → Dakar');
+      expect(
+        tripWizardSubtitle(
+          cities.copyWith(departureDate: DateTime(2026, 12, 19)),
+          'en',
+        ),
+        'Paris → Dakar · Sat, Dec 19',
+      );
+    });
+  });
+}

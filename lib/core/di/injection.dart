@@ -205,6 +205,7 @@ import 'package:dony/features/matching/bloc/trip_price_suggestion_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_published_item_prices_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_series_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trips_summary_cubit.dart';
 import 'package:dony/features/matching/data/datasources/announcement_remote_datasource.dart';
 import 'package:dony/features/matching/data/datasources/bid_amendment_remote_datasource.dart';
@@ -921,6 +922,17 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   );
   getIt.registerFactory<CreateBidWizardCubit>(
     () => CreateBidWizardCubit(getIt<AnalyticsService>()),
+  );
+  getIt.registerFactoryParam<
+    TripWizardCubit,
+    ({bool isCompany, bool isGpPro}),
+    void
+  >(
+    (profile, _) => TripWizardCubit(
+      getIt<AnalyticsService>(),
+      isCompany: profile.isCompany,
+      isGpPro: profile.isGpPro,
+    ),
   );
   getIt.registerFactory<ShipmentFilterCubit>(
     () => ShipmentFilterCubit(getIt<AnalyticsService>()),

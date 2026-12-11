@@ -14272,5 +14272,17 @@
         "type": "int"
       }
     }
-  }
+  },
+  "tripWizardStepRouteTitle": "Where are you going?",
+  "@tripWizardStepRouteTitle": {},
+  "tripWizardStepWhenTitle": "When are you leaving?",
+  "@tripWizardStepWhenTitle": {},
+  "tripWizardStepPlacesTitle": "Where do parcels get handed over and picked up?",
+  "@tripWizardStepPlacesTitle": {},
+  "tripWizardStepCapacityTitle": "How many kilos, at what price?",
+  "@tripWizardStepCapacityTitle": {},
+  "tripWizardStepContentTitle": "What are you taking in your suitcase?",
+  "@tripWizardStepContentTitle": {},
+  "tripWizardStepSummaryTitle": "All good?",
+  "@tripWizardStepSummaryTitle": {}
 }

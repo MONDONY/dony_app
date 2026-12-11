@@ -46091,6 +46091,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{days, plural, =0{dernier jour pour noter} =1{encore 1 jour pour noter} other{encore {days} jours pour noter}}'**
   String ratingPendingSheetDaysLeft(int days);
+
+  /// Titre de l'écran 1 du parcours « Publier un trajet » en étapes (create_trip_wizard/steps/route_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Où allez-vous ?'**
+  String get tripWizardStepRouteTitle;
+
+  /// Titre de l'écran 2 du parcours « Publier un trajet » en étapes
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand partez-vous ?'**
+  String get tripWizardStepWhenTitle;
+
+  /// Titre de l'écran 3 du parcours « Publier un trajet » en étapes
+  ///
+  /// In fr, this message translates to:
+  /// **'Où remettre et récupérer les colis ?'**
+  String get tripWizardStepPlacesTitle;
+
+  /// Titre de l'écran 4 du parcours « Publier un trajet » en étapes
+  ///
+  /// In fr, this message translates to:
+  /// **'Combien de kilos, à quel prix ?'**
+  String get tripWizardStepCapacityTitle;
+
+  /// Titre de l'écran 5 du parcours « Publier un trajet » en étapes
+  ///
+  /// In fr, this message translates to:
+  /// **'Que prenez-vous dans votre valise ?'**
+  String get tripWizardStepContentTitle;
+
+  /// Titre de l'écran 6 (récapitulatif) du parcours « Publier un trajet » en étapes
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout est bon ?'**
+  String get tripWizardStepSummaryTitle;
 }
 
 class _AppLocalizationsDelegate

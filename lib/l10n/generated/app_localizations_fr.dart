@@ -28972,4 +28972,24 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get tripWizardStepRouteTitle => 'Où allez-vous ?';
+
+  @override
+  String get tripWizardStepWhenTitle => 'Quand partez-vous ?';
+
+  @override
+  String get tripWizardStepPlacesTitle =>
+      'Où remettre et récupérer les colis ?';
+
+  @override
+  String get tripWizardStepCapacityTitle => 'Combien de kilos, à quel prix ?';
+
+  @override
+  String get tripWizardStepContentTitle =>
+      'Que prenez-vous dans votre valise ?';
+
+  @override
+  String get tripWizardStepSummaryTitle => 'Tout est bon ?';
 }
