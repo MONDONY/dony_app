@@ -161,8 +161,8 @@ class TripWizardPublisher {
     final fallbackPrice = suggestion != null && suggestion.currency == currency
         ? suggestion.suggestedPricePerKg
         : TripPriceSuggestionState(currency: currency).suggestedPricePerKg;
-    final hasGrid =
-        maybeRead<TripWizardGridCubit>(context)?.state.hasGrid ?? false;
+    // Sans bloc de grille (tests isolés) : comme une grille lue et vide.
+    final grid = maybeRead<TripWizardGridCubit>(context)?.state;
     final legs = maybeRead<TripLegsCubit>(context)?.state.legs ?? const [];
     final create = buildWizardCreateRequest(
       data,
@@ -171,7 +171,8 @@ class TripWizardPublisher {
         multiLeg: legs.isNotEmpty,
       ),
       saveAsDraft: saveAsDraft,
-      hasGrid: hasGrid,
+      hasGrid: grid?.hasGrid ?? false,
+      gridLoaded: grid?.loaded ?? true,
       cardUsable: flags.cardUsable,
       mobileMoneyUsable: flags.mobileMoneyUsable,
       now: _now(),

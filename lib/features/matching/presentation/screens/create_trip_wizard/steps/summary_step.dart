@@ -8,6 +8,7 @@ import 'package:dony/core/utils/maybe_read.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/content_categories/presentation/content_category_labels.dart';
 import 'package:dony/features/matching/bloc/announcement_bloc.dart';
+import 'package:dony/features/matching/bloc/announcement_form_state.dart';
 import 'package:dony/features/matching/bloc/announcement_state.dart';
 import 'package:dony/features/matching/bloc/trip_legs_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_payment_rules.dart';
@@ -136,12 +137,19 @@ class _SummaryTiles extends StatelessWidget {
     ].join(' · ');
 
     final price = data.pricePerKg;
-    // Même règle que la requête (`wizardPricingMode`) : sans grille au
-    // profil, les prix par article ne partent pas, la tuile ne les annonce
-    // pas.
-    final hasGrid = maybeRead<TripWizardGridCubit>(context) == null
-        ? false
-        : context.select((TripWizardGridCubit c) => c.state.hasGrid);
+    // Même règle que la requête (`wizardPricingMode`) : la tuile annonce les
+    // prix par article seulement s'ils partent (grille lue vide : non ;
+    // grille illisible : oui).
+    final grid = maybeRead<TripWizardGridCubit>(context) == null
+        ? null
+        : context.select((TripWizardGridCubit c) => c.state);
+    final itemPricesSent =
+        wizardPricingMode(
+          itemPricesOn: data.itemPricesOn,
+          hasGrid: grid?.hasGrid ?? false,
+          gridLoaded: grid?.loaded ?? true,
+        ) ==
+        PricingMode.mixed;
     final accepted = acceptedContentForPublish(data);
     final refused = refusedContentForPublish(data);
     String labels(List<String> list) =>
@@ -221,8 +229,7 @@ class _SummaryTiles extends StatelessWidget {
                       l.tripWizardSummaryPricePerKg(
                         CurrencyFormatter.formatOrPlain(price, currency),
                       ),
-                    if (data.itemPricesOn && hasGrid)
-                      l.tripWizardSummaryItemPrices,
+                    if (itemPricesSent) l.tripWizardSummaryItemPrices,
                     if (data.negotiable) l.tripWizardSummaryNegotiable,
                   ],
                 ),

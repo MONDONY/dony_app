@@ -27,14 +27,18 @@ List<String> acceptedContentForPublish(TripWizardData data) {
 List<String> refusedContentForPublish(TripWizardData data) =>
     data.refused.where((c) => c != kOtherContentLabel).toList();
 
-/// `MIXED` (prix par article + reste au kilo) seulement quand le voyageur a
-/// inclus ses prix par article ET que la grille du profil en contient ; un
-/// brouillon peut porter l'interrupteur allumé alors que la grille a été
-/// vidée depuis.
+/// `MIXED` (prix par article + reste au kilo) quand le voyageur a inclus ses
+/// prix par article, sauf si la grille du profil a été lue et qu'elle est
+/// vide (un brouillon peut porter l'interrupteur allumé alors que la grille a
+/// été vidée depuis). Une grille illisible ([gridLoaded] faux) ne retire pas
+/// en silence les prix par article : le serveur tranche.
 PricingMode wizardPricingMode({
   required bool itemPricesOn,
   required bool hasGrid,
-}) => itemPricesOn && hasGrid ? PricingMode.mixed : PricingMode.kg;
+  bool gridLoaded = true,
+}) => itemPricesOn && (!gridLoaded || hasGrid)
+    ? PricingMode.mixed
+    : PricingMode.kg;
 
 /// Devise du trajet : celle choisie (ou posée par l'écran 4), à défaut celle
 /// du pays de départ.
@@ -60,6 +64,7 @@ AnnouncementCreateRequested buildWizardCreateRequest(
   required String idempotencyKey,
   required bool saveAsDraft,
   required bool hasGrid,
+  bool gridLoaded = true,
   required bool cardUsable,
   required bool mobileMoneyUsable,
   required DateTime now,
@@ -99,6 +104,7 @@ AnnouncementCreateRequested buildWizardCreateRequest(
       pricingMode: wizardPricingMode(
         itemPricesOn: d.itemPricesOn,
         hasGrid: hasGrid,
+        gridLoaded: gridLoaded,
       ),
       handoverDeadline: d.handoverEdited && d.handoverDeadline != null
           ? d.handoverDeadline!

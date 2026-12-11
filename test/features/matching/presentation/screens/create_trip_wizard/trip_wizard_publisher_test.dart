@@ -14,12 +14,14 @@ import 'package:dony/features/matching/bloc/announcement_state.dart';
 import 'package:dony/features/matching/bloc/trip_creation_keys.dart';
 import 'package:dony/features/matching/bloc/trip_series_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_grid_cubit.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/trip_leg_draft.dart';
 import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_wizard/trip_wizard_publisher.dart';
 import 'package:dony/features/payments/bloc/mobile_money_account_state.dart';
 import 'package:dony/features/payments/data/models/mobile_money_payout_account.dart';
+import 'package:dony/features/price_grid/data/repositories/price_grid_repository.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/traveler_status/data/publishing_eligibility.dart';
 import 'package:dony/features/traveler_status/data/traveler_status.dart';
@@ -46,6 +48,8 @@ class _MockAuthRepository extends Mock implements AuthRepository {}
 class _MockGpProRepository extends Mock implements GpProRepository {}
 
 class _MockStatusRepository extends Mock implements TravelerStatusRepository {}
+
+class _MockPriceGrid extends Mock implements PriceGridRepository {}
 
 /// Enregistre [value] dans GetIt pour ce test seulement.
 void _register<T extends Object>(T value) {
@@ -155,6 +159,46 @@ void main() {
     expect(e.handoverDeadline, DateTime(2030, 6, 18, 20));
     expect(e.saveAsDraft, isFalse);
     expect(e.acceptedPaymentMethods, ['STRIPE', 'CASH']);
+    expect(e.pricingMode, 'KG');
+  });
+
+  testWidgets('item prices kept (MIXED) when the grid could not be read', (
+    tester,
+  ) async {
+    final repo = _MockPriceGrid();
+    when(() => repo.getItems()).thenThrow(Exception('offline'));
+    final grid = TripWizardGridCubit(repo);
+    addTearDown(grid.close);
+    await grid.load();
+    await h.pump(
+      tester,
+      stripeState: _ready,
+      data: _farData().copyWith(itemPricesOn: true),
+      grid: grid,
+      authState: AuthAuthenticated(_user()),
+    );
+    await h.tapKey(tester, 'summary-publish');
+    final e = h.sentEvents().single as AnnouncementCreateRequested;
+    expect(e.pricingMode, 'MIXED');
+  });
+
+  testWidgets('item prices dropped (KG) when the grid read is empty', (
+    tester,
+  ) async {
+    final repo = _MockPriceGrid();
+    when(() => repo.getItems()).thenAnswer((_) async => const []);
+    final grid = TripWizardGridCubit(repo);
+    addTearDown(grid.close);
+    await grid.load();
+    await h.pump(
+      tester,
+      stripeState: _ready,
+      data: _farData().copyWith(itemPricesOn: true),
+      grid: grid,
+      authState: AuthAuthenticated(_user()),
+    );
+    await h.tapKey(tester, 'summary-publish');
+    final e = h.sentEvents().single as AnnouncementCreateRequested;
     expect(e.pricingMode, 'KG');
   });
 

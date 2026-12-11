@@ -126,6 +126,26 @@ void main() {
     expect(find.text('prix par article inclus'), findsNothing);
   });
 
+  testWidgets('item prices shown when the grid could not be read', (
+    tester,
+  ) async {
+    // Grille illisible : les prix par article partent quand même (`MIXED`),
+    // la tuile les annonce donc.
+    final repo = _MockPriceGrid();
+    when(() => repo.getItems()).thenThrow(Exception('offline'));
+    final unread = TripWizardGridCubit(repo);
+    addTearDown(unread.close);
+    await unread.load();
+    expect(unread.state.loaded, isFalse);
+    await h.pump(
+      tester,
+      stripeState: _ready,
+      data: completeWizardData().copyWith(itemPricesOn: true),
+      grid: unread,
+    );
+    expect(find.text('prix par article inclus'), findsOneWidget);
+  });
+
   testWidgets('each tile goes back to its step', (tester) async {
     await h.pump(tester, stripeState: _ready);
     for (final step in [

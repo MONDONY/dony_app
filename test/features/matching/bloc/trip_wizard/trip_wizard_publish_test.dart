@@ -209,6 +209,29 @@ void main() {
       wizardPricingMode(itemPricesOn: true, hasGrid: false),
       PricingMode.kg,
     );
+    // Grille illisible : on ne retire pas en silence les prix par article.
+    expect(
+      wizardPricingMode(itemPricesOn: true, hasGrid: false, gridLoaded: false),
+      PricingMode.mixed,
+    );
+    expect(
+      wizardPricingMode(itemPricesOn: false, hasGrid: false, gridLoaded: false),
+      PricingMode.kg,
+    );
+  });
+
+  test('buildWizardCreateRequest sends MIXED when the grid is unreadable', () {
+    final e = buildWizardCreateRequest(
+      completeData().copyWith(itemPricesOn: true),
+      idempotencyKey: 'k',
+      saveAsDraft: false,
+      hasGrid: false,
+      gridLoaded: false,
+      cardUsable: false,
+      mobileMoneyUsable: false,
+      now: now,
+    );
+    expect(e.pricingMode, 'MIXED');
   });
 
   group('stepForServerError', () {
