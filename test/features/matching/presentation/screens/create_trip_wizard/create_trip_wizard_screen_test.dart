@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
@@ -8,6 +10,7 @@ import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/storage/form_draft_cubit.dart';
 import 'package:dony/core/storage/form_draft_store.dart';
+import 'package:dony/features/ai_form_draft/data/ai_form_draft_models.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_event.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
@@ -27,12 +30,14 @@ import 'package:dony/features/matching/bloc/announcement_state.dart';
 import 'package:dony/features/matching/bloc/trip_legs_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_price_suggestion_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_series_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_address_suggestions_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_content_catalog_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_grid_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_import.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_publish.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/store_address_data.dart';
 import 'package:dony/features/matching/data/models/trip_form_draft.dart';
@@ -49,6 +54,9 @@ import 'package:dony/features/price_grid/data/repositories/price_grid_repository
 import 'package:dony/features/publish_gate/bloc/publish_kyc_gate_cubit.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/trip_templates/data/models/trip_template.dart';
+import 'package:dony/features/trip_templates/data/repositories/trip_template_repository.dart';
+import 'package:dony/features/video_modal/data/models/video_modal_campaign.dart';
+import 'package:dony/features/video_modal/data/models/video_modal_corridor.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -59,6 +67,8 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../../features/matching/presentation/widgets/trip_owner/trip_card_harness.dart'
     show loadAppFonts;
+import '../../../../../features/video_modal/moment_test_support.dart';
+import '../../../../../helpers/ai_form_draft_test_doubles.dart';
 import '../../../../../helpers/form_draft_test_doubles.dart';
 import '../../../../../helpers/mock_recent_city_store.dart';
 import '../../../../../helpers/stripe_account_test_doubles.dart';
@@ -67,7 +77,9 @@ import 'summary_harness.dart'
         MockAnnouncementBloc,
         MockMobileMoneyAccountBloc,
         SummaryHarness,
-        completeWizardData;
+        completeWizardData,
+        kDelivery,
+        kPickup;
 
 class _MockAnalytics extends Mock implements AnalyticsService {}
 
@@ -88,6 +100,8 @@ class _MockPriceGrid extends Mock implements PriceGridRepository {}
 
 class _MockContentCategories extends Mock
     implements IContentCategoryRepository {}
+
+class _MockTemplates extends Mock implements TripTemplateRepository {}
 
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
     implements AuthBloc {}
@@ -436,6 +450,7 @@ void main() {
   });
 
   testWidgets('back on step 1 asks to leave when data changed', (tester) async {
+    final moments = useRecordingMoments();
     await pumpScreen(tester);
     cubitOf(tester).update((d) => d.copyWith(departureCity: 'Paris'));
     await settle(tester);
@@ -456,6 +471,8 @@ void main() {
     await tester.tap(find.text('Quitter'));
     await tester.pumpAndSettle();
     expect(find.text('home-page'), findsOneWidget);
+    // Rester ne compte pas ; quitter, si.
+    expect(moments.triggers, [VideoModalTrigger.formAbandoned]);
   });
 
   group('modèles et brouillons', () {
@@ -578,8 +595,11 @@ void main() {
     testWidgets('exit dialog saves a wizard draft at the current screen', (
       tester,
     ) async {
+      final moments = useRecordingMoments();
       await pumpScreen(tester);
-      cubitOf(tester).update((d) => d.copyWith(departureCity: 'Paris'));
+      cubitOf(
+        tester,
+      ).update((d) => d.copyWith(departureCity: 'Paris', arrivalCity: 'Dakar'));
       await settle(tester);
 
       await tester.tap(find.byTooltip('Fermer'));
@@ -588,6 +608,16 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('home-page'), findsOneWidget);
+      // Formulaire commencé puis quitté sans publier : un moment, avec le
+      // corridor déjà saisi.
+      expect(moments.triggers, [VideoModalTrigger.formAbandoned]);
+      expect(
+        const VideoModalCorridor(
+          from: 'Paris',
+          to: 'dakar',
+        ).matches(moments.emitted.single.corridor),
+        isTrue,
+      );
       final saved = await store.read(FormDraftKind.trip);
       expect(saved, isNotNull);
       expect(saved!.data['wizard'], isTrue);
@@ -606,6 +636,7 @@ void main() {
     testWidgets('exit dialog discards the draft, stay keeps the screen', (
       tester,
     ) async {
+      final moments = useRecordingMoments();
       await store.save(FormDraftKind.trip, const {'step': 1});
       await pumpScreen(tester);
       cubitOf(tester).update((d) => d.copyWith(departureCity: 'Paris'));
@@ -623,6 +654,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('home-page'), findsOneWidget);
+      expect(moments.triggers, [VideoModalTrigger.formAbandoned]);
       expect(await store.read(FormDraftKind.trip), isNull);
       verify(
         () => analytics.logEvent(
@@ -633,6 +665,7 @@ void main() {
     });
 
     testWidgets('a failed save keeps the traveler on the form', (tester) async {
+      final moments = useRecordingMoments();
       final storage = InMemoryFormDraftStorage()..failWrites = true;
       store = testFormDraftStore(storage: storage);
       await pumpScreen(tester);
@@ -646,6 +679,7 @@ void main() {
 
       expect(find.text('home-page'), findsNothing);
       expect(find.text('Où allez-vous ?'), findsOneWidget);
+      expect(moments.emitted, isEmpty);
       await tester.pump(const Duration(seconds: 5));
     });
 
@@ -689,6 +723,110 @@ void main() {
       expect(reopened.step, TripWizardStep.capacity);
       expect(reopened.data.arrivalCity, completeWizardData().arrivalCity);
       await tester.pump(const Duration(seconds: 5));
+    });
+  });
+
+  group('créer avec l\'IA', () {
+    AiResolvedDraft outcome() => const AiResolvedDraft(
+      draft: {
+        'departureCity': 'Paris',
+        'departureCountryCode': 'FR',
+        'arrivalCity': 'Abidjan',
+        'arrivalCountryCode': 'CI',
+        'departureDate': '2026-12-19',
+        'departureTime': '15:00',
+        'transportMode': 'BOAT',
+        'availableKg': 23,
+        'capacityUnit': 'SUITCASE_23KG',
+        'pricingMode': 'KG',
+        'pricePerKg': 10,
+        'currency': 'EUR',
+        'cardEnabled': true,
+        'cashEnabled': true,
+      },
+    );
+
+    testWidgets('the AI entry is on step 1 of a new trip', (tester) async {
+      useAiFormDraft(enabled: true);
+      await pumpScreen(tester);
+      await settle(tester);
+      expect(find.byKey(const Key('ai-entry-cta')), findsOneWidget);
+
+      cubitOf(tester).goTo(TripWizardStep.when);
+      await settle(tester);
+      expect(find.byKey(const Key('ai-entry-cta')), findsNothing);
+    });
+
+    testWidgets('no AI entry when the feature is off or a draft is resumed', (
+      tester,
+    ) async {
+      useAiFormDraft(enabled: false);
+      await pumpScreen(tester);
+      await settle(tester);
+      expect(find.byKey(const Key('ai-entry-cta')), findsNothing);
+    });
+
+    testWidgets('no AI entry on a resumed draft', (tester) async {
+      useAiFormDraft(enabled: true);
+      await pumpScreen(
+        tester,
+        args: const CreateTripArgs(resumeDraft: TripFormDraft()),
+      );
+      await settle(tester);
+      expect(find.byKey(const Key('ai-entry-cta')), findsNothing);
+    });
+
+    testWidgets('an AI fill opens the first incomplete screen, from AI', (
+      tester,
+    ) async {
+      final launcher = useAiFormDraft(enabled: true, outcome: outcome());
+      await pumpScreen(tester);
+      await settle(tester);
+
+      await tester.tap(find.byKey(const Key('ai-entry-cta')));
+      await settle(tester);
+
+      expect(launcher.calls.single.kind, AiFormKind.trip);
+      final cubit = cubitOf(tester);
+      // Villes, date et heure remplies ; l'IA ne remplit jamais les adresses.
+      expect(cubit.state.step, TripWizardStep.places);
+      expect(cubit.state.data.arrivalCity, 'Abidjan');
+      expect(
+        cubit.state.data.departureTime,
+        const TimeOfDay(hour: 15, minute: 0),
+      );
+      expect(cubit.state.data.pricePerKg, 10);
+      expect(cubit.state.data.fromAi, isTrue);
+      expect(cubit.isDirty, isTrue);
+      final request = buildWizardCreateRequest(
+        cubit.state.data.copyWith(pickup: kPickup, delivery: kDelivery),
+        idempotencyKey: 'k',
+        saveAsDraft: false,
+        hasGrid: false,
+        cardUsable: true,
+        mobileMoneyUsable: false,
+        now: DateTime(2026, 12, 11),
+      );
+      expect(request.fromAi, isTrue);
+      expect(request.transportMode, TransportMode.plane);
+
+      // Retour à l'écran 1 : le bandeau « Reparler » remplace l'entrée.
+      cubit.goTo(TripWizardStep.route);
+      await settle(tester);
+      expect(find.byKey(const Key('ai-filled-banner')), findsOneWidget);
+      expect(find.byKey(const Key('ai-entry-cta')), findsNothing);
+    });
+
+    testWidgets('an AI sheet closed without result changes nothing', (
+      tester,
+    ) async {
+      useAiFormDraft(enabled: true);
+      await pumpScreen(tester);
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('ai-entry-cta')));
+      await settle(tester);
+      expect(cubitOf(tester).state.step, TripWizardStep.route);
+      expect(cubitOf(tester).isDirty, isFalse);
     });
   });
 
@@ -833,6 +971,57 @@ void main() {
           verify(() => announcementBloc.add(captureAny())).captured.single
               as AnnouncementCreateRequested;
       expect(sent.acceptedPaymentMethods, ['STRIPE', 'CASH']);
+    });
+
+    testWidgets('local draft is cleared after a successful publication', (
+      tester,
+    ) async {
+      final store = testFormDraftStore();
+      await store.save(FormDraftKind.trip, const {'step': 1});
+      getIt.registerFactoryParam<FormDraftCubit, FormDraftKind, void>(
+        (kind, _) => FormDraftCubit(store, analytics, kind),
+      );
+      addTearDown(() => getIt.unregister<FormDraftCubit>());
+      final states = StreamController<AnnouncementState>.broadcast();
+      addTearDown(states.close);
+      getIt.unregister<AnnouncementBloc>();
+      final bloc = MockAnnouncementBloc();
+      whenListen(bloc, states.stream, initialState: AnnouncementInitial());
+      getIt.registerFactory<AnnouncementBloc>(() => bloc);
+      getIt.registerFactoryParam<TripSeriesCubit, AnnouncementModel, void>(
+        (a, _) => TripSeriesCubit(
+          a,
+          _MockAnnouncements(),
+          _MockTemplates(),
+          analytics,
+        ),
+      );
+      addTearDown(() => getIt.unregister<TripSeriesCubit>());
+
+      await pumpScreen(tester);
+      expect(await store.read(FormDraftKind.trip), isNotNull);
+      states.add(
+        AnnouncementCreated(
+          AnnouncementModel(
+            id: 'a1',
+            travelerId: 't1',
+            departureCity: 'Paris',
+            arrivalCity: 'Dakar',
+            departureDate: DateTime(2030, 6, 19),
+            availableKg: 23,
+            totalKg: 23,
+            pricePerKg: 8,
+            status: 'ACTIVE',
+            createdAt: DateTime(2030),
+            updatedAt: DateTime(2030),
+          ),
+        ),
+      );
+      await settle(tester);
+      await settle(tester);
+
+      expect(await store.read(FormDraftKind.trip), isNull);
+      await tester.pump(const Duration(seconds: 5));
     });
 
     testWidgets('next on step 5 goes to the summary', (tester) async {

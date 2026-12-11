@@ -70,6 +70,7 @@ class TripWizardData extends Equatable {
     this.currency,
     this.currencyChosen = false,
     this.carrierId,
+    this.fromAi = false,
   });
 
   final String? departureCity;
@@ -139,6 +140,10 @@ class TripWizardData extends Equatable {
   /// Porteur du trajet (société) ; `null` : la société elle-même.
   final String? carrierId;
 
+  /// Saisie remplie par « Créer avec l'IA » : la création le mesure
+  /// (`announcement_created.from_ai`).
+  final bool fromAi;
+
   TripWizardData copyWith({
     Object? departureCity = _keep,
     Object? departureCountryCode = _keep,
@@ -169,6 +174,7 @@ class TripWizardData extends Equatable {
     Object? currency = _keep,
     bool? currencyChosen,
     Object? carrierId = _keep,
+    bool? fromAi,
   }) {
     return TripWizardData(
       departureCity: identical(departureCity, _keep)
@@ -226,6 +232,7 @@ class TripWizardData extends Equatable {
       carrierId: identical(carrierId, _keep)
           ? this.carrierId
           : carrierId as String?,
+      fromAi: fromAi ?? this.fromAi,
     );
   }
 
@@ -261,6 +268,7 @@ class TripWizardData extends Equatable {
     'currency': currency,
     'currencyChosen': currencyChosen,
     'carrierId': carrierId,
+    'fromAi': fromAi,
   };
 
   /// Lecture tolérante : une clé absente ou d'un type inattendu retombe sur
@@ -303,6 +311,7 @@ class TripWizardData extends Equatable {
       currency: _string(json['currency']),
       currencyChosen: _bool(json['currencyChosen'], d.currencyChosen),
       carrierId: _string(json['carrierId']),
+      fromAi: _bool(json['fromAi'], d.fromAi),
     );
   }
 
@@ -337,6 +346,7 @@ class TripWizardData extends Equatable {
     currency,
     currencyChosen,
     carrierId,
+    fromAi,
   ];
 }
 

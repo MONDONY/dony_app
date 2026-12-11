@@ -15,6 +15,7 @@ import 'package:dony/features/matching/bloc/trip_legs_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_grid_cubit.dart';
 import 'package:dony/features/matching/data/models/address_data.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_wizard/steps/summary_step.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_wizard/trip_wizard_publisher.dart';
@@ -100,6 +101,7 @@ class SummaryHarness {
     double width = 360,
     AuthState? authState,
     TripWizardPublisher? publisher,
+    TripWizardGridCubit? grid,
   }) async {
     tester.view.physicalSize = Size(width * 3, 2400 * 3);
     tester.view.devicePixelRatio = 3;
@@ -158,6 +160,8 @@ class SummaryHarness {
         if (mobileMoney case final m?)
           BlocProvider<MobileMoneyAccountBloc>.value(value: m),
         if (auth case final a?) BlocProvider<AuthBloc>.value(value: a),
+        if (grid case final g?)
+          BlocProvider<TripWizardGridCubit>.value(value: g),
       ],
       child: TripWizardPublishScope(
         publisher: publisher,

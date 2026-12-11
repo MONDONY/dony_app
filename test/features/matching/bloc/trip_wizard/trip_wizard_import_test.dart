@@ -346,7 +346,9 @@ void main() {
       expect(d.priceOption, KgPriceReference.eur.presets.length);
       expect(d.departureTime, '10:00');
       expect(d.arrivalTime, '06:05');
-      expect(d.acceptedContent, ['Vêtements']);
+      // « Vêtements » n'est pas dans le catalogue embarqué : contenu libre.
+      expect(d.acceptedContent, isEmpty);
+      expect(d.customAccepted, ['Vêtements']);
       expect(d.recurrenceEnabled, isTrue);
       expect(d.recurrenceFrequency, 'monthly');
       expect(d.legs, [leg]);
@@ -375,5 +377,112 @@ void main() {
       TripWizardStep.capacity,
     );
     expect(openingStepFor(_complete()), TripWizardStep.summary);
+  });
+
+  group('prix par article tranchés à la reprise', () {
+    test('template without price or MIXED settles them', () {
+      expect(
+        importTemplate(
+          _template(pricePerKg: null),
+          suggestedPricePerKg: 8,
+        ).itemPricesSettled,
+        isTrue,
+      );
+      expect(
+        importTemplate(
+          _template(pricingMode: 'MIXED'),
+          suggestedPricePerKg: 8,
+        ).itemPricesSettled,
+        isTrue,
+      );
+      expect(
+        importTemplate(_template(), suggestedPricePerKg: 8).itemPricesSettled,
+        isFalse,
+      );
+    });
+
+    test('old draft settles them only for MIXED or grid only', () {
+      expect(importLocalDraft(_oldDraft()).itemPricesSettled, isFalse);
+      expect(
+        importLocalDraft(_oldDraft(pricingMode: 'MIXED')).itemPricesSettled,
+        isTrue,
+      );
+      expect(
+        importLocalDraft(
+          const TripFormDraft(kgPriceEnabled: false),
+        ).itemPricesSettled,
+        isTrue,
+      );
+    });
+
+    test('wizard draft settles them once screen 4 was reached', () {
+      TripFormDraft at(TripWizardStep step) => TripFormDraft.fromJson(
+        _viaJson(wizardDraftFrom(_complete(), step)),
+        now: DateTime(2026, 12, 11),
+      );
+      expect(
+        importLocalDraft(at(TripWizardStep.places)).itemPricesSettled,
+        isFalse,
+      );
+      expect(
+        importLocalDraft(at(TripWizardStep.capacity)).itemPricesSettled,
+        isTrue,
+      );
+      expect(
+        importLocalDraft(at(TripWizardStep.summary)).itemPricesSettled,
+        isTrue,
+      );
+    });
+  });
+
+  test('ai draft is imported like an old draft and marked fromAi', () {
+    final imported = importAiDraft(_oldDraft(pricingMode: 'MIXED'));
+    expect(imported.data.fromAi, isTrue);
+    expect(imported.data.itemPricesOn, isTrue);
+    expect(imported.itemPricesSettled, isTrue);
+    expect(imported.step, TripWizardStep.summary);
+  });
+
+  test('wizard draft splits catalog and free contents for the old form', () {
+    final d = wizardDraftFrom(
+      _complete().copyWith(accepted: ['Vêtements', 'Épices maison']),
+      TripWizardStep.content,
+      catalogLabels: const ['Vêtements', 'Documents'],
+    );
+    expect(d.acceptedContent, ['Vêtements']);
+    expect(d.customAccepted, ['Épices maison']);
+    // Relu par le parcours : les deux reviennent dans `accepted`.
+    final back = importLocalDraft(
+      TripFormDraft.fromJson(_viaJson(d), now: DateTime(2026, 12, 11)),
+    );
+    expect(back.data.accepted, ['Vêtements', 'Épices maison']);
+  });
+
+  test('without a catalog the embedded one sorts the contents', () {
+    final d = wizardDraftFrom(
+      _complete().copyWith(accepted: ['Texte libre']),
+      TripWizardStep.content,
+    );
+    expect(d.acceptedContent, isEmpty);
+    expect(d.customAccepted, ['Texte libre']);
+  });
+
+  test('buildWizardCreateRequest carries fromAi', () {
+    final request = buildWizardCreateRequest(
+      _complete().copyWith(fromAi: true),
+      idempotencyKey: 'k',
+      saveAsDraft: false,
+      hasGrid: false,
+      cardUsable: true,
+      mobileMoneyUsable: false,
+      now: DateTime(2026, 12, 11),
+    );
+    expect(request.fromAi, isTrue);
+    expect(
+      TripWizardData.fromJson(
+        _complete().copyWith(fromAi: true).toJson(),
+      ).fromAi,
+      isTrue,
+    );
   });
 }

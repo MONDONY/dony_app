@@ -158,6 +158,18 @@ void main() {
     expect(e.pricingMode, 'KG');
   });
 
+  testWidgets('a form filled by the AI is sent with fromAi', (tester) async {
+    await h.pump(
+      tester,
+      stripeState: _ready,
+      data: _farData().copyWith(fromAi: true),
+    );
+    await h.tapKey(tester, 'summary-publish');
+
+    final sent = h.sentEvents().cast<AnnouncementCreateRequested>().single;
+    expect(sent.fromAi, isTrue);
+  });
+
   testWidgets('save draft sends saveAsDraft', (tester) async {
     await h.pump(tester, stripeState: _ready, data: _farData());
     await h.tapKey(tester, 'summary-save-draft');

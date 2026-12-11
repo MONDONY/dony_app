@@ -5,6 +5,12 @@ import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/storage/form_draft_cubit.dart';
 import 'package:dony/core/storage/form_draft_store.dart';
 import 'package:dony/core/utils/maybe_read.dart';
+import 'package:dony/features/ai_form_draft/bloc/ai_form_draft_availability_cubit.dart';
+import 'package:dony/features/ai_form_draft/data/ai_form_draft_models.dart';
+import 'package:dony/features/ai_form_draft/data/trip_ai_draft_mapper.dart';
+import 'package:dony/features/ai_form_draft/presentation/ai_form_draft_launcher.dart';
+import 'package:dony/features/ai_form_draft/presentation/widgets/ai_entry_card.dart';
+import 'package:dony/features/ai_form_draft/presentation/widgets/ai_filled_banner.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/company_stores/bloc/trip_stores_cubit.dart';
@@ -37,6 +43,10 @@ import 'package:dony/features/matching/presentation/screens/create_trip_wizard/t
 import 'package:dony/features/payments/bloc/mobile_money_account_bloc.dart';
 import 'package:dony/features/payments/bloc/mobile_money_account_event.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
+import 'package:dony/features/video_modal/data/models/video_modal_campaign.dart';
+import 'package:dony/features/video_modal/data/models/video_modal_corridor.dart';
+import 'package:dony/features/video_modal/data/models/video_modal_moment.dart';
+import 'package:dony/features/video_modal/data/video_modal_moments.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -182,10 +192,21 @@ class _WizardSessionState extends State<_WizardSession> {
     kycReturnTo: kycResumeTripRoute,
   );
 
+  /// « Créer avec l'IA » : création libre seulement, comme l'ancien
+  /// formulaire (ni reprise de brouillon, ni modèle appliqué).
+  late final AiFormDraftAvailabilityCubit? _aiAvailability =
+      widget.args?.resumeDraft == null &&
+          widget.args?.template == null &&
+          getIt.isRegistered<AiFormDraftAvailabilityCubit>()
+      ? getIt<AiFormDraftAvailabilityCubit>()
+      : null;
+
   @override
   void initState() {
     super.initState();
     _importArgs();
+    final aiAvailability = _aiAvailability;
+    if (aiAvailability != null) unawaited(aiAvailability.refresh());
   }
 
   @override
@@ -229,7 +250,11 @@ class _WizardSessionState extends State<_WizardSession> {
       return;
     }
     final wizard = context.read<TripWizardCubit>()
-      ..restore(imported.data, imported.step);
+      ..restore(
+        imported.data,
+        imported.step,
+        itemPricesSettled: imported.itemPricesSettled,
+      );
     if (draft != null) maybeRead<TripLegsCubit>(context)?.restore(draft.legs);
     // Le rythme seul est gardé : les dates se recalculent depuis le départ.
     final rhythm = wizard.state.data.recurrence;
@@ -290,7 +315,7 @@ class _WizardSessionState extends State<_WizardSession> {
     final draftCubit = _draftCubit;
     Widget child = TripWizardPublishScope(
       publisher: _publisher,
-      child: const _WizardView(),
+      child: _WizardView(aiAvailability: _aiAvailability),
     );
     if (draftCubit == null) return child;
     // Trajet créé (publié ou brouillon serveur) : la saisie locale est
@@ -314,11 +339,15 @@ TripFormDraft tripWizardDraftOf(BuildContext context) {
     state.data,
     state.step,
     legs: maybeRead<TripLegsCubit>(context)?.state.legs ?? const [],
+    catalogLabels: maybeRead<TripWizardContentCatalogCubit>(context)?.state,
   );
 }
 
 class _WizardView extends StatefulWidget {
-  const _WizardView();
+  const _WizardView({this.aiAvailability});
+
+  /// `null` : pas d'entrée « Créer avec l'IA » (reprise, modèle, tests).
+  final AiFormDraftAvailabilityCubit? aiAvailability;
 
   @override
   State<_WizardView> createState() => _WizardViewState();
@@ -372,6 +401,7 @@ class _WizardViewState extends State<_WizardView> {
       final confirmed = await DonyDialog.confirmDiscard(context);
       _confirmingExit = false;
       if (!mounted || confirmed != true) return;
+      _notifyAbandoned();
       _leave();
       return;
     }
@@ -382,6 +412,7 @@ class _WizardViewState extends State<_WizardView> {
       case DraftExitChoice.save:
         await _saveDraftAndLeave(draftCubit);
       case DraftExitChoice.discard:
+        _notifyAbandoned();
         await draftCubit.discard(source: FormDraftSource.exitDialog);
         if (mounted) _leave();
     }
@@ -402,7 +433,56 @@ class _WizardViewState extends State<_WizardView> {
           : context.l10n.formDraftSaveFailedMessage,
       type: saved ? DonySnackbarType.success : DonySnackbarType.error,
     );
-    if (saved) _leave();
+    if (!saved) return;
+    _notifyAbandoned();
+    _leave();
+  }
+
+  /// Parcours commencé puis quitté sans publier : moment d'action des modals
+  /// (`formAbandoned`), avec le corridor déjà saisi, comme l'ancien
+  /// formulaire.
+  void _notifyAbandoned() {
+    final data = context.read<TripWizardCubit>().state.data;
+    VideoModalMoments.notify(
+      VideoModalMoment.action(
+        VideoModalTrigger.formAbandoned,
+        corridor: VideoModalMomentCorridor(
+          fromCity: data.departureCity,
+          fromCountryCode: data.departureCountryCode,
+          toCity: data.arrivalCity,
+          toCountryCode: data.arrivalCountryCode,
+        ),
+      ),
+    );
+  }
+
+  /// « Créer avec l'IA » (même feuille et même conversion que l'ancien
+  /// formulaire) : le brouillon de l'IA, posé sur la saisie courante, est
+  /// repris comme un ancien brouillon ; la saisie compte comme modifiée et
+  /// la création le mesure (`from_ai`).
+  Future<void> _openAi() async {
+    final cubit = context.read<TripWizardCubit>();
+    final current = cubit.state.data;
+    final outcome = await getIt<AiFormDraftLauncher>().open(
+      context,
+      kind: AiFormKind.trip,
+      defaultCurrency: wizardCurrency(current).code,
+      isCardReady: () =>
+          mounted && tripWizardPaymentFlags(context, current).cardUsable,
+    );
+    if (!mounted || outcome == null) return;
+    final imported = importAiDraft(
+      TripAiDraftMapper.toFormDraft(
+        outcome.draft,
+        base: tripWizardDraftOf(context),
+      ),
+    );
+    cubit.restore(
+      imported.data.copyWith(carrierId: cubit.state.data.carrierId),
+      imported.step,
+      itemPricesSettled: imported.itemPricesSettled,
+      asBaseline: false,
+    );
   }
 
   void _onBack() {
@@ -444,7 +524,7 @@ class _WizardViewState extends State<_WizardView> {
                   ),
                 )
               : null,
-          body: _body(state.step),
+          body: _body(state.step, fromAi: state.data.fromAi),
           bottom: state.step == TripWizardStep.summary
               ? const SummaryNavBar()
               : StepNavBar(
@@ -466,8 +546,28 @@ class _WizardViewState extends State<_WizardView> {
     );
   }
 
-  Widget _body(TripWizardStep step) => switch (step) {
-    TripWizardStep.route => const RouteStep(),
+  Widget _body(TripWizardStep step, {required bool fromAi}) => switch (step) {
+    TripWizardStep.route => switch (widget.aiAvailability) {
+      final availability? => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: DonySpacing.base),
+            child: fromAi
+                ? AiFilledBanner(onTalkAgain: () => unawaited(_openAi()))
+                : AiEntryGate(
+                    availability: availability,
+                    child: AiEntryCard(
+                      kind: AiFormKind.trip,
+                      onPressed: () => unawaited(_openAi()),
+                    ),
+                  ),
+          ),
+          const RouteStep(),
+        ],
+      ),
+      null => const RouteStep(),
+    },
     TripWizardStep.when => const WhenStep(),
     TripWizardStep.places => const PlacesStep(),
     TripWizardStep.capacity => const CapacityStep(),

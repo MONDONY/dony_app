@@ -13,6 +13,7 @@ import 'package:dony/features/matching/bloc/trip_legs_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_payment_rules.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_grid_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_publish.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_state.dart';
 import 'package:dony/features/matching/data/models/trip_leg_draft.dart';
@@ -135,6 +136,12 @@ class _SummaryTiles extends StatelessWidget {
     ].join(' · ');
 
     final price = data.pricePerKg;
+    // Même règle que la requête (`wizardPricingMode`) : sans grille au
+    // profil, les prix par article ne partent pas, la tuile ne les annonce
+    // pas.
+    final hasGrid = maybeRead<TripWizardGridCubit>(context) == null
+        ? false
+        : context.select((TripWizardGridCubit c) => c.state.hasGrid);
     final accepted = acceptedContentForPublish(data);
     final refused = refusedContentForPublish(data);
     String labels(List<String> list) =>
@@ -214,7 +221,8 @@ class _SummaryTiles extends StatelessWidget {
                       l.tripWizardSummaryPricePerKg(
                         CurrencyFormatter.formatOrPlain(price, currency),
                       ),
-                    if (data.itemPricesOn) l.tripWizardSummaryItemPrices,
+                    if (data.itemPricesOn && hasGrid)
+                      l.tripWizardSummaryItemPrices,
                     if (data.negotiable) l.tripWizardSummaryNegotiable,
                   ],
                 ),

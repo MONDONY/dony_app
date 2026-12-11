@@ -434,7 +434,17 @@ class TripWizardCubit extends Cubit<TripWizardState> {
   /// Une date de départ sans date limite (choisie à la main ou non) reçoit la
   /// date limite par défaut, comme après une saisie. Avant [opened], aucun
   /// écran n'est mesuré : [opened] mesure celui-ci.
-  void restore(TripWizardData data, TripWizardStep step) {
+  ///
+  /// [itemPricesSettled] : la saisie reprise a déjà tranché les prix par
+  /// article ; sinon la valeur d'office ([applyItemPricesDefault]) s'applique
+  /// encore. [asBaseline] faux (formulaire rempli par l'IA) : la saisie compte
+  /// comme modifiée.
+  void restore(
+    TripWizardData data,
+    TripWizardStep step, {
+    bool itemPricesSettled = true,
+    bool asBaseline = true,
+  }) {
     var restored = data;
     final day = data.departureDate;
     if (day != null && data.handoverDeadline == null && !data.handoverEdited) {
@@ -446,8 +456,8 @@ class TripWizardCubit extends Cubit<TripWizardState> {
         ),
       );
     }
-    _baseline = restored;
-    _itemPricesSettled = true;
+    if (asBaseline) _baseline = restored;
+    _itemPricesSettled = itemPricesSettled;
     final changed = step != state.step;
     emit(state.copyWith(data: restored, step: step, highlighted: const {}));
     if (changed && _opened) _logStepViewed(step);

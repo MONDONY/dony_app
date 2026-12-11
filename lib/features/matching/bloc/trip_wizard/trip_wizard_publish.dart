@@ -109,6 +109,7 @@ AnnouncementCreateRequested buildWizardCreateRequest(
       saveAsDraft: saveAsDraft,
       currency: wizardCurrency(d).code,
       carrierId: d.carrierId,
+      fromAi: d.fromAi,
     ),
   );
 }

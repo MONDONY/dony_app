@@ -356,6 +356,29 @@ void main() {
       c.close();
     });
 
+    test('restore leaves item prices open to the default when unsettled', () {
+      final c = build(isGpPro: true);
+      c.restore(_route(), TripWizardStep.summary, itemPricesSettled: false);
+      c.applyItemPricesDefault(hasGrid: true);
+      expect(c.state.data.itemPricesOn, isTrue);
+      expect(c.isDirty, isFalse);
+      c.close();
+
+      final settled = build(isGpPro: true);
+      settled.restore(_route(), TripWizardStep.summary);
+      settled.applyItemPricesDefault(hasGrid: true);
+      expect(settled.state.data.itemPricesOn, isFalse);
+      settled.close();
+    });
+
+    test('restore without baseline counts as a change', () {
+      final c = build();
+      c.restore(_route(), TripWizardStep.places, asBaseline: false);
+      expect(c.state.step, TripWizardStep.places);
+      expect(c.isDirty, isTrue);
+      c.close();
+    });
+
     test('adjust on an intact input keeps it clean', () {
       final c = build();
       c.restore(_route(), TripWizardStep.places);

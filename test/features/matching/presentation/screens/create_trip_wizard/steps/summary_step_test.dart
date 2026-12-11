@@ -1,9 +1,12 @@
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/models/connect_account_status.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_grid_cubit.dart';
 import 'package:dony/features/matching/data/models/trip_leg_draft.dart';
 import 'package:dony/features/payments/bloc/mobile_money_account_state.dart';
 import 'package:dony/features/payments/data/models/mobile_money_payout_account.dart';
+import 'package:dony/features/price_grid/data/models/price_grid_item_model.dart';
+import 'package:dony/features/price_grid/data/repositories/price_grid_repository.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -41,6 +44,8 @@ MobileMoneyAccountLoaded _mmAccount(String currency) =>
       ),
     );
 
+class _MockPriceGrid extends Mock implements PriceGridRepository {}
+
 void main() {
   late SummaryHarness h;
 
@@ -75,6 +80,50 @@ void main() {
     expect(find.textContaining('devise du pays de départ'), findsOneWidget);
     expect(find.text('Publier mon trajet'), findsOneWidget);
     expect(find.text('Enregistrer en brouillon'), findsOneWidget);
+  });
+
+  testWidgets('item prices shown only when the profile has a grid', (
+    tester,
+  ) async {
+    final repo = _MockPriceGrid();
+    when(() => repo.getItems()).thenAnswer(
+      (_) async => const [
+        PriceGridItemModel(
+          id: 'p1',
+          label: 'Téléphone',
+          unitPriceNet: 30,
+          unitPriceDisplay: 33,
+          position: 0,
+        ),
+      ],
+    );
+    final withGrid = TripWizardGridCubit(repo);
+    addTearDown(withGrid.close);
+    await withGrid.load();
+    await h.pump(
+      tester,
+      stripeState: _ready,
+      data: completeWizardData().copyWith(itemPricesOn: true),
+      grid: withGrid,
+    );
+    expect(find.text('prix par article inclus'), findsOneWidget);
+  });
+
+  testWidgets('item prices hidden without a grid even when switched on', (
+    tester,
+  ) async {
+    final repo = _MockPriceGrid();
+    when(() => repo.getItems()).thenAnswer((_) async => const []);
+    final empty = TripWizardGridCubit(repo);
+    addTearDown(empty.close);
+    await empty.load();
+    await h.pump(
+      tester,
+      stripeState: _ready,
+      data: completeWizardData().copyWith(itemPricesOn: true),
+      grid: empty,
+    );
+    expect(find.text('prix par article inclus'), findsNothing);
   });
 
   testWidgets('each tile goes back to its step', (tester) async {

@@ -1,5 +1,6 @@
 import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/pricing/dony_pricing.dart';
+import 'package:dony/features/content_categories/data/content_category_model.dart';
 import 'package:dony/features/matching/bloc/trip_price_suggestion_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
@@ -10,8 +11,14 @@ import 'package:dony/features/matching/data/models/trip_leg_draft.dart';
 import 'package:dony/features/trip_templates/data/models/trip_template.dart';
 import 'package:flutter/material.dart';
 
-/// Saisie reprise et écran sur lequel le parcours s'ouvre.
-typedef TripWizardImport = ({TripWizardData data, TripWizardStep step});
+/// Saisie reprise, écran sur lequel le parcours s'ouvre, et si la reprise a
+/// déjà tranché les prix par article (sinon la valeur d'office du GP Pro ou de
+/// la société avec une grille s'applique encore).
+typedef TripWizardImport = ({
+  TripWizardData data,
+  TripWizardStep step,
+  bool itemPricesSettled,
+});
 
 /// Écran d'ouverture d'une saisie reprise : le récapitulatif si les écrans 1
 /// à 5 sont complets, sinon le premier écran incomplet. Le moyen de paiement
@@ -72,7 +79,11 @@ TripWizardImport importTemplate(
     currency: t.currency,
     currencyChosen: _currencyChosen(t.currency, t.departureCountryCode),
   );
-  return (data: data, step: openingStepFor(data));
+  return (
+    data: data,
+    step: openingStepFor(data),
+    itemPricesSettled: price == null || t.pricingMode == 'MIXED',
+  );
 }
 
 /// Brouillon local repris dans le parcours en six écrans.
@@ -95,7 +106,13 @@ TripWizardImport importLocalDraft(
     final data = TripWizardData.fromJson(raw);
     final opening = openingStepFor(data);
     final step = TripWizardStep.values[d.step.clamp(0, opening.index)];
-    return (data: data, step: step);
+    // Écran 4 déjà atteint : le voyageur y a vu (ou réglé) les prix par
+    // article.
+    return (
+      data: data,
+      step: step,
+      itemPricesSettled: d.step >= TripWizardStep.capacity.index,
+    );
   }
   final currency =
       SupportedCurrency.fromCode(d.currency ?? '') ??
@@ -133,18 +150,38 @@ TripWizardImport importLocalDraft(
     currency: d.currency,
     currencyChosen: _currencyChosen(d.currency, d.departureCountryCode),
   );
-  return (data: data, step: openingStepFor(data));
+  return (
+    data: data,
+    step: openingStepFor(data),
+    itemPricesSettled: data.itemPricesOn,
+  );
+}
+
+/// Formulaire rempli par « Créer avec l'IA » (brouillon de
+/// `TripAiDraftMapper.toFormDraft`) : mêmes conversions qu'un ancien
+/// brouillon, et la création le mesure (`fromAi`).
+TripWizardImport importAiDraft(TripFormDraft d) {
+  final imported = importLocalDraft(d);
+  return (
+    data: imported.data.copyWith(fromAi: true),
+    step: imported.step,
+    itemPricesSettled: imported.itemPricesSettled,
+  );
 }
 
 /// Brouillon local du parcours en six écrans, à l'écran [step]. Les champs
 /// de l'ancien formulaire sont remplis aussi : si le test A/B renvoie ce
 /// voyageur vers l'ancien formulaire, il retrouve sa saisie (en avion, kilos
-/// libres, prix « Autre prix »).
+/// libres, prix « Autre prix », contenus du catalogue [catalogLabels]
+/// séparés des contenus libres, comme l'ancien formulaire les range).
 TripFormDraft wizardDraftFrom(
   TripWizardData data,
   TripWizardStep step, {
   List<TripLegDraft> legs = const [],
+  Iterable<String>? catalogLabels,
 }) {
+  final catalog = (catalogLabels ?? fallbackCatalog.map((c) => c.label))
+      .toSet();
   final price = data.pricePerKg;
   final currency = data.currency;
   final presets = KgPriceReference.forCurrency(
@@ -177,7 +214,8 @@ TripFormDraft wizardDraftFrom(
     priceOption: price == null ? -1 : presets.length,
     customPrice: price,
     customPriceText: price == null ? '' : formatKgPrice(price),
-    acceptedContent: List.of(data.accepted),
+    acceptedContent: data.accepted.where(catalog.contains).toList(),
+    customAccepted: data.accepted.where((c) => !catalog.contains(c)).toList(),
     refusedTypes: List.of(data.refused),
     description: data.description,
     cashEnabled: data.cash,
