@@ -387,6 +387,7 @@ void main() {
         cash: false,
         mobileMoney: true,
         currency: 'XOF',
+        currencyChosen: true,
         carrierId: 'carrier-1',
       );
 
@@ -800,7 +801,19 @@ void main() {
       c.close();
     });
 
-    test('changing the departure country resets a derived currency', () {
+    test('FR → BE keeps a touched price', () {
+      final c = build(initial: _route())..ensureCurrency();
+      c.setPrice(9);
+
+      c.update((d) => d.copyWith(departureCountryCode: 'BE'));
+
+      expect(c.state.data.currency, 'EUR');
+      expect(c.state.data.pricePerKg, 9);
+      expect(c.state.data.priceTouched, isTrue);
+      c.close();
+    });
+
+    test('FR → SN resets the default currency and price', () {
       final c = build(initial: _route())..ensureCurrency();
       c.setPrice(9);
 
@@ -812,12 +825,44 @@ void main() {
       c.close();
     });
 
-    test('a currency chosen by hand survives a country change', () {
-      final c = build(initial: _route().copyWith(currency: 'XOF'));
+    test('a chosen currency survives a country change', () {
+      final c = build(
+        initial: _route().copyWith(
+          currency: 'XOF',
+          currencyChosen: true,
+          pricePerKg: 1500.0,
+          priceTouched: true,
+        ),
+      );
 
       c.update((d) => d.copyWith(departureCountryCode: 'CA'));
 
       expect(c.state.data.currency, 'XOF');
+      expect(c.state.data.pricePerKg, 1500);
+      c.close();
+    });
+
+    test('currencyChosen is saved and defaults to false', () {
+      expect(const TripWizardData().currencyChosen, isFalse);
+      expect(
+        TripWizardData.fromJson(const {'currencyChosen': true}).currencyChosen,
+        isTrue,
+      );
+    });
+
+    test('dropItemPricesWithoutGrid turns the switch off without an event', () {
+      final c = build(initial: const TripWizardData(itemPricesOn: true));
+
+      c.dropItemPricesWithoutGrid();
+      c.dropItemPricesWithoutGrid();
+
+      expect(c.state.data.itemPricesOn, isFalse);
+      verifyNever(
+        () => analytics.logEvent(
+          AnalyticsEvents.tripItemPricesToggled,
+          properties: any(named: 'properties'),
+        ),
+      );
       c.close();
     });
   });

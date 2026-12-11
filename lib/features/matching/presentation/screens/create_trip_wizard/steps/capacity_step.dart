@@ -81,9 +81,7 @@ class _CapacityStepState extends State<CapacityStep> {
       _seedPrice();
       _requestSuggestion();
       final grid = maybeRead<TripWizardGridCubit>(context);
-      if (grid != null && grid.state.loaded) {
-        _wizard.applyItemPricesDefault(hasGrid: grid.state.hasGrid);
-      }
+      if (grid != null && grid.state.loaded) _syncItemPrices(grid.state);
     });
   }
 
@@ -121,6 +119,13 @@ class _CapacityStepState extends State<CapacityStep> {
 
   // ── Prix par article ─────────────────────────────────────────────────────
 
+  /// Grille connue : valeur d'office, puis plus de prix par article inclus
+  /// quand il n'y a plus de grille.
+  void _syncItemPrices(TripWizardGridState grid) {
+    _wizard.applyItemPricesDefault(hasGrid: grid.hasGrid);
+    if (!grid.hasGrid) _wizard.dropItemPricesWithoutGrid();
+  }
+
   Future<void> _openPriceGrid(
     BuildContext context,
     List<PriceGridSuggestion> suggestions,
@@ -151,6 +156,13 @@ class _CapacityStepState extends State<CapacityStep> {
       return;
     }
     final grid = maybeRead<TripWizardGridCubit>(context);
+    // Grille encore en lecture : on attend sa fin avant de décider d'ouvrir
+    // l'éditeur, sinon une grille qui existe déjà serait écrasée par un
+    // éditeur vierge.
+    if (grid != null && !grid.state.loaded) {
+      await grid.load();
+      if (!mounted) return;
+    }
     if (grid != null && grid.state.hasGrid) {
       _wizard.setItemPrices(true);
       return;
@@ -206,8 +218,7 @@ class _CapacityStepState extends State<CapacityStep> {
         if (maybeRead<TripWizardGridCubit>(context) != null)
           BlocListener<TripWizardGridCubit, TripWizardGridState>(
             listenWhen: (a, b) => !a.loaded && b.loaded,
-            listener: (context, state) =>
-                _wizard.applyItemPricesDefault(hasGrid: state.hasGrid),
+            listener: (context, state) => _syncItemPrices(state),
           ),
       ],
       child: BlocBuilder<TripWizardCubit, TripWizardState>(

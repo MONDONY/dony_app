@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dony/features/matching/data/models/grid_preview_item.dart';
 import 'package:dony/features/price_grid/data/repositories/price_grid_repository.dart';
 import 'package:equatable/equatable.dart';
@@ -29,42 +31,67 @@ class TripWizardGridCubit extends Cubit<TripWizardGridState> {
   TripWizardGridCubit(this._repository) : super(const TripWizardGridState());
 
   final PriceGridRepository _repository;
-  bool _reading = false;
 
-  /// Première lecture. Sans effet si la grille est déjà lue ou en cours de
-  /// lecture.
-  Future<void> load() async {
-    if (state.loaded) return;
-    await _read();
+  /// Lecture en cours ; `null` au repos.
+  Completer<void>? _inFlight;
+
+  /// Une relecture a été demandée pendant une lecture : elle repart dès que
+  /// la lecture en cours a fini, pour ne pas perdre ce que l'éditeur vient
+  /// d'enregistrer.
+  bool _again = false;
+
+  /// Première lecture. Sans effet si la grille est déjà lue ; si une lecture
+  /// est en cours, attend sa fin.
+  Future<void> load() {
+    if (state.loaded) return Future<void>.value();
+    final running = _inFlight;
+    if (running != null) return running.future;
+    return _read();
   }
 
-  /// Relit la grille, au retour de l'éditeur du profil.
+  /// Relit la grille, au retour de l'éditeur du profil. Pendant une lecture,
+  /// la relecture suit la lecture en cours.
   Future<void> refresh() => _read();
 
-  Future<void> _read() async {
-    if (_reading) return;
-    _reading = true;
-    try {
-      final items = await _repository.getItems();
-      if (isClosed) return;
-      emit(
-        TripWizardGridState(
-          loaded: true,
-          items: [
-            for (final e in items)
-              GridPreviewItem(
-                id: e.id,
-                label: e.label,
-                unitPriceDisplay: e.unitPriceDisplay,
-                unitPriceNet: e.unitPriceNet,
-              ),
-          ],
-        ),
-      );
-    } catch (_) {
-      // Aperçu seulement : une grille illisible n'arrête pas la publication.
-    } finally {
-      _reading = false;
+  Future<void> _read() {
+    final running = _inFlight;
+    if (running != null) {
+      _again = true;
+      return running.future;
     }
+    final done = _inFlight = Completer<void>();
+    unawaited(
+      _run().whenComplete(() {
+        _inFlight = null;
+        done.complete();
+      }),
+    );
+    return done.future;
+  }
+
+  Future<void> _run() async {
+    do {
+      _again = false;
+      try {
+        final items = await _repository.getItems();
+        if (isClosed) return;
+        emit(
+          TripWizardGridState(
+            loaded: true,
+            items: [
+              for (final e in items)
+                GridPreviewItem(
+                  id: e.id,
+                  label: e.label,
+                  unitPriceDisplay: e.unitPriceDisplay,
+                  unitPriceNet: e.unitPriceNet,
+                ),
+            ],
+          ),
+        );
+      } catch (_) {
+        // Aperçu seulement : une grille illisible n'arrête pas la publication.
+      }
+    } while (_again && !isClosed);
   }
 }

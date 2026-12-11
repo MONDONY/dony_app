@@ -68,6 +68,7 @@ class TripWizardData extends Equatable {
     this.card = true,
     this.mobileMoney = false,
     this.currency,
+    this.currencyChosen = false,
     this.carrierId,
   });
 
@@ -131,6 +132,10 @@ class TripWizardData extends Equatable {
   /// Code ISO de la devise ; `null` : celle du pays de départ.
   final String? currency;
 
+  /// Le voyageur a choisi lui-même la devise (« Changer » de l'écran 6) : le
+  /// changement de pays de départ ne la remplace plus.
+  final bool currencyChosen;
+
   /// Porteur du trajet (société) ; `null` : la société elle-même.
   final String? carrierId;
 
@@ -162,6 +167,7 @@ class TripWizardData extends Equatable {
     bool? card,
     bool? mobileMoney,
     Object? currency = _keep,
+    bool? currencyChosen,
     Object? carrierId = _keep,
   }) {
     return TripWizardData(
@@ -216,6 +222,7 @@ class TripWizardData extends Equatable {
       currency: identical(currency, _keep)
           ? this.currency
           : currency as String?,
+      currencyChosen: currencyChosen ?? this.currencyChosen,
       carrierId: identical(carrierId, _keep)
           ? this.carrierId
           : carrierId as String?,
@@ -252,6 +259,7 @@ class TripWizardData extends Equatable {
     'card': card,
     'mobileMoney': mobileMoney,
     'currency': currency,
+    'currencyChosen': currencyChosen,
     'carrierId': carrierId,
   };
 
@@ -293,6 +301,7 @@ class TripWizardData extends Equatable {
       card: _bool(json['card'], d.card),
       mobileMoney: _bool(json['mobileMoney'], d.mobileMoney),
       currency: _string(json['currency']),
+      currencyChosen: _bool(json['currencyChosen'], d.currencyChosen),
       carrierId: _string(json['carrierId']),
     );
   }
@@ -326,6 +335,7 @@ class TripWizardData extends Equatable {
     card,
     mobileMoney,
     currency,
+    currencyChosen,
     carrierId,
   ];
 }

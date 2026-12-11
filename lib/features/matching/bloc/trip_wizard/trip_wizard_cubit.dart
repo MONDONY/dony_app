@@ -138,18 +138,21 @@ class TripWizardCubit extends Cubit<TripWizardState> {
       data = data.copyWith(delivery: null);
     }
     // La devise suit le pays de départ tant que le voyageur ne l'a pas
-    // changée : quand le pays change, la devise d'office et le prix qui
-    // allait avec sont à refaire.
-    final previousCountry = CountryCatalog.byCode(before.departureCountryCode);
+    // choisie : quand le pays change pour une autre devise, la devise d'office
+    // et le prix qui allait avec sont à refaire. Même devise (France →
+    // Belgique) : le prix réglé à la main reste.
     if (data.departureCountryCode != before.departureCountryCode &&
         before.currency != null &&
         data.currency == before.currency &&
-        previousCountry?.currency.code == before.currency) {
-      data = data.copyWith(
-        currency: null,
-        pricePerKg: null,
-        priceTouched: false,
-      );
+        !data.currencyChosen) {
+      final next = CountryCatalog.byCode(data.departureCountryCode)?.currency;
+      if (next != null && next.code != before.currency) {
+        data = data.copyWith(
+          currency: null,
+          pricePerKg: null,
+          priceTouched: false,
+        );
+      }
     }
     if (data == before) return;
     emit(state.copyWith(data: data, highlighted: _stillMissing(data)));
@@ -193,6 +196,15 @@ class TripWizardCubit extends Cubit<TripWizardState> {
     );
     if (on == state.data.itemPricesOn) return;
     update((d) => d.copyWith(itemPricesOn: on));
+  }
+
+  /// La grille connue est vide alors que les prix par article sont inclus
+  /// (brouillon repris, grille vidée depuis) : ils sont écartés, sans geste
+  /// du voyageur, donc sans événement.
+  void dropItemPricesWithoutGrid() {
+    _itemPricesSettled = true;
+    if (!state.data.itemPricesOn) return;
+    update((d) => d.copyWith(itemPricesOn: false));
   }
 
   /// Le voyageur inclut (ou écarte) ses prix par article dans ce trajet.

@@ -438,7 +438,10 @@ void main() {
     testWidgets('the currency of the wizard wins over the country', (
       tester,
     ) async {
-      await pump(tester, data: _route().copyWith(currency: 'XOF'));
+      await pump(
+        tester,
+        data: _route().copyWith(currency: 'XOF', currencyChosen: true),
+      );
 
       expect(wizard.state.data.currency, 'XOF');
       expect(find.text('F CFA / kg'), findsOneWidget);
@@ -762,6 +765,82 @@ void main() {
           properties: {'enabled': false, 'flow': 'wizard'},
         ),
       ).called(1);
+    });
+
+    testWidgets('a toggle during the grid read waits for it', (tester) async {
+      final pending = Completer<List<PriceGridItemModel>>();
+      when(() => gridRepository.getItems()).thenAnswer((_) => pending.future);
+      var opened = 0;
+      tester.view.physicalSize = const Size(360 * 3, 3200 * 3);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      wizard = TripWizardCubit(analytics, isCompany: false, isGpPro: false)
+        ..update((_) => _route())
+        ..goTo(TripWizardStep.capacity);
+      price = TripPriceSuggestionCubit(suggestions, analytics);
+      grid = TripWizardGridCubit(gridRepository);
+      addTearDown(wizard.close);
+      addTearDown(price.close);
+      addTearDown(grid.close);
+      unawaited(grid.load());
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          locale: AppL10n.fr,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: MultiBlocProvider(
+              providers: [
+                BlocProvider.value(value: wizard),
+                BlocProvider.value(value: price),
+                BlocProvider.value(value: grid),
+              ],
+              child: SingleChildScrollView(
+                child: CapacityStep(openPriceGrid: (_, _) async => opened++),
+              ),
+            ),
+          ),
+        ),
+      );
+      await settle(tester);
+
+      await tapKey(tester, 'item-prices-switch');
+      // La grille se lit encore : rien ne s'ouvre, rien ne s'allume.
+      expect(opened, 0);
+      expect(wizard.state.data.itemPricesOn, isFalse);
+
+      pending.complete([_phone]);
+      await settle(tester);
+      await settle(tester);
+
+      // Une grille existait : elle est incluse, l'éditeur ne s'ouvre pas.
+      expect(opened, 0);
+      expect(wizard.state.data.itemPricesOn, isTrue);
+    });
+
+    testWidgets('included prices without a grid are switched off silently', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        isGpPro: true,
+        data: _route().copyWith(itemPricesOn: true),
+      );
+
+      expect(wizard.state.data.itemPricesOn, isFalse);
+      expect(
+        tester
+            .widget<SwitchListTile>(find.byKey(const Key('item-prices-switch')))
+            .value,
+        isFalse,
+      );
+      verifyNever(
+        () => analytics.logEvent(
+          AnalyticsEvents.tripItemPricesToggled,
+          properties: any(named: 'properties'),
+        ),
+      );
     });
 
     testWidgets('without the grid cubit the switch opens the editor', (

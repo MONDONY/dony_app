@@ -97,12 +97,40 @@ void main() {
     unawaited(c.close());
   });
 
-  test('a read in flight is not started twice', () async {
-    when(() => repository.getItems()).thenAnswer((_) async => [_phone]);
+  test('a refresh asked during a read runs right after it', () async {
+    final first = Completer<List<PriceGridItemModel>>();
+    var calls = 0;
+    when(() => repository.getItems()).thenAnswer((_) {
+      calls++;
+      return calls == 1 ? first.future : Future.value([_phone]);
+    });
     final c = TripWizardGridCubit(repository);
 
-    await Future.wait([c.load(), c.refresh()]);
+    final loading = c.load();
+    final refreshing = c.refresh();
+    first.complete(const []);
+    await Future.wait([loading, refreshing]);
 
+    verify(() => repository.getItems()).called(2);
+    expect(c.state.hasGrid, isTrue);
+    unawaited(c.close());
+  });
+
+  test('load waits for the read in flight', () async {
+    final pending = Completer<List<PriceGridItemModel>>();
+    when(() => repository.getItems()).thenAnswer((_) => pending.future);
+    final c = TripWizardGridCubit(repository);
+    unawaited(c.load());
+
+    var done = false;
+    unawaited(c.load().then((_) => done = true));
+    await Future<void>.delayed(Duration.zero);
+    expect(done, isFalse);
+
+    pending.complete([_phone]);
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+    expect(done, isTrue);
     verify(() => repository.getItems()).called(1);
     unawaited(c.close());
   });
