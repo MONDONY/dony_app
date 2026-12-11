@@ -614,7 +614,7 @@ class _SupportImageViewerState extends State<_SupportImageViewer> {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: cs.surface,
-                borderRadius: BorderRadius.circular(22),
+                borderRadius: BorderRadius.circular(DonyRadius.card),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -744,7 +744,7 @@ class _ResolvedBanner extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: cs.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(DonyRadius.md),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

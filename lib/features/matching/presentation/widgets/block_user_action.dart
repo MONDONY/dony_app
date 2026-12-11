@@ -226,14 +226,12 @@ class _BlockConfirmDialogView extends StatelessWidget {
                         : () => Navigator.of(context).pop(),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 12),
-                      side: BorderSide(color: cs.outline),
                     ),
                     child: Text(
                       context.l10n.commonCancel,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontFamily: DonyTypography.fontBody,
                         fontWeight: FontWeight.w600,
-                        color: cs.onSurface,
                       ),
                     ),
                   ),

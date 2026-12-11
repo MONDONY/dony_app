@@ -197,7 +197,13 @@ DonyButton(
 
 Hauteur fixe 54px (défini dans `AppTheme` via `FilledButton.styleFrom`, nouveau style lot 3a). Toujours pleine largeur. Entièrement arrondi (`DonyRadius.button`). `secondary` : fond `cs.primaryContainer`, sans contour sauf en contraste élevé.
 
+Un `OutlinedButton` est le bouton secondaire (nouveau style lot 3b) : le thème lui donne le fond `primaryContainer`, le texte `primary` et aucun contour gris (contour seulement en contraste élevé) ; ne pas lui redonner de `side`. Une action destructive secondaire est un texte rouge (`destructiveGhost` ou `TextButton` en `cs.error`), jamais un contour.
+
 Un bouton Material écrit à la main (`FilledButton`, `OutlinedButton`, `TextButton`…) prend sa forme du thème : ne jamais lui donner de `shape`. `test/core/design/button_shape_guard_test.dart` le refuse.
+
+### `DonyChip` — filtres et puces de choix
+
+Pilule de 44 de haut, choisie en bleu nuit (`cs.inverseSurface` / `cs.onInverseSurface`), sinon gris clair (`cs.surfaceContainerHighest` / `cs.onSurface`), sans contour ni ombre (contour seulement en contraste élevé). `leading` / `trailing` (icône `DonyIcon`, émoji, point rouge) et `singleLine: true` dans une rangée qui défile. Tout filtre ou puce de choix fait à la main (accueil, listes, formulaires : poids, montant, jours, contenu, dates) délègue à `DonyChip` ou en reprend exactement la forme (nouveau style lot 3b, décision du 10/12/2026 : bleu nuit aussi dans les formulaires). Aucun `BorderRadius.circular(n)` en dur avec n ≥ 10 : `test/core/design/filter_chip_guard_test.dart` le refuse.
 
 ### `DonyTextField`
 

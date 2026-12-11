@@ -452,9 +452,6 @@ class _PaymentMethodChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-
     // Ordre canonique : carte, mobile money, espèces, puis les anciens rails.
     final ordered = [
       PaymentMethod.stripe,
@@ -471,46 +468,17 @@ class _PaymentMethodChoice extends StatelessWidget {
       runSpacing: DonySpacing.sm,
       children: ordered.map((method) {
         final isSelected = selected == method;
-        return GestureDetector(
+        // Forme du filtre commun (`DonyChip`, nouveau style lot 3b).
+        return DonyChip(
           key: Key('complete-pay-${method.wireName.toLowerCase()}'),
+          label: method.label(context.l10n),
+          selected: isSelected,
+          // Une seule méthode : déjà choisie, rien à toucher.
           onTap: single ? null : () => onChanged(method),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            padding: const EdgeInsets.symmetric(
-              horizontal: DonySpacing.base,
-              vertical: DonySpacing.sm,
-            ),
-            decoration: BoxDecoration(
-              color: isSelected ? cs.primaryContainer : cs.surface,
-              borderRadius: BorderRadius.circular(DonyRadius.full),
-              border: Border.all(
-                color: isSelected ? cs.primary : cs.outline,
-                width: isSelected ? 1.5 : 1.0,
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DonyIcon(
-                  _icon(method),
-                  size: 14,
-                  color: isSelected ? cs.primary : cs.onSurfaceVariant,
-                ),
-                const SizedBox(width: DonySpacing.xs),
-                Text(
-                  method.label(context.l10n),
-                  style: tt.labelMedium?.copyWith(
-                    color: isSelected ? cs.primary : cs.onSurfaceVariant,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  ),
-                ),
-                if (single && isSelected) ...[
-                  const SizedBox(width: DonySpacing.xs),
-                  DonyIcon('check', size: 14, color: cs.primary),
-                ],
-              ],
-            ),
-          ),
+          leading: (fg) => DonyIcon(_icon(method), size: 14, color: fg),
+          trailing: single && isSelected
+              ? (fg) => DonyIcon('check', size: 14, color: fg)
+              : null,
         );
       }).toList(),
     );

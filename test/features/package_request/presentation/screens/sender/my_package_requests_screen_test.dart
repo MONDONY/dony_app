@@ -9,7 +9,9 @@ import 'package:dony/features/package_request/bloc/request_filter_cubit.dart';
 import 'package:dony/features/package_request/data/models/package_request.dart';
 import 'package:dony/features/package_request/data/models/parcel_size.dart';
 import 'package:dony/features/package_request/presentation/screens/sender/my_package_requests_screen.dart';
+import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -76,6 +78,89 @@ void main() {
       child: const Scaffold(body: MyPackageRequestsBody()),
     ),
   );
+
+  group('filtres (nouveau style lot 3b)', () {
+    for (final locale in [AppL10n.fr, AppL10n.en]) {
+      testWidgets('forme du filtre commun, libellés sur une ligne à 360 dp '
+          '(${locale.languageCode})', (tester) async {
+        if (locale == AppL10n.en) enableEnglish();
+        tester.view.physicalSize = const Size(360, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        when(() => bloc.state).thenReturn(
+          PackageRequestState(
+            status: PackageRequestListStatus.loaded,
+            requests: [
+              _request(),
+              _request(status: PackageRequestStatus.negotiating),
+              _request(status: PackageRequestStatus.expired),
+            ],
+          ),
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light(),
+            locale: locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: BlocProvider<PackageRequestBloc>.value(
+              value: bloc,
+              child: const Scaffold(body: MyPackageRequestsBody()),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+
+        final cs = AppTheme.light().colorScheme;
+        final chips = find.byType(DonyChip);
+        expect(chips, findsAtLeastNWidgets(3));
+        for (final element in chips.evaluate()) {
+          final chip = element.widget as DonyChip;
+          final deco =
+              tester
+                      .widgetList<AnimatedContainer>(
+                        find.descendant(
+                          of: find.byWidget(chip),
+                          matching: find.byType(AnimatedContainer),
+                        ),
+                      )
+                      .first
+                      .decoration!
+                  as BoxDecoration;
+          expect(
+            deco.color,
+            chip.selected ? cs.inverseSurface : cs.surfaceContainerHighest,
+          );
+          expect(deco.border, isNull);
+          expect(deco.boxShadow, isNull);
+          expect(
+            tester.getSize(find.byWidget(chip)).height,
+            greaterThanOrEqualTo(kDonyMinTapTarget),
+          );
+          final paragraph = tester.renderObject<RenderParagraph>(
+            find.descendant(
+              of: find.byWidget(chip),
+              matching: find.byType(RichText),
+            ),
+          );
+          expect(paragraph.didExceedMaxLines, isFalse);
+          expect(
+            find.descendant(
+              of: find.byWidget(chip),
+              matching: find.byType(FittedBox),
+            ),
+            findsNothing,
+          );
+        }
+        // Le premier filtre (« Toutes ») est choisi par défaut.
+        expect(
+          chips.evaluate().where((e) => (e.widget as DonyChip).selected),
+          hasLength(1),
+        );
+      });
+    }
+  });
 
   group('MyPackageRequestsBody', () {
     testWidgets('affiche un skeleton en état loading', (tester) async {

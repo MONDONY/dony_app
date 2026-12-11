@@ -980,13 +980,14 @@ class _AmountChip extends StatelessWidget {
       selected: isActive,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
+        // Forme du filtre commun (nouveau style lot 3b) : choisi en bleu
+        // nuit, sinon gris clair, sans contour.
         decoration: BoxDecoration(
-          color: isActive ? cs.primaryContainer : cs.surface,
+          color: isActive ? cs.inverseSurface : cs.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(DonyRadius.full),
-          border: Border.all(
-            color: isActive ? cs.primary : cs.outline,
-            width: isActive ? 2 : 1,
-          ),
+          border: context.a11y.highContrast && !isActive
+              ? Border.all(color: cs.outline, width: 1.5)
+              : null,
         ),
         child: InkWell(
           onTap: onTap,
@@ -1003,7 +1004,7 @@ class _AmountChip extends StatelessWidget {
                 child: Text(
                   label,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: isActive ? cs.primary : cs.onSurfaceVariant,
+                    color: isActive ? cs.onInverseSurface : cs.onSurface,
                     fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),

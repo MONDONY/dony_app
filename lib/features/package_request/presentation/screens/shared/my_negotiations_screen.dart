@@ -664,6 +664,7 @@ class _ArchivableTile extends StatelessWidget {
 
 // ── Filter chip ───────────────────────────────────────────────────────────────
 
+// Forme du filtre commun (`DonyChip`, nouveau style lot 3b).
 class _FilterChip extends StatelessWidget {
   const _FilterChip({
     super.key,
@@ -676,36 +677,8 @@ class _FilterChip extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(
-          horizontal: DonySpacing.md + 2,
-          vertical: 9,
-        ),
-        decoration: BoxDecoration(
-          color: active ? cs.inverseSurface : cs.surface,
-          borderRadius: BorderRadius.circular(DonyRadius.button),
-          border: Border.all(
-            color: active ? cs.inverseSurface : cs.outline,
-            width: 1.5,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            color: active ? cs.onInverseSurface : cs.onSurfaceVariant,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      DonyChip(label: label, selected: active, onTap: onTap, singleLine: true);
 }
 
 // ── Filter empty ──────────────────────────────────────────────────────────────

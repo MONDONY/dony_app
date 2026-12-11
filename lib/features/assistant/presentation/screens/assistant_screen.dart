@@ -680,7 +680,7 @@ class _SuggestionChip extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: discovery ? cs.surface : cs.primaryContainer,
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(DonyRadius.full),
               border: discovery
                   ? Border.all(color: cs.primary.withValues(alpha: 0.45))
                   : null,

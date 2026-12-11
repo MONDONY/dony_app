@@ -444,6 +444,12 @@ class _ScanPhotoScreenState extends State<ScanPhotoScreen> {
                               onPressed: loading ? null : _skipPhoto,
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: DonyColors.neutral0,
+                                // Sur la photo : voile blanc, comme les
+                                // boutons des cartes d'en-tête, jamais le
+                                // fond bleu clair du thème.
+                                backgroundColor: DonyColors.neutral0.withValues(
+                                  alpha: 0.14,
+                                ),
                                 side: BorderSide(
                                   color: DonyColors.neutral0.withValues(
                                     alpha: 0.4,

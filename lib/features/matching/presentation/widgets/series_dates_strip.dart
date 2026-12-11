@@ -136,21 +136,24 @@ class _DateChip extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final locale = context.l10n.localeName;
     final selected = entry.isCurrent;
-    final fg = selected ? cs.primary : cs.onSurface;
+    final fg = selected ? cs.onInverseSurface : cs.onSurface;
+    // Forme du filtre commun (nouveau style lot 3b) : choisie en bleu nuit,
+    // sinon gris clair, sans contour sauf en contraste élevé.
     return Opacity(
       opacity: entry.isFull && !selected ? 0.55 : 1,
       child: Material(
-        color: selected ? cs.primaryContainer : cs.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(DonyRadius.md),
-          side: BorderSide(color: selected ? cs.primary : cs.outline),
+        color: selected ? cs.inverseSurface : cs.surfaceContainerHighest,
+        shape: StadiumBorder(
+          side: context.a11y.highContrast && !selected
+              ? BorderSide(color: cs.outline, width: 1.5)
+              : BorderSide.none,
         ),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(DonyRadius.md),
+          customBorder: const StadiumBorder(),
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: DonySpacing.sm,
+              horizontal: DonySpacing.md,
               vertical: DonySpacing.xs,
             ),
             child: Column(
@@ -160,7 +163,9 @@ class _DateChip extends StatelessWidget {
                   DateFormat.E(locale).format(entry.date),
                   maxLines: 1,
                   softWrap: false,
-                  style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                  style: tt.labelSmall?.copyWith(
+                    color: selected ? cs.onInverseSurface : cs.onSurfaceVariant,
+                  ),
                 ),
                 Text(
                   (showMonth ? DateFormat.MMMd(locale) : DateFormat.d(locale))

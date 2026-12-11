@@ -762,7 +762,7 @@ class _ErrorView extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: cs.primaryContainer,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(DonyRadius.md),
                 ),
                 child: Text(
                   context.l10n.commonRetry,

@@ -14,7 +14,7 @@ class CommissionCardPreview extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.deepPurple.shade700,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(DonyRadius.card),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

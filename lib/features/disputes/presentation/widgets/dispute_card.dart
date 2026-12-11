@@ -31,20 +31,20 @@ class DisputeCard extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(DonyRadius.card),
         boxShadow: DonyShadow.sm,
       ),
       child: Material(
         color: cs.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(DonyRadius.card),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(DonyRadius.card),
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               border: donyCardBorder(context),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(DonyRadius.card),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,7 +101,7 @@ class DisputeCard extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: cs.primaryContainer.withValues(alpha: 0.4),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(DonyRadius.md),
                     ),
                     child: Row(
                       children: [

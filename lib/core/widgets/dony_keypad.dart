@@ -1,3 +1,4 @@
+import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -139,10 +140,10 @@ class _KeypadKey extends StatelessWidget {
 
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(40),
+      borderRadius: BorderRadius.circular(DonyRadius.full),
       child: InkWell(
         onTap: (enabled && onTap != null) ? onTap : null,
-        borderRadius: BorderRadius.circular(40),
+        borderRadius: BorderRadius.circular(DonyRadius.full),
         splashColor: cs.primary.withValues(alpha: 0.15),
         child: Container(
           width: size,

@@ -271,6 +271,9 @@ class TransportModeField extends StatelessWidget {
   }
 }
 
+// Puces de choix du formulaire de recherche : forme du filtre commun
+// (`DonyChip`, nouveau style lot 3b), pilule de 44 de haut, choisie en bleu
+// nuit, sinon gris clair, sans contour.
 class ContentTypeChip extends StatelessWidget {
   const ContentTypeChip({
     super.key,
@@ -286,42 +289,12 @@ class ContentTypeChip extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: 180.ms,
-        constraints: const BoxConstraints(minHeight: 44),
-        padding: const EdgeInsets.symmetric(
-          horizontal: DonySpacing.md,
-          vertical: DonySpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: selected
-              ? cs.inverseSurface
-              : Theme.of(context).scaffoldBackgroundColor,
-          borderRadius: BorderRadius.circular(DonyRadius.full),
-          border: Border.all(color: selected ? cs.inverseSurface : cs.outline),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(emoji, style: const TextStyle(fontSize: 14)),
-            const SizedBox(width: DonySpacing.xs),
-            Text(
-              label,
-              style: tt.labelMedium?.copyWith(
-                color: selected ? cs.onInverseSurface : cs.onSurface,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => DonyChip(
+    label: label,
+    selected: selected,
+    onTap: onTap,
+    leading: (_) => Text(emoji, style: const TextStyle(fontSize: 14)),
+  );
 }
 
 class QuickChip extends StatelessWidget {
@@ -339,49 +312,18 @@ class QuickChip extends StatelessWidget {
   final String? iconAsset;
 
   @override
-  Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    return GestureDetector(
-      onTap: () => onChanged(!active),
-      child: AnimatedContainer(
-        duration: 180.ms,
-        constraints: const BoxConstraints(minHeight: 44),
-        padding: const EdgeInsets.symmetric(
-          horizontal: DonySpacing.md,
-          vertical: DonySpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: active ? cs.inverseSurface : cs.surface,
-          borderRadius: BorderRadius.circular(DonyRadius.full),
-          border: Border.all(color: active ? cs.inverseSurface : cs.outline),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (iconAsset != null) ...[
-              DonyIcon(
-                iconAsset!,
-                size: 14,
-                color: active ? cs.onInverseSurface : cs.onSurfaceVariant,
-              ),
-              const SizedBox(width: DonySpacing.xs),
-            ],
-            Text(
-              label,
-              style: tt.labelMedium?.copyWith(
-                color: active ? cs.onInverseSurface : cs.onSurface,
-                fontWeight: active ? FontWeight.w600 : FontWeight.w400,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => DonyChip(
+    label: label,
+    selected: active,
+    onTap: () => onChanged(!active),
+    leading: iconAsset == null
+        ? null
+        : (fg) => DonyIcon(iconAsset!, size: 14, color: fg),
+  );
 }
 
-/// Pastilles « urgence du départ » (trajets uniquement).
+/// Pastilles « urgence du départ » (trajets uniquement). Le point garde la
+/// couleur de l'urgence, la pastille prend la forme du filtre commun.
 class UrgencyFilterChips extends StatelessWidget {
   const UrgencyFilterChips({
     super.key,
@@ -394,61 +336,19 @@ class UrgencyFilterChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
     return Wrap(
       spacing: DonySpacing.sm,
       runSpacing: DonySpacing.sm,
       children: UrgencyFilter.values.map((f) {
         final isSelected = selected == f;
-        return GestureDetector(
+        return DonyChip(
+          label: f.label(context.l10n),
+          selected: isSelected,
           onTap: () => onChanged(isSelected ? null : f),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            constraints: const BoxConstraints(minHeight: 44),
-            padding: const EdgeInsets.symmetric(
-              horizontal: DonySpacing.base,
-              vertical: DonySpacing.xs + 2,
-            ),
-            decoration: BoxDecoration(
-              color: isSelected
-                  ? f.color.withValues(alpha: 0.12)
-                  : Theme.of(context).scaffoldBackgroundColor,
-              borderRadius: BorderRadius.circular(DonyRadius.full),
-              border: Border.all(
-                color: isSelected ? f.color : cs.outline,
-                width: isSelected ? 1.5 : 1.0,
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 9,
-                  height: 9,
-                  decoration: BoxDecoration(
-                    color: f.color,
-                    shape: BoxShape.circle,
-                    boxShadow: isSelected
-                        ? [
-                            BoxShadow(
-                              color: f.color.withValues(alpha: 0.45),
-                              blurRadius: 4,
-                            ),
-                          ]
-                        : null,
-                  ),
-                ),
-                const SizedBox(width: DonySpacing.xs),
-                Text(
-                  f.label(context.l10n),
-                  style: tt.labelSmall?.copyWith(
-                    color: isSelected ? f.color : cs.onSurface,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
+          leading: (_) => Container(
+            width: 9,
+            height: 9,
+            decoration: BoxDecoration(color: f.color, shape: BoxShape.circle),
           ),
         );
       }).toList(),

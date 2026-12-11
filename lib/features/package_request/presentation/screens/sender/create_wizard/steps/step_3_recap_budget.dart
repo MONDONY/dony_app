@@ -528,7 +528,7 @@ class Step3RecapBudgetState extends State<Step3RecapBudget> {
                         ),
                         decoration: BoxDecoration(
                           color: p.blue50,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(DonyRadius.md),
                         ),
                         child: Text(
                           l10n.requestCreatePerKiloComputed(
@@ -716,7 +716,7 @@ class Step3RecapBudgetState extends State<Step3RecapBudget> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
                 color: p.info,
-                borderRadius: BorderRadius.circular(13),
+                borderRadius: BorderRadius.circular(DonyRadius.md),
                 border: Border.all(color: p.infoBorder),
               ),
               child: Text(
@@ -836,7 +836,7 @@ class _MobileMoneyWarning extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: p.warnBg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(DonyRadius.md),
         border: Border.all(color: p.warnBorder),
       ),
       child: Column(
@@ -927,13 +927,13 @@ class _CurrencySelectionRow extends StatelessWidget {
       child: ExcludeSemantics(
         child: InkWell(
           key: const Key('package-request-currency-selector-row'),
-          borderRadius: BorderRadius.circular(13),
+          borderRadius: BorderRadius.circular(DonyRadius.field),
           onTap: () => unawaited(_openSelector(context)),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
             decoration: BoxDecoration(
               color: p.white,
-              borderRadius: BorderRadius.circular(13),
+              borderRadius: BorderRadius.circular(DonyRadius.field),
               border: Border.all(color: p.border, width: 1.5),
             ),
             child: Row(
@@ -993,7 +993,7 @@ class _CurrencyLockedRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
           decoration: BoxDecoration(
             color: p.n100,
-            borderRadius: BorderRadius.circular(13),
+            borderRadius: BorderRadius.circular(DonyRadius.field),
             border: Border.all(color: p.border, width: 1.5),
           ),
           child: Row(
@@ -1377,7 +1377,7 @@ class _BudgetBreakdown extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
     decoration: BoxDecoration(
       color: WizardPalette.fromScheme(cs).ok,
-      borderRadius: BorderRadius.circular(13),
+      borderRadius: BorderRadius.circular(DonyRadius.md),
     ),
     child: Column(
       mainAxisSize: MainAxisSize.min,
@@ -1507,7 +1507,7 @@ class _PaymentChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = palette;
+    final cs = Theme.of(context).colorScheme;
     return Semantics(
       button: true,
       selected: isSelected,
@@ -1526,27 +1526,33 @@ class _PaymentChip extends StatelessWidget {
             PackageRequestPaymentMethodToggled(method),
           );
         },
+        // Forme du filtre commun (nouveau style lot 3b) : choisi en bleu
+        // nuit, sinon gris clair, sans contour sauf en contraste élevé.
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOutCubic,
+          constraints: const BoxConstraints(minHeight: kDonyMinTapTarget),
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
           decoration: BoxDecoration(
-            color: isSelected ? p.blue50 : p.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isSelected ? p.blue : p.border,
-              width: 1.5,
-            ),
+            color: isSelected ? cs.inverseSurface : cs.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(DonyRadius.full),
+            border: context.a11y.highContrast && !isSelected
+                ? Border.all(color: cs.outline, width: 1.5)
+                : null,
           ),
-          child: Text(
-            method.label(context.l10n),
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: WizardPalette.text(
-              size: 12,
-              weight: FontWeight.w800,
-              color: isSelected ? p.blue : p.n600,
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Text(
+              method.label(context.l10n),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: WizardPalette.text(
+                size: 12,
+                weight: FontWeight.w800,
+                color: isSelected ? cs.onInverseSurface : cs.onSurface,
+              ),
             ),
           ),
         ),
@@ -1626,7 +1632,7 @@ class _PriceModeCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
             color: selected ? p.blue50 : p.white,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(DonyRadius.md),
             border: Border.all(color: selected ? p.blue : p.border, width: 1.5),
           ),
           child: Column(

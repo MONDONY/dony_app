@@ -133,23 +133,29 @@ class _DayChip extends StatelessWidget {
             minWidth: kDonyMinTapTarget,
           ),
           padding: const EdgeInsets.symmetric(horizontal: DonySpacing.md),
-          alignment: Alignment.center,
+          // Forme du filtre commun (nouveau style lot 3b) : choisi en bleu
+          // nuit, sinon gris clair, sans contour.
           decoration: BoxDecoration(
-            color: selected ? cs.primaryContainer : cs.surface,
+            color: selected ? cs.inverseSurface : cs.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(DonyRadius.full),
-            border: Border.all(
-              color: selected ? cs.primary : cs.outline,
-              width: selected ? 1.5 : 1,
-            ),
+            border: context.a11y.highContrast && !selected
+                ? Border.all(color: cs.outline, width: 1.5)
+                : null,
           ),
-          child: Text(
-            label,
-            maxLines: 1,
-            softWrap: false,
-            style: tt.labelLarge?.copyWith(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: selected ? cs.primary : cs.onSurface,
+          // Center à facteur 1 : centre le libellé dans les 44 de haut sans
+          // étirer la puce dans sa rangée (ce que ferait `alignment`).
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Text(
+              label,
+              maxLines: 1,
+              softWrap: false,
+              style: tt.labelLarge?.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: selected ? cs.onInverseSurface : cs.onSurface,
+              ),
             ),
           ),
         ),

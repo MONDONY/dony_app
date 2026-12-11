@@ -273,7 +273,6 @@ class _PickupAddressEditScreenState extends State<PickupAddressEditScreen> {
                       AddressLabelChips(
                         controller: _labelCtrl,
                         chips: _labelChips(l),
-                        accentColor: cs.primary,
                         onSelected: () => setState(() {}),
                       ),
                       const SizedBox(height: DonySpacing.xl),

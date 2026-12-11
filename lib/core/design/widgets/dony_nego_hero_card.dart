@@ -110,7 +110,7 @@ class DonyNegoHeroCard extends StatelessWidget {
                   padding: const EdgeInsets.all(DonySpacing.sm),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(DonyRadius.iconBtn),
                   ),
                   child: DonyIcon(iconAsset, color: Colors.white, size: 20),
                 ),

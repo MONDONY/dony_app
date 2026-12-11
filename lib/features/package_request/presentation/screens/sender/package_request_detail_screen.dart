@@ -506,7 +506,7 @@ class _ErrorView extends StatelessWidget {
               // danger50/danger500 (voir lib/core/design/CLAUDE.md).
               decoration: BoxDecoration(
                 color: cs.errorLight,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(DonyRadius.lg),
               ),
               child: Center(
                 child: DonyIcon(

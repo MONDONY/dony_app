@@ -272,7 +272,7 @@ class _WeightStepState extends State<WeightStep> {
             attempt: widget.attempt,
             scrollTarget: first == CreateBidField.weight,
             focusNode: _weightFocus,
-            radius: BorderRadius.circular(24),
+            radius: BorderRadius.circular(DonyRadius.card),
             child: _buildWeightCard(context),
           ),
           if (label != null)
@@ -379,7 +379,7 @@ class _WeightStepState extends State<WeightStep> {
       ),
       decoration: BoxDecoration(
         color: cs.surface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(DonyRadius.card),
         border: donyCardBorder(context),
         boxShadow: DonyShadow.sm,
       ),
@@ -590,7 +590,8 @@ class _RoundStepButton extends StatelessWidget {
   }
 }
 
-/// Raccourci de poids : contour bleu et fond bleu clair quand il est choisi.
+/// Raccourci de poids : forme du filtre commun (nouveau style lot 3b), choisi
+/// en bleu nuit, sinon gris clair, sans contour.
 class _WeightChip extends StatelessWidget {
   const _WeightChip({
     super.key,
@@ -614,12 +615,11 @@ class _WeightChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(DonyRadius.full),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: selected ? cs.primaryContainer : cs.surface,
+            color: selected ? cs.inverseSurface : cs.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(DonyRadius.full),
-            border: Border.all(
-              color: selected ? cs.primary : cs.outline,
-              width: selected ? 2 : 1,
-            ),
+            border: context.a11y.highContrast && !selected
+                ? Border.all(color: cs.outline, width: 1.5)
+                : null,
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(
@@ -636,7 +636,7 @@ class _WeightChip extends StatelessWidget {
                   softWrap: false,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: selected ? cs.primary : cs.onSurface,
+                    color: selected ? cs.onInverseSurface : cs.onSurface,
                   ),
                 ),
               ),

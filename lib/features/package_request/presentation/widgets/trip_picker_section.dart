@@ -273,8 +273,6 @@ class TripPickerSectionState extends State<TripPickerSection> {
             label: Text(context.l10n.requestPickerCreateTripCta),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(double.infinity, 52),
-              foregroundColor: cs.primary,
-              side: BorderSide(color: cs.primary, width: 1.5),
             ),
           ),
         ],

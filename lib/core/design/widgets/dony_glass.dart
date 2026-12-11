@@ -153,7 +153,7 @@ class DonyGlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = borderRadius ?? BorderRadius.circular(22);
+    final radius = borderRadius ?? BorderRadius.circular(DonyRadius.card);
     return ClipRRect(
       borderRadius: radius,
       child: BackdropFilter(
@@ -207,7 +207,7 @@ class DonyGlassDarkFloating extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = borderRadius ?? BorderRadius.circular(22);
+    final radius = borderRadius ?? BorderRadius.circular(DonyRadius.card);
     final base = tint ?? DonyColors.ink900;
     return ClipRRect(
       borderRadius: radius,
