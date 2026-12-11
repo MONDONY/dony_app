@@ -170,6 +170,16 @@ class AnnouncementPricingModeSetRequested extends AnnouncementFormEvent {
   List<Object?> get props => [mode];
 }
 
+/// Interrupteur « Ajouter ces prix à ce trajet » de la carte des prix par
+/// article.
+class AnnouncementItemPricesToggled extends AnnouncementFormEvent {
+  final bool included;
+  const AnnouncementItemPricesToggled(this.included);
+
+  @override
+  List<Object?> get props => [included];
+}
+
 class AnnouncementGridPreviewLoadRequested extends AnnouncementFormEvent {
   const AnnouncementGridPreviewLoadRequested();
 }

@@ -791,13 +791,101 @@ void main() {
     );
 
     blocTest<AnnouncementFormBloc, AnnouncementFormState>(
-      'grille déjà lue : un mode demandé (brouillon, modèle) est ignoré',
+      'grille déjà lue mais vide : un mode MIXED demandé reste au kilo',
       build: () => _makeBloc(),
       seed: () => const AnnouncementFormState(gridLoaded: true),
       act: (b) =>
           b.add(const AnnouncementPricingModeSetRequested(PricingMode.mixed)),
       expect: () => <AnnouncementFormState>[],
     );
+
+    const oneItem = [
+      GridPreviewItem(id: 'p1', label: 'Téléphone', unitPriceDisplay: 16),
+    ];
+
+    blocTest<AnnouncementFormBloc, AnnouncementFormState>(
+      'grille déjà lue : un trajet « au kilo » écarte les prix par article',
+      build: () => _makeBloc(),
+      seed: () => const AnnouncementFormState(
+        gridLoaded: true,
+        gridPreviewItems: oneItem,
+        pricingMode: PricingMode.mixed,
+      ),
+      act: (b) =>
+          b.add(const AnnouncementPricingModeSetRequested(PricingMode.kg)),
+      expect: () => [
+        isA<AnnouncementFormState>()
+            .having((s) => s.pricingMode, 'mode', PricingMode.kg)
+            .having((s) => s.itemPricesExcluded, 'écartés', isTrue),
+      ],
+    );
+
+    blocTest<AnnouncementFormBloc, AnnouncementFormState>(
+      'mode « au kilo » demandé avant la grille : elle ne le contredit pas',
+      build: () {
+        final mockRepo = MockPriceGridRepository();
+        when(() => mockRepo.getItems()).thenAnswer(
+          (_) async => const [
+            PriceGridItemModel(
+              id: 'p1',
+              label: 'Téléphone',
+              unitPriceNet: 15,
+              unitPriceDisplay: 16,
+              position: 0,
+            ),
+          ],
+        );
+        return _makeBloc(priceGridRepository: mockRepo);
+      },
+      act: (b) {
+        b.add(const AnnouncementPricingModeSetRequested(PricingMode.kg));
+        b.add(const AnnouncementGridPreviewLoadRequested());
+      },
+      verify: (b) {
+        expect(b.state.gridPreviewItems, hasLength(1));
+        expect(b.state.pricingMode, PricingMode.kg);
+        expect(b.state.itemPricesExcluded, isTrue);
+      },
+    );
+
+    blocTest<AnnouncementFormBloc, AnnouncementFormState>(
+      'interrupteur éteint puis rallumé : KG puis MIXED, la grille reste',
+      build: () => _makeBloc(),
+      seed: () => const AnnouncementFormState(
+        gridLoaded: true,
+        gridPreviewItems: oneItem,
+        pricingMode: PricingMode.mixed,
+      ),
+      act: (b) {
+        b.add(const AnnouncementItemPricesToggled(false));
+        b.add(const AnnouncementItemPricesToggled(true));
+      },
+      expect: () => [
+        isA<AnnouncementFormState>()
+            .having((s) => s.pricingMode, 'mode', PricingMode.kg)
+            .having((s) => s.gridPreviewItems, 'grille', oneItem),
+        isA<AnnouncementFormState>()
+            .having((s) => s.pricingMode, 'mode', PricingMode.mixed)
+            .having((s) => s.itemPricesExcluded, 'écartés', isFalse),
+      ],
+    );
+
+    test('interrupteur des prix par article : analytics', () async {
+      final backend = MockAnalyticsBackend();
+      final analytics = makeEnabledAnalytics(backend);
+      await analytics.onConfigured();
+      final b = _makeBloc(analytics: analytics);
+      b.add(const AnnouncementItemPricesToggled(false));
+      await Future<void>.delayed(Duration.zero);
+      verify(
+        () => backend.capture(
+          AnalyticsEvents.tripItemPricesToggled,
+          any(that: containsPair('enabled', false)),
+        ),
+      ).called(1);
+      expect(const AnnouncementItemPricesToggled(false).props, [false]);
+      await b.close();
+    });
 
     test('publication arrêtée sans moyen de paiement : analytics', () async {
       final backend = MockAnalyticsBackend();

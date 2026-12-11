@@ -100,8 +100,12 @@ class AnnouncementFormState extends Equatable {
   final List<GridPreviewItem> gridPreviewItems;
 
   /// La grille du voyageur a été lue au moins une fois : [pricingMode] en
-  /// est alors déduit (articles présents → MIXED, sinon KG).
+  /// est alors déduit (articles présents et gardés → MIXED, sinon KG).
   final bool gridLoaded;
+
+  /// Le voyageur ne veut pas de ses prix par article sur CE trajet : il part
+  /// au kilo seul, la grille de son profil reste intacte.
+  final bool itemPricesExcluded;
 
   const AnnouncementFormState({
     this.departureCity,
@@ -126,6 +130,7 @@ class AnnouncementFormState extends Equatable {
     this.pricingMode = PricingMode.kg,
     this.gridPreviewItems = const [],
     this.gridLoaded = false,
+    this.itemPricesExcluded = false,
   });
 
   bool get isFormValid =>
@@ -186,6 +191,7 @@ class AnnouncementFormState extends Equatable {
     PricingMode? pricingMode,
     List<GridPreviewItem>? gridPreviewItems,
     bool? gridLoaded,
+    bool? itemPricesExcluded,
   }) {
     return AnnouncementFormState(
       departureCity: departureCity ?? this.departureCity,
@@ -226,6 +232,7 @@ class AnnouncementFormState extends Equatable {
       pricingMode: pricingMode ?? this.pricingMode,
       gridPreviewItems: gridPreviewItems ?? this.gridPreviewItems,
       gridLoaded: gridLoaded ?? this.gridLoaded,
+      itemPricesExcluded: itemPricesExcluded ?? this.itemPricesExcluded,
     );
   }
 
@@ -253,5 +260,6 @@ class AnnouncementFormState extends Equatable {
     pricingMode,
     gridPreviewItems,
     gridLoaded,
+    itemPricesExcluded,
   ];
 }

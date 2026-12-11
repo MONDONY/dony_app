@@ -8404,7 +8404,7 @@ abstract class AppLocalizations {
   /// Pill de création d'un nouveau trajet (announcement_list_screen.dart)
   ///
   /// In fr, this message translates to:
-  /// **'+ Nouveau'**
+  /// **'+ Trajet'**
   String get listingNewTripPill;
 
   /// Titre de l'état d'erreur de chargement (announcement_list_screen.dart)
@@ -20118,6 +20118,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Mon badge'**
   String get profileGpProActiveLabel;
+
+  /// Interrupteur de la carte des prix par article à la publication d'un trajet (trip_price_section.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter ces prix à ce trajet'**
+  String get tripPublishItemPricesToggle;
+
+  /// Texte affiché quand les prix par article sont écartés du trajet (trip_price_section.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce trajet sera au kilo seulement. Vos prix par article restent enregistrés.'**
+  String get tripPublishItemPricesExcluded;
 
   /// Nom de repli d'un auteur d'avis sans displayName (profile_public_screen.dart, all_reviews_bottom_sheet.dart)
   ///

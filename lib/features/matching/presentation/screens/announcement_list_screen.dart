@@ -525,49 +525,52 @@ class _HeaderBar extends StatelessWidget implements PreferredSizeWidget {
             SizedBox(
               height: kToolbarHeight,
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: hPad),
+                // Même anatomie que l'en-tête de « Mes colis » : le retour
+                // près du bord, le titre prend la place qui reste.
+                padding: EdgeInsets.only(
+                  left: showBackButton ? DonySpacing.xs : hPad,
+                  right: DonySpacing.base,
+                ),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (showBackButton)
-                          const DonyAppBarBackButton(
-                            key: Key('activites-back'),
-                          ),
-                        Text(
+                    if (showBackButton) ...[
+                      const DonyAppBarBackButton(key: Key('activites-back')),
+                      const SizedBox(width: DonySpacing.xs),
+                    ],
+                    // Le grand titre rétrécit plutôt que de pousser les
+                    // boutons hors de l'écran.
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
                           l.listingHeaderTitle,
+                          maxLines: 1,
                           style: DonyTypography.tabTitle.copyWith(
                             color: cs.onSurface,
                           ),
                         ),
-                      ],
+                      ),
                     ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Header maison (pas de DonyAppBar) : le scarabée de
-                        // signalement se pose à la main, à gauche des
-                        // pastilles d'action.
-                        const DonyFeedbackButton(),
-                        const SizedBox(width: DonySpacing.xs),
-                        if (onSendParcel != null) ...[
-                          HeaderPill(
-                            key: const Key('send-parcel-btn'),
-                            label: l.commonSend,
-                            iconAsset: 'package',
-                            style: HeaderPillStyle.warm,
-                            badge: sendParcelBadge,
-                            onTap: onSendParcel!,
-                          ),
-                          const SizedBox(width: DonySpacing.xs),
-                        ],
-                        HeaderPill(
-                          label: l.listingNewTripPill,
-                          onTap: onCreateTrip,
-                        ),
-                      ],
+                    // Header maison (pas de DonyAppBar) : le scarabée de
+                    // signalement se pose à la main, à gauche des pastilles
+                    // d'action.
+                    const DonyFeedbackButton(),
+                    const SizedBox(width: DonySpacing.xs),
+                    if (onSendParcel != null) ...[
+                      HeaderPill(
+                        key: const Key('send-parcel-btn'),
+                        label: l.commonSend,
+                        iconAsset: 'package',
+                        style: HeaderPillStyle.warm,
+                        badge: sendParcelBadge,
+                        onTap: onSendParcel!,
+                      ),
+                      const SizedBox(width: DonySpacing.xs),
+                    ],
+                    HeaderPill(
+                      label: l.listingNewTripPill,
+                      onTap: onCreateTrip,
                     ),
                   ],
                 ),

@@ -269,6 +269,49 @@ void main() {
     });
   });
 
+  group('prix par article facultatifs', () {
+    const items = [
+      GridPreviewItem(id: 'p1', label: 'Téléphone', unitPriceDisplay: 16),
+    ];
+
+    testWidgets('gardés : interrupteur allumé, articles listés', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        formState: const AnnouncementFormState(
+          gridPreviewItems: items,
+          gridLoaded: true,
+        ),
+      );
+      final toggle = tester.widget<SwitchListTile>(
+        find.byKey(const Key('item-prices-toggle')),
+      );
+      expect(toggle.value, isTrue);
+      expect(find.text('Téléphone'), findsOneWidget);
+      expect(find.byKey(const Key('item-prices-excluded')), findsNothing);
+    });
+
+    testWidgets('écartés : articles masqués, explication affichée', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        formState: const AnnouncementFormState(
+          gridPreviewItems: items,
+          gridLoaded: true,
+          itemPricesExcluded: true,
+        ),
+      );
+      final toggle = tester.widget<SwitchListTile>(
+        find.byKey(const Key('item-prices-toggle')),
+      );
+      expect(toggle.value, isFalse);
+      expect(find.text('Téléphone'), findsNothing);
+      expect(find.byKey(const Key('item-prices-excluded')), findsOneWidget);
+    });
+  });
+
   group('gridSuggestionsFrom', () {
     test('devise de la grille ≠ devise des prix : aucune proposition', () {
       registerCurrencyPreference('XOF');

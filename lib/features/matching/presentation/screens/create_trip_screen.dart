@@ -3444,10 +3444,14 @@ class _TripFormContentState extends State<_TripFormContent> {
     // Comme pour un modèle : l'unité réécrit le kg à son maximum, le kg
     // saisi passe ensuite.
     if (kg != null) formBloc.add(AvailableKgChanged(kg));
-    final pricingMode = d.pricingMode == 'MIXED'
-        ? PricingMode.mixed
-        : PricingMode.kg;
-    formBloc.add(AnnouncementPricingModeSetRequested(pricingMode));
+    // Brouillon sans mode : il ne dit rien des prix par article.
+    if (d.pricingMode != null) {
+      formBloc.add(
+        AnnouncementPricingModeSetRequested(
+          d.pricingMode == 'MIXED' ? PricingMode.mixed : PricingMode.kg,
+        ),
+      );
+    }
 
     context.read<TripLegsCubit>().restore(d.legs);
     // Après la date : les dates suivantes se recalculent depuis elle. Une

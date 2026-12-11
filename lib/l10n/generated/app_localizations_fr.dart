@@ -5016,7 +5016,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get listingHeaderTitle => 'Mes trajets';
 
   @override
-  String get listingNewTripPill => '+ Nouveau';
+  String get listingNewTripPill => '+ Trajet';
 
   @override
   String get listingLoadErrorTitle => 'Impossible de charger vos trajets';
@@ -12184,6 +12184,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get profileGpProActiveLabel => 'Mon badge';
+
+  @override
+  String get tripPublishItemPricesToggle => 'Ajouter ces prix à ce trajet';
+
+  @override
+  String get tripPublishItemPricesExcluded =>
+      'Ce trajet sera au kilo seulement. Vos prix par article restent enregistrés.';
 
   @override
   String get profileUserFallback => 'Utilisateur';

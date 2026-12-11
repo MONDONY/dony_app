@@ -273,10 +273,15 @@ class _MesColisHeader extends StatelessWidget {
                     const SizedBox(width: DonySpacing.base),
                   const SizedBox(width: DonySpacing.xs),
                   Expanded(
-                    child: Text(
-                      context.l10n.shipmentMesColisHeaderTitle,
-                      style: DonyTypography.tabTitle.copyWith(
-                        color: cs.onSurface,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        context.l10n.shipmentMesColisHeaderTitle,
+                        maxLines: 1,
+                        style: DonyTypography.tabTitle.copyWith(
+                          color: cs.onSurface,
+                        ),
                       ),
                     ),
                   ),
