@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/utils/maybe_read.dart';
 import 'package:dony/features/matching/bloc/trip_create_request.dart';
+import 'package:dony/features/matching/bloc/trip_legs_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
@@ -74,6 +76,13 @@ class _WhenStepState extends State<WhenStep> {
     final data = _wizard.state.data;
     final rec = _recurrence;
     rec.departureDateChanged(data.departureDate);
+    // Étapes ajoutées (écran 6) : pas de récurrence, comme l'ancien
+    // formulaire ; le rythme gardé dans la saisie n'est pas repris.
+    if (maybeRead<TripLegsCubit>(context)?.state.legs.isNotEmpty ?? false) {
+      rec.setEnabled(false);
+      if (data.recurrence != null) _mirrorRecurrence(rec.state);
+      return;
+    }
     final rhythm = data.recurrence;
     if (rhythm != null && !rec.state.enabled) {
       rec.restore(enabled: true, frequency: rhythm);
@@ -800,12 +809,48 @@ class _StopsRow extends StatelessWidget {
 }
 
 /// « Vous faites ce trajet souvent ? » : Non / chaque semaine / toutes les
-/// deux semaines / chaque mois, sur le [TripRecurrenceCubit].
+/// deux semaines / chaque mois, sur le [TripRecurrenceCubit]. Avec des étapes
+/// ajoutées (écran 6), l'explication de l'ancien formulaire remplace les
+/// puces : un voyage en plusieurs étapes n'a pas de récurrence.
 class _RecurrenceBlock extends StatelessWidget {
   const _RecurrenceBlock();
 
   @override
   Widget build(BuildContext context) {
+    if (maybeRead<TripLegsCubit>(context) == null) return _choices(context);
+    return BlocBuilder<TripLegsCubit, TripLegsState>(
+      buildWhen: (a, b) => a.legs.isEmpty != b.legs.isEmpty,
+      builder: (context, legs) =>
+          legs.legs.isEmpty ? _choices(context) : _multiLegHint(context),
+    );
+  }
+
+  Widget _multiLegHint(BuildContext context) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    return Column(
+      key: const Key('recurrence-block'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l.tripSeriesCardTitle,
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+            color: cs.onSurface,
+          ),
+        ),
+        const SizedBox(height: DonySpacing.sm),
+        Text(
+          l.tripRecurrenceMultiLegHint,
+          key: const Key('trip-recurrence-multileg-hint'),
+          style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),
+        ),
+      ],
+    );
+  }
+
+  Widget _choices(BuildContext context) {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     return BlocBuilder<TripRecurrenceCubit, TripRecurrenceState>(

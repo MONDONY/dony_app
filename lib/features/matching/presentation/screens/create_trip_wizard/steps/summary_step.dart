@@ -12,6 +12,7 @@ import 'package:dony/features/matching/bloc/announcement_form_state.dart';
 import 'package:dony/features/matching/bloc/announcement_state.dart';
 import 'package:dony/features/matching/bloc/trip_legs_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_payment_rules.dart';
+import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_grid_cubit.dart';
@@ -42,8 +43,12 @@ import 'package:intl/intl.dart';
 /// La saisie vit dans le [TripWizardCubit] du contexte. Les comptes de
 /// paiement sont lus dans `StripeAccountBloc` et `MobileMoneyAccountBloc`
 /// quand ils sont fournis ; sans eux (tests isolés), carte et mobile money
-/// restent indisponibles. Seul état local : l'ouverture de la section des
-/// étapes ajoutées (geste du voyageur).
+/// restent indisponibles. État local : l'ouverture de la section des étapes
+/// ajoutées (geste du voyageur) et la récurrence retirée par ces étapes.
+///
+/// Comme l'ancien formulaire, un voyage en plusieurs étapes n'a pas de
+/// récurrence : la première étape ajoutée éteint le [TripRecurrenceCubit]
+/// (et le rythme de la saisie), et l'explication s'affiche sous les étapes.
 class SummaryStep extends StatefulWidget {
   const SummaryStep({super.key});
 
@@ -54,14 +59,53 @@ class SummaryStep extends StatefulWidget {
 class _SummaryStepState extends State<SummaryStep> {
   final ValueNotifier<bool> _legsOpen = ValueNotifier<bool>(false);
 
+  /// La récurrence a été éteinte par des étapes ajoutées : l'explication
+  /// reste affichée sous les étapes.
+  final ValueNotifier<bool> _recurrenceDropped = ValueNotifier<bool>(false);
+
+  @override
+  void initState() {
+    super.initState();
+    // Brouillon repris avec des étapes et un rythme : même règle, après
+    // l'image (les cubits émettent vers des parents qui se reconstruisent).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _dropRecurrenceIfMultiLeg();
+    });
+  }
+
   @override
   void dispose() {
     _legsOpen.dispose();
+    _recurrenceDropped.dispose();
     super.dispose();
+  }
+
+  void _dropRecurrenceIfMultiLeg() {
+    final legs = maybeRead<TripLegsCubit>(context)?.state.legs;
+    if (legs == null || legs.isEmpty) return;
+    final recurrence = maybeRead<TripRecurrenceCubit>(context);
+    final wizard = context.read<TripWizardCubit>();
+    final on =
+        (recurrence?.state.enabled ?? false) ||
+        wizard.state.data.recurrence != null;
+    if (!on) return;
+    recurrence?.setEnabled(false);
+    wizard.update((d) => d.copyWith(recurrence: null));
+    _recurrenceDropped.value = true;
   }
 
   @override
   Widget build(BuildContext context) {
+    final content = _content(context);
+    if (maybeRead<TripLegsCubit>(context) == null) return content;
+    return BlocListener<TripLegsCubit, TripLegsState>(
+      listenWhen: (a, b) => a.legs.isEmpty && b.legs.isNotEmpty,
+      listener: (context, _) => _dropRecurrenceIfMultiLeg(),
+      child: content,
+    );
+  }
+
+  Widget _content(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final l = context.l10n;
     return BlocBuilder<TripWizardCubit, TripWizardState>(
@@ -95,7 +139,12 @@ class _SummaryStepState extends State<SummaryStep> {
             const SizedBox(height: DonySpacing.base),
             _CurrencyLine(data: data, currency: currency),
             if (maybeRead<TripLegsCubit>(context) != null)
-              _LegsBlock(data: data, currency: currency, open: _legsOpen),
+              _LegsBlock(
+                data: data,
+                currency: currency,
+                open: _legsOpen,
+                recurrenceDropped: _recurrenceDropped,
+              ),
           ],
         );
       },
@@ -761,11 +810,13 @@ class _LegsBlock extends StatelessWidget {
     required this.data,
     required this.currency,
     required this.open,
+    required this.recurrenceDropped,
   });
 
   final TripWizardData data;
   final SupportedCurrency currency;
   final ValueNotifier<bool> open;
+  final ValueNotifier<bool> recurrenceDropped;
 
   TripLegOrigin? _origin() {
     final city = data.arrivalCity?.trim() ?? '';
@@ -805,7 +856,7 @@ class _LegsBlock extends StatelessWidget {
         valueListenable: open,
         builder: (context, isOpen, _) {
           if (isOpen || legs.legs.isNotEmpty) {
-            return TripLegsSection(
+            final section = TripLegsSection(
               origin: _origin(),
               showPrice: true,
               tripCurrency: currency,
@@ -814,6 +865,28 @@ class _LegsBlock extends StatelessWidget {
               defaultPrice: data.pricePerKg,
               showStops: true,
               defaultStops: data.stops,
+            );
+            if (legs.legs.isEmpty) return section;
+            return ValueListenableBuilder<bool>(
+              valueListenable: recurrenceDropped,
+              builder: (context, dropped, _) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  section,
+                  if (dropped || data.recurrence != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: DonySpacing.sm),
+                      child: Text(
+                        l.tripRecurrenceMultiLegHint,
+                        key: const Key('trip-recurrence-multileg-hint'),
+                        style: tt.bodySmall?.copyWith(
+                          fontSize: 13,
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             );
           }
           return Padding(

@@ -1,5 +1,6 @@
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/models/connect_account_status.dart';
+import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_grid_cubit.dart';
 import 'package:dony/features/matching/data/models/trip_leg_draft.dart';
@@ -144,6 +145,71 @@ void main() {
       grid: unread,
     );
     expect(find.text('prix par article inclus'), findsOneWidget);
+  });
+
+  testWidgets(
+    'adding a leg turns the recurrence off and explains why next to the legs',
+    (tester) async {
+      await h.pump(
+        tester,
+        stripeState: _ready,
+        data: completeWizardData().copyWith(
+          recurrence: TripRecurrenceFrequency.weekly,
+        ),
+      );
+      h.recurrence
+        ..setEnabled(true)
+        ..chooseFrequency(TripRecurrenceFrequency.weekly);
+      await tester.pump();
+      expect(
+        find.byKey(const Key('trip-recurrence-multileg-hint')),
+        findsNothing,
+      );
+
+      h.legs.add(
+        TripLegDraft(
+          arrivalCity: 'Abidjan',
+          departureDate: DateTime(2030, 6, 22),
+          departureTime: '09:00',
+          deliveryAddress: kPickup,
+          availableKg: 10,
+          pricePerKg: 8,
+          currency: 'EUR',
+        ),
+      );
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+
+      expect(h.recurrence.state.enabled, isFalse);
+      expect(h.wizard.state.data.recurrence, isNull);
+      expect(
+        find.byKey(const Key('trip-recurrence-multileg-hint')),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('legs without any recurrence show no hint', (tester) async {
+    await h.pump(tester, stripeState: _ready);
+    h.legs.add(
+      TripLegDraft(
+        arrivalCity: 'Abidjan',
+        departureDate: DateTime(2030, 6, 22),
+        departureTime: '09:00',
+        deliveryAddress: kPickup,
+        availableKg: 10,
+        pricePerKg: 8,
+        currency: 'EUR',
+      ),
+    );
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+    expect(
+      find.byKey(const Key('trip-recurrence-multileg-hint')),
+      findsNothing,
+    );
   });
 
   testWidgets('each tile goes back to its step', (tester) async {

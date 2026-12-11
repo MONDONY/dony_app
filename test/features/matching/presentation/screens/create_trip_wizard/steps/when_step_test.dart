@@ -1,9 +1,12 @@
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/matching/bloc/trip_create_request.dart';
+import 'package:dony/features/matching/bloc/trip_legs_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
+import 'package:dony/features/matching/data/models/address_data.dart';
+import 'package:dony/features/matching/data/models/trip_leg_draft.dart';
 import 'package:dony/features/matching/data/models/trip_stops.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_wizard/steps/when_step.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -50,6 +53,7 @@ void main() {
     DateTime? now,
     Locale locale = AppL10n.fr,
     double width = 360,
+    TripLegsCubit? legs,
   }) async {
     tester.view.physicalSize = Size(width * 3, 1800 * 3);
     tester.view.devicePixelRatio = 3;
@@ -81,6 +85,8 @@ void main() {
             providers: [
               BlocProvider.value(value: wizard),
               BlocProvider.value(value: recurrence),
+              if (legs case final l?)
+                BlocProvider<TripLegsCubit>.value(value: l),
             ],
             child: const SingleChildScrollView(
               padding: EdgeInsets.all(20),
@@ -111,6 +117,83 @@ void main() {
     departureDate: _friday,
     departureTime: const TimeOfDay(hour: 10, minute: 0),
   );
+
+  group('récurrence et étapes ajoutées', () {
+    testWidgets('avec des étapes ajoutées, l explication remplace les puces', (
+      tester,
+    ) async {
+      final legs = TripLegsCubit(analytics)
+        ..add(
+          TripLegDraft(
+            arrivalCity: 'Abidjan',
+            departureDate: DateTime(2025, 12, 22),
+            departureTime: '09:00',
+            deliveryAddress: const AddressData(
+              label: 'Plateau',
+              lat: 5.32,
+              lng: -4.02,
+            ),
+            availableKg: 10,
+            pricePerKg: 8,
+            currency: 'EUR',
+          ),
+        );
+      addTearDown(legs.close);
+      await pump(tester, data: dated, now: _fixedNow, legs: legs);
+      await openMore(tester);
+
+      expect(
+        find.byKey(const Key('trip-recurrence-multileg-hint')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('trip-recurrence-weekly')), findsNothing);
+      expect(find.byKey(const Key('trip-recurrence-none')), findsNothing);
+    });
+
+    testWidgets('un rythme gardé avec des étapes ajoutées n est pas repris', (
+      tester,
+    ) async {
+      final legs = TripLegsCubit(analytics)
+        ..add(
+          TripLegDraft(
+            arrivalCity: 'Abidjan',
+            departureDate: DateTime(2025, 12, 22),
+            departureTime: '09:00',
+            deliveryAddress: const AddressData(
+              label: 'Plateau',
+              lat: 5.32,
+              lng: -4.02,
+            ),
+            availableKg: 10,
+            pricePerKg: 8,
+            currency: 'EUR',
+          ),
+        );
+      addTearDown(legs.close);
+      await pump(
+        tester,
+        data: dated.copyWith(recurrence: TripRecurrenceFrequency.weekly),
+        now: _fixedNow,
+        legs: legs,
+      );
+
+      expect(recurrence.state.enabled, isFalse);
+      expect(wizard.state.data.recurrence, isNull);
+    });
+
+    testWidgets('sans étape ajoutée, les puces restent', (tester) async {
+      final legs = TripLegsCubit(analytics);
+      addTearDown(legs.close);
+      await pump(tester, data: dated, now: _fixedNow, legs: legs);
+      await openMore(tester);
+
+      expect(find.byKey(const Key('trip-recurrence-weekly')), findsOneWidget);
+      expect(
+        find.byKey(const Key('trip-recurrence-multileg-hint')),
+        findsNothing,
+      );
+    });
+  });
 
   group('départ', () {
     testWidgets('shows title and both rows with « Choisir » when empty', (
