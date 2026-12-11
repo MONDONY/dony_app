@@ -10,10 +10,17 @@ import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:dony/features/city/bloc/city_search_bloc.dart';
 import 'package:dony/features/city/bloc/city_search_event.dart';
 import 'package:dony/features/city/bloc/city_search_state.dart';
+import 'package:dony/features/company_stores/bloc/trip_stores_cubit.dart';
+import 'package:dony/features/company_stores/data/models/store_model.dart';
+import 'package:dony/features/company_stores/data/repositories/company_stores_repository.dart';
 import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_address_suggestions_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
+import 'package:dony/features/matching/data/models/announcement_model.dart';
+import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_wizard/create_trip_wizard_screen.dart';
+import 'package:dony/features/pickup_addresses/data/repositories/pickup_address_repository.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -30,6 +37,12 @@ class _MockAnalytics extends Mock implements AnalyticsService {}
 
 class _MockCitySearchBloc extends MockBloc<CitySearchEvent, CitySearchState>
     implements CitySearchBloc {}
+
+class _MockPickups extends Mock implements PickupAddressRepository {}
+
+class _MockAnnouncements extends Mock implements AnnouncementRepository {}
+
+class _MockStoresRepository extends Mock implements CompanyStoresRepository {}
 
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
     implements AuthBloc {}
@@ -191,6 +204,68 @@ void main() {
         properties: {'step': 1, 'company': true, 'gp_pro': true},
       ),
     ).called(1);
+  });
+
+  testWidgets('places screen gets suggestions and the company stores', (
+    tester,
+  ) async {
+    final pickups = _MockPickups();
+    final announcements = _MockAnnouncements();
+    final storesRepository = _MockStoresRepository();
+    when(() => pickups.getAll()).thenAnswer((_) async => const []);
+    when(() => announcements.getMyAnnouncements()).thenAnswer(
+      (_) async => (announcements: <AnnouncementModel>[], totalElements: 0),
+    );
+    when(() => storesRepository.listStores()).thenAnswer(
+      (_) async => [
+        const StoreModel(
+          id: 'm1',
+          name: 'Boutique Paris 18',
+          addressLabel: '1 rue Ordener, Paris',
+          city: 'Paris',
+          lat: 48.89,
+          lng: 2.35,
+        ),
+      ],
+    );
+    getIt.registerFactory<TripAddressSuggestionsCubit>(
+      () => TripAddressSuggestionsCubit(pickups, announcements, analytics),
+    );
+    getIt.registerFactory<TripStoresCubit>(
+      () => TripStoresCubit(storesRepository, analytics),
+    );
+    addTearDown(() {
+      getIt.unregister<TripAddressSuggestionsCubit>();
+      getIt.unregister<TripStoresCubit>();
+    });
+    final auth = _MockAuthBloc();
+    const user = UserModel(
+      id: 'u1',
+      roles: ['TRAVELER'],
+      kycStatus: 'VERIFIED',
+      status: 'ACTIVE',
+      gpPro: true,
+      businessName: 'Sahel Express',
+      businessCountry: 'FR',
+    );
+    whenListen(
+      auth,
+      const Stream<AuthState>.empty(),
+      initialState: const AuthAuthenticated(user),
+    );
+    await pumpScreen(tester, authBloc: auth);
+    final cubit = cubitOf(tester);
+    cubit.update(
+      (d) => d.copyWith(departureCity: 'Paris', arrivalCity: 'Dakar'),
+    );
+    cubit.goTo(TripWizardStep.places);
+    await settle(tester);
+    await settle(tester);
+    await settle(tester);
+
+    expect(find.text('Boutique Paris 18'), findsOneWidget);
+    expect(find.text('Vos magasins'), findsOneWidget);
+    expect(cubit.state.data.pickup, isNotNull);
   });
 
   testWidgets('works in English', (tester) async {

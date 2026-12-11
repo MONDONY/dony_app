@@ -46289,6 +46289,108 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Non'**
   String get tripWizardRecurrenceNo;
+
+  /// Écran 3 : titre du bloc de l'adresse de remise ; {city} est la ville de départ.
+  ///
+  /// In fr, this message translates to:
+  /// **'À {city}, on vous remet les colis'**
+  String tripWizardPlacesPickupTitle(String city);
+
+  /// Écran 3 : titre du bloc de remise quand la ville de départ n'est pas connue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où on vous remet les colis'**
+  String get tripWizardPlacesPickupTitleNoCity;
+
+  /// Écran 3 : titre du bloc de l'adresse de retrait ; {city} est la ville d'arrivée.
+  ///
+  /// In fr, this message translates to:
+  /// **'À {city}, on récupère les colis'**
+  String tripWizardPlacesDeliveryTitle(String city);
+
+  /// Écran 3 : titre du bloc de retrait quand la ville d'arrivée n'est pas connue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où on récupère les colis'**
+  String get tripWizardPlacesDeliveryTitleNoCity;
+
+  /// Écran 3, société : petit libellé au-dessus des cartes de magasins.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos magasins'**
+  String get tripWizardPlacesStoresLabel;
+
+  /// Écran 3 : étiquette de l'adresse du trajet le plus récent.
+  ///
+  /// In fr, this message translates to:
+  /// **'dernière utilisée'**
+  String get tripWizardPlacesLastUsed;
+
+  /// Écran 3, société : étiquette d'une carte de magasin.
+  ///
+  /// In fr, this message translates to:
+  /// **'magasin'**
+  String get tripWizardPlacesStoreTag;
+
+  /// Écran 3 : bouton qui remplit l'adresse avec la position du téléphone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma position'**
+  String get tripWizardPlacesMyPosition;
+
+  /// Écran 3 : bouton qui ouvre la recherche d'une autre adresse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre adresse'**
+  String get tripWizardPlacesOtherAddress;
+
+  /// Écran 3 : texte du champ de recherche d'adresse ; {city} est la ville du bloc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher un quartier, une rue à {city}'**
+  String tripWizardPlacesSearchHint(String city);
+
+  /// Écran 3 : texte du champ de recherche quand la ville n'est pas connue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher un quartier, une rue'**
+  String get tripWizardPlacesSearchHintNoCity;
+
+  /// Écran 3 : message orange quand aucune adresse n'est choisie et qu'aucune carte n'est proposée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cherchez un quartier ou une rue à {city}'**
+  String tripWizardMissingPlaceSearch(String city);
+
+  /// Écran 3 : message orange sans ville connue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cherchez un quartier ou une rue'**
+  String get tripWizardMissingPlaceSearchNoCity;
+
+  /// Écran 3 : message orange quand des cartes sont proposées mais qu'aucune n'est choisie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez une adresse à {city}'**
+  String tripWizardMissingPlaceChoose(String city);
+
+  /// Écran 3 : titre du champ libre des modalités de remise (envoyé dans la description du trajet).
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment vous remettre le colis ?'**
+  String get tripWizardPlacesNotesLabel;
+
+  /// Écran 3 : exemple affiché dans le champ des modalités de remise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appelez-moi en arrivant, je descends. Dépôt le soir après 18 h, jusqu\'au jeudi 20 h.'**
+  String get tripWizardPlacesNotesHint;
+
+  /// Écran 3 : phrase sous le champ des modalités de remise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Horaires, comment vous trouver, à qui sonner : les expéditeurs le lisent avant de venir.'**
+  String get tripWizardPlacesNotesHelp;
 }
 
 class _AppLocalizationsDelegate

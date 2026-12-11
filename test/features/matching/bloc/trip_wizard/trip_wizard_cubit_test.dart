@@ -513,23 +513,26 @@ void main() {
         );
       });
 
-      test('an unset time leaves the whole day open, a midnight time does not', () {
-        final noTime = TripWizardData(
-          departureDate: DateTime(2026, 12, 19),
-          departureTime: const TimeOfDay(hour: 0, minute: 0),
-          handoverDeadline: DateTime(2026, 12, 19, 8),
-        );
-        expect(missing(noTime), [TripWizardField.handoverDeadline]);
-        expect(
-          missing(
-            TripWizardData(
-              departureDate: DateTime(2026, 12, 19),
-              handoverDeadline: DateTime(2026, 12, 19, 8),
+      test(
+        'an unset time leaves the whole day open, a midnight time does not',
+        () {
+          final noTime = TripWizardData(
+            departureDate: DateTime(2026, 12, 19),
+            departureTime: const TimeOfDay(hour: 0, minute: 0),
+            handoverDeadline: DateTime(2026, 12, 19, 8),
+          );
+          expect(missing(noTime), [TripWizardField.handoverDeadline]);
+          expect(
+            missing(
+              TripWizardData(
+                departureDate: DateTime(2026, 12, 19),
+                handoverDeadline: DateTime(2026, 12, 19, 8),
+              ),
             ),
-          ),
-          [TripWizardField.departureTime],
-        );
-      });
+            [TripWizardField.departureTime],
+          );
+        },
+      );
 
       test('next blocks, then moving the time clears the highlight', () {
         final c = build(
@@ -553,6 +556,83 @@ void main() {
         expect(next(c), isTrue);
         c.close();
       });
+    });
+  });
+
+  group('adresses liées à la ville', () {
+    const dakar = AddressData(
+      label: 'Almadies, Dakar',
+      lat: 14.74,
+      lng: -17.5,
+      city: 'Dakar',
+    );
+
+    TripWizardData withAddresses() =>
+        _route().copyWith(pickup: _address, delivery: dakar);
+
+    test('changing arrival city clears delivery address of the old city', () {
+      final c = build(initial: withAddresses());
+
+      c.update((d) => d.copyWith(arrivalCity: 'Abidjan'));
+
+      expect(c.state.data.delivery, isNull);
+      expect(c.state.data.pickup, _address);
+      c.close();
+    });
+
+    test('changing departure city clears pickup address of the old city', () {
+      final c = build(initial: withAddresses());
+
+      c.update((d) => d.copyWith(departureCity: 'Lyon'));
+
+      expect(c.state.data.pickup, isNull);
+      expect(c.state.data.delivery, dakar);
+      c.close();
+    });
+
+    test('swapping the cities clears both addresses', () {
+      final c = build(initial: withAddresses());
+
+      c.update(
+        (d) => d.copyWith(
+          departureCity: d.arrivalCity,
+          arrivalCity: d.departureCity,
+        ),
+      );
+
+      expect(c.state.data.pickup, isNull);
+      expect(c.state.data.delivery, isNull);
+      c.close();
+    });
+
+    test('address of the new city is kept', () {
+      final c = build(initial: withAddresses());
+
+      c.update((d) => d.copyWith(arrivalCity: 'Dakar, Sénégal'));
+
+      expect(c.state.data.delivery, dakar);
+      c.close();
+    });
+
+    test('clearing the city keeps the address, picking another clears it', () {
+      final c = build(initial: withAddresses());
+
+      c.update((d) => d.copyWith(arrivalCity: null));
+      expect(c.state.data.delivery, dakar);
+
+      c.update((d) => d.copyWith(arrivalCity: 'Abidjan'));
+      expect(c.state.data.delivery, isNull);
+      c.close();
+    });
+
+    test('an address chosen after the city is not touched', () {
+      final c = build(initial: _route());
+
+      c.update((d) => d.copyWith(delivery: dakar));
+      c.update((d) => d.copyWith(description: 'Appelez-moi'));
+
+      expect(c.state.data.delivery, dakar);
+      c.close();
     });
   });
 }

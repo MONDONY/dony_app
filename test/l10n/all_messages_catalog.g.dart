@@ -7701,6 +7701,23 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'tripWizardOptionalShort': (l) => l.tripWizardOptionalShort,
   'tripWizardAddStops': (l) => l.tripWizardAddStops,
   'tripWizardRecurrenceNo': (l) => l.tripWizardRecurrenceNo,
+  'tripWizardPlacesPickupTitle': (l) => l.tripWizardPlacesPickupTitle(placeholderMarker('city')),
+  'tripWizardPlacesPickupTitleNoCity': (l) => l.tripWizardPlacesPickupTitleNoCity,
+  'tripWizardPlacesDeliveryTitle': (l) => l.tripWizardPlacesDeliveryTitle(placeholderMarker('city')),
+  'tripWizardPlacesDeliveryTitleNoCity': (l) => l.tripWizardPlacesDeliveryTitleNoCity,
+  'tripWizardPlacesStoresLabel': (l) => l.tripWizardPlacesStoresLabel,
+  'tripWizardPlacesLastUsed': (l) => l.tripWizardPlacesLastUsed,
+  'tripWizardPlacesStoreTag': (l) => l.tripWizardPlacesStoreTag,
+  'tripWizardPlacesMyPosition': (l) => l.tripWizardPlacesMyPosition,
+  'tripWizardPlacesOtherAddress': (l) => l.tripWizardPlacesOtherAddress,
+  'tripWizardPlacesSearchHint': (l) => l.tripWizardPlacesSearchHint(placeholderMarker('city')),
+  'tripWizardPlacesSearchHintNoCity': (l) => l.tripWizardPlacesSearchHintNoCity,
+  'tripWizardMissingPlaceSearch': (l) => l.tripWizardMissingPlaceSearch(placeholderMarker('city')),
+  'tripWizardMissingPlaceSearchNoCity': (l) => l.tripWizardMissingPlaceSearchNoCity,
+  'tripWizardMissingPlaceChoose': (l) => l.tripWizardMissingPlaceChoose(placeholderMarker('city')),
+  'tripWizardPlacesNotesLabel': (l) => l.tripWizardPlacesNotesLabel,
+  'tripWizardPlacesNotesHint': (l) => l.tripWizardPlacesNotesHint,
+  'tripWizardPlacesNotesHelp': (l) => l.tripWizardPlacesNotesHelp,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui
@@ -8546,4 +8563,9 @@ const textParameters = <String, List<String>>{
   'tripWizardCarrierRecent': ['route'],
   'tripWizardCarrierChoose': ['name'],
   'tripWizardCarrierNoResult': ['query'],
+  'tripWizardPlacesPickupTitle': ['city'],
+  'tripWizardPlacesDeliveryTitle': ['city'],
+  'tripWizardPlacesSearchHint': ['city'],
+  'tripWizardMissingPlaceSearch': ['city'],
+  'tripWizardMissingPlaceChoose': ['city'],
 };

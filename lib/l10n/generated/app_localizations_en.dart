@@ -28909,4 +28909,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripWizardRecurrenceNo => 'No';
+
+  @override
+  String tripWizardPlacesPickupTitle(String city) {
+    return 'In $city, parcels are handed to you';
+  }
+
+  @override
+  String get tripWizardPlacesPickupTitleNoCity =>
+      'Where parcels are handed to you';
+
+  @override
+  String tripWizardPlacesDeliveryTitle(String city) {
+    return 'In $city, parcels are collected';
+  }
+
+  @override
+  String get tripWizardPlacesDeliveryTitleNoCity =>
+      'Where parcels are collected';
+
+  @override
+  String get tripWizardPlacesStoresLabel => 'Your stores';
+
+  @override
+  String get tripWizardPlacesLastUsed => 'last used';
+
+  @override
+  String get tripWizardPlacesStoreTag => 'store';
+
+  @override
+  String get tripWizardPlacesMyPosition => 'My location';
+
+  @override
+  String get tripWizardPlacesOtherAddress => 'Other address';
+
+  @override
+  String tripWizardPlacesSearchHint(String city) {
+    return 'Search a neighborhood or street in $city';
+  }
+
+  @override
+  String get tripWizardPlacesSearchHintNoCity =>
+      'Search a neighborhood or street';
+
+  @override
+  String tripWizardMissingPlaceSearch(String city) {
+    return 'Search for a neighborhood or street in $city';
+  }
+
+  @override
+  String get tripWizardMissingPlaceSearchNoCity =>
+      'Search for a neighborhood or street';
+
+  @override
+  String tripWizardMissingPlaceChoose(String city) {
+    return 'Choose an address in $city';
+  }
+
+  @override
+  String get tripWizardPlacesNotesLabel =>
+      'How can senders hand you the parcel?';
+
+  @override
+  String get tripWizardPlacesNotesHint =>
+      'Call me when you arrive, I\'ll come down. Drop-off in the evening after 6 pm, until Thursday 8 pm.';
+
+  @override
+  String get tripWizardPlacesNotesHelp =>
+      'Hours, how to find you, who to ring: senders read this before coming.';
 }

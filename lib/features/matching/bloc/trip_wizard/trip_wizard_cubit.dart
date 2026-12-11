@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/matching/bloc/trip_create_request.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_address_city.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -61,7 +62,10 @@ class TripWizardCubit extends Cubit<TripWizardState> {
 
   /// Remplace la saisie par `change(saisie)`. Retire du surlignage les champs
   /// devenus corrects, sans jamais en ajouter. Tant que la date limite n'a pas
-  /// été choisie à la main, elle suit la date et l'heure de départ.
+  /// été choisie à la main, elle suit la date et l'heure de départ. Changer la
+  /// ville d'un côté retire l'adresse de remise ou de livraison de l'ancienne
+  /// ville (la ville de l'adresse, ou son libellé à défaut, ne correspond plus ;
+  /// une nouvelle ville vide n'efface rien).
   void update(TripWizardData Function(TripWizardData data) change) {
     final before = state.data;
     var data = change(before);
@@ -78,6 +82,20 @@ class TripWizardCubit extends Cubit<TripWizardState> {
                 now: _now(),
               ),
       );
+    }
+    // Une adresse n'appartient qu'à sa ville : quand la ville d'un côté
+    // change, l'adresse de l'ancienne ville est retirée.
+    final pickup = data.pickup;
+    if (data.departureCity != before.departureCity &&
+        pickup != null &&
+        !addressMatchesCity(pickup, data.departureCity)) {
+      data = data.copyWith(pickup: null);
+    }
+    final delivery = data.delivery;
+    if (data.arrivalCity != before.arrivalCity &&
+        delivery != null &&
+        !addressMatchesCity(delivery, data.arrivalCity)) {
+      data = data.copyWith(delivery: null);
     }
     if (data == before) return;
     emit(state.copyWith(data: data, highlighted: _stillMissing(data)));

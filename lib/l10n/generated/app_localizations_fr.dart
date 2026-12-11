@@ -29096,4 +29096,69 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tripWizardRecurrenceNo => 'Non';
+
+  @override
+  String tripWizardPlacesPickupTitle(String city) {
+    return 'À $city, on vous remet les colis';
+  }
+
+  @override
+  String get tripWizardPlacesPickupTitleNoCity => 'Où on vous remet les colis';
+
+  @override
+  String tripWizardPlacesDeliveryTitle(String city) {
+    return 'À $city, on récupère les colis';
+  }
+
+  @override
+  String get tripWizardPlacesDeliveryTitleNoCity => 'Où on récupère les colis';
+
+  @override
+  String get tripWizardPlacesStoresLabel => 'Vos magasins';
+
+  @override
+  String get tripWizardPlacesLastUsed => 'dernière utilisée';
+
+  @override
+  String get tripWizardPlacesStoreTag => 'magasin';
+
+  @override
+  String get tripWizardPlacesMyPosition => 'Ma position';
+
+  @override
+  String get tripWizardPlacesOtherAddress => 'Autre adresse';
+
+  @override
+  String tripWizardPlacesSearchHint(String city) {
+    return 'Chercher un quartier, une rue à $city';
+  }
+
+  @override
+  String get tripWizardPlacesSearchHintNoCity =>
+      'Chercher un quartier, une rue';
+
+  @override
+  String tripWizardMissingPlaceSearch(String city) {
+    return 'Cherchez un quartier ou une rue à $city';
+  }
+
+  @override
+  String get tripWizardMissingPlaceSearchNoCity =>
+      'Cherchez un quartier ou une rue';
+
+  @override
+  String tripWizardMissingPlaceChoose(String city) {
+    return 'Choisissez une adresse à $city';
+  }
+
+  @override
+  String get tripWizardPlacesNotesLabel => 'Comment vous remettre le colis ?';
+
+  @override
+  String get tripWizardPlacesNotesHint =>
+      'Appelez-moi en arrivant, je descends. Dépôt le soir après 18 h, jusqu\'au jeudi 20 h.';
+
+  @override
+  String get tripWizardPlacesNotesHelp =>
+      'Horaires, comment vous trouver, à qui sonner : les expéditeurs le lisent avant de venir.';
 }

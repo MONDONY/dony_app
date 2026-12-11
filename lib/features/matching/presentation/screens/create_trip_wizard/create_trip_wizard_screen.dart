@@ -5,8 +5,10 @@ import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/utils/maybe_read.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
+import 'package:dony/features/company_stores/bloc/trip_stores_cubit.dart';
 import 'package:dony/features/company_stores/data/company_account.dart';
 import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_address_suggestions_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_state.dart';
@@ -52,6 +54,18 @@ class CreateTripWizardScreen extends StatelessWidget {
         BlocProvider<TripRecurrenceCubit>(
           create: (_) => getIt<TripRecurrenceCubit>(),
         ),
+        // Écran 3 : adresses déjà utilisées et magasins de la société. Au
+        // niveau de l'écran : lus une fois, les magasins figés par le serveur
+        // (publication) survivent au changement d'écran.
+        if (getIt.isRegistered<TripAddressSuggestionsCubit>())
+          BlocProvider<TripAddressSuggestionsCubit>(
+            create: (_) => getIt<TripAddressSuggestionsCubit>(),
+          ),
+        if (getIt.isRegistered<TripStoresCubit>())
+          BlocProvider<TripStoresCubit>(
+            lazy: false,
+            create: (_) => getIt<TripStoresCubit>()..load(isCompany: isCompany),
+          ),
       ],
       child: const _WizardView(),
     );
