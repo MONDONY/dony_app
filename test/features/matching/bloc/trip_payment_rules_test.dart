@@ -9,9 +9,7 @@ void main() {
     const complete = StripeAccountReady(
       ConnectAccountStatus(status: 'ONBOARDING_COMPLETE'),
     );
-    const pending = StripeAccountReady(
-      ConnectAccountStatus(status: 'PENDING'),
-    );
+    const pending = StripeAccountReady(ConnectAccountStatus(status: 'PENDING'));
     const noCountry = StripeAccountReady(
       ConnectAccountStatus(status: 'PENDING', connectAvailableInCountry: false),
     );

@@ -4,7 +4,6 @@ import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/services/feature_flags_service.dart';
 import 'package:dony/core/storage/hive_service.dart';
-import 'package:dony/features/matching/presentation/screens/create_trip_screen.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -32,18 +31,24 @@ class TripWizardExperimentState extends Equatable {
 /// changement fait dans PostHog s'applique au lancement suivant (arrêt
 /// d'urgence : passer le flag à 100 % `control`).
 ///
-/// La dernière variante reçue est gardée dans Hive (`user_prefs`, vidé à la
-/// déconnexion) et appliquée dès le début de [load], avant la réponse du
-/// flag : le routeur lit l'état de façon synchrone, il faut donc qu'une valeur
-/// existe à la première ouverture. Sans variante ni secours : `control`.
+/// **Gel à la première ouverture.** Le flag est lu à la connexion, alors que
+/// l'identification PostHog part en parallèle : la première réponse peut
+/// être celle du visiteur anonyme (avec un déploiement en pourcentage, une
+/// autre variante). Tant que le groupe n'est pas gelé, il est donc relu à
+/// chaque rechargement des flags ([FeatureFlagsService.reloaded], émis après
+/// l'identification). Le routeur appelle [freeze] à la première ouverture de
+/// `/trips/create` (création simple) : la variante lue alors est gardée pour
+/// toute la session, écrite dans Hive et mesurée. Sans réponse du flag à ce
+/// moment, rien n'est gelé : l'ouverture suit le secours, et le gel attend
+/// l'ouverture suivante.
 ///
-/// **Connexion après l'ouverture.** Lu avant la connexion, le flag l'est pour
-/// un visiteur anonyme, hors de tout groupe ciblé : tant qu'il n'est pas
-/// résolu, il est relu à chaque rechargement des flags
-/// ([FeatureFlagsService.reloaded]).
+/// **Secours.** La variante gelée est gardée dans Hive (`user_prefs`, vidé à
+/// la déconnexion) et appliquée au début de [load], avant la réponse du flag :
+/// le routeur lit l'état de façon synchrone. Sans variante ni secours :
+/// `control`.
 ///
 /// **Mesure.** `trip_wizard_variant_assigned {variant}` est émis une fois par
-/// session, quand le flag répond (pas pour le secours Hive).
+/// gel, avec la variante gelée (jamais pour le secours Hive).
 ///
 /// **Déconnexion.** [reset] oublie le groupe du compte précédent.
 class TripWizardExperimentCubit extends Cubit<TripWizardExperimentState> {
@@ -54,7 +59,7 @@ class TripWizardExperimentCubit extends Cubit<TripWizardExperimentState> {
   }) : _analytics = analytics,
        super(const TripWizardExperimentState()) {
     _reloadSub = _flags.reloaded.listen((_) {
-      if (!_resolved) unawaited(load());
+      if (!_frozen) unawaited(load());
     });
   }
 
@@ -63,46 +68,68 @@ class TripWizardExperimentCubit extends Cubit<TripWizardExperimentState> {
   final AnalyticsService? _analytics;
   StreamSubscription<void>? _reloadSub;
 
-  bool _resolved = false;
+  /// Dernière variante répondue par le flag pendant cette session.
+  String? _fromFlag;
+  bool _frozen = false;
   Future<void>? _pending;
 
   /// `true` une fois le flag lu pendant cette session.
-  bool get isResolved => _resolved;
+  bool get isResolved => _fromFlag != null;
 
-  /// Applique le secours Hive puis lit le flag. Sans effet une fois lu ;
-  /// deux appels simultanés partagent la même lecture.
+  /// `true` une fois la variante gelée pour la session ([freeze]).
+  bool get isFrozen => _frozen;
+
+  /// Applique le secours Hive (tant que le flag n'a pas répondu) puis lit le
+  /// flag. Sans effet une fois gelé ; deux appels simultanés partagent la
+  /// même lecture.
   Future<void> load() {
-    if (_resolved) return Future.value();
+    if (_frozen) return Future.value();
     return _pending ??= _load().whenComplete(() => _pending = null);
   }
 
   Future<void> _load() async {
-    final prefs = _hive.userPrefs;
-    final cached = _parse(prefs.get(HiveService.kTripWizardExperiment));
-    if (cached != null) _emit(cached);
+    if (_fromFlag == null) {
+      final cached = _parse(
+        _hive.userPrefs.get(HiveService.kTripWizardExperiment),
+      );
+      if (cached != null) _emit(cached);
+    }
 
     final fromFlag = _parse(await _flags.variant(kTripWizardFlag));
-    if (fromFlag == null) return;
-    if (prefs.get(HiveService.kTripWizardExperiment) != fromFlag) {
-      await prefs.put(HiveService.kTripWizardExperiment, fromFlag);
-    }
-    _resolved = true;
+    if (fromFlag == null || _frozen || isClosed) return;
+    _fromFlag = fromFlag;
     _emit(fromFlag);
+  }
+
+  /// Première ouverture de `/trips/create` : gèle pour la session la variante
+  /// lue (écrite dans Hive, mesurée une fois) et rend `useWizard`. Sans
+  /// réponse du flag, ne gèle rien et rend l'état courant (secours ou
+  /// `control`).
+  bool freeze() {
+    final variant = _fromFlag;
+    if (_frozen || variant == null) return state.useWizard;
+    _frozen = true;
+    final prefs = _hive.userPrefs;
+    if (prefs.get(HiveService.kTripWizardExperiment) != variant) {
+      unawaited(prefs.put(HiveService.kTripWizardExperiment, variant));
+    }
     final analytics = _analytics;
     if (analytics != null) {
       unawaited(
         analytics.logEvent(
           AnalyticsEvents.tripWizardVariantAssigned,
-          properties: {'variant': fromFlag},
+          properties: {'variant': variant},
         ),
       );
     }
+    return state.useWizard;
   }
 
   /// Déconnexion ou changement de compte : le groupe du compte précédent est
   /// oublié (Hive compris), retour à `control` jusqu'à la prochaine lecture.
   Future<void> reset() async {
-    _resolved = false;
+    _frozen = false;
+    _fromFlag = null;
     await _hive.userPrefs.delete(HiveService.kTripWizardExperiment);
     _emit('control');
   }
@@ -121,17 +148,4 @@ class TripWizardExperimentCubit extends Cubit<TripWizardExperimentState> {
 
   static String? _parse(Object? raw) =>
       raw == 'control' || raw == 'test' ? raw as String : null;
-}
-
-/// Le parcours en étapes ne sert que la création simple : jamais la
-/// modification d'un trajet, ni un trajet verrouillé, ni la négociation d'une
-/// demande. Un modèle, un brouillon repris ou le passage par la vérification
-/// d'identité restent compatibles.
-bool shouldUseTripWizard(CreateTripArgs? args, {required bool useWizard}) {
-  if (!useWizard) return false;
-  if (args == null) return true;
-  return args.announcement == null &&
-      args.lockContext == null &&
-      !args.lockCorridorAndDate &&
-      args.negotiationBloc == null;
 }

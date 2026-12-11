@@ -75,6 +75,9 @@ void main() {
 
     expect(cubit.state.useWizard, isTrue);
     expect(cubit.isResolved, isTrue);
+    // Hive n'est écrit qu'au gel (première ouverture de `/trips/create`).
+    expect(stored, isNull);
+    expect(cubit.freeze(), isTrue);
     expect(stored, 'test');
   });
 
@@ -86,6 +89,7 @@ void main() {
 
     expect(cubit.state.useWizard, isFalse);
     expect(cubit.isResolved, isTrue);
+    expect(cubit.freeze(), isFalse);
     expect(stored, 'control');
   });
 
@@ -137,6 +141,7 @@ void main() {
     await cubit.load();
 
     expect(cubit.state.useWizard, isFalse);
+    cubit.freeze();
     expect(stored, 'control');
   });
 
@@ -146,15 +151,17 @@ void main() {
     final cubit = build();
 
     await cubit.load();
+    cubit.freeze();
 
     verifyNever(() => box.put(any<dynamic>(), any<dynamic>()));
   });
 
-  test('load est sans effet une fois résolu', () async {
+  test('load est sans effet une fois gelé', () async {
     flagAnswers('test');
     final cubit = build();
 
     await cubit.load();
+    cubit.freeze();
     await cubit.load();
 
     verify(() => flags.variant(kTripWizardFlag)).called(1);
@@ -169,12 +176,17 @@ void main() {
     verify(() => flags.variant(kTripWizardFlag)).called(1);
   });
 
-  test('émet trip_wizard_variant_assigned une seule fois', () async {
+  test('émet trip_wizard_variant_assigned une seule fois, au gel', () async {
     flagAnswers('test');
     final cubit = build();
 
     await cubit.load();
     await cubit.load();
+    verifyNever(
+      () => analytics.logEvent(any(), properties: any(named: 'properties')),
+    );
+    cubit.freeze();
+    cubit.freeze();
 
     verify(
       () => analytics.logEvent(
@@ -188,6 +200,7 @@ void main() {
     flagAnswers('control');
     final cubit = build();
     await cubit.load();
+    cubit.freeze();
     verify(
       () => analytics.logEvent(
         AnalyticsEvents.tripWizardVariantAssigned,
@@ -198,6 +211,8 @@ void main() {
     flagAnswers(null);
     final other = build();
     await other.load();
+    expect(other.freeze(), isFalse);
+    expect(other.isFrozen, isFalse);
     verifyNoMoreInteractions(analytics);
   });
 
@@ -225,10 +240,11 @@ void main() {
     expect(cubit.isResolved, isTrue);
   });
 
-  test('ne relit pas le flag au rechargement une fois résolu', () async {
+  test('ne relit pas le flag au rechargement une fois gelé', () async {
     flagAnswers('test');
     final cubit = build();
     await cubit.load();
+    cubit.freeze();
 
     reloads.add(null);
     await Future<void>.delayed(Duration.zero);
@@ -240,12 +256,89 @@ void main() {
     flagAnswers('test');
     final cubit = build();
     await cubit.load();
+    cubit.freeze();
 
     await cubit.reset();
 
     expect(cubit.state.useWizard, isFalse);
     expect(cubit.isResolved, isFalse);
+    expect(cubit.isFrozen, isFalse);
     expect(stored, isNull);
+
+    // Le compte suivant relit, gèle et mesure de nouveau.
+    flagAnswers('control');
+    await cubit.load();
+    cubit.freeze();
+    verify(
+      () => analytics.logEvent(
+        AnalyticsEvents.tripWizardVariantAssigned,
+        properties: {'variant': 'control'},
+      ),
+    ).called(1);
+  });
+
+  test(
+    'variante anonyme puis rechargement après identification : la nouvelle '
+    'variante est prise, gelée à la première ouverture, mesurée une fois',
+    () async {
+      flagAnswers('control'); // visiteur anonyme
+      final cubit = build();
+      await cubit.load();
+      expect(cubit.state.useWizard, isFalse);
+      expect(stored, isNull);
+
+      flagAnswers('test'); // compte identifié
+      reloads.add(null);
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.useWizard, isTrue);
+
+      expect(cubit.freeze(), isTrue);
+      expect(cubit.isFrozen, isTrue);
+      expect(stored, 'test');
+
+      // Gelé : un nouveau rechargement ne change plus rien.
+      flagAnswers('control');
+      reloads.add(null);
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.useWizard, isTrue);
+      expect(cubit.freeze(), isTrue);
+
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.tripWizardVariantAssigned,
+          properties: {'variant': 'test'},
+        ),
+      ).called(1);
+      verifyNever(
+        () => analytics.logEvent(
+          AnalyticsEvents.tripWizardVariantAssigned,
+          properties: {'variant': 'control'},
+        ),
+      );
+    },
+  );
+
+  test('sans réponse du flag, le gel attend : le secours sert, rien n est '
+      'mesuré, la variante arrivée ensuite est gelée', () async {
+    stored = 'test';
+    flagAnswers(null);
+    final cubit = build();
+    await cubit.load();
+    expect(cubit.freeze(), isTrue); // secours Hive
+    expect(cubit.isFrozen, isFalse);
+    verifyNever(
+      () => analytics.logEvent(any(), properties: any(named: 'properties')),
+    );
+
+    flagAnswers('control');
+    reloads.add(null);
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+    expect(cubit.freeze(), isFalse);
+    expect(cubit.isFrozen, isTrue);
+    expect(stored, 'control');
   });
 
   test('close annule l écoute et ignore une lecture tardive', () async {

@@ -138,6 +138,7 @@ import 'package:dony/features/matching/presentation/screens/bid_list_screen.dart
 import 'package:dony/features/matching/presentation/screens/bid_negotiation_thread_screen.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_screen.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_wizard/create_trip_wizard_screen.dart';
+import 'package:dony/features/matching/presentation/screens/create_trip_wizard/trip_wizard_route.dart';
 import 'package:dony/features/matching/presentation/screens/demandes_screen.dart';
 import 'package:dony/features/matching/presentation/screens/mes_colis_screen.dart';
 import 'package:dony/features/matching/presentation/screens/mobile_money_awaiting_screen.dart';
@@ -1026,10 +1027,17 @@ final GoRouter appRouter = GoRouter(
         // Test A/B `creation-trajet-etapes` : la variante `test` ouvre le
         // parcours en six écrans pour une création simple ; modification,
         // trajet verrouillé et négociation gardent le formulaire actuel.
-        // Groupe inconnu ou cubit absent : `control`.
-        final useWizard =
-            getIt.isRegistered<TripWizardExperimentCubit>() &&
-            getIt<TripWizardExperimentCubit>().state.useWizard;
+        // La première création simple gèle la variante pour la session
+        // (`freeze`, mesurée une fois). Groupe inconnu ou cubit absent :
+        // `control`.
+        final experiment = getIt.isRegistered<TripWizardExperimentCubit>()
+            ? getIt<TripWizardExperimentCubit>()
+            : null;
+        final useWizard = experiment == null
+            ? false
+            : isSimpleTripCreation(args)
+            ? experiment.freeze()
+            : experiment.state.useWizard;
         return CustomTransitionPage<bool>(
           // `name` alimente route.settings.name, que PosthogObserver lit pour
           // le $screen. Sans lui (page custom), cet écran n'était pas tracké.

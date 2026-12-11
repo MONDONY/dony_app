@@ -1,7 +1,7 @@
-import 'package:dony/features/matching/bloc/trip_wizard_experiment_cubit.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/trip_form_draft.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_screen.dart';
+import 'package:dony/features/matching/presentation/screens/create_trip_wizard/trip_wizard_route.dart';
 import 'package:dony/features/package_request/bloc/negotiation_bloc.dart';
 import 'package:dony/features/package_request/data/models/locked_trip_context.dart';
 import 'package:dony/features/trip_templates/data/models/trip_template.dart';
@@ -87,6 +87,15 @@ void main() {
         useWizard: true,
       ),
       isTrue,
+    );
+  });
+
+  test('création simple : seule ouverture concernée par le test', () {
+    expect(isSimpleTripCreation(null), isTrue);
+    expect(isSimpleTripCreation(const CreateTripArgs()), isTrue);
+    expect(
+      isSimpleTripCreation(CreateTripArgs(announcement: _FakeAnnouncement())),
+      isFalse,
     );
   });
 }

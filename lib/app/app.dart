@@ -676,8 +676,9 @@ class _DonyAppState extends State<DonyApp> {
                   if (state is AuthAuthenticated) {
                     // Groupe du test A/B « Publier un trajet en étapes » : lu
                     // dès la connexion, le routeur le lit de façon synchrone à
-                    // la première ouverture de `/trips/create`. Sans effet
-                    // une fois le flag résolu.
+                    // la première ouverture de `/trips/create`, qui le gèle
+                    // pour la session. Sans effet une fois gelé ; relu après
+                    // l'identification (rechargement des flags) d'ici là.
                     if (getIt.isRegistered<TripWizardExperimentCubit>()) {
                       unawaited(getIt<TripWizardExperimentCubit>().load());
                     }
