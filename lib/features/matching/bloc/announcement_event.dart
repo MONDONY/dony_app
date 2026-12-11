@@ -54,6 +54,12 @@ class AnnouncementCreateRequested extends AnnouncementEvent {
   /// Formulaire rempli par « Créer avec l'IA » (propriété analytics `from_ai`).
   final bool fromAi;
 
+  /// Parcours d'origine, pour l'analytics seulement (propriété `flow` de
+  /// `announcement_created`) : `wizard` pour le parcours en six écrans.
+  /// `null` (ancien formulaire) : propriété absente, mesure inchangée. Ne
+  /// part jamais dans la requête.
+  final String? analyticsFlow;
+
   /// Trajet de société : magasins choisis dans « Mes magasins » et
   /// « Voyageur du trajet ». `null` : rien de choisi, corps d'avant.
   final String? departureStoreId;
@@ -87,6 +93,7 @@ class AnnouncementCreateRequested extends AnnouncementEvent {
     this.saveAsDraft = false,
     this.currency,
     this.fromAi = false,
+    this.analyticsFlow,
     this.departureStoreId,
     this.arrivalStoreId,
     this.carrierId,

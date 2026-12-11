@@ -123,6 +123,8 @@ void main() {
               contains('currency'),
               contains('transport_mode'),
               contains('negotiable'),
+              // Ancien formulaire : mesure inchangée, pas de `flow`.
+              isNot(contains('flow')),
             ]),
           ),
         ),
@@ -190,6 +192,60 @@ void main() {
               contains('negotiable'),
             ]),
           ),
+        ),
+      ).called(1);
+    },
+  );
+
+  test(
+    'announcement_created porte flow: wizard pour le parcours en étapes',
+    () async {
+      when(
+        () => repo.createAnnouncement(
+          idempotencyKey: any(named: 'idempotencyKey'),
+          departureCity: any(named: 'departureCity'),
+          arrivalCity: any(named: 'arrivalCity'),
+          departureDate: any(named: 'departureDate'),
+          departureTime: any(named: 'departureTime'),
+          arrivalTime: any(named: 'arrivalTime'),
+          pickupAddress: any(named: 'pickupAddress'),
+          deliveryAddress: any(named: 'deliveryAddress'),
+          availableKg: any(named: 'availableKg'),
+          pricePerKg: any(named: 'pricePerKg'),
+          transportMode: any(named: 'transportMode'),
+          description: any(named: 'description'),
+          acceptedContentTypes: any(named: 'acceptedContentTypes'),
+          refusedTypes: any(named: 'refusedTypes'),
+          acceptedPaymentMethods: any(named: 'acceptedPaymentMethods'),
+          capacityUnit: any(named: 'capacityUnit'),
+          pricingMode: any(named: 'pricingMode'),
+          handoverDeadline: any(named: 'handoverDeadline'),
+        ),
+      ).thenAnswer((_) async => fakeAnnouncement());
+
+      final bloc = makeBloc();
+      bloc.add(
+        AnnouncementCreateRequested(
+          idempotencyKey: 'cle-test-0001',
+          departureCity: 'Paris',
+          arrivalCity: 'Dakar',
+          departureDate: DateTime(2026, 11, 15),
+          pickupAddress: fakeAddress,
+          deliveryAddress: fakeAddress,
+          availableKg: 23,
+          pricePerKg: 10,
+          transportMode: TransportMode.plane,
+          handoverDeadline: DateTime(2026, 11, 14, 18),
+          analyticsFlow: 'wizard',
+        ),
+      );
+      await bloc.stream.firstWhere((s) => s is AnnouncementCreated);
+      await Future<void>.delayed(Duration.zero);
+
+      verify(
+        () => backend.capture(
+          AnalyticsEvents.announcementCreated,
+          any(that: containsPair('flow', 'wizard')),
         ),
       ).called(1);
     },

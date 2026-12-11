@@ -118,6 +118,7 @@ AnnouncementCreateRequested buildWizardCreateRequest(
       currency: wizardCurrency(d).code,
       carrierId: d.carrierId,
       fromAi: d.fromAi,
+      analyticsFlow: 'wizard',
     ),
   );
 }

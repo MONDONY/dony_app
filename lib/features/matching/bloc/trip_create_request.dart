@@ -145,6 +145,7 @@ class TripCreateInput {
     this.saveAsDraft = false,
     required this.currency,
     this.fromAi = false,
+    this.analyticsFlow,
     this.carrierId,
   });
 
@@ -185,6 +186,9 @@ class TripCreateInput {
   final bool saveAsDraft;
   final String currency;
   final bool fromAi;
+
+  /// Propriété analytics `flow` (voir `AnnouncementCreateRequested`).
+  final String? analyticsFlow;
   final String? carrierId;
 }
 
@@ -227,6 +231,7 @@ AnnouncementCreateRequested buildTripCreateRequest(TripCreateInput input) {
     saveAsDraft: input.saveAsDraft,
     currency: input.currency,
     fromAi: input.fromAi,
+    analyticsFlow: input.analyticsFlow,
     departureStoreId: storeIdOf(input.pickupAddress),
     arrivalStoreId: storeIdOf(input.deliveryAddress),
     carrierId: input.carrierId,

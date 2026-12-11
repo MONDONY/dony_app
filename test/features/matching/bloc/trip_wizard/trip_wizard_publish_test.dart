@@ -51,6 +51,7 @@ void main() {
       expect(e.acceptedPaymentMethods, ['CASH']);
       expect(e.saveAsDraft, isFalse);
       expect(e.idempotencyKey, 'k1');
+      expect(e.analyticsFlow, 'wizard');
       expect(e.description, isNull);
       expect(e.negotiable, isTrue);
     });
