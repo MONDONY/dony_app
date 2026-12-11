@@ -29209,4 +29209,24 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tripWizardMissingKg => 'Indiquez combien de kilos vous emportez';
+
+  @override
+  String get tripWizardContentSubtitle =>
+      'Facultatif. Les expéditeurs le voient avant de vous écrire.';
+
+  @override
+  String get tripWizardContentSkip => 'Passer';
+
+  @override
+  String get tripWizardContentAcceptedTitle => 'J\'accepte';
+
+  @override
+  String get tripWizardContentRefusedTitle => 'Je refuse';
+
+  @override
+  String get tripWizardContentOptional => 'facultatif';
+
+  @override
+  String get tripWizardContentAlwaysForbidden =>
+      'Armes, drogues, liquides inflammables et espèces sont toujours interdits.';
 }

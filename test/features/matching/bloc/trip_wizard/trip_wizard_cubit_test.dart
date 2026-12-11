@@ -866,4 +866,77 @@ void main() {
       c.close();
     });
   });
+
+  group('contenus (écran 5)', () {
+    test('toggleAccepted adds then removes a content', () {
+      final c = build();
+
+      c.toggleAccepted('Livres');
+      c.toggleAccepted('Chaussures');
+      expect(c.state.data.accepted, ['Livres', 'Chaussures']);
+
+      c.toggleAccepted('Livres');
+      expect(c.state.data.accepted, ['Chaussures']);
+      c.close();
+    });
+
+    test('accepting a refused content removes it from the refused', () {
+      final c = build(initial: const TripWizardData(refused: ['Livres', 'X']));
+
+      c.toggleAccepted('Livres');
+
+      expect(c.state.data.accepted, ['Livres']);
+      expect(c.state.data.refused, ['X']);
+      c.close();
+    });
+
+    test('unaccepting does not put the content back in the refused', () {
+      final c = build(initial: const TripWizardData(accepted: ['Livres']));
+
+      c.toggleAccepted('Livres');
+
+      expect(c.state.data.accepted, isEmpty);
+      expect(c.state.data.refused, isEmpty);
+      c.close();
+    });
+
+    test('toggleRefused adds then removes a content', () {
+      final c = build();
+
+      c.toggleRefused('Livres');
+      expect(c.state.data.refused, ['Livres']);
+
+      c.toggleRefused('Livres');
+      expect(c.state.data.refused, isEmpty);
+      c.close();
+    });
+
+    test('toggleRefused ignores an accepted content', () {
+      final c = build(initial: const TripWizardData(accepted: ['Livres']));
+
+      c.toggleRefused('Livres');
+
+      expect(c.state.data.refused, isEmpty);
+      expect(c.state.data.accepted, ['Livres']);
+      c.close();
+    });
+
+    test('setOtherPrecision keeps the text as typed', () {
+      final c = build();
+
+      c.setOtherPrecision(' pièces auto, ');
+
+      expect(c.state.data.otherPrecision, ' pièces auto, ');
+      c.close();
+    });
+
+    test('next from screen 5 with nothing chosen goes to the summary', () {
+      final c = build()..goTo(TripWizardStep.content);
+
+      expect(next(c), isTrue);
+      expect(c.state.step, TripWizardStep.summary);
+      expect(c.state.highlighted, isEmpty);
+      c.close();
+    });
+  });
 }

@@ -14398,5 +14398,17 @@
   "tripWizardCapacityNegotiableHint": "You are always free to decline.",
   "@tripWizardCapacityNegotiableHint": {},
   "tripWizardMissingKg": "Say how many kilos you are carrying",
-  "@tripWizardMissingKg": {}
+  "@tripWizardMissingKg": {},
+  "tripWizardContentSubtitle": "Optional. Senders see this before writing to you.",
+  "@tripWizardContentSubtitle": {"description": "Écran 5 : sous le titre."},
+  "tripWizardContentSkip": "Skip",
+  "@tripWizardContentSkip": {"description": "Écran 5 : bouton de l'en-tête qui saute l'écran."},
+  "tripWizardContentAcceptedTitle": "I accept",
+  "@tripWizardContentAcceptedTitle": {"description": "Écran 5 : titre de la section des contenus acceptés."},
+  "tripWizardContentRefusedTitle": "I refuse",
+  "@tripWizardContentRefusedTitle": {"description": "Écran 5 : titre de la section des contenus refusés."},
+  "tripWizardContentOptional": "optional",
+  "@tripWizardContentOptional": {"description": "Écran 5 : mention grise à côté du titre d'une section."},
+  "tripWizardContentAlwaysForbidden": "Weapons, drugs, flammable liquids and cash are always prohibited.",
+  "@tripWizardContentAlwaysForbidden": {"description": "Écran 5 : rappel sous « Je refuse »."}
 }

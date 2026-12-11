@@ -277,6 +277,40 @@ class TripWizardCubit extends Cubit<TripWizardState> {
     _move(step);
   }
 
+  /// Coche ou décoche un contenu accepté. Accepter un contenu le retire des
+  /// contenus refusés ; le décocher ne le remet pas dans les refusés.
+  void toggleAccepted(String label) {
+    update((d) {
+      final on = d.accepted.contains(label);
+      return d.copyWith(
+        accepted: on
+            ? d.accepted.where((c) => c != label).toList()
+            : [...d.accepted, label],
+        refused: on ? d.refused : d.refused.where((c) => c != label).toList(),
+      );
+    });
+  }
+
+  /// Coche ou décoche un contenu refusé. Sans effet sur un contenu déjà
+  /// accepté : l'écran ne propose pas, parmi les refusés, ce qui est accepté.
+  void toggleRefused(String label) {
+    update((d) {
+      if (d.accepted.contains(label)) return d;
+      final on = d.refused.contains(label);
+      return d.copyWith(
+        refused: on
+            ? d.refused.where((c) => c != label).toList()
+            : [...d.refused, label],
+      );
+    });
+  }
+
+  /// Précision de « Autre » (« pièces auto, petit électroménager »). Gardée
+  /// telle quelle ; le nettoyage (virgules, espaces) se fait à la publication.
+  void setOtherPrecision(String precision) {
+    update((d) => d.copyWith(otherPrecision: precision));
+  }
+
   /// « Passer » sur l'écran des contenus : la saisie est gardée, on va au
   /// récapitulatif.
   void skipContent() {

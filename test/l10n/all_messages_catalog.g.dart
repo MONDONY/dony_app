@@ -9947,6 +9947,12 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'tripWizardCapacityItemsEdit': (l) => l.tripWizardCapacityItemsEdit,
   'tripWizardCapacityNegotiableHint': (l) => l.tripWizardCapacityNegotiableHint,
   'tripWizardMissingKg': (l) => l.tripWizardMissingKg,
+  'tripWizardContentSubtitle': (l) => l.tripWizardContentSubtitle,
+  'tripWizardContentSkip': (l) => l.tripWizardContentSkip,
+  'tripWizardContentAcceptedTitle': (l) => l.tripWizardContentAcceptedTitle,
+  'tripWizardContentRefusedTitle': (l) => l.tripWizardContentRefusedTitle,
+  'tripWizardContentOptional': (l) => l.tripWizardContentOptional,
+  'tripWizardContentAlwaysForbidden': (l) => l.tripWizardContentAlwaysForbidden,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui

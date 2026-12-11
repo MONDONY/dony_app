@@ -46469,6 +46469,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Indiquez combien de kilos vous emportez'**
   String get tripWizardMissingKg;
+
+  /// Écran 5 : sous le titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatif. Les expéditeurs le voient avant de vous écrire.'**
+  String get tripWizardContentSubtitle;
+
+  /// Écran 5 : bouton de l'en-tête qui saute l'écran.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passer'**
+  String get tripWizardContentSkip;
+
+  /// Écran 5 : titre de la section des contenus acceptés.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'accepte'**
+  String get tripWizardContentAcceptedTitle;
+
+  /// Écran 5 : titre de la section des contenus refusés.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je refuse'**
+  String get tripWizardContentRefusedTitle;
+
+  /// Écran 5 : mention grise à côté du titre d'une section.
+  ///
+  /// In fr, this message translates to:
+  /// **'facultatif'**
+  String get tripWizardContentOptional;
+
+  /// Écran 5 : rappel sous « Je refuse ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Armes, drogues, liquides inflammables et espèces sont toujours interdits.'**
+  String get tripWizardContentAlwaysForbidden;
 }
 
 class _AppLocalizationsDelegate

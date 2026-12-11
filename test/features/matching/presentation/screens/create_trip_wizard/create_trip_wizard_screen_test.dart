@@ -15,9 +15,12 @@ import 'package:dony/features/city/bloc/city_search_state.dart';
 import 'package:dony/features/company_stores/bloc/trip_stores_cubit.dart';
 import 'package:dony/features/company_stores/data/models/store_model.dart';
 import 'package:dony/features/company_stores/data/repositories/company_stores_repository.dart';
+import 'package:dony/features/content_categories/data/content_category_model.dart';
+import 'package:dony/features/content_categories/data/content_category_repository.dart';
 import 'package:dony/features/matching/bloc/trip_price_suggestion_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_address_suggestions_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_content_catalog_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_grid_cubit.dart';
@@ -57,6 +60,9 @@ class _MockStoresRepository extends Mock implements CompanyStoresRepository {}
 class _MockPriceSuggestions extends Mock implements PriceSuggestionRepository {}
 
 class _MockPriceGrid extends Mock implements PriceGridRepository {}
+
+class _MockContentCategories extends Mock
+    implements IContentCategoryRepository {}
 
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
     implements AuthBloc {}
@@ -500,6 +506,105 @@ void main() {
         ),
       ).called(1);
       verifyNever(() => priceGrid.getItems());
+    });
+  });
+
+  group('écran 5', () {
+    late _MockContentCategories categories;
+
+    setUp(() {
+      categories = _MockContentCategories();
+      when(() => categories.getCategories()).thenAnswer(
+        (_) async => const [
+          ContentCategory(code: 'JEUX', label: 'Jeux de société', emoji: 'x'),
+          ContentCategory(code: 'AUTRE', label: 'Autre', emoji: 'y'),
+        ],
+      );
+      getIt.registerFactory<TripWizardContentCatalogCubit>(
+        () => TripWizardContentCatalogCubit(categories),
+      );
+    });
+
+    tearDown(() => getIt.unregister<TripWizardContentCatalogCubit>());
+
+    Future<void> openContent(WidgetTester tester) async {
+      await pumpScreen(tester);
+      cubitOf(tester).goTo(TripWizardStep.content);
+      await settle(tester);
+      await settle(tester);
+    }
+
+    testWidgets('the catalog is read once and survives back and forth', (
+      tester,
+    ) async {
+      await openContent(tester);
+
+      expect(find.text('Jeux de société'), findsNWidgets(2));
+      cubitOf(tester).previous();
+      await settle(tester);
+      cubitOf(tester).goTo(TripWizardStep.content);
+      await settle(tester);
+
+      expect(find.text('Jeux de société'), findsNWidgets(2));
+      verify(() => categories.getCategories()).called(1);
+    });
+
+    testWidgets('skip is only on step 5, goes to summary and logs skipped', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      expect(find.byKey(const Key('content-skip')), findsNothing);
+
+      cubitOf(tester).goTo(TripWizardStep.content);
+      await settle(tester);
+      expect(find.text('Passer'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('content-skip')));
+      await settle(tester);
+
+      expect(cubitOf(tester).state.step, TripWizardStep.summary);
+      expect(find.text('Tout est bon ?'), findsOneWidget);
+      expect(find.byKey(const Key('content-skip')), findsNothing);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.tripCreateStepSkipped,
+          properties: {'step': 5},
+        ),
+      ).called(1);
+    });
+
+    testWidgets('skip keeps what was chosen', (tester) async {
+      await openContent(tester);
+      await tester.tap(
+        find.byKey(const Key('content-accepted-Jeux de société')),
+      );
+      await settle(tester);
+
+      await tester.tap(find.byKey(const Key('content-skip')));
+      await settle(tester);
+
+      expect(cubitOf(tester).state.data.accepted, ['Jeux de société']);
+    });
+
+    testWidgets('next with nothing chosen goes to the summary', (tester) async {
+      await openContent(tester);
+
+      await tester.tap(find.text('Suivant'));
+      await settle(tester);
+
+      expect(cubitOf(tester).state.step, TripWizardStep.summary);
+      expect(find.text('Une information manque'), findsNothing);
+    });
+
+    testWidgets('skip fits next to the title in English at 390 dp', (
+      tester,
+    ) async {
+      await pumpScreen(tester, locale: AppL10n.en);
+      cubitOf(tester).goTo(TripWizardStep.content);
+      await settle(tester);
+
+      expect(find.text('Skip'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 

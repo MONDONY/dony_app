@@ -26801,5 +26801,17 @@
   "tripWizardCapacityNegotiableHint": "Vous restez libre de refuser.",
   "@tripWizardCapacityNegotiableHint": {"description": "Écran 4 : sous-titre de « J'accepte les propositions de prix »."},
   "tripWizardMissingKg": "Indiquez combien de kilos vous emportez",
-  "@tripWizardMissingKg": {"description": "Écran 4 : message orange quand les kilos sont à zéro."}
+  "@tripWizardMissingKg": {"description": "Écran 4 : message orange quand les kilos sont à zéro."},
+  "tripWizardContentSubtitle": "Facultatif. Les expéditeurs le voient avant de vous écrire.",
+  "@tripWizardContentSubtitle": {"description": "Écran 5 : sous le titre."},
+  "tripWizardContentSkip": "Passer",
+  "@tripWizardContentSkip": {"description": "Écran 5 : bouton de l'en-tête qui saute l'écran."},
+  "tripWizardContentAcceptedTitle": "J'accepte",
+  "@tripWizardContentAcceptedTitle": {"description": "Écran 5 : titre de la section des contenus acceptés."},
+  "tripWizardContentRefusedTitle": "Je refuse",
+  "@tripWizardContentRefusedTitle": {"description": "Écran 5 : titre de la section des contenus refusés."},
+  "tripWizardContentOptional": "facultatif",
+  "@tripWizardContentOptional": {"description": "Écran 5 : mention grise à côté du titre d'une section."},
+  "tripWizardContentAlwaysForbidden": "Armes, drogues, liquides inflammables et espèces sont toujours interdits.",
+  "@tripWizardContentAlwaysForbidden": {"description": "Écran 5 : rappel sous « Je refuse »."}
 }

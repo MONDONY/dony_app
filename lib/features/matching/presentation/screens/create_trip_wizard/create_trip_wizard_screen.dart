@@ -10,6 +10,7 @@ import 'package:dony/features/company_stores/data/company_account.dart';
 import 'package:dony/features/matching/bloc/trip_price_suggestion_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_address_suggestions_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_content_catalog_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_grid_cubit.dart';
@@ -79,6 +80,13 @@ class CreateTripWizardScreen extends StatelessWidget {
           BlocProvider<TripWizardGridCubit>(
             lazy: false,
             create: (_) => getIt<TripWizardGridCubit>()..load(),
+          ),
+        // Écran 5 : catalogue des contenus de colis. Au niveau de l'écran :
+        // lu une fois, le va-et-vient entre les écrans ne le relit pas.
+        if (getIt.isRegistered<TripWizardContentCatalogCubit>())
+          BlocProvider<TripWizardContentCatalogCubit>(
+            lazy: false,
+            create: (_) => getIt<TripWizardContentCatalogCubit>()..load(),
           ),
       ],
       child: const _LockedSidesSync(child: _WizardView()),
@@ -192,6 +200,17 @@ class _WizardViewState extends State<_WizardView> {
           step: state.step.index,
           total: kTripWizardStepCount,
           scrollController: _scroll,
+          trailing: state.step == TripWizardStep.content
+              ? TextButton(
+                  key: const Key('content-skip'),
+                  onPressed: cubit.skipContent,
+                  child: Text(
+                    context.l10n.tripWizardContentSkip,
+                    maxLines: 1,
+                    softWrap: false,
+                  ),
+                )
+              : null,
           body: _body(state.step),
           bottom: StepNavBar(
             isFirst: state.step == TripWizardStep.route,

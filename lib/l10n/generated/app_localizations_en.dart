@@ -29024,4 +29024,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripWizardMissingKg => 'Say how many kilos you are carrying';
+
+  @override
+  String get tripWizardContentSubtitle =>
+      'Optional. Senders see this before writing to you.';
+
+  @override
+  String get tripWizardContentSkip => 'Skip';
+
+  @override
+  String get tripWizardContentAcceptedTitle => 'I accept';
+
+  @override
+  String get tripWizardContentRefusedTitle => 'I refuse';
+
+  @override
+  String get tripWizardContentOptional => 'optional';
+
+  @override
+  String get tripWizardContentAlwaysForbidden =>
+      'Weapons, drugs, flammable liquids and cash are always prohibited.';
 }
