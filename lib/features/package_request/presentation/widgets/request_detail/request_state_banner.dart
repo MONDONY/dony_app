@@ -45,7 +45,7 @@ class RequestStateBanner extends StatelessWidget {
             height: 32,
             decoration: BoxDecoration(
               color: cs.surface,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(DonyRadius.iconBtn),
             ),
             child: Center(child: DonyIcon(icon, size: 18, color: fg)),
           ),

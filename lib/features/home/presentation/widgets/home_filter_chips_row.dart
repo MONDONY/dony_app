@@ -292,59 +292,19 @@ class HomeSmallChip extends StatelessWidget {
   /// Icône à droite du libellé (la croix d'une puce qui se retire d'un tap).
   final String? trailingIconAsset;
 
+  // Forme du filtre commun (nouveau style lot 3b) : pilule de 44 de haut,
+  // choisie en bleu nuit, sinon gris clair, sans contour ni ombre.
   @override
-  Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeInOut,
-        padding: const EdgeInsets.symmetric(
-          horizontal: DonySpacing.base,
-          vertical: DonySpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: isActive ? cs.inverseSurface : cs.surface,
-          borderRadius: BorderRadius.circular(DonyRadius.full),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isActive ? 0.20 : 0.08),
-              blurRadius: isActive ? 8 : 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (iconAsset != null) ...[
-              DonyIcon(
-                iconAsset!,
-                size: 15,
-                color: isActive ? cs.onInverseSurface : cs.onSurfaceVariant,
-              ),
-              const SizedBox(width: DonySpacing.xxs),
-            ],
-            Text(
-              label,
-              style: tt.labelMedium?.copyWith(
-                color: isActive ? cs.onInverseSurface : cs.onSurface,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            if (trailingIconAsset != null) ...[
-              const SizedBox(width: DonySpacing.xs),
-              DonyIcon(
-                trailingIconAsset!,
-                size: 14,
-                color: isActive ? cs.onInverseSurface : cs.onSurfaceVariant,
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => DonyChip(
+    label: label,
+    selected: isActive,
+    onTap: onTap,
+    singleLine: true,
+    leading: iconAsset == null
+        ? null
+        : (fg) => DonyIcon(iconAsset!, size: 15, color: fg),
+    trailing: trailingIconAsset == null
+        ? null
+        : (fg) => DonyIcon(trailingIconAsset!, size: 14, color: fg),
+  );
 }

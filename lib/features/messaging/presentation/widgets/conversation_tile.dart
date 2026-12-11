@@ -360,7 +360,7 @@ class _UnreadBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: cs.primary,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(DonyRadius.full),
       ),
       child: Text(
         count > 99 ? '99+' : '$count',

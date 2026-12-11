@@ -204,10 +204,11 @@ class _StepButton extends StatelessWidget {
       child: Tooltip(
         message: tooltip,
         child: Material(
-          color: Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(DonyRadius.button),
-            side: BorderSide(color: cs.outline),
+          color: cs.primaryContainer,
+          shape: CircleBorder(
+            side: context.a11y.highContrast
+                ? BorderSide(color: cs.primary, width: 1.5)
+                : BorderSide.none,
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(DonyRadius.button),

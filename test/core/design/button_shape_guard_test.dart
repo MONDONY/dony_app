@@ -98,6 +98,8 @@ void main() {
     for (final name in classes) {
       test('$name a la forme des boutons', () {
         final body = _classBody(path, name);
+        // Délégué au filtre commun (lot 3b) : DonyChip porte la pilule.
+        if (body.contains('DonyChip(')) return;
         final found = radius.allMatches(body).map((m) => m.group(1)).toSet();
         expect(found, isNotEmpty);
         expect(found.difference(allowed), isEmpty);
@@ -159,6 +161,9 @@ void main() {
   for (final (path, name) in darkWhenActive) {
     test('$name de ${path.split('/').last} : actif en bleu marine', () {
       final body = _classBody(path, name);
+      // Délégué au filtre commun (lot 3b) : DonyChip est bleu nuit une fois
+      // choisi, son propre test le vérifie.
+      if (body.contains('DonyChip(')) return;
       expect(body, contains('cs.inverseSurface'));
       expect(body, contains('cs.onInverseSurface'));
     });

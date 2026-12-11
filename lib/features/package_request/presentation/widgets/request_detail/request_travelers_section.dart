@@ -194,7 +194,7 @@ class RequestNoTravelersEmpty extends StatelessWidget {
             height: 48,
             decoration: BoxDecoration(
               color: cs.primaryContainer,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(DonyRadius.lg),
             ),
             child: Center(
               child: DonyIcon('plane', size: 22, color: cs.primary),

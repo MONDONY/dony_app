@@ -24,7 +24,6 @@ void main() {
           body: AddressLabelChips(
             controller: controller,
             chips: const ['Maison', 'Bureau'],
-            accentColor: Colors.blue,
             onSelected: () => changed = true,
           ),
         ),
@@ -213,7 +212,6 @@ void main() {
             body: AddressLabelChips(
               controller: controller,
               chips: const ['Maison', 'Bureau', 'Boutique'],
-              accentColor: Colors.blue,
               onSelected: () => callCount++,
             ),
           ),
@@ -236,7 +234,6 @@ void main() {
             body: AddressLabelChips(
               controller: controller,
               chips: const ['Maison', 'Bureau'],
-              accentColor: Colors.blue,
               onSelected: () {},
             ),
           ),

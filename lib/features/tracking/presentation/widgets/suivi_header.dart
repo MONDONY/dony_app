@@ -158,46 +158,40 @@ class SuiviModeTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final l = context.l10n;
     return Semantics(
       container: true,
       label: l.suiviModeTabsLabel,
-      child: Container(
-        padding: const EdgeInsets.all(DonySpacing.xs),
-        decoration: BoxDecoration(
-          color: onDark
-              ? DonyColors.neutral0.withValues(alpha: 0.12)
-              : cs.onSurface.withValues(alpha: 0.06),
-          borderRadius: BorderRadius.circular(DonyRadius.full),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: _ModeTab(
-                key: const Key('suivi-mode-valider'),
-                label: l.suiviModeValidate,
-                iconAsset: 'check',
-                selected: mode == SuiviMode.valider,
-                onDark: onDark,
-                onTap: () => onSelected(SuiviMode.valider),
-              ),
+      // Deux filtres côte à côte, forme du filtre commun (nouveau style lot
+      // 3b) : plus de rail sous les onglets, l'onglet inactif porte son
+      // propre fond gris clair.
+      child: Row(
+        children: [
+          Expanded(
+            child: _ModeTab(
+              key: const Key('suivi-mode-valider'),
+              label: l.suiviModeValidate,
+              iconAsset: 'check',
+              selected: mode == SuiviMode.valider,
+              onDark: onDark,
+              onTap: () => onSelected(SuiviMode.valider),
             ),
-            Expanded(
-              child: _ModeTab(
-                key: const Key('suivi-mode-suivre'),
-                label: l.suiviModeTrack,
-                iconAsset: 'eye',
-                selected: mode == SuiviMode.suivre,
-                onDark: onDark,
-                // Suivre n'est pas une action de validation : sur la caméra,
-                // l'onglet actif passe en blanc, jamais en bleu primaire.
-                neutralWhenSelected: true,
-                onTap: () => onSelected(SuiviMode.suivre),
-              ),
+          ),
+          const SizedBox(width: DonySpacing.sm),
+          Expanded(
+            child: _ModeTab(
+              key: const Key('suivi-mode-suivre'),
+              label: l.suiviModeTrack,
+              iconAsset: 'eye',
+              selected: mode == SuiviMode.suivre,
+              onDark: onDark,
+              // Suivre n'est pas une action de validation : sur la caméra,
+              // l'onglet actif passe en blanc, jamais en bleu primaire.
+              neutralWhenSelected: true,
+              onTap: () => onSelected(SuiviMode.suivre),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -229,10 +223,11 @@ class _ModeTab extends StatelessWidget {
     final Color bg;
     final Color fg;
     if (!selected) {
-      bg = Colors.transparent;
-      fg = onDark
-          ? DonyColors.neutral0.withValues(alpha: 0.8)
-          : cs.onSurfaceVariant;
+      // Sur la caméra, un voile blanc garde l'onglet lisible sur l'image.
+      bg = onDark
+          ? DonyColors.neutral0.withValues(alpha: 0.16)
+          : cs.surfaceContainerHighest;
+      fg = onDark ? DonyColors.neutral0 : cs.onSurface;
     } else if (onDark && neutralWhenSelected) {
       bg = DonyColors.neutral0;
       fg = DonyColors.ink800;
@@ -253,28 +248,35 @@ class _ModeTab extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOutCubic,
-          constraints: const BoxConstraints(minHeight: 40),
+          constraints: const BoxConstraints(minHeight: kDonyMinTapTarget),
           padding: const EdgeInsets.symmetric(
             horizontal: DonySpacing.sm,
-            vertical: DonySpacing.xs,
+            vertical: 10,
           ),
           decoration: BoxDecoration(
             color: bg,
-            borderRadius: BorderRadius.circular(DonyRadius.button),
+            borderRadius: BorderRadius.circular(DonyRadius.full),
+            border: context.a11y.highContrast && !selected && !onDark
+                ? Border.all(color: cs.outline, width: 1.5)
+                : null,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               DonyIcon(iconAsset, size: 16, color: fg),
               const SizedBox(width: DonySpacing.xs),
+              // Texte du filtre commun (`DonyChip`) : le libellé tient sur
+              // une ligne à 360 de large, en français comme en anglais.
               Flexible(
                 child: Text(
                   label,
                   textAlign: TextAlign.center,
-                  maxLines: 2,
+                  maxLines: 1,
+                  softWrap: false,
                   overflow: TextOverflow.ellipsis,
-                  style: tt.labelLarge?.copyWith(
+                  style: tt.labelMedium?.copyWith(
                     color: fg,
+                    letterSpacing: 0,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                   ),
                 ),

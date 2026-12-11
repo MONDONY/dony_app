@@ -253,9 +253,8 @@ void main() {
       expect(field(tester), '23');
     });
 
-    testWidgets('la puce du poids choisi est cochée (contour bleu)', (
-      tester,
-    ) async {
+    testWidgets('puce choisie en bleu nuit, les autres en gris clair, sans '
+        'contour, 44 de haut (nouveau style lot 3b)', (tester) async {
       weight.value = 5;
       await pump(tester, step(announcement: _announcement(availableKg: 40)));
 
@@ -270,13 +269,31 @@ void main() {
       }
 
       final cs = AppTheme.light().colorScheme;
-      expect((decorationOf(5).border! as Border).top.color, cs.primary);
-      expect(decorationOf(5).color, cs.primaryContainer);
-      expect((decorationOf(3).border! as Border).top.color, cs.outline);
+      expect(decorationOf(5).color, cs.inverseSurface);
+      expect(decorationOf(5).border, isNull);
+      expect(decorationOf(5).boxShadow, isNull);
+      expect(decorationOf(3).color, cs.surfaceContainerHighest);
+      expect(decorationOf(3).border, isNull);
+      expect(
+        decorationOf(3).borderRadius,
+        BorderRadius.circular(DonyRadius.full),
+      );
+      expect(
+        tester.getSize(find.byKey(const Key('weight-chip-3'))).height,
+        greaterThanOrEqualTo(kDonyMinTapTarget),
+      );
+      final selectedText = tester.widget<Text>(
+        find.descendant(
+          of: find.byKey(const Key('weight-chip-5')),
+          matching: find.byType(Text),
+        ),
+      );
+      expect(selectedText.style?.color, cs.onInverseSurface);
 
       await tester.tap(find.byKey(const Key('weight-chip-3')));
       await tester.pump();
-      expect(decorationOf(3).color, cs.primaryContainer);
+      expect(decorationOf(3).color, cs.inverseSurface);
+      expect(decorationOf(5).color, cs.surfaceContainerHighest);
     });
 
     testWidgets('kilo libre : toutes les puces, aucun plafond', (tester) async {

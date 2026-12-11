@@ -87,7 +87,7 @@ class AssistantComposer extends StatelessWidget {
     final l = context.l10n;
     final tt = Theme.of(context).textTheme;
     OutlineInputBorder border(Color color) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(DonyRadius.full),
       borderSide: BorderSide(color: color),
     );
     return DecoratedBox(

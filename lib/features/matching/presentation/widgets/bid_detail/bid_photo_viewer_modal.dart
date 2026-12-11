@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:dony/core/design/widgets/dony_image.dart';
-import 'package:dony/core/design/widgets/dony_replay_mask.dart';
+import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
@@ -85,7 +84,7 @@ class _BidPhotoViewerModalState extends State<BidPhotoViewerModal> {
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: cs.surface,
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(DonyRadius.card),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -136,7 +135,7 @@ class _BidPhotoViewerModalState extends State<BidPhotoViewerModal> {
                     ),
                     const SizedBox(height: 8),
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(DonyRadius.lg),
                       child: SizedBox(
                         height: 300,
                         width: double.infinity,

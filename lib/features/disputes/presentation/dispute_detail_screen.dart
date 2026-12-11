@@ -76,7 +76,7 @@ class _DisputeDetailScreenState extends State<DisputeDetailScreen> {
                         color: cs.surface,
                         border: donyCardBorder(context),
                         boxShadow: DonyShadow.sm,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(DonyRadius.card),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -136,7 +136,7 @@ class _DisputeDetailScreenState extends State<DisputeDetailScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: cs.primaryContainer.withValues(alpha: 0.4),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(DonyRadius.md),
                         ),
                         child: Row(
                           children: [
@@ -192,7 +192,7 @@ class _DisputeDetailScreenState extends State<DisputeDetailScreen> {
                           color: cs.surface,
                           border: donyCardBorder(context),
                           boxShadow: DonyShadow.sm,
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(DonyRadius.card),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -221,7 +221,9 @@ class _DisputeDetailScreenState extends State<DisputeDetailScreen> {
                                         color: Theme.of(
                                           context,
                                         ).scaffoldBackgroundColor,
-                                        borderRadius: BorderRadius.circular(10),
+                                        borderRadius: BorderRadius.circular(
+                                          DonyRadius.md,
+                                        ),
                                       ),
                                       child: Text(
                                         d.resolutionNote!,

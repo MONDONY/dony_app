@@ -355,23 +355,22 @@ class _ContentChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final radius = BorderRadius.circular(DonyRadius.xl);
+    final radius = BorderRadius.circular(DonyRadius.full);
+    final fg = selected ? cs.onInverseSurface : cs.onSurface;
+    // Forme du filtre commun (nouveau style lot 3b) : choisi en bleu nuit,
+    // sinon gris clair, sans contour sauf en contraste élevé.
     return Semantics(
       button: true,
       selected: selected,
       child: AnimatedContainer(
         duration: DonyDuration.micro,
-        constraints: const BoxConstraints(minHeight: 44),
+        constraints: const BoxConstraints(minHeight: kDonyMinTapTarget),
         decoration: BoxDecoration(
-          color: selected ? cs.primaryContainer : cs.surface,
+          color: selected ? cs.inverseSurface : cs.surfaceContainerHighest,
           borderRadius: radius,
-        ),
-        foregroundDecoration: BoxDecoration(
-          borderRadius: radius,
-          border: Border.all(
-            color: selected ? cs.primary : cs.outline,
-            width: selected ? 1.5 : 1,
-          ),
+          border: context.a11y.highContrast && !selected
+              ? Border.all(color: cs.outline, width: 1.5)
+              : null,
         ),
         child: Material(
           type: MaterialType.transparency,
@@ -391,7 +390,7 @@ class _ContentChip extends StatelessWidget {
                       'check',
                       key: const Key('parcel-chip-check'),
                       size: 16,
-                      color: cs.primary,
+                      color: fg,
                     ),
                     const SizedBox(width: 6),
                   ],
@@ -404,7 +403,7 @@ class _ContentChip extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
-                        color: selected ? cs.primary : cs.onSurface,
+                        color: fg,
                       ),
                     ),
                   ),
@@ -433,7 +432,7 @@ class RefusedContentChip extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: cs.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(DonyRadius.full),
         border: Border.all(color: cs.outline.withValues(alpha: 0.3)),
       ),
       child: Text(

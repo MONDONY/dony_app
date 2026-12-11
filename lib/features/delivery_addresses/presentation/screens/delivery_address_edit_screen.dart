@@ -263,7 +263,6 @@ class _DeliveryAddressEditScreenState extends State<DeliveryAddressEditScreen> {
                       AddressLabelChips(
                         controller: _labelCtrl,
                         chips: _labelChips(l),
-                        accentColor: cs.secondary,
                         onSelected: () => setState(() {}),
                       ),
                       const SizedBox(height: DonySpacing.xl),

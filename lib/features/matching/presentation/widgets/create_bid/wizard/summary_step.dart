@@ -379,7 +379,7 @@ class _SummaryTileView extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final radius = BorderRadius.circular(18);
+    final radius = BorderRadius.circular(DonyRadius.card);
     return Semantics(
       button: true,
       enabled: onTap != null,
@@ -575,7 +575,7 @@ class _PaymentChoiceCard extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: selected ? cs.primary : cs.surface,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(DonyRadius.card),
             border: Border.all(
               color: selected ? cs.primary : cs.outline,
               width: 1.5,

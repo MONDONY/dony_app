@@ -1,4 +1,5 @@
-import 'package:dony/core/design/tokens/color_tokens.dart'; // DonyStatusColors extension
+import 'package:dony/core/design/design_system.dart';
+// DonyStatusColors extension
 import 'package:dony/features/disputes/presentation/utils/dispute_labels.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -17,7 +18,7 @@ class DisputeStatusChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(DonyRadius.xl),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

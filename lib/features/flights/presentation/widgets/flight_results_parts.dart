@@ -137,8 +137,9 @@ class FlightResultsHeader extends StatelessWidget {
   }
 }
 
-/// Trois onglets de tri dans une carte, chacun avec le prix et la durée de
-/// sa meilleure offre. L'onglet actif est sur fond bleu pâle et souligné.
+/// Trois onglets de tri, chacun avec le prix et la durée de sa meilleure
+/// offre. Couleurs du filtre commun (nouveau style lot 3b) : l'onglet actif
+/// en bleu nuit, les autres en gris clair, sans contour ni séparateur.
 class FlightSortTabs extends StatelessWidget {
   const FlightSortTabs({
     super.key,
@@ -153,23 +154,15 @@ class FlightSortTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final l = context.l10n;
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: DonySpacing.base),
-      decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: BorderRadius.circular(DonyRadius.lg),
-        border: Border.all(color: cs.outline),
-      ),
-      clipBehavior: Clip.antiAlias,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: DonySpacing.base),
       child: IntrinsicHeight(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final (i, tab) in FlightResultsTab.values.indexed) ...[
-              if (i > 0)
-                VerticalDivider(width: 1, thickness: 1, color: cs.outline),
+              if (i > 0) const SizedBox(width: DonySpacing.sm),
               Expanded(
                 child: _Tab(
                   key: Key('flights-tab-${tab.name}'),
@@ -213,12 +206,16 @@ class _Tab extends StatelessWidget {
     final s = summary;
     final enabled = s != null;
     const tabular = [FontFeature.tabularFigures()];
+    final bg = selected ? cs.inverseSurface : cs.surfaceContainerHighest;
+    final fg = selected ? cs.onInverseSurface : cs.onSurface;
+    final muted = selected ? cs.onInverseSurface : cs.onSurfaceVariant;
 
     return Semantics(
       button: true,
       selected: selected,
       enabled: enabled,
-      child: InkWell(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: enabled ? onTap : null,
         child: AnimatedContainer(
           duration: DonyDuration.base,
@@ -229,14 +226,14 @@ class _Tab extends StatelessWidget {
             DonySpacing.sm,
             DonySpacing.sm,
           ),
+          // Trois lignes : une pilule complète serait un ovale, l'arrondi
+          // des cartes garde la forme lisible.
           decoration: BoxDecoration(
-            color: selected ? cs.primaryContainer : cs.surface,
-            border: Border(
-              bottom: BorderSide(
-                color: selected ? cs.primary : Colors.transparent,
-                width: 2.5,
-              ),
-            ),
+            color: bg,
+            borderRadius: BorderRadius.circular(DonyRadius.card),
+            border: context.a11y.highContrast && !selected
+                ? Border.all(color: cs.onSurfaceVariant, width: 1.5)
+                : null,
           ),
           child: Opacity(
             opacity: enabled ? 1 : 0.4,
@@ -250,7 +247,7 @@ class _Tab extends StatelessWidget {
                   style: tt.bodySmall?.copyWith(
                     height: 1.2,
                     fontWeight: FontWeight.w600,
-                    color: selected ? cs.primary : cs.onSurfaceVariant,
+                    color: muted,
                   ),
                 ),
                 const SizedBox(height: 1),
@@ -262,6 +259,7 @@ class _Tab extends StatelessWidget {
                   style: tt.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                     height: 1.25,
+                    color: fg,
                     fontFeatures: tabular,
                   ),
                 ),
@@ -272,7 +270,7 @@ class _Tab extends StatelessWidget {
                   maxLines: 1,
                   style: tt.bodySmall?.copyWith(
                     height: 1.2,
-                    color: cs.onSurfaceVariant,
+                    color: muted,
                     fontFeatures: tabular,
                   ),
                 ),
@@ -348,6 +346,8 @@ class FlightFilterChips extends StatelessWidget {
   }
 }
 
+// Forme du filtre commun (`DonyChip`, nouveau style lot 3b). « Filtres · n »
+// passe en bleu nuit dès qu'un filtre est actif.
 class _Chip extends StatelessWidget {
   const _Chip({
     super.key,
@@ -363,53 +363,18 @@ class _Chip extends StatelessWidget {
   final bool dark;
 
   @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    final fg = dark ? cs.onInverseSurface : cs.onSurfaceVariant;
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(end: DonySpacing.sm),
-      child: Semantics(
-        button: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Center(
-            child: AnimatedContainer(
-              duration: DonyDuration.base,
-              height: 32,
-              padding: const EdgeInsets.symmetric(horizontal: DonySpacing.md),
-              decoration: BoxDecoration(
-                color: dark ? cs.inverseSurface : cs.surface,
-                borderRadius: BorderRadius.circular(DonyRadius.full),
-                border: Border.all(
-                  color: dark ? cs.inverseSurface : cs.outline,
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (icon != null) ...[
-                    DonyIcon(icon!, size: 15, color: fg),
-                    const SizedBox(width: DonySpacing.xs + DonySpacing.xxs),
-                  ],
-                  Text(
-                    label,
-                    style: tt.bodySmall?.copyWith(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: fg,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(end: DonySpacing.sm),
+    child: DonyChip(
+      label: label,
+      selected: dark,
+      onTap: onTap,
+      singleLine: true,
+      leading: icon == null
+          ? null
+          : (fg) => DonyIcon(icon!, size: 15, color: fg),
+    ),
+  );
 }
 
 /// Bandeau sable en tête des résultats quand le back n'a rien trouvé aux

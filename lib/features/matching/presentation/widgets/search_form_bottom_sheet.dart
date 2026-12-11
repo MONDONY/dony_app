@@ -31,42 +31,25 @@ class SearchFormBottomSheet {
       stickyBottom: ValueListenableBuilder<int>(
         valueListenable: filterCount,
         builder: (ctx, count, _) {
-          final cs = Theme.of(ctx).colorScheme;
           final l = ctx.l10n;
-          return Row(
+          // Empilés, le principal en haut : « Rechercher · 2 filtres » et
+          // « Réinitialiser » ne tiennent pas côte à côte à 360 de large
+          // sans que leur libellé rapetisse.
+          return Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              if (count > 0) ...[
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => resetFn?.call(),
-                    child: Container(
-                      height: 52,
-                      decoration: BoxDecoration(
-                        color: Theme.of(ctx).scaffoldBackgroundColor,
-                        borderRadius: BorderRadius.circular(DonyRadius.button),
-                        border: Border.all(color: cs.outline),
-                      ),
-                      child: Center(
-                        child: Text(
-                          l.listingResetFiltersButton,
-                          style: Theme.of(ctx).textTheme.labelLarge?.copyWith(
-                            color: cs.onSurface,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: DonySpacing.sm),
-              ],
-              Expanded(
-                flex: 2,
-                child: DonyButton(
-                  label: l.listingSearchButton(count),
-                  onPressed: () => submitFn?.call(),
-                ),
+              DonyButton(
+                label: l.listingSearchButton(count),
+                onPressed: () => submitFn?.call(),
               ),
+              if (count > 0) ...[
+                const SizedBox(height: DonySpacing.sm),
+                DonyButton(
+                  label: l.listingResetFiltersButton,
+                  variant: DonyButtonVariant.secondary,
+                  onPressed: () => resetFn?.call(),
+                ),
+              ],
             ],
           );
         },

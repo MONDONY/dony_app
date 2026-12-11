@@ -461,7 +461,9 @@ void main() {
 
         final chip = find.byKey(const Key('complete-pay-cash'));
         expect(chip, findsOneWidget);
-        final gesture = tester.widget<GestureDetector>(chip);
+        final gesture = tester.widget<GestureDetector>(
+          find.descendant(of: chip, matching: find.byType(GestureDetector)),
+        );
         // Single option = preselected and not tappable (no choice to make).
         expect(gesture.onTap, isNull);
       },
@@ -646,7 +648,7 @@ void main() {
       return wrap.children.map((c) => c.key).toList();
     }
 
-    /// Une puce sélectionnée porte une bordure de 1,5 (contre 1,0 sinon).
+    /// Une puce sélectionnée est peinte en bleu nuit (filtre commun, lot 3b).
     bool isChipSelected(WidgetTester tester, Key key) {
       final container = tester.widget<AnimatedContainer>(
         find.descendant(
@@ -654,8 +656,9 @@ void main() {
           matching: find.byType(AnimatedContainer),
         ),
       );
-      final border = (container.decoration! as BoxDecoration).border! as Border;
-      return border.top.width == 1.5;
+      final deco = container.decoration! as BoxDecoration;
+      expect(deco.border, isNull);
+      return deco.color == AppTheme.light().colorScheme.inverseSurface;
     }
 
     testWidgets(

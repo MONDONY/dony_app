@@ -85,7 +85,7 @@ class DisputeTimeline extends StatelessWidget {
         color: cs.surface,
         border: donyCardBorder(context),
         boxShadow: DonyShadow.sm,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(DonyRadius.card),
       ),
       child: Column(
         children: [
