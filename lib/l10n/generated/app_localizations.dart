@@ -46391,6 +46391,84 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Horaires, comment vous trouver, à qui sonner : les expéditeurs le lisent avant de venir.'**
   String get tripWizardPlacesNotesHelp;
+
+  /// Écran 4 : titre de la carte des kilos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Kilos disponibles'**
+  String get tripWizardCapacityKgTitle;
+
+  /// Écran 4 : kilos d'un raccourci (5, 10, 23, 32, 46).
+  ///
+  /// In fr, this message translates to:
+  /// **'{kg} kg'**
+  String tripWizardCapacityKgValue(String kg);
+
+  /// Écran 4 : texte vocal du bouton « − » des kilos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un kilo de moins'**
+  String get tripWizardCapacityKgDecrease;
+
+  /// Écran 4 : texte vocal du bouton « + » des kilos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un kilo de plus'**
+  String get tripWizardCapacityKgIncrease;
+
+  /// Écran 4 : texte vocal du nombre de kilos.
+  ///
+  /// In fr, this message translates to:
+  /// **'{kg} kilos disponibles'**
+  String tripWizardCapacityKgSemantics(String kg);
+
+  /// Écran 4 : titre de la carte du prix au kilo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix au kilo'**
+  String get tripWizardCapacityPriceTitle;
+
+  /// Écran 4 : pastille quand le prix affiché est celui conseillé pour la route.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix conseillé'**
+  String get tripWizardCapacityPriceSuggested;
+
+  /// Écran 4 : kilos fois prix au kilo, sans frais de service.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si tous vos kilos partent, vous recevez {amount}'**
+  String tripWizardCapacityGain(String amount);
+
+  /// Écran 4 : sous-titre de la carte « Vos prix par article » quand l'interrupteur est allumé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préremplis avec les prix de la route'**
+  String get tripWizardCapacityItemsOnHint;
+
+  /// Écran 4 : sous-titre de la carte « Vos prix par article » quand l'interrupteur est éteint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactivés : seulement le prix au kilo'**
+  String get tripWizardCapacityItemsOffHint;
+
+  /// Écran 4 : bouton qui ouvre l'éditeur de la grille de prix du profil (une ligne).
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier mes prix'**
+  String get tripWizardCapacityItemsEdit;
+
+  /// Écran 4 : sous-titre de « J'accepte les propositions de prix ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous restez libre de refuser.'**
+  String get tripWizardCapacityNegotiableHint;
+
+  /// Écran 4 : message orange quand les kilos sont à zéro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez combien de kilos vous emportez'**
+  String get tripWizardMissingKg;
 }
 
 class _AppLocalizationsDelegate

@@ -15,15 +15,20 @@ import 'package:dony/features/city/bloc/city_search_state.dart';
 import 'package:dony/features/company_stores/bloc/trip_stores_cubit.dart';
 import 'package:dony/features/company_stores/data/models/store_model.dart';
 import 'package:dony/features/company_stores/data/repositories/company_stores_repository.dart';
+import 'package:dony/features/matching/bloc/trip_price_suggestion_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_address_suggestions_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_grid_cubit.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/store_address_data.dart';
+import 'package:dony/features/matching/data/models/trip_price_suggestion.dart';
 import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
+import 'package:dony/features/matching/data/repositories/price_suggestion_repository.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_wizard/create_trip_wizard_screen.dart';
 import 'package:dony/features/pickup_addresses/data/repositories/pickup_address_repository.dart';
+import 'package:dony/features/price_grid/data/repositories/price_grid_repository.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -48,6 +53,10 @@ class _MockPickups extends Mock implements PickupAddressRepository {}
 class _MockAnnouncements extends Mock implements AnnouncementRepository {}
 
 class _MockStoresRepository extends Mock implements CompanyStoresRepository {}
+
+class _MockPriceSuggestions extends Mock implements PriceSuggestionRepository {}
+
+class _MockPriceGrid extends Mock implements PriceGridRepository {}
 
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
     implements AuthBloc {}
@@ -415,6 +424,83 @@ void main() {
     await tester.tap(find.text('Quitter'));
     await tester.pumpAndSettle();
     expect(find.text('home-page'), findsOneWidget);
+  });
+
+  group('écran 4', () {
+    late _MockPriceSuggestions suggestions;
+    late _MockPriceGrid priceGrid;
+
+    setUp(() {
+      suggestions = _MockPriceSuggestions();
+      priceGrid = _MockPriceGrid();
+      when(
+        () => suggestions.getSuggestions(
+          departureCity: any(named: 'departureCity'),
+          arrivalCity: any(named: 'arrivalCity'),
+          currency: any(named: 'currency'),
+        ),
+      ).thenAnswer(
+        (_) async => const TripPriceSuggestion(
+          currency: 'EUR',
+          pricePerKg: 9,
+          sampleSize: 12,
+        ),
+      );
+      when(() => priceGrid.getItems()).thenAnswer((_) async => const []);
+      getIt.registerFactory<TripPriceSuggestionCubit>(
+        () => TripPriceSuggestionCubit(suggestions, analytics),
+      );
+      getIt.registerFactory<TripWizardGridCubit>(
+        () => TripWizardGridCubit(priceGrid),
+      );
+    });
+
+    tearDown(() {
+      getIt.unregister<TripPriceSuggestionCubit>();
+      getIt.unregister<TripWizardGridCubit>();
+    });
+
+    testWidgets('the route price and the grid are provided by the screen', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      cubitOf(tester)
+        ..update(
+          (d) => d.copyWith(
+            departureCity: 'Paris',
+            departureCountryCode: 'FR',
+            arrivalCity: 'Dakar',
+            arrivalCountryCode: 'SN',
+          ),
+        )
+        ..goTo(TripWizardStep.capacity);
+      await settle(tester);
+      await settle(tester);
+
+      expect(find.byKey(const Key('capacity-price-card')), findsOneWidget);
+      expect(cubitOf(tester).state.data.pricePerKg, 9);
+      verify(() => priceGrid.getItems()).called(1);
+
+      // Un prix réglé survit au va-et-vient entre les écrans, sans nouvelle
+      // lecture de la route ni de la grille.
+      await tester.tap(find.byKey(const Key('capacity-price-increase')));
+      await settle(tester);
+      cubitOf(tester).previous();
+      await settle(tester);
+      cubitOf(tester).goTo(TripWizardStep.capacity);
+      await settle(tester);
+      await settle(tester);
+
+      expect(cubitOf(tester).state.data.pricePerKg, 9.5);
+      verify(
+        () => suggestions.getSuggestions(
+          departureCity: any(named: 'departureCity'),
+          arrivalCity: any(named: 'arrivalCity'),
+          currency: any(named: 'currency'),
+        ),
+      ).called(1);
+      verifyNever(() => priceGrid.getItems());
+    });
   });
 
   group('tripWizardSubtitle', () {

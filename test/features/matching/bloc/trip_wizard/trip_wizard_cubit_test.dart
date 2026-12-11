@@ -672,4 +672,153 @@ void main() {
       c.close();
     });
   });
+  group('écran 4 : kilos et prix', () {
+    test(
+      'itemPricesDefaultOn is on for gp pro or company with a grid only',
+      () {
+        expect(
+          itemPricesDefaultOn(hasGrid: true, isCompany: false, isGpPro: true),
+          isTrue,
+        );
+        expect(
+          itemPricesDefaultOn(hasGrid: true, isCompany: true, isGpPro: false),
+          isTrue,
+        );
+        expect(
+          itemPricesDefaultOn(hasGrid: true, isCompany: false, isGpPro: false),
+          isFalse,
+        );
+        expect(
+          itemPricesDefaultOn(hasGrid: false, isCompany: true, isGpPro: true),
+          isFalse,
+        );
+      },
+    );
+
+    test('grid default is applied once and never over a user choice', () {
+      final c = build(isGpPro: true);
+
+      c.applyItemPricesDefault(hasGrid: true);
+      expect(c.state.data.itemPricesOn, isTrue);
+
+      c.setItemPrices(false);
+      c.applyItemPricesDefault(hasGrid: true);
+      expect(c.state.data.itemPricesOn, isFalse);
+      c.close();
+    });
+
+    test('grid default does not overwrite a restored draft', () {
+      final c = build(isGpPro: true);
+
+      c.restore(const TripWizardData(), TripWizardStep.summary);
+      c.applyItemPricesDefault(hasGrid: true);
+
+      expect(c.state.data.itemPricesOn, isFalse);
+      c.close();
+    });
+
+    test('user toggle emits trip_item_prices_toggled with flow wizard', () {
+      final c = build();
+
+      c.setItemPrices(true);
+      c.setItemPrices(true);
+      c.setItemPrices(false);
+
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.tripItemPricesToggled,
+          properties: {'enabled': true, 'flow': 'wizard'},
+        ),
+      ).called(1);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.tripItemPricesToggled,
+          properties: {'enabled': false, 'flow': 'wizard'},
+        ),
+      ).called(1);
+      c.close();
+    });
+
+    test('the default value emits no toggle event', () {
+      final c = build(isCompany: true);
+
+      c.applyItemPricesDefault(hasGrid: true);
+
+      verifyNever(
+        () => analytics.logEvent(
+          AnalyticsEvents.tripItemPricesToggled,
+          properties: any(named: 'properties'),
+        ),
+      );
+      c.close();
+    });
+
+    test('suggested price never overwrites a price the user set', () {
+      final c = build();
+
+      c.applySuggestedPrice(8);
+      expect(c.state.data.pricePerKg, 8);
+      expect(c.state.data.priceTouched, isFalse);
+
+      c.setPrice(9.5);
+      c.applySuggestedPrice(7);
+      expect(c.state.data.pricePerKg, 9.5);
+      expect(c.state.data.priceTouched, isTrue);
+      c.close();
+    });
+
+    test('reset to suggested makes the price follow the route again', () {
+      final c = build();
+      c.setPrice(12);
+
+      c.resetPriceToSuggested(8);
+      expect(c.state.data.pricePerKg, 8);
+      expect(c.state.data.priceTouched, isFalse);
+
+      c.applySuggestedPrice(7.5);
+      expect(c.state.data.pricePerKg, 7.5);
+      c.close();
+    });
+
+    test('currency defaults to the departure country currency', () {
+      final fr = build(initial: _route())..ensureCurrency();
+      expect(fr.state.data.currency, 'EUR');
+
+      final sn = build(
+        initial: const TripWizardData(departureCountryCode: 'SN'),
+      )..ensureCurrency();
+      expect(sn.state.data.currency, 'XOF');
+      fr.close();
+      sn.close();
+    });
+
+    test('ensureCurrency keeps a currency already chosen', () {
+      final c = build(initial: _route().copyWith(currency: 'XOF'))
+        ..ensureCurrency();
+
+      expect(c.state.data.currency, 'XOF');
+      c.close();
+    });
+
+    test('changing the departure country resets a derived currency', () {
+      final c = build(initial: _route())..ensureCurrency();
+      c.setPrice(9);
+
+      c.update((d) => d.copyWith(departureCountryCode: 'SN'));
+
+      expect(c.state.data.currency, isNull);
+      expect(c.state.data.pricePerKg, isNull);
+      expect(c.state.data.priceTouched, isFalse);
+      c.close();
+    });
+
+    test('a currency chosen by hand survives a country change', () {
+      final c = build(initial: _route().copyWith(currency: 'XOF'));
+
+      c.update((d) => d.copyWith(departureCountryCode: 'CA'));
+
+      expect(c.state.data.currency, 'XOF');
+      c.close();
+    });
+  });
 }

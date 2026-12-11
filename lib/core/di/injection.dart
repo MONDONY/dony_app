@@ -207,6 +207,7 @@ import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_series_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_address_suggestions_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_grid_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard_experiment_cubit.dart';
 import 'package:dony/features/matching/bloc/trips_summary_cubit.dart';
 import 'package:dony/features/matching/data/datasources/announcement_remote_datasource.dart';
@@ -951,6 +952,9 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<AnnouncementRepository>(),
       getIt<AnalyticsService>(),
     ),
+  );
+  getIt.registerFactory<TripWizardGridCubit>(
+    () => TripWizardGridCubit(getIt<PriceGridRepository>()),
   );
   getIt.registerFactory<ShipmentFilterCubit>(
     () => ShipmentFilterCubit(getIt<AnalyticsService>()),

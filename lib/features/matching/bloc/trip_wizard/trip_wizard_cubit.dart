@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:dony/core/currency/active_currency.dart';
+import 'package:dony/core/currency/country_catalog.dart';
+import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/matching/bloc/trip_create_request.dart';
@@ -7,6 +10,23 @@ import 'package:dony/features/matching/bloc/trip_wizard/trip_address_city.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+/// Les prix par article du profil sont-ils inclus d'office dans le trajet ?
+///
+/// Seulement pour un GP Pro ou une société qui a déjà une grille : sans
+/// grille, il n'y a rien à inclure, et un particulier choisit lui-même.
+bool itemPricesDefaultOn({
+  required bool hasGrid,
+  required bool isCompany,
+  required bool isGpPro,
+}) => hasGrid && (isCompany || isGpPro);
+
+/// Devise d'un trajet qui part de [countryCode] : celle du pays de départ,
+/// à défaut la devise active du profil, à défaut l'euro.
+SupportedCurrency tripCurrencyForCountry(String? countryCode) =>
+    CountryCatalog.byCode(countryCode)?.currency ??
+    ActiveCurrency.current ??
+    SupportedCurrency.eur;
 
 /// Pilote l'écran courant, la saisie et les champs manquants surlignés du
 /// parcours « Publier un trajet » en six écrans.
@@ -48,6 +68,10 @@ class TripWizardCubit extends Cubit<TripWizardState> {
   // adresse ne doit plus bouger, même quand la ville change.
   bool _departureLocked = false;
   bool _arrivalLocked = false;
+
+  // Le choix des prix par article est arrêté (grille connue, geste du
+  // voyageur ou brouillon repris) : la valeur d'office ne le réécrit plus.
+  bool _itemPricesSettled = false;
 
   /// Le serveur a figé le magasin d'un côté (ou levé le verrou) : l'adresse
   /// de ce côté n'est plus retirée quand sa ville change. Appelé par l'écran
@@ -113,8 +137,75 @@ class TripWizardCubit extends Cubit<TripWizardState> {
         !addressMatchesCity(delivery, data.arrivalCity)) {
       data = data.copyWith(delivery: null);
     }
+    // La devise suit le pays de départ tant que le voyageur ne l'a pas
+    // changée : quand le pays change, la devise d'office et le prix qui
+    // allait avec sont à refaire.
+    final previousCountry = CountryCatalog.byCode(before.departureCountryCode);
+    if (data.departureCountryCode != before.departureCountryCode &&
+        before.currency != null &&
+        data.currency == before.currency &&
+        previousCountry?.currency.code == before.currency) {
+      data = data.copyWith(
+        currency: null,
+        pricePerKg: null,
+        priceTouched: false,
+      );
+    }
     if (data == before) return;
     emit(state.copyWith(data: data, highlighted: _stillMissing(data)));
+  }
+
+  /// Pose la devise du trajet d'après le pays de départ quand elle n'est pas
+  /// encore choisie. Sans effet sinon.
+  void ensureCurrency() {
+    if (state.data.currency != null) return;
+    final currency = tripCurrencyForCountry(state.data.departureCountryCode);
+    update((d) => d.copyWith(currency: currency.code));
+  }
+
+  /// Le voyageur règle le prix au kilo (« − », « + ») : le prix conseillé ne
+  /// l'écrase plus.
+  void setPrice(double price) =>
+      update((d) => d.copyWith(pricePerKg: price, priceTouched: true));
+
+  /// Prix conseillé de la route reçu : il remplace le prix affiché tant que
+  /// le voyageur n'y a pas touché.
+  void applySuggestedPrice(double price) {
+    if (state.data.priceTouched) return;
+    update((d) => d.copyWith(pricePerKg: price));
+  }
+
+  /// « Revenir au prix conseillé » : le prix suit de nouveau la route.
+  void resetPriceToSuggested(double price) =>
+      update((d) => d.copyWith(pricePerKg: price, priceTouched: false));
+
+  /// La grille du profil est connue : les prix par article sont inclus
+  /// d'office pour un GP Pro ou une société qui en a une
+  /// ([itemPricesDefaultOn]). Une seule fois, et jamais par-dessus un choix
+  /// du voyageur ou un brouillon repris.
+  void applyItemPricesDefault({required bool hasGrid}) {
+    if (_itemPricesSettled) return;
+    _itemPricesSettled = true;
+    final on = itemPricesDefaultOn(
+      hasGrid: hasGrid,
+      isCompany: state.isCompany,
+      isGpPro: state.isGpPro,
+    );
+    if (on == state.data.itemPricesOn) return;
+    update((d) => d.copyWith(itemPricesOn: on));
+  }
+
+  /// Le voyageur inclut (ou écarte) ses prix par article dans ce trajet.
+  void setItemPrices(bool on) {
+    _itemPricesSettled = true;
+    if (state.data.itemPricesOn == on) return;
+    update((d) => d.copyWith(itemPricesOn: on));
+    unawaited(
+      _analytics?.logEvent(
+        AnalyticsEvents.tripItemPricesToggled,
+        properties: {'enabled': on, 'flow': 'wizard'},
+      ),
+    );
   }
 
   /// « Suivant ». Avance si l'écran est complet et renvoie `true`. Sinon reste
@@ -191,6 +282,7 @@ class TripWizardCubit extends Cubit<TripWizardState> {
   /// devient la référence (rien n'a « changé ») et l'on se place sur [step].
   void restore(TripWizardData data, TripWizardStep step) {
     _baseline = data;
+    _itemPricesSettled = true;
     final changed = step != state.step;
     emit(state.copyWith(data: data, step: step, highlighted: const {}));
     if (changed) _logStepViewed(step);

@@ -7,10 +7,12 @@ import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/company_stores/bloc/trip_stores_cubit.dart';
 import 'package:dony/features/company_stores/data/company_account.dart';
+import 'package:dony/features/matching/bloc/trip_price_suggestion_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_address_suggestions_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_grid_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_state.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_screen.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_wizard/steps/capacity_step.dart';
@@ -65,6 +67,18 @@ class CreateTripWizardScreen extends StatelessWidget {
           BlocProvider<TripStoresCubit>(
             lazy: false,
             create: (_) => getIt<TripStoresCubit>()..load(isCompany: isCompany),
+          ),
+        // Écran 4 : prix conseillés de la route et grille du profil. Au
+        // niveau de l'écran : lus une fois, ils survivent au va-et-vient
+        // entre les écrans (le prix conseillé ne réécrase pas un prix réglé).
+        if (getIt.isRegistered<TripPriceSuggestionCubit>())
+          BlocProvider<TripPriceSuggestionCubit>(
+            create: (_) => getIt<TripPriceSuggestionCubit>(),
+          ),
+        if (getIt.isRegistered<TripWizardGridCubit>())
+          BlocProvider<TripWizardGridCubit>(
+            lazy: false,
+            create: (_) => getIt<TripWizardGridCubit>()..load(),
           ),
       ],
       child: const _LockedSidesSync(child: _WizardView()),

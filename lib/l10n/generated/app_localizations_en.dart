@@ -28977,4 +28977,51 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tripWizardPlacesNotesHelp =>
       'Hours, how to find you, who to ring: senders read this before coming.';
+
+  @override
+  String get tripWizardCapacityKgTitle => 'Available kilos';
+
+  @override
+  String tripWizardCapacityKgValue(String kg) {
+    return '$kg kg';
+  }
+
+  @override
+  String get tripWizardCapacityKgDecrease => 'One kilo less';
+
+  @override
+  String get tripWizardCapacityKgIncrease => 'One kilo more';
+
+  @override
+  String tripWizardCapacityKgSemantics(String kg) {
+    return '$kg kilos available';
+  }
+
+  @override
+  String get tripWizardCapacityPriceTitle => 'Price per kilo';
+
+  @override
+  String get tripWizardCapacityPriceSuggested => 'Suggested price';
+
+  @override
+  String tripWizardCapacityGain(String amount) {
+    return 'If all your kilos go, you receive $amount';
+  }
+
+  @override
+  String get tripWizardCapacityItemsOnHint =>
+      'Prefilled with the prices on this route';
+
+  @override
+  String get tripWizardCapacityItemsOffHint => 'Off: per-kilo price only';
+
+  @override
+  String get tripWizardCapacityItemsEdit => 'Edit my prices';
+
+  @override
+  String get tripWizardCapacityNegotiableHint =>
+      'You are always free to decline.';
+
+  @override
+  String get tripWizardMissingKg => 'Say how many kilos you are carrying';
 }
