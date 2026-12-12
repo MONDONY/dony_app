@@ -1076,7 +1076,7 @@ void main() {
       // Modalités du retrait à l'arrivée, pas du dépôt au départ.
       expect(
         find.text(
-          "Ex. : je suis joignable au guichet 5 de 9 h à 18 h, appelez-moi à "
+          'Ex. : je suis joignable au guichet 5 de 9 h à 18 h, appelez-moi à '
           "l'arrivée.",
         ),
         findsOneWidget,
