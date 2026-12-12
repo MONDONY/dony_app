@@ -947,6 +947,14 @@ void main() {
       await pump(tester, step: TripWizardStep.itemPrices, isGpPro: true);
       expect(wizard.state.data.itemPricesOn, isTrue);
       expect(find.text("Non, c'est bon comme ça"), findsOneWidget);
+      // Prix inclus : la phrase dit ce que le bouton éteint.
+      expect(
+        find.text(
+          "Passe à l'écran suivant sans prix par article ; le prix au kilo "
+          'reste.',
+        ),
+        findsOneWidget,
+      );
 
       await tester.ensureVisible(find.byKey(const Key('item-prices-decline')));
       await tapKey(tester, 'item-prices-decline');
@@ -974,6 +982,8 @@ void main() {
     ) async {
       await pump(tester, step: TripWizardStep.itemPrices);
       expect(wizard.state.data.itemPricesOn, isFalse);
+      // Rien à éteindre : pas de phrase sous le bouton.
+      expect(find.byKey(const Key('item-prices-decline-hint')), findsNothing);
 
       await tester.ensureVisible(find.byKey(const Key('item-prices-decline')));
       await tapKey(tester, 'item-prices-decline');
@@ -1155,6 +1165,18 @@ void main() {
       expect(find.text('Prices per item?'), findsOneWidget);
       expect(find.text('Off: per-kilo price only'), findsOneWidget);
       expect(find.text("No, that's fine"), findsOneWidget);
+      expect(find.byKey(const Key('item-prices-decline-hint')), findsNothing);
+
+      // Allumé, la phrase apparaît, et disparaît quand on l'éteint.
+      wizard.update((d) => d.copyWith(itemPricesOn: true));
+      await settle(tester);
+      expect(
+        find.text('Moves on without item prices; the per-kilo price stays.'),
+        findsOneWidget,
+      );
+      wizard.update((d) => d.copyWith(itemPricesOn: false));
+      await settle(tester);
+      expect(find.byKey(const Key('item-prices-decline-hint')), findsNothing);
     });
   });
 }

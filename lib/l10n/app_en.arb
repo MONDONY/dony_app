@@ -14384,6 +14384,8 @@
   "@tripWizardItemPricesSubtitle": {},
   "tripWizardItemPricesDecline": "No, that's fine",
   "@tripWizardItemPricesDecline": {},
+  "tripWizardItemPricesDeclineHint": "Moves on without item prices; the per-kilo price stays.",
+  "@tripWizardItemPricesDeclineHint": {},
   "tripWizardCapacityItemsEdit": "Edit my prices",
   "@tripWizardCapacityItemsEdit": {},
   "tripWizardCapacityNegotiableHint": "You are always free to decline.",

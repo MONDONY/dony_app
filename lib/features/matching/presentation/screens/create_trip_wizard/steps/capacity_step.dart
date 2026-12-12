@@ -390,6 +390,19 @@ class _ItemPricesStepState extends State<ItemPricesStep>
               variant: DonyButtonVariant.secondary,
               onPressed: _wizard.declineItemPrices,
             ),
+            // Le bouton n'éteint quelque chose que si les prix sont inclus :
+            // c'est seulement alors qu'il faut le dire.
+            if (data.itemPricesOn) ...[
+              const SizedBox(height: DonySpacing.sm),
+              Text(
+                l.tripWizardItemPricesDeclineHint,
+                key: const Key('item-prices-decline-hint'),
+                style: tt.bodySmall?.copyWith(
+                  fontSize: 13,
+                  color: cs.onSurfaceVariant,
+                ),
+              ),
+            ],
           ],
         );
       },

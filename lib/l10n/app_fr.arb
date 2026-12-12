@@ -26710,6 +26710,8 @@
   "@tripWizardItemPricesSubtitle": {"description": "Écran 7 (prix par article) : sous le titre."},
   "tripWizardItemPricesDecline": "Non, c'est bon comme ça",
   "@tripWizardItemPricesDecline": {"description": "Écran 7 (prix par article) : bouton secondaire pleine largeur qui écarte les prix par article de ce trajet et passe à l'écran suivant. Une ligne à 360 dp."},
+  "tripWizardItemPricesDeclineHint": "Passe à l'écran suivant sans prix par article ; le prix au kilo reste.",
+  "@tripWizardItemPricesDeclineHint": {"description": "Écran 7 (prix par article) : phrase secondaire sous « Non, c'est bon comme ça », affichée seulement quand les prix par article sont inclus."},
   "tripWizardCapacityItemsEdit": "Modifier mes prix",
   "@tripWizardCapacityItemsEdit": {"description": "Écran 4 : bouton qui ouvre l'éditeur de la grille de prix du profil (une ligne)."},
   "tripWizardCapacityNegotiableHint": "Vous restez libre de refuser.",

@@ -28958,6 +28958,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripWizardItemPricesDecline => 'No, that\'s fine';
 
   @override
+  String get tripWizardItemPricesDeclineHint =>
+      'Moves on without item prices; the per-kilo price stays.';
+
+  @override
   String get tripWizardCapacityItemsEdit => 'Edit my prices';
 
   @override

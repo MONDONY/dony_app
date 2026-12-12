@@ -9918,6 +9918,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'tripWizardCapacityItemsOffHint': (l) => l.tripWizardCapacityItemsOffHint,
   'tripWizardItemPricesSubtitle': (l) => l.tripWizardItemPricesSubtitle,
   'tripWizardItemPricesDecline': (l) => l.tripWizardItemPricesDecline,
+  'tripWizardItemPricesDeclineHint': (l) => l.tripWizardItemPricesDeclineHint,
   'tripWizardCapacityItemsEdit': (l) => l.tripWizardCapacityItemsEdit,
   'tripWizardCapacityNegotiableHint': (l) => l.tripWizardCapacityNegotiableHint,
   'tripWizardMissingKg': (l) => l.tripWizardMissingKg,

@@ -46362,6 +46362,12 @@ abstract class AppLocalizations {
   /// **'Non, c\'est bon comme ça'**
   String get tripWizardItemPricesDecline;
 
+  /// Écran 7 (prix par article) : phrase secondaire sous « Non, c'est bon comme ça », affichée seulement quand les prix par article sont inclus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passe à l\'écran suivant sans prix par article ; le prix au kilo reste.'**
+  String get tripWizardItemPricesDeclineHint;
+
   /// Écran 4 : bouton qui ouvre l'éditeur de la grille de prix du profil (une ligne).
   ///
   /// In fr, this message translates to:
