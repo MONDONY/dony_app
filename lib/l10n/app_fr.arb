@@ -26927,5 +26927,17 @@
   "priceIdeaBicycle": "Vélo",
   "@priceIdeaBicycle": {"description": "Vitrine des prix : idée d'article, vélo."},
   "priceIdeaTyre": "Pneu",
-  "@priceIdeaTyre": {"description": "Vitrine des prix : idée d'article, pneu."}
+  "@priceIdeaTyre": {"description": "Vitrine des prix : idée d'article, pneu."},
+  "priceGridTakeAt": "Je prends à {price}",
+  "@priceGridTakeAt": {"description": "Vitrine des prix : bouton de la feuille d'un objet pas encore pris, avec le prix saisi ({price} : montant formaté).", "placeholders": {"price": {"type": "String"}}},
+  "priceGridTake": "Je prends",
+  "@priceGridTake": {"description": "Vitrine des prix : bouton de la feuille d'un objet pas encore pris, tant qu'aucun prix n'est saisi."},
+  "priceGridKeepAt": "Garder à {price}",
+  "@priceGridKeepAt": {"description": "Vitrine des prix : bouton de la feuille d'un objet déjà pris, avec le prix saisi ({price} : montant formaté).", "placeholders": {"price": {"type": "String"}}},
+  "priceGridKeep": "Garder",
+  "@priceGridKeep": {"description": "Vitrine des prix : bouton de la feuille d'un objet déjà pris, tant qu'aucun prix n'est saisi."},
+  "priceGridRemoveItem": "Retirer cet article",
+  "@priceGridRemoveItem": {"description": "Vitrine des prix : retire l'article de la grille, depuis la feuille d'un objet déjà pris."},
+  "priceGridRoutePricePill": "Prix habituel sur ce trajet : {price}",
+  "@priceGridRoutePricePill": {"description": "Vitrine des prix : pastille du prix habituel de la route dans la feuille d'un objet ({price} : montant formaté).", "placeholders": {"price": {"type": "String"}}}
 }

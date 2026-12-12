@@ -62,7 +62,8 @@ class PriceGridBloc extends Bloc<PriceGridEvent, PriceGridState> {
   }
 
   /// `price_grid_created` marque le tout premier article : c'est ce qui rend
-  /// l'outil « grille de prix » prêt. Jamais le libellé ni le prix.
+  /// l'outil « grille de prix » prêt. Jamais le libellé ni le prix : seulement
+  /// l'origine de l'article et la clé de l'objet de la vitrine.
   Future<void> _onAdd(
     PriceGridItemAddRequested event,
     Emitter<PriceGridState> emit,
@@ -77,7 +78,18 @@ class PriceGridBloc extends Bloc<PriceGridEvent, PriceGridState> {
       ),
     );
     if (!ok) return;
-    unawaited(_analytics.logEvent(AnalyticsEvents.priceGridItemAdded));
+    final source = event.source;
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.priceGridItemAdded,
+        properties: source == null
+            ? null
+            : {
+                'source': source,
+                if (event.catalogKey != null) 'catalog_key': event.catalogKey!,
+              },
+      ),
+    );
     if (wasEmpty) {
       unawaited(_analytics.logEvent(AnalyticsEvents.priceGridCreated));
     }

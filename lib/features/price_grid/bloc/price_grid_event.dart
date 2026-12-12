@@ -11,9 +11,19 @@ class PriceGridLoadRequested extends PriceGridEvent {
 class PriceGridItemAddRequested extends PriceGridEvent {
   final String label;
   final double unitPriceNet;
+
+  /// D'où vient l'article, pour la mesure : `catalog` (objet de la vitrine),
+  /// `custom` (article libre) ou `route_suggestion` (prix habituel de la
+  /// route). `null` : aucune propriété n'est envoyée.
+  final String? source;
+
+  /// Clé de l'objet de la vitrine (`suitcase23`…), jamais son libellé.
+  final String? catalogKey;
   const PriceGridItemAddRequested({
     required this.label,
     required this.unitPriceNet,
+    this.source,
+    this.catalogKey,
   });
 }
 

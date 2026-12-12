@@ -46847,6 +46847,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Pneu'**
   String get priceIdeaTyre;
+
+  /// Vitrine des prix : bouton de la feuille d'un objet pas encore pris, avec le prix saisi ({price} : montant formaté).
+  ///
+  /// In fr, this message translates to:
+  /// **'Je prends à {price}'**
+  String priceGridTakeAt(String price);
+
+  /// Vitrine des prix : bouton de la feuille d'un objet pas encore pris, tant qu'aucun prix n'est saisi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je prends'**
+  String get priceGridTake;
+
+  /// Vitrine des prix : bouton de la feuille d'un objet déjà pris, avec le prix saisi ({price} : montant formaté).
+  ///
+  /// In fr, this message translates to:
+  /// **'Garder à {price}'**
+  String priceGridKeepAt(String price);
+
+  /// Vitrine des prix : bouton de la feuille d'un objet déjà pris, tant qu'aucun prix n'est saisi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Garder'**
+  String get priceGridKeep;
+
+  /// Vitrine des prix : retire l'article de la grille, depuis la feuille d'un objet déjà pris.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer cet article'**
+  String get priceGridRemoveItem;
+
+  /// Vitrine des prix : pastille du prix habituel de la route dans la feuille d'un objet ({price} : montant formaté).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix habituel sur ce trajet : {price}'**
+  String priceGridRoutePricePill(String price);
 }
 
 class _AppLocalizationsDelegate

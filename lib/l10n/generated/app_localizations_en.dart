@@ -29231,4 +29231,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get priceIdeaTyre => 'Tyre';
+
+  @override
+  String priceGridTakeAt(String price) {
+    return 'Add for $price';
+  }
+
+  @override
+  String get priceGridTake => 'Add';
+
+  @override
+  String priceGridKeepAt(String price) {
+    return 'Keep at $price';
+  }
+
+  @override
+  String get priceGridKeep => 'Keep';
+
+  @override
+  String get priceGridRemoveItem => 'Remove this item';
+
+  @override
+  String priceGridRoutePricePill(String price) {
+    return 'Usual price on this route: $price';
+  }
 }

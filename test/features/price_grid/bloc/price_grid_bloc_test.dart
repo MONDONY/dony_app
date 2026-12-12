@@ -172,6 +172,89 @@ void main() {
     );
 
     blocTest<PriceGridBloc, PriceGridState>(
+      'ajout avec source : price_grid_item_added porte source et catalog_key',
+      build: () {
+        when(
+          () => repository.addItem(
+            label: any(named: 'label'),
+            unitPriceNet: any(named: 'unitPriceNet'),
+          ),
+        ).thenAnswer((_) async => _item1);
+        when(() => repository.getItems()).thenAnswer((_) async => [_item1]);
+        return PriceGridBloc(repository, analytics);
+      },
+      act: (b) => b.add(
+        const PriceGridItemAddRequested(
+          label: 'Sac 10 kg',
+          unitPriceNet: 35.0,
+          source: 'catalog',
+          catalogKey: 'bag10',
+        ),
+      ),
+      expect: () => [isA<PriceGridLoaded>()],
+      verify: (_) {
+        verify(
+          () => backend.capture(AnalyticsEvents.priceGridItemAdded, {
+            'source': 'catalog',
+            'catalog_key': 'bag10',
+          }),
+        ).called(1);
+      },
+    );
+
+    blocTest<PriceGridBloc, PriceGridState>(
+      'ajout avec source sans clé : pas de catalog_key',
+      build: () {
+        when(
+          () => repository.addItem(
+            label: any(named: 'label'),
+            unitPriceNet: any(named: 'unitPriceNet'),
+          ),
+        ).thenAnswer((_) async => _item1);
+        when(() => repository.getItems()).thenAnswer((_) async => [_item1]);
+        return PriceGridBloc(repository, analytics);
+      },
+      act: (b) => b.add(
+        const PriceGridItemAddRequested(
+          label: 'Vélo',
+          unitPriceNet: 30.0,
+          source: 'custom',
+        ),
+      ),
+      expect: () => [isA<PriceGridLoaded>()],
+      verify: (_) {
+        verify(
+          () => backend.capture(AnalyticsEvents.priceGridItemAdded, {
+            'source': 'custom',
+          }),
+        ).called(1);
+      },
+    );
+
+    blocTest<PriceGridBloc, PriceGridState>(
+      'ajout sans source : aucune propriété',
+      build: () {
+        when(
+          () => repository.addItem(
+            label: any(named: 'label'),
+            unitPriceNet: any(named: 'unitPriceNet'),
+          ),
+        ).thenAnswer((_) async => _item1);
+        when(() => repository.getItems()).thenAnswer((_) async => [_item1]);
+        return PriceGridBloc(repository, analytics);
+      },
+      act: (b) => b.add(
+        const PriceGridItemAddRequested(label: 'Valise', unitPriceNet: 10.0),
+      ),
+      expect: () => [isA<PriceGridLoaded>()],
+      verify: (_) {
+        verify(
+          () => backend.capture(AnalyticsEvents.priceGridItemAdded, null),
+        ).called(1);
+      },
+    );
+
+    blocTest<PriceGridBloc, PriceGridState>(
       'ajout dans une grille déjà remplie → pas de price_grid_created',
       build: () {
         when(

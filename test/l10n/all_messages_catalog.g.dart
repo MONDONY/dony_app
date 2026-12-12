@@ -10021,6 +10021,13 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'priceIdeaFoodParcel': (l) => l.priceIdeaFoodParcel,
   'priceIdeaBicycle': (l) => l.priceIdeaBicycle,
   'priceIdeaTyre': (l) => l.priceIdeaTyre,
+  'priceGridTakeAt': (l) => l.priceGridTakeAt(placeholderMarker('price')),
+  'priceGridTake': (l) => l.priceGridTake,
+  'priceGridKeepAt': (l) => l.priceGridKeepAt(placeholderMarker('price')),
+  'priceGridKeep': (l) => l.priceGridKeep,
+  'priceGridRemoveItem': (l) => l.priceGridRemoveItem,
+  'priceGridRoutePricePill': (l) =>
+      l.priceGridRoutePricePill(placeholderMarker('price')),
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui
@@ -10881,4 +10888,7 @@ const textParameters = <String, List<String>>{
   'tripWizardSummaryEdit': ['section'],
   'tripWizardCurrencyLine': ['currency', 'code'],
   'tripWizardCurrencyLineDefault': ['currency', 'code'],
+  'priceGridTakeAt': ['price'],
+  'priceGridKeepAt': ['price'],
+  'priceGridRoutePricePill': ['price'],
 };

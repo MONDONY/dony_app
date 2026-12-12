@@ -29417,4 +29417,28 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get priceIdeaTyre => 'Pneu';
+
+  @override
+  String priceGridTakeAt(String price) {
+    return 'Je prends à $price';
+  }
+
+  @override
+  String get priceGridTake => 'Je prends';
+
+  @override
+  String priceGridKeepAt(String price) {
+    return 'Garder à $price';
+  }
+
+  @override
+  String get priceGridKeep => 'Garder';
+
+  @override
+  String get priceGridRemoveItem => 'Retirer cet article';
+
+  @override
+  String priceGridRoutePricePill(String price) {
+    return 'Prix habituel sur ce trajet : $price';
+  }
 }
