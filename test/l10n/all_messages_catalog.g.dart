@@ -9841,7 +9841,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.ratingPendingSheetDaysLeft(intPlaceholderValue),
   'tripWizardStepRouteTitle': (l) => l.tripWizardStepRouteTitle,
   'tripWizardStepWhenTitle': (l) => l.tripWizardStepWhenTitle,
-  'tripWizardStepPlacesTitle': (l) => l.tripWizardStepPlacesTitle,
+  'tripWizardStepPickupTitle': (l) => l.tripWizardStepPickupTitle,
+  'tripWizardStepDeliveryTitle': (l) => l.tripWizardStepDeliveryTitle,
   'tripWizardStepCapacityTitle': (l) => l.tripWizardStepCapacityTitle,
   'tripWizardStepContentTitle': (l) => l.tripWizardStepContentTitle,
   'tripWizardStepSummaryTitle': (l) => l.tripWizardStepSummaryTitle,
@@ -9876,15 +9877,14 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'tripWizardOptionalShort': (l) => l.tripWizardOptionalShort,
   'tripWizardAddStops': (l) => l.tripWizardAddStops,
   'tripWizardRecurrenceNo': (l) => l.tripWizardRecurrenceNo,
-  'tripWizardPlacesPickupTitle': (l) =>
-      l.tripWizardPlacesPickupTitle(placeholderMarker('city')),
-  'tripWizardPlacesPickupTitleNoCity': (l) =>
-      l.tripWizardPlacesPickupTitleNoCity,
-  'tripWizardPlacesDeliveryTitle': (l) =>
-      l.tripWizardPlacesDeliveryTitle(placeholderMarker('city')),
-  'tripWizardPlacesDeliveryTitleNoCity': (l) =>
-      l.tripWizardPlacesDeliveryTitleNoCity,
+  'tripWizardPickupSubtitle': (l) =>
+      l.tripWizardPickupSubtitle(placeholderMarker('city')),
+  'tripWizardPickupSubtitleNoCity': (l) => l.tripWizardPickupSubtitleNoCity,
+  'tripWizardDeliverySubtitle': (l) =>
+      l.tripWizardDeliverySubtitle(placeholderMarker('city')),
+  'tripWizardDeliverySubtitleNoCity': (l) => l.tripWizardDeliverySubtitleNoCity,
   'tripWizardPlacesStoresLabel': (l) => l.tripWizardPlacesStoresLabel,
+  'tripWizardPlacesAddressesLabel': (l) => l.tripWizardPlacesAddressesLabel,
   'tripWizardPlacesLastUsed': (l) => l.tripWizardPlacesLastUsed,
   'tripWizardPlacesStoreTag': (l) => l.tripWizardPlacesStoreTag,
   'tripWizardPlacesMyPosition': (l) => l.tripWizardPlacesMyPosition,
@@ -10857,8 +10857,8 @@ const textParameters = <String, List<String>>{
   'tripWizardCarrierRecent': ['route'],
   'tripWizardCarrierChoose': ['name'],
   'tripWizardCarrierNoResult': ['query'],
-  'tripWizardPlacesPickupTitle': ['city'],
-  'tripWizardPlacesDeliveryTitle': ['city'],
+  'tripWizardPickupSubtitle': ['city'],
+  'tripWizardDeliverySubtitle': ['city'],
   'tripWizardPlacesSearchHint': ['city'],
   'tripWizardMissingPlaceSearch': ['city'],
   'tripWizardMissingPlaceChoose': ['city'],

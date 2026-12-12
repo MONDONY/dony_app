@@ -26568,9 +26568,13 @@
   "@tripWizardStepWhenTitle": {
     "description": "Titre de l'écran 2 du parcours « Publier un trajet » en étapes"
   },
-  "tripWizardStepPlacesTitle": "Où remettre et récupérer les colis ?",
-  "@tripWizardStepPlacesTitle": {
-    "description": "Titre de l'écran 3 du parcours « Publier un trajet » en étapes"
+  "tripWizardStepPickupTitle": "Où vous remet-on les colis ?",
+  "@tripWizardStepPickupTitle": {
+    "description": "Titre de l'écran 3 du parcours « Publier un trajet » en étapes : adresse où les expéditeurs remettent les colis, dans la ville de départ."
+  },
+  "tripWizardStepDeliveryTitle": "Où récupère-t-on les colis ?",
+  "@tripWizardStepDeliveryTitle": {
+    "description": "Titre de l'écran 4 du parcours « Publier un trajet » en étapes : adresse où l'on récupère les colis, dans la ville d'arrivée."
   },
   "tripWizardStepCapacityTitle": "Combien de kilos, à quel prix ?",
   "@tripWizardStepCapacityTitle": {
@@ -26638,16 +26642,18 @@
   "@tripWizardAddStops": {"description": "Écran 2 : lien qui ouvre le choix des escales."},
   "tripWizardRecurrenceNo": "Non",
   "@tripWizardRecurrenceNo": {"description": "Écran 2 : puce « ce trajet n'est pas régulier »."},
-  "tripWizardPlacesPickupTitle": "À {city}, on vous remet les colis",
-  "@tripWizardPlacesPickupTitle": {"description": "Écran 3 : titre du bloc de l'adresse de remise ; {city} est la ville de départ.", "placeholders": {"city": {"type": "String"}}},
-  "tripWizardPlacesPickupTitleNoCity": "Où on vous remet les colis",
-  "@tripWizardPlacesPickupTitleNoCity": {"description": "Écran 3 : titre du bloc de remise quand la ville de départ n'est pas connue."},
-  "tripWizardPlacesDeliveryTitle": "À {city}, on récupère les colis",
-  "@tripWizardPlacesDeliveryTitle": {"description": "Écran 3 : titre du bloc de l'adresse de retrait ; {city} est la ville d'arrivée.", "placeholders": {"city": {"type": "String"}}},
-  "tripWizardPlacesDeliveryTitleNoCity": "Où on récupère les colis",
-  "@tripWizardPlacesDeliveryTitleNoCity": {"description": "Écran 3 : titre du bloc de retrait quand la ville d'arrivée n'est pas connue."},
+  "tripWizardPickupSubtitle": "À {city}, le jour du départ.",
+  "@tripWizardPickupSubtitle": {"description": "Écran 3 (adresse de remise) : sous le titre ; {city} est la ville de départ.", "placeholders": {"city": {"type": "String"}}},
+  "tripWizardPickupSubtitleNoCity": "Le jour du départ.",
+  "@tripWizardPickupSubtitleNoCity": {"description": "Écran 3 (adresse de remise) : sous le titre, quand la ville de départ n'est pas connue."},
+  "tripWizardDeliverySubtitle": "À {city}, à votre arrivée.",
+  "@tripWizardDeliverySubtitle": {"description": "Écran 4 (adresse de retrait) : sous le titre ; {city} est la ville d'arrivée.", "placeholders": {"city": {"type": "String"}}},
+  "tripWizardDeliverySubtitleNoCity": "À votre arrivée.",
+  "@tripWizardDeliverySubtitleNoCity": {"description": "Écran 4 (adresse de retrait) : sous le titre, quand la ville d'arrivée n'est pas connue."},
   "tripWizardPlacesStoresLabel": "Vos magasins",
-  "@tripWizardPlacesStoresLabel": {"description": "Écran 3, société : petit libellé au-dessus des cartes de magasins."},
+  "@tripWizardPlacesStoresLabel": {"description": "Écrans 3 et 4, société : petit libellé au-dessus des cartes de magasins."},
+  "tripWizardPlacesAddressesLabel": "Vos adresses",
+  "@tripWizardPlacesAddressesLabel": {"description": "Écrans 3 et 4 : petit libellé au-dessus des cartes d'adresses déjà utilisées ou enregistrées."},
   "tripWizardPlacesLastUsed": "dernière utilisée",
   "@tripWizardPlacesLastUsed": {"description": "Écran 3 : étiquette de l'adresse du trajet le plus récent."},
   "tripWizardPlacesStoreTag": "magasin",

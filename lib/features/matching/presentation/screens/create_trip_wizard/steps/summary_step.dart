@@ -257,8 +257,10 @@ class _SummaryTiles extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
+                // Les lieux ramènent à l'adresse de départ ; « Suivant » passe
+                // ensuite par celle de l'arrivée et ses modalités.
                 child: tile(
-                  TripWizardStep.places,
+                  TripWizardStep.pickup,
                   l.tripWizardSummaryTilePlaces,
                   [
                     '${data.pickup?.label ?? ''} → ${data.delivery?.label ?? ''}',

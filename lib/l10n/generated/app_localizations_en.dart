@@ -28719,8 +28719,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripWizardStepWhenTitle => 'When are you leaving?';
 
   @override
-  String get tripWizardStepPlacesTitle =>
-      'Where do parcels get handed over and picked up?';
+  String get tripWizardStepPickupTitle => 'Where are parcels handed to you?';
+
+  @override
+  String get tripWizardStepDeliveryTitle => 'Where are parcels collected?';
 
   @override
   String get tripWizardStepCapacityTitle => 'How many kilos, at what price?';
@@ -28837,25 +28839,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripWizardRecurrenceNo => 'No';
 
   @override
-  String tripWizardPlacesPickupTitle(String city) {
-    return 'In $city, parcels are handed to you';
+  String tripWizardPickupSubtitle(String city) {
+    return 'In $city, on departure day.';
   }
 
   @override
-  String get tripWizardPlacesPickupTitleNoCity =>
-      'Where parcels are handed to you';
+  String get tripWizardPickupSubtitleNoCity => 'On departure day.';
 
   @override
-  String tripWizardPlacesDeliveryTitle(String city) {
-    return 'In $city, parcels are collected';
+  String tripWizardDeliverySubtitle(String city) {
+    return 'In $city, when you arrive.';
   }
 
   @override
-  String get tripWizardPlacesDeliveryTitleNoCity =>
-      'Where parcels are collected';
+  String get tripWizardDeliverySubtitleNoCity => 'When you arrive.';
 
   @override
   String get tripWizardPlacesStoresLabel => 'Your stores';
+
+  @override
+  String get tripWizardPlacesAddressesLabel => 'Your addresses';
 
   @override
   String get tripWizardPlacesLastUsed => 'last used';

@@ -132,12 +132,12 @@ AnnouncementCreateRequested buildWizardCreateRequest(
   switch (e.code) {
     case 'departure-store-locked':
       return (
-        step: TripWizardStep.places,
+        step: TripWizardStep.pickup,
         fields: {TripWizardField.pickupAddress},
       );
     case 'arrival-store-locked':
       return (
-        step: TripWizardStep.places,
+        step: TripWizardStep.delivery,
         fields: {TripWizardField.deliveryAddress},
       );
     case 'price-out-of-bounds':
@@ -198,14 +198,15 @@ TripWizardStep? stepForServerError(AppException e) =>
   'arrivalDate' ||
   'stops' => (step: TripWizardStep.when, fields: const {}),
   'pickupAddress' || 'departureStoreId' => (
-    step: TripWizardStep.places,
+    step: TripWizardStep.pickup,
     fields: {TripWizardField.pickupAddress},
   ),
   'deliveryAddress' || 'arrivalStoreId' => (
-    step: TripWizardStep.places,
+    step: TripWizardStep.delivery,
     fields: {TripWizardField.deliveryAddress},
   ),
-  'description' => (step: TripWizardStep.places, fields: const {}),
+  // « Comment vous remettre le colis ? » est sur l'écran de l'arrivée.
+  'description' => (step: TripWizardStep.delivery, fields: const {}),
   'availableKg' => (
     step: TripWizardStep.capacity,
     fields: {TripWizardField.availableKg},

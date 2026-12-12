@@ -222,13 +222,13 @@ void main() {
   TripWizardCubit cubitOf(WidgetTester tester) =>
       tester.element(find.byType(StepWizardScaffold)).read<TripWizardCubit>();
 
-  testWidgets('opens on step 1 with progress 1 of 6', (tester) async {
+  testWidgets('opens on step 1 with progress 1 of 7', (tester) async {
     final handle = tester.ensureSemantics();
     await pumpScreen(tester);
 
     expect(find.text('Publier un trajet'), findsOneWidget);
     expect(find.text('Où allez-vous ?'), findsOneWidget);
-    expect(find.bySemanticsLabel('Étape 1 sur 6'), findsOneWidget);
+    expect(find.bySemanticsLabel('Étape 1 sur 7'), findsOneWidget);
     expect(find.text('Précédent'), findsNothing);
     expect(find.text('Suivant'), findsOneWidget);
     verify(
@@ -326,7 +326,7 @@ void main() {
     cubit.update(
       (d) => d.copyWith(departureCity: 'Paris', arrivalCity: 'Dakar'),
     );
-    cubit.goTo(TripWizardStep.places);
+    cubit.goTo(TripWizardStep.pickup);
     await settle(tester);
     await settle(tester);
     await settle(tester);
@@ -334,6 +334,33 @@ void main() {
     expect(find.text('Boutique Paris 18'), findsOneWidget);
     expect(find.text('Vos magasins'), findsOneWidget);
     expect(cubit.state.data.pickup, isNotNull);
+    // Le retrait à Dakar attend son écran.
+    expect(cubit.state.data.delivery, isNull);
+  });
+
+  testWidgets('the two address screens do not share their state', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+    final cubit = cubitOf(tester);
+    cubit.update(
+      (d) => d.copyWith(departureCity: 'Paris', arrivalCity: 'Dakar'),
+    );
+    cubit.goTo(TripWizardStep.pickup);
+    await settle(tester);
+    expect(find.text('Où vous remet-on les colis ?'), findsOneWidget);
+    expect(find.text('À Paris, le jour du départ.'), findsOneWidget);
+    expect(find.byKey(const Key('places-pickup-search')), findsOneWidget);
+    expect(find.byKey(const Key('places-notes')), findsNothing);
+
+    cubit.goTo(TripWizardStep.delivery);
+    await settle(tester);
+    expect(find.text('Où récupère-t-on les colis ?'), findsOneWidget);
+    expect(find.text('À Dakar, à votre arrivée.'), findsOneWidget);
+    expect(find.byKey(const Key('places-pickup-search')), findsNothing);
+    expect(find.byKey(const Key('places-delivery-search')), findsOneWidget);
+    expect(find.byKey(const Key('places-notes')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a store side locked by the server survives a city change', (
@@ -427,7 +454,8 @@ void main() {
     final cubit = cubitOf(tester);
     const titles = {
       TripWizardStep.when: 'Quand partez-vous ?',
-      TripWizardStep.places: 'Où remettre et récupérer les colis ?',
+      TripWizardStep.pickup: 'Où vous remet-on les colis ?',
+      TripWizardStep.delivery: 'Où récupère-t-on les colis ?',
       TripWizardStep.capacity: 'Combien de kilos, à quel prix ?',
       TripWizardStep.content: 'Que prenez-vous dans votre valise ?',
       TripWizardStep.summary: 'Tout est bon ?',
@@ -713,7 +741,7 @@ void main() {
       verify(
         () => analytics.logEvent(
           AnalyticsEvents.formDraftSaved,
-          properties: {'kind': 'trip', 'step': 3, 'source': 'kyc_gate'},
+          properties: {'kind': 'trip', 'step': 4, 'source': 'kyc_gate'},
         ),
       ).called(1);
 
@@ -789,7 +817,7 @@ void main() {
       expect(launcher.calls.single.kind, AiFormKind.trip);
       final cubit = cubitOf(tester);
       // Villes, date et heure remplies ; l'IA ne remplit jamais les adresses.
-      expect(cubit.state.step, TripWizardStep.places);
+      expect(cubit.state.step, TripWizardStep.pickup);
       expect(cubit.state.data.arrivalCity, 'Abidjan');
       expect(
         cubit.state.data.departureTime,
@@ -1093,7 +1121,7 @@ void main() {
       verify(
         () => analytics.logEvent(
           AnalyticsEvents.tripCreateStepSkipped,
-          properties: {'step': 5},
+          properties: {'step': 6},
         ),
       ).called(1);
     });

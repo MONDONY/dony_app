@@ -181,7 +181,7 @@ void main() {
         openingStepFor(
           noAddress.data.copyWith(departureDate: DateTime(2026, 12, 19)),
         ),
-        TripWizardStep.places,
+        TripWizardStep.pickup,
       );
     });
 
@@ -220,9 +220,9 @@ void main() {
       expect(imported.step, TripWizardStep.summary);
     });
 
-    test('old draft step 2 missing addresses opens places', () {
+    test('old draft step 2 missing addresses opens the departure address', () {
       final imported = importLocalDraft(_oldDraft(withAddresses: false));
-      expect(imported.step, TripWizardStep.places);
+      expect(imported.step, TripWizardStep.pickup);
     });
 
     test('old draft converts suitcase, price, content and recurrence', () {
@@ -301,7 +301,7 @@ void main() {
         _viaJson(saved),
         now: DateTime(2026, 12, 11),
       );
-      expect(importLocalDraft(draft).step, TripWizardStep.places);
+      expect(importLocalDraft(draft).step, TripWizardStep.pickup);
     });
 
     test('wizard draft with a past departure reopens on step 2', () {
@@ -337,7 +337,7 @@ void main() {
         legs: [leg],
       );
       expect(d.wizard, isTrue);
-      expect(d.step, 3);
+      expect(d.step, 4);
       expect(d.transportMode, 'PLANE');
       expect(d.capacityUnit, 'KG_FREE');
       expect(d.pricingMode, 'MIXED');
@@ -421,7 +421,7 @@ void main() {
         now: DateTime(2026, 12, 11),
       );
       expect(
-        importLocalDraft(at(TripWizardStep.places)).itemPricesSettled,
+        importLocalDraft(at(TripWizardStep.delivery)).itemPricesSettled,
         isFalse,
       );
       expect(

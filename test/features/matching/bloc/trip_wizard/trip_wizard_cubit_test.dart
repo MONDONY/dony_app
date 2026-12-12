@@ -116,13 +116,15 @@ void main() {
         ),
       );
       expect(next(c), isTrue);
-      expect(c.state.step, TripWizardStep.places);
+      expect(c.state.step, TripWizardStep.pickup);
       expect(next(c), isFalse);
-      expect(c.state.highlighted, {
-        TripWizardField.pickupAddress,
-        TripWizardField.deliveryAddress,
-      });
-      c.update((d) => d.copyWith(pickup: _address, delivery: _address));
+      expect(c.state.highlighted, {TripWizardField.pickupAddress});
+      c.update((d) => d.copyWith(pickup: _address));
+      expect(next(c), isTrue);
+      expect(c.state.step, TripWizardStep.delivery);
+      expect(next(c), isFalse);
+      expect(c.state.highlighted, {TripWizardField.deliveryAddress});
+      c.update((d) => d.copyWith(delivery: _address));
       expect(next(c), isTrue);
       expect(c.state.step, TripWizardStep.capacity);
       c.update((d) => d.copyWith(availableKg: 0));
@@ -273,7 +275,7 @@ void main() {
       verify(
         () => analytics.logEvent(
           AnalyticsEvents.tripCreateStepSkipped,
-          properties: {'step': 5},
+          properties: {'step': 6},
         ),
       ).called(1);
       c.close();
@@ -308,7 +310,7 @@ void main() {
       verify(
         () => analytics.logEvent(
           AnalyticsEvents.tripCreateStepViewed,
-          properties: {'step': 6, 'company': false, 'gp_pro': false},
+          properties: {'step': 7, 'company': false, 'gp_pro': false},
         ),
       ).called(1);
       c.restore(_route(), TripWizardStep.when);
@@ -397,15 +399,15 @@ void main() {
 
     test('restore without baseline counts as a change', () {
       final c = build();
-      c.restore(_route(), TripWizardStep.places, asBaseline: false);
-      expect(c.state.step, TripWizardStep.places);
+      c.restore(_route(), TripWizardStep.pickup, asBaseline: false);
+      expect(c.state.step, TripWizardStep.pickup);
       expect(c.isDirty, isTrue);
       c.close();
     });
 
     test('adjust on an intact input keeps it clean', () {
       final c = build();
-      c.restore(_route(), TripWizardStep.places);
+      c.restore(_route(), TripWizardStep.pickup);
       c.adjust((d) => d.copyWith(pickup: _address));
       expect(c.state.data.pickup, _address);
       expect(c.isDirty, isFalse);

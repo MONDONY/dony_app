@@ -539,7 +539,12 @@ class _WizardViewState extends State<_WizardView> {
                   ),
                 )
               : null,
-          body: _body(state.step, fromAi: state.data.fromAi),
+          // Une clé par écran : les deux écrans d'adresses (même widget, côté
+          // différent) ne partagent ni leur `State` ni leur saisie en cours.
+          body: KeyedSubtree(
+            key: ValueKey(state.step),
+            child: _body(state.step, fromAi: state.data.fromAi),
+          ),
           bottom: state.step == TripWizardStep.summary
               ? const SummaryNavBar()
               : StepNavBar(
@@ -584,7 +589,8 @@ class _WizardViewState extends State<_WizardView> {
       null => const RouteStep(),
     },
     TripWizardStep.when => const WhenStep(),
-    TripWizardStep.places => const PlacesStep(),
+    TripWizardStep.pickup => const PlacesStep(side: TripAddressSide.pickup),
+    TripWizardStep.delivery => const PlacesStep(side: TripAddressSide.delivery),
     TripWizardStep.capacity => const CapacityStep(),
     TripWizardStep.content => const ContentStep(),
     TripWizardStep.summary => const SummaryStep(),

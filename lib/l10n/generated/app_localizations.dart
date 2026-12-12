@@ -45978,11 +45978,17 @@ abstract class AppLocalizations {
   /// **'Quand partez-vous ?'**
   String get tripWizardStepWhenTitle;
 
-  /// Titre de l'écran 3 du parcours « Publier un trajet » en étapes
+  /// Titre de l'écran 3 du parcours « Publier un trajet » en étapes : adresse où les expéditeurs remettent les colis, dans la ville de départ.
   ///
   /// In fr, this message translates to:
-  /// **'Où remettre et récupérer les colis ?'**
-  String get tripWizardStepPlacesTitle;
+  /// **'Où vous remet-on les colis ?'**
+  String get tripWizardStepPickupTitle;
+
+  /// Titre de l'écran 4 du parcours « Publier un trajet » en étapes : adresse où l'on récupère les colis, dans la ville d'arrivée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où récupère-t-on les colis ?'**
+  String get tripWizardStepDeliveryTitle;
 
   /// Titre de l'écran 4 du parcours « Publier un trajet » en étapes
   ///
@@ -46164,35 +46170,41 @@ abstract class AppLocalizations {
   /// **'Non'**
   String get tripWizardRecurrenceNo;
 
-  /// Écran 3 : titre du bloc de l'adresse de remise ; {city} est la ville de départ.
+  /// Écran 3 (adresse de remise) : sous le titre ; {city} est la ville de départ.
   ///
   /// In fr, this message translates to:
-  /// **'À {city}, on vous remet les colis'**
-  String tripWizardPlacesPickupTitle(String city);
+  /// **'À {city}, le jour du départ.'**
+  String tripWizardPickupSubtitle(String city);
 
-  /// Écran 3 : titre du bloc de remise quand la ville de départ n'est pas connue.
+  /// Écran 3 (adresse de remise) : sous le titre, quand la ville de départ n'est pas connue.
   ///
   /// In fr, this message translates to:
-  /// **'Où on vous remet les colis'**
-  String get tripWizardPlacesPickupTitleNoCity;
+  /// **'Le jour du départ.'**
+  String get tripWizardPickupSubtitleNoCity;
 
-  /// Écran 3 : titre du bloc de l'adresse de retrait ; {city} est la ville d'arrivée.
+  /// Écran 4 (adresse de retrait) : sous le titre ; {city} est la ville d'arrivée.
   ///
   /// In fr, this message translates to:
-  /// **'À {city}, on récupère les colis'**
-  String tripWizardPlacesDeliveryTitle(String city);
+  /// **'À {city}, à votre arrivée.'**
+  String tripWizardDeliverySubtitle(String city);
 
-  /// Écran 3 : titre du bloc de retrait quand la ville d'arrivée n'est pas connue.
+  /// Écran 4 (adresse de retrait) : sous le titre, quand la ville d'arrivée n'est pas connue.
   ///
   /// In fr, this message translates to:
-  /// **'Où on récupère les colis'**
-  String get tripWizardPlacesDeliveryTitleNoCity;
+  /// **'À votre arrivée.'**
+  String get tripWizardDeliverySubtitleNoCity;
 
-  /// Écran 3, société : petit libellé au-dessus des cartes de magasins.
+  /// Écrans 3 et 4, société : petit libellé au-dessus des cartes de magasins.
   ///
   /// In fr, this message translates to:
   /// **'Vos magasins'**
   String get tripWizardPlacesStoresLabel;
+
+  /// Écrans 3 et 4 : petit libellé au-dessus des cartes d'adresses déjà utilisées ou enregistrées.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos adresses'**
+  String get tripWizardPlacesAddressesLabel;
 
   /// Écran 3 : étiquette de l'adresse du trajet le plus récent.
   ///

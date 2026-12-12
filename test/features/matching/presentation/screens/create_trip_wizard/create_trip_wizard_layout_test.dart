@@ -517,7 +517,8 @@ void main() {
             for (final step in [
               TripWizardStep.route,
               TripWizardStep.when,
-              TripWizardStep.places,
+              TripWizardStep.pickup,
+              TripWizardStep.delivery,
             ]) {
               cubit.restore(
                 step == TripWizardStep.route
@@ -649,9 +650,19 @@ void main() {
       await settle(tester);
       await tapNext(tester);
 
-      // Écran 3 : adresses.
-      expect(find.text('Où remettre et récupérer les colis ?'), findsOneWidget);
-      cubit.update((d) => d.copyWith(pickup: kPickup, delivery: kDelivery));
+      // Écran 3 : adresse de remise, à Paris.
+      expect(find.text('Où vous remet-on les colis ?'), findsOneWidget);
+      cubit.update((d) => d.copyWith(pickup: kPickup));
+      await settle(tester);
+      await tapNext(tester);
+
+      // Écran 4 : adresse de retrait, à Dakar, et modalités.
+      expect(find.text('Où récupère-t-on les colis ?'), findsOneWidget);
+      cubit.update((d) => d.copyWith(delivery: kDelivery));
+      await tester.enterText(
+        find.byKey(const Key('places-notes')),
+        'Appelez-moi en arrivant',
+      );
       await settle(tester);
       await tapNext(tester);
 
@@ -687,6 +698,7 @@ void main() {
       expect(request.transportMode, TransportMode.plane);
       expect(request.capacityUnit, 'KG_FREE');
       expect(request.acceptedContentTypes, contains('Livres'));
+      expect(request.description, 'Appelez-moi en arrivant');
       expect(request.departureStoreId, isNull);
       expect(request.carrierId, isNull);
       expect(tester.takeException(), isNull);
@@ -748,10 +760,13 @@ void main() {
       await settle(tester);
       await tapNext(tester);
 
-      // Écran 3 : un seul magasin par ville, choisi d'office.
-      expect(find.text('Vos magasins'), findsWidgets);
+      // Écrans 3 et 4 : un seul magasin par ville, choisi d'office.
+      expect(find.text('Vos magasins'), findsOneWidget);
       await settle(tester);
       expect(cubit.state.data.pickup, isA<StoreAddressData>());
+      await tapNext(tester);
+      expect(find.text('Vos magasins'), findsOneWidget);
+      await settle(tester);
       expect(cubit.state.data.delivery, isA<StoreAddressData>());
       await tapNext(tester);
 

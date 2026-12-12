@@ -19,21 +19,31 @@ import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Écran 3 « Où remettre et récupérer les colis ? » : deux blocs (remise dans
-/// la ville de départ, retrait dans la ville d'arrivée) qui se remplissent en
-/// un geste, puis les modalités de remise en texte libre.
+/// Écrans 3 et 4 du parcours, un par ville. [TripAddressSide.pickup] : « Où
+/// vous remet-on les colis ? », dans la ville de départ.
+/// [TripAddressSide.delivery] : « Où récupère-t-on les colis ? », dans la
+/// ville d'arrivée, suivi des modalités de remise en texte libre
+/// (« Comment vous remettre le colis ? », facultatif).
 ///
-/// Chaque bloc montre d'abord les adresses déjà utilisées dans sa ville
-/// ([TripAddressSuggestionsCubit]) et, pour une société, ses magasins
-/// ([TripStoresCubit]). La première est déjà choisie à l'ouverture de l'écran.
-/// Sans carte, un champ de recherche tient la place directement sur l'écran.
+/// L'écran montre d'abord, pour une société, ses magasins de la ville
+/// ([TripStoresCubit]), puis les adresses déjà utilisées dans cette ville
+/// ([TripAddressSuggestionsCubit]). La première est déjà choisie à
+/// l'ouverture de l'écran. Sans carte, un champ de recherche tient la place
+/// directement sur l'écran.
 ///
 /// La saisie vit dans le [TripWizardCubit] du contexte. Les deux autres
-/// cubits sont facultatifs : sans eux (tests, lecture impossible) le bloc ne
+/// cubits sont facultatifs : sans eux (tests, lecture impossible) l'écran ne
 /// propose que la recherche. Les contrôleurs et nœuds de focus appartiennent
 /// à ce `State`, qui les libère dans `dispose`.
 class PlacesStep extends StatefulWidget {
-  const PlacesStep({super.key, @visibleForTesting this.autocompleteService});
+  const PlacesStep({
+    super.key,
+    required this.side,
+    @visibleForTesting this.autocompleteService,
+  });
+
+  /// Côté de l'écran : remise au départ ou retrait à l'arrivée.
+  final TripAddressSide side;
 
   /// Service de recherche d'adresses ; `GetIt` quand il est absent.
   final AddressAutocompleteService? autocompleteService;
@@ -43,19 +53,23 @@ class PlacesStep extends StatefulWidget {
 }
 
 class _PlacesStepState extends State<PlacesStep> {
-  late final TextEditingController _notes;
-  final _pickupFocus = FocusNode();
-  final _deliveryFocus = FocusNode();
+  /// Modalités de remise : écran de l'arrivée seulement.
+  TextEditingController? _notes;
+  final _focus = FocusNode();
 
-  /// « Autre adresse » touché : la recherche s'ouvre sous les cartes. Écrits
+  /// « Autre adresse » touché : la recherche s'ouvre sous les cartes. Écrit
   /// par un geste seulement.
-  final _pickupSearchOpen = ValueNotifier<bool>(false);
-  final _deliverySearchOpen = ValueNotifier<bool>(false);
+  final _searchOpen = ValueNotifier<bool>(false);
 
-  /// Côté dont « Ma position » est en cours de lecture.
-  final _locating = ValueNotifier<TripAddressSide?>(null);
+  /// « Ma position » est en cours de lecture.
+  final _locating = ValueNotifier<bool>(false);
 
   TripWizardCubit get _wizard => context.read<TripWizardCubit>();
+
+  bool get _isPickup => widget.side == TripAddressSide.pickup;
+
+  TripStoreSide get _storeSide =>
+      _isPickup ? TripStoreSide.departure : TripStoreSide.arrival;
 
   AddressAutocompleteService get _service =>
       widget.autocompleteService ?? getIt<AddressAutocompleteService>();
@@ -63,9 +77,11 @@ class _PlacesStepState extends State<PlacesStep> {
   @override
   void initState() {
     super.initState();
-    _notes = TextEditingController(
-      text: context.read<TripWizardCubit>().state.data.description,
-    );
+    if (!_isPickup) {
+      _notes = TextEditingController(
+        text: context.read<TripWizardCubit>().state.data.description,
+      );
+    }
     maybeRead<TripAddressSuggestionsCubit>(context)?.load();
     // Après l'image : choisir une adresse émet vers un parent qui se
     // reconstruit.
@@ -74,126 +90,93 @@ class _PlacesStepState extends State<PlacesStep> {
 
   @override
   void dispose() {
-    _notes.dispose();
-    _pickupFocus.dispose();
-    _deliveryFocus.dispose();
-    _pickupSearchOpen.dispose();
-    _deliverySearchOpen.dispose();
+    _notes?.dispose();
+    _focus.dispose();
+    _searchOpen.dispose();
     _locating.dispose();
     super.dispose();
   }
 
-  List<AddressOption> _options(
-    TripAddressSide side, {
-    required TripWizardState wizard,
-  }) {
+  String? _cityOf(TripWizardData data) =>
+      _isPickup ? data.departureCity : data.arrivalCity;
+
+  AddressData? _addressOf(TripWizardData data) =>
+      _isPickup ? data.pickup : data.delivery;
+
+  List<AddressOption> _options(TripWizardState wizard) {
     final suggestions = maybeRead<TripAddressSuggestionsCubit>(context);
     if (suggestions == null) return const [];
     final stores = maybeRead<TripStoresCubit>(context)?.state.stores;
-    final data = wizard.data;
     return suggestions.optionsFor(
-      city:
-          (side == TripAddressSide.pickup
-              ? data.departureCity
-              : data.arrivalCity) ??
-          '',
-      side: side,
+      city: _cityOf(wizard.data) ?? '',
+      side: widget.side,
       stores: wizard.isCompany ? (stores ?? const []) : const [],
     );
   }
 
-  /// Un côté sans adresse prend sa première carte, sans jamais écraser un
+  /// Sans adresse, l'écran prend sa première carte, sans jamais écraser un
   /// choix. Plusieurs magasins dans la ville : aucun n'est choisi d'office,
-  /// c'est à la société de désigner le bon.
+  /// c'est à la société de désigner le bon. Un côté dont le serveur a figé
+  /// le magasin ne change plus : rien n'y est choisi d'office, sous peine
+  /// d'un nouveau refus à la publication.
   void _preselect() {
     if (!mounted) return;
     final suggestions = maybeRead<TripAddressSuggestionsCubit>(context);
     if (suggestions == null || !suggestions.state.loaded) return;
     final stores = maybeRead<TripStoresCubit>(context);
     if (stores != null && !stores.state.loaded) return;
+    if (stores?.state.lockedFor(_storeSide) ?? false) return;
     final wizard = _wizard.state;
-    AddressData? first(TripAddressSide side) {
-      final options = _options(side, wizard: wizard);
-      if (options.isEmpty) return null;
-      final head = options.first;
-      final severalStores =
-          options.where((o) => o.source == AddressOptionSource.store).length >
-          1;
-      if (head.source == AddressOptionSource.store && severalStores) {
-        return null;
-      }
-      return head.address;
-    }
-
-    // Un côté dont le serveur a figé le magasin ne change plus : rien n'y est
-    // choisi d'office, sous peine d'un nouveau refus à la publication.
-    final departureLocked = stores?.state.departureLocked ?? false;
-    final arrivalLocked = stores?.state.arrivalLocked ?? false;
+    if (_addressOf(wizard.data) != null) return;
+    final options = _options(wizard);
+    if (options.isEmpty) return;
+    final head = options.first;
+    final severalStores =
+        options.where((o) => o.source == AddressOptionSource.store).length > 1;
+    if (head.source == AddressOptionSource.store && severalStores) return;
     // Choix d'office : un brouillon repris n'en devient pas « modifié ».
     _wizard.adjust(
-      (d) => d.copyWith(
-        pickup:
-            d.pickup ??
-            (departureLocked ? null : first(TripAddressSide.pickup)),
-        delivery:
-            d.delivery ??
-            (arrivalLocked ? null : first(TripAddressSide.delivery)),
-      ),
+      (d) => _isPickup
+          ? d.copyWith(pickup: d.pickup ?? head.address)
+          : d.copyWith(delivery: d.delivery ?? head.address),
     );
   }
 
-  /// Une adresse vient d'être choisie pour [side] (carte, position ou
-  /// recherche) : saisie, mesure, et la recherche se referme.
-  void _choose(
-    TripAddressSide side,
-    AddressData address,
-    TripAddressChoice choice,
-  ) {
-    final current = side == TripAddressSide.pickup
-        ? _wizard.state.data.pickup
-        : _wizard.state.data.delivery;
+  /// Une adresse vient d'être choisie (carte, position ou recherche) :
+  /// saisie, mesure, et la recherche se referme.
+  void _choose(AddressData address, TripAddressChoice choice) {
+    final current = _addressOf(_wizard.state.data);
     _wizard.update(
-      (d) => side == TripAddressSide.pickup
+      (d) => _isPickup
           ? d.copyWith(pickup: address)
           : d.copyWith(delivery: address),
     );
-    (side == TripAddressSide.pickup ? _pickupSearchOpen : _deliverySearchOpen)
-            .value =
-        false;
+    _searchOpen.value = false;
     if (current == address) return;
-    maybeRead<TripAddressSuggestionsCubit>(context)?.chosen(side, choice);
+    maybeRead<TripAddressSuggestionsCubit>(
+      context,
+    )?.chosen(widget.side, choice);
     if (address is StoreAddressData) {
-      maybeRead<TripStoresCubit>(context)?.storeChosen(
-        side == TripAddressSide.pickup
-            ? TripStoreSide.departure
-            : TripStoreSide.arrival,
-        edit: false,
-      );
+      maybeRead<TripStoresCubit>(context)?.storeChosen(_storeSide, edit: false);
     }
   }
 
-  Future<void> _useMyPosition(TripAddressSide side) async {
-    if (_locating.value != null) return;
-    _locating.value = side;
+  Future<void> _useMyPosition() async {
+    if (_locating.value) return;
+    _locating.value = true;
     try {
       final address = await pickCurrentLocationAddress(context, _service);
       if (!mounted || address == null) return;
-      _choose(side, address, TripAddressChoice.position);
+      _choose(address, TripAddressChoice.position);
     } finally {
-      if (mounted) _locating.value = null;
+      if (mounted) _locating.value = false;
     }
   }
 
-  void _openSearch(TripAddressSide side) {
-    final open = side == TripAddressSide.pickup
-        ? _pickupSearchOpen
-        : _deliverySearchOpen;
-    open.value = true;
-    final focus = side == TripAddressSide.pickup
-        ? _pickupFocus
-        : _deliveryFocus;
+  void _openSearch() {
+    _searchOpen.value = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) focus.requestFocus();
+      if (mounted) _focus.requestFocus();
     });
   }
 
@@ -201,8 +184,10 @@ class _PlacesStepState extends State<PlacesStep> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     final suggestions = maybeRead<TripAddressSuggestionsCubit>(context);
     final stores = maybeRead<TripStoresCubit>(context);
+    final notes = _notes;
     Widget content = _Rebuild<TripStoresCubit, TripStoresState>(
       bloc: stores,
       child: (_) =>
@@ -211,13 +196,22 @@ class _PlacesStepState extends State<PlacesStep> {
             child: (_) => BlocBuilder<TripWizardCubit, TripWizardState>(
               builder: (context, state) {
                 final data = state.data;
-                final h = state.highlighted;
                 final storeState = stores?.state ?? const TripStoresState();
+                final name = _cityOf(data)?.split(',').first.trim() ?? '';
+                final subtitle = _isPickup
+                    ? (name.isEmpty
+                          ? l.tripWizardPickupSubtitleNoCity
+                          : l.tripWizardPickupSubtitle(name))
+                    : (name.isEmpty
+                          ? l.tripWizardDeliverySubtitleNoCity
+                          : l.tripWizardDeliverySubtitle(name));
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      l.tripWizardStepPlacesTitle,
+                      _isPickup
+                          ? l.tripWizardStepPickupTitle
+                          : l.tripWizardStepDeliveryTitle,
                       style: TextStyle(
                         fontFamily: DonyTypography.fontDisplay,
                         fontSize: 32,
@@ -226,54 +220,44 @@ class _PlacesStepState extends State<PlacesStep> {
                         color: cs.onSurface,
                       ),
                     ),
+                    const SizedBox(height: DonySpacing.sm),
+                    Text(
+                      subtitle,
+                      key: Key('places-${widget.side.analytics}-subtitle'),
+                      style: tt.bodyMedium?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
                     const SizedBox(height: DonySpacing.xl),
                     _PlaceBlock(
-                      key: const Key('places-pickup-block'),
-                      side: TripAddressSide.pickup,
-                      city: data.departureCity,
-                      address: data.pickup,
-                      options: _options(TripAddressSide.pickup, wizard: state),
-                      locked: storeState.lockedFor(TripStoreSide.departure),
-                      missing: h.contains(TripWizardField.pickupAddress),
-                      scrollTarget: true,
-                      attempt: state.attempt,
-                      searchOpen: _pickupSearchOpen,
-                      focusNode: _pickupFocus,
-                      locating: _locating,
-                      service: () => _service,
-                      onChoose: _choose,
-                      onPosition: _useMyPosition,
-                      onOtherAddress: _openSearch,
-                    ),
-                    const SizedBox(height: DonySpacing.xxl),
-                    _PlaceBlock(
-                      key: const Key('places-delivery-block'),
-                      side: TripAddressSide.delivery,
-                      city: data.arrivalCity,
-                      address: data.delivery,
-                      options: _options(
-                        TripAddressSide.delivery,
-                        wizard: state,
+                      key: Key('places-${widget.side.analytics}-block'),
+                      side: widget.side,
+                      city: name,
+                      address: _addressOf(data),
+                      options: _options(state),
+                      locked: storeState.lockedFor(_storeSide),
+                      missing: state.highlighted.contains(
+                        _isPickup
+                            ? TripWizardField.pickupAddress
+                            : TripWizardField.deliveryAddress,
                       ),
-                      locked: storeState.lockedFor(TripStoreSide.arrival),
-                      missing: h.contains(TripWizardField.deliveryAddress),
-                      // Les deux manquent : le départ mène le défilement.
-                      scrollTarget: !h.contains(TripWizardField.pickupAddress),
                       attempt: state.attempt,
-                      searchOpen: _deliverySearchOpen,
-                      focusNode: _deliveryFocus,
+                      searchOpen: _searchOpen,
+                      focusNode: _focus,
                       locating: _locating,
                       service: () => _service,
                       onChoose: _choose,
                       onPosition: _useMyPosition,
                       onOtherAddress: _openSearch,
                     ),
-                    const SizedBox(height: DonySpacing.xxl),
-                    _NotesField(
-                      controller: _notes,
-                      onChanged: (v) =>
-                          _wizard.update((d) => d.copyWith(description: v)),
-                    ),
+                    if (notes != null) ...[
+                      const SizedBox(height: DonySpacing.xxl),
+                      _NotesField(
+                        controller: notes,
+                        onChanged: (v) =>
+                            _wizard.update((d) => d.copyWith(description: v)),
+                      ),
+                    ],
                   ],
                 );
               },
@@ -322,8 +306,9 @@ class _Rebuild<B extends StateStreamable<S>, S> extends StatelessWidget {
   }
 }
 
-/// Un bloc : titre, cartes à choisir, boutons « Ma position » et « Autre
-/// adresse », recherche en ligne.
+/// Le bloc d'un côté : cartes à choisir (magasins de la société, puis
+/// adresses déjà utilisées), boutons « Ma position » et « Autre adresse »,
+/// recherche en ligne.
 class _PlaceBlock extends StatelessWidget {
   const _PlaceBlock({
     super.key,
@@ -333,7 +318,6 @@ class _PlaceBlock extends StatelessWidget {
     required this.options,
     required this.locked,
     required this.missing,
-    required this.scrollTarget,
     required this.attempt,
     required this.searchOpen,
     required this.focusNode,
@@ -345,27 +329,23 @@ class _PlaceBlock extends StatelessWidget {
   });
 
   final TripAddressSide side;
-  final String? city;
+
+  /// Nom de la ville, sans le pays ; vide tant qu'elle n'est pas choisie.
+  final String city;
   final AddressData? address;
   final List<AddressOption> options;
 
   /// Le serveur a figé le magasin de ce côté : il se montre sans se changer.
   final bool locked;
   final bool missing;
-  final bool scrollTarget;
   final int attempt;
   final ValueNotifier<bool> searchOpen;
   final FocusNode focusNode;
-  final ValueNotifier<TripAddressSide?> locating;
+  final ValueNotifier<bool> locating;
   final AddressAutocompleteService Function() service;
-  final void Function(
-    TripAddressSide side,
-    AddressData address,
-    TripAddressChoice choice,
-  )
-  onChoose;
-  final Future<void> Function(TripAddressSide side) onPosition;
-  final void Function(TripAddressSide side) onOtherAddress;
+  final void Function(AddressData address, TripAddressChoice choice) onChoose;
+  final Future<void> Function() onPosition;
+  final VoidCallback onOtherAddress;
 
   bool get _isPickup => side == TripAddressSide.pickup;
 
@@ -374,63 +354,36 @@ class _PlaceBlock extends StatelessWidget {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final name = city?.split(',').first.trim() ?? '';
-    final title = name.isEmpty
-        ? (_isPickup
-              ? l.tripWizardPlacesPickupTitleNoCity
-              : l.tripWizardPlacesDeliveryTitleNoCity)
-        : (_isPickup
-              ? l.tripWizardPlacesPickupTitle(name)
-              : l.tripWizardPlacesDeliveryTitle(name));
     final current = address;
-    final titleText = Text(
-      title,
-      style: tt.titleLarge?.copyWith(color: cs.onSurface),
-    );
 
     if (locked && current != null) {
       final lockedMessage = _isPickup
           ? l.tripStoreLockedDeparture
           : l.tripStoreLockedArrival;
+      final card = _OptionCard(
+        key: Key('places-${side.analytics}-locked'),
+        address: current,
+        selected: true,
+        tag: null,
+        onTap: null,
+        leadingLock: true,
+      );
       // Refus du serveur à la publication (magasin figé) : ce côté revient
       // en orange, avec l'explication du verrou.
       if (missing) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            titleText,
-            const SizedBox(height: DonySpacing.md),
-            MissingFieldFrame(
-              active: true,
-              message: lockedMessage,
-              attempt: attempt,
-              scrollTarget: scrollTarget,
-              radius: BorderRadius.circular(DonyRadius.field),
-              child: _OptionCard(
-                key: Key('places-${side.analytics}-locked'),
-                address: current,
-                selected: true,
-                tag: null,
-                onTap: null,
-                leadingLock: true,
-              ),
-            ),
-          ],
+        return MissingFieldFrame(
+          active: true,
+          message: lockedMessage,
+          attempt: attempt,
+          scrollTarget: true,
+          radius: BorderRadius.circular(DonyRadius.field),
+          child: card,
         );
       }
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          titleText,
-          const SizedBox(height: DonySpacing.md),
-          _OptionCard(
-            key: Key('places-${side.analytics}-locked'),
-            address: current,
-            selected: true,
-            tag: null,
-            onTap: null,
-            leadingLock: true,
-          ),
+          card,
           const SizedBox(height: DonySpacing.sm),
           Text(
             lockedMessage,
@@ -442,112 +395,139 @@ class _PlaceBlock extends StatelessWidget {
 
     final extra = current != null && !options.any((o) => o.address == current);
     final hasCards = options.isNotEmpty || extra;
-    final hasStore = options.any((o) => o.source == AddressOptionSource.store);
-    final message = options.isNotEmpty && name.isNotEmpty
-        ? l.tripWizardMissingPlaceChoose(name)
-        : name.isEmpty
+    final message = options.isNotEmpty && city.isNotEmpty
+        ? l.tripWizardMissingPlaceChoose(city)
+        : city.isEmpty
         ? l.tripWizardMissingPlaceSearchNoCity
-        : l.tripWizardMissingPlaceSearch(name);
+        : l.tripWizardMissingPlaceSearch(city);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        titleText,
-        const SizedBox(height: DonySpacing.md),
-        MissingFieldFrame(
-          active: missing,
-          message: message,
-          attempt: attempt,
-          scrollTarget: scrollTarget,
-          focusNode: hasCards ? null : focusNode,
-          radius: BorderRadius.circular(DonyRadius.field),
-          child: ValueListenableBuilder<bool>(
-            valueListenable: searchOpen,
-            builder: (context, open, _) {
-              final showSearch = open || !hasCards;
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (hasStore) ...[
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: DonySpacing.sm),
-                      child: Text(
-                        l.tripWizardPlacesStoresLabel,
-                        style: tt.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                  if (extra)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: DonySpacing.sm),
-                      child: _OptionCard(
-                        key: Key('places-${side.analytics}-current'),
-                        address: current,
-                        selected: true,
-                        tag: null,
-                        onTap: null,
-                      ),
-                    ),
-                  for (final (i, option) in options.indexed)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: DonySpacing.sm),
-                      child: _OptionCard(
-                        key: Key('places-${side.analytics}-option-$i'),
-                        address: option.address,
-                        selected: current == option.address,
-                        tag: switch (option.source) {
-                          AddressOptionSource.store =>
-                            l.tripWizardPlacesStoreTag,
-                          _ when option.lastUsed => l.tripWizardPlacesLastUsed,
-                          _ => null,
-                        },
-                        onTap: () => onChoose(
-                          side,
-                          option.address,
-                          TripAddressChoice.fromOption(option.source),
-                        ),
-                      ),
-                    ),
-                  if (hasCards) ...[
-                    const SizedBox(height: DonySpacing.xs),
-                    _Actions(
+    // Magasins d'abord (ils viennent en tête des cartes), puis adresses.
+    // L'adresse choisie hors des cartes (position, recherche) se range avec
+    // les siens.
+    final indexed = options.indexed.toList();
+    final storeCards = [
+      for (final (i, o) in indexed)
+        if (o.source == AddressOptionSource.store) (i, o),
+    ];
+    final addressCards = [
+      for (final (i, o) in indexed)
+        if (o.source != AddressOptionSource.store) (i, o),
+    ];
+    final extraIsStore = extra && current is StoreAddressData;
+    final extraCard = !extra
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(bottom: DonySpacing.sm),
+            child: _OptionCard(
+              key: Key('places-${side.analytics}-current'),
+              address: current,
+              selected: true,
+              tag: null,
+              onTap: null,
+            ),
+          );
+
+    Widget optionCard(int i, AddressOption option) => Padding(
+      padding: const EdgeInsets.only(bottom: DonySpacing.sm),
+      child: _OptionCard(
+        key: Key('places-${side.analytics}-option-$i'),
+        address: option.address,
+        selected: current == option.address,
+        tag: switch (option.source) {
+          AddressOptionSource.store => l.tripWizardPlacesStoreTag,
+          _ when option.lastUsed => l.tripWizardPlacesLastUsed,
+          _ => null,
+        },
+        onTap: () => onChoose(
+          option.address,
+          TripAddressChoice.fromOption(option.source),
+        ),
+      ),
+    );
+
+    return MissingFieldFrame(
+      active: missing,
+      message: message,
+      attempt: attempt,
+      scrollTarget: true,
+      focusNode: hasCards ? null : focusNode,
+      radius: BorderRadius.circular(DonyRadius.field),
+      child: ValueListenableBuilder<bool>(
+        valueListenable: searchOpen,
+        builder: (context, open, _) {
+          final showSearch = open || !hasCards;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (storeCards.isNotEmpty || extraIsStore) ...[
+                _SectionLabel(l.tripWizardPlacesStoresLabel),
+                if (extraIsStore) ?extraCard,
+                for (final (i, o) in storeCards) optionCard(i, o),
+              ],
+              if (addressCards.isNotEmpty || (extra && !extraIsStore)) ...[
+                if (storeCards.isNotEmpty || extraIsStore)
+                  const SizedBox(height: DonySpacing.xs),
+                _SectionLabel(l.tripWizardPlacesAddressesLabel),
+                if (!extraIsStore) ?extraCard,
+                for (final (i, o) in addressCards) optionCard(i, o),
+              ],
+              if (hasCards) ...[
+                const SizedBox(height: DonySpacing.xs),
+                _Actions(
+                  side: side,
+                  locating: locating,
+                  onPosition: onPosition,
+                  onOtherAddress: onOtherAddress,
+                ),
+              ],
+              if (showSearch) ...[
+                SizedBox(height: hasCards ? DonySpacing.md : 0),
+                _AddressSearch(
+                  key: Key('places-${side.analytics}-search'),
+                  city: city,
+                  focusNode: focusNode,
+                  service: service,
+                  onSelected: (a) => onChoose(a, TripAddressChoice.search),
+                ),
+                if (!hasCards) ...[
+                  const SizedBox(height: DonySpacing.md),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: _PositionButton(
                       side: side,
                       locating: locating,
                       onPosition: onPosition,
-                      onOtherAddress: onOtherAddress,
                     ),
-                  ],
-                  if (showSearch) ...[
-                    SizedBox(height: hasCards ? DonySpacing.md : 0),
-                    _AddressSearch(
-                      key: Key('places-${side.analytics}-search'),
-                      city: name,
-                      focusNode: focusNode,
-                      service: service,
-                      onSelected: (a) =>
-                          onChoose(side, a, TripAddressChoice.search),
-                    ),
-                    if (!hasCards) ...[
-                      const SizedBox(height: DonySpacing.md),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: _PositionButton(
-                          side: side,
-                          locating: locating,
-                          onPosition: onPosition,
-                        ),
-                      ),
-                    ],
-                  ],
+                  ),
                 ],
-              );
-            },
-          ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Petit libellé au-dessus d'un groupe de cartes (« Vos magasins »,
+/// « Vos adresses »).
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: DonySpacing.sm),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: cs.onSurfaceVariant,
+          fontWeight: FontWeight.w600,
         ),
-      ],
+      ),
     );
   }
 }
@@ -721,9 +701,9 @@ class _Actions extends StatelessWidget {
   });
 
   final TripAddressSide side;
-  final ValueNotifier<TripAddressSide?> locating;
-  final Future<void> Function(TripAddressSide side) onPosition;
-  final void Function(TripAddressSide side) onOtherAddress;
+  final ValueNotifier<bool> locating;
+  final Future<void> Function() onPosition;
+  final VoidCallback onOtherAddress;
 
   @override
   Widget build(BuildContext context) {
@@ -746,7 +726,7 @@ class _Actions extends StatelessWidget {
             label: l.tripWizardPlacesOtherAddress,
             background: cs.surfaceContainerHighest,
             foreground: cs.onSurface,
-            onTap: () => onOtherAddress(side),
+            onTap: onOtherAddress,
           ),
         ),
       ],
@@ -763,24 +743,24 @@ class _PositionButton extends StatelessWidget {
   });
 
   final TripAddressSide side;
-  final ValueNotifier<TripAddressSide?> locating;
-  final Future<void> Function(TripAddressSide side) onPosition;
+  final ValueNotifier<bool> locating;
+  final Future<void> Function() onPosition;
   final bool expand;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return ValueListenableBuilder<TripAddressSide?>(
+    return ValueListenableBuilder<bool>(
       valueListenable: locating,
-      builder: (context, active, _) => _Pill(
+      builder: (context, busy, _) => _Pill(
         key: Key('places-${side.analytics}-position'),
         label: context.l10n.tripWizardPlacesMyPosition,
         background: cs.primaryContainer,
         foreground: cs.primary,
         icon: DonyIcons.locate,
-        busy: active == side,
+        busy: busy,
         expand: expand,
-        onTap: () => unawaited(onPosition(side)),
+        onTap: () => unawaited(onPosition()),
       ),
     );
   }

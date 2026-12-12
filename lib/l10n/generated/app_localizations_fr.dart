@@ -28906,8 +28906,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tripWizardStepWhenTitle => 'Quand partez-vous ?';
 
   @override
-  String get tripWizardStepPlacesTitle =>
-      'Où remettre et récupérer les colis ?';
+  String get tripWizardStepPickupTitle => 'Où vous remet-on les colis ?';
+
+  @override
+  String get tripWizardStepDeliveryTitle => 'Où récupère-t-on les colis ?';
 
   @override
   String get tripWizardStepCapacityTitle => 'Combien de kilos, à quel prix ?';
@@ -29024,23 +29026,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tripWizardRecurrenceNo => 'Non';
 
   @override
-  String tripWizardPlacesPickupTitle(String city) {
-    return 'À $city, on vous remet les colis';
+  String tripWizardPickupSubtitle(String city) {
+    return 'À $city, le jour du départ.';
   }
 
   @override
-  String get tripWizardPlacesPickupTitleNoCity => 'Où on vous remet les colis';
+  String get tripWizardPickupSubtitleNoCity => 'Le jour du départ.';
 
   @override
-  String tripWizardPlacesDeliveryTitle(String city) {
-    return 'À $city, on récupère les colis';
+  String tripWizardDeliverySubtitle(String city) {
+    return 'À $city, à votre arrivée.';
   }
 
   @override
-  String get tripWizardPlacesDeliveryTitleNoCity => 'Où on récupère les colis';
+  String get tripWizardDeliverySubtitleNoCity => 'À votre arrivée.';
 
   @override
   String get tripWizardPlacesStoresLabel => 'Vos magasins';
+
+  @override
+  String get tripWizardPlacesAddressesLabel => 'Vos adresses';
 
   @override
   String get tripWizardPlacesLastUsed => 'dernière utilisée';

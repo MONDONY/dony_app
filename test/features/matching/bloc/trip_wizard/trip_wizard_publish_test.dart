@@ -236,10 +236,11 @@ void main() {
   });
 
   group('stepForServerError', () {
-    test('store locked goes to places with the side', () {
+    test('store locked goes to the address screen of its side', () {
       const dep = ConflictException('x', code: 'departure-store-locked');
       const arr = ConflictException('x', code: 'arrival-store-locked');
-      expect(stepForServerError(dep), TripWizardStep.places);
+      expect(stepForServerError(dep), TripWizardStep.pickup);
+      expect(stepForServerError(arr), TripWizardStep.delivery);
       expect(wizardServerErrorTarget(dep)!.fields, {
         TripWizardField.pickupAddress,
       });
@@ -303,9 +304,12 @@ void main() {
       expect(forField('departureTime'), TripWizardStep.when);
       expect(forField('handoverDeadline'), TripWizardStep.when);
       expect(forField('arrivalTime'), TripWizardStep.when);
-      expect(forField('pickupAddress.label'), TripWizardStep.places);
-      expect(forField('deliveryAddress'), TripWizardStep.places);
-      expect(forField('description'), TripWizardStep.places);
+      expect(forField('pickupAddress.label'), TripWizardStep.pickup);
+      expect(forField('departureStoreId'), TripWizardStep.pickup);
+      expect(forField('deliveryAddress'), TripWizardStep.delivery);
+      expect(forField('arrivalStoreId'), TripWizardStep.delivery);
+      // « Comment vous remettre le colis ? » est sur l'écran de l'arrivée.
+      expect(forField('description'), TripWizardStep.delivery);
       expect(forField('availableKg'), TripWizardStep.capacity);
       expect(forField('pricePerKg'), TripWizardStep.capacity);
       expect(forField('acceptedContentTypes[0]'), TripWizardStep.content);

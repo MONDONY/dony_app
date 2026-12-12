@@ -217,7 +217,7 @@ void main() {
     for (final step in [
       TripWizardStep.route,
       TripWizardStep.when,
-      TripWizardStep.places,
+      TripWizardStep.pickup,
       TripWizardStep.capacity,
       TripWizardStep.content,
     ]) {
