@@ -97,14 +97,28 @@ class TripFormDraft extends Equatable {
   /// numérotation actuelle (un brouillon en six écrans est converti), sinon
   /// la valeur enregistrée. Sert à la feuille des brouillons et à sa mesure.
   static int resumeStepOf(Map<String, dynamic> json) {
-    final raw = (json['step'] as num?)?.toInt() ?? 0;
+    final raw = _savedStep(json);
     if (json[wizardKey] != true) return raw;
-    final version = (json[wizardVersionKey] as num?)?.toInt() ?? 1;
-    if (version < wizardVersion) {
+    if (_isLegacyWizard(json)) {
       final old = raw.clamp(0, legacyWizardStepMapping.length - 1);
       return legacyWizardStepMapping[old];
     }
     return raw.clamp(0, wizardLastStep);
+  }
+
+  /// Étape enregistrée ; 0 quand elle est absente ou d'un autre type qu'un
+  /// nombre (brouillon abîmé : jamais d'exception à la lecture).
+  static int _savedStep(Map<String, dynamic> json) {
+    final raw = json['step'];
+    return raw is num ? raw.toInt() : 0;
+  }
+
+  /// Brouillon du parcours écrit avant la version actuelle : `wizardVersion`
+  /// absent, inférieur, ou d'un autre type qu'un nombre (ignoré, donc lu
+  /// comme la version 1).
+  static bool _isLegacyWizard(Map<String, dynamic> json) {
+    final raw = json[wizardVersionKey];
+    return (raw is num ? raw.toInt() : 1) < wizardVersion;
   }
 
   /// Étape de l'ancien formulaire en trois étapes où rouvrir ce brouillon
@@ -248,12 +262,8 @@ class TripFormDraft extends Equatable {
     var wizardData = wizard && rawWizardData is Map
         ? Map<String, dynamic>.from(rawWizardData)
         : null;
-    final legacy =
-        wizard &&
-        ((json[wizardVersionKey] as num?)?.toInt() ?? 1) < wizardVersion;
-    var step = wizard
-        ? resumeStepOf(json)
-        : ((json['step'] as num?)?.toInt() ?? 0).clamp(0, 2);
+    final legacy = wizard && _isLegacyWizard(json);
+    var step = wizard ? resumeStepOf(json) : _savedStep(json).clamp(0, 2);
     var date = _decodeDate(json['departureDate']);
     var deadline = _decodeDateTime(json['handoverDeadline']);
     var legs = [

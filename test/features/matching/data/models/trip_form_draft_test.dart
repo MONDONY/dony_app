@@ -256,6 +256,45 @@ void main() {
     });
   });
 
+  test('a step or version of another type is ignored, never a crash', () {
+    // Étape illisible : 0, pour l'ancien formulaire comme pour le parcours.
+    expect(TripFormDraft.fromJson(const {'step': 'deux'}, now: now).step, 0);
+    expect(TripFormDraft.resumeStepOf(const {'step': '2'}), 0);
+    expect(
+      TripFormDraft.fromJson(const {
+        'step': true,
+        'wizard': true,
+        'wizardVersion': 2,
+      }, now: now).step,
+      0,
+    );
+    // Version illisible : lue comme absente, donc six écrans (3 → 4).
+    final oddVersion = TripFormDraft.fromJson(const {
+      'step': 3,
+      'wizard': true,
+      'wizardVersion': '2',
+    }, now: now);
+    expect(oddVersion.step, 4);
+    expect(oddVersion.legacyWizardSteps, isTrue);
+    expect(
+      TripFormDraft.resumeStepOf(const {
+        'step': 3,
+        'wizard': true,
+        'wizardVersion': [2],
+      }),
+      4,
+    );
+    // Une version en nombre décimal reste lue.
+    expect(
+      TripFormDraft.fromJson(const {
+        'step': 3,
+        'wizard': true,
+        'wizardVersion': 2.0,
+      }, now: now).step,
+      3,
+    );
+  });
+
   test('resumeStepOf leaves the old form and package drafts as saved', () {
     expect(TripFormDraft.resumeStepOf(const {'step': 2}), 2);
     expect(TripFormDraft.resumeStepOf(const {'step': 1}), 1);
