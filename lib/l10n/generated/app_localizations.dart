@@ -46008,13 +46008,13 @@ abstract class AppLocalizations {
   /// **'Des prix par article ?'**
   String get tripWizardStepItemPricesTitle;
 
-  /// Titre de l'écran 5 du parcours « Publier un trajet » en étapes
+  /// Titre de l'écran 8 (facultatif) du parcours « Publier un trajet » en étapes : contenus acceptés et refusés.
   ///
   /// In fr, this message translates to:
   /// **'Que prenez-vous dans votre valise ?'**
   String get tripWizardStepContentTitle;
 
-  /// Titre de l'écran 6 (récapitulatif) du parcours « Publier un trajet » en étapes
+  /// Titre de l'écran 9 (récapitulatif) du parcours « Publier un trajet » en étapes
   ///
   /// In fr, this message translates to:
   /// **'Tout est bon ?'**
@@ -46218,133 +46218,133 @@ abstract class AppLocalizations {
   /// **'Vos adresses'**
   String get tripWizardPlacesAddressesLabel;
 
-  /// Écran 3 : étiquette de l'adresse du trajet le plus récent.
+  /// Écrans 3 et 4 : étiquette de l'adresse du trajet le plus récent.
   ///
   /// In fr, this message translates to:
   /// **'dernière utilisée'**
   String get tripWizardPlacesLastUsed;
 
-  /// Écran 3, société : étiquette d'une carte de magasin.
+  /// Écrans 3 et 4, société : étiquette d'une carte de magasin.
   ///
   /// In fr, this message translates to:
   /// **'magasin'**
   String get tripWizardPlacesStoreTag;
 
-  /// Écran 3 : bouton qui remplit l'adresse avec la position du téléphone.
+  /// Écrans 3 et 4 : bouton qui remplit l'adresse avec la position du téléphone.
   ///
   /// In fr, this message translates to:
   /// **'Ma position'**
   String get tripWizardPlacesMyPosition;
 
-  /// Écran 3 : bouton qui ouvre la recherche d'une autre adresse.
+  /// Écrans 3 et 4 : bouton qui ouvre la recherche d'une autre adresse.
   ///
   /// In fr, this message translates to:
   /// **'Autre adresse'**
   String get tripWizardPlacesOtherAddress;
 
-  /// Écran 3 : texte du champ de recherche d'adresse ; {city} est la ville du bloc.
+  /// Écrans 3 et 4 : texte du champ de recherche d'adresse ; {city} est la ville du bloc.
   ///
   /// In fr, this message translates to:
   /// **'Chercher un quartier, une rue à {city}'**
   String tripWizardPlacesSearchHint(String city);
 
-  /// Écran 3 : texte du champ de recherche quand la ville n'est pas connue.
+  /// Écrans 3 et 4 : texte du champ de recherche quand la ville n'est pas connue.
   ///
   /// In fr, this message translates to:
   /// **'Chercher un quartier, une rue'**
   String get tripWizardPlacesSearchHintNoCity;
 
-  /// Écran 3 : message orange quand aucune adresse n'est choisie et qu'aucune carte n'est proposée.
+  /// Écrans 3 et 4 : message orange quand aucune adresse n'est choisie et qu'aucune carte n'est proposée.
   ///
   /// In fr, this message translates to:
   /// **'Cherchez un quartier ou une rue à {city}'**
   String tripWizardMissingPlaceSearch(String city);
 
-  /// Écran 3 : message orange sans ville connue.
+  /// Écrans 3 et 4 : message orange sans ville connue.
   ///
   /// In fr, this message translates to:
   /// **'Cherchez un quartier ou une rue'**
   String get tripWizardMissingPlaceSearchNoCity;
 
-  /// Écran 3 : message orange quand des cartes sont proposées mais qu'aucune n'est choisie.
+  /// Écrans 3 et 4 : message orange quand des cartes sont proposées mais qu'aucune n'est choisie.
   ///
   /// In fr, this message translates to:
   /// **'Choisissez une adresse à {city}'**
   String tripWizardMissingPlaceChoose(String city);
 
-  /// Écran 3 : titre du champ libre des modalités de remise (envoyé dans la description du trajet).
+  /// Écran 4 (adresse d'arrivée) : titre du champ libre des modalités de remise (envoyé dans la description du trajet).
   ///
   /// In fr, this message translates to:
   /// **'Comment vous remettre le colis ?'**
   String get tripWizardPlacesNotesLabel;
 
-  /// Écran 4 (adresse d'arrivée) : exemple affiché dans le champ « Comment vous remettre le colis ? », modalités de retrait à l'arrivée.
+  /// Écrans 3 et 4 (adresse d'arrivée) : exemple affiché dans le champ « Comment vous remettre le colis ? », modalités de retrait à l'arrivée.
   ///
   /// In fr, this message translates to:
   /// **'Ex. : je suis joignable au guichet 5 de 9 h à 18 h, appelez-moi à l\'arrivée.'**
   String get tripWizardPlacesNotesHint;
 
-  /// Écran 4 (adresse d'arrivée) : phrase sous le champ « Comment vous remettre le colis ? ».
+  /// Écrans 3 et 4 (adresse d'arrivée) : phrase sous le champ « Comment vous remettre le colis ? ».
   ///
   /// In fr, this message translates to:
   /// **'Les expéditeurs le lisent avant de venir récupérer leur colis.'**
   String get tripWizardPlacesNotesHelp;
 
-  /// Écran 4 : titre de la carte des kilos.
+  /// Écran 5 : titre de la carte des kilos.
   ///
   /// In fr, this message translates to:
   /// **'Kilos disponibles'**
   String get tripWizardCapacityKgTitle;
 
-  /// Écran 4 : kilos d'un raccourci (5, 10, 23, 32, 46).
+  /// Écran 5 : kilos d'un raccourci (5, 10, 23, 32, 46).
   ///
   /// In fr, this message translates to:
   /// **'{kg} kg'**
   String tripWizardCapacityKgValue(String kg);
 
-  /// Écran 4 : texte vocal du bouton « − » des kilos.
+  /// Écran 5 : texte vocal du bouton « − » des kilos.
   ///
   /// In fr, this message translates to:
   /// **'Un kilo de moins'**
   String get tripWizardCapacityKgDecrease;
 
-  /// Écran 4 : texte vocal du bouton « + » des kilos.
+  /// Écran 5 : texte vocal du bouton « + » des kilos.
   ///
   /// In fr, this message translates to:
   /// **'Un kilo de plus'**
   String get tripWizardCapacityKgIncrease;
 
-  /// Écran 4 : texte vocal du nombre de kilos.
+  /// Écran 5 : texte vocal du nombre de kilos.
   ///
   /// In fr, this message translates to:
   /// **'{kg} kilos disponibles'**
   String tripWizardCapacityKgSemantics(String kg);
 
-  /// Écran 4 : titre de la carte du prix au kilo.
+  /// Écran 6 : titre de la carte du prix au kilo.
   ///
   /// In fr, this message translates to:
   /// **'Prix au kilo'**
   String get tripWizardCapacityPriceTitle;
 
-  /// Écran 4 : pastille quand le prix affiché est celui conseillé pour la route.
+  /// Écran 6 : pastille quand le prix affiché est celui conseillé pour la route.
   ///
   /// In fr, this message translates to:
   /// **'Prix conseillé'**
   String get tripWizardCapacityPriceSuggested;
 
-  /// Écran 4 : kilos fois prix au kilo, sans frais de service.
+  /// Écran 6 : kilos fois prix au kilo, sans frais de service.
   ///
   /// In fr, this message translates to:
   /// **'Si tous vos kilos partent, vous recevez {amount}'**
   String tripWizardCapacityGain(String amount);
 
-  /// Écran 4 : sous-titre de la carte « Vos prix par article » quand l'interrupteur est allumé.
+  /// Écran 7 : sous-titre de la carte « Vos prix par article » quand l'interrupteur est allumé.
   ///
   /// In fr, this message translates to:
   /// **'Préremplis avec les prix de la route'**
   String get tripWizardCapacityItemsOnHint;
 
-  /// Écran 4 : sous-titre de la carte « Vos prix par article » quand l'interrupteur est éteint.
+  /// Écran 7 : sous-titre de la carte « Vos prix par article » quand l'interrupteur est éteint.
   ///
   /// In fr, this message translates to:
   /// **'Désactivés : seulement le prix au kilo'**
@@ -46368,211 +46368,211 @@ abstract class AppLocalizations {
   /// **'Passe à l\'écran suivant sans prix par article ; le prix au kilo reste.'**
   String get tripWizardItemPricesDeclineHint;
 
-  /// Écran 4 : bouton qui ouvre l'éditeur de la grille de prix du profil (une ligne).
+  /// Écran 7 : bouton qui ouvre l'éditeur de la grille de prix du profil (une ligne).
   ///
   /// In fr, this message translates to:
   /// **'Modifier mes prix'**
   String get tripWizardCapacityItemsEdit;
 
-  /// Écran 4 : sous-titre de « J'accepte les propositions de prix ».
+  /// Écran 6 : sous-titre de « J'accepte les propositions de prix ».
   ///
   /// In fr, this message translates to:
   /// **'Vous restez libre de refuser.'**
   String get tripWizardCapacityNegotiableHint;
 
-  /// Écran 4 : message orange quand les kilos sont à zéro.
+  /// Écran 5 : message orange quand les kilos sont à zéro.
   ///
   /// In fr, this message translates to:
   /// **'Indiquez combien de kilos vous emportez'**
   String get tripWizardMissingKg;
 
-  /// Écran 5 : sous le titre.
+  /// Écran 8 : sous le titre.
   ///
   /// In fr, this message translates to:
   /// **'Facultatif. Les expéditeurs le voient avant de vous écrire.'**
   String get tripWizardContentSubtitle;
 
-  /// Écran 5 : bouton de l'en-tête qui saute l'écran.
+  /// Écran 8 : bouton de l'en-tête qui saute l'écran.
   ///
   /// In fr, this message translates to:
   /// **'Passer'**
   String get tripWizardContentSkip;
 
-  /// Écran 5 : titre de la section des contenus acceptés.
+  /// Écran 8 : titre de la section des contenus acceptés.
   ///
   /// In fr, this message translates to:
   /// **'J\'accepte'**
   String get tripWizardContentAcceptedTitle;
 
-  /// Écran 5 : titre de la section des contenus refusés.
+  /// Écran 8 : titre de la section des contenus refusés.
   ///
   /// In fr, this message translates to:
   /// **'Je refuse'**
   String get tripWizardContentRefusedTitle;
 
-  /// Écran 5 : mention grise à côté du titre d'une section.
+  /// Écran 8 : mention grise à côté du titre d'une section.
   ///
   /// In fr, this message translates to:
   /// **'facultatif'**
   String get tripWizardContentOptional;
 
-  /// Écran 5 : rappel sous « Je refuse ».
+  /// Écran 8 : rappel sous « Je refuse ».
   ///
   /// In fr, this message translates to:
   /// **'Armes, drogues, liquides inflammables et espèces sont toujours interdits.'**
   String get tripWizardContentAlwaysForbidden;
 
-  /// Écran 6 : titre de la tuile des villes.
+  /// Écran 9 : titre de la tuile des villes.
   ///
   /// In fr, this message translates to:
   /// **'Trajet'**
   String get tripWizardSummaryTileRoute;
 
-  /// Écran 6 : titre de la tuile date et heure.
+  /// Écran 9 : titre de la tuile date et heure.
   ///
   /// In fr, this message translates to:
   /// **'Départ'**
   String get tripWizardSummaryTileDeparture;
 
-  /// Écran 6 : titre de la tuile des adresses.
+  /// Écran 9 : titre de la tuile des adresses.
   ///
   /// In fr, this message translates to:
   /// **'Lieux'**
   String get tripWizardSummaryTilePlaces;
 
-  /// Écran 6 : titre de la tuile kilos et prix.
+  /// Écran 9 : titre de la tuile kilos et prix.
   ///
   /// In fr, this message translates to:
   /// **'Kilos et prix'**
   String get tripWizardSummaryTileKg;
 
-  /// Écran 6 : titre de la tuile des contenus.
+  /// Écran 9 : titre de la tuile des contenus.
   ///
   /// In fr, this message translates to:
   /// **'Contenu'**
   String get tripWizardSummaryTileContent;
 
-  /// Écran 6 : date limite de remise ; {when} = « jeu. 18 déc. à 20:00 ».
+  /// Écran 9 : date limite de remise ; {when} = « jeu. 18 déc. à 20:00 ».
   ///
   /// In fr, this message translates to:
   /// **'remise avant le {when}'**
   String tripWizardSummaryHandover(String when);
 
-  /// Écran 6 : le voyageur a écrit comment remettre le colis.
+  /// Écran 9 : le voyageur a écrit comment remettre le colis.
   ///
   /// In fr, this message translates to:
   /// **'modalités précisées'**
   String get tripWizardSummaryModalities;
 
-  /// Écran 6 : prix au kilo ; {price} déjà formaté avec la devise.
+  /// Écran 9 : prix au kilo ; {price} déjà formaté avec la devise.
   ///
   /// In fr, this message translates to:
   /// **'{price} le kilo'**
   String tripWizardSummaryPricePerKg(String price);
 
-  /// Écran 6 : le voyageur accepte les propositions de prix.
+  /// Écran 9 : le voyageur accepte les propositions de prix.
   ///
   /// In fr, this message translates to:
   /// **'propositions acceptées'**
   String get tripWizardSummaryNegotiable;
 
-  /// Écran 6 : prix par article du profil inclus.
+  /// Écran 9 : prix par article du profil inclus.
   ///
   /// In fr, this message translates to:
   /// **'prix par article inclus'**
   String get tripWizardSummaryItemPrices;
 
-  /// Écran 6 : aucun contenu choisi (écran 5 passé).
+  /// Écran 9 : aucun contenu choisi (écran 8 passé).
   ///
   /// In fr, this message translates to:
   /// **'non précisé'**
   String get tripWizardSummaryNotSpecified;
 
-  /// Écran 6 : contenus acceptés, séparés par des virgules.
+  /// Écran 9 : contenus acceptés, séparés par des virgules.
   ///
   /// In fr, this message translates to:
   /// **'accepte : {list}'**
   String tripWizardSummaryAccepted(String list);
 
-  /// Écran 6 : contenus refusés, séparés par des virgules.
+  /// Écran 9 : contenus refusés, séparés par des virgules.
   ///
   /// In fr, this message translates to:
   /// **'refuse : {list}'**
   String tripWizardSummaryRefused(String list);
 
-  /// Écran 6 : info-bulle du crayon d'une tuile ; {section} = titre de la tuile.
+  /// Écran 9 : info-bulle du crayon d'une tuile ; {section} = titre de la tuile.
   ///
   /// In fr, this message translates to:
   /// **'Modifier : {section}'**
   String tripWizardSummaryEdit(String section);
 
-  /// Écran 6 : titre de la carte des moyens de paiement.
+  /// Écran 9 : titre de la carte des moyens de paiement.
   ///
   /// In fr, this message translates to:
   /// **'Comment voulez-vous être payé ?'**
   String get tripWizardPaymentTitle;
 
-  /// Écran 6 : phrase sous « Espèces ».
+  /// Écran 9 : phrase sous « Espèces ».
   ///
   /// In fr, this message translates to:
   /// **'L\'expéditeur vous paie à la remise du colis. Frais de service avancés sur votre solde.'**
   String get tripWizardPaymentCashSubtitle;
 
-  /// Écran 6 : phrase sous « Carte bancaire » quand elle est active.
+  /// Écran 9 : phrase sous « Carte bancaire » quand elle est active.
   ///
   /// In fr, this message translates to:
   /// **'Paiement protégé : l\'argent est bloqué puis versé à la livraison.'**
   String get tripWizardPaymentCardSubtitle;
 
-  /// Écran 6 : bouton qui ouvre l'activation d'un moyen de paiement.
+  /// Écran 9 : bouton qui ouvre l'activation d'un moyen de paiement.
   ///
   /// In fr, this message translates to:
   /// **'Activer'**
   String get tripWizardPaymentActivate;
 
-  /// Écran 6 : message orange quand tout est désactivé.
+  /// Écran 9 : message orange quand tout est désactivé.
   ///
   /// In fr, this message translates to:
   /// **'Gardez au moins un moyen de paiement'**
   String get tripWizardPaymentMissing;
 
-  /// Écran 6 : devise choisie par le voyageur.
+  /// Écran 9 : devise choisie par le voyageur.
   ///
   /// In fr, this message translates to:
   /// **'Prix en {currency} ({code})'**
   String tripWizardCurrencyLine(String currency, String code);
 
-  /// Écran 6 : devise posée d'office d'après le pays de départ.
+  /// Écran 9 : devise posée d'office d'après le pays de départ.
   ///
   /// In fr, this message translates to:
   /// **'Prix en {currency} ({code}), devise du pays de départ'**
   String tripWizardCurrencyLineDefault(String currency, String code);
 
-  /// Écran 6 : lien qui ouvre le sélecteur de devise.
+  /// Écran 9 : lien qui ouvre le sélecteur de devise.
   ///
   /// In fr, this message translates to:
   /// **'Changer'**
   String get tripWizardCurrencyChange;
 
-  /// Écran 6 : question au-dessus du lien d'étape.
+  /// Écran 9 : question au-dessus du lien d'étape.
   ///
   /// In fr, this message translates to:
   /// **'Vous continuez vers une autre ville ?'**
   String get tripWizardLegsQuestion;
 
-  /// Écran 6 : lien qui ouvre le voyage à plusieurs étapes.
+  /// Écran 9 : lien qui ouvre le voyage à plusieurs étapes.
   ///
   /// In fr, this message translates to:
   /// **'Ajouter une étape'**
   String get tripWizardLegsAdd;
 
-  /// Écran 6 : bouton principal de publication.
+  /// Écran 9 : bouton principal de publication.
   ///
   /// In fr, this message translates to:
   /// **'Publier mon trajet'**
   String get tripWizardPublishButton;
 
-  /// Écran 6 : lien sous le bouton, brouillon serveur.
+  /// Écran 9 : lien sous le bouton, brouillon serveur.
   ///
   /// In fr, this message translates to:
   /// **'Enregistrer en brouillon'**
