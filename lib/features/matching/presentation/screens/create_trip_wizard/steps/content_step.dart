@@ -11,7 +11,7 @@ import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Écran 5 « Que prenez-vous dans votre valise ? » : contenus acceptés et
+/// Écran 8 « Que prenez-vous dans votre valise ? » : contenus acceptés et
 /// refusés, entièrement facultatifs (« Passer » est dans l'en-tête, « Suivant »
 /// n'est jamais bloqué).
 ///

@@ -1,7 +1,7 @@
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
 import 'package:equatable/equatable.dart';
 
-/// État du parcours « Publier un trajet » en six écrans.
+/// État du parcours « Publier un trajet » en neuf écrans.
 class TripWizardState extends Equatable {
   const TripWizardState({
     required this.step,
@@ -26,7 +26,7 @@ class TripWizardState extends Equatable {
   /// nouveau vers le premier champ manquant.
   final int attempt;
 
-  /// Le compte est une société (écrans 1, 3 et 4 changent).
+  /// Le compte est une société (écrans 1, 3, 4 et 7 changent).
   final bool isCompany;
 
   /// Le compte est un GP Pro (une société l'est aussi).

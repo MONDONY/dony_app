@@ -36,7 +36,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-/// Écran 6 « Tout est bon ? » : tuiles du récapitulatif (chacune ramène à son
+/// Écran 9 « Tout est bon ? » : tuiles du récapitulatif (chacune ramène à son
 /// écran), moyens de paiement avec les règles de l'ancien formulaire, ligne
 /// devise, et lien vers le voyage à plusieurs étapes.
 ///
@@ -921,7 +921,7 @@ class _LegsBlock extends StatelessWidget {
 
 // ── Barre du bas ────────────────────────────────────────────────────────────
 
-/// Barre du bas de l'écran 6 : « Publier mon trajet » en pleine largeur, puis
+/// Barre du bas du récapitulatif (écran 9) : « Publier mon trajet » en pleine largeur, puis
 /// « Enregistrer en brouillon » (brouillon serveur) et « Précédent », empilés.
 /// Les deux actions passent par le [TripWizardPublisher] du contexte.
 class SummaryNavBar extends StatelessWidget {

@@ -16,7 +16,7 @@ class TripWizardExperimentState extends Equatable {
   const TripWizardExperimentState({this.useWizard = false});
 
   /// `true` pour la variante `test` : `/trips/create` ouvre le parcours en
-  /// six écrans (`CreateTripWizardScreen`). Sinon (variante `control`, groupe
+  /// neuf écrans (`CreateTripWizardScreen`). Sinon (variante `control`, groupe
   /// inconnu, mesure inactive) : le formulaire actuel.
   final bool useWizard;
 

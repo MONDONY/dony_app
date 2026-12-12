@@ -55,7 +55,7 @@ class AnnouncementCreateRequested extends AnnouncementEvent {
   final bool fromAi;
 
   /// Parcours d'origine, pour l'analytics seulement (propriété `flow` de
-  /// `announcement_created`) : `wizard` pour le parcours en six écrans.
+  /// `announcement_created`) : `wizard` pour le parcours en étapes.
   /// `null` (ancien formulaire) : propriété absente, mesure inchangée. Ne
   /// part jamais dans la requête.
   final String? analyticsFlow;

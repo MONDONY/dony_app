@@ -30,7 +30,7 @@ class TripAddressSearchState extends Equatable {
   List<Object?> get props => [suggestions, loading, offline, noResult];
 }
 
-/// Recherche d'adresse en ligne d'un bloc de l'écran 3 : saisie, suggestions
+/// Recherche d'adresse en ligne des écrans d'adresses (3 et 4) : saisie, suggestions
 /// et résolution de la suggestion touchée.
 ///
 /// Une requête part après [debounce] sans frappe et dès [minLength]

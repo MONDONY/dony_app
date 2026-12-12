@@ -65,7 +65,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// que `CreateTripScreen._submit` (création), puis la même suite.
 ///
 /// Ordre : identité vérifiée (sauf brouillon) → question du statut (sauf
-/// brouillon) → écrans 1 à 5 complets → au moins un moyen de paiement →
+/// brouillon) → écrans 1 à 8 complets → au moins un moyen de paiement →
 /// étapes ajoutées (bornes de prix, devises) → envoi. Réponses du serveur
 /// ([onAnnouncementState]) : succès ou brouillon, plafonds PRO, limite
 /// mensuelle, erreurs (l'écran concerné revient, champ en orange).
@@ -352,7 +352,7 @@ class TripWizardPublisher {
     } else if (state is AnnouncementError) {
       final error = state.error;
       // Magasin figé par le serveur : le côté se verrouille (le parcours
-      // garde son adresse) et l'écran 3 revient, ce côté en orange.
+      // garde son adresse) et l'écran de l'adresse de ce côté revient, en orange.
       maybeRead<TripStoresCubit>(context)?.lockFromError(error);
       final target = wizardServerErrorTarget(error);
       if (target != null) {
