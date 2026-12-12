@@ -16561,126 +16561,28 @@
   },
   "priceGridScreenTitle": "Mes prix par article",
   "@priceGridScreenTitle": {
-    "description": "Titre de l'AppBar (price_grid_screen.dart)."
+    "description": "Grand titre de l'écran vitrine (price_grid_screen.dart)."
   },
   "priceGridCommissionNotice": "Yadony ajoute ses frais de service au prix que vous saisissez. Vous encaissez exactement votre montant.",
   "@priceGridCommissionNotice": {
-    "description": "Note de commission en pied de liste (price_grid_screen.dart), sans taux (FLUTTER-R6)."
-  },
-  "priceGridReorderButton": "Réordonner",
-  "@priceGridReorderButton": {
-    "description": "Bouton de bascule en mode réorganisation (price_grid_screen.dart)."
-  },
-  "priceGridAddLabelButton": "Nouvelle étiquette",
-  "@priceGridAddLabelButton": {
-    "description": "Bouton d'ajout, réutilisé comme titre de la feuille de création (price_grid_screen.dart, price_grid_item_form_sheet.dart, même feature R42)."
-  },
-  "priceGridEmptyTitle": "Aucune étiquette",
-  "@priceGridEmptyTitle": {
-    "description": "Titre de l'état vide (price_grid_screen.dart)."
-  },
-  "priceGridEmptyDescription": "Fixez le prix des articles que vous transportez. Le même barème servira sur tous vos trajets.",
-  "@priceGridEmptyDescription": {
-    "description": "Description de l'état vide (price_grid_screen.dart)."
-  },
-  "priceGridScopeStampLabel": "Valable sur tous vos trajets",
-  "@priceGridScopeStampLabel": {
-    "description": "Tampon indiquant la portée du barème (price_grid_screen.dart)."
-  },
-  "priceGridDragHandleSemantics": "Déplacer {label}",
-  "@priceGridDragHandleSemantics": {
-    "description": "Libellé d'accessibilité de la poignée de réordonnancement, label = étiquette de l'article (price_grid_screen.dart).",
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
-  "priceGridItemMenuTooltip": "Options",
-  "@priceGridItemMenuTooltip": {
-    "description": "Tooltip du menu d'options d'une étiquette (price_grid_screen.dart)."
+    "description": "Note de commission du bas fixe de l'écran vitrine (price_grid_screen.dart), sans taux (FLUTTER-R6)."
   },
   "priceGridYouReceive": "vous recevez {net}",
   "@priceGridYouReceive": {
-    "description": "Légende du montant net encaissé sous le prix payé, net déjà formaté (price_grid_screen.dart).",
+    "description": "Légende du montant net encaissé sous le prix payé, net déjà formaté (make_offer_bottom_sheet.dart).",
     "placeholders": {
       "net": {
         "type": "String"
       }
     }
-  },
-  "priceGridItemSemantics": "{label}, l'expéditeur paie {paid}, vous recevez {net}",
-  "@priceGridItemSemantics": {
-    "description": "Libellé d'accessibilité complet d'une étiquette de la grille, paid/net déjà formatés (price_grid_screen.dart).",
-    "placeholders": {
-      "label": {
-        "type": "String"
-      },
-      "paid": {
-        "type": "String"
-      },
-      "net": {
-        "type": "String"
-      }
-    }
-  },
-  "priceGridDeleteItemTitle": "Supprimer l'étiquette ?",
-  "@priceGridDeleteItemTitle": {
-    "description": "Titre du dialogue de suppression d'une étiquette (price_grid_screen.dart)."
-  },
-  "priceGridDeleteItemMessage": "L'article \"{label}\" sera retiré de vos prix par article, sur tous vos trajets.",
-  "@priceGridDeleteItemMessage": {
-    "description": "Message du dialogue de suppression, label = libellé affiché de l'article (price_grid_screen.dart).",
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
-  "priceGridEditItemTitle": "Modifier l'étiquette",
-  "@priceGridEditItemTitle": {
-    "description": "Titre de la feuille en mode édition (price_grid_item_form_sheet.dart)."
-  },
-  "priceGridAddToGridButton": "Ajouter à mes prix",
-  "@priceGridAddToGridButton": {
-    "description": "Bouton de validation en mode création (price_grid_item_form_sheet.dart)."
-  },
-  "priceGridSearchFieldLabel": "Article",
-  "@priceGridSearchFieldLabel": {
-    "description": "Libellé du champ de recherche du catalogue (price_grid_item_form_sheet.dart)."
-  },
-  "priceGridSearchFieldHint": "Chercher, ou écrire le vôtre",
-  "@priceGridSearchFieldHint": {
-    "description": "Placeholder du champ de recherche du catalogue (price_grid_item_form_sheet.dart)."
-  },
-  "priceGridAllCatalogTakenMessage": "Tous les articles du catalogue ont déjà un prix. Écrivez le vôtre pour en ajouter un autre.",
-  "@priceGridAllCatalogTakenMessage": {
-    "description": "Message affiché quand le catalogue filtré est vide sans possibilité d'ajout (price_grid_item_form_sheet.dart)."
-  },
-  "priceGridAddCustomLabel": "Ajouter « {query} »",
-  "@priceGridAddCustomLabel": {
-    "description": "Ligne d'ajout d'un libellé libre non trouvé au catalogue. Espaces normales (U+0020) autour des guillemets, PAS les espaces insécables (U+00A0) de contentCategoryAdd : reprise à l'identique de l'ancien texte, non réutilisée pour ne pas changer le rendu (price_grid_item_form_sheet.dart).",
-    "placeholders": {
-      "query": {
-        "type": "String"
-      }
-    }
-  },
-  "priceGridChangeItemButton": "Changer",
-  "@priceGridChangeItemButton": {
-    "description": "Bouton de retour au catalogue depuis l'étape prix (price_grid_item_form_sheet.dart)."
-  },
-  "priceGridYouReceiveLabel": "Ce que vous encaissez",
-  "@priceGridYouReceiveLabel": {
-    "description": "Libellé au-dessus du montant saisi (price_grid_item_form_sheet.dart)."
   },
   "priceGridEnterAmountMessage": "Saisissez le montant que vous voulez toucher.",
   "@priceGridEnterAmountMessage": {
-    "description": "Message d'écho invitant à saisir un montant (price_grid_item_form_sheet.dart)."
+    "description": "Message d'écho invitant à saisir un montant (vitrine/price_amount_input.dart)."
   },
   "priceGridSenderWillPayMessage": "L'expéditeur paiera {paid}, dont {fee} de frais de service Yadony.",
   "@priceGridSenderWillPayMessage": {
-    "description": "Message d'écho annonçant le montant payé par l'expéditeur et la commission comprise, montants déjà formatés dans la devise active (price_grid_item_form_sheet.dart). Sans taux (FLUTTER-R6).",
+    "description": "Message d'écho annonçant le montant payé par l'expéditeur et la commission comprise, montants déjà formatés dans la devise active (vitrine/price_amount_input.dart). Sans taux (FLUTTER-R6).",
     "placeholders": {
       "paid": {
         "type": "String"
@@ -23975,12 +23877,6 @@
   "@tripPublishItemPricesRestPerKg": {"description": "Sous la liste des prix par article", "placeholders": {"price": {"type": "String"}}},
   "tripPublishPaymentMethodMissing": "Choisissez au moins un moyen de paiement",
   "@tripPublishPaymentMethodMissing": {"description": "Publication arrêtée : aucun moyen de paiement coché"},
-  "priceGridRouteSuggestionsTitle": "Prix pratiqués sur ce trajet",
-  "@priceGridRouteSuggestionsTitle": {"description": "Écran grille vide : titre des prix suggérés de la route"},
-  "priceGridRouteSuggestionsSubtitle": "Ajoutez-les tels quels, vous pourrez les ajuster ensuite. Ces prix servent sur tous vos trajets.",
-  "@priceGridRouteSuggestionsSubtitle": {"description": "Écran grille vide : explication des prix suggérés"},
-  "priceGridRouteSuggestionsApplyCta": "Ajouter ces prix",
-  "@priceGridRouteSuggestionsApplyCta": {"description": "Écran grille vide : ajoute tous les prix suggérés (court)"},
   "tripEditKgPriceNoneInfo": "Ce trajet est vendu uniquement aux prix par article",
   "@tripEditKgPriceNoneInfo": {"description": "Modification d'un trajet sans prix au kilo"},
   "tripEditKgPriceAddCta": "Ajouter un prix au kilo",

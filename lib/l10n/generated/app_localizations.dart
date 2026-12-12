@@ -24805,139 +24805,31 @@ abstract class AppLocalizations {
   /// **'Sera ajouté à « Mes destinataires » pour vos prochains envois'**
   String get recipientSectionSaveToggleSubtitle;
 
-  /// Titre de l'AppBar (price_grid_screen.dart).
+  /// Grand titre de l'écran vitrine (price_grid_screen.dart).
   ///
   /// In fr, this message translates to:
   /// **'Mes prix par article'**
   String get priceGridScreenTitle;
 
-  /// Note de commission en pied de liste (price_grid_screen.dart), sans taux (FLUTTER-R6).
+  /// Note de commission du bas fixe de l'écran vitrine (price_grid_screen.dart), sans taux (FLUTTER-R6).
   ///
   /// In fr, this message translates to:
   /// **'Yadony ajoute ses frais de service au prix que vous saisissez. Vous encaissez exactement votre montant.'**
   String get priceGridCommissionNotice;
 
-  /// Bouton de bascule en mode réorganisation (price_grid_screen.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Réordonner'**
-  String get priceGridReorderButton;
-
-  /// Bouton d'ajout, réutilisé comme titre de la feuille de création (price_grid_screen.dart, price_grid_item_form_sheet.dart, même feature R42).
-  ///
-  /// In fr, this message translates to:
-  /// **'Nouvelle étiquette'**
-  String get priceGridAddLabelButton;
-
-  /// Titre de l'état vide (price_grid_screen.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucune étiquette'**
-  String get priceGridEmptyTitle;
-
-  /// Description de l'état vide (price_grid_screen.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Fixez le prix des articles que vous transportez. Le même barème servira sur tous vos trajets.'**
-  String get priceGridEmptyDescription;
-
-  /// Tampon indiquant la portée du barème (price_grid_screen.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Valable sur tous vos trajets'**
-  String get priceGridScopeStampLabel;
-
-  /// Libellé d'accessibilité de la poignée de réordonnancement, label = étiquette de l'article (price_grid_screen.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Déplacer {label}'**
-  String priceGridDragHandleSemantics(String label);
-
-  /// Tooltip du menu d'options d'une étiquette (price_grid_screen.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Options'**
-  String get priceGridItemMenuTooltip;
-
-  /// Légende du montant net encaissé sous le prix payé, net déjà formaté (price_grid_screen.dart).
+  /// Légende du montant net encaissé sous le prix payé, net déjà formaté (make_offer_bottom_sheet.dart).
   ///
   /// In fr, this message translates to:
   /// **'vous recevez {net}'**
   String priceGridYouReceive(String net);
 
-  /// Libellé d'accessibilité complet d'une étiquette de la grille, paid/net déjà formatés (price_grid_screen.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'{label}, l\'expéditeur paie {paid}, vous recevez {net}'**
-  String priceGridItemSemantics(String label, String paid, String net);
-
-  /// Titre du dialogue de suppression d'une étiquette (price_grid_screen.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Supprimer l\'étiquette ?'**
-  String get priceGridDeleteItemTitle;
-
-  /// Message du dialogue de suppression, label = libellé affiché de l'article (price_grid_screen.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'L\'article \"{label}\" sera retiré de vos prix par article, sur tous vos trajets.'**
-  String priceGridDeleteItemMessage(String label);
-
-  /// Titre de la feuille en mode édition (price_grid_item_form_sheet.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Modifier l\'étiquette'**
-  String get priceGridEditItemTitle;
-
-  /// Bouton de validation en mode création (price_grid_item_form_sheet.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Ajouter à mes prix'**
-  String get priceGridAddToGridButton;
-
-  /// Libellé du champ de recherche du catalogue (price_grid_item_form_sheet.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Article'**
-  String get priceGridSearchFieldLabel;
-
-  /// Placeholder du champ de recherche du catalogue (price_grid_item_form_sheet.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Chercher, ou écrire le vôtre'**
-  String get priceGridSearchFieldHint;
-
-  /// Message affiché quand le catalogue filtré est vide sans possibilité d'ajout (price_grid_item_form_sheet.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Tous les articles du catalogue ont déjà un prix. Écrivez le vôtre pour en ajouter un autre.'**
-  String get priceGridAllCatalogTakenMessage;
-
-  /// Ligne d'ajout d'un libellé libre non trouvé au catalogue. Espaces normales (U+0020) autour des guillemets, PAS les espaces insécables (U+00A0) de contentCategoryAdd : reprise à l'identique de l'ancien texte, non réutilisée pour ne pas changer le rendu (price_grid_item_form_sheet.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Ajouter « {query} »'**
-  String priceGridAddCustomLabel(String query);
-
-  /// Bouton de retour au catalogue depuis l'étape prix (price_grid_item_form_sheet.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Changer'**
-  String get priceGridChangeItemButton;
-
-  /// Libellé au-dessus du montant saisi (price_grid_item_form_sheet.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Ce que vous encaissez'**
-  String get priceGridYouReceiveLabel;
-
-  /// Message d'écho invitant à saisir un montant (price_grid_item_form_sheet.dart).
+  /// Message d'écho invitant à saisir un montant (vitrine/price_amount_input.dart).
   ///
   /// In fr, this message translates to:
   /// **'Saisissez le montant que vous voulez toucher.'**
   String get priceGridEnterAmountMessage;
 
-  /// Message d'écho annonçant le montant payé par l'expéditeur et la commission comprise, montants déjà formatés dans la devise active (price_grid_item_form_sheet.dart). Sans taux (FLUTTER-R6).
+  /// Message d'écho annonçant le montant payé par l'expéditeur et la commission comprise, montants déjà formatés dans la devise active (vitrine/price_amount_input.dart). Sans taux (FLUTTER-R6).
   ///
   /// In fr, this message translates to:
   /// **'L\'expéditeur paiera {paid}, dont {fee} de frais de service Yadony.'**
@@ -40259,24 +40151,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Choisissez au moins un moyen de paiement'**
   String get tripPublishPaymentMethodMissing;
-
-  /// Écran grille vide : titre des prix suggérés de la route
-  ///
-  /// In fr, this message translates to:
-  /// **'Prix pratiqués sur ce trajet'**
-  String get priceGridRouteSuggestionsTitle;
-
-  /// Écran grille vide : explication des prix suggérés
-  ///
-  /// In fr, this message translates to:
-  /// **'Ajoutez-les tels quels, vous pourrez les ajuster ensuite. Ces prix servent sur tous vos trajets.'**
-  String get priceGridRouteSuggestionsSubtitle;
-
-  /// Écran grille vide : ajoute tous les prix suggérés (court)
-  ///
-  /// In fr, this message translates to:
-  /// **'Ajouter ces prix'**
-  String get priceGridRouteSuggestionsApplyCta;
 
   /// Modification d'un trajet sans prix au kilo
   ///

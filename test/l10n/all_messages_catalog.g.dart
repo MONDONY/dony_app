@@ -5269,32 +5269,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.recipientSectionSaveToggleSubtitle,
   'priceGridScreenTitle': (l) => l.priceGridScreenTitle,
   'priceGridCommissionNotice': (l) => l.priceGridCommissionNotice,
-  'priceGridReorderButton': (l) => l.priceGridReorderButton,
-  'priceGridAddLabelButton': (l) => l.priceGridAddLabelButton,
-  'priceGridEmptyTitle': (l) => l.priceGridEmptyTitle,
-  'priceGridEmptyDescription': (l) => l.priceGridEmptyDescription,
-  'priceGridScopeStampLabel': (l) => l.priceGridScopeStampLabel,
-  'priceGridDragHandleSemantics': (l) =>
-      l.priceGridDragHandleSemantics(placeholderMarker('label')),
-  'priceGridItemMenuTooltip': (l) => l.priceGridItemMenuTooltip,
   'priceGridYouReceive': (l) => l.priceGridYouReceive(placeholderMarker('net')),
-  'priceGridItemSemantics': (l) => l.priceGridItemSemantics(
-    placeholderMarker('label'),
-    placeholderMarker('paid'),
-    placeholderMarker('net'),
-  ),
-  'priceGridDeleteItemTitle': (l) => l.priceGridDeleteItemTitle,
-  'priceGridDeleteItemMessage': (l) =>
-      l.priceGridDeleteItemMessage(placeholderMarker('label')),
-  'priceGridEditItemTitle': (l) => l.priceGridEditItemTitle,
-  'priceGridAddToGridButton': (l) => l.priceGridAddToGridButton,
-  'priceGridSearchFieldLabel': (l) => l.priceGridSearchFieldLabel,
-  'priceGridSearchFieldHint': (l) => l.priceGridSearchFieldHint,
-  'priceGridAllCatalogTakenMessage': (l) => l.priceGridAllCatalogTakenMessage,
-  'priceGridAddCustomLabel': (l) =>
-      l.priceGridAddCustomLabel(placeholderMarker('query')),
-  'priceGridChangeItemButton': (l) => l.priceGridChangeItemButton,
-  'priceGridYouReceiveLabel': (l) => l.priceGridYouReceiveLabel,
   'priceGridEnterAmountMessage': (l) => l.priceGridEnterAmountMessage,
   'priceGridSenderWillPayMessage': (l) => l.priceGridSenderWillPayMessage(
     placeholderMarker('paid'),
@@ -8664,11 +8639,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'tripPublishItemPricesRestPerKg': (l) =>
       l.tripPublishItemPricesRestPerKg(placeholderMarker('price')),
   'tripPublishPaymentMethodMissing': (l) => l.tripPublishPaymentMethodMissing,
-  'priceGridRouteSuggestionsTitle': (l) => l.priceGridRouteSuggestionsTitle,
-  'priceGridRouteSuggestionsSubtitle': (l) =>
-      l.priceGridRouteSuggestionsSubtitle,
-  'priceGridRouteSuggestionsApplyCta': (l) =>
-      l.priceGridRouteSuggestionsApplyCta,
   'tripEditKgPriceNoneInfo': (l) => l.tripEditKgPriceNoneInfo,
   'tripEditKgPriceAddCta': (l) => l.tripEditKgPriceAddCta,
   'tripEditKgPriceRemoveCta': (l) => l.tripEditKgPriceRemoveCta,
@@ -10384,11 +10354,7 @@ const textParameters = <String, List<String>>{
   'addressesDeleteConfirmMessage': ['label'],
   'recipientDeleteConfirmMessage': ['name'],
   'recipientPhoneInvalidFormat': ['example'],
-  'priceGridDragHandleSemantics': ['label'],
   'priceGridYouReceive': ['net'],
-  'priceGridItemSemantics': ['label', 'paid', 'net'],
-  'priceGridDeleteItemMessage': ['label'],
-  'priceGridAddCustomLabel': ['query'],
   'priceGridSenderWillPayMessage': ['paid', 'fee'],
   'referralVoucherExpiresLabel': ['date'],
   'referralShareMessage': ['code', 'url'],

@@ -14922,73 +14922,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Yadony adds its service fee to the price you enter. You receive your exact amount.';
 
   @override
-  String get priceGridReorderButton => 'Reorder';
-
-  @override
-  String get priceGridAddLabelButton => 'New label';
-
-  @override
-  String get priceGridEmptyTitle => 'No labels yet';
-
-  @override
-  String get priceGridEmptyDescription =>
-      'Set the price of the items you carry. The same prices apply to all your trips.';
-
-  @override
-  String get priceGridScopeStampLabel => 'Valid on all your trips';
-
-  @override
-  String priceGridDragHandleSemantics(String label) {
-    return 'Move $label';
-  }
-
-  @override
-  String get priceGridItemMenuTooltip => 'Options';
-
-  @override
   String priceGridYouReceive(String net) {
     return 'you receive $net';
   }
-
-  @override
-  String priceGridItemSemantics(String label, String paid, String net) {
-    return '$label, the sender pays $paid, you receive $net';
-  }
-
-  @override
-  String get priceGridDeleteItemTitle => 'Delete label?';
-
-  @override
-  String priceGridDeleteItemMessage(String label) {
-    return 'The item \"$label\" will be removed from your prices per item, on all your trips.';
-  }
-
-  @override
-  String get priceGridEditItemTitle => 'Edit label';
-
-  @override
-  String get priceGridAddToGridButton => 'Add to my prices';
-
-  @override
-  String get priceGridSearchFieldLabel => 'Item';
-
-  @override
-  String get priceGridSearchFieldHint => 'Search, or write your own';
-
-  @override
-  String get priceGridAllCatalogTakenMessage =>
-      'All catalog items already have a price. Write your own to add another one.';
-
-  @override
-  String priceGridAddCustomLabel(String query) {
-    return 'Add \"$query\"';
-  }
-
-  @override
-  String get priceGridChangeItemButton => 'Change';
-
-  @override
-  String get priceGridYouReceiveLabel => 'What you receive';
 
   @override
   String get priceGridEnterAmountMessage =>
@@ -25026,16 +24962,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tripPublishPaymentMethodMissing =>
       'Choose at least one payment method';
-
-  @override
-  String get priceGridRouteSuggestionsTitle => 'Prices used on this route';
-
-  @override
-  String get priceGridRouteSuggestionsSubtitle =>
-      'Add them as they are, you can adjust them later. These prices apply to all your trips.';
-
-  @override
-  String get priceGridRouteSuggestionsApplyCta => 'Add these prices';
 
   @override
   String get tripEditKgPriceNoneInfo => 'This trip is sold at item prices only';

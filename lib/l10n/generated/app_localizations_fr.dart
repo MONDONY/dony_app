@@ -15024,73 +15024,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Yadony ajoute ses frais de service au prix que vous saisissez. Vous encaissez exactement votre montant.';
 
   @override
-  String get priceGridReorderButton => 'Réordonner';
-
-  @override
-  String get priceGridAddLabelButton => 'Nouvelle étiquette';
-
-  @override
-  String get priceGridEmptyTitle => 'Aucune étiquette';
-
-  @override
-  String get priceGridEmptyDescription =>
-      'Fixez le prix des articles que vous transportez. Le même barème servira sur tous vos trajets.';
-
-  @override
-  String get priceGridScopeStampLabel => 'Valable sur tous vos trajets';
-
-  @override
-  String priceGridDragHandleSemantics(String label) {
-    return 'Déplacer $label';
-  }
-
-  @override
-  String get priceGridItemMenuTooltip => 'Options';
-
-  @override
   String priceGridYouReceive(String net) {
     return 'vous recevez $net';
   }
-
-  @override
-  String priceGridItemSemantics(String label, String paid, String net) {
-    return '$label, l\'expéditeur paie $paid, vous recevez $net';
-  }
-
-  @override
-  String get priceGridDeleteItemTitle => 'Supprimer l\'étiquette ?';
-
-  @override
-  String priceGridDeleteItemMessage(String label) {
-    return 'L\'article \"$label\" sera retiré de vos prix par article, sur tous vos trajets.';
-  }
-
-  @override
-  String get priceGridEditItemTitle => 'Modifier l\'étiquette';
-
-  @override
-  String get priceGridAddToGridButton => 'Ajouter à mes prix';
-
-  @override
-  String get priceGridSearchFieldLabel => 'Article';
-
-  @override
-  String get priceGridSearchFieldHint => 'Chercher, ou écrire le vôtre';
-
-  @override
-  String get priceGridAllCatalogTakenMessage =>
-      'Tous les articles du catalogue ont déjà un prix. Écrivez le vôtre pour en ajouter un autre.';
-
-  @override
-  String priceGridAddCustomLabel(String query) {
-    return 'Ajouter « $query »';
-  }
-
-  @override
-  String get priceGridChangeItemButton => 'Changer';
-
-  @override
-  String get priceGridYouReceiveLabel => 'Ce que vous encaissez';
 
   @override
   String get priceGridEnterAmountMessage =>
@@ -25202,16 +25138,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get tripPublishPaymentMethodMissing =>
       'Choisissez au moins un moyen de paiement';
-
-  @override
-  String get priceGridRouteSuggestionsTitle => 'Prix pratiqués sur ce trajet';
-
-  @override
-  String get priceGridRouteSuggestionsSubtitle =>
-      'Ajoutez-les tels quels, vous pourrez les ajuster ensuite. Ces prix servent sur tous vos trajets.';
-
-  @override
-  String get priceGridRouteSuggestionsApplyCta => 'Ajouter ces prix';
 
   @override
   String get tripEditKgPriceNoneInfo =>
