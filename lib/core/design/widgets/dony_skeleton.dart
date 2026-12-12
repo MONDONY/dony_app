@@ -411,60 +411,6 @@ class DonyChatSkeleton extends StatelessWidget {
   }
 }
 
-/// Skeleton calqué sur [DonyPriceTag] — silhouette d'étiquette (coin gauche
-/// droit, coins droits arrondis) conservée, contenu remplacé par des blocs.
-class DonyPriceTagSkeleton extends StatelessWidget {
-  const DonyPriceTagSkeleton({super.key});
-
-  static const _shape = BorderRadius.horizontal(
-    left: Radius.circular(DonyRadius.xs + 1),
-    right: Radius.circular(DonyRadius.card),
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-
-    return DonyShimmer(
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(
-          28,
-          DonySpacing.md,
-          DonySpacing.base,
-          DonySpacing.md,
-        ),
-        decoration: BoxDecoration(
-          color: cs.surface,
-          borderRadius: _shape,
-          border: donyCardBorder(context),
-          boxShadow: DonyShadow.sm,
-        ),
-        child: Row(
-          children: [
-            const DonySkeletonBox(width: 19, height: 19),
-            const SizedBox(width: DonySpacing.sm + 2),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const DonySkeletonBox(width: 130, height: 16),
-                  const SizedBox(height: DonySpacing.xs),
-                  DonySkeletonBox(
-                    width: MediaQuery.sizeOf(context).width * 0.3,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: DonySpacing.sm),
-            const DonySkeletonBox(width: 56, height: 32),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// Skeleton pour une carte texte seule (pas d'avatar ni de photo) — titre +
 /// pastille de statut, puis 2-3 lignes de détail. Calqué sur `DisputeCard`,
 /// réutilisable pour toute carte de la même famille (statut + métadonnées).
