@@ -46860,18 +46860,6 @@ abstract class AppLocalizations {
   /// **'Ce trajet de magasin ne peut pas recevoir de colis achat en ligne. Choisissez un autre trajet.'**
   String get errorShoppingStoreTripMessage;
 
-  /// Titre de l'erreur shopping-card-only (error_catalog.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Paiement par carte requis'**
-  String get errorShoppingCardOnlyTitle;
-
-  /// Message de l'erreur shopping-card-only (error_catalog.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Un colis achat en ligne se règle uniquement par carte bancaire. Choisissez le paiement par carte pour continuer.'**
-  String get errorShoppingCardOnlyMessage;
-
   /// Titre de l'erreur shopping-value-required (error_catalog.dart).
   ///
   /// In fr, this message translates to:
@@ -46929,7 +46917,7 @@ abstract class AppLocalizations {
   /// Message de l'erreur shopping-consent-locked (error_catalog.dart).
   ///
   /// In fr, this message translates to:
-  /// **'L\'accord de réception ne peut plus être modifié : le colis est déjà accepté.'**
+  /// **'L\'accord ne peut plus être modifié à ce stade.'**
   String get errorShoppingConsentLockedMessage;
 
   /// Titre de l'erreur shopping-reception-address-required (error_catalog.dart).

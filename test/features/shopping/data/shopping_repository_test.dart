@@ -178,6 +178,32 @@ void main() {
       expect((api.last.data as Map)['currency'], 'USD');
     });
 
+    test('updateOrder : date, lien et capture, devise en majuscules', () async {
+      api.on('PUT', '/bids/$_bidId/shopping/orders/$_orderId', _bid());
+
+      await repository.updateOrder(
+        _bidId,
+        _orderId,
+        ShoppingOrderInput(
+          orderNumber: 'ZA-9',
+          amount: 10.5,
+          currency: 'gbp',
+          expectedDeliveryDate: DateTime(2026, 1, 9),
+          trackingUrl: 'https://suivi.test/z',
+          captureKey: 'bids/sender1/2_capture.jpg',
+        ),
+      );
+
+      expect(api.last.data, {
+        'orderNumber': 'ZA-9',
+        'amount': 10.5,
+        'currency': 'GBP',
+        'expectedDeliveryDate': '2026-01-09',
+        'trackingUrl': 'https://suivi.test/z',
+        'captureKey': 'bids/sender1/2_capture.jpg',
+      });
+    });
+
     test('deleteOrder : DELETE sans corps, rend le colis à jour', () async {
       api.on('DELETE', '/bids/$_bidId/shopping/orders/$_orderId', _bid());
 
@@ -211,6 +237,31 @@ void main() {
         'conform': true,
       });
     });
+
+    test(
+      'conforme avec commentaire : commentaire envoyé, pas de motif',
+      () async {
+        api.on('POST', '/bids/$_bidId/shopping/reception', _bid());
+
+        await repository.confirmReception(
+          _bidId,
+          const ShoppingReceptionInput(
+            photoKeys: ['tracking/$_bidId/1_a.jpg'],
+            weightKg: 3,
+            conform: true,
+            problemComment: 'Colis légèrement cabossé mais complet',
+          ),
+        );
+
+        expect(api.last.data, {
+          'photoKeys': ['tracking/$_bidId/1_a.jpg'],
+          'weightKg': 3,
+          'conform': true,
+          'problemComment': 'Colis légèrement cabossé mais complet',
+        });
+        expect((api.last.data as Map).containsKey('problemReason'), isFalse);
+      },
+    );
 
     test('non conforme : motif au format du back et commentaire', () async {
       api.on('POST', '/bids/$_bidId/shopping/reception', _bid());
@@ -258,6 +309,66 @@ void main() {
       final mapped = unwrapDioError(error!);
       expect(mapped, isA<ConflictException>());
       expect(mapped.code, 'shopping-already-received');
+    });
+  });
+
+  group('réponse illisible', () {
+    Future<Object?> failure(Future<Object?> call) =>
+        call.then<Object?>((_) => null, onError: (Object e) => e);
+
+    test(
+      'corps vide : ServerException invalid_payload, pas de TypeError',
+      () async {
+        api.on('POST', '/bids/$_bidId/shopping/orders', null, status: 201);
+
+        final error = await failure(
+          repository.addOrder(
+            _bidId,
+            const ShoppingOrderInput(
+              orderNumber: 'A',
+              amount: 1,
+              currency: 'EUR',
+            ),
+          ),
+        );
+
+        expect(error, isA<ServerException>());
+        expect((error! as ServerException).code, 'invalid_payload');
+      },
+    );
+
+    test('corps qui n\'est pas un objet : même erreur', () async {
+      api.on('POST', '/bids/$_bidId/shopping/reception', [
+        'pas',
+        'un',
+        'objet',
+      ]);
+
+      final error = await failure(
+        repository.confirmReception(
+          _bidId,
+          const ShoppingReceptionInput(
+            photoKeys: ['k'],
+            weightKg: 1,
+            conform: true,
+          ),
+        ),
+      );
+
+      expect(error, isA<ServerException>());
+      expect((error! as ServerException).code, 'invalid_payload');
+    });
+
+    test('champ du mauvais type : même erreur', () async {
+      api.on('DELETE', '/bids/$_bidId/shopping/orders/$_orderId', {
+        'id': 12,
+        'status': 'ACCEPTED',
+      });
+
+      final error = await failure(repository.deleteOrder(_bidId, _orderId));
+
+      expect(error, isA<ServerException>());
+      expect((error! as ServerException).code, 'invalid_payload');
     });
   });
 

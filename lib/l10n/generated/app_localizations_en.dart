@@ -29252,13 +29252,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This store trip cannot take online purchase parcels. Please choose another trip.';
 
   @override
-  String get errorShoppingCardOnlyTitle => 'Card payment required';
-
-  @override
-  String get errorShoppingCardOnlyMessage =>
-      'An online purchase parcel can only be paid by bank card. Choose card payment to continue.';
-
-  @override
   String get errorShoppingValueRequiredTitle => 'Purchase value required';
 
   @override
@@ -29292,7 +29285,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorShoppingConsentLockedMessage =>
-      'The reception agreement can no longer be changed: the parcel is already accepted.';
+      'The agreement can no longer be changed at this stage.';
 
   @override
   String get errorShoppingAddressRequiredTitle => 'Reception address required';

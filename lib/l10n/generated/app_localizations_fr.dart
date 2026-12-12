@@ -29439,13 +29439,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce trajet de magasin ne peut pas recevoir de colis achat en ligne. Choisissez un autre trajet.';
 
   @override
-  String get errorShoppingCardOnlyTitle => 'Paiement par carte requis';
-
-  @override
-  String get errorShoppingCardOnlyMessage =>
-      'Un colis achat en ligne se règle uniquement par carte bancaire. Choisissez le paiement par carte pour continuer.';
-
-  @override
   String get errorShoppingValueRequiredTitle => 'Valeur des achats requise';
 
   @override
@@ -29478,7 +29471,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errorShoppingConsentLockedMessage =>
-      'L\'accord de réception ne peut plus être modifié : le colis est déjà accepté.';
+      'L\'accord ne peut plus être modifié à ce stade.';
 
   @override
   String get errorShoppingAddressRequiredTitle =>

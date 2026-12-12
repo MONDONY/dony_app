@@ -10020,8 +10020,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'errorShoppingAirOnlyMessage': (l) => l.errorShoppingAirOnlyMessage,
   'errorShoppingStoreTripTitle': (l) => l.errorShoppingStoreTripTitle,
   'errorShoppingStoreTripMessage': (l) => l.errorShoppingStoreTripMessage,
-  'errorShoppingCardOnlyTitle': (l) => l.errorShoppingCardOnlyTitle,
-  'errorShoppingCardOnlyMessage': (l) => l.errorShoppingCardOnlyMessage,
   'errorShoppingValueRequiredTitle': (l) => l.errorShoppingValueRequiredTitle,
   'errorShoppingValueRequiredMessage': (l) =>
       l.errorShoppingValueRequiredMessage,

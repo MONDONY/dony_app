@@ -1548,12 +1548,6 @@ abstract final class ErrorCatalog {
       severity: ErrorSeverity.warning,
       icon: Icons.block_rounded,
     ),
-    'shopping-card-only': _Entry(
-      title: (l) => l.errorShoppingCardOnlyTitle,
-      message: (l) => l.errorShoppingCardOnlyMessage,
-      severity: ErrorSeverity.warning,
-      icon: Icons.credit_card_rounded,
-    ),
     'shopping-value-required': _Entry(
       title: (l) => l.errorShoppingValueRequiredTitle,
       message: (l) => l.errorShoppingValueRequiredMessage,
@@ -2582,6 +2576,10 @@ abstract final class ErrorCatalog {
   /// précis que le texte fixe du catalogue. Ensemble fermé : tout autre code
   /// garde son texte de catalogue même si le serveur fournit un detail.
   static const Set<String> _serverDetailCodes = {
+    // Colis achat en ligne : date de livraison trop proche du départ. Le back
+    // traduit son `detail` (Accept-Language) avec le nombre de jours dont il
+    // faut avancer la date : plus utile que le texte fixe, qui reste le repli.
+    'shopping-delivery-too-late',
     'mobile-money-account-unsupported',
     'mobile-money-account-wrong-network',
     'mobile-money-account-exists',

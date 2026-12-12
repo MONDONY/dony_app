@@ -1,3 +1,4 @@
+import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/network/api_client.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
@@ -172,6 +173,22 @@ class ShoppingRemoteDatasource {
     return _bid(response.data);
   }
 
-  BidModel _bid(Object? data) =>
-      BidModel.fromJson(data as Map<String, dynamic>);
+  /// Code de l'erreur rendue pour une réponse du back illisible (corps vide,
+  /// non objet, champ du mauvais type). La réponse est arrivée : jamais
+  /// présentée comme une panne de connexion.
+  static const invalidPayloadCode = 'invalid_payload';
+
+  BidModel _bid(Object? data) {
+    if (data is! Map<String, dynamic>) throw _invalidPayload();
+    try {
+      return BidModel.fromJson(data);
+    } on TypeError {
+      throw _invalidPayload();
+    } on FormatException {
+      throw _invalidPayload();
+    }
+  }
+
+  static AppException _invalidPayload() =>
+      const ServerException('Unexpected server response', invalidPayloadCode);
 }
