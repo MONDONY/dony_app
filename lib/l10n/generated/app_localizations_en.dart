@@ -29138,4 +29138,97 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripWizardSaveDraft => 'Save as draft';
+
+  @override
+  String get priceItemSuitcase23 => '23 kg suitcase';
+
+  @override
+  String get priceItemSuitcase23Hint => 'Standard checked suitcase';
+
+  @override
+  String get priceItemSuitcase32 => '32 kg suitcase';
+
+  @override
+  String get priceItemSuitcase32Hint => 'Large checked suitcase';
+
+  @override
+  String get priceItemBag10 => '10 kg bag';
+
+  @override
+  String get priceItemBag10Hint => 'Sports or cabin bag';
+
+  @override
+  String get priceItemMediumBox => 'Medium box';
+
+  @override
+  String get priceItemMediumBoxHint => 'About 50 × 40 × 40 cm, up to 15 kg';
+
+  @override
+  String get priceItemPhone => 'Phone';
+
+  @override
+  String get priceItemPhoneHint => 'In its box';
+
+  @override
+  String get priceItemLaptop => 'Laptop';
+
+  @override
+  String get priceItemLaptopHint => 'With its charger';
+
+  @override
+  String get priceItemTv => 'TV';
+
+  @override
+  String get priceItemTvHint => 'Up to 55 inches, packed';
+
+  @override
+  String get priceItemUnitSuitcase => 'per suitcase';
+
+  @override
+  String get priceItemUnitBag => 'per bag';
+
+  @override
+  String get priceItemUnitBox => 'per box';
+
+  @override
+  String get priceItemUnitPhone => 'per phone';
+
+  @override
+  String get priceItemUnitLaptop => 'per laptop';
+
+  @override
+  String get priceItemUnitTv => 'per TV';
+
+  @override
+  String get priceItemUnitOther => 'per item';
+
+  @override
+  String get priceIdeaRiceBag => '25 kg rice bag';
+
+  @override
+  String get priceIdeaTablet => 'Tablet';
+
+  @override
+  String get priceIdeaShoes => 'Pair of shoes';
+
+  @override
+  String get priceIdeaDocuments => 'Document envelope';
+
+  @override
+  String get priceIdeaSmallBox => 'Small box';
+
+  @override
+  String get priceIdeaLargeBox => 'Large box';
+
+  @override
+  String get priceIdeaConsole => 'Game console';
+
+  @override
+  String get priceIdeaFoodParcel => 'Food parcel';
+
+  @override
+  String get priceIdeaBicycle => 'Bicycle';
+
+  @override
+  String get priceIdeaTyre => 'Tyre';
 }

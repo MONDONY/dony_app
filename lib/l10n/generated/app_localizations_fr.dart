@@ -29323,4 +29323,98 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tripWizardSaveDraft => 'Enregistrer en brouillon';
+
+  @override
+  String get priceItemSuitcase23 => 'Valise 23 kg';
+
+  @override
+  String get priceItemSuitcase23Hint => 'Valise de soute standard';
+
+  @override
+  String get priceItemSuitcase32 => 'Valise 32 kg';
+
+  @override
+  String get priceItemSuitcase32Hint => 'Grande valise de soute';
+
+  @override
+  String get priceItemBag10 => 'Sac 10 kg';
+
+  @override
+  String get priceItemBag10Hint => 'Sac de sport ou bagage cabine';
+
+  @override
+  String get priceItemMediumBox => 'Carton moyen';
+
+  @override
+  String get priceItemMediumBoxHint =>
+      'Environ 50 × 40 × 40 cm, jusqu\'à 15 kg';
+
+  @override
+  String get priceItemPhone => 'Téléphone';
+
+  @override
+  String get priceItemPhoneHint => 'Dans sa boîte';
+
+  @override
+  String get priceItemLaptop => 'Ordinateur portable';
+
+  @override
+  String get priceItemLaptopHint => 'Avec son chargeur';
+
+  @override
+  String get priceItemTv => 'Télévision';
+
+  @override
+  String get priceItemTvHint => 'Jusqu\'à 55 pouces, emballée';
+
+  @override
+  String get priceItemUnitSuitcase => 'par valise';
+
+  @override
+  String get priceItemUnitBag => 'par sac';
+
+  @override
+  String get priceItemUnitBox => 'par carton';
+
+  @override
+  String get priceItemUnitPhone => 'par téléphone';
+
+  @override
+  String get priceItemUnitLaptop => 'par ordinateur';
+
+  @override
+  String get priceItemUnitTv => 'par télé';
+
+  @override
+  String get priceItemUnitOther => 'par article';
+
+  @override
+  String get priceIdeaRiceBag => 'Sac de riz 25 kg';
+
+  @override
+  String get priceIdeaTablet => 'Tablette';
+
+  @override
+  String get priceIdeaShoes => 'Paire de chaussures';
+
+  @override
+  String get priceIdeaDocuments => 'Enveloppe de documents';
+
+  @override
+  String get priceIdeaSmallBox => 'Petit carton';
+
+  @override
+  String get priceIdeaLargeBox => 'Grand carton';
+
+  @override
+  String get priceIdeaConsole => 'Console de jeux';
+
+  @override
+  String get priceIdeaFoodParcel => 'Colis alimentaire';
+
+  @override
+  String get priceIdeaBicycle => 'Vélo';
+
+  @override
+  String get priceIdeaTyre => 'Pneu';
 }

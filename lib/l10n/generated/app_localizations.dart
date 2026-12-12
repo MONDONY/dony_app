@@ -46661,6 +46661,192 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Enregistrer en brouillon'**
   String get tripWizardSaveDraft;
+
+  /// Vitrine des prix : nom de l'objet « valise 23 kg ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Valise 23 kg'**
+  String get priceItemSuitcase23;
+
+  /// Vitrine des prix : précision sous « valise 23 kg ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Valise de soute standard'**
+  String get priceItemSuitcase23Hint;
+
+  /// Vitrine des prix : nom de l'objet « valise 32 kg ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Valise 32 kg'**
+  String get priceItemSuitcase32;
+
+  /// Vitrine des prix : précision sous « valise 32 kg ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Grande valise de soute'**
+  String get priceItemSuitcase32Hint;
+
+  /// Vitrine des prix : nom de l'objet « sac 10 kg ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Sac 10 kg'**
+  String get priceItemBag10;
+
+  /// Vitrine des prix : précision sous « sac 10 kg ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Sac de sport ou bagage cabine'**
+  String get priceItemBag10Hint;
+
+  /// Vitrine des prix : nom de l'objet « carton moyen ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Carton moyen'**
+  String get priceItemMediumBox;
+
+  /// Vitrine des prix : précision sous « carton moyen ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Environ 50 × 40 × 40 cm, jusqu\'à 15 kg'**
+  String get priceItemMediumBoxHint;
+
+  /// Vitrine des prix : nom de l'objet « téléphone ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone'**
+  String get priceItemPhone;
+
+  /// Vitrine des prix : précision sous « téléphone ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans sa boîte'**
+  String get priceItemPhoneHint;
+
+  /// Vitrine des prix : nom de l'objet « ordinateur portable ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Ordinateur portable'**
+  String get priceItemLaptop;
+
+  /// Vitrine des prix : précision sous « ordinateur portable ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec son chargeur'**
+  String get priceItemLaptopHint;
+
+  /// Vitrine des prix : nom de l'objet « télévision ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Télévision'**
+  String get priceItemTv;
+
+  /// Vitrine des prix : précision sous « télévision ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Jusqu\'à 55 pouces, emballée'**
+  String get priceItemTvHint;
+
+  /// Vitrine des prix : unité du prix d'une valise, après le montant.
+  ///
+  /// In fr, this message translates to:
+  /// **'par valise'**
+  String get priceItemUnitSuitcase;
+
+  /// Vitrine des prix : unité du prix d'un sac, après le montant.
+  ///
+  /// In fr, this message translates to:
+  /// **'par sac'**
+  String get priceItemUnitBag;
+
+  /// Vitrine des prix : unité du prix d'un carton, après le montant.
+  ///
+  /// In fr, this message translates to:
+  /// **'par carton'**
+  String get priceItemUnitBox;
+
+  /// Vitrine des prix : unité du prix d'un téléphone, après le montant.
+  ///
+  /// In fr, this message translates to:
+  /// **'par téléphone'**
+  String get priceItemUnitPhone;
+
+  /// Vitrine des prix : unité du prix d'un ordinateur, après le montant.
+  ///
+  /// In fr, this message translates to:
+  /// **'par ordinateur'**
+  String get priceItemUnitLaptop;
+
+  /// Vitrine des prix : unité du prix d'une télévision, après le montant.
+  ///
+  /// In fr, this message translates to:
+  /// **'par télé'**
+  String get priceItemUnitTv;
+
+  /// Vitrine des prix : unité du prix d'un article hors vitrine, après le montant.
+  ///
+  /// In fr, this message translates to:
+  /// **'par article'**
+  String get priceItemUnitOther;
+
+  /// Vitrine des prix : idée d'article, sac de riz.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sac de riz 25 kg'**
+  String get priceIdeaRiceBag;
+
+  /// Vitrine des prix : idée d'article, tablette.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tablette'**
+  String get priceIdeaTablet;
+
+  /// Vitrine des prix : idée d'article, chaussures.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paire de chaussures'**
+  String get priceIdeaShoes;
+
+  /// Vitrine des prix : idée d'article, documents.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enveloppe de documents'**
+  String get priceIdeaDocuments;
+
+  /// Vitrine des prix : idée d'article, petit carton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Petit carton'**
+  String get priceIdeaSmallBox;
+
+  /// Vitrine des prix : idée d'article, grand carton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Grand carton'**
+  String get priceIdeaLargeBox;
+
+  /// Vitrine des prix : idée d'article, console de jeux.
+  ///
+  /// In fr, this message translates to:
+  /// **'Console de jeux'**
+  String get priceIdeaConsole;
+
+  /// Vitrine des prix : idée d'article, colis alimentaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis alimentaire'**
+  String get priceIdeaFoodParcel;
+
+  /// Vitrine des prix : idée d'article, vélo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vélo'**
+  String get priceIdeaBicycle;
+
+  /// Vitrine des prix : idée d'article, pneu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pneu'**
+  String get priceIdeaTyre;
 }
 
 class _AppLocalizationsDelegate
