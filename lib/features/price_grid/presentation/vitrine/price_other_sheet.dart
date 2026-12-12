@@ -10,6 +10,7 @@ import 'package:dony/features/price_grid/presentation/vitrine/price_item_sheet.d
 import 'package:dony/features/price_grid/presentation/vitrine/vitrine_tiles.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Montant entier sans centimes (« 35 € », « 25 000 F CFA »), décimal sinon,
@@ -19,6 +20,9 @@ String _formatPrice(double amount) => CurrencyFormatter.format(
   SupportedCurrency.fromCodeOrDefault(ActiveCurrency.current?.code),
   compact: true,
 );
+
+/// Longueur maximale du nom d'un article acceptée par le back.
+const kPriceLabelMaxLength = 100;
 
 /// Feuille « Autre chose » de la vitrine « Mes prix par article » : le
 /// voyageur y écrit un article qui n'est pas dessiné, puis son prix.
@@ -218,6 +222,12 @@ class _OtherContentState extends State<_OtherContent> {
           label: l.priceGridOtherNameLabel,
           hint: l.priceGridOtherNameHint,
           textCapitalization: TextCapitalization.sentences,
+          // Le back refuse un libellé de plus de 100 caractères
+          // (`PriceGridItemRequest`) ; un formateur plutôt que `maxLength`,
+          // qui afficherait un compteur.
+          inputFormatters: [
+            LengthLimitingTextInputFormatter(kPriceLabelMaxLength),
+          ],
           textInputAction: TextInputAction.done,
         ),
         if (ideas.isNotEmpty) ...[

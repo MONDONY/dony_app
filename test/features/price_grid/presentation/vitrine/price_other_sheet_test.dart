@@ -229,6 +229,37 @@ void main() {
       expect(_text('Je prends à 40 €'), findsOneWidget);
     });
 
+    testWidgets('nom de 120 caractères : le champ en garde 100 et l\'événement '
+        'porte au plus 100 caractères', (tester) async {
+      final bloc = await _open(tester);
+
+      await _name(tester, 'a' * 120);
+      expect(
+        tester
+            .widget<TextFormField>(find.byType(TextFormField))
+            .controller!
+            .text
+            .length,
+        100,
+      );
+
+      await _type(tester, '40');
+      await tester.tap(find.byKey(const Key('price-other-submit')));
+      await tester.pumpAndSettle();
+
+      verify(
+        () => bloc.add(
+          any(
+            that: isA<PriceGridItemAddRequested>().having(
+              (e) => e.label.length,
+              'longueur du libellé',
+              100,
+            ),
+          ),
+        ),
+      ).called(1);
+    });
+
     testWidgets(
       'anglais : libellés anglais et « Add for 40 € » sur une ligne',
       (tester) async {
