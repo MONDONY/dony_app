@@ -5,12 +5,19 @@ import 'package:dony/features/matching/data/models/address_suggestion.dart';
 import 'package:dony/features/matching/presentation/widgets/address_picker_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:geolocator_platform_interface/geolocator_platform_interface.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 import '../../../../helpers/l10n_test_helpers.dart';
 
 class MockAddressAutocompleteService extends Mock
     implements AddressAutocompleteService {}
+
+class _MockGeolocator extends Mock
+    with MockPlatformInterfaceMixin
+    implements GeolocatorPlatform {}
 
 void main() {
   late MockAddressAutocompleteService mockService;
@@ -342,6 +349,96 @@ void main() {
       await tester.pump();
 
       expect(find.text('Address required'), findsOneWidget);
+    });
+  });
+
+  group('ma position', () {
+    late _MockGeolocator geolocator;
+
+    setUpAll(() => registerFallbackValue(const LocationSettings()));
+
+    setUp(() {
+      geolocator = _MockGeolocator();
+      GeolocatorPlatform.instance = geolocator;
+      when(
+        () => geolocator.checkPermission(),
+      ).thenAnswer((_) async => LocationPermission.always);
+    });
+
+    testWidgets('remplit le champ avec l\'adresse de la position', (
+      tester,
+    ) async {
+      when(
+        () => geolocator.getCurrentPosition(
+          locationSettings: any(named: 'locationSettings'),
+        ),
+      ).thenAnswer(
+        (_) async => Position(
+          latitude: 48.85,
+          longitude: 2.35,
+          timestamp: DateTime(2026),
+          accuracy: 5,
+          altitude: 0,
+          altitudeAccuracy: 0,
+          heading: 0,
+          headingAccuracy: 0,
+          speed: 0,
+          speedAccuracy: 0,
+        ),
+      );
+      when(() => mockService.reverseGeocode(any(), any())).thenAnswer(
+        (_) async => const AddressData(
+          label: '1 rue de Rivoli, Paris',
+          lat: 48.85,
+          lng: 2.35,
+        ),
+      );
+      AddressData? saved;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: AddressPickerField(
+              fieldLabel: 'Lieu de remise',
+              autocompleteService: mockService,
+              onChanged: (a) => saved = a,
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Utiliser ma position actuelle'));
+      await tester.pumpAndSettle();
+
+      expect(saved?.label, '1 rue de Rivoli, Paris');
+      expect(find.text('1 rue de Rivoli, Paris'), findsOneWidget);
+    });
+
+    testWidgets('GPS illisible : la feuille « GPS désactivé » s\'ouvre', (
+      tester,
+    ) async {
+      when(
+        () => geolocator.getCurrentPosition(
+          locationSettings: any(named: 'locationSettings'),
+        ),
+      ).thenThrow(Exception('gps'));
+      AddressData? saved;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: AddressPickerField(
+              fieldLabel: 'Lieu de remise',
+              autocompleteService: mockService,
+              onChanged: (a) => saved = a,
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Utiliser ma position actuelle'));
+      await tester.pumpAndSettle();
+
+      expect(saved, isNull);
+      expect(find.text('GPS désactivé'), findsOneWidget);
     });
   });
 }

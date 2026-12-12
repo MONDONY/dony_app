@@ -485,7 +485,7 @@ void main() {
           findsOneWidget,
         );
         final barTop = tester
-            .getTopLeft(find.byKey(const Key('bid-wizard-bottom-bar')))
+            .getTopLeft(find.byKey(const Key('step-wizard-bottom-bar')))
             .dy;
         expect(
           tester.getBottomLeft(find.byType(CustomsNoticeCard)).dy,

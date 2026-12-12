@@ -149,4 +149,69 @@ void main() {
     expect(old.recurrenceEnabled, isFalse);
     expect(old.recurrenceFrequency, isNull);
   });
+
+  test('draft step clamped 0..5 for wizard and 0..2 otherwise', () {
+    expect(TripFormDraft.fromJson(const {'step': 4}, now: now).step, 2);
+    expect(TripFormDraft.fromJson(const {'step': 9}, now: now).step, 2);
+    final wizard = TripFormDraft.fromJson(const {
+      'step': 4,
+      'wizard': true,
+      'wizardData': {'departureCity': 'Paris'},
+    }, now: now);
+    expect(wizard.wizard, isTrue);
+    expect(wizard.step, 4);
+    expect(wizard.wizardData, {'departureCity': 'Paris'});
+    expect(
+      TripFormDraft.fromJson(const {'step': 9, 'wizard': true}, now: now).step,
+      5,
+    );
+    expect(
+      TripFormDraft.fromJson(const {'step': -1, 'wizard': true}, now: now).step,
+      0,
+    );
+  });
+
+  test('wizard keys written only for a wizard draft', () {
+    expect(_full().toJson().containsKey('wizard'), isFalse);
+    expect(_full().toJson().containsKey('wizardData'), isFalse);
+    const wizard = TripFormDraft(
+      step: 3,
+      wizard: true,
+      wizardData: {'departureCity': 'Paris'},
+    );
+    final back = TripFormDraft.fromJson(_viaJson(wizard), now: now);
+    expect(back.wizard, isTrue);
+    expect(back.step, 3);
+    expect(back.wizardData, {'departureCity': 'Paris'});
+    expect(back, wizard);
+  });
+
+  test('wizard draft with a past departure: dates cleared, screen 2', () {
+    final json = {
+      ..._viaJson(_full()),
+      'step': 5,
+      'wizard': true,
+      'wizardData': {
+        'departureCity': 'Paris',
+        'departureDate': '2026-11-02T00:00:00.000',
+        'handoverDeadline': '2026-11-01T18:00:00.000',
+        'handoverEdited': true,
+      },
+    };
+    final back = TripFormDraft.fromJson(json, now: DateTime(2026, 12));
+    expect(back.step, 1);
+    expect(back.wizardData?['departureCity'], 'Paris');
+    expect(back.wizardData?['departureDate'], isNull);
+    expect(back.wizardData?['handoverDeadline'], isNull);
+    expect(back.wizardData?['handoverEdited'], isFalse);
+  });
+
+  test('wizard flag without readable data keeps no data', () {
+    final back = TripFormDraft.fromJson(const {
+      'wizard': true,
+      'wizardData': 'texte',
+    }, now: now);
+    expect(back.wizard, isTrue);
+    expect(back.wizardData, isNull);
+  });
 }

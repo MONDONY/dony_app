@@ -5348,12 +5348,17 @@ void main() {
       DonySnackbar.clearDedup();
     });
 
-    TripFormDraft draftAt(int step, {int priceOption = -1}) {
+    TripFormDraft draftAt(
+      int step, {
+      int priceOption = -1,
+      bool wizard = false,
+    }) {
       final day = DateUtils.dateOnly(
         DateTime.now().add(const Duration(days: 30)),
       );
       return TripFormDraft(
         step: step,
+        wizard: wizard,
         currency: 'EUR',
         departureCity: 'Paris',
         departureCountryCode: 'FR',
@@ -5383,6 +5388,7 @@ void main() {
       WidgetTester tester,
       int step, {
       int priceOption = -1,
+      bool wizard = false,
     }) async {
       tester.view.physicalSize = const Size(800, 1024);
       tester.view.devicePixelRatio = 1.0;
@@ -5393,7 +5399,11 @@ void main() {
         _wrapWithRouter(
           CreateTripScreen(
             args: CreateTripArgs(
-              resumeDraft: draftAt(step, priceOption: priceOption),
+              resumeDraft: draftAt(
+                step,
+                priceOption: priceOption,
+                wizard: wizard,
+              ),
             ),
           ),
         ),
@@ -5667,6 +5677,22 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byKey(const Key('payment-methods-error')), findsNothing);
       await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('wizard draft in the old form maps its screen to a step', (
+      tester,
+    ) async {
+      // Écran 6 du parcours en étapes → étape 3 (Prix et conditions).
+      await pumpAt(tester, 5, wizard: true);
+      expect(find.byType(PrixConditionsStep), findsOneWidget);
+    });
+
+    testWidgets('wizard draft on screen 4 opens the places step', (
+      tester,
+    ) async {
+      await pumpAt(tester, 3, wizard: true);
+      expect(find.text('Trajet ✓'), findsOneWidget);
+      expect(find.byType(PrixConditionsStep), findsNothing);
     });
 
     testWidgets('étape 1 (Trajet) : pas d\'encart', (tester) async {

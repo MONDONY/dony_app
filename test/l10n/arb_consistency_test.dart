@@ -109,6 +109,7 @@ const _sameInBothLanguages = <String>{
   'tripPublishItemPriceExample', // « {label} · {price} » : article et montant seuls
   'storeParcelsSubtitle', // « {store} · {company} » : deux noms propres
   'storeParcelWeight', // « {weight} kg » : nombre et unité
+  'tripWizardCapacityKgValue', // « {kg} kg » : nombre et unité
   'externalParcelTitle', // « {category} · {weight} kg » : nature et poids déjà traduits
   'bidWizardTileWeightAndItems', // « {weight} + {items} » : deux valeurs
   'storeNumberHint', // « DON-… » : format du numéro de colis, sans mot

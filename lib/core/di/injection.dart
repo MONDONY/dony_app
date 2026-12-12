@@ -205,6 +205,12 @@ import 'package:dony/features/matching/bloc/trip_price_suggestion_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_published_item_prices_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_recurrence_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_series_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_address_suggestions_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_company_trips_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_content_catalog_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_grid_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_wizard_experiment_cubit.dart';
 import 'package:dony/features/matching/bloc/trips_summary_cubit.dart';
 import 'package:dony/features/matching/data/datasources/announcement_remote_datasource.dart';
 import 'package:dony/features/matching/data/datasources/bid_amendment_remote_datasource.dart';
@@ -449,6 +455,15 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   getIt.registerLazySingleton<HomeExperienceCubit>(
     () =>
         HomeExperienceCubit(getIt<FeatureFlagsService>(), getIt<HiveService>()),
+  );
+  // Singleton : le groupe du test A/B de la création de trajet est lu de façon
+  // synchrone par le routeur (`/trips/create`), chargé à la connexion.
+  getIt.registerLazySingleton<TripWizardExperimentCubit>(
+    () => TripWizardExperimentCubit(
+      getIt<FeatureFlagsService>(),
+      getIt<HiveService>(),
+      analytics: getIt<AnalyticsService>(),
+    ),
   );
   getIt.registerLazySingleton<ConsentPrompt>(ConsentPrompt.new);
   getIt.registerLazySingleton<AiConsentService>(
@@ -921,6 +936,33 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   );
   getIt.registerFactory<CreateBidWizardCubit>(
     () => CreateBidWizardCubit(getIt<AnalyticsService>()),
+  );
+  getIt.registerFactoryParam<
+    TripWizardCubit,
+    ({bool isCompany, bool isGpPro}),
+    void
+  >(
+    (profile, _) => TripWizardCubit(
+      getIt<AnalyticsService>(),
+      isCompany: profile.isCompany,
+      isGpPro: profile.isGpPro,
+    ),
+  );
+  getIt.registerFactory<TripAddressSuggestionsCubit>(
+    () => TripAddressSuggestionsCubit(
+      getIt<PickupAddressRepository>(),
+      getIt<AnnouncementRepository>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  getIt.registerFactory<TripWizardGridCubit>(
+    () => TripWizardGridCubit(getIt<PriceGridRepository>()),
+  );
+  getIt.registerFactory<TripWizardCompanyTripsCubit>(
+    () => TripWizardCompanyTripsCubit(getIt<AnnouncementRepository>()),
+  );
+  getIt.registerFactory<TripWizardContentCatalogCubit>(
+    () => TripWizardContentCatalogCubit(getIt<IContentCategoryRepository>()),
   );
   getIt.registerFactory<ShipmentFilterCubit>(
     () => ShipmentFilterCubit(getIt<AnalyticsService>()),

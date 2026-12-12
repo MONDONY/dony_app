@@ -46,10 +46,24 @@ class TripFormDraft extends Equatable {
     this.recurrenceFrequency,
     this.departureStoreId,
     this.arrivalStoreId,
+    this.wizard = false,
+    this.wizardData,
   });
 
-  /// Étape atteinte : 0 trajet, 1 lieux et capacité, 2 prix et conditions.
+  /// Clé JSON qui marque un brouillon du parcours en six écrans.
+  static const wizardKey = 'wizard';
+
+  /// Étape atteinte. Ancien formulaire : 0 trajet, 1 lieux et capacité, 2 prix
+  /// et conditions. Parcours en six écrans ([wizard]) : index de l'écran, 0 à 5.
   final int step;
+
+  /// Brouillon enregistré par le parcours en six écrans. Les champs ci-dessus
+  /// sont remplis aussi (l'ancien formulaire sait le relire) ; la saisie
+  /// exacte du parcours est dans [wizardData].
+  final bool wizard;
+
+  /// Saisie du parcours en six écrans (`TripWizardData.toJson`), telle quelle.
+  final Map<String, dynamic>? wizardData;
 
   /// Devise choisie (code ISO).
   final String? currency;
@@ -159,15 +173,24 @@ class TripFormDraft extends Equatable {
     // ordinaire reste celui d'avant.
     'departureStoreId': ?departureStoreId,
     'arrivalStoreId': ?arrivalStoreId,
+    // Clés écrites seulement par le parcours en six écrans : le brouillon de
+    // l'ancien formulaire reste celui d'avant.
+    if (wizard) wizardKey: true,
+    if (wizard) 'wizardData': ?wizardData,
   };
 
   /// Lecture tolérante : un champ absent ou illisible vaut le défaut du
   /// formulaire vierge. Un départ déjà passé est retiré et ramène à la
   /// première étape, où il se choisit ; la date limite et les étapes ajoutées
-  /// suivent, elles en dépendent.
+  /// suivent, elles en dépendent (dans la saisie du parcours aussi).
   factory TripFormDraft.fromJson(Map<String, dynamic> json, {DateTime? now}) {
     final today = _dateOnly(now ?? DateTime.now());
-    var step = ((json['step'] as num?)?.toInt() ?? 0).clamp(0, 2);
+    final wizard = json[wizardKey] == true;
+    final rawWizardData = json['wizardData'];
+    var wizardData = wizard && rawWizardData is Map
+        ? Map<String, dynamic>.from(rawWizardData)
+        : null;
+    var step = ((json['step'] as num?)?.toInt() ?? 0).clamp(0, wizard ? 5 : 2);
     var date = _decodeDate(json['departureDate']);
     var deadline = _decodeDateTime(json['handoverDeadline']);
     var legs = [
@@ -178,7 +201,16 @@ class TripFormDraft extends Equatable {
       date = null;
       deadline = null;
       legs = const [];
-      step = 0;
+      // Parcours en six écrans : la date se choisit à l'écran 2.
+      step = wizard ? 1 : 0;
+      wizardData = wizardData == null
+          ? null
+          : {
+              ...wizardData,
+              'departureDate': null,
+              'handoverDeadline': null,
+              'handoverEdited': false,
+            };
     }
     return TripFormDraft(
       step: step,
@@ -218,6 +250,8 @@ class TripFormDraft extends Equatable {
       recurrenceFrequency: json['recurrenceFrequency'] as String?,
       departureStoreId: _id(json['departureStoreId']),
       arrivalStoreId: _id(json['arrivalStoreId']),
+      wizard: wizard,
+      wizardData: wizardData,
     );
   }
 

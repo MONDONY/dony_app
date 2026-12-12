@@ -4,7 +4,6 @@ import 'package:dony/core/currency/active_currency.dart';
 import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
-import 'package:dony/core/di/pending_search_notifier.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/error/error_presenter.dart';
 import 'package:dony/core/pricing/dony_pricing.dart';
@@ -24,7 +23,6 @@ import 'package:dony/features/ai_form_draft/presentation/widgets/ai_entry_card.d
 import 'package:dony/features/ai_form_draft/presentation/widgets/ai_filled_banner.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
-import 'package:dony/features/billing/presentation/pro_limit_dialog.dart';
 import 'package:dony/features/company_stores/bloc/carrier_picker_cubit.dart';
 import 'package:dony/features/company_stores/bloc/trip_stores_cubit.dart';
 import 'package:dony/features/company_stores/data/company_account.dart';
@@ -40,6 +38,7 @@ import 'package:dony/features/matching/bloc/announcement_form_bloc.dart';
 import 'package:dony/features/matching/bloc/announcement_form_event.dart';
 import 'package:dony/features/matching/bloc/announcement_form_state.dart';
 import 'package:dony/features/matching/bloc/announcement_state.dart';
+import 'package:dony/features/matching/bloc/trip_create_request.dart';
 import 'package:dony/features/matching/bloc/trip_creation_keys.dart';
 import 'package:dony/features/matching/bloc/trip_legs_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_missing_fields_cubit.dart';
@@ -51,7 +50,7 @@ import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/store_address_data.dart';
 import 'package:dony/features/matching/data/models/trip_form_draft.dart';
 import 'package:dony/features/matching/data/models/trip_leg_draft.dart';
-import 'package:dony/features/matching/presentation/trip_moment_corridor.dart';
+import 'package:dony/features/matching/presentation/screens/trip_published_flow.dart';
 import 'package:dony/features/matching/presentation/widgets/announcement_preview_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/create_announcement/_shared_widgets.dart';
 import 'package:dony/features/matching/presentation/widgets/create_announcement/currency_selection_banner.dart';
@@ -63,8 +62,6 @@ import 'package:dony/features/matching/presentation/widgets/create_announcement/
 import 'package:dony/features/matching/presentation/widgets/create_announcement/trip_missing_fields.dart';
 import 'package:dony/features/matching/presentation/widgets/create_announcement/trip_price_section.dart';
 import 'package:dony/features/matching/presentation/widgets/create_announcement/trip_recurrence_card.dart';
-import 'package:dony/features/matching/presentation/widgets/trip_published/trip_published_item_prices_card.dart';
-import 'package:dony/features/matching/presentation/widgets/trip_series/trip_series_card.dart';
 import 'package:dony/features/package_request/bloc/negotiation_bloc.dart';
 import 'package:dony/features/package_request/data/models/locked_trip_context.dart';
 import 'package:dony/features/package_request/data/models/negotiation_thread.dart'
@@ -400,7 +397,9 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
   /// précédentes sont toujours complètes.
   void _resumeLocalDraft(TripFormDraft restored) {
     _restoreDraft?.call(restored);
-    var step = restored.step;
+    // Brouillon du parcours en six écrans (test A/B rebasculé) : écrans 1-2
+    // → Trajet, 3-4 → Lieux et capacité, 5-6 → Prix et conditions.
+    var step = restored.wizard ? restored.step ~/ 2 : restored.step;
     if (step >= 1 && !_canContinueNotifier.value) step = 0;
     if (step >= 2 && !_canContinueStep1Notifier.value) step = 1;
     _currentStepNotifier.value = step;
@@ -1795,21 +1794,13 @@ class _TripFormContentState extends State<_TripFormContent> {
   bool _isHandoverDeadlineInvalid() {
     final deadline = _resolveHandoverDeadline();
     if (deadline == null) return false;
-    final bound = _departureBound();
-    if (bound == null) return false;
-    return deadline.isAfter(bound);
-  }
-
-  /// Instant du départ, même calcul qu'à l'envoi : jour et heure de départ.
-  /// Sans heure de départ, la fin du jour du départ : seul le jour se
-  /// compare alors.
-  DateTime? _departureBound() {
     final date = _departureDateNotifier.value;
-    if (date == null) return null;
-    final time = _departureTimeNotifier.value;
-    return time == null
-        ? DateTime(date.year, date.month, date.day, 23, 59, 59)
-        : DateTime(date.year, date.month, date.day, time.hour, time.minute);
+    if (date == null) return false;
+    return isHandoverDeadlineInvalid(
+      deadline,
+      departureDate: date,
+      departureTime: _departureTimeNotifier.value,
+    );
   }
 
   static bool _hasTime(DateTime d) => d.hour != 0 || d.minute != 0;
@@ -1848,14 +1839,11 @@ class _TripFormContentState extends State<_TripFormContent> {
   }
 
   /// Heure de repli d'un jour limite choisi sans heure.
-  DateTime _fallbackHandoverDeadline(DateTime day) {
-    final date = _departureDateNotifier.value;
-    final time = _departureTimeNotifier.value;
-    if (date != null && time != null && DateUtils.isSameDay(day, date)) {
-      return DateTime(day.year, day.month, day.day, time.hour, time.minute);
-    }
-    return DateTime(day.year, day.month, day.day, 23, 59);
-  }
+  DateTime _fallbackHandoverDeadline(DateTime day) => fallbackHandoverDeadline(
+    day,
+    departureDate: _departureDateNotifier.value,
+    departureTime: _departureTimeNotifier.value,
+  );
 
   /// Date limite telle qu'elle partira au serveur, jour et heure.
   String? _handoverDeadlineDisplay(AppLocalizations l) {
@@ -2138,14 +2126,12 @@ class _TripFormContentState extends State<_TripFormContent> {
   /// être vide, et [_ensurePaymentMethod] arrête alors la publication au lieu
   /// d'ajouter les espèces en silence.
   List<String> _paymentMethods() {
-    final stripeConfigured =
-        _isStripeConfigured() && _currency.isStripeEligible;
-    final cardOn = stripeConfigured && _cardEnabledNotifier.value;
-    return [
-      if (cardOn) 'STRIPE',
-      if (_cashEnabledNotifier.value) 'CASH',
-      if (_mobileMoneyEnabledNotifier.value) 'MOBILE_MONEY',
-    ];
+    return acceptedPaymentMethods(
+      cash: _cashEnabledNotifier.value,
+      card: _cardEnabledNotifier.value,
+      cardUsable: _isStripeConfigured() && _currency.isStripeEligible,
+      mobileMoney: _mobileMoneyEnabledNotifier.value,
+    );
   }
 
   /// Moyens de paiement possibles pour une étape ajoutée (FLUTTER-HP), lus à
@@ -2479,14 +2465,11 @@ class _TripFormContentState extends State<_TripFormContent> {
       );
       return;
     }
-    final departureBound = DateTime(
-      departureDate.year,
-      departureDate.month,
-      departureDate.day,
-      departureTimeVal.hour,
-      departureTimeVal.minute,
-    );
-    if (handoverDeadline.isAfter(departureBound)) {
+    if (isHandoverDeadlineInvalid(
+      handoverDeadline,
+      departureDate: departureDate,
+      departureTime: departureTimeVal,
+    )) {
       _showError(context.l10n.tripPublishHandoverDeadlineBeforeDeparture);
       return;
     }
@@ -2537,40 +2520,43 @@ class _TripFormContentState extends State<_TripFormContent> {
       // Voyage à plusieurs étapes (FLUTTER-4D) : toutes les étapes partent
       // ensemble, en une transaction côté serveur.
       final extraLegs = context.read<TripLegsCubit>().state.legs;
-      final createEvent = AnnouncementCreateRequested(
-        idempotencyKey: _creationKeys.keyFor(
+      final createEvent = buildTripCreateRequest(
+        TripCreateInput(
+          idempotencyKey: _creationKeys.keyFor(
+            saveAsDraft: saveAsDraft,
+            multiLeg: extraLegs.isNotEmpty,
+          ),
+          departureCity: departureCity,
+          arrivalCity: arrivalCity,
+          departureCountryCode: formBlocState.departureCountryCode,
+          arrivalCountryCode: formBlocState.arrivalCountryCode,
+          departureDate: departureDate,
+          departureTime: departureTime,
+          arrivalTime: arrivalTime,
+          arrivalDayOffset: arrivalOffset,
+          pickupAddress: _pickupAddress!,
+          deliveryAddress: _deliveryAddress!,
+          availableKg: _availableKgToSubmit,
+          pricePerKg: pricePerKgToSubmit,
+          transportMode: transportMode,
+          stops: stops,
+          description: description,
+          acceptedContentTypes: allAccepted,
+          refusedTypes: refused,
+          acceptedPaymentMethods: paymentMethods,
+          capacityUnit: formBlocState.capacityUnit,
+          // Création : jamais de prix au kilo « ajouté » ni gardé vide, le
+          // mode se lit donc directement dans le formulaire.
+          pricingMode: formBlocState.pricingMode,
+          handoverDeadline: handoverDeadline,
+          negotiable: _negotiableNotifier.value,
           saveAsDraft: saveAsDraft,
-          multiLeg: extraLegs.isNotEmpty,
+          currency: _currency.code,
+          fromAi: context.read<AiFilledFieldsCubit>().isFromAi,
+          // Trajet de société : magasins choisis (portés par les adresses) et
+          // voyageur du trajet.
+          carrierId: maybeRead<CarrierPickerCubit>(context)?.state.selectedId,
         ),
-        departureCity: departureCity,
-        arrivalCity: arrivalCity,
-        departureCountryCode: formBlocState.departureCountryCode,
-        arrivalCountryCode: formBlocState.arrivalCountryCode,
-        departureDate: departureDate,
-        departureTime: departureTime,
-        arrivalTime: arrivalTime,
-        arrivalDate: arrivalDate,
-        pickupAddress: _pickupAddress!,
-        deliveryAddress: _deliveryAddress!,
-        availableKg: _availableKgToSubmit,
-        pricePerKg: pricePerKgToSubmit,
-        transportMode: transportMode,
-        stops: stops,
-        description: description,
-        acceptedContentTypes: allAccepted,
-        refusedTypes: refused,
-        acceptedPaymentMethods: paymentMethods,
-        capacityUnit: capacityUnitWire,
-        pricingMode: pricingModeWire,
-        handoverDeadline: handoverDeadline,
-        negotiable: _negotiableNotifier.value,
-        saveAsDraft: saveAsDraft,
-        currency: _currency.code,
-        fromAi: context.read<AiFilledFieldsCubit>().isFromAi,
-        // Trajet de société : magasins choisis et voyageur du trajet.
-        departureStoreId: storeIdOf(_pickupAddress),
-        arrivalStoreId: storeIdOf(_deliveryAddress),
-        carrierId: maybeRead<CarrierPickerCubit>(context)?.state.selectedId,
       );
       if (extraLegs.isEmpty) {
         context.read<AnnouncementBloc>().add(createEvent);
@@ -2680,74 +2666,6 @@ class _TripFormContentState extends State<_TripFormContent> {
 
   void _showError(String message) {
     DonySnackbar.show(context, message: message, type: DonySnackbarType.error);
-  }
-
-  /// Ferme le formulaire puis ouvre [location] : `push` par défaut, `go`
-  /// avec [replace].
-  ///
-  /// Le formulaire peut être SEUL dans la pile : l'intro de publication,
-  /// atteinte par un `go` (premiers pas de l'accueil), le remplace par
-  /// `pushReplacement`. `Navigator.pop(true)` retirait alors la dernière page
-  /// (« You have popped the last page off of the stack », pile vide en
-  /// release ; même défaut que YADONY-FLUTTER-PROD-2Y/2Z côté demande). Sans
-  /// appelant à qui rendre `true`, la destination remplace la pile, et son
-  /// bouton retour retombe sur l'accueil.
-  void _leaveFormTo(
-    BuildContext formContext,
-    GoRouter router,
-    String location, {
-    Object? extra,
-    bool replace = false,
-  }) {
-    final navigator = Navigator.of(formContext);
-    if (!navigator.canPop()) {
-      router.go(location, extra: extra);
-      return;
-    }
-    navigator.pop(true); // ferme create_trip_screen, contrat bool intact
-    if (replace) {
-      router.go(location, extra: extra);
-    } else {
-      unawaited(router.push(location, extra: extra));
-    }
-  }
-
-  /// Écran de succès d'un trajet enregistré en brouillon (FLUTTER-FW).
-  ///
-  /// Même mécanique de pops que l'écran « Trajet publié » : le GoRouter est
-  /// capturé AVANT de fermer l'écran de succès puis le formulaire (contrat
-  /// `pop(true)` intact pour les appelants).
-  Future<void> _showDraftSaved(
-    BuildContext context,
-    AnnouncementModel announcement,
-  ) {
-    return Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (routeContext) => DonySuccessScreen(
-          key: const Key('trip-draft-saved'),
-          mascotteType: DonyMascotteType.succes,
-          title: routeContext.l10n.tripDraftSavedTitle,
-          subtitle: routeContext.l10n.tripDraftSavedSubtitle,
-          ctaLabel: routeContext.l10n.tripDraftSavedViewDraftsCta,
-          onCta: () {
-            final router = GoRouter.of(routeContext);
-            Navigator.of(routeContext).pop();
-            _leaveFormTo(context, router, '/announcements/trips?filter=draft');
-          },
-          analyticsContext: 'trip_draft_saved',
-          secondaryLabel: routeContext.l10n.tripDraftSavedViewDraftCta,
-          onSecondary: () {
-            final router = GoRouter.of(routeContext);
-            Navigator.of(routeContext).pop();
-            _leaveFormTo(
-              context,
-              router,
-              '/announcements/${announcement.id}/trip',
-            );
-          },
-        ),
-      ),
-    );
   }
 
   Future<void> _selectDate() async {
@@ -2954,7 +2872,7 @@ class _TripFormContentState extends State<_TripFormContent> {
             // faux, le trajet n'est visible de personne. Le statut renvoyé par
             // le serveur fait foi, pas l'intention du bouton.
             if (!isEdit && announcement.status == 'DRAFT') {
-              unawaited(_showDraftSaved(context, announcement));
+              unawaited(showTripDraftSaved(context, announcement));
               return;
             }
             // Publication arrêtée plus tôt par la vérification d'identité.
@@ -2964,193 +2882,29 @@ class _TripFormContentState extends State<_TripFormContent> {
             final recurrenceDates = isEdit || state is AnnouncementTripCreated
                 ? const <DateTime>[]
                 : context.read<TripRecurrenceCubit>().state.seriesDates;
-            // Prix de la route déjà chargés par l'étape prix : la carte
-            // « Prix par article » de l'écran de succès les reprend.
-            final routeSuggestion = context
-                .read<TripPriceSuggestionCubit>()
-                .state;
-            final stripe = context.read<StripeAccountBloc>().state;
-            final needsPayouts =
-                !isEdit &&
-                stripe is StripeAccountReady &&
-                stripe.accountStatus.needsOnboarding &&
-                stripe.connectAvailableInCountry;
             unawaited(
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (routeContext) {
-                    // Le contexte de la route succès (routeContext) reste monté
-                    // sous le Navigator racine après les deux pops ci-dessous —
-                    // on capture donc le GoRouter AVANT de popper, pour éviter
-                    // « Looking up a deactivated widget's ancestor is unsafe »
-                    // (même classe de bug que le fix bid-payé, feb86b71).
-                    // Chaque action referme l'écran de succès puis le formulaire
-                    // (contrat bool intact pour les 3 appelants) avant de
-                    // naviguer, même quand le formulaire est seul dans la
-                    // pile (voir _leaveFormTo).
-                    void leaveTo(
-                      String location, {
-                      Object? extra,
-                      bool replace = false,
-                    }) {
-                      final router = GoRouter.of(routeContext);
-                      Navigator.of(
-                        routeContext,
-                      ).pop(); // ferme DonySuccessScreen
-                      _leaveFormTo(
-                        context,
-                        router,
-                        location,
-                        extra: extra,
-                        replace: replace,
-                      );
-                    }
-
-                    void viewTrip() =>
-                        leaveTo('/announcements/${announcement.id}/trip');
-                    // Le partage de texte seul ne convertit pas : sur Facebook,
-                    // c'est le visuel qui arrête le regard, et le lien doit
-                    // vivre dans la légende pour rester cliquable. On envoie
-                    // donc vers l'affiche, qui fournit l'image, le lien et la
-                    // légende en un seul écran.
-                    void sharePoster() => leaveTo(
-                      '/announcements/${announcement.id}/affiche',
-                      extra: announcement,
-                    );
-                    // Guidage après KYC : les paiements ne sont plus demandés
-                    // à l'inscription ; on les propose ici, une fois le premier
-                    // trajet publié, si le compte Stripe reste à configurer.
-                    void setUpPayouts() => leaveTo('/connect/onboarding/intro');
-                    // Médiane de 2,7 jours entre la publication d'un trajet et
-                    // la première offre sur un colis : on emmène le voyageur
-                    // droit vers les colis compatibles avec ses trajets.
-                    void seeParcels() {
-                      getIt<PendingSearchNotifier>()
-                          .setPendingParcelsForMyTrips();
-                      leaveTo('/home', replace: true);
-                    }
-
-                    final l = routeContext.l10n;
-                    return DonySuccessScreen(
-                      mascotteType: DonyMascotteType.succes,
-                      // Création : bandeau « publié » compact, prix par article,
-                      // puis « Et maintenant ? » en lignes (récurrence, affiche,
-                      // paiements), sans mascotte ni croix : tout tient sans
-                      // défiler, les sorties sont les deux boutons du bas.
-                      layout: isEdit
-                          ? DonySuccessLayout.hero
-                          : DonySuccessLayout.banner,
-                      showCloseButton: isEdit,
-                      title: isEdit
-                          ? l.tripPublishSuccessTitleEdit
-                          : l.tripPublishSuccessTitleCreate,
-                      subtitle: state is AnnouncementTripCreated
-                          ? l.tripLegsSuccessSubtitle(
-                              state.legs.length,
-                              [
-                                state.legs.first.departureCity,
-                                ...state.legs.map((leg) => leg.arrivalCity),
-                              ].join(' → '),
-                            )
-                          : l.tripPublishSuccessSubtitle(
-                              announcement.departureCity,
-                              announcement.arrivalCity,
-                            ),
-                      ctaVariant: DonyButtonVariant.accent,
-                      // Création : « Voir les colis pour ce trajet » d'abord,
-                      // « Voir mon trajet » en secondaire. Modification : le
-                      // trajet existait déjà, l'écran garde « Voir mon trajet »
-                      // en bouton principal. Le contexte change (`_v2`) pour ne
-                      // pas mélanger, dans PostHog, deux sens du même bouton.
-                      ctaLabel: isEdit
-                          ? l.tripPublishSuccessCta
-                          : l.tripPublishSuccessParcelsCta,
-                      onCta: isEdit ? viewTrip : seeParcels,
-                      modalMoment: isEdit
-                          ? null
-                          : VideoModalMoment.action(
-                              VideoModalTrigger.tripPublished,
-                              corridor: tripMomentCorridor(announcement),
-                            ),
-                      analyticsContext: isEdit
-                          ? 'trip_published'
-                          : 'trip_published_v2',
-                      // Création : prix par article du trajet publié, ou
-                      // proposition des prix de la route si la grille est
-                      // vide ; puis, pour un trajet direct, la récurrence
-                      // (yadony-back #525).
-                      extra: isEdit
-                          ? null
-                          : TripPublishedItemPricesCard(
-                              announcement: announcement,
-                              routeSuggestion: routeSuggestion,
-                            ),
-                      listItems:
-                          !isEdit &&
-                              state is! AnnouncementTripCreated &&
-                              announcement.tripGroupId == null
-                          ? [
-                              TripSeriesCard(
-                                announcement: announcement,
-                                autoDates: recurrenceDates,
-                                compact: true,
-                              ),
-                            ]
-                          : const [],
-                      secondaryLabel: isEdit ? null : l.tripPublishSuccessCta,
-                      onSecondary: isEdit ? null : viewTrip,
-                      secondaryIconAsset: null,
-                      tertiaryLabel: isEdit
-                          ? null
-                          : l.tripPublishSuccessShareCta,
-                      tertiarySubtitle: l.tripPublishSuccessShareHint,
-                      tertiaryIconAsset: 'share-curved',
-                      onTertiary: isEdit ? null : sharePoster,
-                      extraActions: needsPayouts
-                          ? [
-                              DonySuccessAction(
-                                label: l.tripPublishSuccessPayoutsCta,
-                                subtitle: l.tripPublishSuccessPayoutsHint,
-                                iconAsset: 'credit-card',
-                                onTap: setUpPayouts,
-                              ),
-                            ]
-                          : const [],
-                    );
-                  },
-                ),
+              showTripSavedSuccess(
+                context,
+                state: state,
+                recurrenceDates: recurrenceDates,
+                // Prix de la route déjà chargés par l'étape prix : la carte
+                // « Prix par article » de l'écran de succès les reprend.
+                routeSuggestion: context.read<TripPriceSuggestionCubit>().state,
+                stripe: context.read<StripeAccountBloc>().state,
               ),
             );
           } else if (state is AnnouncementProLimitReached) {
-            context.pop();
-            if (context.mounted) {
-              final goPro = await showProLimitReachedDialog(
-                context,
-                title: context.l10n.tripPublishMonthlyLimitTitle,
-                message: ErrorPresenter.resolve(
-                  state.error,
-                  l10n: context.l10n,
-                ).message,
-              );
-              if (goPro && context.mounted) {
-                unawaited(context.push('/profile/upgrade-to-pro'));
-              }
-            }
+            await showTripLimitReached(
+              context,
+              title: context.l10n.tripPublishMonthlyLimitTitle,
+              error: state.error,
+            );
           } else if (state is AnnouncementDraftLimitReached) {
-            context.pop();
-            if (context.mounted) {
-              final goPro = await showProLimitReachedDialog(
-                context,
-                title: context.l10n.tripPublishDraftLimitTitle,
-                message: ErrorPresenter.resolve(
-                  state.error,
-                  l10n: context.l10n,
-                ).message,
-              );
-              if (goPro && context.mounted) {
-                unawaited(context.push('/profile/upgrade-to-pro'));
-              }
-            }
+            await showTripLimitReached(
+              context,
+              title: context.l10n.tripPublishDraftLimitTitle,
+              error: state.error,
+            );
           } else if (state is AnnouncementPublishingBlocked) {
             unawaited(_onPublishingBlocked(state.reason));
           } else if (state is AnnouncementTripUnsupported) {

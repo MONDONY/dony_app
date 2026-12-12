@@ -1,5 +1,7 @@
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/storage/form_draft_store.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
+import 'package:dony/features/matching/data/models/trip_form_draft.dart';
 import 'package:dony/features/publish_gate/data/models/publish_commitments.dart';
 import 'package:dony/features/publish_gate/data/models/publish_draft_entry.dart';
 import 'package:dony/features/trip_templates/data/models/trip_template.dart';
@@ -32,8 +34,18 @@ class CreateNewPublication extends PublishDraftsSheetResult {
 /// « Terminer ce trajet ou en créer un nouveau ? », avant le formulaire de
 /// publication, quand il reste des brouillons.
 abstract final class PublishDraftsSheet {
-  /// Étapes du formulaire, pour situer un brouillon local.
+  /// Étapes de l'ancien formulaire, pour situer un brouillon local.
   static const totalSteps = 3;
+
+  /// Écrans du parcours en étapes (brouillon marqué
+  /// [TripFormDraft.wizardKey]).
+  static const wizardTotalSteps = 6;
+
+  /// Nombre d'étapes du formulaire qui a enregistré [draft].
+  static int totalStepsFor(StoredFormDraft draft) =>
+      draft.data[TripFormDraft.wizardKey] == true
+      ? wizardTotalSteps
+      : totalSteps;
 
   static Future<PublishDraftsSheetResult?> show(
     BuildContext context, {
@@ -120,8 +132,9 @@ class _DraftRow extends StatelessWidget {
     final status = switch (entry) {
       ServerTripDraftSeries() => l10n.publishDraftSeriesStatus,
       final LocalPublishDraft d => l10n.publishDraftLocalStatus(
-        d.draft.step.clamp(0, PublishDraftsSheet.totalSteps - 1) + 1,
-        PublishDraftsSheet.totalSteps,
+        d.draft.step.clamp(0, PublishDraftsSheet.totalStepsFor(d.draft) - 1) +
+            1,
+        PublishDraftsSheet.totalStepsFor(d.draft),
         DateFormat.MMMd(
           l10n.localeName,
         ).add_Hm().format(d.draft.savedAt.toLocal()),

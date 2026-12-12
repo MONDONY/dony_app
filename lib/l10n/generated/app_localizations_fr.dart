@@ -27604,7 +27604,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bidWizardTitle => 'Faire une demande';
 
   @override
-  String bidWizardProgressLabel(int current, int total) {
+  String stepProgressSemantics(int current, int total) {
     return 'Étape $current sur $total';
   }
 
@@ -28972,4 +28972,355 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get tripWizardStepRouteTitle => 'Où allez-vous ?';
+
+  @override
+  String get tripWizardStepWhenTitle => 'Quand partez-vous ?';
+
+  @override
+  String get tripWizardStepPlacesTitle =>
+      'Où remettre et récupérer les colis ?';
+
+  @override
+  String get tripWizardStepCapacityTitle => 'Combien de kilos, à quel prix ?';
+
+  @override
+  String get tripWizardStepContentTitle =>
+      'Que prenez-vous dans votre valise ?';
+
+  @override
+  String get tripWizardStepSummaryTitle => 'Tout est bon ?';
+
+  @override
+  String get tripWizardRouteSubtitle =>
+      'Les expéditeurs vous trouvent par ces deux villes.';
+
+  @override
+  String get tripWizardMissingDepartureCity => 'Choisissez la ville de départ';
+
+  @override
+  String get tripWizardMissingArrivalCity => 'Choisissez la ville d\'arrivée';
+
+  @override
+  String get tripWizardMissingBothCities =>
+      'Choisissez les villes de départ et d\'arrivée';
+
+  @override
+  String get tripWizardCarrierTitle => 'Qui fait ce voyage ?';
+
+  @override
+  String get tripWizardCarrierHelp =>
+      'Le porteur reçoit les colis et les notifications du trajet.';
+
+  @override
+  String get tripWizardCarrierCompany => 'La société';
+
+  @override
+  String tripWizardCarrierTeam(int count) {
+    return 'Toute l\'équipe ($count)';
+  }
+
+  @override
+  String get tripWizardCarrierSearchHint => 'Nom ou identifiant';
+
+  @override
+  String tripWizardCarrierRecent(String route) {
+    return 'Récents sur $route';
+  }
+
+  @override
+  String get tripWizardCarrierRecentPlain => 'Récents';
+
+  @override
+  String tripWizardCarrierTeamSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personnes',
+      one: '1 personne',
+    );
+    return 'Toute l\'équipe · $_temp0';
+  }
+
+  @override
+  String tripWizardCarrierChoose(String name) {
+    return 'Choisir $name';
+  }
+
+  @override
+  String tripWizardCarrierNoResult(String query) {
+    return 'Personne ne correspond à « $query ».';
+  }
+
+  @override
+  String get tripWizardMissingDate => 'Choisissez la date de départ';
+
+  @override
+  String get tripWizardMissingTime => 'Choisissez l\'heure de départ';
+
+  @override
+  String get tripWizardMissingDateAndTime =>
+      'Choisissez la date et l\'heure de départ';
+
+  @override
+  String get tripWizardHandoverPrefix => 'Colis remis au plus tard le ';
+
+  @override
+  String get tripWizardHandoverHintEve =>
+      'Choisi pour vous : la veille du départ.';
+
+  @override
+  String get tripWizardHandoverHintBefore =>
+      'Choisi pour vous : avant le départ.';
+
+  @override
+  String get tripWizardHandoverHintEdited => 'Choisie par vous.';
+
+  @override
+  String get tripWizardHandoverEdit => 'Modifier';
+
+  @override
+  String get tripWizardMoreOptionsTitle => 'Plus d\'options';
+
+  @override
+  String get tripWizardMoreOptionsSubtitle =>
+      'Heure d\'arrivée, escales, trajet régulier';
+
+  @override
+  String get tripWizardOptionalShort => 'facultatif';
+
+  @override
+  String get tripWizardAddStops => '+ Ajouter';
+
+  @override
+  String get tripWizardRecurrenceNo => 'Non';
+
+  @override
+  String tripWizardPlacesPickupTitle(String city) {
+    return 'À $city, on vous remet les colis';
+  }
+
+  @override
+  String get tripWizardPlacesPickupTitleNoCity => 'Où on vous remet les colis';
+
+  @override
+  String tripWizardPlacesDeliveryTitle(String city) {
+    return 'À $city, on récupère les colis';
+  }
+
+  @override
+  String get tripWizardPlacesDeliveryTitleNoCity => 'Où on récupère les colis';
+
+  @override
+  String get tripWizardPlacesStoresLabel => 'Vos magasins';
+
+  @override
+  String get tripWizardPlacesLastUsed => 'dernière utilisée';
+
+  @override
+  String get tripWizardPlacesStoreTag => 'magasin';
+
+  @override
+  String get tripWizardPlacesMyPosition => 'Ma position';
+
+  @override
+  String get tripWizardPlacesOtherAddress => 'Autre adresse';
+
+  @override
+  String tripWizardPlacesSearchHint(String city) {
+    return 'Chercher un quartier, une rue à $city';
+  }
+
+  @override
+  String get tripWizardPlacesSearchHintNoCity =>
+      'Chercher un quartier, une rue';
+
+  @override
+  String tripWizardMissingPlaceSearch(String city) {
+    return 'Cherchez un quartier ou une rue à $city';
+  }
+
+  @override
+  String get tripWizardMissingPlaceSearchNoCity =>
+      'Cherchez un quartier ou une rue';
+
+  @override
+  String tripWizardMissingPlaceChoose(String city) {
+    return 'Choisissez une adresse à $city';
+  }
+
+  @override
+  String get tripWizardPlacesNotesLabel => 'Comment vous remettre le colis ?';
+
+  @override
+  String get tripWizardPlacesNotesHint =>
+      'Appelez-moi en arrivant, je descends. Dépôt le soir après 18 h, jusqu\'au jeudi 20 h.';
+
+  @override
+  String get tripWizardPlacesNotesHelp =>
+      'Horaires, comment vous trouver, à qui sonner : les expéditeurs le lisent avant de venir.';
+
+  @override
+  String get tripWizardCapacityKgTitle => 'Kilos disponibles';
+
+  @override
+  String tripWizardCapacityKgValue(String kg) {
+    return '$kg kg';
+  }
+
+  @override
+  String get tripWizardCapacityKgDecrease => 'Un kilo de moins';
+
+  @override
+  String get tripWizardCapacityKgIncrease => 'Un kilo de plus';
+
+  @override
+  String tripWizardCapacityKgSemantics(String kg) {
+    return '$kg kilos disponibles';
+  }
+
+  @override
+  String get tripWizardCapacityPriceTitle => 'Prix au kilo';
+
+  @override
+  String get tripWizardCapacityPriceSuggested => 'Prix conseillé';
+
+  @override
+  String tripWizardCapacityGain(String amount) {
+    return 'Si tous vos kilos partent, vous recevez $amount';
+  }
+
+  @override
+  String get tripWizardCapacityItemsOnHint =>
+      'Préremplis avec les prix de la route';
+
+  @override
+  String get tripWizardCapacityItemsOffHint =>
+      'Désactivés : seulement le prix au kilo';
+
+  @override
+  String get tripWizardCapacityItemsEdit => 'Modifier mes prix';
+
+  @override
+  String get tripWizardCapacityNegotiableHint =>
+      'Vous restez libre de refuser.';
+
+  @override
+  String get tripWizardMissingKg => 'Indiquez combien de kilos vous emportez';
+
+  @override
+  String get tripWizardContentSubtitle =>
+      'Facultatif. Les expéditeurs le voient avant de vous écrire.';
+
+  @override
+  String get tripWizardContentSkip => 'Passer';
+
+  @override
+  String get tripWizardContentAcceptedTitle => 'J\'accepte';
+
+  @override
+  String get tripWizardContentRefusedTitle => 'Je refuse';
+
+  @override
+  String get tripWizardContentOptional => 'facultatif';
+
+  @override
+  String get tripWizardContentAlwaysForbidden =>
+      'Armes, drogues, liquides inflammables et espèces sont toujours interdits.';
+
+  @override
+  String get tripWizardSummaryTileRoute => 'Trajet';
+
+  @override
+  String get tripWizardSummaryTileDeparture => 'Départ';
+
+  @override
+  String get tripWizardSummaryTilePlaces => 'Lieux';
+
+  @override
+  String get tripWizardSummaryTileKg => 'Kilos et prix';
+
+  @override
+  String get tripWizardSummaryTileContent => 'Contenu';
+
+  @override
+  String tripWizardSummaryHandover(String when) {
+    return 'remise avant le $when';
+  }
+
+  @override
+  String get tripWizardSummaryModalities => 'modalités précisées';
+
+  @override
+  String tripWizardSummaryPricePerKg(String price) {
+    return '$price le kilo';
+  }
+
+  @override
+  String get tripWizardSummaryNegotiable => 'propositions acceptées';
+
+  @override
+  String get tripWizardSummaryItemPrices => 'prix par article inclus';
+
+  @override
+  String get tripWizardSummaryNotSpecified => 'non précisé';
+
+  @override
+  String tripWizardSummaryAccepted(String list) {
+    return 'accepte : $list';
+  }
+
+  @override
+  String tripWizardSummaryRefused(String list) {
+    return 'refuse : $list';
+  }
+
+  @override
+  String tripWizardSummaryEdit(String section) {
+    return 'Modifier : $section';
+  }
+
+  @override
+  String get tripWizardPaymentTitle => 'Comment voulez-vous être payé ?';
+
+  @override
+  String get tripWizardPaymentCashSubtitle =>
+      'L\'expéditeur vous paie à la remise du colis. Frais de service avancés sur votre solde.';
+
+  @override
+  String get tripWizardPaymentCardSubtitle =>
+      'Paiement protégé : l\'argent est bloqué puis versé à la livraison.';
+
+  @override
+  String get tripWizardPaymentActivate => 'Activer';
+
+  @override
+  String get tripWizardPaymentMissing => 'Gardez au moins un moyen de paiement';
+
+  @override
+  String tripWizardCurrencyLine(String currency, String code) {
+    return 'Prix en $currency ($code)';
+  }
+
+  @override
+  String tripWizardCurrencyLineDefault(String currency, String code) {
+    return 'Prix en $currency ($code), devise du pays de départ';
+  }
+
+  @override
+  String get tripWizardCurrencyChange => 'Changer';
+
+  @override
+  String get tripWizardLegsQuestion => 'Vous continuez vers une autre ville ?';
+
+  @override
+  String get tripWizardLegsAdd => 'Ajouter une étape';
+
+  @override
+  String get tripWizardPublishButton => 'Publier mon trajet';
+
+  @override
+  String get tripWizardSaveDraft => 'Enregistrer en brouillon';
 }

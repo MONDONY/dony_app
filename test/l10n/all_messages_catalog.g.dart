@@ -9434,8 +9434,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'parcelDeclarationCorrected': (l) => l.parcelDeclarationCorrected,
   'parcelDeclarationWithdrawn': (l) => l.parcelDeclarationWithdrawn,
   'bidWizardTitle': (l) => l.bidWizardTitle,
-  'bidWizardProgressLabel': (l) =>
-      l.bidWizardProgressLabel(intPlaceholderValue, intPlaceholderValue),
+  'stepProgressSemantics': (l) =>
+      l.stepProgressSemantics(intPlaceholderValue, intPlaceholderValue),
   'bidWizardNext': (l) => l.bidWizardNext,
   'bidWizardPrevious': (l) => l.bidWizardPrevious,
   'bidWizardMissingHint': (l) => l.bidWizardMissingHint,
@@ -9857,6 +9857,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'ratingQueueSerious': (l) => l.ratingQueueSerious,
   'ratingQueueVisibleWhen': (l) =>
       l.ratingQueueVisibleWhen(placeholderMarker('name')),
+  'ratingQueuePublished': (l) => l.ratingQueuePublished,
   'ratingQueueDoneStars': (l) => l.ratingQueueDoneStars(intPlaceholderValue),
   'ratingQueueDoneButton': (l) => l.ratingQueueDoneButton,
   'ratingQueueBack': (l) => l.ratingQueueBack,
@@ -9868,6 +9869,127 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'ratingPendingSheetCta': (l) => l.ratingPendingSheetCta,
   'ratingPendingSheetDaysLeft': (l) =>
       l.ratingPendingSheetDaysLeft(intPlaceholderValue),
+  'tripWizardStepRouteTitle': (l) => l.tripWizardStepRouteTitle,
+  'tripWizardStepWhenTitle': (l) => l.tripWizardStepWhenTitle,
+  'tripWizardStepPlacesTitle': (l) => l.tripWizardStepPlacesTitle,
+  'tripWizardStepCapacityTitle': (l) => l.tripWizardStepCapacityTitle,
+  'tripWizardStepContentTitle': (l) => l.tripWizardStepContentTitle,
+  'tripWizardStepSummaryTitle': (l) => l.tripWizardStepSummaryTitle,
+  'tripWizardRouteSubtitle': (l) => l.tripWizardRouteSubtitle,
+  'tripWizardMissingDepartureCity': (l) => l.tripWizardMissingDepartureCity,
+  'tripWizardMissingArrivalCity': (l) => l.tripWizardMissingArrivalCity,
+  'tripWizardMissingBothCities': (l) => l.tripWizardMissingBothCities,
+  'tripWizardCarrierTitle': (l) => l.tripWizardCarrierTitle,
+  'tripWizardCarrierHelp': (l) => l.tripWizardCarrierHelp,
+  'tripWizardCarrierCompany': (l) => l.tripWizardCarrierCompany,
+  'tripWizardCarrierTeam': (l) => l.tripWizardCarrierTeam(intPlaceholderValue),
+  'tripWizardCarrierSearchHint': (l) => l.tripWizardCarrierSearchHint,
+  'tripWizardCarrierRecent': (l) =>
+      l.tripWizardCarrierRecent(placeholderMarker('route')),
+  'tripWizardCarrierRecentPlain': (l) => l.tripWizardCarrierRecentPlain,
+  'tripWizardCarrierTeamSection': (l) =>
+      l.tripWizardCarrierTeamSection(intPlaceholderValue),
+  'tripWizardCarrierChoose': (l) =>
+      l.tripWizardCarrierChoose(placeholderMarker('name')),
+  'tripWizardCarrierNoResult': (l) =>
+      l.tripWizardCarrierNoResult(placeholderMarker('query')),
+  'tripWizardMissingDate': (l) => l.tripWizardMissingDate,
+  'tripWizardMissingTime': (l) => l.tripWizardMissingTime,
+  'tripWizardMissingDateAndTime': (l) => l.tripWizardMissingDateAndTime,
+  'tripWizardHandoverPrefix': (l) => l.tripWizardHandoverPrefix,
+  'tripWizardHandoverHintEve': (l) => l.tripWizardHandoverHintEve,
+  'tripWizardHandoverHintBefore': (l) => l.tripWizardHandoverHintBefore,
+  'tripWizardHandoverHintEdited': (l) => l.tripWizardHandoverHintEdited,
+  'tripWizardHandoverEdit': (l) => l.tripWizardHandoverEdit,
+  'tripWizardMoreOptionsTitle': (l) => l.tripWizardMoreOptionsTitle,
+  'tripWizardMoreOptionsSubtitle': (l) => l.tripWizardMoreOptionsSubtitle,
+  'tripWizardOptionalShort': (l) => l.tripWizardOptionalShort,
+  'tripWizardAddStops': (l) => l.tripWizardAddStops,
+  'tripWizardRecurrenceNo': (l) => l.tripWizardRecurrenceNo,
+  'tripWizardPlacesPickupTitle': (l) =>
+      l.tripWizardPlacesPickupTitle(placeholderMarker('city')),
+  'tripWizardPlacesPickupTitleNoCity': (l) =>
+      l.tripWizardPlacesPickupTitleNoCity,
+  'tripWizardPlacesDeliveryTitle': (l) =>
+      l.tripWizardPlacesDeliveryTitle(placeholderMarker('city')),
+  'tripWizardPlacesDeliveryTitleNoCity': (l) =>
+      l.tripWizardPlacesDeliveryTitleNoCity,
+  'tripWizardPlacesStoresLabel': (l) => l.tripWizardPlacesStoresLabel,
+  'tripWizardPlacesLastUsed': (l) => l.tripWizardPlacesLastUsed,
+  'tripWizardPlacesStoreTag': (l) => l.tripWizardPlacesStoreTag,
+  'tripWizardPlacesMyPosition': (l) => l.tripWizardPlacesMyPosition,
+  'tripWizardPlacesOtherAddress': (l) => l.tripWizardPlacesOtherAddress,
+  'tripWizardPlacesSearchHint': (l) =>
+      l.tripWizardPlacesSearchHint(placeholderMarker('city')),
+  'tripWizardPlacesSearchHintNoCity': (l) => l.tripWizardPlacesSearchHintNoCity,
+  'tripWizardMissingPlaceSearch': (l) =>
+      l.tripWizardMissingPlaceSearch(placeholderMarker('city')),
+  'tripWizardMissingPlaceSearchNoCity': (l) =>
+      l.tripWizardMissingPlaceSearchNoCity,
+  'tripWizardMissingPlaceChoose': (l) =>
+      l.tripWizardMissingPlaceChoose(placeholderMarker('city')),
+  'tripWizardPlacesNotesLabel': (l) => l.tripWizardPlacesNotesLabel,
+  'tripWizardPlacesNotesHint': (l) => l.tripWizardPlacesNotesHint,
+  'tripWizardPlacesNotesHelp': (l) => l.tripWizardPlacesNotesHelp,
+  'tripWizardCapacityKgTitle': (l) => l.tripWizardCapacityKgTitle,
+  'tripWizardCapacityKgValue': (l) =>
+      l.tripWizardCapacityKgValue(placeholderMarker('kg')),
+  'tripWizardCapacityKgDecrease': (l) => l.tripWizardCapacityKgDecrease,
+  'tripWizardCapacityKgIncrease': (l) => l.tripWizardCapacityKgIncrease,
+  'tripWizardCapacityKgSemantics': (l) =>
+      l.tripWizardCapacityKgSemantics(placeholderMarker('kg')),
+  'tripWizardCapacityPriceTitle': (l) => l.tripWizardCapacityPriceTitle,
+  'tripWizardCapacityPriceSuggested': (l) => l.tripWizardCapacityPriceSuggested,
+  'tripWizardCapacityGain': (l) =>
+      l.tripWizardCapacityGain(placeholderMarker('amount')),
+  'tripWizardCapacityItemsOnHint': (l) => l.tripWizardCapacityItemsOnHint,
+  'tripWizardCapacityItemsOffHint': (l) => l.tripWizardCapacityItemsOffHint,
+  'tripWizardCapacityItemsEdit': (l) => l.tripWizardCapacityItemsEdit,
+  'tripWizardCapacityNegotiableHint': (l) => l.tripWizardCapacityNegotiableHint,
+  'tripWizardMissingKg': (l) => l.tripWizardMissingKg,
+  'tripWizardContentSubtitle': (l) => l.tripWizardContentSubtitle,
+  'tripWizardContentSkip': (l) => l.tripWizardContentSkip,
+  'tripWizardContentAcceptedTitle': (l) => l.tripWizardContentAcceptedTitle,
+  'tripWizardContentRefusedTitle': (l) => l.tripWizardContentRefusedTitle,
+  'tripWizardContentOptional': (l) => l.tripWizardContentOptional,
+  'tripWizardContentAlwaysForbidden': (l) => l.tripWizardContentAlwaysForbidden,
+  'tripWizardSummaryTileRoute': (l) => l.tripWizardSummaryTileRoute,
+  'tripWizardSummaryTileDeparture': (l) => l.tripWizardSummaryTileDeparture,
+  'tripWizardSummaryTilePlaces': (l) => l.tripWizardSummaryTilePlaces,
+  'tripWizardSummaryTileKg': (l) => l.tripWizardSummaryTileKg,
+  'tripWizardSummaryTileContent': (l) => l.tripWizardSummaryTileContent,
+  'tripWizardSummaryHandover': (l) =>
+      l.tripWizardSummaryHandover(placeholderMarker('when')),
+  'tripWizardSummaryModalities': (l) => l.tripWizardSummaryModalities,
+  'tripWizardSummaryPricePerKg': (l) =>
+      l.tripWizardSummaryPricePerKg(placeholderMarker('price')),
+  'tripWizardSummaryNegotiable': (l) => l.tripWizardSummaryNegotiable,
+  'tripWizardSummaryItemPrices': (l) => l.tripWizardSummaryItemPrices,
+  'tripWizardSummaryNotSpecified': (l) => l.tripWizardSummaryNotSpecified,
+  'tripWizardSummaryAccepted': (l) =>
+      l.tripWizardSummaryAccepted(placeholderMarker('list')),
+  'tripWizardSummaryRefused': (l) =>
+      l.tripWizardSummaryRefused(placeholderMarker('list')),
+  'tripWizardSummaryEdit': (l) =>
+      l.tripWizardSummaryEdit(placeholderMarker('section')),
+  'tripWizardPaymentTitle': (l) => l.tripWizardPaymentTitle,
+  'tripWizardPaymentCashSubtitle': (l) => l.tripWizardPaymentCashSubtitle,
+  'tripWizardPaymentCardSubtitle': (l) => l.tripWizardPaymentCardSubtitle,
+  'tripWizardPaymentActivate': (l) => l.tripWizardPaymentActivate,
+  'tripWizardPaymentMissing': (l) => l.tripWizardPaymentMissing,
+  'tripWizardCurrencyLine': (l) => l.tripWizardCurrencyLine(
+    placeholderMarker('currency'),
+    placeholderMarker('code'),
+  ),
+  'tripWizardCurrencyLineDefault': (l) => l.tripWizardCurrencyLineDefault(
+    placeholderMarker('currency'),
+    placeholderMarker('code'),
+  ),
+  'tripWizardCurrencyChange': (l) => l.tripWizardCurrencyChange,
+  'tripWizardLegsQuestion': (l) => l.tripWizardLegsQuestion,
+  'tripWizardLegsAdd': (l) => l.tripWizardLegsAdd,
+  'tripWizardPublishButton': (l) => l.tripWizardPublishButton,
+  'tripWizardSaveDraft': (l) => l.tripWizardSaveDraft,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui
@@ -10710,4 +10832,22 @@ const textParameters = <String, List<String>>{
   'ratingQueueParcelLine': ['weight', 'date'],
   'ratingQueueMeaningTitle': ['title'],
   'ratingQueueVisibleWhen': ['name'],
+  'tripWizardCarrierRecent': ['route'],
+  'tripWizardCarrierChoose': ['name'],
+  'tripWizardCarrierNoResult': ['query'],
+  'tripWizardPlacesPickupTitle': ['city'],
+  'tripWizardPlacesDeliveryTitle': ['city'],
+  'tripWizardPlacesSearchHint': ['city'],
+  'tripWizardMissingPlaceSearch': ['city'],
+  'tripWizardMissingPlaceChoose': ['city'],
+  'tripWizardCapacityKgValue': ['kg'],
+  'tripWizardCapacityKgSemantics': ['kg'],
+  'tripWizardCapacityGain': ['amount'],
+  'tripWizardSummaryHandover': ['when'],
+  'tripWizardSummaryPricePerKg': ['price'],
+  'tripWizardSummaryAccepted': ['list'],
+  'tripWizardSummaryRefused': ['list'],
+  'tripWizardSummaryEdit': ['section'],
+  'tripWizardCurrencyLine': ['currency', 'code'],
+  'tripWizardCurrencyLineDefault': ['currency', 'code'],
 };

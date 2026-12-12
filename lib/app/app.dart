@@ -56,6 +56,7 @@ import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
 import 'package:dony/features/matching/bloc/traveler_bids_bloc.dart';
+import 'package:dony/features/matching/bloc/trip_wizard_experiment_cubit.dart';
 import 'package:dony/features/notifications/bloc/notification_bloc.dart';
 import 'package:dony/features/notifications/data/fcm_token_retry.dart';
 import 'package:dony/features/notifications/data/notification_service.dart';
@@ -624,6 +625,10 @@ class _DonyAppState extends State<DonyApp> {
                     if (getIt.isRegistered<HomeExperienceCubit>()) {
                       getIt<HomeExperienceCubit>().reset();
                     }
+                    // Idem pour le test A/B de la création de trajet en étapes.
+                    if (getIt.isRegistered<TripWizardExperimentCubit>()) {
+                      unawaited(getIt<TripWizardExperimentCubit>().reset());
+                    }
                     getIt<TrackingConsentCubit>().onLoggedOut();
                     getIt<PositionReporterCubit>().onLoggedOut();
                     // `BusinessPrefsBloc`/`StripeAccountBloc` sont des
@@ -669,6 +674,14 @@ class _DonyAppState extends State<DonyApp> {
                     }
                   }
                   if (state is AuthAuthenticated) {
+                    // Groupe du test A/B « Publier un trajet en étapes » : lu
+                    // dès la connexion, le routeur le lit de façon synchrone à
+                    // la première ouverture de `/trips/create`, qui le gèle
+                    // pour la session. Sans effet une fois gelé ; relu après
+                    // l'identification (rechargement des flags) d'ici là.
+                    if (getIt.isRegistered<TripWizardExperimentCubit>()) {
+                      unawaited(getIt<TripWizardExperimentCubit>().load());
+                    }
                     context.read<ActiveRoleCubit>().syncWithRoles(
                       state.user.roles,
                     );

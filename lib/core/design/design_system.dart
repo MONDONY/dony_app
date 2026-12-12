@@ -81,3 +81,8 @@ export 'package:dony/core/design/widgets/dony_user_card.dart';
 export 'package:dony/core/design/widgets/gp_pro_badge.dart';
 // Form controls
 export 'package:dony/core/design/widgets/required_label.dart';
+// Parcours en étapes
+export 'package:dony/core/design/widgets/step_wizard/missing_field_frame.dart';
+export 'package:dony/core/design/widgets/step_wizard/step_nav_bar.dart';
+export 'package:dony/core/design/widgets/step_wizard/step_progress_bar.dart';
+export 'package:dony/core/design/widgets/step_wizard/step_wizard_scaffold.dart';

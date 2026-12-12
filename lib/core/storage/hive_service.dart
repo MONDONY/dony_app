@@ -142,6 +142,10 @@ class HiveService {
   // Groupe du test A/B de l'accueil (`control` / `test`), gardé dès qu'il est
   // reçu du flag PostHog pour ne pas changer d'un lancement à l'autre.
   static const String kHomeExperience = 'home_experience_v1'; // String?
+  // Groupe du test A/B de la création de trajet en étapes (`control` / `test`),
+  // gardé dès qu'il est reçu du flag `creation-trajet-etapes`.
+  static const String kTripWizardExperiment =
+      'trip_wizard_experiment_v1'; // String?
 
   /// Raccourcis « Récemment » de l'écran de recherche du nouvel accueil :
   /// dernières recherches (villes) et personnes ouvertes, par mode

@@ -110,6 +110,18 @@ abstract final class AnalyticsEvents {
   static const announcementViewed = 'announcement_viewed';
   static const tripCreateStarted = 'trip_create_started';
 
+  /// Parcours « Publier un trajet » en six écrans : écran affiché (`step`
+  /// 1 à 6, `company`, `gp_pro`), écran des contenus passé (`step` 5) et
+  /// choix d'une adresse de remise ou de retrait (`side`, `source`).
+  static const tripCreateStepViewed = 'trip_create_step_viewed';
+  static const tripCreateStepSkipped = 'trip_create_step_skipped';
+  static const tripAddressOptionChosen = 'trip_address_option_chosen';
+
+  /// Groupe du test A/B du parcours de création de trajet, émis une fois par
+  /// session quand le flag `creation-trajet-etapes` répond. Propriété
+  /// `variant` (`control` / `test`).
+  static const tripWizardVariantAssigned = 'trip_wizard_variant_assigned';
+
   /// Brouillon local d'un formulaire de publication (trajet ou demande
   /// d'envoi), à n'importe quelle étape : enregistré, supprimé. La reprise
   /// se mesure par `publish_draft_chosen` (`choice: local`).

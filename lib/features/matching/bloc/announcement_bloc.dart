@@ -122,6 +122,7 @@ class AnnouncementBloc extends Bloc<AnnouncementEvent, AnnouncementState> {
             'price_per_kg': event.pricePerKg,
             'is_draft': event.saveAsDraft,
             'from_ai': event.fromAi,
+            'flow': ?event.analyticsFlow,
             'currency': announcement.currency,
             'transport_mode': event.transportMode.name,
             'negotiable': event.negotiable,
