@@ -10037,6 +10037,15 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'priceGridOtherPriceLabel': (l) => l.priceGridOtherPriceLabel,
   'priceGridAddAt': (l) => l.priceGridAddAt(placeholderMarker('price')),
   'priceGridVitrineAdd': (l) => l.priceGridVitrineAdd,
+  'priceGridVitrineSubtitle': (l) => l.priceGridVitrineSubtitle,
+  'priceGridVitrineCount': (l) => l.priceGridVitrineCount(intPlaceholderValue),
+  'priceGridVitrineTileAddSemantics': (l) =>
+      l.priceGridVitrineTileAddSemantics(placeholderMarker('label')),
+  'priceGridVitrineTileEditSemantics': (l) =>
+      l.priceGridVitrineTileEditSemantics(
+        placeholderMarker('label'),
+        placeholderMarker('price'),
+      ),
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui
@@ -10901,4 +10910,6 @@ const textParameters = <String, List<String>>{
   'priceGridKeepAt': ['price'],
   'priceGridRoutePricePill': ['price'],
   'priceGridAddAt': ['price'],
+  'priceGridVitrineTileAddSemantics': ['label'],
+  'priceGridVitrineTileEditSemantics': ['label', 'price'],
 };

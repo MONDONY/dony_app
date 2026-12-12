@@ -68,6 +68,15 @@ String formatPriceInitial(double value, String sep) {
   return trimmed.replaceAll('.', sep);
 }
 
+/// Prix affiché dans la vitrine (cartes, pastille, boutons des feuilles) :
+/// montant entier sans centimes (« 35 € », « 25 000 F CFA »), décimal sinon,
+/// dans la devise active de la grille.
+String formatVitrinePrice(double amount) => CurrencyFormatter.format(
+  amount,
+  SupportedCurrency.fromCodeOrDefault(ActiveCurrency.current?.code),
+  compact: true,
+);
+
 /// Montant en grand, écho de ce que paiera l'expéditeur, et pavé numérique.
 ///
 /// Piloté par le [raw] reçu : la saisie brute, séparateur décimal de la langue

@@ -46937,6 +46937,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ajouter'**
   String get priceGridVitrineAdd;
+
+  /// Vitrine des prix : sous-titre sous le grand titre de l'écran « Mes prix par article ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez ce que vous prenez, puis fixez votre prix.'**
+  String get priceGridVitrineSubtitle;
+
+  /// Vitrine des prix : ligne du bas de l'écran, nombre d'articles enregistrés dans la grille ({count}).
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun article pour l\'instant} =1{1 article à votre prix · valable sur tous vos trajets} other{{count} articles à votre prix · valables sur tous vos trajets}}'**
+  String priceGridVitrineCount(int count);
+
+  /// Vitrine des prix : annonce du lecteur d'écran pour la carte d'un objet pas encore pris ({label} : nom de l'objet).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter {label}'**
+  String priceGridVitrineTileAddSemantics(String label);
+
+  /// Vitrine des prix : annonce du lecteur d'écran pour la carte d'un article pris ({label} : nom, {price} : prix formaté).
+  ///
+  /// In fr, this message translates to:
+  /// **'{label}, {price}, modifier'**
+  String priceGridVitrineTileEditSemantics(String label, String price);
 }
 
 class _AppLocalizationsDelegate

@@ -1,6 +1,3 @@
-import 'package:dony/core/currency/active_currency.dart';
-import 'package:dony/core/currency/currency_formatter.dart';
-import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/features/price_grid/bloc/price_grid_bloc.dart';
 import 'package:dony/features/price_grid/bloc/price_grid_event.dart';
@@ -12,14 +9,6 @@ import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-/// Montant entier sans centimes (« 35 € », « 25 000 F CFA »), décimal sinon,
-/// dans la devise active.
-String _formatPrice(double amount) => CurrencyFormatter.format(
-  amount,
-  SupportedCurrency.fromCodeOrDefault(ActiveCurrency.current?.code),
-  compact: true,
-);
 
 /// Longueur maximale du nom d'un article acceptée par le back.
 const kPriceLabelMaxLength = 100;
@@ -137,7 +126,7 @@ class _OtherActions extends StatelessWidget {
         return DonyButton(
           key: const Key('price-other-submit'),
           label: price != null && label.isNotEmpty
-              ? l.priceGridAddAt(_formatPrice(price))
+              ? l.priceGridAddAt(formatVitrinePrice(price))
               : l.priceGridVitrineAdd,
           onPressed: ready ? () => _submit(context, label, price) : null,
         );

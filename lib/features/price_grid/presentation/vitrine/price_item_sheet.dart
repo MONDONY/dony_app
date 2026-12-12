@@ -1,6 +1,3 @@
-import 'package:dony/core/currency/active_currency.dart';
-import 'package:dony/core/currency/currency_formatter.dart';
-import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/features/price_grid/bloc/price_grid_bloc.dart';
 import 'package:dony/features/price_grid/bloc/price_grid_event.dart';
@@ -12,14 +9,6 @@ import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-
-/// Montant entier sans centimes (« 35 € », « 25 000 F CFA »), décimal sinon,
-/// dans la devise active.
-String _formatPrice(double amount) => CurrencyFormatter.format(
-  amount,
-  SupportedCurrency.fromCodeOrDefault(ActiveCurrency.current?.code),
-  compact: true,
-);
 
 /// Feuille d'un objet de la vitrine « Mes prix par article » : le voyageur y
 /// tape son prix puis prend l'objet, le garde au nouveau prix ou le retire.
@@ -125,9 +114,9 @@ class _SheetActions extends StatelessWidget {
             final price = parsePriceAmount(raw.value);
             final label = switch ((item != null, price)) {
               (false, null) => l.priceGridTake,
-              (false, final p?) => l.priceGridTakeAt(_formatPrice(p)),
+              (false, final p?) => l.priceGridTakeAt(formatVitrinePrice(p)),
               (true, null) => l.priceGridKeep,
-              (true, final p?) => l.priceGridKeepAt(_formatPrice(p)),
+              (true, final p?) => l.priceGridKeepAt(formatVitrinePrice(p)),
             };
             return DonyButton(
               key: const Key('price-item-submit'),
@@ -201,7 +190,7 @@ class _SheetContent extends StatelessWidget {
                 borderRadius: BorderRadius.circular(DonyRadius.full),
               ),
               child: Text(
-                l.priceGridRoutePricePill(_formatPrice(routePrice)),
+                l.priceGridRoutePricePill(formatVitrinePrice(routePrice)),
                 style: tt.labelMedium?.copyWith(color: cs.primary),
                 textAlign: TextAlign.center,
               ),

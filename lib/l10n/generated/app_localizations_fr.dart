@@ -29471,4 +29471,30 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get priceGridVitrineAdd => 'Ajouter';
+
+  @override
+  String get priceGridVitrineSubtitle =>
+      'Touchez ce que vous prenez, puis fixez votre prix.';
+
+  @override
+  String priceGridVitrineCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count articles à votre prix · valables sur tous vos trajets',
+      one: '1 article à votre prix · valable sur tous vos trajets',
+      zero: 'Aucun article pour l\'instant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String priceGridVitrineTileAddSemantics(String label) {
+    return 'Ajouter $label';
+  }
+
+  @override
+  String priceGridVitrineTileEditSemantics(String label, String price) {
+    return '$label, $price, modifier';
+  }
 }

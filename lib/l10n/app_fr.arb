@@ -26957,5 +26957,13 @@
   "priceGridAddAt": "Ajouter à {price}",
   "@priceGridAddAt": {"description": "Vitrine des prix : bouton de la feuille « Autre chose » avec le prix saisi ({price} : montant formaté).", "placeholders": {"price": {"type": "String"}}},
   "priceGridVitrineAdd": "Ajouter",
-  "@priceGridVitrineAdd": {"description": "Vitrine des prix : bouton d'ajout d'un article, tant qu'aucun nom ou prix valide n'est saisi."}
+  "@priceGridVitrineAdd": {"description": "Vitrine des prix : bouton d'ajout d'un article, tant qu'aucun nom ou prix valide n'est saisi."},
+  "priceGridVitrineSubtitle": "Touchez ce que vous prenez, puis fixez votre prix.",
+  "@priceGridVitrineSubtitle": {"description": "Vitrine des prix : sous-titre sous le grand titre de l'écran « Mes prix par article »."},
+  "priceGridVitrineCount": "{count, plural, =0{Aucun article pour l'instant} =1{1 article à votre prix · valable sur tous vos trajets} other{{count} articles à votre prix · valables sur tous vos trajets}}",
+  "@priceGridVitrineCount": {"description": "Vitrine des prix : ligne du bas de l'écran, nombre d'articles enregistrés dans la grille ({count}).", "placeholders": {"count": {"type": "int"}}},
+  "priceGridVitrineTileAddSemantics": "Ajouter {label}",
+  "@priceGridVitrineTileAddSemantics": {"description": "Vitrine des prix : annonce du lecteur d'écran pour la carte d'un objet pas encore pris ({label} : nom de l'objet).", "placeholders": {"label": {"type": "String"}}},
+  "priceGridVitrineTileEditSemantics": "{label}, {price}, modifier",
+  "@priceGridVitrineTileEditSemantics": {"description": "Vitrine des prix : annonce du lecteur d'écran pour la carte d'un article pris ({label} : nom, {price} : prix formaté).", "placeholders": {"label": {"type": "String"}, "price": {"type": "String"}}}
 }
