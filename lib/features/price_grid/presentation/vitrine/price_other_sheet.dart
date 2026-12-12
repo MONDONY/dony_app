@@ -34,10 +34,13 @@ abstract final class PriceOtherSheet {
     final l = context.l10n;
     final locales = vitrineMatchLocales();
 
-    // Écrits par la seule frappe (clavier, pavé numérique) : des gestes de
-    // l'utilisateur, jamais un rappel différé. Libérés à la fermeture, après
-    // le dernier build.
+    // Écrit par le seul pavé numérique : un geste de l'utilisateur, jamais un
+    // rappel différé. Libéré à la fermeture, après le dernier build.
     final raw = ValueNotifier<String>('');
+    // Recopie du champ « Quoi ? », que le contrôleur peut encore modifier
+    // après la fermeture (perte du focus, mot en cours validé quand le clavier
+    // se replie pendant l'animation de sortie) : c'est le `State` du contenu
+    // qui le libère, avec le contrôleur (règle CLAUDE.md, Sentry FLUTTER-1C).
     final name = ValueNotifier<String>('');
 
     return DonyBottomSheet.show<void>(
@@ -60,13 +63,10 @@ abstract final class PriceOtherSheet {
         raw: raw,
       ),
     ).whenComplete(() {
-      // Report d'une frame : `stickyBottom` écoute encore ces notifiers au
-      // moment où la feuille se referme, et les libérer dans le même frame
+      // Report d'une frame : `stickyBottom` écoute encore ce notifier au
+      // moment où la feuille se referme, et le libérer dans le même frame
       // ferait échouer son dernier build.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        raw.dispose();
-        name.dispose();
-      });
+      WidgetsBinding.instance.addPostFrameCallback((_) => raw.dispose());
     });
   }
 }
@@ -121,14 +121,16 @@ class _OtherActions extends StatelessWidget {
       listenable: Listenable.merge([name, raw]),
       builder: (context, _) {
         final label = name.value.trim();
-        final price = parsePriceAmount(raw.value);
-        final ready = label.isNotEmpty && price != null;
+        // Un montant ne compte qu'avec un nom : sans lui, rien à envoyer.
+        final price = label.isEmpty ? null : parsePriceAmount(raw.value);
         return DonyButton(
           key: const Key('price-other-submit'),
-          label: price != null && label.isNotEmpty
+          label: price != null
               ? l.priceGridAddAt(formatVitrinePrice(price))
               : l.priceGridVitrineAdd,
-          onPressed: ready ? () => _submit(context, label, price) : null,
+          onPressed: price != null
+              ? () => _submit(context, label, price)
+              : null,
         );
       },
     );
@@ -154,29 +156,45 @@ class _OtherContent extends StatefulWidget {
   State<_OtherContent> createState() => _OtherContentState();
 }
 
-/// Ne porte que le contrôleur de texte : il vit et meurt avec la feuille
-/// affichée. Le disposer à la fermeture (`whenComplete`) ferait planter la
-/// frame quand le clavier se replie pendant l'animation de sortie
-/// (Sentry FLUTTER-18).
+/// Porte le contrôleur de texte et le notifier du nom qu'il alimente : tous
+/// deux vivent et meurent avec la feuille affichée. Les libérer à la
+/// fermeture (`whenComplete`) ferait planter la frame quand le clavier se
+/// replie pendant l'animation de sortie (Sentry FLUTTER-18, FLUTTER-1C).
 class _OtherContentState extends State<_OtherContent> {
   final _controller = TextEditingController();
+  final _nameFocus = FocusNode();
 
   @override
   void initState() {
     super.initState();
     _controller.addListener(_copyText);
+    // Le pavé numérique est sous le clavier du système : dès la première
+    // touche, le clavier se replie pour le laisser voir. Un toucher hors du
+    // champ le replie déjà (`onTapOutside` de [DonyTextField]) ; ceci couvre
+    // aussi une touche activée sans toucher, par un lecteur d'écran.
+    widget.raw.addListener(_hideKeyboard);
   }
 
   void _copyText() => widget.name.value = _controller.text;
 
+  void _hideKeyboard() {
+    if (_nameFocus.hasFocus) _nameFocus.unfocus();
+  }
+
   @override
   void dispose() {
+    // `raw` est peut-être déjà libéré (une frame après la fermeture) :
+    // retirer un écouteur reste permis sur un notifier libéré.
+    widget.raw.removeListener(_hideKeyboard);
     _controller.removeListener(_copyText);
     _controller.dispose();
+    _nameFocus.dispose();
+    widget.name.dispose();
     super.dispose();
   }
 
   void _pickIdea(String idea) {
+    _hideKeyboard();
     _controller.value = TextEditingValue(
       text: idea,
       selection: TextSelection.collapsed(offset: idea.length),
@@ -208,6 +226,7 @@ class _OtherContentState extends State<_OtherContent> {
         DonyTextField(
           key: const Key('price-other-name'),
           controller: _controller,
+          focusNode: _nameFocus,
           label: l.priceGridOtherNameLabel,
           hint: l.priceGridOtherNameHint,
           textCapitalization: TextCapitalization.sentences,

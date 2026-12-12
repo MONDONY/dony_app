@@ -101,6 +101,9 @@ Future<void> _name(WidgetTester tester, String name) async {
   await tester.pump();
 }
 
+bool _nameHasFocus(WidgetTester tester) =>
+    tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus;
+
 DonyButton _submit(WidgetTester tester) =>
     tester.widget<DonyButton>(find.byKey(const Key('price-other-submit')));
 
@@ -211,6 +214,71 @@ void main() {
       ).called(1);
       // La feuille est fermée.
       expect(find.text('Quoi ?'), findsNothing);
+    });
+
+    testWidgets('nom changé pendant l\'animation de sortie : aucune erreur '
+        '(FLUTTER-1C)', (tester) async {
+      await _open(tester);
+      await _name(tester, 'Pirogue');
+      await _type(tester, '40');
+      final controller = tester
+          .widget<TextFormField>(find.byType(TextFormField))
+          .controller!;
+
+      await tester.tap(find.byKey(const Key('price-other-submit')));
+      // Fermeture, puis la frame d'après : `whenComplete` est passé et son
+      // rappel différé a tourné, la feuille sort encore.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(find.byType(TextFormField), findsOneWidget);
+
+      // Ce que fait le clavier qui se replie : il valide le mot en cours, le
+      // contrôleur notifie, le nom est recopié.
+      controller.text = 'Pirogue rouge';
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(TextFormField), findsNothing);
+    });
+
+    // Un toucher hors du champ replie déjà le clavier (`onTapOutside` de
+    // DonyTextField) : ces deux tests activent la touche et l'idée sans
+    // pointeur, comme un lecteur d'écran, pour vérifier la feuille elle-même.
+    testWidgets('première touche du pavé : le clavier du système se replie', (
+      tester,
+    ) async {
+      await _open(tester);
+      await tester.showKeyboard(find.byType(TextFormField));
+      await tester.pump();
+      expect(_nameHasFocus(tester), isTrue);
+
+      tester.widget<InkWell>(find.widgetWithText(InkWell, '4').last).onTap!();
+      await tester.pump();
+
+      expect(_nameHasFocus(tester), isFalse);
+      expect(find.byKey(const Key('price-amount')), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('price-amount'))).data,
+        '4',
+      );
+    });
+
+    testWidgets('idée choisie : le clavier du système se replie', (
+      tester,
+    ) async {
+      await _open(tester);
+      await tester.showKeyboard(find.byType(TextFormField));
+      await tester.pump();
+      expect(_nameHasFocus(tester), isTrue);
+
+      tester
+          .widget<DonyChip>(find.widgetWithText(DonyChip, 'Sac de riz 25 kg'))
+          .onTap!();
+      await tester.pump();
+
+      expect(_nameHasFocus(tester), isFalse);
     });
 
     testWidgets('« 23 kg suitcase » en français : rouvre la feuille de '
