@@ -14,6 +14,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/app_fonts.dart';
 import '../../../../helpers/currency_test_doubles.dart';
 import '../../../../helpers/l10n_test_helpers.dart';
 
@@ -34,6 +35,7 @@ Future<PriceGridBloc> _open(
   VitrineTile tile, {
   String? initialRaw,
   Size size = const Size(1200, 2600),
+  ThemeData? theme,
 }) async {
   // La fenêtre de test par défaut (800×600) tronque le pavé numérique.
   tester.view.physicalSize = size;
@@ -49,6 +51,7 @@ Future<PriceGridBloc> _open(
 
   await tester.pumpWidget(
     MaterialApp(
+      theme: theme,
       home: BlocProvider<PriceGridBloc>.value(
         value: bloc,
         child: Scaffold(
@@ -404,6 +407,58 @@ void main() {
           expect(tester.getSize(submit).height, 54);
           expect(tester.getSize(remove).height, 54);
           expect(tester.getSize(submit).width, lessThanOrEqualTo(360));
+        },
+      );
+    }
+
+    for (final english in [false, true]) {
+      testWidgets(
+        'petit écran 360×640 (${english ? 'en' : 'fr'}), objet pris : '
+        'dessin et deux boutons sans débordement, dernière rangée du pavé '
+        'atteignable',
+        (tester) async {
+          if (english) useEnglish();
+          // Vraies polices et vrai thème : la police de repli des tests (un
+          // carré par caractère) fausserait les hauteurs.
+          await loadAppFonts();
+          await _open(
+            tester,
+            const VitrineTile(
+              kind: PriceItemKind.suitcase23,
+              label: 'Valise 23 kg',
+              item: _taken,
+            ),
+            size: const Size(360, 640),
+            theme: AppTheme.light(),
+          );
+          expect(tester.takeException(), isNull);
+
+          expect(find.byType(PriceItemArt), findsOneWidget);
+          final submit = find.byKey(const Key('price-item-submit'));
+          final remove = find.byKey(const Key('price-item-remove'));
+          expect(submit.hitTestable(), findsOneWidget);
+          expect(remove.hitTestable(), findsOneWidget);
+          expect(tester.getRect(remove).bottom, lessThanOrEqualTo(640));
+
+          // Dernière rangée du pavé : la feuille défile jusqu'à elle, et la
+          // touche n'est pas cachée sous les boutons collés en bas.
+          final zero = find.widgetWithText(InkWell, '0').last;
+          await tester.ensureVisible(zero);
+          await tester.pumpAndSettle();
+          expect(zero.hitTestable(), findsOneWidget);
+          expect(
+            tester.getRect(zero).bottom,
+            lessThanOrEqualTo(tester.getRect(submit).top),
+          );
+
+          await tester.tap(zero);
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+          expect(
+            tester.widget<Text>(find.byKey(const Key('price-amount'))).data,
+            '250',
+            reason: 'la touche 0 a bien été reçue (25 → 250)',
+          );
         },
       );
     }
