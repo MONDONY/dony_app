@@ -108,8 +108,9 @@ class GridConvertedNote extends StatelessWidget {
 /// Le `push` est attendu et suivi d'un rechargement explicite : sans ce
 /// rappel, un voyageur qui corrige un prix et revient continue de voir
 /// l'ancien montant, et le mode de tarification (déduit de la grille) reste
-/// celui d'avant. [suggestions] préremplit une grille vide avec les prix
-/// pratiqués sur la route.
+/// celui d'avant. [suggestions] : prix pratiqués sur la route, montrés dans
+/// la vitrine comme prix habituels (prix de départ des cartes, ou cartes
+/// « pas prises » de plus), jamais ajoutés sans un toucher du voyageur.
 Future<void> openPriceGridAndRefresh(
   BuildContext context, {
   List<PriceGridSuggestion> suggestions = const [],
