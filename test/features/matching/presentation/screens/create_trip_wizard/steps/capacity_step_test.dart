@@ -91,8 +91,18 @@ void main() {
   Future<void> settle(WidgetTester tester) =>
       tester.pump(const Duration(milliseconds: 400));
 
+  /// Écran de la capacité pour [step] : kilos, prix au kilo ou prix par
+  /// article.
+  Widget stepWidget(TripWizardStep step, {OpenPriceGrid? openPriceGrid}) =>
+      switch (step) {
+        TripWizardStep.kilos => const KilosStep(),
+        TripWizardStep.price => const PriceStep(),
+        _ => ItemPricesStep(openPriceGrid: openPriceGrid),
+      };
+
   Future<void> pump(
     WidgetTester tester, {
+    TripWizardStep step = TripWizardStep.price,
     TripWizardData? data,
     bool isCompany = false,
     bool isGpPro = false,
@@ -101,23 +111,24 @@ void main() {
     double width = 360,
     double textScale = 1,
     OpenPriceGrid? openPriceGrid,
+    bool dark = false,
   }) async {
     tester.view.physicalSize = Size(width * 3, 3200 * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     wizard = TripWizardCubit(analytics, isCompany: isCompany, isGpPro: isGpPro)
       ..update((_) => data ?? _route())
-      ..goTo(TripWizardStep.capacity);
+      ..goTo(step);
     price = TripPriceSuggestionCubit(suggestions, analytics);
     grid = TripWizardGridCubit(gridRepository);
-    // Comme l'écran du parcours : la grille est lue avant l'écran 4.
+    // Comme l'écran du parcours : la grille est lue avant ces écrans.
     if (withCubits) await grid.load();
     addTearDown(wizard.close);
     addTearDown(price.close);
     addTearDown(grid.close);
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: dark ? AppTheme.dark() : AppTheme.light(),
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -138,7 +149,10 @@ void main() {
             ],
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(20),
-              child: CapacityStep(openPriceGrid: openPriceGrid),
+              child: KeyedSubtree(
+                key: UniqueKey(),
+                child: stepWidget(step, openPriceGrid: openPriceGrid),
+              ),
             ),
           ),
         ),
@@ -163,13 +177,22 @@ void main() {
     await settle(tester);
   }
 
+  /// Échelle à laquelle un texte est réellement peint : 1 s'il est à sa
+  /// taille normale, moins si le `FittedBox` de [DonyButton] l'a rétréci.
+  double paintedScale(WidgetTester tester, Finder text) =>
+      tester.getRect(text).width / tester.getSize(text).width;
+
   group('kilos', () {
     testWidgets('kg stepper +/- 1 and shortcuts 5 10 23 32 46', (tester) async {
-      await pump(tester);
+      await pump(tester, step: TripWizardStep.kilos);
 
       expect(kgShown(tester), '23');
-      expect(find.text('Combien de kilos, à quel prix ?'), findsOneWidget);
+      expect(find.text('Combien de kilos emportez-vous ?'), findsOneWidget);
       expect(find.text('Kilos disponibles'), findsOneWidget);
+      // Seulement les kilos : le prix et les articles ont leurs écrans.
+      expect(find.byKey(const Key('capacity-price-card')), findsNothing);
+      expect(find.byKey(const Key('capacity-items-card')), findsNothing);
+      expect(find.byKey(const Key('negotiable-toggle')), findsNothing);
 
       await tapKey(tester, 'capacity-kg-increase');
       expect(wizard.state.data.availableKg, 24);
@@ -188,7 +211,7 @@ void main() {
     });
 
     testWidgets('selected shortcut uses inverseSurface', (tester) async {
-      await pump(tester);
+      await pump(tester, step: TripWizardStep.kilos);
 
       Color? fill(int kg) => tester
           .widget<Material>(find.byKey(Key('capacity-kg-shortcut-$kg')))
@@ -206,7 +229,7 @@ void main() {
     });
 
     testWidgets('kg 0 blocks next and says so', (tester) async {
-      await pump(tester);
+      await pump(tester, step: TripWizardStep.kilos);
       await tapKey(tester, 'capacity-kg-shortcut-5');
       for (var i = 0; i < 5; i++) {
         await tapKey(tester, 'capacity-kg-decrease');
@@ -217,16 +240,29 @@ void main() {
       await settle(tester);
 
       expect(moved, isFalse);
-      expect(wizard.state.step, TripWizardStep.capacity);
+      expect(wizard.state.step, TripWizardStep.kilos);
       expect(wizard.state.highlighted, {TripWizardField.availableKg});
       expect(
         find.text('Indiquez combien de kilos vous emportez'),
         findsOneWidget,
       );
+
+      // Un kilo suffit : l'écran du prix suit.
+      await tapKey(tester, 'capacity-kg-increase');
+      expect(
+        find.text('Indiquez combien de kilos vous emportez'),
+        findsNothing,
+      );
+      expect(wizard.next(cardUsable: false, mobileMoneyUsable: false), isTrue);
+      expect(wizard.state.step, TripWizardStep.price);
     });
 
     testWidgets('the minus button stops at 0', (tester) async {
-      await pump(tester, data: _route().copyWith(availableKg: 0));
+      await pump(
+        tester,
+        step: TripWizardStep.kilos,
+        data: _route().copyWith(availableKg: 0),
+      );
 
       await tester.tap(find.byKey(const Key('capacity-kg-decrease')));
       await settle(tester);
@@ -235,7 +271,11 @@ void main() {
     });
 
     testWidgets('the plus button stops at the ceiling', (tester) async {
-      await pump(tester, data: _route().copyWith(availableKg: kCapacityMaxKg));
+      await pump(
+        tester,
+        step: TripWizardStep.kilos,
+        data: _route().copyWith(availableKg: kCapacityMaxKg),
+      );
 
       await tester.tap(find.byKey(const Key('capacity-kg-increase')));
       await settle(tester);
@@ -250,11 +290,17 @@ void main() {
     ) async {
       await pump(tester);
 
+      expect(find.text('À quel prix le kilo ?'), findsOneWidget);
+      expect(find.byKey(const Key('capacity-kg-card')), findsNothing);
+      expect(find.byKey(const Key('capacity-items-card')), findsNothing);
       expect(wizard.state.data.currency, 'EUR');
       expect(wizard.state.data.pricePerKg, 8);
       expect(wizard.state.data.priceTouched, isFalse);
       expect(priceShown(tester), '8');
       expect(find.text('Prix conseillé'), findsOneWidget);
+      // Le prix est prérempli : l'écran est toujours complet.
+      expect(wizard.next(cardUsable: false, mobileMoneyUsable: false), isTrue);
+      expect(wizard.state.step, TripWizardStep.itemPrices);
       verify(
         () => suggestions.getSuggestions(
           departureCity: 'Paris',
@@ -399,7 +445,9 @@ void main() {
         findsOneWidget,
       );
 
-      await tapKey(tester, 'capacity-kg-shortcut-10');
+      // Les kilos réglés à l'écran d'avant comptent.
+      wizard.update((d) => d.copyWith(availableKg: 10));
+      await settle(tester);
       expect(
         find.text('Si tous vos kilos partent, vous recevez ${money(10 * 8)}'),
         findsOneWidget,
@@ -500,8 +548,17 @@ void main() {
 
     testWidgets('grid toggle default on for gp pro with grid', (tester) async {
       await withGrid();
-      await pump(tester, isGpPro: true);
+      await pump(tester, step: TripWizardStep.itemPrices, isGpPro: true);
 
+      expect(find.text('Des prix par article ?'), findsOneWidget);
+      expect(
+        find.text(
+          "Pour les objets qu'on ne pèse pas : valise, téléphone, carton… "
+          'Facultatif.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('capacity-price-card')), findsNothing);
       expect(wizard.state.data.itemPricesOn, isTrue);
       final toggle = tester.widget<SwitchListTile>(
         find.byKey(const Key('item-prices-switch')),
@@ -528,14 +585,14 @@ void main() {
       tester,
     ) async {
       await withGrid();
-      await pump(tester, isCompany: true);
+      await pump(tester, step: TripWizardStep.itemPrices, isCompany: true);
 
       expect(wizard.state.data.itemPricesOn, isTrue);
     });
 
     testWidgets('grid toggle off for particulier', (tester) async {
       await withGrid();
-      await pump(tester);
+      await pump(tester, step: TripWizardStep.itemPrices);
 
       expect(wizard.state.data.itemPricesOn, isFalse);
       expect(
@@ -547,7 +604,7 @@ void main() {
     });
 
     testWidgets('grid toggle off for gp pro without grid', (tester) async {
-      await pump(tester, isGpPro: true);
+      await pump(tester, step: TripWizardStep.itemPrices, isGpPro: true);
 
       expect(wizard.state.data.itemPricesOn, isFalse);
     });
@@ -562,7 +619,7 @@ void main() {
       addTearDown(tester.view.reset);
       wizard = TripWizardCubit(analytics, isCompany: false, isGpPro: true)
         ..update((_) => _route())
-        ..goTo(TripWizardStep.capacity);
+        ..goTo(TripWizardStep.itemPrices);
       price = TripPriceSuggestionCubit(suggestions, analytics);
       grid = TripWizardGridCubit(gridRepository);
       addTearDown(wizard.close);
@@ -582,7 +639,7 @@ void main() {
                 BlocProvider.value(value: price),
                 BlocProvider.value(value: grid),
               ],
-              child: const SingleChildScrollView(child: CapacityStep()),
+              child: const SingleChildScrollView(child: ItemPricesStep()),
             ),
           ),
         ),
@@ -600,7 +657,11 @@ void main() {
     testWidgets('turning on with a grid just includes it', (tester) async {
       await withGrid();
       var opened = 0;
-      await pump(tester, openPriceGrid: (_, _) async => opened++);
+      await pump(
+        tester,
+        step: TripWizardStep.itemPrices,
+        openPriceGrid: (_, _) async => opened++,
+      );
 
       await tapKey(tester, 'item-prices-switch');
 
@@ -630,6 +691,7 @@ void main() {
         List<PriceGridSuggestion>? received;
         await pump(
           tester,
+          step: TripWizardStep.itemPrices,
           openPriceGrid: (_, suggestions) async {
             received = suggestions;
             // L'éditeur enregistre la grille avant de se fermer.
@@ -664,7 +726,11 @@ void main() {
 
     testWidgets('stays off when editor closed without grid', (tester) async {
       var opened = 0;
-      await pump(tester, openPriceGrid: (_, _) async => opened++);
+      await pump(
+        tester,
+        step: TripWizardStep.itemPrices,
+        openPriceGrid: (_, _) async => opened++,
+      );
 
       await tapKey(tester, 'item-prices-switch');
       await settle(tester);
@@ -696,7 +762,11 @@ void main() {
         ),
       ).thenAnswer((_) async => _suggestion(items: const []));
       List<PriceGridSuggestion>? received;
-      await pump(tester, openPriceGrid: (_, s) async => received = s);
+      await pump(
+        tester,
+        step: TripWizardStep.itemPrices,
+        openPriceGrid: (_, s) async => received = s,
+      );
 
       await tapKey(tester, 'item-prices-switch');
 
@@ -710,6 +780,7 @@ void main() {
       List<PriceGridSuggestion>? received;
       await pump(
         tester,
+        step: TripWizardStep.itemPrices,
         isGpPro: true,
         openPriceGrid: (_, s) async {
           received = s;
@@ -748,6 +819,7 @@ void main() {
       await withGrid();
       await pump(
         tester,
+        step: TripWizardStep.itemPrices,
         isGpPro: true,
         openPriceGrid: (_, _) async => when(
           () => gridRepository.getItems(),
@@ -776,7 +848,7 @@ void main() {
       addTearDown(tester.view.reset);
       wizard = TripWizardCubit(analytics, isCompany: false, isGpPro: false)
         ..update((_) => _route())
-        ..goTo(TripWizardStep.capacity);
+        ..goTo(TripWizardStep.itemPrices);
       price = TripPriceSuggestionCubit(suggestions, analytics);
       grid = TripWizardGridCubit(gridRepository);
       addTearDown(wizard.close);
@@ -797,7 +869,7 @@ void main() {
                 BlocProvider.value(value: grid),
               ],
               child: SingleChildScrollView(
-                child: CapacityStep(openPriceGrid: (_, _) async => opened++),
+                child: ItemPricesStep(openPriceGrid: (_, _) async => opened++),
               ),
             ),
           ),
@@ -824,6 +896,7 @@ void main() {
     ) async {
       await pump(
         tester,
+        step: TripWizardStep.itemPrices,
         isGpPro: true,
         data: _route().copyWith(itemPricesOn: true),
       );
@@ -849,6 +922,7 @@ void main() {
       var opened = 0;
       await pump(
         tester,
+        step: TripWizardStep.itemPrices,
         withCubits: false,
         openPriceGrid: (_, _) async => opened++,
       );
@@ -861,9 +935,80 @@ void main() {
 
     testWidgets('a company with a grid lists its items', (tester) async {
       await withGrid();
-      await pump(tester, isCompany: true);
+      await pump(tester, step: TripWizardStep.itemPrices, isCompany: true);
 
       expect(find.byKey(const Key('item-prices-row-0')), findsOneWidget);
+    });
+
+    testWidgets("« Non, c'est bon comme ça » switches them off and moves on", (
+      tester,
+    ) async {
+      await withGrid();
+      await pump(tester, step: TripWizardStep.itemPrices, isGpPro: true);
+      expect(wizard.state.data.itemPricesOn, isTrue);
+      expect(find.text("Non, c'est bon comme ça"), findsOneWidget);
+
+      await tester.ensureVisible(find.byKey(const Key('item-prices-decline')));
+      await tapKey(tester, 'item-prices-decline');
+
+      expect(wizard.state.data.itemPricesOn, isFalse);
+      expect(wizard.state.step, TripWizardStep.content);
+      // Le prix au kilo reste.
+      expect(wizard.state.data.pricePerKg, 8);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.tripItemPricesToggled,
+          properties: {'enabled': false, 'flow': 'wizard'},
+        ),
+      ).called(1);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.tripCreateStepSkipped,
+          properties: {'step': 7},
+        ),
+      ).called(1);
+    });
+
+    testWidgets("« Non, c'est bon » with prices already off only moves on", (
+      tester,
+    ) async {
+      await pump(tester, step: TripWizardStep.itemPrices);
+      expect(wizard.state.data.itemPricesOn, isFalse);
+
+      await tester.ensureVisible(find.byKey(const Key('item-prices-decline')));
+      await tapKey(tester, 'item-prices-decline');
+
+      expect(wizard.state.step, TripWizardStep.content);
+      verifyNever(
+        () => analytics.logEvent(
+          AnalyticsEvents.tripItemPricesToggled,
+          properties: any(named: 'properties'),
+        ),
+      );
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.tripCreateStepSkipped,
+          properties: {'step': 7},
+        ),
+      ).called(1);
+    });
+
+    testWidgets('the route prices prefill the editor even without the price '
+        'screen', (tester) async {
+      List<PriceGridSuggestion>? received;
+      await pump(
+        tester,
+        step: TripWizardStep.itemPrices,
+        openPriceGrid: (_, s) async => received = s,
+      );
+      // L'écran pose lui-même la devise et le prix conseillé de la route.
+      expect(wizard.state.data.currency, 'EUR');
+      expect(wizard.state.data.pricePerKg, 8);
+
+      await tapKey(tester, 'item-prices-switch');
+      expect(received, const [
+        PriceGridSuggestion(label: 'Ordinateur', unitPriceNet: 40),
+      ]);
     });
   });
 
@@ -894,51 +1039,122 @@ void main() {
   group('mise en page', () {
     for (final locale in [AppL10n.fr, AppL10n.en]) {
       for (final width in [320.0, 360.0]) {
-        testWidgets(
-          'no overflow in ${locale.languageCode} at ${width.toInt()} dp',
-          (tester) async {
-            when(
-              () => gridRepository.getItems(),
-            ).thenAnswer((_) async => [_phone]);
-            await pump(
-              tester,
-              isGpPro: true,
-              locale: locale,
-              width: width,
-              data: _route().copyWith(
-                availableKg: 46,
-                pricePerKg: 8.5,
-                priceTouched: true,
-              ),
-            );
-
-            expect(tester.takeException(), isNull);
-            final edit = tester.getSize(
-              find.byKey(const Key('item-prices-edit')),
-            );
-            expect(edit.height, kDonyMinTapTarget);
-            for (final kg in [5, 10, 23, 32, 46]) {
-              final size = tester.getSize(
-                find.byKey(Key('capacity-kg-shortcut-$kg')),
+        for (final dark in [false, true]) {
+          final theme = dark ? 'sombre' : 'clair';
+          testWidgets(
+            'no overflow in ${locale.languageCode} at ${width.toInt()} dp ($theme)',
+            (tester) async {
+              when(
+                () => gridRepository.getItems(),
+              ).thenAnswer((_) async => [_phone]);
+              for (final step in [
+                TripWizardStep.kilos,
+                TripWizardStep.price,
+                TripWizardStep.itemPrices,
+              ]) {
+                await pump(
+                  tester,
+                  step: step,
+                  isGpPro: true,
+                  locale: locale,
+                  width: width,
+                  dark: dark,
+                  data: _route().copyWith(
+                    availableKg: 46,
+                    pricePerKg: 8.5,
+                    priceTouched: true,
+                  ),
+                );
+                expect(tester.takeException(), isNull, reason: step.name);
+              }
+              // Écran des prix par article (le dernier monté).
+              final edit = tester.getSize(
+                find.byKey(const Key('item-prices-edit')),
               );
-              expect(size.height, 40);
-            }
-          },
-        );
+              expect(edit.height, kDonyMinTapTarget);
+              await pump(
+                tester,
+                step: TripWizardStep.kilos,
+                locale: locale,
+                width: width,
+                dark: dark,
+              );
+              for (final kg in [5, 10, 23, 32, 46]) {
+                final size = tester.getSize(
+                  find.byKey(Key('capacity-kg-shortcut-$kg')),
+                );
+                expect(size.height, 40);
+              }
+            },
+          );
+        }
       }
+
+      testWidgets(
+        "« Non, c'est bon comme ça » holds on one line at 360 dp in ${locale.languageCode}",
+        (tester) async {
+          await pump(tester, step: TripWizardStep.itemPrices, locale: locale);
+          final button = find.byKey(const Key('item-prices-decline'));
+          final label = find.descendant(
+            of: button,
+            matching: find.byType(Text),
+          );
+          // Ni rétréci par le `FittedBox` du bouton, ni sur deux lignes.
+          expect(paintedScale(tester, label), closeTo(1, 1e-6));
+          expect(tester.getSize(button).height, 54);
+        },
+      );
     }
 
-    testWidgets('the English labels read in English', (tester) async {
-      await pump(tester, locale: AppL10n.en);
+    testWidgets('the measure sees a shrunk label (guard of the test)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 780);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      const key = Key('long');
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 200,
+                child: DonyButton(
+                  key: key,
+                  label: "Non, c'est bon comme ça, vraiment, merci beaucoup",
+                  onPressed: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final label = find.descendant(
+        of: find.byKey(key),
+        matching: find.byType(Text),
+      );
+      expect(paintedScale(tester, label), lessThan(0.9));
+    });
 
+    testWidgets('the English labels read in English', (tester) async {
+      await pump(tester, step: TripWizardStep.kilos, locale: AppL10n.en);
+      expect(find.text('How many kilos are you taking?'), findsOneWidget);
       expect(find.text('Available kilos'), findsOneWidget);
+
+      await pump(tester, locale: AppL10n.en);
+      expect(find.text('What price per kilo?'), findsOneWidget);
       expect(find.text('Price per kilo'), findsOneWidget);
       expect(find.text('Suggested price'), findsOneWidget);
       expect(
         find.text('If all your kilos go, you receive ${money(23 * 8)}'),
         findsOneWidget,
       );
+
+      await pump(tester, step: TripWizardStep.itemPrices, locale: AppL10n.en);
+      expect(find.text('Prices per item?'), findsOneWidget);
       expect(find.text('Off: per-kilo price only'), findsOneWidget);
+      expect(find.text("No, that's fine"), findsOneWidget);
     });
   });
 }

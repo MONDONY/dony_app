@@ -218,7 +218,7 @@ void main() {
       TripWizardStep.route,
       TripWizardStep.when,
       TripWizardStep.pickup,
-      TripWizardStep.capacity,
+      TripWizardStep.kilos,
       TripWizardStep.content,
     ]) {
       h.wizard.goTo(TripWizardStep.summary);

@@ -28725,7 +28725,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripWizardStepDeliveryTitle => 'Where are parcels collected?';
 
   @override
-  String get tripWizardStepCapacityTitle => 'How many kilos, at what price?';
+  String get tripWizardStepKilosTitle => 'How many kilos are you taking?';
+
+  @override
+  String get tripWizardStepPriceTitle => 'What price per kilo?';
+
+  @override
+  String get tripWizardStepItemPricesTitle => 'Prices per item?';
 
   @override
   String get tripWizardStepContentTitle =>
@@ -28943,6 +28949,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripWizardCapacityItemsOffHint => 'Off: per-kilo price only';
+
+  @override
+  String get tripWizardItemPricesSubtitle =>
+      'For things you don\'t weigh: a suitcase, a phone, a box… Optional.';
+
+  @override
+  String get tripWizardItemPricesDecline => 'No, that\'s fine';
 
   @override
   String get tripWizardCapacityItemsEdit => 'Edit my prices';

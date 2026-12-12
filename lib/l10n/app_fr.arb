@@ -26576,9 +26576,17 @@
   "@tripWizardStepDeliveryTitle": {
     "description": "Titre de l'écran 4 du parcours « Publier un trajet » en étapes : adresse où l'on récupère les colis, dans la ville d'arrivée."
   },
-  "tripWizardStepCapacityTitle": "Combien de kilos, à quel prix ?",
-  "@tripWizardStepCapacityTitle": {
-    "description": "Titre de l'écran 4 du parcours « Publier un trajet » en étapes"
+  "tripWizardStepKilosTitle": "Combien de kilos emportez-vous ?",
+  "@tripWizardStepKilosTitle": {
+    "description": "Titre de l'écran 5 du parcours « Publier un trajet » en étapes : kilos disponibles."
+  },
+  "tripWizardStepPriceTitle": "À quel prix le kilo ?",
+  "@tripWizardStepPriceTitle": {
+    "description": "Titre de l'écran 6 du parcours « Publier un trajet » en étapes : prix au kilo et propositions de prix."
+  },
+  "tripWizardStepItemPricesTitle": "Des prix par article ?",
+  "@tripWizardStepItemPricesTitle": {
+    "description": "Titre de l'écran 7 (facultatif) du parcours « Publier un trajet » en étapes : prix par article de la grille du profil."
   },
   "tripWizardStepContentTitle": "Que prenez-vous dans votre valise ?",
   "@tripWizardStepContentTitle": {
@@ -26698,6 +26706,10 @@
   "@tripWizardCapacityItemsOnHint": {"description": "Écran 4 : sous-titre de la carte « Vos prix par article » quand l'interrupteur est allumé."},
   "tripWizardCapacityItemsOffHint": "Désactivés : seulement le prix au kilo",
   "@tripWizardCapacityItemsOffHint": {"description": "Écran 4 : sous-titre de la carte « Vos prix par article » quand l'interrupteur est éteint."},
+  "tripWizardItemPricesSubtitle": "Pour les objets qu'on ne pèse pas : valise, téléphone, carton… Facultatif.",
+  "@tripWizardItemPricesSubtitle": {"description": "Écran 7 (prix par article) : sous le titre."},
+  "tripWizardItemPricesDecline": "Non, c'est bon comme ça",
+  "@tripWizardItemPricesDecline": {"description": "Écran 7 (prix par article) : bouton secondaire pleine largeur qui écarte les prix par article de ce trajet et passe à l'écran suivant. Une ligne à 360 dp."},
   "tripWizardCapacityItemsEdit": "Modifier mes prix",
   "@tripWizardCapacityItemsEdit": {"description": "Écran 4 : bouton qui ouvre l'éditeur de la grille de prix du profil (une ligne)."},
   "tripWizardCapacityNegotiableHint": "Vous restez libre de refuser.",

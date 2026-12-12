@@ -222,13 +222,13 @@ void main() {
   TripWizardCubit cubitOf(WidgetTester tester) =>
       tester.element(find.byType(StepWizardScaffold)).read<TripWizardCubit>();
 
-  testWidgets('opens on step 1 with progress 1 of 7', (tester) async {
+  testWidgets('opens on step 1 with progress 1 of 9', (tester) async {
     final handle = tester.ensureSemantics();
     await pumpScreen(tester);
 
     expect(find.text('Publier un trajet'), findsOneWidget);
     expect(find.text('Où allez-vous ?'), findsOneWidget);
-    expect(find.bySemanticsLabel('Étape 1 sur 7'), findsOneWidget);
+    expect(find.bySemanticsLabel('Étape 1 sur 9'), findsOneWidget);
     expect(find.text('Précédent'), findsNothing);
     expect(find.text('Suivant'), findsOneWidget);
     verify(
@@ -456,7 +456,9 @@ void main() {
       TripWizardStep.when: 'Quand partez-vous ?',
       TripWizardStep.pickup: 'Où vous remet-on les colis ?',
       TripWizardStep.delivery: 'Où récupère-t-on les colis ?',
-      TripWizardStep.capacity: 'Combien de kilos, à quel prix ?',
+      TripWizardStep.kilos: 'Combien de kilos emportez-vous ?',
+      TripWizardStep.price: 'À quel prix le kilo ?',
+      TripWizardStep.itemPrices: 'Des prix par article ?',
       TripWizardStep.content: 'Que prenez-vous dans votre valise ?',
       TripWizardStep.summary: 'Tout est bon ?',
     };
@@ -717,10 +719,7 @@ void main() {
       await pumpScreen(
         tester,
         args: CreateTripArgs(
-          resumeDraft: wizardDraft(
-            completeWizardData(),
-            TripWizardStep.capacity,
-          ),
+          resumeDraft: wizardDraft(completeWizardData(), TripWizardStep.kilos),
           fromKycGate: true,
         ),
       );
@@ -737,7 +736,7 @@ void main() {
       final saved = await store.read(FormDraftKind.trip);
       expect(FormDraftCubit.isFromKycGate(saved!.data), isTrue);
       expect(saved.data['wizard'], isTrue);
-      expect(saved.step, TripWizardStep.capacity.index);
+      expect(saved.step, TripWizardStep.kilos.index);
       verify(
         () => analytics.logEvent(
           AnalyticsEvents.formDraftSaved,
@@ -748,7 +747,7 @@ void main() {
       // Ce que l'écran des engagements rouvre au retour (`?resume=kyc`) :
       // la même saisie, au même écran, dans le parcours.
       final reopened = importLocalDraft(TripFormDraft.fromJson(saved.data));
-      expect(reopened.step, TripWizardStep.capacity);
+      expect(reopened.step, TripWizardStep.kilos);
       expect(reopened.data.arrivalCity, completeWizardData().arrivalCity);
       await tester.pump(const Duration(seconds: 5));
     });
@@ -905,21 +904,27 @@ void main() {
             arrivalCountryCode: 'SN',
           ),
         )
-        ..goTo(TripWizardStep.capacity);
+        ..goTo(TripWizardStep.price);
       await settle(tester);
       await settle(tester);
 
+      expect(find.text('À quel prix le kilo ?'), findsOneWidget);
       expect(find.byKey(const Key('capacity-price-card')), findsOneWidget);
       expect(cubitOf(tester).state.data.pricePerKg, 9);
       verify(() => priceGrid.getItems()).called(1);
 
-      // Un prix réglé survit au va-et-vient entre les écrans, sans nouvelle
-      // lecture de la route ni de la grille.
+      // Un prix réglé survit au va-et-vient entre les écrans (kilos, prix,
+      // prix par article), sans nouvelle lecture de la route ni de la grille.
       await tester.tap(find.byKey(const Key('capacity-price-increase')));
       await settle(tester);
       cubitOf(tester).previous();
       await settle(tester);
-      cubitOf(tester).goTo(TripWizardStep.capacity);
+      expect(find.text('Combien de kilos emportez-vous ?'), findsOneWidget);
+      cubitOf(tester).goTo(TripWizardStep.itemPrices);
+      await settle(tester);
+      await settle(tester);
+      expect(find.text('Des prix par article ?'), findsOneWidget);
+      cubitOf(tester).goTo(TripWizardStep.price);
       await settle(tester);
       await settle(tester);
 
@@ -1121,7 +1126,7 @@ void main() {
       verify(
         () => analytics.logEvent(
           AnalyticsEvents.tripCreateStepSkipped,
-          properties: {'step': 6},
+          properties: {'step': 8},
         ),
       ).called(1);
     });

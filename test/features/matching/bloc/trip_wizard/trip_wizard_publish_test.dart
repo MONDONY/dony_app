@@ -249,18 +249,18 @@ void main() {
       });
     });
 
-    test('price out of bounds goes to capacity', () {
+    test('price out of bounds goes to the price screen', () {
       expect(
         stepForServerError(
           const ValidationException('x', code: 'price-out-of-bounds'),
         ),
-        TripWizardStep.capacity,
+        TripWizardStep.price,
       );
       expect(
         stepForServerError(
           const ValidationException('x', code: 'invalid-price'),
         ),
-        TripWizardStep.capacity,
+        TripWizardStep.price,
       );
     });
 
@@ -310,8 +310,11 @@ void main() {
       expect(forField('arrivalStoreId'), TripWizardStep.delivery);
       // « Comment vous remettre le colis ? » est sur l'écran de l'arrivée.
       expect(forField('description'), TripWizardStep.delivery);
-      expect(forField('availableKg'), TripWizardStep.capacity);
-      expect(forField('pricePerKg'), TripWizardStep.capacity);
+      expect(forField('availableKg'), TripWizardStep.kilos);
+      expect(forField('capacityUnit'), TripWizardStep.kilos);
+      expect(forField('pricePerKg'), TripWizardStep.price);
+      expect(forField('negotiable'), TripWizardStep.price);
+      expect(forField('pricingMode'), TripWizardStep.itemPrices);
       expect(forField('acceptedContentTypes[0]'), TripWizardStep.content);
       expect(forField('acceptedPaymentMethods'), TripWizardStep.summary);
       expect(forField('currency'), TripWizardStep.summary);

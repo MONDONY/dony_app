@@ -163,7 +163,7 @@ void main() {
     expect(wizard.wizardData, {'departureCity': 'Paris'});
     expect(
       TripFormDraft.fromJson(const {'step': 9, 'wizard': true}, now: now).step,
-      6,
+      8,
     );
     expect(
       TripFormDraft.fromJson(const {'step': -1, 'wizard': true}, now: now).step,

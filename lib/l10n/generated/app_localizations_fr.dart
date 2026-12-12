@@ -28912,7 +28912,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tripWizardStepDeliveryTitle => 'Où récupère-t-on les colis ?';
 
   @override
-  String get tripWizardStepCapacityTitle => 'Combien de kilos, à quel prix ?';
+  String get tripWizardStepKilosTitle => 'Combien de kilos emportez-vous ?';
+
+  @override
+  String get tripWizardStepPriceTitle => 'À quel prix le kilo ?';
+
+  @override
+  String get tripWizardStepItemPricesTitle => 'Des prix par article ?';
 
   @override
   String get tripWizardStepContentTitle =>
@@ -29130,6 +29136,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get tripWizardCapacityItemsOffHint =>
       'Désactivés : seulement le prix au kilo';
+
+  @override
+  String get tripWizardItemPricesSubtitle =>
+      'Pour les objets qu\'on ne pèse pas : valise, téléphone, carton… Facultatif.';
+
+  @override
+  String get tripWizardItemPricesDecline => 'Non, c\'est bon comme ça';
 
   @override
   String get tripWizardCapacityItemsEdit => 'Modifier mes prix';

@@ -190,7 +190,7 @@ class TripFormDraft extends Equatable {
     var wizardData = wizard && rawWizardData is Map
         ? Map<String, dynamic>.from(rawWizardData)
         : null;
-    var step = ((json['step'] as num?)?.toInt() ?? 0).clamp(0, wizard ? 6 : 2);
+    var step = ((json['step'] as num?)?.toInt() ?? 0).clamp(0, wizard ? 8 : 2);
     var date = _decodeDate(json['departureDate']);
     var deadline = _decodeDateTime(json['handoverDeadline']);
     var legs = [

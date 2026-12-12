@@ -106,12 +106,12 @@ TripWizardImport importLocalDraft(
     final data = TripWizardData.fromJson(raw);
     final opening = openingStepFor(data);
     final step = TripWizardStep.values[d.step.clamp(0, opening.index)];
-    // Écran 4 déjà atteint : le voyageur y a vu (ou réglé) les prix par
-    // article.
+    // Écran des prix par article déjà atteint : le voyageur les y a vus
+    // (ou réglés).
     return (
       data: data,
       step: step,
-      itemPricesSettled: d.step >= TripWizardStep.capacity.index,
+      itemPricesSettled: d.step >= TripWizardStep.itemPrices.index,
     );
   }
   final currency =

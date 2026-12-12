@@ -126,10 +126,28 @@ void main() {
       expect(c.state.highlighted, {TripWizardField.deliveryAddress});
       c.update((d) => d.copyWith(delivery: _address));
       expect(next(c), isTrue);
-      expect(c.state.step, TripWizardStep.capacity);
+      expect(c.state.step, TripWizardStep.kilos);
       c.update((d) => d.copyWith(availableKg: 0));
       expect(next(c), isFalse);
       expect(c.state.highlighted, {TripWizardField.availableKg});
+      c.update((d) => d.copyWith(availableKg: 5));
+      expect(next(c), isTrue);
+      expect(c.state.step, TripWizardStep.price);
+      expect(next(c), isTrue);
+      expect(c.state.step, TripWizardStep.itemPrices);
+      expect(next(c), isTrue);
+      expect(c.state.step, TripWizardStep.content);
+      c.close();
+    });
+
+    test('price and item prices never block, even without a price yet', () {
+      final c = build(initial: _route());
+      for (final step in [TripWizardStep.price, TripWizardStep.itemPrices]) {
+        c.goTo(step);
+        expect(c.state.data.pricePerKg, isNull);
+        expect(next(c), isTrue, reason: step.name);
+        expect(c.state.highlighted, isEmpty, reason: step.name);
+      }
       c.close();
     });
 
@@ -275,7 +293,7 @@ void main() {
       verify(
         () => analytics.logEvent(
           AnalyticsEvents.tripCreateStepSkipped,
-          properties: {'step': 6},
+          properties: {'step': 8},
         ),
       ).called(1);
       c.close();
@@ -285,6 +303,51 @@ void main() {
       final c = build();
       c.skipContent();
       expect(c.state.step, TripWizardStep.route);
+      c.close();
+    });
+
+    test('declineItemPrices switches them off, logs and goes to content', () {
+      final c = build(isGpPro: true);
+      c.restore(
+        _route().copyWith(itemPricesOn: true),
+        TripWizardStep.itemPrices,
+      );
+
+      c.declineItemPrices();
+
+      expect(c.state.step, TripWizardStep.content);
+      expect(c.state.data.itemPricesOn, isFalse);
+      expect(c.isDirty, isTrue);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.tripItemPricesToggled,
+          properties: {'enabled': false, 'flow': 'wizard'},
+        ),
+      ).called(1);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.tripCreateStepSkipped,
+          properties: {'step': 7},
+        ),
+      ).called(1);
+      // Le choix est arrêté : la valeur d'office ne le réécrit plus.
+      c.applyItemPricesDefault(hasGrid: true);
+      expect(c.state.data.itemPricesOn, isFalse);
+      c.close();
+    });
+
+    test('declineItemPrices outside its screen does nothing', () {
+      final c = build();
+      c.restore(_route().copyWith(itemPricesOn: true), TripWizardStep.price);
+      c.declineItemPrices();
+      expect(c.state.step, TripWizardStep.price);
+      expect(c.state.data.itemPricesOn, isTrue);
+      verifyNever(
+        () => analytics.logEvent(
+          AnalyticsEvents.tripCreateStepSkipped,
+          properties: any(named: 'properties'),
+        ),
+      );
       c.close();
     });
 
@@ -310,7 +373,7 @@ void main() {
       verify(
         () => analytics.logEvent(
           AnalyticsEvents.tripCreateStepViewed,
-          properties: {'step': 7, 'company': false, 'gp_pro': false},
+          properties: {'step': 9, 'company': false, 'gp_pro': false},
         ),
       ).called(1);
       c.restore(_route(), TripWizardStep.when);

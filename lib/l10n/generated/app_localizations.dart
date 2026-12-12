@@ -45990,11 +45990,23 @@ abstract class AppLocalizations {
   /// **'Où récupère-t-on les colis ?'**
   String get tripWizardStepDeliveryTitle;
 
-  /// Titre de l'écran 4 du parcours « Publier un trajet » en étapes
+  /// Titre de l'écran 5 du parcours « Publier un trajet » en étapes : kilos disponibles.
   ///
   /// In fr, this message translates to:
-  /// **'Combien de kilos, à quel prix ?'**
-  String get tripWizardStepCapacityTitle;
+  /// **'Combien de kilos emportez-vous ?'**
+  String get tripWizardStepKilosTitle;
+
+  /// Titre de l'écran 6 du parcours « Publier un trajet » en étapes : prix au kilo et propositions de prix.
+  ///
+  /// In fr, this message translates to:
+  /// **'À quel prix le kilo ?'**
+  String get tripWizardStepPriceTitle;
+
+  /// Titre de l'écran 7 (facultatif) du parcours « Publier un trajet » en étapes : prix par article de la grille du profil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des prix par article ?'**
+  String get tripWizardStepItemPricesTitle;
 
   /// Titre de l'écran 5 du parcours « Publier un trajet » en étapes
   ///
@@ -46337,6 +46349,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Désactivés : seulement le prix au kilo'**
   String get tripWizardCapacityItemsOffHint;
+
+  /// Écran 7 (prix par article) : sous le titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour les objets qu\'on ne pèse pas : valise, téléphone, carton… Facultatif.'**
+  String get tripWizardItemPricesSubtitle;
+
+  /// Écran 7 (prix par article) : bouton secondaire pleine largeur qui écarte les prix par article de ce trajet et passe à l'écran suivant. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non, c\'est bon comme ça'**
+  String get tripWizardItemPricesDecline;
 
   /// Écran 4 : bouton qui ouvre l'éditeur de la grille de prix du profil (une ligne).
   ///

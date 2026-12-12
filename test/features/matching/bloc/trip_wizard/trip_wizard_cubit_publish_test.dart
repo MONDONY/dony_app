@@ -77,7 +77,7 @@ void main() {
     test('all off: summary in orange and blocked payment logged', () {
       final c = cubitWith(
         completeData().copyWith(cash: false, card: true),
-        TripWizardStep.capacity,
+        TripWizardStep.price,
       );
       expect(
         c.ensurePaymentMethod(

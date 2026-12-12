@@ -333,7 +333,7 @@ void main() {
           accepted: ['Vêtements'],
           arrivalTime: const TimeOfDay(hour: 6, minute: 5),
         ),
-        TripWizardStep.capacity,
+        TripWizardStep.kilos,
         legs: [leg],
       );
       expect(d.wizard, isTrue);
@@ -374,7 +374,7 @@ void main() {
     );
     expect(
       openingStepFor(_complete().copyWith(availableKg: 0)),
-      TripWizardStep.capacity,
+      TripWizardStep.kilos,
     );
     expect(openingStepFor(_complete()), TripWizardStep.summary);
   });
@@ -415,7 +415,8 @@ void main() {
       );
     });
 
-    test('wizard draft settles them once screen 4 was reached', () {
+    test('wizard draft settles them once the item prices screen was '
+        'reached', () {
       TripFormDraft at(TripWizardStep step) => TripFormDraft.fromJson(
         _viaJson(wizardDraftFrom(_complete(), step)),
         now: DateTime(2026, 12, 11),
@@ -424,8 +425,14 @@ void main() {
         importLocalDraft(at(TripWizardStep.delivery)).itemPricesSettled,
         isFalse,
       );
+      // Kilos et prix au kilo vus, prix par article pas encore : la valeur
+      // d'office (GP Pro ou société avec une grille) s'applique encore.
       expect(
-        importLocalDraft(at(TripWizardStep.capacity)).itemPricesSettled,
+        importLocalDraft(at(TripWizardStep.price)).itemPricesSettled,
+        isFalse,
+      );
+      expect(
+        importLocalDraft(at(TripWizardStep.itemPrices)).itemPricesSettled,
         isTrue,
       );
       expect(

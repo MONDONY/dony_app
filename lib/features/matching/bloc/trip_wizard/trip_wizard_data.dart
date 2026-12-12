@@ -11,18 +11,23 @@ import 'package:flutter/material.dart';
 /// [pickup] : adresse de remise des colis, dans la ville de départ.
 /// [delivery] : adresse où l'on récupère les colis, dans la ville d'arrivée,
 /// et modalités de remise (« Comment vous remettre le colis ? »).
+/// [kilos] : kilos emportés. [price] : prix au kilo et propositions de prix.
+/// [itemPrices] : prix par article (facultatif). [content] : contenus
+/// acceptés et refusés (facultatif).
 enum TripWizardStep {
   route,
   when,
   pickup,
   delivery,
-  capacity,
+  kilos,
+  price,
+  itemPrices,
   content,
   summary,
 }
 
 /// Nombre d'écrans du parcours.
-const int kTripWizardStepCount = 7;
+const int kTripWizardStepCount = 9;
 
 /// Champ qu'un écran peut signaler comme manquant, dans l'ordre d'affichage.
 enum TripWizardField {
@@ -39,7 +44,7 @@ enum TripWizardField {
   pickupAddress,
   // Écran 4 : où récupère-t-on les colis
   deliveryAddress,
-  // Écran 5 : kilos et prix
+  // Écran 5 : kilos
   availableKg,
   // Récapitulatif : paiement
   paymentMethod,
@@ -416,7 +421,8 @@ bool _handoverAfterDeparture(TripWizardData d) {
 }
 
 /// Champs obligatoires encore vides à l'écran [step], dans l'ordre
-/// d'affichage. L'écran des contenus n'en a jamais. Au récapitulatif,
+/// d'affichage. Les écrans du prix au kilo, des prix par article et des
+/// contenus n'en ont jamais. Au récapitulatif,
 /// [TripWizardField.paymentMethod]
 /// manque quand aucun moyen n'est utilisable : la carte ne compte que si
 /// [cardUsable], le mobile money que si [mobileMoneyUsable].
@@ -443,8 +449,12 @@ List<TripWizardField> missingFieldsFor(
       return [if (d.pickup == null) TripWizardField.pickupAddress];
     case TripWizardStep.delivery:
       return [if (d.delivery == null) TripWizardField.deliveryAddress];
-    case TripWizardStep.capacity:
+    case TripWizardStep.kilos:
       return [if (d.availableKg <= 0) TripWizardField.availableKg];
+    // Le prix au kilo est prérempli (prix conseillé), les prix par article
+    // et les contenus sont facultatifs.
+    case TripWizardStep.price:
+    case TripWizardStep.itemPrices:
     case TripWizardStep.content:
       return const [];
     case TripWizardStep.summary:

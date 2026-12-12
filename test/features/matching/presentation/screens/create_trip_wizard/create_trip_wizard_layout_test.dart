@@ -666,22 +666,33 @@ void main() {
       await settle(tester);
       await tapNext(tester);
 
-      // Écran 4 : kilos et prix (le prix de la route est conseillé).
-      expect(find.text('Combien de kilos, à quel prix ?'), findsOneWidget);
+      // Écran 5 : kilos.
+      expect(find.text('Combien de kilos emportez-vous ?'), findsOneWidget);
       await settle(tester);
       await tester.tap(find.byKey(const Key('capacity-kg-increase')));
       await settle(tester);
       expect(cubit.state.data.availableKg, 24);
+      await tapNext(tester);
+
+      // Écran 6 : prix au kilo (le prix de la route est conseillé).
+      expect(find.text('À quel prix le kilo ?'), findsOneWidget);
+      await settle(tester);
       expect(cubit.state.data.pricePerKg, 9);
       await tapNext(tester);
 
-      // Écran 5 : un contenu accepté, puis le récapitulatif.
+      // Écran 7 : prix par article, écartés.
+      expect(find.text('Des prix par article ?'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const Key('item-prices-decline')));
+      await tester.tap(find.byKey(const Key('item-prices-decline')));
+      await settle(tester);
+
+      // Écran 8 : un contenu accepté, puis le récapitulatif.
       expect(find.text('Que prenez-vous dans votre valise ?'), findsOneWidget);
       await tester.tap(find.byKey(const Key('content-accepted-Livres')));
       await settle(tester);
       await tapNext(tester);
 
-      // Écran 6 : publication.
+      // Écran 9 : publication.
       expect(find.text('Tout est bon ?'), findsOneWidget);
       expect(find.text('Publier mon trajet'), findsOneWidget);
       await tester.ensureVisible(find.byKey(const Key('summary-publish')));
@@ -770,15 +781,21 @@ void main() {
       expect(cubit.state.data.delivery, isA<StoreAddressData>());
       await tapNext(tester);
 
-      // Écrans 4 et 5 : réglages d'office, contenu facultatif passé.
-      expect(find.text('Combien de kilos, à quel prix ?'), findsOneWidget);
+      // Écrans 5 à 8 : réglages d'office, contenu facultatif passé.
+      expect(find.text('Combien de kilos emportez-vous ?'), findsOneWidget);
+      await settle(tester);
+      await tapNext(tester);
+      expect(find.text('À quel prix le kilo ?'), findsOneWidget);
+      await settle(tester);
+      await tapNext(tester);
+      expect(find.text('Des prix par article ?'), findsOneWidget);
       await settle(tester);
       await tapNext(tester);
       expect(find.text('Que prenez-vous dans votre valise ?'), findsOneWidget);
       await tester.tap(find.text('Passer'));
       await settle(tester);
 
-      // Écran 6 : publication.
+      // Écran 9 : publication.
       expect(find.text('Tout est bon ?'), findsOneWidget);
       await tester.ensureVisible(find.byKey(const Key('summary-publish')));
       await tester.tap(find.byKey(const Key('summary-publish')));

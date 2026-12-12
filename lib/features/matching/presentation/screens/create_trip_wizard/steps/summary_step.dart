@@ -271,19 +271,17 @@ class _SummaryTiles extends StatelessWidget {
               ),
               const SizedBox(width: DonySpacing.md),
               Expanded(
-                child: tile(
-                  TripWizardStep.capacity,
-                  l.tripWizardSummaryTileKg,
-                  [
-                    l.tripWizardCapacityKgValue('${data.availableKg.round()}'),
-                    if (price != null)
-                      l.tripWizardSummaryPricePerKg(
-                        CurrencyFormatter.formatOrPlain(price, currency),
-                      ),
-                    if (itemPricesSent) l.tripWizardSummaryItemPrices,
-                    if (data.negotiable) l.tripWizardSummaryNegotiable,
-                  ],
-                ),
+                // Kilos, prix au kilo et prix par article : retour aux kilos,
+                // « Suivant » repasse par le prix puis les articles.
+                child: tile(TripWizardStep.kilos, l.tripWizardSummaryTileKg, [
+                  l.tripWizardCapacityKgValue('${data.availableKg.round()}'),
+                  if (price != null)
+                    l.tripWizardSummaryPricePerKg(
+                      CurrencyFormatter.formatOrPlain(price, currency),
+                    ),
+                  if (itemPricesSent) l.tripWizardSummaryItemPrices,
+                  if (data.negotiable) l.tripWizardSummaryNegotiable,
+                ]),
               ),
             ],
           ),

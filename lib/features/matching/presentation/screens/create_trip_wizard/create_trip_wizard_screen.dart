@@ -591,7 +591,9 @@ class _WizardViewState extends State<_WizardView> {
     TripWizardStep.when => const WhenStep(),
     TripWizardStep.pickup => const PlacesStep(side: TripAddressSide.pickup),
     TripWizardStep.delivery => const PlacesStep(side: TripAddressSide.delivery),
-    TripWizardStep.capacity => const CapacityStep(),
+    TripWizardStep.kilos => const KilosStep(),
+    TripWizardStep.price => const PriceStep(),
+    TripWizardStep.itemPrices => const ItemPricesStep(),
     TripWizardStep.content => const ContentStep(),
     TripWizardStep.summary => const SummaryStep(),
   };
