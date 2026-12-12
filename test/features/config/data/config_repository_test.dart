@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:dony/core/config/payment_methods_flag.dart';
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/network/api_client.dart';
 import 'package:dony/core/pricing/commission_grid_store.dart';
@@ -592,6 +593,95 @@ void main() {
         ),
       );
       expect(repository.getChatPhoneSharing(), throwsA(isA<AppException>()));
+    });
+  });
+
+  group('getShoppingConfig', () {
+    Response<dynamic> ok(dynamic data) => Response(
+      data: data,
+      statusCode: 200,
+      requestOptions: RequestOptions(path: '/config/shopping-enabled'),
+    );
+
+    test('200 : lit le drapeau et les réglages', () async {
+      when(() => mockDio.get('/config/shopping-enabled')).thenAnswer(
+        (_) async => ok({
+          'enabled': true,
+          'minDaysBeforeDeparture': 3,
+          'deferralMaxDays': 60,
+          'strayPickupDays': 30,
+        }),
+      );
+
+      final c = await repository.getShoppingConfig();
+      expect(c.enabled, isTrue);
+      expect(c.minDaysBeforeDeparture, 3);
+      expect(c.deferralMaxDays, 60);
+      expect(c.strayPickupDays, 30);
+    });
+
+    test('réglages absents : valeurs par défaut', () async {
+      when(
+        () => mockDio.get('/config/shopping-enabled'),
+      ).thenAnswer((_) async => ok({'enabled': true}));
+
+      final c = await repository.getShoppingConfig();
+      expect(c.enabled, isTrue);
+      expect(c.minDaysBeforeDeparture, 2);
+      expect(c.deferralMaxDays, 60);
+      expect(c.strayPickupDays, 30);
+    });
+
+    test('404 (back sans la route) : off', () async {
+      when(() => mockDio.get('/config/shopping-enabled')).thenThrow(
+        DioException(
+          requestOptions: RequestOptions(path: '/config/shopping-enabled'),
+          response: Response(
+            statusCode: 404,
+            requestOptions: RequestOptions(path: '/config/shopping-enabled'),
+          ),
+          type: DioExceptionType.badResponse,
+        ),
+      );
+
+      expect(await repository.getShoppingConfig(), const ShoppingConfig.off());
+    });
+
+    test('erreur réseau : off', () async {
+      when(() => mockDio.get('/config/shopping-enabled')).thenThrow(
+        DioException(
+          requestOptions: RequestOptions(path: '/config/shopping-enabled'),
+          type: DioExceptionType.connectionTimeout,
+        ),
+      );
+
+      expect(await repository.getShoppingConfig(), const ShoppingConfig.off());
+    });
+
+    test('corps sans enabled : off', () async {
+      when(
+        () => mockDio.get('/config/shopping-enabled'),
+      ).thenAnswer((_) async => ok({'minDaysBeforeDeparture': 5}));
+
+      expect(await repository.getShoppingConfig(), const ShoppingConfig.off());
+    });
+
+    test('corps qui n\'est pas un objet : off', () async {
+      when(
+        () => mockDio.get('/config/shopping-enabled'),
+      ).thenAnswer((_) async => ok('oups'));
+
+      expect(await repository.getShoppingConfig(), const ShoppingConfig.off());
+    });
+
+    test('réglage de type invalide : défaut conservé', () async {
+      when(() => mockDio.get('/config/shopping-enabled')).thenAnswer(
+        (_) async => ok({'enabled': true, 'deferralMaxDays': 'beaucoup'}),
+      );
+
+      final c = await repository.getShoppingConfig();
+      expect(c.enabled, isTrue);
+      expect(c.deferralMaxDays, 60);
     });
   });
 }

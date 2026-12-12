@@ -1,4 +1,5 @@
 import 'package:dony/core/config/payment_methods_flag.dart';
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/network/api_client.dart';
 import 'package:dony/core/pricing/commission_calculator.dart';
 import 'package:dony/core/pricing/commission_grid_store.dart';
@@ -47,6 +48,37 @@ class ConfigDatasource {
     final response = await _client.dio.get('/config/flights-enabled');
     final data = response.data as Map<String, dynamic>;
     return data['enabled'] as bool;
+  }
+
+  /// Colis « achat en ligne » : `{enabled, minDaysBeforeDeparture,
+  /// deferralMaxDays, strayPickupDays}`. Repli [ShoppingConfig.off] sur toute
+  /// erreur (404 d'un back sans la route, réseau, corps invalide) : la
+  /// fonction reste invisible plutôt que de casser le démarrage.
+  Future<ShoppingConfig> getShoppingConfig() async {
+    try {
+      final response = await _client.dio.get('/config/shopping-enabled');
+      final data = response.data;
+      if (data is! Map || data['enabled'] is! bool) {
+        return const ShoppingConfig.off();
+      }
+      const defaults = ShoppingConfig.off();
+      int intOr(String key, int fallback) {
+        final v = data[key];
+        return v is num ? v.toInt() : fallback;
+      }
+
+      return ShoppingConfig(
+        enabled: data['enabled'] as bool,
+        minDaysBeforeDeparture: intOr(
+          'minDaysBeforeDeparture',
+          defaults.minDaysBeforeDeparture,
+        ),
+        deferralMaxDays: intOr('deferralMaxDays', defaults.deferralMaxDays),
+        strayPickupDays: intOr('strayPickupDays', defaults.strayPickupDays),
+      );
+    } catch (_) {
+      return const ShoppingConfig.off();
+    }
   }
 
   /// Partage de numéro de téléphone autorisé dans le chat : `{"enabled": bool}`.
