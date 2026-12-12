@@ -46883,6 +46883,60 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Prix habituel sur ce trajet : {price}'**
   String priceGridRoutePricePill(String price);
+
+  /// Vitrine des prix : titre de la carte en pointillés et de la feuille pour un article non dessiné.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre chose'**
+  String get priceGridOtherTitle;
+
+  /// Vitrine des prix : exemples sous la carte « Autre chose ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Sac de riz, vélo, tablette…'**
+  String get priceGridOtherTileHint;
+
+  /// Vitrine des prix : sous-titre de la feuille « Autre chose ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez ce que vous prenez, puis votre prix.'**
+  String get priceGridOtherSubtitle;
+
+  /// Vitrine des prix : libellé du champ du nom de l'article, feuille « Autre chose ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Quoi ?'**
+  String get priceGridOtherNameLabel;
+
+  /// Vitrine des prix : exemple dans le champ du nom, feuille « Autre chose ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : Sac de riz 25 kg'**
+  String get priceGridOtherNameHint;
+
+  /// Vitrine des prix : titre de la rangée de puces d'idées d'articles, feuille « Autre chose ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Idées'**
+  String get priceGridOtherIdeas;
+
+  /// Vitrine des prix : libellé du montant, feuille « Autre chose ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre prix pour un article'**
+  String get priceGridOtherPriceLabel;
+
+  /// Vitrine des prix : bouton de la feuille « Autre chose » avec le prix saisi ({price} : montant formaté).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter à {price}'**
+  String priceGridAddAt(String price);
+
+  /// Vitrine des prix : bouton d'ajout d'un article, tant qu'aucun nom ou prix valide n'est saisi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter'**
+  String get priceGridVitrineAdd;
 }
 
 class _AppLocalizationsDelegate

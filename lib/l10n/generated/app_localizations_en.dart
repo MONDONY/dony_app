@@ -29255,4 +29255,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String priceGridRoutePricePill(String price) {
     return 'Usual price on this route: $price';
   }
+
+  @override
+  String get priceGridOtherTitle => 'Something else';
+
+  @override
+  String get priceGridOtherTileHint => 'Rice bag, bicycle, tablet…';
+
+  @override
+  String get priceGridOtherSubtitle => 'Write what you carry, then your price.';
+
+  @override
+  String get priceGridOtherNameLabel => 'What?';
+
+  @override
+  String get priceGridOtherNameHint => 'E.g. 25 kg rice bag';
+
+  @override
+  String get priceGridOtherIdeas => 'Ideas';
+
+  @override
+  String get priceGridOtherPriceLabel => 'Your price per item';
+
+  @override
+  String priceGridAddAt(String price) {
+    return 'Add for $price';
+  }
+
+  @override
+  String get priceGridVitrineAdd => 'Add';
 }
