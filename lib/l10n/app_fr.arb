@@ -16561,126 +16561,28 @@
   },
   "priceGridScreenTitle": "Mes prix par article",
   "@priceGridScreenTitle": {
-    "description": "Titre de l'AppBar (price_grid_screen.dart)."
+    "description": "Grand titre de l'écran vitrine (price_grid_screen.dart)."
   },
   "priceGridCommissionNotice": "Yadony ajoute ses frais de service au prix que vous saisissez. Vous encaissez exactement votre montant.",
   "@priceGridCommissionNotice": {
-    "description": "Note de commission en pied de liste (price_grid_screen.dart), sans taux (FLUTTER-R6)."
-  },
-  "priceGridReorderButton": "Réordonner",
-  "@priceGridReorderButton": {
-    "description": "Bouton de bascule en mode réorganisation (price_grid_screen.dart)."
-  },
-  "priceGridAddLabelButton": "Nouvelle étiquette",
-  "@priceGridAddLabelButton": {
-    "description": "Bouton d'ajout, réutilisé comme titre de la feuille de création (price_grid_screen.dart, price_grid_item_form_sheet.dart, même feature R42)."
-  },
-  "priceGridEmptyTitle": "Aucune étiquette",
-  "@priceGridEmptyTitle": {
-    "description": "Titre de l'état vide (price_grid_screen.dart)."
-  },
-  "priceGridEmptyDescription": "Fixez le prix des articles que vous transportez. Le même barème servira sur tous vos trajets.",
-  "@priceGridEmptyDescription": {
-    "description": "Description de l'état vide (price_grid_screen.dart)."
-  },
-  "priceGridScopeStampLabel": "Valable sur tous vos trajets",
-  "@priceGridScopeStampLabel": {
-    "description": "Tampon indiquant la portée du barème (price_grid_screen.dart)."
-  },
-  "priceGridDragHandleSemantics": "Déplacer {label}",
-  "@priceGridDragHandleSemantics": {
-    "description": "Libellé d'accessibilité de la poignée de réordonnancement, label = étiquette de l'article (price_grid_screen.dart).",
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
-  "priceGridItemMenuTooltip": "Options",
-  "@priceGridItemMenuTooltip": {
-    "description": "Tooltip du menu d'options d'une étiquette (price_grid_screen.dart)."
+    "description": "Note de commission du bas fixe de l'écran vitrine (price_grid_screen.dart), sans taux (FLUTTER-R6)."
   },
   "priceGridYouReceive": "vous recevez {net}",
   "@priceGridYouReceive": {
-    "description": "Légende du montant net encaissé sous le prix payé, net déjà formaté (price_grid_screen.dart).",
+    "description": "Légende du montant net encaissé sous le prix payé, net déjà formaté (make_offer_bottom_sheet.dart).",
     "placeholders": {
       "net": {
         "type": "String"
       }
     }
-  },
-  "priceGridItemSemantics": "{label}, l'expéditeur paie {paid}, vous recevez {net}",
-  "@priceGridItemSemantics": {
-    "description": "Libellé d'accessibilité complet d'une étiquette de la grille, paid/net déjà formatés (price_grid_screen.dart).",
-    "placeholders": {
-      "label": {
-        "type": "String"
-      },
-      "paid": {
-        "type": "String"
-      },
-      "net": {
-        "type": "String"
-      }
-    }
-  },
-  "priceGridDeleteItemTitle": "Supprimer l'étiquette ?",
-  "@priceGridDeleteItemTitle": {
-    "description": "Titre du dialogue de suppression d'une étiquette (price_grid_screen.dart)."
-  },
-  "priceGridDeleteItemMessage": "L'article \"{label}\" sera retiré de vos prix par article, sur tous vos trajets.",
-  "@priceGridDeleteItemMessage": {
-    "description": "Message du dialogue de suppression, label = libellé affiché de l'article (price_grid_screen.dart).",
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
-  "priceGridEditItemTitle": "Modifier l'étiquette",
-  "@priceGridEditItemTitle": {
-    "description": "Titre de la feuille en mode édition (price_grid_item_form_sheet.dart)."
-  },
-  "priceGridAddToGridButton": "Ajouter à mes prix",
-  "@priceGridAddToGridButton": {
-    "description": "Bouton de validation en mode création (price_grid_item_form_sheet.dart)."
-  },
-  "priceGridSearchFieldLabel": "Article",
-  "@priceGridSearchFieldLabel": {
-    "description": "Libellé du champ de recherche du catalogue (price_grid_item_form_sheet.dart)."
-  },
-  "priceGridSearchFieldHint": "Chercher, ou écrire le vôtre",
-  "@priceGridSearchFieldHint": {
-    "description": "Placeholder du champ de recherche du catalogue (price_grid_item_form_sheet.dart)."
-  },
-  "priceGridAllCatalogTakenMessage": "Tous les articles du catalogue ont déjà un prix. Écrivez le vôtre pour en ajouter un autre.",
-  "@priceGridAllCatalogTakenMessage": {
-    "description": "Message affiché quand le catalogue filtré est vide sans possibilité d'ajout (price_grid_item_form_sheet.dart)."
-  },
-  "priceGridAddCustomLabel": "Ajouter « {query} »",
-  "@priceGridAddCustomLabel": {
-    "description": "Ligne d'ajout d'un libellé libre non trouvé au catalogue. Espaces normales (U+0020) autour des guillemets, PAS les espaces insécables (U+00A0) de contentCategoryAdd : reprise à l'identique de l'ancien texte, non réutilisée pour ne pas changer le rendu (price_grid_item_form_sheet.dart).",
-    "placeholders": {
-      "query": {
-        "type": "String"
-      }
-    }
-  },
-  "priceGridChangeItemButton": "Changer",
-  "@priceGridChangeItemButton": {
-    "description": "Bouton de retour au catalogue depuis l'étape prix (price_grid_item_form_sheet.dart)."
-  },
-  "priceGridYouReceiveLabel": "Ce que vous encaissez",
-  "@priceGridYouReceiveLabel": {
-    "description": "Libellé au-dessus du montant saisi (price_grid_item_form_sheet.dart)."
   },
   "priceGridEnterAmountMessage": "Saisissez le montant que vous voulez toucher.",
   "@priceGridEnterAmountMessage": {
-    "description": "Message d'écho invitant à saisir un montant (price_grid_item_form_sheet.dart)."
+    "description": "Message d'écho invitant à saisir un montant (vitrine/price_amount_input.dart)."
   },
   "priceGridSenderWillPayMessage": "L'expéditeur paiera {paid}, dont {fee} de frais de service Yadony.",
   "@priceGridSenderWillPayMessage": {
-    "description": "Message d'écho annonçant le montant payé par l'expéditeur et la commission comprise, montants déjà formatés dans la devise active (price_grid_item_form_sheet.dart). Sans taux (FLUTTER-R6).",
+    "description": "Message d'écho annonçant le montant payé par l'expéditeur et la commission comprise, montants déjà formatés dans la devise active (vitrine/price_amount_input.dart). Sans taux (FLUTTER-R6).",
     "placeholders": {
       "paid": {
         "type": "String"
@@ -23975,12 +23877,6 @@
   "@tripPublishItemPricesRestPerKg": {"description": "Sous la liste des prix par article", "placeholders": {"price": {"type": "String"}}},
   "tripPublishPaymentMethodMissing": "Choisissez au moins un moyen de paiement",
   "@tripPublishPaymentMethodMissing": {"description": "Publication arrêtée : aucun moyen de paiement coché"},
-  "priceGridRouteSuggestionsTitle": "Prix pratiqués sur ce trajet",
-  "@priceGridRouteSuggestionsTitle": {"description": "Écran grille vide : titre des prix suggérés de la route"},
-  "priceGridRouteSuggestionsSubtitle": "Ajoutez-les tels quels, vous pourrez les ajuster ensuite. Ces prix servent sur tous vos trajets.",
-  "@priceGridRouteSuggestionsSubtitle": {"description": "Écran grille vide : explication des prix suggérés"},
-  "priceGridRouteSuggestionsApplyCta": "Ajouter ces prix",
-  "@priceGridRouteSuggestionsApplyCta": {"description": "Écran grille vide : ajoute tous les prix suggérés (court)"},
   "tripEditKgPriceNoneInfo": "Ce trajet est vendu uniquement aux prix par article",
   "@tripEditKgPriceNoneInfo": {"description": "Modification d'un trajet sans prix au kilo"},
   "tripEditKgPriceAddCta": "Ajouter un prix au kilo",
@@ -26865,5 +26761,105 @@
   "tripWizardPublishButton": "Publier mon trajet",
   "@tripWizardPublishButton": {"description": "Écran 6 : bouton principal de publication."},
   "tripWizardSaveDraft": "Enregistrer en brouillon",
-  "@tripWizardSaveDraft": {"description": "Écran 6 : lien sous le bouton, brouillon serveur."}
+  "@tripWizardSaveDraft": {"description": "Écran 6 : lien sous le bouton, brouillon serveur."},
+  "priceItemSuitcase23": "Valise 23 kg",
+  "@priceItemSuitcase23": {"description": "Vitrine des prix : nom de l'objet « valise 23 kg »."},
+  "priceItemSuitcase23Hint": "Valise de soute standard",
+  "@priceItemSuitcase23Hint": {"description": "Vitrine des prix : précision sous « valise 23 kg »."},
+  "priceItemSuitcase32": "Valise 32 kg",
+  "@priceItemSuitcase32": {"description": "Vitrine des prix : nom de l'objet « valise 32 kg »."},
+  "priceItemSuitcase32Hint": "Grande valise de soute",
+  "@priceItemSuitcase32Hint": {"description": "Vitrine des prix : précision sous « valise 32 kg »."},
+  "priceItemBag10": "Sac 10 kg",
+  "@priceItemBag10": {"description": "Vitrine des prix : nom de l'objet « sac 10 kg »."},
+  "priceItemBag10Hint": "Sac de sport ou bagage cabine",
+  "@priceItemBag10Hint": {"description": "Vitrine des prix : précision sous « sac 10 kg »."},
+  "priceItemMediumBox": "Carton moyen",
+  "@priceItemMediumBox": {"description": "Vitrine des prix : nom de l'objet « carton moyen »."},
+  "priceItemMediumBoxHint": "Environ 50 × 40 × 40 cm, jusqu'à 15 kg",
+  "@priceItemMediumBoxHint": {"description": "Vitrine des prix : précision sous « carton moyen »."},
+  "priceItemPhone": "Téléphone",
+  "@priceItemPhone": {"description": "Vitrine des prix : nom de l'objet « téléphone »."},
+  "priceItemPhoneHint": "Dans sa boîte",
+  "@priceItemPhoneHint": {"description": "Vitrine des prix : précision sous « téléphone »."},
+  "priceItemLaptop": "Ordinateur portable",
+  "@priceItemLaptop": {"description": "Vitrine des prix : nom de l'objet « ordinateur portable »."},
+  "priceItemLaptopHint": "Avec son chargeur",
+  "@priceItemLaptopHint": {"description": "Vitrine des prix : précision sous « ordinateur portable »."},
+  "priceItemTv": "Télévision",
+  "@priceItemTv": {"description": "Vitrine des prix : nom de l'objet « télévision »."},
+  "priceItemTvHint": "Jusqu'à 55 pouces, emballée",
+  "@priceItemTvHint": {"description": "Vitrine des prix : précision sous « télévision »."},
+  "priceItemUnitSuitcase": "par valise",
+  "@priceItemUnitSuitcase": {"description": "Vitrine des prix : unité du prix d'une valise, après le montant."},
+  "priceItemUnitBag": "par sac",
+  "@priceItemUnitBag": {"description": "Vitrine des prix : unité du prix d'un sac, après le montant."},
+  "priceItemUnitBox": "par carton",
+  "@priceItemUnitBox": {"description": "Vitrine des prix : unité du prix d'un carton, après le montant."},
+  "priceItemUnitPhone": "par téléphone",
+  "@priceItemUnitPhone": {"description": "Vitrine des prix : unité du prix d'un téléphone, après le montant."},
+  "priceItemUnitLaptop": "par ordinateur",
+  "@priceItemUnitLaptop": {"description": "Vitrine des prix : unité du prix d'un ordinateur, après le montant."},
+  "priceItemUnitTv": "par télé",
+  "@priceItemUnitTv": {"description": "Vitrine des prix : unité du prix d'une télévision, après le montant."},
+  "priceItemUnitOther": "par article",
+  "@priceItemUnitOther": {"description": "Vitrine des prix : unité du prix d'un article hors vitrine, après le montant."},
+  "priceIdeaRiceBag": "Sac de riz 25 kg",
+  "@priceIdeaRiceBag": {"description": "Vitrine des prix : idée d'article, sac de riz."},
+  "priceIdeaTablet": "Tablette",
+  "@priceIdeaTablet": {"description": "Vitrine des prix : idée d'article, tablette."},
+  "priceIdeaShoes": "Paire de chaussures",
+  "@priceIdeaShoes": {"description": "Vitrine des prix : idée d'article, chaussures."},
+  "priceIdeaDocuments": "Enveloppe de documents",
+  "@priceIdeaDocuments": {"description": "Vitrine des prix : idée d'article, documents."},
+  "priceIdeaSmallBox": "Petit carton",
+  "@priceIdeaSmallBox": {"description": "Vitrine des prix : idée d'article, petit carton."},
+  "priceIdeaLargeBox": "Grand carton",
+  "@priceIdeaLargeBox": {"description": "Vitrine des prix : idée d'article, grand carton."},
+  "priceIdeaConsole": "Console de jeux",
+  "@priceIdeaConsole": {"description": "Vitrine des prix : idée d'article, console de jeux."},
+  "priceIdeaFoodParcel": "Colis alimentaire",
+  "@priceIdeaFoodParcel": {"description": "Vitrine des prix : idée d'article, colis alimentaire."},
+  "priceIdeaBicycle": "Vélo",
+  "@priceIdeaBicycle": {"description": "Vitrine des prix : idée d'article, vélo."},
+  "priceIdeaTyre": "Pneu",
+  "@priceIdeaTyre": {"description": "Vitrine des prix : idée d'article, pneu."},
+  "priceGridTakeAt": "Je prends à {price}",
+  "@priceGridTakeAt": {"description": "Vitrine des prix : bouton de la feuille d'un objet pas encore pris, avec le prix saisi ({price} : montant formaté).", "placeholders": {"price": {"type": "String"}}},
+  "priceGridTake": "Je prends",
+  "@priceGridTake": {"description": "Vitrine des prix : bouton de la feuille d'un objet pas encore pris, tant qu'aucun prix n'est saisi."},
+  "priceGridKeepAt": "Garder à {price}",
+  "@priceGridKeepAt": {"description": "Vitrine des prix : bouton de la feuille d'un objet déjà pris, avec le prix saisi ({price} : montant formaté).", "placeholders": {"price": {"type": "String"}}},
+  "priceGridKeep": "Garder",
+  "@priceGridKeep": {"description": "Vitrine des prix : bouton de la feuille d'un objet déjà pris, tant qu'aucun prix n'est saisi."},
+  "priceGridRemoveItem": "Retirer cet article",
+  "@priceGridRemoveItem": {"description": "Vitrine des prix : retire l'article de la grille, depuis la feuille d'un objet déjà pris."},
+  "priceGridRoutePricePill": "Prix habituel sur ce trajet : {price}",
+  "@priceGridRoutePricePill": {"description": "Vitrine des prix : pastille du prix habituel de la route dans la feuille d'un objet ({price} : montant formaté).", "placeholders": {"price": {"type": "String"}}},
+  "priceGridOtherTitle": "Autre chose",
+  "@priceGridOtherTitle": {"description": "Vitrine des prix : titre de la carte en pointillés et de la feuille pour un article non dessiné."},
+  "priceGridOtherTileHint": "Sac de riz, vélo, tablette…",
+  "@priceGridOtherTileHint": {"description": "Vitrine des prix : exemples sous la carte « Autre chose »."},
+  "priceGridOtherSubtitle": "Écrivez ce que vous prenez, puis votre prix.",
+  "@priceGridOtherSubtitle": {"description": "Vitrine des prix : sous-titre de la feuille « Autre chose »."},
+  "priceGridOtherNameLabel": "Quoi ?",
+  "@priceGridOtherNameLabel": {"description": "Vitrine des prix : libellé du champ du nom de l'article, feuille « Autre chose »."},
+  "priceGridOtherNameHint": "Ex. : Sac de riz 25 kg",
+  "@priceGridOtherNameHint": {"description": "Vitrine des prix : exemple dans le champ du nom, feuille « Autre chose »."},
+  "priceGridOtherIdeas": "Idées",
+  "@priceGridOtherIdeas": {"description": "Vitrine des prix : titre de la rangée de puces d'idées d'articles, feuille « Autre chose »."},
+  "priceGridOtherPriceLabel": "Votre prix pour un article",
+  "@priceGridOtherPriceLabel": {"description": "Vitrine des prix : libellé du montant, feuille « Autre chose »."},
+  "priceGridAddAt": "Ajouter à {price}",
+  "@priceGridAddAt": {"description": "Vitrine des prix : bouton de la feuille « Autre chose » avec le prix saisi ({price} : montant formaté).", "placeholders": {"price": {"type": "String"}}},
+  "priceGridVitrineAdd": "Ajouter",
+  "@priceGridVitrineAdd": {"description": "Vitrine des prix : bouton d'ajout d'un article, tant qu'aucun nom ou prix valide n'est saisi."},
+  "priceGridVitrineSubtitle": "Touchez ce que vous prenez, puis fixez votre prix.",
+  "@priceGridVitrineSubtitle": {"description": "Vitrine des prix : sous-titre sous le grand titre de l'écran « Mes prix par article »."},
+  "priceGridVitrineCount": "{count, plural, =0{Aucun article pour l'instant} =1{1 article à votre prix · valable sur tous vos trajets} other{{count} articles à votre prix · valables sur tous vos trajets}}",
+  "@priceGridVitrineCount": {"description": "Vitrine des prix : ligne du bas de l'écran, nombre d'articles enregistrés dans la grille ({count}).", "placeholders": {"count": {"type": "int"}}},
+  "priceGridVitrineTileAddSemantics": "Ajouter {label}",
+  "@priceGridVitrineTileAddSemantics": {"description": "Vitrine des prix : annonce du lecteur d'écran pour la carte d'un objet pas encore pris ({label} : nom de l'objet).", "placeholders": {"label": {"type": "String"}}},
+  "priceGridVitrineTileEditSemantics": "{label}, {price}, modifier",
+  "@priceGridVitrineTileEditSemantics": {"description": "Vitrine des prix : annonce du lecteur d'écran pour la carte d'un article pris ({label} : nom, {price} : prix formaté).", "placeholders": {"label": {"type": "String"}, "price": {"type": "String"}}}
 }

@@ -15024,73 +15024,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Yadony ajoute ses frais de service au prix que vous saisissez. Vous encaissez exactement votre montant.';
 
   @override
-  String get priceGridReorderButton => 'Réordonner';
-
-  @override
-  String get priceGridAddLabelButton => 'Nouvelle étiquette';
-
-  @override
-  String get priceGridEmptyTitle => 'Aucune étiquette';
-
-  @override
-  String get priceGridEmptyDescription =>
-      'Fixez le prix des articles que vous transportez. Le même barème servira sur tous vos trajets.';
-
-  @override
-  String get priceGridScopeStampLabel => 'Valable sur tous vos trajets';
-
-  @override
-  String priceGridDragHandleSemantics(String label) {
-    return 'Déplacer $label';
-  }
-
-  @override
-  String get priceGridItemMenuTooltip => 'Options';
-
-  @override
   String priceGridYouReceive(String net) {
     return 'vous recevez $net';
   }
-
-  @override
-  String priceGridItemSemantics(String label, String paid, String net) {
-    return '$label, l\'expéditeur paie $paid, vous recevez $net';
-  }
-
-  @override
-  String get priceGridDeleteItemTitle => 'Supprimer l\'étiquette ?';
-
-  @override
-  String priceGridDeleteItemMessage(String label) {
-    return 'L\'article \"$label\" sera retiré de vos prix par article, sur tous vos trajets.';
-  }
-
-  @override
-  String get priceGridEditItemTitle => 'Modifier l\'étiquette';
-
-  @override
-  String get priceGridAddToGridButton => 'Ajouter à mes prix';
-
-  @override
-  String get priceGridSearchFieldLabel => 'Article';
-
-  @override
-  String get priceGridSearchFieldHint => 'Chercher, ou écrire le vôtre';
-
-  @override
-  String get priceGridAllCatalogTakenMessage =>
-      'Tous les articles du catalogue ont déjà un prix. Écrivez le vôtre pour en ajouter un autre.';
-
-  @override
-  String priceGridAddCustomLabel(String query) {
-    return 'Ajouter « $query »';
-  }
-
-  @override
-  String get priceGridChangeItemButton => 'Changer';
-
-  @override
-  String get priceGridYouReceiveLabel => 'Ce que vous encaissez';
 
   @override
   String get priceGridEnterAmountMessage =>
@@ -25204,16 +25140,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Choisissez au moins un moyen de paiement';
 
   @override
-  String get priceGridRouteSuggestionsTitle => 'Prix pratiqués sur ce trajet';
-
-  @override
-  String get priceGridRouteSuggestionsSubtitle =>
-      'Ajoutez-les tels quels, vous pourrez les ajuster ensuite. Ces prix servent sur tous vos trajets.';
-
-  @override
-  String get priceGridRouteSuggestionsApplyCta => 'Ajouter ces prix';
-
-  @override
   String get tripEditKgPriceNoneInfo =>
       'Ce trajet est vendu uniquement aux prix par article';
 
@@ -29323,4 +29249,178 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tripWizardSaveDraft => 'Enregistrer en brouillon';
+
+  @override
+  String get priceItemSuitcase23 => 'Valise 23 kg';
+
+  @override
+  String get priceItemSuitcase23Hint => 'Valise de soute standard';
+
+  @override
+  String get priceItemSuitcase32 => 'Valise 32 kg';
+
+  @override
+  String get priceItemSuitcase32Hint => 'Grande valise de soute';
+
+  @override
+  String get priceItemBag10 => 'Sac 10 kg';
+
+  @override
+  String get priceItemBag10Hint => 'Sac de sport ou bagage cabine';
+
+  @override
+  String get priceItemMediumBox => 'Carton moyen';
+
+  @override
+  String get priceItemMediumBoxHint =>
+      'Environ 50 × 40 × 40 cm, jusqu\'à 15 kg';
+
+  @override
+  String get priceItemPhone => 'Téléphone';
+
+  @override
+  String get priceItemPhoneHint => 'Dans sa boîte';
+
+  @override
+  String get priceItemLaptop => 'Ordinateur portable';
+
+  @override
+  String get priceItemLaptopHint => 'Avec son chargeur';
+
+  @override
+  String get priceItemTv => 'Télévision';
+
+  @override
+  String get priceItemTvHint => 'Jusqu\'à 55 pouces, emballée';
+
+  @override
+  String get priceItemUnitSuitcase => 'par valise';
+
+  @override
+  String get priceItemUnitBag => 'par sac';
+
+  @override
+  String get priceItemUnitBox => 'par carton';
+
+  @override
+  String get priceItemUnitPhone => 'par téléphone';
+
+  @override
+  String get priceItemUnitLaptop => 'par ordinateur';
+
+  @override
+  String get priceItemUnitTv => 'par télé';
+
+  @override
+  String get priceItemUnitOther => 'par article';
+
+  @override
+  String get priceIdeaRiceBag => 'Sac de riz 25 kg';
+
+  @override
+  String get priceIdeaTablet => 'Tablette';
+
+  @override
+  String get priceIdeaShoes => 'Paire de chaussures';
+
+  @override
+  String get priceIdeaDocuments => 'Enveloppe de documents';
+
+  @override
+  String get priceIdeaSmallBox => 'Petit carton';
+
+  @override
+  String get priceIdeaLargeBox => 'Grand carton';
+
+  @override
+  String get priceIdeaConsole => 'Console de jeux';
+
+  @override
+  String get priceIdeaFoodParcel => 'Colis alimentaire';
+
+  @override
+  String get priceIdeaBicycle => 'Vélo';
+
+  @override
+  String get priceIdeaTyre => 'Pneu';
+
+  @override
+  String priceGridTakeAt(String price) {
+    return 'Je prends à $price';
+  }
+
+  @override
+  String get priceGridTake => 'Je prends';
+
+  @override
+  String priceGridKeepAt(String price) {
+    return 'Garder à $price';
+  }
+
+  @override
+  String get priceGridKeep => 'Garder';
+
+  @override
+  String get priceGridRemoveItem => 'Retirer cet article';
+
+  @override
+  String priceGridRoutePricePill(String price) {
+    return 'Prix habituel sur ce trajet : $price';
+  }
+
+  @override
+  String get priceGridOtherTitle => 'Autre chose';
+
+  @override
+  String get priceGridOtherTileHint => 'Sac de riz, vélo, tablette…';
+
+  @override
+  String get priceGridOtherSubtitle =>
+      'Écrivez ce que vous prenez, puis votre prix.';
+
+  @override
+  String get priceGridOtherNameLabel => 'Quoi ?';
+
+  @override
+  String get priceGridOtherNameHint => 'Ex. : Sac de riz 25 kg';
+
+  @override
+  String get priceGridOtherIdeas => 'Idées';
+
+  @override
+  String get priceGridOtherPriceLabel => 'Votre prix pour un article';
+
+  @override
+  String priceGridAddAt(String price) {
+    return 'Ajouter à $price';
+  }
+
+  @override
+  String get priceGridVitrineAdd => 'Ajouter';
+
+  @override
+  String get priceGridVitrineSubtitle =>
+      'Touchez ce que vous prenez, puis fixez votre prix.';
+
+  @override
+  String priceGridVitrineCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count articles à votre prix · valables sur tous vos trajets',
+      one: '1 article à votre prix · valable sur tous vos trajets',
+      zero: 'Aucun article pour l\'instant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String priceGridVitrineTileAddSemantics(String label) {
+    return 'Ajouter $label';
+  }
+
+  @override
+  String priceGridVitrineTileEditSemantics(String label, String price) {
+    return '$label, $price, modifier';
+  }
 }

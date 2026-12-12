@@ -240,6 +240,7 @@ flutter:
     - assets/illustrations/
     - assets/icons/
     - assets/icons_3d/
+    - assets/price_items/
     - assets/config/help_center_config.default.json
     - assets/sounds/
 

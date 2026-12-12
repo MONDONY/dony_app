@@ -21,9 +21,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-/// Ouvre l'éditeur de la grille de prix du profil, prérempli avec les prix de
-/// la route ([suggestions], vide : éditeur vierge). Rend la main à la
-/// fermeture de l'éditeur, enregistré ou non.
+/// Ouvre la vitrine « Mes prix par article » du profil. Les prix de la route
+/// ([suggestions]) y sont montrés comme prix habituels (prix de départ des
+/// cartes correspondantes, ou cartes « pas prises » de plus) : rien n'est
+/// ajouté sans un toucher du voyageur. Rend la main à la fermeture de la
+/// vitrine.
 typedef OpenPriceGrid =
     Future<void> Function(
       BuildContext context,
@@ -56,8 +58,8 @@ const double kCapacityMaxKg = 500;
 /// (tests), le prix conseillé retombe sur la médiane embarquée de la devise
 /// et la grille est considérée vide.
 ///
-/// Aucun état local : le seul geste asynchrone (ouvrir l'éditeur de la
-/// grille) écrit dans les cubits à son retour.
+/// Aucun état local : le seul geste asynchrone (ouvrir la vitrine des prix)
+/// écrit dans les cubits à son retour.
 class CapacityStep extends StatefulWidget {
   const CapacityStep({super.key, @visibleForTesting this.openPriceGrid});
 
@@ -147,9 +149,9 @@ class _CapacityStepState extends State<CapacityStep> {
     await maybeRead<TripWizardGridCubit>(context)?.refresh();
   }
 
-  /// Interrupteur « Vos prix par article ». Allumé sans grille : l'éditeur
-  /// s'ouvre prérempli ; l'interrupteur ne reste allumé que si la grille a
-  /// été enregistrée.
+  /// Interrupteur « Vos prix par article ». Allumé sans grille : la vitrine
+  /// s'ouvre, les prix de la route y sont les prix habituels des cartes ;
+  /// l'interrupteur ne reste allumé que si la grille a été enregistrée.
   Future<void> _onItemPricesToggled(bool on) async {
     if (!on) {
       _wizard.setItemPrices(false);
@@ -157,8 +159,8 @@ class _CapacityStepState extends State<CapacityStep> {
     }
     final grid = maybeRead<TripWizardGridCubit>(context);
     // Grille encore en lecture : on attend sa fin avant de décider d'ouvrir
-    // l'éditeur, sinon une grille qui existe déjà serait écrasée par un
-    // éditeur vierge.
+    // la vitrine, sinon un voyageur qui a déjà une grille la verrait s'ouvrir
+    // au lieu de voir l'interrupteur s'allumer.
     if (grid != null && !grid.state.loaded) {
       await grid.load();
       if (!mounted) return;

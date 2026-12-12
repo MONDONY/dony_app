@@ -1971,8 +1971,9 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => BlocProvider(
         create: (_) =>
             getIt<PriceGridBloc>()..add(const PriceGridLoadRequested()),
-        // Prix pratiqués sur la route, passés par l'étape « Prix &
-        // conditions » d'un trajet pour préremplir une grille vide.
+        // Prix habituels sur la route, passés par la publication d'un trajet
+        // ou la carte du trajet publié : prix de départ des cartes de la
+        // vitrine, jamais ajoutés sans un toucher du voyageur.
         child: PriceGridScreen(
           suggestions: switch (state.extra) {
             final List<PriceGridSuggestion> list => list,

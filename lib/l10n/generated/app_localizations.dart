@@ -24805,139 +24805,31 @@ abstract class AppLocalizations {
   /// **'Sera ajouté à « Mes destinataires » pour vos prochains envois'**
   String get recipientSectionSaveToggleSubtitle;
 
-  /// Titre de l'AppBar (price_grid_screen.dart).
+  /// Grand titre de l'écran vitrine (price_grid_screen.dart).
   ///
   /// In fr, this message translates to:
   /// **'Mes prix par article'**
   String get priceGridScreenTitle;
 
-  /// Note de commission en pied de liste (price_grid_screen.dart), sans taux (FLUTTER-R6).
+  /// Note de commission du bas fixe de l'écran vitrine (price_grid_screen.dart), sans taux (FLUTTER-R6).
   ///
   /// In fr, this message translates to:
   /// **'Yadony ajoute ses frais de service au prix que vous saisissez. Vous encaissez exactement votre montant.'**
   String get priceGridCommissionNotice;
 
-  /// Bouton de bascule en mode réorganisation (price_grid_screen.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Réordonner'**
-  String get priceGridReorderButton;
-
-  /// Bouton d'ajout, réutilisé comme titre de la feuille de création (price_grid_screen.dart, price_grid_item_form_sheet.dart, même feature R42).
-  ///
-  /// In fr, this message translates to:
-  /// **'Nouvelle étiquette'**
-  String get priceGridAddLabelButton;
-
-  /// Titre de l'état vide (price_grid_screen.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucune étiquette'**
-  String get priceGridEmptyTitle;
-
-  /// Description de l'état vide (price_grid_screen.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Fixez le prix des articles que vous transportez. Le même barème servira sur tous vos trajets.'**
-  String get priceGridEmptyDescription;
-
-  /// Tampon indiquant la portée du barème (price_grid_screen.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Valable sur tous vos trajets'**
-  String get priceGridScopeStampLabel;
-
-  /// Libellé d'accessibilité de la poignée de réordonnancement, label = étiquette de l'article (price_grid_screen.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Déplacer {label}'**
-  String priceGridDragHandleSemantics(String label);
-
-  /// Tooltip du menu d'options d'une étiquette (price_grid_screen.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Options'**
-  String get priceGridItemMenuTooltip;
-
-  /// Légende du montant net encaissé sous le prix payé, net déjà formaté (price_grid_screen.dart).
+  /// Légende du montant net encaissé sous le prix payé, net déjà formaté (make_offer_bottom_sheet.dart).
   ///
   /// In fr, this message translates to:
   /// **'vous recevez {net}'**
   String priceGridYouReceive(String net);
 
-  /// Libellé d'accessibilité complet d'une étiquette de la grille, paid/net déjà formatés (price_grid_screen.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'{label}, l\'expéditeur paie {paid}, vous recevez {net}'**
-  String priceGridItemSemantics(String label, String paid, String net);
-
-  /// Titre du dialogue de suppression d'une étiquette (price_grid_screen.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Supprimer l\'étiquette ?'**
-  String get priceGridDeleteItemTitle;
-
-  /// Message du dialogue de suppression, label = libellé affiché de l'article (price_grid_screen.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'L\'article \"{label}\" sera retiré de vos prix par article, sur tous vos trajets.'**
-  String priceGridDeleteItemMessage(String label);
-
-  /// Titre de la feuille en mode édition (price_grid_item_form_sheet.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Modifier l\'étiquette'**
-  String get priceGridEditItemTitle;
-
-  /// Bouton de validation en mode création (price_grid_item_form_sheet.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Ajouter à mes prix'**
-  String get priceGridAddToGridButton;
-
-  /// Libellé du champ de recherche du catalogue (price_grid_item_form_sheet.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Article'**
-  String get priceGridSearchFieldLabel;
-
-  /// Placeholder du champ de recherche du catalogue (price_grid_item_form_sheet.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Chercher, ou écrire le vôtre'**
-  String get priceGridSearchFieldHint;
-
-  /// Message affiché quand le catalogue filtré est vide sans possibilité d'ajout (price_grid_item_form_sheet.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Tous les articles du catalogue ont déjà un prix. Écrivez le vôtre pour en ajouter un autre.'**
-  String get priceGridAllCatalogTakenMessage;
-
-  /// Ligne d'ajout d'un libellé libre non trouvé au catalogue. Espaces normales (U+0020) autour des guillemets, PAS les espaces insécables (U+00A0) de contentCategoryAdd : reprise à l'identique de l'ancien texte, non réutilisée pour ne pas changer le rendu (price_grid_item_form_sheet.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Ajouter « {query} »'**
-  String priceGridAddCustomLabel(String query);
-
-  /// Bouton de retour au catalogue depuis l'étape prix (price_grid_item_form_sheet.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Changer'**
-  String get priceGridChangeItemButton;
-
-  /// Libellé au-dessus du montant saisi (price_grid_item_form_sheet.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Ce que vous encaissez'**
-  String get priceGridYouReceiveLabel;
-
-  /// Message d'écho invitant à saisir un montant (price_grid_item_form_sheet.dart).
+  /// Message d'écho invitant à saisir un montant (vitrine/price_amount_input.dart).
   ///
   /// In fr, this message translates to:
   /// **'Saisissez le montant que vous voulez toucher.'**
   String get priceGridEnterAmountMessage;
 
-  /// Message d'écho annonçant le montant payé par l'expéditeur et la commission comprise, montants déjà formatés dans la devise active (price_grid_item_form_sheet.dart). Sans taux (FLUTTER-R6).
+  /// Message d'écho annonçant le montant payé par l'expéditeur et la commission comprise, montants déjà formatés dans la devise active (vitrine/price_amount_input.dart). Sans taux (FLUTTER-R6).
   ///
   /// In fr, this message translates to:
   /// **'L\'expéditeur paiera {paid}, dont {fee} de frais de service Yadony.'**
@@ -40260,24 +40152,6 @@ abstract class AppLocalizations {
   /// **'Choisissez au moins un moyen de paiement'**
   String get tripPublishPaymentMethodMissing;
 
-  /// Écran grille vide : titre des prix suggérés de la route
-  ///
-  /// In fr, this message translates to:
-  /// **'Prix pratiqués sur ce trajet'**
-  String get priceGridRouteSuggestionsTitle;
-
-  /// Écran grille vide : explication des prix suggérés
-  ///
-  /// In fr, this message translates to:
-  /// **'Ajoutez-les tels quels, vous pourrez les ajuster ensuite. Ces prix servent sur tous vos trajets.'**
-  String get priceGridRouteSuggestionsSubtitle;
-
-  /// Écran grille vide : ajoute tous les prix suggérés (court)
-  ///
-  /// In fr, this message translates to:
-  /// **'Ajouter ces prix'**
-  String get priceGridRouteSuggestionsApplyCta;
-
   /// Modification d'un trajet sans prix au kilo
   ///
   /// In fr, this message translates to:
@@ -46661,6 +46535,306 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Enregistrer en brouillon'**
   String get tripWizardSaveDraft;
+
+  /// Vitrine des prix : nom de l'objet « valise 23 kg ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Valise 23 kg'**
+  String get priceItemSuitcase23;
+
+  /// Vitrine des prix : précision sous « valise 23 kg ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Valise de soute standard'**
+  String get priceItemSuitcase23Hint;
+
+  /// Vitrine des prix : nom de l'objet « valise 32 kg ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Valise 32 kg'**
+  String get priceItemSuitcase32;
+
+  /// Vitrine des prix : précision sous « valise 32 kg ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Grande valise de soute'**
+  String get priceItemSuitcase32Hint;
+
+  /// Vitrine des prix : nom de l'objet « sac 10 kg ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Sac 10 kg'**
+  String get priceItemBag10;
+
+  /// Vitrine des prix : précision sous « sac 10 kg ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Sac de sport ou bagage cabine'**
+  String get priceItemBag10Hint;
+
+  /// Vitrine des prix : nom de l'objet « carton moyen ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Carton moyen'**
+  String get priceItemMediumBox;
+
+  /// Vitrine des prix : précision sous « carton moyen ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Environ 50 × 40 × 40 cm, jusqu\'à 15 kg'**
+  String get priceItemMediumBoxHint;
+
+  /// Vitrine des prix : nom de l'objet « téléphone ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone'**
+  String get priceItemPhone;
+
+  /// Vitrine des prix : précision sous « téléphone ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans sa boîte'**
+  String get priceItemPhoneHint;
+
+  /// Vitrine des prix : nom de l'objet « ordinateur portable ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Ordinateur portable'**
+  String get priceItemLaptop;
+
+  /// Vitrine des prix : précision sous « ordinateur portable ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec son chargeur'**
+  String get priceItemLaptopHint;
+
+  /// Vitrine des prix : nom de l'objet « télévision ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Télévision'**
+  String get priceItemTv;
+
+  /// Vitrine des prix : précision sous « télévision ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Jusqu\'à 55 pouces, emballée'**
+  String get priceItemTvHint;
+
+  /// Vitrine des prix : unité du prix d'une valise, après le montant.
+  ///
+  /// In fr, this message translates to:
+  /// **'par valise'**
+  String get priceItemUnitSuitcase;
+
+  /// Vitrine des prix : unité du prix d'un sac, après le montant.
+  ///
+  /// In fr, this message translates to:
+  /// **'par sac'**
+  String get priceItemUnitBag;
+
+  /// Vitrine des prix : unité du prix d'un carton, après le montant.
+  ///
+  /// In fr, this message translates to:
+  /// **'par carton'**
+  String get priceItemUnitBox;
+
+  /// Vitrine des prix : unité du prix d'un téléphone, après le montant.
+  ///
+  /// In fr, this message translates to:
+  /// **'par téléphone'**
+  String get priceItemUnitPhone;
+
+  /// Vitrine des prix : unité du prix d'un ordinateur, après le montant.
+  ///
+  /// In fr, this message translates to:
+  /// **'par ordinateur'**
+  String get priceItemUnitLaptop;
+
+  /// Vitrine des prix : unité du prix d'une télévision, après le montant.
+  ///
+  /// In fr, this message translates to:
+  /// **'par télé'**
+  String get priceItemUnitTv;
+
+  /// Vitrine des prix : unité du prix d'un article hors vitrine, après le montant.
+  ///
+  /// In fr, this message translates to:
+  /// **'par article'**
+  String get priceItemUnitOther;
+
+  /// Vitrine des prix : idée d'article, sac de riz.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sac de riz 25 kg'**
+  String get priceIdeaRiceBag;
+
+  /// Vitrine des prix : idée d'article, tablette.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tablette'**
+  String get priceIdeaTablet;
+
+  /// Vitrine des prix : idée d'article, chaussures.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paire de chaussures'**
+  String get priceIdeaShoes;
+
+  /// Vitrine des prix : idée d'article, documents.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enveloppe de documents'**
+  String get priceIdeaDocuments;
+
+  /// Vitrine des prix : idée d'article, petit carton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Petit carton'**
+  String get priceIdeaSmallBox;
+
+  /// Vitrine des prix : idée d'article, grand carton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Grand carton'**
+  String get priceIdeaLargeBox;
+
+  /// Vitrine des prix : idée d'article, console de jeux.
+  ///
+  /// In fr, this message translates to:
+  /// **'Console de jeux'**
+  String get priceIdeaConsole;
+
+  /// Vitrine des prix : idée d'article, colis alimentaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis alimentaire'**
+  String get priceIdeaFoodParcel;
+
+  /// Vitrine des prix : idée d'article, vélo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vélo'**
+  String get priceIdeaBicycle;
+
+  /// Vitrine des prix : idée d'article, pneu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pneu'**
+  String get priceIdeaTyre;
+
+  /// Vitrine des prix : bouton de la feuille d'un objet pas encore pris, avec le prix saisi ({price} : montant formaté).
+  ///
+  /// In fr, this message translates to:
+  /// **'Je prends à {price}'**
+  String priceGridTakeAt(String price);
+
+  /// Vitrine des prix : bouton de la feuille d'un objet pas encore pris, tant qu'aucun prix n'est saisi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je prends'**
+  String get priceGridTake;
+
+  /// Vitrine des prix : bouton de la feuille d'un objet déjà pris, avec le prix saisi ({price} : montant formaté).
+  ///
+  /// In fr, this message translates to:
+  /// **'Garder à {price}'**
+  String priceGridKeepAt(String price);
+
+  /// Vitrine des prix : bouton de la feuille d'un objet déjà pris, tant qu'aucun prix n'est saisi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Garder'**
+  String get priceGridKeep;
+
+  /// Vitrine des prix : retire l'article de la grille, depuis la feuille d'un objet déjà pris.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer cet article'**
+  String get priceGridRemoveItem;
+
+  /// Vitrine des prix : pastille du prix habituel de la route dans la feuille d'un objet ({price} : montant formaté).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix habituel sur ce trajet : {price}'**
+  String priceGridRoutePricePill(String price);
+
+  /// Vitrine des prix : titre de la carte en pointillés et de la feuille pour un article non dessiné.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre chose'**
+  String get priceGridOtherTitle;
+
+  /// Vitrine des prix : exemples sous la carte « Autre chose ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Sac de riz, vélo, tablette…'**
+  String get priceGridOtherTileHint;
+
+  /// Vitrine des prix : sous-titre de la feuille « Autre chose ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez ce que vous prenez, puis votre prix.'**
+  String get priceGridOtherSubtitle;
+
+  /// Vitrine des prix : libellé du champ du nom de l'article, feuille « Autre chose ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Quoi ?'**
+  String get priceGridOtherNameLabel;
+
+  /// Vitrine des prix : exemple dans le champ du nom, feuille « Autre chose ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : Sac de riz 25 kg'**
+  String get priceGridOtherNameHint;
+
+  /// Vitrine des prix : titre de la rangée de puces d'idées d'articles, feuille « Autre chose ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Idées'**
+  String get priceGridOtherIdeas;
+
+  /// Vitrine des prix : libellé du montant, feuille « Autre chose ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre prix pour un article'**
+  String get priceGridOtherPriceLabel;
+
+  /// Vitrine des prix : bouton de la feuille « Autre chose » avec le prix saisi ({price} : montant formaté).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter à {price}'**
+  String priceGridAddAt(String price);
+
+  /// Vitrine des prix : bouton d'ajout d'un article, tant qu'aucun nom ou prix valide n'est saisi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter'**
+  String get priceGridVitrineAdd;
+
+  /// Vitrine des prix : sous-titre sous le grand titre de l'écran « Mes prix par article ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez ce que vous prenez, puis fixez votre prix.'**
+  String get priceGridVitrineSubtitle;
+
+  /// Vitrine des prix : ligne du bas de l'écran, nombre d'articles enregistrés dans la grille ({count}).
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun article pour l\'instant} =1{1 article à votre prix · valable sur tous vos trajets} other{{count} articles à votre prix · valables sur tous vos trajets}}'**
+  String priceGridVitrineCount(int count);
+
+  /// Vitrine des prix : annonce du lecteur d'écran pour la carte d'un objet pas encore pris ({label} : nom de l'objet).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter {label}'**
+  String priceGridVitrineTileAddSemantics(String label);
+
+  /// Vitrine des prix : annonce du lecteur d'écran pour la carte d'un article pris ({label} : nom, {price} : prix formaté).
+  ///
+  /// In fr, this message translates to:
+  /// **'{label}, {price}, modifier'**
+  String priceGridVitrineTileEditSemantics(String label, String price);
 }
 
 class _AppLocalizationsDelegate

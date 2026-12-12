@@ -33,8 +33,8 @@ enum PublishedItemPricesStatus {
   /// Ajout des prix proposés en cours.
   adding,
 
-  /// Prix ajoutés à la grille du profil (par « Ajouter » ou depuis
-  /// l'éditeur).
+  /// Prix ajoutés à la grille du profil (par « Ajouter » ou depuis la
+  /// vitrine).
   added,
 
   /// Rien à montrer : grille illisible, ou grille déjà remplie alors que le
@@ -115,7 +115,7 @@ class TripPublishedItemPricesCubit extends Cubit<TripPublishedItemPricesState> {
   /// La grille du profil est vide, `null` tant qu'elle n'est pas lue.
   bool? _gridEmpty;
 
-  /// Retour de l'éditeur : la grille relue décide de l'état suivant.
+  /// Retour de la vitrine : la grille relue décide de l'état suivant.
   bool _recheckingAfterEdit = false;
 
   /// [publishedItems] : prix par article du trajet publié. Non vide, la
@@ -170,7 +170,7 @@ class TripPublishedItemPricesCubit extends Cubit<TripPublishedItemPricesState> {
       list.take(maxSuggestions).toList();
 
   /// Grille du profil lue (premier chargement, après l'ajout, ou au retour
-  /// de l'éditeur).
+  /// de la vitrine).
   void gridLoaded(int itemCount) {
     switch (state.status) {
       case PublishedItemPricesStatus.checking:
@@ -258,8 +258,9 @@ class TripPublishedItemPricesCubit extends Cubit<TripPublishedItemPricesState> {
     return state.suggestions;
   }
 
-  /// « Modifier », « Ajouter mes prix » ou « Voir mes prix » : l'éditeur
-  /// s'ouvre. Rend les prix à préremplir (vide hors proposition).
+  /// « Modifier », « Ajouter mes prix » ou « Voir mes prix » : la vitrine
+  /// s'ouvre. Rend les prix de la route qu'elle montre comme prix habituels
+  /// (vide hors proposition) ; rien n'est ajouté sans un toucher.
   List<PriceGridSuggestion> editOpened() {
     unawaited(
       _analytics.logEvent(AnalyticsEvents.tripPublishedItemPricesEditOpened),

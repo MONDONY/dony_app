@@ -277,7 +277,6 @@ const _sameInBothLanguages = <String>{
   'followPushBadge', // « Push » se dit pareil (tâche I2)
   'pickupAddressInstructionsSectionTitle', // « Instructions » se dit pareil (tâche I3)
   'deliveryAddressInstructionsSectionTitle', // « Instructions » se dit pareil (tâche I3)
-  'priceGridItemMenuTooltip', // « Options » se dit pareil (tâche I3)
   'dsUrgent', // « 🔥 Urgent » se dit pareil (tâche J1)
   'feedbackKindBug', // « Bug » se dit pareil
   'feedbackKindSuggestion', // « Suggestion » se dit pareil
