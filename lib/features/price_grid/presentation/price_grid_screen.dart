@@ -23,6 +23,10 @@ import 'package:go_router/go_router.dart';
 /// « Mes prix par article » : la vitrine des objets que le voyageur
 /// transporte. Toucher une carte ouvre sa feuille, le prix y est tapé et
 /// enregistré aussitôt ; « Terminé » revient à l'écran précédent.
+///
+/// Quitter l'écran (« Terminé », retour de la barre, retour Android, geste
+/// iOS) attend la fin de l'enregistrement en cours : l'écran précédent relit
+/// la grille au retour, et la relirait sans l'article.
 class PriceGridScreen extends StatelessWidget {
   const PriceGridScreen({super.key, this.suggestions = const []});
 
@@ -33,6 +37,10 @@ class PriceGridScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return _SavePopGuard(child: _buildContent(context));
+  }
+
+  Widget _buildContent(BuildContext context) {
     return BlocConsumer<PriceGridBloc, PriceGridState>(
       listener: (context, state) {
         if (state is PriceGridError) {
@@ -53,7 +61,9 @@ class PriceGridScreen extends StatelessWidget {
           });
         }
         return Scaffold(
-          appBar: const DonyAppBar(title: ''),
+          // `maybePop` plutôt que `pop` : il passe par le [PopScope] du
+          // garde, qui retient le retour pendant un enregistrement.
+          appBar: DonyAppBar(title: '', onBack: () => _back(context)),
           body: switch (state) {
             PriceGridError(:final error) => _ErrorView(
               message: ErrorPresenter.resolve(
@@ -75,6 +85,63 @@ class PriceGridScreen extends StatelessWidget {
               : null,
         );
       },
+    );
+  }
+}
+
+/// Retour de la barre. Sans écran où revenir (écran ouvert seul), l'accueil.
+Future<void> _back(BuildContext context) async {
+  if (await Navigator.of(context).maybePop()) return;
+  if (context.mounted) context.go('/home');
+}
+
+// ── Retour pendant un enregistrement ─────────────────────────────────────────
+
+/// Retient le retour arrière (barre, retour Android, geste iOS) tant qu'une
+/// action est en cours, puis revient une fois qu'elle a répondu.
+///
+/// L'écran précédent relit la grille au retour (l'interrupteur des prix par
+/// article d'un trajet ne reste allumé que si elle est enregistrée) : revenir
+/// avant la réponse la lui ferait relire sans l'article. Le geste iOS n'est
+/// coupé que pendant l'enregistrement.
+class _SavePopGuard extends StatefulWidget {
+  const _SavePopGuard({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_SavePopGuard> createState() => _SavePopGuardState();
+}
+
+class _SavePopGuardState extends State<_SavePopGuard> {
+  /// Un retour attend déjà la fin de l'enregistrement : un second geste n'en
+  /// ajoute pas un autre. Rien d'affiché ne dépend de ce drapeau.
+  bool _popQueued = false;
+
+  Future<void> _popWhenSaved() async {
+    if (_popQueued) return;
+    _popQueued = true;
+    await context.read<PriceGridBloc>().whenIdle();
+    _popQueued = false;
+    if (!mounted) return;
+    // Déjà parti (« Terminé » attendait aussi), ou une feuille ouverte
+    // entre-temps : `pop` fermerait autre chose que la vitrine.
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    if (context.canPop()) context.pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: context.read<PriceGridBloc>().saving,
+      builder: (context, saving, child) => PopScope<Object?>(
+        canPop: !saving,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) unawaited(_popWhenSaved());
+        },
+        child: child!,
+      ),
+      child: widget.child,
     );
   }
 }
@@ -300,8 +367,16 @@ class _VitrineFooterState extends State<_VitrineFooter> {
     _leaving.value = true;
     // La feuille d'un objet se ferme dès l'envoi : quitter avant la réponse
     // ferait relire à l'écran précédent une grille où l'article manque.
-    await context.read<PriceGridBloc>().whenIdle();
+    final saved = await context.read<PriceGridBloc>().whenIdle();
     if (!mounted) return;
+    // Enregistrement refusé : on reste sur la vitrine, où la carte a repris
+    // son état et où le message s'affiche. Feuille ouverte pendant l'attente :
+    // `pop` la fermerait à la place de l'écran. Dans les deux cas, le bouton
+    // redevient actif.
+    if (!saved || ModalRoute.of(context)?.isCurrent != true) {
+      _leaving.value = false;
+      return;
+    }
     if (context.canPop()) {
       context.pop();
     } else {

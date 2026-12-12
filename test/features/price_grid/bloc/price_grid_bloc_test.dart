@@ -34,6 +34,9 @@ const _item2 = PriceGridItemModel(
   position: 1,
 );
 
+PriceGridItemAddRequested add(String label, double price) =>
+    PriceGridItemAddRequested(label: label, unitPriceNet: price);
+
 void main() {
   late MockPriceGridRepository repository;
   late MockAnalyticsBackend backend;
@@ -281,13 +284,14 @@ void main() {
             type: DioExceptionType.connectionError,
           ),
         );
+        when(() => repository.getItems()).thenAnswer((_) async => []);
         return PriceGridBloc(repository, analytics);
       },
       seed: () => const PriceGridLoaded([]),
       act: (b) => b.add(
         const PriceGridItemAddRequested(label: 'Valise', unitPriceNet: 10.0),
       ),
-      expect: () => [isA<PriceGridError>(), isA<PriceGridLoaded>()],
+      expect: () => [isA<PriceGridError>(), const PriceGridLoaded([])],
       verify: (_) {
         verifyNever(() => backend.capture(any(), any()));
       },
@@ -337,22 +341,111 @@ void main() {
     );
 
     blocTest<PriceGridBloc, PriceGridState>(
-      'une suppression qui échoue rétablit la grille précédente',
+      'une suppression refusée : message, puis la grille relue',
       build: () {
         when(() => repository.deleteItem(any())).thenThrow(Exception('réseau'));
+        when(
+          () => repository.getItems(),
+        ).thenAnswer((_) async => [_item1, _item2]);
         return PriceGridBloc(repository, analytics);
       },
       seed: () => const PriceGridLoaded([_item1, _item2]),
       act: (b) => b.add(const PriceGridItemDeleteRequested('uuid-1')),
       expect: () => [
         isA<PriceGridError>(),
-        // L'erreur déclenche le message, puis la liste revient telle quelle :
-        // le serveur n'a rien supprimé.
+        // L'erreur déclenche le message, puis la grille du serveur revient :
+        // il n'a rien supprimé.
         isA<PriceGridLoaded>().having((s) => s.items, 'items', [
           _item1,
           _item2,
         ]),
       ],
+      verify: (_) => verify(() => repository.getItems()).called(1),
+    );
+
+    blocTest<PriceGridBloc, PriceGridState>(
+      'refus puis relecture impossible : la liste d\'avant revient',
+      build: () {
+        when(() => repository.deleteItem(any())).thenThrow(Exception('réseau'));
+        when(() => repository.getItems()).thenThrow(Exception('réseau'));
+        return PriceGridBloc(repository, analytics);
+      },
+      seed: () => const PriceGridLoaded([_item1, _item2]),
+      act: (b) => b.add(const PriceGridItemDeleteRequested('uuid-1')),
+      expect: () => [
+        isA<PriceGridError>(),
+        const PriceGridLoaded([_item1, _item2]),
+      ],
+    );
+
+    test(
+      'un ajout réussi pendant une suppression refusée reste affiché',
+      () async {
+        final addGate = Completer<void>();
+        final deleteGate = Completer<void>();
+        var server = [_item1];
+        when(
+          () => repository.addItem(
+            label: any(named: 'label'),
+            unitPriceNet: any(named: 'unitPriceNet'),
+          ),
+        ).thenAnswer((_) async {
+          await addGate.future;
+          server = [_item1, _item2];
+          return _item2;
+        });
+        when(() => repository.deleteItem(any())).thenAnswer((_) async {
+          await deleteGate.future;
+          throw Exception('refus');
+        });
+        when(() => repository.getItems()).thenAnswer((_) async => server);
+        final bloc = PriceGridBloc(repository, analytics);
+        addTearDown(bloc.close);
+        bloc.add(const PriceGridLoadRequested());
+        await pumpEventQueue();
+
+        // La suppression part la première : la liste d'avant, pour elle, n'a
+        // pas encore l'article ajouté.
+        bloc
+          ..add(const PriceGridItemDeleteRequested('uuid-1'))
+          ..add(
+            const PriceGridItemAddRequested(label: 'Sac', unitPriceNet: 15),
+          );
+        await pumpEventQueue();
+        addGate.complete();
+        await pumpEventQueue();
+        expect(bloc.state, const PriceGridLoaded([_item1, _item2]));
+
+        deleteGate.complete();
+        await pumpEventQueue();
+        expect(bloc.state, const PriceGridLoaded([_item1, _item2]));
+      },
+    );
+
+    blocTest<PriceGridBloc, PriceGridState>(
+      'ajout enregistré mais relecture impossible : message, liste d\'avant, '
+      'ajout compté',
+      build: () {
+        when(
+          () => repository.addItem(
+            label: any(named: 'label'),
+            unitPriceNet: any(named: 'unitPriceNet'),
+          ),
+        ).thenAnswer((_) async => _item2);
+        when(() => repository.getItems()).thenThrow(Exception('réseau'));
+        return PriceGridBloc(repository, analytics);
+      },
+      seed: () => const PriceGridLoaded([_item1]),
+      act: (b) => b.add(
+        const PriceGridItemAddRequested(label: 'Sac', unitPriceNet: 15.0),
+      ),
+      expect: () => [
+        isA<PriceGridError>(),
+        const PriceGridLoaded([_item1]),
+      ],
+      verify: (_) => verify(
+        () => backend.capture(AnalyticsEvents.priceGridItemAdded, any()),
+      ).called(1),
     );
 
     group('whenIdle', () {
@@ -370,14 +463,14 @@ void main() {
         unitPriceNet: 150,
       );
 
-      test('immédiat sans action en cours', () async {
+      test('immédiat sans action en cours, et réussi', () async {
         final bloc = PriceGridBloc(repository, analytics);
         addTearDown(bloc.close);
 
-        await expectLater(bloc.whenIdle(), completes);
+        await expectLater(bloc.whenIdle(), completion(isTrue));
       });
 
-      test('attend la fin d\'un ajout réussi', () async {
+      test('attend la fin d\'un ajout réussi, rend true', () async {
         final gate = Completer<void>();
         stubAdd(() async {
           await gate.future;
@@ -389,38 +482,40 @@ void main() {
 
         bloc.add(add);
         await pumpEventQueue();
-        var idle = false;
-        unawaited(bloc.whenIdle().then((_) => idle = true));
+        bool? result;
+        unawaited(bloc.whenIdle().then((ok) => result = ok));
         await pumpEventQueue();
-        expect(idle, isFalse, reason: 'l\'ajout n\'a pas encore répondu');
+        expect(result, isNull, reason: 'l\'ajout n\'a pas encore répondu');
 
         gate.complete();
         await pumpEventQueue();
-        expect(idle, isTrue);
+        expect(result, isTrue);
         expect(bloc.state, const PriceGridLoaded([_item1]));
       });
 
-      test('attend la fin d\'un ajout, même en échec', () async {
+      test('attend la fin d\'un ajout, même en échec, rend false', () async {
         final gate = Completer<void>();
         stubAdd(() async {
           await gate.future;
           throw Exception('refus');
         });
+        when(() => repository.getItems()).thenAnswer((_) async => []);
         final bloc = PriceGridBloc(repository, analytics);
         addTearDown(bloc.close);
 
         bloc.add(add);
         await pumpEventQueue();
-        var idle = false;
-        unawaited(bloc.whenIdle().then((_) => idle = true));
+        bool? result;
+        unawaited(bloc.whenIdle().then((ok) => result = ok));
         await pumpEventQueue();
-        expect(idle, isFalse);
+        expect(result, isNull);
 
         gate.complete();
         await pumpEventQueue();
-        // Un refus du serveur ne doit jamais laisser « Terminé » bloqué.
-        expect(idle, isTrue);
-        expect(bloc.state, isA<PriceGridError>());
+        // Un refus du serveur ne doit jamais laisser « Terminé » bloqué ; il
+        // le garde sur la vitrine.
+        expect(result, isFalse);
+        expect(bloc.state, const PriceGridLoaded([]));
       });
 
       test('attend la dernière de deux actions en cours', () async {
@@ -455,31 +550,327 @@ void main() {
         expect(idle, isTrue);
       });
 
-      test('se rouvre pour une action suivante', () async {
-        stubAdd(() async => _item1);
+      test('un échec dans le cycle rend false même si l\'autre action '
+          'réussit ; le cycle suivant repart à true', () async {
+        final addGate = Completer<void>();
+        final deleteGate = Completer<void>();
+        stubAdd(() async {
+          await addGate.future;
+          return _item1;
+        });
+        when(() => repository.deleteItem(any())).thenAnswer((_) async {
+          await deleteGate.future;
+          throw Exception('refus');
+        });
         when(() => repository.getItems()).thenAnswer((_) async => [_item1]);
         final bloc = PriceGridBloc(repository, analytics);
         addTearDown(bloc.close);
 
-        bloc.add(add);
-        await bloc.whenIdle();
+        bloc
+          ..add(add)
+          ..add(const PriceGridItemDeleteRequested('uuid-2'));
+        await pumpEventQueue();
+        final cycle = bloc.whenIdle();
+        deleteGate.complete();
+        await pumpEventQueue();
+        addGate.complete();
+        expect(await cycle, isFalse);
 
-        final gate = Completer<void>();
+        // Cycle suivant, attendu pendant qu'il tourne : l'échec d'avant ne
+        // compte plus.
+        final nextGate = Completer<void>();
+        when(
+          () => repository.deleteItem(any()),
+        ).thenAnswer((_) => nextGate.future);
+        bloc.add(const PriceGridItemDeleteRequested('uuid-1'));
+        await pumpEventQueue();
+        final next = bloc.whenIdle();
+        nextGate.complete();
+        expect(await next, isTrue);
+      });
+
+      test('se rouvre pour une action suivante', () async {
+        var gate = Completer<void>();
         stubAdd(() async {
           await gate.future;
           return _item1;
         });
+        when(() => repository.getItems()).thenAnswer((_) async => [_item1]);
+        final bloc = PriceGridBloc(repository, analytics);
+        addTearDown(bloc.close);
+
+        // Premier cycle : whenIdle crée son attente pendant l'ajout.
         bloc.add(add);
         await pumpEventQueue();
-        var idle = false;
-        unawaited(bloc.whenIdle().then((_) => idle = true));
+        var firstIdle = false;
+        unawaited(bloc.whenIdle().then((_) => firstIdle = true));
         await pumpEventQueue();
-        expect(idle, isFalse);
+        expect(firstIdle, isFalse);
+        gate.complete();
+        await pumpEventQueue();
+        expect(firstIdle, isTrue);
+
+        // Second cycle : une nouvelle attente, jamais celle, déjà terminée,
+        // du premier.
+        gate = Completer<void>();
+        bloc.add(add);
+        await pumpEventQueue();
+        var secondIdle = false;
+        unawaited(bloc.whenIdle().then((_) => secondIdle = true));
+        await pumpEventQueue();
+        expect(secondIdle, isFalse);
 
         gate.complete();
         await pumpEventQueue();
-        expect(idle, isTrue);
+        expect(secondIdle, isTrue);
       });
+    });
+
+    group('saving', () {
+      test('vrai pendant l\'action, faux après, même en échec', () async {
+        final gate = Completer<void>();
+        when(
+          () => repository.addItem(
+            label: any(named: 'label'),
+            unitPriceNet: any(named: 'unitPriceNet'),
+          ),
+        ).thenAnswer((_) async {
+          await gate.future;
+          throw Exception('refus');
+        });
+        when(() => repository.getItems()).thenAnswer((_) async => []);
+        final bloc = PriceGridBloc(repository, analytics);
+        addTearDown(bloc.close);
+        final seen = <bool>[];
+        bloc.saving.addListener(() => seen.add(bloc.saving.value));
+
+        expect(bloc.saving.value, isFalse);
+        bloc.add(
+          const PriceGridItemAddRequested(label: 'Sac', unitPriceNet: 15),
+        );
+        await pumpEventQueue();
+        expect(bloc.saving.value, isTrue);
+
+        gate.complete();
+        await pumpEventQueue();
+        expect(bloc.saving.value, isFalse);
+        expect(seen, [true, false]);
+      });
+
+      test('bloc fermé pendant une action : aucune erreur à sa fin', () async {
+        final gate = Completer<void>();
+        when(
+          () => repository.addItem(
+            label: any(named: 'label'),
+            unitPriceNet: any(named: 'unitPriceNet'),
+          ),
+        ).thenAnswer((_) async {
+          await gate.future;
+          return _item1;
+        });
+        when(() => repository.getItems()).thenAnswer((_) async => [_item1]);
+        final bloc = PriceGridBloc(repository, analytics);
+
+        bloc.add(
+          const PriceGridItemAddRequested(label: 'Sac', unitPriceNet: 15),
+        );
+        await pumpEventQueue();
+        final idle = bloc.whenIdle();
+        await bloc.close();
+
+        gate.complete();
+        await expectLater(idle, completion(isTrue));
+      });
+    });
+
+    group('jamais deux articles du même nom', () {
+      const saved = PriceGridItemModel(
+        id: 'a1',
+        label: 'Valise 23 kg',
+        unitPriceNet: 150,
+        unitPriceDisplay: 157.5,
+        position: 0,
+      );
+      const repriced = PriceGridItemModel(
+        id: 'a1',
+        label: 'Valise 23 kg',
+        unitPriceNet: 160,
+        unitPriceDisplay: 168,
+        position: 0,
+      );
+
+      void stubUpdate() => when(
+        () => repository.updateItem(
+          itemId: any(named: 'itemId'),
+          label: any(named: 'label'),
+          unitPriceNet: any(named: 'unitPriceNet'),
+        ),
+      ).thenAnswer((_) async => repriced);
+
+      blocTest<PriceGridBloc, PriceGridState>(
+        'libellé d\'un article enregistré : mise à jour au nouveau prix, '
+        'aucun ajout ni event',
+        build: () {
+          stubUpdate();
+          when(() => repository.getItems()).thenAnswer((_) async => [repriced]);
+          return PriceGridBloc(repository, analytics);
+        },
+        seed: () => const PriceGridLoaded([saved]),
+        act: (b) => b.add(
+          const PriceGridItemAddRequested(
+            label: 'valise 23KG',
+            unitPriceNet: 160,
+            source: 'catalog',
+            catalogKey: 'suitcase23',
+          ),
+        ),
+        expect: () => [
+          const PriceGridLoaded([repriced]),
+        ],
+        verify: (_) {
+          // Le libellé enregistré est gardé, seul le prix change.
+          verify(
+            () => repository.updateItem(
+              itemId: 'a1',
+              label: 'Valise 23 kg',
+              unitPriceNet: 160,
+            ),
+          ).called(1);
+          verifyNever(
+            () => repository.addItem(
+              label: any(named: 'label'),
+              unitPriceNet: any(named: 'unitPriceNet'),
+            ),
+          );
+          verifyNever(() => backend.capture(any(), any()));
+        },
+      );
+
+      test('même libellé pendant un ajout en cours : attend sa fin, puis '
+          'met à jour l\'article créé', () async {
+        final gate = Completer<void>();
+        var server = <PriceGridItemModel>[];
+        when(
+          () => repository.addItem(
+            label: any(named: 'label'),
+            unitPriceNet: any(named: 'unitPriceNet'),
+          ),
+        ).thenAnswer((_) async {
+          await gate.future;
+          server = [saved];
+          return saved;
+        });
+        when(
+          () => repository.updateItem(
+            itemId: any(named: 'itemId'),
+            label: any(named: 'label'),
+            unitPriceNet: any(named: 'unitPriceNet'),
+          ),
+        ).thenAnswer((_) async {
+          server = [repriced];
+          return repriced;
+        });
+        when(() => repository.getItems()).thenAnswer((_) async => server);
+        final bloc = PriceGridBloc(repository, analytics);
+        addTearDown(bloc.close);
+        bloc.add(const PriceGridLoadRequested());
+        await pumpEventQueue();
+
+        const first = PriceGridItemAddRequested(
+          label: 'Valise 23 kg',
+          unitPriceNet: 150,
+          source: 'catalog',
+          catalogKey: 'suitcase23',
+        );
+        const second = PriceGridItemAddRequested(
+          label: 'Valise 23 kg',
+          unitPriceNet: 160,
+          source: 'catalog',
+          catalogKey: 'suitcase23',
+        );
+        bloc.add(first);
+        await pumpEventQueue();
+        // La carte est encore « à prendre » : le voyageur la retouche.
+        bloc.add(second);
+        await pumpEventQueue();
+        verifyNever(
+          () => repository.updateItem(
+            itemId: any(named: 'itemId'),
+            label: any(named: 'label'),
+            unitPriceNet: any(named: 'unitPriceNet'),
+          ),
+        );
+
+        final idle = bloc.whenIdle();
+        gate.complete();
+        expect(await idle, isTrue);
+
+        verify(
+          () => repository.addItem(label: 'Valise 23 kg', unitPriceNet: 150),
+        ).called(1);
+        verify(
+          () => repository.updateItem(
+            itemId: 'a1',
+            label: 'Valise 23 kg',
+            unitPriceNet: 160,
+          ),
+        ).called(1);
+        expect(bloc.state, const PriceGridLoaded([repriced]));
+        // Une seule vraie création, donc une seule mesure.
+        verify(
+          () => backend.capture(AnalyticsEvents.priceGridItemAdded, any()),
+        ).called(1);
+        verify(
+          () => backend.capture(AnalyticsEvents.priceGridCreated, any()),
+        ).called(1);
+      });
+
+      test(
+        'premier ajout refusé : celui qui attendait crée l\'article',
+        () async {
+          final gate = Completer<void>();
+          var calls = 0;
+          when(
+            () => repository.addItem(
+              label: any(named: 'label'),
+              unitPriceNet: any(named: 'unitPriceNet'),
+            ),
+          ).thenAnswer((_) async {
+            if (++calls == 1) {
+              await gate.future;
+              throw Exception('refus');
+            }
+            return saved;
+          });
+          when(() => repository.getItems()).thenAnswer(
+            (_) async => calls < 2 ? <PriceGridItemModel>[] : [saved],
+          );
+          final bloc = PriceGridBloc(repository, analytics);
+          addTearDown(bloc.close);
+          bloc.add(const PriceGridLoadRequested());
+          await pumpEventQueue();
+
+          bloc
+            ..add(add('Valise 23 kg', 150))
+            ..add(add('Valise 23 kg', 160));
+          await pumpEventQueue();
+          final idle = bloc.whenIdle();
+          gate.complete();
+
+          expect(await idle, isFalse, reason: 'le premier ajout a échoué');
+          verify(
+            () => repository.addItem(label: 'Valise 23 kg', unitPriceNet: 160),
+          ).called(1);
+          verifyNever(
+            () => repository.updateItem(
+              itemId: any(named: 'itemId'),
+              label: any(named: 'label'),
+              unitPriceNet: any(named: 'unitPriceNet'),
+            ),
+          );
+          expect(bloc.state, const PriceGridLoaded([saved]));
+        },
+      );
     });
 
     group('prix de la route (grille vide)', () {
@@ -550,7 +941,7 @@ void main() {
       );
 
       blocTest<PriceGridBloc, PriceGridState>(
-        'tous refusés : erreur puis liste précédente',
+        'tous refusés : erreur puis grille relue',
         build: () {
           when(
             () => repository.addItem(
@@ -558,11 +949,12 @@ void main() {
               unitPriceNet: any(named: 'unitPriceNet'),
             ),
           ).thenThrow(Exception('hors ligne'));
+          when(() => repository.getItems()).thenAnswer((_) async => []);
           return PriceGridBloc(repository, analytics);
         },
         seed: () => const PriceGridLoaded([]),
         act: (b) => b.add(const PriceGridSuggestionsAddRequested(suggestions)),
-        expect: () => [isA<PriceGridError>(), isA<PriceGridLoaded>()],
+        expect: () => [isA<PriceGridError>(), const PriceGridLoaded([])],
       );
 
       blocTest<PriceGridBloc, PriceGridState>(

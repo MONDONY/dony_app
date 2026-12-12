@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:dony/features/price_grid/data/models/price_grid_item_model.dart';
 import 'package:dony/features/price_grid/data/models/price_grid_suggestion.dart';
+import 'package:dony/features/price_grid/data/price_label.dart';
 import 'package:dony/features/price_grid/presentation/vitrine/price_item_catalog.dart';
 import 'package:dony/features/price_grid/presentation/vitrine/vitrine_tiles.dart';
 import 'package:dony/l10n/generated/app_localizations.dart';

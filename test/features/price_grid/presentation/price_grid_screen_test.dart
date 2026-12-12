@@ -49,11 +49,13 @@ const _legacyPhones = PriceGridItemModel(
   position: 3,
 );
 
-/// Bloc simulé dans [state], dont `whenIdle` répond tout de suite. [states]
-/// permet de pousser d'autres états une fois l'écran affiché.
+/// Bloc simulé dans [state], dont `whenIdle` répond tout de suite (réussi).
+/// [states] permet de pousser d'autres états une fois l'écran affiché ;
+/// [saving] dit si un enregistrement est en cours (aucun par défaut).
 _MockPriceGridBloc _blocWith(
   PriceGridState state, {
   Stream<PriceGridState>? states,
+  ValueNotifier<bool>? saving,
 }) {
   final bloc = _MockPriceGridBloc();
   whenListen(
@@ -61,7 +63,10 @@ _MockPriceGridBloc _blocWith(
     states ?? const Stream<PriceGridState>.empty(),
     initialState: state,
   );
-  when(() => bloc.whenIdle()).thenAnswer((_) async {});
+  when(() => bloc.whenIdle()).thenAnswer((_) async => true);
+  final notifier = saving ?? ValueNotifier<bool>(false);
+  if (saving == null) addTearDown(notifier.dispose);
+  when(() => bloc.saving).thenReturn(notifier);
   return bloc;
 }
 
@@ -135,6 +140,9 @@ Finder _text(String expected) => find.byWidgetPredicate(
 );
 
 String _plain(String? s) => (s ?? '').replaceAll(RegExp(r'[  ]'), ' ');
+
+DonyButton _doneButton(WidgetTester tester) =>
+    tester.widget<DonyButton>(find.byKey(const Key('price-grid-done')));
 
 String _count(WidgetTester tester) =>
     tester.widget<Text>(find.byKey(const Key('price-grid-count'))).data!;
@@ -348,7 +356,7 @@ void main() {
     });
 
     testWidgets('Terminé attend whenIdle puis revient', (tester) async {
-      final idle = Completer<void>();
+      final idle = Completer<bool>();
       final bloc = _blocWith(const PriceGridLoaded([_suitcase]));
       when(bloc.whenIdle).thenAnswer((_) => idle.future);
       await _open(tester, bloc);
@@ -370,11 +378,59 @@ void main() {
       await tester.pump();
       verify(bloc.whenIdle).called(1);
 
-      idle.complete();
+      idle.complete(true);
       await tester.pumpAndSettle();
 
       expect(find.byType(PriceGridScreen), findsNothing);
       expect(find.text('Page de départ'), findsOneWidget);
+    });
+
+    testWidgets('Terminé, enregistrement refusé : la vitrine reste, le bouton '
+        'redevient actif', (tester) async {
+      final idle = Completer<bool>();
+      final bloc = _blocWith(const PriceGridLoaded([_suitcase]));
+      when(bloc.whenIdle).thenAnswer((_) => idle.future);
+      await _open(tester, bloc);
+
+      await tester.tap(find.byKey(const Key('price-grid-done')));
+      await tester.pump();
+      idle.complete(false);
+      await tester.pumpAndSettle();
+
+      // La carte a repris son état et le message s'affiche ici : partir
+      // ferait croire que le prix est enregistré.
+      expect(find.byType(PriceGridScreen), findsOneWidget);
+      expect(_doneButton(tester).isLoading, isFalse);
+
+      // Un nouveau toucher repart pour un tour.
+      await tester.tap(find.byKey(const Key('price-grid-done')));
+      await tester.pumpAndSettle();
+      verify(bloc.whenIdle).called(2);
+      expect(find.byType(PriceGridScreen), findsOneWidget);
+    });
+
+    testWidgets('Terminé, feuille ouverte pendant l\'attente : la feuille '
+        'reste ouverte, le bouton redevient actif', (tester) async {
+      final idle = Completer<bool>();
+      final bloc = _blocWith(const PriceGridLoaded([_suitcase]));
+      when(bloc.whenIdle).thenAnswer((_) => idle.future);
+      await _open(tester, bloc, size: const Size(420, 2000));
+
+      await tester.tap(find.byKey(const Key('price-grid-done')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('price-tile-a1')));
+      // Le bouton « Terminé » tourne : pumpAndSettle n'en finirait pas.
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byKey(const Key('price-item-submit')), findsOneWidget);
+
+      idle.complete(true);
+      await tester.pumpAndSettle();
+
+      // `pop` aurait fermé la feuille à la place de l'écran.
+      expect(find.byKey(const Key('price-item-submit')), findsOneWidget);
+      expect(find.byType(PriceGridScreen), findsOneWidget);
+      expect(_doneButton(tester).isLoading, isFalse);
     });
 
     testWidgets('erreur d\'action : message affiché, la vitrine reste, '
@@ -411,6 +467,79 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(PriceGridScreen), findsNothing);
+    });
+  });
+
+  group('PriceGridScreen : retour pendant un enregistrement', () {
+    testWidgets('retour Android : l\'écran reste, geste iOS coupé, puis il '
+        'revient à la fin, une seule fois', (tester) async {
+      final saving = ValueNotifier<bool>(false);
+      addTearDown(saving.dispose);
+      final idle = Completer<bool>();
+      final bloc = _blocWith(
+        const PriceGridLoaded([_suitcase]),
+        saving: saving,
+      );
+      when(bloc.whenIdle).thenAnswer((_) => idle.future);
+      await _open(tester, bloc);
+
+      saving.value = true;
+      await tester.pump();
+      final route = ModalRoute.of(tester.element(find.byType(Scaffold).last))!;
+      // `doNotPop` : le geste de retour d'iOS est désactivé.
+      expect(route.popDisposition, RoutePopDisposition.doNotPop);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(PriceGridScreen), findsOneWidget);
+      verify(bloc.whenIdle).called(1);
+
+      saving.value = false;
+      idle.complete(true);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PriceGridScreen), findsNothing);
+      expect(find.text('Page de départ'), findsOneWidget);
+    });
+
+    testWidgets('retour de la barre : attend aussi la fin', (tester) async {
+      final saving = ValueNotifier<bool>(true);
+      addTearDown(saving.dispose);
+      final idle = Completer<bool>();
+      final bloc = _blocWith(
+        const PriceGridLoaded([_suitcase]),
+        saving: saving,
+      );
+      when(bloc.whenIdle).thenAnswer((_) => idle.future);
+      await _open(tester, bloc);
+
+      await tester.tap(find.byType(DonyAppBarBackButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(PriceGridScreen), findsOneWidget);
+
+      saving.value = false;
+      idle.complete(false);
+      await tester.pumpAndSettle();
+
+      // Le retour a été demandé : il part, même après un refus (le message
+      // s'affiche sur l'écran précédent).
+      expect(find.byType(PriceGridScreen), findsNothing);
+      expect(find.text('Page de départ'), findsOneWidget);
+    });
+
+    testWidgets('sans enregistrement en cours : le retour part tout de suite', (
+      tester,
+    ) async {
+      final bloc = _blocWith(const PriceGridLoaded([_suitcase]));
+      await _open(tester, bloc);
+
+      await tester.tap(find.byType(DonyAppBarBackButton));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PriceGridScreen), findsNothing);
+      verifyNever(bloc.whenIdle);
     });
   });
 

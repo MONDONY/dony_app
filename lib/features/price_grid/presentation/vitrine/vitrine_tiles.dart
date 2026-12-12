@@ -1,18 +1,13 @@
 import 'dart:ui' show Locale;
 
-import 'package:dony/core/utils/text_search.dart';
 import 'package:dony/features/content_categories/data/content_category_model.dart';
 import 'package:dony/features/content_categories/presentation/content_category_labels.dart';
 import 'package:dony/features/price_grid/data/models/price_grid_item_model.dart';
 import 'package:dony/features/price_grid/data/models/price_grid_suggestion.dart';
+import 'package:dony/features/price_grid/data/price_label.dart';
 import 'package:dony/features/price_grid/presentation/vitrine/price_item_catalog.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:equatable/equatable.dart';
-
-/// Libellé comparable : minuscules, sans accent, ni espace ni ponctuation
-/// (« Valise 23kg » et « valise 23 KG » donnent la même clé).
-String normalizePriceLabel(String label) =>
-    normalizeSearch(label).replaceAll(RegExp(r'[^a-z0-9]'), '');
 
 /// Une carte de la vitrine : un des sept objets (`kind`) ou un article hors
 /// vitrine (`kind == null`), avec l'article enregistré et le prix habituel de
