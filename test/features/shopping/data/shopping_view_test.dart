@@ -74,11 +74,24 @@ void main() {
         expect(v.reception!.photoUrls, hasLength(2));
         expect(v.reception!.conform, isTrue);
         expect(v.reception!.problemReason, isNull);
-        expect(v.reception!.receivedAt, DateTime(2026, 12, 19, 10, 30));
+        // LocalDateTime du back = UTC sans fuseau : 10:30 UTC, pas 10:30 local.
+        expect(
+          v.reception!.receivedAt!.isAtSameMomentAs(
+            DateTime.utc(2026, 12, 19, 10, 30),
+          ),
+          isTrue,
+        );
         expect(v.cartUrl, 'https://shop.example/cart');
         expect(v.cartCaptureUrl, 'https://img.example/cart.jpg');
-        expect(v.deferredAt, DateTime(2026, 12, 19, 11));
-        expect(v.strayArrivalAt, DateTime(2026, 12, 21, 9));
+        expect(
+          v.deferredAt!.isAtSameMomentAs(DateTime.utc(2026, 12, 19, 11)),
+          isTrue,
+        );
+        expect(
+          v.strayArrivalAt!.isAtSameMomentAs(DateTime.utc(2026, 12, 21, 9)),
+          isTrue,
+        );
+        expect(v.hasExpectedDeliveryDate, isTrue);
         expect(v.strayDeclarable, isTrue);
       },
     );
@@ -127,6 +140,68 @@ void main() {
         ],
       })!;
       expect(v.orders, hasLength(1));
+    });
+  });
+
+  group('ShoppingView : cas limites', () {
+    test('horodatage invalide : null, sans exception', () {
+      final v = ShoppingView.fromJsonOrNull({
+        'state': 'RECEIVED',
+        'deferredAt': 'pas une date',
+        'strayArrivalAt': '',
+        'reception': {'receivedAt': 'nope'},
+      })!;
+      expect(v.deferredAt, isNull);
+      expect(v.strayArrivalAt, isNull);
+      expect(v.reception!.receivedAt, isNull);
+    });
+
+    test('horodatage avec fuseau explicite lu à l\'instant exact', () {
+      final v = ShoppingView.fromJsonOrNull({
+        'state': 'RECEIVED',
+        'deferredAt': '2026-12-19T11:00:00Z',
+      })!;
+      expect(
+        v.deferredAt!.isAtSameMomentAs(DateTime.utc(2026, 12, 19, 11)),
+        isTrue,
+      );
+    });
+
+    test('objet vide : vue unknown, sans exception', () {
+      final v = ShoppingView.fromJsonOrNull(<String, dynamic>{})!;
+      expect(v.state, ShoppingState.unknown);
+      expect(v.orders, isEmpty);
+      expect(v.hasExpectedDeliveryDate, isFalse);
+    });
+
+    test('orders et reception de mauvais type : ignorés', () {
+      final v = ShoppingView.fromJsonOrNull({
+        'state': 'CONSENTED',
+        'orders': 'x',
+        'reception': <Object?>[],
+      })!;
+      expect(v.orders, isEmpty);
+      expect(v.reception, isNull);
+    });
+
+    test('amount en chaîne numérique', () {
+      final v = ShoppingView.fromJsonOrNull({
+        'state': 'CONSENTED',
+        'orders': [
+          {'id': 'o1', 'orderNumber': 'A', 'amount': '49.90'},
+          {'id': 'o2', 'orderNumber': 'B', 'amount': 'abc'},
+        ],
+      })!;
+      expect(v.orders[0].amount, 49.9);
+      expect(v.orders[1].amount, 0.0);
+    });
+
+    test('toJson ne contient ni adresse ni photos signées', () {
+      final json = ShoppingView.fromJsonOrNull(_fullJson())!.toJson();
+      expect(json.containsKey('receptionAddress'), isFalse);
+      expect((json['reception'] as Map).containsKey('photoUrls'), isFalse);
+      expect(json.toString(), isNot(contains('Roquette')));
+      expect(json.toString(), isNot(contains('r1.jpg')));
     });
   });
 

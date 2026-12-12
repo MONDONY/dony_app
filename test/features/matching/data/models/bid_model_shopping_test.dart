@@ -49,11 +49,44 @@ void main() {
       },
     );
 
-    test('parcelKind inconnu ou nul : retombe sur STANDARD', () {
+    test('parcelKind nul : retombe sur STANDARD', () {
       expect(
         BidModel.fromJson(_minimalBid()..['parcelKind'] = null).parcelKind,
         'STANDARD',
       );
+    });
+
+    test('parcelKind inconnu : conservé, mais isShopping faux', () {
+      final m = BidModel.fromJson(_minimalBid()..['parcelKind'] = 'FOO');
+      expect(m.isShopping, isFalse);
+    });
+
+    test('toJson ne contient aucune adresse ni photo signée', () {
+      final m = BidModel.fromJson(
+        _minimalBid()
+          ..['parcelKind'] = 'SHOPPING'
+          ..['shopping'] = {
+            'state': 'RECEIVED',
+            'merchantName': 'Zara',
+            'expectedDeliveryDate': '2026-12-20',
+            'receptionAddress': {
+              'street': '12 rue de la Roquette',
+              'postalCode': '75011',
+              'city': 'Paris',
+              'country': 'France',
+              'recipientName': 'Awa Traoré',
+            },
+            'reception': {
+              'photoUrls': ['https://img.example/r1.jpg'],
+              'conform': true,
+            },
+          },
+      );
+      expect(m.shopping!.receptionAddress, isNotNull);
+      final text = m.toJson().toString();
+      expect(text, isNot(contains('Roquette')));
+      expect(text, isNot(contains('Awa')));
+      expect(text, isNot(contains('r1.jpg')));
     });
 
     test('toJson : aller-retour du bloc shopping sans exception', () {

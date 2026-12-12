@@ -1,3 +1,5 @@
+import 'package:dony/core/utils/server_date_time.dart';
+
 // Modèles du bloc `shopping` d'un colis achat en ligne (yadony-back, lot 1).
 //
 // Parsing manuel et tolérant, comme `BidNegotiation` : un état ou un motif
@@ -53,11 +55,27 @@ enum ShoppingProblemReason {
 
 String? _asString(Object? value) => value is String ? value : null;
 
-double? _asDouble(Object? value) => value is num ? value.toDouble() : null;
+/// Nombre, ou chaîne numérique (`"49.90"`) ; `null` sinon.
+double? _asDouble(Object? value) {
+  if (value is num) return value.toDouble();
+  if (value is String) return double.tryParse(value.trim());
+  return null;
+}
 
 DateTime? _asDate(Object? value) {
   if (value is! String || value.isEmpty) return null;
   return DateTime.tryParse(value);
+}
+
+/// Horodatage du back : `LocalDateTime` en UTC sans fuseau (voir
+/// `parseServerDateTime`), rendu en heure locale. Valeur invalide : `null`.
+DateTime? _asInstant(Object? value) {
+  if (value is! String || value.isEmpty) return null;
+  try {
+    return parseServerDateTime(value).toLocal();
+  } on FormatException {
+    return null;
+  }
 }
 
 String? _dateOnly(DateTime? d) => d == null
@@ -113,16 +131,6 @@ class ShoppingReceptionAddress {
     cityLine,
     country,
   ].where((l) => l.trim().isNotEmpty).join('\n');
-
-  Map<String, dynamic> toJson() => {
-    'label': ?label,
-    'street': street,
-    'extra': ?extra,
-    'postalCode': postalCode,
-    'city': city,
-    'country': country,
-    'recipientName': recipientName,
-  };
 }
 
 /// Commande passée par l'expéditeur chez le marchand.
@@ -191,7 +199,7 @@ class ShoppingReception {
     if (json is! Map<String, dynamic>) return null;
     final photos = json['photoUrls'];
     return ShoppingReception(
-      receivedAt: _asDate(json['receivedAt']),
+      receivedAt: _asInstant(json['receivedAt']),
       weightKg: _asDouble(json['weightKg']),
       photoUrls: photos is List
           ? [for (final p in photos) ?_asString(p)]
@@ -205,9 +213,8 @@ class ShoppingReception {
   }
 
   Map<String, dynamic> toJson() => {
-    'receivedAt': ?receivedAt?.toIso8601String(),
+    'receivedAt': ?receivedAt?.toUtc().toIso8601String(),
     'weightKg': ?weightKg,
-    'photoUrls': photoUrls,
     'conform': ?conform,
     'problemReason': ?problemReason?.wire,
     'problemComment': ?problemComment,
@@ -249,6 +256,10 @@ class ShoppingView {
     this.strayDeclarable = false,
   });
 
+  /// Faux quand le back n'a pas envoyé la date de livraison attendue (la date
+  /// vaut alors l'epoch, 1970).
+  bool get hasExpectedDeliveryDate => expectedDeliveryDate.year > 1970;
+
   /// `null` si le bloc est absent (colis ordinaire) ou mal formé.
   static ShoppingView? fromJsonOrNull(Object? json) {
     if (json is! Map<String, dynamic>) return null;
@@ -268,29 +279,29 @@ class ShoppingView {
           ? [for (final o in rawOrders) ?ShoppingOrder.fromJsonOrNull(o)]
           : const [],
       reception: ShoppingReception.fromJsonOrNull(json['reception']),
-      deferredAt: _asDate(json['deferredAt']),
+      deferredAt: _asInstant(json['deferredAt']),
       cartUrl: _asString(json['cartUrl']),
       cartCaptureUrl: _asString(json['cartCaptureUrl']),
-      strayArrivalAt: _asDate(json['strayArrivalAt']),
+      strayArrivalAt: _asInstant(json['strayArrivalAt']),
       strayDeclarable: json['strayDeclarable'] == true,
     );
   }
 
-  /// Sérialisation de secours (aller-retour de `BidModel.toJson`). Un état
-  /// inconnu repart sans valeur : il relit `unknown`.
+  /// Sérialisation de secours (aller-retour de `BidModel.toJson`). Vie privée :
+  /// ni l'adresse de réception ni les photos signées ne sont sérialisées. Un
+  /// état inconnu repart sans valeur : il relit `unknown`.
   Map<String, dynamic> toJson() => {
     'state': state.wire,
     'merchantCode': ?merchantCode,
     'merchantName': merchantName,
     'expectedDeliveryDate': ?_dateOnly(expectedDeliveryDate),
     'consentGiven': consentGiven,
-    'receptionAddress': ?receptionAddress?.toJson(),
     'orders': [for (final o in orders) o.toJson()],
     'reception': ?reception?.toJson(),
     'cartUrl': ?cartUrl,
     'cartCaptureUrl': ?cartCaptureUrl,
-    'deferredAt': ?deferredAt?.toIso8601String(),
-    'strayArrivalAt': ?strayArrivalAt?.toIso8601String(),
+    'deferredAt': ?deferredAt?.toUtc().toIso8601String(),
+    'strayArrivalAt': ?strayArrivalAt?.toUtc().toIso8601String(),
     'strayDeclarable': strayDeclarable,
   };
 }

@@ -23,7 +23,6 @@ Map<String, dynamic> _json({
 };
 
 void main() {
-  _shoppingTests();
   group('BidNegotiation : grille et réductions figées', () {
     test('lit commissionGridId, commissionOverrideRate, '
         'commissionVoucherFactor', () {
@@ -63,10 +62,8 @@ void main() {
       expect(t.counterInNet, isFalse);
     });
   });
-}
 
-void _shoppingTests() {
-  group('BidNegotiation : colis achat en ligne', () {
+  group('shopping', () {
     Map<String, dynamic> base() => {
       'bidId': 'bid-1',
       'announcementId': 'ann-1',
