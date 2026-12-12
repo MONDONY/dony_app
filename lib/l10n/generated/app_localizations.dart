@@ -46278,16 +46278,16 @@ abstract class AppLocalizations {
   /// **'Comment vous remettre le colis ?'**
   String get tripWizardPlacesNotesLabel;
 
-  /// Écran 3 : exemple affiché dans le champ des modalités de remise.
+  /// Écran 4 (adresse d'arrivée) : exemple affiché dans le champ « Comment vous remettre le colis ? », modalités de retrait à l'arrivée.
   ///
   /// In fr, this message translates to:
-  /// **'Appelez-moi en arrivant, je descends. Dépôt le soir après 18 h, jusqu\'au jeudi 20 h.'**
+  /// **'Ex. : je suis joignable au guichet 5 de 9 h à 18 h, appelez-moi à l\'arrivée.'**
   String get tripWizardPlacesNotesHint;
 
-  /// Écran 3 : phrase sous le champ des modalités de remise.
+  /// Écran 4 (adresse d'arrivée) : phrase sous le champ « Comment vous remettre le colis ? ».
   ///
   /// In fr, this message translates to:
-  /// **'Horaires, comment vous trouver, à qui sonner : les expéditeurs le lisent avant de venir.'**
+  /// **'Les expéditeurs le lisent avant de venir récupérer leur colis.'**
   String get tripWizardPlacesNotesHelp;
 
   /// Écran 4 : titre de la carte des kilos.

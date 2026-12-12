@@ -28907,11 +28907,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripWizardPlacesNotesHint =>
-      'Call me when you arrive, I\'ll come down. Drop-off in the evening after 6 pm, until Thursday 8 pm.';
+      'E.g. I\'m at counter 5 from 9 am to 6 pm, call me when you arrive.';
 
   @override
   String get tripWizardPlacesNotesHelp =>
-      'Hours, how to find you, who to ring: senders read this before coming.';
+      'Senders read this before coming to collect their parcel.';
 
   @override
   String get tripWizardCapacityKgTitle => 'Available kilos';

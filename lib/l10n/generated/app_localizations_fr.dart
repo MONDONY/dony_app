@@ -29093,11 +29093,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tripWizardPlacesNotesHint =>
-      'Appelez-moi en arrivant, je descends. Dépôt le soir après 18 h, jusqu\'au jeudi 20 h.';
+      'Ex. : je suis joignable au guichet 5 de 9 h à 18 h, appelez-moi à l\'arrivée.';
 
   @override
   String get tripWizardPlacesNotesHelp =>
-      'Horaires, comment vous trouver, à qui sonner : les expéditeurs le lisent avant de venir.';
+      'Les expéditeurs le lisent avant de venir récupérer leur colis.';
 
   @override
   String get tripWizardCapacityKgTitle => 'Kilos disponibles';

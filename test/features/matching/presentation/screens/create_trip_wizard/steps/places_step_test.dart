@@ -1073,9 +1073,17 @@ void main() {
         find.textContaining('facultatif', findRichText: true),
         findsOneWidget,
       );
+      // Modalités du retrait à l'arrivée, pas du dépôt au départ.
       expect(
         find.text(
-          'Horaires, comment vous trouver, à qui sonner : les expéditeurs le lisent avant de venir.',
+          "Ex. : je suis joignable au guichet 5 de 9 h à 18 h, appelez-moi à "
+          "l'arrivée.",
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'Les expéditeurs le lisent avant de venir récupérer leur colis.',
         ),
         findsOneWidget,
       );
@@ -1146,6 +1154,16 @@ void main() {
           'How can senders hand you the parcel?',
           findRichText: true,
         ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          "E.g. I'm at counter 5 from 9 am to 6 pm, call me when you arrive.",
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Senders read this before coming to collect their parcel.'),
         findsOneWidget,
       );
     });
