@@ -203,6 +203,21 @@ class BidNegotiation {
   /// sinon). Il multiplie les frais APRÈS le minimum de la devise.
   final double? commissionVoucherFactor;
 
+  /// Nature du colis : `STANDARD` ou `SHOPPING` (achat en ligne). `STANDARD`
+  /// sur un serveur antérieur.
+  final String parcelKind;
+
+  /// Achat en ligne : marchand, date de livraison attendue (date seule),
+  /// panier et sa capture, valeur du colis et son consentement. Nuls ou
+  /// `false` pour un fil ordinaire ou avec un serveur antérieur.
+  final String? shoppingMerchantName;
+  final DateTime? shoppingExpectedDeliveryDate;
+  final String? shoppingCartUrl;
+  final String? shoppingCartCaptureUrl;
+  final double? shoppingParcelValue;
+  final String? shoppingParcelValueCurrency;
+  final bool shoppingConsentGiven;
+
   const BidNegotiation({
     required this.bidId,
     required this.announcementId,
@@ -238,6 +253,14 @@ class BidNegotiation {
     this.commissionGridId,
     this.commissionOverrideRate,
     this.commissionVoucherFactor,
+    this.parcelKind = 'STANDARD',
+    this.shoppingMerchantName,
+    this.shoppingExpectedDeliveryDate,
+    this.shoppingCartUrl,
+    this.shoppingCartCaptureUrl,
+    this.shoppingParcelValue,
+    this.shoppingParcelValueCurrency,
+    this.shoppingConsentGiven = false,
   });
 
   factory BidNegotiation.fromJson(Map<String, dynamic> json) => BidNegotiation(
@@ -285,7 +308,18 @@ class BidNegotiation {
     commissionGridId: json['commissionGridId'] as String?,
     commissionOverrideRate: _asDouble(json['commissionOverrideRate']),
     commissionVoucherFactor: _asDouble(json['commissionVoucherFactor']),
+    parcelKind: json['parcelKind'] as String? ?? 'STANDARD',
+    shoppingMerchantName: json['shoppingMerchantName'] as String?,
+    shoppingExpectedDeliveryDate: _asDate(json['shoppingExpectedDeliveryDate']),
+    shoppingCartUrl: json['shoppingCartUrl'] as String?,
+    shoppingCartCaptureUrl: json['shoppingCartCaptureUrl'] as String?,
+    shoppingParcelValue: _asDouble(json['shoppingParcelValue']),
+    shoppingParcelValueCurrency: json['shoppingParcelValueCurrency'] as String?,
+    shoppingConsentGiven: json['shoppingConsentGiven'] as bool? ?? false,
   );
+
+  /// Colis achat en ligne (`parcelKind == 'SHOPPING'`).
+  bool get isShopping => parcelKind == 'SHOPPING';
 
   /// Le voyageur contre-propose en net : il connaît la grille figée du fil
   /// ou, pour un fil d'avant les grilles, son taux figé.

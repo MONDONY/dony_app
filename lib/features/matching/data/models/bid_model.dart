@@ -8,6 +8,7 @@ import 'package:dony/features/matching/data/models/bid_money_breakdown.dart';
 import 'package:dony/features/matching/data/models/bid_photo.dart';
 import 'package:dony/features/matching/data/models/bid_supplement.dart';
 import 'package:dony/features/matching/data/models/trip_reschedule_info.dart';
+import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/tracking/data/models/traveler_tracking_model.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -395,6 +396,15 @@ class BidModel {
   @JsonKey(defaultValue: false)
   final bool highValueParcel;
 
+  /// Nature du colis : `STANDARD` ou `SHOPPING` (achat en ligne). Toujours
+  /// servi par le back ; `STANDARD` sur un back antérieur ou une valeur nulle.
+  @JsonKey(defaultValue: 'STANDARD')
+  final String parcelKind;
+
+  /// Bloc de l'achat en ligne, absent d'un colis ordinaire.
+  @JsonKey(fromJson: ShoppingView.fromJsonOrNull, toJson: _shoppingToJson)
+  final ShoppingView? shopping;
+
   const BidModel({
     required this.id,
     required this.announcementId,
@@ -492,6 +502,8 @@ class BidModel {
     this.parcelValue,
     this.parcelValueCurrency,
     this.highValueParcel = false,
+    this.parcelKind = 'STANDARD',
+    this.shopping,
   });
 
   factory BidModel.fromJson(Map<String, dynamic> json) =>
@@ -530,6 +542,9 @@ class BidModel {
   );
 
   bool get isSkeleton => senderId.isEmpty;
+
+  /// Colis achat en ligne (`parcelKind == 'SHOPPING'`).
+  bool get isShopping => parcelKind == 'SHOPPING';
 
   /// Poids à afficher partout : celui du colis avec les kilos des modifications
   /// acquises ([totalWeightKg]), sinon [weightKg] (back antérieur). Ne sert
@@ -661,6 +676,8 @@ class BidModel {
 
 Map<String, dynamic>? _travelerTrackingToJson(TravelerTrackingModel? t) =>
     t?.toJson();
+
+Map<String, dynamic>? _shoppingToJson(ShoppingView? s) => s?.toJson();
 
 List<Map<String, dynamic>> _declarationsToJson(List<BidDeclaration> list) => [
   for (final d in list) d.toJson(),
