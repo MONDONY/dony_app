@@ -10016,6 +10016,97 @@ final allMessages = <String, String Function(AppLocalizations)>{
         placeholderMarker('label'),
         placeholderMarker('price'),
       ),
+  'errorShoppingAirOnlyTitle': (l) => l.errorShoppingAirOnlyTitle,
+  'errorShoppingAirOnlyMessage': (l) => l.errorShoppingAirOnlyMessage,
+  'errorShoppingStoreTripTitle': (l) => l.errorShoppingStoreTripTitle,
+  'errorShoppingStoreTripMessage': (l) => l.errorShoppingStoreTripMessage,
+  'errorShoppingCardOnlyTitle': (l) => l.errorShoppingCardOnlyTitle,
+  'errorShoppingCardOnlyMessage': (l) => l.errorShoppingCardOnlyMessage,
+  'errorShoppingValueRequiredTitle': (l) => l.errorShoppingValueRequiredTitle,
+  'errorShoppingValueRequiredMessage': (l) =>
+      l.errorShoppingValueRequiredMessage,
+  'errorShoppingDeliveryInPastTitle': (l) => l.errorShoppingDeliveryInPastTitle,
+  'errorShoppingDeliveryInPastMessage': (l) =>
+      l.errorShoppingDeliveryInPastMessage,
+  'errorShoppingDeliveryTooLateTitle': (l) =>
+      l.errorShoppingDeliveryTooLateTitle,
+  'errorShoppingDeliveryTooLateMessage': (l) =>
+      l.errorShoppingDeliveryTooLateMessage,
+  'errorShoppingConsentRequiredTitle': (l) =>
+      l.errorShoppingConsentRequiredTitle,
+  'errorShoppingConsentRequiredMessage': (l) =>
+      l.errorShoppingConsentRequiredMessage,
+  'errorShoppingConsentLockedTitle': (l) => l.errorShoppingConsentLockedTitle,
+  'errorShoppingConsentLockedMessage': (l) =>
+      l.errorShoppingConsentLockedMessage,
+  'errorShoppingAddressRequiredTitle': (l) =>
+      l.errorShoppingAddressRequiredTitle,
+  'errorShoppingAddressRequiredMessage': (l) =>
+      l.errorShoppingAddressRequiredMessage,
+  'errorShoppingPickupAddressNotFoundTitle': (l) =>
+      l.errorShoppingPickupAddressNotFoundTitle,
+  'errorShoppingPickupAddressNotFoundMessage': (l) =>
+      l.errorShoppingPickupAddressNotFoundMessage,
+  'errorShoppingCartProofRequiredTitle': (l) =>
+      l.errorShoppingCartProofRequiredTitle,
+  'errorShoppingCartProofRequiredMessage': (l) =>
+      l.errorShoppingCartProofRequiredMessage,
+  'errorShoppingInvalidCartUrlTitle': (l) => l.errorShoppingInvalidCartUrlTitle,
+  'errorShoppingInvalidCartUrlMessage': (l) =>
+      l.errorShoppingInvalidCartUrlMessage,
+  'errorShoppingInvalidPhotoKeyTitle': (l) =>
+      l.errorShoppingInvalidPhotoKeyTitle,
+  'errorShoppingInvalidPhotoKeyMessage': (l) =>
+      l.errorShoppingInvalidPhotoKeyMessage,
+  'errorShoppingOrdersLockedTitle': (l) => l.errorShoppingOrdersLockedTitle,
+  'errorShoppingOrdersLockedMessage': (l) => l.errorShoppingOrdersLockedMessage,
+  'errorShoppingTooManyOrdersTitle': (l) => l.errorShoppingTooManyOrdersTitle,
+  'errorShoppingTooManyOrdersMessage': (l) =>
+      l.errorShoppingTooManyOrdersMessage,
+  'errorShoppingInvalidTrackingUrlTitle': (l) =>
+      l.errorShoppingInvalidTrackingUrlTitle,
+  'errorShoppingInvalidTrackingUrlMessage': (l) =>
+      l.errorShoppingInvalidTrackingUrlMessage,
+  'errorShoppingInvalidCurrencyTitle': (l) =>
+      l.errorShoppingInvalidCurrencyTitle,
+  'errorShoppingInvalidCurrencyMessage': (l) =>
+      l.errorShoppingInvalidCurrencyMessage,
+  'errorShoppingAlreadyReceivedTitle': (l) =>
+      l.errorShoppingAlreadyReceivedTitle,
+  'errorShoppingAlreadyReceivedMessage': (l) =>
+      l.errorShoppingAlreadyReceivedMessage,
+  'errorShoppingReceptionNotAllowedTitle': (l) =>
+      l.errorShoppingReceptionNotAllowedTitle,
+  'errorShoppingReceptionNotAllowedMessage': (l) =>
+      l.errorShoppingReceptionNotAllowedMessage,
+  'errorShoppingProblemReasonRequiredTitle': (l) =>
+      l.errorShoppingProblemReasonRequiredTitle,
+  'errorShoppingProblemReasonRequiredMessage': (l) =>
+      l.errorShoppingProblemReasonRequiredMessage,
+  'errorShoppingStrayNotAllowedTitle': (l) =>
+      l.errorShoppingStrayNotAllowedTitle,
+  'errorShoppingStrayNotAllowedMessage': (l) =>
+      l.errorShoppingStrayNotAllowedMessage,
+  'errorShoppingStrayAlreadyDeclaredTitle': (l) =>
+      l.errorShoppingStrayAlreadyDeclaredTitle,
+  'errorShoppingStrayAlreadyDeclaredMessage': (l) =>
+      l.errorShoppingStrayAlreadyDeclaredMessage,
+  'errorShoppingHandoverByReceptionTitle': (l) =>
+      l.errorShoppingHandoverByReceptionTitle,
+  'errorShoppingHandoverByReceptionMessage': (l) =>
+      l.errorShoppingHandoverByReceptionMessage,
+  'errorShoppingNoShowNotApplicableTitle': (l) =>
+      l.errorShoppingNoShowNotApplicableTitle,
+  'errorShoppingNoShowNotApplicableMessage': (l) =>
+      l.errorShoppingNoShowNotApplicableMessage,
+  'errorShoppingCancelAfterReceptionTitle': (l) =>
+      l.errorShoppingCancelAfterReceptionTitle,
+  'errorShoppingCancelAfterReceptionMessage': (l) =>
+      l.errorShoppingCancelAfterReceptionMessage,
+  'errorShoppingRefusalRequiresProblemTitle': (l) =>
+      l.errorShoppingRefusalRequiresProblemTitle,
+  'errorShoppingRefusalRequiresProblemMessage': (l) =>
+      l.errorShoppingRefusalRequiresProblemMessage,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui

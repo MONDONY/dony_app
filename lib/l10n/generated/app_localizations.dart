@@ -46835,6 +46835,318 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{label}, {price}, modifier'**
   String priceGridVitrineTileEditSemantics(String label, String price);
+
+  /// Titre de l'erreur shopping-air-only (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trajet en avion uniquement'**
+  String get errorShoppingAirOnlyTitle;
+
+  /// Message de l'erreur shopping-air-only (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Un colis achat en ligne ne peut voyager que sur un trajet en avion. Choisissez un autre trajet.'**
+  String get errorShoppingAirOnlyMessage;
+
+  /// Titre de l'erreur shopping-store-trip-not-supported (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trajet non compatible'**
+  String get errorShoppingStoreTripTitle;
+
+  /// Message de l'erreur shopping-store-trip-not-supported (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce trajet de magasin ne peut pas recevoir de colis achat en ligne. Choisissez un autre trajet.'**
+  String get errorShoppingStoreTripMessage;
+
+  /// Titre de l'erreur shopping-card-only (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement par carte requis'**
+  String get errorShoppingCardOnlyTitle;
+
+  /// Message de l'erreur shopping-card-only (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Un colis achat en ligne se règle uniquement par carte bancaire. Choisissez le paiement par carte pour continuer.'**
+  String get errorShoppingCardOnlyMessage;
+
+  /// Titre de l'erreur shopping-value-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Valeur des achats requise'**
+  String get errorShoppingValueRequiredTitle;
+
+  /// Message de l'erreur shopping-value-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez la valeur de vos achats pour envoyer un colis achat en ligne.'**
+  String get errorShoppingValueRequiredMessage;
+
+  /// Titre de l'erreur shopping-delivery-in-past (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de livraison passée'**
+  String get errorShoppingDeliveryInPastTitle;
+
+  /// Message de l'erreur shopping-delivery-in-past (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'La date de livraison prévue par le marchand est déjà passée. Indiquez une date à venir.'**
+  String get errorShoppingDeliveryInPastMessage;
+
+  /// Titre de l'erreur shopping-delivery-too-late (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison trop tardive'**
+  String get errorShoppingDeliveryTooLateTitle;
+
+  /// Message de l'erreur shopping-delivery-too-late (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le marchand livrerait trop près du départ du voyageur. Choisissez une date plus tôt ou un autre trajet.'**
+  String get errorShoppingDeliveryTooLateMessage;
+
+  /// Titre de l'erreur shopping-reception-consent-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Accord de réception requis'**
+  String get errorShoppingConsentRequiredTitle;
+
+  /// Message de l'erreur shopping-reception-consent-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Avant de répondre, indiquez où vous recevrez le colis et confirmez que vous acceptez de le recevoir.'**
+  String get errorShoppingConsentRequiredMessage;
+
+  /// Titre de l'erreur shopping-consent-locked (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Accord verrouillé'**
+  String get errorShoppingConsentLockedTitle;
+
+  /// Message de l'erreur shopping-consent-locked (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'accord de réception ne peut plus être modifié : le colis est déjà accepté.'**
+  String get errorShoppingConsentLockedMessage;
+
+  /// Titre de l'erreur shopping-reception-address-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse de réception requise'**
+  String get errorShoppingAddressRequiredTitle;
+
+  /// Message de l'erreur shopping-reception-address-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez l\'adresse où le marchand livrera le colis : rue, code postal, ville et pays.'**
+  String get errorShoppingAddressRequiredMessage;
+
+  /// Titre de l'erreur shopping-pickup-address-not-found (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse introuvable'**
+  String get errorShoppingPickupAddressNotFoundTitle;
+
+  /// Message de l'erreur shopping-pickup-address-not-found (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette adresse enregistrée est introuvable. Choisissez-en une autre ou saisissez-la de nouveau.'**
+  String get errorShoppingPickupAddressNotFoundMessage;
+
+  /// Titre de l'erreur shopping-cart-proof-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Panier à joindre'**
+  String get errorShoppingCartProofRequiredTitle;
+
+  /// Message de l'erreur shopping-cart-proof-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Joignez le lien ou une capture de votre panier pour que le voyageur voie ce que vous voulez acheter.'**
+  String get errorShoppingCartProofRequiredMessage;
+
+  /// Titre de l'erreur shopping-invalid-cart-url (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien du panier invalide'**
+  String get errorShoppingInvalidCartUrlTitle;
+
+  /// Message de l'erreur shopping-invalid-cart-url (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien de panier n\'est pas valide. Collez l\'adresse complète de la page du marchand.'**
+  String get errorShoppingInvalidCartUrlMessage;
+
+  /// Titre de l'erreur invalid-photo-key (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo non reconnue'**
+  String get errorShoppingInvalidPhotoKeyTitle;
+
+  /// Message de l'erreur invalid-photo-key (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette photo n\'a pas été reconnue. Ajoutez-la de nouveau, puis réessayez.'**
+  String get errorShoppingInvalidPhotoKeyMessage;
+
+  /// Titre de l'erreur shopping-orders-locked (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandes verrouillées'**
+  String get errorShoppingOrdersLockedTitle;
+
+  /// Message de l'erreur shopping-orders-locked (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez enregistrer ou modifier une commande une fois le colis accepté, et tant que le voyageur ne l\'a pas reçu.'**
+  String get errorShoppingOrdersLockedMessage;
+
+  /// Titre de l'erreur shopping-too-many-orders (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de commandes'**
+  String get errorShoppingTooManyOrdersTitle;
+
+  /// Message de l'erreur shopping-too-many-orders (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez atteint le maximum de 10 commandes pour ce colis.'**
+  String get errorShoppingTooManyOrdersMessage;
+
+  /// Titre de l'erreur shopping-invalid-tracking-url (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien de suivi invalide'**
+  String get errorShoppingInvalidTrackingUrlTitle;
+
+  /// Message de l'erreur shopping-invalid-tracking-url (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le lien de suivi doit commencer par https://. Vérifiez-le, puis réessayez.'**
+  String get errorShoppingInvalidTrackingUrlMessage;
+
+  /// Titre de l'erreur shopping-invalid-currency (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Devise non reconnue'**
+  String get errorShoppingInvalidCurrencyTitle;
+
+  /// Message de l'erreur shopping-invalid-currency (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'La devise saisie n\'est pas reconnue. Utilisez un code à trois lettres, comme EUR ou USD.'**
+  String get errorShoppingInvalidCurrencyMessage;
+
+  /// Titre de l'erreur shopping-already-received (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis déjà réceptionné'**
+  String get errorShoppingAlreadyReceivedTitle;
+
+  /// Message de l'erreur shopping-already-received (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'La réception de ce colis est déjà enregistrée.'**
+  String get errorShoppingAlreadyReceivedMessage;
+
+  /// Titre de l'erreur shopping-reception-not-allowed (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Réception impossible'**
+  String get errorShoppingReceptionNotAllowedTitle;
+
+  /// Message de l'erreur shopping-reception-not-allowed (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis n\'est pas dans un état qui permet d\'enregistrer sa réception. Actualisez l\'écran, puis réessayez.'**
+  String get errorShoppingReceptionNotAllowedMessage;
+
+  /// Titre de l'erreur shopping-problem-reason-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif du problème requis'**
+  String get errorShoppingProblemReasonRequiredTitle;
+
+  /// Message de l'erreur shopping-problem-reason-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez ce qui ne va pas avec le colis pour signaler un problème.'**
+  String get errorShoppingProblemReasonRequiredMessage;
+
+  /// Titre de l'erreur shopping-stray-not-allowed (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclaration impossible'**
+  String get errorShoppingStrayNotAllowedTitle;
+
+  /// Message de l'erreur shopping-stray-not-allowed (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez déclarer l\'arrivée d\'un carton que sur un colis annulé ou refusé.'**
+  String get errorShoppingStrayNotAllowedMessage;
+
+  /// Titre de l'erreur shopping-stray-already-declared (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà déclaré'**
+  String get errorShoppingStrayAlreadyDeclaredTitle;
+
+  /// Message de l'erreur shopping-stray-already-declared (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'arrivée de ce carton a déjà été déclarée.'**
+  String get errorShoppingStrayAlreadyDeclaredMessage;
+
+  /// Titre de l'erreur shopping-handover-by-reception-only (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Remise par la réception'**
+  String get errorShoppingHandoverByReceptionTitle;
+
+  /// Message de l'erreur shopping-handover-by-reception-only (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour un colis achat en ligne, la remise s\'enregistre en confirmant la réception du colis, sans scan.'**
+  String get errorShoppingHandoverByReceptionMessage;
+
+  /// Titre de l'erreur shopping-noshow-not-applicable (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Absence non applicable'**
+  String get errorShoppingNoShowNotApplicableTitle;
+
+  /// Message de l'erreur shopping-noshow-not-applicable (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le signalement d\'absence ne s\'applique pas à un colis achat en ligne.'**
+  String get errorShoppingNoShowNotApplicableMessage;
+
+  /// Titre de l'erreur shopping-cancel-after-reception (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulation impossible'**
+  String get errorShoppingCancelAfterReceptionTitle;
+
+  /// Message de l'erreur shopping-cancel-after-reception (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur a déjà réceptionné ce colis : il ne peut plus être annulé. Contactez le support si besoin.'**
+  String get errorShoppingCancelAfterReceptionMessage;
+
+  /// Titre de l'erreur shopping-refusal-requires-problem (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème à signaler d\'abord'**
+  String get errorShoppingRefusalRequiresProblemTitle;
+
+  /// Message de l'erreur shopping-refusal-requires-problem (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour refuser un colis achat en ligne, signalez d\'abord le problème constaté à la réception.'**
+  String get errorShoppingRefusalRequiresProblemMessage;
 }
 
 class _AppLocalizationsDelegate

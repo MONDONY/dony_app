@@ -29236,4 +29236,189 @@ class AppLocalizationsEn extends AppLocalizations {
   String priceGridVitrineTileEditSemantics(String label, String price) {
     return '$label, $price, edit';
   }
+
+  @override
+  String get errorShoppingAirOnlyTitle => 'Flight trips only';
+
+  @override
+  String get errorShoppingAirOnlyMessage =>
+      'An online purchase parcel can only travel on a flight. Please choose another trip.';
+
+  @override
+  String get errorShoppingStoreTripTitle => 'Trip not compatible';
+
+  @override
+  String get errorShoppingStoreTripMessage =>
+      'This store trip cannot take online purchase parcels. Please choose another trip.';
+
+  @override
+  String get errorShoppingCardOnlyTitle => 'Card payment required';
+
+  @override
+  String get errorShoppingCardOnlyMessage =>
+      'An online purchase parcel can only be paid by bank card. Choose card payment to continue.';
+
+  @override
+  String get errorShoppingValueRequiredTitle => 'Purchase value required';
+
+  @override
+  String get errorShoppingValueRequiredMessage =>
+      'Enter the value of your purchases to send an online purchase parcel.';
+
+  @override
+  String get errorShoppingDeliveryInPastTitle => 'Delivery date has passed';
+
+  @override
+  String get errorShoppingDeliveryInPastMessage =>
+      'The delivery date expected by the merchant has already passed. Enter a future date.';
+
+  @override
+  String get errorShoppingDeliveryTooLateTitle => 'Delivery too late';
+
+  @override
+  String get errorShoppingDeliveryTooLateMessage =>
+      'The merchant would deliver too close to the traveler\'s departure. Choose an earlier date or another trip.';
+
+  @override
+  String get errorShoppingConsentRequiredTitle =>
+      'Reception agreement required';
+
+  @override
+  String get errorShoppingConsentRequiredMessage =>
+      'Before replying, tell us where you will receive the parcel and confirm that you agree to receive it.';
+
+  @override
+  String get errorShoppingConsentLockedTitle => 'Agreement locked';
+
+  @override
+  String get errorShoppingConsentLockedMessage =>
+      'The reception agreement can no longer be changed: the parcel is already accepted.';
+
+  @override
+  String get errorShoppingAddressRequiredTitle => 'Reception address required';
+
+  @override
+  String get errorShoppingAddressRequiredMessage =>
+      'Enter the address where the merchant will deliver the parcel: street, postal code, city and country.';
+
+  @override
+  String get errorShoppingPickupAddressNotFoundTitle => 'Address not found';
+
+  @override
+  String get errorShoppingPickupAddressNotFoundMessage =>
+      'This saved address could not be found. Choose another one or enter it again.';
+
+  @override
+  String get errorShoppingCartProofRequiredTitle => 'Cart required';
+
+  @override
+  String get errorShoppingCartProofRequiredMessage =>
+      'Attach the link or a screenshot of your cart so the traveler can see what you want to buy.';
+
+  @override
+  String get errorShoppingInvalidCartUrlTitle => 'Invalid cart link';
+
+  @override
+  String get errorShoppingInvalidCartUrlMessage =>
+      'This cart link is not valid. Paste the full address of the merchant\'s page.';
+
+  @override
+  String get errorShoppingInvalidPhotoKeyTitle => 'Photo not recognized';
+
+  @override
+  String get errorShoppingInvalidPhotoKeyMessage =>
+      'This photo was not recognized. Add it again, then try once more.';
+
+  @override
+  String get errorShoppingOrdersLockedTitle => 'Orders locked';
+
+  @override
+  String get errorShoppingOrdersLockedMessage =>
+      'You can record or edit an order once the parcel is accepted, and until the traveler has received it.';
+
+  @override
+  String get errorShoppingTooManyOrdersTitle => 'Too many orders';
+
+  @override
+  String get errorShoppingTooManyOrdersMessage =>
+      'You have reached the maximum of 10 orders for this parcel.';
+
+  @override
+  String get errorShoppingInvalidTrackingUrlTitle => 'Invalid tracking link';
+
+  @override
+  String get errorShoppingInvalidTrackingUrlMessage =>
+      'The tracking link must start with https://. Check it, then try again.';
+
+  @override
+  String get errorShoppingInvalidCurrencyTitle => 'Currency not recognized';
+
+  @override
+  String get errorShoppingInvalidCurrencyMessage =>
+      'The currency entered is not recognized. Use a three-letter code, such as EUR or USD.';
+
+  @override
+  String get errorShoppingAlreadyReceivedTitle => 'Parcel already received';
+
+  @override
+  String get errorShoppingAlreadyReceivedMessage =>
+      'The reception of this parcel is already recorded.';
+
+  @override
+  String get errorShoppingReceptionNotAllowedTitle => 'Reception not possible';
+
+  @override
+  String get errorShoppingReceptionNotAllowedMessage =>
+      'This parcel is not in a state that allows its reception to be recorded. Refresh the screen, then try again.';
+
+  @override
+  String get errorShoppingProblemReasonRequiredTitle => 'Reason required';
+
+  @override
+  String get errorShoppingProblemReasonRequiredMessage =>
+      'Tell us what is wrong with the parcel to report a problem.';
+
+  @override
+  String get errorShoppingStrayNotAllowedTitle => 'Cannot declare this';
+
+  @override
+  String get errorShoppingStrayNotAllowedMessage =>
+      'You can only declare the arrival of a box for a parcel that was cancelled or refused.';
+
+  @override
+  String get errorShoppingStrayAlreadyDeclaredTitle => 'Already declared';
+
+  @override
+  String get errorShoppingStrayAlreadyDeclaredMessage =>
+      'The arrival of this box has already been declared.';
+
+  @override
+  String get errorShoppingHandoverByReceptionTitle => 'Handover by reception';
+
+  @override
+  String get errorShoppingHandoverByReceptionMessage =>
+      'For an online purchase parcel, the handover is recorded by confirming reception of the parcel, without a scan.';
+
+  @override
+  String get errorShoppingNoShowNotApplicableTitle => 'No-show not applicable';
+
+  @override
+  String get errorShoppingNoShowNotApplicableMessage =>
+      'Reporting an absence does not apply to an online purchase parcel.';
+
+  @override
+  String get errorShoppingCancelAfterReceptionTitle =>
+      'Cancellation not possible';
+
+  @override
+  String get errorShoppingCancelAfterReceptionMessage =>
+      'The traveler has already received this parcel, so it can no longer be cancelled. Contact support if needed.';
+
+  @override
+  String get errorShoppingRefusalRequiresProblemTitle =>
+      'Report the problem first';
+
+  @override
+  String get errorShoppingRefusalRequiresProblemMessage =>
+      'To refuse an online purchase parcel, first report the problem found at reception.';
 }

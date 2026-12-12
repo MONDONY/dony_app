@@ -1533,6 +1533,165 @@ abstract final class ErrorCatalog {
       severity: ErrorSeverity.warning,
       icon: Icons.inventory_2_outlined,
     ),
+    // Colis achat en ligne (yadony-back, lot 1) : refus de création, accord de
+    // réception, commandes, réception et carton arrivé seul. Textes fixes, le
+    // `detail` du back n'est pas relayé.
+    'shopping-air-only': _Entry(
+      title: (l) => l.errorShoppingAirOnlyTitle,
+      message: (l) => l.errorShoppingAirOnlyMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.flight_rounded,
+    ),
+    'shopping-store-trip-not-supported': _Entry(
+      title: (l) => l.errorShoppingStoreTripTitle,
+      message: (l) => l.errorShoppingStoreTripMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.block_rounded,
+    ),
+    'shopping-card-only': _Entry(
+      title: (l) => l.errorShoppingCardOnlyTitle,
+      message: (l) => l.errorShoppingCardOnlyMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.credit_card_rounded,
+    ),
+    'shopping-value-required': _Entry(
+      title: (l) => l.errorShoppingValueRequiredTitle,
+      message: (l) => l.errorShoppingValueRequiredMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.edit_note_rounded,
+    ),
+    'shopping-delivery-in-past': _Entry(
+      title: (l) => l.errorShoppingDeliveryInPastTitle,
+      message: (l) => l.errorShoppingDeliveryInPastMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.event_busy_rounded,
+    ),
+    'shopping-delivery-too-late': _Entry(
+      title: (l) => l.errorShoppingDeliveryTooLateTitle,
+      message: (l) => l.errorShoppingDeliveryTooLateMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.event_busy_rounded,
+    ),
+    'shopping-reception-consent-required': _Entry(
+      title: (l) => l.errorShoppingConsentRequiredTitle,
+      message: (l) => l.errorShoppingConsentRequiredMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.assignment_late_rounded,
+    ),
+    'shopping-consent-locked': _Entry(
+      title: (l) => l.errorShoppingConsentLockedTitle,
+      message: (l) => l.errorShoppingConsentLockedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.lock_outline_rounded,
+    ),
+    'shopping-reception-address-required': _Entry(
+      title: (l) => l.errorShoppingAddressRequiredTitle,
+      message: (l) => l.errorShoppingAddressRequiredMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.location_off_outlined,
+    ),
+    'shopping-pickup-address-not-found': _Entry(
+      title: (l) => l.errorShoppingPickupAddressNotFoundTitle,
+      message: (l) => l.errorShoppingPickupAddressNotFoundMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.location_off_outlined,
+    ),
+    'shopping-cart-proof-required': _Entry(
+      title: (l) => l.errorShoppingCartProofRequiredTitle,
+      message: (l) => l.errorShoppingCartProofRequiredMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.shopping_cart_outlined,
+    ),
+    'shopping-invalid-cart-url': _Entry(
+      title: (l) => l.errorShoppingInvalidCartUrlTitle,
+      message: (l) => l.errorShoppingInvalidCartUrlMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.link_off_rounded,
+    ),
+    'invalid-photo-key': _Entry(
+      title: (l) => l.errorShoppingInvalidPhotoKeyTitle,
+      message: (l) => l.errorShoppingInvalidPhotoKeyMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.image_not_supported_outlined,
+    ),
+    'shopping-orders-locked': _Entry(
+      title: (l) => l.errorShoppingOrdersLockedTitle,
+      message: (l) => l.errorShoppingOrdersLockedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.lock_outline_rounded,
+    ),
+    'shopping-too-many-orders': _Entry(
+      title: (l) => l.errorShoppingTooManyOrdersTitle,
+      message: (l) => l.errorShoppingTooManyOrdersMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.inventory_2_outlined,
+    ),
+    'shopping-invalid-tracking-url': _Entry(
+      title: (l) => l.errorShoppingInvalidTrackingUrlTitle,
+      message: (l) => l.errorShoppingInvalidTrackingUrlMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.link_off_rounded,
+    ),
+    'shopping-invalid-currency': _Entry(
+      title: (l) => l.errorShoppingInvalidCurrencyTitle,
+      message: (l) => l.errorShoppingInvalidCurrencyMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.payments_outlined,
+    ),
+    'shopping-already-received': _Entry(
+      title: (l) => l.errorShoppingAlreadyReceivedTitle,
+      message: (l) => l.errorShoppingAlreadyReceivedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.inventory_2_outlined,
+    ),
+    'shopping-reception-not-allowed': _Entry(
+      title: (l) => l.errorShoppingReceptionNotAllowedTitle,
+      message: (l) => l.errorShoppingReceptionNotAllowedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.block_rounded,
+    ),
+    'shopping-problem-reason-required': _Entry(
+      title: (l) => l.errorShoppingProblemReasonRequiredTitle,
+      message: (l) => l.errorShoppingProblemReasonRequiredMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.report_problem_outlined,
+    ),
+    'shopping-stray-not-allowed': _Entry(
+      title: (l) => l.errorShoppingStrayNotAllowedTitle,
+      message: (l) => l.errorShoppingStrayNotAllowedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.block_rounded,
+    ),
+    'shopping-stray-already-declared': _Entry(
+      title: (l) => l.errorShoppingStrayAlreadyDeclaredTitle,
+      message: (l) => l.errorShoppingStrayAlreadyDeclaredMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.check_circle_outline_rounded,
+    ),
+    'shopping-handover-by-reception-only': _Entry(
+      title: (l) => l.errorShoppingHandoverByReceptionTitle,
+      message: (l) => l.errorShoppingHandoverByReceptionMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.qr_code_scanner_rounded,
+    ),
+    'shopping-noshow-not-applicable': _Entry(
+      title: (l) => l.errorShoppingNoShowNotApplicableTitle,
+      message: (l) => l.errorShoppingNoShowNotApplicableMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.person_off_outlined,
+    ),
+    'shopping-cancel-after-reception': _Entry(
+      title: (l) => l.errorShoppingCancelAfterReceptionTitle,
+      message: (l) => l.errorShoppingCancelAfterReceptionMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.cancel_outlined,
+    ),
+    'shopping-refusal-requires-problem': _Entry(
+      title: (l) => l.errorShoppingRefusalRequiresProblemTitle,
+      message: (l) => l.errorShoppingRefusalRequiresProblemMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.report_problem_outlined,
+    ),
     // Fonction éteinte côté serveur (404 `feature-disabled`) : la plupart des
     // écrans la masquent sans rien dire ; ce message sert à ceux qui ont déjà
     // ouvert un formulaire (colis hors Yadony) et aux boutons de déclaration

@@ -29423,4 +29423,189 @@ class AppLocalizationsFr extends AppLocalizations {
   String priceGridVitrineTileEditSemantics(String label, String price) {
     return '$label, $price, modifier';
   }
+
+  @override
+  String get errorShoppingAirOnlyTitle => 'Trajet en avion uniquement';
+
+  @override
+  String get errorShoppingAirOnlyMessage =>
+      'Un colis achat en ligne ne peut voyager que sur un trajet en avion. Choisissez un autre trajet.';
+
+  @override
+  String get errorShoppingStoreTripTitle => 'Trajet non compatible';
+
+  @override
+  String get errorShoppingStoreTripMessage =>
+      'Ce trajet de magasin ne peut pas recevoir de colis achat en ligne. Choisissez un autre trajet.';
+
+  @override
+  String get errorShoppingCardOnlyTitle => 'Paiement par carte requis';
+
+  @override
+  String get errorShoppingCardOnlyMessage =>
+      'Un colis achat en ligne se règle uniquement par carte bancaire. Choisissez le paiement par carte pour continuer.';
+
+  @override
+  String get errorShoppingValueRequiredTitle => 'Valeur des achats requise';
+
+  @override
+  String get errorShoppingValueRequiredMessage =>
+      'Indiquez la valeur de vos achats pour envoyer un colis achat en ligne.';
+
+  @override
+  String get errorShoppingDeliveryInPastTitle => 'Date de livraison passée';
+
+  @override
+  String get errorShoppingDeliveryInPastMessage =>
+      'La date de livraison prévue par le marchand est déjà passée. Indiquez une date à venir.';
+
+  @override
+  String get errorShoppingDeliveryTooLateTitle => 'Livraison trop tardive';
+
+  @override
+  String get errorShoppingDeliveryTooLateMessage =>
+      'Le marchand livrerait trop près du départ du voyageur. Choisissez une date plus tôt ou un autre trajet.';
+
+  @override
+  String get errorShoppingConsentRequiredTitle => 'Accord de réception requis';
+
+  @override
+  String get errorShoppingConsentRequiredMessage =>
+      'Avant de répondre, indiquez où vous recevrez le colis et confirmez que vous acceptez de le recevoir.';
+
+  @override
+  String get errorShoppingConsentLockedTitle => 'Accord verrouillé';
+
+  @override
+  String get errorShoppingConsentLockedMessage =>
+      'L\'accord de réception ne peut plus être modifié : le colis est déjà accepté.';
+
+  @override
+  String get errorShoppingAddressRequiredTitle =>
+      'Adresse de réception requise';
+
+  @override
+  String get errorShoppingAddressRequiredMessage =>
+      'Indiquez l\'adresse où le marchand livrera le colis : rue, code postal, ville et pays.';
+
+  @override
+  String get errorShoppingPickupAddressNotFoundTitle => 'Adresse introuvable';
+
+  @override
+  String get errorShoppingPickupAddressNotFoundMessage =>
+      'Cette adresse enregistrée est introuvable. Choisissez-en une autre ou saisissez-la de nouveau.';
+
+  @override
+  String get errorShoppingCartProofRequiredTitle => 'Panier à joindre';
+
+  @override
+  String get errorShoppingCartProofRequiredMessage =>
+      'Joignez le lien ou une capture de votre panier pour que le voyageur voie ce que vous voulez acheter.';
+
+  @override
+  String get errorShoppingInvalidCartUrlTitle => 'Lien du panier invalide';
+
+  @override
+  String get errorShoppingInvalidCartUrlMessage =>
+      'Ce lien de panier n\'est pas valide. Collez l\'adresse complète de la page du marchand.';
+
+  @override
+  String get errorShoppingInvalidPhotoKeyTitle => 'Photo non reconnue';
+
+  @override
+  String get errorShoppingInvalidPhotoKeyMessage =>
+      'Cette photo n\'a pas été reconnue. Ajoutez-la de nouveau, puis réessayez.';
+
+  @override
+  String get errorShoppingOrdersLockedTitle => 'Commandes verrouillées';
+
+  @override
+  String get errorShoppingOrdersLockedMessage =>
+      'Vous pouvez enregistrer ou modifier une commande une fois le colis accepté, et tant que le voyageur ne l\'a pas reçu.';
+
+  @override
+  String get errorShoppingTooManyOrdersTitle => 'Trop de commandes';
+
+  @override
+  String get errorShoppingTooManyOrdersMessage =>
+      'Vous avez atteint le maximum de 10 commandes pour ce colis.';
+
+  @override
+  String get errorShoppingInvalidTrackingUrlTitle => 'Lien de suivi invalide';
+
+  @override
+  String get errorShoppingInvalidTrackingUrlMessage =>
+      'Le lien de suivi doit commencer par https://. Vérifiez-le, puis réessayez.';
+
+  @override
+  String get errorShoppingInvalidCurrencyTitle => 'Devise non reconnue';
+
+  @override
+  String get errorShoppingInvalidCurrencyMessage =>
+      'La devise saisie n\'est pas reconnue. Utilisez un code à trois lettres, comme EUR ou USD.';
+
+  @override
+  String get errorShoppingAlreadyReceivedTitle => 'Colis déjà réceptionné';
+
+  @override
+  String get errorShoppingAlreadyReceivedMessage =>
+      'La réception de ce colis est déjà enregistrée.';
+
+  @override
+  String get errorShoppingReceptionNotAllowedTitle => 'Réception impossible';
+
+  @override
+  String get errorShoppingReceptionNotAllowedMessage =>
+      'Ce colis n\'est pas dans un état qui permet d\'enregistrer sa réception. Actualisez l\'écran, puis réessayez.';
+
+  @override
+  String get errorShoppingProblemReasonRequiredTitle =>
+      'Motif du problème requis';
+
+  @override
+  String get errorShoppingProblemReasonRequiredMessage =>
+      'Indiquez ce qui ne va pas avec le colis pour signaler un problème.';
+
+  @override
+  String get errorShoppingStrayNotAllowedTitle => 'Déclaration impossible';
+
+  @override
+  String get errorShoppingStrayNotAllowedMessage =>
+      'Vous ne pouvez déclarer l\'arrivée d\'un carton que sur un colis annulé ou refusé.';
+
+  @override
+  String get errorShoppingStrayAlreadyDeclaredTitle => 'Déjà déclaré';
+
+  @override
+  String get errorShoppingStrayAlreadyDeclaredMessage =>
+      'L\'arrivée de ce carton a déjà été déclarée.';
+
+  @override
+  String get errorShoppingHandoverByReceptionTitle => 'Remise par la réception';
+
+  @override
+  String get errorShoppingHandoverByReceptionMessage =>
+      'Pour un colis achat en ligne, la remise s\'enregistre en confirmant la réception du colis, sans scan.';
+
+  @override
+  String get errorShoppingNoShowNotApplicableTitle => 'Absence non applicable';
+
+  @override
+  String get errorShoppingNoShowNotApplicableMessage =>
+      'Le signalement d\'absence ne s\'applique pas à un colis achat en ligne.';
+
+  @override
+  String get errorShoppingCancelAfterReceptionTitle => 'Annulation impossible';
+
+  @override
+  String get errorShoppingCancelAfterReceptionMessage =>
+      'Le voyageur a déjà réceptionné ce colis : il ne peut plus être annulé. Contactez le support si besoin.';
+
+  @override
+  String get errorShoppingRefusalRequiresProblemTitle =>
+      'Problème à signaler d\'abord';
+
+  @override
+  String get errorShoppingRefusalRequiresProblemMessage =>
+      'Pour refuser un colis achat en ligne, signalez d\'abord le problème constaté à la réception.';
 }
