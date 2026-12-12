@@ -293,7 +293,7 @@ void main() {
       verify(
         () => analytics.logEvent(
           AnalyticsEvents.tripCreateStepSkipped,
-          properties: {'step': 8},
+          properties: {'step': 8, 'flow': 'wizard'},
         ),
       ).called(1);
       c.close();
@@ -327,7 +327,7 @@ void main() {
       verify(
         () => analytics.logEvent(
           AnalyticsEvents.tripCreateStepSkipped,
-          properties: {'step': 7},
+          properties: {'step': 7, 'flow': 'wizard'},
         ),
       ).called(1);
       // Le choix est arrêté : la valeur d'office ne le réécrit plus.
@@ -373,14 +373,24 @@ void main() {
       verify(
         () => analytics.logEvent(
           AnalyticsEvents.tripCreateStepViewed,
-          properties: {'step': 9, 'company': false, 'gp_pro': false},
+          properties: {
+            'step': 9,
+            'company': false,
+            'gp_pro': false,
+            'flow': 'wizard',
+          },
         ),
       ).called(1);
       c.restore(_route(), TripWizardStep.when);
       verify(
         () => analytics.logEvent(
           AnalyticsEvents.tripCreateStepViewed,
-          properties: {'step': 2, 'company': false, 'gp_pro': false},
+          properties: {
+            'step': 2,
+            'company': false,
+            'gp_pro': false,
+            'flow': 'wizard',
+          },
         ),
       ).called(1);
       c.close();
@@ -511,13 +521,23 @@ void main() {
       verify(
         () => analytics.logEvent(
           AnalyticsEvents.tripCreateStepViewed,
-          properties: {'step': 1, 'company': true, 'gp_pro': true},
+          properties: {
+            'step': 1,
+            'company': true,
+            'gp_pro': true,
+            'flow': 'wizard',
+          },
         ),
       ).called(1);
       verify(
         () => analytics.logEvent(
           AnalyticsEvents.tripCreateStepViewed,
-          properties: {'step': 2, 'company': true, 'gp_pro': true},
+          properties: {
+            'step': 2,
+            'company': true,
+            'gp_pro': true,
+            'flow': 'wizard',
+          },
         ),
       ).called(1);
       c.close();

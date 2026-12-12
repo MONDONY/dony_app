@@ -150,37 +150,153 @@ void main() {
     expect(old.recurrenceFrequency, isNull);
   });
 
-  test('draft step clamped 0..5 for wizard and 0..2 otherwise', () {
+  test('draft step clamped 0..8 for wizard and 0..2 otherwise', () {
     expect(TripFormDraft.fromJson(const {'step': 4}, now: now).step, 2);
     expect(TripFormDraft.fromJson(const {'step': 9}, now: now).step, 2);
     final wizard = TripFormDraft.fromJson(const {
       'step': 4,
       'wizard': true,
+      'wizardVersion': 2,
       'wizardData': {'departureCity': 'Paris'},
     }, now: now);
     expect(wizard.wizard, isTrue);
+    expect(wizard.legacyWizardSteps, isFalse);
     expect(wizard.step, 4);
     expect(wizard.wizardData, {'departureCity': 'Paris'});
     expect(
-      TripFormDraft.fromJson(const {'step': 9, 'wizard': true}, now: now).step,
+      TripFormDraft.fromJson(const {
+        'step': 12,
+        'wizard': true,
+        'wizardVersion': 2,
+      }, now: now).step,
       8,
     );
     expect(
-      TripFormDraft.fromJson(const {'step': -1, 'wizard': true}, now: now).step,
+      TripFormDraft.fromJson(const {
+        'step': -1,
+        'wizard': true,
+        'wizardVersion': 2,
+      }, now: now).step,
       0,
     );
+  });
+
+  group('brouillon du parcours en six écrans (avant la version 2)', () {
+    test('each old screen maps to the same place in nine screens', () {
+      // Ancien index → nouvel index : trajet, départ, lieux → adresse de
+      // départ, kilos et prix → kilos, contenu, récapitulatif.
+      const expected = {0: 0, 1: 1, 2: 2, 3: 4, 4: 7, 5: 8};
+      for (final e in expected.entries) {
+        final old = TripFormDraft.fromJson({
+          'step': e.key,
+          'wizard': true,
+          'wizardData': const {'departureCity': 'Paris'},
+        }, now: now);
+        expect(old.step, e.value, reason: 'ancien écran ${e.key}');
+        expect(old.legacyWizardSteps, isTrue);
+        expect(
+          TripFormDraft.resumeStepOf({'step': e.key, 'wizard': true}),
+          e.value,
+        );
+      }
+    });
+
+    test('out of range old steps stay within the old screens', () {
+      expect(
+        TripFormDraft.fromJson(const {
+          'step': 9,
+          'wizard': true,
+        }, now: now).step,
+        8,
+      );
+      expect(
+        TripFormDraft.fromJson(const {
+          'step': -3,
+          'wizard': true,
+        }, now: now).step,
+        0,
+      );
+      expect(TripFormDraft.resumeStepOf(const {'wizard': true}), 0);
+    });
+
+    test('an old version number is read as six screens', () {
+      expect(
+        TripFormDraft.fromJson(const {
+          'step': 3,
+          'wizard': true,
+          'wizardVersion': 1,
+        }, now: now).step,
+        4,
+      );
+    });
+
+    test('saved again, it takes the current numbering', () {
+      final old = TripFormDraft.fromJson(const {
+        'step': 4,
+        'wizard': true,
+        'wizardData': {'departureCity': 'Paris'},
+      }, now: now);
+      final json = _viaJson(old);
+      expect(json['wizardVersion'], 2);
+      expect(json['step'], 7);
+      final back = TripFormDraft.fromJson(json, now: now);
+      expect(back.step, 7);
+      expect(back.legacyWizardSteps, isFalse);
+    });
+
+    test('a past departure still reopens the date screen', () {
+      final back = TripFormDraft.fromJson({
+        ..._viaJson(_full()),
+        'step': 5,
+        'wizard': true,
+        'wizardData': const {'departureDate': '2026-11-02T00:00:00.000'},
+      }, now: DateTime(2026, 12));
+      expect(back.step, 1);
+      expect(back.legacyWizardSteps, isTrue);
+    });
+  });
+
+  test('resumeStepOf leaves the old form and package drafts as saved', () {
+    expect(TripFormDraft.resumeStepOf(const {'step': 2}), 2);
+    expect(TripFormDraft.resumeStepOf(const {'step': 1}), 1);
+    expect(TripFormDraft.resumeStepOf(const {}), 0);
+    expect(
+      TripFormDraft.resumeStepOf(const {
+        'step': 6,
+        'wizard': true,
+        'wizardVersion': 2,
+      }),
+      6,
+    );
+  });
+
+  test('classicFormStep: where the old form reopens a wizard draft', () {
+    // Trajet et départ → Trajet ; adresses et kilos → Lieux et capacité ;
+    // prix, articles, contenu et récapitulatif → Prix et conditions.
+    const expected = [0, 0, 1, 1, 1, 2, 2, 2, 2];
+    for (var i = 0; i < expected.length; i++) {
+      expect(
+        TripFormDraft(step: i, wizard: true).classicFormStep,
+        expected[i],
+        reason: 'écran ${i + 1}',
+      );
+    }
+    expect(const TripFormDraft(step: 1).classicFormStep, 1);
   });
 
   test('wizard keys written only for a wizard draft', () {
     expect(_full().toJson().containsKey('wizard'), isFalse);
     expect(_full().toJson().containsKey('wizardData'), isFalse);
+    expect(_full().toJson().containsKey('wizardVersion'), isFalse);
     const wizard = TripFormDraft(
       step: 3,
       wizard: true,
       wizardData: {'departureCity': 'Paris'},
     );
+    expect(wizard.toJson()['wizardVersion'], 2);
     final back = TripFormDraft.fromJson(_viaJson(wizard), now: now);
     expect(back.wizard, isTrue);
+    expect(back.legacyWizardSteps, isFalse);
     expect(back.step, 3);
     expect(back.wizardData, {'departureCity': 'Paris'});
     expect(back, wizard);

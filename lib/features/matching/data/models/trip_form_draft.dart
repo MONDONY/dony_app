@@ -48,22 +48,76 @@ class TripFormDraft extends Equatable {
     this.arrivalStoreId,
     this.wizard = false,
     this.wizardData,
+    this.legacyWizardSteps = false,
   });
 
-  /// Clé JSON qui marque un brouillon du parcours en six écrans.
+  /// Clé JSON qui marque un brouillon du parcours en étapes.
   static const wizardKey = 'wizard';
 
+  /// Clé JSON de la numérotation des écrans d'un brouillon du parcours en
+  /// étapes. Absente : parcours en six écrans (version 1), enregistré avant
+  /// le découpage des adresses, des kilos et des prix.
+  static const wizardVersionKey = 'wizardVersion';
+
+  /// Numérotation actuelle : neuf écrans (trajet, départ, adresse de départ,
+  /// adresse d'arrivée, kilos, prix, prix par article, contenu,
+  /// récapitulatif).
+  static const wizardVersion = 2;
+
+  /// Index du dernier écran du parcours en étapes (le récapitulatif).
+  static const wizardLastStep = 8;
+
+  /// Écran d'un brouillon en six écrans (version 1), dans la numérotation
+  /// actuelle : trajet → trajet, départ → départ, lieux → adresse de départ
+  /// (la première des deux), kilos et prix → kilos (le premier des trois),
+  /// contenu → contenu, récapitulatif → récapitulatif.
+  static const legacyWizardStepMapping = [0, 1, 2, 4, 7, 8];
+
   /// Étape atteinte. Ancien formulaire : 0 trajet, 1 lieux et capacité, 2 prix
-  /// et conditions. Parcours en six écrans ([wizard]) : index de l'écran, 0 à 5.
+  /// et conditions. Parcours en étapes ([wizard]) : index de l'écran dans la
+  /// numérotation actuelle, 0 à [wizardLastStep] (un brouillon en six écrans
+  /// est converti à la lecture, [legacyWizardSteps]).
   final int step;
 
-  /// Brouillon enregistré par le parcours en six écrans. Les champs ci-dessus
+  /// Brouillon enregistré par le parcours en étapes. Les champs ci-dessus
   /// sont remplis aussi (l'ancien formulaire sait le relire) ; la saisie
   /// exacte du parcours est dans [wizardData].
   final bool wizard;
 
-  /// Saisie du parcours en six écrans (`TripWizardData.toJson`), telle quelle.
+  /// Saisie du parcours en étapes (`TripWizardData.toJson`), telle quelle.
   final Map<String, dynamic>? wizardData;
+
+  /// Brouillon du parcours relu depuis l'ancienne numérotation en six
+  /// écrans : [step] est déjà converti ([legacyWizardStepMapping]). Jamais
+  /// écrit : un brouillon réenregistré prend la numérotation actuelle.
+  final bool legacyWizardSteps;
+
+  /// Étape d'un brouillon local enregistré [json], dans la numérotation de
+  /// son formulaire : pour le parcours en étapes, l'écran dans la
+  /// numérotation actuelle (un brouillon en six écrans est converti), sinon
+  /// la valeur enregistrée. Sert à la feuille des brouillons et à sa mesure.
+  static int resumeStepOf(Map<String, dynamic> json) {
+    final raw = (json['step'] as num?)?.toInt() ?? 0;
+    if (json[wizardKey] != true) return raw;
+    final version = (json[wizardVersionKey] as num?)?.toInt() ?? 1;
+    if (version < wizardVersion) {
+      final old = raw.clamp(0, legacyWizardStepMapping.length - 1);
+      return legacyWizardStepMapping[old];
+    }
+    return raw.clamp(0, wizardLastStep);
+  }
+
+  /// Étape de l'ancien formulaire en trois étapes où rouvrir ce brouillon
+  /// (test A/B rebasculé vers l'ancien formulaire). Brouillon du parcours en
+  /// étapes : trajet et départ → 0 (Trajet) ; adresses et kilos → 1 (Lieux
+  /// et capacité) ; prix, prix par article, contenu et récapitulatif → 2
+  /// (Prix et conditions).
+  int get classicFormStep {
+    if (!wizard) return step;
+    if (step <= 1) return 0;
+    if (step <= 4) return 1;
+    return 2;
+  }
 
   /// Devise choisie (code ISO).
   final String? currency;
@@ -173,16 +227,20 @@ class TripFormDraft extends Equatable {
     // ordinaire reste celui d'avant.
     'departureStoreId': ?departureStoreId,
     'arrivalStoreId': ?arrivalStoreId,
-    // Clés écrites seulement par le parcours en six écrans : le brouillon de
-    // l'ancien formulaire reste celui d'avant.
+    // Clés écrites seulement par le parcours en étapes : le brouillon de
+    // l'ancien formulaire reste celui d'avant. [step] est toujours dans la
+    // numérotation actuelle.
     if (wizard) wizardKey: true,
+    if (wizard) wizardVersionKey: wizardVersion,
     if (wizard) 'wizardData': ?wizardData,
   };
 
   /// Lecture tolérante : un champ absent ou illisible vaut le défaut du
   /// formulaire vierge. Un départ déjà passé est retiré et ramène à la
   /// première étape, où il se choisit ; la date limite et les étapes ajoutées
-  /// suivent, elles en dépendent (dans la saisie du parcours aussi).
+  /// suivent, elles en dépendent (dans la saisie du parcours aussi). Un
+  /// brouillon du parcours en six écrans est converti à la numérotation
+  /// actuelle ([resumeStepOf]).
   factory TripFormDraft.fromJson(Map<String, dynamic> json, {DateTime? now}) {
     final today = _dateOnly(now ?? DateTime.now());
     final wizard = json[wizardKey] == true;
@@ -190,7 +248,12 @@ class TripFormDraft extends Equatable {
     var wizardData = wizard && rawWizardData is Map
         ? Map<String, dynamic>.from(rawWizardData)
         : null;
-    var step = ((json['step'] as num?)?.toInt() ?? 0).clamp(0, wizard ? 8 : 2);
+    final legacy =
+        wizard &&
+        ((json[wizardVersionKey] as num?)?.toInt() ?? 1) < wizardVersion;
+    var step = wizard
+        ? resumeStepOf(json)
+        : ((json['step'] as num?)?.toInt() ?? 0).clamp(0, 2);
     var date = _decodeDate(json['departureDate']);
     var deadline = _decodeDateTime(json['handoverDeadline']);
     var legs = [
@@ -201,7 +264,8 @@ class TripFormDraft extends Equatable {
       date = null;
       deadline = null;
       legs = const [];
-      // Parcours en six écrans : la date se choisit à l'écran 2.
+      // Parcours en étapes : la date se choisit à l'écran 2 (même index dans
+      // les deux numérotations).
       step = wizard ? 1 : 0;
       wizardData = wizardData == null
           ? null
@@ -252,6 +316,7 @@ class TripFormDraft extends Equatable {
       arrivalStoreId: _id(json['arrivalStoreId']),
       wizard: wizard,
       wizardData: wizardData,
+      legacyWizardSteps: legacy,
     );
   }
 

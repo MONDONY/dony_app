@@ -440,7 +440,7 @@ class TripWizardCubit extends Cubit<TripWizardState> {
     unawaited(
       _analytics?.logEvent(
         AnalyticsEvents.tripCreateStepSkipped,
-        properties: {'step': step.index + 1},
+        properties: {'step': step.index + 1, 'flow': 'wizard'},
       ),
     );
   }
@@ -504,6 +504,7 @@ class TripWizardCubit extends Cubit<TripWizardState> {
           'step': step.index + 1,
           'company': state.isCompany,
           'gp_pro': state.isGpPro,
+          'flow': 'wizard',
         },
       ),
     );

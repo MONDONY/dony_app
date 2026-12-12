@@ -964,7 +964,7 @@ void main() {
       verify(
         () => analytics.logEvent(
           AnalyticsEvents.tripCreateStepSkipped,
-          properties: {'step': 7},
+          properties: {'step': 7, 'flow': 'wizard'},
         ),
       ).called(1);
     });
@@ -988,7 +988,7 @@ void main() {
       verify(
         () => analytics.logEvent(
           AnalyticsEvents.tripCreateStepSkipped,
-          properties: {'step': 7},
+          properties: {'step': 7, 'flow': 'wizard'},
         ),
       ).called(1);
     });

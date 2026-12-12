@@ -240,7 +240,12 @@ void main() {
     verify(
       () => analytics.logEvent(
         AnalyticsEvents.tripCreateStepViewed,
-        properties: {'step': 1, 'company': false, 'gp_pro': false},
+        properties: {
+          'step': 1,
+          'company': false,
+          'gp_pro': false,
+          'flow': 'wizard',
+        },
       ),
     ).called(1);
     handle.dispose();
@@ -269,7 +274,12 @@ void main() {
     verify(
       () => analytics.logEvent(
         AnalyticsEvents.tripCreateStepViewed,
-        properties: {'step': 1, 'company': true, 'gp_pro': true},
+        properties: {
+          'step': 1,
+          'company': true,
+          'gp_pro': true,
+          'flow': 'wizard',
+        },
       ),
     ).called(1);
   });
@@ -573,13 +583,23 @@ void main() {
       verify(
         () => analytics.logEvent(
           AnalyticsEvents.tripCreateStepViewed,
-          properties: {'step': 2, 'company': false, 'gp_pro': false},
+          properties: {
+            'step': 2,
+            'company': false,
+            'gp_pro': false,
+            'flow': 'wizard',
+          },
         ),
       ).called(1);
       verifyNever(
         () => analytics.logEvent(
           AnalyticsEvents.tripCreateStepViewed,
-          properties: {'step': 1, 'company': false, 'gp_pro': false},
+          properties: {
+            'step': 1,
+            'company': false,
+            'gp_pro': false,
+            'flow': 'wizard',
+          },
         ),
       );
       await tester.pump(const Duration(seconds: 5));
@@ -1126,7 +1146,7 @@ void main() {
       verify(
         () => analytics.logEvent(
           AnalyticsEvents.tripCreateStepSkipped,
-          properties: {'step': 8},
+          properties: {'step': 8, 'flow': 'wizard'},
         ),
       ).called(1);
     });

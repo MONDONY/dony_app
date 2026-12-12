@@ -338,7 +338,9 @@ class PublishGateCubit extends Cubit<PublishGateState> {
       'choice': choice.wire,
     };
     if (entry is LocalPublishDraft) {
-      properties['step'] = entry.draft.step;
+      // Numérotation actuelle du formulaire : un brouillon du parcours en
+      // six écrans est converti, comme dans la feuille.
+      properties['step'] = TripFormDraft.resumeStepOf(entry.draft.data);
       properties['age_days'] = DateTime.now()
           .difference(entry.draft.savedAt)
           .inDays;

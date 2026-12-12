@@ -281,6 +281,75 @@ void main() {
       expect(d.priceTouched, isFalse);
     });
 
+    test('the draft numbering follows the wizard screens', () {
+      expect(TripFormDraft.wizardLastStep, kTripWizardStepCount - 1);
+      expect(TripWizardStep.values, hasLength(kTripWizardStepCount));
+      // Chaque ancien écran tombe sur l'écran qui porte sa saisie.
+      expect(
+        [
+          for (final i in TripFormDraft.legacyWizardStepMapping)
+            TripWizardStep.values[i],
+        ],
+        [
+          TripWizardStep.route,
+          TripWizardStep.when,
+          TripWizardStep.pickup,
+          TripWizardStep.kilos,
+          TripWizardStep.content,
+          TripWizardStep.summary,
+        ],
+      );
+    });
+
+    /// Brouillon enregistré par le parcours en six écrans (sans
+    /// `wizardVersion`), à l'ancien écran [oldStep].
+    TripFormDraft legacyDraft(int oldStep, TripWizardData data) {
+      final json = _viaJson(wizardDraftFrom(data, TripWizardStep.route))
+        ..remove(TripFormDraft.wizardVersionKey)
+        ..['step'] = oldStep;
+      return TripFormDraft.fromJson(json, now: DateTime(2026, 12, 11));
+    }
+
+    test('a six-screen draft reopens on the matching screen', () {
+      const expected = {
+        0: TripWizardStep.route,
+        1: TripWizardStep.when,
+        2: TripWizardStep.pickup,
+        3: TripWizardStep.kilos,
+        4: TripWizardStep.content,
+        5: TripWizardStep.summary,
+      };
+      for (final e in expected.entries) {
+        final imported = importLocalDraft(legacyDraft(e.key, _complete()));
+        expect(imported.step, e.value, reason: 'ancien écran ${e.key}');
+        expect(imported.data, _complete());
+      }
+    });
+
+    test('a six-screen draft never opens past a now missing address', () {
+      final imported = importLocalDraft(
+        legacyDraft(5, _complete().copyWith(delivery: null)),
+      );
+      expect(imported.step, TripWizardStep.delivery);
+    });
+
+    test('a six-screen draft settles item prices once its screen 4 was '
+        'reached', () {
+      // L'ancien écran 4 portait l'interrupteur des prix par article.
+      expect(
+        importLocalDraft(legacyDraft(2, _complete())).itemPricesSettled,
+        isFalse,
+      );
+      expect(
+        importLocalDraft(legacyDraft(3, _complete())).itemPricesSettled,
+        isTrue,
+      );
+      expect(
+        importLocalDraft(legacyDraft(5, _complete())).itemPricesSettled,
+        isTrue,
+      );
+    });
+
     test('wizard draft keeps step 4', () {
       final saved = wizardDraftFrom(_complete(), TripWizardStep.content);
       final draft = TripFormDraft.fromJson(
