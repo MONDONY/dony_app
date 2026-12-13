@@ -34,16 +34,17 @@ List<String> acceptedContentLabels({
 /// Écran 2 du parcours « Faire une demande » : la photo et le contenu.
 ///
 /// La photo vient de [PhotoSection] (lit le `BidPhotosCubit` du contexte). Le
-/// contenu se coche sur des puces : les contenus acceptés par le voyageur,
-/// puis « Autre », dont le texte libre vit dans [otherCtrl]. Les contenus
-/// refusés par le voyageur s'affichent à part, sans pouvoir être touchés.
+/// contenu se choisit dans [ParcelContentSection] : les contenus acceptés par
+/// le voyageur, puis « Autre », dont le texte libre vit dans [otherCtrl]. Les
+/// contenus refusés par le voyageur s'affichent à part, sans pouvoir être
+/// touchés.
 ///
 /// L'écran ne possède aucun état métier : [contents], [otherSelected] et
 /// [otherCtrl] viennent de `CreateBidScreen`, qui en tire la description et la
 /// catégorie envoyées au back, et passe la liste [highlighted] des champs à
 /// signaler en orange. Seul le premier champ signalé (dans l'ordre
 /// d'affichage) défile, prend le focus et fait vibrer.
-class ParcelStep extends StatefulWidget {
+class ParcelStep extends StatelessWidget {
   const ParcelStep({
     super.key,
     required this.acceptedContents,
@@ -58,6 +59,7 @@ class ParcelStep extends StatefulWidget {
     required this.highlighted,
     required this.attempt,
     this.otherMessage,
+    this.header,
   });
 
   /// Message du cadre orange de « Autre » choisi par l'écran (texte qui nomme
@@ -97,11 +99,153 @@ class ParcelStep extends StatefulWidget {
   /// Compteur d'essais de « Suivant », transmis aux cadres orange.
   final int attempt;
 
+  /// Posé au-dessus du titre (choix « J'ai déjà le colis / Je l'achète en
+  /// ligne » quand l'achat en ligne est allumé). `null` : l'écran d'avant.
+  final Widget? header;
+
+  /// Premier champ signalé dans l'ordre d'affichage : lui seul défile, prend
+  /// le focus et fait vibrer. Photo manquante et photo en cours d'envoi
+  /// partagent le même cadre.
+  CreateBidField? _firstMissing() {
+    final h = highlighted;
+    if (h.contains(CreateBidField.photo) ||
+        h.contains(CreateBidField.photoUploading)) {
+      return CreateBidField.photo;
+    }
+    if (h.contains(CreateBidField.content)) return CreateBidField.content;
+    if (h.contains(CreateBidField.otherContent) && otherSelected.value) {
+      return CreateBidField.otherContent;
+    }
+    if (h.contains(CreateBidField.gridSuggestion) &&
+        gridSuggestions.isNotEmpty) {
+      return CreateBidField.gridSuggestion;
+    }
+    return null;
+  }
+
   @override
-  State<ParcelStep> createState() => _ParcelStepState();
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final h = highlighted;
+    final uploading = h.contains(CreateBidField.photoUploading);
+
+    return ListenableBuilder(
+      // Le premier champ signalé dépend de « Autre » (affiché ou non).
+      listenable: otherSelected,
+      builder: (context, _) {
+        final first = _firstMissing();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (header case final header?) ...[
+              header,
+              const SizedBox(height: DonySpacing.xl),
+            ],
+            Text(
+              l.bidWizardParcelTitle,
+              style: TextStyle(
+                fontFamily: DonyTypography.fontDisplay,
+                fontSize: 30,
+                fontWeight: FontWeight.w800,
+                height: 1.15,
+                color: cs.onSurface,
+              ),
+            ),
+            const SizedBox(height: DonySpacing.sm),
+            Text(
+              l.bidWizardParcelSubtitle,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
+            ),
+            const SizedBox(height: DonySpacing.xl),
+            MissingFieldFrame(
+              active: h.contains(CreateBidField.photo) || uploading,
+              message: uploading
+                  ? l.bidWizardPhotoUploading
+                  : l.bidWizardMissingPhoto,
+              attempt: attempt,
+              scrollTarget: first == CreateBidField.photo,
+              radius: BorderRadius.circular(DonyRadius.card),
+              child: const PhotoSection(),
+            ),
+            const SizedBox(height: DonySpacing.xl),
+            ParcelContentSection(
+              acceptedContents: acceptedContents,
+              refusedContents: refusedContents,
+              contents: contents,
+              otherSelected: otherSelected,
+              otherCtrl: otherCtrl,
+              highlighted: highlighted,
+              attempt: attempt,
+              scrollToContent: first == CreateBidField.content,
+              scrollToOther: first == CreateBidField.otherContent,
+              otherMessage: otherMessage,
+            ),
+            if (gridSuggestions.isNotEmpty) ...[
+              const SizedBox(height: DonySpacing.xl),
+              GridSuggestionFrame(
+                suggestion: gridSuggestions.first,
+                currency: currency,
+                onAdd: onAddSuggestion,
+                onDismiss: onDismissSuggestion,
+                active: h.contains(CreateBidField.gridSuggestion),
+                attempt: attempt,
+                scrollTarget: first == CreateBidField.gridSuggestion,
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
 }
 
-class _ParcelStepState extends State<ParcelStep> {
+/// Contenu du colis, partagé par l'écran 2 ordinaire ([ParcelStep]) et celui
+/// d'un achat en ligne : la question, les puces des contenus acceptés et
+/// « Autre », le champ libre de « Autre » et les contenus refusés.
+///
+/// Aucun état métier : les valeurs viennent de `CreateBidScreen`. Le parent
+/// calcule le premier champ signalé de son écran et dit ici si c'est le
+/// contenu ([scrollToContent]) ou le texte de « Autre » ([scrollToOther]).
+class ParcelContentSection extends StatefulWidget {
+  const ParcelContentSection({
+    super.key,
+    required this.acceptedContents,
+    required this.refusedContents,
+    required this.contents,
+    required this.otherSelected,
+    required this.otherCtrl,
+    required this.highlighted,
+    required this.attempt,
+    required this.scrollToContent,
+    required this.scrollToOther,
+    this.otherMessage,
+  });
+
+  final List<String> acceptedContents;
+  final List<String> refusedContents;
+  final ValueNotifier<Set<String>> contents;
+  final ValueNotifier<bool> otherSelected;
+  final TextEditingController otherCtrl;
+  final Set<CreateBidField> highlighted;
+  final int attempt;
+
+  /// Le contenu est le premier champ signalé de l'écran.
+  final bool scrollToContent;
+
+  /// Le texte de « Autre » est le premier champ signalé de l'écran.
+  final bool scrollToOther;
+
+  /// Voir [ParcelStep.otherMessage].
+  final String? otherMessage;
+
+  @override
+  State<ParcelContentSection> createState() => _ParcelContentSectionState();
+}
+
+class _ParcelContentSectionState extends State<ParcelContentSection> {
   // Focus du champ « Autre » : bookkeeping local d'un champ de saisie, aucun
   // état métier (le texte vit dans `widget.otherCtrl`).
   final _otherFocus = FocusNode();
@@ -128,124 +272,42 @@ class _ParcelStepState extends State<ParcelStep> {
     });
   }
 
-  /// Premier champ signalé dans l'ordre d'affichage : lui seul défile, prend
-  /// le focus et fait vibrer. Photo manquante et photo en cours d'envoi
-  /// partagent le même cadre.
-  CreateBidField? _firstMissing() {
-    final h = widget.highlighted;
-    if (h.contains(CreateBidField.photo) ||
-        h.contains(CreateBidField.photoUploading)) {
-      return CreateBidField.photo;
-    }
-    if (h.contains(CreateBidField.content)) return CreateBidField.content;
-    if (h.contains(CreateBidField.otherContent) && widget.otherSelected.value) {
-      return CreateBidField.otherContent;
-    }
-    if (h.contains(CreateBidField.gridSuggestion) &&
-        widget.gridSuggestions.isNotEmpty) {
-      return CreateBidField.gridSuggestion;
-    }
-    return null;
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final cs = Theme.of(context).colorScheme;
     final h = widget.highlighted;
-    final uploading = h.contains(CreateBidField.photoUploading);
-
-    return ListenableBuilder(
-      // Le premier champ signalé dépend de « Autre » (affiché ou non).
-      listenable: widget.otherSelected,
-      builder: (context, _) {
-        final first = _firstMissing();
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l.bidWizardParcelTitle,
-              style: TextStyle(
-                fontFamily: DonyTypography.fontDisplay,
-                fontSize: 30,
-                fontWeight: FontWeight.w800,
-                height: 1.15,
-                color: cs.onSurface,
-              ),
-            ),
-            const SizedBox(height: DonySpacing.sm),
-            Text(
-              l.bidWizardParcelSubtitle,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
-            ),
-            const SizedBox(height: DonySpacing.xl),
-            MissingFieldFrame(
-              active: h.contains(CreateBidField.photo) || uploading,
-              message: uploading
-                  ? l.bidWizardPhotoUploading
-                  : l.bidWizardMissingPhoto,
-              attempt: widget.attempt,
-              scrollTarget: first == CreateBidField.photo,
-              radius: BorderRadius.circular(DonyRadius.card),
-              child: const PhotoSection(),
-            ),
-            const SizedBox(height: DonySpacing.xl),
-            Text(
-              l.bidWizardContentQuestion,
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: DonySpacing.md),
-            MissingFieldFrame(
-              active: h.contains(CreateBidField.content),
-              message: l.bidWizardMissingContent,
-              attempt: widget.attempt,
-              scrollTarget: first == CreateBidField.content,
-              radius: BorderRadius.circular(DonyRadius.card),
-              child: _buildChips(context),
-            ),
-            ValueListenableBuilder<bool>(
-              valueListenable: widget.otherSelected,
-              builder: (context, other, _) => other
-                  ? Padding(
-                      padding: const EdgeInsets.only(top: DonySpacing.base),
-                      child: _buildOtherField(context, first),
-                    )
-                  : const SizedBox.shrink(),
-            ),
-            if (widget.refusedContents.isNotEmpty) ...[
-              const SizedBox(height: DonySpacing.xl),
-              _buildRefused(context),
-            ],
-            if (widget.gridSuggestions.isNotEmpty) ...[
-              const SizedBox(height: DonySpacing.xl),
-              MissingFieldFrame(
-                active: h.contains(CreateBidField.gridSuggestion),
-                message: l.bidCreateGridSuggestionPendingHint(
-                  widget.gridSuggestions.first.label,
-                ),
-                attempt: widget.attempt,
-                scrollTarget: first == CreateBidField.gridSuggestion,
-                radius: BorderRadius.circular(DonyRadius.card),
-                child: GridSuggestionCard(
-                  key: ValueKey(
-                    'grid-suggestion-${widget.gridSuggestions.first.id}',
-                  ),
-                  item: widget.gridSuggestions.first,
-                  currency: widget.currency,
-                  onAdd: () =>
-                      widget.onAddSuggestion(widget.gridSuggestions.first),
-                  onDismiss: () =>
-                      widget.onDismissSuggestion(widget.gridSuggestions.first),
-                ),
-              ),
-            ],
-          ],
-        );
-      },
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l.bidWizardContentQuestion,
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: DonySpacing.md),
+        MissingFieldFrame(
+          active: h.contains(CreateBidField.content),
+          message: l.bidWizardMissingContent,
+          attempt: widget.attempt,
+          scrollTarget: widget.scrollToContent,
+          radius: BorderRadius.circular(DonyRadius.card),
+          child: _buildChips(context),
+        ),
+        ValueListenableBuilder<bool>(
+          valueListenable: widget.otherSelected,
+          builder: (context, other, _) => other
+              ? Padding(
+                  padding: const EdgeInsets.only(top: DonySpacing.base),
+                  child: _buildOtherField(context),
+                )
+              : const SizedBox.shrink(),
+        ),
+        if (widget.refusedContents.isNotEmpty) ...[
+          const SizedBox(height: DonySpacing.xl),
+          _buildRefused(context),
+        ],
+      ],
     );
   }
 
@@ -260,13 +322,13 @@ class _ParcelStepState extends State<ParcelStep> {
           runSpacing: DonySpacing.sm,
           children: [
             for (final label in widget.acceptedContents)
-              _ContentChip(
+              ParcelChoiceChip(
                 key: Key('parcel-content-chip-$label'),
                 label: contentCategoryDisplayName(l, label),
                 selected: selected.contains(label),
                 onTap: () => _toggleContent(label),
               ),
-            _ContentChip(
+            ParcelChoiceChip(
               key: const Key('parcel-content-chip-other'),
               label: l.bidWizardOtherChip,
               selected: widget.otherSelected.value,
@@ -278,7 +340,7 @@ class _ParcelStepState extends State<ParcelStep> {
     );
   }
 
-  Widget _buildOtherField(BuildContext context, CreateBidField? first) {
+  Widget _buildOtherField(BuildContext context) {
     final l = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -287,7 +349,7 @@ class _ParcelStepState extends State<ParcelStep> {
           active: widget.highlighted.contains(CreateBidField.otherContent),
           message: widget.otherMessage ?? l.bidWizardMissingOther,
           attempt: widget.attempt,
-          scrollTarget: first == CreateBidField.otherContent,
+          scrollTarget: widget.scrollToOther,
           focusNode: _otherFocus,
           radius: BorderRadius.circular(DonyRadius.md),
           child: DonyTextField(
@@ -335,12 +397,51 @@ class _ParcelStepState extends State<ParcelStep> {
   }
 }
 
-/// Puce de contenu à cocher : 44 px de haut (cible tactile minimale), bords arrondis à 20. Blanche et
-/// bordée de gris au repos ; fond bleu clair, contour bleu et coche avant le
-/// libellé une fois cochée. Le contour est peint par-dessus (sans épaisseur de
-/// layout) : la puce ne bouge pas en changeant d'état.
-class _ContentChip extends StatelessWidget {
-  const _ContentChip({
+/// Suggestion d'article de la grille dans son cadre orange, partagée par
+/// l'écran 2 ordinaire et celui d'un achat en ligne.
+class GridSuggestionFrame extends StatelessWidget {
+  const GridSuggestionFrame({
+    super.key,
+    required this.suggestion,
+    required this.currency,
+    required this.onAdd,
+    required this.onDismiss,
+    required this.active,
+    required this.attempt,
+    required this.scrollTarget,
+  });
+
+  final AnnouncementGridItemModel suggestion;
+  final String currency;
+  final void Function(AnnouncementGridItemModel) onAdd;
+  final void Function(AnnouncementGridItemModel) onDismiss;
+  final bool active;
+  final int attempt;
+  final bool scrollTarget;
+
+  @override
+  Widget build(BuildContext context) => MissingFieldFrame(
+    active: active,
+    message: context.l10n.bidCreateGridSuggestionPendingHint(suggestion.label),
+    attempt: attempt,
+    scrollTarget: scrollTarget,
+    radius: BorderRadius.circular(DonyRadius.card),
+    child: GridSuggestionCard(
+      key: ValueKey('grid-suggestion-${suggestion.id}'),
+      item: suggestion,
+      currency: currency,
+      onAdd: () => onAdd(suggestion),
+      onDismiss: () => onDismiss(suggestion),
+    ),
+  );
+}
+
+/// Puce à cocher (contenu du colis, boutique d'un achat en ligne) : 44 px de
+/// haut (cible tactile minimale). Forme du filtre commun : gris clair au
+/// repos ; bleu nuit et coche avant le libellé une fois cochée, sans contour
+/// sauf en contraste élevé. La puce ne bouge pas en changeant d'état.
+class ParcelChoiceChip extends StatelessWidget {
+  const ParcelChoiceChip({
     super.key,
     required this.label,
     required this.selected,

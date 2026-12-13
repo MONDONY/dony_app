@@ -31,6 +31,14 @@ import 'package:dony/features/matching/presentation/widgets/bid_detail/voyageur_
 import 'package:dony/features/matching/presentation/widgets/billet/colis_billet.dart';
 import 'package:dony/features/matching/presentation/widgets/tool_status_badge.dart';
 import 'package:dony/features/payments/data/models/payment_model.dart';
+import 'package:dony/features/shopping/domain/shopping_sender_step.dart';
+import 'package:dony/features/shopping/presentation/shopping_order_reminder_banner.dart';
+import 'package:dony/features/shopping/presentation/shopping_order_sheet.dart';
+import 'package:dony/features/shopping/presentation/shopping_progress_header.dart';
+import 'package:dony/features/shopping/presentation/shopping_refused_notice.dart';
+import 'package:dony/features/shopping/presentation/shopping_sender_section.dart';
+import 'package:dony/features/shopping/presentation/shopping_stray_notice.dart';
+import 'package:dony/features/shopping/presentation/shopping_waiting_card.dart';
 import 'package:dony/features/video_modal/data/models/parcel_role.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -38,8 +46,10 @@ import 'package:flutter_animate/flutter_animate.dart';
 
 /// Corps de l'écran « Détail d'envoi » (vue expéditeur).
 ///
-/// Ordre : billet de colis ; carte « prochaine action » ([NextActionCard],
-/// rien quand [nextActionFor] ne rend rien) ; « À traiter » (seulement s'il y
+/// Ordre : achat en ligne seulement, en-tête d'étapes puis carte d'attente
+/// ou rappel de commande ; billet de colis ; carte « prochaine action »
+/// ([NextActionCard], rien quand [nextActionFor] ne rend rien) ; « À
+/// traiter » (seulement s'il y
 /// a quelque chose : cartes d'alerte, puis grille des tuiles des demandes qui
 /// attendent une réponse, chacune ouvrant son bottom sheet par
 /// [openSenderTodoSheet]) ;
@@ -381,6 +391,14 @@ class _SenderDetailBodyState extends State<SenderDetailBody> {
     ];
 
     final infos = <(String, Widget)>[
+      // Achat en ligne refusé par le voyageur : rien n'est parti chez le
+      // marchand, « Trouver un autre voyageur ».
+      if (ShoppingRefusedNotice.showsFor(bid))
+        ('info-shopping-refused', ShoppingRefusedNotice.ofBid(bid)),
+      // Carton arrivé chez le voyageur malgré l'annulation : délai pour le
+      // faire récupérer, adresse masquée, conversation et signalement.
+      if (ShoppingStrayNotice.shows(bid))
+        ('info-shopping-stray', ShoppingStrayNotice(bid: bid)),
       // Remise bloquée par une déclaration d'absence examinée par l'équipe :
       // ni QR au footer ni au talon, la carte dit pourquoi.
       if (SenderHandoverBlockedCard.shouldShow(bid))
@@ -415,13 +433,38 @@ class _SenderDetailBodyState extends State<SenderDetailBody> {
               senderName: bid.senderName ?? '',
               recipientName: bid.recipientName ?? '',
               arrivalCity: bid.arrivalCity ?? '',
+              isShopping: bid.isShopping,
             ),
           );
+
+    // Achat en ligne : étape du parcours et son titre (rien pour un colis
+    // ordinaire, ni une fois le colis arrivé : la frise du billet le dit).
+    final shoppingProgress = shoppingSenderProgress(bid);
 
     // Chaque section porte une clé : l'apparition ou la disparition de
     // « À traiter » ne remonte ni le voyageur, ni le paiement, ni la grille.
     final children = <(String, Widget)>[
-      // index 0 — ColisBillet possède déjà son propre .animate().fadeIn().slideY()
+      // Achat en ligne : « Étape N sur 6 », puis l'attente de la réponse du
+      // voyageur (étape 2) ou le rappel d'enregistrer la commande (étape 3).
+      if (shoppingProgress != null)
+        (
+          'shopping-progress',
+          ShoppingProgressHeader(
+            step: shoppingProgress.step,
+            title: shoppingProgress.title,
+          ),
+        ),
+      if (ShoppingWaitingCard.shows(bid))
+        ('shopping-waiting', ShoppingWaitingCard(bid: bid)),
+      if (ShoppingOrderReminderBanner.shows(bid))
+        (
+          'shopping-reminder',
+          ShoppingOrderReminderBanner(
+            bid: bid,
+            onRegister: () => unawaited(openShoppingOrderSheet(context, bid)),
+          ),
+        ),
+      // ColisBillet possède déjà son propre .animate().fadeIn().slideY()
       // en interne (colis_billet.dart:53). On ne lui applique PAS le stagger ici
       // pour éviter une double animation (fade × fade + slide × slide).
       (
@@ -438,6 +481,9 @@ class _SenderDetailBodyState extends State<SenderDetailBody> {
       ),
       if (nextAction != null)
         ('next-action', NextActionCard(action: nextAction)),
+      // Achat en ligne : adresse du voyageur à copier, commandes, réception.
+      if (ShoppingSenderSection.shows(bid))
+        ('shopping', ShoppingSenderSection(bid: bid)),
       // « J'ai donné mon colis » (déclaration sans QR, yadony-back #809).
       if (DeclarationCard.shows(bid, isSender: true))
         ('declaration', DeclarationCard(bid: bid, isSender: true)),
@@ -471,13 +517,14 @@ class _SenderDetailBodyState extends State<SenderDetailBody> {
     ];
 
     // Stagger d'entrée : joué une seule fois (flag _playEntrance).
-    // index 0 (ColisBillet) est exclu du stagger car il anime déjà en interne.
-    // Les autres enfants entrent en fondu + glissement, décalés de 60 ms × i.
+    // Le billet (ColisBillet) est exclu du stagger car il anime déjà en
+    // interne. Les autres enfants entrent en fondu + glissement, décalés de
+    // 60 ms × i.
     final staggered = <Widget>[];
     for (var i = 0; i < children.length; i++) {
       final (name, child) = children[i];
       final Widget shown;
-      if (_playEntrance && i > 0) {
+      if (_playEntrance && name != 'billet') {
         // Délai plafonné à l'index 7 : la durée totale du timer ci-dessus
         // reste vraie quel que soit le nombre de cartes.
         final delay = (60 * (i > 7 ? 7 : i)).ms;

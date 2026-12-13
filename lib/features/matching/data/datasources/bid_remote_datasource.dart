@@ -7,6 +7,7 @@ import 'package:dony/features/matching/data/models/bid_quote_response.dart';
 import 'package:dony/features/matching/data/models/commission_allocation_preview.dart';
 import 'package:dony/features/matching/data/models/contact_phone_model.dart';
 import 'package:dony/features/matching/data/models/traveler_bids_page.dart';
+import 'package:dony/features/shopping/data/models/shopping_details.dart';
 
 class BidRemoteDatasource {
   final ApiClient _apiClient;
@@ -34,6 +35,7 @@ class BidRemoteDatasource {
     List<Map<String, dynamic>>? gridItems,
     required double parcelValue,
     required bool customsRiskAcknowledged,
+    ShoppingDetails? shopping,
   }) async {
     final body = <String, dynamic>{
       'announcementId': announcementId,
@@ -54,6 +56,8 @@ class BidRemoteDatasource {
     if (gridItems != null && gridItems.isNotEmpty) {
       body['gridItems'] = gridItems;
     }
+    // Achat en ligne seulement : un colis ordinaire garde son corps exact.
+    if (shopping != null) body['shopping'] = shopping.toJson();
     final response = await _apiClient.dio.post('/bids/checkout', data: body);
     return BidCheckoutResponseModel.fromJson(
       response.data as Map<String, dynamic>,
@@ -96,6 +100,7 @@ class BidRemoteDatasource {
     List<Map<String, dynamic>>? gridItems,
     required double parcelValue,
     required bool customsRiskAcknowledged,
+    ShoppingDetails? shopping,
   }) async {
     final body = <String, dynamic>{
       'description': description,
@@ -118,6 +123,8 @@ class BidRemoteDatasource {
     if (gridItems != null && gridItems.isNotEmpty) {
       body['gridItems'] = gridItems;
     }
+    // Achat en ligne seulement : un colis ordinaire garde son corps exact.
+    if (shopping != null) body['shopping'] = shopping.toJson();
     final response = await _apiClient.dio.post(
       '/announcements/$announcementId/bids',
       data: body,

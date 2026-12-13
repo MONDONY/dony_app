@@ -48,6 +48,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../../helpers/shopping_fiche_test_helpers.dart';
 import '../../../../../helpers/stripe_account_test_doubles.dart';
 import 'trip_answer_harness.dart';
 
@@ -272,6 +273,7 @@ void main() {
             ),
           ),
         ),
+        GoRoute(path: '/bids/:bidId/shopping/reception', builder: stub),
         GoRoute(path: '/bids/:bidId', builder: stub),
         GoRoute(path: '/announcements/:id/bids', builder: stub),
         GoRoute(path: '/announcements/:id/trip', builder: stub),
@@ -1016,6 +1018,104 @@ void main() {
     for (var i = 1; i < ys.length; i++) {
       expect(ys[i], greaterThan(ys[i - 1]), reason: '${order[i]}');
     }
+  });
+
+  group('achat en ligne : « Colis attendu chez vous »', () {
+    Finder block() => key('shopping-trip-block');
+
+    testWidgets('entre « À traiter » et la ligne Colis', (tester) async {
+      await pump(
+        tester,
+        trip: _trip(status: 'FULL', summary: _summary),
+        bids: [_bid('r1', 'PAYMENT_ESCROWED'), shoppingTestBid()],
+      );
+      expect(block(), findsOneWidget);
+      expect(find.text('Colis attendu chez vous'), findsOneWidget);
+      final order = [
+        todoSection(),
+        block(),
+        parcelsLine(),
+        find.text('Votre trajet'),
+      ];
+      final ys = [for (final f in order) tester.getTopLeft(f.first).dy];
+      for (var i = 1; i < ys.length; i++) {
+        expect(ys[i], greaterThan(ys[i - 1]), reason: '${order[i]}');
+      }
+    });
+
+    testWidgets('aucun achat en ligne : le bloc n’existe pas', (tester) async {
+      await pump(
+        tester,
+        trip: _trip(status: 'FULL', summary: _summary),
+        bids: [_bid('p1', 'ACCEPTED'), _bid('r1', 'PAYMENT_ESCROWED')],
+      );
+      expect(block(), findsNothing);
+      expect(find.text('Colis attendu chez vous'), findsNothing);
+    });
+
+    testWidgets('liste pas encore chargée : le bloc n’existe pas', (
+      tester,
+    ) async {
+      await pump(tester, trip: _trip(), bids: null);
+      expect(block(), findsNothing);
+    });
+
+    testWidgets('visiteur : jamais l’adresse du voyageur', (tester) async {
+      await pump(
+        tester,
+        trip: _trip(status: 'FULL', summary: _summary),
+        bids: [shoppingTestBid()],
+        isOwner: false,
+      );
+      expect(block(), findsNothing);
+      expect(find.textContaining('24 rue des Pyrénées'), findsNothing);
+    });
+
+    testWidgets('ni présence ni QR dans « À traiter », colis toujours compté', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        trip: _trip(status: 'FULL', summary: _summary),
+        bids: [shoppingTestBid(), _bid('p1', 'IN_TRANSIT')],
+        stripeReady: true,
+      );
+      expect(todo('presence'), findsNothing);
+      expect(todo('scan'), findsNothing);
+      expect(todo('senderAbsence'), findsNothing);
+      expect(find.text('Confirmer ma présence'), findsNothing);
+      expect(find.textContaining('Lire le QR'), findsNothing);
+      // Le colis reste compté dans la ligne Colis (2 colis embarqués).
+      expect(lineTitle(tester), startsWith('2 colis'));
+    });
+
+    testWidgets('colis ordinaire ACCEPTED : « À traiter » inchangé', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        trip: _trip(status: 'FULL', summary: _summary),
+        bids: [_bid('p1', 'ACCEPTED')],
+        stripeReady: true,
+      );
+      expect(todo('presence'), findsOneWidget);
+      expect(block(), findsNothing);
+    });
+
+    testWidgets('« Je l\'ai reçu » ouvre la réception du colis', (
+      tester,
+    ) async {
+      final pushed = await pump(
+        tester,
+        trip: _trip(status: 'FULL', summary: _summary),
+        bids: [shoppingTestBid()],
+        stripeReady: true,
+      );
+      await tester.ensureVisible(key('shopping-expected-receive-bid-shop-1'));
+      await tester.tap(key('shopping-expected-receive-bid-shop-1'));
+      await tester.pumpAndSettle();
+      expect(pushed, ['/bids/bid-shop-1/shopping/reception']);
+    });
   });
 
   testWidgets('visiteur (propriété pas tranchée) : billet et statut seuls', (

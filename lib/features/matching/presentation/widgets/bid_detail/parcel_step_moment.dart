@@ -60,8 +60,11 @@ VideoModalMoment? bidParcelStepMoment(
     onDetailScreen: true,
     openers: isSender
         ? ParcelActionOpeners(
-            qr: (context) =>
-                QrSheet.show(context, bidId: bid.id, status: bid.status),
+            // Achat en ligne : pas de QR, le bouton du modal disparaît.
+            qr: bid.isShopping
+                ? null
+                : (context) =>
+                      QrSheet.show(context, bidId: bid.id, status: bid.status),
             sendCode: (context) => openSenderTileSheet(
               context,
               bid,

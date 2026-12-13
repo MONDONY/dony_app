@@ -5,6 +5,8 @@ import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/action_bars/bid_detail_action_bars.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/open_trip_validation.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/traveler_hero_card.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
+import 'package:dony/features/shopping/presentation/shopping_reception_flow.dart';
 import 'package:dony/features/tracking/presentation/widgets/delivery_departure_gate.dart';
 import 'package:dony/features/tracking/presentation/widgets/suivi_validate_content.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -12,7 +14,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-enum _TravelerAction { decide, confirmPresence, scan, deliver }
+enum _TravelerAction {
+  decide,
+  confirmPresence,
+  scan,
+  shoppingReception,
+  deliver,
+}
 
 /// Barre collante contextuelle voyageur — route vers le bon scanner/étape
 /// selon le statut de l'offre.
@@ -105,6 +113,15 @@ class TravelerStickyBar extends StatelessWidget {
       // le scan de départ la lève. Contestée ou confirmée, rien
       // ([scanBlockedBySenderNoShow]).
       case 'ACCEPTED':
+        // Achat en ligne : pas de remise en main propre ni de QR, le colis
+        // arrive chez le voyageur. « Je l'ai reçu » tant que la fiche
+        // l'accepte (`shoppingReceptionOpen`), sinon rien (reçu après le
+        // départ, clos).
+        if (bid.isShopping) {
+          return shoppingReceptionOpen(bid)
+              ? _TravelerAction.shoppingReception
+              : null;
+        }
         if (!bid.voyageurConfirmed &&
             !TravelerHeroCard.windowExpired(bid, now: now)) {
           return _TravelerAction.confirmPresence;
@@ -137,6 +154,8 @@ class TravelerStickyBar extends StatelessWidget {
         return ConfirmPresenceBar(bid: bid, isLoading: isLoading);
       case _TravelerAction.scan:
         return _ScanBar(bid: bid);
+      case _TravelerAction.shoppingReception:
+        return _ShoppingReceptionBar(bid: bid);
       case _TravelerAction.deliver:
         return _DeliverBar(bid: bid);
     }
@@ -178,6 +197,35 @@ class _ScanBar extends StatelessWidget {
             : context.l10n.bidDetailScanParcelQr,
         iconAsset: 'scan-line',
         onPressed: blocked ? null : () => openTripValidation(context, bid),
+      ),
+    );
+  }
+}
+
+// ── Réception d'un achat en ligne ─────────────────────────────────────────────
+
+class _ShoppingReceptionBar extends StatelessWidget {
+  const _ShoppingReceptionBar({required this.bid});
+
+  final BidModel bid;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final h = DonyLayout.hPadding(context);
+    return Container(
+      color: cs.surface,
+      padding: EdgeInsets.fromLTRB(
+        h,
+        DonySpacing.base,
+        h,
+        MediaQuery.of(context).padding.bottom + DonySpacing.base,
+      ),
+      child: DonyButton(
+        key: const Key('traveler-shopping-reception-btn'),
+        label: context.l10n.shoppingReceiveCta,
+        iconAsset: 'package',
+        onPressed: () => openShoppingReception(context, bid),
       ),
     );
   }

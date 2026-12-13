@@ -267,7 +267,9 @@ TripTodoItem? _collect(
 ///   ACTIVE ou FULL avant sa date limite de dépôt ; échéance non servie par
 ///   le back, donc `null` ;
 /// - #7 [TripTodoKind.presence] : [TravelerStickyBar.awaitsPresence] ;
-///   échéance `handoverDeadline` du colis ;
+///   échéance `handoverDeadline` du colis ; jamais pour un achat en ligne
+///   (il arrive chez le voyageur, « Colis attendu chez vous » et
+///   « Je l'ai reçu » le portent), pas plus que #8 et #16 ;
 /// - #8 [TripTodoKind.scan] : [TravelerStickyBar.canScanHandover] ;
 ///   échéance `handoverDeadline` + [tripTravelerNoShowGrace], sauf pour un
 ///   colis qui a déjà une déclaration d'absence (#17 en attente, #19 levée) :
@@ -334,13 +336,15 @@ List<TripTodoItem> tripTodoFor({
       ?_collect(
         TripTodoKind.presence,
         bids,
-        when: (b) => TravelerStickyBar.awaitsPresence(b, now: now),
+        when: (b) =>
+            !b.isShopping && TravelerStickyBar.awaitsPresence(b, now: now),
         dueOf: (b) => b.handoverDeadline,
       ),
       ?_collect(
         TripTodoKind.scan,
         bids,
-        when: (b) => TravelerStickyBar.canScanHandover(b, now: now),
+        when: (b) =>
+            !b.isShopping && TravelerStickyBar.canScanHandover(b, now: now),
         // Une déclaration d'absence existe déjà (en attente, ou levée) : le
         // back ne fait pas passer ce colis en absence à la date limite + 1 h
         // (`findNoShowBids`), et la levée laisse 24 h dont l'heure n'est pas
@@ -362,7 +366,9 @@ List<TripTodoItem> tripTodoFor({
       ?_collect(
         TripTodoKind.senderAbsence,
         bids,
-        when: (b) => TravelerHeroCard.canReportSenderNoShow(b, now: now),
+        when: (b) =>
+            !b.isShopping &&
+            TravelerHeroCard.canReportSenderNoShow(b, now: now),
         dueOf: afterGrace,
       ),
       ?_collect(

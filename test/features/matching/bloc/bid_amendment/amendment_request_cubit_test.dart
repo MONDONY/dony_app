@@ -116,6 +116,69 @@ void main() {
   );
 
   blocTest<AmendmentRequestCubit, AmendmentRequestState>(
+    'load_shoppingParcel_neverOffersCash',
+    build: build,
+    act: (c) => c.load(
+      BidModel(
+        id: 'bid-1',
+        announcementId: 'ann-1',
+        senderId: 'sender-1',
+        status: 'ACCEPTED',
+        parcelKind: 'SHOPPING',
+        createdAt: DateTime(2026, 10),
+        updatedAt: DateTime(2026, 10),
+      ),
+    ),
+    expect: () => [
+      isA<AmendmentRequestState>()
+          .having((s) => s.status, 'status', AmendmentRequestStatus.editing)
+          .having((s) => s.options?.paymentMethods, 'paymentMethods', [
+            BidPaymentMethod.stripe,
+          ])
+          .having((s) => s.options?.maxAmount, 'maxAmount', 300)
+          .having((s) => s.method, 'method', BidPaymentMethod.stripe),
+    ],
+    verify: (_) => verify(
+      () => analytics.logEvent(
+        AnalyticsEvents.bidAmendmentSheetOpened,
+        properties: {'rails_count': 1},
+      ),
+    ).called(1),
+  );
+
+  blocTest<AmendmentRequestCubit, AmendmentRequestState>(
+    'load_shoppingParcel_cashOnly_noMethod',
+    build: () {
+      when(() => repository.options('bid-1')).thenAnswer(
+        (_) async => const AmendmentOptions(
+          currency: 'EUR',
+          paymentMethods: [BidPaymentMethod.cash],
+          minAmount: 1,
+          maxAmount: 300,
+        ),
+      );
+      return build();
+    },
+    act: (c) => c.load(
+      BidModel(
+        id: 'bid-1',
+        announcementId: 'ann-1',
+        senderId: 'sender-1',
+        status: 'ACCEPTED',
+        parcelKind: 'SHOPPING',
+        createdAt: DateTime(2026, 10),
+        updatedAt: DateTime(2026, 10),
+      ),
+    ),
+    expect: () => [
+      isA<AmendmentRequestState>()
+          .having((s) => s.options?.paymentMethods, 'paymentMethods', isEmpty)
+          .having((s) => s.method, 'method', isNull)
+          .having((s) => s.canSubmit, 'canSubmit', isFalse),
+    ],
+  );
+
+  blocTest<AmendmentRequestCubit, AmendmentRequestState>(
     'load_failure_emitsLoadFailed',
     build: () {
       when(

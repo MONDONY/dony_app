@@ -2,6 +2,7 @@ import 'package:dony/features/matching/data/datasources/bid_negotiation_remote_d
 import 'package:dony/features/matching/data/models/bid_checkout_response_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_negotiation.dart';
+import 'package:dony/features/shopping/data/models/shopping_details.dart';
 
 /// Pass-through vers [BidNegotiationRemoteDatasource].
 ///
@@ -28,6 +29,7 @@ class BidNegotiationRepository {
     List<Map<String, dynamic>>? gridItems,
     required double parcelValue,
     required bool customsRiskAcknowledged,
+    ShoppingDetails? shopping,
   }) => _datasource.propose(
     announcementId: announcementId,
     weightKg: weightKg,
@@ -44,6 +46,7 @@ class BidNegotiationRepository {
     gridItems: gridItems,
     parcelValue: parcelValue,
     customsRiskAcknowledged: customsRiskAcknowledged,
+    shopping: shopping,
   );
 
   Future<BidNegotiation> counter(

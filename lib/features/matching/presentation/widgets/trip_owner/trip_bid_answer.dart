@@ -19,9 +19,9 @@ import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/bid_labels.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_accept_dispatch.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_accept_follow_ups.dart';
-import 'package:dony/features/matching/presentation/widgets/commission_allocation_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/reject_reason_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/live_trip.dart';
+import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart';
 import 'package:dony/features/tracking/presentation/tracking_consent_prompt.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/foundation.dart';
@@ -99,10 +99,10 @@ abstract interface class TripBidAnswerController {
 /// Mêmes parcours que l'onglet « À traiter » d'Activité › Demandes, où
 /// menait jusqu'ici l'écran du trajet (`DemandesScreen`), sans rien en
 /// recopier :
-/// - Accepter : explication de la commission répartie
-///   ([confirmCashCommissionAllocation]), puis [dispatchBidAccept] (espèces
-///   par `BidAcceptanceBloc` avec sa commission, mobile money et carte par
-///   `BidBloc`) ;
+/// - Accepter : accord de réception d'un achat en ligne et explication de
+///   la commission répartie ([confirmBidAccept]), puis [dispatchBidAccept]
+///   (espèces par `BidAcceptanceBloc` avec sa commission, mobile money et
+///   carte par `BidBloc`) ;
 /// - Refuser : feuille du motif ([RejectReasonSheet]), puis
 ///   `BidRejectRequested` ;
 /// - solde insuffisant : [showBidWalletInsufficientSheet] (recharger, autre
@@ -338,9 +338,10 @@ class _TripBidAnswerScopeState extends State<TripBidAnswerScope>
 
   @override
   void accept(BidModel bid, {BuildContext? from}) => _guarded(() async {
-    // Espèces réparties sur plusieurs portefeuilles ou converties : le
-    // voyageur voit d'où partira la commission avant de s'engager.
-    if (!await confirmCashCommissionAllocation(context, bid) || !mounted) {
+    // Accord de réception d'un achat en ligne, puis espèces réparties sur
+    // plusieurs portefeuilles ou converties : le voyageur voit tout avant de
+    // s'engager.
+    if (!await confirmBidAccept(context, bid) || !mounted) {
       return;
     }
     _from = from;
@@ -374,6 +375,9 @@ class _TripBidAnswerScopeState extends State<TripBidAnswerScope>
         _answeredOk(bid.id, accepted: false);
       case BidError(:final error):
         _answering.value = null;
+        // Achat en ligne sans accord de réception : la feuille d'accord se
+        // rouvre seule (`dispatchBidAccept`), sans message.
+        if (isShoppingConsentRequired(error)) return;
         unawaited(ErrorPresenter.show(_messages, error));
         if (_requestChanged(error)) _reload();
       default:
@@ -404,6 +408,7 @@ class _TripBidAnswerScopeState extends State<TripBidAnswerScope>
         );
       case final acs.BidFailed s:
         _answering.value = null;
+        if (isShoppingConsentRequired(s.error)) return;
         final message = s.displayMessage(context.l10n);
         if (s.cardDeclined) {
           showBidCardDeclinedSheet(context, message);

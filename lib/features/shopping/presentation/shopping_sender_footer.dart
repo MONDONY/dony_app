@@ -1,0 +1,246 @@
+import 'dart:async';
+
+import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/get_it_safe.dart';
+import 'package:dony/core/services/external_url_launcher.dart';
+import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
+import 'package:dony/features/shopping/presentation/shopping_order_reminder_banner.dart';
+import 'package:dony/features/shopping/presentation/shopping_order_sheet.dart';
+import 'package:dony/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+/// Longueur maximale, points de suspension compris, du nom de la boutique
+/// dans « Commander chez [boutique] » : le libellé tient sur une ligne à
+/// 360 dp, en français et en anglais, sans rapetisser.
+const int kShoppingButtonMerchantMax = 12;
+
+/// Nom de la boutique à poser dans un libellé de bouton, coupé à [maxChars]
+/// caractères visibles. On coupe le nom, jamais la police.
+String shoppingButtonMerchant(
+  String name, {
+  int maxChars = kShoppingButtonMerchantMax,
+}) {
+  final chars = name.trim().characters;
+  if (chars.length <= maxChars) return chars.string;
+  return '${chars.take(maxChars - 1).string.trimRight()}…';
+}
+
+/// Mise en avant du bouton principal du pied, à jouer une seule fois par
+/// ouverture de la fiche (notification d'acceptation d'un achat en ligne,
+/// `?action=shopping-order`) : le premier pied qui la prend la consomme, un
+/// relevé ou un pied reconstruit ne la rejoue pas.
+class ShoppingOrderFocus {
+  ShoppingOrderFocus({required bool pending}) : _pending = pending;
+
+  bool _pending;
+  bool _settled = false;
+
+  /// Premier colis chargé : sans bouton à mettre en avant (commande déjà
+  /// enregistrée, colis pas accepté…), la mise en avant est abandonnée ; les
+  /// colis suivants n'y changent rien.
+  void settle(BidModel bid) {
+    if (_settled) return;
+    _settled = true;
+    if (!ShoppingSenderFooter.shows(bid)) _pending = false;
+  }
+
+  /// `true` une seule fois, au premier pied qui la demande.
+  bool take() {
+    final pending = _pending;
+    _pending = false;
+    return pending;
+  }
+}
+
+/// Pied de la fiche d'un achat en ligne accepté, tant qu'aucune commande
+/// n'est enregistrée (écran 14) : « Commander chez [marchand] » ouvre le
+/// site du marchand hors de l'app (lien du panier `https`, sinon site connu
+/// de la boutique, sinon pas de bouton), puis « J'ai passé commande » ouvre
+/// la feuille de commande. Deux libellés longs : empilés en pleine largeur,
+/// le principal en haut. Sans site à ouvrir, « J'ai passé commande » seul,
+/// en bouton principal.
+///
+/// Quand le rappel de commande de la fiche est visible avec un site à
+/// ouvrir, c'est lui qui porte « J'ai passé commande » : le pied ne garde
+/// que « Commander chez [marchand] », jamais deux fois le même bouton à
+/// l'écran (`ShoppingOrderReminderBanner.carriesOrderButton`).
+///
+/// [focus] : le bouton principal est entouré d'un anneau quelques secondes
+/// (le pied est collé en bas de la fiche, toujours visible : rien à faire
+/// défiler).
+class ShoppingSenderFooter extends StatelessWidget {
+  const ShoppingSenderFooter({
+    super.key,
+    required this.bid,
+    this.launcher,
+    this.focus,
+  });
+
+  final BidModel bid;
+
+  /// Ouverture du site du marchand (tests).
+  final ExternalUrlLauncher? launcher;
+
+  /// Mise en avant du bouton principal, une seule fois.
+  final ShoppingOrderFocus? focus;
+
+  /// Le pied a quelque chose à proposer : colis accepté, commandes encore
+  /// modifiables, aucune enregistrée.
+  static bool shows(BidModel bid) =>
+      shoppingOrdersEditable(bid) && (bid.shopping?.orders.isEmpty ?? false);
+
+  Future<void> _openShop(BuildContext context, Uri uri) async {
+    unawaited(HapticFeedback.lightImpact());
+    final opener =
+        launcher ?? getItSafe<ExternalUrlLauncher>() ?? ExternalUrlLauncher();
+    final opened = await opener.open(uri);
+    if (opened || !context.mounted) return;
+    DonySnackbar.show(
+      context,
+      message: context.l10n.shoppingShopOpenFailed,
+      type: DonySnackbarType.error,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final shopping = bid.shopping;
+    final uri = shopping == null ? null : shoppingMerchantUri(shopping);
+    final merchant = shopping?.merchantName.trim() ?? '';
+    final ordered = DonyButton(
+      key: const Key('shopping-footer-ordered'),
+      label: l.shoppingOrderPlaced,
+      iconAsset: uri == null ? 'clipboard-check' : null,
+      variant: uri == null
+          ? DonyButtonVariant.primary
+          : DonyButtonVariant.secondary,
+      onPressed: () => unawaited(openShoppingOrderSheet(context, bid)),
+    );
+    if (uri == null) return _FocusRing(focus: focus, child: ordered);
+    final shop = _FocusRing(
+      focus: focus,
+      child: DonyButton(
+        key: const Key('shopping-footer-shop'),
+        label: merchant.isEmpty
+            ? l.shoppingOpenShop
+            : l.shoppingOrderAt(shoppingButtonMerchant(merchant)),
+        iconAsset: 'external-link',
+        onPressed: () => unawaited(_openShop(context, uri)),
+      ),
+    );
+    // Le rappel de la fiche porte déjà « J'ai passé commande ».
+    if (ShoppingOrderReminderBanner.shows(bid)) return shop;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        shop,
+        const SizedBox(height: DonySpacing.sm),
+        ordered,
+      ],
+    );
+  }
+}
+
+/// Anneau plein (une ombre sans flou, aucun dégradé) autour du bouton mis en
+/// avant : il apparaît, reste, puis s'efface ; d'un coup sans animation
+/// quand le téléphone réduit les animations. Pris à la création seulement :
+/// une reconstruction ne le relance pas.
+class _FocusRing extends StatefulWidget {
+  const _FocusRing({required this.focus, required this.child});
+
+  final ShoppingOrderFocus? focus;
+  final Widget child;
+
+  @override
+  State<_FocusRing> createState() => _FocusRingState();
+}
+
+class _FocusRingState extends State<_FocusRing>
+    with SingleTickerProviderStateMixin {
+  static const _duration = Duration(milliseconds: 2800);
+
+  AnimationController? _controller;
+  late Animation<double> _strength;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.focus?.take() ?? false) {
+      _controller = AnimationController(vsync: this, duration: _duration);
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final controller = _controller;
+    if (controller == null ||
+        controller.isAnimating ||
+        controller.isCompleted) {
+      return;
+    }
+    final still = MediaQuery.disableAnimationsOf(context);
+    _strength = TweenSequence<double>([
+      if (!still)
+        TweenSequenceItem(
+          tween: Tween<double>(
+            begin: 0,
+            end: 1,
+          ).chain(CurveTween(curve: Curves.easeOutCubic)),
+          weight: 12,
+        ),
+      TweenSequenceItem(
+        tween: ConstantTween<double>(1),
+        weight: still ? 100 : 72,
+      ),
+      if (!still)
+        TweenSequenceItem(
+          tween: Tween<double>(
+            begin: 1,
+            end: 0,
+          ).chain(CurveTween(curve: Curves.easeInCubic)),
+          weight: 16,
+        ),
+    ]).animate(controller);
+    controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = _controller;
+    if (controller == null) return widget.child;
+    final cs = Theme.of(context).colorScheme;
+    return AnimatedBuilder(
+      animation: controller,
+      child: widget.child,
+      // Même arbre avec ou sans anneau : le bouton n'est jamais recréé.
+      builder: (context, child) {
+        final t = controller.isCompleted ? 0.0 : _strength.value;
+        return DecoratedBox(
+          key: const Key('shopping-footer-ring'),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(DonyRadius.button),
+            boxShadow: [
+              if (t > 0)
+                BoxShadow(
+                  color: cs.primary.withValues(alpha: 0.3 * t),
+                  spreadRadius: 6 * t,
+                ),
+            ],
+          ),
+          child: child,
+        );
+      },
+    );
+  }
+}

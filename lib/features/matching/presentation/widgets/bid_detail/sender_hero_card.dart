@@ -11,6 +11,7 @@ import 'package:dony/features/cancellation/presentation/widgets/sender_noshow_co
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/bid_labels.dart';
 import 'package:dony/features/matching/presentation/widgets/action_bars/bid_detail_action_bars.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -101,9 +102,13 @@ class SenderHeroCard extends StatelessWidget {
 bool _isDeliveryNoShowOpen(String? status) =>
     status == 'PENDING_CONFIRMATION' || status == 'CONTESTED';
 
+/// Jamais pour un achat en ligne : personne ne remet rien à une date fixée,
+/// et le back refuse son signalement d'absence (409
+/// `shopping-noshow-not-applicable`).
 bool _isWindowExpired(BidModel bid) {
   final deadline = bid.handoverDeadline;
-  return bid.status == 'ACCEPTED' &&
+  return !bid.isShopping &&
+      bid.status == 'ACCEPTED' &&
       deadline != null &&
       DateTime.now().isAfter(deadline);
 }
@@ -136,6 +141,19 @@ String? _buildSubtitle(BuildContext context, BidModel bid) {
 
     case 'PAYMENT_ESCROWED':
       return l.bidDetailSenderEscrowedSubtitle(_senderAmountLabel(bid));
+
+    // Achat en ligne : livré chez le voyageur par le marchand, aucune remise
+    // au départ (ni date limite de dépôt, ni lieu, ni QR).
+    case 'ACCEPTED' when bid.isShopping:
+      final shopping = bid.shopping;
+      final date = shopping == null ? null : shoppingExpectedArrival(shopping);
+      return date == null
+          ? l.shoppingSenderDeliveryLineNoDate
+          // Mois en toutes lettres : une abréviation (« déc. ») doublerait le
+          // point final.
+          : l.shoppingSenderDeliveryLine(
+              DateFormat.MMMMd(l.localeName).format(date),
+            );
 
     case 'ACCEPTED':
       return _buildAcceptedSubtitle(context, bid);

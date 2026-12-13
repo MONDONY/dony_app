@@ -167,8 +167,18 @@ class AmendmentRequestCubit extends Cubit<AmendmentRequestState> {
       emit(const AmendmentRequestState());
     }
     try {
-      final options = await _repository.options(bid.id);
+      final served = await _repository.options(bid.id);
       if (isClosed) return;
+      // Achat en ligne : jamais d'espèces (aucune remise en main propre, donc
+      // aucun moment pour les régler). L'entrée est déjà masquée
+      // (`AmendmentEntry.shouldShow`) : défense si la feuille s'ouvre
+      // quand même. Un colis ordinaire garde les options telles quelles.
+      final options = bid.isShopping
+          ? served.withPaymentMethods([
+              for (final m in served.paymentMethods)
+                if (m != BidPaymentMethod.cash) m,
+            ])
+          : served;
       emit(
         AmendmentRequestState(
           status: AmendmentRequestStatus.editing,

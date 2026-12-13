@@ -4,6 +4,7 @@ import 'package:dony/core/utils/format_weight.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/round_step_button.dart';
 import 'package:dony/features/matching/presentation/widgets/custom_items_section.dart';
 import 'package:dony/features/matching/presentation/widgets/grid_item_selection_sheet.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -394,7 +395,7 @@ class _WeightStepState extends State<WeightStep> {
               else ...[
                 Row(
                   children: [
-                    _RoundStepButton(
+                    RoundStepButton(
                       key: const Key('weight-decrement'),
                       iconAsset: 'minus',
                       semanticLabel: l.bidWizardWeightLess,
@@ -404,7 +405,7 @@ class _WeightStepState extends State<WeightStep> {
                     const SizedBox(width: DonySpacing.sm),
                     Expanded(child: _buildNumber(context)),
                     const SizedBox(width: DonySpacing.sm),
-                    _RoundStepButton(
+                    RoundStepButton(
                       key: const Key('weight-increment'),
                       iconAsset: 'plus',
                       semanticLabel: l.bidWizardWeightMore,
@@ -524,66 +525,6 @@ class _WeightStepState extends State<WeightStep> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Bouton rond de 56 pt : contour pour « − », plein pour « + ».
-class _RoundStepButton extends StatelessWidget {
-  const _RoundStepButton({
-    super.key,
-    required this.iconAsset,
-    required this.semanticLabel,
-    required this.filled,
-    required this.onPressed,
-  });
-
-  final String iconAsset;
-  final String semanticLabel;
-  final bool filled;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final enabled = onPressed != null;
-    final Color background;
-    final Color foreground;
-    final BorderSide side;
-    if (!enabled) {
-      background = cs.surfaceContainerLow;
-      foreground = cs.onSurfaceVariant;
-      side = BorderSide(color: cs.outline);
-    } else if (filled) {
-      background = cs.primary;
-      foreground = cs.onPrimary;
-      side = BorderSide(color: cs.primary, width: 2);
-    } else {
-      background = cs.surface;
-      foreground = cs.primary;
-      side = BorderSide(color: cs.primary, width: 2);
-    }
-    return Semantics(
-      button: true,
-      enabled: enabled,
-      label: semanticLabel,
-      excludeSemantics: true,
-      onTap: onPressed,
-      child: Material(
-        color: background,
-        shape: CircleBorder(side: side),
-        child: InkWell(
-          onTap: onPressed,
-          customBorder: const CircleBorder(),
-          child: SizedBox(
-            width: 56,
-            height: 56,
-            child: Center(
-              child: DonyIcon(iconAsset, size: 26, color: foreground),
-            ),
-          ),
-        ),
       ),
     );
   }

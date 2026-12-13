@@ -9,6 +9,8 @@ import 'package:dony/features/matching/bloc/bid_state.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_quote_response.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
+import 'package:dony/features/shopping/data/models/shopping_details.dart';
+import 'package:dony/features/shopping/domain/shopping_analytics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class BidBloc extends Bloc<BidEvent, BidState> {
@@ -68,6 +70,7 @@ class BidBloc extends Bloc<BidEvent, BidState> {
     on<BidCreateRequested>(_onCreateRequested);
     on<BidListRequested>(_onListRequested);
     on<BidDetailRequested>(_onDetailRequested);
+    on<BidDetailReplaced>((e, emit) => emit(BidDetailLoaded(e.bid)));
     on<BidDetailExternalChangeDetected>(_onExternalChangeDetected);
     on<BidAcceptRequested>(_onAcceptRequested);
     on<BidAcceptMobileMoneyRequested>(_onAcceptMobileMoneyRequested);
@@ -104,6 +107,7 @@ class BidBloc extends Bloc<BidEvent, BidState> {
         gridItems: event.gridItems,
         parcelValue: event.parcelValue,
         customsRiskAcknowledged: event.customsRiskAcknowledged,
+        shopping: event.shopping,
       );
       emit(BidCheckoutReady(response));
       // Offre carte créée en attente de paiement : sans cet événement, une
@@ -118,12 +122,14 @@ class BidBloc extends Bloc<BidEvent, BidState> {
             'weight_kg': event.weightKg,
             'currency': response.currency,
             'payment_method': 'card',
+            if (event.shopping != null) 'parcel_kind': 'shopping',
           },
         ),
       );
+      _logShoppingCreated(event.shopping, event.weightKg);
     } catch (e) {
       final error = unwrapDioError(e);
-      _logSubmitFailed('card', error);
+      _logSubmitFailed('card', error, shopping: event.shopping != null);
       emit(BidError(error));
     } finally {
       _checkoutInProgress = false;
@@ -151,6 +157,7 @@ class BidBloc extends Bloc<BidEvent, BidState> {
         gridItems: event.gridItems,
         parcelValue: event.parcelValue,
         customsRiskAcknowledged: event.customsRiskAcknowledged,
+        shopping: event.shopping,
       );
       emit(BidCreated(bid));
       unawaited(
@@ -161,25 +168,53 @@ class BidBloc extends Bloc<BidEvent, BidState> {
             'weight_kg': bid.weightKg ?? 0.0,
             'price_per_kg': bid.pricePerKg ?? 0.0,
             'payment_method': event.paymentMethod.name,
+            if (event.shopping != null) 'parcel_kind': 'shopping',
           },
         ),
       );
+      _logShoppingCreated(event.shopping, event.weightKg);
     } catch (e) {
       final error = unwrapDioError(e);
-      _logSubmitFailed(event.paymentMethod.name, error);
+      _logSubmitFailed(
+        event.paymentMethod.name,
+        error,
+        shopping: event.shopping != null,
+      );
       emit(BidError(error));
     }
   }
 
+  /// Demande de colis achat en ligne créée : `merchant` (code d'une boutique
+  /// connue, absent pour « Autre ») et `weight`, rien d'autre. Un colis
+  /// ordinaire n'émet rien.
+  void _logShoppingCreated(ShoppingDetails? shopping, double? weightKg) {
+    if (shopping == null) return;
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.shoppingParcelCreated,
+        properties: shoppingEventProperties(
+          merchant: shoppingMerchantAnalyticsCode(code: shopping.merchantCode),
+          weight: weightKg,
+        ),
+      ),
+    );
+  }
+
   /// Envoi d'offre refusé (prix sous le minimum, limite, réseau…). Propriétés
-  /// `payment_method` et `error_code` (`unknown` sans code métier).
-  void _logSubmitFailed(String paymentMethod, AppException error) {
+  /// `payment_method` et `error_code` (`unknown` sans code métier), plus
+  /// `parcel_kind: shopping` pour un achat en ligne.
+  void _logSubmitFailed(
+    String paymentMethod,
+    AppException error, {
+    bool shopping = false,
+  }) {
     unawaited(
       _analytics.logEvent(
         AnalyticsEvents.bidSubmitFailed,
         properties: {
           'payment_method': paymentMethod,
           'error_code': error.code ?? 'unknown',
+          if (shopping) 'parcel_kind': 'shopping',
         },
       ),
     );

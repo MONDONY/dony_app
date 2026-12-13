@@ -13,6 +13,8 @@ import 'package:dony/features/matching/data/models/bid_amendment.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_supplement.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/traveler_sticky_bar.dart';
+import 'package:dony/features/shopping/data/models/shopping_view.dart';
+import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -20,6 +22,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../../../../helpers/shopping_fiche_test_helpers.dart';
 
 /// Footer de la fiche colis (voyageur) : un seul bouton, ou deux boutons sur la
 /// même ligne (secondaire à gauche = 1/3, principal à droite = 2/3), sans
@@ -562,6 +566,193 @@ void main() {
             find.byKey(const Key('traveler-deliver-btn')),
             l.bidDetailHandoverLockedLabel,
           ),
+          closeTo(1, 0.001),
+        );
+      });
+    }
+  });
+
+  group('achat en ligne : réception par le voyageur', () {
+    BidModel shopping({
+      ShoppingState state = ShoppingState.consented,
+      String status = 'ACCEPTED',
+      bool voyageurConfirmed = false,
+      DateTime? handoverDeadline,
+    }) => shoppingTestBid(
+      status: status,
+      handoverDeadline: handoverDeadline,
+      voyageurConfirmed: voyageurConfirmed,
+      shopping: shoppingTestView(state: state),
+    );
+
+    Future<List<Object?>> pumpShopping(
+      WidgetTester tester,
+      BidModel bid, {
+      Locale locale = const Locale('fr'),
+    }) async {
+      final opened = <Object?>[];
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          theme: AppTheme.light(),
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: GoRouter(
+            routes: [
+              GoRoute(
+                path: '/',
+                builder: (_, _) => MultiBlocProvider(
+                  providers: [
+                    BlocProvider<BidBloc>.value(value: bidBloc),
+                    BlocProvider<BidAcceptanceBloc>.value(value: acceptBloc),
+                  ],
+                  child: Scaffold(
+                    bottomNavigationBar: TravelerStickyBar(
+                      bid: bid,
+                      isLoading: false,
+                    ),
+                  ),
+                ),
+              ),
+              GoRoute(
+                path: kShoppingReceptionRoute,
+                builder: (_, state) {
+                  opened.add(state.extra);
+                  return Scaffold(
+                    body: Text('reception ${state.pathParameters['bidId']}'),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      );
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+      return opened;
+    }
+
+    for (final state in [
+      ShoppingState.consented,
+      ShoppingState.problem,
+      ShoppingState.deferred,
+    ]) {
+      testWidgets('ACCEPTED, ${state.name} : « Je l\'ai reçu », jamais la '
+          'présence ni le QR', (tester) async {
+        final bid = shopping(state: state);
+        expect(TravelerStickyBar.hasAction(bid), isTrue);
+        await pumpShopping(tester, bid);
+
+        expect(find.byType(DonyButton), findsOneWidget);
+        final b = button(
+          tester,
+          find.byKey(const Key('traveler-shopping-reception-btn')),
+        );
+        expect(b.label, "Je l'ai reçu");
+        expect(b.onPressed, isNotNull);
+        expect(find.text('Confirmer ma présence'), findsNothing);
+        expect(find.text('Lire le QR du colis'), findsNothing);
+      });
+    }
+
+    testWidgets('présence confirmée ou date limite passée : toujours la '
+        'réception, jamais le QR', (tester) async {
+      final now = DateTime.now();
+      for (final bid in [
+        shopping(voyageurConfirmed: true),
+        shopping(handoverDeadline: now.subtract(const Duration(days: 1))),
+      ]) {
+        expect(TravelerStickyBar.awaitsPresence(bid), isFalse);
+        expect(TravelerStickyBar.canScanHandover(bid), isFalse);
+        expect(TravelerStickyBar.scanBlockedBySupplement(bid), isFalse);
+        await pumpShopping(tester, bid);
+        expect(find.text("Je l'ai reçu"), findsOneWidget);
+        expect(find.text('Lire le QR du colis'), findsNothing);
+      }
+    });
+
+    for (final state in [
+      ShoppingState.received,
+      ShoppingState.receivedDeferred,
+      ShoppingState.closed,
+      ShoppingState.awaitingConsent,
+    ]) {
+      testWidgets('ACCEPTED, ${state.name} : aucun pied', (tester) async {
+        final bid = shopping(state: state);
+        expect(TravelerStickyBar.hasAction(bid), isFalse);
+        await pumpShopping(tester, bid);
+        expect(find.byType(DonyButton), findsNothing);
+      });
+    }
+
+    testWidgets(
+      'colis remis : la livraison reste celle d\'un colis ordinaire',
+      (tester) async {
+        final bid = shopping(
+          status: 'HANDED_OVER',
+          state: ShoppingState.received,
+        );
+        expect(TravelerStickyBar.hasDeliveryStep(bid), isTrue);
+      },
+    );
+
+    testWidgets('tap : ouvre la réception avec la fiche en extra', (
+      tester,
+    ) async {
+      final bid = shopping();
+      final opened = await pumpShopping(tester, bid);
+
+      await tester.tap(
+        find.byKey(const Key('traveler-shopping-reception-btn')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('reception bid-shop-1'), findsOneWidget);
+      expect(opened.single, same(bid));
+    });
+
+    testWidgets('double tap : un seul écran de réception', (tester) async {
+      final opened = await pumpShopping(tester, shopping());
+      final btn = find.byKey(const Key('traveler-shopping-reception-btn'));
+
+      await tester.tap(btn);
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.tap(btn, warnIfMissed: false);
+      await tester.pumpAndSettle();
+
+      expect(opened, hasLength(1));
+    });
+
+    testWidgets('colis ordinaire accepté : la présence reste', (tester) async {
+      await pumpBar(tester, _bid(status: 'ACCEPTED'));
+      expect(find.text('Confirmer ma présence'), findsOneWidget);
+      expect(find.text("Je l'ai reçu"), findsNothing);
+    });
+
+    for (final locale in const [Locale('fr'), Locale('en')]) {
+      testWidgets('${locale.languageCode} x1.0 à 360 dp : libellé à taille '
+          'nominale', (tester) async {
+        final l = lookupAppLocalizations(locale);
+        await pumpShopping(tester, shopping(), locale: locale);
+        expect(tester.takeException(), isNull);
+        final btn = find.byKey(const Key('traveler-shopping-reception-btn'));
+        final fitted = find.descendant(
+          of: btn,
+          matching: find.byWidgetPredicate(
+            (w) => w is FittedBox && w.fit == BoxFit.scaleDown,
+          ),
+        );
+        final text = find.descendant(
+          of: btn,
+          matching: find.text(l.shoppingReceiveCta),
+        );
+        expect(text, findsOneWidget);
+        expect(
+          tester.getSize(fitted).width / tester.getSize(text).width,
           closeTo(1, 0.001),
         );
       });

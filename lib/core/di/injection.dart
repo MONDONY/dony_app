@@ -368,6 +368,12 @@ import 'package:dony/features/settings/data/repositories/business_prefs_reposito
 import 'package:dony/features/settings/data/repositories/notification_prefs_repository.dart';
 import 'package:dony/features/settings/data/repositories/privacy_settings_repository.dart';
 import 'package:dony/features/settings/data/repositories/user_language_repository.dart';
+import 'package:dony/features/shopping/bloc/shopping_consent_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_order_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_reception_cubit.dart';
+import 'package:dony/features/shopping/bloc/stray_arrival_cubit.dart';
+import 'package:dony/features/shopping/data/shopping_remote_datasource.dart';
+import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/store_work/bloc/carrier_trip_detail_cubit.dart';
 import 'package:dony/features/store_work/bloc/carrier_trips_cubit.dart';
 import 'package:dony/features/store_work/bloc/memberships_cubit.dart';
@@ -908,6 +914,43 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   );
   getIt.registerLazySingleton<BidRepository>(
     () => BidRepository(getIt<BidRemoteDatasource>()),
+  );
+  // Colis achat en ligne (yadony-back, lot 1).
+  getIt.registerLazySingleton<ShoppingRemoteDatasource>(
+    () => ShoppingRemoteDatasource(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton<ShoppingRepository>(
+    () => ShoppingRepository(
+      getIt<ShoppingRemoteDatasource>(),
+      getIt<TrackingRepository>(),
+      getIt<BidRepository>(),
+    ),
+  );
+  getIt.registerFactory<ShoppingConsentCubit>(
+    () => ShoppingConsentCubit(
+      getIt<ShoppingRepository>(),
+      analytics: getIt<AnalyticsService>(),
+    ),
+  );
+  getIt.registerFactory<ShoppingOrderCubit>(
+    () => ShoppingOrderCubit(
+      getIt<ShoppingRepository>(),
+      analytics: getIt<AnalyticsService>(),
+    ),
+  );
+  getIt.registerFactory<ShoppingReceptionCubit>(
+    () => ShoppingReceptionCubit(
+      getIt<ShoppingRepository>(),
+      getIt<DonyMediaService>(),
+      analytics: getIt<AnalyticsService>(),
+    ),
+  );
+  getIt.registerFactory<StrayArrivalCubit>(
+    () => StrayArrivalCubit(
+      getIt<ShoppingRepository>(),
+      getIt<DonyMediaService>(),
+      analytics: getIt<AnalyticsService>(),
+    ),
   );
   getIt.registerFactory<BidBloc>(
     () => BidBloc(

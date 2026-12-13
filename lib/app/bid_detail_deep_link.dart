@@ -8,9 +8,14 @@ final RegExp _uuidPattern = RegExp(
 
 /// Valeurs de `?action=` que la fiche du colis sait ouvrir (`/bids/:bidId`
 /// dans `router.dart`) : régénération du code, encart du supplément, carte
-/// de la modification. Toute autre valeur est retirée, la fiche s'ouvre
-/// alors simplement.
-const kBidDetailDeepLinkActions = {'new-code', 'supplement', 'amendment'};
+/// de la modification, commande d'un achat en ligne accepté. Toute autre
+/// valeur est retirée, la fiche s'ouvre alors simplement.
+const kBidDetailDeepLinkActions = {
+  'new-code',
+  'supplement',
+  'amendment',
+  'shopping-order',
+};
 
 /// Résout `yadony://bids/{uuid}` (deeplink des notifications d'un colis côté
 /// back, `NotificationDeeplink` : HANDOVER_CONFIRMATION_PENDING, BID_ACCEPTED,

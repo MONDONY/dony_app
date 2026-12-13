@@ -62,4 +62,47 @@ void main() {
       expect(t.counterInNet, isFalse);
     });
   });
+
+  group('shopping', () {
+    Map<String, dynamic> base() => {
+      'bidId': 'bid-1',
+      'announcementId': 'ann-1',
+      'status': 'NEGOTIATING',
+    };
+
+    test('fil ordinaire : valeurs par défaut', () {
+      final t = BidNegotiation.fromJson(base());
+      expect(t.parcelKind, 'STANDARD');
+      expect(t.isShopping, isFalse);
+      expect(t.shoppingConsentGiven, isFalse);
+      expect(t.shoppingMerchantName, isNull);
+      expect(t.shoppingExpectedDeliveryDate, isNull);
+      expect(t.shoppingCartUrl, isNull);
+      expect(t.shoppingCartCaptureUrl, isNull);
+      expect(t.shoppingParcelValue, isNull);
+      expect(t.shoppingParcelValueCurrency, isNull);
+    });
+
+    test('fil shopping : lit tous les champs', () {
+      final t = BidNegotiation.fromJson({
+        ...base(),
+        'parcelKind': 'SHOPPING',
+        'shoppingMerchantName': 'Zara',
+        'shoppingExpectedDeliveryDate': '2026-12-20',
+        'shoppingCartUrl': 'https://shop.example/cart',
+        'shoppingCartCaptureUrl': 'https://img.example/cart.jpg',
+        'shoppingParcelValue': 120,
+        'shoppingParcelValueCurrency': 'EUR',
+        'shoppingConsentGiven': true,
+      });
+      expect(t.isShopping, isTrue);
+      expect(t.shoppingMerchantName, 'Zara');
+      expect(t.shoppingExpectedDeliveryDate, DateTime(2026, 12, 20));
+      expect(t.shoppingCartUrl, 'https://shop.example/cart');
+      expect(t.shoppingCartCaptureUrl, 'https://img.example/cart.jpg');
+      expect(t.shoppingParcelValue, 120.0);
+      expect(t.shoppingParcelValueCurrency, 'EUR');
+      expect(t.shoppingConsentGiven, isTrue);
+    });
+  });
 }

@@ -44,6 +44,8 @@ import 'package:dony/features/ratings/bloc/rating_entry_cubit.dart';
 import 'package:dony/features/ratings/bloc/rating_state.dart';
 import 'package:dony/features/ratings/data/rating_entry_resolver.dart';
 import 'package:dony/features/ratings/presentation/open_rating.dart';
+import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart';
+import 'package:dony/features/shopping/presentation/shopping_sender_footer.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
 import 'package:dony/features/tracking/presentation/tracking_consent_prompt.dart';
 import 'package:dony/features/video_modal/data/video_modal_moments.dart';
@@ -81,6 +83,11 @@ class BidDetailScreen extends StatelessWidget {
   /// dessus la fiche, une seule fois (`/ratings/pending?focus=<colis>`).
   final bool openRatingQueue;
 
+  /// Ouvert depuis la notification d'acceptation d'un achat en ligne
+  /// (`?action=shopping-order`) : « Commander chez [marchand] » du pied est
+  /// mis en avant une seule fois.
+  final bool focusShoppingOrder;
+
   const BidDetailScreen({
     super.key,
     required this.bid,
@@ -89,6 +96,7 @@ class BidDetailScreen extends StatelessWidget {
     this.focusSupplement = false,
     this.focusAmendment = false,
     this.openRatingQueue = false,
+    this.focusShoppingOrder = false,
   });
 
   @override
@@ -109,6 +117,7 @@ class BidDetailScreen extends StatelessWidget {
         focusSupplement: focusSupplement,
         focusAmendment: focusAmendment,
         openRatingQueue: openRatingQueue,
+        focusShoppingOrder: focusShoppingOrder,
       ),
     );
   }
@@ -121,6 +130,7 @@ class _BidDetailView extends StatefulWidget {
   final bool focusSupplement;
   final bool focusAmendment;
   final bool openRatingQueue;
+  final bool focusShoppingOrder;
   const _BidDetailView({
     required this.initialBid,
     this.fromPayment = false,
@@ -128,6 +138,7 @@ class _BidDetailView extends StatefulWidget {
     this.focusSupplement = false,
     this.focusAmendment = false,
     this.openRatingQueue = false,
+    this.focusShoppingOrder = false,
   });
 
   @override
@@ -205,6 +216,13 @@ class _BidDetailViewState extends State<_BidDetailView>
       context.push(ratingQueueLocation(focusBidId: bidId, source: 'push')),
     );
   }
+
+  /// `?action=shopping-order` : mise en avant de « Commander chez
+  /// [marchand] », consommée par le premier pied qui la montre, abandonnée si
+  /// le premier colis chargé n'a pas ce bouton.
+  late final _shoppingOrderFocus = ShoppingOrderFocus(
+    pending: widget.focusShoppingOrder,
+  );
 
   /// La feuille de régénération (`?action=new-code`) ne s'ouvre qu'une fois,
   /// au premier chargement où l'expéditeur a un code à renouveler.
@@ -581,6 +599,9 @@ class _BidDetailViewState extends State<_BidDetailView>
         } else if (state is acs.BidWalletInsufficient) {
           _showWalletInsufficientSheet(context, state);
         } else if (state is acs.BidFailed) {
+          // Achat en ligne sans accord de réception : la feuille d'accord se
+          // rouvre seule (`dispatchBidAccept`), sans message.
+          if (isShoppingConsentRequired(state.error)) return;
           final message = state.displayMessage(context.l10n);
           if (state.cardDeclined) {
             _showCardDeclinedSheet(context, message);
@@ -785,6 +806,7 @@ class _BidDetailViewState extends State<_BidDetailView>
                   _skeletonLoading = false;
                   _maybeOpenCodeRenewal(context, state.bid);
                   _maybeOpenRatingQueue(state.bid);
+                  _shoppingOrderFocus.settle(state.bid);
                   _maybeWarmUpFeeConfig(context);
                   _maybeNotifyParcelStep(context, state.bid);
                   if (state.bid.id != previousBidId) {
@@ -830,7 +852,11 @@ class _BidDetailViewState extends State<_BidDetailView>
                       context.go('/home');
                     }
                   }
-                  ErrorPresenter.show(context, state.error);
+                  // Achat en ligne sans accord de réception : la feuille
+                  // d'accord se rouvre seule (`dispatchBidAccept`).
+                  if (!isShoppingConsentRequired(state.error)) {
+                    ErrorPresenter.show(context, state.error);
+                  }
                 }
               },
               builder: (context, state) {
@@ -951,6 +977,7 @@ class _BidDetailViewState extends State<_BidDetailView>
                                   existingPayment:
                                       _existingPaymentNotifier.value,
                                   paymentLoaded: _paymentLoadedNotifier.value,
+                                  shoppingOrderFocus: _shoppingOrderFocus,
                                   onPaymentReturned: () {
                                     context.read<BidBloc>().add(
                                       BidDetailRequested(_bid.id),

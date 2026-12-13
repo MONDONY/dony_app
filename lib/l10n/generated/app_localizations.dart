@@ -25927,6 +25927,24 @@ abstract class AppLocalizations {
   /// **'Toutes les étapes de {parcel} sont déjà validées.'**
   String suiviAllStepsDone(String parcel);
 
+  /// Message quand le QR, le numéro ou la ligne d'un achat en ligne pas encore reçu est validé dans le hub : sa remise passe par « Je l'ai reçu » sur sa fiche, jamais par un scan (suivi_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Achat en ligne : la remise de {parcel} se valide à sa réception, depuis la fiche du colis.'**
+  String suiviShoppingReceptionOnly(String parcel);
+
+  /// Sous-titre d'une ligne du hub : achat en ligne accepté, pas encore reçu par le voyageur (suivi_validate_content.dart, _ParcelRow).
+  ///
+  /// In fr, this message translates to:
+  /// **'Achat en ligne pas encore reçu'**
+  String get suiviShoppingNotReceived;
+
+  /// Ligne du hub d'un achat en ligne pas encore reçu, à la place du bouton d'étape : la réception se déclare depuis la fiche (suivi_validate_content.dart, _ParcelRow).
+  ///
+  /// In fr, this message translates to:
+  /// **'Se valide à la réception'**
+  String get suiviShoppingOnReceipt;
+
   /// Titre de l'état vide du mode Valider (suivi_screen.dart).
   ///
   /// In fr, this message translates to:
@@ -46901,6 +46919,1782 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{label}, {price}, modifier'**
   String priceGridVitrineTileEditSemantics(String label, String price);
+
+  /// Titre de l'erreur shopping-air-only (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trajet en avion uniquement'**
+  String get errorShoppingAirOnlyTitle;
+
+  /// Message de l'erreur shopping-air-only (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Un colis achat en ligne ne peut voyager que sur un trajet en avion. Choisissez un autre trajet.'**
+  String get errorShoppingAirOnlyMessage;
+
+  /// Titre de l'erreur shopping-store-trip-not-supported (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trajet non compatible'**
+  String get errorShoppingStoreTripTitle;
+
+  /// Message de l'erreur shopping-store-trip-not-supported (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce trajet de magasin ne peut pas recevoir de colis achat en ligne. Choisissez un autre trajet.'**
+  String get errorShoppingStoreTripMessage;
+
+  /// Titre de l'erreur shopping-value-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Valeur des achats requise'**
+  String get errorShoppingValueRequiredTitle;
+
+  /// Message de l'erreur shopping-value-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez la valeur de vos achats pour envoyer un colis achat en ligne.'**
+  String get errorShoppingValueRequiredMessage;
+
+  /// Titre de l'erreur shopping-delivery-in-past (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de livraison passée'**
+  String get errorShoppingDeliveryInPastTitle;
+
+  /// Message de l'erreur shopping-delivery-in-past (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'La date de livraison prévue par le marchand est déjà passée. Indiquez une date à venir.'**
+  String get errorShoppingDeliveryInPastMessage;
+
+  /// Titre de l'erreur shopping-delivery-too-late (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison trop tardive'**
+  String get errorShoppingDeliveryTooLateTitle;
+
+  /// Message de l'erreur shopping-delivery-too-late (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le marchand livrerait trop près du départ du voyageur. Choisissez une date plus tôt ou un autre trajet.'**
+  String get errorShoppingDeliveryTooLateMessage;
+
+  /// Titre de l'erreur shopping-reception-consent-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Accord de réception requis'**
+  String get errorShoppingConsentRequiredTitle;
+
+  /// Message de l'erreur shopping-reception-consent-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Avant de répondre, indiquez où vous recevrez le colis et confirmez que vous acceptez de le recevoir.'**
+  String get errorShoppingConsentRequiredMessage;
+
+  /// Titre de l'erreur shopping-consent-locked (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Accord verrouillé'**
+  String get errorShoppingConsentLockedTitle;
+
+  /// Message de l'erreur shopping-consent-locked (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'accord ne peut plus être modifié à ce stade.'**
+  String get errorShoppingConsentLockedMessage;
+
+  /// Titre de l'erreur shopping-reception-address-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse de réception requise'**
+  String get errorShoppingAddressRequiredTitle;
+
+  /// Message de l'erreur shopping-reception-address-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez l\'adresse où le marchand livrera le colis : rue, code postal, ville et pays.'**
+  String get errorShoppingAddressRequiredMessage;
+
+  /// Titre de l'erreur shopping-pickup-address-not-found (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse introuvable'**
+  String get errorShoppingPickupAddressNotFoundTitle;
+
+  /// Message de l'erreur shopping-pickup-address-not-found (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette adresse enregistrée est introuvable. Choisissez-en une autre ou saisissez-la de nouveau.'**
+  String get errorShoppingPickupAddressNotFoundMessage;
+
+  /// Titre de l'erreur shopping-cart-proof-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Panier à joindre'**
+  String get errorShoppingCartProofRequiredTitle;
+
+  /// Message de l'erreur shopping-cart-proof-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Joignez le lien ou une capture de votre panier pour que le voyageur voie ce que vous voulez acheter.'**
+  String get errorShoppingCartProofRequiredMessage;
+
+  /// Titre de l'erreur shopping-invalid-cart-url (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien du panier invalide'**
+  String get errorShoppingInvalidCartUrlTitle;
+
+  /// Message de l'erreur shopping-invalid-cart-url (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien de panier n\'est pas valide. Collez l\'adresse complète de la page du marchand.'**
+  String get errorShoppingInvalidCartUrlMessage;
+
+  /// Titre de l'erreur invalid-photo-key (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo non reconnue'**
+  String get errorShoppingInvalidPhotoKeyTitle;
+
+  /// Message de l'erreur invalid-photo-key (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette photo n\'a pas été reconnue. Ajoutez-la de nouveau, puis réessayez.'**
+  String get errorShoppingInvalidPhotoKeyMessage;
+
+  /// Titre de l'erreur shopping-orders-locked (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandes verrouillées'**
+  String get errorShoppingOrdersLockedTitle;
+
+  /// Message de l'erreur shopping-orders-locked (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez enregistrer ou modifier une commande une fois le colis accepté, et tant que le voyageur ne l\'a pas reçu.'**
+  String get errorShoppingOrdersLockedMessage;
+
+  /// Titre de l'erreur shopping-too-many-orders (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de commandes'**
+  String get errorShoppingTooManyOrdersTitle;
+
+  /// Message de l'erreur shopping-too-many-orders (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez atteint le maximum de 10 commandes pour ce colis.'**
+  String get errorShoppingTooManyOrdersMessage;
+
+  /// Titre de l'erreur shopping-invalid-tracking-url (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien de suivi invalide'**
+  String get errorShoppingInvalidTrackingUrlTitle;
+
+  /// Message de l'erreur shopping-invalid-tracking-url (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le lien de suivi doit commencer par https://. Vérifiez-le, puis réessayez.'**
+  String get errorShoppingInvalidTrackingUrlMessage;
+
+  /// Titre de l'erreur shopping-invalid-currency (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Devise non reconnue'**
+  String get errorShoppingInvalidCurrencyTitle;
+
+  /// Message de l'erreur shopping-invalid-currency (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'La devise saisie n\'est pas reconnue. Utilisez un code à trois lettres, comme EUR ou USD.'**
+  String get errorShoppingInvalidCurrencyMessage;
+
+  /// Titre de l'erreur shopping-already-received (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis déjà réceptionné'**
+  String get errorShoppingAlreadyReceivedTitle;
+
+  /// Message de l'erreur shopping-already-received (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'La réception de ce colis est déjà enregistrée.'**
+  String get errorShoppingAlreadyReceivedMessage;
+
+  /// Titre de l'erreur shopping-reception-not-allowed (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Réception impossible'**
+  String get errorShoppingReceptionNotAllowedTitle;
+
+  /// Message de l'erreur shopping-reception-not-allowed (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis n\'est pas dans un état qui permet d\'enregistrer sa réception. Actualisez l\'écran, puis réessayez.'**
+  String get errorShoppingReceptionNotAllowedMessage;
+
+  /// Titre de l'erreur shopping-problem-reason-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif du problème requis'**
+  String get errorShoppingProblemReasonRequiredTitle;
+
+  /// Message de l'erreur shopping-problem-reason-required (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez ce qui ne va pas avec le colis pour signaler un problème.'**
+  String get errorShoppingProblemReasonRequiredMessage;
+
+  /// Titre de l'erreur shopping-stray-not-allowed (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclaration impossible'**
+  String get errorShoppingStrayNotAllowedTitle;
+
+  /// Message de l'erreur shopping-stray-not-allowed (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez déclarer l\'arrivée d\'un carton que sur un colis annulé ou refusé.'**
+  String get errorShoppingStrayNotAllowedMessage;
+
+  /// Titre de l'erreur shopping-stray-already-declared (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà déclaré'**
+  String get errorShoppingStrayAlreadyDeclaredTitle;
+
+  /// Message de l'erreur shopping-stray-already-declared (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'arrivée de ce carton a déjà été déclarée.'**
+  String get errorShoppingStrayAlreadyDeclaredMessage;
+
+  /// Titre de l'erreur shopping-handover-by-reception-only (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Remise par la réception'**
+  String get errorShoppingHandoverByReceptionTitle;
+
+  /// Message de l'erreur shopping-handover-by-reception-only (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour un colis achat en ligne, la remise s\'enregistre en confirmant la réception du colis, sans scan.'**
+  String get errorShoppingHandoverByReceptionMessage;
+
+  /// Titre de l'erreur shopping-noshow-not-applicable (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Absence non applicable'**
+  String get errorShoppingNoShowNotApplicableTitle;
+
+  /// Message de l'erreur shopping-noshow-not-applicable (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le signalement d\'absence ne s\'applique pas à un colis achat en ligne.'**
+  String get errorShoppingNoShowNotApplicableMessage;
+
+  /// Titre de l'erreur shopping-cancel-after-reception (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulation impossible'**
+  String get errorShoppingCancelAfterReceptionTitle;
+
+  /// Message de l'erreur shopping-cancel-after-reception (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur a déjà réceptionné ce colis : il ne peut plus être annulé. Contactez le support si besoin.'**
+  String get errorShoppingCancelAfterReceptionMessage;
+
+  /// Titre de l'erreur shopping-refusal-requires-problem (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème à signaler d\'abord'**
+  String get errorShoppingRefusalRequiresProblemTitle;
+
+  /// Message de l'erreur shopping-refusal-requires-problem (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour refuser un colis achat en ligne, signalez d\'abord le problème constaté à la réception.'**
+  String get errorShoppingRefusalRequiresProblemMessage;
+
+  /// Écran 2 de la demande : question au-dessus du choix colis déjà prêt / achat en ligne (shopping_buy_online_choice.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Où en est votre colis ?'**
+  String get shoppingChoiceQuestion;
+
+  /// Choix de l'écran 2 : le colis existe, remise en main propre.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai déjà le colis'**
+  String get shoppingChoiceHaveTitle;
+
+  /// Sous-titre du choix « J'ai déjà le colis ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous le remettez au voyageur en main propre, avant son départ.'**
+  String get shoppingChoiceHaveBody;
+
+  /// Choix de l'écran 2 : achat en ligne livré chez le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je l\'achète en ligne'**
+  String get shoppingChoiceOnlineTitle;
+
+  /// Sous-titre du choix « Je l'achète en ligne ». {city} = ville de départ du trajet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur reçoit votre commande à son adresse, à {city}, puis l\'emporte pour vous.'**
+  String shoppingChoiceOnlineBody(String city);
+
+  /// Achat en ligne choisi : première ligne d'explication.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur voit votre panier et accepte avant que vous payiez vos articles.'**
+  String get shoppingChoiceBulletCart;
+
+  /// Achat en ligne choisi : deuxième ligne d'explication.
+  ///
+  /// In fr, this message translates to:
+  /// **'Son adresse s\'affiche dès son accord.'**
+  String get shoppingChoiceBulletAddress;
+
+  /// Achat en ligne choisi : troisième ligne d'explication.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous payez ensuite le marchand vous-même, avec votre carte.'**
+  String get shoppingChoiceBulletMerchant;
+
+  /// Option achat en ligne grisée : le trajet n'est pas en avion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un achat en ligne ne voyage qu\'en avion, et ce trajet n\'est pas un vol.'**
+  String get shoppingIneligibleNotPlane;
+
+  /// Option achat en ligne grisée : le trajet ne propose ni carte (hors zone CFA) ni mobile money (zone CFA).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce trajet ne propose pas de paiement en ligne compatible avec un achat en ligne.'**
+  String get shoppingIneligibleNoOnlinePayment;
+
+  /// Option achat en ligne grisée : départ trop proche. {days} = délai minimal entre la livraison et le départ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce trajet part trop tôt pour un achat en ligne : le marchand doit livrer {days, plural, =0{avant le départ} =1{au moins 1 jour avant le départ} other{au moins {days} jours avant le départ}}.'**
+  String shoppingIneligibleTooLate(int days);
+
+  /// Écran 2 en achat en ligne : titre (shopping_purchase_step.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Qu\'est-ce que vous achetez ?'**
+  String get shoppingPurchaseTitle;
+
+  /// Écran 2 en achat en ligne : libellé du choix de la boutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boutique'**
+  String get shoppingMerchantLabel;
+
+  /// Boutique « Autre » : libellé du champ du nom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de la boutique'**
+  String get shoppingMerchantOtherLabel;
+
+  /// Boutique « Autre » : exemple dans le champ du nom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Decathlon'**
+  String get shoppingMerchantOtherHint;
+
+  /// Cadre orange : aucune boutique choisie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez la boutique'**
+  String get shoppingMissingMerchant;
+
+  /// Cadre orange : « Autre » choisi sans nom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez le nom de la boutique'**
+  String get shoppingMissingMerchantName;
+
+  /// Cadre orange : valeur de la commande manquante.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez la valeur de votre commande'**
+  String get shoppingMissingValue;
+
+  /// Écran 2 en achat en ligne : libellé de la date de livraison prévue par le marchand.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison prévue chez le voyageur'**
+  String get shoppingDeliveryLabel;
+
+  /// Date de livraison pas encore choisie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une date'**
+  String get shoppingDeliveryPlaceholder;
+
+  /// Aide sous la date de livraison. {date} = dernière date possible, {days} = délai minimal avant le départ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au plus tard le {date}, {days, plural, =0{le jour du départ} =1{1 jour avant le départ} other{{days} jours avant le départ}}.'**
+  String shoppingDeliveryHelp(String date, int days);
+
+  /// Titre du calendrier de la date de livraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison prévue par le marchand'**
+  String get shoppingDeliveryPickerHelp;
+
+  /// Cadre orange : date de livraison manquante.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez la date de livraison prévue'**
+  String get shoppingMissingDeliveryDate;
+
+  /// Écran 2 en achat en ligne : libellé de la capture du panier (obligatoire).
+  ///
+  /// In fr, this message translates to:
+  /// **'Capture de votre panier'**
+  String get shoppingCartLabel;
+
+  /// Petite mention à côté du libellé de la capture du panier.
+  ///
+  /// In fr, this message translates to:
+  /// **'obligatoire'**
+  String get shoppingCartRequired;
+
+  /// Bouton qui ouvre la galerie pour joindre la capture du panier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Joindre une capture'**
+  String get shoppingCartAttach;
+
+  /// Capture du panier téléversée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Capture jointe'**
+  String get shoppingCartAttached;
+
+  /// Capture du panier en cours d'envoi.
+  ///
+  /// In fr, this message translates to:
+  /// **'La capture s\'envoie'**
+  String get shoppingCartUploading;
+
+  /// Capture du panier : échec de l'envoi.
+  ///
+  /// In fr, this message translates to:
+  /// **'La capture n\'est pas partie. Joignez-la de nouveau.'**
+  String get shoppingCartUploadFailed;
+
+  /// Lecteur d'écran : retirer la capture du panier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la capture'**
+  String get shoppingCartRemove;
+
+  /// Champ facultatif du lien https du panier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien du panier (facultatif)'**
+  String get shoppingCartLinkLabel;
+
+  /// Exemple dans le champ du lien du panier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. https://www.zara.com/fr/panier'**
+  String get shoppingCartLinkHint;
+
+  /// Aide sous le panier : le voyageur voit la capture et le lien avant d'accepter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur le verra avant d\'accepter.'**
+  String get shoppingCartHelp;
+
+  /// Cadre orange : capture du panier manquante.
+  ///
+  /// In fr, this message translates to:
+  /// **'Joignez une capture de votre panier'**
+  String get shoppingMissingCapture;
+
+  /// Cadre orange : lien du panier saisi mais invalide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Collez un lien complet qui commence par https://'**
+  String get shoppingInvalidCartLink;
+
+  /// Snack : la galerie n'a pas pu rendre la capture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir cette image. Choisissez-en une autre.'**
+  String get shoppingCaptureFailed;
+
+  /// Récapitulatif : carte de l'achat. {merchant} = boutique, {value} = valeur formatée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Achat en ligne {merchant} · {value}'**
+  String shoppingSummaryTitle(String merchant, String value);
+
+  /// Récapitulatif : date de livraison prévue. {date} = date courte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison prévue chez le voyageur le {date}'**
+  String shoppingSummaryDelivery(String date);
+
+  /// Récapitulatif : capture jointe, sans lien.
+  ///
+  /// In fr, this message translates to:
+  /// **'Capture du panier jointe'**
+  String get shoppingSummaryCartCapture;
+
+  /// Récapitulatif : capture et lien joints.
+  ///
+  /// In fr, this message translates to:
+  /// **'Capture et lien du panier joints'**
+  String get shoppingSummaryCartBoth;
+
+  /// Récapitulatif : libellé de la tuile du contenu en achat en ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre achat'**
+  String get shoppingSummaryTilePurchase;
+
+  /// Récapitulatif en achat en ligne : question du moyen de paiement (le transport seul).
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment réglez-vous le transport ?'**
+  String get shoppingSummaryPayQuestion;
+
+  /// Récapitulatif en achat en ligne : libellé du total, carte bancaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transport par carte, frais inclus'**
+  String get shoppingSummaryTotalCard;
+
+  /// Récapitulatif en achat en ligne : libellé du total, mobile money.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transport par mobile money'**
+  String get shoppingSummaryTotalMobileMoney;
+
+  /// Récapitulatif en achat en ligne : rien n'est payé chez le marchand avant l'accord.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne payez pas vos articles tant qu\'un voyageur n\'a pas accepté.'**
+  String get shoppingSummaryNoItemPayment;
+
+  /// Snack : envoi d'un achat en ligne dont la boutique, la date, la valeur ou la capture manque (l'écran 2 revient).
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre achat est incomplet. Vérifiez la boutique, la date et la capture du panier.'**
+  String get shoppingIncompleteError;
+
+  /// Feuille d'accord de réception du voyageur (achat en ligne) : titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où voulez-vous recevoir ce colis ?'**
+  String get shoppingConsentTitle;
+
+  /// Feuille d'accord de réception : sous-titre. {sender} = prénom de l'expéditeur (ou « L'expéditeur »), {merchant} = boutique (ou « le marchand »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{sender} verra cette adresse dès que vous aurez accepté, et la mettra sur sa commande chez {merchant}.'**
+  String shoppingConsentSubtitle(String sender, String merchant);
+
+  /// Feuille d'accord de réception : puce pour saisir une adresse hors du carnet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle adresse'**
+  String get shoppingConsentNewAddress;
+
+  /// Feuille d'accord de réception : champ rue de la nouvelle adresse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro et rue'**
+  String get shoppingConsentStreetLabel;
+
+  /// Feuille d'accord de réception : exemple du champ rue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. 24 rue des Pyrénées'**
+  String get shoppingConsentStreetHint;
+
+  /// Feuille d'accord de réception : complément d'adresse facultatif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Complément (facultatif)'**
+  String get shoppingConsentExtraLabel;
+
+  /// Feuille d'accord de réception : exemple du complément d'adresse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Bât. B, 3e étage, code 1234'**
+  String get shoppingConsentExtraHint;
+
+  /// Feuille d'accord de réception : champ du nom que l'expéditeur mettra sur la commande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom sur le colis'**
+  String get shoppingConsentNameLabel;
+
+  /// Feuille d'accord de réception : aide sous le nom. {sender} = prénom de l'expéditeur (ou « L'expéditeur »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le livreur demande ce nom. Vous pouvez le modifier. {sender} le voit dès que vous avez accepté.'**
+  String shoppingConsentNameHelp(String sender);
+
+  /// Feuille d'accord de réception : case à cocher (engagement du voyageur, à la première personne).
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'accepte de recevoir ce colis chez moi et de vérifier son contenu à la réception.'**
+  String get shoppingConsentCheckbox;
+
+  /// Feuille d'accord de réception : ce qui se passe ensuite. {sender} = prénom de l'expéditeur, {merchant} = boutique (ou « le marchand »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Après votre accord, {sender} passe commande chez {merchant} avec sa propre carte.'**
+  String shoppingConsentAfter(String sender, String merchant);
+
+  /// Lecteur d'écran : carnet d'adresses en cours de chargement dans la feuille d'accord.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chargement de vos adresses'**
+  String get shoppingConsentAddressesLoading;
+
+  /// Achat en ligne : expéditeur sans prénom connu, en début de phrase.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'expéditeur'**
+  String get shoppingSenderFallback;
+
+  /// Achat en ligne : expéditeur sans prénom connu, en milieu de phrase (« passe commande », « orders »).
+  ///
+  /// In fr, this message translates to:
+  /// **'l\'expéditeur'**
+  String get shoppingSenderFallbackMid;
+
+  /// Achat en ligne : voyageur sans prénom connu, en début de phrase.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur'**
+  String get shoppingTravelerFallback;
+
+  /// Achat en ligne : boutique inconnue, en milieu de phrase (« chez le marchand »).
+  ///
+  /// In fr, this message translates to:
+  /// **'le marchand'**
+  String get shoppingMerchantFallback;
+
+  /// Bloc d'une demande achat en ligne : titre sans valeur connue. {merchant} = boutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Achat en ligne {merchant}'**
+  String shoppingRequestTitle(String merchant);
+
+  /// Bloc d'une demande achat en ligne : titre sans boutique connue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Achat en ligne'**
+  String get shoppingRequestTitleBare;
+
+  /// Bloc d'une demande achat en ligne, vue voyageur : date de livraison prévue chez lui. {date} = date courte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livré chez vous vers le {date}'**
+  String shoppingRequestDelivered(String date);
+
+  /// Bloc d'une demande achat en ligne, vue voyageur : il vérifie le colis à la réception.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ouvrez et vérifiez le contenu avant de le prendre'**
+  String get shoppingRequestCheck;
+
+  /// Bloc d'une demande achat en ligne, vue voyageur : panier de l'expéditeur. {elide} : yes si le prénom commence par une voyelle ou un h (d'Awa), sinon de (de Moussa). {sender} = prénom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Panier {elide, select, yes{d\'} other{de }}{sender}'**
+  String shoppingRequestCartOf(String elide, String sender);
+
+  /// Bloc d'une demande achat en ligne, vue expéditeur : son panier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre panier'**
+  String get shoppingRequestYourCart;
+
+  /// Bloc d'une demande achat en ligne : lien du panier, ouvert dans le navigateur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir le panier'**
+  String get shoppingRequestOpenCart;
+
+  /// Lecteur d'écran : vignette de la capture du panier, l'ouvre en plein écran.
+  ///
+  /// In fr, this message translates to:
+  /// **'Agrandir la capture du panier'**
+  String get shoppingRequestCartPhoto;
+
+  /// Snack : le navigateur ne s'est pas ouvert sur le lien du panier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir le lien du panier.'**
+  String get shoppingRequestOpenCartFailed;
+
+  /// Achat en ligne refusé par le voyageur, vue expéditeur : titre. {traveler} = prénom du voyageur (ou « Le voyageur »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} ne peut pas recevoir votre colis.'**
+  String shoppingRefusedTitle(String traveler);
+
+  /// Achat en ligne refusé ou discussion fermée, vue expéditeur : rien n'est parti chez le marchand.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien n\'a été payé ni commandé.'**
+  String get shoppingRefusedNothingPaid;
+
+  /// Bouton : ouvre la recherche de trajets du même parcours après un refus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trouver un autre voyageur'**
+  String get shoppingRefusedFindAnother;
+
+  /// Fiche colis expéditeur, achat en ligne accepté : titre de la carte de l'adresse de réception. {traveler} = prénom du voyageur (ou « le voyageur »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrer chez {traveler}'**
+  String shoppingDeliverTo(String traveler);
+
+  /// Achat en ligne : voyageur sans prénom connu, en milieu de phrase.
+  ///
+  /// In fr, this message translates to:
+  /// **'le voyageur'**
+  String get shoppingTravelerFallbackMid;
+
+  /// Carte « Livrer chez » : libellé de la ligne de la rue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rue'**
+  String get shoppingDeliveryStreetLabel;
+
+  /// Carte « Livrer chez » : libellé du complément d'adresse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Complément'**
+  String get shoppingDeliveryExtraLabel;
+
+  /// Carte « Livrer chez » : libellé de la ligne code postal et ville.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code postal et ville'**
+  String get shoppingDeliveryCityLabel;
+
+  /// Bouton « Copier » juste après la copie (2 s).
+  ///
+  /// In fr, this message translates to:
+  /// **'Copié'**
+  String get shoppingCopied;
+
+  /// Carte « Livrer chez » : bouton qui copie l'adresse complète.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout copier'**
+  String get shoppingCopyAll;
+
+  /// Snack après « Tout copier ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse complète copiée'**
+  String get shoppingCopyAllDone;
+
+  /// Lecteur d'écran : bouton « Copier » d'une ligne de l'adresse. {field} = libellé de la ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier : {field}'**
+  String shoppingCopyField(String field);
+
+  /// Carte « Livrer chez » : libellé de la ligne du téléphone du voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone'**
+  String get shoppingPhoneLabel;
+
+  /// Carte « Livrer chez » : demande le numéro du voyageur au serveur (au tap seulement).
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher le numéro'**
+  String get shoppingPhoneReveal;
+
+  /// Carte « Livrer chez » : le voyageur a masqué son numéro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur ne partage pas son numéro. Indiquez le vôtre dans la commande si le transporteur le demande.'**
+  String get shoppingPhoneHidden;
+
+  /// Pied de la fiche colis, achat en ligne à commander : ouvre le site du marchand. {merchant} = boutique (raccourcie).
+  ///
+  /// In fr, this message translates to:
+  /// **'Commander chez {merchant}'**
+  String shoppingOrderAt(String merchant);
+
+  /// Pied de la fiche colis : ouvre le site du marchand quand son nom est inconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir la boutique'**
+  String get shoppingOpenShop;
+
+  /// Pied de la fiche colis : ouvre la feuille d'enregistrement de la commande.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai passé commande'**
+  String get shoppingOrderPlaced;
+
+  /// Snack : le navigateur ne s'est pas ouvert sur le site du marchand.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir la boutique. Ouvrez-la depuis votre navigateur.'**
+  String get shoppingShopOpenFailed;
+
+  /// Feuille de commande : titre. {merchant} = boutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre commande {merchant}'**
+  String shoppingOrderSheetTitle(String merchant);
+
+  /// Feuille de commande : titre sans nom de boutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre commande'**
+  String get shoppingOrderSheetTitleBare;
+
+  /// Feuille de commande : sous-titre. {traveler} = prénom du voyageur (ou « Le voyageur »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} verra ces infos pour reconnaître votre colis à la réception.'**
+  String shoppingOrderSheetSubtitle(String traveler);
+
+  /// Feuille de commande : champ obligatoire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de commande'**
+  String get shoppingOrderNumberLabel;
+
+  /// Feuille de commande : exemple de numéro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. ZR48201937'**
+  String get shoppingOrderNumberHint;
+
+  /// Feuille de commande : en-tête repliable des champs facultatifs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus de détails'**
+  String get shoppingOrderMoreDetails;
+
+  /// Feuille de commande : suffixe de « Plus de détails ».
+  ///
+  /// In fr, this message translates to:
+  /// **'(facultatif)'**
+  String get shoppingOrderOptional;
+
+  /// Feuille de commande : aide sous « Plus de détails » replié.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant, date prévue, lien de suivi et capture. Vous pouvez les ajouter plus tard.'**
+  String get shoppingOrderMoreHelp;
+
+  /// Feuille et carte de commande : montant payé au marchand.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant payé'**
+  String get shoppingOrderAmountLabel;
+
+  /// Feuille de commande : montant vide ou nul.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez un montant supérieur à 0.'**
+  String get shoppingOrderAmountInvalid;
+
+  /// Feuille et carte de commande : date de livraison prévue chez le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison prévue'**
+  String get shoppingOrderDateLabel;
+
+  /// Feuille de commande : lien de suivi du transporteur (facultatif).
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien de suivi'**
+  String get shoppingOrderTrackingLabel;
+
+  /// Feuille de commande : aide du lien de suivi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commence par https://'**
+  String get shoppingOrderTrackingHint;
+
+  /// Feuille de commande : lien de suivi non https.
+  ///
+  /// In fr, this message translates to:
+  /// **'Collez un lien qui commence par https://'**
+  String get shoppingOrderTrackingInvalid;
+
+  /// Feuille de commande : capture facultative.
+  ///
+  /// In fr, this message translates to:
+  /// **'Capture de la confirmation'**
+  String get shoppingOrderCaptureLabel;
+
+  /// Feuille de commande : choisir une capture dans la galerie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Joindre une capture'**
+  String get shoppingOrderCaptureAdd;
+
+  /// Feuille de commande : capture déjà jointe à la commande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Capture jointe'**
+  String get shoppingOrderCaptureAttached;
+
+  /// Feuille de commande : retire la capture (bouton icône, lecteur d'écran).
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la capture'**
+  String get shoppingOrderCaptureRemove;
+
+  /// Feuille de commande (modification) : bouton de suppression.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer la commande'**
+  String get shoppingOrderDelete;
+
+  /// Dialogue de confirmation de suppression d'une commande : titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer cette commande ?'**
+  String get shoppingOrderDeleteTitle;
+
+  /// Dialogue de suppression d'une commande : texte. {traveler} = prénom du voyageur (ou « Le voyageur »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} ne la verra plus.'**
+  String shoppingOrderDeleteBody(String traveler);
+
+  /// Snack après l'enregistrement d'une commande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande enregistrée'**
+  String get shoppingOrderSaved;
+
+  /// Snack après la suppression d'une commande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande supprimée'**
+  String get shoppingOrderDeleted;
+
+  /// Fiche colis : titre des commandes. {merchant} = boutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Votre commande {merchant}} other{Vos commandes {merchant}}}'**
+  String shoppingOrdersTitle(int count, String merchant);
+
+  /// Fiche colis : titre des commandes sans nom de boutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Votre commande} other{Vos commandes}}'**
+  String shoppingOrdersTitleBare(int count);
+
+  /// Fiche colis : en-tête d'une commande quand il y en a plusieurs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande {index}'**
+  String shoppingOrderIndex(int index);
+
+  /// Carte de commande : numéro de commande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro'**
+  String get shoppingOrderNumberRow;
+
+  /// Carte de commande : ligne du lien de suivi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivi'**
+  String get shoppingOrderTrackingRow;
+
+  /// Carte de commande : ouvre le lien de suivi dans le navigateur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir le suivi'**
+  String get shoppingOrderOpenTracking;
+
+  /// Snack : le navigateur ne s'est pas ouvert sur le lien de suivi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir le suivi.'**
+  String get shoppingOrderTrackingFailed;
+
+  /// Carte de commande : ligne de la capture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Capture'**
+  String get shoppingOrderCaptureRow;
+
+  /// Carte de commande : ouvre la capture en grand.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir la capture'**
+  String get shoppingOrderSeeCapture;
+
+  /// Fiche colis : ouvre la feuille de commande pour une commande de plus (10 au plus).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une commande'**
+  String get shoppingOrderAdd;
+
+  /// Fiche colis et frise : réception par le voyageur. {traveler} = prénom du voyageur (ou « le voyageur »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu par {traveler}'**
+  String shoppingReceptionTitle(String traveler);
+
+  /// Carte de réception : date de réception.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le {date}'**
+  String shoppingReceptionDate(String date);
+
+  /// Carte de réception : date et poids réel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le {date} · {weight}'**
+  String shoppingReceptionDateWeight(String date, String weight);
+
+  /// Carte de réception : le voyageur a confirmé un colis conforme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conforme à votre commande'**
+  String get shoppingReceptionConform;
+
+  /// Motif d'un problème à la réception.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenu interdit ou refusé'**
+  String get shoppingProblemForbiddenContent;
+
+  /// Motif d'un problème à la réception.
+  ///
+  /// In fr, this message translates to:
+  /// **'Article manquant ou différent'**
+  String get shoppingProblemMissingOrDifferent;
+
+  /// Motif d'un problème à la réception.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis abîmé'**
+  String get shoppingProblemDamaged;
+
+  /// Motif d'un problème à la réception.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre problème'**
+  String get shoppingProblemOther;
+
+  /// Lecteur d'écran : vignette d'une photo de réception.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo {index} de la réception'**
+  String shoppingReceptionPhoto(int index);
+
+  /// Frise et état d'un achat en ligne accepté sans commande.
+  ///
+  /// In fr, this message translates to:
+  /// **'À commander'**
+  String get shoppingStepToOrder;
+
+  /// Frise et état d'un achat en ligne commandé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandé'**
+  String get shoppingStepOrdered;
+
+  /// Frise d'un achat en ligne, vue voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu par vous'**
+  String get shoppingStepReceivedByYou;
+
+  /// État d'un achat en ligne reçu par le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu'**
+  String get shoppingStampReceived;
+
+  /// État d'un achat en ligne reporté (pas parti avec le trajet).
+  ///
+  /// In fr, this message translates to:
+  /// **'Reporté'**
+  String get shoppingStampDeferred;
+
+  /// État d'un achat en ligne non conforme à la réception.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème signalé'**
+  String get shoppingStampProblem;
+
+  /// Carte d'état, expéditeur, à commander.
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} a accepté : commandez chez {merchant}.'**
+  String shoppingLineToOrder(String traveler, String merchant);
+
+  /// Carte d'état, expéditeur, commandé, avec date.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attendu chez {traveler} le {date}'**
+  String shoppingLineOrderedOn(String traveler, String date);
+
+  /// Carte d'état, expéditeur, commandé, sans date.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attendu chez {traveler}'**
+  String shoppingLineOrdered(String traveler);
+
+  /// Carte d'état, expéditeur, reçu par le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} a reçu votre colis.'**
+  String shoppingLineReceived(String traveler);
+
+  /// Carte d'état, achat en ligne reporté sans réception.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas reçu avant le départ : en attente d\'un prochain trajet.'**
+  String get shoppingLineDeferred;
+
+  /// Carte d'état, expéditeur, reçu après le départ du trajet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu par {traveler} après son départ : il partira avec un prochain trajet.'**
+  String shoppingLineReceivedDeferred(String traveler);
+
+  /// Carte d'état, expéditeur, problème à la réception.
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} a signalé un problème à la réception.'**
+  String shoppingLineProblem(String traveler);
+
+  /// Carte d'état, voyageur, à commander.
+  ///
+  /// In fr, this message translates to:
+  /// **'{sender} va commander chez {merchant}.'**
+  String shoppingLineToOrderTraveler(String sender, String merchant);
+
+  /// Carte d'état, voyageur, commandé, avec date.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attendu chez vous le {date}'**
+  String shoppingLineOrderedOnTraveler(String date);
+
+  /// Carte d'état, voyageur, commandé, sans date.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attendu chez vous'**
+  String get shoppingLineOrderedTraveler;
+
+  /// Carte d'état, voyageur, reçu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez reçu ce colis.'**
+  String get shoppingLineReceivedTraveler;
+
+  /// Carte d'état, voyageur, reçu après le départ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu après votre départ : il partira avec un prochain trajet.'**
+  String get shoppingLineReceivedDeferredTraveler;
+
+  /// Carte d'état, voyageur, problème à la réception.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez signalé un problème à la réception.'**
+  String get shoppingLineProblemTraveler;
+
+  /// Menu ⋮ de la fiche d'un achat en ligne : signalement au support.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler un problème'**
+  String get shoppingReportProblem;
+
+  /// Menu ⋮ de la fiche d'un achat en ligne reçu conforme : remplace l'annulation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis reçu par le voyageur : il ne peut plus être annulé ici. Pour un problème, utilisez « Signaler un problème ».'**
+  String get shoppingCancelLocked;
+
+  /// Frise du suivi : réception d'un achat en ligne chez le voyageur (étape DEPART, provenance SHOPPING_RECEPTION).
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu par le voyageur'**
+  String get trackingStepReceivedByTraveler;
+
+  /// Pied de la fiche voyageur d'un achat en ligne accepté : ouvre la réception du colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je l\'ai reçu'**
+  String get shoppingReceiveCta;
+
+  /// Titre de l'écran de réception d'un achat en ligne (voyageur).
+  ///
+  /// In fr, this message translates to:
+  /// **'Réception du colis'**
+  String get shoppingReceiveTitle;
+
+  /// Écran de réception : ligne sous le titre. {merchant} = boutique, {sender} = prénom de l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande {merchant} · {sender}'**
+  String shoppingReceiveOrderLine(String merchant, String sender);
+
+  /// Écran de réception : grand titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrez le colis et vérifiez'**
+  String get shoppingReceiveHeading;
+
+  /// Écran de réception : titre de la liste des commandes à cocher (information, sans obligation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cochez ce que vous avez reçu'**
+  String get shoppingReceiveOrdersLabel;
+
+  /// Écran de réception : une commande de la liste. {number} = numéro de commande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande {number}'**
+  String shoppingReceiveOrderNumber(String number);
+
+  /// Écran de réception : titre des photos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos du contenu'**
+  String get shoppingReceivePhotosLabel;
+
+  /// Écran de réception : nombre de photos attendues, à côté du titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'1 à 4'**
+  String get shoppingReceivePhotosCount;
+
+  /// Écran de réception : case qui ajoute une photo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter'**
+  String get shoppingReceivePhotoAdd;
+
+  /// Lecteur d'écran : vignette d'une photo en cours d'envoi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo en cours d\'envoi'**
+  String get shoppingReceivePhotoUploading;
+
+  /// Lecteur d'écran : vignette d'une photo envoyée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo {index} du contenu'**
+  String shoppingReceivePhoto(int index);
+
+  /// Snack : l'envoi d'une photo de réception a échoué.
+  ///
+  /// In fr, this message translates to:
+  /// **'La photo n\'a pas pu être envoyée. Réessayez.'**
+  String get shoppingReceivePhotoUploadFailed;
+
+  /// Écran de réception : titre du compteur de poids.
+  ///
+  /// In fr, this message translates to:
+  /// **'Poids réel'**
+  String get shoppingReceiveWeightLabel;
+
+  /// Écran de réception : précision à côté du titre du poids.
+  ///
+  /// In fr, this message translates to:
+  /// **'par pas de 0,5 kg'**
+  String get shoppingReceiveWeightStep;
+
+  /// Écran de réception : poids prévu sous le compteur. {weight} = poids avec unité.
+  ///
+  /// In fr, this message translates to:
+  /// **'prévu : {weight}'**
+  String shoppingReceiveWeightPlanned(String weight);
+
+  /// Écran de réception : question de conformité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le contenu correspond ?'**
+  String get shoppingReceiveConformLabel;
+
+  /// Écran de réception : choix « conforme ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, conforme'**
+  String get shoppingReceiveConformYes;
+
+  /// Écran de réception : choix « non conforme ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Il y a un problème'**
+  String get shoppingReceiveConformNo;
+
+  /// Écran de réception : titre des motifs de problème.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quel est le problème ?'**
+  String get shoppingReceiveReasonLabel;
+
+  /// Écran de réception : champ facultatif du problème. {sender} = prénom de l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un mot pour {sender}'**
+  String shoppingReceiveCommentLabel(String sender);
+
+  /// Écran de réception : aide du champ du problème.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conseillé : dites ce qui ne va pas'**
+  String get shoppingReceiveCommentHint;
+
+  /// Écran de réception : conseil sous les photos quand un problème est signalé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une photo de ce qui ne va pas aide {sender} à agir.'**
+  String shoppingReceiveProblemPhotoTip(String sender);
+
+  /// Bouton de l'écran de réception (colis conforme).
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer la réception'**
+  String get shoppingReceiveSubmit;
+
+  /// Bouton de l'écran de réception (problème).
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler le problème'**
+  String get shoppingReceiveSubmitProblem;
+
+  /// Écran de réception : phrase sous le formulaire (colis conforme).
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous prévenons {sender} dès votre confirmation.'**
+  String shoppingReceiveNoticeConform(String sender);
+
+  /// Écran de réception : phrase sous le formulaire (problème). {sender} en début de phrase.
+  ///
+  /// In fr, this message translates to:
+  /// **'{sender} et l\'équipe Yadony seront prévenus.'**
+  String shoppingReceiveNoticeProblem(String sender);
+
+  /// Snack après une réception conforme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réception confirmée : nous prévenons {sender}.'**
+  String shoppingReceiveDoneSnack(String sender);
+
+  /// Snack après une réception conforme d'un colis reporté (trajet parti) : le colis n'est pas remis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis reçu. Il partira avec votre prochain trajet.'**
+  String get shoppingReceiveDeferredSnack;
+
+  /// Snack après un problème signalé à la réception. {sender} en début de phrase.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème signalé. {sender} et l\'équipe Yadony sont prévenus.'**
+  String shoppingReceiveProblemSnack(String sender);
+
+  /// Feuille après une réception plus lourde que prévu : titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis reçu'**
+  String get shoppingReceiveOfferTitle;
+
+  /// Feuille de supplément : poids prévu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévu'**
+  String get shoppingReceiveOfferPlanned;
+
+  /// Feuille de supplément : écart de poids. {weight} = poids avec unité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis pèse {weight} de plus que prévu'**
+  String shoppingReceiveOfferHeavier(String weight);
+
+  /// Feuille de supplément : explication. {sender} = prénom de l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez demander un supplément à {sender}, qui pourra l\'accepter ou le refuser.'**
+  String shoppingReceiveOfferBody(String sender);
+
+  /// Feuille de supplément : colis reçu après le départ, pas remis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il partira avec votre prochain trajet.'**
+  String get shoppingReceiveOfferDeferred;
+
+  /// Snack de l'écran de réception : la réception conforme est refusée tant qu'une demande attend (409 de garde de remise).
+  ///
+  /// In fr, this message translates to:
+  /// **'Réception en attente'**
+  String get shoppingReceiveGuardTitle;
+
+  /// Écran de réception, 409 handover-supplement-pending : jamais « scannez ». {sender} = prénom de l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un supplément attend la réponse de {sender}. Confirmez la réception dès sa réponse.'**
+  String shoppingReceiveGuardSupplement(String sender);
+
+  /// Écran de réception, 409 handover-amendment-pending : la modification attend le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une modification du colis attend votre réponse. Répondez-y depuis la fiche du colis, puis confirmez la réception.'**
+  String get shoppingReceiveGuardAmendment;
+
+  /// Écran de réception, 409 handover-sender-noshow-pending : l'équipe tranche.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un signalement sur ce colis est en cours d\'examen par l\'équipe Yadony. Vous pourrez confirmer la réception après sa décision.'**
+  String get shoppingReceiveGuardSenderNoShow;
+
+  /// Écran de réception, mode conforme : avertissement quand un supplément bloque la remise, sans interdire l'envoi. {sender} = prénom de l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un supplément attend encore la réponse de {sender}. Si la réception ne passe pas tout de suite, réessayez dès sa réponse.'**
+  String shoppingReceiveSupplementPendingWarning(String sender);
+
+  /// Écran du trajet du voyageur : titre du bloc des achats en ligne qu'il reçoit chez lui, avec le nombre quand il y en a plusieurs.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Colis attendu chez vous} other{Colis attendus chez vous · {count}}}'**
+  String shoppingTripBlockTitle(int count);
+
+  /// Écran du trajet du voyageur : titre de la carte d'un achat en ligne attendu chez lui. {merchant} = boutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande {merchant}'**
+  String shoppingTripCardTitle(String merchant);
+
+  /// Carte d'un achat en ligne attendu : prénom de l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expéditeur : {sender}'**
+  String shoppingTripSender(String sender);
+
+  /// Carte d'un achat en ligne attendu : numéro de la dernière commande enregistrée par l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'N° de commande {number}'**
+  String shoppingTripOrderNumber(String number);
+
+  /// Carte d'un achat en ligne attendu : date de livraison prévue chez le voyageur. {date} = jour court.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévu le {date}'**
+  String shoppingTripExpectedOn(String date);
+
+  /// Carte d'un achat en ligne attendu : ligne qui ouvre le lien de suivi du livreur, hors de l'app.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivi du livreur'**
+  String get shoppingTripTrackingLabel;
+
+  /// Fiche du voyageur : titre de la carte qui propose de déclarer un carton arrivé après l'annulation d'un achat en ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un carton est arrivé ?'**
+  String get shoppingStrayCardTitle;
+
+  /// Fiche du voyageur : texte de la carte du carton arrivé. {sender} = prénom de l'expéditeur, ou « l'expéditeur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'La commande a été annulée, mais le colis est quand même arrivé chez vous ? Déclarez-le pour prévenir {sender}.'**
+  String shoppingStrayCardBody(String sender);
+
+  /// Bouton qui ouvre la feuille de déclaration d'un carton arrivé après l'annulation (carte de la fiche du voyageur).
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai reçu le carton'**
+  String get shoppingStrayCta;
+
+  /// Feuille de déclaration du carton : titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai reçu le carton'**
+  String get shoppingStraySheetTitle;
+
+  /// Feuille de déclaration du carton : sous-titre. {sender} = prénom de l'expéditeur, ou « l'expéditeur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'La commande a été annulée, mais un carton est arrivé chez vous. Déclarez-le pour prévenir {sender}, qui pourra le faire récupérer.'**
+  String shoppingStraySheetSubtitle(String sender);
+
+  /// Feuille de déclaration du carton : étiquette du champ des photos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos'**
+  String get shoppingStrayPhotosLabel;
+
+  /// Feuille de déclaration du carton : précision à côté de l'étiquette des photos.
+  ///
+  /// In fr, this message translates to:
+  /// **'facultatif, jusqu\'à 4'**
+  String get shoppingStrayPhotosHint;
+
+  /// Feuille de déclaration du carton : étiquette du champ du commentaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commentaire'**
+  String get shoppingStrayCommentLabel;
+
+  /// Feuille de déclaration du carton : précision à côté de l'étiquette du commentaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'facultatif'**
+  String get shoppingStrayCommentOptional;
+
+  /// Feuille de déclaration du carton : exemple dans le champ du commentaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par exemple : le carton est arrivé hier, il est fermé.'**
+  String get shoppingStrayCommentHint;
+
+  /// Feuille de déclaration du carton : rappel que l'adresse du voyageur n'est pas montrée. {sender} = prénom de l'expéditeur, ou « l'expéditeur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre adresse reste masquée pour {sender}.'**
+  String shoppingStrayAddressHidden(String sender);
+
+  /// Feuille de déclaration du carton : bouton d'envoi (pied collant).
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclarer'**
+  String get shoppingStraySubmit;
+
+  /// Message après la déclaration du carton. {sender} = prénom de l'expéditeur, ou « l'expéditeur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Carton déclaré. Nous prévenons {sender}.'**
+  String shoppingStrayDoneSnack(String sender);
+
+  /// Fiche de l'expéditeur : titre de la carte du carton arrivé malgré l'annulation. {traveler} = prénom du voyageur, ou « le voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis est arrivé chez {traveler}'**
+  String shoppingStrayNoticeTitle(String traveler);
+
+  /// Fiche de l'expéditeur : pastille du délai pour faire récupérer le carton.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days, plural, =1{1 jour} other{{days} jours}}'**
+  String shoppingStrayNoticeDays(int days);
+
+  /// Fiche de l'expéditeur : texte de la carte du carton arrivé. {days} = jours restants (délai du back compté depuis l'arrivée), {date} = date limite, jour court.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur a reçu le colis malgré l\'annulation. Il vous reste {days, plural, =1{1 jour} other{{days} jours}} pour le faire récupérer, jusqu\'au {date} (un proche en France, ou une étiquette de retour du marchand).'**
+  String shoppingStrayNoticeBody(int days, String date);
+
+  /// Fiche de l'expéditeur : rappel que l'adresse du voyageur n'est pas montrée.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'adresse reste masquée : parlez-en au voyageur dans la conversation.'**
+  String get shoppingStrayNoticeHidden;
+
+  /// Fiche de l'expéditeur : bouton qui ouvre la conversation avec le voyageur (carton arrivé).
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire au voyageur'**
+  String get shoppingStrayWriteTraveler;
+
+  /// Fiche de l'expéditeur : texte de la carte du carton arrivé quand le délai pour le faire récupérer est écoulé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur a reçu le colis malgré l\'annulation. Le délai est écoulé, le support prend le relais.'**
+  String get shoppingStrayNoticeExpired;
+
+  /// Achat en ligne, en-tête d'étapes : numéro de l'étape. {step} = étape en cours, {total} = nombre d'étapes (6).
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape {step} sur {total}'**
+  String shoppingProgressStep(int step, int total);
+
+  /// Achat en ligne, en-tête d'étapes : texte complet lu par le lecteur d'écran. {title} = titre de l'étape.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape {step} sur {total} : {title}'**
+  String shoppingProgressSemantics(int step, int total, String title);
+
+  /// Achat en ligne, en-tête d'étapes : titre de l'étape 1 (création de la demande).
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre panier'**
+  String get shoppingProgressCart;
+
+  /// Achat en ligne, en-tête d'étapes : titre de l'étape 2 (demande envoyée, le voyageur n'a pas encore accepté).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur répond'**
+  String get shoppingProgressTravelerReplies;
+
+  /// Achat en ligne, en-tête d'étapes : titre de l'étape 3 (le voyageur a accepté, aucune commande enregistrée).
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandez chez le marchand'**
+  String get shoppingProgressOrderAtStore;
+
+  /// Achat en ligne, en-tête d'étapes : titre de l'étape 4 (commande enregistrée, pas encore reçue).
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande enregistrée'**
+  String get shoppingProgressOrderSaved;
+
+  /// Achat en ligne, en-tête d'étapes : titre de l'étape 5.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu par le voyageur'**
+  String get shoppingProgressReceived;
+
+  /// Achat en ligne, en-tête d'étapes : titre de l'étape 6 (colis en route) quand l'expéditeur est lui-même le destinataire. Plus d'en-tête une fois le colis arrivé : la frise du billet le dit.
+  ///
+  /// In fr, this message translates to:
+  /// **'En route vers vous'**
+  String get shoppingProgressOnTheWay;
+
+  /// Achat en ligne, en-tête d'étapes : titre de l'étape 6 (colis en route) quand le destinataire n'est pas l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'En route vers votre destinataire'**
+  String get shoppingProgressOnTheWayToRecipient;
+
+  /// Achat en ligne, en-tête d'étapes : titre de l'étape 2 quand le voyageur a accepté et que l'expéditeur doit payer le transport (AWAITING_PAYMENT).
+  ///
+  /// In fr, this message translates to:
+  /// **'À vous de régler le transport'**
+  String get shoppingProgressPayTransport;
+
+  /// Fiche de l'expéditeur, achat en ligne pas encore accepté : titre de la carte d'attente. {traveler} = prénom du voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de {traveler}'**
+  String shoppingWaitingTitle(String traveler);
+
+  /// Fiche de l'expéditeur, achat en ligne pas encore accepté : titre de la carte d'attente quand le prénom du voyageur est inconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente du voyageur'**
+  String get shoppingWaitingTitleGeneric;
+
+  /// Fiche de l'expéditeur, carte d'attente. {traveler} = prénom du voyageur, ou « Le voyageur » en début de phrase.
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} regarde votre panier. Vous serez prévenu dès sa réponse. Vous ne payez pas vos articles en attendant.'**
+  String shoppingWaitingBody(String traveler);
+
+  /// Fiche de l'expéditeur, carte d'attente : bouton qui ouvre la recherche des trajets du même parcours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir d\'autres trajets'**
+  String get shoppingWaitingOtherTrips;
+
+  /// Fiche de l'expéditeur, carte d'attente : bouton qui ramène à l'accueil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour à l\'accueil'**
+  String get shoppingWaitingBackHome;
+
+  /// Fiche de l'expéditeur, achat en ligne accepté sans commande : titre de la bannière de rappel. {merchant} = nom de la boutique, ou « le marchand ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez payé chez {merchant} ?'**
+  String shoppingReminderTitle(String merchant);
+
+  /// Fiche de l'expéditeur, bannière de rappel de commande. {traveler} = prénom du voyageur, ou « le voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrez votre commande pour que {traveler} sache quoi attendre.'**
+  String shoppingReminderBody(String traveler);
+
+  /// Carte « Livrer chez » : consigne de copie de l'adresse chez le marchand.
+  ///
+  /// In fr, this message translates to:
+  /// **'Collez chaque ligne dans le champ de même nom chez le marchand.'**
+  String get shoppingCopyHelpLine;
+
+  /// Carte « Livrer chez », petit schéma : légende de la ligne des champs à copier dans l'app.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur Yadony'**
+  String get shoppingCopyHelpFromYadony;
+
+  /// Carte « Livrer chez », petit schéma : légende de la ligne des champs du formulaire du marchand.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chez le marchand'**
+  String get shoppingCopyHelpToMerchant;
+
+  /// Carte « Livrer chez », petit schéma : champ du nom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get shoppingCopyFieldName;
+
+  /// Carte « Livrer chez », petit schéma : champ de l'adresse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse'**
+  String get shoppingCopyFieldAddress;
+
+  /// Carte « Livrer chez », petit schéma : champ du code postal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code postal'**
+  String get shoppingCopyFieldPostalCode;
+
+  /// Carte « Livrer chez », petit schéma : champ de la ville.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville'**
+  String get shoppingCopyFieldCity;
+
+  /// Carte « Livrer chez » : lien qui ouvre le support WhatsApp de Yadony.
+  ///
+  /// In fr, this message translates to:
+  /// **'Besoin d\'aide ?'**
+  String get shoppingCopyHelpNeedHelp;
+
+  /// Message pré-rempli de WhatsApp ouvert par « Besoin d'aide ? » de la carte « Livrer chez ». Jamais l'adresse ni un nom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour Yadony, j\'ai besoin d\'aide pour commander chez le marchand avec l\'adresse du voyageur.'**
+  String get shoppingCopyHelpWhatsappMessage;
+
+  /// Fiche de l'expéditeur, achat en ligne accepté : sous-titre des tuiles Suivi et Lieux, à la place de la remise au départ. {date} = date prévue de livraison chez le voyageur, jour et mois en toutes lettres (« 15 décembre »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison chez le voyageur vers le {date}.'**
+  String shoppingSenderDeliveryLine(String date);
+
+  /// Fiche de l'expéditeur, achat en ligne accepté : sous-titre des tuiles Suivi et Lieux quand la date prévue est inconnue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison chez le voyageur.'**
+  String get shoppingSenderDeliveryLineNoDate;
 
   /// No description provided for @errorTooManyRegistrationsTitle.
   ///

@@ -584,6 +584,29 @@ void main() {
       verify(() => repository.ack('notif-rs')).called(1);
     });
 
+    // Aucune notification d'achat en ligne n'est critique (pas de SMS de
+    // repli côté back) : rien à accuser.
+    test('does NOT send ACK for the SHOPPING_* types', () async {
+      for (final type in [
+        'SHOPPING_FIRST_ORDER',
+        'SHOPPING_RECEIVED',
+        'SHOPPING_PROBLEM',
+        'SHOPPING_DEFERRED',
+        'SHOPPING_DEFERRED_TRAVELER',
+        'SHOPPING_REMINDER',
+        'SHOPPING_DEFERRAL_EXPIRED',
+        'SHOPPING_DEFERRAL_EXPIRED_TRAVELER',
+        'SHOPPING_STRAY_ARRIVAL',
+      ]) {
+        await service.testAckIfCritical({
+          'type': type,
+          'notificationId': 'notif-shop',
+        });
+      }
+
+      verifyNever(() => repository.ack(any()));
+    });
+
     test('does NOT send ACK for non-critical type (BID_ACCEPTED)', () async {
       await service.testAckIfCritical({
         'type': 'BID_ACCEPTED',

@@ -38,6 +38,27 @@ void main() {
       );
     });
 
+    test('SHOPPING_STRAY_ARRIVAL : la ligne ouvre la fiche, avec ou sans '
+        'deeplink', () {
+      final withLink = NotificationModel(
+        id: 'n1',
+        type: 'SHOPPING_STRAY_ARRIVAL',
+        title: 't',
+        body: 'b',
+        data: const {'bidId': bidId},
+        read: false,
+        createdAt: DateTime(2026),
+        deeplink: 'yadony://bids/$bidId',
+      );
+      expect(routeForNotification(withLink), '/bids/$bidId');
+      expect(
+        routeForNotification(
+          _notif('SHOPPING_RECEIVED', data: const {'bidId': bidId}),
+        ),
+        '/bids/$bidId',
+      );
+    });
+
     test('EXTERNAL_DELIVERY_QUESTION : la ligne ouvre le trajet du voyageur, '
         'même avec le deeplink public du back', () {
       final n = NotificationModel(

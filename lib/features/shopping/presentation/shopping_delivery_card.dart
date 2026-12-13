@@ -1,0 +1,541 @@
+import 'dart:async';
+
+import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/get_it_safe.dart';
+import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/error/error_presenter.dart';
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/core/widgets/dony_icon.dart';
+import 'package:dony/features/matching/bloc/contact_reveal/contact_reveal_bloc.dart';
+import 'package:dony/features/matching/bloc/contact_reveal/contact_reveal_event.dart';
+import 'package:dony/features/matching/bloc/contact_reveal/contact_reveal_state.dart';
+import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/shopping/data/models/shopping_view.dart';
+import 'package:dony/features/shopping/domain/shopping_analytics.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
+import 'package:dony/features/shopping/presentation/shopping_copy_help.dart';
+import 'package:dony/l10n/country_names.dart';
+import 'package:dony/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+/// Code du refus de `GET /bids/{id}/contact` quand le voyageur a choisi de
+/// ne pas partager son numéro.
+const kPhoneHiddenByUserCode = 'phone-hidden-by-user';
+
+/// Carte « Livrer chez [prénom] » de la fiche d'un achat en ligne (vue
+/// expéditeur) : l'adresse de réception du voyageur à recopier chez le
+/// marchand, une ligne par champ avec « Copier » (nom sur le colis, rue,
+/// complément, code postal et ville), « Tout copier », puis le téléphone du
+/// voyageur. Tant qu'une commande peut être passée, l'aide à la copie
+/// ([ShoppingCopyHelp]) vient sous le titre.
+///
+/// Rendue seulement quand le back sert l'adresse (`receptionAddress`), soit
+/// à partir de l'acceptation du voyageur et sur la fiche d'un colis isolé,
+/// jamais dans une liste : avant, rien n'est affiché et rien n'échoue. Le
+/// pays, servi en code à deux lettres, s'affiche par son nom quand l'app le
+/// connaît (« France »), sinon tel quel.
+///
+/// Le numéro n'est jamais demandé à l'affichage : « Afficher le numéro » le
+/// demande au serveur au tap (`ContactRevealBloc`, `GET /bids/{id}/contact`,
+/// journalisé). Un voyageur qui masque son numéro : un texte à la place.
+/// Ni l'adresse ni le numéro ne sont journalisés ou mesurés.
+class ShoppingDeliveryCard extends StatelessWidget {
+  const ShoppingDeliveryCard({
+    super.key,
+    required this.bid,
+    required this.travelerFirstName,
+  });
+
+  final BidModel bid;
+
+  /// Prénom du voyageur (titre « Livrer chez Moussa ») ; vide : « le
+  /// voyageur ».
+  final String travelerFirstName;
+
+  /// La carte a une adresse à montrer.
+  static bool shows(BidModel bid) =>
+      bid.isShopping && bid.shopping?.receptionAddress != null;
+
+  @override
+  Widget build(BuildContext context) {
+    final address = bid.isShopping ? bid.shopping?.receptionAddress : null;
+    if (address == null) return const SizedBox.shrink();
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final first = travelerFirstName.trim();
+    final countryLabel = address.country.trim().isEmpty
+        ? null
+        : countryName(l, address.country.trim().toUpperCase());
+    final extra = address.extra?.trim() ?? '';
+    void logCopied(String field) => _logCopied(field);
+    final rows = <Widget>[
+      if (address.recipientName.trim().isNotEmpty)
+        _CopyRow(
+          field: 'name',
+          onCopied: logCopied,
+          label: l.shoppingConsentNameLabel,
+          value: address.recipientName.trim(),
+        ),
+      if (address.street.trim().isNotEmpty)
+        _CopyRow(
+          field: 'street',
+          onCopied: logCopied,
+          label: l.shoppingDeliveryStreetLabel,
+          value: address.street.trim(),
+        ),
+      if (extra.isNotEmpty)
+        _CopyRow(
+          field: 'extra',
+          onCopied: logCopied,
+          label: l.shoppingDeliveryExtraLabel,
+          value: extra,
+        ),
+      if (address.cityLine.isNotEmpty)
+        _CopyRow(
+          field: 'city',
+          onCopied: logCopied,
+          label: l.shoppingDeliveryCityLabel,
+          value: address.cityLine,
+          note: countryLabel,
+        ),
+    ];
+    return DonyReplayMask(
+      child: DonyCard(
+        key: const Key('shopping-delivery-card'),
+        padding: const EdgeInsets.fromLTRB(
+          DonySpacing.base,
+          DonySpacing.md,
+          DonySpacing.base,
+          DonySpacing.base,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                DonyIcon('house', size: 22, color: cs.primary),
+                const SizedBox(width: DonySpacing.sm),
+                Expanded(
+                  child: Text(
+                    l.shoppingDeliverTo(
+                      first.isEmpty ? l.shoppingTravelerFallbackMid : first,
+                    ),
+                    style: tt.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            // Aide à la copie, tant qu'une commande peut encore être passée.
+            if (shoppingOrdersEditable(bid)) ...[
+              const SizedBox(height: DonySpacing.sm),
+              const ShoppingCopyHelp(),
+            ],
+            const SizedBox(height: DonySpacing.xs),
+            for (var i = 0; i < rows.length; i++) ...[
+              if (i > 0) Divider(height: 1, color: cs.outline),
+              rows[i],
+            ],
+            const SizedBox(height: DonySpacing.sm),
+            DonyButton(
+              key: const Key('shopping-copy-all'),
+              label: l.shoppingCopyAll,
+              iconAsset: 'copy',
+              variant: DonyButtonVariant.secondary,
+              onPressed: () => _copyAll(context, address, countryLabel),
+            ),
+            const SizedBox(height: DonySpacing.sm),
+            _PhoneRow(bid: bid),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Mesure `shoppingAddressCopied` : le champ copié (`all`, `name`, `street`,
+  /// `extra`, `city`) et la boutique connue, jamais la valeur copiée. Émis
+  /// depuis le widget : geste d'intention sans état métier.
+  void _logCopied(String field) {
+    unawaited(
+      getItSafe<AnalyticsService>()?.logEvent(
+        AnalyticsEvents.shoppingAddressCopied,
+        properties: shoppingEventProperties(
+          merchant: shoppingMerchantAnalyticsCode(
+            code: bid.shopping?.merchantCode,
+            name: bid.shopping?.merchantName,
+          ),
+          field: field,
+        ),
+      ),
+    );
+  }
+
+  void _copyAll(
+    BuildContext context,
+    ShoppingReceptionAddress address,
+    String? country,
+  ) {
+    unawaited(HapticFeedback.selectionClick());
+    unawaited(
+      Clipboard.setData(
+        ClipboardData(text: address.copyAllTextWith(country: country)),
+      ),
+    );
+    _logCopied('all');
+    DonySnackbar.show(
+      context,
+      message: context.l10n.shoppingCopyAllDone,
+      type: DonySnackbarType.success,
+    );
+  }
+}
+
+/// Une ligne de l'adresse : libellé, valeur, et « Copier » qui ne copie
+/// qu'elle. [note] s'affiche sous la valeur sans être copiée (le pays).
+class _CopyRow extends StatelessWidget {
+  const _CopyRow({
+    required this.field,
+    required this.label,
+    required this.value,
+    required this.onCopied,
+    this.note,
+  });
+
+  final String field;
+  final String label;
+  final String value;
+  final String? note;
+
+  /// Appelée avec [field] quand la ligne est copiée.
+  final void Function(String field) onCopied;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Padding(
+      key: Key('shopping-delivery-row-$field'),
+      padding: const EdgeInsets.symmetric(vertical: DonySpacing.sm),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: tt.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  value,
+                  style: tt.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: cs.onSurface,
+                  ),
+                ),
+                if (note case final note?)
+                  Text(
+                    note,
+                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: DonySpacing.sm),
+          ShoppingCopyPill(
+            key: Key('shopping-copy-$field'),
+            text: value,
+            fieldLabel: label,
+            onCopied: () => onCopied(field),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Petit bouton « Copier » : copie [text] et le dit sur place (« Copié »
+/// avec une coche pendant [feedbackDuration]), sans message qui partirait
+/// sous une feuille.
+class ShoppingCopyPill extends StatefulWidget {
+  const ShoppingCopyPill({
+    super.key,
+    required this.text,
+    required this.fieldLabel,
+    this.feedbackDuration = const Duration(seconds: 2),
+    this.onCopied,
+  });
+
+  final String text;
+
+  /// Appelée une fois le texte copié (mesure de l'appelant).
+  final VoidCallback? onCopied;
+
+  /// Champ copié, lu par le lecteur d'écran (« Copier : Rue »).
+  final String fieldLabel;
+  final Duration feedbackDuration;
+
+  @override
+  State<ShoppingCopyPill> createState() => _ShoppingCopyPillState();
+}
+
+class _ShoppingCopyPillState extends State<ShoppingCopyPill> {
+  /// État d'affichage seul : un notifier plutôt qu'un `setState`.
+  final _copied = ValueNotifier<bool>(false);
+  Timer? _reset;
+
+  void _copy() {
+    unawaited(Clipboard.setData(ClipboardData(text: widget.text)));
+    unawaited(HapticFeedback.selectionClick());
+    widget.onCopied?.call();
+    _copied.value = true;
+    _reset?.cancel();
+    _reset = Timer(widget.feedbackDuration, () {
+      if (mounted) _copied.value = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    _reset?.cancel();
+    _copied.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return ValueListenableBuilder<bool>(
+      valueListenable: _copied,
+      builder: (context, copied, _) {
+        final color = copied ? cs.success : cs.primary;
+        return Semantics(
+          button: true,
+          liveRegion: true,
+          label: copied
+              ? l.shoppingCopied
+              : l.shoppingCopyField(widget.fieldLabel),
+          excludeSemantics: true,
+          child: _Pill(
+            onTap: _copy,
+            color: copied ? cs.success.withValues(alpha: 0.12) : null,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DonyIcon(copied ? 'check' : 'copy', size: 14, color: color),
+                const SizedBox(width: DonySpacing.xs),
+                Text(
+                  copied ? l.shoppingCopied : l.commonCopy,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: tt.labelLarge?.copyWith(color: color),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Pastille bleu clair cliquable (« Copier », « Afficher le numéro »).
+class _Pill extends StatelessWidget {
+  const _Pill({
+    super.key,
+    required this.onTap,
+    required this.child,
+    this.color,
+  });
+
+  final VoidCallback? onTap;
+  final Widget child;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Material(
+      color: color ?? cs.primaryContainer,
+      shape: const StadiumBorder(),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 36),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: DonySpacing.md,
+              vertical: DonySpacing.xs,
+            ),
+            child: Center(widthFactor: 1, child: child),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Ligne du téléphone du voyageur : masqué jusqu'au tap sur « Afficher le
+/// numéro », qui le demande au serveur. Voyageur qui ne partage pas son
+/// numéro (`travelerPhoneAvailable` faux, ou refus `phone-hidden-by-user`) :
+/// un texte à la place, sans erreur.
+class _PhoneRow extends StatelessWidget {
+  const _PhoneRow({required this.bid});
+
+  final BidModel bid;
+
+  /// Masque affiché avant la demande : aucun chiffre du numéro n'est connu.
+  static const _masked = '•• •• •• ••'; // i18n-ignore : masque, pas un texte
+
+  @override
+  Widget build(BuildContext context) {
+    if (!bid.travelerPhoneAvailable) return const _PhoneHidden();
+    return BlocProvider<ContactRevealBloc>(
+      create: (_) => getIt<ContactRevealBloc>(),
+      child: BlocConsumer<ContactRevealBloc, ContactRevealState>(
+        listener: (context, state) {
+          if (state is ContactRevealError &&
+              state.error.code != kPhoneHiddenByUserCode) {
+            unawaited(ErrorPresenter.show(context, state.error));
+          }
+        },
+        builder: (context, state) {
+          final l = context.l10n;
+          final cs = Theme.of(context).colorScheme;
+          final tt = Theme.of(context).textTheme;
+          if (state is ContactRevealError &&
+              state.error.code == kPhoneHiddenByUserCode) {
+            return const _PhoneHidden();
+          }
+          if (state is ContactRevealSuccess) {
+            final phone = state.phoneNumber?.trim() ?? '';
+            if (phone.isEmpty) return const _PhoneHidden();
+            return Row(
+              key: const Key('shopping-phone-number'),
+              children: [
+                Expanded(child: _phoneValue(l, cs, tt, phone)),
+                const SizedBox(width: DonySpacing.sm),
+                ShoppingCopyPill(
+                  key: const Key('shopping-copy-phone'),
+                  text: phone,
+                  fieldLabel: l.shoppingPhoneLabel,
+                ),
+              ],
+            );
+          }
+          final loading = state is ContactRevealLoading;
+          return Row(
+            children: [
+              Expanded(child: _phoneValue(l, cs, tt, _masked)),
+              const SizedBox(width: DonySpacing.sm),
+              Semantics(
+                button: true,
+                label: l.shoppingPhoneReveal,
+                excludeSemantics: true,
+                child: _Pill(
+                  key: const Key('shopping-phone-reveal'),
+                  onTap: loading
+                      ? null
+                      : () => context.read<ContactRevealBloc>().add(
+                          ContactRevealRequested(bid.id),
+                        ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (loading)
+                        SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: cs.primary,
+                          ),
+                        )
+                      else
+                        DonyIcon('eye', size: 14, color: cs.primary),
+                      const SizedBox(width: DonySpacing.xs),
+                      Text(
+                        l.shoppingPhoneReveal,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: tt.labelLarge?.copyWith(color: cs.primary),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _phoneValue(
+    AppLocalizations l,
+    ColorScheme cs,
+    TextTheme tt,
+    String value,
+  ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        l.shoppingPhoneLabel,
+        style: tt.bodySmall?.copyWith(
+          color: cs.onSurfaceVariant,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      Text(
+        value,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: tt.bodyLarge?.copyWith(
+          fontWeight: FontWeight.w700,
+          color: cs.onSurface,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+    ],
+  );
+}
+
+class _PhoneHidden extends StatelessWidget {
+  const _PhoneHidden();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Column(
+      key: const Key('shopping-phone-hidden'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l.shoppingPhoneLabel,
+          style: tt.bodySmall?.copyWith(
+            color: cs.onSurfaceVariant,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: DonySpacing.xxs),
+        Text(
+          l.shoppingPhoneHidden,
+          style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+        ),
+      ],
+    );
+  }
+}

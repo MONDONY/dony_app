@@ -53,6 +53,7 @@ import 'package:dony/features/matching/presentation/widgets/tool_status_badge.da
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
+import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/tracking/presentation/widgets/delivery_departure_gate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -63,6 +64,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../../helpers/l10n_test_helpers.dart';
 import '../../../../../helpers/mock_analytics_backend.dart';
+import '../../../../../helpers/shopping_consent_test_helpers.dart';
 
 class _MockConvBloc
     extends MockBloc<ConversationOpenEvent, ConversationOpenState>
@@ -172,6 +174,8 @@ const _sectionNames = [
   'billet',
   'next-action',
   'hero',
+  'shopping-request',
+  'shopping-stray',
   'todo',
   'info-awaiting-payment',
   'info-scan-blocked',
@@ -2071,6 +2075,91 @@ void main() {
         expect(_section('next-action'), findsNothing);
       });
     }
+  });
+
+  group('achat en ligne : bloc de la demande à décider', () {
+    for (final status in ['PENDING', 'PAYMENT_ESCROWED']) {
+      testWidgets('$status : bloc sous le billet, avant l’expéditeur', (
+        tester,
+      ) async {
+        await _pump(tester, asShoppingBid(_bid(status)));
+
+        expect(_section('shopping-request'), findsOneWidget);
+        expect(
+          _inSection('shopping-request', find.textContaining('Achat en ligne')),
+          findsOneWidget,
+        );
+        expect(
+          tester.getTopLeft(_section('shopping-request')).dy,
+          lessThan(tester.getTopLeft(_section('expediteur')).dy),
+        );
+      });
+    }
+
+    testWidgets('demande acceptée ou colis ordinaire : pas de bloc', (
+      tester,
+    ) async {
+      await _pump(tester, asShoppingBid(_bid('ACCEPTED'), consentGiven: true));
+      expect(_section('shopping-request'), findsNothing);
+
+      await _pump(tester, _bid('PENDING'));
+      expect(_section('shopping-request'), findsNothing);
+    });
+
+    testWidgets('accepté : jamais « scannez le QR » ni signalement '
+        'd\'absence, même date limite passée', (tester) async {
+      await _pump(
+        tester,
+        asShoppingBid(
+          _bid('ACCEPTED', handoverDeadline: _past),
+          consentGiven: true,
+        ),
+      );
+
+      expect(_section('next-action'), findsNothing);
+      expect(find.textContaining('scannez le QR'), findsNothing);
+      expect(find.text("Signaler l'absence de l'expéditeur"), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('achat en ligne : carton arrivé après l’annulation', () {
+    BidModel strayBid({required bool declarable, bool shopping = true}) {
+      final base = _bid('CANCELLED');
+      if (!shopping) return base;
+      final json = base.toJson()
+        ..['parcelKind'] = 'SHOPPING'
+        ..['shopping'] = ShoppingView(
+          state: ShoppingState.closed,
+          merchantName: 'Zara',
+          merchantCode: 'zara',
+          expectedDeliveryDate: DateTime(2026, 12, 15),
+          consentGiven: true,
+          strayDeclarable: declarable,
+        ).toJson();
+      return BidModel.fromJson(json);
+    }
+
+    testWidgets('déclarable : « J’ai reçu le carton » sur la fiche', (
+      tester,
+    ) async {
+      await _pump(tester, strayBid(declarable: true));
+      expect(_section('shopping-stray'), findsOneWidget);
+      expect(find.byKey(const Key('shopping-stray-cta')), findsOneWidget);
+      expect(find.text("J'ai reçu le carton"), findsOneWidget);
+    });
+
+    testWidgets('pas déclarable, ou colis ordinaire : aucun bouton', (
+      tester,
+    ) async {
+      await _pump(tester, strayBid(declarable: false));
+      expect(_section('shopping-stray'), findsNothing);
+      expect(find.byKey(const Key('shopping-stray-cta')), findsNothing);
+
+      await _pump(tester, strayBid(declarable: true, shopping: false));
+      expect(_section('shopping-stray'), findsNothing);
+      expect(find.text("J'ai reçu le carton"), findsNothing);
+    });
   });
 }
 

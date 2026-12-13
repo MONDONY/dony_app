@@ -18,6 +18,7 @@ import 'package:dony/features/matching/presentation/widgets/bid_detail/traveler_
 import 'package:dony/features/matching/presentation/widgets/cancellation_dialog.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
+import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -169,7 +170,7 @@ class _TravelerOptionsSheet extends StatelessWidget {
             // ── Le colis ne correspond pas (même fenêtre que l'annulation) ──
             // Refus à l'inspection : l'expéditeur est remboursé et prévenu, le
             // voyageur n'est pas pénalisé, contrairement à l'annulation.
-            if (_canCancel(bid)) ...[
+            if (_canRefuse(bid)) ...[
               _OptionTile(
                 iconAsset: 'triangle-alert',
                 iconColor: cs.error,
@@ -206,7 +207,8 @@ class _TravelerOptionsSheet extends StatelessWidget {
             // ── Scanner le transit (HANDED_OVER seulement) ──────────────────
             // Étape facultative, sortie du footer : la remise reste l'action
             // principale du colis récupéré.
-            if (bid.status == 'HANDED_OVER') ...[
+            // Achat en ligne : ni QR ni étape de transit à lire.
+            if (bid.status == 'HANDED_OVER' && !bid.isShopping) ...[
               _OptionTile(
                 iconAsset: 'arrow-left-right',
                 iconColor: cs.primary,
@@ -265,6 +267,13 @@ class _TravelerOptionsSheet extends StatelessWidget {
   /// [BidModel.canCancelAfterHandover]. IN_TRANSIT n'est jamais annulable (D3).
   static bool _canCancel(BidModel bid) =>
       bid.status == 'ACCEPTED' || bid.canCancelAfterHandover;
+
+  /// Refus du colis : même fenêtre que l'annulation. Achat en ligne : seulement
+  /// après un problème signalé à la réception (sinon 409
+  /// `shopping-refusal-requires-problem`).
+  static bool _canRefuse(BidModel bid) =>
+      _canCancel(bid) &&
+      (!bid.isShopping || bid.shopping?.state == ShoppingState.problem);
 
   Future<void> _showCancelDialog(BuildContext context, BidModel bid) async {
     final afterHandover = bid.status == 'HANDED_OVER';

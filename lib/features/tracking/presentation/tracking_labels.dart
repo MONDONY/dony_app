@@ -30,7 +30,7 @@ String recentScanStepLabel(
   return switch (entry.scanMethod) {
     ScanMethod.qr => l.suiviRecentScanStepByQr(step),
     ScanMethod.manual => l.suiviRecentScanStepByNumber(step),
-    null => step,
+    ScanMethod.shoppingReception || null => step,
   };
 }
 
@@ -76,6 +76,8 @@ extension TrackingEventL10n on TrackingEventModel {
       if (stepType == 'STORE_ARRIVAL') return l.trackingStepStoreArrival;
     }
     return switch (eventType) {
+      'DEPART' when scanMethod == ScanMethod.shoppingReception =>
+        l.trackingStepReceivedByTraveler,
       'DEPART' => l.trackingEventDepartureConfirmed,
       'TRANSIT' => l.trackingEventInTransit,
       'ARRIVEE' => l.trackingEventArrivalConfirmed,
@@ -100,6 +102,6 @@ extension TrackingEventL10n on TrackingEventModel {
     ScanMethod.manual when photoUrl != null =>
       l.trackingValidatedByNumberWithPhoto,
     ScanMethod.manual => l.trackingValidatedByNumber,
-    null => null,
+    ScanMethod.shoppingReception || null => null,
   };
 }

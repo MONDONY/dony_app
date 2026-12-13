@@ -4,6 +4,9 @@ import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/parcel_status_pill.dart';
 import 'package:dony/features/matching/presentation/widgets/rating_pending_pill.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
+import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart';
+import 'package:dony/features/shopping/presentation/shopping_stepper.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -43,8 +46,15 @@ int? shipmentStepFor(String status) => switch (status) {
 /// Phrase de l'étape en cours d'un colis (« Colis remis au voyageur »,
 /// « En route vers Dakar », « Livré à destination »…), vide hors des étapes
 /// du suivi. Partagée par la carte « Mes colis » et la carte d'état de la
-/// fiche du colis.
-String shipmentStepLabel(AppLocalizations l, BidModel bid) =>
+/// fiche du colis. Achat en ligne : sa phrase propre tant qu'il n'est pas
+/// parti (À commander, Commandé, Reçu, Reporté, Problème signalé), dite au
+/// lecteur ([isSender]).
+String shipmentStepLabel(
+  AppLocalizations l,
+  BidModel bid, {
+  bool isSender = true,
+}) =>
+    shoppingStepLine(l, bid, isSender: isSender) ??
     switch (bid.status) {
       'ACCEPTED' => l.shipmentStepAcceptedLabel,
       'HANDED_OVER' when !bid.hasDeparted => l.shipmentStepHandedOverLabel,
@@ -73,8 +83,11 @@ class ShipmentCard extends StatelessWidget {
   final int index;
 
   /// Badge d'état partagé avec la liste des conversations ; un statut sans
-  /// badge connu affiche son code brut en neutre.
+  /// badge connu affiche son code brut en neutre. Achat en ligne pas encore
+  /// parti : le mot de sa frise (« À commander », « Commandé », « Reçu »,
+  /// « Reporté », « Problème signalé »), jamais « À remettre ».
   ParcelStatusBadge _badge(ColorScheme cs, AppLocalizations l) =>
+      _shoppingBadge(cs, l) ??
       parcelStatusBadge(cs, l, bid.status) ??
       (
         bg: cs.surfaceContainerHighest,
@@ -82,12 +95,31 @@ class ShipmentCard extends StatelessWidget {
         label: bid.status,
       );
 
+  ParcelStatusBadge? _shoppingBadge(ColorScheme cs, AppLocalizations l) {
+    final stamp = shoppingStampFor(bid);
+    if (stamp == null) return null;
+    final label = shoppingStampLabel(l, stamp);
+    return switch (stamp) {
+      // Un geste attendu de l'expéditeur, ou un report : ton d'alerte.
+      ShoppingStamp.toOrder || ShoppingStamp.deferred => (
+        bg: cs.warningLight,
+        fg: cs.warning,
+        label: label,
+      ),
+      ShoppingStamp.problem => (bg: cs.errorLight, fg: cs.error, label: label),
+      ShoppingStamp.ordered ||
+      ShoppingStamp.received => (bg: cs.infoLight, fg: cs.info, label: label),
+    };
+  }
+
   /// Label describing the current stepper step.
   String _stepLabel(AppLocalizations l) => shipmentStepLabel(l, bid);
 
-  /// CTA label for the footer action link.
+  /// CTA label for the footer action link. Achat en ligne accepté : pas de
+  /// QR à montrer, le détail.
   String _ctaLabel(AppLocalizations l) => switch (bid.status) {
     'IN_TRANSIT' || 'HANDED_OVER' || 'ARRIVED' => l.shipmentCtaTrackParcel,
+    'ACCEPTED' when bid.isShopping => l.shipmentCtaDetails,
     'ACCEPTED' => l.shipmentCtaViewQr,
     _ => l.shipmentCtaDetails,
   };
@@ -144,7 +176,9 @@ class ShipmentCard extends StatelessWidget {
     final l = context.l10n;
 
     final badge = _badge(cs, l);
-    final step = shipmentStepFor(bid.status);
+    final step = bid.isShopping
+        ? shoppingParcelStepFor(bid)
+        : shipmentStepFor(bid.status);
     final hasStep = step != null;
     final stepLabel = _stepLabel(l);
 
@@ -214,7 +248,13 @@ class ShipmentCard extends StatelessWidget {
             // ── Stepper (post-acceptance only) ──
             if (hasStep) ...[
               const SizedBox(height: DonySpacing.md),
-              ShipmentStepper(currentStep: step),
+              if (bid.isShopping)
+                ShoppingStepper(
+                  currentStep: step,
+                  labels: shoppingStepperLabels(l, bid, isSender: true),
+                )
+              else
+                ShipmentStepper(currentStep: step),
               if (stepLabel.isNotEmpty) ...[
                 const SizedBox(height: DonySpacing.xs),
                 Text(

@@ -118,6 +118,14 @@ final class SuiviStepTripArrived extends SuiviEffect {
   final BidModel bid;
 }
 
+/// Achat en ligne pas encore reçu par le voyageur : aucune étape ne se
+/// valide dans le hub, sa remise passe par sa réception, déclarée depuis sa
+/// fiche ([awaitsShoppingReception]). Ni scan, ni étape forcée.
+final class SuiviShoppingReceptionOnly extends SuiviEffect {
+  const SuiviShoppingReceptionOnly(this.bid);
+  final BidModel bid;
+}
+
 /// Colis du trajet affiché dont toutes les étapes sont déjà validées.
 final class SuiviStepsAllDone extends SuiviEffect {
   const SuiviStepsAllDone(this.bid);
@@ -591,6 +599,10 @@ class SuiviCubit extends Cubit<SuiviState> {
     Set<String> pendingBidIds = const {},
   }) {
     if (state.busy) return;
+    if (awaitsShoppingReception(bid)) {
+      _emitEffect(SuiviShoppingReceptionOnly(bid));
+      return;
+    }
     if (pendingBidIds.contains(bid.id)) {
       _emitEffect(SuiviStepPending(bid));
       return;
@@ -610,6 +622,9 @@ class SuiviCubit extends Cubit<SuiviState> {
     if (located.trip.id != hub.selectedTripId) {
       return SuiviParcelOnOtherTrip(bid, located.trip);
     }
+    // Avant l'étape forcée : un achat en ligne pas encore reçu ne part
+    // jamais en scan, quelle que soit l'étape choisie.
+    if (awaitsShoppingReception(bid)) return SuiviShoppingReceptionOnly(bid);
     final next = nextRequiredStep(bid);
     if (next == null) return SuiviStepsAllDone(bid);
     if (pendingBidIds.contains(bid.id)) return SuiviStepPending(bid);

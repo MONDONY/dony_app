@@ -35,6 +35,9 @@ import 'package:dony/features/payments/bloc/payment_sheet_bloc.dart';
 import 'package:dony/features/payments/presentation/payment_auth.dart';
 import 'package:dony/features/payments/presentation/widgets/dony_payment_sheet.dart';
 import 'package:dony/features/profile/presentation/screens/profile_public_screen.dart';
+import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart';
+import 'package:dony/features/shopping/presentation/shopping_refused_notice.dart';
+import 'package:dony/features/shopping/presentation/shopping_request_block.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -118,6 +121,14 @@ class _BidNegotiationThreadScreenState
       return;
     }
     if (state is BidNegotiationError) {
+      // Achat en ligne : le back refuse la réponse du voyageur sans accord de
+      // réception (course). La feuille d'accord se rouvre à la place du
+      // message ; le fil est relu une fois l'accord enregistré.
+      if (isShoppingConsentRequired(state.error) &&
+          (state.negotiation?.isTravelerView ?? true)) {
+        unawaited(_reopenShoppingConsent(context, state.negotiation));
+        return;
+      }
       unawaited(ErrorPresenter.show(context, state.error));
       return;
     }
@@ -159,6 +170,29 @@ class _BidNegotiationThreadScreenState
       case BidNegotiationAction.proposed:
       case BidNegotiationAction.countered:
         break;
+    }
+  }
+
+  Future<void> _reopenShoppingConsent(
+    BuildContext context,
+    BidNegotiation? negotiation,
+  ) async {
+    final bloc = context.read<BidNegotiationBloc>();
+    final recorded = negotiation == null
+        ? await ensureShoppingConsent(
+            context,
+            bidId: widget.bidId,
+            isShopping: true,
+            consentGiven: false,
+            force: true,
+          )
+        : await ensureNegotiationShoppingConsent(
+            context,
+            negotiation,
+            force: true,
+          );
+    if (recorded && mounted) {
+      bloc.add(BidNegotiationFetchRequested(widget.bidId));
     }
   }
 
@@ -628,6 +662,10 @@ class _ParcelSummary extends StatelessWidget {
               style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
             ),
           ],
+          if (negotiation.isShopping) ...[
+            const SizedBox(height: DonySpacing.md),
+            ShoppingRequestBlock.ofNegotiation(negotiation),
+          ],
           const SizedBox(height: DonySpacing.sm),
           _ViewParcelRow(negotiation: negotiation),
         ],
@@ -964,11 +1002,29 @@ class _ThreadActions extends StatelessWidget {
     }
 
     if (negotiation.isClosed) {
-      return hint(
+      final closed = hint(
         _closedLabel(l, negotiation),
         'nego-closed-hint',
         icon: 'circle-x',
         tint: cs.onSurfaceVariant,
+      );
+      // Achat en ligne fermé avant tout accord : rien n'est parti chez le
+      // marchand, l'expéditeur cherche un autre voyageur. Jamais après un
+      // accord (annulé, litige…) : il a pu payer le marchand.
+      if (!ShoppingRefusedNotice.showsForNegotiation(negotiation)) {
+        return closed;
+      }
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          closed,
+          const SizedBox(height: DonySpacing.md),
+          ShoppingRefusedNotice(
+            departureCity: negotiation.departureCity,
+            arrivalCity: negotiation.arrivalCity,
+            showTitle: false,
+          ),
+        ],
       );
     }
 
@@ -1017,7 +1073,14 @@ class _ThreadActions extends StatelessWidget {
         DonyButton(
           key: const Key('nego-accept-btn'),
           label: l.negotiationThreadAcceptButton,
-          onPressed: () => bloc.add(BidNegotiationAcceptRequested(bidId)),
+          // Achat en ligne : l'accord de réception du voyageur d'abord.
+          onPressed: () async {
+            if (!await ensureNegotiationShoppingConsent(context, negotiation) ||
+                !context.mounted) {
+              return;
+            }
+            bloc.add(BidNegotiationAcceptRequested(bidId));
+          },
         ),
         const SizedBox(height: DonySpacing.sm),
         DonyButton(
@@ -1027,14 +1090,21 @@ class _ThreadActions extends StatelessWidget {
           // Au plafond de tours, seules l'acceptation et le refus restent
           // ouverts : le serveur refuserait toute nouvelle contre-offre.
           onPressed: negotiation.canCounter
-              ? () => unawaited(
-                  CounterProposalSheet.show(
+              ? () async {
+                  if (!await ensureNegotiationShoppingConsent(
+                        context,
+                        negotiation,
+                      ) ||
+                      !context.mounted) {
+                    return;
+                  }
+                  await CounterProposalSheet.show(
                     context,
                     bloc: bloc,
                     bidId: bidId,
                     negotiation: negotiation,
-                  ),
-                )
+                  );
+                }
               : null,
         ),
         const SizedBox(height: DonySpacing.sm),

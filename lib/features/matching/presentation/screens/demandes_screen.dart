@@ -25,8 +25,8 @@ import 'package:dony/features/matching/presentation/widgets/bid_accept_dispatch.
 import 'package:dony/features/matching/presentation/widgets/bid_accept_follow_ups.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_list/bid_card.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_list/bid_list_chrome.dart';
-import 'package:dony/features/matching/presentation/widgets/commission_allocation_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/reject_reason_sheet.dart';
+import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart';
 import 'package:dony/features/tracking/presentation/tracking_consent_prompt.dart';
 import 'package:dony/features/video_modal/data/models/video_modal_campaign.dart';
 import 'package:dony/features/video_modal/presentation/video_modal_gate.dart';
@@ -276,9 +276,10 @@ class _DemandesRecuesBodyState extends State<_DemandesRecuesBody> {
   // ── Actions ────────────────────────────────────────────────────────────────
 
   Future<void> _onAccept(BidModel bid) async {
-    // Espèces répartis sur plusieurs portefeuilles ou convertis : le voyageur
-    // voit d'où partira la commission avant de s'engager.
-    if (!await confirmCashCommissionAllocation(context, bid)) return;
+    // Accord de réception d'un achat en ligne, puis espèces réparties sur
+    // plusieurs portefeuilles ou converties : le voyageur voit tout avant de
+    // s'engager.
+    if (!await confirmBidAccept(context, bid)) return;
     if (!mounted) return;
     setState(() => _processingBidIds.add(bid.id));
     // Pas d'event analytics ici : bid_accepted est tracé dans les blocs au
@@ -328,6 +329,9 @@ class _DemandesRecuesBodyState extends State<_DemandesRecuesBody> {
       if (_processingBidIds.isNotEmpty) {
         setState(_processingBidIds.clear);
       }
+      // Achat en ligne sans accord de réception : la feuille d'accord se
+      // rouvre seule (`dispatchBidAccept`), sans message.
+      if (isShoppingConsentRequired(state.error)) return;
       ErrorPresenter.show(context, state.error);
     }
   }
@@ -349,6 +353,7 @@ class _DemandesRecuesBodyState extends State<_DemandesRecuesBody> {
       _showWalletInsufficientSheet(context, state);
     } else if (state is acs.BidFailed) {
       setState(_processingBidIds.clear);
+      if (isShoppingConsentRequired(state.error)) return;
       DonySnackbar.show(
         context,
         message: state.displayMessage(context.l10n),

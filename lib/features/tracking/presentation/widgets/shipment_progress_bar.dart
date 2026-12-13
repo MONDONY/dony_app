@@ -6,16 +6,27 @@ import 'package:flutter/material.dart';
 /// dernière (remis) n'est pas « en cours » : tout passe en bleu. Avec cinq
 /// segments pour quatre étapes, un colis remis restait à moitié vide (Sentry
 /// FLUTTER-6E). Partagée par « Mes envois » et « Colis à recevoir ».
+///
+/// Achat en ligne : [count] vaut 6, une par étape de `shoppingParcelStepFor`
+/// (à commander, commandé, reçu, en route, arrivé, livré).
 class ShipmentProgressBar extends StatelessWidget {
-  const ShipmentProgressBar({super.key, required this.step});
+  const ShipmentProgressBar({
+    super.key,
+    required this.step,
+    this.count = segments,
+  });
 
-  /// Nombre de segments, égal à la dernière étape de `shipmentStepFor`.
+  /// Nombre de segments d'un colis ordinaire, égal à la dernière étape de
+  /// `shipmentStepFor`.
   static const segments = 4;
 
-  /// Étape courante, 1 à 4 (voir `shipmentStepFor`).
+  /// Étape courante, 1 à [count] (voir `shipmentStepFor`).
   final int step;
 
-  bool _done(int i) => i < step || step >= segments;
+  /// Nombre de segments affichés.
+  final int count;
+
+  bool _done(int i) => i < step || step >= count;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +34,7 @@ class ShipmentProgressBar extends StatelessWidget {
     return ExcludeSemantics(
       child: Row(
         children: [
-          for (var i = 1; i <= segments; i++) ...[
+          for (var i = 1; i <= count; i++) ...[
             if (i > 1) const SizedBox(width: DonySpacing.xxs),
             Expanded(
               child: Container(

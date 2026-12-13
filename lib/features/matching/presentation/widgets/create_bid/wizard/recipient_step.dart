@@ -41,6 +41,7 @@ class RecipientStep extends StatefulWidget {
     this.fallbackCountry,
     this.onPhoneFocusLost,
     this.onValueFocusLost,
+    this.showValue = true,
     @visibleForTesting this.createRecipientBloc,
     @visibleForTesting this.openDesignateSheet,
   });
@@ -79,6 +80,10 @@ class RecipientStep extends StatefulWidget {
 
   /// La valeur perd le focus.
   final VoidCallback? onValueFocusLost;
+
+  /// Champ de la valeur affiché. Faux pour un achat en ligne : la valeur de
+  /// la commande se saisit à l'écran 2, l'encart douane reste ici.
+  final bool showValue;
 
   @visibleForTesting
   final RecipientBloc Function()? createRecipientBloc;
@@ -140,7 +145,7 @@ class _RecipientStepState extends State<RecipientStep> {
         return CreateBidField.recipientPhone;
       }
     }
-    if (h.contains(CreateBidField.parcelValue)) {
+    if (widget.showValue && h.contains(CreateBidField.parcelValue)) {
       return CreateBidField.parcelValue;
     }
     if (h.contains(CreateBidField.customs)) return CreateBidField.customs;
@@ -199,31 +204,33 @@ class _RecipientStepState extends State<RecipientStep> {
               openDesignateSheet: widget.openDesignateSheet,
               children: [_buildContactCard(context, first)],
             ),
-            const SizedBox(height: DonySpacing.md),
-            MissingFieldFrame(
-              active: h.contains(CreateBidField.parcelValue),
-              message: l.bidWizardMissingValue,
-              attempt: widget.attempt,
-              scrollTarget: first == CreateBidField.parcelValue,
-              focusNode: _valueFocus,
-              radius: BorderRadius.circular(DonyRadius.card),
-              child: _WhiteCard(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: DonySpacing.base,
-                ),
-                child: ParcelValueField(
-                  compact: true,
-                  fieldKey: const Key('recipient-step-value-field'),
-                  focusNode: _valueFocus,
-                  controller: widget.valueCtrl,
-                  currency: widget.currency,
-                  highValue: widget.highValue,
-                  // Le cadre orange dit déjà ce qui manque.
-                  showRequiredError: false,
-                  onFocusLost: widget.onValueFocusLost ?? () {},
+            if (widget.showValue) ...[
+              const SizedBox(height: DonySpacing.md),
+              MissingFieldFrame(
+                active: h.contains(CreateBidField.parcelValue),
+                message: l.bidWizardMissingValue,
+                attempt: widget.attempt,
+                scrollTarget: first == CreateBidField.parcelValue,
+                focusNode: _valueFocus,
+                radius: BorderRadius.circular(DonyRadius.card),
+                child: _WhiteCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: DonySpacing.base,
+                  ),
+                  child: ParcelValueField(
+                    compact: true,
+                    fieldKey: const Key('recipient-step-value-field'),
+                    focusNode: _valueFocus,
+                    controller: widget.valueCtrl,
+                    currency: widget.currency,
+                    highValue: widget.highValue,
+                    // Le cadre orange dit déjà ce qui manque.
+                    showRequiredError: false,
+                    onFocusLost: widget.onValueFocusLost ?? () {},
+                  ),
                 ),
               ),
-            ),
+            ],
             const SizedBox(height: DonySpacing.md),
             MissingFieldFrame(
               active: h.contains(CreateBidField.customs),

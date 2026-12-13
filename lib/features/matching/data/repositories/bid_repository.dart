@@ -6,6 +6,7 @@ import 'package:dony/features/matching/data/models/bid_quote_response.dart';
 import 'package:dony/features/matching/data/models/commission_allocation_preview.dart';
 import 'package:dony/features/matching/data/models/contact_phone_model.dart';
 import 'package:dony/features/matching/data/models/traveler_bids_page.dart';
+import 'package:dony/features/shopping/data/models/shopping_details.dart';
 
 class BidRepository {
   final BidRemoteDatasource _datasource;
@@ -27,6 +28,7 @@ class BidRepository {
     List<Map<String, dynamic>>? gridItems,
     required double parcelValue,
     required bool customsRiskAcknowledged,
+    ShoppingDetails? shopping,
   }) => _datasource.checkoutBid(
     announcementId: announcementId,
     weightKg: weightKg,
@@ -39,6 +41,7 @@ class BidRepository {
     gridItems: gridItems,
     parcelValue: parcelValue,
     customsRiskAcknowledged: customsRiskAcknowledged,
+    shopping: shopping,
   );
 
   Future<BidQuoteResponse> quoteBid({
@@ -68,6 +71,7 @@ class BidRepository {
     List<Map<String, dynamic>>? gridItems,
     required double parcelValue,
     required bool customsRiskAcknowledged,
+    ShoppingDetails? shopping,
   }) => _datasource.createBid(
     announcementId: announcementId,
     weightKg: weightKg,
@@ -83,6 +87,7 @@ class BidRepository {
     gridItems: gridItems,
     parcelValue: parcelValue,
     customsRiskAcknowledged: customsRiskAcknowledged,
+    shopping: shopping,
   );
 
   Future<List<BidModel>> getBidsForAnnouncement(String announcementId) =>

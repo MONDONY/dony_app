@@ -16,6 +16,7 @@ class NextActionInput {
     this.recipientName = '',
     this.arrivalCity = '',
     this.senderCallable = true,
+    this.isShopping = false,
   });
 
   final String status;
@@ -29,6 +30,10 @@ class NextActionInput {
   /// Le voyageur peut appeler l'expéditeur (numéro joignable). Faux : la carte
   /// dit « contactez » plutôt qu'« appelez ». Ne sert qu'au voyageur.
   final bool senderCallable;
+
+  /// Achat en ligne : avant la réception, aucune remise ni QR à préparer, la
+  /// fiche guide par ses propres cartes (adresse à copier, commande).
+  final bool isShopping;
 }
 
 /// Consigne à afficher : clés de texte (`nextAction*`) et arguments nommés
@@ -69,6 +74,7 @@ NextAction? nextActionFor(NextActionInput input) {
   const info = NextActionTone.info;
   const action = NextActionTone.action;
   final status = input.status;
+  if (input.isShopping && status == 'ACCEPTED') return null;
 
   switch (input.role) {
     case ParcelRole.sender:

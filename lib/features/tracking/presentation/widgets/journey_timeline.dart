@@ -1,6 +1,7 @@
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/package_request/presentation/widgets/request_detail/request_photo_viewer.dart';
+import 'package:dony/features/tracking/data/models/scan_method.dart';
 import 'package:dony/features/tracking/data/models/tracking_event_model.dart';
 import 'package:dony/features/tracking/data/models/traveler_tracking_model.dart';
 import 'package:dony/features/tracking/presentation/tracking_labels.dart';
@@ -93,6 +94,9 @@ List<JourneyStep> mergedDoneSteps(
 
 String doneStepTitle(AppLocalizations l, TrackingEventModel event) =>
     switch (event.eventType) {
+      // Achat en ligne : le marchand a livré le voyageur, qui l'a reçu.
+      'DEPART' when event.scanMethod == ScanMethod.shoppingReception =>
+        l.trackingStepReceivedByTraveler,
       'DEPART' => l.trackingStepHandedToTraveler,
       'ARRIVEE' => l.trackingStepHandedToRecipient,
       _ => trackingStepLabel(l, event.eventType),

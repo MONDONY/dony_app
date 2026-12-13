@@ -898,6 +898,47 @@ void main() {
     expect(loaded.toValidateCountOf('unknown'), 0);
   });
 
+  test('achat en ligne pas encore reçu : rien à valider dans le hub', () {
+    BidModel shopping(String id, String status) => BidModel(
+      id: id,
+      announcementId: 'a',
+      senderId: 's',
+      status: status,
+      parcelKind: 'SHOPPING',
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+    final onlyShopping = ScanHubLoaded(
+      trips: [_trip('a', 'IN_PROGRESS')],
+      selectedTripId: 'a',
+      bidsByTrip: {
+        'a': [shopping('shop', 'ACCEPTED')],
+      },
+      scanHistory: const [],
+    );
+    expect(onlyShopping.toValidateCountOf('a'), 0);
+    expect(onlyShopping.hasParcelToValidate, isFalse);
+    // Il reste listé parmi les colis du trajet.
+    expect(onlyShopping.confirmedBidsOf('a').map((b) => b.id), ['shop']);
+
+    // Colis ordinaire à côté : compté comme avant ; achat en ligne reçu
+    // (remis au voyageur) : sa remise au destinataire reste à valider.
+    final mixed = ScanHubLoaded(
+      trips: [_trip('a', 'IN_PROGRESS')],
+      selectedTripId: 'a',
+      bidsByTrip: {
+        'a': [
+          shopping('shop', 'ACCEPTED'),
+          shopping('shop-received', 'HANDED_OVER'),
+          _bid('std', 'ACCEPTED'),
+        ],
+      },
+      scanHistory: const [],
+    );
+    expect(mixed.toValidateCountOf('a'), 2);
+    expect(mixed.hasParcelToValidate, isTrue);
+  });
+
   test('hasParcelToValidate regarde tous les trajets', () {
     final loaded = ScanHubLoaded(
       trips: [_trip('a', 'IN_PROGRESS'), _trip('b', 'ACTIVE')],

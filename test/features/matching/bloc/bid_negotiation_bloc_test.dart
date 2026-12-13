@@ -13,6 +13,7 @@ import 'package:dony/features/matching/data/models/bid_checkout_response_model.d
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:dony/features/matching/data/repositories/bid_negotiation_repository.dart';
+import 'package:dony/features/shopping/data/models/shopping_details.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -474,6 +475,90 @@ void main() {
         // Le mode choisi à l'étape « Comment voulez-vous payer ? », jamais le
         // numéro payeur.
         expect(captured['payment_method'], 'STRIPE');
+      },
+    );
+
+    test('proposition d un achat en ligne : shopping_parcel_created', () async {
+      when(
+        () => repo.propose(
+          parcelValue: any(named: 'parcelValue'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
+          announcementId: any(named: 'announcementId'),
+          weightKg: any(named: 'weightKg'),
+          description: any(named: 'description'),
+          contentCategory: any(named: 'contentCategory'),
+          recipientName: any(named: 'recipientName'),
+          recipientPhone: any(named: 'recipientPhone'),
+          proposedTotalEur: any(named: 'proposedTotalEur'),
+          paymentMethod: any(named: 'paymentMethod'),
+          countryCode: any(named: 'countryCode'),
+          photoKeys: any(named: 'photoKeys'),
+          customItems: any(named: 'customItems'),
+          gridItems: any(named: 'gridItems'),
+          shopping: any(named: 'shopping'),
+        ),
+      ).thenAnswer((_) async => _thread());
+      final bloc = buildBloc();
+      bloc.add(
+        BidNegotiationProposeRequested(
+          parcelValue: 120,
+          customsRiskAcknowledged: false,
+          announcementId: 'ann1',
+          weightKg: 3,
+          description: 'Deux paires de chaussures',
+          contentCategory: 'CLOTHING',
+          recipientName: 'Awa Diop',
+          recipientPhone: '+221700000000',
+          proposedTotalEur: 42,
+          shopping: ShoppingDetails(
+            merchantCode: 'shein',
+            merchantName: 'Shein',
+            expectedDeliveryDate: DateTime(2026, 12, 20),
+            cartCaptureKey: 'bids/s/panier.jpg',
+          ),
+        ),
+      );
+      await bloc.stream.firstWhere((s) => s is BidNegotiationLoaded);
+      await Future<void>.delayed(Duration.zero);
+
+      verify(
+        () => backend.capture(AnalyticsEvents.shoppingParcelCreated, {
+          'merchant': 'shein',
+          'weight': 3.0,
+        }),
+      ).called(1);
+      final captured =
+          verify(
+                () => backend.capture(
+                  AnalyticsEvents.tripNegotiationProposed,
+                  captureAny(),
+                ),
+              ).captured.single
+              as Map<String, Object?>;
+      expect(captured['parcel_kind'], 'shopping');
+    });
+
+    test(
+      'proposition ordinaire : aucune mesure shopping, pas de parcel_kind',
+      () async {
+        stubPropose(_thread());
+        final bloc = buildBloc();
+        bloc.add(proposeEvent);
+        await bloc.stream.firstWhere((s) => s is BidNegotiationLoaded);
+        await Future<void>.delayed(Duration.zero);
+
+        verifyNever(
+          () => backend.capture(AnalyticsEvents.shoppingParcelCreated, any()),
+        );
+        final captured =
+            verify(
+                  () => backend.capture(
+                    AnalyticsEvents.tripNegotiationProposed,
+                    captureAny(),
+                  ),
+                ).captured.single
+                as Map<String, Object?>;
+        expect(captured.containsKey('parcel_kind'), isFalse);
       },
     );
 

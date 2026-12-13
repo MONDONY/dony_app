@@ -170,6 +170,8 @@ BidModel _$BidModelFromJson(Map<String, dynamic> json) => BidModel(
   parcelValue: (json['parcelValue'] as num?)?.toDouble(),
   parcelValueCurrency: json['parcelValueCurrency'] as String?,
   highValueParcel: json['highValueParcel'] as bool? ?? false,
+  parcelKind: json['parcelKind'] as String? ?? 'STANDARD',
+  shopping: ShoppingView.fromJsonOrNull(json['shopping']),
 );
 
 Map<String, dynamic> _$BidModelToJson(BidModel instance) => <String, dynamic>{
@@ -275,6 +277,8 @@ Map<String, dynamic> _$BidModelToJson(BidModel instance) => <String, dynamic>{
   'parcelValue': instance.parcelValue,
   'parcelValueCurrency': instance.parcelValueCurrency,
   'highValueParcel': instance.highValueParcel,
+  'parcelKind': instance.parcelKind,
+  'shopping': _shoppingToJson(instance.shopping),
 };
 
 const _$BidPaymentMethodEnumMap = {

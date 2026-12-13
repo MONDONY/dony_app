@@ -13,6 +13,8 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../../helpers/shopping_fiche_test_helpers.dart';
+
 class _MockCancelBloc extends MockBloc<CancellationEvent, CancellationState>
     implements CancellationBloc {}
 
@@ -998,6 +1000,22 @@ void main() {
         await _pump(tester, heroBid(status));
         expect(find.byType(Text), findsNothing, reason: status);
       }
+    });
+  });
+
+  group('achat en ligne', () {
+    testWidgets('date limite passée : jamais de signalement d\'absence de '
+        'l\'expéditeur (409 shopping-noshow-not-applicable)', (tester) async {
+      final bid = shoppingTestBid(
+        handoverDeadline: DateTime.now().subtract(const Duration(hours: 2)),
+      );
+      expect(TravelerHeroCard.windowExpired(bid), isTrue);
+      expect(TravelerHeroCard.canReportSenderNoShow(bid), isFalse);
+      expect(TravelerHeroCard.hasAction(bid), isFalse);
+      expect(TravelerHeroCard.isShown(bid), isFalse);
+
+      await _pump(tester, bid);
+      expect(find.text("Signaler l'absence de l'expéditeur"), findsNothing);
     });
   });
 }

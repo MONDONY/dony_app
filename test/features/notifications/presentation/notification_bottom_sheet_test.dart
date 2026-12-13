@@ -266,6 +266,27 @@ void main() {
       expect(await iconAssetFor(tester, 'CORRIDOR_ALERT'), 'plane');
     });
 
+    testWidgets('achat en ligne : une icône par famille', (tester) async {
+      expect(await iconAssetFor(tester, 'SHOPPING_FIRST_ORDER'), 'inbox');
+      expect(await iconAssetFor(tester, 'SHOPPING_RECEIVED'), 'circle-check');
+      expect(await iconAssetFor(tester, 'SHOPPING_PROBLEM'), 'triangle-alert');
+      expect(await iconAssetFor(tester, 'SHOPPING_DEFERRED'), 'calendar-sync');
+      expect(
+        await iconAssetFor(tester, 'SHOPPING_DEFERRED_TRAVELER'),
+        'calendar-sync',
+      );
+      expect(await iconAssetFor(tester, 'SHOPPING_REMINDER'), 'clock');
+      expect(
+        await iconAssetFor(tester, 'SHOPPING_DEFERRAL_EXPIRED'),
+        'timer-off',
+      );
+      expect(
+        await iconAssetFor(tester, 'SHOPPING_DEFERRAL_EXPIRED_TRAVELER'),
+        'timer-off',
+      );
+      expect(await iconAssetFor(tester, 'SHOPPING_STRAY_ARRIVAL'), 'inbox');
+    });
+
     testWidgets('supplément de prix', (tester) async {
       expect(
         await iconAssetFor(tester, 'BID_SUPPLEMENT_REQUESTED'),

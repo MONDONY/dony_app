@@ -23,6 +23,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/shopping_consent_test_helpers.dart';
+
 class _MockBidBloc extends MockBloc<BidEvent, BidState> implements BidBloc {}
 
 class _MockAcceptanceBloc
@@ -271,6 +273,82 @@ void main() {
     // Après l'erreur, la liste n'est plus affichée (état erreur) : le bouton
     // de relance est proposé.
     expect(find.text(_l.commonRetry), findsOneWidget);
+  });
+
+  testWidgets('achat en ligne sans accord : la feuille d’accord d’abord, '
+      'rien n’est envoyé ni marqué en cours tant qu’elle n’a pas abouti', (
+    tester,
+  ) async {
+    final shopping = registerShoppingConsentFakes();
+    await pump(tester);
+    bidStates.add(
+      BidListLoaded([
+        asShoppingBid(
+          _bid(
+            'b-1',
+            status: 'PAYMENT_ESCROWED',
+            method: BidPaymentMethod.stripe,
+          ),
+        ),
+      ]),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(_l.bidListAcceptButton));
+    await tester.pumpAndSettle();
+    expect(consentSheetTitle, findsOneWidget);
+    verifyNever(() => bidBloc.add(any(that: isA<BidAcceptRequested>())));
+
+    await closeConsentSheet(tester);
+    await tester.pumpAndSettle();
+    verifyNever(() => bidBloc.add(any(that: isA<BidAcceptRequested>())));
+    // Aucun indicateur ne tourne : le bouton est de nouveau là.
+    expect(find.text(_l.bidListAcceptButton), findsOneWidget);
+
+    await tester.tap(find.text(_l.bidListAcceptButton));
+    await tester.pumpAndSettle();
+    await completeConsentSheet(tester);
+    // La demande tourne ensuite jusqu'à la réponse du serveur (simulé muet).
+    await tester.pump(const Duration(milliseconds: 600));
+
+    verify(() => shopping.recordConsent('b-1', any())).called(1);
+    verify(() => bidBloc.add(any(that: isA<BidAcceptRequested>()))).called(1);
+  });
+
+  testWidgets('course : 422 shopping-reception-consent-required, la feuille '
+      's’ouvre seule, ni message ni liste en erreur, la liste est relue', (
+    tester,
+  ) async {
+    registerShoppingConsentFakes();
+    await pump(tester);
+    final bid = asShoppingBid(
+      _bid('b-1', status: 'PAYMENT_ESCROWED', method: BidPaymentMethod.stripe),
+      consentGiven: true,
+    );
+    bidStates.add(BidListLoaded([bid]));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(_l.bidListAcceptButton));
+    await tester.pump();
+    verify(() => bidBloc.add(any(that: isA<BidAcceptRequested>()))).called(1);
+    clearInteractions(bidBloc);
+
+    bidStates
+      ..add(BidLoading())
+      ..add(
+        BidError(
+          const ValidationException(
+            'consent',
+            code: 'shopping-reception-consent-required',
+          ),
+        ),
+      );
+    await settleSheet(tester);
+
+    expect(consentSheetTitle, findsOneWidget);
+    expect(find.text(_l.errorShoppingConsentRequiredTitle), findsNothing);
+    expect(find.text(_l.commonRetry), findsNothing);
+    verify(() => bidBloc.add(any(that: isA<BidListRequested>()))).called(1);
   });
 
   testWidgets('refus : motif choisi → BidRejectRequested avec le code', (

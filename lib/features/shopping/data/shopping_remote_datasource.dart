@@ -1,0 +1,194 @@
+import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/network/api_client.dart';
+import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/shopping/data/models/shopping_view.dart';
+
+/// Accord de réception du voyageur (`PUT /bids/{id}/shopping/reception-consent`).
+///
+/// Soit [pickupAddressId] (adresse du carnet), soit [street], [postalCode],
+/// [city] et [country]. Le consentement est toujours envoyé à `true` : sans
+/// lui le back refuse (422). Les champs nuls ne partent pas.
+class ReceptionConsentInput {
+  const ReceptionConsentInput({
+    required this.recipientName,
+    this.pickupAddressId,
+    this.label,
+    this.street,
+    this.extra,
+    this.postalCode,
+    this.city,
+    this.country,
+  });
+
+  final String? pickupAddressId;
+  final String? label;
+  final String? street;
+  final String? extra;
+  final String? postalCode;
+  final String? city;
+  final String? country;
+  final String recipientName;
+
+  Map<String, dynamic> toJson() => {
+    'pickupAddressId': ?pickupAddressId,
+    'label': ?label,
+    'street': ?street,
+    'extra': ?extra,
+    'postalCode': ?postalCode,
+    'city': ?city,
+    'country': ?country,
+    'recipientName': recipientName,
+    'consent': true,
+  };
+}
+
+/// Commande passée chez le marchand, enregistrée par l'expéditeur.
+class ShoppingOrderInput {
+  const ShoppingOrderInput({
+    required this.orderNumber,
+    required this.amount,
+    required this.currency,
+    this.expectedDeliveryDate,
+    this.trackingUrl,
+    this.captureKey,
+  });
+
+  final String orderNumber;
+  final double amount;
+
+  /// Code ISO à trois lettres ; envoyé en majuscules.
+  final String currency;
+  final DateTime? expectedDeliveryDate;
+  final String? trackingUrl;
+
+  /// Clé d'une capture déjà envoyée (`bids/{senderId}/…`).
+  final String? captureKey;
+
+  Map<String, dynamic> toJson() => {
+    'orderNumber': orderNumber,
+    'amount': amount,
+    'currency': currency.toUpperCase(),
+    if (expectedDeliveryDate != null)
+      'expectedDeliveryDate': _dateOnly(expectedDeliveryDate!),
+    'trackingUrl': ?trackingUrl,
+    'captureKey': ?captureKey,
+  };
+}
+
+/// Réception du colis par le voyageur. [problemReason] n'est envoyé que pour
+/// un colis non conforme.
+class ShoppingReceptionInput {
+  const ShoppingReceptionInput({
+    required this.photoKeys,
+    required this.weightKg,
+    required this.conform,
+    this.problemReason,
+    this.problemComment,
+  });
+
+  /// Clés `tracking/{bidId}/…`.
+  final List<String> photoKeys;
+  final double weightKg;
+  final bool conform;
+  final ShoppingProblemReason? problemReason;
+  final String? problemComment;
+
+  Map<String, dynamic> toJson() => {
+    'photoKeys': photoKeys,
+    'weightKg': weightKg,
+    'conform': conform,
+    if (problemReason != null) 'problemReason': problemReason!.wire,
+    'problemComment': ?problemComment,
+  };
+}
+
+String _dateOnly(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-'
+    '${d.month.toString().padLeft(2, '0')}-'
+    '${d.day.toString().padLeft(2, '0')}';
+
+/// Accès HTTP aux routes `/bids/{id}/shopping/*` (yadony-back, lot 1).
+///
+/// Les erreurs HTTP sortent en `AppException` typées (intercepteur Dio) avec le
+/// code métier du back, résolu ensuite par `ErrorCatalog`.
+class ShoppingRemoteDatasource {
+  ShoppingRemoteDatasource(this._apiClient);
+
+  final ApiClient _apiClient;
+
+  Future<void> recordConsent(String bidId, ReceptionConsentInput input) async {
+    await _apiClient.dio.put(
+      '/bids/$bidId/shopping/reception-consent',
+      data: input.toJson(),
+    );
+  }
+
+  Future<BidModel> addOrder(String bidId, ShoppingOrderInput input) async {
+    final response = await _apiClient.dio.post(
+      '/bids/$bidId/shopping/orders',
+      data: input.toJson(),
+    );
+    return _bid(response.data);
+  }
+
+  Future<BidModel> updateOrder(
+    String bidId,
+    String orderId,
+    ShoppingOrderInput input,
+  ) async {
+    final response = await _apiClient.dio.put(
+      '/bids/$bidId/shopping/orders/$orderId',
+      data: input.toJson(),
+    );
+    return _bid(response.data);
+  }
+
+  Future<BidModel> deleteOrder(String bidId, String orderId) async {
+    final response = await _apiClient.dio.delete(
+      '/bids/$bidId/shopping/orders/$orderId',
+    );
+    return _bid(response.data);
+  }
+
+  Future<BidModel> confirmReception(
+    String bidId,
+    ShoppingReceptionInput input,
+  ) async {
+    final response = await _apiClient.dio.post(
+      '/bids/$bidId/shopping/reception',
+      data: input.toJson(),
+    );
+    return _bid(response.data);
+  }
+
+  Future<BidModel> declareStray(
+    String bidId,
+    List<String> photoKeys,
+    String? comment,
+  ) async {
+    final response = await _apiClient.dio.post(
+      '/bids/$bidId/shopping/stray-arrival',
+      data: {'photoKeys': photoKeys, 'comment': ?comment},
+    );
+    return _bid(response.data);
+  }
+
+  /// Code de l'erreur rendue pour une réponse du back illisible (corps vide,
+  /// non objet, champ du mauvais type). La réponse est arrivée : jamais
+  /// présentée comme une panne de connexion.
+  static const invalidPayloadCode = 'invalid_payload';
+
+  BidModel _bid(Object? data) {
+    if (data is! Map<String, dynamic>) throw _invalidPayload();
+    try {
+      return BidModel.fromJson(data);
+    } on TypeError {
+      throw _invalidPayload();
+    } on FormatException {
+      throw _invalidPayload();
+    }
+  }
+
+  static AppException _invalidPayload() =>
+      const ServerException('Unexpected server response', invalidPayloadCode);
+}

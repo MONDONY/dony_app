@@ -15,6 +15,8 @@ import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/tracking/presentation/widgets/delivery_departure_gate.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../../helpers/shopping_fiche_test_helpers.dart';
+
 /// Horloge des tests : aucun appel à `DateTime.now()` dans la règle.
 final _now = DateTime(2026, 10, 31, 12);
 final _past = _now.subtract(const Duration(hours: 2));
@@ -88,11 +90,14 @@ BidModel _bid(
   bool? deliveryNoShowReportedByTraveler,
   DateTime? deliveryNoShowContestationDeadline,
   bool pickupCodeRenewalNeeded = false,
+  bool shopping = false,
 }) => BidModel(
   id: id,
   announcementId: 'trip-1',
   senderId: 'sender-$id',
   status: status,
+  parcelKind: shopping ? 'SHOPPING' : 'STANDARD',
+  shopping: shopping ? shoppingTestView() : null,
   createdAt: DateTime(2026, 10),
   // Par défaut livré la veille : la notation reste ouverte (7 jours).
   updatedAt: updatedAt ?? _now.subtract(const Duration(days: 1)),
@@ -1587,5 +1592,109 @@ void main() {
     expect(item.bidIds, isEmpty);
     expect(item.dueAt, isNull);
     expect(item.dueAtByBid, isEmpty);
+  });
+
+  group('achat en ligne : aucun geste de remise en main propre', () {
+    // Le colis arrive chez le voyageur : ni présence, ni QR, ni absence de
+    // l'expéditeur au dépôt (409 shopping-handover-by-reception-only et
+    // shopping-noshow-not-applicable). Le colis ordinaire ne change pas.
+    const handoverKinds = [
+      TripTodoKind.presence,
+      TripTodoKind.scan,
+      TripTodoKind.senderAbsence,
+    ];
+
+    final cases = <(String, bool, DateTime?, List<TripTodoKind>)>[
+      (
+        'présence à confirmer, avant la date limite',
+        false,
+        _future,
+        [TripTodoKind.presence],
+      ),
+      (
+        'présence confirmée, avant la date limite',
+        true,
+        _future,
+        [TripTodoKind.scan],
+      ),
+      (
+        'présence à confirmer, date limite passée',
+        false,
+        _past,
+        [TripTodoKind.scan, TripTodoKind.senderAbsence],
+      ),
+      (
+        'présence confirmée, date limite passée',
+        true,
+        _past,
+        [TripTodoKind.scan, TripTodoKind.senderAbsence],
+      ),
+      ('sans date limite', false, null, [TripTodoKind.presence]),
+    ];
+    for (final (label, confirmed, deadline, expected) in cases) {
+      test('$label : rien pour un achat en ligne, tout pour un ordinaire', () {
+        final shop = _todo(
+          _trip(),
+          bids: [
+            _bid(
+              's1',
+              'ACCEPTED',
+              shopping: true,
+              voyageurConfirmed: confirmed,
+              handoverDeadline: deadline,
+            ),
+          ],
+        );
+        for (final kind in handoverKinds) {
+          expect(_kinds(shop), isNot(contains(kind)), reason: kind.name);
+        }
+        // Non-régression : un colis ordinaire garde ses entrées d'avant.
+        final standard = _todo(
+          _trip(),
+          bids: [
+            _bid(
+              'o1',
+              'ACCEPTED',
+              voyageurConfirmed: confirmed,
+              handoverDeadline: deadline,
+            ),
+          ],
+        );
+        expect(
+          _kinds(standard).where(handoverKinds.contains).toList(),
+          expected,
+        );
+      });
+    }
+
+    test('mélange : seuls les colis ordinaires restent dans les entrées', () {
+      final items = _todo(
+        _trip(),
+        bids: [
+          _bid('s1', 'ACCEPTED', shopping: true, handoverDeadline: _future),
+          _bid('o1', 'ACCEPTED', handoverDeadline: _future),
+          _bid(
+            's2',
+            'ACCEPTED',
+            shopping: true,
+            voyageurConfirmed: true,
+            handoverDeadline: _past,
+          ),
+        ],
+      );
+      expect(_item(items, TripTodoKind.presence)!.bidIds, ['o1']);
+      expect(_item(items, TripTodoKind.scan), isNull);
+      expect(_item(items, TripTodoKind.senderAbsence), isNull);
+      expect(tripTodoParcelIds(items), {'o1'});
+    });
+
+    test('un achat en ligne seul : aucun colis à traiter', () {
+      final items = _todo(
+        _trip(),
+        bids: [_bid('s1', 'ACCEPTED', shopping: true)],
+      );
+      expect(_kinds(items).where(handoverKinds.contains), isEmpty);
+      expect(tripTodoParcelIds(items), isEmpty);
+    });
   });
 }

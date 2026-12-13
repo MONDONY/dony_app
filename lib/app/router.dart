@@ -271,6 +271,8 @@ import 'package:dony/features/settings/presentation/screens/notification_setting
 import 'package:dony/features/settings/presentation/screens/privacy_settings_screen.dart';
 import 'package:dony/features/settings/presentation/screens/security_settings_screen.dart';
 import 'package:dony/features/settings/presentation/settings_screen.dart';
+import 'package:dony/features/shopping/presentation/shopping_reception_screen.dart';
+import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/store_work/bloc/carrier_trip_detail_cubit.dart';
 import 'package:dony/features/store_work/bloc/carrier_trips_cubit.dart';
 import 'package:dony/features/store_work/bloc/store_delivery_cubit.dart';
@@ -690,6 +692,10 @@ final GoRouter appRouter = GoRouter(
     //    (`yadony://bids/{id}/supplements/{id}/…`).
     ...buildMobileMoneyAwaitingRoutes(),
 
+    // ── Réception d'un achat en ligne par le voyageur (hors shell) ───────
+    // Déclarée avant `/bids/:bidId`, même raison que `/negotiation`.
+    buildShoppingReceptionRoute(),
+
     // ── Bid detail (hors shell) ──────────────────────────────────────────
     GoRoute(
       path: '/bids/:bidId',
@@ -721,6 +727,9 @@ final GoRouter appRouter = GoRouter(
           // Notifications DELIVERY_CONFIRMED et RATING_REQUESTED : la fiche
           // s'ouvre, puis la file des avis passe par-dessus, une seule fois.
           openRatingQueue: action == 'rate',
+          // Acceptation d'un achat en ligne : « Commander chez [marchand] »
+          // du pied est mis en avant, une seule fois.
+          focusShoppingOrder: action == 'shopping-order',
         );
       },
     ),
@@ -2725,6 +2734,16 @@ final GoRouter appRouter = GoRouter(
       },
     ),
   ],
+);
+
+/// Réception d'un achat en ligne par le voyageur, ouverte par « Je l'ai
+/// reçu » de la fiche (`extra` = la fiche). Sans fiche (lien, restauration),
+/// la fiche s'ouvre à la place et se relit.
+GoRoute buildShoppingReceptionRoute() => GoRoute(
+  path: kShoppingReceptionRoute,
+  redirect: (_, state) =>
+      state.extra is BidModel ? null : '/bids/${state.pathParameters['bidId']}',
+  builder: (_, state) => ShoppingReceptionScreen(bid: state.extra! as BidModel),
 );
 
 /// Routes de l'écran « Payer le colis » en mobile money (bid, fil de

@@ -25,6 +25,7 @@ import 'package:dony/features/matching/presentation/widgets/bid_detail/traveler_
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
+import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -34,6 +35,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../../helpers/l10n_test_helpers.dart';
 import '../../../../../helpers/mock_analytics_backend.dart';
+import '../../../../../helpers/shopping_fiche_test_helpers.dart';
 
 class _MockBidBloc extends MockBloc<BidEvent, BidState> implements BidBloc {}
 
@@ -916,5 +918,50 @@ void main() {
         );
       }
     }
+  });
+
+  group('achat en ligne', () {
+    testWidgets('accepté sans problème signalé : pas de refus du colis, '
+        'annulation et supplément gardés', (tester) async {
+      await _open(tester, shoppingTestBid(supplementRequestAllowed: true));
+
+      expect(find.text('Le colis ne correspond pas'), findsNothing);
+      expect(find.text('Demander un supplément'), findsOneWidget);
+      expect(find.text('Annuler ce transport'), findsOneWidget);
+      expect(find.text('Scanner le transit'), findsNothing);
+    });
+
+    testWidgets('problème signalé : le refus du colis est proposé', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        shoppingTestBid(
+          shopping: shoppingTestView(state: ShoppingState.problem),
+        ),
+      );
+      expect(find.text('Le colis ne correspond pas'), findsOneWidget);
+    });
+
+    testWidgets('reçu et remis : jamais de scan du transit ni de refus', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        shoppingTestBid(
+          status: 'HANDED_OVER',
+          shopping: shoppingTestView(state: ShoppingState.received),
+        ),
+      );
+      expect(find.text('Scanner le transit'), findsNothing);
+      expect(find.text('Le colis ne correspond pas'), findsNothing);
+    });
+
+    testWidgets('colis ordinaire remis : le scan du transit reste', (
+      tester,
+    ) async {
+      await _open(tester, _bid(status: 'HANDED_OVER', token: null));
+      expect(find.text('Scanner le transit'), findsOneWidget);
+    });
   });
 }

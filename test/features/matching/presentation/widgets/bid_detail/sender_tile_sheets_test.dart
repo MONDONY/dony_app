@@ -109,7 +109,9 @@ BidModel _bid({
   String? handoverLocation,
   StoreModel? departureStore,
   StoreModel? arrivalStore,
+  String parcelKind = 'STANDARD',
 }) => BidModel(
+  parcelKind: parcelKind,
   departureStore: departureStore,
   arrivalStore: arrivalStore,
   handoverLocation: handoverLocation,
@@ -725,6 +727,22 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(ColisDestinataireCard), findsOneWidget);
+    });
+
+    testWidgets('achat en ligne : jamais « Ajouter des kilos ou des '
+        'articles », même autorisé par le serveur', (tester) async {
+      await openTile(
+        tester,
+        _bid(
+          amendmentAllowed: true,
+          status: 'ACCEPTED',
+          parcelKind: 'SHOPPING',
+        ),
+        SenderTile.colis,
+      );
+
+      expect(find.text('Ajouter des kilos ou des articles'), findsNothing);
+      expect(find.byKey(const Key('donyBottomSheetFooter')), findsNothing);
     });
 
     testWidgets('colis has no sticky button when the amendment is refused', (

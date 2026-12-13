@@ -16,9 +16,9 @@ import 'package:dony/features/matching/presentation/widgets/bid_accept_dispatch.
 import 'package:dony/features/matching/presentation/widgets/bid_accept_follow_ups.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_list/bid_card.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_list/bid_list_chrome.dart';
-import 'package:dony/features/matching/presentation/widgets/commission_allocation_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/reject_reason_sheet.dart';
 import 'package:dony/features/settings/bloc/business_prefs_bloc.dart';
+import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -130,6 +130,9 @@ class _PendingBidsViewState extends State<_PendingBidsView> {
       _showWalletInsufficientSheet(context, state);
     } else if (state is acs.BidFailed) {
       setState(() => _processingBidIds.clear());
+      // Achat en ligne sans accord de réception : la feuille d'accord se
+      // rouvre seule (`dispatchBidAccept`), sans message.
+      if (isShoppingConsentRequired(state.error)) return;
       final message = state.displayMessage(context.l10n);
       if (state.cardDeclined) {
         _showCardDeclinedSheet(context, message);
@@ -172,6 +175,13 @@ class _PendingBidsViewState extends State<_PendingBidsView> {
     } else if (state is BidError) {
       if (_processingBidIds.isNotEmpty) {
         setState(() => _processingBidIds.clear());
+      }
+      // Achat en ligne sans accord de réception : la feuille d'accord se
+      // rouvre seule (`dispatchBidAccept`) ; la liste, passée en chargement
+      // par l'acceptation, est relue au lieu d'afficher une erreur.
+      if (isShoppingConsentRequired(state.error)) {
+        context.read<BidBloc>().add(BidListRequested(widget.announcementId));
+        return;
       }
       ErrorPresenter.show(context, state.error);
     }
@@ -240,9 +250,10 @@ class _PendingBidsViewState extends State<_PendingBidsView> {
     String bidId,
   ) async {
     final bid = pendingBids.firstWhere((b) => b.id == bidId);
-    // Espèces répartis sur plusieurs portefeuilles ou convertis : le voyageur
-    // voit d'où partira la commission avant de s'engager.
-    if (!await confirmCashCommissionAllocation(context, bid)) return;
+    // Accord de réception d'un achat en ligne, puis espèces réparties sur
+    // plusieurs portefeuilles ou converties : le voyageur voit tout avant de
+    // s'engager.
+    if (!await confirmBidAccept(context, bid)) return;
     if (!context.mounted) return;
     _addProcessing(bidId);
     if (bid.paymentMethod == BidPaymentMethod.cash) {
@@ -272,6 +283,8 @@ class _PendingBidsViewState extends State<_PendingBidsView> {
       listener: _onCashAcceptanceStateChange,
       child: BlocConsumer<BidBloc, BidState>(
         listener: _onStateChange,
+        buildWhen: (_, state) =>
+            !(state is BidError && isShoppingConsentRequired(state.error)),
         builder: (context, state) {
           final allBids = state is BidListLoaded ? state.bids : <BidModel>[];
           final pendingBids = allBids

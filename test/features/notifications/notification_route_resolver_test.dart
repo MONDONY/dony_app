@@ -1223,4 +1223,115 @@ void main() {
       });
     }
   });
+  // Colis achat en ligne (yadony-back, lot 1) : neuf types, tous vers la fiche
+  // du colis, comme le lien `yadony://bids/{bidId}` du back.
+  group('resolveNotificationRoute — achat en ligne', () {
+    const shoppingTypes = [
+      'SHOPPING_FIRST_ORDER',
+      'SHOPPING_RECEIVED',
+      'SHOPPING_PROBLEM',
+      'SHOPPING_DEFERRED',
+      'SHOPPING_DEFERRED_TRAVELER',
+      'SHOPPING_REMINDER',
+      'SHOPPING_DEFERRAL_EXPIRED',
+      'SHOPPING_DEFERRAL_EXPIRED_TRAVELER',
+      'SHOPPING_STRAY_ARRIVAL',
+    ];
+
+    for (final type in shoppingTypes) {
+      test('$type avec un bidId valide ouvre la fiche du colis', () {
+        expect(
+          resolveNotificationRoute(type, {'type': type, 'bidId': bidId}),
+          '/bids/$bidId',
+        );
+      });
+
+      test('$type sans bidId ou avec un bidId invalide : aucune route', () {
+        expect(resolveNotificationRoute(type, {}), isNull);
+        expect(resolveNotificationRoute(type, {'bidId': '../admin'}), isNull);
+        expect(resolveNotificationRoute(type, {'bidId': 'bid-1'}), isNull);
+        expect(resolveNotificationRoute(type, {'bidId': ''}), isNull);
+      });
+    }
+
+    test('un type voisin non listé reste sans route', () {
+      expect(
+        resolveNotificationRoute('SHOPPING_UNKNOWN', {'bidId': bidId}),
+        isNull,
+      );
+    });
+
+    // Acceptation d'un achat en ligne : la fiche met en avant « Commander
+    // chez [marchand] ». Le back signale l'achat en ligne par `parcelKind`
+    // dans les données de la push (même valeur que la fiche du colis).
+    test('acceptation d’un achat en ligne : fiche ouverte sur la commande', () {
+      expect(
+        resolveNotificationRoute('BID_ACCEPTED', {
+          'type': 'BID_ACCEPTED',
+          'bidId': bidId,
+          'parcelKind': 'SHOPPING',
+        }),
+        '/bids/$bidId?action=shopping-order',
+      );
+    });
+
+    test('acceptation d’un achat en ligne, bidId invalide : aucune route', () {
+      for (final bad in [null, '', 'bid-1', '../admin']) {
+        expect(
+          resolveNotificationRoute('BID_ACCEPTED', {
+            'bidId': ?bad,
+            'parcelKind': 'SHOPPING',
+          }),
+          isNull,
+          reason: '$bad',
+        );
+      }
+    });
+
+    test(
+      'acceptation sans parcelKind, ou d’un colis ordinaire : inchangée',
+      () {
+        for (final data in <Map<String, dynamic>>[
+          {'bidId': bidId},
+          {'bidId': bidId, 'parcelKind': 'STANDARD'},
+          {'bidId': bidId, 'parcelKind': 42},
+        ]) {
+          expect(
+            resolveNotificationRoute('BID_ACCEPTED', data),
+            '/bids/$bidId',
+            reason: '$data',
+          );
+        }
+      },
+    );
+
+    test('parcelKind SHOPPING sur un autre type : sa route habituelle', () {
+      expect(
+        resolveNotificationRoute('SHOPPING_RECEIVED', {
+          'bidId': bidId,
+          'parcelKind': 'SHOPPING',
+        }),
+        '/bids/$bidId',
+      );
+      expect(
+        resolveNotificationRoute('BID_SUPPLEMENT_REQUESTED', {
+          'bidId': bidId,
+          'parcelKind': 'SHOPPING',
+        }),
+        '/bids/$bidId?action=supplement',
+      );
+    });
+
+    test('les colis ordinaires ne changent pas', () {
+      expect(
+        resolveNotificationRoute('BID_ACCEPTED', {'bidId': bidId}),
+        '/bids/$bidId',
+      );
+      expect(
+        resolveNotificationRoute('PARCEL_REFUSED', {'bidId': bidId}),
+        '/bids/$bidId',
+      );
+      expect(resolveNotificationRoute('PROMO', {'bidId': bidId}), isNull);
+    });
+  });
 }

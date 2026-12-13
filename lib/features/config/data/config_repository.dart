@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:dony/core/config/payment_methods_flag.dart';
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/pricing/commission_calculator.dart';
 import 'package:dony/core/pricing/commission_grid_store.dart';
@@ -12,6 +13,10 @@ abstract class IConfigRepository {
   Future<bool> getSmsEnabled();
   Future<bool> getProEnabled();
   Future<bool> getFlightsEnabled();
+
+  /// Réglages du colis « achat en ligne ». Ne lève jamais : 404, erreur réseau
+  /// ou corps invalide rendent [ShoppingConfig.off].
+  Future<ShoppingConfig> getShoppingConfig();
 
   /// Les numéros de téléphone sont-ils autorisés dans les messages du chat ?
   /// Réglage admin ; l'appelant retombe sur `false` à la moindre erreur.
@@ -79,6 +84,15 @@ class ConfigRepository implements IConfigRepository {
       return await _datasource.getFlightsEnabled();
     } catch (e) {
       throw unwrapDioError(e);
+    }
+  }
+
+  @override
+  Future<ShoppingConfig> getShoppingConfig() async {
+    try {
+      return await _datasource.getShoppingConfig();
+    } catch (_) {
+      return const ShoppingConfig.off();
     }
   }
 

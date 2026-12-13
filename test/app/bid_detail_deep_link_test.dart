@@ -31,6 +31,8 @@ void main() {
     });
 
     test('garde les actions que la fiche sait ouvrir', () {
+      // Mise en avant de la commande d'un achat en ligne accepté.
+      expect(kBidDetailDeepLinkActions, contains('shopping-order'));
       for (final action in kBidDetailDeepLinkActions) {
         expect(
           resolveBidDetailDeepLink(
@@ -145,6 +147,7 @@ void main() {
         'yadony://bids/$uuid?action=new-code',
         'yadony://bids/$uuid?action=supplement',
         'yadony://bids/$uuid?action=amendment',
+        'yadony://bids/$uuid?action=shopping-order',
       ]) {
         final route = resolveParameterizedDeepLink(Uri.parse(link))!;
         final match = appRouter.configuration.findMatch(Uri.parse(route));

@@ -24,6 +24,7 @@ import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_todo
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_todo_actions.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_todo_live.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_todo_section.dart';
+import 'package:dony/features/shopping/presentation/shopping_trip_block.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -45,14 +46,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 ///    suivantes, « + N autres à traiter » ; chaque action ouvre son geste
 ///    ([openTripTodoAction]). Le nombre d'actions est aussi la pastille
 ///    « À traiter · N » du billet ;
-/// 4. la ligne Colis ([TripParcelsLine] : avatars, « N colis · gain »,
+/// 4. « Colis attendu chez vous » ([ShoppingTripBlock]), seulement avec des
+///    achats en ligne acceptés que le voyageur doit recevoir ;
+/// 5. la ligne Colis ([TripParcelsLine] : avatars, « N colis · gain »,
 ///    résumé, « N attendent votre geste » en orange quand des colis ont une
 ///    action en attente, vers le sheet « Colis » qui détaille le gain en
 ///    tête),
 ///    toujours sur un trajet publié, complet ou parti, seulement avec des
 ///    colis sur un trajet terminé ou annulé, jamais sur un brouillon ni un
 ///    trajet retiré par l'équipe ([tripParcelsLineShown]) ;
-/// 5. « Votre trajet » ([tripTilesFor], chaque tuile ouvrant son sheet ; les
+/// 6. « Votre trajet » ([tripTilesFor], chaque tuile ouvrant son sheet ; les
 ///    étapes d'un voyage à plusieurs étapes sont dans celui de l'itinéraire,
 ///    l'audience du trajet est le sous-titre de la tuile « Affiche »).
 ///
@@ -212,6 +215,10 @@ class _TripOwnerBodyState extends State<TripOwnerBody> {
             ),
           ),
         ),
+      // Achats en ligne que le voyageur reçoit chez lui : rien à remettre en
+      // main propre, « Je l'ai reçu » à la place.
+      if (bids != null && ShoppingTripBlock.shows(bids))
+        ('shopping', ShoppingTripBlock(bids: bids)),
       if (tripParcelsLineShown(trip, bids))
         (
           'parcels',

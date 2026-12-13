@@ -10,6 +10,7 @@ import 'package:dony/core/config/environment.dart';
 import 'package:dony/core/config/flights_flag.dart';
 import 'package:dony/core/config/payment_methods_flag.dart';
 import 'package:dony/core/config/pro_flag.dart';
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/config/sms_auth_flag.dart';
 import 'package:dony/core/currency/active_rates.dart';
 import 'package:dony/core/di/injection.dart';
@@ -253,6 +254,10 @@ Future<void> _bootstrap() async {
   // Billets inaccessible. Repli sûr sur false tant que le flag n'est pas chargé.
   unawaited(_loadFlightsEnabled());
 
+  // Colis « achat en ligne » (GET /config/shopping-enabled) : invisible tant
+  // que le back ne renvoie pas enabled:true. Repli sûr : éteint.
+  unawaited(_loadShoppingConfig());
+
   // Moyens de paiement (réglages plateforme payments_*_enabled) : dernière
   // valeur connue pour les annonces de moyens ; la feuille de paiement les
   // relit elle-même à chaque ouverture. Repli sûr : tout éteint.
@@ -264,6 +269,14 @@ Future<void> _loadPaymentMethods() async {
     setPaymentMethodFlags(await getIt<IConfigRepository>().getPaymentMethods());
   } catch (_) {
     // Repli sur PaymentMethodFlags.none (carte seule) conservé — non bloquant.
+  }
+}
+
+Future<void> _loadShoppingConfig() async {
+  try {
+    setShoppingConfig(await getIt<IConfigRepository>().getShoppingConfig());
+  } catch (_) {
+    // Repli sur ShoppingConfig.off() conservé — non bloquant.
   }
 }
 

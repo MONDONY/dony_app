@@ -5,6 +5,9 @@ import 'package:dony/features/matching/presentation/widgets/billet/billet_route.
 import 'package:dony/features/matching/presentation/widgets/billet/billet_status_stamp.dart';
 import 'package:dony/features/matching/presentation/widgets/billet/billet_talon.dart';
 import 'package:dony/features/matching/presentation/widgets/shipment_card.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
+import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart';
+import 'package:dony/features/shopping/presentation/shopping_stepper.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -81,8 +84,13 @@ class _StatusCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final l = context.l10n;
-    final step = shipmentStepFor(bid.status);
-    final stepLabel = shipmentStepLabel(l, bid);
+    // Achat en ligne : six étapes et tampon propres (À commander, Commandé,
+    // Reçu, Reporté, Problème signalé), le reste comme un colis ordinaire.
+    final step = bid.isShopping
+        ? shoppingParcelStepFor(bid)
+        : shipmentStepFor(bid.status);
+    final stepLabel = shipmentStepLabel(l, bid, isSender: isSender);
+    final stamp = shoppingStampFor(bid);
     final departure = bid.departureCity ?? 'Paris'; // i18n-ignore: nom propre
     final arrival = bid.arrivalCity ?? 'Dakar'; // i18n-ignore: nom propre
     final cityStyle = DonyTypography.textTheme.headlineMedium?.copyWith(
@@ -120,6 +128,8 @@ class _StatusCard extends StatelessWidget {
                   status: bid.status,
                   isSender: isSender,
                   awaitingMyPayment: bid.isAwaitingSenderCardPayment,
+                  label: stamp == null ? null : shoppingStampLabel(l, stamp),
+                  color: stamp == null ? null : shoppingStampColor(cs, stamp),
                 ),
                 if (stepLabel.isNotEmpty) ...[
                   const SizedBox(height: DonySpacing.xs),
@@ -130,7 +140,13 @@ class _StatusCard extends StatelessWidget {
                 ],
                 if (step != null) ...[
                   const SizedBox(height: DonySpacing.base),
-                  ShipmentStepper(currentStep: step),
+                  if (bid.isShopping)
+                    ShoppingStepper(
+                      currentStep: step,
+                      labels: shoppingStepperLabels(l, bid, isSender: isSender),
+                    )
+                  else
+                    ShipmentStepper(currentStep: step),
                 ],
               ],
             ),

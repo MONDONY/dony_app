@@ -15756,6 +15756,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String suiviShoppingReceptionOnly(String parcel) {
+    return 'Achat en ligne : la remise de $parcel se valide à sa réception, depuis la fiche du colis.';
+  }
+
+  @override
+  String get suiviShoppingNotReceived => 'Achat en ligne pas encore reçu';
+
+  @override
+  String get suiviShoppingOnReceipt => 'Se valide à la réception';
+
+  @override
   String get suiviNothingToValidateTitle => 'Rien à valider pour l\'instant';
 
   @override
@@ -29457,6 +29468,1137 @@ class AppLocalizationsFr extends AppLocalizations {
   String priceGridVitrineTileEditSemantics(String label, String price) {
     return '$label, $price, modifier';
   }
+
+  @override
+  String get errorShoppingAirOnlyTitle => 'Trajet en avion uniquement';
+
+  @override
+  String get errorShoppingAirOnlyMessage =>
+      'Un colis achat en ligne ne peut voyager que sur un trajet en avion. Choisissez un autre trajet.';
+
+  @override
+  String get errorShoppingStoreTripTitle => 'Trajet non compatible';
+
+  @override
+  String get errorShoppingStoreTripMessage =>
+      'Ce trajet de magasin ne peut pas recevoir de colis achat en ligne. Choisissez un autre trajet.';
+
+  @override
+  String get errorShoppingValueRequiredTitle => 'Valeur des achats requise';
+
+  @override
+  String get errorShoppingValueRequiredMessage =>
+      'Indiquez la valeur de vos achats pour envoyer un colis achat en ligne.';
+
+  @override
+  String get errorShoppingDeliveryInPastTitle => 'Date de livraison passée';
+
+  @override
+  String get errorShoppingDeliveryInPastMessage =>
+      'La date de livraison prévue par le marchand est déjà passée. Indiquez une date à venir.';
+
+  @override
+  String get errorShoppingDeliveryTooLateTitle => 'Livraison trop tardive';
+
+  @override
+  String get errorShoppingDeliveryTooLateMessage =>
+      'Le marchand livrerait trop près du départ du voyageur. Choisissez une date plus tôt ou un autre trajet.';
+
+  @override
+  String get errorShoppingConsentRequiredTitle => 'Accord de réception requis';
+
+  @override
+  String get errorShoppingConsentRequiredMessage =>
+      'Avant de répondre, indiquez où vous recevrez le colis et confirmez que vous acceptez de le recevoir.';
+
+  @override
+  String get errorShoppingConsentLockedTitle => 'Accord verrouillé';
+
+  @override
+  String get errorShoppingConsentLockedMessage =>
+      'L\'accord ne peut plus être modifié à ce stade.';
+
+  @override
+  String get errorShoppingAddressRequiredTitle =>
+      'Adresse de réception requise';
+
+  @override
+  String get errorShoppingAddressRequiredMessage =>
+      'Indiquez l\'adresse où le marchand livrera le colis : rue, code postal, ville et pays.';
+
+  @override
+  String get errorShoppingPickupAddressNotFoundTitle => 'Adresse introuvable';
+
+  @override
+  String get errorShoppingPickupAddressNotFoundMessage =>
+      'Cette adresse enregistrée est introuvable. Choisissez-en une autre ou saisissez-la de nouveau.';
+
+  @override
+  String get errorShoppingCartProofRequiredTitle => 'Panier à joindre';
+
+  @override
+  String get errorShoppingCartProofRequiredMessage =>
+      'Joignez le lien ou une capture de votre panier pour que le voyageur voie ce que vous voulez acheter.';
+
+  @override
+  String get errorShoppingInvalidCartUrlTitle => 'Lien du panier invalide';
+
+  @override
+  String get errorShoppingInvalidCartUrlMessage =>
+      'Ce lien de panier n\'est pas valide. Collez l\'adresse complète de la page du marchand.';
+
+  @override
+  String get errorShoppingInvalidPhotoKeyTitle => 'Photo non reconnue';
+
+  @override
+  String get errorShoppingInvalidPhotoKeyMessage =>
+      'Cette photo n\'a pas été reconnue. Ajoutez-la de nouveau, puis réessayez.';
+
+  @override
+  String get errorShoppingOrdersLockedTitle => 'Commandes verrouillées';
+
+  @override
+  String get errorShoppingOrdersLockedMessage =>
+      'Vous pouvez enregistrer ou modifier une commande une fois le colis accepté, et tant que le voyageur ne l\'a pas reçu.';
+
+  @override
+  String get errorShoppingTooManyOrdersTitle => 'Trop de commandes';
+
+  @override
+  String get errorShoppingTooManyOrdersMessage =>
+      'Vous avez atteint le maximum de 10 commandes pour ce colis.';
+
+  @override
+  String get errorShoppingInvalidTrackingUrlTitle => 'Lien de suivi invalide';
+
+  @override
+  String get errorShoppingInvalidTrackingUrlMessage =>
+      'Le lien de suivi doit commencer par https://. Vérifiez-le, puis réessayez.';
+
+  @override
+  String get errorShoppingInvalidCurrencyTitle => 'Devise non reconnue';
+
+  @override
+  String get errorShoppingInvalidCurrencyMessage =>
+      'La devise saisie n\'est pas reconnue. Utilisez un code à trois lettres, comme EUR ou USD.';
+
+  @override
+  String get errorShoppingAlreadyReceivedTitle => 'Colis déjà réceptionné';
+
+  @override
+  String get errorShoppingAlreadyReceivedMessage =>
+      'La réception de ce colis est déjà enregistrée.';
+
+  @override
+  String get errorShoppingReceptionNotAllowedTitle => 'Réception impossible';
+
+  @override
+  String get errorShoppingReceptionNotAllowedMessage =>
+      'Ce colis n\'est pas dans un état qui permet d\'enregistrer sa réception. Actualisez l\'écran, puis réessayez.';
+
+  @override
+  String get errorShoppingProblemReasonRequiredTitle =>
+      'Motif du problème requis';
+
+  @override
+  String get errorShoppingProblemReasonRequiredMessage =>
+      'Indiquez ce qui ne va pas avec le colis pour signaler un problème.';
+
+  @override
+  String get errorShoppingStrayNotAllowedTitle => 'Déclaration impossible';
+
+  @override
+  String get errorShoppingStrayNotAllowedMessage =>
+      'Vous ne pouvez déclarer l\'arrivée d\'un carton que sur un colis annulé ou refusé.';
+
+  @override
+  String get errorShoppingStrayAlreadyDeclaredTitle => 'Déjà déclaré';
+
+  @override
+  String get errorShoppingStrayAlreadyDeclaredMessage =>
+      'L\'arrivée de ce carton a déjà été déclarée.';
+
+  @override
+  String get errorShoppingHandoverByReceptionTitle => 'Remise par la réception';
+
+  @override
+  String get errorShoppingHandoverByReceptionMessage =>
+      'Pour un colis achat en ligne, la remise s\'enregistre en confirmant la réception du colis, sans scan.';
+
+  @override
+  String get errorShoppingNoShowNotApplicableTitle => 'Absence non applicable';
+
+  @override
+  String get errorShoppingNoShowNotApplicableMessage =>
+      'Le signalement d\'absence ne s\'applique pas à un colis achat en ligne.';
+
+  @override
+  String get errorShoppingCancelAfterReceptionTitle => 'Annulation impossible';
+
+  @override
+  String get errorShoppingCancelAfterReceptionMessage =>
+      'Le voyageur a déjà réceptionné ce colis : il ne peut plus être annulé. Contactez le support si besoin.';
+
+  @override
+  String get errorShoppingRefusalRequiresProblemTitle =>
+      'Problème à signaler d\'abord';
+
+  @override
+  String get errorShoppingRefusalRequiresProblemMessage =>
+      'Pour refuser un colis achat en ligne, signalez d\'abord le problème constaté à la réception.';
+
+  @override
+  String get shoppingChoiceQuestion => 'Où en est votre colis ?';
+
+  @override
+  String get shoppingChoiceHaveTitle => 'J\'ai déjà le colis';
+
+  @override
+  String get shoppingChoiceHaveBody =>
+      'Vous le remettez au voyageur en main propre, avant son départ.';
+
+  @override
+  String get shoppingChoiceOnlineTitle => 'Je l\'achète en ligne';
+
+  @override
+  String shoppingChoiceOnlineBody(String city) {
+    return 'Le voyageur reçoit votre commande à son adresse, à $city, puis l\'emporte pour vous.';
+  }
+
+  @override
+  String get shoppingChoiceBulletCart =>
+      'Le voyageur voit votre panier et accepte avant que vous payiez vos articles.';
+
+  @override
+  String get shoppingChoiceBulletAddress =>
+      'Son adresse s\'affiche dès son accord.';
+
+  @override
+  String get shoppingChoiceBulletMerchant =>
+      'Vous payez ensuite le marchand vous-même, avec votre carte.';
+
+  @override
+  String get shoppingIneligibleNotPlane =>
+      'Un achat en ligne ne voyage qu\'en avion, et ce trajet n\'est pas un vol.';
+
+  @override
+  String get shoppingIneligibleNoOnlinePayment =>
+      'Ce trajet ne propose pas de paiement en ligne compatible avec un achat en ligne.';
+
+  @override
+  String shoppingIneligibleTooLate(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'au moins $days jours avant le départ',
+      one: 'au moins 1 jour avant le départ',
+      zero: 'avant le départ',
+    );
+    return 'Ce trajet part trop tôt pour un achat en ligne : le marchand doit livrer $_temp0.';
+  }
+
+  @override
+  String get shoppingPurchaseTitle => 'Qu\'est-ce que vous achetez ?';
+
+  @override
+  String get shoppingMerchantLabel => 'Boutique';
+
+  @override
+  String get shoppingMerchantOtherLabel => 'Nom de la boutique';
+
+  @override
+  String get shoppingMerchantOtherHint => 'Ex. Decathlon';
+
+  @override
+  String get shoppingMissingMerchant => 'Choisissez la boutique';
+
+  @override
+  String get shoppingMissingMerchantName => 'Écrivez le nom de la boutique';
+
+  @override
+  String get shoppingMissingValue => 'Indiquez la valeur de votre commande';
+
+  @override
+  String get shoppingDeliveryLabel => 'Livraison prévue chez le voyageur';
+
+  @override
+  String get shoppingDeliveryPlaceholder => 'Choisir une date';
+
+  @override
+  String shoppingDeliveryHelp(String date, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours avant le départ',
+      one: '1 jour avant le départ',
+      zero: 'le jour du départ',
+    );
+    return 'Au plus tard le $date, $_temp0.';
+  }
+
+  @override
+  String get shoppingDeliveryPickerHelp => 'Livraison prévue par le marchand';
+
+  @override
+  String get shoppingMissingDeliveryDate =>
+      'Choisissez la date de livraison prévue';
+
+  @override
+  String get shoppingCartLabel => 'Capture de votre panier';
+
+  @override
+  String get shoppingCartRequired => 'obligatoire';
+
+  @override
+  String get shoppingCartAttach => 'Joindre une capture';
+
+  @override
+  String get shoppingCartAttached => 'Capture jointe';
+
+  @override
+  String get shoppingCartUploading => 'La capture s\'envoie';
+
+  @override
+  String get shoppingCartUploadFailed =>
+      'La capture n\'est pas partie. Joignez-la de nouveau.';
+
+  @override
+  String get shoppingCartRemove => 'Retirer la capture';
+
+  @override
+  String get shoppingCartLinkLabel => 'Lien du panier (facultatif)';
+
+  @override
+  String get shoppingCartLinkHint => 'Ex. https://www.zara.com/fr/panier';
+
+  @override
+  String get shoppingCartHelp => 'Le voyageur le verra avant d\'accepter.';
+
+  @override
+  String get shoppingMissingCapture => 'Joignez une capture de votre panier';
+
+  @override
+  String get shoppingInvalidCartLink =>
+      'Collez un lien complet qui commence par https://';
+
+  @override
+  String get shoppingCaptureFailed =>
+      'Impossible d\'ouvrir cette image. Choisissez-en une autre.';
+
+  @override
+  String shoppingSummaryTitle(String merchant, String value) {
+    return 'Achat en ligne $merchant · $value';
+  }
+
+  @override
+  String shoppingSummaryDelivery(String date) {
+    return 'Livraison prévue chez le voyageur le $date';
+  }
+
+  @override
+  String get shoppingSummaryCartCapture => 'Capture du panier jointe';
+
+  @override
+  String get shoppingSummaryCartBoth => 'Capture et lien du panier joints';
+
+  @override
+  String get shoppingSummaryTilePurchase => 'Votre achat';
+
+  @override
+  String get shoppingSummaryPayQuestion => 'Comment réglez-vous le transport ?';
+
+  @override
+  String get shoppingSummaryTotalCard => 'Transport par carte, frais inclus';
+
+  @override
+  String get shoppingSummaryTotalMobileMoney => 'Transport par mobile money';
+
+  @override
+  String get shoppingSummaryNoItemPayment =>
+      'Vous ne payez pas vos articles tant qu\'un voyageur n\'a pas accepté.';
+
+  @override
+  String get shoppingIncompleteError =>
+      'Votre achat est incomplet. Vérifiez la boutique, la date et la capture du panier.';
+
+  @override
+  String get shoppingConsentTitle => 'Où voulez-vous recevoir ce colis ?';
+
+  @override
+  String shoppingConsentSubtitle(String sender, String merchant) {
+    return '$sender verra cette adresse dès que vous aurez accepté, et la mettra sur sa commande chez $merchant.';
+  }
+
+  @override
+  String get shoppingConsentNewAddress => 'Nouvelle adresse';
+
+  @override
+  String get shoppingConsentStreetLabel => 'Numéro et rue';
+
+  @override
+  String get shoppingConsentStreetHint => 'Ex. 24 rue des Pyrénées';
+
+  @override
+  String get shoppingConsentExtraLabel => 'Complément (facultatif)';
+
+  @override
+  String get shoppingConsentExtraHint => 'Ex. Bât. B, 3e étage, code 1234';
+
+  @override
+  String get shoppingConsentNameLabel => 'Nom sur le colis';
+
+  @override
+  String shoppingConsentNameHelp(String sender) {
+    return 'Le livreur demande ce nom. Vous pouvez le modifier. $sender le voit dès que vous avez accepté.';
+  }
+
+  @override
+  String get shoppingConsentCheckbox =>
+      'J\'accepte de recevoir ce colis chez moi et de vérifier son contenu à la réception.';
+
+  @override
+  String shoppingConsentAfter(String sender, String merchant) {
+    return 'Après votre accord, $sender passe commande chez $merchant avec sa propre carte.';
+  }
+
+  @override
+  String get shoppingConsentAddressesLoading => 'Chargement de vos adresses';
+
+  @override
+  String get shoppingSenderFallback => 'L\'expéditeur';
+
+  @override
+  String get shoppingSenderFallbackMid => 'l\'expéditeur';
+
+  @override
+  String get shoppingTravelerFallback => 'Le voyageur';
+
+  @override
+  String get shoppingMerchantFallback => 'le marchand';
+
+  @override
+  String shoppingRequestTitle(String merchant) {
+    return 'Achat en ligne $merchant';
+  }
+
+  @override
+  String get shoppingRequestTitleBare => 'Achat en ligne';
+
+  @override
+  String shoppingRequestDelivered(String date) {
+    return 'Livré chez vous vers le $date';
+  }
+
+  @override
+  String get shoppingRequestCheck =>
+      'Vous ouvrez et vérifiez le contenu avant de le prendre';
+
+  @override
+  String shoppingRequestCartOf(String elide, String sender) {
+    String _temp0 = intl.Intl.selectLogic(elide, {
+      'yes': 'd\'',
+      'other': 'de ',
+    });
+    return 'Panier $_temp0$sender';
+  }
+
+  @override
+  String get shoppingRequestYourCart => 'Votre panier';
+
+  @override
+  String get shoppingRequestOpenCart => 'Ouvrir le panier';
+
+  @override
+  String get shoppingRequestCartPhoto => 'Agrandir la capture du panier';
+
+  @override
+  String get shoppingRequestOpenCartFailed =>
+      'Impossible d\'ouvrir le lien du panier.';
+
+  @override
+  String shoppingRefusedTitle(String traveler) {
+    return '$traveler ne peut pas recevoir votre colis.';
+  }
+
+  @override
+  String get shoppingRefusedNothingPaid => 'Rien n\'a été payé ni commandé.';
+
+  @override
+  String get shoppingRefusedFindAnother => 'Trouver un autre voyageur';
+
+  @override
+  String shoppingDeliverTo(String traveler) {
+    return 'Livrer chez $traveler';
+  }
+
+  @override
+  String get shoppingTravelerFallbackMid => 'le voyageur';
+
+  @override
+  String get shoppingDeliveryStreetLabel => 'Rue';
+
+  @override
+  String get shoppingDeliveryExtraLabel => 'Complément';
+
+  @override
+  String get shoppingDeliveryCityLabel => 'Code postal et ville';
+
+  @override
+  String get shoppingCopied => 'Copié';
+
+  @override
+  String get shoppingCopyAll => 'Tout copier';
+
+  @override
+  String get shoppingCopyAllDone => 'Adresse complète copiée';
+
+  @override
+  String shoppingCopyField(String field) {
+    return 'Copier : $field';
+  }
+
+  @override
+  String get shoppingPhoneLabel => 'Téléphone';
+
+  @override
+  String get shoppingPhoneReveal => 'Afficher le numéro';
+
+  @override
+  String get shoppingPhoneHidden =>
+      'Le voyageur ne partage pas son numéro. Indiquez le vôtre dans la commande si le transporteur le demande.';
+
+  @override
+  String shoppingOrderAt(String merchant) {
+    return 'Commander chez $merchant';
+  }
+
+  @override
+  String get shoppingOpenShop => 'Ouvrir la boutique';
+
+  @override
+  String get shoppingOrderPlaced => 'J\'ai passé commande';
+
+  @override
+  String get shoppingShopOpenFailed =>
+      'Impossible d\'ouvrir la boutique. Ouvrez-la depuis votre navigateur.';
+
+  @override
+  String shoppingOrderSheetTitle(String merchant) {
+    return 'Votre commande $merchant';
+  }
+
+  @override
+  String get shoppingOrderSheetTitleBare => 'Votre commande';
+
+  @override
+  String shoppingOrderSheetSubtitle(String traveler) {
+    return '$traveler verra ces infos pour reconnaître votre colis à la réception.';
+  }
+
+  @override
+  String get shoppingOrderNumberLabel => 'Numéro de commande';
+
+  @override
+  String get shoppingOrderNumberHint => 'Ex. ZR48201937';
+
+  @override
+  String get shoppingOrderMoreDetails => 'Plus de détails';
+
+  @override
+  String get shoppingOrderOptional => '(facultatif)';
+
+  @override
+  String get shoppingOrderMoreHelp =>
+      'Montant, date prévue, lien de suivi et capture. Vous pouvez les ajouter plus tard.';
+
+  @override
+  String get shoppingOrderAmountLabel => 'Montant payé';
+
+  @override
+  String get shoppingOrderAmountInvalid => 'Indiquez un montant supérieur à 0.';
+
+  @override
+  String get shoppingOrderDateLabel => 'Livraison prévue';
+
+  @override
+  String get shoppingOrderTrackingLabel => 'Lien de suivi';
+
+  @override
+  String get shoppingOrderTrackingHint => 'Commence par https://';
+
+  @override
+  String get shoppingOrderTrackingInvalid =>
+      'Collez un lien qui commence par https://';
+
+  @override
+  String get shoppingOrderCaptureLabel => 'Capture de la confirmation';
+
+  @override
+  String get shoppingOrderCaptureAdd => 'Joindre une capture';
+
+  @override
+  String get shoppingOrderCaptureAttached => 'Capture jointe';
+
+  @override
+  String get shoppingOrderCaptureRemove => 'Retirer la capture';
+
+  @override
+  String get shoppingOrderDelete => 'Supprimer la commande';
+
+  @override
+  String get shoppingOrderDeleteTitle => 'Supprimer cette commande ?';
+
+  @override
+  String shoppingOrderDeleteBody(String traveler) {
+    return '$traveler ne la verra plus.';
+  }
+
+  @override
+  String get shoppingOrderSaved => 'Commande enregistrée';
+
+  @override
+  String get shoppingOrderDeleted => 'Commande supprimée';
+
+  @override
+  String shoppingOrdersTitle(int count, String merchant) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vos commandes $merchant',
+      one: 'Votre commande $merchant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingOrdersTitleBare(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vos commandes',
+      one: 'Votre commande',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingOrderIndex(int index) {
+    return 'Commande $index';
+  }
+
+  @override
+  String get shoppingOrderNumberRow => 'Numéro';
+
+  @override
+  String get shoppingOrderTrackingRow => 'Suivi';
+
+  @override
+  String get shoppingOrderOpenTracking => 'Ouvrir le suivi';
+
+  @override
+  String get shoppingOrderTrackingFailed => 'Impossible d\'ouvrir le suivi.';
+
+  @override
+  String get shoppingOrderCaptureRow => 'Capture';
+
+  @override
+  String get shoppingOrderSeeCapture => 'Voir la capture';
+
+  @override
+  String get shoppingOrderAdd => 'Ajouter une commande';
+
+  @override
+  String shoppingReceptionTitle(String traveler) {
+    return 'Reçu par $traveler';
+  }
+
+  @override
+  String shoppingReceptionDate(String date) {
+    return 'Le $date';
+  }
+
+  @override
+  String shoppingReceptionDateWeight(String date, String weight) {
+    return 'Le $date · $weight';
+  }
+
+  @override
+  String get shoppingReceptionConform => 'Conforme à votre commande';
+
+  @override
+  String get shoppingProblemForbiddenContent => 'Contenu interdit ou refusé';
+
+  @override
+  String get shoppingProblemMissingOrDifferent =>
+      'Article manquant ou différent';
+
+  @override
+  String get shoppingProblemDamaged => 'Colis abîmé';
+
+  @override
+  String get shoppingProblemOther => 'Autre problème';
+
+  @override
+  String shoppingReceptionPhoto(int index) {
+    return 'Photo $index de la réception';
+  }
+
+  @override
+  String get shoppingStepToOrder => 'À commander';
+
+  @override
+  String get shoppingStepOrdered => 'Commandé';
+
+  @override
+  String get shoppingStepReceivedByYou => 'Reçu par vous';
+
+  @override
+  String get shoppingStampReceived => 'Reçu';
+
+  @override
+  String get shoppingStampDeferred => 'Reporté';
+
+  @override
+  String get shoppingStampProblem => 'Problème signalé';
+
+  @override
+  String shoppingLineToOrder(String traveler, String merchant) {
+    return '$traveler a accepté : commandez chez $merchant.';
+  }
+
+  @override
+  String shoppingLineOrderedOn(String traveler, String date) {
+    return 'Attendu chez $traveler le $date';
+  }
+
+  @override
+  String shoppingLineOrdered(String traveler) {
+    return 'Attendu chez $traveler';
+  }
+
+  @override
+  String shoppingLineReceived(String traveler) {
+    return '$traveler a reçu votre colis.';
+  }
+
+  @override
+  String get shoppingLineDeferred =>
+      'Pas reçu avant le départ : en attente d\'un prochain trajet.';
+
+  @override
+  String shoppingLineReceivedDeferred(String traveler) {
+    return 'Reçu par $traveler après son départ : il partira avec un prochain trajet.';
+  }
+
+  @override
+  String shoppingLineProblem(String traveler) {
+    return '$traveler a signalé un problème à la réception.';
+  }
+
+  @override
+  String shoppingLineToOrderTraveler(String sender, String merchant) {
+    return '$sender va commander chez $merchant.';
+  }
+
+  @override
+  String shoppingLineOrderedOnTraveler(String date) {
+    return 'Attendu chez vous le $date';
+  }
+
+  @override
+  String get shoppingLineOrderedTraveler => 'Attendu chez vous';
+
+  @override
+  String get shoppingLineReceivedTraveler => 'Vous avez reçu ce colis.';
+
+  @override
+  String get shoppingLineReceivedDeferredTraveler =>
+      'Reçu après votre départ : il partira avec un prochain trajet.';
+
+  @override
+  String get shoppingLineProblemTraveler =>
+      'Vous avez signalé un problème à la réception.';
+
+  @override
+  String get shoppingReportProblem => 'Signaler un problème';
+
+  @override
+  String get shoppingCancelLocked =>
+      'Colis reçu par le voyageur : il ne peut plus être annulé ici. Pour un problème, utilisez « Signaler un problème ».';
+
+  @override
+  String get trackingStepReceivedByTraveler => 'Reçu par le voyageur';
+
+  @override
+  String get shoppingReceiveCta => 'Je l\'ai reçu';
+
+  @override
+  String get shoppingReceiveTitle => 'Réception du colis';
+
+  @override
+  String shoppingReceiveOrderLine(String merchant, String sender) {
+    return 'Commande $merchant · $sender';
+  }
+
+  @override
+  String get shoppingReceiveHeading => 'Ouvrez le colis et vérifiez';
+
+  @override
+  String get shoppingReceiveOrdersLabel => 'Cochez ce que vous avez reçu';
+
+  @override
+  String shoppingReceiveOrderNumber(String number) {
+    return 'Commande $number';
+  }
+
+  @override
+  String get shoppingReceivePhotosLabel => 'Photos du contenu';
+
+  @override
+  String get shoppingReceivePhotosCount => '1 à 4';
+
+  @override
+  String get shoppingReceivePhotoAdd => 'Ajouter';
+
+  @override
+  String get shoppingReceivePhotoUploading => 'Photo en cours d\'envoi';
+
+  @override
+  String shoppingReceivePhoto(int index) {
+    return 'Photo $index du contenu';
+  }
+
+  @override
+  String get shoppingReceivePhotoUploadFailed =>
+      'La photo n\'a pas pu être envoyée. Réessayez.';
+
+  @override
+  String get shoppingReceiveWeightLabel => 'Poids réel';
+
+  @override
+  String get shoppingReceiveWeightStep => 'par pas de 0,5 kg';
+
+  @override
+  String shoppingReceiveWeightPlanned(String weight) {
+    return 'prévu : $weight';
+  }
+
+  @override
+  String get shoppingReceiveConformLabel => 'Le contenu correspond ?';
+
+  @override
+  String get shoppingReceiveConformYes => 'Oui, conforme';
+
+  @override
+  String get shoppingReceiveConformNo => 'Il y a un problème';
+
+  @override
+  String get shoppingReceiveReasonLabel => 'Quel est le problème ?';
+
+  @override
+  String shoppingReceiveCommentLabel(String sender) {
+    return 'Un mot pour $sender';
+  }
+
+  @override
+  String get shoppingReceiveCommentHint => 'Conseillé : dites ce qui ne va pas';
+
+  @override
+  String shoppingReceiveProblemPhotoTip(String sender) {
+    return 'Une photo de ce qui ne va pas aide $sender à agir.';
+  }
+
+  @override
+  String get shoppingReceiveSubmit => 'Confirmer la réception';
+
+  @override
+  String get shoppingReceiveSubmitProblem => 'Signaler le problème';
+
+  @override
+  String shoppingReceiveNoticeConform(String sender) {
+    return 'Nous prévenons $sender dès votre confirmation.';
+  }
+
+  @override
+  String shoppingReceiveNoticeProblem(String sender) {
+    return '$sender et l\'équipe Yadony seront prévenus.';
+  }
+
+  @override
+  String shoppingReceiveDoneSnack(String sender) {
+    return 'Réception confirmée : nous prévenons $sender.';
+  }
+
+  @override
+  String get shoppingReceiveDeferredSnack =>
+      'Colis reçu. Il partira avec votre prochain trajet.';
+
+  @override
+  String shoppingReceiveProblemSnack(String sender) {
+    return 'Problème signalé. $sender et l\'équipe Yadony sont prévenus.';
+  }
+
+  @override
+  String get shoppingReceiveOfferTitle => 'Colis reçu';
+
+  @override
+  String get shoppingReceiveOfferPlanned => 'Prévu';
+
+  @override
+  String shoppingReceiveOfferHeavier(String weight) {
+    return 'Le colis pèse $weight de plus que prévu';
+  }
+
+  @override
+  String shoppingReceiveOfferBody(String sender) {
+    return 'Vous pouvez demander un supplément à $sender, qui pourra l\'accepter ou le refuser.';
+  }
+
+  @override
+  String get shoppingReceiveOfferDeferred =>
+      'Il partira avec votre prochain trajet.';
+
+  @override
+  String get shoppingReceiveGuardTitle => 'Réception en attente';
+
+  @override
+  String shoppingReceiveGuardSupplement(String sender) {
+    return 'Un supplément attend la réponse de $sender. Confirmez la réception dès sa réponse.';
+  }
+
+  @override
+  String get shoppingReceiveGuardAmendment =>
+      'Une modification du colis attend votre réponse. Répondez-y depuis la fiche du colis, puis confirmez la réception.';
+
+  @override
+  String get shoppingReceiveGuardSenderNoShow =>
+      'Un signalement sur ce colis est en cours d\'examen par l\'équipe Yadony. Vous pourrez confirmer la réception après sa décision.';
+
+  @override
+  String shoppingReceiveSupplementPendingWarning(String sender) {
+    return 'Un supplément attend encore la réponse de $sender. Si la réception ne passe pas tout de suite, réessayez dès sa réponse.';
+  }
+
+  @override
+  String shoppingTripBlockTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Colis attendus chez vous · $count',
+      one: 'Colis attendu chez vous',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingTripCardTitle(String merchant) {
+    return 'Commande $merchant';
+  }
+
+  @override
+  String shoppingTripSender(String sender) {
+    return 'Expéditeur : $sender';
+  }
+
+  @override
+  String shoppingTripOrderNumber(String number) {
+    return 'N° de commande $number';
+  }
+
+  @override
+  String shoppingTripExpectedOn(String date) {
+    return 'Prévu le $date';
+  }
+
+  @override
+  String get shoppingTripTrackingLabel => 'Suivi du livreur';
+
+  @override
+  String get shoppingStrayCardTitle => 'Un carton est arrivé ?';
+
+  @override
+  String shoppingStrayCardBody(String sender) {
+    return 'La commande a été annulée, mais le colis est quand même arrivé chez vous ? Déclarez-le pour prévenir $sender.';
+  }
+
+  @override
+  String get shoppingStrayCta => 'J\'ai reçu le carton';
+
+  @override
+  String get shoppingStraySheetTitle => 'J\'ai reçu le carton';
+
+  @override
+  String shoppingStraySheetSubtitle(String sender) {
+    return 'La commande a été annulée, mais un carton est arrivé chez vous. Déclarez-le pour prévenir $sender, qui pourra le faire récupérer.';
+  }
+
+  @override
+  String get shoppingStrayPhotosLabel => 'Photos';
+
+  @override
+  String get shoppingStrayPhotosHint => 'facultatif, jusqu\'à 4';
+
+  @override
+  String get shoppingStrayCommentLabel => 'Commentaire';
+
+  @override
+  String get shoppingStrayCommentOptional => 'facultatif';
+
+  @override
+  String get shoppingStrayCommentHint =>
+      'Par exemple : le carton est arrivé hier, il est fermé.';
+
+  @override
+  String shoppingStrayAddressHidden(String sender) {
+    return 'Votre adresse reste masquée pour $sender.';
+  }
+
+  @override
+  String get shoppingStraySubmit => 'Déclarer';
+
+  @override
+  String shoppingStrayDoneSnack(String sender) {
+    return 'Carton déclaré. Nous prévenons $sender.';
+  }
+
+  @override
+  String shoppingStrayNoticeTitle(String traveler) {
+    return 'Le colis est arrivé chez $traveler';
+  }
+
+  @override
+  String shoppingStrayNoticeDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours',
+      one: '1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingStrayNoticeBody(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours',
+      one: '1 jour',
+    );
+    return 'Le voyageur a reçu le colis malgré l\'annulation. Il vous reste $_temp0 pour le faire récupérer, jusqu\'au $date (un proche en France, ou une étiquette de retour du marchand).';
+  }
+
+  @override
+  String get shoppingStrayNoticeHidden =>
+      'L\'adresse reste masquée : parlez-en au voyageur dans la conversation.';
+
+  @override
+  String get shoppingStrayWriteTraveler => 'Écrire au voyageur';
+
+  @override
+  String get shoppingStrayNoticeExpired =>
+      'Le voyageur a reçu le colis malgré l\'annulation. Le délai est écoulé, le support prend le relais.';
+
+  @override
+  String shoppingProgressStep(int step, int total) {
+    return 'Étape $step sur $total';
+  }
+
+  @override
+  String shoppingProgressSemantics(int step, int total, String title) {
+    return 'Étape $step sur $total : $title';
+  }
+
+  @override
+  String get shoppingProgressCart => 'Votre panier';
+
+  @override
+  String get shoppingProgressTravelerReplies => 'Le voyageur répond';
+
+  @override
+  String get shoppingProgressOrderAtStore => 'Commandez chez le marchand';
+
+  @override
+  String get shoppingProgressOrderSaved => 'Commande enregistrée';
+
+  @override
+  String get shoppingProgressReceived => 'Reçu par le voyageur';
+
+  @override
+  String get shoppingProgressOnTheWay => 'En route vers vous';
+
+  @override
+  String get shoppingProgressOnTheWayToRecipient =>
+      'En route vers votre destinataire';
+
+  @override
+  String get shoppingProgressPayTransport => 'À vous de régler le transport';
+
+  @override
+  String shoppingWaitingTitle(String traveler) {
+    return 'En attente de $traveler';
+  }
+
+  @override
+  String get shoppingWaitingTitleGeneric => 'En attente du voyageur';
+
+  @override
+  String shoppingWaitingBody(String traveler) {
+    return '$traveler regarde votre panier. Vous serez prévenu dès sa réponse. Vous ne payez pas vos articles en attendant.';
+  }
+
+  @override
+  String get shoppingWaitingOtherTrips => 'Voir d\'autres trajets';
+
+  @override
+  String get shoppingWaitingBackHome => 'Retour à l\'accueil';
+
+  @override
+  String shoppingReminderTitle(String merchant) {
+    return 'Vous avez payé chez $merchant ?';
+  }
+
+  @override
+  String shoppingReminderBody(String traveler) {
+    return 'Enregistrez votre commande pour que $traveler sache quoi attendre.';
+  }
+
+  @override
+  String get shoppingCopyHelpLine =>
+      'Collez chaque ligne dans le champ de même nom chez le marchand.';
+
+  @override
+  String get shoppingCopyHelpFromYadony => 'Sur Yadony';
+
+  @override
+  String get shoppingCopyHelpToMerchant => 'Chez le marchand';
+
+  @override
+  String get shoppingCopyFieldName => 'Nom';
+
+  @override
+  String get shoppingCopyFieldAddress => 'Adresse';
+
+  @override
+  String get shoppingCopyFieldPostalCode => 'Code postal';
+
+  @override
+  String get shoppingCopyFieldCity => 'Ville';
+
+  @override
+  String get shoppingCopyHelpNeedHelp => 'Besoin d\'aide ?';
+
+  @override
+  String get shoppingCopyHelpWhatsappMessage =>
+      'Bonjour Yadony, j\'ai besoin d\'aide pour commander chez le marchand avec l\'adresse du voyageur.';
+
+  @override
+  String shoppingSenderDeliveryLine(String date) {
+    return 'Livraison chez le voyageur vers le $date.';
+  }
+
+  @override
+  String get shoppingSenderDeliveryLineNoDate => 'Livraison chez le voyageur.';
 
   @override
   String get errorTooManyRegistrationsTitle => 'Trop de créations de compte';

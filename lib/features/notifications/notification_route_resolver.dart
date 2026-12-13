@@ -53,6 +53,12 @@ String? resolveNotificationRoute(String? type, Map<String, dynamic> data) {
     'BID_CREATED' when _isUuid(announcementId) =>
       '/announcements/$announcementId/bids',
 
+    // Acceptation d'un achat en ligne (`parcelKind: SHOPPING` dans les
+    // données, même valeur que la fiche du colis) : la fiche met en avant
+    // « Commander chez [marchand] ». Sans ce champ, la fiche s'ouvre comme
+    // pour tout colis.
+    'BID_ACCEPTED' when _isUuid(bidId) && data['parcelKind'] == 'SHOPPING' =>
+      '/bids/$bidId?action=shopping-order',
     'BID_ACCEPTED' when _isUuid(bidId) => '/bids/$bidId',
     // Remise ou livraison à confirmer (yadony-back #809) : la fiche du colis,
     // même cible que le lien du back. La fenêtre des confirmations s'ouvre
@@ -141,6 +147,19 @@ String? resolveNotificationRoute(String? type, Map<String, dynamic> data) {
     'TRIP_RESCHEDULED' ||
     'TRIP_RESCHEDULE_KEPT' ||
     'TRIP_RESCHEDULE_WITHDRAWN' when _isUuid(bidId) => '/bids/$bidId',
+
+    // Colis achat en ligne (yadony-back, lot 1) : la fiche du colis, même
+    // cible que le lien `bids/{id}` du back. Aucun de ces types n'est
+    // critique (pas d'ACK). Sans bidId valide, aucune route.
+    'SHOPPING_FIRST_ORDER' ||
+    'SHOPPING_RECEIVED' ||
+    'SHOPPING_PROBLEM' ||
+    'SHOPPING_DEFERRED' ||
+    'SHOPPING_DEFERRED_TRAVELER' ||
+    'SHOPPING_REMINDER' ||
+    'SHOPPING_DEFERRAL_EXPIRED' ||
+    'SHOPPING_DEFERRAL_EXPIRED_TRAVELER' ||
+    'SHOPPING_STRAY_ARRIVAL' when _isUuid(bidId) => '/bids/$bidId',
 
     // Destinataire avec l'app (lot 2) : son écran « Colis à recevoir », qui
     // porte la confirmation puis les étapes et le code de retrait.

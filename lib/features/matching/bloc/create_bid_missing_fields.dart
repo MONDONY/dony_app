@@ -1,3 +1,4 @@
+import 'package:dony/features/shopping/domain/shopping_eligibility.dart';
 import 'package:flutter/foundation.dart';
 
 /// Les quatre écrans plein écran de la demande de kilos. `index + 1` est le
@@ -10,11 +11,15 @@ enum CreateBidField {
   weight,
   gridItems,
   proposalPrice,
-  // Écran 2 : colis
+  // Écran 2 : colis (achat en ligne : boutique, contenu, valeur, date de
+  // livraison et panier, sans photo du colis)
   photo,
   photoUploading,
+  merchant,
   content,
   otherContent,
+  deliveryDate,
+  cartProof,
   gridSuggestion,
   // Écran 3 : destinataire et valeur
   recipientAccount,
@@ -55,6 +60,12 @@ class CreateBidSnapshot {
     required this.parcelValue,
     required this.customsAccepted,
     this.otherRefused = false,
+    this.isShopping = false,
+    this.merchantName = '',
+    this.deliveryDate,
+    this.cartUrl = '',
+    this.cartCapturePath,
+    this.cartCaptureReady = false,
   });
 
   /// Formulaire vide : au kilo, rien saisi.
@@ -79,7 +90,13 @@ class CreateBidSnapshot {
       recipientPhoneValid = false,
       parcelValue = null,
       customsAccepted = false,
-      otherRefused = false;
+      otherRefused = false,
+      isShopping = false,
+      merchantName = '',
+      deliveryDate = null,
+      cartUrl = '',
+      cartCapturePath = null,
+      cartCaptureReady = false;
 
   /// Formulaire entièrement rempli, au kilo, 5 kg. Sert de point de départ aux
   /// tests, qui dégradent un champ à la fois.
@@ -105,7 +122,13 @@ class CreateBidSnapshot {
       recipientPhoneValid = true,
       parcelValue = 50,
       customsAccepted = true,
-      otherRefused = false;
+      otherRefused = false,
+      isShopping = false,
+      merchantName = '',
+      deliveryDate = null,
+      cartUrl = '',
+      cartCapturePath = null,
+      cartCaptureReady = false;
 
   final bool kgPricing;
   final bool gridOnly;
@@ -132,8 +155,30 @@ class CreateBidSnapshot {
   /// refuserait la demande au moment de payer (règle FLUTTER-8C).
   final bool otherRefused;
 
+  // ── Achat en ligne (écran 2) ────────────────────────────────────────────────
+  /// « Je l'achète en ligne » choisi : la photo du colis n'est plus demandée,
+  /// la boutique, la valeur, la date de livraison et le panier le sont à
+  /// l'écran 2 (la valeur quitte l'écran 3).
+  final bool isShopping;
+
+  /// Nom de la boutique (liste fixe ou « Autre »), vide si rien n'est choisi.
+  final String merchantName;
+
+  /// Date de livraison prévue chez le voyageur.
+  final DateTime? deliveryDate;
+
+  /// Lien du panier saisi, facultatif mais `https` valide s'il est rempli.
+  final String cartUrl;
+
+  /// Capture du panier jointe (chemin local), obligatoire.
+  final String? cartCapturePath;
+
+  /// La capture est téléversée : sa clé partira dans `cartCaptureKey`.
+  final bool cartCaptureReady;
+
   /// Les champs nullables ([proposalPrice], [recipientUsername],
-  /// [parcelValue]) acceptent un `null` explicite pour effacer la valeur.
+  /// [parcelValue], [deliveryDate], [cartCapturePath]) acceptent un `null`
+  /// explicite pour effacer la valeur.
   CreateBidSnapshot copyWith({
     bool? kgPricing,
     bool? gridOnly,
@@ -156,6 +201,12 @@ class CreateBidSnapshot {
     Object? parcelValue = _keep,
     bool? customsAccepted,
     bool? otherRefused,
+    bool? isShopping,
+    String? merchantName,
+    Object? deliveryDate = _keep,
+    String? cartUrl,
+    Object? cartCapturePath = _keep,
+    bool? cartCaptureReady,
   }) {
     return CreateBidSnapshot(
       kgPricing: kgPricing ?? this.kgPricing,
@@ -187,9 +238,30 @@ class CreateBidSnapshot {
           : (parcelValue as num?)?.toDouble(),
       customsAccepted: customsAccepted ?? this.customsAccepted,
       otherRefused: otherRefused ?? this.otherRefused,
+      isShopping: isShopping ?? this.isShopping,
+      merchantName: merchantName ?? this.merchantName,
+      deliveryDate: identical(deliveryDate, _keep)
+          ? this.deliveryDate
+          : deliveryDate as DateTime?,
+      cartUrl: cartUrl ?? this.cartUrl,
+      cartCapturePath: identical(cartCapturePath, _keep)
+          ? this.cartCapturePath
+          : cartCapturePath as String?,
+      cartCaptureReady: cartCaptureReady ?? this.cartCaptureReady,
     );
   }
 }
+
+/// Le panier d'un achat en ligne est prouvé : capture téléversée, et lien
+/// `https` valide s'il est saisi (facultatif).
+bool _cartProofComplete(CreateBidSnapshot s) {
+  if (s.cartCapturePath == null || !s.cartCaptureReady) return false;
+  final url = s.cartUrl.trim();
+  return url.isEmpty || isValidShoppingCartUrl(url);
+}
+
+bool _missingValue(CreateBidSnapshot s) =>
+    s.parcelValue == null || s.parcelValue! <= 0;
 
 /// Champs manquants d'un écran, dans l'ordre où ils apparaissent. Vide quand
 /// l'écran est complet ; le récapitulatif ne bloque jamais.
@@ -214,9 +286,14 @@ List<CreateBidField> missingFieldsFor(CreateBidStep step, CreateBidSnapshot s) {
       ];
     case CreateBidStep.parcel:
       return [
-        if (s.readyPhotos == 0 && s.uploadingPhotos == 0) CreateBidField.photo,
-        if (s.readyPhotos == 0 && s.uploadingPhotos > 0)
-          CreateBidField.photoUploading,
+        if (!s.isShopping) ...[
+          if (s.readyPhotos == 0 && s.uploadingPhotos == 0)
+            CreateBidField.photo,
+          if (s.readyPhotos == 0 && s.uploadingPhotos > 0)
+            CreateBidField.photoUploading,
+        ],
+        if (s.isShopping && s.merchantName.trim().isEmpty)
+          CreateBidField.merchant,
         // Des articles de grille, ou hors grille en proposition de prix,
         // disent déjà ce que contient le colis.
         if (s.contents.isEmpty &&
@@ -229,6 +306,11 @@ List<CreateBidField> missingFieldsFor(CreateBidStep step, CreateBidSnapshot s) {
                 s.otherText.trim().isEmpty) ||
             (s.otherSelected && s.otherRefused))
           CreateBidField.otherContent,
+        if (s.isShopping) ...[
+          if (_missingValue(s)) CreateBidField.parcelValue,
+          if (s.deliveryDate == null) CreateBidField.deliveryDate,
+          if (!_cartProofComplete(s)) CreateBidField.cartProof,
+        ],
         if (s.pendingGridSuggestion) CreateBidField.gridSuggestion,
       ];
     case CreateBidStep.recipient:
@@ -243,8 +325,8 @@ List<CreateBidField> missingFieldsFor(CreateBidStep step, CreateBidSnapshot s) {
           else if (!s.recipientPhoneValid)
             CreateBidField.recipientPhoneInvalid,
         ],
-        if (s.parcelValue == null || s.parcelValue! <= 0)
-          CreateBidField.parcelValue,
+        // Achat en ligne : la valeur est demandée à l'écran 2.
+        if (!s.isShopping && _missingValue(s)) CreateBidField.parcelValue,
         if (!s.customsAccepted) CreateBidField.customs,
       ];
     case CreateBidStep.summary:

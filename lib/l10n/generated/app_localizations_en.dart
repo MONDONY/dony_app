@@ -15648,6 +15648,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String suiviShoppingReceptionOnly(String parcel) {
+    return 'Online purchase: $parcel is confirmed on receipt, from its parcel page.';
+  }
+
+  @override
+  String get suiviShoppingNotReceived => 'Online order not received yet';
+
+  @override
+  String get suiviShoppingOnReceipt => 'Confirmed on receipt';
+
+  @override
   String get suiviNothingToValidateTitle => 'Nothing to validate yet';
 
   @override
@@ -29268,6 +29279,1135 @@ class AppLocalizationsEn extends AppLocalizations {
   String priceGridVitrineTileEditSemantics(String label, String price) {
     return '$label, $price, edit';
   }
+
+  @override
+  String get errorShoppingAirOnlyTitle => 'Flight trips only';
+
+  @override
+  String get errorShoppingAirOnlyMessage =>
+      'An online purchase parcel can only travel on a flight. Please choose another trip.';
+
+  @override
+  String get errorShoppingStoreTripTitle => 'Trip not compatible';
+
+  @override
+  String get errorShoppingStoreTripMessage =>
+      'This store trip cannot take online purchase parcels. Please choose another trip.';
+
+  @override
+  String get errorShoppingValueRequiredTitle => 'Purchase value required';
+
+  @override
+  String get errorShoppingValueRequiredMessage =>
+      'Enter the value of your purchases to send an online purchase parcel.';
+
+  @override
+  String get errorShoppingDeliveryInPastTitle => 'Delivery date has passed';
+
+  @override
+  String get errorShoppingDeliveryInPastMessage =>
+      'The delivery date expected by the merchant has already passed. Enter a future date.';
+
+  @override
+  String get errorShoppingDeliveryTooLateTitle => 'Delivery too late';
+
+  @override
+  String get errorShoppingDeliveryTooLateMessage =>
+      'The merchant would deliver too close to the traveler\'s departure. Choose an earlier date or another trip.';
+
+  @override
+  String get errorShoppingConsentRequiredTitle =>
+      'Reception agreement required';
+
+  @override
+  String get errorShoppingConsentRequiredMessage =>
+      'Before replying, tell us where you will receive the parcel and confirm that you agree to receive it.';
+
+  @override
+  String get errorShoppingConsentLockedTitle => 'Agreement locked';
+
+  @override
+  String get errorShoppingConsentLockedMessage =>
+      'The agreement can no longer be changed at this stage.';
+
+  @override
+  String get errorShoppingAddressRequiredTitle => 'Reception address required';
+
+  @override
+  String get errorShoppingAddressRequiredMessage =>
+      'Enter the address where the merchant will deliver the parcel: street, postal code, city and country.';
+
+  @override
+  String get errorShoppingPickupAddressNotFoundTitle => 'Address not found';
+
+  @override
+  String get errorShoppingPickupAddressNotFoundMessage =>
+      'This saved address could not be found. Choose another one or enter it again.';
+
+  @override
+  String get errorShoppingCartProofRequiredTitle => 'Cart required';
+
+  @override
+  String get errorShoppingCartProofRequiredMessage =>
+      'Attach the link or a screenshot of your cart so the traveler can see what you want to buy.';
+
+  @override
+  String get errorShoppingInvalidCartUrlTitle => 'Invalid cart link';
+
+  @override
+  String get errorShoppingInvalidCartUrlMessage =>
+      'This cart link is not valid. Paste the full address of the merchant\'s page.';
+
+  @override
+  String get errorShoppingInvalidPhotoKeyTitle => 'Photo not recognized';
+
+  @override
+  String get errorShoppingInvalidPhotoKeyMessage =>
+      'This photo was not recognized. Add it again, then try once more.';
+
+  @override
+  String get errorShoppingOrdersLockedTitle => 'Orders locked';
+
+  @override
+  String get errorShoppingOrdersLockedMessage =>
+      'You can record or edit an order once the parcel is accepted, and until the traveler has received it.';
+
+  @override
+  String get errorShoppingTooManyOrdersTitle => 'Too many orders';
+
+  @override
+  String get errorShoppingTooManyOrdersMessage =>
+      'You have reached the maximum of 10 orders for this parcel.';
+
+  @override
+  String get errorShoppingInvalidTrackingUrlTitle => 'Invalid tracking link';
+
+  @override
+  String get errorShoppingInvalidTrackingUrlMessage =>
+      'The tracking link must start with https://. Check it, then try again.';
+
+  @override
+  String get errorShoppingInvalidCurrencyTitle => 'Currency not recognized';
+
+  @override
+  String get errorShoppingInvalidCurrencyMessage =>
+      'The currency entered is not recognized. Use a three-letter code, such as EUR or USD.';
+
+  @override
+  String get errorShoppingAlreadyReceivedTitle => 'Parcel already received';
+
+  @override
+  String get errorShoppingAlreadyReceivedMessage =>
+      'The reception of this parcel is already recorded.';
+
+  @override
+  String get errorShoppingReceptionNotAllowedTitle => 'Reception not possible';
+
+  @override
+  String get errorShoppingReceptionNotAllowedMessage =>
+      'This parcel is not in a state that allows its reception to be recorded. Refresh the screen, then try again.';
+
+  @override
+  String get errorShoppingProblemReasonRequiredTitle => 'Reason required';
+
+  @override
+  String get errorShoppingProblemReasonRequiredMessage =>
+      'Tell us what is wrong with the parcel to report a problem.';
+
+  @override
+  String get errorShoppingStrayNotAllowedTitle => 'Cannot declare this';
+
+  @override
+  String get errorShoppingStrayNotAllowedMessage =>
+      'You can only declare the arrival of a box for a parcel that was cancelled or refused.';
+
+  @override
+  String get errorShoppingStrayAlreadyDeclaredTitle => 'Already declared';
+
+  @override
+  String get errorShoppingStrayAlreadyDeclaredMessage =>
+      'The arrival of this box has already been declared.';
+
+  @override
+  String get errorShoppingHandoverByReceptionTitle => 'Handover by reception';
+
+  @override
+  String get errorShoppingHandoverByReceptionMessage =>
+      'For an online purchase parcel, the handover is recorded by confirming reception of the parcel, without a scan.';
+
+  @override
+  String get errorShoppingNoShowNotApplicableTitle => 'No-show not applicable';
+
+  @override
+  String get errorShoppingNoShowNotApplicableMessage =>
+      'Reporting an absence does not apply to an online purchase parcel.';
+
+  @override
+  String get errorShoppingCancelAfterReceptionTitle =>
+      'Cancellation not possible';
+
+  @override
+  String get errorShoppingCancelAfterReceptionMessage =>
+      'The traveler has already received this parcel, so it can no longer be cancelled. Contact support if needed.';
+
+  @override
+  String get errorShoppingRefusalRequiresProblemTitle =>
+      'Report the problem first';
+
+  @override
+  String get errorShoppingRefusalRequiresProblemMessage =>
+      'To refuse an online purchase parcel, first report the problem found at reception.';
+
+  @override
+  String get shoppingChoiceQuestion => 'Do you have your parcel yet?';
+
+  @override
+  String get shoppingChoiceHaveTitle => 'I already have it';
+
+  @override
+  String get shoppingChoiceHaveBody =>
+      'You hand it to the traveler in person before they leave.';
+
+  @override
+  String get shoppingChoiceOnlineTitle => 'I\'m buying it online';
+
+  @override
+  String shoppingChoiceOnlineBody(String city) {
+    return 'The store delivers your order to the traveler in $city, who then carries it for you.';
+  }
+
+  @override
+  String get shoppingChoiceBulletCart =>
+      'The traveler sees your cart and accepts before you pay for your items.';
+
+  @override
+  String get shoppingChoiceBulletAddress =>
+      'Their address shows up once they accept.';
+
+  @override
+  String get shoppingChoiceBulletMerchant =>
+      'Then you pay the store yourself, with your own card.';
+
+  @override
+  String get shoppingIneligibleNotPlane =>
+      'Online purchases only travel by plane, and this trip isn\'t a flight.';
+
+  @override
+  String get shoppingIneligibleNoOnlinePayment =>
+      'This trip has no online payment that works for an online purchase.';
+
+  @override
+  String shoppingIneligibleTooLate(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'at least $days days before departure',
+      one: 'at least 1 day before departure',
+      zero: 'before departure',
+    );
+    return 'This trip leaves too soon for an online purchase: the store must deliver $_temp0.';
+  }
+
+  @override
+  String get shoppingPurchaseTitle => 'What are you buying?';
+
+  @override
+  String get shoppingMerchantLabel => 'Store';
+
+  @override
+  String get shoppingMerchantOtherLabel => 'Store name';
+
+  @override
+  String get shoppingMerchantOtherHint => 'E.g. Decathlon';
+
+  @override
+  String get shoppingMissingMerchant => 'Choose the store';
+
+  @override
+  String get shoppingMissingMerchantName => 'Write the store name';
+
+  @override
+  String get shoppingMissingValue => 'Enter the value of your order';
+
+  @override
+  String get shoppingDeliveryLabel => 'Delivery at the traveler\'s';
+
+  @override
+  String get shoppingDeliveryPlaceholder => 'Pick a date';
+
+  @override
+  String shoppingDeliveryHelp(String date, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days before departure',
+      one: '1 day before departure',
+      zero: 'the day of departure',
+    );
+    return 'By $date at the latest, $_temp0.';
+  }
+
+  @override
+  String get shoppingDeliveryPickerHelp => 'Delivery date from the store';
+
+  @override
+  String get shoppingMissingDeliveryDate => 'Choose the expected delivery date';
+
+  @override
+  String get shoppingCartLabel => 'Screenshot of your cart';
+
+  @override
+  String get shoppingCartRequired => 'required';
+
+  @override
+  String get shoppingCartAttach => 'Attach a screenshot';
+
+  @override
+  String get shoppingCartAttached => 'Screenshot attached';
+
+  @override
+  String get shoppingCartUploading => 'Uploading the screenshot';
+
+  @override
+  String get shoppingCartUploadFailed =>
+      'The screenshot didn\'t upload. Attach it again.';
+
+  @override
+  String get shoppingCartRemove => 'Remove the screenshot';
+
+  @override
+  String get shoppingCartLinkLabel => 'Cart link (optional)';
+
+  @override
+  String get shoppingCartLinkHint => 'E.g. https://www.zara.com/uk/cart';
+
+  @override
+  String get shoppingCartHelp => 'The traveler sees it before accepting.';
+
+  @override
+  String get shoppingMissingCapture => 'Attach a screenshot of your cart';
+
+  @override
+  String get shoppingInvalidCartLink =>
+      'Paste a full link starting with https://';
+
+  @override
+  String get shoppingCaptureFailed =>
+      'This image can\'t be opened. Choose another one.';
+
+  @override
+  String shoppingSummaryTitle(String merchant, String value) {
+    return 'Online purchase from $merchant · $value';
+  }
+
+  @override
+  String shoppingSummaryDelivery(String date) {
+    return 'Delivery to the traveler\'s address around $date';
+  }
+
+  @override
+  String get shoppingSummaryCartCapture => 'Cart screenshot attached';
+
+  @override
+  String get shoppingSummaryCartBoth => 'Cart screenshot and link attached';
+
+  @override
+  String get shoppingSummaryTilePurchase => 'Your purchase';
+
+  @override
+  String get shoppingSummaryPayQuestion => 'How will you pay for transport?';
+
+  @override
+  String get shoppingSummaryTotalCard => 'Transport by card, fees included';
+
+  @override
+  String get shoppingSummaryTotalMobileMoney => 'Transport by mobile money';
+
+  @override
+  String get shoppingSummaryNoItemPayment =>
+      'You don\'t pay for your items until a traveler has accepted.';
+
+  @override
+  String get shoppingIncompleteError =>
+      'Your purchase details are incomplete. Check the store, the date and the cart screenshot.';
+
+  @override
+  String get shoppingConsentTitle => 'Where should this parcel be delivered?';
+
+  @override
+  String shoppingConsentSubtitle(String sender, String merchant) {
+    return '$sender will see this address once you accept, and will put it on their order from $merchant.';
+  }
+
+  @override
+  String get shoppingConsentNewAddress => 'New address';
+
+  @override
+  String get shoppingConsentStreetLabel => 'Street address';
+
+  @override
+  String get shoppingConsentStreetHint => 'E.g. 24 Baker Street';
+
+  @override
+  String get shoppingConsentExtraLabel => 'Apartment, floor (optional)';
+
+  @override
+  String get shoppingConsentExtraHint =>
+      'E.g. Building B, 3rd floor, code 1234';
+
+  @override
+  String get shoppingConsentNameLabel => 'Name on the parcel';
+
+  @override
+  String shoppingConsentNameHelp(String sender) {
+    return 'The courier asks for this name. You can change it. $sender sees it once you accept.';
+  }
+
+  @override
+  String get shoppingConsentCheckbox =>
+      'I agree to receive this parcel at my address and to check its contents on arrival.';
+
+  @override
+  String shoppingConsentAfter(String sender, String merchant) {
+    return 'Once you agree, $sender orders from $merchant with their own card.';
+  }
+
+  @override
+  String get shoppingConsentAddressesLoading => 'Loading your addresses';
+
+  @override
+  String get shoppingSenderFallback => 'The sender';
+
+  @override
+  String get shoppingSenderFallbackMid => 'the sender';
+
+  @override
+  String get shoppingTravelerFallback => 'The traveler';
+
+  @override
+  String get shoppingMerchantFallback => 'the store';
+
+  @override
+  String shoppingRequestTitle(String merchant) {
+    return 'Online purchase from $merchant';
+  }
+
+  @override
+  String get shoppingRequestTitleBare => 'Online purchase';
+
+  @override
+  String shoppingRequestDelivered(String date) {
+    return 'Delivered to your address around $date';
+  }
+
+  @override
+  String get shoppingRequestCheck =>
+      'You open it and check the contents before taking it';
+
+  @override
+  String shoppingRequestCartOf(String elide, String sender) {
+    String _temp0 = intl.Intl.selectLogic(elide, {'yes': '', 'other': ''});
+    return '$_temp0$sender\'s cart';
+  }
+
+  @override
+  String get shoppingRequestYourCart => 'Your cart';
+
+  @override
+  String get shoppingRequestOpenCart => 'Open cart';
+
+  @override
+  String get shoppingRequestCartPhoto => 'Enlarge the cart screenshot';
+
+  @override
+  String get shoppingRequestOpenCartFailed =>
+      'The cart link couldn\'t be opened.';
+
+  @override
+  String shoppingRefusedTitle(String traveler) {
+    return '$traveler can\'t receive your parcel.';
+  }
+
+  @override
+  String get shoppingRefusedNothingPaid =>
+      'Nothing has been paid for or ordered.';
+
+  @override
+  String get shoppingRefusedFindAnother => 'Find another traveler';
+
+  @override
+  String shoppingDeliverTo(String traveler) {
+    return 'Ship to $traveler';
+  }
+
+  @override
+  String get shoppingTravelerFallbackMid => 'the traveler';
+
+  @override
+  String get shoppingDeliveryStreetLabel => 'Street';
+
+  @override
+  String get shoppingDeliveryExtraLabel => 'Address line 2';
+
+  @override
+  String get shoppingDeliveryCityLabel => 'Postal code and city';
+
+  @override
+  String get shoppingCopied => 'Copied';
+
+  @override
+  String get shoppingCopyAll => 'Copy everything';
+
+  @override
+  String get shoppingCopyAllDone => 'Full address copied';
+
+  @override
+  String shoppingCopyField(String field) {
+    return 'Copy: $field';
+  }
+
+  @override
+  String get shoppingPhoneLabel => 'Phone';
+
+  @override
+  String get shoppingPhoneReveal => 'Show number';
+
+  @override
+  String get shoppingPhoneHidden =>
+      'The traveler keeps their number private. Add your own to the order if the carrier asks for one.';
+
+  @override
+  String shoppingOrderAt(String merchant) {
+    return 'Order from $merchant';
+  }
+
+  @override
+  String get shoppingOpenShop => 'Open the shop';
+
+  @override
+  String get shoppingOrderPlaced => 'I\'ve placed my order';
+
+  @override
+  String get shoppingShopOpenFailed =>
+      'Couldn\'t open the shop. Try from your browser.';
+
+  @override
+  String shoppingOrderSheetTitle(String merchant) {
+    return 'Your $merchant order';
+  }
+
+  @override
+  String get shoppingOrderSheetTitleBare => 'Your order';
+
+  @override
+  String shoppingOrderSheetSubtitle(String traveler) {
+    return '$traveler will use these details to recognise your parcel when it arrives.';
+  }
+
+  @override
+  String get shoppingOrderNumberLabel => 'Order number';
+
+  @override
+  String get shoppingOrderNumberHint => 'e.g. ZR48201937';
+
+  @override
+  String get shoppingOrderMoreDetails => 'More details';
+
+  @override
+  String get shoppingOrderOptional => '(optional)';
+
+  @override
+  String get shoppingOrderMoreHelp =>
+      'Amount, expected date, tracking link and screenshot. You can add them later.';
+
+  @override
+  String get shoppingOrderAmountLabel => 'Amount paid';
+
+  @override
+  String get shoppingOrderAmountInvalid => 'Enter an amount above 0.';
+
+  @override
+  String get shoppingOrderDateLabel => 'Expected delivery';
+
+  @override
+  String get shoppingOrderTrackingLabel => 'Tracking link';
+
+  @override
+  String get shoppingOrderTrackingHint => 'Starts with https://';
+
+  @override
+  String get shoppingOrderTrackingInvalid =>
+      'Paste a link starting with https://';
+
+  @override
+  String get shoppingOrderCaptureLabel => 'Confirmation screenshot';
+
+  @override
+  String get shoppingOrderCaptureAdd => 'Attach a screenshot';
+
+  @override
+  String get shoppingOrderCaptureAttached => 'Screenshot attached';
+
+  @override
+  String get shoppingOrderCaptureRemove => 'Remove the screenshot';
+
+  @override
+  String get shoppingOrderDelete => 'Delete this order';
+
+  @override
+  String get shoppingOrderDeleteTitle => 'Delete this order?';
+
+  @override
+  String shoppingOrderDeleteBody(String traveler) {
+    return '$traveler won\'t see it any more.';
+  }
+
+  @override
+  String get shoppingOrderSaved => 'Order saved';
+
+  @override
+  String get shoppingOrderDeleted => 'Order deleted';
+
+  @override
+  String shoppingOrdersTitle(int count, String merchant) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Your $merchant orders',
+      one: 'Your $merchant order',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingOrdersTitleBare(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Your orders',
+      one: 'Your order',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingOrderIndex(int index) {
+    return 'Order $index';
+  }
+
+  @override
+  String get shoppingOrderNumberRow => 'Number';
+
+  @override
+  String get shoppingOrderTrackingRow => 'Tracking';
+
+  @override
+  String get shoppingOrderOpenTracking => 'Open tracking';
+
+  @override
+  String get shoppingOrderTrackingFailed => 'Couldn\'t open the tracking page.';
+
+  @override
+  String get shoppingOrderCaptureRow => 'Screenshot';
+
+  @override
+  String get shoppingOrderSeeCapture => 'View screenshot';
+
+  @override
+  String get shoppingOrderAdd => 'Add another order';
+
+  @override
+  String shoppingReceptionTitle(String traveler) {
+    return 'Received by $traveler';
+  }
+
+  @override
+  String shoppingReceptionDate(String date) {
+    return 'On $date';
+  }
+
+  @override
+  String shoppingReceptionDateWeight(String date, String weight) {
+    return 'On $date · $weight';
+  }
+
+  @override
+  String get shoppingReceptionConform => 'Matches your order';
+
+  @override
+  String get shoppingProblemForbiddenContent => 'Forbidden or refused item';
+
+  @override
+  String get shoppingProblemMissingOrDifferent => 'Item missing or different';
+
+  @override
+  String get shoppingProblemDamaged => 'Damaged parcel';
+
+  @override
+  String get shoppingProblemOther => 'Other problem';
+
+  @override
+  String shoppingReceptionPhoto(int index) {
+    return 'Receipt photo $index';
+  }
+
+  @override
+  String get shoppingStepToOrder => 'To order';
+
+  @override
+  String get shoppingStepOrdered => 'Ordered';
+
+  @override
+  String get shoppingStepReceivedByYou => 'Received by you';
+
+  @override
+  String get shoppingStampReceived => 'Received';
+
+  @override
+  String get shoppingStampDeferred => 'Postponed';
+
+  @override
+  String get shoppingStampProblem => 'Problem reported';
+
+  @override
+  String shoppingLineToOrder(String traveler, String merchant) {
+    return '$traveler said yes: place your order with $merchant.';
+  }
+
+  @override
+  String shoppingLineOrderedOn(String traveler, String date) {
+    return 'Due at $traveler\'s on $date';
+  }
+
+  @override
+  String shoppingLineOrdered(String traveler) {
+    return 'Due at $traveler\'s';
+  }
+
+  @override
+  String shoppingLineReceived(String traveler) {
+    return '$traveler has your parcel.';
+  }
+
+  @override
+  String get shoppingLineDeferred =>
+      'Not received before departure: waiting for a later trip.';
+
+  @override
+  String shoppingLineReceivedDeferred(String traveler) {
+    return '$traveler got it after leaving: it will travel on a later trip.';
+  }
+
+  @override
+  String shoppingLineProblem(String traveler) {
+    return '$traveler reported a problem on receipt.';
+  }
+
+  @override
+  String shoppingLineToOrderTraveler(String sender, String merchant) {
+    return '$sender is about to order from $merchant.';
+  }
+
+  @override
+  String shoppingLineOrderedOnTraveler(String date) {
+    return 'Due at your place on $date';
+  }
+
+  @override
+  String get shoppingLineOrderedTraveler => 'Due at your place';
+
+  @override
+  String get shoppingLineReceivedTraveler => 'You\'ve received this parcel.';
+
+  @override
+  String get shoppingLineReceivedDeferredTraveler =>
+      'Received after you left: it will travel on a later trip.';
+
+  @override
+  String get shoppingLineProblemTraveler =>
+      'You reported a problem on receipt.';
+
+  @override
+  String get shoppingReportProblem => 'Report a problem';
+
+  @override
+  String get shoppingCancelLocked =>
+      'The traveler has the parcel, so it can\'t be cancelled here any more. For any issue, use “Report a problem”.';
+
+  @override
+  String get trackingStepReceivedByTraveler => 'Received by the traveler';
+
+  @override
+  String get shoppingReceiveCta => 'I\'ve received it';
+
+  @override
+  String get shoppingReceiveTitle => 'Receiving the parcel';
+
+  @override
+  String shoppingReceiveOrderLine(String merchant, String sender) {
+    return '$merchant order · $sender';
+  }
+
+  @override
+  String get shoppingReceiveHeading => 'Open the parcel and check it';
+
+  @override
+  String get shoppingReceiveOrdersLabel => 'Tick what you\'ve received';
+
+  @override
+  String shoppingReceiveOrderNumber(String number) {
+    return 'Order $number';
+  }
+
+  @override
+  String get shoppingReceivePhotosLabel => 'Photos of the contents';
+
+  @override
+  String get shoppingReceivePhotosCount => '1 to 4';
+
+  @override
+  String get shoppingReceivePhotoAdd => 'Add';
+
+  @override
+  String get shoppingReceivePhotoUploading => 'Photo uploading';
+
+  @override
+  String shoppingReceivePhoto(int index) {
+    return 'Photo $index of the contents';
+  }
+
+  @override
+  String get shoppingReceivePhotoUploadFailed =>
+      'The photo couldn\'t be sent. Please try again.';
+
+  @override
+  String get shoppingReceiveWeightLabel => 'Actual weight';
+
+  @override
+  String get shoppingReceiveWeightStep => 'in steps of 0.5 kg';
+
+  @override
+  String shoppingReceiveWeightPlanned(String weight) {
+    return 'planned: $weight';
+  }
+
+  @override
+  String get shoppingReceiveConformLabel => 'Does the content match?';
+
+  @override
+  String get shoppingReceiveConformYes => 'Yes, it matches';
+
+  @override
+  String get shoppingReceiveConformNo => 'There\'s a problem';
+
+  @override
+  String get shoppingReceiveReasonLabel => 'What\'s wrong?';
+
+  @override
+  String shoppingReceiveCommentLabel(String sender) {
+    return 'A note for $sender';
+  }
+
+  @override
+  String get shoppingReceiveCommentHint => 'Recommended: say what\'s wrong';
+
+  @override
+  String shoppingReceiveProblemPhotoTip(String sender) {
+    return 'A photo of what\'s wrong helps $sender act on it.';
+  }
+
+  @override
+  String get shoppingReceiveSubmit => 'Confirm receipt';
+
+  @override
+  String get shoppingReceiveSubmitProblem => 'Report the problem';
+
+  @override
+  String shoppingReceiveNoticeConform(String sender) {
+    return 'We\'ll tell $sender as soon as you confirm.';
+  }
+
+  @override
+  String shoppingReceiveNoticeProblem(String sender) {
+    return '$sender and the Yadony team will be told.';
+  }
+
+  @override
+  String shoppingReceiveDoneSnack(String sender) {
+    return 'Receipt confirmed: we\'re letting $sender know.';
+  }
+
+  @override
+  String get shoppingReceiveDeferredSnack =>
+      'Parcel received. It will travel on your next trip.';
+
+  @override
+  String shoppingReceiveProblemSnack(String sender) {
+    return 'Problem reported. $sender and the Yadony team have been told.';
+  }
+
+  @override
+  String get shoppingReceiveOfferTitle => 'Parcel received';
+
+  @override
+  String get shoppingReceiveOfferPlanned => 'Planned';
+
+  @override
+  String shoppingReceiveOfferHeavier(String weight) {
+    return 'The parcel is $weight heavier than planned';
+  }
+
+  @override
+  String shoppingReceiveOfferBody(String sender) {
+    return 'You can ask $sender for an extra charge, which they can accept or decline.';
+  }
+
+  @override
+  String get shoppingReceiveOfferDeferred =>
+      'It will travel on your next trip.';
+
+  @override
+  String get shoppingReceiveGuardTitle => 'Receipt on hold';
+
+  @override
+  String shoppingReceiveGuardSupplement(String sender) {
+    return 'An extra charge is waiting for $sender\'s answer. Confirm receipt as soon as they reply.';
+  }
+
+  @override
+  String get shoppingReceiveGuardAmendment =>
+      'A change to the parcel is waiting for your answer. Reply to it from the parcel page, then confirm receipt.';
+
+  @override
+  String get shoppingReceiveGuardSenderNoShow =>
+      'A report about this parcel is being reviewed by the Yadony team. You can confirm receipt once they\'ve decided.';
+
+  @override
+  String shoppingReceiveSupplementPendingWarning(String sender) {
+    return 'An extra charge is still waiting for $sender\'s answer. If receipt doesn\'t go through right away, try again once they reply.';
+  }
+
+  @override
+  String shoppingTripBlockTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Parcels arriving at your place · $count',
+      one: 'Parcel arriving at your place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingTripCardTitle(String merchant) {
+    return '$merchant order';
+  }
+
+  @override
+  String shoppingTripSender(String sender) {
+    return 'Sender: $sender';
+  }
+
+  @override
+  String shoppingTripOrderNumber(String number) {
+    return 'Order no. $number';
+  }
+
+  @override
+  String shoppingTripExpectedOn(String date) {
+    return 'Expected on $date';
+  }
+
+  @override
+  String get shoppingTripTrackingLabel => 'Courier tracking';
+
+  @override
+  String get shoppingStrayCardTitle => 'Did a box arrive?';
+
+  @override
+  String shoppingStrayCardBody(String sender) {
+    return 'The order was cancelled, but the parcel still reached you? Declare it to let $sender know.';
+  }
+
+  @override
+  String get shoppingStrayCta => 'I got the box';
+
+  @override
+  String get shoppingStraySheetTitle => 'I got the box';
+
+  @override
+  String shoppingStraySheetSubtitle(String sender) {
+    return 'The order was cancelled, but a box has reached you. Declare it to let $sender know, so the box can be collected.';
+  }
+
+  @override
+  String get shoppingStrayPhotosLabel => 'Photos';
+
+  @override
+  String get shoppingStrayPhotosHint => 'optional, up to 4';
+
+  @override
+  String get shoppingStrayCommentLabel => 'Comment';
+
+  @override
+  String get shoppingStrayCommentOptional => 'optional';
+
+  @override
+  String get shoppingStrayCommentHint =>
+      'For example: the box arrived yesterday, it is sealed.';
+
+  @override
+  String shoppingStrayAddressHidden(String sender) {
+    return 'Your address stays hidden from $sender.';
+  }
+
+  @override
+  String get shoppingStraySubmit => 'Declare';
+
+  @override
+  String shoppingStrayDoneSnack(String sender) {
+    return 'Box declared. We are letting $sender know.';
+  }
+
+  @override
+  String shoppingStrayNoticeTitle(String traveler) {
+    return 'The parcel reached $traveler';
+  }
+
+  @override
+  String shoppingStrayNoticeDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingStrayNoticeBody(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'The traveler received the parcel despite the cancellation. You have $_temp0 left to have it collected, until $date (someone close to you in France, or a return label from the store).';
+  }
+
+  @override
+  String get shoppingStrayNoticeHidden =>
+      'The address stays hidden: talk to the traveler in the conversation.';
+
+  @override
+  String get shoppingStrayWriteTraveler => 'Message the traveler';
+
+  @override
+  String get shoppingStrayNoticeExpired =>
+      'The traveler received the parcel despite the cancellation. The deadline has passed, and support is taking over.';
+
+  @override
+  String shoppingProgressStep(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String shoppingProgressSemantics(int step, int total, String title) {
+    return 'Step $step of $total: $title';
+  }
+
+  @override
+  String get shoppingProgressCart => 'Your cart';
+
+  @override
+  String get shoppingProgressTravelerReplies => 'The traveler replies';
+
+  @override
+  String get shoppingProgressOrderAtStore => 'Order from the store';
+
+  @override
+  String get shoppingProgressOrderSaved => 'Order saved';
+
+  @override
+  String get shoppingProgressReceived => 'Received by the traveler';
+
+  @override
+  String get shoppingProgressOnTheWay => 'On its way to you';
+
+  @override
+  String get shoppingProgressOnTheWayToRecipient =>
+      'On its way to your recipient';
+
+  @override
+  String get shoppingProgressPayTransport => 'Your turn to pay for transport';
+
+  @override
+  String shoppingWaitingTitle(String traveler) {
+    return 'Waiting for $traveler';
+  }
+
+  @override
+  String get shoppingWaitingTitleGeneric => 'Waiting for the traveler';
+
+  @override
+  String shoppingWaitingBody(String traveler) {
+    return '$traveler is looking at your cart. You\'ll be notified as soon as they reply. You don\'t pay for your items until then.';
+  }
+
+  @override
+  String get shoppingWaitingOtherTrips => 'See other trips';
+
+  @override
+  String get shoppingWaitingBackHome => 'Back to home';
+
+  @override
+  String shoppingReminderTitle(String merchant) {
+    return 'Paid at $merchant?';
+  }
+
+  @override
+  String shoppingReminderBody(String traveler) {
+    return 'Save your order so $traveler knows what to expect.';
+  }
+
+  @override
+  String get shoppingCopyHelpLine =>
+      'Paste each line into the field with the same name on the store\'s site.';
+
+  @override
+  String get shoppingCopyHelpFromYadony => 'On Yadony';
+
+  @override
+  String get shoppingCopyHelpToMerchant => 'On the store\'s site';
+
+  @override
+  String get shoppingCopyFieldName => 'Name';
+
+  @override
+  String get shoppingCopyFieldAddress => 'Address';
+
+  @override
+  String get shoppingCopyFieldPostalCode => 'Postal code';
+
+  @override
+  String get shoppingCopyFieldCity => 'City';
+
+  @override
+  String get shoppingCopyHelpNeedHelp => 'Need help?';
+
+  @override
+  String get shoppingCopyHelpWhatsappMessage =>
+      'Hello Yadony, I need help ordering from the store with the traveler\'s address.';
+
+  @override
+  String shoppingSenderDeliveryLine(String date) {
+    return 'Delivery to the traveler\'s address around $date.';
+  }
+
+  @override
+  String get shoppingSenderDeliveryLineNoDate =>
+      'Delivery to the traveler\'s address.';
 
   @override
   String get errorTooManyRegistrationsTitle => 'Too many sign-ups';

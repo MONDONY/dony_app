@@ -69,22 +69,37 @@ String formatSupplementAmount(double amount, String currency) =>
 /// Espèces : « Recharger » ou « Ajouter une carte » referment la feuille
 /// (la navigation part de l'écran, pas de la feuille) ; au retour d'une
 /// recharge réussie ou de l'écran de la carte, la feuille se rouvre.
+///
+/// [initialReason] choisit le motif d'avance (poids en plus après la
+/// réception d'un achat en ligne). [bidBloc] remplace celui lu dans
+/// [context], quand la feuille part d'un contexte qui survit à la fiche
+/// (navigateur racine) plutôt que de la fiche elle-même.
 Future<void> openSupplementRequestSheet(
   BuildContext context,
   BidModel bid, {
   SupplementRequestAuthorizer? authorize,
+  BidSupplementReason? initialReason,
+  BidBloc? bidBloc,
 }) async {
-  final bidBloc = maybeRead<BidBloc>(context);
+  final bids = bidBloc ?? maybeRead<BidBloc>(context);
+  Future<void> reopen() => openSupplementRequestSheet(
+    context,
+    bid,
+    authorize: authorize,
+    initialReason: initialReason,
+    bidBloc: bids,
+  );
   final result = await SupplementRequestSheet.show(
     context,
     bid: bid,
     authorize: authorize,
+    initialReason: initialReason,
   );
   if (!context.mounted) return;
   if (result == null) {
     // Feuille fermée sans issue (croix, barrière, retour) : une demande a pu
     // être créée et sa commission débitée juste avant ; la fiche le montre.
-    bidBloc?.add(BidDetailRequested(bid.id));
+    bids?.add(BidDetailRequested(bid.id));
     return;
   }
   switch (result) {
@@ -93,29 +108,25 @@ Future<void> openSupplementRequestSheet(
       final recharged = await context.push<bool>(
         '/payments/wallet/topup/method',
       );
-      if ((recharged ?? false) && context.mounted) {
-        await openSupplementRequestSheet(context, bid, authorize: authorize);
-      }
+      if ((recharged ?? false) && context.mounted) await reopen();
     case SupplementRequestResult.addCard:
       await context.push<void>('/payments/commission-method');
-      if (context.mounted) {
-        await openSupplementRequestSheet(context, bid, authorize: authorize);
-      }
+      if (context.mounted) await reopen();
     case SupplementRequestResult.requested:
-      bidBloc?.add(BidDetailRequested(bid.id));
+      bids?.add(BidDetailRequested(bid.id));
       DonySnackbar.show(
         context,
         message: context.l10n.supplementRequestSent,
         type: DonySnackbarType.success,
       );
     case SupplementRequestResult.commissionProcessing:
-      bidBloc?.add(BidDetailRequested(bid.id));
+      bids?.add(BidDetailRequested(bid.id));
       DonySnackbar.show(
         context,
         message: context.l10n.supplementCommissionProcessing,
       );
     case SupplementRequestResult.closed:
-      bidBloc?.add(BidDetailRequested(bid.id));
+      bids?.add(BidDetailRequested(bid.id));
   }
 }
 
@@ -133,6 +144,7 @@ class SupplementRequestSheet extends StatefulWidget {
     BuildContext context, {
     required BidModel bid,
     SupplementRequestAuthorizer? authorize,
+    BidSupplementReason? initialReason,
   }) {
     final l = context.l10n;
     return DonyBottomSheet.show<SupplementRequestResult>(
@@ -145,7 +157,12 @@ class SupplementRequestSheet extends StatefulWidget {
       // passent par `maybePop` et respectent le garde de l'envoi.
       enableDrag: false,
       wrapper: (child) => BlocProvider(
-        create: (_) => getIt<SupplementRequestCubit>()..load(bid),
+        create: (_) {
+          final cubit = getIt<SupplementRequestCubit>();
+          // Motif choisi avant le chargement : le chargement le garde.
+          if (initialReason != null) cubit.selectReason(initialReason);
+          return cubit..load(bid);
+        },
         child: child,
       ),
       stickyBottom: SupplementRequestActions(

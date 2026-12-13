@@ -137,11 +137,13 @@ BidModel _bid(
   String? from,
   String? to,
   double? weight,
+  String parcelKind = 'STANDARD',
 }) => BidModel(
   id: id,
   announcementId: trip,
   senderId: 's',
   status: status,
+  parcelKind: parcelKind,
   recipientName: name,
   trackingNumber: number,
   weightKg: weight,
@@ -1575,6 +1577,62 @@ void main() {
       );
       expect(visited, isNot(contains('/tracking/scan/photo')));
       await settle(tester, rounds: 12);
+    });
+
+    testWidgets('achat en ligne pas encore reçu : ligne sans bouton, QR '
+        'refusé sans parcours photo ; le colis ordinaire reste à valider', (
+      tester,
+    ) async {
+      stubTrips(
+        [_trip('trip-a', 'IN_PROGRESS', 'Paris', 'Dakar')],
+        {
+          'trip-a': [
+            _bid('shop', 'ACCEPTED', name: 'Sali', parcelKind: 'SHOPPING'),
+            _bid('todo', 'ACCEPTED', name: 'Ali'),
+          ],
+        },
+      );
+      await pump(tester);
+
+      expect(find.byKey(const Key('suivi-validate-shop')), findsNothing);
+      expect(text('Se valide à la réception'), findsOneWidget);
+      expect(text('Achat en ligne pas encore reçu'), findsOneWidget);
+      // Le colis ordinaire garde son bouton, une seule « récupération ».
+      expect(find.byKey(const Key('suivi-validate-todo')), findsOneWidget);
+      expect(text('Valider la récupération'), findsOneWidget);
+
+      scan!('shop');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(
+        text(
+          'Achat en ligne : la remise de Sali se valide à sa réception, '
+          'depuis la fiche du colis.',
+        ),
+        findsOneWidget,
+      );
+      expect(visited, isNot(contains('/tracking/scan/photo')));
+      await settle(tester, rounds: 12);
+    });
+
+    testWidgets('seulement des achats en ligne à recevoir : « Suivre » par '
+        'défaut', (tester) async {
+      stubTrips(
+        [_trip('trip-a', 'IN_PROGRESS', 'Paris', 'Dakar')],
+        {
+          'trip-a': [
+            _bid('shop', 'ACCEPTED', name: 'Sali', parcelKind: 'SHOPPING'),
+          ],
+        },
+      );
+      await pump(tester);
+      expect(
+        text(
+          'Scannez un QR pour voir où en est le colis.\n'
+          "Rien n'est validé dans ce mode.",
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('QR d\'un autre trajet → passer sur ce trajet', (tester) async {

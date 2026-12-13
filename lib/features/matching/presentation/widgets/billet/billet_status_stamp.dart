@@ -20,11 +20,18 @@ class BilletStatusStamp extends StatelessWidget {
   /// côté expéditeur, PENDING s'affiche « À payer » et non « En attente ».
   final bool awaitingMyPayment;
 
+  /// Libellé et couleur imposés (état d'un achat en ligne : « À commander »,
+  /// « Commandé », « Reporté »…). Nuls : ceux du statut du colis.
+  final String? label;
+  final Color? color;
+
   const BilletStatusStamp({
     super.key,
     required this.status,
     required this.isSender,
     this.awaitingMyPayment = false,
+    this.label,
+    this.color,
   });
 
   @override
@@ -66,6 +73,9 @@ class BilletStatusStamp extends StatelessWidget {
       _ => (cs.onSurfaceVariant, status),
     };
 
-    return Text(label, style: DonyTypography.tabTitle.copyWith(color: color));
+    return Text(
+      this.label ?? label,
+      style: DonyTypography.tabTitle.copyWith(color: this.color ?? color),
+    );
   }
 }
