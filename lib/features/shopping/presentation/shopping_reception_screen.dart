@@ -126,12 +126,42 @@ class _ReceptionViewState extends State<_ReceptionView> {
       );
       return;
     }
+    // Une demande attend (supplément, modification, absence en examen) : le
+    // back refuse la remise, pas la réception. L'écran reste ouvert, saisie
+    // intacte, avec un message de l'achat en ligne (le catalogue parle de
+    // scan, sans objet ici). Le problème reste signalable.
+    final guard = error is ConflictException
+        ? _handoverGuardMessage(context, error.code)
+        : null;
+    if (guard != null) {
+      DonySnackbar.show(
+        context,
+        title: context.l10n.shoppingReceiveGuardTitle,
+        message: guard,
+        type: DonySnackbarType.warning,
+        duration: const Duration(seconds: 6),
+      );
+      return;
+    }
     await ErrorPresenter.show(context, error);
     // Le colis a changé entre-temps : la fiche est relue, le formulaire n'a
     // plus d'objet.
     if (error is ConflictException && context.mounted) {
       _close(context, const ShoppingReceptionStale());
     }
+  }
+
+  /// Message d'un refus 409 d'une garde de remise, `null` pour un autre code.
+  String? _handoverGuardMessage(BuildContext context, String? code) {
+    final l = context.l10n;
+    return switch (code) {
+      'handover-supplement-pending' => l.shoppingReceiveGuardSupplement(
+        shoppingSenderMid(l, widget.bid),
+      ),
+      'handover-amendment-pending' => l.shoppingReceiveGuardAmendment,
+      'handover-sender-noshow-pending' => l.shoppingReceiveGuardSenderNoShow,
+      _ => null,
+    };
   }
 
   Future<void> _addPhoto(BuildContext context) async {
@@ -161,6 +191,16 @@ class _ReceptionViewState extends State<_ReceptionView> {
             canPop: !state.submitting,
             child: DonyPageScaffold(
               title: l.shoppingReceiveTitle,
+              // La flèche de l'en-tête ferme par `pop`, sans consulter
+              // `PopScope` : sans effet pendant l'envoi, elle aussi.
+              onBack: () {
+                if (state.submitting) return;
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go('/bids/${widget.bid.id}');
+                }
+              },
               body: _ReceptionForm(
                 bid: widget.bid,
                 state: state,
@@ -173,9 +213,7 @@ class _ReceptionViewState extends State<_ReceptionView> {
                     ? l.shoppingReceiveSubmitProblem
                     : l.shoppingReceiveSubmit,
                 isLoading: state.submitting,
-                onPressed: state.canSubmit
-                    ? () => cubit.submit(widget.bid.id)
-                    : null,
+                onPressed: state.canSubmit ? cubit.submit : null,
               ),
             ),
           );
@@ -269,6 +307,14 @@ class _ReceptionForm extends StatelessWidget {
             ),
           ],
         ),
+        // Un supplément bloque la remise : la réception conforme peut être
+        // refusée tant que l'expéditeur n'a pas répondu. Simple
+        // avertissement, l'envoi reste possible.
+        if (state.conform == true &&
+            (bid.supplement?.blocksHandover ?? false)) ...[
+          const SizedBox(height: DonySpacing.md),
+          _Warning(text: l.shoppingReceiveSupplementPendingWarning(sender)),
+        ],
         if (problem) ...[
           const SizedBox(height: DonySpacing.lg),
           DonyRadioGroup<ShoppingProblemReason>(
@@ -309,6 +355,39 @@ class _ReceptionForm extends StatelessWidget {
           style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
         ),
       ],
+    );
+  }
+}
+
+/// Avertissement sans titre, sur fond ambre clair.
+class _Warning extends StatelessWidget {
+  const _Warning({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(DonySpacing.md),
+      decoration: BoxDecoration(
+        color: cs.warningLight,
+        borderRadius: BorderRadius.circular(DonyRadius.lg),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          DonyIcon('clock', size: 18, color: cs.onSurface),
+          const SizedBox(width: DonySpacing.sm),
+          Expanded(
+            child: Text(
+              text,
+              style: tt.bodySmall?.copyWith(color: cs.onSurface),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -695,12 +774,14 @@ class _WeightStepper extends StatelessWidget {
                     ),
                   ],
                 ),
-                Text(
-                  l.shoppingReceiveWeightPlanned(
-                    shoppingKg(l, state.plannedWeightKg),
+                // Poids prévu inconnu (absent ou nul) : pas de repère.
+                if (state.plannedWeightKg > 0)
+                  Text(
+                    l.shoppingReceiveWeightPlanned(
+                      shoppingKg(l, state.plannedWeightKg),
+                    ),
+                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                   ),
-                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                ),
               ],
             ),
           ),

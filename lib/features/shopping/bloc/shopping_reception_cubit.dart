@@ -147,9 +147,10 @@ class ShoppingReceptionState {
 /// au pas de 0,5 kg (prérempli avec le poids prévu), conforme ou problème
 /// (motif obligatoire, mot facultatif).
 ///
-/// Chaque photo est envoyée dès qu'elle est prise (`uploadReceptionPhoto`,
-/// clé `tracking/{bidId}/…`) ; l'envoi de la réception attend la fin des
-/// envois. Un second envoi pendant le premier, ou après une réception
+/// Le colis est posé une fois par [init] : photos et réception partent
+/// pour lui seul. Chaque photo est envoyée dès qu'elle est prise
+/// (`uploadReceptionPhoto`, clé `tracking/{bidId}/…`) ; l'envoi de la
+/// réception attend la fin des envois. Un second envoi pendant le premier, ou après une réception
 /// enregistrée, est ignoré (double tap).
 ///
 /// Aucune mesure ici (posées avec les autres mesures shopping), et jamais ni
@@ -256,10 +257,10 @@ class ShoppingReceptionCubit extends Cubit<ShoppingReceptionState> {
     emit(state.copyWith(checkedOrderIds: checked));
   }
 
-  /// Envoie la réception. Conforme : ni motif ni commentaire. Non conforme :
-  /// motif et mot (sans espaces de bord, 500 caractères au plus, absent s'il
-  /// est vide).
-  Future<void> submit(String bidId) async {
+  /// Envoie la réception du colis posé par [init]. Conforme : ni motif ni
+  /// commentaire. Non conforme : motif et mot (sans espaces de bord, 500
+  /// caractères au plus, absent s'il est vide).
+  Future<void> submit() async {
     if (!state.canSubmit) return;
     final conform = state.conform!;
     final comment = state.comment.trim();
@@ -277,7 +278,7 @@ class ShoppingReceptionCubit extends Cubit<ShoppingReceptionState> {
     );
     emit(state.copyWith(submitting: true, error: () => null));
     try {
-      final bid = await _repository.confirmReception(bidId, input);
+      final bid = await _repository.confirmReception(_bidId, input);
       if (isClosed) return;
       emit(state.copyWith(submitting: false, result: () => bid));
     } catch (e) {

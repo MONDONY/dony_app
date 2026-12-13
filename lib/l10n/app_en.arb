@@ -15017,5 +15017,15 @@
   "shoppingReceiveOfferBody": "You can ask {sender} for an extra charge, which they can accept or decline.",
   "@shoppingReceiveOfferBody": {"description": "Feuille de supplément : explication. {sender} = prénom de l'expéditeur.", "placeholders": {"sender": {"type": "String"}}},
   "shoppingReceiveOfferDeferred": "It will travel on your next trip.",
-  "@shoppingReceiveOfferDeferred": {"description": "Feuille de supplément : colis reçu après le départ, pas remis."}
+  "@shoppingReceiveOfferDeferred": {"description": "Feuille de supplément : colis reçu après le départ, pas remis."},
+  "shoppingReceiveGuardTitle": "Receipt on hold",
+  "@shoppingReceiveGuardTitle": {"description": "Snack de l'écran de réception : la réception conforme est refusée tant qu'une demande attend (409 de garde de remise)."},
+  "shoppingReceiveGuardSupplement": "An extra charge is waiting for {sender}'s answer. Confirm receipt as soon as they reply.",
+  "@shoppingReceiveGuardSupplement": {"description": "Écran de réception, 409 handover-supplement-pending : jamais « scannez ». {sender} = prénom de l'expéditeur.", "placeholders": {"sender": {"type": "String"}}},
+  "shoppingReceiveGuardAmendment": "A change to the parcel is waiting for your answer. Reply to it from the parcel page, then confirm receipt.",
+  "@shoppingReceiveGuardAmendment": {"description": "Écran de réception, 409 handover-amendment-pending : la modification attend le voyageur."},
+  "shoppingReceiveGuardSenderNoShow": "A report about this parcel is being reviewed by the Yadony team. You can confirm receipt once they've decided.",
+  "@shoppingReceiveGuardSenderNoShow": {"description": "Écran de réception, 409 handover-sender-noshow-pending : l'équipe tranche."},
+  "shoppingReceiveSupplementPendingWarning": "An extra charge is still waiting for {sender}'s answer. If receipt doesn't go through right away, try again once they reply.",
+  "@shoppingReceiveSupplementPendingWarning": {"description": "Écran de réception, mode conforme : avertissement quand un supplément bloque la remise, sans interdire l'envoi. {sender} = prénom de l'expéditeur.", "placeholders": {"sender": {"type": "String"}}}
 }

@@ -48263,6 +48263,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Il partira avec votre prochain trajet.'**
   String get shoppingReceiveOfferDeferred;
+
+  /// Snack de l'écran de réception : la réception conforme est refusée tant qu'une demande attend (409 de garde de remise).
+  ///
+  /// In fr, this message translates to:
+  /// **'Réception en attente'**
+  String get shoppingReceiveGuardTitle;
+
+  /// Écran de réception, 409 handover-supplement-pending : jamais « scannez ». {sender} = prénom de l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un supplément attend la réponse de {sender}. Confirmez la réception dès sa réponse.'**
+  String shoppingReceiveGuardSupplement(String sender);
+
+  /// Écran de réception, 409 handover-amendment-pending : la modification attend le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une modification du colis attend votre réponse. Répondez-y depuis la fiche du colis, puis confirmez la réception.'**
+  String get shoppingReceiveGuardAmendment;
+
+  /// Écran de réception, 409 handover-sender-noshow-pending : l'équipe tranche.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un signalement sur ce colis est en cours d\'examen par l\'équipe Yadony. Vous pourrez confirmer la réception après sa décision.'**
+  String get shoppingReceiveGuardSenderNoShow;
+
+  /// Écran de réception, mode conforme : avertissement quand un supplément bloque la remise, sans interdire l'envoi. {sender} = prénom de l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un supplément attend encore la réponse de {sender}. Si la réception ne passe pas tout de suite, réessayez dès sa réponse.'**
+  String shoppingReceiveSupplementPendingWarning(String sender);
 }
 
 class _AppLocalizationsDelegate

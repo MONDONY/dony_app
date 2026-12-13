@@ -30122,4 +30122,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get shoppingReceiveOfferDeferred =>
       'It will travel on your next trip.';
+
+  @override
+  String get shoppingReceiveGuardTitle => 'Receipt on hold';
+
+  @override
+  String shoppingReceiveGuardSupplement(String sender) {
+    return 'An extra charge is waiting for $sender\'s answer. Confirm receipt as soon as they reply.';
+  }
+
+  @override
+  String get shoppingReceiveGuardAmendment =>
+      'A change to the parcel is waiting for your answer. Reply to it from the parcel page, then confirm receipt.';
+
+  @override
+  String get shoppingReceiveGuardSenderNoShow =>
+      'A report about this parcel is being reviewed by the Yadony team. You can confirm receipt once they\'ve decided.';
+
+  @override
+  String shoppingReceiveSupplementPendingWarning(String sender) {
+    return 'An extra charge is still waiting for $sender\'s answer. If receipt doesn\'t go through right away, try again once they reply.';
+  }
 }

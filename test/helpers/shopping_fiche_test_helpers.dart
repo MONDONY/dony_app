@@ -1,6 +1,7 @@
 // Colis achat en ligne vus par l'expéditeur dans les tests de la fiche :
 // adresse de réception, commandes, réception du voyageur.
 import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/matching/data/models/bid_supplement.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 
 /// Adresse de réception servie par le back une fois le colis accepté.
@@ -75,6 +76,7 @@ BidModel shoppingTestBid({
   bool supplementRequestAllowed = false,
   double weightKg = 2,
   bool voyageurConfirmed = false,
+  BidSupplement? supplement,
 }) => BidModel(
   id: 'bid-shop-1',
   announcementId: 'ann-1',
@@ -88,6 +90,7 @@ BidModel shoppingTestBid({
   weightKg: weightKg,
   supplementRequestAllowed: supplementRequestAllowed,
   voyageurConfirmed: voyageurConfirmed,
+  supplement: supplement,
   departureCity: 'Paris',
   arrivalCity: 'Dakar',
   departureDate: departureDate ?? DateTime(2030, 1, 10),

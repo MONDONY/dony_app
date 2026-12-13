@@ -27337,5 +27337,15 @@
   "shoppingReceiveOfferBody": "Vous pouvez demander un supplément à {sender}, qui pourra l'accepter ou le refuser.",
   "@shoppingReceiveOfferBody": {"description": "Feuille de supplément : explication. {sender} = prénom de l'expéditeur.", "placeholders": {"sender": {"type": "String"}}},
   "shoppingReceiveOfferDeferred": "Il partira avec votre prochain trajet.",
-  "@shoppingReceiveOfferDeferred": {"description": "Feuille de supplément : colis reçu après le départ, pas remis."}
+  "@shoppingReceiveOfferDeferred": {"description": "Feuille de supplément : colis reçu après le départ, pas remis."},
+  "shoppingReceiveGuardTitle": "Réception en attente",
+  "@shoppingReceiveGuardTitle": {"description": "Snack de l'écran de réception : la réception conforme est refusée tant qu'une demande attend (409 de garde de remise)."},
+  "shoppingReceiveGuardSupplement": "Un supplément attend la réponse de {sender}. Confirmez la réception dès sa réponse.",
+  "@shoppingReceiveGuardSupplement": {"description": "Écran de réception, 409 handover-supplement-pending : jamais « scannez ». {sender} = prénom de l'expéditeur.", "placeholders": {"sender": {"type": "String"}}},
+  "shoppingReceiveGuardAmendment": "Une modification du colis attend votre réponse. Répondez-y depuis la fiche du colis, puis confirmez la réception.",
+  "@shoppingReceiveGuardAmendment": {"description": "Écran de réception, 409 handover-amendment-pending : la modification attend le voyageur."},
+  "shoppingReceiveGuardSenderNoShow": "Un signalement sur ce colis est en cours d'examen par l'équipe Yadony. Vous pourrez confirmer la réception après sa décision.",
+  "@shoppingReceiveGuardSenderNoShow": {"description": "Écran de réception, 409 handover-sender-noshow-pending : l'équipe tranche."},
+  "shoppingReceiveSupplementPendingWarning": "Un supplément attend encore la réponse de {sender}. Si la réception ne passe pas tout de suite, réessayez dès sa réponse.",
+  "@shoppingReceiveSupplementPendingWarning": {"description": "Écran de réception, mode conforme : avertissement quand un supplément bloque la remise, sans interdire l'envoi. {sender} = prénom de l'expéditeur.", "placeholders": {"sender": {"type": "String"}}}
 }

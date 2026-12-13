@@ -30312,4 +30312,25 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get shoppingReceiveOfferDeferred =>
       'Il partira avec votre prochain trajet.';
+
+  @override
+  String get shoppingReceiveGuardTitle => 'Réception en attente';
+
+  @override
+  String shoppingReceiveGuardSupplement(String sender) {
+    return 'Un supplément attend la réponse de $sender. Confirmez la réception dès sa réponse.';
+  }
+
+  @override
+  String get shoppingReceiveGuardAmendment =>
+      'Une modification du colis attend votre réponse. Répondez-y depuis la fiche du colis, puis confirmez la réception.';
+
+  @override
+  String get shoppingReceiveGuardSenderNoShow =>
+      'Un signalement sur ce colis est en cours d\'examen par l\'équipe Yadony. Vous pourrez confirmer la réception après sa décision.';
+
+  @override
+  String shoppingReceiveSupplementPendingWarning(String sender) {
+    return 'Un supplément attend encore la réponse de $sender. Si la réception ne passe pas tout de suite, réessayez dès sa réponse.';
+  }
 }

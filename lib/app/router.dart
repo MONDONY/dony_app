@@ -693,17 +693,8 @@ final GoRouter appRouter = GoRouter(
     ...buildMobileMoneyAwaitingRoutes(),
 
     // ── Réception d'un achat en ligne par le voyageur (hors shell) ───────
-    // Déclarée avant `/bids/:bidId`, même raison que `/negotiation`. Ouverte
-    // par « Je l'ai reçu » de la fiche (`extra` = la fiche) ; sans fiche
-    // (lien, restauration), retour à la fiche, qui la relit.
-    GoRoute(
-      path: kShoppingReceptionRoute,
-      redirect: (_, state) => state.extra is BidModel
-          ? null
-          : '/bids/${state.pathParameters['bidId']}',
-      builder: (_, state) =>
-          ShoppingReceptionScreen(bid: state.extra! as BidModel),
-    ),
+    // Déclarée avant `/bids/:bidId`, même raison que `/negotiation`.
+    buildShoppingReceptionRoute(),
 
     // ── Bid detail (hors shell) ──────────────────────────────────────────
     GoRoute(
@@ -2740,6 +2731,16 @@ final GoRouter appRouter = GoRouter(
       },
     ),
   ],
+);
+
+/// Réception d'un achat en ligne par le voyageur, ouverte par « Je l'ai
+/// reçu » de la fiche (`extra` = la fiche). Sans fiche (lien, restauration),
+/// la fiche s'ouvre à la place et se relit.
+GoRoute buildShoppingReceptionRoute() => GoRoute(
+  path: kShoppingReceptionRoute,
+  redirect: (_, state) =>
+      state.extra is BidModel ? null : '/bids/${state.pathParameters['bidId']}',
+  builder: (_, state) => ShoppingReceptionScreen(bid: state.extra! as BidModel),
 );
 
 /// Routes de l'écran « Payer le colis » en mobile money (bid, fil de

@@ -7,6 +7,8 @@ import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_supplement.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/supplement_request_sheet.dart';
+import 'package:dony/features/shopping/bloc/shopping_reception_cubit.dart'
+    show shoppingReceptionWeight;
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart';
 import 'package:dony/features/shopping/presentation/shopping_reception_screen.dart';
@@ -34,8 +36,10 @@ enum ShoppingReceptionFollowUp {
 }
 
 /// Suite d'une réception [done]. Le poids reçu est celui de la réponse du
-/// back (sinon celui saisi), comparé au poids prévu [plannedWeightKg]. Le
-/// supplément n'est proposé que si le serveur l'ouvre
+/// back (sinon celui saisi), comparé au poids prévu [plannedWeightKg] tel
+/// que le compteur l'a prérempli (au pas de 0,5 : 2,3 kg prévus donnent
+/// 2,5, qui n'est pas un poids en plus). Le supplément n'est proposé que si
+/// le poids prévu est connu (positif) et que le serveur l'ouvre
 /// (`supplementRequestAllowed`) : sinon la feuille mènerait à un refus.
 ShoppingReceptionFollowUp shoppingReceptionFollowUpFor(
   ShoppingReceptionDone done, {
@@ -46,7 +50,10 @@ ShoppingReceptionFollowUp shoppingReceptionFollowUpFor(
     return ShoppingReceptionFollowUp.problem;
   }
   final weight = shopping?.reception?.weightKg ?? done.weightKg;
-  if (weight > plannedWeightKg + 0.001 && done.bid.supplementRequestAllowed) {
+  final heavier =
+      plannedWeightKg > 0 &&
+      weight > shoppingReceptionWeight(plannedWeightKg) + 0.001;
+  if (heavier && done.bid.supplementRequestAllowed) {
     return ShoppingReceptionFollowUp.supplement;
   }
   if (shopping?.state == ShoppingState.receivedDeferred) {

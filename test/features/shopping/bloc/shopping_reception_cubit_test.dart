@@ -239,7 +239,7 @@ void main() {
         ..setWeight(3)
         ..setConform(true);
 
-      await cubit.submit('bid-shop-1');
+      await cubit.submit();
 
       final input =
           verify(
@@ -271,7 +271,7 @@ void main() {
           ..setReason(ShoppingProblemReason.missingOrDifferent)
           ..setComment('  Les sandales manquent.  ');
 
-        await cubit.submit('bid-shop-1');
+        await cubit.submit();
 
         final input =
             verify(
@@ -297,7 +297,7 @@ void main() {
           ..setComment('Abîmé')
           ..setConform(true);
 
-        await cubit.submit('bid-shop-1');
+        await cubit.submit();
 
         final input =
             verify(
@@ -320,7 +320,7 @@ void main() {
         ..setReason(ShoppingProblemReason.other)
         ..setComment('x' * 600);
 
-      await cubit.submit('bid-shop-1');
+      await cubit.submit();
 
       final input =
           verify(
@@ -334,7 +334,7 @@ void main() {
       await addPhotos(1);
       cubit.setConform(false);
 
-      await cubit.submit('bid-shop-1');
+      await cubit.submit();
 
       verifyNever(() => repository.confirmReception(any(), any()));
       expect(cubit.state.submitting, isFalse);
@@ -342,7 +342,7 @@ void main() {
 
     test('sans photo : refusé sans appel', () async {
       cubit.setConform(true);
-      await cubit.submit('bid-shop-1');
+      await cubit.submit();
       verifyNever(() => repository.confirmReception(any(), any()));
     });
 
@@ -354,13 +354,13 @@ void main() {
       await addPhotos(1);
       cubit.setConform(true);
 
-      final first = cubit.submit('bid-shop-1');
-      final second = cubit.submit('bid-shop-1');
+      final first = cubit.submit();
+      final second = cubit.submit();
       expect(cubit.state.submitting, isTrue);
       expect(cubit.state.canSubmit, isFalse);
       gate.complete(answer());
       await Future.wait([first, second]);
-      await cubit.submit('bid-shop-1');
+      await cubit.submit();
 
       verify(() => repository.confirmReception(any(), any())).called(1);
     });
@@ -372,7 +372,7 @@ void main() {
       ).thenAnswer((_) => gate.future);
       await addPhotos(1);
       cubit.setConform(true);
-      final pending = cubit.submit('bid-shop-1');
+      final pending = cubit.submit();
 
       await cubit.addPhoto(ImageSource.camera);
       cubit
@@ -392,7 +392,7 @@ void main() {
       await addPhotos(1);
       cubit.setConform(true);
 
-      await cubit.submit('bid-shop-1');
+      await cubit.submit();
 
       final error = cubit.state.error;
       expect(error, isA<ConflictException>());

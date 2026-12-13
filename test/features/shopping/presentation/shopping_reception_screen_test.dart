@@ -50,16 +50,21 @@ final _submit = find.byKey(const Key('shopping-reception-submit'));
 final _addPhoto = find.byKey(const Key('shopping-reception-add-photo'));
 
 /// Colis attendu chez le voyageur : 2 kg prévus, une commande Zara.
-BidModel _bid({ShoppingState state = ShoppingState.consented}) =>
-    shoppingTestBid(
-      shopping: shoppingTestView(
-        state: state,
-        orders: [
-          shoppingTestOrder(),
-          shoppingTestOrder(id: 'order-2', orderNumber: 'ZR777', amount: 29.95),
-        ],
-      ),
-    );
+BidModel _bid({
+  ShoppingState state = ShoppingState.consented,
+  double weightKg = 2,
+  BidSupplement? supplement,
+}) => shoppingTestBid(
+  weightKg: weightKg,
+  supplement: supplement,
+  shopping: shoppingTestView(
+    state: state,
+    orders: [
+      shoppingTestOrder(),
+      shoppingTestOrder(id: 'order-2', orderNumber: 'ZR777', amount: 29.95),
+    ],
+  ),
+);
 
 /// Fiche rendue par le back après la réception.
 BidModel _answer({
@@ -593,6 +598,35 @@ void main() {
       );
     });
 
+    test('poids prévu hors pas : comparé au préremplissage arrondi', () {
+      // 2,3 kg prévus, 2,5 préremplis : laisser le compteur n'est pas un
+      // poids en plus.
+      expect(
+        shoppingReceptionFollowUpFor(
+          done(_answer(weightKg: 2.5, supplementAllowed: true), 2.5),
+          plannedWeightKg: 2.3,
+        ),
+        ShoppingReceptionFollowUp.received,
+      );
+      expect(
+        shoppingReceptionFollowUpFor(
+          done(_answer(weightKg: 3, supplementAllowed: true), 3),
+          plannedWeightKg: 2.3,
+        ),
+        ShoppingReceptionFollowUp.supplement,
+      );
+    });
+
+    test('poids prévu absent ou nul : jamais de supplément', () {
+      expect(
+        shoppingReceptionFollowUpFor(
+          done(_answer(weightKg: 3, supplementAllowed: true), 3),
+          plannedWeightKg: 0,
+        ),
+        ShoppingReceptionFollowUp.received,
+      );
+    });
+
     test('poids lu dans la réponse du back avant le poids saisi', () {
       expect(
         shoppingReceptionFollowUpFor(
@@ -600,6 +634,151 @@ void main() {
           plannedWeightKg: 2,
         ),
         ShoppingReceptionFollowUp.received,
+      );
+    });
+  });
+
+  group('garde de remise (409) : écran ouvert, saisie gardée', () {
+    for (final (code, message) in const [
+      (
+        'handover-supplement-pending',
+        'Un supplément attend la réponse de Awa. Confirmez la réception dès '
+            'sa réponse.',
+      ),
+      (
+        'handover-amendment-pending',
+        'Une modification du colis attend votre réponse. Répondez-y depuis '
+            'la fiche du colis, puis confirmez la réception.',
+      ),
+      (
+        'handover-sender-noshow-pending',
+        "Un signalement sur ce colis est en cours d'examen par l'équipe "
+            'Yadony. Vous pourrez confirmer la réception après sa décision.',
+      ),
+    ]) {
+      testWidgets('$code : message de l\'achat en ligne, sans « Scannez », '
+          'photos, poids et choix intacts', (tester) async {
+        when(
+          () => repository.confirmReception(any(), any()),
+        ).thenThrow(ConflictException('x', code: code));
+        await open(tester);
+        await addPhoto(tester);
+        final more = find.byKey(const Key('shopping-reception-weight-more'));
+        await tester.ensureVisible(more);
+        await tester.tap(more);
+        await settle(tester);
+        await choose(tester, 'Oui, conforme');
+        await tester.tap(_submit);
+        await settle(tester);
+
+        expect(find.byType(ShoppingReceptionScreen), findsOneWidget);
+        expect(find.text(message), findsOneWidget);
+        expect(find.textContaining('Scannez'), findsNothing);
+        expect(find.textContaining('scannez'), findsNothing);
+        expect(find.bySemanticsLabel('Photo 1 du contenu'), findsOneWidget);
+        expect(find.text('2,5'), findsOneWidget);
+        expect(submitButton(tester).label, 'Confirmer la réception');
+        expect(submitButton(tester).onPressed, isNotNull);
+        verifyNever(() => bidBloc.add(any()));
+
+        // Le problème reste signalable : le back ne garde que la remise.
+        await choose(tester, 'Il y a un problème');
+        await choose(tester, 'Colis abîmé');
+        expect(submitButton(tester).label, 'Signaler le problème');
+        expect(submitButton(tester).onPressed, isNotNull);
+      });
+    }
+
+    testWidgets('supplément en attente : avertissement en mode conforme, '
+        'sans interdire l\'envoi', (tester) async {
+      const warning =
+          'Un supplément attend encore la réponse de Awa. Si la réception ne '
+          'passe pas tout de suite, réessayez dès sa réponse.';
+      await open(
+        tester,
+        bid: _bid(
+          supplement: const BidSupplement(
+            id: 'sup-1',
+            status: BidSupplementStatus.proposed,
+            grossAmount: 15,
+            blocksHandover: true,
+          ),
+        ),
+      );
+      await addPhoto(tester);
+      expect(find.text(warning), findsNothing);
+
+      await choose(tester, 'Oui, conforme');
+      expect(find.text(warning), findsOneWidget);
+      expect(submitButton(tester).onPressed, isNotNull);
+
+      await choose(tester, 'Il y a un problème');
+      expect(find.text(warning), findsNothing);
+    });
+
+    testWidgets('sans supplément bloquant : aucun avertissement', (
+      tester,
+    ) async {
+      await open(tester);
+      await addPhoto(tester);
+      await choose(tester, 'Oui, conforme');
+      expect(find.textContaining('Un supplément attend encore'), findsNothing);
+    });
+  });
+
+  group('retour et poids prévu', () {
+    testWidgets('flèche de l\'en-tête sans effet pendant l\'envoi', (
+      tester,
+    ) async {
+      final gate = Completer<BidModel>();
+      when(
+        () => repository.confirmReception(any(), any()),
+      ).thenAnswer((_) => gate.future);
+      await open(tester);
+      await addPhoto(tester);
+      await choose(tester, 'Oui, conforme');
+      await tester.tap(_submit);
+      await tester.pump();
+
+      await tester.tap(find.byTooltip('Retour'));
+      await settle(tester);
+      expect(find.byType(ShoppingReceptionScreen), findsOneWidget);
+
+      gate.complete(_answer());
+      await settle(tester);
+      expect(find.byType(ShoppingReceptionScreen), findsNothing);
+    });
+
+    testWidgets('flèche de l\'en-tête hors envoi : retour à la fiche', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.tap(find.byTooltip('Retour'));
+      await settle(tester);
+      expect(find.byType(ShoppingReceptionScreen), findsNothing);
+      verifyNever(() => bidBloc.add(any()));
+    });
+
+    testWidgets('poids prévu absent : ni ligne « prévu » ni supplément', (
+      tester,
+    ) async {
+      when(
+        () => repository.confirmReception(any(), any()),
+      ).thenAnswer((_) async => _answer(weightKg: 3, supplementAllowed: true));
+      await open(tester, bid: _bid(weightKg: 0));
+
+      expect(find.text('0,5'), findsOneWidget);
+      expect(find.textContaining('prévu'), findsNothing);
+
+      await addPhoto(tester);
+      await choose(tester, 'Oui, conforme');
+      await tester.tap(_submit);
+      await settle(tester);
+
+      expect(find.text('Demander un supplément'), findsNothing);
+      expect(
+        find.text('Réception confirmée : nous prévenons Awa.'),
+        findsOneWidget,
       );
     });
   });
