@@ -4,6 +4,7 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/address_autocomplete_service.dart';
 import 'package:dony/core/utils/maybe_read.dart';
+import 'package:dony/core/utils/reveal_in_scrollable.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/company_stores/bloc/trip_stores_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_address_search_cubit.dart';
@@ -868,11 +869,44 @@ class _AddressSearchState extends State<_AddressSearch> {
     widget.service(),
   );
 
+  /// Attend que le clavier et les propositions se posent avant de défiler.
+  Timer? _revealTimer;
+
+  /// Hauteur du clavier au dernier rendu.
+  double? _lastInset;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.focusNode.addListener(_onFocusChanged);
+  }
+
   @override
   void dispose() {
+    widget.focusNode.removeListener(_onFocusChanged);
+    _revealTimer?.cancel();
     _controller.dispose();
     unawaited(_search.close());
     super.dispose();
+  }
+
+  bool _hasSomethingBelow(TripAddressSearchState state) =>
+      state.suggestions.isNotEmpty || state.offline || state.noResult;
+
+  /// Le champ et ce qui s'affiche dessous (propositions, messages) restent
+  /// visibles au-dessus du clavier, sans être cachés par la barre du bas.
+  void _scheduleReveal({Duration delay = const Duration(milliseconds: 100)}) {
+    _revealTimer?.cancel();
+    _revealTimer = Timer(delay, () {
+      if (mounted) unawaited(revealInScrollable(context));
+    });
+  }
+
+  void _onFocusChanged() {
+    // Le clavier s'ouvre en ~300 ms : le champ est montré une fois posé.
+    if (widget.focusNode.hasFocus) {
+      _scheduleReveal(delay: const Duration(milliseconds: 300));
+    }
   }
 
   Future<void> _select(AddressSuggestion suggestion) async {
@@ -888,8 +922,22 @@ class _AddressSearchState extends State<_AddressSearch> {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final city = widget.city;
-    return BlocBuilder<TripAddressSearchCubit, TripAddressSearchState>(
+    // Le clavier change de hauteur pendant que des propositions sont
+    // affichées : la place a changé, on redéfile.
+    final inset = MediaQuery.viewInsetsOf(context).bottom;
+    if (inset != _lastInset) {
+      _lastInset = inset;
+      if (_hasSomethingBelow(_search.state)) _scheduleReveal();
+    }
+    return BlocConsumer<TripAddressSearchCubit, TripAddressSearchState>(
       bloc: _search,
+      listenWhen: (a, b) =>
+          a.suggestions != b.suggestions ||
+          a.offline != b.offline ||
+          a.noResult != b.noResult,
+      listener: (context, state) {
+        if (_hasSomethingBelow(state)) _scheduleReveal();
+      },
       builder: (context, state) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

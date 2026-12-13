@@ -172,9 +172,14 @@ void main() {
     String? lockedStore,
     Locale locale = AppL10n.fr,
     double width = 360,
+    double height = 3200,
+    double keyboard = 0,
   }) async {
-    tester.view.physicalSize = Size(width * 3, 3200 * 3);
+    tester.view.physicalSize = Size(width * 3, height * 3);
     tester.view.devicePixelRatio = 3;
+    if (keyboard > 0) {
+      tester.view.viewInsets = FakeViewPadding(bottom: keyboard * 3);
+    }
     addTearDown(tester.view.reset);
     wizard = TripWizardCubit(analytics, isCompany: isCompany, isGpPro: false)
       ..update((_) => data)
@@ -1186,6 +1191,60 @@ void main() {
       );
       await pump(tester, data: _route(), isCompany: true, width: 320);
 
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('clavier ouvert à 360 × 640', () {
+    testWidgets('address suggestions show above the keyboard', (tester) async {
+      when(() => service.search(any(), any())).thenAnswer(
+        (_) async => [
+          for (final name in [
+            'Croix-Rousse',
+            'Croix-Luizet',
+            'Croix-Paquet',
+            'Croix-Barret',
+            'Croix-Rousse Est',
+          ])
+            AddressSuggestion(
+              placeId: name,
+              mainText: name,
+              secondaryText: 'Lyon',
+            ),
+        ],
+      );
+      // Ville jamais faite : la recherche est directement sur l'écran.
+      await pump(
+        tester,
+        data: _route(from: 'Lyon'),
+        height: 640,
+        keyboard: 300,
+      );
+      final field = find.descendant(
+        of: find.byKey(const Key('places-pickup-search')),
+        matching: find.byType(TextField),
+      );
+      await tester.tap(field);
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.enterText(field, 'Croix');
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+
+      final viewport = tester.getRect(find.byType(SingleChildScrollView));
+      expect(viewport.bottom, lessThanOrEqualTo(640 - 300 + 0.5));
+      final input = tester.getRect(field);
+      expect(input.top, greaterThanOrEqualTo(viewport.top - 0.5));
+      // Le champ en tête, les propositions dessous, dans la zone visible.
+      for (final name in ['Croix-Rousse', 'Croix-Luizet', 'Croix-Paquet']) {
+        final row = tester.getRect(find.text(name));
+        expect(row.top, greaterThanOrEqualTo(viewport.top - 0.5), reason: name);
+        expect(
+          row.bottom,
+          lessThanOrEqualTo(viewport.bottom + 0.5),
+          reason: name,
+        );
+      }
       expect(tester.takeException(), isNull);
     });
   });

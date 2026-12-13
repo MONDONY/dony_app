@@ -186,6 +186,8 @@ class _RouteCardState extends State<_RouteCard> {
                       initialValue: data.departureCity,
                       variant: CityFieldVariant.connected,
                       recentRole: CityFieldRole.departure,
+                      // Propositions visibles au-dessus du clavier.
+                      revealSuggestions: true,
                       valueSuffix: _flag(data.departureCity),
                       requireSelection: true,
                       onSuggestionsVisibilityChanged: (v) =>
@@ -217,6 +219,8 @@ class _RouteCardState extends State<_RouteCard> {
                       initialValue: data.arrivalCity,
                       variant: CityFieldVariant.connected,
                       recentRole: CityFieldRole.arrival,
+                      // Propositions visibles au-dessus du clavier.
+                      revealSuggestions: true,
                       valueSuffix: _flag(data.arrivalCity),
                       requireSelection: true,
                       onSuggestionsVisibilityChanged: (v) =>

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/utils/reveal_in_scrollable.dart';
 import 'package:dony/core/utils/text_search.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/city/bloc/city_search_bloc.dart';
@@ -55,7 +56,16 @@ class CityAutocompleteField extends StatefulWidget {
     this.requireSelection = false,
     this.onSelectionErrorChanged,
     this.allowFreeText = false,
+    this.revealSuggestions = false,
   });
+
+  /// Garde le champ et ses propositions visibles au-dessus du clavier : à
+  /// l'ouverture de la liste, à chaque nouvelle réponse et quand le clavier
+  /// change de hauteur, l'écran défile pour montrer le champ et la liste
+  /// entière ([revealInScrollable]), et la liste des résultats se raccourcit
+  /// à la place disponible (elle défile alors en interne). Faux par défaut :
+  /// les autres écrans gardent leur comportement.
+  final bool revealSuggestions;
 
   /// Filtres de recherche : une ville tapée sans choisir de suggestion est
   /// quand même transmise au parent (à la perte de focus ou à la validation
@@ -151,6 +161,58 @@ class _CityAutocompleteFieldState extends State<CityAutocompleteField> {
   Timer? _ensureVisibleTimer;
   bool _suggestionsVisible = false;
 
+  // ── [CityAutocompleteField.revealSuggestions] ──────────────────────────
+  /// Attend que le clavier et la liste se posent avant de faire défiler.
+  Timer? _revealTimer;
+
+  /// Hauteur maximale de la liste des résultats, à la place laissée au-dessus
+  /// du clavier ; `null` : hauteur par défaut. État d'affichage seul.
+  final _listCap = ValueNotifier<double?>(null);
+
+  /// Repère la partie « champ » (sans la liste) pour mesurer sa hauteur.
+  final _fieldBoxKey = GlobalKey();
+
+  /// Liste déjà montrée à l'écran (réponse du serveur ou récents) : une
+  /// nouvelle liste relance le défilement, pas une simple reconstruction.
+  Object? _revealedFor;
+
+  /// Hauteur du clavier au dernier rendu.
+  double? _lastInset;
+
+  /// Hauteur minimale de la liste raccourcie : deux propositions.
+  static const double _minListHeight = 112;
+
+  void _scheduleReveal() {
+    if (!widget.revealSuggestions) return;
+    _revealTimer?.cancel();
+    _revealTimer = Timer(const Duration(milliseconds: 100), _reveal);
+  }
+
+  /// Raccourcit la liste à la place disponible, puis fait défiler pour
+  /// montrer le champ et toute sa liste.
+  void _reveal() {
+    if (!mounted) return;
+    final position = Scrollable.maybeOf(context)?.position;
+    final field = _fieldBoxKey.currentContext?.findRenderObject();
+    if (position != null &&
+        position.hasViewportDimension &&
+        field is RenderBox &&
+        field.hasSize) {
+      final room =
+          position.viewportDimension - field.size.height - DonySpacing.base;
+      final cap = room.clamp(_minListHeight, _ResultList.defaultMaxHeight);
+      if (cap != _listCap.value) {
+        _listCap.value = cap;
+        // La liste se raccourcit à l'image suivante : on défile après.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) unawaited(revealInScrollable(context));
+        });
+        return;
+      }
+    }
+    unawaited(revealInScrollable(context));
+  }
+
   /// Verrou posé à la sélection d'une ville : tant qu'il tient, aucune liste
   /// n'est rendue.
   ///
@@ -216,6 +278,11 @@ class _CityAutocompleteFieldState extends State<CityAutocompleteField> {
       return;
     }
     _suggestionsVisible = visible;
+    if (visible) {
+      _scheduleReveal();
+    } else {
+      _revealedFor = null;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         widget.onSuggestionsVisibilityChanged?.call(visible);
@@ -272,6 +339,11 @@ class _CityAutocompleteFieldState extends State<CityAutocompleteField> {
       _ensureVisibleTimer?.cancel();
       _ensureVisibleTimer = Timer(const Duration(milliseconds: 300), () {
         if (!mounted) {
+          return;
+        }
+        // Liste déjà ouverte (récents) : le champ et toute la liste.
+        if (widget.revealSuggestions && _suggestionsVisible) {
+          _reveal();
           return;
         }
         Scrollable.maybeOf(context)?.position.ensureVisible(
@@ -362,6 +434,8 @@ class _CityAutocompleteFieldState extends State<CityAutocompleteField> {
   @override
   void dispose() {
     _ensureVisibleTimer?.cancel();
+    _revealTimer?.cancel();
+    _listCap.dispose();
     _selectionError.dispose();
     _focusNode.removeListener(_onFocusChanged);
     _controller.dispose();
@@ -444,20 +518,31 @@ class _CityAutocompleteFieldState extends State<CityAutocompleteField> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    if (widget.revealSuggestions) {
+      // Le clavier s'ouvre ou change de hauteur pendant que la liste est
+      // ouverte : la place a changé, on redéfile.
+      final inset = MediaQuery.viewInsetsOf(context).bottom;
+      if (inset != _lastInset) {
+        _lastInset = inset;
+        if (_suggestionsVisible) _scheduleReveal();
+      }
+    }
     return BlocListener<CitySearchBloc, CitySearchState>(
       listener: _onSearchState,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (widget.variant == CityFieldVariant.connected)
-            _buildConnectedField(context, cs)
-          else
-            ValueListenableBuilder<String?>(
-              valueListenable: _selectionError,
-              builder: (context, selectionError, _) =>
-                  _buildOutlinedField(context, cs, selectionError),
-            ),
+          KeyedSubtree(
+            key: _fieldBoxKey,
+            child: widget.variant == CityFieldVariant.connected
+                ? _buildConnectedField(context, cs)
+                : ValueListenableBuilder<String?>(
+                    valueListenable: _selectionError,
+                    builder: (context, selectionError, _) =>
+                        _buildOutlinedField(context, cs, selectionError),
+                  ),
+          ),
           // ── Suggestions — dans le flux scrollable (jamais en Overlay) ─────
           // Les suggestions poussent le contenu vers le bas : pas de masquage
           // par le bouton sticky "Continuer".
@@ -577,6 +662,14 @@ class _CityAutocompleteFieldState extends State<CityAutocompleteField> {
     );
   }
 
+  /// Nouvelle liste à l'écran : défilement une fois (pas à chaque
+  /// reconstruction).
+  void _revealOnce(Object shown) {
+    if (identical(shown, _revealedFor)) return;
+    _revealedFor = shown;
+    _scheduleReveal();
+  }
+
   /// Avant toute frappe, le focus seul affiche l'historique récent (si
   /// fourni) : c'est ce qui évite l'aller-retour réseau pour un trajet
   /// fréquent. Dès qu'une lettre est tapée, `_controller.text` n'est plus vide
@@ -596,7 +689,15 @@ class _CityAutocompleteFieldState extends State<CityAutocompleteField> {
         : const <CityModel>[];
     if (recents.isNotEmpty) {
       _notifySuggestions(true);
-      return _RecentCityList(cities: recents, onTap: _onCitySelected);
+      _revealOnce('recents');
+      return ValueListenableBuilder<double?>(
+        valueListenable: _listCap,
+        builder: (context, cap, _) => _RecentCityList(
+          cities: recents,
+          onTap: _onCitySelected,
+          maxHeight: cap,
+        ),
+      );
     }
     final cs = Theme.of(context).colorScheme;
     return BlocBuilder<CitySearchBloc, CitySearchState>(
@@ -606,15 +707,23 @@ class _CityAutocompleteFieldState extends State<CityAutocompleteField> {
             padding: const EdgeInsets.symmetric(vertical: DonySpacing.sm),
             child: LinearProgressIndicator(color: cs.primary),
           ),
-          CitySearchLoaded(:final cities) when cities.isNotEmpty => _ResultList(
-            cities: cities,
-            onTap: _onCitySelected,
-          ),
+          CitySearchLoaded(:final cities) when cities.isNotEmpty =>
+            ValueListenableBuilder<double?>(
+              valueListenable: _listCap,
+              builder: (context, cap, _) => _ResultList(
+                cities: cities,
+                onTap: _onCitySelected,
+                maxHeight: cap ?? _ResultList.defaultMaxHeight,
+              ),
+            ),
           _ => null,
         };
         // Visibilité dérivée du rendu, pas ré-affirmée à chaque branche : une
         // branche ajoutée plus tard ne peut pas oublier de la mettre à jour.
         _notifySuggestions(suggestions != null);
+        if (state is CitySearchLoaded && suggestions != null) {
+          _revealOnce(state);
+        }
         return suggestions ?? const SizedBox.shrink();
       },
     );
@@ -695,56 +804,75 @@ class _CitySuggestionTile extends StatelessWidget {
 }
 
 class _RecentCityList extends StatelessWidget {
-  const _RecentCityList({required this.cities, required this.onTap});
+  const _RecentCityList({
+    required this.cities,
+    required this.onTap,
+    this.maxHeight,
+  });
 
   final List<CityModel> cities;
   final void Function(CityModel) onTap;
+
+  /// Hauteur max quand le clavier laisse peu de place (`revealSuggestions`) :
+  /// la liste défile alors en interne. `null` : toute la liste.
+  final double? maxHeight;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    return _SuggestionPanel(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              DonySpacing.md,
-              DonySpacing.sm,
-              DonySpacing.md,
-              DonySpacing.xs,
-            ),
-            child: Text(
-              context.l10n.cityRecentSection,
-              style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
-            ),
+    final Widget list = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            DonySpacing.md,
+            DonySpacing.sm,
+            DonySpacing.md,
+            DonySpacing.xs,
           ),
-          for (final city in cities)
-            _CitySuggestionTile(
-              city: city,
-              leading: DonyIcon(
-                'history',
-                size: 18,
-                color: cs.onSurfaceVariant,
-              ),
-              onTap: () => onTap(city),
+          child: Text(
+            context.l10n.cityRecentSection,
+            style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+          ),
+        ),
+        for (final city in cities)
+          _CitySuggestionTile(
+            city: city,
+            leading: DonyIcon('history', size: 18, color: cs.onSurfaceVariant),
+            onTap: () => onTap(city),
+          ),
+      ],
+    );
+    final cap = maxHeight;
+    return _SuggestionPanel(
+      child: cap == null
+          ? list
+          : ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: cap),
+              child: SingleChildScrollView(child: list),
             ),
-        ],
-      ),
     ).animate().fadeIn(duration: 200.ms).slideY(begin: 0.05);
   }
 }
 
 class _ResultList extends StatelessWidget {
-  const _ResultList({required this.cities, required this.onTap});
+  const _ResultList({
+    required this.cities,
+    required this.onTap,
+    this.maxHeight = defaultMaxHeight,
+  });
 
   final List<CityModel> cities;
   final void Function(CityModel) onTap;
 
   /// Hauteur max visible : ~4 suggestions. Au-delà la liste scrolle en interne.
-  static const double _maxHeight = 224.0;
+  static const double defaultMaxHeight = 224.0;
+
+  /// Hauteur max de cette liste : [defaultMaxHeight], ou moins quand le
+  /// clavier laisse moins de place (`revealSuggestions`).
+  final double maxHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -752,7 +880,7 @@ class _ResultList extends StatelessWidget {
     return _SuggestionPanel(
       // ConstrainedBox borne la hauteur à ~4 items — au-delà la liste scrolle.
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxHeight: _maxHeight),
+        constraints: BoxConstraints(maxHeight: maxHeight),
         child: ListView.separated(
           shrinkWrap: true,
           itemCount: cities.length,
