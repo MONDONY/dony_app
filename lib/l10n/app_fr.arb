@@ -17536,6 +17536,23 @@
       }
     }
   },
+  "suiviShoppingReceptionOnly": "Achat en ligne : la remise de {parcel} se valide à sa réception, depuis la fiche du colis.",
+  "@suiviShoppingReceptionOnly": {
+    "description": "Message quand le QR, le numéro ou la ligne d'un achat en ligne pas encore reçu est validé dans le hub : sa remise passe par « Je l'ai reçu » sur sa fiche, jamais par un scan (suivi_screen.dart).",
+    "placeholders": {
+      "parcel": {
+        "type": "String"
+      }
+    }
+  },
+  "suiviShoppingNotReceived": "Achat en ligne pas encore reçu",
+  "@suiviShoppingNotReceived": {
+    "description": "Sous-titre d'une ligne du hub : achat en ligne accepté, pas encore reçu par le voyageur (suivi_validate_content.dart, _ParcelRow)."
+  },
+  "suiviShoppingOnReceipt": "Se valide à la réception",
+  "@suiviShoppingOnReceipt": {
+    "description": "Ligne du hub d'un achat en ligne pas encore reçu, à la place du bouton d'étape : la réception se déclare depuis la fiche (suivi_validate_content.dart, _ParcelRow)."
+  },
   "suiviNothingToValidateTitle": "Rien à valider pour l'instant",
   "@suiviNothingToValidateTitle": {
     "description": "Titre de l'état vide du mode Valider (suivi_screen.dart)."
@@ -27413,7 +27430,11 @@
   "shoppingProgressReceived": "Reçu par le voyageur",
   "@shoppingProgressReceived": {"description": "Achat en ligne, en-tête d'étapes : titre de l'étape 5."},
   "shoppingProgressOnTheWay": "En route vers vous",
-  "@shoppingProgressOnTheWay": {"description": "Achat en ligne, en-tête d'étapes : titre de l'étape 6 (en route, arrivé ou livré)."},
+  "@shoppingProgressOnTheWay": {"description": "Achat en ligne, en-tête d'étapes : titre de l'étape 6 (colis en route) quand l'expéditeur est lui-même le destinataire. Plus d'en-tête une fois le colis arrivé : la frise du billet le dit."},
+  "shoppingProgressOnTheWayToRecipient": "En route vers votre destinataire",
+  "@shoppingProgressOnTheWayToRecipient": {"description": "Achat en ligne, en-tête d'étapes : titre de l'étape 6 (colis en route) quand le destinataire n'est pas l'expéditeur."},
+  "shoppingProgressPayTransport": "À vous de régler le transport",
+  "@shoppingProgressPayTransport": {"description": "Achat en ligne, en-tête d'étapes : titre de l'étape 2 quand le voyageur a accepté et que l'expéditeur doit payer le transport (AWAITING_PAYMENT)."},
   "shoppingWaitingTitle": "En attente de {traveler}",
   "@shoppingWaitingTitle": {"description": "Fiche de l'expéditeur, achat en ligne pas encore accepté : titre de la carte d'attente. {traveler} = prénom du voyageur.", "placeholders": {"traveler": {"type": "String"}}},
   "shoppingWaitingTitleGeneric": "En attente du voyageur",

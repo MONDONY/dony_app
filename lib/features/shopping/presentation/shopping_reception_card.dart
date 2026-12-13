@@ -14,9 +14,9 @@ import 'package:flutter/material.dart';
 /// ([RequestPhotoViewer]).
 ///
 /// Les liens des photos sont signés pour une heure et changent à chaque
-/// relevé de la fiche (toutes les 10 s) : chaque vignette garde une clé de
-/// cache stable (lien sans sa signature), l'image ne se recharge ni ne
-/// clignote.
+/// relevé de la fiche (toutes les 30 s), ou quand `BidDetailReplaced` la
+/// remplace après un geste : chaque vignette garde une clé de cache stable
+/// (lien sans sa signature), l'image ne se recharge ni ne clignote.
 class ShoppingReceptionCard extends StatelessWidget {
   const ShoppingReceptionCard({
     super.key,

@@ -161,18 +161,57 @@ void main() {
       expect(props, isEmpty);
     });
 
-    test('refus du back : rien n est mesuré', () async {
+    test('refus du back : échec mesuré avec le code, sans adresse ni nom ni '
+        'message', () async {
       when(() => repository.recordConsent(any(), any())).thenThrow(
-        const ConflictException('locked', code: 'shopping-consent-locked'),
+        const ConflictException(
+          'Adresse 24 rue des Pyrénées refusée',
+          code: 'shopping-consent-locked',
+        ),
       );
       final cubit = ShoppingConsentCubit(repository, analytics: analytics);
       addTearDown(cubit.close);
 
       await cubit.submit('bid-1', _input, merchant: 'zara');
 
+      final props =
+          verify(
+                () => analytics.logEvent(
+                  AnalyticsEvents.shoppingConsentFailed,
+                  properties: captureAny(named: 'properties'),
+                ),
+              ).captured.single
+              as Map<String, Object>;
+      expect(props, {
+        'merchant': 'zara',
+        'error_code': 'shopping-consent-locked',
+      });
       verifyNever(
-        () => analytics.logEvent(any(), properties: any(named: 'properties')),
+        () => analytics.logEvent(
+          AnalyticsEvents.shoppingConsentGiven,
+          properties: any(named: 'properties'),
+        ),
       );
+    });
+
+    test('panne sans code, boutique libre : error_code unknown seul', () async {
+      when(
+        () => repository.recordConsent(any(), any()),
+      ).thenThrow(const NetworkException('offline'));
+      final cubit = ShoppingConsentCubit(repository, analytics: analytics);
+      addTearDown(cubit.close);
+
+      await cubit.submit('bid-1', _input);
+
+      final props =
+          verify(
+                () => analytics.logEvent(
+                  AnalyticsEvents.shoppingConsentFailed,
+                  properties: captureAny(named: 'properties'),
+                ),
+              ).captured.single
+              as Map<String, Object>;
+      expect(props, {'error_code': 'unknown'});
     });
   });
 }

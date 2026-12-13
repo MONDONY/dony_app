@@ -59,8 +59,19 @@ List<BidModel> confirmedColis(List<BidModel> bids) => bids
     .where((b) => _confirmedStatuses.contains(b.status))
     .toList(growable: false);
 
+/// Achat en ligne accepté, pas encore reçu par le voyageur : sa remise au
+/// voyageur est sa réception (« Je l'ai reçu » sur la fiche du colis), jamais
+/// un scan Départ, que le back refuse (409
+/// `shopping-handover-by-reception-only`, et une étape hors ligne rejouée
+/// serait retirée de la file). Une fois reçu (`HANDED_OVER`), il suit les
+/// étapes d'un colis ordinaire.
+bool awaitsShoppingReception(BidModel bid) =>
+    bid.isShopping && bid.status == 'ACCEPTED';
+
 /// Étape obligatoire suivante pour ce colis, dérivée de son statut. `null` si
-/// le colis est déjà remis (statut `COMPLETED`).
+/// le colis est déjà remis (statut `COMPLETED`), ou si c'est un achat en
+/// ligne pas encore reçu ([awaitsShoppingReception]) : rien à valider dans le
+/// hub, la réception se déclare depuis sa fiche.
 ///
 /// Deux étapes seulement sont obligatoires : `DEPART` (récupération, photo)
 /// puis `ARRIVEE` (remise au destinataire avec son code). `TRANSIT` est
@@ -79,6 +90,7 @@ String? nextRequiredStep(BidModel bid) {
   if (_departedStatuses.contains(bid.status)) {
     return 'ARRIVEE'; // i18n-ignore
   }
+  if (awaitsShoppingReception(bid)) return null;
   return 'DEPART'; // i18n-ignore
 }
 

@@ -61,6 +61,26 @@ void main() {
     expect(registered, 1);
   });
 
+  testWidgets('sans site du marchand : le texte reste, le bouton est dans '
+      'le pied seulement', (tester) async {
+    final bid = shoppingTestBid(
+      shopping: shoppingTestView(merchantCode: null, merchantName: 'Decathlon'),
+    );
+    expect(ShoppingOrderReminderBanner.shows(bid), isTrue);
+    expect(ShoppingOrderReminderBanner.carriesOrderButton(bid), isFalse);
+    await pump(tester, bid);
+    expect(find.text('Vous avez payé chez Decathlon ?'), findsOneWidget);
+    expect(find.text("J'ai passé commande"), findsNothing);
+    expect(find.byType(DonyButton), findsNothing);
+  });
+
+  test('avec un site du marchand, la bannière porte le bouton', () {
+    expect(
+      ShoppingOrderReminderBanner.carriesOrderButton(shoppingTestBid()),
+      isTrue,
+    );
+  });
+
   testWidgets('sans prénom ni boutique : textes génériques', (tester) async {
     await pump(
       tester,
@@ -103,6 +123,15 @@ void main() {
       ShoppingOrderReminderBanner.shows(
         shoppingTestBid(
           shopping: shoppingTestView(state: ShoppingState.receivedDeferred),
+        ),
+      ),
+      isFalse,
+    );
+    // Reporté sans commande (étape 3 « Reporté ») : pas de rappel non plus.
+    expect(
+      ShoppingOrderReminderBanner.shows(
+        shoppingTestBid(
+          shopping: shoppingTestView(state: ShoppingState.deferred),
         ),
       ),
       isFalse,

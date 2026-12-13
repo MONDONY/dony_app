@@ -300,14 +300,48 @@ void main() {
       },
     );
 
-    test('rien n est mesuré sur un échec', () async {
+    test('échec mesuré : error_code unknown sans code, jamais le message, '
+        'le commentaire ni les photos', () async {
       when(
         () => repository.declareStray(any(), any(), any()),
       ).thenThrow(const NetworkException('offline'));
+      await addPhotos(1);
+      cubit.setComment('Mon adresse est 24 rue des Pyrénées');
       await cubit.submit();
+      final captured = verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.shoppingStrayFailed,
+          properties: captureAny(named: 'properties'),
+        ),
+      ).captured;
+      expect(captured, [
+        {'merchant': 'zara', 'error_code': 'unknown'},
+      ]);
       verifyNever(
-        () => analytics.logEvent(any(), properties: any(named: 'properties')),
+        () => analytics.logEvent(
+          AnalyticsEvents.shoppingStrayDeclared,
+          properties: any(named: 'properties'),
+        ),
       );
+    });
+
+    test('refus du back : son code est mesuré', () async {
+      when(() => repository.declareStray(any(), any(), any())).thenThrow(
+        const ConflictException(
+          'déjà',
+          code: 'shopping-stray-already-declared',
+        ),
+      );
+      await cubit.submit();
+      final captured = verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.shoppingStrayFailed,
+          properties: captureAny(named: 'properties'),
+        ),
+      ).captured;
+      expect(captured, [
+        {'merchant': 'zara', 'error_code': 'shopping-stray-already-declared'},
+      ]);
     });
 
     test('sans service de mesure : tout fonctionne', () async {

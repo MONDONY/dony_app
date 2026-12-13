@@ -25927,6 +25927,24 @@ abstract class AppLocalizations {
   /// **'Toutes les étapes de {parcel} sont déjà validées.'**
   String suiviAllStepsDone(String parcel);
 
+  /// Message quand le QR, le numéro ou la ligne d'un achat en ligne pas encore reçu est validé dans le hub : sa remise passe par « Je l'ai reçu » sur sa fiche, jamais par un scan (suivi_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Achat en ligne : la remise de {parcel} se valide à sa réception, depuis la fiche du colis.'**
+  String suiviShoppingReceptionOnly(String parcel);
+
+  /// Sous-titre d'une ligne du hub : achat en ligne accepté, pas encore reçu par le voyageur (suivi_validate_content.dart, _ParcelRow).
+  ///
+  /// In fr, this message translates to:
+  /// **'Achat en ligne pas encore reçu'**
+  String get suiviShoppingNotReceived;
+
+  /// Ligne du hub d'un achat en ligne pas encore reçu, à la place du bouton d'étape : la réception se déclare depuis la fiche (suivi_validate_content.dart, _ParcelRow).
+  ///
+  /// In fr, this message translates to:
+  /// **'Se valide à la réception'**
+  String get suiviShoppingOnReceipt;
+
   /// Titre de l'état vide du mode Valider (suivi_screen.dart).
   ///
   /// In fr, this message translates to:
@@ -48486,11 +48504,23 @@ abstract class AppLocalizations {
   /// **'Reçu par le voyageur'**
   String get shoppingProgressReceived;
 
-  /// Achat en ligne, en-tête d'étapes : titre de l'étape 6 (en route, arrivé ou livré).
+  /// Achat en ligne, en-tête d'étapes : titre de l'étape 6 (colis en route) quand l'expéditeur est lui-même le destinataire. Plus d'en-tête une fois le colis arrivé : la frise du billet le dit.
   ///
   /// In fr, this message translates to:
   /// **'En route vers vous'**
   String get shoppingProgressOnTheWay;
+
+  /// Achat en ligne, en-tête d'étapes : titre de l'étape 6 (colis en route) quand le destinataire n'est pas l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'En route vers votre destinataire'**
+  String get shoppingProgressOnTheWayToRecipient;
+
+  /// Achat en ligne, en-tête d'étapes : titre de l'étape 2 quand le voyageur a accepté et que l'expéditeur doit payer le transport (AWAITING_PAYMENT).
+  ///
+  /// In fr, this message translates to:
+  /// **'À vous de régler le transport'**
+  String get shoppingProgressPayTransport;
 
   /// Fiche de l'expéditeur, achat en ligne pas encore accepté : titre de la carte d'attente. {traveler} = prénom du voyageur.
   ///

@@ -37,8 +37,10 @@ class ShoppingConsentFailure extends ShoppingConsentState {
 /// (`PUT /bids/{id}/shopping/reception-consent`) : adresse, nom sur le colis
 /// et case cochée.
 ///
-/// Mesure `shoppingConsentGiven` au succès, avec le seul `merchant` : ni
-/// l'adresse ni le nom sur le colis ne partent aux analytics.
+/// Mesure `shoppingConsentGiven` au succès, `shoppingConsentFailed` (avec
+/// `error_code`) à tout refus du back ou panne, avec le seul `merchant` : ni
+/// l'adresse, ni le nom sur le colis, ni le message d'erreur ne partent aux
+/// analytics.
 class ShoppingConsentCubit extends Cubit<ShoppingConsentState> {
   ShoppingConsentCubit(this._repository, {AnalyticsService? analytics})
     : _analytics = analytics,
@@ -71,7 +73,17 @@ class ShoppingConsentCubit extends Cubit<ShoppingConsentState> {
       );
     } catch (e) {
       if (isClosed) return;
-      emit(ShoppingConsentFailure(unwrapDioError(e)));
+      final error = unwrapDioError(e);
+      emit(ShoppingConsentFailure(error));
+      unawaited(
+        _analytics?.logEvent(
+          AnalyticsEvents.shoppingConsentFailed,
+          properties: shoppingEventProperties(
+            merchant: merchant,
+            errorCode: error.code ?? 'unknown',
+          ),
+        ),
+      );
     }
   }
 }

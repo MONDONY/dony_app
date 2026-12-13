@@ -13,8 +13,15 @@ import 'package:flutter/material.dart';
 /// pour que [prénom] sache quoi attendre. » et « J'ai passé commande », qui
 /// ouvre la feuille de commande ([onRegister]).
 ///
-/// Absente dès qu'une commande est enregistrée, ou quand les commandes ne
-/// sont plus modifiables (colis reporté, reçu) : rien n'est rendu.
+/// Un seul « J'ai passé commande » sur l'écran : avec un site du marchand à
+/// ouvrir, la bannière le porte et le pied ne garde que « Commander chez
+/// [marchand] » ; sans site, le pied le porte en bouton principal (avec sa
+/// mise en avant) et la bannière ne garde que son texte
+/// ([carriesOrderButton]).
+///
+/// Absente dès qu'une commande est enregistrée, quand les commandes ne sont
+/// plus modifiables (reçu, problème signalé), ou pour un colis reporté : rien
+/// n'est rendu.
 class ShoppingOrderReminderBanner extends StatelessWidget {
   const ShoppingOrderReminderBanner({
     super.key,
@@ -28,7 +35,15 @@ class ShoppingOrderReminderBanner extends StatelessWidget {
   final VoidCallback onRegister;
 
   static bool shows(BidModel bid) =>
-      shoppingSenderStep(bid) == 3 && shoppingOrdersEditable(bid);
+      shoppingSenderProgress(bid)?.title == ShoppingSenderTitle.orderAtStore &&
+      shoppingOrdersEditable(bid);
+
+  /// La bannière porte « J'ai passé commande » : seulement quand le pied a un
+  /// site du marchand à ouvrir (`ShoppingSenderFooter`).
+  static bool carriesOrderButton(BidModel bid) {
+    final shopping = bid.shopping;
+    return shopping != null && shoppingMerchantUri(shopping) != null;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -98,13 +113,15 @@ class ShoppingOrderReminderBanner extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: DonySpacing.md),
-          DonyButton(
-            key: const Key('shopping-reminder-register'),
-            label: l.shoppingOrderPlaced,
-            iconAsset: 'clipboard-check',
-            onPressed: onRegister,
-          ),
+          if (carriesOrderButton(bid)) ...[
+            const SizedBox(height: DonySpacing.md),
+            DonyButton(
+              key: const Key('shopping-reminder-register'),
+              label: l.shoppingOrderPlaced,
+              iconAsset: 'clipboard-check',
+              onPressed: onRegister,
+            ),
+          ],
         ],
       ),
     );

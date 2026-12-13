@@ -535,6 +535,9 @@ class _SuiviBodyState extends State<_SuiviBody> {
       case SuiviStepsAllDone(:final bid):
         _refuse(context.l10n.suiviAllStepsDone(suiviParcelLabel(bid)));
         cubit.releaseScan();
+      case SuiviShoppingReceptionOnly(:final bid):
+        _refuse(context.l10n.suiviShoppingReceptionOnly(suiviParcelLabel(bid)));
+        cubit.releaseScan();
       case SuiviParcelOnOtherTrip(:final bid, :final trip):
         final hub = context.read<ScanHubCubit>();
         final switchTrip = await showSuiviOtherTripSheet(

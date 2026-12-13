@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 /// Délai pour faire récupérer un carton arrivé chez le voyageur malgré
 /// l'annulation : [pickupDays] jours (réglage du back) comptés depuis le jour
 /// de l'arrivée ([arrivalAt]).
@@ -15,16 +17,18 @@ class ShoppingStrayDeadline {
 }
 
 /// Calcule le délai restant à [now]. Calendaire : seul le jour compte (pas
-/// l'heure), sans jour perdu ni gagné au changement d'heure.
+/// l'heure), sans jour perdu ni gagné au changement d'heure. Un réglage du
+/// back négatif compte pour 0 jour : délai écoulé, jamais d'exception.
 ShoppingStrayDeadline shoppingStrayDeadline({
   required DateTime arrivalAt,
   required int pickupDays,
   required DateTime now,
 }) {
+  final days = math.max(0, pickupDays);
   final deadlineLocal = DateTime(
     arrivalAt.year,
     arrivalAt.month,
-    arrivalAt.day + pickupDays,
+    arrivalAt.day + days,
   );
   // En UTC pour que la différence de jours ne dépende pas de l'heure d'été.
   final deadlineUtc = DateTime.utc(
@@ -36,6 +40,6 @@ ShoppingStrayDeadline shoppingStrayDeadline({
   final left = deadlineUtc.difference(todayUtc).inDays;
   return ShoppingStrayDeadline(
     deadline: deadlineLocal,
-    daysLeft: left.clamp(0, pickupDays),
+    daysLeft: left.clamp(0, days),
   );
 }

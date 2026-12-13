@@ -5,6 +5,7 @@ import 'package:dony/core/di/get_it_safe.dart';
 import 'package:dony/core/services/external_url_launcher.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
+import 'package:dony/features/shopping/presentation/shopping_order_reminder_banner.dart';
 import 'package:dony/features/shopping/presentation/shopping_order_sheet.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -61,6 +62,11 @@ class ShoppingOrderFocus {
 /// le principal en haut. Sans site à ouvrir, « J'ai passé commande » seul,
 /// en bouton principal.
 ///
+/// Quand le rappel de commande de la fiche est visible avec un site à
+/// ouvrir, c'est lui qui porte « J'ai passé commande » : le pied ne garde
+/// que « Commander chez [marchand] », jamais deux fois le même bouton à
+/// l'écran (`ShoppingOrderReminderBanner.carriesOrderButton`).
+///
 /// [focus] : le bouton principal est entouré d'un anneau quelques secondes
 /// (le pied est collé en bas de la fiche, toujours visible : rien à faire
 /// défiler).
@@ -114,21 +120,24 @@ class ShoppingSenderFooter extends StatelessWidget {
       onPressed: () => unawaited(openShoppingOrderSheet(context, bid)),
     );
     if (uri == null) return _FocusRing(focus: focus, child: ordered);
+    final shop = _FocusRing(
+      focus: focus,
+      child: DonyButton(
+        key: const Key('shopping-footer-shop'),
+        label: merchant.isEmpty
+            ? l.shoppingOpenShop
+            : l.shoppingOrderAt(shoppingButtonMerchant(merchant)),
+        iconAsset: 'external-link',
+        onPressed: () => unawaited(_openShop(context, uri)),
+      ),
+    );
+    // Le rappel de la fiche porte déjà « J'ai passé commande ».
+    if (ShoppingOrderReminderBanner.shows(bid)) return shop;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _FocusRing(
-          focus: focus,
-          child: DonyButton(
-            key: const Key('shopping-footer-shop'),
-            label: merchant.isEmpty
-                ? l.shoppingOpenShop
-                : l.shoppingOrderAt(shoppingButtonMerchant(merchant)),
-            iconAsset: 'external-link',
-            onPressed: () => unawaited(_openShop(context, uri)),
-          ),
-        ),
+        shop,
         const SizedBox(height: DonySpacing.sm),
         ordered,
       ],

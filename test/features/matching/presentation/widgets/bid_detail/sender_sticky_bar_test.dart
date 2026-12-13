@@ -23,6 +23,7 @@ import 'package:dony/features/ratings/bloc/rating_entry_cubit.dart';
 import 'package:dony/features/ratings/bloc/rating_event.dart';
 import 'package:dony/features/ratings/bloc/rating_state.dart';
 import 'package:dony/features/ratings/data/rating_entry_resolver.dart';
+import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
 import 'package:dony/features/tracking/bloc/tracking_event.dart';
 import 'package:dony/features/tracking/bloc/tracking_state.dart';
@@ -1585,11 +1586,27 @@ void main() {
     }
 
     testWidgets('accepté sans commande, boutique connue : « Commander chez '
-        'Zara » et « J\'ai passé commande », jamais le QR', (tester) async {
+        'Zara » seul (le rappel de la fiche porte « J\'ai passé commande »), '
+        'jamais le QR', (tester) async {
       await pumpShopping(tester, shoppingTestBid());
       expect(find.text('Commander chez Zara'), findsOneWidget);
-      expect(find.text("J'ai passé commande"), findsOneWidget);
+      expect(find.text("J'ai passé commande"), findsNothing);
+      expect(find.byType(DonyButton), findsOneWidget);
       expect(find.text('Afficher le QR de remise'), findsNothing);
+    });
+
+    testWidgets('reporté sans commande, boutique connue (pas de rappel dans '
+        'la fiche) : « Commander chez Zara » puis « J\'ai passé commande »', (
+      tester,
+    ) async {
+      await pumpShopping(
+        tester,
+        shoppingTestBid(
+          shopping: shoppingTestView(state: ShoppingState.deferred),
+        ),
+      );
+      expect(find.text('Commander chez Zara'), findsOneWidget);
+      expect(find.text("J'ai passé commande"), findsOneWidget);
     });
 
     testWidgets('boutique inconnue sans lien : « J\'ai passé commande » seul', (
@@ -1686,8 +1703,11 @@ void main() {
               value: bloc,
               child: Scaffold(
                 bottomNavigationBar: SenderStickyBar(
+                  // Reporté : pas de rappel dans la fiche, le pied garde ses
+                  // deux boutons.
                   bid: shoppingTestBid(
                     shopping: shoppingTestView(
+                      state: ShoppingState.deferred,
                       merchantCode: 'zalando',
                       merchantName: 'Zalando Lounge Privé Outlet',
                     ),

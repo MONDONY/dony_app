@@ -100,6 +100,22 @@ void main() {
     expect(AmendmentEntry.shouldShow(_bid()), isTrue);
   });
 
+  test('shouldShow_hiddenForShoppingParcel_evenWhenServerAllows', () {
+    // Au lot 1, une modification suppose une remise en main propre : jamais
+    // pour un achat en ligne, quel que soit l'avis du serveur.
+    final shopping = BidModel(
+      id: 'bid-1',
+      announcementId: 'ann-1',
+      senderId: 'sender-1',
+      status: 'ACCEPTED',
+      parcelKind: 'SHOPPING',
+      amendmentAllowed: true,
+      createdAt: DateTime(2026, 10),
+      updatedAt: DateTime(2026, 10),
+    );
+    expect(AmendmentEntry.shouldShow(shopping), isFalse);
+  });
+
   testWidgets('open_opensSheet_closingWithoutRequestDoesNotReload', (
     tester,
   ) async {

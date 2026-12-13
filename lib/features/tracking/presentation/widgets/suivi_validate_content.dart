@@ -506,6 +506,9 @@ class _ParcelRow extends StatelessWidget {
     final next = nextRequiredStep(bid);
     final progress = colisStepProgress(bid);
     final scan = lastScan;
+    // Achat en ligne pas encore reçu : aucun bouton, sa réception se déclare
+    // depuis sa fiche (un tap sur la ligne l'ouvre).
+    final awaitsReception = awaitsShoppingReception(bid);
 
     final String? subtitle;
     if (scan != null) {
@@ -516,7 +519,9 @@ class _ParcelRow extends StatelessWidget {
         DateFormat.Hm(l.localeName).format(at),
       );
     } else if (!progress.depart) {
-      subtitle = l.suiviNotHandedOver;
+      subtitle = awaitsReception
+          ? l.suiviShoppingNotReceived
+          : l.suiviNotHandedOver;
     } else {
       subtitle = null;
     }
@@ -596,7 +601,9 @@ class _ParcelRow extends StatelessWidget {
                       ),
                     )
                   : Text(
-                      l.suiviAllValidated,
+                      awaitsReception
+                          ? l.suiviShoppingOnReceipt
+                          : l.suiviAllValidated,
                       textAlign: TextAlign.end,
                       style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                     ),

@@ -15648,6 +15648,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String suiviShoppingReceptionOnly(String parcel) {
+    return 'Online purchase: $parcel is confirmed on receipt, from its parcel page.';
+  }
+
+  @override
+  String get suiviShoppingNotReceived => 'Online order not received yet';
+
+  @override
+  String get suiviShoppingOnReceipt => 'Confirmed on receipt';
+
+  @override
   String get suiviNothingToValidateTitle => 'Nothing to validate yet';
 
   @override
@@ -29559,7 +29570,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shoppingSummaryDelivery(String date) {
-    return 'Delivered to the traveler on $date';
+    return 'Delivery to the traveler\'s address around $date';
   }
 
   @override
@@ -29707,7 +29718,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingDeliveryExtraLabel => 'Address line 2';
 
   @override
-  String get shoppingDeliveryCityLabel => 'Postcode and city';
+  String get shoppingDeliveryCityLabel => 'Postal code and city';
 
   @override
   String get shoppingCopied => 'Copied';
@@ -30278,7 +30289,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingProgressCart => 'Your cart';
 
   @override
-  String get shoppingProgressTravelerReplies => 'Waiting for the traveler';
+  String get shoppingProgressTravelerReplies => 'The traveler replies';
 
   @override
   String get shoppingProgressOrderAtStore => 'Order from the store';
@@ -30291,6 +30302,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingProgressOnTheWay => 'On its way to you';
+
+  @override
+  String get shoppingProgressOnTheWayToRecipient =>
+      'On its way to your recipient';
+
+  @override
+  String get shoppingProgressPayTransport => 'Your turn to pay for transport';
 
   @override
   String shoppingWaitingTitle(String traveler) {
@@ -30338,7 +30356,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingCopyFieldAddress => 'Address';
 
   @override
-  String get shoppingCopyFieldPostalCode => 'Postcode';
+  String get shoppingCopyFieldPostalCode => 'Postal code';
 
   @override
   String get shoppingCopyFieldCity => 'City';
@@ -30352,10 +30370,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shoppingSenderDeliveryLine(String date) {
-    return 'Delivered to the traveler\'s address around $date.';
+    return 'Delivery to the traveler\'s address around $date.';
   }
 
   @override
   String get shoppingSenderDeliveryLineNoDate =>
-      'Delivered to the traveler\'s address.';
+      'Delivery to the traveler\'s address.';
 }

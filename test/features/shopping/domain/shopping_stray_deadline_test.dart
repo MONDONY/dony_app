@@ -51,6 +51,18 @@ void main() {
     expect(at(DateTime(2026, 12, 22), days: 1).expired, isTrue);
   });
 
+  test(
+    'réglage du back négatif ou nul : délai écoulé, jamais d\'exception',
+    () {
+      for (final days in [-3, -1, 0]) {
+        final d = at(DateTime(2026, 12, 20), days: days);
+        expect(d.daysLeft, 0, reason: '$days');
+        expect(d.expired, isTrue, reason: '$days');
+        expect(d.deadline, DateTime(2026, 12, 20), reason: '$days');
+      }
+    },
+  );
+
   test('changement d\'heure : pas de jour perdu', () {
     // 25/03 -> 31/03/2027 traverse le passage à l'heure d'été en Europe.
     final d = shoppingStrayDeadline(

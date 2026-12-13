@@ -5505,6 +5505,10 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'suiviUnknownParcelBody': (l) => l.suiviUnknownParcelBody,
   'suiviFollowParcel': (l) => l.suiviFollowParcel,
   'suiviAllStepsDone': (l) => l.suiviAllStepsDone(placeholderMarker('parcel')),
+  'suiviShoppingReceptionOnly': (l) =>
+      l.suiviShoppingReceptionOnly(placeholderMarker('parcel')),
+  'suiviShoppingNotReceived': (l) => l.suiviShoppingNotReceived,
+  'suiviShoppingOnReceipt': (l) => l.suiviShoppingOnReceipt,
   'suiviNothingToValidateTitle': (l) => l.suiviNothingToValidateTitle,
   'suiviNothingToValidateBody': (l) => l.suiviNothingToValidateBody,
   'suiviTrackSubmit': (l) => l.suiviTrackSubmit,
@@ -10412,6 +10416,9 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingProgressOrderSaved': (l) => l.shoppingProgressOrderSaved,
   'shoppingProgressReceived': (l) => l.shoppingProgressReceived,
   'shoppingProgressOnTheWay': (l) => l.shoppingProgressOnTheWay,
+  'shoppingProgressOnTheWayToRecipient': (l) =>
+      l.shoppingProgressOnTheWayToRecipient,
+  'shoppingProgressPayTransport': (l) => l.shoppingProgressPayTransport,
   'shoppingWaitingTitle': (l) =>
       l.shoppingWaitingTitle(placeholderMarker('traveler')),
   'shoppingWaitingTitleGeneric': (l) => l.shoppingWaitingTitleGeneric,
@@ -10802,6 +10809,7 @@ const textParameters = <String, List<String>>{
   'suiviRecentScanStepByNumber': ['step'],
   'suiviOtherTripBody': ['parcel', 'date'],
   'suiviAllStepsDone': ['parcel'],
+  'suiviShoppingReceptionOnly': ['parcel'],
   'suiviShipmentStatus': ['status'],
   'suiviPositionSaved': ['label'],
   'suiviPhotoTitle': ['parcel'],

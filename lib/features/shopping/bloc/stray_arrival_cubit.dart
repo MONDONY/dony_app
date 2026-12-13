@@ -112,9 +112,10 @@ class StrayArrivalState {
 /// dès qu'elle est prise (`uploadReceptionPhoto`, clé `tracking/{bidId}/…`).
 /// Un second envoi pendant le premier, ou après la déclaration, est ignoré.
 ///
-/// Mesure `shoppingStrayDeclared` au succès, avec le seul `merchant` : ni
-/// photo, ni commentaire, ni adresse ne partent aux analytics ou dans un
-/// journal.
+/// Mesure `shoppingStrayDeclared` au succès, `shoppingStrayFailed` (avec
+/// `error_code`) à tout refus du back ou panne de la déclaration, avec le
+/// seul `merchant` : ni photo, ni commentaire, ni adresse, ni message
+/// d'erreur ne partent aux analytics ou dans un journal.
 class StrayArrivalCubit extends Cubit<StrayArrivalState> {
   StrayArrivalCubit(
     this._repository,
@@ -227,10 +228,17 @@ class StrayArrivalCubit extends Cubit<StrayArrivalState> {
       );
     } catch (e) {
       if (isClosed) return;
+      final error = unwrapDioError(e);
       emit(
-        state.copyWith(
-          phase: StrayArrivalPhase.failure,
-          error: () => unwrapDioError(e),
+        state.copyWith(phase: StrayArrivalPhase.failure, error: () => error),
+      );
+      unawaited(
+        _analytics?.logEvent(
+          AnalyticsEvents.shoppingStrayFailed,
+          properties: shoppingEventProperties(
+            merchant: _merchant,
+            errorCode: error.code ?? 'unknown',
+          ),
         ),
       );
     }

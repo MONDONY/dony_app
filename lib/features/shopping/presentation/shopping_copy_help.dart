@@ -9,8 +9,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Aide à la copie de la carte « Livrer chez [prénom] » : une phrase (« Collez
 /// chaque ligne dans le champ de même nom chez le marchand. »), un petit
-/// schéma des champs, côté Yadony puis côté marchand (Nom, Adresse, Code
-/// postal, Ville, Téléphone), et « Besoin d'aide ? », qui ouvre le support
+/// schéma des champs, une ligne par champ, côté Yadony à gauche et côté
+/// marchand à droite (Nom, Adresse, Code postal, Ville, Téléphone), et
+/// « Besoin d'aide ? », qui ouvre le support
 /// WhatsApp de Yadony déjà présent dans l'app ([openSupportWhatsApp]).
 ///
 /// Le numéro du support n'est jamais affiché ici. Tant qu'il n'est pas réglé
@@ -136,10 +137,17 @@ class _CopyHelpContent extends StatelessWidget {
   }
 }
 
-/// Petit schéma : les champs de la carte, puis les champs du même nom chez
-/// le marchand, reliés par une flèche.
+/// Petit schéma, une ligne par champ : à gauche le champ de la carte, à
+/// droite celui du même nom chez le marchand, reliés par une flèche.
+///
+/// Une ligne par champ plutôt que cinq colonnes côte à côte : à 360 dp, la
+/// carte n'offre qu'une cinquantaine de pixels par colonne, et « Téléphone »
+/// ou « Code postal » s'y coupaient. Ici chaque case a la moitié de la
+/// largeur : un libellé tient sur une ligne, en français comme en anglais.
 class _FieldsSketch extends StatelessWidget {
   const _FieldsSketch();
+
+  static const double _arrowSize = 14;
 
   @override
   Widget build(BuildContext context) {
@@ -154,61 +162,57 @@ class _FieldsSketch extends StatelessWidget {
       l.shoppingPhoneLabel,
     ];
     final caption = tt.labelMedium?.copyWith(color: cs.onSurfaceVariant);
-    Widget row({required bool merchant}) => Row(
-      spacing: DonySpacing.xs,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final field in fields)
-          Expanded(
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 26),
-              padding: const EdgeInsets.symmetric(
-                horizontal: DonySpacing.xxs,
-                vertical: DonySpacing.xxs,
-              ),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: merchant ? cs.surface : cs.primaryContainer,
-                borderRadius: BorderRadius.circular(DonyRadius.sm),
-                border: merchant ? Border.all(color: cs.outline) : null,
-              ),
-              child: Text(
-                field,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                style: tt.labelSmall?.copyWith(
-                  color: merchant ? cs.onSurfaceVariant : cs.primary,
-                  fontWeight: merchant ? FontWeight.w500 : FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
-      ],
+    Widget cell(String field, {required bool merchant}) => Container(
+      constraints: const BoxConstraints(minHeight: 24),
+      padding: const EdgeInsets.symmetric(
+        horizontal: DonySpacing.sm,
+        vertical: DonySpacing.xxs,
+      ),
+      alignment: AlignmentDirectional.centerStart,
+      decoration: BoxDecoration(
+        color: merchant ? cs.surface : cs.primaryContainer,
+        borderRadius: BorderRadius.circular(DonyRadius.sm),
+        border: merchant ? Border.all(color: cs.outline) : null,
+      ),
+      child: Text(
+        field,
+        maxLines: 2,
+        style: tt.labelSmall?.copyWith(
+          color: merchant ? cs.onSurfaceVariant : cs.primary,
+          fontWeight: merchant ? FontWeight.w500 : FontWeight.w700,
+        ),
+      ),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: DonySpacing.xxs,
       children: [
-        Text(l.shoppingCopyHelpFromYadony, style: caption),
-        const SizedBox(height: DonySpacing.xxs),
-        IntrinsicHeight(child: row(merchant: false)),
         Row(
-          spacing: DonySpacing.xs,
           children: [
-            for (var i = 0; i < fields.length; i++)
-              Expanded(
-                child: Center(
+            Expanded(child: Text(l.shoppingCopyHelpFromYadony, style: caption)),
+            const SizedBox(width: _arrowSize + 2 * DonySpacing.xs),
+            Expanded(child: Text(l.shoppingCopyHelpToMerchant, style: caption)),
+          ],
+        ),
+        for (final field in fields)
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: cell(field, merchant: false)),
+                const SizedBox(width: DonySpacing.xs),
+                Center(
                   child: DonyIcon(
-                    'arrow-down',
-                    size: 14,
+                    'arrow-right',
+                    size: _arrowSize,
                     color: cs.onSurfaceVariant,
                   ),
                 ),
-              ),
-          ],
-        ),
-        IntrinsicHeight(child: row(merchant: true)),
-        const SizedBox(height: DonySpacing.xxs),
-        Text(l.shoppingCopyHelpToMerchant, style: caption),
+                const SizedBox(width: DonySpacing.xs),
+                Expanded(child: cell(field, merchant: true)),
+              ],
+            ),
+          ),
       ],
     );
   }

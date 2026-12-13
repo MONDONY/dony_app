@@ -274,6 +274,19 @@ class AmendmentOptions {
   final double minAmount;
   final double maxAmount;
 
+  /// Mêmes options, avec [methods] pour seuls moyens de paiement.
+  AmendmentOptions withPaymentMethods(List<BidPaymentMethod> methods) =>
+      AmendmentOptions(
+        currency: currency,
+        availableKg: availableKg,
+        pricePerKgDisplay: pricePerKgDisplay,
+        gridItems: gridItems,
+        paymentMethods: methods,
+        expiresAt: expiresAt,
+        minAmount: minAmount,
+        maxAmount: maxAmount,
+      );
+
   factory AmendmentOptions.fromJson(Map<String, dynamic> json) {
     final methods = <BidPaymentMethod>[];
     for (final raw in (json['paymentMethods'] as List?) ?? const []) {

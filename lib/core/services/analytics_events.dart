@@ -2134,6 +2134,12 @@ abstract final class AnalyticsEvents {
   /// accepté). Propriété `merchant`. Jamais l'adresse ni le nom sur le colis.
   static const shoppingConsentGiven = 'shopping_consent_given';
 
+  /// Accord de réception refusé par le back ou impossible
+  /// (`shopping-consent-locked`, adresse incomplète, réseau…). Propriétés
+  /// `merchant`, `error_code` (`unknown` sans code). Jamais l'adresse, le nom
+  /// sur le colis ni le message d'erreur.
+  static const shoppingConsentFailed = 'shopping_consent_failed';
+
   /// Adresse de réception du voyageur copiée par l'expéditeur (« Tout
   /// copier » ou « Copier » d'une ligne). Propriétés `merchant`, `field`
   /// (`all`, `name`, `street`, `extra`, `city` : le champ, jamais sa valeur).
@@ -2165,4 +2171,10 @@ abstract final class AnalyticsEvents {
   /// (`POST …/shopping/stray-arrival` accepté). Propriété `merchant`. Jamais
   /// le commentaire ni les photos.
   static const shoppingStrayDeclared = 'shopping_stray_declared';
+
+  /// Déclaration du carton refusée par le back ou impossible (409
+  /// `shopping-stray-already-declared`, `shopping-stray-not-allowed`,
+  /// réseau…). Propriétés `merchant`, `error_code` (`unknown` sans code).
+  /// Jamais le commentaire, les photos ni le message d'erreur.
+  static const shoppingStrayFailed = 'shopping_stray_failed';
 }

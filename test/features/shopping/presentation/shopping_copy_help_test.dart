@@ -153,5 +153,50 @@ void main() {
       await pump(tester, locale: locale, width: 360);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('360 dp ${locale.languageCode}, largeur réelle de la carte '
+        '« Livrer chez » : chaque champ du schéma tient sur une ligne', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360 * 3, 1800);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              // Marge de la fiche à 360 dp (DonyLayout.hPadding = 20) puis
+              // retrait de la carte « Livrer chez » (DonySpacing.base).
+              padding: const EdgeInsets.symmetric(
+                horizontal: DonySpacing.lg + DonySpacing.base,
+              ),
+              child: ShoppingCopyHelp(cubit: cubit),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      final l = lookupAppLocalizations(locale);
+      final fields = [
+        l.shoppingCopyFieldName,
+        l.shoppingCopyFieldAddress,
+        l.shoppingCopyFieldPostalCode,
+        l.shoppingCopyFieldCity,
+        l.shoppingPhoneLabel,
+      ];
+      // Hauteur d'une ligne de la même police : celle du champ le plus court.
+      final oneLine = tester.getSize(find.text(l.shoppingCopyFieldCity).first);
+      for (final field in fields) {
+        for (final element in find.text(field).evaluate()) {
+          final size = (element.renderObject! as RenderBox).size;
+          expect(size.height, oneLine.height, reason: '« $field » coupé');
+        }
+      }
+    });
   }
 }

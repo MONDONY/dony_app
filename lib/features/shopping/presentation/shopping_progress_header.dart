@@ -8,30 +8,34 @@ import 'package:flutter/material.dart';
 /// celle en cours sont pleines). Pour une personne peu à l'aise avec le
 /// téléphone, il dit en un coup d'œil où elle en est et ce qui vient.
 ///
-/// Placé en tête de la fiche du colis ([shoppingSenderStep]) et sous la barre
-/// de progression de la création (étape 1). Rien pour [step] hors de 1 à 6.
-/// Le lecteur d'écran lit la phrase entière, une seule fois.
+/// Placé en tête de la fiche du colis (`shoppingSenderProgress`) et sous la
+/// barre de progression de la création (étape 1). Rien pour [step] hors de 1
+/// à 6. Le lecteur d'écran lit la phrase entière, une seule fois.
 class ShoppingProgressHeader extends StatelessWidget {
-  const ShoppingProgressHeader({
-    super.key,
-    required this.step,
-    this.deferred = false,
-  });
+  const ShoppingProgressHeader({super.key, required this.step, this.title});
 
   /// Étape en cours, de 1 à [kShoppingSenderSteps].
   final int step;
 
-  /// Colis reporté à un prochain trajet : « Reporté » à la place du titre.
-  final bool deferred;
+  /// Titre affiché ; à défaut, celui de l'étape
+  /// ([ShoppingSenderTitle.forStep]).
+  final ShoppingSenderTitle? title;
 
-  static String _title(AppLocalizations l, int step) => switch (step) {
-    1 => l.shoppingProgressCart,
-    2 => l.shoppingProgressTravelerReplies,
-    3 => l.shoppingProgressOrderAtStore,
-    4 => l.shoppingProgressOrderSaved,
-    5 => l.shoppingProgressReceived,
-    _ => l.shoppingProgressOnTheWay,
-  };
+  static String _text(AppLocalizations l, ShoppingSenderTitle title) =>
+      switch (title) {
+        ShoppingSenderTitle.cart => l.shoppingProgressCart,
+        ShoppingSenderTitle.travelerReplies =>
+          l.shoppingProgressTravelerReplies,
+        ShoppingSenderTitle.payTransport => l.shoppingProgressPayTransport,
+        ShoppingSenderTitle.orderAtStore => l.shoppingProgressOrderAtStore,
+        ShoppingSenderTitle.orderSaved => l.shoppingProgressOrderSaved,
+        ShoppingSenderTitle.problem => l.shoppingStampProblem,
+        ShoppingSenderTitle.deferred => l.shoppingStampDeferred,
+        ShoppingSenderTitle.received => l.shoppingProgressReceived,
+        ShoppingSenderTitle.onTheWayToYou => l.shoppingProgressOnTheWay,
+        ShoppingSenderTitle.onTheWayToRecipient =>
+          l.shoppingProgressOnTheWayToRecipient,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +45,7 @@ class ShoppingProgressHeader extends StatelessWidget {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final title = deferred ? l.shoppingStampDeferred : _title(l, step);
+    final title = _text(l, this.title ?? ShoppingSenderTitle.forStep(step));
     return Semantics(
       container: true,
       label: l.shoppingProgressSemantics(step, kShoppingSenderSteps, title),

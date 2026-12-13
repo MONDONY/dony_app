@@ -437,20 +437,21 @@ class _SenderDetailBodyState extends State<SenderDetailBody> {
             ),
           );
 
-    // Achat en ligne : étape du parcours (rien pour un colis ordinaire).
-    final shoppingStep = shoppingSenderStep(bid);
+    // Achat en ligne : étape du parcours et son titre (rien pour un colis
+    // ordinaire, ni une fois le colis arrivé : la frise du billet le dit).
+    final shoppingProgress = shoppingSenderProgress(bid);
 
     // Chaque section porte une clé : l'apparition ou la disparition de
     // « À traiter » ne remonte ni le voyageur, ni le paiement, ni la grille.
     final children = <(String, Widget)>[
       // Achat en ligne : « Étape N sur 6 », puis l'attente de la réponse du
       // voyageur (étape 2) ou le rappel d'enregistrer la commande (étape 3).
-      if (shoppingStep > 0)
+      if (shoppingProgress != null)
         (
           'shopping-progress',
           ShoppingProgressHeader(
-            step: shoppingStep,
-            deferred: shoppingSenderDeferred(bid),
+            step: shoppingProgress.step,
+            title: shoppingProgress.title,
           ),
         ),
       if (ShoppingWaitingCard.shows(bid))

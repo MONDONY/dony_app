@@ -8357,6 +8357,23 @@
       }
     }
   },
+  "suiviShoppingReceptionOnly": "Online purchase: {parcel} is confirmed on receipt, from its parcel page.",
+  "@suiviShoppingReceptionOnly": {
+    "description": "Message quand le QR, le numéro ou la ligne d'un achat en ligne pas encore reçu est validé dans le hub : sa remise passe par « Je l'ai reçu » sur sa fiche, jamais par un scan (suivi_screen.dart).",
+    "placeholders": {
+      "parcel": {
+        "type": "String"
+      }
+    }
+  },
+  "suiviShoppingNotReceived": "Online order not received yet",
+  "@suiviShoppingNotReceived": {
+    "description": "Sous-titre d'une ligne du hub : achat en ligne accepté, pas encore reçu par le voyageur (suivi_validate_content.dart, _ParcelRow)."
+  },
+  "suiviShoppingOnReceipt": "Confirmed on receipt",
+  "@suiviShoppingOnReceipt": {
+    "description": "Ligne du hub d'un achat en ligne pas encore reçu, à la place du bouton d'étape : la réception se déclare depuis la fiche (suivi_validate_content.dart, _ParcelRow)."
+  },
   "suiviNothingToValidateTitle": "Nothing to validate yet",
   "@suiviNothingToValidateTitle": {
     "description": "Titre de l'état vide du mode Valider (suivi_screen.dart)."
@@ -14716,7 +14733,7 @@
   "@shoppingCaptureFailed": {"description": "Snack : la galerie n'a pas pu rendre la capture."},
   "shoppingSummaryTitle": "Online purchase from {merchant} · {value}",
   "@shoppingSummaryTitle": {"description": "Récapitulatif : carte de l'achat. {merchant} = boutique, {value} = valeur formatée.", "placeholders": {"merchant": {"type": "String"}, "value": {"type": "String"}}},
-  "shoppingSummaryDelivery": "Delivered to the traveler on {date}",
+  "shoppingSummaryDelivery": "Delivery to the traveler's address around {date}",
   "@shoppingSummaryDelivery": {"description": "Récapitulatif : date de livraison prévue. {date} = date courte.", "placeholders": {"date": {"type": "String"}}},
   "shoppingSummaryCartCapture": "Cart screenshot attached",
   "@shoppingSummaryCartCapture": {"description": "Récapitulatif : capture jointe, sans lien."},
@@ -14798,7 +14815,7 @@
   "@shoppingDeliveryStreetLabel": {"description": "Carte « Livrer chez » : libellé de la ligne de la rue."},
   "shoppingDeliveryExtraLabel": "Address line 2",
   "@shoppingDeliveryExtraLabel": {"description": "Carte « Livrer chez » : libellé du complément d'adresse."},
-  "shoppingDeliveryCityLabel": "Postcode and city",
+  "shoppingDeliveryCityLabel": "Postal code and city",
   "@shoppingDeliveryCityLabel": {"description": "Carte « Livrer chez » : libellé de la ligne code postal et ville."},
   "shoppingCopied": "Copied",
   "@shoppingCopied": {"description": "Bouton « Copier » juste après la copie (2 s)."},
@@ -15084,7 +15101,7 @@
   "@shoppingProgressSemantics": {"description": "Achat en ligne, en-tête d'étapes : texte complet lu par le lecteur d'écran. {title} = titre de l'étape.", "placeholders": {"step": {"type": "int"}, "total": {"type": "int"}, "title": {"type": "String"}}},
   "shoppingProgressCart": "Your cart",
   "@shoppingProgressCart": {"description": "Achat en ligne, en-tête d'étapes : titre de l'étape 1 (création de la demande)."},
-  "shoppingProgressTravelerReplies": "Waiting for the traveler",
+  "shoppingProgressTravelerReplies": "The traveler replies",
   "@shoppingProgressTravelerReplies": {"description": "Achat en ligne, en-tête d'étapes : titre de l'étape 2 (demande envoyée, le voyageur n'a pas encore accepté)."},
   "shoppingProgressOrderAtStore": "Order from the store",
   "@shoppingProgressOrderAtStore": {"description": "Achat en ligne, en-tête d'étapes : titre de l'étape 3 (le voyageur a accepté, aucune commande enregistrée)."},
@@ -15093,7 +15110,11 @@
   "shoppingProgressReceived": "Received by the traveler",
   "@shoppingProgressReceived": {"description": "Achat en ligne, en-tête d'étapes : titre de l'étape 5."},
   "shoppingProgressOnTheWay": "On its way to you",
-  "@shoppingProgressOnTheWay": {"description": "Achat en ligne, en-tête d'étapes : titre de l'étape 6 (en route, arrivé ou livré)."},
+  "@shoppingProgressOnTheWay": {"description": "Achat en ligne, en-tête d'étapes : titre de l'étape 6 (colis en route) quand l'expéditeur est lui-même le destinataire. Plus d'en-tête une fois le colis arrivé : la frise du billet le dit."},
+  "shoppingProgressOnTheWayToRecipient": "On its way to your recipient",
+  "@shoppingProgressOnTheWayToRecipient": {"description": "Achat en ligne, en-tête d'étapes : titre de l'étape 6 (colis en route) quand le destinataire n'est pas l'expéditeur."},
+  "shoppingProgressPayTransport": "Your turn to pay for transport",
+  "@shoppingProgressPayTransport": {"description": "Achat en ligne, en-tête d'étapes : titre de l'étape 2 quand le voyageur a accepté et que l'expéditeur doit payer le transport (AWAITING_PAYMENT)."},
   "shoppingWaitingTitle": "Waiting for {traveler}",
   "@shoppingWaitingTitle": {"description": "Fiche de l'expéditeur, achat en ligne pas encore accepté : titre de la carte d'attente. {traveler} = prénom du voyageur.", "placeholders": {"traveler": {"type": "String"}}},
   "shoppingWaitingTitleGeneric": "Waiting for the traveler",
@@ -15118,7 +15139,7 @@
   "@shoppingCopyFieldName": {"description": "Carte « Livrer chez », petit schéma : champ du nom."},
   "shoppingCopyFieldAddress": "Address",
   "@shoppingCopyFieldAddress": {"description": "Carte « Livrer chez », petit schéma : champ de l'adresse."},
-  "shoppingCopyFieldPostalCode": "Postcode",
+  "shoppingCopyFieldPostalCode": "Postal code",
   "@shoppingCopyFieldPostalCode": {"description": "Carte « Livrer chez », petit schéma : champ du code postal."},
   "shoppingCopyFieldCity": "City",
   "@shoppingCopyFieldCity": {"description": "Carte « Livrer chez », petit schéma : champ de la ville."},
@@ -15126,8 +15147,8 @@
   "@shoppingCopyHelpNeedHelp": {"description": "Carte « Livrer chez » : lien qui ouvre le support WhatsApp de Yadony."},
   "shoppingCopyHelpWhatsappMessage": "Hello Yadony, I need help ordering from the store with the traveler's address.",
   "@shoppingCopyHelpWhatsappMessage": {"description": "Message pré-rempli de WhatsApp ouvert par « Besoin d'aide ? » de la carte « Livrer chez ». Jamais l'adresse ni un nom."},
-  "shoppingSenderDeliveryLine": "Delivered to the traveler's address around {date}.",
+  "shoppingSenderDeliveryLine": "Delivery to the traveler's address around {date}.",
   "@shoppingSenderDeliveryLine": {"description": "Fiche de l'expéditeur, achat en ligne accepté : sous-titre des tuiles Suivi et Lieux, à la place de la remise au départ. {date} = date prévue de livraison chez le voyageur, jour et mois en toutes lettres (« 15 décembre »).", "placeholders": {"date": {"type": "String"}}},
-  "shoppingSenderDeliveryLineNoDate": "Delivered to the traveler's address.",
+  "shoppingSenderDeliveryLineNoDate": "Delivery to the traveler's address.",
   "@shoppingSenderDeliveryLineNoDate": {"description": "Fiche de l'expéditeur, achat en ligne accepté : sous-titre des tuiles Suivi et Lieux quand la date prévue est inconnue."}
 }

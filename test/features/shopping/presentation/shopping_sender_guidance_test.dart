@@ -182,6 +182,9 @@ void main() {
         ),
       );
       expect(find.text('Étape 2 sur 6'), findsOneWidget);
+      // Le voyageur a déjà répondu : c'est à l'expéditeur de payer.
+      expect(find.text('À vous de régler le transport'), findsOneWidget);
+      expect(find.text('Le voyageur répond'), findsNothing);
       expect(section('shopping-waiting'), findsNothing);
     });
 
@@ -225,6 +228,78 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('colis reporté sans commande : étape 3 comme la frise, '
+        '« Reporté », pas de rappel', (tester) async {
+      await pump(
+        tester,
+        shoppingTestBid(
+          shopping: shoppingTestView(state: ShoppingState.deferred),
+        ),
+      );
+      expect(find.text('Étape 3 sur 6'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: section('shopping-progress'),
+          matching: find.text('Reporté'),
+        ),
+        findsOneWidget,
+      );
+      expect(section('shopping-reminder'), findsNothing);
+    });
+
+    testWidgets('problème signalé sans commande : étape 4, jamais « Commandez '
+        'chez le marchand »', (tester) async {
+      await pump(
+        tester,
+        shoppingTestBid(
+          shopping: shoppingTestView(
+            state: ShoppingState.problem,
+            reception: ShoppingReception(
+              receivedAt: DateTime(2026, 12, 14),
+              weightKg: 2,
+              conform: false,
+              problemReason: ShoppingProblemReason.damaged,
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Étape 4 sur 6'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: section('shopping-progress'),
+          matching: find.text('Problème signalé'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Commandez chez le marchand'), findsNothing);
+      expect(section('shopping-reminder'), findsNothing);
+    });
+
+    testWidgets('en route : « vers votre destinataire », « vers vous » si '
+        'l’expéditeur reçoit lui-même', (tester) async {
+      await pump(tester, shoppingTestBid(status: 'IN_TRANSIT'));
+      expect(find.text('Étape 6 sur 6'), findsOneWidget);
+      expect(find.text('En route vers votre destinataire'), findsOneWidget);
+      expect(find.text('En route vers vous'), findsNothing);
+
+      await pump(
+        tester,
+        shoppingTestBid(status: 'IN_TRANSIT', recipientIsSender: true),
+      );
+      expect(find.text('En route vers vous'), findsOneWidget);
+    });
+
+    for (final status in ['ARRIVED', 'COMPLETED', 'DELIVERED']) {
+      testWidgets('$status : plus d’en-tête, la frise du billet suffit', (
+        tester,
+      ) async {
+        await pump(tester, shoppingTestBid(status: status));
+        expect(find.textContaining('Étape'), findsNothing);
+        expect(section('shopping-progress'), findsNothing);
+        expect(find.text('En route vers vous'), findsNothing);
+      });
+    }
 
     testWidgets('annulé : aucun en-tête', (tester) async {
       await pump(tester, shoppingTestBid(status: 'CANCELLED'));

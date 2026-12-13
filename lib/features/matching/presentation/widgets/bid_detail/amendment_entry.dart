@@ -10,8 +10,13 @@ import 'package:flutter/widgets.dart';
 /// colis ». Le bouton vit dans le sheet de la tuile Colis et dans le menu
 /// d'options.
 abstract final class AmendmentEntry {
-  /// Le serveur décide (éligibilité, drapeau, fenêtre) : l'app ne recalcule rien.
-  static bool shouldShow(BidModel bid) => bid.amendmentAllowed;
+  /// Le serveur décide (éligibilité, drapeau, fenêtre) : l'app ne recalcule
+  /// rien, sauf pour un achat en ligne, jamais modifiable au lot 1 : une
+  /// modification suppose une remise en main propre, et ses moyens de
+  /// paiement ramèneraient les espèces, que l'app ne propose pas pour un
+  /// achat en ligne.
+  static bool shouldShow(BidModel bid) =>
+      bid.amendmentAllowed && !bid.isShopping;
 
   /// Ouvre la feuille puis relit le colis (`BidBloc` de l'écran, s'il est là)
   /// quand une demande a été envoyée ou n'est plus possible. Aussi appelée par

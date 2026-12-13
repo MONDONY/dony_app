@@ -15756,6 +15756,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String suiviShoppingReceptionOnly(String parcel) {
+    return 'Achat en ligne : la remise de $parcel se valide à sa réception, depuis la fiche du colis.';
+  }
+
+  @override
+  String get suiviShoppingNotReceived => 'Achat en ligne pas encore reçu';
+
+  @override
+  String get suiviShoppingOnReceipt => 'Se valide à la réception';
+
+  @override
   String get suiviNothingToValidateTitle => 'Rien à valider pour l\'instant';
 
   @override
@@ -30481,6 +30492,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shoppingProgressOnTheWay => 'En route vers vous';
+
+  @override
+  String get shoppingProgressOnTheWayToRecipient =>
+      'En route vers votre destinataire';
+
+  @override
+  String get shoppingProgressPayTransport => 'À vous de régler le transport';
 
   @override
   String shoppingWaitingTitle(String traveler) {

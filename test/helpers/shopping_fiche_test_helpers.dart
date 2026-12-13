@@ -79,7 +79,9 @@ BidModel shoppingTestBid({
   double weightKg = 2,
   bool voyageurConfirmed = false,
   BidSupplement? supplement,
+  bool recipientIsSender = false,
 }) => BidModel(
+  recipientIsSender: recipientIsSender,
   id: id,
   announcementId: 'ann-1',
   senderId: 'sender-1',

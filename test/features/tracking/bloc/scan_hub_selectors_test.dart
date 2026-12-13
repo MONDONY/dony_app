@@ -18,14 +18,17 @@ AnnouncementModel _trip(String id, String status, DateTime date) =>
       updatedAt: DateTime(2026),
     );
 
-BidModel _bid(String status) => BidModel(
-  id: 'b-$status',
+BidModel _bid(String status, {String parcelKind = 'STANDARD'}) => BidModel(
+  id: 'b-$status-$parcelKind',
   announcementId: 'a',
   senderId: 's',
   status: status,
+  parcelKind: parcelKind,
   createdAt: DateTime(2026),
   updatedAt: DateTime(2026),
 );
+
+BidModel _shopping(String status) => _bid(status, parcelKind: 'SHOPPING');
 
 void main() {
   group('selectScannableTrips', () {
@@ -72,6 +75,40 @@ void main() {
     });
     test('COMPLETED → null (tout est déjà scanné)', () {
       expect(nextRequiredStep(_bid('COMPLETED')), isNull);
+    });
+
+    test('achat en ligne ACCEPTED → null : jamais de scan Départ, la remise '
+        'passe par sa réception', () {
+      expect(nextRequiredStep(_shopping('ACCEPTED')), isNull);
+      expect(awaitsShoppingReception(_shopping('ACCEPTED')), isTrue);
+    });
+
+    test('achat en ligne reçu (HANDED_OVER) → ARRIVEE, comme un colis '
+        'ordinaire', () {
+      expect(nextRequiredStep(_shopping('HANDED_OVER')), 'ARRIVEE');
+      expect(nextRequiredStep(_shopping('IN_TRANSIT')), 'ARRIVEE');
+      expect(nextRequiredStep(_shopping('COMPLETED')), isNull);
+      expect(awaitsShoppingReception(_shopping('HANDED_OVER')), isFalse);
+    });
+
+    test('colis ordinaire ACCEPTED : toujours DEPART', () {
+      expect(nextRequiredStep(_bid('ACCEPTED')), 'DEPART');
+      expect(awaitsShoppingReception(_bid('ACCEPTED')), isFalse);
+    });
+  });
+
+  group('defaultScanTripId', () {
+    test('un trajet qui n\'a qu\'un achat en ligne à recevoir n\'est pas '
+        'choisi pour « Valider »', () {
+      final trips = [
+        _trip('shop', 'IN_PROGRESS', DateTime(2026, 6, 10)),
+        _trip('std', 'ACTIVE', DateTime(2026, 6, 20)),
+      ];
+      final bids = {
+        'shop': [_shopping('ACCEPTED')],
+        'std': [_bid('ACCEPTED')],
+      };
+      expect(defaultScanTripId(trips, bids), 'std');
     });
   });
 

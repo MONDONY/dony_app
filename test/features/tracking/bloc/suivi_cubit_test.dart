@@ -29,11 +29,13 @@ BidModel _bid(
   String? to,
   String? instructions,
   String? number,
+  String parcelKind = 'STANDARD',
 }) => BidModel(
   id: id,
   announcementId: announcementId,
   senderId: 's',
   status: status,
+  parcelKind: parcelKind,
   trackingNumber: number,
   departureCity: from,
   arrivalCity: to,
@@ -853,6 +855,67 @@ void main() {
         await build().checkTrackingNumber('bid-1', 'DON-AB23CD45'),
         TrackingNumberCheck.unverified,
       );
+    });
+  });
+
+  group('achat en ligne : la remise passe par sa réception', () {
+    ScanHubLoaded hub() => _hub(
+      bidsByTrip: {
+        'trip-a': [
+          _bid('shop', 'ACCEPTED', parcelKind: 'SHOPPING', number: 'DON-SHO1'),
+          _bid('shop-received', 'HANDED_OVER', parcelKind: 'SHOPPING'),
+          _bid('std', 'ACCEPTED', number: 'DON-STD1'),
+        ],
+      },
+    );
+    SuiviCubit validating() =>
+        build()..start(canValidate: true, requested: SuiviMode.valider);
+
+    test('QR d\'un achat en ligne pas encore reçu : jamais de scan Départ', () {
+      final c = validating()..onQrScanned('shop', hub());
+      final effect = c.state.effect;
+      expect(effect, isA<SuiviShoppingReceptionOnly>());
+      expect((effect! as SuiviShoppingReceptionOnly).bid.id, 'shop');
+      expect(c.state.busy, isTrue);
+    });
+
+    for (final forced in ['DEPART', 'TRANSIT', 'ARRIVEE']) {
+      test('étape forcée $forced : refusée aussi, sans scan', () {
+        final c = validating()
+          ..forceStep(forced)
+          ..onQrScanned('shop', hub());
+        expect(c.state.effect, isA<SuiviShoppingReceptionOnly>());
+      });
+    }
+
+    test('numéro saisi : refusé sans appel réseau', () async {
+      final c = validating();
+      await c.validateNumber('don-sho1', hub());
+      expect(c.state.effect, isA<SuiviShoppingReceptionOnly>());
+      verifyNever(() => trackingRepo.searchByTrackingNumber(any()));
+    });
+
+    test('bouton d\'une ligne : jamais de Départ pour un achat en ligne', () {
+      final c = validating()
+        ..validateParcel(
+          _bid('shop', 'ACCEPTED', parcelKind: 'SHOPPING'),
+          'DEPART',
+        );
+      expect(c.state.effect, isA<SuiviShoppingReceptionOnly>());
+    });
+
+    test('achat en ligne reçu : sa remise au destinataire se valide', () {
+      final c = validating()..onQrScanned('shop-received', hub());
+      expect((c.state.effect! as SuiviValidateStep).step, 'ARRIVEE');
+    });
+
+    test('colis ordinaire du même trajet : Départ, comme avant', () async {
+      final c = validating()..onQrScanned('std', hub());
+      expect((c.state.effect! as SuiviValidateStep).step, 'DEPART');
+      c.releaseScan();
+      final n = validating();
+      await n.validateNumber('DON-STD1', hub());
+      expect((n.state.effect! as SuiviValidateStep).step, 'DEPART');
     });
   });
 
