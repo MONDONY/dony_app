@@ -370,6 +370,7 @@ import 'package:dony/features/settings/data/repositories/privacy_settings_reposi
 import 'package:dony/features/settings/data/repositories/user_language_repository.dart';
 import 'package:dony/features/shopping/bloc/shopping_consent_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_order_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_reception_cubit.dart';
 import 'package:dony/features/shopping/data/shopping_remote_datasource.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/store_work/bloc/carrier_trip_detail_cubit.dart';
@@ -929,6 +930,12 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   );
   getIt.registerFactory<ShoppingOrderCubit>(
     () => ShoppingOrderCubit(getIt<ShoppingRepository>()),
+  );
+  getIt.registerFactory<ShoppingReceptionCubit>(
+    () => ShoppingReceptionCubit(
+      getIt<ShoppingRepository>(),
+      getIt<DonyMediaService>(),
+    ),
   );
   getIt.registerFactory<BidBloc>(
     () => BidBloc(

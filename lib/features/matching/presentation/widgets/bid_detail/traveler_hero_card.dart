@@ -58,8 +58,12 @@ class TravelerHeroCard extends StatelessWidget {
   /// HANDOVER, la seule possible par colis (UNIQUE(bid, scope) côté back) :
   /// levée (`RESOLVED`) ou tranchée (`CONFIRMED`), en signaler une autre
   /// répondrait 409 `noshow-already-reported`.
+  /// Jamais pour un achat en ligne : livré chez le voyageur, il n'a pas de
+  /// dépôt (409 `shopping-noshow-not-applicable`).
   static bool canReportSenderNoShow(BidModel bid, {DateTime? now}) =>
-      windowExpired(bid, now: now) && bid.cancellationNoShowStatus == null;
+      !bid.isShopping &&
+      windowExpired(bid, now: now) &&
+      bid.cancellationNoShowStatus == null;
 
   /// La carte rend quelque chose (sinon `SizedBox.shrink`) : un signalement en
   /// cours, la date limite dépassée ou un contenu de priorité 3

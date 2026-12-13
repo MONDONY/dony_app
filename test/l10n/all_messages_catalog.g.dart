@@ -10308,6 +10308,53 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingReportProblem': (l) => l.shoppingReportProblem,
   'shoppingCancelLocked': (l) => l.shoppingCancelLocked,
   'trackingStepReceivedByTraveler': (l) => l.trackingStepReceivedByTraveler,
+  'shoppingReceiveCta': (l) => l.shoppingReceiveCta,
+  'shoppingReceiveTitle': (l) => l.shoppingReceiveTitle,
+  'shoppingReceiveOrderLine': (l) => l.shoppingReceiveOrderLine(
+    placeholderMarker('merchant'),
+    placeholderMarker('sender'),
+  ),
+  'shoppingReceiveHeading': (l) => l.shoppingReceiveHeading,
+  'shoppingReceiveOrdersLabel': (l) => l.shoppingReceiveOrdersLabel,
+  'shoppingReceiveOrderNumber': (l) =>
+      l.shoppingReceiveOrderNumber(placeholderMarker('number')),
+  'shoppingReceivePhotosLabel': (l) => l.shoppingReceivePhotosLabel,
+  'shoppingReceivePhotosCount': (l) => l.shoppingReceivePhotosCount,
+  'shoppingReceivePhotoAdd': (l) => l.shoppingReceivePhotoAdd,
+  'shoppingReceivePhotoUploading': (l) => l.shoppingReceivePhotoUploading,
+  'shoppingReceivePhoto': (l) => l.shoppingReceivePhoto(intPlaceholderValue),
+  'shoppingReceivePhotoUploadFailed': (l) => l.shoppingReceivePhotoUploadFailed,
+  'shoppingReceiveWeightLabel': (l) => l.shoppingReceiveWeightLabel,
+  'shoppingReceiveWeightStep': (l) => l.shoppingReceiveWeightStep,
+  'shoppingReceiveWeightPlanned': (l) =>
+      l.shoppingReceiveWeightPlanned(placeholderMarker('weight')),
+  'shoppingReceiveConformLabel': (l) => l.shoppingReceiveConformLabel,
+  'shoppingReceiveConformYes': (l) => l.shoppingReceiveConformYes,
+  'shoppingReceiveConformNo': (l) => l.shoppingReceiveConformNo,
+  'shoppingReceiveReasonLabel': (l) => l.shoppingReceiveReasonLabel,
+  'shoppingReceiveCommentLabel': (l) =>
+      l.shoppingReceiveCommentLabel(placeholderMarker('sender')),
+  'shoppingReceiveCommentHint': (l) => l.shoppingReceiveCommentHint,
+  'shoppingReceiveProblemPhotoTip': (l) =>
+      l.shoppingReceiveProblemPhotoTip(placeholderMarker('sender')),
+  'shoppingReceiveSubmit': (l) => l.shoppingReceiveSubmit,
+  'shoppingReceiveSubmitProblem': (l) => l.shoppingReceiveSubmitProblem,
+  'shoppingReceiveNoticeConform': (l) =>
+      l.shoppingReceiveNoticeConform(placeholderMarker('sender')),
+  'shoppingReceiveNoticeProblem': (l) =>
+      l.shoppingReceiveNoticeProblem(placeholderMarker('sender')),
+  'shoppingReceiveDoneSnack': (l) =>
+      l.shoppingReceiveDoneSnack(placeholderMarker('sender')),
+  'shoppingReceiveDeferredSnack': (l) => l.shoppingReceiveDeferredSnack,
+  'shoppingReceiveProblemSnack': (l) =>
+      l.shoppingReceiveProblemSnack(placeholderMarker('sender')),
+  'shoppingReceiveOfferTitle': (l) => l.shoppingReceiveOfferTitle,
+  'shoppingReceiveOfferPlanned': (l) => l.shoppingReceiveOfferPlanned,
+  'shoppingReceiveOfferHeavier': (l) =>
+      l.shoppingReceiveOfferHeavier(placeholderMarker('weight')),
+  'shoppingReceiveOfferBody': (l) =>
+      l.shoppingReceiveOfferBody(placeholderMarker('sender')),
+  'shoppingReceiveOfferDeferred': (l) => l.shoppingReceiveOfferDeferred,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui
@@ -11199,4 +11246,15 @@ const textParameters = <String, List<String>>{
   'shoppingLineProblem': ['traveler'],
   'shoppingLineToOrderTraveler': ['sender', 'merchant'],
   'shoppingLineOrderedOnTraveler': ['date'],
+  'shoppingReceiveOrderLine': ['merchant', 'sender'],
+  'shoppingReceiveOrderNumber': ['number'],
+  'shoppingReceiveWeightPlanned': ['weight'],
+  'shoppingReceiveCommentLabel': ['sender'],
+  'shoppingReceiveProblemPhotoTip': ['sender'],
+  'shoppingReceiveNoticeConform': ['sender'],
+  'shoppingReceiveNoticeProblem': ['sender'],
+  'shoppingReceiveDoneSnack': ['sender'],
+  'shoppingReceiveProblemSnack': ['sender'],
+  'shoppingReceiveOfferHeavier': ['weight'],
+  'shoppingReceiveOfferBody': ['sender'],
 };

@@ -63,6 +63,7 @@ void main() {
         '/bids/abc/accepted',
         '/bids/abc/negotiation',
         '/bids/abc/mobile-money/awaiting',
+        '/bids/abc/shopping/reception',
         '/colis/abc',
         '/receptions/abc',
         '/negotiations/abc',

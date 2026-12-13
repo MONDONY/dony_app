@@ -96,6 +96,27 @@ bool shoppingOrdersEditable(BidModel bid) {
       !_ordersFrozen.contains(shopping.state);
 }
 
+/// États de la fiche où le voyageur peut déclarer la réception (miroir de
+/// `ShoppingService.RECEPTION_OPEN`) : accord donné, problème déjà signalé
+/// (un nouvel envoi conforme le lève), colis reporté sans réception.
+const _receptionOpen = {
+  ShoppingState.consented,
+  ShoppingState.problem,
+  ShoppingState.deferred,
+};
+
+/// Le voyageur peut déclarer la réception de l'achat en ligne (« Je l'ai
+/// reçu ») : colis accepté, fiche dans un état ouvert. Reçu conforme, reçu
+/// après le départ, clos ou état inconnu : rien (409
+/// `shopping-already-received` ou `shopping-reception-not-allowed`).
+bool shoppingReceptionOpen(BidModel bid) {
+  final state = bid.shopping?.state;
+  return bid.isShopping &&
+      bid.status == 'ACCEPTED' &&
+      state != null &&
+      _receptionOpen.contains(state);
+}
+
 /// Achat en ligne reçu conforme par le voyageur : l'expéditeur n'annule plus
 /// depuis l'app (409 `shopping-cancel-after-reception`), il passe par
 /// « Signaler un problème ». Miroir de `ShoppingGate.isReceivedConform`.

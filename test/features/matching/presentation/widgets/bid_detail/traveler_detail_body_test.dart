@@ -2102,6 +2102,22 @@ void main() {
       await _pump(tester, _bid('PENDING'));
       expect(_section('shopping-request'), findsNothing);
     });
+
+    testWidgets('accepté : jamais « scannez le QR » ni signalement '
+        'd\'absence, même date limite passée', (tester) async {
+      await _pump(
+        tester,
+        asShoppingBid(
+          _bid('ACCEPTED', handoverDeadline: _past),
+          consentGiven: true,
+        ),
+      );
+
+      expect(_section('next-action'), findsNothing);
+      expect(find.textContaining('scannez le QR'), findsNothing);
+      expect(find.text("Signaler l'absence de l'expéditeur"), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
   });
 }
 

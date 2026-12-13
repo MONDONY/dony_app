@@ -271,6 +271,8 @@ import 'package:dony/features/settings/presentation/screens/notification_setting
 import 'package:dony/features/settings/presentation/screens/privacy_settings_screen.dart';
 import 'package:dony/features/settings/presentation/screens/security_settings_screen.dart';
 import 'package:dony/features/settings/presentation/settings_screen.dart';
+import 'package:dony/features/shopping/presentation/shopping_reception_screen.dart';
+import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/store_work/bloc/carrier_trip_detail_cubit.dart';
 import 'package:dony/features/store_work/bloc/carrier_trips_cubit.dart';
 import 'package:dony/features/store_work/bloc/store_delivery_cubit.dart';
@@ -689,6 +691,19 @@ final GoRouter appRouter = GoRouter(
     //    bouton « Payer » de l'expéditeur ou par le retour Wave
     //    (`yadony://bids/{id}/supplements/{id}/…`).
     ...buildMobileMoneyAwaitingRoutes(),
+
+    // ── Réception d'un achat en ligne par le voyageur (hors shell) ───────
+    // Déclarée avant `/bids/:bidId`, même raison que `/negotiation`. Ouverte
+    // par « Je l'ai reçu » de la fiche (`extra` = la fiche) ; sans fiche
+    // (lien, restauration), retour à la fiche, qui la relit.
+    GoRoute(
+      path: kShoppingReceptionRoute,
+      redirect: (_, state) => state.extra is BidModel
+          ? null
+          : '/bids/${state.pathParameters['bidId']}',
+      builder: (_, state) =>
+          ShoppingReceptionScreen(bid: state.extra! as BidModel),
+    ),
 
     // ── Bid detail (hors shell) ──────────────────────────────────────────
     GoRoute(

@@ -20,6 +20,27 @@ String shoppingTravelerMid(AppLocalizations l, BidModel bid) {
   return first.isEmpty ? l.shoppingTravelerFallbackMid : first;
 }
 
+/// Prénom de l'expéditeur en début de phrase, « L'expéditeur » sans prénom.
+String shoppingSenderStart(AppLocalizations l, BidModel bid) {
+  final first = firstNameOf(bid.senderName);
+  return first.isEmpty ? l.shoppingSenderFallback : first;
+}
+
+/// Prénom de l'expéditeur en milieu de phrase, « l'expéditeur » sans prénom.
+String shoppingSenderMid(AppLocalizations l, BidModel bid) {
+  final first = firstNameOf(bid.senderName);
+  return first.isEmpty ? l.shoppingSenderFallbackMid : first;
+}
+
+/// Poids au dixième, sans unité, à la langue de [l] : « 2,0 », « 0,5 ».
+/// Le compteur de la réception avance par 0,5 kg : une décimale toujours.
+String shoppingKgValue(AppLocalizations l, double kg) =>
+    NumberFormat('0.0', l.localeName).format(kg);
+
+/// Poids au dixième avec son unité : « 2,0 kg ».
+String shoppingKg(AppLocalizations l, double kg) =>
+    '${shoppingKgValue(l, kg)} kg';
+
 /// Date courte d'un achat en ligne : « mar. 15 déc. ».
 String shoppingDayLabel(AppLocalizations l, DateTime date) =>
     DateFormat('EEE d MMM', l.localeName).format(date);

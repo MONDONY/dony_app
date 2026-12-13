@@ -48059,6 +48059,210 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Reçu par le voyageur'**
   String get trackingStepReceivedByTraveler;
+
+  /// Pied de la fiche voyageur d'un achat en ligne accepté : ouvre la réception du colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je l\'ai reçu'**
+  String get shoppingReceiveCta;
+
+  /// Titre de l'écran de réception d'un achat en ligne (voyageur).
+  ///
+  /// In fr, this message translates to:
+  /// **'Réception du colis'**
+  String get shoppingReceiveTitle;
+
+  /// Écran de réception : ligne sous le titre. {merchant} = boutique, {sender} = prénom de l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande {merchant} · {sender}'**
+  String shoppingReceiveOrderLine(String merchant, String sender);
+
+  /// Écran de réception : grand titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrez le colis et vérifiez'**
+  String get shoppingReceiveHeading;
+
+  /// Écran de réception : titre de la liste des commandes à cocher (information, sans obligation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cochez ce que vous avez reçu'**
+  String get shoppingReceiveOrdersLabel;
+
+  /// Écran de réception : une commande de la liste. {number} = numéro de commande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande {number}'**
+  String shoppingReceiveOrderNumber(String number);
+
+  /// Écran de réception : titre des photos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos du contenu'**
+  String get shoppingReceivePhotosLabel;
+
+  /// Écran de réception : nombre de photos attendues, à côté du titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'1 à 4'**
+  String get shoppingReceivePhotosCount;
+
+  /// Écran de réception : case qui ajoute une photo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter'**
+  String get shoppingReceivePhotoAdd;
+
+  /// Lecteur d'écran : vignette d'une photo en cours d'envoi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo en cours d\'envoi'**
+  String get shoppingReceivePhotoUploading;
+
+  /// Lecteur d'écran : vignette d'une photo envoyée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo {index} du contenu'**
+  String shoppingReceivePhoto(int index);
+
+  /// Snack : l'envoi d'une photo de réception a échoué.
+  ///
+  /// In fr, this message translates to:
+  /// **'La photo n\'a pas pu être envoyée. Réessayez.'**
+  String get shoppingReceivePhotoUploadFailed;
+
+  /// Écran de réception : titre du compteur de poids.
+  ///
+  /// In fr, this message translates to:
+  /// **'Poids réel'**
+  String get shoppingReceiveWeightLabel;
+
+  /// Écran de réception : précision à côté du titre du poids.
+  ///
+  /// In fr, this message translates to:
+  /// **'par pas de 0,5 kg'**
+  String get shoppingReceiveWeightStep;
+
+  /// Écran de réception : poids prévu sous le compteur. {weight} = poids avec unité.
+  ///
+  /// In fr, this message translates to:
+  /// **'prévu : {weight}'**
+  String shoppingReceiveWeightPlanned(String weight);
+
+  /// Écran de réception : question de conformité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le contenu correspond ?'**
+  String get shoppingReceiveConformLabel;
+
+  /// Écran de réception : choix « conforme ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, conforme'**
+  String get shoppingReceiveConformYes;
+
+  /// Écran de réception : choix « non conforme ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Il y a un problème'**
+  String get shoppingReceiveConformNo;
+
+  /// Écran de réception : titre des motifs de problème.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quel est le problème ?'**
+  String get shoppingReceiveReasonLabel;
+
+  /// Écran de réception : champ facultatif du problème. {sender} = prénom de l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un mot pour {sender}'**
+  String shoppingReceiveCommentLabel(String sender);
+
+  /// Écran de réception : aide du champ du problème.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conseillé : dites ce qui ne va pas'**
+  String get shoppingReceiveCommentHint;
+
+  /// Écran de réception : conseil sous les photos quand un problème est signalé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une photo de ce qui ne va pas aide {sender} à agir.'**
+  String shoppingReceiveProblemPhotoTip(String sender);
+
+  /// Bouton de l'écran de réception (colis conforme).
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer la réception'**
+  String get shoppingReceiveSubmit;
+
+  /// Bouton de l'écran de réception (problème).
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler le problème'**
+  String get shoppingReceiveSubmitProblem;
+
+  /// Écran de réception : phrase sous le formulaire (colis conforme).
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous prévenons {sender} dès votre confirmation.'**
+  String shoppingReceiveNoticeConform(String sender);
+
+  /// Écran de réception : phrase sous le formulaire (problème). {sender} en début de phrase.
+  ///
+  /// In fr, this message translates to:
+  /// **'{sender} et l\'équipe Yadony seront prévenus.'**
+  String shoppingReceiveNoticeProblem(String sender);
+
+  /// Snack après une réception conforme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réception confirmée : nous prévenons {sender}.'**
+  String shoppingReceiveDoneSnack(String sender);
+
+  /// Snack après une réception conforme d'un colis reporté (trajet parti) : le colis n'est pas remis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis reçu. Il partira avec votre prochain trajet.'**
+  String get shoppingReceiveDeferredSnack;
+
+  /// Snack après un problème signalé à la réception. {sender} en début de phrase.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème signalé. {sender} et l\'équipe Yadony sont prévenus.'**
+  String shoppingReceiveProblemSnack(String sender);
+
+  /// Feuille après une réception plus lourde que prévu : titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis reçu'**
+  String get shoppingReceiveOfferTitle;
+
+  /// Feuille de supplément : poids prévu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévu'**
+  String get shoppingReceiveOfferPlanned;
+
+  /// Feuille de supplément : écart de poids. {weight} = poids avec unité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis pèse {weight} de plus que prévu'**
+  String shoppingReceiveOfferHeavier(String weight);
+
+  /// Feuille de supplément : explication. {sender} = prénom de l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez demander un supplément à {sender}, qui pourra l\'accepter ou le refuser.'**
+  String shoppingReceiveOfferBody(String sender);
+
+  /// Feuille de supplément : colis reçu après le départ, pas remis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il partira avec votre prochain trajet.'**
+  String get shoppingReceiveOfferDeferred;
 }
 
 class _AppLocalizationsDelegate

@@ -287,4 +287,55 @@ void main() {
       );
     });
   });
+
+  group('shoppingReceptionOpen', () {
+    for (final state in [
+      ShoppingState.consented,
+      ShoppingState.problem,
+      ShoppingState.deferred,
+    ]) {
+      test('ACCEPTED, état ${state.name} : réception possible', () {
+        expect(
+          shoppingReceptionOpen(
+            shoppingTestBid(shopping: shoppingTestView(state: state)),
+          ),
+          isTrue,
+        );
+      });
+    }
+
+    for (final state in [
+      ShoppingState.awaitingConsent,
+      ShoppingState.received,
+      ShoppingState.receivedDeferred,
+      ShoppingState.closed,
+      ShoppingState.unknown,
+    ]) {
+      test('ACCEPTED, état ${state.name} : pas de réception', () {
+        expect(
+          shoppingReceptionOpen(
+            shoppingTestBid(shopping: shoppingTestView(state: state)),
+          ),
+          isFalse,
+        );
+      });
+    }
+
+    test('colis remis, colis ordinaire ou bloc absent : pas de réception', () {
+      expect(
+        shoppingReceptionOpen(shoppingTestBid(status: 'HANDED_OVER')),
+        isFalse,
+      );
+      expect(
+        shoppingReceptionOpen(
+          shoppingTestBid(parcelKind: 'STANDARD', withShopping: false),
+        ),
+        isFalse,
+      );
+      expect(
+        shoppingReceptionOpen(shoppingTestBid(withShopping: false)),
+        isFalse,
+      );
+    });
+  });
 }

@@ -30183,4 +30183,133 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get trackingStepReceivedByTraveler => 'Reçu par le voyageur';
+
+  @override
+  String get shoppingReceiveCta => 'Je l\'ai reçu';
+
+  @override
+  String get shoppingReceiveTitle => 'Réception du colis';
+
+  @override
+  String shoppingReceiveOrderLine(String merchant, String sender) {
+    return 'Commande $merchant · $sender';
+  }
+
+  @override
+  String get shoppingReceiveHeading => 'Ouvrez le colis et vérifiez';
+
+  @override
+  String get shoppingReceiveOrdersLabel => 'Cochez ce que vous avez reçu';
+
+  @override
+  String shoppingReceiveOrderNumber(String number) {
+    return 'Commande $number';
+  }
+
+  @override
+  String get shoppingReceivePhotosLabel => 'Photos du contenu';
+
+  @override
+  String get shoppingReceivePhotosCount => '1 à 4';
+
+  @override
+  String get shoppingReceivePhotoAdd => 'Ajouter';
+
+  @override
+  String get shoppingReceivePhotoUploading => 'Photo en cours d\'envoi';
+
+  @override
+  String shoppingReceivePhoto(int index) {
+    return 'Photo $index du contenu';
+  }
+
+  @override
+  String get shoppingReceivePhotoUploadFailed =>
+      'La photo n\'a pas pu être envoyée. Réessayez.';
+
+  @override
+  String get shoppingReceiveWeightLabel => 'Poids réel';
+
+  @override
+  String get shoppingReceiveWeightStep => 'par pas de 0,5 kg';
+
+  @override
+  String shoppingReceiveWeightPlanned(String weight) {
+    return 'prévu : $weight';
+  }
+
+  @override
+  String get shoppingReceiveConformLabel => 'Le contenu correspond ?';
+
+  @override
+  String get shoppingReceiveConformYes => 'Oui, conforme';
+
+  @override
+  String get shoppingReceiveConformNo => 'Il y a un problème';
+
+  @override
+  String get shoppingReceiveReasonLabel => 'Quel est le problème ?';
+
+  @override
+  String shoppingReceiveCommentLabel(String sender) {
+    return 'Un mot pour $sender';
+  }
+
+  @override
+  String get shoppingReceiveCommentHint => 'Conseillé : dites ce qui ne va pas';
+
+  @override
+  String shoppingReceiveProblemPhotoTip(String sender) {
+    return 'Une photo de ce qui ne va pas aide $sender à agir.';
+  }
+
+  @override
+  String get shoppingReceiveSubmit => 'Confirmer la réception';
+
+  @override
+  String get shoppingReceiveSubmitProblem => 'Signaler le problème';
+
+  @override
+  String shoppingReceiveNoticeConform(String sender) {
+    return 'Nous prévenons $sender dès votre confirmation.';
+  }
+
+  @override
+  String shoppingReceiveNoticeProblem(String sender) {
+    return '$sender et l\'équipe Yadony seront prévenus.';
+  }
+
+  @override
+  String shoppingReceiveDoneSnack(String sender) {
+    return 'Réception confirmée : nous prévenons $sender.';
+  }
+
+  @override
+  String get shoppingReceiveDeferredSnack =>
+      'Colis reçu. Il partira avec votre prochain trajet.';
+
+  @override
+  String shoppingReceiveProblemSnack(String sender) {
+    return 'Problème signalé. $sender et l\'équipe Yadony sont prévenus.';
+  }
+
+  @override
+  String get shoppingReceiveOfferTitle => 'Colis reçu';
+
+  @override
+  String get shoppingReceiveOfferPlanned => 'Prévu';
+
+  @override
+  String shoppingReceiveOfferHeavier(String weight) {
+    return 'Le colis pèse $weight de plus que prévu';
+  }
+
+  @override
+  String shoppingReceiveOfferBody(String sender) {
+    return 'Vous pouvez demander un supplément à $sender, qui pourra l\'accepter ou le refuser.';
+  }
+
+  @override
+  String get shoppingReceiveOfferDeferred =>
+      'Il partira avec votre prochain trajet.';
 }

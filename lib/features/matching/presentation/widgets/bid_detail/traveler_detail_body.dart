@@ -348,6 +348,7 @@ class _TravelerDetailBodyState extends State<TravelerDetailBody> {
               recipientName: bid.recipientName ?? '',
               arrivalCity: bid.arrivalCity ?? '',
               senderCallable: bid.senderPhoneAvailable,
+              isShopping: bid.isShopping,
             ),
           );
 
