@@ -200,8 +200,14 @@ class StrayArrivalCubit extends Cubit<StrayArrivalState> {
   Future<void> submit() async {
     if (!state.canSubmit) return;
     final comment = state.comment.trim();
+    // L'erreur d'une photo ratée ne survit pas à la déclaration : son message
+    // ne doit jamais passer pour celui de la déclaration.
     emit(
-      state.copyWith(phase: StrayArrivalPhase.submitting, error: () => null),
+      state.copyWith(
+        phase: StrayArrivalPhase.submitting,
+        error: () => null,
+        photoError: () => null,
+      ),
     );
     try {
       final bid = await _repository.declareStray(

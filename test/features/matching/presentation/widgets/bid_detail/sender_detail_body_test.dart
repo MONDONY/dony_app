@@ -2135,14 +2135,17 @@ void main() {
     testWidgets('carton daté : message, délai du back, deux boutons', (
       tester,
     ) async {
-      await pumpStray(tester, strayBid(arrival: DateTime(2026, 12, 20)));
+      await pumpStray(
+        tester,
+        strayBid(arrival: DateTime.now().subtract(const Duration(days: 1))),
+      );
 
       final notice = find.byKey(const ValueKey('info-shopping-stray'));
       expect(notice, findsOneWidget);
       expect(
         find.descendant(
           of: notice,
-          matching: find.textContaining('Vous avez 30 jours'),
+          matching: find.textContaining('Il vous reste 29 jours'),
         ),
         findsOneWidget,
       );

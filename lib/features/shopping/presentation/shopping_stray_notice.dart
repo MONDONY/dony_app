@@ -6,6 +6,7 @@ import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
+import 'package:dony/features/shopping/domain/shopping_stray_deadline.dart';
 import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -13,18 +14,23 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 /// Carton arrivé chez le voyageur malgré l'annulation, vu par l'expéditeur
-/// (`shopping.strayArrivalAt` daté par le back) : il a [ShoppingConfig.strayPickupDays]
-/// jours pour le faire récupérer. L'adresse du voyageur reste masquée : la
+/// (`shopping.strayArrivalAt` daté par le back) : il lui reste les
+/// [ShoppingConfig.strayPickupDays] jours du back, comptés depuis l'arrivée,
+/// pour le faire récupérer. Une fois le délai écoulé, le support prend le
+/// relais (jamais un nombre de jours négatif). L'adresse du voyageur reste masquée : la
 /// carte renvoie à la conversation (« Écrire au voyageur ») et au signalement
 /// du colis (« Signaler un problème »).
 ///
 /// Le délai est le réglage du back (`GET /config/shopping-enabled`), jamais un
-/// nombre en dur. Requiert un [ConversationOpenBloc] dans le contexte (le
+/// nombre en dur. [clock] fixe « aujourd'hui » pour les tests. Requiert un [ConversationOpenBloc] dans le contexte (le
 /// bouton est masqué sans lui).
 class ShoppingStrayNotice extends StatelessWidget {
-  const ShoppingStrayNotice({super.key, required this.bid});
+  const ShoppingStrayNotice({super.key, required this.bid, this.clock});
 
   final BidModel bid;
+
+  /// Horloge injectable ; `DateTime.now` en usage réel.
+  final DateTime Function()? clock;
 
   /// Le back a daté l'arrivée du carton : l'expéditeur doit agir.
   static bool shows(BidModel bid) =>
@@ -45,7 +51,11 @@ class ShoppingStrayNotice extends StatelessWidget {
     return ValueListenableBuilder<ShoppingConfig>(
       valueListenable: shoppingConfigListenable,
       builder: (context, config, _) {
-        final days = config.strayPickupDays;
+        final left = shoppingStrayDeadline(
+          arrivalAt: bid.shopping!.strayArrivalAt!,
+          pickupDays: config.strayPickupDays,
+          now: (clock ?? DateTime.now)(),
+        );
         return Container(
           key: const Key('shopping-stray-notice'),
           padding: const EdgeInsets.all(DonySpacing.base),
@@ -82,29 +92,39 @@ class ShoppingStrayNotice extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: DonySpacing.sm),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: DonySpacing.sm,
-                      vertical: DonySpacing.xs,
-                    ),
-                    decoration: BoxDecoration(
-                      color: cs.warning.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(DonyRadius.full),
-                    ),
-                    child: Text(
-                      l.shoppingStrayNoticeDays(days),
-                      maxLines: 1,
-                      style: tt.labelMedium?.copyWith(
-                        color: cs.warning,
-                        fontWeight: FontWeight.w700,
+                  if (!left.expired) ...[
+                    const SizedBox(width: DonySpacing.sm),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: DonySpacing.sm,
+                        vertical: DonySpacing.xs,
+                      ),
+                      decoration: BoxDecoration(
+                        color: cs.warning.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(DonyRadius.full),
+                      ),
+                      child: Text(
+                        l.shoppingStrayNoticeDays(left.daysLeft),
+                        maxLines: 1,
+                        style: tt.labelMedium?.copyWith(
+                          color: cs.warning,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
               ),
               const SizedBox(height: DonySpacing.md),
-              Text(l.shoppingStrayNoticeBody(days), style: tt.bodyMedium),
+              Text(
+                left.expired
+                    ? l.shoppingStrayNoticeExpired
+                    : l.shoppingStrayNoticeBody(
+                        left.daysLeft,
+                        shoppingDayLabel(l, left.deadline),
+                      ),
+                style: tt.bodyMedium,
+              ),
               const SizedBox(height: DonySpacing.md),
               Container(
                 padding: const EdgeInsets.all(DonySpacing.md),

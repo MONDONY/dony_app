@@ -15070,10 +15070,12 @@
   "@shoppingStrayNoticeTitle": {"description": "Fiche de l'expéditeur : titre de la carte du carton arrivé malgré l'annulation. {traveler} = prénom du voyageur, ou « le voyageur ».", "placeholders": {"traveler": {"type": "String"}}},
   "shoppingStrayNoticeDays": "{days, plural, =1{1 day} other{{days} days}}",
   "@shoppingStrayNoticeDays": {"description": "Fiche de l'expéditeur : pastille du délai pour faire récupérer le carton.", "placeholders": {"days": {"type": "int"}}},
-  "shoppingStrayNoticeBody": "The traveler received the parcel despite the cancellation. You have {days, plural, =1{1 day} other{{days} days}} to have it collected (someone close to you in France, or a return label from the store).",
-  "@shoppingStrayNoticeBody": {"description": "Fiche de l'expéditeur : texte de la carte du carton arrivé. {days} = délai en jours (réglage du back).", "placeholders": {"days": {"type": "int"}}},
+  "shoppingStrayNoticeBody": "The traveler received the parcel despite the cancellation. You have {days, plural, =1{1 day} other{{days} days}} left to have it collected, until {date} (someone close to you in France, or a return label from the store).",
+  "@shoppingStrayNoticeBody": {"description": "Fiche de l'expéditeur : texte de la carte du carton arrivé. {days} = jours restants (délai du back compté depuis l'arrivée), {date} = date limite, jour court.", "placeholders": {"days": {"type": "int"}, "date": {"type": "String"}}},
   "shoppingStrayNoticeHidden": "The address stays hidden: talk to the traveler in the conversation.",
   "@shoppingStrayNoticeHidden": {"description": "Fiche de l'expéditeur : rappel que l'adresse du voyageur n'est pas montrée."},
   "shoppingStrayWriteTraveler": "Message the traveler",
-  "@shoppingStrayWriteTraveler": {"description": "Fiche de l'expéditeur : bouton qui ouvre la conversation avec le voyageur (carton arrivé)."}
+  "@shoppingStrayWriteTraveler": {"description": "Fiche de l'expéditeur : bouton qui ouvre la conversation avec le voyageur (carton arrivé)."},
+  "shoppingStrayNoticeExpired": "The traveler received the parcel despite the cancellation. The deadline has passed, and support is taking over.",
+  "@shoppingStrayNoticeExpired": {"description": "Fiche de l'expéditeur : texte de la carte du carton arrivé quand le délai pour le faire récupérer est écoulé."}
 }

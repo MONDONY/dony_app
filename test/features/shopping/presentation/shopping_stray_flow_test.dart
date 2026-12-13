@@ -15,6 +15,7 @@ import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -48,16 +49,19 @@ BidModel _cancelled({bool declarable = true, DateTime? arrival}) =>
 void main() {
   late _MockRepository repository;
   late _MockBidBloc bidBloc;
+  late _MockMedia media;
 
   setUpAll(() async {
     await initializeDateFormatting('fr');
     await loadAppFonts();
     registerFallbackValue(_FakeBidEvent());
+    registerFallbackValue(ImageSource.camera);
   });
 
   setUp(() async {
     repository = _MockRepository();
     bidBloc = _MockBidBloc();
+    media = _MockMedia();
     DonySnackbar.clearDedup();
     whenListen<BidState>(
       bidBloc,
@@ -66,7 +70,7 @@ void main() {
     );
     await getIt.reset();
     getIt.registerFactory<StrayArrivalCubit>(
-      () => StrayArrivalCubit(repository, _MockMedia()),
+      () => StrayArrivalCubit(repository, media),
     );
   });
 
@@ -161,6 +165,64 @@ void main() {
         expect(find.textContaining('Nous prévenons Awa'), findsOneWidget);
       },
     );
+
+    testWidgets('photo en échec puis « Déclarer » : la fiche du back remplace '
+        'celle de l\'écran (BidDetailReplaced)', (tester) async {
+      final answer = _cancelled(
+        declarable: false,
+        arrival: DateTime(2026, 12, 20),
+      );
+      when(
+        () => repository.declareStray(any(), any(), any()),
+      ).thenAnswer((_) async => answer);
+      when(
+        () => repository.uploadReceptionPhoto(any(), any()),
+      ).thenThrow(const NetworkException('offline'));
+      when(
+        () => media.pick(source: any(named: 'source')),
+      ).thenAnswer((_) async => XFile('/tmp/carton-introuvable.jpg'));
+      await pump(tester, _cancelled());
+
+      await tester.tap(_cta);
+      await settle(tester);
+      final add = find.byKey(const Key('shopping-reception-add-photo'));
+      await tester.tap(add);
+      await settle(tester);
+      await tester.tap(find.text('Prendre une photo'));
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('shopping-stray-submit')));
+      await settle(tester);
+
+      final events = verify(() => bidBloc.add(captureAny())).captured;
+      expect(events.whereType<BidDetailReplaced>().single.bid, answer);
+      expect(find.text('Déclarer'), findsNothing);
+      expect(find.textContaining('Nous prévenons Awa'), findsOneWidget);
+    });
+
+    testWidgets('409 shopping-stray-not-allowed : message du catalogue, puis '
+        'fiche relue', (tester) async {
+      when(() => repository.declareStray(any(), any(), any())).thenThrow(
+        const ConflictException('non', code: 'shopping-stray-not-allowed'),
+      );
+      await pump(tester, _cancelled());
+
+      await tester.tap(_cta);
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('shopping-stray-submit')));
+      await settle(tester);
+
+      expect(
+        find.text(
+          "Vous ne pouvez déclarer l'arrivée d'un carton que sur un colis "
+          'annulé ou refusé.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Déclarer'), findsNothing);
+      final events = verify(() => bidBloc.add(captureAny())).captured;
+      expect(events.whereType<BidDetailRequested>().single.bidId, 'bid-shop-1');
+      expect(events.whereType<BidDetailReplaced>(), isEmpty);
+    });
 
     testWidgets('409 déjà déclaré : la fiche est relue, sans message', (
       tester,

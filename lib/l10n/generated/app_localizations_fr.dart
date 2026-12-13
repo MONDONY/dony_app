@@ -30433,14 +30433,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String shoppingStrayNoticeBody(int days) {
+  String shoppingStrayNoticeBody(int days, String date) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
       other: '$days jours',
       one: '1 jour',
     );
-    return 'Le voyageur a reçu le colis malgré l\'annulation. Vous avez $_temp0 pour le faire récupérer (un proche en France, ou une étiquette de retour du marchand).';
+    return 'Le voyageur a reçu le colis malgré l\'annulation. Il vous reste $_temp0 pour le faire récupérer, jusqu\'au $date (un proche en France, ou une étiquette de retour du marchand).';
   }
 
   @override
@@ -30449,4 +30449,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shoppingStrayWriteTraveler => 'Écrire au voyageur';
+
+  @override
+  String get shoppingStrayNoticeExpired =>
+      'Le voyageur a reçu le colis malgré l\'annulation. Le délai est écoulé, le support prend le relais.';
 }

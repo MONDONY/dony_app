@@ -72,6 +72,7 @@ void main() {
     BidModel bid, {
     Locale locale = AppL10n.fr,
     Size size = const Size(400, 900),
+    DateTime? now,
   }) async {
     tester.view.physicalSize = size * 3;
     tester.view.devicePixelRatio = 3;
@@ -84,7 +85,10 @@ void main() {
             body: BlocProvider<ConversationOpenBloc>.value(
               value: openBloc,
               child: SingleChildScrollView(
-                child: ShoppingStrayNotice(bid: bid),
+                child: ShoppingStrayNotice(
+                  bid: bid,
+                  clock: () => now ?? DateTime(2026, 12, 22, 10),
+                ),
               ),
             ),
           ),
@@ -132,21 +136,22 @@ void main() {
     });
   });
 
-  testWidgets('message du back : 30 jours, adresse masquée, deux boutons', (
-    tester,
-  ) async {
+  testWidgets('message du back : jours restants depuis l\'arrivée, date '
+      'limite, adresse masquée, deux boutons', (tester) async {
+    // Arrivé le 20/12, aujourd'hui le 22/12 : 30 - 2 = 28 jours, jusqu'au
+    // 19/01.
     await pump(tester, _stray(arrival: DateTime(2026, 12, 20)));
 
     expect(find.text('Le colis est arrivé chez Moussa'), findsOneWidget);
     expect(
       find.text(
-        "Le voyageur a reçu le colis malgré l'annulation. Vous avez 30 jours "
-        'pour le faire récupérer (un proche en France, ou une étiquette de '
-        'retour du marchand).',
+        "Le voyageur a reçu le colis malgré l'annulation. Il vous reste 28 "
+        'jours pour le faire récupérer, jusqu\'au mar. 19 janv. (un proche en '
+        'France, ou une étiquette de retour du marchand).',
       ),
       findsOneWidget,
     );
-    expect(find.text('30 jours'), findsOneWidget);
+    expect(find.text('28 jours'), findsOneWidget);
     expect(
       find.text(
         "L'adresse reste masquée : parlez-en au voyageur dans la conversation.",
@@ -157,19 +162,76 @@ void main() {
     expect(find.text('Signaler un problème'), findsOneWidget);
   });
 
+  testWidgets('le jour de l\'arrivée : tout le délai du back', (tester) async {
+    await pump(
+      tester,
+      _stray(arrival: DateTime(2026, 12, 20, 18)),
+      now: DateTime(2026, 12, 20, 8),
+    );
+    expect(find.text('30 jours'), findsOneWidget);
+    expect(find.textContaining('Il vous reste 30 jours'), findsOneWidget);
+  });
+
   testWidgets('le délai suit le réglage du back (strayPickupDays)', (
     tester,
   ) async {
     setShoppingConfig(const ShoppingConfig(enabled: true, strayPickupDays: 14));
     await pump(tester, _stray(arrival: DateTime(2026, 12, 20)));
-    expect(find.text('14 jours'), findsOneWidget);
-    expect(find.textContaining('Vous avez 14 jours'), findsOneWidget);
+    // 14 - 2 jours écoulés.
+    expect(find.text('12 jours'), findsOneWidget);
+    expect(find.textContaining('Il vous reste 12 jours'), findsOneWidget);
   });
 
-  testWidgets('un seul jour : singulier', (tester) async {
-    setShoppingConfig(const ShoppingConfig(enabled: true, strayPickupDays: 1));
+  testWidgets('un seul jour restant : singulier', (tester) async {
+    setShoppingConfig(const ShoppingConfig(enabled: true, strayPickupDays: 3));
     await pump(tester, _stray(arrival: DateTime(2026, 12, 20)));
     expect(find.text('1 jour'), findsOneWidget);
+    expect(find.textContaining('Il vous reste 1 jour pour'), findsOneWidget);
+  });
+
+  testWidgets('délai écoulé : le support prend le relais, jamais négatif, '
+      'les boutons restent', (tester) async {
+    await pump(
+      tester,
+      _stray(arrival: DateTime(2026, 12, 20)),
+      now: DateTime(2027, 2, 15),
+    );
+    expect(
+      find.text(
+        "Le voyageur a reçu le colis malgré l'annulation. Le délai est "
+        'écoulé, le support prend le relais.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Il vous reste'), findsNothing);
+    expect(find.text('0 jour'), findsNothing);
+    expect(find.text('0 jours'), findsNothing);
+    expect(_write, findsOneWidget);
+    expect(_report, findsOneWidget);
+  });
+
+  testWidgets('anglais : jours restants et délai écoulé', (tester) async {
+    enableEnglish();
+    await pump(
+      tester,
+      _stray(arrival: DateTime(2026, 12, 20)),
+      locale: const Locale('en'),
+    );
+    expect(find.text('28 days'), findsOneWidget);
+    expect(find.textContaining('You have 28 days left'), findsOneWidget);
+
+    await pump(
+      tester,
+      _stray(arrival: DateTime(2026, 12, 20)),
+      locale: const Locale('en'),
+      now: DateTime(2027, 3),
+    );
+    expect(
+      find.textContaining(
+        'The deadline has passed, and support is taking over',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('« Écrire au voyageur » ouvre la conversation du colis', (

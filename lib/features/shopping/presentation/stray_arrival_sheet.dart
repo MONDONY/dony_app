@@ -130,19 +130,23 @@ class _StrayFormState extends State<_StrayForm> {
     await cubit.addPhoto(source);
   }
 
-  void _onState(BuildContext context, StrayArrivalState state) {
+  /// Une photo refusée ou non envoyée : un message, une fois par échec.
+  void _onPhotoError(BuildContext context, StrayArrivalState state) {
     final photoError = state.photoError;
-    if (photoError != null) {
-      final l = context.l10n;
-      DonySnackbar.show(
-        context,
-        message: photoError.upload
-            ? l.shoppingReceivePhotoUploadFailed
-            : l.requestCreatePhotoUnsupported,
-        type: DonySnackbarType.error,
-      );
-      return;
-    }
+    if (photoError == null) return;
+    final l = context.l10n;
+    DonySnackbar.show(
+      context,
+      message: photoError.upload
+          ? l.shoppingReceivePhotoUploadFailed
+          : l.requestCreatePhotoUnsupported,
+      type: DonySnackbarType.error,
+    );
+  }
+
+  /// Suite de la déclaration : fiche rendue, fiche à relire, ou refus. Rien
+  /// à voir avec les erreurs de photo, qui ont leur propre écoute.
+  void _onPhase(BuildContext context, StrayArrivalState state) {
     switch (state.phase) {
       case StrayArrivalPhase.done:
         Navigator.of(context).pop(StrayArrivalDone(state.bid!));
@@ -169,84 +173,98 @@ class _StrayFormState extends State<_StrayForm> {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    return BlocConsumer<StrayArrivalCubit, StrayArrivalState>(
-      listenWhen: (prev, curr) =>
-          prev.phase != curr.phase || prev.photoError != curr.photoError,
-      listener: _onState,
-      builder: (context, state) {
-        final cubit = context.read<StrayArrivalCubit>();
-        final uploading = state.uploadingPath;
-        return PopScope(
-          // Pas de retour pendant l'envoi : la déclaration partirait sans que
-          // le voyageur sache si elle est enregistrée.
-          canPop: state.phase != StrayArrivalPhase.submitting,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ShoppingFormLabel(
-                text: l.shoppingStrayPhotosLabel,
-                detail: l.shoppingStrayPhotosHint,
-              ),
-              Wrap(
-                spacing: DonySpacing.sm,
-                runSpacing: DonySpacing.sm,
-                children: [
-                  for (final (i, photo) in state.photos.indexed)
-                    ShoppingPhotoThumb(
-                      path: photo.localPath,
-                      label: l.shoppingReceivePhoto(i + 1),
-                      onRemove: state.canSubmit
-                          ? () => cubit.removePhoto(i)
-                          : null,
+    return MultiBlocListener(
+      listeners: [
+        // L'erreur de photo ne réagit qu'à un nouvel échec, jamais à la suite
+        // de la déclaration.
+        BlocListener<StrayArrivalCubit, StrayArrivalState>(
+          listenWhen: (prev, curr) =>
+              curr.photoError != null && prev.photoError != curr.photoError,
+          listener: _onPhotoError,
+        ),
+        BlocListener<StrayArrivalCubit, StrayArrivalState>(
+          listenWhen: (prev, curr) => prev.phase != curr.phase,
+          listener: _onPhase,
+        ),
+      ],
+      child: BlocBuilder<StrayArrivalCubit, StrayArrivalState>(
+        builder: (context, state) {
+          final cubit = context.read<StrayArrivalCubit>();
+          final uploading = state.uploadingPath;
+          return PopScope(
+            // Pas de retour pendant l'envoi : la déclaration partirait sans que
+            // le voyageur sache si elle est enregistrée.
+            canPop: state.phase != StrayArrivalPhase.submitting,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ShoppingFormLabel(
+                  text: l.shoppingStrayPhotosLabel,
+                  detail: l.shoppingStrayPhotosHint,
+                ),
+                Wrap(
+                  spacing: DonySpacing.sm,
+                  runSpacing: DonySpacing.sm,
+                  children: [
+                    for (final (i, photo) in state.photos.indexed)
+                      ShoppingPhotoThumb(
+                        path: photo.localPath,
+                        label: l.shoppingReceivePhoto(i + 1),
+                        onRemove: state.canSubmit
+                            ? () => cubit.removePhoto(i)
+                            : null,
+                      ),
+                    if (uploading != null)
+                      ShoppingPhotoThumb(
+                        path: uploading,
+                        label: l.shoppingReceivePhotoUploading,
+                        uploading: true,
+                      ),
+                    if (state.canAddPhoto)
+                      ShoppingAddPhotoTile(onTap: () => _addPhoto(context)),
+                  ],
+                ),
+                ShoppingFormLabel(
+                  text: l.shoppingStrayCommentLabel,
+                  detail: l.shoppingStrayCommentOptional,
+                ),
+                DonyTextField(
+                  key: const Key('shopping-stray-comment'),
+                  controller: _comment,
+                  hint: l.shoppingStrayCommentHint,
+                  maxLines: 4,
+                  minLines: 2,
+                  enabled:
+                      state.phase != StrayArrivalPhase.submitting &&
+                      state.phase != StrayArrivalPhase.done,
+                  textCapitalization: TextCapitalization.sentences,
+                  inputFormatters: [
+                    LengthLimitingTextInputFormatter(kStrayCommentMax),
+                  ],
+                  onChanged: cubit.setComment,
+                ),
+                const SizedBox(height: DonySpacing.base),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    DonyIcon('lock', size: 18, color: cs.primary),
+                    const SizedBox(width: DonySpacing.sm),
+                    Expanded(
+                      child: Text(
+                        l.shoppingStrayAddressHidden(widget.sender),
+                        style: tt.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
                     ),
-                  if (uploading != null)
-                    ShoppingPhotoThumb(
-                      path: uploading,
-                      label: l.shoppingReceivePhotoUploading,
-                      uploading: true,
-                    ),
-                  if (state.canAddPhoto)
-                    ShoppingAddPhotoTile(onTap: () => _addPhoto(context)),
-                ],
-              ),
-              ShoppingFormLabel(
-                text: l.shoppingStrayCommentLabel,
-                detail: l.shoppingStrayCommentOptional,
-              ),
-              DonyTextField(
-                key: const Key('shopping-stray-comment'),
-                controller: _comment,
-                hint: l.shoppingStrayCommentHint,
-                maxLines: 4,
-                minLines: 2,
-                enabled:
-                    state.phase != StrayArrivalPhase.submitting &&
-                    state.phase != StrayArrivalPhase.done,
-                textCapitalization: TextCapitalization.sentences,
-                inputFormatters: [
-                  LengthLimitingTextInputFormatter(kStrayCommentMax),
-                ],
-                onChanged: cubit.setComment,
-              ),
-              const SizedBox(height: DonySpacing.base),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  DonyIcon('lock', size: 18, color: cs.primary),
-                  const SizedBox(width: DonySpacing.sm),
-                  Expanded(
-                    child: Text(
-                      l.shoppingStrayAddressHidden(widget.sender),
-                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }

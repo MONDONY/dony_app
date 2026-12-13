@@ -107,6 +107,52 @@ void main() {
     },
   );
 
+  test(
+    'submit vide l\'erreur de photo : elle ne survit pas à la déclaration',
+    () async {
+      when(
+        () => repository.uploadReceptionPhoto(any(), any()),
+      ).thenThrow(const NetworkException('offline'));
+      await cubit.addPhoto(ImageSource.camera);
+      expect(cubit.state.photoError, isNotNull);
+
+      when(
+        () => repository.declareStray(any(), any(), any()),
+      ).thenAnswer((_) async => shoppingTestBid());
+      final seen = <StrayArrivalState>[];
+      final sub = cubit.stream.listen(seen.add);
+      await cubit.submit();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(seen.first.phase, StrayArrivalPhase.submitting);
+      expect(seen.first.photoError, isNull);
+      expect(seen.last.phase, StrayArrivalPhase.done);
+      expect(seen.last.photoError, isNull);
+      await sub.cancel();
+    },
+  );
+
+  test(
+    'l\'erreur de photo ne passe pas dans un échec de déclaration',
+    () async {
+      when(
+        () => repository.uploadReceptionPhoto(any(), any()),
+      ).thenThrow(const NetworkException('offline'));
+      await cubit.addPhoto(ImageSource.camera);
+      when(() => repository.declareStray(any(), any(), any())).thenThrow(
+        const ConflictException(
+          'déjà',
+          code: 'shopping-stray-already-declared',
+        ),
+      );
+
+      await cubit.submit();
+
+      expect(cubit.state.phase, StrayArrivalPhase.failure);
+      expect(cubit.state.photoError, isNull);
+    },
+  );
+
   test('sélecteur fermé sans photo : rien ne change', () async {
     when(
       () => media.pick(source: any(named: 'source')),

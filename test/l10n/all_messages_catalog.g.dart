@@ -10395,9 +10395,10 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingStrayNoticeDays': (l) =>
       l.shoppingStrayNoticeDays(intPlaceholderValue),
   'shoppingStrayNoticeBody': (l) =>
-      l.shoppingStrayNoticeBody(intPlaceholderValue),
+      l.shoppingStrayNoticeBody(intPlaceholderValue, placeholderMarker('date')),
   'shoppingStrayNoticeHidden': (l) => l.shoppingStrayNoticeHidden,
   'shoppingStrayWriteTraveler': (l) => l.shoppingStrayWriteTraveler,
+  'shoppingStrayNoticeExpired': (l) => l.shoppingStrayNoticeExpired,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui
@@ -11311,4 +11312,5 @@ const textParameters = <String, List<String>>{
   'shoppingStrayAddressHidden': ['sender'],
   'shoppingStrayDoneSnack': ['sender'],
   'shoppingStrayNoticeTitle': ['traveler'],
+  'shoppingStrayNoticeBody': ['date'],
 };

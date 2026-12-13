@@ -30243,14 +30243,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String shoppingStrayNoticeBody(int days) {
+  String shoppingStrayNoticeBody(int days, String date) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
       other: '$days days',
       one: '1 day',
     );
-    return 'The traveler received the parcel despite the cancellation. You have $_temp0 to have it collected (someone close to you in France, or a return label from the store).';
+    return 'The traveler received the parcel despite the cancellation. You have $_temp0 left to have it collected, until $date (someone close to you in France, or a return label from the store).';
   }
 
   @override
@@ -30259,4 +30259,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingStrayWriteTraveler => 'Message the traveler';
+
+  @override
+  String get shoppingStrayNoticeExpired =>
+      'The traveler received the parcel despite the cancellation. The deadline has passed, and support is taking over.';
 }

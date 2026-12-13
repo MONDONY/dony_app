@@ -48420,11 +48420,11 @@ abstract class AppLocalizations {
   /// **'{days, plural, =1{1 jour} other{{days} jours}}'**
   String shoppingStrayNoticeDays(int days);
 
-  /// Fiche de l'expéditeur : texte de la carte du carton arrivé. {days} = délai en jours (réglage du back).
+  /// Fiche de l'expéditeur : texte de la carte du carton arrivé. {days} = jours restants (délai du back compté depuis l'arrivée), {date} = date limite, jour court.
   ///
   /// In fr, this message translates to:
-  /// **'Le voyageur a reçu le colis malgré l\'annulation. Vous avez {days, plural, =1{1 jour} other{{days} jours}} pour le faire récupérer (un proche en France, ou une étiquette de retour du marchand).'**
-  String shoppingStrayNoticeBody(int days);
+  /// **'Le voyageur a reçu le colis malgré l\'annulation. Il vous reste {days, plural, =1{1 jour} other{{days} jours}} pour le faire récupérer, jusqu\'au {date} (un proche en France, ou une étiquette de retour du marchand).'**
+  String shoppingStrayNoticeBody(int days, String date);
 
   /// Fiche de l'expéditeur : rappel que l'adresse du voyageur n'est pas montrée.
   ///
@@ -48437,6 +48437,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Écrire au voyageur'**
   String get shoppingStrayWriteTraveler;
+
+  /// Fiche de l'expéditeur : texte de la carte du carton arrivé quand le délai pour le faire récupérer est écoulé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur a reçu le colis malgré l\'annulation. Le délai est écoulé, le support prend le relais.'**
+  String get shoppingStrayNoticeExpired;
 }
 
 class _AppLocalizationsDelegate

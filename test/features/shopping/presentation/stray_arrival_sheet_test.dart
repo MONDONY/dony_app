@@ -1,6 +1,7 @@
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/error/error_presenter.dart';
 import 'package:dony/core/services/media_service.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/shopping/bloc/stray_arrival_cubit.dart';
@@ -232,6 +233,80 @@ void main() {
     await tester.tap(_submit);
     await settle(tester);
     expect(outcomes.single, isA<StrayArrivalDone>());
+  });
+
+  group('après une photo en échec', () {
+    const photoFailed = 'La photo n\'a pas pu être envoyée. Réessayez.';
+
+    /// Une photo dont l'envoi échoue, puis le temps que son message passe.
+    Future<void> failOnePhoto(WidgetTester tester) async {
+      when(
+        () => repository.uploadReceptionPhoto(any(), any()),
+      ).thenThrow(const NetworkException('offline'));
+      await addPhoto(tester);
+      expect(find.text(photoFailed), findsOneWidget);
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(seconds: 2));
+      }
+      expect(find.text(photoFailed), findsNothing);
+    }
+
+    testWidgets('« Déclarer » quand même : la déclaration part, la feuille '
+        'se ferme sur la fiche rendue', (tester) async {
+      await open(tester);
+      await failOnePhoto(tester);
+
+      await tester.tap(_submit);
+      await settle(tester);
+
+      verify(
+        () => repository.declareStray('bid-shop-1', <String>[], null),
+      ).called(1);
+      expect(outcomes.single, isA<StrayArrivalDone>());
+      expect((outcomes.single! as StrayArrivalDone).bid, answer);
+      expect(find.text('Déclarer'), findsNothing);
+    });
+
+    testWidgets('409 déjà déclaré : feuille fermée, fiche relue, pas le '
+        'message de la photo', (tester) async {
+      await open(tester);
+      await failOnePhoto(tester);
+      when(() => repository.declareStray(any(), any(), any())).thenThrow(
+        const ConflictException(
+          'déjà',
+          code: 'shopping-stray-already-declared',
+        ),
+      );
+
+      await tester.tap(_submit);
+      await settle(tester);
+
+      expect(outcomes.single, isA<StrayArrivalStale>());
+      expect(find.text(photoFailed), findsNothing);
+      expect(find.text('Déclarer'), findsNothing);
+    });
+
+    testWidgets('échec réseau : la vraie erreur est affichée, jamais celle '
+        'de la photo, la feuille reste ouverte', (tester) async {
+      await open(tester);
+      await failOnePhoto(tester);
+      when(
+        () => repository.declareStray(any(), any(), any()),
+      ).thenThrow(const NetworkException('offline'));
+
+      await tester.tap(_submit);
+      await settle(tester);
+
+      final expected = ErrorPresenter.resolve(
+        const NetworkException('offline'),
+        l10n: lookupAppLocalizations(AppL10n.fr),
+      );
+      expect(find.text(expected.message), findsOneWidget);
+      expect(find.text(photoFailed), findsNothing);
+      expect(outcomes, isEmpty);
+      expect(find.text('Déclarer'), findsOneWidget);
+      expect(tester.widget<DonyButton>(_submit).onPressed, isNotNull);
+    });
   });
 
   for (final (name, locale, takePhoto) in [
