@@ -29636,6 +29636,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingSenderFallback => 'The sender';
 
   @override
+  String get shoppingSenderFallbackMid => 'the sender';
+
+  @override
   String get shoppingTravelerFallback => 'The traveler';
 
   @override

@@ -3,10 +3,10 @@ import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/handover_confirmation/presentation/declaration_labels.dart'
     show firstNameOf;
 import 'package:dony/features/home/domain/home_search_filters.dart';
-import 'package:dony/features/home/presentation/home_hub_screen.dart'
-    show kHomeHubSearchRoute;
 import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:dony/features/matching/data/models/transport_mode.dart';
+import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -36,9 +36,22 @@ class ShoppingRefusedNotice extends StatelessWidget {
         arrivalCity: bid.arrivalCity,
       );
 
+  /// Statuts sûrs : le voyageur n'a jamais accepté, l'expéditeur n'a donc pas
+  /// vu l'adresse et n'a rien pu commander. Jamais après un accord
+  /// (`CANCELLED`, `DISPUTED`, `PARCEL_REFUSED`…) : depuis la règle du 12/12,
+  /// l'expéditeur a pu payer le marchand.
+  static const refusedBeforeAgreement = {'REJECTED', 'NEGOTIATION_CLOSED'};
+
   /// Achat en ligne refusé par le voyageur (demande ferme).
   static bool showsFor(BidModel bid) =>
-      bid.isShopping && bid.status == 'REJECTED';
+      bid.isShopping && refusedBeforeAgreement.contains(bid.status);
+
+  /// Discussion d'un achat en ligne fermée avant tout accord (refus,
+  /// annulation ou expiration de la négociation), vue par l'expéditeur.
+  static bool showsForNegotiation(BidNegotiation negotiation) =>
+      negotiation.isShopping &&
+      !negotiation.isTravelerView &&
+      refusedBeforeAgreement.contains(negotiation.status);
 
   final String? travelerName;
   final String? departureCity;
@@ -46,7 +59,7 @@ class ShoppingRefusedNotice extends StatelessWidget {
   final bool showTitle;
 
   void _findAnother(BuildContext context) => context.go(
-    kHomeHubSearchRoute,
+    kShoppingFindTravelerRoute,
     extra: HomeSearchFilters(
       departureCity: departureCity,
       arrivalCity: arrivalCity,

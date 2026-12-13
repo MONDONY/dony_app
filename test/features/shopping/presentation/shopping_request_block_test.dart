@@ -2,12 +2,15 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/services/external_url_launcher.dart';
 import 'package:dony/features/home/domain/home_search_filters.dart';
+import 'package:dony/features/home/presentation/home_hub_screen.dart'
+    show kHomeHubSearchRoute;
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/presentation/shopping_refused_notice.dart';
 import 'package:dony/features/shopping/presentation/shopping_request_block.dart';
+import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -325,9 +328,22 @@ void main() {
       expect(filters.transportMode, TransportMode.plane);
     });
 
+    test('la route de « Trouver un autre voyageur » est celle de la '
+        'recherche de l’accueil', () {
+      expect(kShoppingFindTravelerRoute, kHomeHubSearchRoute);
+    });
+
     test('affichée seulement pour un achat en ligne refusé', () {
       expect(ShoppingRefusedNotice.showsFor(_bid(status: 'REJECTED')), isTrue);
       expect(ShoppingRefusedNotice.showsFor(_bid()), isFalse);
+      // Après un accord, l'expéditeur a pu payer le marchand.
+      for (final status in ['ACCEPTED', 'CANCELLED', 'DISPUTED']) {
+        expect(
+          ShoppingRefusedNotice.showsFor(_bid(status: status)),
+          isFalse,
+          reason: status,
+        );
+      }
       expect(
         ShoppingRefusedNotice.showsFor(
           _bid(status: 'REJECTED', kind: 'STANDARD', withShopping: false),

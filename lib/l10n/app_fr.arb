@@ -27080,6 +27080,8 @@
   "@shoppingConsentAddressesLoading": {"description": "Lecteur d'écran : carnet d'adresses en cours de chargement dans la feuille d'accord."},
   "shoppingSenderFallback": "L'expéditeur",
   "@shoppingSenderFallback": {"description": "Achat en ligne : expéditeur sans prénom connu, en début de phrase."},
+  "shoppingSenderFallbackMid": "l'expéditeur",
+  "@shoppingSenderFallbackMid": {"description": "Achat en ligne : expéditeur sans prénom connu, en milieu de phrase (« passe commande », « orders »)."},
   "shoppingTravelerFallback": "Le voyageur",
   "@shoppingTravelerFallback": {"description": "Achat en ligne : voyageur sans prénom connu, en début de phrase."},
   "shoppingMerchantFallback": "le marchand",

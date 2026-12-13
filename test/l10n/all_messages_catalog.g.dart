@@ -10179,6 +10179,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   ),
   'shoppingConsentAddressesLoading': (l) => l.shoppingConsentAddressesLoading,
   'shoppingSenderFallback': (l) => l.shoppingSenderFallback,
+  'shoppingSenderFallbackMid': (l) => l.shoppingSenderFallbackMid,
   'shoppingTravelerFallback': (l) => l.shoppingTravelerFallback,
   'shoppingMerchantFallback': (l) => l.shoppingMerchantFallback,
   'shoppingRequestTitle': (l) =>

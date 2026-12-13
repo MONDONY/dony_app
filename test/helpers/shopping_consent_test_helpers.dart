@@ -36,7 +36,7 @@ const consentHomeAddress = PickupAddress(
 /// carnet d'adresses (une adresse), et vide la mémoire de session de la
 /// garde. Rend le dépôt shopping, pour vérifier l'envoi de l'accord.
 MockShoppingRepository registerShoppingConsentFakes() {
-  debugResetShoppingConsentMemory();
+  resetShoppingConsentMemory();
   registerFallbackValue(const ReceptionConsentInput(recipientName: 'x'));
   final shopping = MockShoppingRepository();
   final addresses = MockPickupAddressRepository();

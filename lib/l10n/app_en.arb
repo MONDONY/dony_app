@@ -14760,6 +14760,8 @@
   "@shoppingConsentAddressesLoading": {"description": "Lecteur d'écran : carnet d'adresses en cours de chargement dans la feuille d'accord."},
   "shoppingSenderFallback": "The sender",
   "@shoppingSenderFallback": {"description": "Achat en ligne : expéditeur sans prénom connu, en début de phrase."},
+  "shoppingSenderFallbackMid": "the sender",
+  "@shoppingSenderFallbackMid": {"description": "Achat en ligne : expéditeur sans prénom connu, en milieu de phrase (« passe commande », « orders »)."},
   "shoppingTravelerFallback": "The traveler",
   "@shoppingTravelerFallback": {"description": "Achat en ligne : voyageur sans prénom connu, en début de phrase."},
   "shoppingMerchantFallback": "the store",

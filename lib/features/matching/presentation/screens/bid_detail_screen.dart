@@ -44,6 +44,7 @@ import 'package:dony/features/ratings/bloc/rating_entry_cubit.dart';
 import 'package:dony/features/ratings/bloc/rating_state.dart';
 import 'package:dony/features/ratings/data/rating_entry_resolver.dart';
 import 'package:dony/features/ratings/presentation/open_rating.dart';
+import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
 import 'package:dony/features/tracking/presentation/tracking_consent_prompt.dart';
 import 'package:dony/features/video_modal/data/video_modal_moments.dart';
@@ -581,6 +582,9 @@ class _BidDetailViewState extends State<_BidDetailView>
         } else if (state is acs.BidWalletInsufficient) {
           _showWalletInsufficientSheet(context, state);
         } else if (state is acs.BidFailed) {
+          // Achat en ligne sans accord de réception : la feuille d'accord se
+          // rouvre seule (`dispatchBidAccept`), sans message.
+          if (isShoppingConsentRequired(state.error)) return;
           final message = state.displayMessage(context.l10n);
           if (state.cardDeclined) {
             _showCardDeclinedSheet(context, message);
@@ -830,7 +834,11 @@ class _BidDetailViewState extends State<_BidDetailView>
                       context.go('/home');
                     }
                   }
-                  ErrorPresenter.show(context, state.error);
+                  // Achat en ligne sans accord de réception : la feuille
+                  // d'accord se rouvre seule (`dispatchBidAccept`).
+                  if (!isShoppingConsentRequired(state.error)) {
+                    ErrorPresenter.show(context, state.error);
+                  }
                 }
               },
               builder: (context, state) {

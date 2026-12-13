@@ -47490,6 +47490,12 @@ abstract class AppLocalizations {
   /// **'L\'expéditeur'**
   String get shoppingSenderFallback;
 
+  /// Achat en ligne : expéditeur sans prénom connu, en milieu de phrase (« passe commande », « orders »).
+  ///
+  /// In fr, this message translates to:
+  /// **'l\'expéditeur'**
+  String get shoppingSenderFallbackMid;
+
   /// Achat en ligne : voyageur sans prénom connu, en début de phrase.
   ///
   /// In fr, this message translates to:

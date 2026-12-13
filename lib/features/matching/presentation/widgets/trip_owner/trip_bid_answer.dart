@@ -21,6 +21,7 @@ import 'package:dony/features/matching/presentation/widgets/bid_accept_dispatch.
 import 'package:dony/features/matching/presentation/widgets/bid_accept_follow_ups.dart';
 import 'package:dony/features/matching/presentation/widgets/reject_reason_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/live_trip.dart';
+import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart';
 import 'package:dony/features/tracking/presentation/tracking_consent_prompt.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/foundation.dart';
@@ -374,6 +375,9 @@ class _TripBidAnswerScopeState extends State<TripBidAnswerScope>
         _answeredOk(bid.id, accepted: false);
       case BidError(:final error):
         _answering.value = null;
+        // Achat en ligne sans accord de réception : la feuille d'accord se
+        // rouvre seule (`dispatchBidAccept`), sans message.
+        if (isShoppingConsentRequired(error)) return;
         unawaited(ErrorPresenter.show(_messages, error));
         if (_requestChanged(error)) _reload();
       default:
@@ -404,6 +408,7 @@ class _TripBidAnswerScopeState extends State<TripBidAnswerScope>
         );
       case final acs.BidFailed s:
         _answering.value = null;
+        if (isShoppingConsentRequired(s.error)) return;
         final message = s.displayMessage(context.l10n);
         if (s.cardDeclined) {
           showBidCardDeclinedSheet(context, message);

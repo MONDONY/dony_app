@@ -52,7 +52,10 @@ abstract final class ReceptionConsentSheet {
   }) async {
     final l = context.l10n;
     final first = firstNameOf(senderName);
+    // Début de phrase (« L'expéditeur verra… ») et milieu de phrase
+    // (« Après votre accord, l'expéditeur passe commande… »).
     final sender = first.isEmpty ? l.shoppingSenderFallback : first;
+    final senderMid = first.isEmpty ? l.shoppingSenderFallbackMid : first;
     final merchant = merchantName?.trim() ?? '';
     VoidCallback? submit;
     // Disposé par le State du contenu : le carnet peut répondre pendant
@@ -61,6 +64,9 @@ abstract final class ReceptionConsentSheet {
     final recorded = await DonyBottomSheet.show<bool>(
       context,
       maskReplay: true,
+      // Pas de fermeture d'un glissement pendant l'envoi : la croix et le
+      // retour passent par `PopScope`, qui les bloque le temps de l'envoi.
+      enableDrag: false,
       analyticsName: analyticsName,
       title: l.shoppingConsentTitle,
       subtitle: l.shoppingConsentSubtitle(
@@ -99,6 +105,7 @@ abstract final class ReceptionConsentSheet {
       child: _ReceptionConsentForm(
         bidId: bidId,
         sender: sender,
+        senderMid: senderMid,
         merchant: merchant.isEmpty ? l.shoppingMerchantFallback : merchant,
         recapMerchant: merchant,
         expectedDeliveryDate: expectedDeliveryDate,
@@ -116,6 +123,7 @@ class _ReceptionConsentForm extends StatefulWidget {
   const _ReceptionConsentForm({
     required this.bidId,
     required this.sender,
+    required this.senderMid,
     required this.merchant,
     required this.recapMerchant,
     required this.expectedDeliveryDate,
@@ -127,8 +135,11 @@ class _ReceptionConsentForm extends StatefulWidget {
 
   final String bidId;
 
-  /// Prénom de l'expéditeur, ou « L'expéditeur ».
+  /// Prénom de l'expéditeur, ou « L'expéditeur » (début de phrase).
   final String sender;
+
+  /// Prénom de l'expéditeur, ou « l'expéditeur » (milieu de phrase).
+  final String senderMid;
 
   /// Boutique, ou « le marchand ».
   final String merchant;
@@ -160,6 +171,10 @@ class _ReceptionConsentFormState extends State<_ReceptionConsentForm> {
   final _choice = ValueNotifier<String?>(null);
   final _country = ValueNotifier<String>(_kDefaultCountry);
   final _accepted = ValueNotifier<bool>(false);
+
+  /// Adresses que le back dit introuvables (404) : retirées du choix, même
+  /// si la relecture du carnet échoue et garde l'ancienne liste.
+  final Set<String> _removed = {};
 
   late final Listenable _form = Listenable.merge([
     _choice,
@@ -237,12 +252,13 @@ class _ReceptionConsentFormState extends State<_ReceptionConsentForm> {
     context.read<ShoppingConsentCubit>().submit(widget.bidId, input);
   }
 
+  List<PickupAddress> _usable(List<PickupAddress> addresses) =>
+      addresses.where((a) => !_removed.contains(a.id)).toList();
+
   /// Adresse par défaut du carnet, sinon la première, sinon une saisie.
   String _defaultChoice(PickupAddressState state) {
-    final saved = state.addresses;
-    if (state.status != PickupAddressStatus.success || saved.isEmpty) {
-      return _newAddress;
-    }
+    final saved = _usable(state.addresses);
+    if (saved.isEmpty) return _newAddress;
     return saved.firstWhere((a) => a.isDefault, orElse: () => saved.first).id;
   }
 
@@ -255,7 +271,7 @@ class _ReceptionConsentFormState extends State<_ReceptionConsentForm> {
     final gone =
         choice != null &&
         choice != _newAddress &&
-        !state.addresses.any((a) => a.id == choice);
+        !_usable(state.addresses).any((a) => a.id == choice);
     if (choice == null || gone) _choice.value = _defaultChoice(state);
   }
 
@@ -265,9 +281,14 @@ class _ReceptionConsentFormState extends State<_ReceptionConsentForm> {
         Navigator.of(context).pop(true);
       case ShoppingConsentFailure(:final error)
           when error.code == 'shopping-pickup-address-not-found':
-        // Adresse retirée du carnet entre-temps : le carnet est relu et le
-        // choix repart de son adresse par défaut.
-        context.read<PickupAddressBloc>().add(const PickupAddressLoaded());
+        // Adresse retirée du carnet entre-temps : elle quitte le choix tout
+        // de suite (même si la relecture échoue), le choix repart de
+        // l'adresse par défaut restante, et le carnet est relu.
+        final addresses = context.read<PickupAddressBloc>();
+        final gone = _choice.value;
+        if (gone != null && gone != _newAddress) _removed.add(gone);
+        _choice.value = _defaultChoice(addresses.state);
+        addresses.add(const PickupAddressLoaded());
       case ShoppingConsentInitial() ||
           ShoppingConsentSubmitting() ||
           ShoppingConsentFailure():
@@ -364,7 +385,7 @@ class _ReceptionConsentFormState extends State<_ReceptionConsentForm> {
             const SizedBox(width: DonySpacing.sm),
             Expanded(
               child: Text(
-                l.shoppingConsentAfter(widget.sender, widget.merchant),
+                l.shoppingConsentAfter(widget.senderMid, widget.merchant),
                 style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
               ),
             ),
@@ -408,8 +429,10 @@ class _ReceptionConsentFormState extends State<_ReceptionConsentForm> {
     }
     // Dernière liste lue : une relecture en échec garde les adresses
     // affichées, et le choix reste cohérent avec ce qui partira.
-    final saved = context.select<PickupAddressBloc, List<PickupAddress>>(
-      (b) => b.state.addresses,
+    final saved = _usable(
+      context.select<PickupAddressBloc, List<PickupAddress>>(
+        (b) => b.state.addresses,
+      ),
     );
     final selected = saved.where((a) => a.id == choice).firstOrNull;
     return Column(

@@ -1008,9 +1008,12 @@ class _ThreadActions extends StatelessWidget {
         icon: 'circle-x',
         tint: cs.onSurfaceVariant,
       );
-      // Achat en ligne fermé sans accord : rien n'est parti chez le
-      // marchand, l'expéditeur cherche un autre voyageur.
-      if (!negotiation.isShopping || negotiation.isTravelerView) return closed;
+      // Achat en ligne fermé avant tout accord : rien n'est parti chez le
+      // marchand, l'expéditeur cherche un autre voyageur. Jamais après un
+      // accord (annulé, litige…) : il a pu payer le marchand.
+      if (!ShoppingRefusedNotice.showsForNegotiation(negotiation)) {
+        return closed;
+      }
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [

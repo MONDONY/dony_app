@@ -305,6 +305,35 @@ void main() {
       expect(searches, hasLength(1));
     });
 
+    for (final status in ['CANCELLED', 'DISPUTED', 'PARCEL_REFUSED']) {
+      testWidgets('fil fermé après un accord ($status) : l’expéditeur a pu '
+          'payer le marchand, aucun « Rien n’a été payé »', (tester) async {
+        await pump(
+          tester,
+          BidNegotiationLoaded(
+            _thread(role: 'SENDER', status: status, myTurn: false),
+          ),
+        );
+
+        expect(find.byKey(const Key('nego-closed-hint')), findsOneWidget);
+        expect(find.text("Rien n'a été payé ni commandé."), findsNothing);
+        expect(find.text('Trouver un autre voyageur'), findsNothing);
+      });
+    }
+
+    testWidgets('demande refusée (REJECTED, ancien serveur) : même avis', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        BidNegotiationLoaded(
+          _thread(role: 'SENDER', status: 'REJECTED', myTurn: false),
+        ),
+      );
+      expect(find.text("Rien n'a été payé ni commandé."), findsOneWidget);
+      expect(find.text('Trouver un autre voyageur'), findsOneWidget);
+    });
+
     testWidgets('discussion fermée, colis ordinaire ou vue voyageur : pas '
         'de message d’achat en ligne', (tester) async {
       await pump(

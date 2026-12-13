@@ -740,6 +740,32 @@ void main() {
       expect(h.answerEvents.single, isA<BidAcceptRequested>());
     });
 
+    testWidgets('course : 422 shopping-reception-consent-required, la '
+        'feuille s’ouvre seule, sans message, boutons rallumés', (
+      tester,
+    ) async {
+      registerShoppingConsentFakes();
+      await pumpCard(tester, bids: [shoppingRequest(consentGiven: true)]);
+
+      await tester.tap(accept('r1'));
+      await settle(tester);
+      expect(h.answerEvents.single, isA<BidAcceptRequested>());
+
+      h.answerStates.add(
+        BidError(
+          const ValidationException(
+            'consent',
+            code: 'shopping-reception-consent-required',
+          ),
+        ),
+      );
+      await settle(tester);
+
+      expect(consentSheetTitle, findsOneWidget);
+      expect(find.text('Accord de réception requis'), findsNothing);
+      expect(button(tester, accept('r1')).isLoading, isFalse);
+    });
+
     testWidgets('accord déjà donné : réponse directe', (tester) async {
       await pumpCard(tester, bids: [shoppingRequest(consentGiven: true)]);
 

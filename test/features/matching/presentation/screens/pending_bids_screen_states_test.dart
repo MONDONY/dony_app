@@ -315,6 +315,42 @@ void main() {
     verify(() => bidBloc.add(any(that: isA<BidAcceptRequested>()))).called(1);
   });
 
+  testWidgets('course : 422 shopping-reception-consent-required, la feuille '
+      's’ouvre seule, ni message ni liste en erreur, la liste est relue', (
+    tester,
+  ) async {
+    registerShoppingConsentFakes();
+    await pump(tester);
+    final bid = asShoppingBid(
+      _bid('b-1', status: 'PAYMENT_ESCROWED', method: BidPaymentMethod.stripe),
+      consentGiven: true,
+    );
+    bidStates.add(BidListLoaded([bid]));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(_l.bidListAcceptButton));
+    await tester.pump();
+    verify(() => bidBloc.add(any(that: isA<BidAcceptRequested>()))).called(1);
+    clearInteractions(bidBloc);
+
+    bidStates
+      ..add(BidLoading())
+      ..add(
+        BidError(
+          const ValidationException(
+            'consent',
+            code: 'shopping-reception-consent-required',
+          ),
+        ),
+      );
+    await settleSheet(tester);
+
+    expect(consentSheetTitle, findsOneWidget);
+    expect(find.text(_l.errorShoppingConsentRequiredTitle), findsNothing);
+    expect(find.text(_l.commonRetry), findsNothing);
+    verify(() => bidBloc.add(any(that: isA<BidListRequested>()))).called(1);
+  });
+
   testWidgets('refus : motif choisi → BidRejectRequested avec le code', (
     tester,
   ) async {

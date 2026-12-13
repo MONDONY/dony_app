@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
@@ -82,7 +84,7 @@ void main() {
   });
 
   setUp(() async {
-    debugResetShoppingConsentMemory();
+    resetShoppingConsentMemory();
     DonySnackbar.clearDedup();
     shopping = _MockShoppingRepository();
     addresses = _MockPickupAddressRepository();
@@ -234,6 +236,23 @@ void main() {
       expect(results, [true, true]);
       expect(_title, findsNothing);
       verify(() => shopping.recordConsent(any(), any())).called(1);
+    });
+
+    testWidgets('déconnexion (resetShoppingConsentMemory) : l’accord retenu '
+        'pour la session est oublié', (tester) async {
+      await pump(tester, openSheet);
+      await tapVisible(
+        tester,
+        find.byKey(const Key('shopping-consent-accept')),
+      );
+      await tapVisible(tester, _confirm);
+      expect(results, [true]);
+
+      resetShoppingConsentMemory();
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+
+      expect(_title, findsOneWidget);
     });
 
     testWidgets('force (refus 422 du back) : la feuille se rouvre même si '
@@ -522,6 +541,168 @@ void main() {
         isEmpty,
       );
       expect(confirmEnabled(tester), isFalse);
+    });
+
+    testWidgets('404 shopping-pickup-address-not-found : adresse retirée du '
+        'choix, carnet relu, message du catalogue', (tester) async {
+      var reads = 0;
+      when(
+        () => addresses.getAll(),
+      ).thenAnswer((_) async => ++reads == 1 ? [_office, _home] : [_office]);
+      when(() => shopping.recordConsent(any(), any())).thenThrow(
+        const NotFoundException(apiCode: 'shopping-pickup-address-not-found'),
+      );
+      await pump(tester, openSheet);
+      await tapVisible(
+        tester,
+        find.byKey(const Key('shopping-consent-accept')),
+      );
+      await tapVisible(tester, _confirm);
+
+      verify(() => addresses.getAll()).called(2);
+      expect(
+        find.byKey(const Key('shopping-consent-address-addr-1')),
+        findsNothing,
+      );
+      expect(
+        tester
+            .widget<DonyChip>(
+              find.byKey(const Key('shopping-consent-address-addr-2')),
+            )
+            .selected,
+        isTrue,
+      );
+      expect(
+        find.text(
+          'Cette adresse enregistrée est introuvable. Choisissez-en une autre '
+          'ou saisissez-la de nouveau.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('404 puis relecture du carnet en échec : l’adresse retirée '
+        'n’est plus choisie', (tester) async {
+      var reads = 0;
+      when(() => addresses.getAll()).thenAnswer((_) async {
+        if (++reads == 1) return [_office, _home];
+        throw const NetworkException('down');
+      });
+      when(() => shopping.recordConsent(any(), any())).thenThrow(
+        const NotFoundException(apiCode: 'shopping-pickup-address-not-found'),
+      );
+      await pump(tester, openSheet);
+      await tapVisible(
+        tester,
+        find.byKey(const Key('shopping-consent-accept')),
+      );
+      await tapVisible(tester, _confirm);
+
+      expect(
+        find.byKey(const Key('shopping-consent-address-addr-1')),
+        findsNothing,
+      );
+      expect(find.text('24 rue des Pyrénées, 75020 Paris'), findsNothing);
+
+      // Un nouvel envoi part avec l'adresse restante.
+      clearInteractions(shopping);
+      when(() => shopping.recordConsent(any(), any())).thenAnswer((_) async {});
+      await tapVisible(tester, _confirm);
+      final input =
+          verify(
+                () => shopping.recordConsent('bid-1', captureAny()),
+              ).captured.single
+              as ReceptionConsentInput;
+      expect(input.pickupAddressId, 'addr-2');
+    });
+
+    testWidgets('422 shopping-reception-address-required : bandeau du '
+        'catalogue dans la feuille', (tester) async {
+      when(() => shopping.recordConsent(any(), any())).thenThrow(
+        const ValidationException(
+          'address',
+          code: 'shopping-reception-address-required',
+        ),
+      );
+      await pump(tester, openSheet);
+      await tapVisible(
+        tester,
+        find.byKey(const Key('shopping-consent-accept')),
+      );
+      await tapVisible(tester, _confirm);
+
+      expect(find.byKey(const Key('shopping-consent-error')), findsOneWidget);
+      expect(
+        find.text(
+          "Indiquez l'adresse où le marchand livrera le colis : rue, code "
+          'postal, ville et pays.',
+        ),
+        findsOneWidget,
+      );
+      expect(_title, findsOneWidget);
+    });
+
+    testWidgets('pendant l’envoi : ni la croix ni un glissement ne ferment '
+        'la feuille, puis elle se ferme sur l’accord', (tester) async {
+      final pending = Completer<void>();
+      when(
+        () => shopping.recordConsent(any(), any()),
+      ).thenAnswer((_) => pending.future);
+      await pump(tester, openSheet);
+
+      expect(
+        tester.widget<BottomSheet>(find.byType(BottomSheet)).enableDrag,
+        isFalse,
+      );
+      await tapVisible(
+        tester,
+        find.byKey(const Key('shopping-consent-accept')),
+      );
+      await tester.tap(_confirm);
+      await tester.pump();
+      expect(tester.widget<DonyButton>(_confirm).isLoading, isTrue);
+
+      // Le bouton tourne pendant l'envoi : pas de `pumpAndSettle`.
+      await tester.tap(find.byTooltip('Fermer'));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(_title, findsOneWidget);
+      expect(results, isEmpty);
+
+      pending.complete();
+      await tester.pumpAndSettle();
+      expect(_title, findsNothing);
+      expect(results, [true]);
+    });
+
+    testWidgets('expéditeur sans prénom : « L’expéditeur » en début de '
+        'phrase, « l’expéditeur » au milieu', (tester) async {
+      await pump(
+        tester,
+        (context) => ensureShoppingConsent(
+          context,
+          bidId: 'bid-1',
+          isShopping: true,
+          consentGiven: false,
+          merchantName: 'Zara',
+        ),
+      );
+
+      expect(
+        find.text(
+          "L'expéditeur verra cette adresse dès que vous aurez accepté, et la "
+          'mettra sur sa commande chez Zara.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          "Après votre accord, l'expéditeur passe commande chez Zara avec sa "
+          'propre carte.',
+        ),
+        findsOneWidget,
+      );
     });
 
     for (final locale in [AppL10n.fr, AppL10n.en]) {
