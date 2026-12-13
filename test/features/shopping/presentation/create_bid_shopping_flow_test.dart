@@ -366,6 +366,45 @@ void main() {
     expect(find.text('Où en est votre colis ?'), findsNothing);
   });
 
+  testWidgets('achat en ligne : « Étape 1 sur 6 : Votre panier » sous la barre '
+      'de progression, jusqu\'au récapitulatif', (tester) async {
+    await _open(tester, _trip());
+    await _toParcelStep(tester);
+    // Colis ordinaire : pas d'en-tête du parcours d'achat.
+    expect(find.text('Étape 1 sur 6'), findsNothing);
+
+    await _fillPurchase(tester);
+    expect(find.text('Étape 1 sur 6'), findsOneWidget);
+    expect(find.text('Votre panier'), findsOneWidget);
+    // Juste sous la barre de progression : avant le choix « J'ai déjà le
+    // colis / Je l'achète en ligne ».
+    expect(
+      tester.getTopLeft(find.text('Étape 1 sur 6')).dy,
+      lessThan(
+        tester.getTopLeft(find.byKey(const Key('shopping-choice-online'))).dy,
+      ),
+    );
+
+    await wizardNext(tester);
+    expect(find.byType(RecipientStep), findsOneWidget);
+    expect(find.text('Étape 1 sur 6'), findsOneWidget);
+    await _fillRecipient(tester);
+    await wizardNext(tester);
+    expect(find.byType(SummaryStep), findsOneWidget);
+    expect(find.text('Étape 1 sur 6'), findsOneWidget);
+  });
+
+  testWidgets('retour à « J’ai déjà le colis » : l’en-tête disparaît', (
+    tester,
+  ) async {
+    await _open(tester, _trip());
+    await _toParcelStep(tester);
+    await wizardTap(tester, find.byKey(const Key('shopping-choice-online')));
+    expect(find.text('Étape 1 sur 6'), findsOneWidget);
+    await wizardTap(tester, find.byKey(const Key('shopping-choice-have')));
+    expect(find.text('Étape 1 sur 6'), findsNothing);
+  });
+
   testWidgets('trajet en bateau : option grisée, l\'écran 2 ordinaire reste', (
     tester,
   ) async {

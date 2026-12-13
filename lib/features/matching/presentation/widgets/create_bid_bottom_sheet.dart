@@ -56,7 +56,9 @@ import 'package:dony/features/recipients/data/repositories/recipient_invitation_
 import 'package:dony/features/recipients/presentation/widgets/recipient_section.dart';
 import 'package:dony/features/shopping/data/models/shopping_details.dart';
 import 'package:dony/features/shopping/domain/shopping_eligibility.dart';
+import 'package:dony/features/shopping/domain/shopping_sender_step.dart';
 import 'package:dony/features/shopping/presentation/shopping_buy_online_choice.dart';
+import 'package:dony/features/shopping/presentation/shopping_progress_header.dart';
 import 'package:dony/features/shopping/presentation/shopping_purchase_controller.dart';
 import 'package:dony/features/shopping/presentation/shopping_purchase_step.dart';
 import 'package:dony/features/shopping/presentation/shopping_summary_card.dart';
@@ -1750,9 +1752,25 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
       switch (state.step) {
         CreateBidStep.weight => _buildWeightStep(state),
         CreateBidStep.parcel => _buildParcelStep(state),
-        CreateBidStep.recipient => _buildRecipientStep(state),
-        CreateBidStep.summary => _buildSummaryStep(),
+        CreateBidStep.recipient => _withShoppingProgress(
+          _buildRecipientStep(state),
+        ),
+        CreateBidStep.summary => _withShoppingProgress(_buildSummaryStep()),
       };
+
+  /// Achat en ligne : « Étape 1 sur 6 : Votre panier » en tête de l'écran,
+  /// sous la barre de progression du parcours. Rien pour un colis ordinaire.
+  Widget _withShoppingProgress(Widget step) {
+    if (!_isShopping) return step;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const ShoppingProgressHeader(step: kShoppingSenderStepCart),
+        const SizedBox(height: DonySpacing.lg),
+        step,
+      ],
+    );
+  }
 
   /// Écran 1 : le prix suit le poids, les articles et le devis.
   Widget _buildWeightStep(CreateBidWizardState state) => ListenableBuilder(
@@ -1839,26 +1857,28 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     String? otherMessage,
   ) {
     final window = shoppingDeliveryWindow(widget.announcement, _shoppingConfig);
-    return ShoppingPurchaseStep(
-      controller: shopping,
-      header: _shoppingChoice()!,
-      acceptedContents: _acceptedCategories,
-      refusedContents: _refusedCategories,
-      contents: _categoriesNotifier,
-      otherSelected: _otherSelectedNotifier,
-      otherCtrl: _otherCtrl,
-      otherMessage: otherMessage,
-      valueCtrl: _parcelValueCtrl,
-      currency: widget.announcement.currency,
-      highValue: _isHighValue,
-      firstDate: window.first,
-      lastDate: window.last,
-      minDays: shoppingMinDaysBeforeDeparture(_shoppingConfig),
-      gridSuggestions: _gridSuggestions,
-      onAddSuggestion: _addSuggestedItem,
-      onDismissSuggestion: _dismissSuggestedItem,
-      highlighted: state.highlighted,
-      attempt: state.attempt,
+    return _withShoppingProgress(
+      ShoppingPurchaseStep(
+        controller: shopping,
+        header: _shoppingChoice()!,
+        acceptedContents: _acceptedCategories,
+        refusedContents: _refusedCategories,
+        contents: _categoriesNotifier,
+        otherSelected: _otherSelectedNotifier,
+        otherCtrl: _otherCtrl,
+        otherMessage: otherMessage,
+        valueCtrl: _parcelValueCtrl,
+        currency: widget.announcement.currency,
+        highValue: _isHighValue,
+        firstDate: window.first,
+        lastDate: window.last,
+        minDays: shoppingMinDaysBeforeDeparture(_shoppingConfig),
+        gridSuggestions: _gridSuggestions,
+        onAddSuggestion: _addSuggestedItem,
+        onDismissSuggestion: _dismissSuggestedItem,
+        highlighted: state.highlighted,
+        attempt: state.attempt,
+      ),
     );
   }
 

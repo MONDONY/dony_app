@@ -48443,6 +48443,162 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Le voyageur a reçu le colis malgré l\'annulation. Le délai est écoulé, le support prend le relais.'**
   String get shoppingStrayNoticeExpired;
+
+  /// Achat en ligne, en-tête d'étapes : numéro de l'étape. {step} = étape en cours, {total} = nombre d'étapes (6).
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape {step} sur {total}'**
+  String shoppingProgressStep(int step, int total);
+
+  /// Achat en ligne, en-tête d'étapes : texte complet lu par le lecteur d'écran. {title} = titre de l'étape.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape {step} sur {total} : {title}'**
+  String shoppingProgressSemantics(int step, int total, String title);
+
+  /// Achat en ligne, en-tête d'étapes : titre de l'étape 1 (création de la demande).
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre panier'**
+  String get shoppingProgressCart;
+
+  /// Achat en ligne, en-tête d'étapes : titre de l'étape 2 (demande envoyée, le voyageur n'a pas encore accepté).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur répond'**
+  String get shoppingProgressTravelerReplies;
+
+  /// Achat en ligne, en-tête d'étapes : titre de l'étape 3 (le voyageur a accepté, aucune commande enregistrée).
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandez chez le marchand'**
+  String get shoppingProgressOrderAtStore;
+
+  /// Achat en ligne, en-tête d'étapes : titre de l'étape 4 (commande enregistrée, pas encore reçue).
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande enregistrée'**
+  String get shoppingProgressOrderSaved;
+
+  /// Achat en ligne, en-tête d'étapes : titre de l'étape 5.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu par le voyageur'**
+  String get shoppingProgressReceived;
+
+  /// Achat en ligne, en-tête d'étapes : titre de l'étape 6 (en route, arrivé ou livré).
+  ///
+  /// In fr, this message translates to:
+  /// **'En route vers vous'**
+  String get shoppingProgressOnTheWay;
+
+  /// Fiche de l'expéditeur, achat en ligne pas encore accepté : titre de la carte d'attente. {traveler} = prénom du voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de {traveler}'**
+  String shoppingWaitingTitle(String traveler);
+
+  /// Fiche de l'expéditeur, achat en ligne pas encore accepté : titre de la carte d'attente quand le prénom du voyageur est inconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente du voyageur'**
+  String get shoppingWaitingTitleGeneric;
+
+  /// Fiche de l'expéditeur, carte d'attente. {traveler} = prénom du voyageur, ou « Le voyageur » en début de phrase.
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} regarde votre panier. Vous serez prévenu dès sa réponse. Vous ne payez pas vos articles en attendant.'**
+  String shoppingWaitingBody(String traveler);
+
+  /// Fiche de l'expéditeur, carte d'attente : bouton qui ouvre la recherche des trajets du même parcours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir d\'autres trajets'**
+  String get shoppingWaitingOtherTrips;
+
+  /// Fiche de l'expéditeur, carte d'attente : bouton qui ramène à l'accueil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour à l\'accueil'**
+  String get shoppingWaitingBackHome;
+
+  /// Fiche de l'expéditeur, achat en ligne accepté sans commande : titre de la bannière de rappel. {merchant} = nom de la boutique, ou « le marchand ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez payé chez {merchant} ?'**
+  String shoppingReminderTitle(String merchant);
+
+  /// Fiche de l'expéditeur, bannière de rappel de commande. {traveler} = prénom du voyageur, ou « le voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrez votre commande pour que {traveler} sache quoi attendre.'**
+  String shoppingReminderBody(String traveler);
+
+  /// Carte « Livrer chez » : consigne de copie de l'adresse chez le marchand.
+  ///
+  /// In fr, this message translates to:
+  /// **'Collez chaque ligne dans le champ de même nom chez le marchand.'**
+  String get shoppingCopyHelpLine;
+
+  /// Carte « Livrer chez », petit schéma : légende de la ligne des champs à copier dans l'app.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur Yadony'**
+  String get shoppingCopyHelpFromYadony;
+
+  /// Carte « Livrer chez », petit schéma : légende de la ligne des champs du formulaire du marchand.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chez le marchand'**
+  String get shoppingCopyHelpToMerchant;
+
+  /// Carte « Livrer chez », petit schéma : champ du nom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get shoppingCopyFieldName;
+
+  /// Carte « Livrer chez », petit schéma : champ de l'adresse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse'**
+  String get shoppingCopyFieldAddress;
+
+  /// Carte « Livrer chez », petit schéma : champ du code postal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code postal'**
+  String get shoppingCopyFieldPostalCode;
+
+  /// Carte « Livrer chez », petit schéma : champ de la ville.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville'**
+  String get shoppingCopyFieldCity;
+
+  /// Carte « Livrer chez » : lien qui ouvre le support WhatsApp de Yadony.
+  ///
+  /// In fr, this message translates to:
+  /// **'Besoin d\'aide ?'**
+  String get shoppingCopyHelpNeedHelp;
+
+  /// Message pré-rempli de WhatsApp ouvert par « Besoin d'aide ? » de la carte « Livrer chez ». Jamais l'adresse ni un nom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour Yadony, j\'ai besoin d\'aide pour commander chez le marchand avec l\'adresse du voyageur.'**
+  String get shoppingCopyHelpWhatsappMessage;
+
+  /// Fiche de l'expéditeur, achat en ligne accepté : sous-titre des tuiles Suivi et Lieux, à la place de la remise au départ. {date} = date prévue de livraison chez le voyageur, jour et mois en toutes lettres (« 15 décembre »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison chez le voyageur vers le {date}.'**
+  String shoppingSenderDeliveryLine(String date);
+
+  /// Fiche de l'expéditeur, achat en ligne accepté : sous-titre des tuiles Suivi et Lieux quand la date prévue est inconnue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison chez le voyageur.'**
+  String get shoppingSenderDeliveryLineNoDate;
 }
 
 class _AppLocalizationsDelegate

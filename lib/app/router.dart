@@ -727,6 +727,9 @@ final GoRouter appRouter = GoRouter(
           // Notifications DELIVERY_CONFIRMED et RATING_REQUESTED : la fiche
           // s'ouvre, puis la file des avis passe par-dessus, une seule fois.
           openRatingQueue: action == 'rate',
+          // Acceptation d'un achat en ligne : « Commander chez [marchand] »
+          // du pied est mis en avant, une seule fois.
+          focusShoppingOrder: action == 'shopping-order',
         );
       },
     ),

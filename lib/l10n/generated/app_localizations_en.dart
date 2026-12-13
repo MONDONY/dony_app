@@ -30263,4 +30263,99 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get shoppingStrayNoticeExpired =>
       'The traveler received the parcel despite the cancellation. The deadline has passed, and support is taking over.';
+
+  @override
+  String shoppingProgressStep(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String shoppingProgressSemantics(int step, int total, String title) {
+    return 'Step $step of $total: $title';
+  }
+
+  @override
+  String get shoppingProgressCart => 'Your cart';
+
+  @override
+  String get shoppingProgressTravelerReplies => 'Waiting for the traveler';
+
+  @override
+  String get shoppingProgressOrderAtStore => 'Order from the store';
+
+  @override
+  String get shoppingProgressOrderSaved => 'Order saved';
+
+  @override
+  String get shoppingProgressReceived => 'Received by the traveler';
+
+  @override
+  String get shoppingProgressOnTheWay => 'On its way to you';
+
+  @override
+  String shoppingWaitingTitle(String traveler) {
+    return 'Waiting for $traveler';
+  }
+
+  @override
+  String get shoppingWaitingTitleGeneric => 'Waiting for the traveler';
+
+  @override
+  String shoppingWaitingBody(String traveler) {
+    return '$traveler is looking at your cart. You\'ll be notified as soon as they reply. You don\'t pay for your items until then.';
+  }
+
+  @override
+  String get shoppingWaitingOtherTrips => 'See other trips';
+
+  @override
+  String get shoppingWaitingBackHome => 'Back to home';
+
+  @override
+  String shoppingReminderTitle(String merchant) {
+    return 'Paid at $merchant?';
+  }
+
+  @override
+  String shoppingReminderBody(String traveler) {
+    return 'Save your order so $traveler knows what to expect.';
+  }
+
+  @override
+  String get shoppingCopyHelpLine =>
+      'Paste each line into the field with the same name on the store\'s site.';
+
+  @override
+  String get shoppingCopyHelpFromYadony => 'On Yadony';
+
+  @override
+  String get shoppingCopyHelpToMerchant => 'On the store\'s site';
+
+  @override
+  String get shoppingCopyFieldName => 'Name';
+
+  @override
+  String get shoppingCopyFieldAddress => 'Address';
+
+  @override
+  String get shoppingCopyFieldPostalCode => 'Postcode';
+
+  @override
+  String get shoppingCopyFieldCity => 'City';
+
+  @override
+  String get shoppingCopyHelpNeedHelp => 'Need help?';
+
+  @override
+  String get shoppingCopyHelpWhatsappMessage =>
+      'Hello Yadony, I need help ordering from the store with the traveler\'s address.';
+
+  @override
+  String shoppingSenderDeliveryLine(String date) {
+    return 'Delivered to the traveler\'s address around $date.';
+  }
+
+  @override
+  String get shoppingSenderDeliveryLineNoDate =>
+      'Delivered to the traveler\'s address.';
 }

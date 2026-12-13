@@ -53,6 +53,12 @@ String? resolveNotificationRoute(String? type, Map<String, dynamic> data) {
     'BID_CREATED' when _isUuid(announcementId) =>
       '/announcements/$announcementId/bids',
 
+    // Acceptation d'un achat en ligne (`parcelKind: SHOPPING` dans les
+    // données, même valeur que la fiche du colis) : la fiche met en avant
+    // « Commander chez [marchand] ». Sans ce champ, la fiche s'ouvre comme
+    // pour tout colis.
+    'BID_ACCEPTED' when _isUuid(bidId) && data['parcelKind'] == 'SHOPPING' =>
+      '/bids/$bidId?action=shopping-order',
     'BID_ACCEPTED' when _isUuid(bidId) => '/bids/$bidId',
     // Remise ou livraison à confirmer (yadony-back #809) : la fiche du colis,
     // même cible que le lien du back. La fenêtre des confirmations s'ouvre

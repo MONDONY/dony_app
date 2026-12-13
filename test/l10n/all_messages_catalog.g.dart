@@ -10399,6 +10399,42 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingStrayNoticeHidden': (l) => l.shoppingStrayNoticeHidden,
   'shoppingStrayWriteTraveler': (l) => l.shoppingStrayWriteTraveler,
   'shoppingStrayNoticeExpired': (l) => l.shoppingStrayNoticeExpired,
+  'shoppingProgressStep': (l) =>
+      l.shoppingProgressStep(intPlaceholderValue, intPlaceholderValue),
+  'shoppingProgressSemantics': (l) => l.shoppingProgressSemantics(
+    intPlaceholderValue,
+    intPlaceholderValue,
+    placeholderMarker('title'),
+  ),
+  'shoppingProgressCart': (l) => l.shoppingProgressCart,
+  'shoppingProgressTravelerReplies': (l) => l.shoppingProgressTravelerReplies,
+  'shoppingProgressOrderAtStore': (l) => l.shoppingProgressOrderAtStore,
+  'shoppingProgressOrderSaved': (l) => l.shoppingProgressOrderSaved,
+  'shoppingProgressReceived': (l) => l.shoppingProgressReceived,
+  'shoppingProgressOnTheWay': (l) => l.shoppingProgressOnTheWay,
+  'shoppingWaitingTitle': (l) =>
+      l.shoppingWaitingTitle(placeholderMarker('traveler')),
+  'shoppingWaitingTitleGeneric': (l) => l.shoppingWaitingTitleGeneric,
+  'shoppingWaitingBody': (l) =>
+      l.shoppingWaitingBody(placeholderMarker('traveler')),
+  'shoppingWaitingOtherTrips': (l) => l.shoppingWaitingOtherTrips,
+  'shoppingWaitingBackHome': (l) => l.shoppingWaitingBackHome,
+  'shoppingReminderTitle': (l) =>
+      l.shoppingReminderTitle(placeholderMarker('merchant')),
+  'shoppingReminderBody': (l) =>
+      l.shoppingReminderBody(placeholderMarker('traveler')),
+  'shoppingCopyHelpLine': (l) => l.shoppingCopyHelpLine,
+  'shoppingCopyHelpFromYadony': (l) => l.shoppingCopyHelpFromYadony,
+  'shoppingCopyHelpToMerchant': (l) => l.shoppingCopyHelpToMerchant,
+  'shoppingCopyFieldName': (l) => l.shoppingCopyFieldName,
+  'shoppingCopyFieldAddress': (l) => l.shoppingCopyFieldAddress,
+  'shoppingCopyFieldPostalCode': (l) => l.shoppingCopyFieldPostalCode,
+  'shoppingCopyFieldCity': (l) => l.shoppingCopyFieldCity,
+  'shoppingCopyHelpNeedHelp': (l) => l.shoppingCopyHelpNeedHelp,
+  'shoppingCopyHelpWhatsappMessage': (l) => l.shoppingCopyHelpWhatsappMessage,
+  'shoppingSenderDeliveryLine': (l) =>
+      l.shoppingSenderDeliveryLine(placeholderMarker('date')),
+  'shoppingSenderDeliveryLineNoDate': (l) => l.shoppingSenderDeliveryLineNoDate,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui
@@ -11313,4 +11349,10 @@ const textParameters = <String, List<String>>{
   'shoppingStrayDoneSnack': ['sender'],
   'shoppingStrayNoticeTitle': ['traveler'],
   'shoppingStrayNoticeBody': ['date'],
+  'shoppingProgressSemantics': ['title'],
+  'shoppingWaitingTitle': ['traveler'],
+  'shoppingWaitingBody': ['traveler'],
+  'shoppingReminderTitle': ['merchant'],
+  'shoppingReminderBody': ['traveler'],
+  'shoppingSenderDeliveryLine': ['date'],
 };

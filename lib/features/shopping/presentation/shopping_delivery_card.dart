@@ -13,6 +13,8 @@ import 'package:dony/features/matching/bloc/contact_reveal/contact_reveal_state.
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/domain/shopping_analytics.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
+import 'package:dony/features/shopping/presentation/shopping_copy_help.dart';
 import 'package:dony/l10n/country_names.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -27,7 +29,8 @@ const kPhoneHiddenByUserCode = 'phone-hidden-by-user';
 /// expéditeur) : l'adresse de réception du voyageur à recopier chez le
 /// marchand, une ligne par champ avec « Copier » (nom sur le colis, rue,
 /// complément, code postal et ville), « Tout copier », puis le téléphone du
-/// voyageur.
+/// voyageur. Tant qu'une commande peut être passée, l'aide à la copie
+/// ([ShoppingCopyHelp]) vient sous le titre.
 ///
 /// Rendue seulement quand le back sert l'adresse (`receptionAddress`), soit
 /// à partir de l'acceptation du voyageur et sur la fiche d'un colis isolé,
@@ -128,6 +131,11 @@ class ShoppingDeliveryCard extends StatelessWidget {
                 ),
               ],
             ),
+            // Aide à la copie, tant qu'une commande peut encore être passée.
+            if (shoppingOrdersEditable(bid)) ...[
+              const SizedBox(height: DonySpacing.sm),
+              const ShoppingCopyHelp(),
+            ],
             const SizedBox(height: DonySpacing.xs),
             for (var i = 0; i < rows.length; i++) ...[
               if (i > 0) Divider(height: 1, color: cs.outline),

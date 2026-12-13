@@ -1,12 +1,14 @@
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/parcel_status_pill.dart';
 import 'package:dony/features/matching/presentation/widgets/shipment_card.dart';
+import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
 import '../../helpers/l10n_test_helpers.dart';
+import '../../helpers/shopping_fiche_test_helpers.dart';
 
 BidModel _bid(String status) => BidModel.fromJson({
   'id': 'b1',
@@ -140,6 +142,61 @@ void main() {
         find.text(DateFormat.yMMMEd('en').format(farDate)),
         findsOneWidget,
       );
+    });
+  });
+
+  // Achat en ligne : le badge suit la frise (« À commander », « Commandé »…),
+  // jamais « À remettre ».
+  group('achat en ligne : badge aligné sur la frise', () {
+    String? pillLabel(WidgetTester tester) => tester
+        .widget<Text>(
+          find.descendant(
+            of: find.byType(ParcelStatusPill),
+            matching: find.byType(Text),
+          ),
+        )
+        .data;
+
+    Future<void> pumpCard(WidgetTester tester, BidModel bid) async {
+      await tester.pumpWidget(
+        _wrap(ShipmentCard(bid: bid, onTap: () {}, index: 0)),
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+    }
+
+    for (final (label, state, orders, expected) in [
+      ('sans commande', ShoppingState.consented, false, 'À commander'),
+      ('commandé', ShoppingState.consented, true, 'Commandé'),
+      ('reçu', ShoppingState.received, true, 'Reçu'),
+      ('reporté', ShoppingState.deferred, true, 'Reporté'),
+      ('problème', ShoppingState.problem, true, 'Problème signalé'),
+    ]) {
+      testWidgets('accepté, $label : badge « $expected »', (tester) async {
+        await pumpCard(
+          tester,
+          shoppingTestBid(
+            shopping: shoppingTestView(
+              state: state,
+              receptionAddress: null,
+              orders: orders ? [shoppingTestOrder()] : const [],
+            ),
+          ),
+        );
+        expect(pillLabel(tester), expected);
+        expect(find.text('À remettre'), findsNothing);
+      });
+    }
+
+    testWidgets('en route : badge habituel', (tester) async {
+      await pumpCard(tester, shoppingTestBid(status: 'IN_TRANSIT'));
+      expect(pillLabel(tester), 'En transit');
+    });
+
+    testWidgets('colis ordinaire accepté : « À remettre », comme avant', (
+      tester,
+    ) async {
+      await pumpCard(tester, _bid('ACCEPTED'));
+      expect(pillLabel(tester), 'À remettre');
     });
   });
 

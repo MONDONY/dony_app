@@ -30453,4 +30453,98 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get shoppingStrayNoticeExpired =>
       'Le voyageur a reçu le colis malgré l\'annulation. Le délai est écoulé, le support prend le relais.';
+
+  @override
+  String shoppingProgressStep(int step, int total) {
+    return 'Étape $step sur $total';
+  }
+
+  @override
+  String shoppingProgressSemantics(int step, int total, String title) {
+    return 'Étape $step sur $total : $title';
+  }
+
+  @override
+  String get shoppingProgressCart => 'Votre panier';
+
+  @override
+  String get shoppingProgressTravelerReplies => 'Le voyageur répond';
+
+  @override
+  String get shoppingProgressOrderAtStore => 'Commandez chez le marchand';
+
+  @override
+  String get shoppingProgressOrderSaved => 'Commande enregistrée';
+
+  @override
+  String get shoppingProgressReceived => 'Reçu par le voyageur';
+
+  @override
+  String get shoppingProgressOnTheWay => 'En route vers vous';
+
+  @override
+  String shoppingWaitingTitle(String traveler) {
+    return 'En attente de $traveler';
+  }
+
+  @override
+  String get shoppingWaitingTitleGeneric => 'En attente du voyageur';
+
+  @override
+  String shoppingWaitingBody(String traveler) {
+    return '$traveler regarde votre panier. Vous serez prévenu dès sa réponse. Vous ne payez pas vos articles en attendant.';
+  }
+
+  @override
+  String get shoppingWaitingOtherTrips => 'Voir d\'autres trajets';
+
+  @override
+  String get shoppingWaitingBackHome => 'Retour à l\'accueil';
+
+  @override
+  String shoppingReminderTitle(String merchant) {
+    return 'Vous avez payé chez $merchant ?';
+  }
+
+  @override
+  String shoppingReminderBody(String traveler) {
+    return 'Enregistrez votre commande pour que $traveler sache quoi attendre.';
+  }
+
+  @override
+  String get shoppingCopyHelpLine =>
+      'Collez chaque ligne dans le champ de même nom chez le marchand.';
+
+  @override
+  String get shoppingCopyHelpFromYadony => 'Sur Yadony';
+
+  @override
+  String get shoppingCopyHelpToMerchant => 'Chez le marchand';
+
+  @override
+  String get shoppingCopyFieldName => 'Nom';
+
+  @override
+  String get shoppingCopyFieldAddress => 'Adresse';
+
+  @override
+  String get shoppingCopyFieldPostalCode => 'Code postal';
+
+  @override
+  String get shoppingCopyFieldCity => 'Ville';
+
+  @override
+  String get shoppingCopyHelpNeedHelp => 'Besoin d\'aide ?';
+
+  @override
+  String get shoppingCopyHelpWhatsappMessage =>
+      'Bonjour Yadony, j\'ai besoin d\'aide pour commander chez le marchand avec l\'adresse du voyageur.';
+
+  @override
+  String shoppingSenderDeliveryLine(String date) {
+    return 'Livraison chez le voyageur vers le $date.';
+  }
+
+  @override
+  String get shoppingSenderDeliveryLineNoDate => 'Livraison chez le voyageur.';
 }

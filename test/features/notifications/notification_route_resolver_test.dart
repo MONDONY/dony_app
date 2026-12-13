@@ -1261,6 +1261,67 @@ void main() {
       );
     });
 
+    // Acceptation d'un achat en ligne : la fiche met en avant « Commander
+    // chez [marchand] ». Le back signale l'achat en ligne par `parcelKind`
+    // dans les données de la push (même valeur que la fiche du colis).
+    test('acceptation d’un achat en ligne : fiche ouverte sur la commande', () {
+      expect(
+        resolveNotificationRoute('BID_ACCEPTED', {
+          'type': 'BID_ACCEPTED',
+          'bidId': bidId,
+          'parcelKind': 'SHOPPING',
+        }),
+        '/bids/$bidId?action=shopping-order',
+      );
+    });
+
+    test('acceptation d’un achat en ligne, bidId invalide : aucune route', () {
+      for (final bad in [null, '', 'bid-1', '../admin']) {
+        expect(
+          resolveNotificationRoute('BID_ACCEPTED', {
+            'bidId': ?bad,
+            'parcelKind': 'SHOPPING',
+          }),
+          isNull,
+          reason: '$bad',
+        );
+      }
+    });
+
+    test(
+      'acceptation sans parcelKind, ou d’un colis ordinaire : inchangée',
+      () {
+        for (final data in <Map<String, dynamic>>[
+          {'bidId': bidId},
+          {'bidId': bidId, 'parcelKind': 'STANDARD'},
+          {'bidId': bidId, 'parcelKind': 42},
+        ]) {
+          expect(
+            resolveNotificationRoute('BID_ACCEPTED', data),
+            '/bids/$bidId',
+            reason: '$data',
+          );
+        }
+      },
+    );
+
+    test('parcelKind SHOPPING sur un autre type : sa route habituelle', () {
+      expect(
+        resolveNotificationRoute('SHOPPING_RECEIVED', {
+          'bidId': bidId,
+          'parcelKind': 'SHOPPING',
+        }),
+        '/bids/$bidId',
+      );
+      expect(
+        resolveNotificationRoute('BID_SUPPLEMENT_REQUESTED', {
+          'bidId': bidId,
+          'parcelKind': 'SHOPPING',
+        }),
+        '/bids/$bidId?action=supplement',
+      );
+    });
+
     test('les colis ordinaires ne changent pas', () {
       expect(
         resolveNotificationRoute('BID_ACCEPTED', {'bidId': bidId}),

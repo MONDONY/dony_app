@@ -46,6 +46,11 @@ class SenderStickyBar extends StatelessWidget {
   /// reste toujours pertinent.
   final VoidCallback? onPaymentReturned;
 
+  /// Achat en ligne ouvert par la notification d'acceptation
+  /// (`?action=shopping-order`) : « Commander chez [marchand] » est mis en
+  /// avant une seule fois ([ShoppingOrderFocus]).
+  final ShoppingOrderFocus? shoppingOrderFocus;
+
   const SenderStickyBar({
     super.key,
     required this.bid,
@@ -53,6 +58,7 @@ class SenderStickyBar extends StatelessWidget {
     this.existingPayment,
     this.paymentLoaded = false,
     this.onPaymentReturned,
+    this.shoppingOrderFocus,
   });
 
   // ── Static helper ────────────────────────────────────────────────────────────
@@ -377,7 +383,10 @@ class SenderStickyBar extends StatelessWidget {
           QrSheet.show(context, bidId: bid.id, status: bid.status);
         },
       ),
-      _SenderFooterAction.shoppingOrder => ShoppingSenderFooter(bid: bid),
+      _SenderFooterAction.shoppingOrder => ShoppingSenderFooter(
+        bid: bid,
+        focus: shoppingOrderFocus,
+      ),
       _SenderFooterAction.sendCode ||
       _SenderFooterAction.resendCode => _sendCodeButton(context),
       _SenderFooterAction.showMyCode => DonyButton(

@@ -83,14 +83,34 @@ class ShipmentCard extends StatelessWidget {
   final int index;
 
   /// Badge d'état partagé avec la liste des conversations ; un statut sans
-  /// badge connu affiche son code brut en neutre.
+  /// badge connu affiche son code brut en neutre. Achat en ligne pas encore
+  /// parti : le mot de sa frise (« À commander », « Commandé », « Reçu »,
+  /// « Reporté », « Problème signalé »), jamais « À remettre ».
   ParcelStatusBadge _badge(ColorScheme cs, AppLocalizations l) =>
+      _shoppingBadge(cs, l) ??
       parcelStatusBadge(cs, l, bid.status) ??
       (
         bg: cs.surfaceContainerHighest,
         fg: cs.onSurfaceVariant,
         label: bid.status,
       );
+
+  ParcelStatusBadge? _shoppingBadge(ColorScheme cs, AppLocalizations l) {
+    final stamp = shoppingStampFor(bid);
+    if (stamp == null) return null;
+    final label = shoppingStampLabel(l, stamp);
+    return switch (stamp) {
+      // Un geste attendu de l'expéditeur, ou un report : ton d'alerte.
+      ShoppingStamp.toOrder || ShoppingStamp.deferred => (
+        bg: cs.warningLight,
+        fg: cs.warning,
+        label: label,
+      ),
+      ShoppingStamp.problem => (bg: cs.errorLight, fg: cs.error, label: label),
+      ShoppingStamp.ordered ||
+      ShoppingStamp.received => (bg: cs.infoLight, fg: cs.info, label: label),
+    };
+  }
 
   /// Label describing the current stepper step.
   String _stepLabel(AppLocalizations l) => shipmentStepLabel(l, bid);
