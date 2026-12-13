@@ -12,6 +12,7 @@ import 'package:dony/features/pickup_addresses/bloc/pickup_address_bloc.dart';
 import 'package:dony/features/pickup_addresses/data/models/pickup_address.dart';
 import 'package:dony/features/shopping/bloc/shopping_consent_cubit.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
+import 'package:dony/features/shopping/domain/shopping_analytics.dart';
 import 'package:dony/features/shopping/presentation/shopping_request_block.dart'
     show shoppingRequestTitleText, shoppingShortDate;
 import 'package:dony/l10n/l10n.dart';
@@ -249,7 +250,12 @@ class _ReceptionConsentFormState extends State<_ReceptionConsentForm> {
           )
         : ReceptionConsentInput(pickupAddressId: choice, recipientName: name);
     FocusScope.of(context).unfocus();
-    context.read<ShoppingConsentCubit>().submit(widget.bidId, input);
+    context.read<ShoppingConsentCubit>().submit(
+      widget.bidId,
+      input,
+      // Code d'une boutique connue seulement, jamais le nom saisi.
+      merchant: shoppingMerchantAnalyticsCode(name: widget.recapMerchant),
+    );
   }
 
   List<PickupAddress> _usable(List<PickupAddress> addresses) =>

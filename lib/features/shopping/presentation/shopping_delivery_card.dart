@@ -1,14 +1,18 @@
 import 'dart:async';
 
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/get_it_safe.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/error_presenter.dart';
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/matching/bloc/contact_reveal/contact_reveal_bloc.dart';
 import 'package:dony/features/matching/bloc/contact_reveal/contact_reveal_event.dart';
 import 'package:dony/features/matching/bloc/contact_reveal/contact_reveal_state.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
+import 'package:dony/features/shopping/domain/shopping_analytics.dart';
 import 'package:dony/l10n/country_names.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -64,28 +68,33 @@ class ShoppingDeliveryCard extends StatelessWidget {
         ? null
         : countryName(l, address.country.trim().toUpperCase());
     final extra = address.extra?.trim() ?? '';
+    void logCopied(String field) => _logCopied(field);
     final rows = <Widget>[
       if (address.recipientName.trim().isNotEmpty)
         _CopyRow(
           field: 'name',
+          onCopied: logCopied,
           label: l.shoppingConsentNameLabel,
           value: address.recipientName.trim(),
         ),
       if (address.street.trim().isNotEmpty)
         _CopyRow(
           field: 'street',
+          onCopied: logCopied,
           label: l.shoppingDeliveryStreetLabel,
           value: address.street.trim(),
         ),
       if (extra.isNotEmpty)
         _CopyRow(
           field: 'extra',
+          onCopied: logCopied,
           label: l.shoppingDeliveryExtraLabel,
           value: extra,
         ),
       if (address.cityLine.isNotEmpty)
         _CopyRow(
           field: 'city',
+          onCopied: logCopied,
           label: l.shoppingDeliveryCityLabel,
           value: address.cityLine,
           note: countryLabel,
@@ -140,6 +149,24 @@ class ShoppingDeliveryCard extends StatelessWidget {
     );
   }
 
+  /// Mesure `shoppingAddressCopied` : le champ copié (`all`, `name`, `street`,
+  /// `extra`, `city`) et la boutique connue, jamais la valeur copiée. Émis
+  /// depuis le widget : geste d'intention sans état métier.
+  void _logCopied(String field) {
+    unawaited(
+      getItSafe<AnalyticsService>()?.logEvent(
+        AnalyticsEvents.shoppingAddressCopied,
+        properties: shoppingEventProperties(
+          merchant: shoppingMerchantAnalyticsCode(
+            code: bid.shopping?.merchantCode,
+            name: bid.shopping?.merchantName,
+          ),
+          field: field,
+        ),
+      ),
+    );
+  }
+
   void _copyAll(
     BuildContext context,
     ShoppingReceptionAddress address,
@@ -151,6 +178,7 @@ class ShoppingDeliveryCard extends StatelessWidget {
         ClipboardData(text: address.copyAllTextWith(country: country)),
       ),
     );
+    _logCopied('all');
     DonySnackbar.show(
       context,
       message: context.l10n.shoppingCopyAllDone,
@@ -166,6 +194,7 @@ class _CopyRow extends StatelessWidget {
     required this.field,
     required this.label,
     required this.value,
+    required this.onCopied,
     this.note,
   });
 
@@ -173,6 +202,9 @@ class _CopyRow extends StatelessWidget {
   final String label;
   final String value;
   final String? note;
+
+  /// Appelée avec [field] quand la ligne est copiée.
+  final void Function(String field) onCopied;
 
   @override
   Widget build(BuildContext context) {
@@ -214,6 +246,7 @@ class _CopyRow extends StatelessWidget {
             key: Key('shopping-copy-$field'),
             text: value,
             fieldLabel: label,
+            onCopied: () => onCopied(field),
           ),
         ],
       ),
@@ -230,9 +263,13 @@ class ShoppingCopyPill extends StatefulWidget {
     required this.text,
     required this.fieldLabel,
     this.feedbackDuration = const Duration(seconds: 2),
+    this.onCopied,
   });
 
   final String text;
+
+  /// Appelée une fois le texte copié (mesure de l'appelant).
+  final VoidCallback? onCopied;
 
   /// Champ copié, lu par le lecteur d'écran (« Copier : Rue »).
   final String fieldLabel;
@@ -250,6 +287,7 @@ class _ShoppingCopyPillState extends State<ShoppingCopyPill> {
   void _copy() {
     unawaited(Clipboard.setData(ClipboardData(text: widget.text)));
     unawaited(HapticFeedback.selectionClick());
+    widget.onCopied?.call();
     _copied.value = true;
     _reset?.cancel();
     _reset = Timer(widget.feedbackDuration, () {

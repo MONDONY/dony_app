@@ -12,6 +12,7 @@ import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/we
     show kWeightStep;
 import 'package:dony/features/shopping/bloc/shopping_reception_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
+import 'package:dony/features/shopping/domain/shopping_analytics.dart';
 import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -64,9 +65,16 @@ class ShoppingReceptionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) =>
-        getIt<ShoppingReceptionCubit>()
-          ..init(bid.displayWeightKg ?? 0, bidId: bid.id),
+    create: (_) => getIt<ShoppingReceptionCubit>()
+      ..init(
+        bid.displayWeightKg ?? 0,
+        bidId: bid.id,
+        // Code d'une boutique connue seulement, jamais le nom libre.
+        merchant: shoppingMerchantAnalyticsCode(
+          code: bid.shopping?.merchantCode,
+          name: bid.shopping?.merchantName,
+        ),
+      ),
     child: _ReceptionView(bid: bid),
   );
 }
@@ -168,7 +176,7 @@ class _ReceptionViewState extends State<_ReceptionView> {
     final cubit = context.read<ShoppingReceptionCubit>();
     final source = await DonyBottomSheet.show<ImageSource>(
       context,
-      child: const _PhotoSourceChoice(),
+      child: const ShoppingPhotoSourceChoice(),
     );
     if (source == null) return;
     await cubit.addPhoto(source);
@@ -262,14 +270,14 @@ class _ReceptionForm extends StatelessWidget {
         const SizedBox(height: DonySpacing.xs),
         Text(l.shoppingReceiveHeading, style: tt.headlineLarge),
         if (orders.isNotEmpty) ...[
-          _Label(text: l.shoppingReceiveOrdersLabel),
+          ShoppingFormLabel(text: l.shoppingReceiveOrdersLabel),
           _OrdersChecklist(
             orders: orders,
             checked: state.checkedOrderIds,
             onToggle: cubit.toggleOrder,
           ),
         ],
-        _Label(
+        ShoppingFormLabel(
           text: l.shoppingReceivePhotosLabel,
           detail: l.shoppingReceivePhotosCount,
         ),
@@ -281,12 +289,12 @@ class _ReceptionForm extends StatelessWidget {
             style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
           ),
         ],
-        _Label(
+        ShoppingFormLabel(
           text: l.shoppingReceiveWeightLabel,
           detail: l.shoppingReceiveWeightStep,
         ),
         _WeightStepper(state: state),
-        _Label(text: l.shoppingReceiveConformLabel),
+        ShoppingFormLabel(text: l.shoppingReceiveConformLabel),
         Wrap(
           spacing: DonySpacing.sm,
           runSpacing: DonySpacing.sm,
@@ -393,8 +401,9 @@ class _Warning extends StatelessWidget {
 }
 
 /// Titre d'une partie du formulaire, avec une précision plus discrète.
-class _Label extends StatelessWidget {
-  const _Label({required this.text, this.detail});
+/// Partagé avec la feuille du carton.
+class ShoppingFormLabel extends StatelessWidget {
+  const ShoppingFormLabel({super.key, required this.text, this.detail});
 
   final String text;
   final String? detail;
@@ -517,27 +526,31 @@ class _Photos extends StatelessWidget {
       runSpacing: DonySpacing.sm,
       children: [
         for (final (i, photo) in state.photos.indexed)
-          _Thumb(
+          ShoppingPhotoThumb(
             path: photo.localPath,
             label: l.shoppingReceivePhoto(i + 1),
             onRemove: state.editable ? () => cubit.removePhoto(i) : null,
           ),
         if (uploading != null)
-          _Thumb(
+          ShoppingPhotoThumb(
             path: uploading,
             label: l.shoppingReceivePhotoUploading,
             uploading: true,
           ),
-        if (state.canAddPhoto) _AddPhotoTile(onTap: onAdd),
+        if (state.canAddPhoto) ShoppingAddPhotoTile(onTap: onAdd),
       ],
     );
   }
 }
 
+/// Côté d'une vignette de photo.
 const double _thumbSize = 88;
 
-class _Thumb extends StatelessWidget {
-  const _Thumb({
+/// Vignette d'une photo prise, utilisée aussi par la feuille du carton
+/// (`StrayArrivalSheet`).
+class ShoppingPhotoThumb extends StatelessWidget {
+  const ShoppingPhotoThumb({
+    super.key,
     required this.path,
     required this.label,
     this.onRemove,
@@ -636,9 +649,10 @@ class _Thumb extends StatelessWidget {
   }
 }
 
-/// Case « Ajouter » : ouvre le choix appareil photo ou galerie.
-class _AddPhotoTile extends StatelessWidget {
-  const _AddPhotoTile({required this.onTap});
+/// Case « Ajouter » : ouvre le choix appareil photo ou galerie. Partagée avec
+/// la feuille du carton.
+class ShoppingAddPhotoTile extends StatelessWidget {
+  const ShoppingAddPhotoTile({super.key, required this.onTap});
 
   final VoidCallback onTap;
 
@@ -689,9 +703,10 @@ class _AddPhotoTile extends StatelessWidget {
   }
 }
 
-/// Choix de la source d'une photo, dans une feuille du bas.
-class _PhotoSourceChoice extends StatelessWidget {
-  const _PhotoSourceChoice();
+/// Choix de la source d'une photo, dans une feuille du bas. Partagé avec la
+/// feuille du carton.
+class ShoppingPhotoSourceChoice extends StatelessWidget {
+  const ShoppingPhotoSourceChoice({super.key});
 
   @override
   Widget build(BuildContext context) {

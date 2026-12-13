@@ -780,6 +780,8 @@ class _NotificationIcon extends StatelessWidget {
       'RECIPIENT_INVITATION_ACCEPTED' => (cs.success, 'badge-check'),
       // Déclaration d'absence levée par le scan de départ : colis remis.
       'SENDER_NOSHOW_WITHDRAWN' => (cs.success, 'circle-check'),
+      // Achat en ligne : le voyageur a reçu le colis.
+      'SHOPPING_RECEIVED' => (cs.success, 'circle-check'),
 
       // Perdu
       'BID_REJECTED' => (cs.error, 'circle-x'),
@@ -825,6 +827,12 @@ class _NotificationIcon extends StatelessWidget {
       'RECIPIENT_CHANGED' => (cs.warning, 'refresh-cw'),
       'REFERRAL_REWARD_AVAILABLE' => (cs.warning, 'gift'),
       'REFERRAL_WELCOME' => (cs.warning, 'gift'),
+      // Achat en ligne : un problème à la réception, un report, un rappel de
+      // commande, un carton arrivé malgré l'annulation.
+      'SHOPPING_PROBLEM' => (cs.warning, 'triangle-alert'),
+      'SHOPPING_DEFERRED' => (cs.warning, 'calendar-sync'),
+      'SHOPPING_REMINDER' => (cs.warning, 'clock'),
+      'SHOPPING_STRAY_ARRIVAL' => (cs.warning, 'inbox'),
 
       // Informe / met en relation
       'BID_CREATED' => (cs.primary, 'package'),
@@ -842,6 +850,9 @@ class _NotificationIcon extends StatelessWidget {
       'RECIPIENT_PARCEL_ARRIVED' => (cs.primary, 'plane-landing'),
       'RECIPIENT_PICKUP_UPDATED' => (cs.primary, 'map-pin'),
       'RECIPIENT_PARCEL_ANNOUNCED' => (cs.primary, 'inbox'),
+      // Achat en ligne : première commande passée, report côté voyageur.
+      'SHOPPING_FIRST_ORDER' => (cs.primary, 'inbox'),
+      'SHOPPING_DEFERRED_TRAVELER' => (cs.primary, 'calendar-sync'),
       'negotiation_started' => (cs.info, 'arrow-left-right'),
       'negotiation_counter' => (cs.info, 'arrow-left-right'),
       'negotiation' => (cs.info, 'arrow-left-right'),
@@ -861,6 +872,11 @@ class _NotificationIcon extends StatelessWidget {
       'BID_AMENDMENT_CANCELLED' => (cs.onSurfaceVariant, 'package'),
       'BID_SUPPLEMENT_EXPIRED' => (cs.onSurfaceVariant, 'timer-off'),
       'BID_SUPPLEMENT_WITHDRAWN' => (cs.onSurfaceVariant, 'ban'),
+      'SHOPPING_DEFERRAL_EXPIRED' => (cs.onSurfaceVariant, 'timer-off'),
+      'SHOPPING_DEFERRAL_EXPIRED_TRAVELER' => (
+        cs.onSurfaceVariant,
+        'timer-off',
+      ),
       'request_expired' => (cs.onSurfaceVariant, 'timer-off'),
       'negotiation_expired' => (cs.onSurfaceVariant, 'timer-off'),
       'negotiation_commission_expired' => (cs.onSurfaceVariant, 'timer-off'),

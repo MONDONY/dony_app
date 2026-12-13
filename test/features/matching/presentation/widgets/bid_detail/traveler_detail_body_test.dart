@@ -53,6 +53,7 @@ import 'package:dony/features/matching/presentation/widgets/tool_status_badge.da
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
+import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/tracking/presentation/widgets/delivery_departure_gate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -173,6 +174,8 @@ const _sectionNames = [
   'billet',
   'next-action',
   'hero',
+  'shopping-request',
+  'shopping-stray',
   'todo',
   'info-awaiting-payment',
   'info-scan-blocked',
@@ -2117,6 +2120,45 @@ void main() {
       expect(find.textContaining('scannez le QR'), findsNothing);
       expect(find.text("Signaler l'absence de l'expéditeur"), findsNothing);
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('achat en ligne : carton arrivé après l’annulation', () {
+    BidModel strayBid({required bool declarable, bool shopping = true}) {
+      final base = _bid('CANCELLED');
+      if (!shopping) return base;
+      final json = base.toJson()
+        ..['parcelKind'] = 'SHOPPING'
+        ..['shopping'] = ShoppingView(
+          state: ShoppingState.closed,
+          merchantName: 'Zara',
+          merchantCode: 'zara',
+          expectedDeliveryDate: DateTime(2026, 12, 15),
+          consentGiven: true,
+          strayDeclarable: declarable,
+        ).toJson();
+      return BidModel.fromJson(json);
+    }
+
+    testWidgets('déclarable : « J’ai reçu le carton » sur la fiche', (
+      tester,
+    ) async {
+      await _pump(tester, strayBid(declarable: true));
+      expect(_section('shopping-stray'), findsOneWidget);
+      expect(find.byKey(const Key('shopping-stray-cta')), findsOneWidget);
+      expect(find.text("J'ai reçu le carton"), findsOneWidget);
+    });
+
+    testWidgets('pas déclarable, ou colis ordinaire : aucun bouton', (
+      tester,
+    ) async {
+      await _pump(tester, strayBid(declarable: false));
+      expect(_section('shopping-stray'), findsNothing);
+      expect(find.byKey(const Key('shopping-stray-cta')), findsNothing);
+
+      await _pump(tester, strayBid(declarable: true, shopping: false));
+      expect(_section('shopping-stray'), findsNothing);
+      expect(find.text("J'ai reçu le carton"), findsNothing);
     });
   });
 }

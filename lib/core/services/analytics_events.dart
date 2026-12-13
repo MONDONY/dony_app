@@ -2117,4 +2117,52 @@ abstract final class AnalyticsEvents {
   /// (`https://yadony.com/c/{jeton}` ou `yadony://external-parcel?token=`).
   /// Propriétés `signed_in` et `valid` (jeton au bon format). Jamais le jeton.
   static const externalParcelLinkOpened = 'external_parcel_link_opened';
+
+  // Colis achat en ligne (shopping). Aucune de ces mesures ne porte d'adresse,
+  // de nom, de téléphone, de numéro de commande, de lien ni de montant :
+  // seulement `merchant` (code d'une boutique connue, absent pour « Autre »),
+  // `weight` (kg), `conform`, `reason` (motif de problème) et `error_code`
+  // (`shoppingEventProperties`, `features/shopping/domain/shopping_analytics.dart`).
+
+  /// Demande de colis achat en ligne créée avec succès, sur l'un des trois
+  /// chemins (paiement par carte, autre moyen, proposition de prix). Propriétés
+  /// `merchant`, `weight`. Doublée de `bid_submitted` / `bid_checkout_started` /
+  /// `trip_negotiation_proposed`, qui portent alors `parcel_kind: shopping`.
+  static const shoppingParcelCreated = 'shopping_parcel_created';
+
+  /// Accord de réception donné par le voyageur (`PUT …/reception-consent`
+  /// accepté). Propriété `merchant`. Jamais l'adresse ni le nom sur le colis.
+  static const shoppingConsentGiven = 'shopping_consent_given';
+
+  /// Adresse de réception du voyageur copiée par l'expéditeur (« Tout
+  /// copier » ou « Copier » d'une ligne). Propriétés `merchant`, `field`
+  /// (`all`, `name`, `street`, `extra`, `city` : le champ, jamais sa valeur).
+  static const shoppingAddressCopied = 'shopping_address_copied';
+
+  /// Commande enregistrée par l'expéditeur (`POST …/shopping/orders`).
+  /// Propriété `merchant`. Jamais le numéro, le montant ni le lien de suivi.
+  static const shoppingOrderRecorded = 'shopping_order_recorded';
+
+  /// Ajout, modification ou suppression d'une commande refusé par le back ou
+  /// impossible (une saisie refusée sans appel réseau n'est pas mesurée).
+  /// Propriétés `merchant`, `action` (`add`/`update`/`delete`), `error_code`.
+  static const shoppingOrderFailed = 'shopping_order_failed';
+
+  /// Réception conforme enregistrée par le voyageur. Propriétés `merchant`,
+  /// `weight` (poids réel), `conform` (`true`).
+  static const shoppingReceptionConfirmed = 'shopping_reception_confirmed';
+
+  /// Réception avec un problème enregistrée. Propriétés `merchant`, `weight`,
+  /// `conform` (`false`), `reason` (`forbidden_content`, `missing_or_different`,
+  /// `damaged`, `other`). Jamais le mot laissé à l'expéditeur.
+  static const shoppingReceptionProblem = 'shopping_reception_problem';
+
+  /// Réception refusée par le back ou impossible. Propriétés `merchant`,
+  /// `conform`, `error_code`.
+  static const shoppingReceptionFailed = 'shopping_reception_failed';
+
+  /// Carton arrivé après l'annulation déclaré par le voyageur
+  /// (`POST …/shopping/stray-arrival` accepté). Propriété `merchant`. Jamais
+  /// le commentaire ni les photos.
+  static const shoppingStrayDeclared = 'shopping_stray_declared';
 }

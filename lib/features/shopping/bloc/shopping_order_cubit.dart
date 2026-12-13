@@ -1,6 +1,11 @@
+import 'dart:async';
+
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
+import 'package:dony/features/shopping/domain/shopping_analytics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 sealed class ShoppingOrderState {
@@ -49,13 +54,18 @@ class ShoppingOrderFailure extends ShoppingOrderState {
 /// une devise qui n'a pas trois lettres sont refusés sans appel réseau. Un
 /// second geste pendant un envoi est ignoré (double tap).
 ///
-/// Aucune mesure ici : ni numéro de commande ni montant ne partent aux
-/// analytics (l'événement de la commande est posé avec les autres mesures
-/// shopping).
+/// Mesures : `shoppingOrderRecorded` à l'ajout accepté, `shoppingOrderFailed`
+/// (`action`, `error_code`) à tout refus du back ou panne. Jamais le numéro
+/// de commande, le montant ni le lien de suivi ; une saisie refusée sans
+/// appel réseau n'est pas mesurée. `merchant` est le code de boutique
+/// (`shoppingMerchantAnalyticsCode`), nul pour une boutique libre.
 class ShoppingOrderCubit extends Cubit<ShoppingOrderState> {
-  ShoppingOrderCubit(this._repository) : super(const ShoppingOrderIdle());
+  ShoppingOrderCubit(this._repository, {AnalyticsService? analytics})
+    : _analytics = analytics,
+      super(const ShoppingOrderIdle());
 
   final ShoppingRepository _repository;
+  final AnalyticsService? _analytics;
 
   static final _currency = RegExp(r'^[A-Za-z]{3}$');
 
@@ -66,21 +76,34 @@ class ShoppingOrderCubit extends Cubit<ShoppingOrderState> {
     String bidId,
     ShoppingOrderInput input, {
     String? capturePath,
-  }) =>
-      _save(input, capturePath, (ready) => _repository.addOrder(bidId, ready));
+    String? merchant,
+  }) => _save(
+    input,
+    capturePath,
+    (ready) => _repository.addOrder(bidId, ready),
+    action: 'add',
+    merchant: merchant,
+  );
 
   Future<void> updateOrder(
     String bidId,
     String orderId,
     ShoppingOrderInput input, {
     String? capturePath,
+    String? merchant,
   }) => _save(
     input,
     capturePath,
     (ready) => _repository.updateOrder(bidId, orderId, ready),
+    action: 'update',
+    merchant: merchant,
   );
 
-  Future<void> deleteOrder(String bidId, String orderId) async {
+  Future<void> deleteOrder(
+    String bidId,
+    String orderId, {
+    String? merchant,
+  }) async {
     if (_busy) return;
     emit(const ShoppingOrderSubmitting());
     try {
@@ -89,15 +112,33 @@ class ShoppingOrderCubit extends Cubit<ShoppingOrderState> {
       emit(ShoppingOrderDone(bid, deleted: true));
     } catch (e) {
       if (isClosed) return;
-      emit(ShoppingOrderFailure(unwrapDioError(e)));
+      final error = unwrapDioError(e);
+      emit(ShoppingOrderFailure(error));
+      _logFailed('delete', merchant, error);
     }
+  }
+
+  /// Refus du back ou panne (jamais une saisie refusée en local).
+  void _logFailed(String action, String? merchant, AppException error) {
+    unawaited(
+      _analytics?.logEvent(
+        AnalyticsEvents.shoppingOrderFailed,
+        properties: shoppingEventProperties(
+          merchant: merchant,
+          action: action,
+          errorCode: error.code ?? 'unknown',
+        ),
+      ),
+    );
   }
 
   Future<void> _save(
     ShoppingOrderInput input,
     String? capturePath,
-    Future<BidModel> Function(ShoppingOrderInput ready) send,
-  ) async {
+    Future<BidModel> Function(ShoppingOrderInput ready) send, {
+    required String action,
+    String? merchant,
+  }) async {
     if (_busy) return;
     final invalid = _validate(input);
     if (invalid != null) {
@@ -123,9 +164,19 @@ class ShoppingOrderCubit extends Cubit<ShoppingOrderState> {
       final bid = await send(ready);
       if (isClosed) return;
       emit(ShoppingOrderDone(bid));
+      if (action == 'add') {
+        unawaited(
+          _analytics?.logEvent(
+            AnalyticsEvents.shoppingOrderRecorded,
+            properties: shoppingEventProperties(merchant: merchant),
+          ),
+        );
+      }
     } catch (e) {
       if (isClosed) return;
-      emit(ShoppingOrderFailure(unwrapDioError(e)));
+      final error = unwrapDioError(e);
+      emit(ShoppingOrderFailure(error));
+      _logFailed(action, merchant, error);
     }
   }
 

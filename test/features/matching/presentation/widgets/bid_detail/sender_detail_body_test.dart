@@ -48,6 +48,7 @@ import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
 import 'package:dony/features/payments/data/models/payment_model.dart';
 import 'package:dony/features/payments/data/models/payment_status.dart';
 import 'package:dony/features/shopping/bloc/shopping_order_cubit.dart';
+import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
 import 'package:dony/features/tracking/bloc/tracking_event.dart';
@@ -2104,6 +2105,60 @@ void main() {
       );
       expect(find.byType(SenderHeroCard), findsNothing);
       expect(find.text("Signaler l'absence du voyageur"), findsNothing);
+    });
+  });
+
+  // ── Achat en ligne : carton arrivé malgré l'annulation ─────────────────────
+  group('achat en ligne : carton arrivé chez le voyageur', () {
+    BidModel strayBid({DateTime? arrival}) => shoppingTestBid(
+      status: 'CANCELLED',
+      shopping: ShoppingView(
+        state: ShoppingState.closed,
+        merchantName: 'Zara',
+        merchantCode: 'zara',
+        expectedDeliveryDate: DateTime(2026, 12, 15),
+        consentGiven: true,
+        strayArrivalAt: arrival,
+      ),
+    );
+
+    Future<void> pumpStray(WidgetTester tester, BidModel bid) async {
+      sizeView(tester);
+      await tester.pumpWidget(
+        _host(bid, cancellationBloc, conversationOpenBloc),
+      );
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+    }
+
+    testWidgets('carton daté : message, délai du back, deux boutons', (
+      tester,
+    ) async {
+      await pumpStray(tester, strayBid(arrival: DateTime(2026, 12, 20)));
+
+      final notice = find.byKey(const ValueKey('info-shopping-stray'));
+      expect(notice, findsOneWidget);
+      expect(
+        find.descendant(
+          of: notice,
+          matching: find.textContaining('Vous avez 30 jours'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Écrire au voyageur'), findsOneWidget);
+      expect(find.text('Signaler un problème'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('sans arrivée datée, ou colis ordinaire : rien', (
+      tester,
+    ) async {
+      await pumpStray(tester, strayBid());
+      expect(find.byKey(const ValueKey('info-shopping-stray')), findsNothing);
+
+      await pumpStray(tester, _bid(status: 'CANCELLED'));
+      expect(find.byKey(const ValueKey('info-shopping-stray')), findsNothing);
     });
   });
 }

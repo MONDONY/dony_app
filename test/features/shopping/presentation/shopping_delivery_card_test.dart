@@ -1,6 +1,8 @@
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/matching/bloc/contact_reveal/contact_reveal_bloc.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/contact_phone_model.dart';
@@ -17,6 +19,8 @@ import '../../../helpers/app_fonts.dart';
 import '../../../helpers/shopping_fiche_test_helpers.dart';
 
 class _MockBidRepository extends Mock implements BidRepository {}
+
+class _MockAnalytics extends Mock implements AnalyticsService {}
 
 void main() {
   late _MockBidRepository bids;
@@ -179,6 +183,102 @@ void main() {
       expect(find.text('Copié'), findsOneWidget);
       await tester.pump(const Duration(seconds: 3));
       expect(find.text('Copié'), findsNothing);
+    });
+  });
+
+  group('mesure de la copie', () {
+    late _MockAnalytics analytics;
+
+    setUp(() {
+      analytics = _MockAnalytics();
+      when(
+        () => analytics.logEvent(any(), properties: any(named: 'properties')),
+      ).thenAnswer((_) async {});
+      getIt.registerSingleton<AnalyticsService>(analytics);
+    });
+
+    Map<String, Object?> logged() =>
+        verify(
+              () => analytics.logEvent(
+                AnalyticsEvents.shoppingAddressCopied,
+                properties: captureAny(named: 'properties'),
+              ),
+            ).captured.single
+            as Map<String, Object?>;
+
+    testWidgets('« Tout copier » : merchant et field all, jamais l’adresse', (
+      tester,
+    ) async {
+      await pump(tester, card(shoppingTestBid));
+      await tester.tap(find.byKey(const Key('shopping-copy-all')));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 3));
+
+      final props = logged();
+      expect(props, {'merchant': 'zara', 'field': 'all'});
+      final flat = props.values.join('|');
+      expect(flat, isNot(contains('Pyrénées')));
+      expect(flat, isNot(contains('Moussa')));
+      expect(flat, isNot(contains('75020')));
+    });
+
+    testWidgets('« Copier » d’une ligne : le champ, jamais sa valeur', (
+      tester,
+    ) async {
+      await pump(tester, card(shoppingTestBid));
+      await tester.tap(find.byKey(const Key('shopping-copy-street')));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 3));
+
+      expect(logged(), {'merchant': 'zara', 'field': 'street'});
+    });
+
+    testWidgets('boutique libre : aucun merchant', (tester) async {
+      await pump(
+        tester,
+        card(
+          () => shoppingTestBid(
+            shopping: shoppingTestView(
+              merchantCode: null,
+              merchantName: 'Chez Awa Diop',
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const Key('shopping-copy-all')));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 3));
+
+      expect(logged(), {'field': 'all'});
+    });
+
+    testWidgets('copier le téléphone ne mesure rien', (tester) async {
+      when(() => bids.getCounterpartyContact(any())).thenAnswer(
+        (_) async => const ContactPhoneModel(phoneNumber: '+33612345678'),
+      );
+      await pump(tester, card(shoppingTestBid));
+      await tester.tap(find.byKey(const Key('shopping-phone-reveal')));
+      await tester.pump();
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('shopping-copy-phone')));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 3));
+
+      verifyNever(
+        () => analytics.logEvent(any(), properties: any(named: 'properties')),
+      );
+    });
+
+    testWidgets('sans service de mesure : la copie marche, aucune erreur', (
+      tester,
+    ) async {
+      await getIt.unregister<AnalyticsService>();
+      await pump(tester, card(shoppingTestBid));
+      await tester.tap(find.byKey(const Key('shopping-copy-all')));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 3));
+      expect(clipboard, hasLength(1));
+      expect(tester.takeException(), isNull);
     });
   });
 

@@ -30177,4 +30177,86 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingTripTrackingLabel => 'Courier tracking';
+
+  @override
+  String get shoppingStrayCardTitle => 'Did a box arrive?';
+
+  @override
+  String shoppingStrayCardBody(String sender) {
+    return 'The order was cancelled, but the parcel still reached you? Declare it to let $sender know.';
+  }
+
+  @override
+  String get shoppingStrayCta => 'I got the box';
+
+  @override
+  String get shoppingStraySheetTitle => 'I got the box';
+
+  @override
+  String shoppingStraySheetSubtitle(String sender) {
+    return 'The order was cancelled, but a box has reached you. Declare it to let $sender know, so the box can be collected.';
+  }
+
+  @override
+  String get shoppingStrayPhotosLabel => 'Photos';
+
+  @override
+  String get shoppingStrayPhotosHint => 'optional, up to 4';
+
+  @override
+  String get shoppingStrayCommentLabel => 'Comment';
+
+  @override
+  String get shoppingStrayCommentOptional => 'optional';
+
+  @override
+  String get shoppingStrayCommentHint =>
+      'For example: the box arrived yesterday, it is sealed.';
+
+  @override
+  String shoppingStrayAddressHidden(String sender) {
+    return 'Your address stays hidden from $sender.';
+  }
+
+  @override
+  String get shoppingStraySubmit => 'Declare';
+
+  @override
+  String shoppingStrayDoneSnack(String sender) {
+    return 'Box declared. We are letting $sender know.';
+  }
+
+  @override
+  String shoppingStrayNoticeTitle(String traveler) {
+    return 'The parcel reached $traveler';
+  }
+
+  @override
+  String shoppingStrayNoticeDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingStrayNoticeBody(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'The traveler received the parcel despite the cancellation. You have $_temp0 to have it collected (someone close to you in France, or a return label from the store).';
+  }
+
+  @override
+  String get shoppingStrayNoticeHidden =>
+      'The address stays hidden: talk to the traveler in the conversation.';
+
+  @override
+  String get shoppingStrayWriteTraveler => 'Message the traveler';
 }

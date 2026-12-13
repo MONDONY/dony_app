@@ -11,6 +11,7 @@ import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/shopping/bloc/shopping_order_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
+import 'package:dony/features/shopping/domain/shopping_analytics.dart';
 import 'package:dony/features/shopping/domain/shopping_eligibility.dart'
     show isValidShoppingCartUrl, kShoppingCartUrlMaxLength;
 import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
@@ -272,6 +273,13 @@ class _ShoppingOrderFormState extends State<_ShoppingOrderForm> {
 
   void _revalidate() => widget.canSubmit.value = _valid;
 
+  /// Code de boutique à mesurer : une boutique connue seulement, jamais le
+  /// nom libre d'un « Autre ».
+  String? get _merchantCode => shoppingMerchantAnalyticsCode(
+    code: widget.bid.shopping?.merchantCode,
+    name: widget.bid.shopping?.merchantName,
+  );
+
   void _submit() {
     final amount = _parsedAmount;
     if (!_valid || amount == null) return;
@@ -287,9 +295,15 @@ class _ShoppingOrderFormState extends State<_ShoppingOrderForm> {
     FocusScope.of(context).unfocus();
     final cubit = context.read<ShoppingOrderCubit>();
     final editing = widget.editing;
+    final merchant = _merchantCode;
     if (editing == null) {
       unawaited(
-        cubit.addOrder(widget.bid.id, input, capturePath: _capturePath.value),
+        cubit.addOrder(
+          widget.bid.id,
+          input,
+          capturePath: _capturePath.value,
+          merchant: merchant,
+        ),
       );
     } else {
       unawaited(
@@ -298,6 +312,7 @@ class _ShoppingOrderFormState extends State<_ShoppingOrderForm> {
           editing.id,
           input,
           capturePath: _capturePath.value,
+          merchant: merchant,
         ),
       );
     }
@@ -317,7 +332,9 @@ class _ShoppingOrderFormState extends State<_ShoppingOrderForm> {
       iconAsset: 'trash-2',
     );
     if (confirmed != true || !mounted) return;
-    unawaited(cubit.deleteOrder(widget.bid.id, editing.id));
+    unawaited(
+      cubit.deleteOrder(widget.bid.id, editing.id, merchant: _merchantCode),
+    );
   }
 
   Future<void> _pickDate() async {

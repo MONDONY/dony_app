@@ -33,6 +33,7 @@ import 'package:dony/features/matching/presentation/widgets/tool_status_badge.da
 import 'package:dony/features/payments/data/models/payment_model.dart';
 import 'package:dony/features/shopping/presentation/shopping_refused_notice.dart';
 import 'package:dony/features/shopping/presentation/shopping_sender_section.dart';
+import 'package:dony/features/shopping/presentation/shopping_stray_notice.dart';
 import 'package:dony/features/video_modal/data/models/parcel_role.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -387,6 +388,10 @@ class _SenderDetailBodyState extends State<SenderDetailBody> {
       // marchand, « Trouver un autre voyageur ».
       if (ShoppingRefusedNotice.showsFor(bid))
         ('info-shopping-refused', ShoppingRefusedNotice.ofBid(bid)),
+      // Carton arrivé chez le voyageur malgré l'annulation : délai pour le
+      // faire récupérer, adresse masquée, conversation et signalement.
+      if (ShoppingStrayNotice.shows(bid))
+        ('info-shopping-stray', ShoppingStrayNotice(bid: bid)),
       // Remise bloquée par une déclaration d'absence examinée par l'équipe :
       // ni QR au footer ni au talon, la carte dit pourquoi.
       if (SenderHandoverBlockedCard.shouldShow(bid))

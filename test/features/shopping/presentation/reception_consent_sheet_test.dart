@@ -4,6 +4,8 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_event.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
@@ -27,6 +29,8 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/app_fonts.dart';
 
 class _MockShoppingRepository extends Mock implements ShoppingRepository {}
+
+class _MockAnalytics extends Mock implements AnalyticsService {}
 
 class _MockPickupAddressRepository extends Mock
     implements PickupAddressRepository {}
@@ -217,6 +221,35 @@ void main() {
         verifyNever(() => shopping.recordConsent(any(), any()));
       },
     );
+
+    testWidgets('accord enregistré : mesuré avec la boutique connue, jamais '
+        'l’adresse ni le nom', (tester) async {
+      final analytics = _MockAnalytics();
+      when(
+        () => analytics.logEvent(any(), properties: any(named: 'properties')),
+      ).thenAnswer((_) async {});
+      await getIt.unregister<ShoppingConsentCubit>();
+      getIt.registerFactory<ShoppingConsentCubit>(
+        () => ShoppingConsentCubit(shopping, analytics: analytics),
+      );
+
+      await pump(tester, openSheet);
+      await tapVisible(
+        tester,
+        find.byKey(const Key('shopping-consent-accept')),
+      );
+      await tapVisible(tester, _confirm);
+
+      final props =
+          verify(
+                () => analytics.logEvent(
+                  AnalyticsEvents.shoppingConsentGiven,
+                  properties: captureAny(named: 'properties'),
+                ),
+              ).captured.single
+              as Map<String, Object>;
+      expect(props, {'merchant': 'zara'});
+    });
 
     testWidgets('accord enregistré : vrai, puis plus de feuille pour ce colis '
         '(le modèle encore ancien n’y change rien)', (tester) async {

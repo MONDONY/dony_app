@@ -4,6 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/services/media_service.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
@@ -130,7 +131,7 @@ void main() {
     ).thenAnswer((_) async {});
     await getIt.reset();
     getIt.registerFactory<ShoppingReceptionCubit>(
-      () => ShoppingReceptionCubit(repository, media),
+      () => ShoppingReceptionCubit(repository, media, analytics: analytics),
     );
     getIt.registerFactory<SupplementRequestCubit>(
       () => SupplementRequestCubit(
@@ -374,6 +375,74 @@ void main() {
       final events = verify(() => bidBloc.add(captureAny())).captured;
       expect(events.single, isA<BidDetailRequested>());
       expect((events.single as BidDetailRequested).bidId, 'bid-shop-1');
+    });
+
+    testWidgets(
+      'conforme : mesure avec la boutique et le poids, rien d\'autre',
+      (tester) async {
+        when(
+          () => repository.confirmReception(any(), any()),
+        ).thenAnswer((_) async => _answer());
+        await open(tester);
+        await confirm(tester);
+
+        final props =
+            verify(
+                  () => analytics.logEvent(
+                    AnalyticsEvents.shoppingReceptionConfirmed,
+                    properties: captureAny(named: 'properties'),
+                  ),
+                ).captured.single
+                as Map<String, Object>;
+        expect(props, {'merchant': 'zara', 'weight': 2.0, 'conform': true});
+      },
+    );
+
+    testWidgets('problème : mesure avec le motif en énumération', (
+      tester,
+    ) async {
+      when(
+        () => repository.confirmReception(any(), any()),
+      ).thenAnswer((_) async => _answer(conform: false));
+      await open(tester);
+      await confirm(tester, problem: true);
+
+      final props =
+          verify(
+                () => analytics.logEvent(
+                  AnalyticsEvents.shoppingReceptionProblem,
+                  properties: captureAny(named: 'properties'),
+                ),
+              ).captured.single
+              as Map<String, Object>;
+      expect(props, {
+        'merchant': 'zara',
+        'weight': 2.0,
+        'conform': false,
+        'reason': 'missing_or_different',
+      });
+    });
+
+    testWidgets('refus du back : échec mesuré avec le code', (tester) async {
+      when(() => repository.confirmReception(any(), any())).thenThrow(
+        const ConflictException('x', code: 'shopping-already-received'),
+      );
+      await open(tester);
+      await confirm(tester);
+
+      final props =
+          verify(
+                () => analytics.logEvent(
+                  AnalyticsEvents.shoppingReceptionFailed,
+                  properties: captureAny(named: 'properties'),
+                ),
+              ).captured.single
+              as Map<String, Object>;
+      expect(props, {
+        'merchant': 'zara',
+        'conform': true,
+        'error_code': 'shopping-already-received',
+      });
     });
 
     testWidgets('422 : message, l\'écran reste ouvert', (tester) async {

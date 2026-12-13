@@ -10373,6 +10373,31 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingTripExpectedOn': (l) =>
       l.shoppingTripExpectedOn(placeholderMarker('date')),
   'shoppingTripTrackingLabel': (l) => l.shoppingTripTrackingLabel,
+  'shoppingStrayCardTitle': (l) => l.shoppingStrayCardTitle,
+  'shoppingStrayCardBody': (l) =>
+      l.shoppingStrayCardBody(placeholderMarker('sender')),
+  'shoppingStrayCta': (l) => l.shoppingStrayCta,
+  'shoppingStraySheetTitle': (l) => l.shoppingStraySheetTitle,
+  'shoppingStraySheetSubtitle': (l) =>
+      l.shoppingStraySheetSubtitle(placeholderMarker('sender')),
+  'shoppingStrayPhotosLabel': (l) => l.shoppingStrayPhotosLabel,
+  'shoppingStrayPhotosHint': (l) => l.shoppingStrayPhotosHint,
+  'shoppingStrayCommentLabel': (l) => l.shoppingStrayCommentLabel,
+  'shoppingStrayCommentOptional': (l) => l.shoppingStrayCommentOptional,
+  'shoppingStrayCommentHint': (l) => l.shoppingStrayCommentHint,
+  'shoppingStrayAddressHidden': (l) =>
+      l.shoppingStrayAddressHidden(placeholderMarker('sender')),
+  'shoppingStraySubmit': (l) => l.shoppingStraySubmit,
+  'shoppingStrayDoneSnack': (l) =>
+      l.shoppingStrayDoneSnack(placeholderMarker('sender')),
+  'shoppingStrayNoticeTitle': (l) =>
+      l.shoppingStrayNoticeTitle(placeholderMarker('traveler')),
+  'shoppingStrayNoticeDays': (l) =>
+      l.shoppingStrayNoticeDays(intPlaceholderValue),
+  'shoppingStrayNoticeBody': (l) =>
+      l.shoppingStrayNoticeBody(intPlaceholderValue),
+  'shoppingStrayNoticeHidden': (l) => l.shoppingStrayNoticeHidden,
+  'shoppingStrayWriteTraveler': (l) => l.shoppingStrayWriteTraveler,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui
@@ -11281,4 +11306,9 @@ const textParameters = <String, List<String>>{
   'shoppingTripSender': ['sender'],
   'shoppingTripOrderNumber': ['number'],
   'shoppingTripExpectedOn': ['date'],
+  'shoppingStrayCardBody': ['sender'],
+  'shoppingStraySheetSubtitle': ['sender'],
+  'shoppingStrayAddressHidden': ['sender'],
+  'shoppingStrayDoneSnack': ['sender'],
+  'shoppingStrayNoticeTitle': ['traveler'],
 };

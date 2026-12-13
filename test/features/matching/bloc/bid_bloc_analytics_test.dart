@@ -6,6 +6,7 @@ import 'package:dony/features/matching/bloc/bid_state.dart';
 import 'package:dony/features/matching/data/models/bid_checkout_response_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
+import 'package:dony/features/shopping/data/models/shopping_details.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import '../../../helpers/mock_analytics_backend.dart';
@@ -368,5 +369,211 @@ void main() {
     await bloc.stream.firstWhere((s) => s is BidCreated);
     await Future<void>.delayed(Duration.zero);
     verifyNever(() => backend.capture(any(), any()));
+  });
+  group('achat en ligne', () {
+    final shopping = ShoppingDetails(
+      merchantCode: 'zara',
+      merchantName: 'Zara',
+      expectedDeliveryDate: DateTime(2026, 12, 20),
+      cartCaptureKey: 'bids/sender1/panier.jpg',
+    );
+    final freeShop = ShoppingDetails(
+      merchantName: 'Chez Awa Diop',
+      expectedDeliveryDate: DateTime(2026, 12, 20),
+      cartUrl: 'https://boutique.example/panier/secret-1234',
+    );
+
+    When<Future<BidModel>> stubCreate() => when(
+      () => repo.createBid(
+        parcelValue: any(named: 'parcelValue'),
+        customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
+        announcementId: any(named: 'announcementId'),
+        weightKg: any(named: 'weightKg'),
+        description: any(named: 'description'),
+        contentCategory: any(named: 'contentCategory'),
+        recipientName: any(named: 'recipientName'),
+        recipientPhone: any(named: 'recipientPhone'),
+        paymentMethod: any(named: 'paymentMethod'),
+        countryCode: any(named: 'countryCode'),
+        gridItems: any(named: 'gridItems'),
+        shopping: any(named: 'shopping'),
+      ),
+    );
+
+    BidCreateRequested create(ShoppingDetails? details) => BidCreateRequested(
+      parcelValue: 120,
+      customsRiskAcknowledged: false,
+      announcementId: 'ann1',
+      weightKg: 5.0,
+      description: 'test',
+      contentCategory: 'OTHER',
+      recipientName: 'Test',
+      recipientPhone: '+221700000000',
+      shopping: details,
+    );
+
+    test(
+      'création : shopping_parcel_created et bid_submitted marqué',
+      () async {
+        stubCreate().thenAnswer((_) async => _buildBid());
+
+        final bloc = makeBloc();
+        bloc.add(create(shopping));
+        await bloc.stream.firstWhere((s) => s is BidCreated);
+        await Future<void>.delayed(Duration.zero);
+
+        verify(
+          () => backend.capture(AnalyticsEvents.shoppingParcelCreated, {
+            'merchant': 'zara',
+            'weight': 5.0,
+          }),
+        ).called(1);
+        verify(
+          () => backend.capture(AnalyticsEvents.bidSubmitted, {
+            'announcement_id': 'ann1',
+            'weight_kg': 5.0,
+            'price_per_kg': 12.0,
+            'payment_method': 'stripe',
+            'parcel_kind': 'shopping',
+          }),
+        ).called(1);
+      },
+    );
+
+    test('boutique libre : ni nom, ni lien dans aucune mesure', () async {
+      stubCreate().thenAnswer((_) async => _buildBid());
+
+      final bloc = makeBloc();
+      bloc.add(create(freeShop));
+      await bloc.stream.firstWhere((s) => s is BidCreated);
+      await Future<void>.delayed(Duration.zero);
+
+      verify(
+        () => backend.capture(AnalyticsEvents.shoppingParcelCreated, {
+          'weight': 5.0,
+        }),
+      ).called(1);
+      final all = verify(
+        () => backend.capture(any(), captureAny()),
+      ).captured.map((p) => '$p').join('|');
+      expect(all, isNot(contains('Awa')));
+      expect(all, isNot(contains('secret')));
+      expect(all, isNot(contains('boutique.example')));
+    });
+
+    test(
+      'colis ordinaire : aucun événement shopping, propriétés inchangées',
+      () async {
+        stubCreate().thenAnswer((_) async => _buildBid());
+
+        final bloc = makeBloc();
+        bloc.add(create(null));
+        await bloc.stream.firstWhere((s) => s is BidCreated);
+        await Future<void>.delayed(Duration.zero);
+
+        verifyNever(
+          () => backend.capture(AnalyticsEvents.shoppingParcelCreated, any()),
+        );
+        verify(
+          () => backend.capture(AnalyticsEvents.bidSubmitted, {
+            'announcement_id': 'ann1',
+            'weight_kg': 5.0,
+            'price_per_kg': 12.0,
+            'payment_method': 'stripe',
+          }),
+        ).called(1);
+      },
+    );
+
+    test(
+      'refus : bid_submit_failed marqué, pas de shopping_parcel_created',
+      () async {
+        stubCreate().thenThrow(
+          const ValidationException(
+            'trop tard',
+            code: 'shopping-delivery-too-late',
+          ),
+        );
+
+        final bloc = makeBloc();
+        bloc.add(create(shopping));
+        await bloc.stream.firstWhere((s) => s is BidError);
+        await Future<void>.delayed(Duration.zero);
+
+        verify(
+          () => backend.capture(AnalyticsEvents.bidSubmitFailed, {
+            'payment_method': 'stripe',
+            'error_code': 'shopping-delivery-too-late',
+            'parcel_kind': 'shopping',
+          }),
+        ).called(1);
+        verifyNever(
+          () => backend.capture(AnalyticsEvents.shoppingParcelCreated, any()),
+        );
+      },
+    );
+
+    test(
+      'offre carte : shopping_parcel_created et bid_checkout_started marqué',
+      () async {
+        when(
+          () => repo.checkoutBid(
+            parcelValue: any(named: 'parcelValue'),
+            customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
+            announcementId: any(named: 'announcementId'),
+            weightKg: any(named: 'weightKg'),
+            description: any(named: 'description'),
+            contentCategory: any(named: 'contentCategory'),
+            recipientName: any(named: 'recipientName'),
+            recipientPhone: any(named: 'recipientPhone'),
+            photoKeys: any(named: 'photoKeys'),
+            gridItems: any(named: 'gridItems'),
+            shopping: any(named: 'shopping'),
+          ),
+        ).thenAnswer(
+          (_) async => BidCheckoutResponseModel(
+            bidId: 'bid9',
+            clientSecret: 'pi_9_secret_x',
+            publishableKey: 'pk_test',
+            expiresAt: DateTime(2026, 10, 18),
+            paymentMethodTypes: const ['card'],
+          ),
+        );
+
+        final bloc = makeBloc();
+        bloc.add(
+          BidCheckoutRequested(
+            parcelValue: 120,
+            customsRiskAcknowledged: false,
+            announcementId: 'ann1',
+            weightKg: 3.0,
+            description: 'test',
+            contentCategory: 'OTHER',
+            recipientName: 'Test',
+            recipientPhone: '+221700000000',
+            shopping: shopping,
+          ),
+        );
+        await bloc.stream.firstWhere((s) => s is BidCheckoutReady);
+        await Future<void>.delayed(Duration.zero);
+
+        verify(
+          () => backend.capture(AnalyticsEvents.shoppingParcelCreated, {
+            'merchant': 'zara',
+            'weight': 3.0,
+          }),
+        ).called(1);
+        verify(
+          () => backend.capture(AnalyticsEvents.bidCheckoutStarted, {
+            'announcement_id': 'ann1',
+            'bid_id': 'bid9',
+            'weight_kg': 3.0,
+            'currency': 'EUR',
+            'payment_method': 'card',
+            'parcel_kind': 'shopping',
+          }),
+        ).called(1);
+      },
+    );
   });
 }

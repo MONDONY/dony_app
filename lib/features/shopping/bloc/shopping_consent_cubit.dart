@@ -1,5 +1,10 @@
+import 'dart:async';
+
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
+import 'package:dony/features/shopping/domain/shopping_analytics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 sealed class ShoppingConsentState {
@@ -32,17 +37,24 @@ class ShoppingConsentFailure extends ShoppingConsentState {
 /// (`PUT /bids/{id}/shopping/reception-consent`) : adresse, nom sur le colis
 /// et case cochée.
 ///
-/// Aucune mesure ici : l'adresse et le nom ne partent jamais aux analytics
-/// (l'événement de l'accord est posé avec les autres mesures shopping).
+/// Mesure `shoppingConsentGiven` au succès, avec le seul `merchant` : ni
+/// l'adresse ni le nom sur le colis ne partent aux analytics.
 class ShoppingConsentCubit extends Cubit<ShoppingConsentState> {
-  ShoppingConsentCubit(this._repository)
-    : super(const ShoppingConsentInitial());
+  ShoppingConsentCubit(this._repository, {AnalyticsService? analytics})
+    : _analytics = analytics,
+      super(const ShoppingConsentInitial());
 
   final ShoppingRepository _repository;
+  final AnalyticsService? _analytics;
 
   /// Double tap pendant l'envoi, ou accord déjà enregistré : ignoré. Après
-  /// un échec, un nouvel essai repart.
-  Future<void> submit(String bidId, ReceptionConsentInput input) async {
+  /// un échec, un nouvel essai repart. [merchant] : code de boutique à
+  /// mesurer (`shoppingMerchantAnalyticsCode`), nul pour une boutique libre.
+  Future<void> submit(
+    String bidId,
+    ReceptionConsentInput input, {
+    String? merchant,
+  }) async {
     if (state is ShoppingConsentSubmitting || state is ShoppingConsentDone) {
       return;
     }
@@ -51,6 +63,12 @@ class ShoppingConsentCubit extends Cubit<ShoppingConsentState> {
       await _repository.recordConsent(bidId, input);
       if (isClosed) return;
       emit(const ShoppingConsentDone());
+      unawaited(
+        _analytics?.logEvent(
+          AnalyticsEvents.shoppingConsentGiven,
+          properties: shoppingEventProperties(merchant: merchant),
+        ),
+      );
     } catch (e) {
       if (isClosed) return;
       emit(ShoppingConsentFailure(unwrapDioError(e)));

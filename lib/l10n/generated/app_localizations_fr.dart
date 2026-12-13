@@ -30367,4 +30367,86 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shoppingTripTrackingLabel => 'Suivi du livreur';
+
+  @override
+  String get shoppingStrayCardTitle => 'Un carton est arrivé ?';
+
+  @override
+  String shoppingStrayCardBody(String sender) {
+    return 'La commande a été annulée, mais le colis est quand même arrivé chez vous ? Déclarez-le pour prévenir $sender.';
+  }
+
+  @override
+  String get shoppingStrayCta => 'J\'ai reçu le carton';
+
+  @override
+  String get shoppingStraySheetTitle => 'J\'ai reçu le carton';
+
+  @override
+  String shoppingStraySheetSubtitle(String sender) {
+    return 'La commande a été annulée, mais un carton est arrivé chez vous. Déclarez-le pour prévenir $sender, qui pourra le faire récupérer.';
+  }
+
+  @override
+  String get shoppingStrayPhotosLabel => 'Photos';
+
+  @override
+  String get shoppingStrayPhotosHint => 'facultatif, jusqu\'à 4';
+
+  @override
+  String get shoppingStrayCommentLabel => 'Commentaire';
+
+  @override
+  String get shoppingStrayCommentOptional => 'facultatif';
+
+  @override
+  String get shoppingStrayCommentHint =>
+      'Par exemple : le carton est arrivé hier, il est fermé.';
+
+  @override
+  String shoppingStrayAddressHidden(String sender) {
+    return 'Votre adresse reste masquée pour $sender.';
+  }
+
+  @override
+  String get shoppingStraySubmit => 'Déclarer';
+
+  @override
+  String shoppingStrayDoneSnack(String sender) {
+    return 'Carton déclaré. Nous prévenons $sender.';
+  }
+
+  @override
+  String shoppingStrayNoticeTitle(String traveler) {
+    return 'Le colis est arrivé chez $traveler';
+  }
+
+  @override
+  String shoppingStrayNoticeDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours',
+      one: '1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingStrayNoticeBody(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours',
+      one: '1 jour',
+    );
+    return 'Le voyageur a reçu le colis malgré l\'annulation. Vous avez $_temp0 pour le faire récupérer (un proche en France, ou une étiquette de retour du marchand).';
+  }
+
+  @override
+  String get shoppingStrayNoticeHidden =>
+      'L\'adresse reste masquée : parlez-en au voyageur dans la conversation.';
+
+  @override
+  String get shoppingStrayWriteTraveler => 'Écrire au voyageur';
 }

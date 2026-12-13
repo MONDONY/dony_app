@@ -48329,6 +48329,114 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Suivi du livreur'**
   String get shoppingTripTrackingLabel;
+
+  /// Fiche du voyageur : titre de la carte qui propose de déclarer un carton arrivé après l'annulation d'un achat en ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un carton est arrivé ?'**
+  String get shoppingStrayCardTitle;
+
+  /// Fiche du voyageur : texte de la carte du carton arrivé. {sender} = prénom de l'expéditeur, ou « l'expéditeur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'La commande a été annulée, mais le colis est quand même arrivé chez vous ? Déclarez-le pour prévenir {sender}.'**
+  String shoppingStrayCardBody(String sender);
+
+  /// Bouton qui ouvre la feuille de déclaration d'un carton arrivé après l'annulation (carte de la fiche du voyageur).
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai reçu le carton'**
+  String get shoppingStrayCta;
+
+  /// Feuille de déclaration du carton : titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai reçu le carton'**
+  String get shoppingStraySheetTitle;
+
+  /// Feuille de déclaration du carton : sous-titre. {sender} = prénom de l'expéditeur, ou « l'expéditeur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'La commande a été annulée, mais un carton est arrivé chez vous. Déclarez-le pour prévenir {sender}, qui pourra le faire récupérer.'**
+  String shoppingStraySheetSubtitle(String sender);
+
+  /// Feuille de déclaration du carton : étiquette du champ des photos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos'**
+  String get shoppingStrayPhotosLabel;
+
+  /// Feuille de déclaration du carton : précision à côté de l'étiquette des photos.
+  ///
+  /// In fr, this message translates to:
+  /// **'facultatif, jusqu\'à 4'**
+  String get shoppingStrayPhotosHint;
+
+  /// Feuille de déclaration du carton : étiquette du champ du commentaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commentaire'**
+  String get shoppingStrayCommentLabel;
+
+  /// Feuille de déclaration du carton : précision à côté de l'étiquette du commentaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'facultatif'**
+  String get shoppingStrayCommentOptional;
+
+  /// Feuille de déclaration du carton : exemple dans le champ du commentaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par exemple : le carton est arrivé hier, il est fermé.'**
+  String get shoppingStrayCommentHint;
+
+  /// Feuille de déclaration du carton : rappel que l'adresse du voyageur n'est pas montrée. {sender} = prénom de l'expéditeur, ou « l'expéditeur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre adresse reste masquée pour {sender}.'**
+  String shoppingStrayAddressHidden(String sender);
+
+  /// Feuille de déclaration du carton : bouton d'envoi (pied collant).
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclarer'**
+  String get shoppingStraySubmit;
+
+  /// Message après la déclaration du carton. {sender} = prénom de l'expéditeur, ou « l'expéditeur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Carton déclaré. Nous prévenons {sender}.'**
+  String shoppingStrayDoneSnack(String sender);
+
+  /// Fiche de l'expéditeur : titre de la carte du carton arrivé malgré l'annulation. {traveler} = prénom du voyageur, ou « le voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis est arrivé chez {traveler}'**
+  String shoppingStrayNoticeTitle(String traveler);
+
+  /// Fiche de l'expéditeur : pastille du délai pour faire récupérer le carton.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days, plural, =1{1 jour} other{{days} jours}}'**
+  String shoppingStrayNoticeDays(int days);
+
+  /// Fiche de l'expéditeur : texte de la carte du carton arrivé. {days} = délai en jours (réglage du back).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur a reçu le colis malgré l\'annulation. Vous avez {days, plural, =1{1 jour} other{{days} jours}} pour le faire récupérer (un proche en France, ou une étiquette de retour du marchand).'**
+  String shoppingStrayNoticeBody(int days);
+
+  /// Fiche de l'expéditeur : rappel que l'adresse du voyageur n'est pas montrée.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'adresse reste masquée : parlez-en au voyageur dans la conversation.'**
+  String get shoppingStrayNoticeHidden;
+
+  /// Fiche de l'expéditeur : bouton qui ouvre la conversation avec le voyageur (carton arrivé).
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire au voyageur'**
+  String get shoppingStrayWriteTraveler;
 }
 
 class _AppLocalizationsDelegate

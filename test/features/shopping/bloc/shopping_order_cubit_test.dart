@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/shopping/bloc/shopping_order_cubit.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
@@ -11,6 +13,8 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/shopping_fiche_test_helpers.dart';
 
 class _MockShoppingRepository extends Mock implements ShoppingRepository {}
+
+class _MockAnalytics extends Mock implements AnalyticsService {}
 
 const _input = ShoppingOrderInput(
   orderNumber: 'ZR48201937',
@@ -193,4 +197,124 @@ void main() {
     verify: (_) =>
         verify(() => repository.deleteOrder('bid-shop-1', 'order-1')).called(1),
   );
+  group('mesure', () {
+    late _MockAnalytics analytics;
+
+    setUp(() {
+      analytics = _MockAnalytics();
+      when(
+        () => analytics.logEvent(any(), properties: any(named: 'properties')),
+      ).thenAnswer((_) async {});
+    });
+
+    Map<String, Object> captured(String event) =>
+        verify(
+              () => analytics.logEvent(
+                event,
+                properties: captureAny(named: 'properties'),
+              ),
+            ).captured.single
+            as Map<String, Object>;
+
+    test('commande enregistrée : merchant seulement', () async {
+      when(
+        () => repository.addOrder(any(), any()),
+      ).thenAnswer((_) async => updated);
+      final cubit = ShoppingOrderCubit(repository, analytics: analytics);
+      addTearDown(cubit.close);
+
+      await cubit.addOrder('bid-shop-1', _input, merchant: 'zara');
+
+      final props = captured(AnalyticsEvents.shoppingOrderRecorded);
+      expect(props, {'merchant': 'zara'});
+      // Ni numéro, ni montant, ni lien.
+      expect(props.values.join(), isNot(contains('ZR48201937')));
+      expect(props.values.join(), isNot(contains('79.9')));
+    });
+
+    test(
+      'modification et suppression ne comptent pas comme une commande',
+      () async {
+        when(
+          () => repository.updateOrder(any(), any(), any()),
+        ).thenAnswer((_) async => updated);
+        when(
+          () => repository.deleteOrder(any(), any()),
+        ).thenAnswer((_) async => updated);
+        final cubit = ShoppingOrderCubit(repository, analytics: analytics);
+        addTearDown(cubit.close);
+
+        await cubit.updateOrder(
+          'bid-shop-1',
+          'order-1',
+          _input,
+          merchant: 'zara',
+        );
+        await cubit.deleteOrder('bid-shop-1', 'order-1', merchant: 'zara');
+
+        verifyNever(
+          () => analytics.logEvent(any(), properties: any(named: 'properties')),
+        );
+      },
+    );
+
+    test('refus du back : error_code et action, jamais la saisie', () async {
+      when(() => repository.addOrder(any(), any())).thenThrow(
+        const ConflictException('locked', code: 'shopping-orders-locked'),
+      );
+      final cubit = ShoppingOrderCubit(repository, analytics: analytics);
+      addTearDown(cubit.close);
+
+      await cubit.addOrder('bid-shop-1', _input, merchant: 'zara');
+
+      expect(captured(AnalyticsEvents.shoppingOrderFailed), {
+        'merchant': 'zara',
+        'action': 'add',
+        'error_code': 'shopping-orders-locked',
+      });
+      verifyNever(
+        () => analytics.logEvent(
+          AnalyticsEvents.shoppingOrderRecorded,
+          properties: any(named: 'properties'),
+        ),
+      );
+    });
+
+    test('échec d une modification et d une suppression : action', () async {
+      when(
+        () => repository.updateOrder(any(), any(), any()),
+      ).thenThrow(const NetworkException('offline'));
+      when(
+        () => repository.deleteOrder(any(), any()),
+      ).thenThrow(const NetworkException('offline'));
+      final cubit = ShoppingOrderCubit(repository, analytics: analytics);
+      addTearDown(cubit.close);
+
+      await cubit.updateOrder('bid-shop-1', 'order-1', _input);
+      await cubit.deleteOrder('bid-shop-1', 'order-1');
+
+      final all = verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.shoppingOrderFailed,
+          properties: captureAny(named: 'properties'),
+        ),
+      ).captured.cast<Map<String, Object>>();
+      expect(all.map((p) => p['action']), ['update', 'delete']);
+      expect(all.every((p) => p['error_code'] == 'unknown'), isTrue);
+    });
+
+    test('saisie refusée sans appel réseau : rien n est mesuré', () async {
+      final cubit = ShoppingOrderCubit(repository, analytics: analytics);
+      addTearDown(cubit.close);
+
+      await cubit.addOrder(
+        'bid-shop-1',
+        const ShoppingOrderInput(orderNumber: ' ', amount: 5, currency: 'EUR'),
+      );
+
+      verifyNever(
+        () => analytics.logEvent(any(), properties: any(named: 'properties')),
+      );
+    });
+  });
 }

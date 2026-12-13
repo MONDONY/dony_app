@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/shopping/bloc/shopping_order_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
@@ -18,6 +20,8 @@ import '../../../helpers/app_fonts.dart';
 import '../../../helpers/shopping_fiche_test_helpers.dart';
 
 class _MockShoppingRepository extends Mock implements ShoppingRepository {}
+
+class _MockAnalytics extends Mock implements AnalyticsService {}
 
 final _save = find.byKey(const Key('shopping-order-save'));
 final _delete = find.byKey(const Key('shopping-order-delete'));
@@ -169,6 +173,70 @@ void main() {
         expect(find.text('Votre commande Zara'), findsNothing);
       },
     );
+
+    testWidgets('commande enregistrée : mesurée avec la boutique, jamais le '
+        'numéro', (tester) async {
+      final analytics = _MockAnalytics();
+      when(
+        () => analytics.logEvent(any(), properties: any(named: 'properties')),
+      ).thenAnswer((_) async {});
+      await getIt.unregister<ShoppingOrderCubit>();
+      getIt.registerFactory<ShoppingOrderCubit>(
+        () => ShoppingOrderCubit(repository, analytics: analytics),
+      );
+      await open(tester);
+      await tester.enterText(_field('shopping-order-number'), 'ZR48201937');
+      await tester.pump();
+
+      await tester.tap(_save);
+      await settle(tester);
+
+      final props =
+          verify(
+                () => analytics.logEvent(
+                  AnalyticsEvents.shoppingOrderRecorded,
+                  properties: captureAny(named: 'properties'),
+                ),
+              ).captured.single
+              as Map<String, Object>;
+      expect(props, {'merchant': 'zara'});
+    });
+
+    testWidgets('commande refusée par le back : échec mesuré avec le code', (
+      tester,
+    ) async {
+      final analytics = _MockAnalytics();
+      when(
+        () => analytics.logEvent(any(), properties: any(named: 'properties')),
+      ).thenAnswer((_) async {});
+      when(() => repository.addOrder(any(), any())).thenThrow(
+        const ConflictException('locked', code: 'shopping-orders-locked'),
+      );
+      await getIt.unregister<ShoppingOrderCubit>();
+      getIt.registerFactory<ShoppingOrderCubit>(
+        () => ShoppingOrderCubit(repository, analytics: analytics),
+      );
+      await open(tester);
+      await tester.enterText(_field('shopping-order-number'), 'ZR48201937');
+      await tester.pump();
+
+      await tester.tap(_save);
+      await settle(tester);
+
+      final props =
+          verify(
+                () => analytics.logEvent(
+                  AnalyticsEvents.shoppingOrderFailed,
+                  properties: captureAny(named: 'properties'),
+                ),
+              ).captured.single
+              as Map<String, Object>;
+      expect(props, {
+        'merchant': 'zara',
+        'action': 'add',
+        'error_code': 'shopping-orders-locked',
+      });
+    });
 
     testWidgets('devise du trajet quand la valeur n’en porte pas', (
       tester,

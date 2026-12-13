@@ -371,6 +371,7 @@ import 'package:dony/features/settings/data/repositories/user_language_repositor
 import 'package:dony/features/shopping/bloc/shopping_consent_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_order_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_reception_cubit.dart';
+import 'package:dony/features/shopping/bloc/stray_arrival_cubit.dart';
 import 'package:dony/features/shopping/data/shopping_remote_datasource.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/store_work/bloc/carrier_trip_detail_cubit.dart';
@@ -926,15 +927,29 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
     ),
   );
   getIt.registerFactory<ShoppingConsentCubit>(
-    () => ShoppingConsentCubit(getIt<ShoppingRepository>()),
+    () => ShoppingConsentCubit(
+      getIt<ShoppingRepository>(),
+      analytics: getIt<AnalyticsService>(),
+    ),
   );
   getIt.registerFactory<ShoppingOrderCubit>(
-    () => ShoppingOrderCubit(getIt<ShoppingRepository>()),
+    () => ShoppingOrderCubit(
+      getIt<ShoppingRepository>(),
+      analytics: getIt<AnalyticsService>(),
+    ),
   );
   getIt.registerFactory<ShoppingReceptionCubit>(
     () => ShoppingReceptionCubit(
       getIt<ShoppingRepository>(),
       getIt<DonyMediaService>(),
+      analytics: getIt<AnalyticsService>(),
+    ),
+  );
+  getIt.registerFactory<StrayArrivalCubit>(
+    () => StrayArrivalCubit(
+      getIt<ShoppingRepository>(),
+      getIt<DonyMediaService>(),
+      analytics: getIt<AnalyticsService>(),
     ),
   );
   getIt.registerFactory<BidBloc>(

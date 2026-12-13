@@ -1223,4 +1223,54 @@ void main() {
       });
     }
   });
+  // Colis achat en ligne (yadony-back, lot 1) : neuf types, tous vers la fiche
+  // du colis, comme le lien `yadony://bids/{bidId}` du back.
+  group('resolveNotificationRoute — achat en ligne', () {
+    const shoppingTypes = [
+      'SHOPPING_FIRST_ORDER',
+      'SHOPPING_RECEIVED',
+      'SHOPPING_PROBLEM',
+      'SHOPPING_DEFERRED',
+      'SHOPPING_DEFERRED_TRAVELER',
+      'SHOPPING_REMINDER',
+      'SHOPPING_DEFERRAL_EXPIRED',
+      'SHOPPING_DEFERRAL_EXPIRED_TRAVELER',
+      'SHOPPING_STRAY_ARRIVAL',
+    ];
+
+    for (final type in shoppingTypes) {
+      test('$type avec un bidId valide ouvre la fiche du colis', () {
+        expect(
+          resolveNotificationRoute(type, {'type': type, 'bidId': bidId}),
+          '/bids/$bidId',
+        );
+      });
+
+      test('$type sans bidId ou avec un bidId invalide : aucune route', () {
+        expect(resolveNotificationRoute(type, {}), isNull);
+        expect(resolveNotificationRoute(type, {'bidId': '../admin'}), isNull);
+        expect(resolveNotificationRoute(type, {'bidId': 'bid-1'}), isNull);
+        expect(resolveNotificationRoute(type, {'bidId': ''}), isNull);
+      });
+    }
+
+    test('un type voisin non listé reste sans route', () {
+      expect(
+        resolveNotificationRoute('SHOPPING_UNKNOWN', {'bidId': bidId}),
+        isNull,
+      );
+    });
+
+    test('les colis ordinaires ne changent pas', () {
+      expect(
+        resolveNotificationRoute('BID_ACCEPTED', {'bidId': bidId}),
+        '/bids/$bidId',
+      );
+      expect(
+        resolveNotificationRoute('PARCEL_REFUSED', {'bidId': bidId}),
+        '/bids/$bidId',
+      );
+      expect(resolveNotificationRoute('PROMO', {'bidId': bidId}), isNull);
+    });
+  });
 }

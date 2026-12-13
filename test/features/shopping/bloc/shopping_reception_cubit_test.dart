@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/services/media_service.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/shopping/bloc/shopping_reception_cubit.dart';
@@ -15,6 +17,8 @@ import '../../../helpers/shopping_fiche_test_helpers.dart';
 class _MockRepository extends Mock implements ShoppingRepository {}
 
 class _MockMedia extends Mock implements DonyMediaService {}
+
+class _MockAnalytics extends Mock implements AnalyticsService {}
 
 class _FakeInput extends Fake implements ShoppingReceptionInput {}
 
@@ -400,6 +404,117 @@ void main() {
       expect(cubit.state.submitting, isFalse);
       expect(cubit.state.result, isNull);
       expect(cubit.state.canSubmit, isTrue);
+    });
+  });
+  group('mesure', () {
+    late _MockAnalytics analytics;
+    late ShoppingReceptionCubit measured;
+
+    setUp(() {
+      analytics = _MockAnalytics();
+      when(
+        () => analytics.logEvent(any(), properties: any(named: 'properties')),
+      ).thenAnswer((_) async {});
+      measured = ShoppingReceptionCubit(repository, media, analytics: analytics)
+        ..init(2, bidId: 'bid-shop-1', merchant: 'zara');
+    });
+
+    tearDown(() => measured.close());
+
+    Future<void> fill({required bool conform}) async {
+      await measured.addPhoto(ImageSource.camera);
+      measured
+        ..setWeight(3)
+        ..setConform(conform);
+      if (!conform) {
+        measured
+          ..setReason(ShoppingProblemReason.damaged)
+          ..setComment('Le carton est écrasé chez 24 rue des Pyrénées');
+      }
+    }
+
+    Map<String, Object> captured(String event) =>
+        verify(
+              () => analytics.logEvent(
+                event,
+                properties: captureAny(named: 'properties'),
+              ),
+            ).captured.single
+            as Map<String, Object>;
+
+    test('réception conforme : merchant, weight, conform', () async {
+      when(
+        () => repository.confirmReception(any(), any()),
+      ).thenAnswer((_) async => shoppingTestBid(status: 'HANDED_OVER'));
+      await fill(conform: true);
+
+      await measured.submit();
+
+      expect(captured(AnalyticsEvents.shoppingReceptionConfirmed), {
+        'merchant': 'zara',
+        'weight': 3.0,
+        'conform': true,
+      });
+    });
+
+    test('problème : motif en énumération, jamais le mot', () async {
+      when(
+        () => repository.confirmReception(any(), any()),
+      ).thenAnswer((_) async => shoppingTestBid());
+      await fill(conform: false);
+
+      await measured.submit();
+
+      final props = captured(AnalyticsEvents.shoppingReceptionProblem);
+      expect(props, {
+        'merchant': 'zara',
+        'weight': 3.0,
+        'conform': false,
+        'reason': 'damaged',
+      });
+      verifyNever(
+        () => analytics.logEvent(
+          AnalyticsEvents.shoppingReceptionConfirmed,
+          properties: any(named: 'properties'),
+        ),
+      );
+    });
+
+    test('échec : error_code du back et conform', () async {
+      when(() => repository.confirmReception(any(), any())).thenThrow(
+        const ConflictException('déjà', code: 'shopping-already-received'),
+      );
+      await fill(conform: true);
+
+      await measured.submit();
+
+      expect(captured(AnalyticsEvents.shoppingReceptionFailed), {
+        'merchant': 'zara',
+        'conform': true,
+        'error_code': 'shopping-already-received',
+      });
+    });
+
+    test('échec sans code : unknown', () async {
+      when(
+        () => repository.confirmReception(any(), any()),
+      ).thenThrow(const NetworkException('offline'));
+      await fill(conform: false);
+
+      await measured.submit();
+
+      expect(
+        captured(AnalyticsEvents.shoppingReceptionFailed)['error_code'],
+        'unknown',
+      );
+    });
+
+    test('envoi refusé en local (aucune photo) : rien n est mesuré', () async {
+      measured.setConform(true);
+      await measured.submit();
+      verifyNever(
+        () => analytics.logEvent(any(), properties: any(named: 'properties')),
+      );
     });
   });
 }

@@ -25,6 +25,7 @@ import 'package:dony/features/matching/presentation/widgets/bid_detail/traveler_
 import 'package:dony/features/matching/presentation/widgets/bid_detail/trip_reschedule_card.dart';
 import 'package:dony/features/matching/presentation/widgets/billet/colis_billet.dart';
 import 'package:dony/features/shopping/presentation/shopping_request_block.dart';
+import 'package:dony/features/shopping/presentation/shopping_stray_card.dart';
 import 'package:dony/features/tracking/presentation/widgets/delivery_departure_gate.dart';
 import 'package:dony/features/video_modal/data/models/parcel_role.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -370,6 +371,10 @@ class _TravelerDetailBodyState extends State<TravelerDetailBody> {
       // Achat en ligne à accepter ou refuser : boutique, date, panier.
       if (ShoppingRequestBlock.showsForTravelerDecision(bid))
         ('shopping-request', ShoppingRequestBlock.ofBid(bid, framed: true)),
+      // Achat en ligne annulé dont le carton est arrivé chez le voyageur :
+      // « J'ai reçu le carton » (seulement si le back le dit déclarable).
+      if (ShoppingStrayCard.shows(bid))
+        ('shopping-stray', ShoppingStrayCard(bid: bid)),
       if (actions.isNotEmpty)
         (
           'todo',

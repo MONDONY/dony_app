@@ -2,12 +2,16 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/shopping/bloc/shopping_consent_cubit.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockShoppingRepository extends Mock implements ShoppingRepository {}
+
+class _MockAnalytics extends Mock implements AnalyticsService {}
 
 const _input = ReceptionConsentInput(
   pickupAddressId: 'addr-1',
@@ -107,4 +111,68 @@ void main() {
       isA<ShoppingConsentDone>(),
     ],
   );
+  group('mesure', () {
+    late _MockAnalytics analytics;
+
+    setUp(() {
+      analytics = _MockAnalytics();
+      when(
+        () => analytics.logEvent(any(), properties: any(named: 'properties')),
+      ).thenAnswer((_) async {});
+    });
+
+    test('accord donné : merchant seulement, ni adresse ni nom', () async {
+      when(
+        () => repository.recordConsent(any(), any()),
+      ).thenAnswer((_) async {});
+      final cubit = ShoppingConsentCubit(repository, analytics: analytics);
+      addTearDown(cubit.close);
+
+      await cubit.submit('bid-1', _input, merchant: 'zara');
+
+      final props =
+          verify(
+                () => analytics.logEvent(
+                  AnalyticsEvents.shoppingConsentGiven,
+                  properties: captureAny(named: 'properties'),
+                ),
+              ).captured.single
+              as Map<String, Object>;
+      expect(props, {'merchant': 'zara'});
+    });
+
+    test('boutique libre : aucune propriété', () async {
+      when(
+        () => repository.recordConsent(any(), any()),
+      ).thenAnswer((_) async {});
+      final cubit = ShoppingConsentCubit(repository, analytics: analytics);
+      addTearDown(cubit.close);
+
+      await cubit.submit('bid-1', _input);
+
+      final props =
+          verify(
+                () => analytics.logEvent(
+                  AnalyticsEvents.shoppingConsentGiven,
+                  properties: captureAny(named: 'properties'),
+                ),
+              ).captured.single
+              as Map<String, Object>;
+      expect(props, isEmpty);
+    });
+
+    test('refus du back : rien n est mesuré', () async {
+      when(() => repository.recordConsent(any(), any())).thenThrow(
+        const ConflictException('locked', code: 'shopping-consent-locked'),
+      );
+      final cubit = ShoppingConsentCubit(repository, analytics: analytics);
+      addTearDown(cubit.close);
+
+      await cubit.submit('bid-1', _input, merchant: 'zara');
+
+      verifyNever(
+        () => analytics.logEvent(any(), properties: any(named: 'properties')),
+      );
+    });
+  });
 }

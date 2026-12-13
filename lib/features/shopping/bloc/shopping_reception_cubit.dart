@@ -1,12 +1,16 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/services/media_service.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/weight_step.dart'
     show kWeightStep, snapWeight;
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
+import 'package:dony/features/shopping/domain/shopping_analytics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -153,22 +157,33 @@ class ShoppingReceptionState {
 /// réception attend la fin des envois. Un second envoi pendant le premier, ou après une réception
 /// enregistrée, est ignoré (double tap).
 ///
-/// Aucune mesure ici (posées avec les autres mesures shopping), et jamais ni
-/// photo, ni adresse, ni commentaire dans un journal.
+/// Mesures à l'envoi : `shoppingReceptionConfirmed` (conforme),
+/// `shoppingReceptionProblem` (avec le motif en énumération) ou
+/// `shoppingReceptionFailed` (`error_code`), avec `merchant` (code de
+/// boutique, voir [init]), `weight` et `conform`. Jamais ni photo, ni adresse,
+/// ni commentaire dans un journal ou une mesure.
 class ShoppingReceptionCubit extends Cubit<ShoppingReceptionState> {
-  ShoppingReceptionCubit(this._repository, this._media)
-    : super(const ShoppingReceptionState());
+  ShoppingReceptionCubit(
+    this._repository,
+    this._media, {
+    AnalyticsService? analytics,
+  }) : _analytics = analytics,
+       super(const ShoppingReceptionState());
 
   final ShoppingRepository _repository;
   final DonyMediaService _media;
+  final AnalyticsService? _analytics;
 
   String _bidId = '';
+  String? _merchant;
   bool _picking = false;
 
   /// Colis [bidId], poids prévu [plannedWeightKg] : le compteur part de ce
-  /// poids, au pas de 0,5 kg, 0,5 kg au moins.
-  void init(double plannedWeightKg, {required String bidId}) {
+  /// poids, au pas de 0,5 kg, 0,5 kg au moins. [merchant] : code de boutique
+  /// à mesurer (`shoppingMerchantAnalyticsCode`), nul pour une boutique libre.
+  void init(double plannedWeightKg, {required String bidId, String? merchant}) {
     _bidId = bidId;
+    _merchant = merchant;
     emit(
       state.copyWith(
         plannedWeightKg: plannedWeightKg,
@@ -281,9 +296,33 @@ class ShoppingReceptionCubit extends Cubit<ShoppingReceptionState> {
       final bid = await _repository.confirmReception(_bidId, input);
       if (isClosed) return;
       emit(state.copyWith(submitting: false, result: () => bid));
+      unawaited(
+        _analytics?.logEvent(
+          conform
+              ? AnalyticsEvents.shoppingReceptionConfirmed
+              : AnalyticsEvents.shoppingReceptionProblem,
+          properties: shoppingEventProperties(
+            merchant: _merchant,
+            weight: input.weightKg,
+            conform: conform,
+            reason: input.problemReason,
+          ),
+        ),
+      );
     } catch (e) {
       if (isClosed) return;
-      emit(state.copyWith(submitting: false, error: () => unwrapDioError(e)));
+      final error = unwrapDioError(e);
+      emit(state.copyWith(submitting: false, error: () => error));
+      unawaited(
+        _analytics?.logEvent(
+          AnalyticsEvents.shoppingReceptionFailed,
+          properties: shoppingEventProperties(
+            merchant: _merchant,
+            conform: conform,
+            errorCode: error.code ?? 'unknown',
+          ),
+        ),
+      );
     }
   }
 }
