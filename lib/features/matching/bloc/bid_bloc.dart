@@ -104,6 +104,7 @@ class BidBloc extends Bloc<BidEvent, BidState> {
         gridItems: event.gridItems,
         parcelValue: event.parcelValue,
         customsRiskAcknowledged: event.customsRiskAcknowledged,
+        shopping: event.shopping,
       );
       emit(BidCheckoutReady(response));
       // Offre carte créée en attente de paiement : sans cet événement, une
@@ -151,6 +152,7 @@ class BidBloc extends Bloc<BidEvent, BidState> {
         gridItems: event.gridItems,
         parcelValue: event.parcelValue,
         customsRiskAcknowledged: event.customsRiskAcknowledged,
+        shopping: event.shopping,
       );
       emit(BidCreated(bid));
       unawaited(

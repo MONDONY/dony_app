@@ -310,4 +310,66 @@ void main() {
       ],
     );
   });
+
+  group('achat en ligne', () {
+    final shoppingMissing = complete.copyWith(
+      isShopping: true,
+      readyPhotos: 0,
+      merchantName: '',
+      deliveryDate: DateTime(2026, 12, 15),
+      cartCapturePath: null,
+    );
+
+    blocTest<CreateBidWizardCubit, CreateBidWizardState>(
+      'écran 2 sans boutique ni capture : reste, surligne, logue les champs',
+      build: () => CreateBidWizardCubit(analytics),
+      seed: () => const CreateBidWizardState(
+        step: CreateBidStep.parcel,
+        highlighted: {},
+        attempt: 0,
+      ),
+      act: (c) => expect(c.next(shoppingMissing), isFalse),
+      expect: () => [
+        const CreateBidWizardState(
+          step: CreateBidStep.parcel,
+          highlighted: {CreateBidField.merchant, CreateBidField.cartProof},
+          attempt: 1,
+        ),
+      ],
+      verify: (_) {
+        verify(
+          () => analytics.logEvent(
+            AnalyticsEvents.bidCreateMissingField,
+            properties: {'step': 2, 'field': 'merchant'},
+          ),
+        ).called(1);
+        verify(
+          () => analytics.logEvent(
+            AnalyticsEvents.bidCreateMissingField,
+            properties: {'step': 2, 'field': 'cartProof'},
+          ),
+        ).called(1);
+      },
+    );
+
+    blocTest<CreateBidWizardCubit, CreateBidWizardState>(
+      'retour au colis ordinaire : les champs d\'achat ne sont plus surlignés',
+      build: () => CreateBidWizardCubit(analytics),
+      seed: () => const CreateBidWizardState(
+        step: CreateBidStep.parcel,
+        highlighted: {CreateBidField.merchant, CreateBidField.cartProof},
+        attempt: 1,
+      ),
+      act: (c) => c.refresh(
+        shoppingMissing.copyWith(isShopping: false, readyPhotos: 1),
+      ),
+      expect: () => [
+        const CreateBidWizardState(
+          step: CreateBidStep.parcel,
+          highlighted: {},
+          attempt: 1,
+        ),
+      ],
+    );
+  });
 }

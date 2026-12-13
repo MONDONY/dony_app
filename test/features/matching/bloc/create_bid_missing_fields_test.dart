@@ -340,4 +340,152 @@ void main() {
     expect(CreateBidStep.weight.index + 1, 1);
     expect(CreateBidStep.summary.index + 1, 4);
   });
+
+  group('achat en ligne', () {
+    // Achat en ligne complet : boutique, date, valeur, contenu et capture du
+    // panier jointe. Aucune photo du colis.
+    final shopping = const CreateBidSnapshot.complete().copyWith(
+      isShopping: true,
+      readyPhotos: 0,
+      merchantName: 'Zara',
+      deliveryDate: DateTime(2026, 12, 15),
+      cartCapturePath: '/tmp/panier.png',
+      cartCaptureReady: true,
+    );
+
+    test('complet : rien ne manque, sans photo du colis', () {
+      expect(missingFieldsFor(CreateBidStep.parcel, shopping), isEmpty);
+    });
+
+    test(
+      'la photo du colis n\'est jamais demandée, même en cours d\'envoi',
+      () {
+        expect(
+          missingFieldsFor(
+            CreateBidStep.parcel,
+            shopping.copyWith(readyPhotos: 0, uploadingPhotos: 1),
+          ),
+          isEmpty,
+        );
+      },
+    );
+
+    test('vide : boutique, contenu, valeur, date et panier, dans l\'ordre '
+        'de l\'écran', () {
+      final empty = shopping.copyWith(
+        merchantName: '   ',
+        deliveryDate: null,
+        parcelValue: null,
+        contents: const {},
+        cartCapturePath: null,
+        cartCaptureReady: false,
+      );
+      expect(missingFieldsFor(CreateBidStep.parcel, empty), [
+        CreateBidField.merchant,
+        CreateBidField.content,
+        CreateBidField.parcelValue,
+        CreateBidField.deliveryDate,
+        CreateBidField.cartProof,
+      ]);
+    });
+
+    test('valeur à 0 : parcelValue à l\'écran 2', () {
+      expect(
+        missingFieldsFor(
+          CreateBidStep.parcel,
+          shopping.copyWith(parcelValue: 0),
+        ),
+        [CreateBidField.parcelValue],
+      );
+    });
+
+    test('un lien https valide sans capture ne suffit pas', () {
+      expect(
+        missingFieldsFor(
+          CreateBidStep.parcel,
+          shopping.copyWith(
+            cartCapturePath: null,
+            cartCaptureReady: false,
+            cartUrl: 'https://www.zara.com/fr/panier',
+          ),
+        ),
+        [CreateBidField.cartProof],
+      );
+    });
+
+    test('capture en cours d\'envoi : cartProof reste signalé', () {
+      expect(
+        missingFieldsFor(
+          CreateBidStep.parcel,
+          shopping.copyWith(cartCaptureReady: false),
+        ),
+        [CreateBidField.cartProof],
+      );
+    });
+
+    test('capture jointe et lien invalide : cartProof', () {
+      for (final bad in ['http://zara.com/panier', 'zara.com', 'https://']) {
+        expect(
+          missingFieldsFor(
+            CreateBidStep.parcel,
+            shopping.copyWith(cartUrl: bad),
+          ),
+          [CreateBidField.cartProof],
+          reason: bad,
+        );
+      }
+    });
+
+    test('capture jointe et lien https valide (ou vide) : rien', () {
+      for (final ok in ['', '   ', 'https://www.zara.com/fr/panier']) {
+        expect(
+          missingFieldsFor(
+            CreateBidStep.parcel,
+            shopping.copyWith(cartUrl: ok),
+          ),
+          isEmpty,
+          reason: ok,
+        );
+      }
+    });
+
+    test('écran 3 : la valeur n\'y est plus demandée', () {
+      expect(
+        missingFieldsFor(
+          CreateBidStep.recipient,
+          shopping.copyWith(parcelValue: null),
+        ),
+        isEmpty,
+      );
+    });
+
+    test('colis ordinaire : les champs d\'achat sont ignorés', () {
+      final ordinary = const CreateBidSnapshot.complete().copyWith(
+        merchantName: '',
+        deliveryDate: null,
+        cartCapturePath: null,
+      );
+      expect(missingFieldsFor(CreateBidStep.parcel, ordinary), isEmpty);
+      expect(
+        missingFieldsFor(
+          CreateBidStep.recipient,
+          ordinary.copyWith(parcelValue: null),
+        ),
+        [CreateBidField.parcelValue],
+      );
+    });
+
+    test('copyWith : null explicite efface la date et la capture', () {
+      final cleared = shopping.copyWith(
+        deliveryDate: null,
+        cartCapturePath: null,
+      );
+      expect(cleared.deliveryDate, isNull);
+      expect(cleared.cartCapturePath, isNull);
+      expect(
+        shopping.copyWith(weightKg: 2).deliveryDate,
+        DateTime(2026, 12, 15),
+      );
+    });
+  });
 }

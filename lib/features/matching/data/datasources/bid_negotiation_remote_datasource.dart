@@ -2,6 +2,7 @@ import 'package:dony/core/network/api_client.dart';
 import 'package:dony/features/matching/data/models/bid_checkout_response_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_negotiation.dart';
+import 'package:dony/features/shopping/data/models/shopping_details.dart';
 
 /// Appels HTTP du fil de négociation du prix d'un trajet.
 ///
@@ -30,6 +31,7 @@ class BidNegotiationRemoteDatasource {
     List<Map<String, dynamic>>? gridItems,
     required double parcelValue,
     required bool customsRiskAcknowledged,
+    ShoppingDetails? shopping,
   }) async {
     final body = <String, dynamic>{
       'description': description,
@@ -54,6 +56,8 @@ class BidNegotiationRemoteDatasource {
     if (gridItems != null && gridItems.isNotEmpty) {
       body['gridItems'] = gridItems;
     }
+    // Achat en ligne seulement : un colis ordinaire garde son corps exact.
+    if (shopping != null) body['shopping'] = shopping.toJson();
     final response = await _apiClient.dio.post(
       '/announcements/$announcementId/bids/negotiation',
       data: body,
