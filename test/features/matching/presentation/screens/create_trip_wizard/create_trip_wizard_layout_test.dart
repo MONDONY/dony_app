@@ -444,6 +444,75 @@ void main() {
   TripWizardCubit cubitOf(WidgetTester tester) =>
       tester.element(find.byType(StepWizardScaffold)).read<TripWizardCubit>();
 
+  group('récapitulatif à 360 × 640', () {
+    /// Défilement nécessaire pour voir le bas de la carte de la somme, et
+    /// pour voir le bas de la carte des moyens de paiement.
+    Future<({double payment, double amount})> overflow(
+      WidgetTester tester, {
+      required Locale locale,
+      required String currency,
+      StripeAccountState? stripeState,
+    }) async {
+      await pumpScreen(
+        tester,
+        user: _particulier,
+        locale: locale,
+        stripeState: stripeState,
+      );
+      tester.view.physicalSize = const Size(360 * 3, 640 * 3);
+      await tester.pump();
+      cubitOf(tester).restore(
+        _complete().copyWith(currency: currency),
+        TripWizardStep.summary,
+      );
+      await settle(tester);
+      await settle(tester);
+      final viewport = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(StepWizardScaffold),
+              matching: find.byType(SingleChildScrollView),
+            )
+            .first,
+      );
+      double past(Key key) =>
+          (tester.getRect(find.byKey(key)).bottom - viewport.bottom).clamp(
+            0,
+            double.infinity,
+          );
+      expect(tester.takeException(), isNull);
+      return (
+        payment: past(const Key('summary-payment-card')),
+        amount: past(const Key('summary-amount-card')),
+      );
+    }
+
+    for (final locale in [AppL10n.fr, AppL10n.en]) {
+      testWidgets(
+        'payment and amount fit without scrolling in ${locale.languageCode} (EUR)',
+        (tester) async {
+          final o = await overflow(tester, locale: locale, currency: 'EUR');
+          expect(o.payment, 0);
+          expect(o.amount, 0);
+        },
+      );
+    }
+
+    // En franc CFA, le mobile money ajoute une ligne : les moyens de paiement
+    // tiennent toujours, la somme demande un court défilement (56 px en
+    // français, 36 px en anglais, mesurés le 13/12/2026).
+    for (final locale in [AppL10n.fr, AppL10n.en]) {
+      testWidgets(
+        'with mobile money (XOF) only a short scroll shows the amount in ${locale.languageCode}',
+        (tester) async {
+          final o = await overflow(tester, locale: locale, currency: 'XOF');
+          expect(o.payment, 0);
+          expect(o.amount, lessThanOrEqualTo(60));
+        },
+      );
+    }
+  });
+
   group('360 dp, français et anglais', () {
     const locales = [AppL10n.fr, AppL10n.en];
 
@@ -694,8 +763,12 @@ void main() {
 
       // Écran 9 : publication.
       expect(find.text('Tout est bon ?'), findsOneWidget);
+      // « Publier le trajet » ouvre la feuille du résumé complet, où
+      // « Publier mon trajet » publie.
+      await tester.tap(find.byKey(const Key('summary-publish-open')));
+      await settle(tester);
       expect(find.text('Publier mon trajet'), findsOneWidget);
-      await tester.ensureVisible(find.byKey(const Key('summary-publish')));
+      _expectButtonsOneLine(tester, 'feuille de confirmation');
       await tester.tap(find.byKey(const Key('summary-publish')));
       await settle(tester);
 
@@ -797,7 +870,8 @@ void main() {
 
       // Écran 9 : publication.
       expect(find.text('Tout est bon ?'), findsOneWidget);
-      await tester.ensureVisible(find.byKey(const Key('summary-publish')));
+      await tester.tap(find.byKey(const Key('summary-publish-open')));
+      await settle(tester);
       await tester.tap(find.byKey(const Key('summary-publish')));
       await settle(tester);
 

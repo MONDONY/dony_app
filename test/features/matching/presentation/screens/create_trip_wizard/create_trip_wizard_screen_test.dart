@@ -1015,8 +1015,16 @@ void main() {
       await settle(tester);
       await settle(tester);
 
-      expect(find.text('Publier mon trajet'), findsOneWidget);
+      // Barre du bas : « Précédent » et « Publier le trajet », qui ouvre la
+      // feuille de confirmation où « Publier mon trajet » publie.
+      expect(find.text('Publier le trajet'), findsOneWidget);
+      expect(find.text('Publier mon trajet'), findsNothing);
       expect(find.text('Suivant'), findsNothing);
+      await tester.tap(find.byKey(const Key('summary-publish-open')));
+      // La feuille finit de monter.
+      await settle(tester);
+      await settle(tester);
+      expect(find.text('Vérifiez votre trajet'), findsOneWidget);
       await tester.tap(find.byKey(const Key('summary-publish')));
       await settle(tester);
 

@@ -9933,6 +9933,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'tripWizardSummaryTilePlaces': (l) => l.tripWizardSummaryTilePlaces,
   'tripWizardSummaryTileKg': (l) => l.tripWizardSummaryTileKg,
   'tripWizardSummaryTileContent': (l) => l.tripWizardSummaryTileContent,
+  'tripWizardSummaryTileItemPrices': (l) => l.tripWizardSummaryTileItemPrices,
+  'tripWizardSummaryTilePayment': (l) => l.tripWizardSummaryTilePayment,
   'tripWizardSummaryHandover': (l) =>
       l.tripWizardSummaryHandover(placeholderMarker('when')),
   'tripWizardSummaryModalities': (l) => l.tripWizardSummaryModalities,
@@ -9965,6 +9967,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'tripWizardLegsAdd': (l) => l.tripWizardLegsAdd,
   'tripWizardPublishButton': (l) => l.tripWizardPublishButton,
   'tripWizardSaveDraft': (l) => l.tripWizardSaveDraft,
+  'tripWizardPublishOpen': (l) => l.tripWizardPublishOpen,
+  'tripWizardPublishSheetTitle': (l) => l.tripWizardPublishSheetTitle,
   'priceItemSuitcase23': (l) => l.priceItemSuitcase23,
   'priceItemSuitcase23Hint': (l) => l.priceItemSuitcase23Hint,
   'priceItemSuitcase32': (l) => l.priceItemSuitcase32,

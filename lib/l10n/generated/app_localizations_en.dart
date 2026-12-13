@@ -29007,6 +29007,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripWizardSummaryTileContent => 'Contents';
 
   @override
+  String get tripWizardSummaryTileItemPrices => 'Item prices';
+
+  @override
+  String get tripWizardSummaryTilePayment => 'Payment';
+
+  @override
   String tripWizardSummaryHandover(String when) {
     return 'handover by $when';
   }
@@ -29084,6 +29090,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripWizardSaveDraft => 'Save as draft';
+
+  @override
+  String get tripWizardPublishOpen => 'Post trip';
+
+  @override
+  String get tripWizardPublishSheetTitle => 'Check your trip';
 
   @override
   String get priceItemSuitcase23 => '23 kg suitcase';

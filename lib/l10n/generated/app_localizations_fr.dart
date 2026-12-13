@@ -29194,6 +29194,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tripWizardSummaryTileContent => 'Contenu';
 
   @override
+  String get tripWizardSummaryTileItemPrices => 'Prix par article';
+
+  @override
+  String get tripWizardSummaryTilePayment => 'Paiement';
+
+  @override
   String tripWizardSummaryHandover(String when) {
     return 'remise avant le $when';
   }
@@ -29271,6 +29277,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tripWizardSaveDraft => 'Enregistrer en brouillon';
+
+  @override
+  String get tripWizardPublishOpen => 'Publier le trajet';
+
+  @override
+  String get tripWizardPublishSheetTitle => 'Vérifiez votre trajet';
 
   @override
   String get priceItemSuitcase23 => 'Valise 23 kg';

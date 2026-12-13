@@ -46446,11 +46446,23 @@ abstract class AppLocalizations {
   /// **'Kilos et prix'**
   String get tripWizardSummaryTileKg;
 
-  /// Écran 9 : titre de la tuile des contenus.
+  /// Écran 9, feuille de confirmation : titre de la ligne des contenus.
   ///
   /// In fr, this message translates to:
   /// **'Contenu'**
   String get tripWizardSummaryTileContent;
+
+  /// Écran 9, feuille de confirmation : titre de la ligne des prix par article (le crayon ramène à l'écran 7).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix par article'**
+  String get tripWizardSummaryTileItemPrices;
+
+  /// Écran 9, feuille de confirmation : titre de la ligne des moyens de paiement acceptés.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement'**
+  String get tripWizardSummaryTilePayment;
 
   /// Écran 9 : date limite de remise ; {when} = « jeu. 18 déc. à 20:00 ».
   ///
@@ -46566,17 +46578,29 @@ abstract class AppLocalizations {
   /// **'Ajouter une étape'**
   String get tripWizardLegsAdd;
 
-  /// Écran 9 : bouton principal de publication.
+  /// Écran 9, feuille de confirmation : bouton principal pleine largeur qui publie le trajet.
   ///
   /// In fr, this message translates to:
   /// **'Publier mon trajet'**
   String get tripWizardPublishButton;
 
-  /// Écran 9 : lien sous le bouton, brouillon serveur.
+  /// Écran 9, feuille de confirmation : bouton secondaire pleine largeur sous « Publier mon trajet », brouillon serveur.
   ///
   /// In fr, this message translates to:
   /// **'Enregistrer en brouillon'**
   String get tripWizardSaveDraft;
+
+  /// Écran 9 : bouton de droite de la barre du bas, à côté de « Précédent » ; ouvre la feuille de confirmation. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier le trajet'**
+  String get tripWizardPublishOpen;
+
+  /// Écran 9 : titre de la feuille de confirmation qui résume toute la saisie avant de publier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre trajet'**
+  String get tripWizardPublishSheetTitle;
 
   /// Vitrine des prix : nom de l'objet « valise 23 kg ».
   ///
