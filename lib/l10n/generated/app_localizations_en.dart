@@ -29414,4 +29414,173 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorShoppingRefusalRequiresProblemMessage =>
       'To refuse an online purchase parcel, first report the problem found at reception.';
+
+  @override
+  String get shoppingChoiceQuestion => 'Do you have your parcel yet?';
+
+  @override
+  String get shoppingChoiceHaveTitle => 'I already have it';
+
+  @override
+  String get shoppingChoiceHaveBody =>
+      'You hand it to the traveler in person before they leave.';
+
+  @override
+  String get shoppingChoiceOnlineTitle => 'I\'m buying it online';
+
+  @override
+  String shoppingChoiceOnlineBody(String city) {
+    return 'The store delivers your order to the traveler in $city, who then carries it for you.';
+  }
+
+  @override
+  String get shoppingChoiceBulletCart =>
+      'The traveler sees your cart and accepts before you pay for your items.';
+
+  @override
+  String get shoppingChoiceBulletAddress =>
+      'Their address shows up once they accept.';
+
+  @override
+  String get shoppingChoiceBulletMerchant =>
+      'Then you pay the store yourself, with your own card.';
+
+  @override
+  String get shoppingIneligibleNotPlane =>
+      'Online purchases only travel by plane, and this trip isn\'t a flight.';
+
+  @override
+  String get shoppingIneligibleNoOnlinePayment =>
+      'This traveler only takes cash. An online purchase is paid by card or mobile money.';
+
+  @override
+  String shoppingIneligibleTooLate(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'at least $days days before departure',
+      one: 'at least 1 day before departure',
+      zero: 'before departure',
+    );
+    return 'This trip leaves too soon for an online purchase: the store must deliver $_temp0.';
+  }
+
+  @override
+  String get shoppingPurchaseTitle => 'What are you buying?';
+
+  @override
+  String get shoppingMerchantLabel => 'Store';
+
+  @override
+  String get shoppingMerchantOtherLabel => 'Store name';
+
+  @override
+  String get shoppingMerchantOtherHint => 'E.g. Decathlon';
+
+  @override
+  String get shoppingMissingMerchant => 'Choose the store';
+
+  @override
+  String get shoppingMissingMerchantName => 'Write the store name';
+
+  @override
+  String get shoppingMissingValue => 'Enter the value of your order';
+
+  @override
+  String get shoppingDeliveryLabel => 'Delivery at the traveler\'s';
+
+  @override
+  String get shoppingDeliveryPlaceholder => 'Pick a date';
+
+  @override
+  String shoppingDeliveryHelp(String date, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days before departure',
+      one: '1 day before departure',
+      zero: 'the day of departure',
+    );
+    return 'By $date at the latest, $_temp0.';
+  }
+
+  @override
+  String get shoppingDeliveryPickerHelp => 'Delivery date from the store';
+
+  @override
+  String get shoppingMissingDeliveryDate => 'Choose the expected delivery date';
+
+  @override
+  String get shoppingCartLabel => 'Screenshot of your cart';
+
+  @override
+  String get shoppingCartRequired => 'required';
+
+  @override
+  String get shoppingCartAttach => 'Attach a screenshot';
+
+  @override
+  String get shoppingCartAttached => 'Screenshot attached';
+
+  @override
+  String get shoppingCartUploading => 'Uploading the screenshot';
+
+  @override
+  String get shoppingCartUploadFailed =>
+      'The screenshot didn\'t upload. Attach it again.';
+
+  @override
+  String get shoppingCartRemove => 'Remove the screenshot';
+
+  @override
+  String get shoppingCartLinkLabel => 'Cart link (optional)';
+
+  @override
+  String get shoppingCartLinkHint => 'E.g. https://www.zara.com/uk/cart';
+
+  @override
+  String get shoppingCartHelp => 'The traveler sees it before accepting.';
+
+  @override
+  String get shoppingMissingCapture => 'Attach a screenshot of your cart';
+
+  @override
+  String get shoppingInvalidCartLink =>
+      'Paste a full link starting with https://';
+
+  @override
+  String get shoppingCaptureFailed =>
+      'This image can\'t be opened. Choose another one.';
+
+  @override
+  String shoppingSummaryTitle(String merchant, String value) {
+    return 'Online purchase from $merchant · $value';
+  }
+
+  @override
+  String shoppingSummaryDelivery(String date) {
+    return 'Delivered to the traveler on $date';
+  }
+
+  @override
+  String get shoppingSummaryCartCapture => 'Cart screenshot attached';
+
+  @override
+  String get shoppingSummaryCartBoth => 'Cart screenshot and link attached';
+
+  @override
+  String get shoppingSummaryTilePurchase => 'Your purchase';
+
+  @override
+  String get shoppingSummaryPayQuestion => 'How will you pay for transport?';
+
+  @override
+  String get shoppingSummaryTotalCard => 'Transport by card, fees included';
+
+  @override
+  String get shoppingSummaryTotalMobileMoney => 'Transport by mobile money';
+
+  @override
+  String get shoppingSummaryNoItemPayment =>
+      'You don\'t pay for your items until a traveler has accepted.';
 }

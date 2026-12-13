@@ -1,0 +1,461 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/config/shopping_flag.dart';
+import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/core/services/media_service.dart';
+import 'package:dony/features/content_categories/data/content_category_model.dart';
+import 'package:dony/features/content_categories/data/content_category_repository.dart';
+import 'package:dony/features/matching/bloc/bid_bloc.dart';
+import 'package:dony/features/matching/bloc/bid_event.dart';
+import 'package:dony/features/matching/bloc/bid_negotiation_bloc.dart';
+import 'package:dony/features/matching/bloc/bid_negotiation_event.dart';
+import 'package:dony/features/matching/bloc/bid_negotiation_state.dart';
+import 'package:dony/features/matching/bloc/bid_photo_upload.dart';
+import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
+import 'package:dony/features/matching/bloc/bid_state.dart';
+import 'package:dony/features/matching/data/models/announcement_model.dart';
+import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/matching/data/models/transport_mode.dart';
+import 'package:dony/features/matching/data/repositories/bid_repository.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/parcel_step.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/recipient_step.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/summary_step.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid_bottom_sheet.dart';
+import 'package:dony/features/payments/bloc/payment_bloc.dart';
+import 'package:dony/features/payments/wallet/bloc/wallet_bloc.dart';
+import 'package:dony/features/recipients/bloc/recipient_bloc.dart';
+import 'package:dony/features/shopping/data/models/shopping_details.dart';
+import 'package:dony/features/shopping/presentation/shopping_purchase_step.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../matching/presentation/widgets/create_bid_wizard_test_helpers.dart';
+
+// Parcours « Faire une demande » d'un achat en ligne, de bout en bout dans
+// CreateBidScreen : choix à l'écran 2, « Qu'est-ce que vous achetez ? »,
+// écran 3 sans valeur, récapitulatif sans espèces, bloc shopping envoyé sur
+// les trois chemins (carte, mobile money, proposition de prix).
+
+class _MockBidBloc extends MockBloc<BidEvent, BidState> implements BidBloc {}
+
+class _MockPaymentBloc extends MockBloc<PaymentEvent, PaymentState>
+    implements PaymentBloc {}
+
+class _MockWalletBloc extends MockBloc<WalletEvent, WalletState>
+    implements WalletBloc {}
+
+class _MockBidPhotosCubit extends MockCubit<List<BidPhotoUpload>>
+    implements BidPhotosCubit {}
+
+class _MockRecipientBloc extends MockBloc<RecipientEvent, RecipientState>
+    implements RecipientBloc {}
+
+class _MockNegotiationBloc
+    extends MockBloc<BidNegotiationEvent, BidNegotiationState>
+    implements BidNegotiationBloc {}
+
+class _MockBidRepository extends Mock implements BidRepository {}
+
+class _MockAnalytics extends Mock implements AnalyticsService {}
+
+class _MockMedia extends Mock implements DonyMediaService {}
+
+class _FakeRecipientEvent extends Fake implements RecipientEvent {}
+
+class _FakeContentCategoryRepository implements IContentCategoryRepository {
+  @override
+  Future<List<ContentCategory>> getCategories() async => fallbackCatalog;
+}
+
+late _MockBidBloc _bidBloc;
+late _MockPaymentBloc _paymentBloc;
+late _MockWalletBloc _walletBloc;
+late _MockRecipientBloc _recipientBloc;
+late _MockNegotiationBloc _negotiationBloc;
+late _MockMedia _media;
+
+/// Cubits rendus par `getIt<BidPhotosCubit>()`, dans l'ordre : photos du
+/// colis (simulées, une photo prête), puis capture du panier (réelle, sur un
+/// repository simulé).
+final _photoCubits = <BidPhotosCubit>[];
+
+final _today = DateTime.now();
+final _todayDay = DateTime(_today.year, _today.month, _today.day);
+
+AnnouncementModel _trip({
+  TransportMode mode = TransportMode.plane,
+  Set<BidPaymentMethod> methods = const {
+    BidPaymentMethod.stripe,
+    BidPaymentMethod.cash,
+  },
+  String currency = 'EUR',
+  bool negotiable = false,
+}) => AnnouncementModel(
+  id: 'ann-shop',
+  travelerId: 'trav-1',
+  departureCity: 'Paris',
+  arrivalCity: 'Abidjan',
+  departureDate: _todayDay.add(const Duration(days: 10)),
+  availableKg: 10,
+  totalKg: 10,
+  pricePerKg: 15,
+  status: 'ACTIVE',
+  transportMode: mode,
+  currency: currency,
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+  acceptedPaymentMethods: methods,
+  negotiable: negotiable,
+);
+
+Widget _app(AnnouncementModel trip, {bool negotiation = false}) =>
+    MaterialApp.router(
+      theme: AppTheme.light(),
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [Locale('fr', 'FR'), Locale('en')],
+      routerConfig: GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) =>
+                CreateBidScreen(announcement: trip, negotiation: negotiation),
+          ),
+        ],
+      ),
+    );
+
+Future<void> _open(
+  WidgetTester tester,
+  AnnouncementModel trip, {
+  bool negotiation = false,
+}) async {
+  tester.view.physicalSize = const Size(800, 6000);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(_app(trip, negotiation: negotiation));
+  await tester.pumpAndSettle();
+}
+
+/// Écran 1 rempli (2 kg), puis l'écran 2.
+Future<void> _toParcelStep(WidgetTester tester) async {
+  await enterWeight(tester, 2);
+  await wizardNext(tester);
+}
+
+/// Écran 2 en achat en ligne : Zara, premier contenu, 80, date du jour,
+/// capture jointe, et éventuellement un lien.
+Future<void> _fillPurchase(WidgetTester tester, {String? link}) async {
+  await wizardTap(tester, find.byKey(const Key('shopping-choice-online')));
+  expect(find.byType(ShoppingPurchaseStep), findsOneWidget);
+  await wizardTap(tester, find.byKey(const Key('shopping-merchant-zara')));
+  await pickContent(tester);
+  await tester.enterText(find.byKey(const Key('shopping-value-field')), '80');
+  await tester.pumpAndSettle();
+  await wizardTap(tester, find.byKey(const Key('shopping-delivery-date')));
+  await tester.tap(find.text('OK'));
+  await tester.pumpAndSettle();
+  await wizardTap(tester, find.byKey(const Key('shopping-cart-attach')));
+  if (link != null) {
+    await tester.enterText(
+      find.byKey(const Key('shopping-cart-link-field')),
+      link,
+    );
+    await tester.pumpAndSettle();
+  }
+}
+
+/// Écran 3 : destinataire et douane, sans valeur.
+Future<void> _fillRecipient(WidgetTester tester) =>
+    fillRecipientStep(tester, parcelValue: null);
+
+void main() {
+  setUpAll(() async {
+    await initializeDateFormatting('fr');
+    registerFallbackValue(BidInitial());
+    registerFallbackValue(
+      BidCheckoutRequested(
+        parcelValue: 1,
+        customsRiskAcknowledged: false,
+        announcementId: '',
+        weightKg: 0,
+        description: '',
+        contentCategory: '',
+      ),
+    );
+    registerFallbackValue(const PaymentInitial());
+    registerFallbackValue(_FakeRecipientEvent());
+    registerFallbackValue(const BidNegotiationFetchRequested('fallback'));
+    registerFallbackValue(ImageSource.gallery);
+
+    if (!getIt.isRegistered<BidBloc>()) {
+      getIt.registerFactory<BidBloc>(() => _bidBloc);
+    }
+    if (!getIt.isRegistered<PaymentBloc>()) {
+      getIt.registerFactory<PaymentBloc>(() => _paymentBloc);
+    }
+    if (!getIt.isRegistered<WalletBloc>()) {
+      getIt.registerFactory<WalletBloc>(() => _walletBloc);
+    }
+    if (!getIt.isRegistered<BidPhotosCubit>()) {
+      getIt.registerFactory<BidPhotosCubit>(() => _photoCubits.removeAt(0));
+    }
+    if (!getIt.isRegistered<RecipientBloc>()) {
+      getIt.registerFactory<RecipientBloc>(() => _recipientBloc);
+    }
+    if (!getIt.isRegistered<BidNegotiationBloc>()) {
+      getIt.registerFactory<BidNegotiationBloc>(() => _negotiationBloc);
+    }
+    if (!getIt.isRegistered<IContentCategoryRepository>()) {
+      getIt.registerFactory<IContentCategoryRepository>(
+        _FakeContentCategoryRepository.new,
+      );
+    }
+    if (!getIt.isRegistered<DonyMediaService>()) {
+      getIt.registerFactory<DonyMediaService>(() => _media);
+    }
+  });
+
+  setUp(() {
+    setShoppingConfig(const ShoppingConfig(enabled: true));
+
+    _bidBloc = _MockBidBloc();
+    when(() => _bidBloc.state).thenReturn(BidInitial());
+    when(() => _bidBloc.stream).thenAnswer((_) => const Stream.empty());
+    when(() => _bidBloc.close()).thenAnswer((_) async {});
+
+    _paymentBloc = _MockPaymentBloc();
+    when(() => _paymentBloc.state).thenReturn(const PaymentInitial());
+    when(() => _paymentBloc.stream).thenAnswer((_) => const Stream.empty());
+    when(() => _paymentBloc.close()).thenAnswer((_) async {});
+
+    _walletBloc = _MockWalletBloc();
+    when(() => _walletBloc.state).thenReturn(WalletInitial());
+    when(() => _walletBloc.stream).thenAnswer((_) => const Stream.empty());
+    when(() => _walletBloc.close()).thenAnswer((_) async {});
+
+    final photos = _MockBidPhotosCubit();
+    when(() => photos.stream).thenAnswer((_) => const Stream.empty());
+    when(() => photos.close()).thenAnswer((_) async {});
+    stubReadyPhoto(photos);
+
+    final repo = _MockBidRepository();
+    when(
+      () => repo.uploadBidPhoto(any()),
+    ).thenAnswer((_) async => 'bids/sender-1/panier.jpg');
+    final analytics = _MockAnalytics();
+    when(
+      () => analytics.logEvent(any(), properties: any(named: 'properties')),
+    ).thenAnswer((_) async {});
+    _photoCubits
+      ..clear()
+      ..addAll([photos, BidPhotosCubit(repo, analytics)]);
+
+    _media = _MockMedia();
+    when(
+      () => _media.pick(source: any(named: 'source')),
+    ).thenAnswer((_) async => XFile('/tmp/panier.png'));
+
+    _recipientBloc = _MockRecipientBloc();
+    when(() => _recipientBloc.state).thenReturn(const RecipientState());
+    when(() => _recipientBloc.stream).thenAnswer((_) => const Stream.empty());
+    when(() => _recipientBloc.close()).thenAnswer((_) async {});
+    when(() => _recipientBloc.add(any())).thenReturn(null);
+
+    _negotiationBloc = _MockNegotiationBloc();
+    when(
+      () => _negotiationBloc.state,
+    ).thenReturn(const BidNegotiationInitial());
+    when(() => _negotiationBloc.stream).thenAnswer((_) => const Stream.empty());
+    when(() => _negotiationBloc.close()).thenAnswer((_) async {});
+    when(() => _negotiationBloc.add(any())).thenReturn(null);
+  });
+
+  tearDown(resetShoppingFlagForTest);
+
+  /// Événements reçus par le BidBloc simulé (à lire une seule fois par
+  /// test : `verify` marque les appels comme vus).
+  List<Object?> bidEvents() =>
+      verify(() => _bidBloc.add(captureAny())).captured;
+
+  testWidgets('drapeau éteint : l\'écran 2 est celui d\'avant, sans choix', (
+    tester,
+  ) async {
+    resetShoppingFlagForTest();
+    await _open(tester, _trip());
+    await _toParcelStep(tester);
+
+    expect(find.byType(ParcelStep), findsOneWidget);
+    expect(find.byKey(const Key('shopping-choice-online')), findsNothing);
+    expect(find.text('Où en est votre colis ?'), findsNothing);
+  });
+
+  testWidgets('trajet en bateau : option grisée, l\'écran 2 ordinaire reste', (
+    tester,
+  ) async {
+    await _open(tester, _trip(mode: TransportMode.boat));
+    await _toParcelStep(tester);
+
+    expect(find.byKey(const Key('shopping-choice-reason')), findsOneWidget);
+    await wizardTap(tester, find.byKey(const Key('shopping-choice-online')));
+    expect(find.byType(ParcelStep), findsOneWidget);
+    expect(find.byType(ShoppingPurchaseStep), findsNothing);
+  });
+
+  testWidgets('carte : écran 3 sans valeur, récapitulatif sans espèces, '
+      'bloc shopping envoyé avec le paiement', (tester) async {
+    await _open(tester, _trip());
+    await _toParcelStep(tester);
+
+    // Écran 2 vide : boutique, contenu, valeur, date et panier manquent.
+    await wizardTap(tester, find.byKey(const Key('shopping-choice-online')));
+    await wizardNext(tester);
+    expect(find.byType(ShoppingPurchaseStep), findsOneWidget);
+    expect(find.text('Choisissez la boutique'), findsOneWidget);
+    expect(find.text('Joignez une capture de votre panier'), findsOneWidget);
+
+    await _fillPurchase(tester, link: 'https://www.zara.com/fr/panier');
+    await wizardNext(tester);
+    expect(find.byType(RecipientStep), findsOneWidget);
+    expect(find.byKey(const Key('recipient-step-value-field')), findsNothing);
+
+    await _fillRecipient(tester);
+    await wizardNext(tester);
+    expect(find.byType(SummaryStep), findsOneWidget);
+
+    expect(find.byKey(const Key('shopping-summary-card')), findsOneWidget);
+    expect(find.byKey(const Key('summary-pay-stripe')), findsOneWidget);
+    expect(find.byKey(const Key('summary-pay-cash')), findsNothing);
+    expect(find.text('Comment réglez-vous le transport ?'), findsOneWidget);
+    expect(
+      find.text(
+        "Vous ne payez pas vos articles tant qu'un voyageur n'a pas accepté.",
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('summary-notice-handover')), findsNothing);
+
+    await wizardPay(tester);
+
+    final events = bidEvents();
+    expect(events.whereType<BidCreateRequested>(), isEmpty);
+    final checkout = events.whereType<BidCheckoutRequested>().single;
+    expect(
+      checkout.shopping,
+      ShoppingDetails(
+        merchantCode: 'zara',
+        merchantName: 'Zara',
+        expectedDeliveryDate: _todayDay,
+        cartUrl: 'https://www.zara.com/fr/panier',
+        cartCaptureKey: 'bids/sender-1/panier.jpg',
+      ),
+    );
+    expect(checkout.parcelValue, 80);
+    // Pas de photo du colis pour un achat en ligne.
+    expect(checkout.photoKeys, isNull);
+    verify(() => _media.pick(source: ImageSource.gallery)).called(1);
+  });
+
+  testWidgets('mobile money (francs CFA) : demande envoyée avec le bloc '
+      'shopping, jamais en espèces', (tester) async {
+    await _open(
+      tester,
+      _trip(
+        methods: const {BidPaymentMethod.mobileMoney, BidPaymentMethod.cash},
+        currency: 'XOF',
+      ),
+    );
+    await _toParcelStep(tester);
+    await _fillPurchase(tester);
+    await wizardNext(tester);
+    await _fillRecipient(tester);
+    await wizardNext(tester);
+
+    expect(find.byKey(const Key('summary-pay-cash')), findsNothing);
+    expect(find.byKey(const Key('summary-pay-mobileMoney')), findsOneWidget);
+    expect(find.text('Envoyer ma demande'), findsOneWidget);
+
+    await wizardPay(tester);
+
+    final create = bidEvents().whereType<BidCreateRequested>().single;
+    expect(create.paymentMethod, BidPaymentMethod.mobileMoney);
+    expect(create.shopping?.merchantCode, 'zara');
+    expect(create.shopping?.cartUrl, isNull);
+    expect(create.shopping?.cartCaptureKey, 'bids/sender-1/panier.jpg');
+  });
+
+  testWidgets('proposition de prix : bloc shopping avec la proposition', (
+    tester,
+  ) async {
+    await _open(tester, _trip(negotiable: true), negotiation: true);
+    await _toParcelStep(tester);
+    await _fillPurchase(tester);
+    await wizardNext(tester);
+    await _fillRecipient(tester);
+    await wizardNext(tester);
+
+    expect(find.byKey(const Key('summary-pay-cash')), findsNothing);
+    await wizardPay(tester);
+
+    final propose = verify(
+      () => _negotiationBloc.add(captureAny()),
+    ).captured.whereType<BidNegotiationProposeRequested>().single;
+    expect(propose.shopping?.merchantName, 'Zara');
+    expect(propose.paymentMethod, BidPaymentMethod.stripe);
+    expect(propose.photoKeys, isNull);
+  });
+
+  testWidgets('retour au colis ordinaire : les espèces reviennent, rien '
+      'd\'achat ne part', (tester) async {
+    await _open(tester, _trip());
+    await _toParcelStep(tester);
+    await wizardTap(tester, find.byKey(const Key('shopping-choice-online')));
+    await wizardTap(tester, find.byKey(const Key('shopping-choice-have')));
+    expect(find.byType(ParcelStep), findsOneWidget);
+
+    await pickContent(tester);
+    await wizardNext(tester);
+    await fillRecipientStep(tester);
+    await wizardNext(tester);
+    expect(find.byKey(const Key('summary-pay-cash')), findsOneWidget);
+    expect(find.byKey(const Key('shopping-summary-card')), findsNothing);
+
+    await wizardPay(tester);
+    final checkout = bidEvents().whereType<BidCheckoutRequested>().single;
+    expect(checkout.shopping, isNull);
+    expect(checkout.photoKeys, ['bids/photo-1.jpg']);
+  });
+
+  testWidgets('422 shopping-delivery-too-late : le détail du back, avec le '
+      'nombre de jours, est affiché', (tester) async {
+    whenListen(
+      _bidBloc,
+      Stream<BidState>.fromIterable([
+        BidError(
+          const ValidationException(
+            "Avancez la date de livraison d'au moins 3 jours.",
+            code: 'shopping-delivery-too-late',
+          ),
+        ),
+      ]),
+      initialState: BidInitial(),
+    );
+    await _open(tester, _trip());
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(
+      find.text("Avancez la date de livraison d'au moins 3 jours."),
+      findsOneWidget,
+    );
+  });
+}

@@ -92,6 +92,8 @@ class SummaryStep extends StatefulWidget {
     this.negotiation = false,
     this.proposalAmount,
     this.locked,
+    this.header,
+    this.payQuestion,
   }) : assert(methods.isNotEmpty, 'SummaryStep: methods is empty');
 
   final List<SummaryTile> tiles;
@@ -126,6 +128,14 @@ class SummaryStep extends StatefulWidget {
   /// Vrai pendant l'envoi : tuiles et ligne du prix proposé ne répondent
   /// plus, l'écran ne change pas sous une demande en cours.
   final ValueListenable<bool>? locked;
+
+  /// Posé entre le titre et les tuiles (carte d'un achat en ligne). `null` :
+  /// le récapitulatif d'avant.
+  final Widget? header;
+
+  /// Question au-dessus des moyens de paiement. `null` : « Comment
+  /// voulez-vous payer ? ».
+  final String? payQuestion;
 
   @override
   State<SummaryStep> createState() => _SummaryStepState();
@@ -194,6 +204,10 @@ class _SummaryStepState extends State<SummaryStep> {
           ),
         ),
         const SizedBox(height: DonySpacing.base),
+        if (widget.header case final header?) ...[
+          header,
+          const SizedBox(height: DonySpacing.md - 2),
+        ],
         _locked(
           (locked) => _TileGrid(
             tiles: widget.tiles,
@@ -202,7 +216,7 @@ class _SummaryStepState extends State<SummaryStep> {
         ),
         const SizedBox(height: DonySpacing.lg),
         Text(
-          l.bidWizardPayQuestion,
+          widget.payQuestion ?? l.bidWizardPayQuestion,
           style: tt.titleLarge?.copyWith(
             fontSize: 17,
             fontWeight: FontWeight.w800,
@@ -747,11 +761,17 @@ class SummaryNotices extends StatelessWidget {
     required this.method,
     required this.individualTraveler,
     required this.negotiation,
+    this.shopping = false,
   });
 
   final BidPaymentMethod method;
   final bool individualTraveler;
   final bool negotiation;
+
+  /// Achat en ligne : le colis n'est pas remis en main propre, l'avis du
+  /// contrôle à la remise laisse la place à « Vous ne payez pas vos articles
+  /// tant qu'un voyageur n'a pas accepté. ».
+  final bool shopping;
 
   @override
   Widget build(BuildContext context) {
@@ -769,11 +789,18 @@ class SummaryNotices extends StatelessWidget {
           ),
           const SizedBox(height: DonySpacing.sm),
         ],
-        _SmallNotice(
-          key: const Key('summary-notice-handover'),
-          iconAsset: 'package',
-          message: l.bidCreateHandoverCheckNotice,
-        ),
+        if (shopping)
+          _SmallNotice(
+            key: const Key('summary-notice-shopping'),
+            iconAsset: 'shield-check',
+            message: l.shoppingSummaryNoItemPayment,
+          )
+        else
+          _SmallNotice(
+            key: const Key('summary-notice-handover'),
+            iconAsset: 'package',
+            message: l.bidCreateHandoverCheckNotice,
+          ),
         if (cash) ...[
           const SizedBox(height: DonySpacing.sm),
           const CashEscrowWarning(),

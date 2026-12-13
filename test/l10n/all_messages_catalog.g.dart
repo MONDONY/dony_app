@@ -10105,6 +10105,59 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.errorShoppingRefusalRequiresProblemTitle,
   'errorShoppingRefusalRequiresProblemMessage': (l) =>
       l.errorShoppingRefusalRequiresProblemMessage,
+  'shoppingChoiceQuestion': (l) => l.shoppingChoiceQuestion,
+  'shoppingChoiceHaveTitle': (l) => l.shoppingChoiceHaveTitle,
+  'shoppingChoiceHaveBody': (l) => l.shoppingChoiceHaveBody,
+  'shoppingChoiceOnlineTitle': (l) => l.shoppingChoiceOnlineTitle,
+  'shoppingChoiceOnlineBody': (l) =>
+      l.shoppingChoiceOnlineBody(placeholderMarker('city')),
+  'shoppingChoiceBulletCart': (l) => l.shoppingChoiceBulletCart,
+  'shoppingChoiceBulletAddress': (l) => l.shoppingChoiceBulletAddress,
+  'shoppingChoiceBulletMerchant': (l) => l.shoppingChoiceBulletMerchant,
+  'shoppingIneligibleNotPlane': (l) => l.shoppingIneligibleNotPlane,
+  'shoppingIneligibleNoOnlinePayment': (l) =>
+      l.shoppingIneligibleNoOnlinePayment,
+  'shoppingIneligibleTooLate': (l) =>
+      l.shoppingIneligibleTooLate(intPlaceholderValue),
+  'shoppingPurchaseTitle': (l) => l.shoppingPurchaseTitle,
+  'shoppingMerchantLabel': (l) => l.shoppingMerchantLabel,
+  'shoppingMerchantOtherLabel': (l) => l.shoppingMerchantOtherLabel,
+  'shoppingMerchantOtherHint': (l) => l.shoppingMerchantOtherHint,
+  'shoppingMissingMerchant': (l) => l.shoppingMissingMerchant,
+  'shoppingMissingMerchantName': (l) => l.shoppingMissingMerchantName,
+  'shoppingMissingValue': (l) => l.shoppingMissingValue,
+  'shoppingDeliveryLabel': (l) => l.shoppingDeliveryLabel,
+  'shoppingDeliveryPlaceholder': (l) => l.shoppingDeliveryPlaceholder,
+  'shoppingDeliveryHelp': (l) =>
+      l.shoppingDeliveryHelp(placeholderMarker('date'), intPlaceholderValue),
+  'shoppingDeliveryPickerHelp': (l) => l.shoppingDeliveryPickerHelp,
+  'shoppingMissingDeliveryDate': (l) => l.shoppingMissingDeliveryDate,
+  'shoppingCartLabel': (l) => l.shoppingCartLabel,
+  'shoppingCartRequired': (l) => l.shoppingCartRequired,
+  'shoppingCartAttach': (l) => l.shoppingCartAttach,
+  'shoppingCartAttached': (l) => l.shoppingCartAttached,
+  'shoppingCartUploading': (l) => l.shoppingCartUploading,
+  'shoppingCartUploadFailed': (l) => l.shoppingCartUploadFailed,
+  'shoppingCartRemove': (l) => l.shoppingCartRemove,
+  'shoppingCartLinkLabel': (l) => l.shoppingCartLinkLabel,
+  'shoppingCartLinkHint': (l) => l.shoppingCartLinkHint,
+  'shoppingCartHelp': (l) => l.shoppingCartHelp,
+  'shoppingMissingCapture': (l) => l.shoppingMissingCapture,
+  'shoppingInvalidCartLink': (l) => l.shoppingInvalidCartLink,
+  'shoppingCaptureFailed': (l) => l.shoppingCaptureFailed,
+  'shoppingSummaryTitle': (l) => l.shoppingSummaryTitle(
+    placeholderMarker('merchant'),
+    placeholderMarker('value'),
+  ),
+  'shoppingSummaryDelivery': (l) =>
+      l.shoppingSummaryDelivery(placeholderMarker('date')),
+  'shoppingSummaryCartCapture': (l) => l.shoppingSummaryCartCapture,
+  'shoppingSummaryCartBoth': (l) => l.shoppingSummaryCartBoth,
+  'shoppingSummaryTilePurchase': (l) => l.shoppingSummaryTilePurchase,
+  'shoppingSummaryPayQuestion': (l) => l.shoppingSummaryPayQuestion,
+  'shoppingSummaryTotalCard': (l) => l.shoppingSummaryTotalCard,
+  'shoppingSummaryTotalMobileMoney': (l) => l.shoppingSummaryTotalMobileMoney,
+  'shoppingSummaryNoItemPayment': (l) => l.shoppingSummaryNoItemPayment,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui
@@ -10967,4 +11020,8 @@ const textParameters = <String, List<String>>{
   'priceGridAddAt': ['price'],
   'priceGridVitrineTileAddSemantics': ['label'],
   'priceGridVitrineTileEditSemantics': ['label', 'price'],
+  'shoppingChoiceOnlineBody': ['city'],
+  'shoppingDeliveryHelp': ['date'],
+  'shoppingSummaryTitle': ['merchant', 'value'],
+  'shoppingSummaryDelivery': ['date'],
 };

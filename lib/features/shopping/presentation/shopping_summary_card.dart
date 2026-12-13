@@ -1,0 +1,123 @@
+import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/widgets/dony_icon.dart';
+import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/shopping/presentation/shopping_purchase_controller.dart';
+import 'package:dony/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+/// Libellé du total du récapitulatif pour un achat en ligne : seul le
+/// transport se paie ici, jamais les articles. Pas d'espèces au lot 1.
+String shoppingSummaryTotalLabel(AppLocalizations l, BidPaymentMethod m) =>
+    m == BidPaymentMethod.mobileMoney
+    ? l.shoppingSummaryTotalMobileMoney
+    : l.shoppingSummaryTotalCard;
+
+/// Carte du récapitulatif d'un achat en ligne, entre le titre et les tuiles :
+/// « Achat en ligne Zara · 79,90 € », la date de livraison prévue chez le
+/// voyageur et le panier joint.
+class ShoppingSummaryCard extends StatelessWidget {
+  const ShoppingSummaryCard({
+    super.key,
+    required this.merchantName,
+    required this.valueLabel,
+    required this.deliveryDate,
+    required this.withLink,
+  });
+
+  /// Carte tirée de la saisie de l'écran 2.
+  factory ShoppingSummaryCard.of(
+    ShoppingPurchaseController controller, {
+    required String valueLabel,
+  }) => ShoppingSummaryCard(
+    merchantName: controller.merchantName,
+    valueLabel: valueLabel,
+    deliveryDate: controller.deliveryDate.value,
+    withLink: controller.details()?.cartUrl != null,
+  );
+
+  final String merchantName;
+
+  /// Valeur de la commande, déjà formatée dans la devise du trajet.
+  final String valueLabel;
+  final DateTime? deliveryDate;
+
+  /// Un lien de panier part avec la capture.
+  final bool withLink;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final date = deliveryDate;
+    return Container(
+      key: const Key('shopping-summary-card'),
+      padding: const EdgeInsets.symmetric(
+        horizontal: DonySpacing.base,
+        vertical: DonySpacing.md,
+      ),
+      decoration: BoxDecoration(
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(DonyRadius.card),
+        border: donyCardBorder(context),
+        boxShadow: DonyShadow.sm,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: cs.primaryContainer,
+              borderRadius: BorderRadius.circular(DonyRadius.iconBtn),
+            ),
+            child: DonyIcon('store', size: 22, color: cs.primary),
+          ),
+          const SizedBox(width: DonySpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l.shoppingSummaryTitle(merchantName, valueLabel),
+                  style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                if (date != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    l.shoppingSummaryDelivery(
+                      DateFormat('EEE d MMM', l.localeName).format(date),
+                    ),
+                    style: tt.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 2),
+                Row(
+                  children: [
+                    DonyIcon('circle-check', size: 14, color: cs.success),
+                    const SizedBox(width: DonySpacing.xs),
+                    Flexible(
+                      child: Text(
+                        withLink
+                            ? l.shoppingSummaryCartBoth
+                            : l.shoppingSummaryCartCapture,
+                        style: tt.bodySmall?.copyWith(
+                          color: cs.success,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
