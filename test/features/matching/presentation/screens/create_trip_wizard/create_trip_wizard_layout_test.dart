@@ -444,6 +444,75 @@ void main() {
   TripWizardCubit cubitOf(WidgetTester tester) =>
       tester.element(find.byType(StepWizardScaffold)).read<TripWizardCubit>();
 
+  group('récapitulatif à 360 × 640', () {
+    /// Défilement nécessaire pour voir le bas de la carte de la somme, et
+    /// pour voir le bas de la carte des moyens de paiement.
+    Future<({double payment, double amount})> overflow(
+      WidgetTester tester, {
+      required Locale locale,
+      required String currency,
+      StripeAccountState? stripeState,
+    }) async {
+      await pumpScreen(
+        tester,
+        user: _particulier,
+        locale: locale,
+        stripeState: stripeState,
+      );
+      tester.view.physicalSize = const Size(360 * 3, 640 * 3);
+      await tester.pump();
+      cubitOf(tester).restore(
+        _complete().copyWith(currency: currency),
+        TripWizardStep.summary,
+      );
+      await settle(tester);
+      await settle(tester);
+      final viewport = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(StepWizardScaffold),
+              matching: find.byType(SingleChildScrollView),
+            )
+            .first,
+      );
+      double past(Key key) =>
+          (tester.getRect(find.byKey(key)).bottom - viewport.bottom).clamp(
+            0,
+            double.infinity,
+          );
+      expect(tester.takeException(), isNull);
+      return (
+        payment: past(const Key('summary-payment-card')),
+        amount: past(const Key('summary-amount-card')),
+      );
+    }
+
+    for (final locale in [AppL10n.fr, AppL10n.en]) {
+      testWidgets(
+        'payment and amount fit without scrolling in ${locale.languageCode} (EUR)',
+        (tester) async {
+          final o = await overflow(tester, locale: locale, currency: 'EUR');
+          expect(o.payment, 0);
+          expect(o.amount, 0);
+        },
+      );
+    }
+
+    // En franc CFA, le mobile money ajoute une ligne : les moyens de paiement
+    // tiennent toujours, la somme demande un court défilement (56 px en
+    // français, 36 px en anglais, mesurés le 13/12/2026).
+    for (final locale in [AppL10n.fr, AppL10n.en]) {
+      testWidgets(
+        'with mobile money (XOF) only a short scroll shows the amount in ${locale.languageCode}',
+        (tester) async {
+          final o = await overflow(tester, locale: locale, currency: 'XOF');
+          expect(o.payment, 0);
+          expect(o.amount, lessThanOrEqualTo(60));
+        },
+      );
+    }
+  });
+
   group('360 dp, français et anglais', () {
     const locales = [AppL10n.fr, AppL10n.en];
 
@@ -517,7 +586,8 @@ void main() {
             for (final step in [
               TripWizardStep.route,
               TripWizardStep.when,
-              TripWizardStep.places,
+              TripWizardStep.pickup,
+              TripWizardStep.delivery,
             ]) {
               cubit.restore(
                 step == TripWizardStep.route
@@ -649,31 +719,56 @@ void main() {
       await settle(tester);
       await tapNext(tester);
 
-      // Écran 3 : adresses.
-      expect(find.text('Où remettre et récupérer les colis ?'), findsOneWidget);
-      cubit.update((d) => d.copyWith(pickup: kPickup, delivery: kDelivery));
+      // Écran 3 : adresse de remise, à Paris.
+      expect(find.text('Où vous remet-on les colis ?'), findsOneWidget);
+      cubit.update((d) => d.copyWith(pickup: kPickup));
       await settle(tester);
       await tapNext(tester);
 
-      // Écran 4 : kilos et prix (le prix de la route est conseillé).
-      expect(find.text('Combien de kilos, à quel prix ?'), findsOneWidget);
+      // Écran 4 : adresse de retrait, à Dakar, et modalités.
+      expect(find.text('Où récupère-t-on les colis ?'), findsOneWidget);
+      cubit.update((d) => d.copyWith(delivery: kDelivery));
+      await tester.enterText(
+        find.byKey(const Key('places-notes')),
+        'Appelez-moi en arrivant',
+      );
+      await settle(tester);
+      await tapNext(tester);
+
+      // Écran 5 : kilos.
+      expect(find.text('Combien de kilos emportez-vous ?'), findsOneWidget);
       await settle(tester);
       await tester.tap(find.byKey(const Key('capacity-kg-increase')));
       await settle(tester);
       expect(cubit.state.data.availableKg, 24);
+      await tapNext(tester);
+
+      // Écran 6 : prix au kilo (le prix de la route est conseillé).
+      expect(find.text('À quel prix le kilo ?'), findsOneWidget);
+      await settle(tester);
       expect(cubit.state.data.pricePerKg, 9);
       await tapNext(tester);
 
-      // Écran 5 : un contenu accepté, puis le récapitulatif.
+      // Écran 7 : prix par article, écartés.
+      expect(find.text('Des prix par article ?'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const Key('item-prices-decline')));
+      await tester.tap(find.byKey(const Key('item-prices-decline')));
+      await settle(tester);
+
+      // Écran 8 : un contenu accepté, puis le récapitulatif.
       expect(find.text('Que prenez-vous dans votre valise ?'), findsOneWidget);
       await tester.tap(find.byKey(const Key('content-accepted-Livres')));
       await settle(tester);
       await tapNext(tester);
 
-      // Écran 6 : publication.
+      // Écran 9 : publication.
       expect(find.text('Tout est bon ?'), findsOneWidget);
+      // « Publier le trajet » ouvre la feuille du résumé complet, où
+      // « Publier mon trajet » publie.
+      await tester.tap(find.byKey(const Key('summary-publish-open')));
+      await settle(tester);
       expect(find.text('Publier mon trajet'), findsOneWidget);
-      await tester.ensureVisible(find.byKey(const Key('summary-publish')));
+      _expectButtonsOneLine(tester, 'feuille de confirmation');
       await tester.tap(find.byKey(const Key('summary-publish')));
       await settle(tester);
 
@@ -687,6 +782,7 @@ void main() {
       expect(request.transportMode, TransportMode.plane);
       expect(request.capacityUnit, 'KG_FREE');
       expect(request.acceptedContentTypes, contains('Livres'));
+      expect(request.description, 'Appelez-moi en arrivant');
       expect(request.departureStoreId, isNull);
       expect(request.carrierId, isNull);
       expect(tester.takeException(), isNull);
@@ -748,24 +844,34 @@ void main() {
       await settle(tester);
       await tapNext(tester);
 
-      // Écran 3 : un seul magasin par ville, choisi d'office.
-      expect(find.text('Vos magasins'), findsWidgets);
+      // Écrans 3 et 4 : un seul magasin par ville, choisi d'office.
+      expect(find.text('Vos magasins'), findsOneWidget);
       await settle(tester);
       expect(cubit.state.data.pickup, isA<StoreAddressData>());
+      await tapNext(tester);
+      expect(find.text('Vos magasins'), findsOneWidget);
+      await settle(tester);
       expect(cubit.state.data.delivery, isA<StoreAddressData>());
       await tapNext(tester);
 
-      // Écrans 4 et 5 : réglages d'office, contenu facultatif passé.
-      expect(find.text('Combien de kilos, à quel prix ?'), findsOneWidget);
+      // Écrans 5 à 8 : réglages d'office, contenu facultatif passé.
+      expect(find.text('Combien de kilos emportez-vous ?'), findsOneWidget);
+      await settle(tester);
+      await tapNext(tester);
+      expect(find.text('À quel prix le kilo ?'), findsOneWidget);
+      await settle(tester);
+      await tapNext(tester);
+      expect(find.text('Des prix par article ?'), findsOneWidget);
       await settle(tester);
       await tapNext(tester);
       expect(find.text('Que prenez-vous dans votre valise ?'), findsOneWidget);
       await tester.tap(find.text('Passer'));
       await settle(tester);
 
-      // Écran 6 : publication.
+      // Écran 9 : publication.
       expect(find.text('Tout est bon ?'), findsOneWidget);
-      await tester.ensureVisible(find.byKey(const Key('summary-publish')));
+      await tester.tap(find.byKey(const Key('summary-publish-open')));
+      await settle(tester);
       await tester.tap(find.byKey(const Key('summary-publish')));
       await settle(tester);
 

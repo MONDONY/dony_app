@@ -76,7 +76,7 @@ class _WhenStepState extends State<WhenStep> {
     final data = _wizard.state.data;
     final rec = _recurrence;
     rec.departureDateChanged(data.departureDate);
-    // Étapes ajoutées (écran 6) : pas de récurrence, comme l'ancien
+    // Étapes ajoutées (récapitulatif) : pas de récurrence, comme l'ancien
     // formulaire ; le rythme gardé dans la saisie n'est pas repris.
     if (maybeRead<TripLegsCubit>(context)?.state.legs.isNotEmpty ?? false) {
       rec.setEnabled(false);
@@ -810,7 +810,7 @@ class _StopsRow extends StatelessWidget {
 
 /// « Vous faites ce trajet souvent ? » : Non / chaque semaine / toutes les
 /// deux semaines / chaque mois, sur le [TripRecurrenceCubit]. Avec des étapes
-/// ajoutées (écran 6), l'explication de l'ancien formulaire remplace les
+/// ajoutées (récapitulatif), l'explication de l'ancien formulaire remplace les
 /// puces : un voyage en plusieurs étapes n'a pas de récurrence.
 class _RecurrenceBlock extends StatelessWidget {
   const _RecurrenceBlock();

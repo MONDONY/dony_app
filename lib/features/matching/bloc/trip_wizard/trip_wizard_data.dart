@@ -5,12 +5,29 @@ import 'package:dony/features/matching/data/models/trip_stops.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
-/// Les six écrans du parcours « Publier un trajet ». `index + 1` est le
-/// numéro d'écran annoncé au lecteur d'écran et envoyé à l'analytics.
-enum TripWizardStep { route, when, places, capacity, content, summary }
+/// Les écrans du parcours « Publier un trajet ». `index + 1` est le numéro
+/// d'écran annoncé au lecteur d'écran et envoyé à l'analytics.
+///
+/// [pickup] : adresse de remise des colis, dans la ville de départ.
+/// [delivery] : adresse où l'on récupère les colis, dans la ville d'arrivée,
+/// et modalités de remise (« Comment vous remettre le colis ? »).
+/// [kilos] : kilos emportés. [price] : prix au kilo et propositions de prix.
+/// [itemPrices] : prix par article (facultatif). [content] : contenus
+/// acceptés et refusés (facultatif).
+enum TripWizardStep {
+  route,
+  when,
+  pickup,
+  delivery,
+  kilos,
+  price,
+  itemPrices,
+  content,
+  summary,
+}
 
 /// Nombre d'écrans du parcours.
-const int kTripWizardStepCount = 6;
+const int kTripWizardStepCount = 9;
 
 /// Champ qu'un écran peut signaler comme manquant, dans l'ordre d'affichage.
 enum TripWizardField {
@@ -23,12 +40,13 @@ enum TripWizardField {
   // Date limite de remise postérieure au départ (jamais « absente » : elle est
   // préremplie).
   handoverDeadline,
-  // Écran 3 : où remettre et récupérer
+  // Écran 3 : où vous remet-on les colis
   pickupAddress,
+  // Écran 4 : où récupère-t-on les colis
   deliveryAddress,
-  // Écran 4 : kilos et prix
+  // Écran 5 : kilos
   availableKg,
-  // Écran 6 : paiement
+  // Récapitulatif : paiement
   paymentMethod,
 }
 
@@ -133,8 +151,8 @@ class TripWizardData extends Equatable {
   /// Code ISO de la devise ; `null` : celle du pays de départ.
   final String? currency;
 
-  /// Le voyageur a choisi lui-même la devise (« Changer » de l'écran 6) : le
-  /// changement de pays de départ ne la remplace plus.
+  /// Le voyageur a choisi lui-même la devise (« Changer » du
+  /// récapitulatif) : le changement de pays de départ ne la remplace plus.
   final bool currencyChosen;
 
   /// Porteur du trajet (société) ; `null` : la société elle-même.
@@ -403,7 +421,9 @@ bool _handoverAfterDeparture(TripWizardData d) {
 }
 
 /// Champs obligatoires encore vides à l'écran [step], dans l'ordre
-/// d'affichage. L'écran 5 n'en a jamais. À l'écran 6, [TripWizardField.paymentMethod]
+/// d'affichage. Les écrans du prix au kilo, des prix par article et des
+/// contenus n'en ont jamais. Au récapitulatif,
+/// [TripWizardField.paymentMethod]
 /// manque quand aucun moyen n'est utilisable : la carte ne compte que si
 /// [cardUsable], le mobile money que si [mobileMoneyUsable].
 List<TripWizardField> missingFieldsFor(
@@ -425,13 +445,16 @@ List<TripWizardField> missingFieldsFor(
         if (d.departureTime == null) TripWizardField.departureTime,
         if (_handoverAfterDeparture(d)) TripWizardField.handoverDeadline,
       ];
-    case TripWizardStep.places:
-      return [
-        if (d.pickup == null) TripWizardField.pickupAddress,
-        if (d.delivery == null) TripWizardField.deliveryAddress,
-      ];
-    case TripWizardStep.capacity:
+    case TripWizardStep.pickup:
+      return [if (d.pickup == null) TripWizardField.pickupAddress];
+    case TripWizardStep.delivery:
+      return [if (d.delivery == null) TripWizardField.deliveryAddress];
+    case TripWizardStep.kilos:
       return [if (d.availableKg <= 0) TripWizardField.availableKg];
+    // Le prix au kilo est prérempli (prix conseillé), les prix par article
+    // et les contenus sont facultatifs.
+    case TripWizardStep.price:
+    case TripWizardStep.itemPrices:
     case TripWizardStep.content:
       return const [];
     case TripWizardStep.summary:

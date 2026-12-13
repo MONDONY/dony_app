@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
@@ -7,6 +9,7 @@ import 'package:dony/features/city/bloc/city_search_bloc.dart';
 import 'package:dony/features/city/bloc/city_search_event.dart';
 import 'package:dony/features/city/bloc/city_search_state.dart';
 import 'package:dony/features/city/data/city_model.dart';
+import 'package:dony/features/city/data/recent_city_store.dart';
 import 'package:dony/features/company_stores/bloc/carrier_picker_cubit.dart';
 import 'package:dony/features/company_stores/data/models/carrier_candidate_model.dart';
 import 'package:dony/features/company_stores/data/repositories/company_stores_repository.dart';
@@ -559,6 +562,255 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('Who is making this trip?'), findsOneWidget);
       expect(find.text('Whole team (5)'), findsOneWidget);
+    });
+  });
+
+  group('clavier ouvert à 360 × 640', () {
+    const results = [
+      CityModel(
+        name: 'Abidjan',
+        countryCode: 'CI',
+        countryName: "Côte d'Ivoire",
+        lat: 5.36,
+        lng: -4.01,
+      ),
+      CityModel(
+        name: 'Abuja',
+        countryCode: 'NG',
+        countryName: 'Nigeria',
+        lat: 9.07,
+        lng: 7.39,
+      ),
+      CityModel(
+        name: 'Abomey',
+        countryCode: 'BJ',
+        countryName: 'Bénin',
+        lat: 7.18,
+        lng: 1.99,
+      ),
+      CityModel(
+        name: 'Aboisso',
+        countryCode: 'CI',
+        countryName: "Côte d'Ivoire",
+        lat: 5.47,
+        lng: -3.21,
+      ),
+      CityModel(
+        name: 'Abengourou',
+        countryCode: 'CI',
+        countryName: "Côte d'Ivoire",
+        lat: 6.73,
+        lng: -3.49,
+      ),
+    ];
+
+    /// L'écran 1 dans le cadre du parcours (en-tête, corps qui défile, barre
+    /// « Suivant ») avec un clavier de 300 dp. Rend le flux des réponses de
+    /// la recherche de [field] (départ ou arrivée).
+    Future<StreamController<CitySearchState>> pumpWithKeyboard(
+      WidgetTester tester, {
+      required String field,
+      bool isCompany = false,
+      Locale locale = AppL10n.fr,
+    }) async {
+      tester.view.physicalSize = const Size(360 * 3, 640 * 3);
+      tester.view.devicePixelRatio = 3;
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300 * 3);
+      addTearDown(tester.view.reset);
+      final answers = StreamController<CitySearchState>.broadcast();
+      addTearDown(answers.close);
+      CitySearchBloc bloc(bool searched) {
+        final b = _MockCitySearchBloc();
+        whenListen(
+          b,
+          searched ? answers.stream : const Stream<CitySearchState>.empty(),
+          initialState: const CitySearchInitial(),
+        );
+        return b;
+      }
+
+      final cubit = TripWizardCubit(null, isCompany: isCompany, isGpPro: false);
+      addTearDown(cubit.close);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MultiBlocProvider(
+            providers: [
+              BlocProvider.value(value: cubit),
+              if (isCompany)
+                BlocProvider<CarrierPickerCubit>(
+                  create: (_) => getIt<CarrierPickerCubit>(
+                    param1: const CarrierPickerArgs(),
+                  )..load(isCompany: true),
+                ),
+              if (isCompany)
+                BlocProvider<TripWizardCompanyTripsCubit>(
+                  create: (_) =>
+                      TripWizardCompanyTripsCubit(announcements)..load(),
+                ),
+            ],
+            child: StepWizardScaffold(
+              title: 'Publier un trajet',
+              step: 0,
+              total: 9,
+              body: RouteStep(
+                departureCityBloc: bloc(field == 'departure'),
+                arrivalCityBloc: bloc(field == 'arrival'),
+              ),
+              bottom: StepNavBar(
+                isFirst: true,
+                onNext: () {},
+                showMissingHint: false,
+              ),
+              onClose: () {},
+              onBack: () {},
+            ),
+          ),
+        ),
+      );
+      await settle(tester);
+      // Le voyageur touche le champ, tape, et les propositions arrivent.
+      final input = find.byKey(Key('${field}CityField'));
+      await tester.ensureVisible(input);
+      await tester.pump();
+      await tester.tap(input);
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.enterText(input, 'Ab');
+      answers.add(const CitySearchLoaded(results));
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+      return answers;
+    }
+
+    void expectListVisible(WidgetTester tester, String field) {
+      final viewport = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(StepWizardScaffold),
+              matching: find.byType(SingleChildScrollView),
+            )
+            .first,
+      );
+      final bar = tester.getRect(
+        find.byKey(const Key('step-wizard-bottom-bar')),
+      );
+      final list = tester.getRect(find.byType(ListView));
+      final input = tester.getRect(find.byKey(Key('${field}CityField')));
+      // Le champ et toute la liste tiennent dans la zone qui défile, au-dessus
+      // de la barre « Suivant », elle-même posée sur le clavier.
+      expect(input.top, greaterThanOrEqualTo(viewport.top - 0.5));
+      expect(list.top, greaterThanOrEqualTo(viewport.top - 0.5));
+      expect(list.bottom, lessThanOrEqualTo(viewport.bottom + 0.5));
+      expect(list.bottom, lessThanOrEqualTo(bar.top + 0.5));
+      expect(bar.bottom, lessThanOrEqualTo(640 - 300 + 0.5));
+      // Au moins deux propositions se lisent en entier.
+      for (final name in ['Abidjan', 'Abuja']) {
+        final row = tester.getRect(find.text(name));
+        expect(row.top, greaterThanOrEqualTo(viewport.top - 0.5), reason: name);
+        expect(row.bottom, lessThanOrEqualTo(viewport.bottom + 0.5));
+      }
+      expect(tester.takeException(), isNull);
+    }
+
+    for (final field in ['departure', 'arrival']) {
+      testWidgets('the $field suggestions show above the keyboard', (
+        tester,
+      ) async {
+        await pumpWithKeyboard(tester, field: field);
+        expectListVisible(tester, field);
+
+        // Une proposition se choisit sans fermer le clavier d'abord.
+        await tester.tap(find.text('Abidjan'));
+        await settle(tester);
+        expect(find.byType(ListView), findsNothing);
+      });
+    }
+
+    testWidgets('a company screen keeps the list visible too', (tester) async {
+      when(
+        () => stores.listCarrierCandidates(),
+      ).thenAnswer((_) async => [_c('a', 'Awa'), _c('b', 'Bakary')]);
+      await pumpWithKeyboard(tester, field: 'arrival', isCompany: true);
+      expectListVisible(tester, 'arrival');
+    });
+
+    testWidgets('recent cities shown on focus stay above the keyboard', (
+      tester,
+    ) async {
+      final store = registerFakeRecentCityStore();
+      // Le magasin garde les trois dernières villes.
+      when(
+        () => store.read(CityFieldRole.arrival),
+      ).thenReturn(results.take(3).toList());
+      tester.view.physicalSize = const Size(360 * 3, 640 * 3);
+      tester.view.devicePixelRatio = 3;
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300 * 3);
+      addTearDown(tester.view.reset);
+      final cubit = TripWizardCubit(null, isCompany: false, isGpPro: false);
+      addTearDown(cubit.close);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          locale: AppL10n.fr,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BlocProvider.value(
+            value: cubit,
+            child: StepWizardScaffold(
+              title: 'Publier un trajet',
+              step: 0,
+              total: 9,
+              body: RouteStep(
+                departureCityBloc: cityBloc(),
+                arrivalCityBloc: cityBloc(),
+              ),
+              bottom: StepNavBar(
+                isFirst: true,
+                onNext: () {},
+                showMissingHint: false,
+              ),
+              onClose: () {},
+              onBack: () {},
+            ),
+          ),
+        ),
+      );
+      await settle(tester);
+      // Le champ d'arrivée est sous le pli : le voyageur défile, puis touche.
+      await tester.ensureVisible(find.byKey(const Key('arrivalCityField')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('arrivalCityField')));
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+
+      final viewport = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(StepWizardScaffold),
+              matching: find.byType(SingleChildScrollView),
+            )
+            .first,
+      );
+      // Le champ et les villes récentes se lisent au-dessus de la barre et du
+      // clavier ; à 360 × 640 la liste se raccourcit et défile en interne.
+      final input = tester.getRect(find.byKey(const Key('arrivalCityField')));
+      expect(input.top, greaterThanOrEqualTo(viewport.top - 0.5));
+      for (final name in ['Abidjan', 'Abuja']) {
+        final row = tester.getRect(find.text(name));
+        expect(row.top, greaterThanOrEqualTo(viewport.top - 0.5), reason: name);
+        expect(row.bottom, lessThanOrEqualTo(viewport.bottom + 0.5));
+      }
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('English texts keep the list visible', (tester) async {
+      await pumpWithKeyboard(tester, field: 'departure', locale: AppL10n.en);
+      expectListVisible(tester, 'departure');
     });
   });
 }

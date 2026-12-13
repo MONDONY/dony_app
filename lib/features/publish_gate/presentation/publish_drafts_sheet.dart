@@ -39,13 +39,19 @@ abstract final class PublishDraftsSheet {
 
   /// Écrans du parcours en étapes (brouillon marqué
   /// [TripFormDraft.wizardKey]).
-  static const wizardTotalSteps = 6;
+  static const wizardTotalSteps = TripFormDraft.wizardLastStep + 1;
 
   /// Nombre d'étapes du formulaire qui a enregistré [draft].
   static int totalStepsFor(StoredFormDraft draft) =>
       draft.data[TripFormDraft.wizardKey] == true
       ? wizardTotalSteps
       : totalSteps;
+
+  /// Étape atteinte par [draft] (index), dans la numérotation de son
+  /// formulaire : un brouillon du parcours en six écrans est situé sur
+  /// l'écran correspondant des neuf écrans actuels.
+  static int stepFor(StoredFormDraft draft) =>
+      TripFormDraft.resumeStepOf(draft.data).clamp(0, totalStepsFor(draft) - 1);
 
   static Future<PublishDraftsSheetResult?> show(
     BuildContext context, {
@@ -132,8 +138,7 @@ class _DraftRow extends StatelessWidget {
     final status = switch (entry) {
       ServerTripDraftSeries() => l10n.publishDraftSeriesStatus,
       final LocalPublishDraft d => l10n.publishDraftLocalStatus(
-        d.draft.step.clamp(0, PublishDraftsSheet.totalStepsFor(d.draft) - 1) +
-            1,
+        PublishDraftsSheet.stepFor(d.draft) + 1,
         PublishDraftsSheet.totalStepsFor(d.draft),
         DateFormat.MMMd(
           l10n.localeName,

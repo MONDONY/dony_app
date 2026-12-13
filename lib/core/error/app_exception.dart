@@ -162,12 +162,17 @@ class RateLimitException extends AppException {
   const RateLimitException([
     super.message = 'Trop de tentatives', // i18n-ignore
     this.apiCode,
+    this.retryAfterSeconds,
   ]) : super(code: 'RATE_LIMITED');
 
   final String? apiCode;
 
+  /// Délai avant de pouvoir réessayer (`retryAfterSeconds` du ProblemDetail,
+  /// sinon en-tête `Retry-After`). `null` quand le serveur ne le donne pas.
+  final int? retryAfterSeconds;
+
   @override
-  List<Object?> get props => [message, code, apiCode];
+  List<Object?> get props => [message, code, apiCode, retryAfterSeconds];
 }
 
 class ServerException extends AppException {

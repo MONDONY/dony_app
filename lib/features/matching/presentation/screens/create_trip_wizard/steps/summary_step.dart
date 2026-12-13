@@ -36,9 +36,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-/// Écran 6 « Tout est bon ? » : tuiles du récapitulatif (chacune ramène à son
-/// écran), moyens de paiement avec les règles de l'ancien formulaire, ligne
-/// devise, et lien vers le voyage à plusieurs étapes.
+/// Écran 9 « Tout est bon ? » : d'abord ce que les écrans d'avant ne
+/// montraient pas, les moyens de paiement (règles de l'ancien formulaire) et
+/// la somme (kilos × prix au kilo), puis la ligne devise et le lien vers le
+/// voyage à plusieurs étapes. Le résumé complet de la saisie, avec un crayon
+/// par ligne, est dans la feuille de confirmation ouverte par « Publier le
+/// trajet » ([SummaryNavBar], [showTripPublishConfirmSheet]).
 ///
 /// La saisie vit dans le [TripWizardCubit] du contexte. Les comptes de
 /// paiement sont lus dans `StripeAccountBloc` et `MobileMoneyAccountBloc`
@@ -126,8 +129,6 @@ class _SummaryStepState extends State<SummaryStep> {
               ),
             ),
             const SizedBox(height: DonySpacing.xl),
-            _SummaryTiles(data: data, currency: currency),
-            const SizedBox(height: DonySpacing.xxl),
             _PaymentCard(
               data: data,
               currency: currency,
@@ -136,6 +137,8 @@ class _SummaryStepState extends State<SummaryStep> {
               ),
               attempt: state.attempt,
             ),
+            const SizedBox(height: DonySpacing.md),
+            _AmountCard(data: data, currency: currency),
             const SizedBox(height: DonySpacing.base),
             _CurrencyLine(data: data, currency: currency),
             if (maybeRead<TripLegsCubit>(context) != null)
@@ -152,10 +155,13 @@ class _SummaryStepState extends State<SummaryStep> {
   }
 }
 
-// ── Tuiles ──────────────────────────────────────────────────────────────────
+// ── Somme ───────────────────────────────────────────────────────────────────
 
-class _SummaryTiles extends StatelessWidget {
-  const _SummaryTiles({required this.data, required this.currency});
+/// Ce que le voyageur recevra si tous ses kilos partent (kilos × prix au
+/// kilo, sans frais de service, même calcul que l'écran du prix), avec les
+/// kilos, le prix au kilo, les prix par article et les propositions.
+class _AmountCard extends StatelessWidget {
+  const _AmountCard({required this.data, required this.currency});
 
   final TripWizardData data;
   final SupportedCurrency currency;
@@ -163,145 +169,300 @@ class _SummaryTiles extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final locale = l.localeName;
-    final cubit = context.read<TripWizardCubit>();
-    String clean(String? s) => s?.trim() ?? '';
-
-    final route = '${clean(data.departureCity)} → ${clean(data.arrivalCity)}';
-    final fromCountry = data.departureCountryCode;
-    final toCountry = data.arrivalCountryCode;
-    final countries = fromCountry != null && toCountry != null
-        ? '${countryName(l, fromCountry)} → ${countryName(l, toCountry)}'
-        : null;
-
-    final date = data.departureDate;
-    final time = data.departureTime;
-    final deadline = data.handoverDeadline;
-    final when = [
-      if (date != null) DateFormat('EEE d MMM', locale).format(date),
-      if (time != null)
-        DateFormat.Hm(
-          locale,
-        ).format(DateTime(2000, 1, 1, time.hour, time.minute)),
-    ].join(' · ');
-
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     final price = data.pricePerKg;
-    // Même règle que la requête (`wizardPricingMode`) : la tuile annonce les
-    // prix par article seulement s'ils partent (grille lue vide : non ;
-    // grille illisible : oui).
-    final grid = maybeRead<TripWizardGridCubit>(context) == null
-        ? null
-        : context.select((TripWizardGridCubit c) => c.state);
-    final itemPricesSent =
-        wizardPricingMode(
-          itemPricesOn: data.itemPricesOn,
-          hasGrid: grid?.hasGrid ?? false,
-          gridLoaded: grid?.loaded ?? true,
-        ) ==
-        PricingMode.mixed;
-    final accepted = acceptedContentForPublish(data);
-    final refused = refusedContentForPublish(data);
-    String labels(List<String> list) =>
-        list.map((c) => contentCategoryDisplayName(l, c)).join(', ');
-
-    Widget tile(
-      TripWizardStep step,
-      String title,
-      List<String> lines, {
-      bool muted = false,
-    }) => _SummaryTile(
-      key: Key('summary-tile-${step.name}'),
-      title: title,
-      lines: lines,
-      muted: muted,
-      onEdit: () => cubit.goTo(step),
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: tile(
-                  TripWizardStep.route,
-                  l.tripWizardSummaryTileRoute,
-                  [route, ?countries],
-                ),
-              ),
-              const SizedBox(width: DonySpacing.md),
-              Expanded(
-                child: tile(
-                  TripWizardStep.when,
-                  l.tripWizardSummaryTileDeparture,
-                  [
-                    when,
-                    if (deadline != null)
-                      l.tripWizardSummaryHandover(
-                        l.commonDateAtTime(
-                          DateFormat('EEE d MMM', locale).format(deadline),
-                          DateFormat.Hm(locale).format(deadline),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+    String money(double v) =>
+        CurrencyFormatter.formatOrPlain(v, currency, compact: true);
+    final details = [
+      l.tripWizardCapacityKgValue('${data.availableKg.round()}'),
+      if (price != null)
+        l.tripWizardSummaryPricePerKg(
+          CurrencyFormatter.formatOrPlain(price, currency),
         ),
-        const SizedBox(height: DonySpacing.md),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: tile(
-                  TripWizardStep.places,
-                  l.tripWizardSummaryTilePlaces,
-                  [
-                    '${data.pickup?.label ?? ''} → ${data.delivery?.label ?? ''}',
-                    if (data.description.trim().isNotEmpty)
-                      l.tripWizardSummaryModalities,
-                  ],
-                ),
+      if (_itemPricesSent(context, data)) l.tripWizardSummaryItemPrices,
+      if (data.negotiable) l.tripWizardSummaryNegotiable,
+    ].join(' · ');
+    // Le montant tient lieu de titre : la carte reste courte, pour que les
+    // moyens de paiement et la somme tiennent ensemble sur un petit écran.
+    return DonyCard(
+      key: const Key('summary-amount-card'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (price != null) ...[
+            Text(
+              l.tripWizardCapacityGain(money(data.availableKg * price)),
+              key: const Key('summary-amount-gain'),
+              style: tt.titleMedium?.copyWith(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: cs.onSurface,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
-              const SizedBox(width: DonySpacing.md),
-              Expanded(
-                child: tile(
-                  TripWizardStep.capacity,
-                  l.tripWizardSummaryTileKg,
-                  [
-                    l.tripWizardCapacityKgValue('${data.availableKg.round()}'),
-                    if (price != null)
-                      l.tripWizardSummaryPricePerKg(
-                        CurrencyFormatter.formatOrPlain(price, currency),
-                      ),
-                    if (itemPricesSent) l.tripWizardSummaryItemPrices,
-                    if (data.negotiable) l.tripWizardSummaryNegotiable,
-                  ],
-                ),
-              ),
-            ],
+            ),
+            const SizedBox(height: DonySpacing.xs),
+          ],
+          Text(
+            details,
+            key: const Key('summary-amount-details'),
+            style: tt.bodySmall?.copyWith(
+              fontSize: 13,
+              color: cs.onSurfaceVariant,
+            ),
           ),
-        ),
-        const SizedBox(height: DonySpacing.md),
-        if (accepted.isEmpty && refused.isEmpty)
-          tile(TripWizardStep.content, l.tripWizardSummaryTileContent, [
-            l.tripWizardSummaryNotSpecified,
-          ], muted: true)
-        else
-          tile(TripWizardStep.content, l.tripWizardSummaryTileContent, [
-            if (accepted.isNotEmpty)
-              l.tripWizardSummaryAccepted(labels(accepted)),
-            if (refused.isNotEmpty) l.tripWizardSummaryRefused(labels(refused)),
-          ]),
-      ],
+        ],
+      ),
     );
   }
 }
 
+/// Même règle que la requête (`wizardPricingMode`) : les prix par article
+/// sont annoncés seulement s'ils partent (grille lue vide : non ; grille
+/// illisible : oui).
+bool _itemPricesSent(BuildContext context, TripWizardData data) {
+  final grid = maybeRead<TripWizardGridCubit>(context)?.state;
+  return wizardPricingMode(
+        itemPricesOn: data.itemPricesOn,
+        hasGrid: grid?.hasGrid ?? false,
+        gridLoaded: grid?.loaded ?? true,
+      ) ==
+      PricingMode.mixed;
+}
+
+// ── Feuille de confirmation ─────────────────────────────────────────────────
+
+/// Choix fait dans la feuille de confirmation.
+sealed class TripPublishConfirmChoice {
+  const TripPublishConfirmChoice();
+}
+
+/// « Publier mon trajet ».
+class TripPublishConfirmed extends TripPublishConfirmChoice {
+  const TripPublishConfirmed();
+}
+
+/// « Enregistrer en brouillon » (brouillon serveur).
+class TripDraftConfirmed extends TripPublishConfirmChoice {
+  const TripDraftConfirmed();
+}
+
+/// Crayon d'une ligne : retour à l'écran qui porte cette saisie.
+class TripPublishEditRequested extends TripPublishConfirmChoice {
+  const TripPublishEditRequested(this.step);
+
+  final TripWizardStep step;
+}
+
+/// Une ligne du résumé complet.
+typedef TripSummaryRow = ({
+  String id,
+  TripWizardStep step,
+  String title,
+  List<String> lines,
+  bool muted,
+});
+
+/// Résumé complet de la saisie, dans l'ordre des écrans : trajet, départ,
+/// lieux, kilos et prix, prix par article, contenu, moyens de paiement.
+/// Chaque ligne nomme l'écran où la changer.
+List<TripSummaryRow> tripSummaryRows(
+  BuildContext context,
+  TripWizardData data,
+) {
+  final l = context.l10n;
+  final locale = l.localeName;
+  final currency = wizardCurrency(data);
+  String clean(String? s) => s?.trim() ?? '';
+
+  final route = '${clean(data.departureCity)} → ${clean(data.arrivalCity)}';
+  final fromCountry = data.departureCountryCode;
+  final toCountry = data.arrivalCountryCode;
+  final countries = fromCountry != null && toCountry != null
+      ? '${countryName(l, fromCountry)} → ${countryName(l, toCountry)}'
+      : null;
+
+  final date = data.departureDate;
+  final time = data.departureTime;
+  final deadline = data.handoverDeadline;
+  final when = [
+    if (date != null) DateFormat('EEE d MMM', locale).format(date),
+    if (time != null)
+      DateFormat.Hm(
+        locale,
+      ).format(DateTime(2000, 1, 1, time.hour, time.minute)),
+  ].join(' · ');
+
+  final price = data.pricePerKg;
+  final itemPricesSent = _itemPricesSent(context, data);
+  final accepted = acceptedContentForPublish(data);
+  final refused = refusedContentForPublish(data);
+  String labels(List<String> list) =>
+      list.map((c) => contentCategoryDisplayName(l, c)).join(', ');
+
+  final flags = tripWizardPaymentFlags(context, data);
+  final methods = [
+    if (data.cash) l.tripPublishCashLabel,
+    if (data.card && flags.cardUsable) l.tripPublishCardPaymentTitle,
+    if (data.mobileMoney && flags.mobileMoneyUsable)
+      'Mobile money', // i18n-ignore : mot identique en anglais
+  ];
+  final noContent = accepted.isEmpty && refused.isEmpty;
+
+  return [
+    (
+      id: 'route',
+      step: TripWizardStep.route,
+      title: l.tripWizardSummaryTileRoute,
+      lines: [route, ?countries],
+      muted: false,
+    ),
+    (
+      id: 'when',
+      step: TripWizardStep.when,
+      title: l.tripWizardSummaryTileDeparture,
+      lines: [
+        when,
+        if (deadline != null)
+          l.tripWizardSummaryHandover(
+            l.commonDateAtTime(
+              DateFormat('EEE d MMM', locale).format(deadline),
+              DateFormat.Hm(locale).format(deadline),
+            ),
+          ),
+      ],
+      muted: false,
+    ),
+    // Les lieux ramènent à l'adresse de départ ; « Suivant » passe ensuite
+    // par celle de l'arrivée et ses modalités.
+    (
+      id: 'pickup',
+      step: TripWizardStep.pickup,
+      title: l.tripWizardSummaryTilePlaces,
+      lines: [
+        '${data.pickup?.label ?? ''} → ${data.delivery?.label ?? ''}',
+        if (data.description.trim().isNotEmpty) l.tripWizardSummaryModalities,
+      ],
+      muted: false,
+    ),
+    (
+      id: 'kilos',
+      step: TripWizardStep.kilos,
+      title: l.tripWizardSummaryTileKg,
+      lines: [
+        l.tripWizardCapacityKgValue('${data.availableKg.round()}'),
+        if (price != null)
+          l.tripWizardSummaryPricePerKg(
+            CurrencyFormatter.formatOrPlain(price, currency),
+          ),
+        if (data.negotiable) l.tripWizardSummaryNegotiable,
+      ],
+      muted: false,
+    ),
+    (
+      id: 'itemPrices',
+      step: TripWizardStep.itemPrices,
+      title: l.tripWizardSummaryTileItemPrices,
+      lines: [
+        itemPricesSent
+            ? l.tripWizardSummaryItemPrices
+            : l.tripWizardCapacityItemsOffHint,
+      ],
+      muted: !itemPricesSent,
+    ),
+    (
+      id: 'content',
+      step: TripWizardStep.content,
+      title: l.tripWizardSummaryTileContent,
+      lines: noContent
+          ? [l.tripWizardSummaryNotSpecified]
+          : [
+              if (accepted.isNotEmpty)
+                l.tripWizardSummaryAccepted(labels(accepted)),
+              if (refused.isNotEmpty)
+                l.tripWizardSummaryRefused(labels(refused)),
+            ],
+      muted: noContent,
+    ),
+    // Les moyens de paiement se règlent sur l'écran du récapitulatif, sous
+    // la feuille.
+    (
+      id: 'payment',
+      step: TripWizardStep.summary,
+      title: l.tripWizardSummaryTilePayment,
+      lines: methods.isEmpty
+          ? [l.tripWizardPaymentMissing]
+          : [methods.join(', ')],
+      muted: methods.isEmpty,
+    ),
+  ];
+}
+
+/// Feuille « Vérifiez votre trajet » (`trip-create/publish-confirm`),
+/// ouverte par « Publier le trajet » : le résumé complet de la saisie, un
+/// crayon par ligne, puis « Publier mon trajet » et « Enregistrer en
+/// brouillon », empilés dans le pied. Rend le choix fait, `null` si la
+/// feuille est fermée sans choix. Le résumé est calculé avec [context] (le
+/// parcours) : la feuille, sur le navigateur racine, ne lit aucun cubit.
+Future<TripPublishConfirmChoice?> showTripPublishConfirmSheet(
+  BuildContext context,
+) {
+  final l = context.l10n;
+  final rows = tripSummaryRows(
+    context,
+    context.read<TripWizardCubit>().state.data,
+  );
+  return DonyBottomSheet.show<TripPublishConfirmChoice>(
+    context,
+    title: l.tripWizardPublishSheetTitle,
+    analyticsName: 'trip-create/publish-confirm',
+    stickyBottom: Builder(
+      builder: (sheetContext) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DonyButton(
+            key: const Key('summary-publish'),
+            label: l.tripWizardPublishButton,
+            onPressed: () =>
+                Navigator.of(sheetContext).pop(const TripPublishConfirmed()),
+          ),
+          const SizedBox(height: DonySpacing.sm),
+          DonyButton(
+            key: const Key('summary-save-draft'),
+            label: l.tripWizardSaveDraft,
+            variant: DonyButtonVariant.secondary,
+            onPressed: () =>
+                Navigator.of(sheetContext).pop(const TripDraftConfirmed()),
+          ),
+        ],
+      ),
+    ),
+    child: Builder(
+      builder: (sheetContext) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final row in rows)
+            Padding(
+              padding: const EdgeInsets.only(bottom: DonySpacing.sm),
+              child: _SummaryTile(
+                key: Key('summary-tile-${row.id}'),
+                title: row.title,
+                lines: row.lines,
+                muted: row.muted,
+                onEdit: () => Navigator.of(
+                  sheetContext,
+                ).pop(TripPublishEditRequested(row.step)),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Une ligne du résumé de la feuille de confirmation : titre, valeurs et
+/// crayon. Posée sur le blanc de la feuille : fond gris clair, sans ombre.
 class _SummaryTile extends StatelessWidget {
   const _SummaryTile({
     super.key,
@@ -321,53 +482,60 @@ class _SummaryTile extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final shown = lines.where((s) => s.trim().isNotEmpty).toList();
-    return DonyCard(
-      padding: const EdgeInsets.fromLTRB(
-        DonySpacing.base,
-        DonySpacing.md,
-        DonySpacing.xs,
-        DonySpacing.md,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: donyInsetCardColor(context),
+        borderRadius: BorderRadius.circular(DonyRadius.card),
+        border: donyCardBorder(context),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: tt.bodySmall?.copyWith(
-                    fontSize: 12,
-                    color: cs.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: DonySpacing.xs),
-                for (var i = 0; i < shown.length; i++)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 2),
-                    child: Text(
-                      shown[i],
-                      style: i == 0 && !muted
-                          ? tt.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: cs.onSurface,
-                            )
-                          : tt.bodySmall?.copyWith(
-                              fontSize: 13,
-                              color: cs.onSurfaceVariant,
-                            ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          DonySpacing.base,
+          DonySpacing.md,
+          DonySpacing.xs,
+          DonySpacing.md,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: tt.bodySmall?.copyWith(
+                      fontSize: 12,
+                      color: cs.onSurfaceVariant,
                     ),
                   ),
-              ],
+                  const SizedBox(height: DonySpacing.xs),
+                  for (var i = 0; i < shown.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 2),
+                      child: Text(
+                        shown[i],
+                        style: i == 0 && !muted
+                            ? tt.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: cs.onSurface,
+                              )
+                            : tt.bodySmall?.copyWith(
+                                fontSize: 13,
+                                color: cs.onSurfaceVariant,
+                              ),
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-          IconButton(
-            tooltip: context.l10n.tripWizardSummaryEdit(title),
-            onPressed: onEdit,
-            icon: DonyIcon('pencil', size: 18, color: cs.primary),
-          ),
-        ],
+            IconButton(
+              tooltip: context.l10n.tripWizardSummaryEdit(title),
+              onPressed: onEdit,
+              icon: DonyIcon('pencil', size: 18, color: cs.primary),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -921,11 +1089,32 @@ class _LegsBlock extends StatelessWidget {
 
 // ── Barre du bas ────────────────────────────────────────────────────────────
 
-/// Barre du bas de l'écran 6 : « Publier mon trajet » en pleine largeur, puis
-/// « Enregistrer en brouillon » (brouillon serveur) et « Précédent », empilés.
-/// Les deux actions passent par le [TripWizardPublisher] du contexte.
+/// Barre du bas du récapitulatif (écran 9) : « Précédent » et « Publier le
+/// trajet », côte à côte. « Publier le trajet » ouvre la feuille de
+/// confirmation ([showTripPublishConfirmSheet]) ; son choix passe par le
+/// [TripWizardPublisher] du contexte, avec le contexte du parcours (toute la
+/// suite de la publication est inchangée : identité, statut, limites,
+/// brouillon serveur, erreurs). Le crayon d'une ligne ramène à son écran.
 class SummaryNavBar extends StatelessWidget {
   const SummaryNavBar({super.key});
+
+  Future<void> _confirm(BuildContext context) async {
+    final choice = await showTripPublishConfirmSheet(context);
+    if (choice == null || !context.mounted) return;
+    final publisher = maybeRead<TripWizardPublisher>(context);
+    switch (choice) {
+      case TripPublishEditRequested(:final step):
+        context.read<TripWizardCubit>().goTo(step);
+      case TripPublishConfirmed():
+        if (publisher != null) {
+          await publisher.publish(context, saveAsDraft: false);
+        }
+      case TripDraftConfirmed():
+        if (publisher != null) {
+          await publisher.publish(context, saveAsDraft: true);
+        }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -933,37 +1122,28 @@ class SummaryNavBar extends StatelessWidget {
     final bloc = maybeRead<AnnouncementBloc>(context);
     Widget bar(AnnouncementState? state) {
       final busy = state is AnnouncementLoading || state is AnnouncementCreated;
-      final publisher = maybeRead<TripWizardPublisher>(context);
       final cubit = context.read<TripWizardCubit>();
-      void run({required bool draft}) {
-        if (busy || publisher == null) return;
-        unawaited(publisher.publish(context, saveAsDraft: draft));
-      }
-
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      return Row(
         children: [
-          DonyButton(
-            key: const Key('summary-publish'),
-            label: l.tripWizardPublishButton,
-            isLoading: state is AnnouncementLoading,
-            flat: true,
-            onPressed: busy ? null : () => run(draft: false),
-          ),
-          const SizedBox(height: DonySpacing.xs),
-          TextButton(
-            key: const Key('summary-save-draft'),
-            onPressed: busy ? null : () => run(draft: true),
-            child: Text(l.tripWizardSaveDraft, maxLines: 1, softWrap: false),
-          ),
-          TextButton(
-            key: const Key('summary-previous'),
-            onPressed: cubit.previous,
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
+          Expanded(
+            flex: 10,
+            child: DonyButton(
+              key: const Key('summary-previous'),
+              label: l.bidWizardPrevious,
+              variant: DonyButtonVariant.secondary,
+              onPressed: busy ? null : cubit.previous,
             ),
-            child: Text(l.bidWizardPrevious, maxLines: 1, softWrap: false),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 14,
+            child: DonyButton(
+              key: const Key('summary-publish-open'),
+              label: l.tripWizardPublishOpen,
+              isLoading: state is AnnouncementLoading,
+              flat: true,
+              onPressed: busy ? null : () => unawaited(_confirm(context)),
+            ),
           ),
         ],
       );

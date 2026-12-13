@@ -181,7 +181,7 @@ void main() {
         openingStepFor(
           noAddress.data.copyWith(departureDate: DateTime(2026, 12, 19)),
         ),
-        TripWizardStep.places,
+        TripWizardStep.pickup,
       );
     });
 
@@ -220,9 +220,9 @@ void main() {
       expect(imported.step, TripWizardStep.summary);
     });
 
-    test('old draft step 2 missing addresses opens places', () {
+    test('old draft step 2 missing addresses opens the departure address', () {
       final imported = importLocalDraft(_oldDraft(withAddresses: false));
-      expect(imported.step, TripWizardStep.places);
+      expect(imported.step, TripWizardStep.pickup);
     });
 
     test('old draft converts suitcase, price, content and recurrence', () {
@@ -281,6 +281,75 @@ void main() {
       expect(d.priceTouched, isFalse);
     });
 
+    test('the draft numbering follows the wizard screens', () {
+      expect(TripFormDraft.wizardLastStep, kTripWizardStepCount - 1);
+      expect(TripWizardStep.values, hasLength(kTripWizardStepCount));
+      // Chaque ancien écran tombe sur l'écran qui porte sa saisie.
+      expect(
+        [
+          for (final i in TripFormDraft.legacyWizardStepMapping)
+            TripWizardStep.values[i],
+        ],
+        [
+          TripWizardStep.route,
+          TripWizardStep.when,
+          TripWizardStep.pickup,
+          TripWizardStep.kilos,
+          TripWizardStep.content,
+          TripWizardStep.summary,
+        ],
+      );
+    });
+
+    /// Brouillon enregistré par le parcours en six écrans (sans
+    /// `wizardVersion`), à l'ancien écran [oldStep].
+    TripFormDraft legacyDraft(int oldStep, TripWizardData data) {
+      final json = _viaJson(wizardDraftFrom(data, TripWizardStep.route))
+        ..remove(TripFormDraft.wizardVersionKey)
+        ..['step'] = oldStep;
+      return TripFormDraft.fromJson(json, now: DateTime(2026, 12, 11));
+    }
+
+    test('a six-screen draft reopens on the matching screen', () {
+      const expected = {
+        0: TripWizardStep.route,
+        1: TripWizardStep.when,
+        2: TripWizardStep.pickup,
+        3: TripWizardStep.kilos,
+        4: TripWizardStep.content,
+        5: TripWizardStep.summary,
+      };
+      for (final e in expected.entries) {
+        final imported = importLocalDraft(legacyDraft(e.key, _complete()));
+        expect(imported.step, e.value, reason: 'ancien écran ${e.key}');
+        expect(imported.data, _complete());
+      }
+    });
+
+    test('a six-screen draft never opens past a now missing address', () {
+      final imported = importLocalDraft(
+        legacyDraft(5, _complete().copyWith(delivery: null)),
+      );
+      expect(imported.step, TripWizardStep.delivery);
+    });
+
+    test('a six-screen draft settles item prices once its screen 4 was '
+        'reached', () {
+      // L'ancien écran 4 portait l'interrupteur des prix par article.
+      expect(
+        importLocalDraft(legacyDraft(2, _complete())).itemPricesSettled,
+        isFalse,
+      );
+      expect(
+        importLocalDraft(legacyDraft(3, _complete())).itemPricesSettled,
+        isTrue,
+      );
+      expect(
+        importLocalDraft(legacyDraft(5, _complete())).itemPricesSettled,
+        isTrue,
+      );
+    });
+
     test('wizard draft keeps step 4', () {
       final saved = wizardDraftFrom(_complete(), TripWizardStep.content);
       final draft = TripFormDraft.fromJson(
@@ -301,7 +370,7 @@ void main() {
         _viaJson(saved),
         now: DateTime(2026, 12, 11),
       );
-      expect(importLocalDraft(draft).step, TripWizardStep.places);
+      expect(importLocalDraft(draft).step, TripWizardStep.pickup);
     });
 
     test('wizard draft with a past departure reopens on step 2', () {
@@ -333,11 +402,11 @@ void main() {
           accepted: ['Vêtements'],
           arrivalTime: const TimeOfDay(hour: 6, minute: 5),
         ),
-        TripWizardStep.capacity,
+        TripWizardStep.kilos,
         legs: [leg],
       );
       expect(d.wizard, isTrue);
-      expect(d.step, 3);
+      expect(d.step, 4);
       expect(d.transportMode, 'PLANE');
       expect(d.capacityUnit, 'KG_FREE');
       expect(d.pricingMode, 'MIXED');
@@ -374,7 +443,7 @@ void main() {
     );
     expect(
       openingStepFor(_complete().copyWith(availableKg: 0)),
-      TripWizardStep.capacity,
+      TripWizardStep.kilos,
     );
     expect(openingStepFor(_complete()), TripWizardStep.summary);
   });
@@ -415,17 +484,24 @@ void main() {
       );
     });
 
-    test('wizard draft settles them once screen 4 was reached', () {
+    test('wizard draft settles them once the item prices screen was '
+        'reached', () {
       TripFormDraft at(TripWizardStep step) => TripFormDraft.fromJson(
         _viaJson(wizardDraftFrom(_complete(), step)),
         now: DateTime(2026, 12, 11),
       );
       expect(
-        importLocalDraft(at(TripWizardStep.places)).itemPricesSettled,
+        importLocalDraft(at(TripWizardStep.delivery)).itemPricesSettled,
+        isFalse,
+      );
+      // Kilos et prix au kilo vus, prix par article pas encore : la valeur
+      // d'office (GP Pro ou société avec une grille) s'applique encore.
+      expect(
+        importLocalDraft(at(TripWizardStep.price)).itemPricesSettled,
         isFalse,
       );
       expect(
-        importLocalDraft(at(TripWizardStep.capacity)).itemPricesSettled,
+        importLocalDraft(at(TripWizardStep.itemPrices)).itemPricesSettled,
         isTrue,
       );
       expect(

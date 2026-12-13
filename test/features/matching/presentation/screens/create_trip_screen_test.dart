@@ -5682,7 +5682,8 @@ void main() {
     testWidgets('wizard draft in the old form maps its screen to a step', (
       tester,
     ) async {
-      // Écran 6 du parcours en étapes → étape 3 (Prix et conditions).
+      // Écran 6 du parcours en étapes (prix au kilo) → étape 3 (Prix et
+      // conditions).
       await pumpAt(tester, 5, wizard: true);
       expect(find.byType(PrixConditionsStep), findsOneWidget);
     });
@@ -5690,7 +5691,17 @@ void main() {
     testWidgets('wizard draft on screen 4 opens the places step', (
       tester,
     ) async {
+      // Écran 4 (adresse d'arrivée) → étape 2 (Lieux et capacité).
       await pumpAt(tester, 3, wizard: true);
+      expect(find.text('Trajet ✓'), findsOneWidget);
+      expect(find.byType(PrixConditionsStep), findsNothing);
+    });
+
+    testWidgets('wizard draft on the kilos screen opens the places step', (
+      tester,
+    ) async {
+      // Écran 5 (kilos) → étape 2 (Lieux et capacité), qui porte les kilos.
+      await pumpAt(tester, 4, wizard: true);
       expect(find.text('Trajet ✓'), findsOneWidget);
       expect(find.byType(PrixConditionsStep), findsNothing);
     });

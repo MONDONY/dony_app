@@ -9845,8 +9845,11 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.ratingPendingSheetDaysLeft(intPlaceholderValue),
   'tripWizardStepRouteTitle': (l) => l.tripWizardStepRouteTitle,
   'tripWizardStepWhenTitle': (l) => l.tripWizardStepWhenTitle,
-  'tripWizardStepPlacesTitle': (l) => l.tripWizardStepPlacesTitle,
-  'tripWizardStepCapacityTitle': (l) => l.tripWizardStepCapacityTitle,
+  'tripWizardStepPickupTitle': (l) => l.tripWizardStepPickupTitle,
+  'tripWizardStepDeliveryTitle': (l) => l.tripWizardStepDeliveryTitle,
+  'tripWizardStepKilosTitle': (l) => l.tripWizardStepKilosTitle,
+  'tripWizardStepPriceTitle': (l) => l.tripWizardStepPriceTitle,
+  'tripWizardStepItemPricesTitle': (l) => l.tripWizardStepItemPricesTitle,
   'tripWizardStepContentTitle': (l) => l.tripWizardStepContentTitle,
   'tripWizardStepSummaryTitle': (l) => l.tripWizardStepSummaryTitle,
   'tripWizardRouteSubtitle': (l) => l.tripWizardRouteSubtitle,
@@ -9880,15 +9883,14 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'tripWizardOptionalShort': (l) => l.tripWizardOptionalShort,
   'tripWizardAddStops': (l) => l.tripWizardAddStops,
   'tripWizardRecurrenceNo': (l) => l.tripWizardRecurrenceNo,
-  'tripWizardPlacesPickupTitle': (l) =>
-      l.tripWizardPlacesPickupTitle(placeholderMarker('city')),
-  'tripWizardPlacesPickupTitleNoCity': (l) =>
-      l.tripWizardPlacesPickupTitleNoCity,
-  'tripWizardPlacesDeliveryTitle': (l) =>
-      l.tripWizardPlacesDeliveryTitle(placeholderMarker('city')),
-  'tripWizardPlacesDeliveryTitleNoCity': (l) =>
-      l.tripWizardPlacesDeliveryTitleNoCity,
+  'tripWizardPickupSubtitle': (l) =>
+      l.tripWizardPickupSubtitle(placeholderMarker('city')),
+  'tripWizardPickupSubtitleNoCity': (l) => l.tripWizardPickupSubtitleNoCity,
+  'tripWizardDeliverySubtitle': (l) =>
+      l.tripWizardDeliverySubtitle(placeholderMarker('city')),
+  'tripWizardDeliverySubtitleNoCity': (l) => l.tripWizardDeliverySubtitleNoCity,
   'tripWizardPlacesStoresLabel': (l) => l.tripWizardPlacesStoresLabel,
+  'tripWizardPlacesAddressesLabel': (l) => l.tripWizardPlacesAddressesLabel,
   'tripWizardPlacesLastUsed': (l) => l.tripWizardPlacesLastUsed,
   'tripWizardPlacesStoreTag': (l) => l.tripWizardPlacesStoreTag,
   'tripWizardPlacesMyPosition': (l) => l.tripWizardPlacesMyPosition,
@@ -9918,6 +9920,9 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.tripWizardCapacityGain(placeholderMarker('amount')),
   'tripWizardCapacityItemsOnHint': (l) => l.tripWizardCapacityItemsOnHint,
   'tripWizardCapacityItemsOffHint': (l) => l.tripWizardCapacityItemsOffHint,
+  'tripWizardItemPricesSubtitle': (l) => l.tripWizardItemPricesSubtitle,
+  'tripWizardItemPricesDecline': (l) => l.tripWizardItemPricesDecline,
+  'tripWizardItemPricesDeclineHint': (l) => l.tripWizardItemPricesDeclineHint,
   'tripWizardCapacityItemsEdit': (l) => l.tripWizardCapacityItemsEdit,
   'tripWizardCapacityNegotiableHint': (l) => l.tripWizardCapacityNegotiableHint,
   'tripWizardMissingKg': (l) => l.tripWizardMissingKg,
@@ -9932,6 +9937,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'tripWizardSummaryTilePlaces': (l) => l.tripWizardSummaryTilePlaces,
   'tripWizardSummaryTileKg': (l) => l.tripWizardSummaryTileKg,
   'tripWizardSummaryTileContent': (l) => l.tripWizardSummaryTileContent,
+  'tripWizardSummaryTileItemPrices': (l) => l.tripWizardSummaryTileItemPrices,
+  'tripWizardSummaryTilePayment': (l) => l.tripWizardSummaryTilePayment,
   'tripWizardSummaryHandover': (l) =>
       l.tripWizardSummaryHandover(placeholderMarker('when')),
   'tripWizardSummaryModalities': (l) => l.tripWizardSummaryModalities,
@@ -9964,6 +9971,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'tripWizardLegsAdd': (l) => l.tripWizardLegsAdd,
   'tripWizardPublishButton': (l) => l.tripWizardPublishButton,
   'tripWizardSaveDraft': (l) => l.tripWizardSaveDraft,
+  'tripWizardPublishOpen': (l) => l.tripWizardPublishOpen,
+  'tripWizardPublishSheetTitle': (l) => l.tripWizardPublishSheetTitle,
   'priceItemSuitcase23': (l) => l.priceItemSuitcase23,
   'priceItemSuitcase23Hint': (l) => l.priceItemSuitcase23Hint,
   'priceItemSuitcase32': (l) => l.priceItemSuitcase32,
@@ -10442,6 +10451,10 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingSenderDeliveryLine': (l) =>
       l.shoppingSenderDeliveryLine(placeholderMarker('date')),
   'shoppingSenderDeliveryLineNoDate': (l) => l.shoppingSenderDeliveryLineNoDate,
+  'errorTooManyRegistrationsTitle': (l) => l.errorTooManyRegistrationsTitle,
+  'errorTooManyRegistrationsMessage': (l) => l.errorTooManyRegistrationsMessage,
+  'errorTooManyRegistrationsRetryMessage': (l) =>
+      l.errorTooManyRegistrationsRetryMessage(intPlaceholderValue),
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui
@@ -11284,8 +11297,8 @@ const textParameters = <String, List<String>>{
   'tripWizardCarrierRecent': ['route'],
   'tripWizardCarrierChoose': ['name'],
   'tripWizardCarrierNoResult': ['query'],
-  'tripWizardPlacesPickupTitle': ['city'],
-  'tripWizardPlacesDeliveryTitle': ['city'],
+  'tripWizardPickupSubtitle': ['city'],
+  'tripWizardDeliverySubtitle': ['city'],
   'tripWizardPlacesSearchHint': ['city'],
   'tripWizardMissingPlaceSearch': ['city'],
   'tripWizardMissingPlaceChoose': ['city'],

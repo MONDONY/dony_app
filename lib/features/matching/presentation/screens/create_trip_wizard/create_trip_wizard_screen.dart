@@ -55,7 +55,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-/// Nouveau parcours « Publier un trajet » en six écrans (création seulement).
+/// Nouveau parcours « Publier un trajet » en neuf écrans (création seulement).
 ///
 /// Cette coque porte l'en-tête, la barre de progression et la barre du bas ;
 /// chaque écran est un widget à part dans `steps/`. Les [args] portent le
@@ -98,9 +98,9 @@ class CreateTripWizardScreen extends StatelessWidget {
         BlocProvider<TripRecurrenceCubit>(
           create: (_) => getIt<TripRecurrenceCubit>(),
         ),
-        // Écran 3 : adresses déjà utilisées et magasins de la société. Au
-        // niveau de l'écran : lus une fois, les magasins figés par le serveur
-        // (publication) survivent au changement d'écran.
+        // Écrans 3 et 4 : adresses déjà utilisées et magasins de la société.
+        // Au niveau de l'écran : lus une fois, les magasins figés par le
+        // serveur (publication) survivent au changement d'écran.
         if (getIt.isRegistered<TripAddressSuggestionsCubit>())
           BlocProvider<TripAddressSuggestionsCubit>(
             create: (_) => getIt<TripAddressSuggestionsCubit>(),
@@ -110,7 +110,7 @@ class CreateTripWizardScreen extends StatelessWidget {
             lazy: false,
             create: (_) => getIt<TripStoresCubit>()..load(isCompany: isCompany),
           ),
-        // Écran 4 : prix conseillés de la route et grille du profil. Au
+        // Écrans 6 et 7 : prix conseillés de la route et grille du profil. Au
         // niveau de l'écran : lus une fois, ils survivent au va-et-vient
         // entre les écrans (le prix conseillé ne réécrase pas un prix réglé).
         if (getIt.isRegistered<TripPriceSuggestionCubit>())
@@ -122,7 +122,7 @@ class CreateTripWizardScreen extends StatelessWidget {
             lazy: false,
             create: (_) => getIt<TripWizardGridCubit>()..load(),
           ),
-        // Écran 6 : publication et moyens de paiement. `.value` pour le
+        // Écran 9 : publication et moyens de paiement. `.value` pour le
         // statut Stripe : singleton de l'app, jamais fermé par cet écran.
         if (getIt.isRegistered<AnnouncementBloc>())
           BlocProvider<AnnouncementBloc>(
@@ -138,10 +138,10 @@ class CreateTripWizardScreen extends StatelessWidget {
                 getIt<MobileMoneyAccountBloc>()
                   ..add(const MobileMoneyAccountsRequested()),
           ),
-        // Voyage à plusieurs étapes (lien de l'écran 6).
+        // Voyage à plusieurs étapes (lien de l'écran 9).
         if (getIt.isRegistered<TripLegsCubit>())
           BlocProvider<TripLegsCubit>(create: (_) => getIt<TripLegsCubit>()),
-        // Écran 5 : catalogue des contenus de colis. Au niveau de l'écran :
+        // Écran 8 : catalogue des contenus de colis. Au niveau de l'écran :
         // lu une fois, le va-et-vient entre les écrans ne le relit pas.
         if (getIt.isRegistered<TripWizardContentCatalogCubit>())
           BlocProvider<TripWizardContentCatalogCubit>(
@@ -157,7 +157,7 @@ class CreateTripWizardScreen extends StatelessWidget {
 /// Dit au [TripWizardCubit] quels côtés le serveur a figés (magasin déjà
 /// passé par un colis), pour que changer de ville à l'écran 1 n'en vide pas
 /// l'adresse. Vit au niveau du parcours : le verrou tombe à la publication,
-/// quand l'écran 3 n'est plus affiché.
+/// quand les écrans d'adresses ne sont plus affichés.
 class _LockedSidesSync extends StatelessWidget {
   const _LockedSidesSync({required this.child});
 
@@ -379,7 +379,7 @@ class _WizardViewState extends State<_WizardView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) context.read<TripWizardCubit>().opened();
     });
-    // La ligne « Carte bancaire » de l'écran 6 se lit sur le statut Stripe :
+    // La ligne « Carte bancaire » de l'écran 9 se lit sur le statut Stripe :
     // il est relu à chaque ouverture, comme l'ancien formulaire (FLUTTER-CS).
     final stripe = maybeRead<StripeAccountBloc>(context);
     if (stripe != null && !stripe.isClosed) {
@@ -539,7 +539,12 @@ class _WizardViewState extends State<_WizardView> {
                   ),
                 )
               : null,
-          body: _body(state.step, fromAi: state.data.fromAi),
+          // Une clé par écran : les deux écrans d'adresses (même widget, côté
+          // différent) ne partagent ni leur `State` ni leur saisie en cours.
+          body: KeyedSubtree(
+            key: ValueKey(state.step),
+            child: _body(state.step, fromAi: state.data.fromAi),
+          ),
           bottom: state.step == TripWizardStep.summary
               ? const SummaryNavBar()
               : StepNavBar(
@@ -584,8 +589,11 @@ class _WizardViewState extends State<_WizardView> {
       null => const RouteStep(),
     },
     TripWizardStep.when => const WhenStep(),
-    TripWizardStep.places => const PlacesStep(),
-    TripWizardStep.capacity => const CapacityStep(),
+    TripWizardStep.pickup => const PlacesStep(side: TripAddressSide.pickup),
+    TripWizardStep.delivery => const PlacesStep(side: TripAddressSide.delivery),
+    TripWizardStep.kilos => const KilosStep(),
+    TripWizardStep.price => const PriceStep(),
+    TripWizardStep.itemPrices => const ItemPricesStep(),
     TripWizardStep.content => const ContentStep(),
     TripWizardStep.summary => const SummaryStep(),
   };

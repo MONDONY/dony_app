@@ -570,6 +570,42 @@ void main() {
     expect(local.props, isNotEmpty);
   });
 
+  test('trackChoice : brouillon en six écrans mesuré dans la numérotation '
+      'actuelle', () {
+    final cubit = build(PublishCommitmentRole.traveler);
+    final old = LocalPublishDraft(
+      draft: StoredFormDraft(
+        // Ancien écran 4 « kilos et prix » : écran des kilos (index 4).
+        data: const {'step': 3, 'wizard': true},
+        savedAt: DateTime.now(),
+      ),
+    );
+    final current = LocalPublishDraft(
+      draft: StoredFormDraft(
+        data: const {'step': 6, 'wizard': true, 'wizardVersion': 2},
+        savedAt: DateTime.now(),
+      ),
+    );
+
+    cubit
+      ..trackChoice(PublishDraftChoice.local, entry: old)
+      ..trackChoice(PublishDraftChoice.local, entry: current);
+
+    for (final step in [4, 6]) {
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.publishDraftChosen,
+          properties: {
+            'role': 'traveler',
+            'choice': 'local',
+            'step': step,
+            'age_days': 0,
+          },
+        ),
+      ).called(1);
+    }
+  });
+
   group('trajets récurrents et modèles', () {
     test('groupTripDrafts : une série de brouillons tient sur une ligne', () {
       final entries = PublishGateCubit.groupTripDrafts([

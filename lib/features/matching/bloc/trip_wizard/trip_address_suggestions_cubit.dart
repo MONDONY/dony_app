@@ -13,8 +13,8 @@ import 'package:dony/features/pickup_addresses/data/repositories/pickup_address_
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Côté de l'écran 3 : adresse où l'on remet les colis (ville de départ) ou
-/// où on les récupère (ville d'arrivée).
+/// Côté d'un écran d'adresses : adresse où l'on remet les colis (écran 3,
+/// ville de départ) ou où on les récupère (écran 4, ville d'arrivée).
 enum TripAddressSide {
   pickup('pickup'),
   delivery('delivery');
@@ -49,7 +49,7 @@ enum TripAddressChoice {
       };
 }
 
-/// Une carte à choisir dans un bloc de l'écran 3.
+/// Une carte à choisir sur un écran d'adresses.
 class AddressOption extends Equatable {
   const AddressOption({
     required this.address,
@@ -91,9 +91,9 @@ class TripAddressSuggestionsState extends Equatable {
   List<Object?> get props => [loaded, saved, pickups, deliveries];
 }
 
-/// Cartes d'adresses déjà utilisées de l'écran 3 « Où remettre et récupérer
-/// les colis ? » : adresses enregistrées et adresses des trajets précédents,
-/// lues une fois par parcours.
+/// Cartes d'adresses déjà utilisées des écrans « Où vous remet-on les
+/// colis ? » et « Où récupère-t-on les colis ? » : adresses enregistrées et
+/// adresses des trajets précédents, lues une fois par parcours.
 ///
 /// Une lecture qui échoue ne cache pas l'autre ; sans rien, l'écran garde
 /// son champ de recherche.

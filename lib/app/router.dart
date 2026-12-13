@@ -1034,7 +1034,7 @@ final GoRouter appRouter = GoRouter(
             ? state.extra as CreateTripArgs
             : null;
         // Test A/B `creation-trajet-etapes` : la variante `test` ouvre le
-        // parcours en six écrans pour une création simple ; modification,
+        // parcours en étapes pour une création simple ; modification,
         // trajet verrouillé et négociation gardent le formulaire actuel.
         // La première création simple gèle la variante pour la session
         // (`freeze`, mesurée une fois). Groupe inconnu ou cubit absent :

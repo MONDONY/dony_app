@@ -670,7 +670,7 @@ void main() {
       expect(find.text('Créer un nouveau trajet'), findsOneWidget);
     });
 
-    testWidgets('drafts sheet shows étape 3 sur 6 for wizard draft', (
+    testWidgets('drafts sheet shows étape 7 sur 9 for a wizard draft', (
       tester,
     ) async {
       await _pump(
@@ -679,8 +679,9 @@ void main() {
         kycStatus: 'VERIFIED',
         commitmentRequired: false,
         localDraft: {
-          'step': 2,
+          'step': 6,
           'wizard': true,
+          'wizardVersion': 2,
           'wizardData': {'departureCity': 'Marseille', 'arrivalCity': 'Douala'},
           'departureCity': 'Marseille',
           'arrivalCity': 'Douala',
@@ -689,14 +690,43 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('étape 3 sur 6'), findsOneWidget);
+      expect(find.textContaining('étape 7 sur 9'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('publish-draft-local')));
       await tester.pumpAndSettle();
       final args = extras.single! as CreateTripArgs;
       expect(args.resumeDraft?.wizard, isTrue);
-      expect(args.resumeDraft?.step, 2);
+      expect(args.resumeDraft?.step, 6);
       expect(args.resumeDraft?.wizardData?['arrivalCity'], 'Douala');
+    });
+
+    testWidgets('a six-screen wizard draft is placed on its new screen', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        role: PublishIntroRole.trip,
+        kycStatus: 'VERIFIED',
+        commitmentRequired: false,
+        // Enregistré avant les neuf écrans, à l'ancien écran 4 « kilos et
+        // prix » : rouvert sur l'écran des kilos, le 5e.
+        localDraft: {
+          'step': 3,
+          'wizard': true,
+          'wizardData': {'departureCity': 'Marseille', 'arrivalCity': 'Douala'},
+          'departureCity': 'Marseille',
+          'arrivalCity': 'Douala',
+        },
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('étape 5 sur 9'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('publish-draft-local')));
+      await tester.pumpAndSettle();
+      final args = extras.single! as CreateTripArgs;
+      expect(args.resumeDraft?.step, 4);
+      expect(args.resumeDraft?.legacyWizardSteps, isTrue);
     });
 
     testWidgets('trajet : terminer le brouillon local le recharge', (

@@ -20,8 +20,8 @@ typedef TripWizardImport = ({
   bool itemPricesSettled,
 });
 
-/// Écran d'ouverture d'une saisie reprise : le récapitulatif si les écrans 1
-/// à 5 sont complets, sinon le premier écran incomplet. Le moyen de paiement
+/// Écran d'ouverture d'une saisie reprise : le récapitulatif si les écrans
+/// d'avant sont complets, sinon le premier écran incomplet. Le moyen de paiement
 /// se règle au récapitulatif : il n'avance pas l'ouverture.
 TripWizardStep openingStepFor(TripWizardData data) {
   for (final step in TripWizardStep.values) {
@@ -42,7 +42,7 @@ TripWizardStep openingStepFor(TripWizardData data) {
 double fallbackSuggestedPrice(SupportedCurrency currency) =>
     TripPriceSuggestionState(currency: currency).suggestedPricePerKg;
 
-/// Modèle de trajet repris dans le parcours en six écrans. Conversions
+/// Modèle de trajet repris dans le parcours en étapes. Conversions
 /// silencieuses (le parcours ne connaît que l'avion en kilos libres) :
 /// bateau ou route → avion (le mode n'est pas gardé, la publication envoie
 /// toujours `PLANE`) ; valise 23 / 32 kg → 23 / 32 kg libres ; modèle sans
@@ -86,11 +86,12 @@ TripWizardImport importTemplate(
   );
 }
 
-/// Brouillon local repris dans le parcours en six écrans.
+/// Brouillon local repris dans le parcours en étapes.
 ///
 /// - Brouillon du parcours ([TripFormDraft.wizard]) : sa saisie telle quelle,
 ///   à son écran (jamais au-delà du premier écran devenu incomplet, par
-///   exemple après un départ passé).
+///   exemple après un départ passé). Un brouillon en six écrans est rouvert
+///   sur l'écran correspondant ([TripFormDraft.legacyWizardStepMapping]).
 /// - Brouillon de l'ancien formulaire en trois étapes, ou formulaire rempli
 ///   par « Créer avec l'IA » : mêmes conversions qu'un modèle, ouvert sur le
 ///   récapitulatif s'il est complet, sinon sur le premier écran incomplet.
@@ -106,13 +107,13 @@ TripWizardImport importLocalDraft(
     final data = TripWizardData.fromJson(raw);
     final opening = openingStepFor(data);
     final step = TripWizardStep.values[d.step.clamp(0, opening.index)];
-    // Écran 4 déjà atteint : le voyageur y a vu (ou réglé) les prix par
-    // article.
-    return (
-      data: data,
-      step: step,
-      itemPricesSettled: d.step >= TripWizardStep.capacity.index,
-    );
+    // Écran des prix par article déjà atteint : le voyageur les y a vus
+    // (ou réglés). Dans un brouillon en six écrans, ils étaient sur l'écran
+    // des kilos et du prix, devenu celui des kilos.
+    final seenAt = d.legacyWizardSteps
+        ? TripWizardStep.kilos
+        : TripWizardStep.itemPrices;
+    return (data: data, step: step, itemPricesSettled: d.step >= seenAt.index);
   }
   final currency =
       SupportedCurrency.fromCode(d.currency ?? '') ??
@@ -169,7 +170,7 @@ TripWizardImport importAiDraft(TripFormDraft d) {
   );
 }
 
-/// Brouillon local du parcours en six écrans, à l'écran [step]. Les champs
+/// Brouillon local du parcours en étapes, à l'écran [step]. Les champs
 /// de l'ancien formulaire sont remplis aussi : si le test A/B renvoie ce
 /// voyageur vers l'ancien formulaire, il retrouve sa saisie (en avion, kilos
 /// libres, prix « Autre prix », contenus du catalogue [catalogLabels]

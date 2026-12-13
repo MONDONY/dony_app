@@ -102,8 +102,10 @@ class SummaryHarness {
     AuthState? authState,
     TripWizardPublisher? publisher,
     TripWizardGridCubit? grid,
+    bool dark = false,
+    double height = 2400,
   }) async {
-    tester.view.physicalSize = Size(width * 3, 2400 * 3);
+    tester.view.physicalSize = Size(width * 3, height * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
 
@@ -214,7 +216,7 @@ class SummaryHarness {
 
     await tester.pumpWidget(
       MaterialApp.router(
-        theme: AppTheme.light(),
+        theme: dark ? AppTheme.dark() : AppTheme.light(),
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -231,11 +233,28 @@ class SummaryHarness {
     }
   }
 
+  /// Touche le widget de clé [key]. « Publier mon trajet »
+  /// (`summary-publish`) et « Enregistrer en brouillon »
+  /// (`summary-save-draft`) sont dans la feuille de confirmation : quand elle
+  /// est fermée, « Publier le trajet » de la barre du bas l'ouvre d'abord.
   Future<void> tapKey(WidgetTester tester, String key) async {
     final finder = find.byKey(Key(key));
+    if (finder.evaluate().isEmpty &&
+        (key == 'summary-publish' || key == 'summary-save-draft')) {
+      await openConfirmSheet(tester);
+    }
     await tester.ensureVisible(finder);
     await tester.pump();
     await tester.tap(finder);
+    await settle(tester);
+  }
+
+  /// « Publier le trajet » : ouvre la feuille de confirmation.
+  Future<void> openConfirmSheet(WidgetTester tester) async {
+    final open = find.byKey(const Key('summary-publish-open'));
+    await tester.ensureVisible(open);
+    await tester.pump();
+    await tester.tap(open);
     await settle(tester);
   }
 
