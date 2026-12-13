@@ -26889,5 +26889,9 @@
   "priceGridVitrineTileAddSemantics": "Ajouter {label}",
   "@priceGridVitrineTileAddSemantics": {"description": "Vitrine des prix : annonce du lecteur d'écran pour la carte d'un objet pas encore pris ({label} : nom de l'objet).", "placeholders": {"label": {"type": "String"}}},
   "priceGridVitrineTileEditSemantics": "{label}, {price}, modifier",
-  "@priceGridVitrineTileEditSemantics": {"description": "Vitrine des prix : annonce du lecteur d'écran pour la carte d'un article pris ({label} : nom, {price} : prix formaté).", "placeholders": {"label": {"type": "String"}, "price": {"type": "String"}}}
+  "@priceGridVitrineTileEditSemantics": {"description": "Vitrine des prix : annonce du lecteur d'écran pour la carte d'un article pris ({label} : nom, {price} : prix formaté).", "placeholders": {"label": {"type": "String"}, "price": {"type": "String"}}},
+  "errorTooManyRegistrationsTitle": "Trop de créations de compte",
+  "errorTooManyRegistrationsMessage": "Trop de créations de compte depuis ce réseau. Réessayez un peu plus tard, ou connectez-vous si vous avez déjà un compte.",
+  "errorTooManyRegistrationsRetryMessage": "Trop de créations de compte depuis ce réseau. Réessayez dans {minutes, plural, =1{1 minute} other{{minutes} minutes}}, ou connectez-vous si vous avez déjà un compte.",
+  "@errorTooManyRegistrationsRetryMessage": {"placeholders": {"minutes": {"type": "int"}}}
 }

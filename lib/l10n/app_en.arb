@@ -14563,5 +14563,9 @@
   "priceGridVitrineTileAddSemantics": "Add {label}",
   "@priceGridVitrineTileAddSemantics": {"description": "Vitrine des prix : annonce du lecteur d'écran pour la carte d'un objet pas encore pris ({label} : nom de l'objet).", "placeholders": {"label": {"type": "String"}}},
   "priceGridVitrineTileEditSemantics": "{label}, {price}, edit",
-  "@priceGridVitrineTileEditSemantics": {"description": "Vitrine des prix : annonce du lecteur d'écran pour la carte d'un article pris ({label} : nom, {price} : prix formaté).", "placeholders": {"label": {"type": "String"}, "price": {"type": "String"}}}
+  "@priceGridVitrineTileEditSemantics": {"description": "Vitrine des prix : annonce du lecteur d'écran pour la carte d'un article pris ({label} : nom, {price} : prix formaté).", "placeholders": {"label": {"type": "String"}, "price": {"type": "String"}}},
+  "errorTooManyRegistrationsTitle": "Too many sign-ups",
+  "errorTooManyRegistrationsMessage": "Too many accounts were created from this network. Please try again a little later, or sign in if you already have an account.",
+  "errorTooManyRegistrationsRetryMessage": "Too many accounts were created from this network. Try again in {minutes, plural, =1{1 minute} other{{minutes} minutes}}, or sign in if you already have an account.",
+  "@errorTooManyRegistrationsRetryMessage": {"placeholders": {"minutes": {"type": "int"}}}
 }

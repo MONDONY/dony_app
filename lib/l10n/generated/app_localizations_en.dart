@@ -29268,4 +29268,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String priceGridVitrineTileEditSemantics(String label, String price) {
     return '$label, $price, edit';
   }
+
+  @override
+  String get errorTooManyRegistrationsTitle => 'Too many sign-ups';
+
+  @override
+  String get errorTooManyRegistrationsMessage =>
+      'Too many accounts were created from this network. Please try again a little later, or sign in if you already have an account.';
+
+  @override
+  String errorTooManyRegistrationsRetryMessage(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return 'Too many accounts were created from this network. Try again in $_temp0, or sign in if you already have an account.';
+  }
 }

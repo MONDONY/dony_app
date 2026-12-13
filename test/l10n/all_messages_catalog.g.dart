@@ -10025,6 +10025,10 @@ final allMessages = <String, String Function(AppLocalizations)>{
         placeholderMarker('label'),
         placeholderMarker('price'),
       ),
+  'errorTooManyRegistrationsTitle': (l) => l.errorTooManyRegistrationsTitle,
+  'errorTooManyRegistrationsMessage': (l) => l.errorTooManyRegistrationsMessage,
+  'errorTooManyRegistrationsRetryMessage': (l) =>
+      l.errorTooManyRegistrationsRetryMessage(intPlaceholderValue),
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui

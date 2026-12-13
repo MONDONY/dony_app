@@ -2352,6 +2352,12 @@ abstract final class ErrorCatalog {
       severity: ErrorSeverity.warning,
       icon: Icons.image_not_supported_rounded,
     ),
+    'too-many-registrations': _Entry(
+      title: (l) => l.errorTooManyRegistrationsTitle,
+      message: (l) => l.errorTooManyRegistrationsMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.speed_rounded,
+    ),
     'RATE_LIMITED': _Entry(
       title: (l) => l.errorRateLimitedTitle,
       message: (l) => l.errorRateLimitedMessage,
@@ -2489,6 +2495,15 @@ abstract final class ErrorCatalog {
             icon: p.icon,
           );
         }
+        if (error is RateLimitException &&
+            error.apiCode == 'too-many-registrations') {
+          return ErrorPresentation(
+            title: p.title,
+            message: _tooManyRegistrationsMessage(error, l) ?? p.message,
+            severity: p.severity,
+            icon: p.icon,
+          );
+        }
         if (error.code == 'wrong-store') {
           return ErrorPresentation(
             title: p.title,
@@ -2545,6 +2560,17 @@ abstract final class ErrorCatalog {
     return l.errorBidBelowMinPriceMessage(
       CurrencyFormatter.format(amount, currency),
     );
+  }
+
+  /// « Réessayez dans {minutes} minutes », depuis `retryAfterSeconds` arrondi
+  /// à la minute supérieure. `null` sans durée lisible : texte sans durée.
+  static String? _tooManyRegistrationsMessage(
+    RateLimitException error,
+    AppLocalizations l,
+  ) {
+    final seconds = error.retryAfterSeconds;
+    if (seconds == null || seconds <= 0) return null;
+    return l.errorTooManyRegistrationsRetryMessage((seconds + 59) ~/ 60);
   }
 
   /// « Ce colis doit aller au magasin {nom} », depuis `expectedStoreName` du
