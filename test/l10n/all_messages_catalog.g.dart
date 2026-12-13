@@ -10158,6 +10158,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingSummaryTotalCard': (l) => l.shoppingSummaryTotalCard,
   'shoppingSummaryTotalMobileMoney': (l) => l.shoppingSummaryTotalMobileMoney,
   'shoppingSummaryNoItemPayment': (l) => l.shoppingSummaryNoItemPayment,
+  'shoppingIncompleteError': (l) => l.shoppingIncompleteError,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui

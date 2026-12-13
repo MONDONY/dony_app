@@ -29451,7 +29451,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingIneligibleNoOnlinePayment =>
-      'This traveler only takes cash. An online purchase is paid by card or mobile money.';
+      'This trip has no online payment that works for an online purchase.';
 
   @override
   String shoppingIneligibleTooLate(int days) {
@@ -29583,4 +29583,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get shoppingSummaryNoItemPayment =>
       'You don\'t pay for your items until a traveler has accepted.';
+
+  @override
+  String get shoppingIncompleteError =>
+      'Your purchase details are incomplete. Check the store, the date and the cart screenshot.';
 }

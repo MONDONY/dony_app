@@ -236,6 +236,11 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   /// « Je l'achète en ligne » est choisi.
   bool get _isShopping => _shopping?.online.value ?? false;
 
+  /// Moyen choisi dans le parcours ordinaire au passage à l'achat en ligne,
+  /// rendu au retour à « J'ai déjà le colis » : un aller-retour ne change ni
+  /// le paiement ni la saisie (garde-fou de sortie).
+  BidPaymentMethod? _ordinaryMethod;
+
   /// Parcours en quatre écrans : écran affiché et champs manquants surlignés.
   /// Les valeurs saisies restent dans ce State, le cubit les reçoit en
   /// [CreateBidSnapshot] ([_snapshot]).
@@ -391,14 +396,13 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
       if (_isMobileMoneyAvailable) BidPaymentMethod.mobileMoney,
       if (_isCashAvailable) BidPaymentMethod.cash,
     ];
-    // Achat en ligne : jamais les espèces au lot 1. Jamais vide, le trajet
-    // n'est éligible qu'avec la carte ou le mobile money
-    // (`shoppingEligibilityFor`).
+    // Achat en ligne : jamais les espèces au lot 1. Seule source de la liste :
+    // celle de l'éligibilité (`shoppingEligibilityFor`), donc jamais vide ;
+    // vide malgré tout, le parcours ordinaire garde la main plutôt que
+    // d'offrir une liste vide au récapitulatif.
     if (_isShopping) {
-      return [
-        for (final m in methods)
-          if (m != BidPaymentMethod.cash) m,
-      ];
+      final online = shoppingTransportMethods(widget.announcement);
+      if (online.isNotEmpty) return online;
     }
     return methods.isEmpty ? const [BidPaymentMethod.mobileMoney] : methods;
   }
@@ -411,12 +415,31 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     return methods.contains(chosen) ? chosen : defaultSummaryMethod(methods);
   }
 
-  /// Passage à l'achat en ligne : un moyen qu'il ne propose pas (espèces)
-  /// est remplacé tout de suite, avant même le récapitulatif.
-  void _alignShoppingMethod() {
-    if (_isShopping && !_paymentMethods.contains(_methodNotifier.value)) {
-      _methodNotifier.value = defaultSummaryMethod(_paymentMethods);
+  /// Passage à l'achat en ligne : le moyen du parcours ordinaire est gardé,
+  /// et remplacé tout de suite s'il n'est pas proposé (espèces). Retour au
+  /// colis ordinaire : ce moyen revient s'il est toujours proposé, sinon le
+  /// défaut du parcours ordinaire.
+  void _onShoppingToggled() {
+    final methods = _paymentMethods;
+    if (_isShopping) {
+      _ordinaryMethod = _methodNotifier.value;
+      if (!methods.contains(_methodNotifier.value)) {
+        _methodNotifier.value = defaultSummaryMethod(methods);
+      }
+      return;
     }
+    final saved = _ordinaryMethod;
+    _ordinaryMethod = null;
+    _methodNotifier.value = saved != null && methods.contains(saved)
+        ? saved
+        : defaultSummaryMethod(methods);
+  }
+
+  /// Achat en ligne incomplet au moment d'envoyer (capture retirée, valeur
+  /// effacée) : rien ne part, le message le dit et l'écran 2 revient.
+  void _onShoppingIncomplete() {
+    _showError(context.l10n.shoppingIncompleteError);
+    _wizard.goTo(CreateBidStep.parcel);
   }
 
   /// Net voyageur. `null` seulement pour un lecteur anonyme (le backend
@@ -710,7 +733,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     _shoppingEligibility = eligibility;
     if (!eligibility.eligible) return;
     _shopping = ShoppingPurchaseController(capture: getIt<BidPhotosCubit>())
-      ..online.addListener(_alignShoppingMethod);
+      ..online.addListener(_onShoppingToggled);
   }
 
   /// Prend la référence de comparaison une fois les post-frames
@@ -788,7 +811,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
       l.removeListener(_refreshWizard);
     }
     unawaited(_photosSub?.cancel());
-    _shopping?.online.removeListener(_alignShoppingMethod);
+    _shopping?.online.removeListener(_onShoppingToggled);
     _shopping?.dispose();
     if (widget.negotiation) {
       _customItemsNotifier.removeListener(_syncProposal);
@@ -987,6 +1010,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
         parcelValue == null ||
         (_isShopping && shopping == null)) {
       _submittingNotifier.value = false;
+      if (_isShopping) _onShoppingIncomplete();
       return;
     }
     final method = _isShopping ? _shoppingMethod : _methodNotifier.value;
@@ -1292,6 +1316,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     final data = _collectFormData();
     if (data == null) {
       _submittingNotifier.value = false;
+      if (_isShopping) _onShoppingIncomplete();
       return;
     }
     final method = data.shopping != null

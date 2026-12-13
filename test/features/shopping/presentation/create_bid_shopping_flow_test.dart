@@ -81,6 +81,11 @@ late _MockRecipientBloc _recipientBloc;
 late _MockNegotiationBloc _negotiationBloc;
 late _MockMedia _media;
 
+/// Repository et cubit réels de la capture du panier, pour simuler un échec
+/// d'envoi ou une capture retirée.
+late _MockBidRepository _captureRepo;
+late BidPhotosCubit _captureCubit;
+
 /// Cubits rendus par `getIt<BidPhotosCubit>()`, dans l'ordre : photos du
 /// colis (simulées, une photo prête), puis capture du panier (réelle, sur un
 /// repository simulé).
@@ -97,6 +102,7 @@ AnnouncementModel _trip({
   },
   String currency = 'EUR',
   bool negotiable = false,
+  List<AnnouncementGridItemModel> grid = const [],
 }) => AnnouncementModel(
   id: 'ann-shop',
   travelerId: 'trav-1',
@@ -113,6 +119,66 @@ AnnouncementModel _trip({
   updatedAt: DateTime(2026),
   acceptedPaymentMethods: methods,
   negotiable: negotiable,
+  priceGridItems: grid,
+);
+
+/// Écran ouvert depuis une page de départ, pour pouvoir le refermer.
+Future<void> _openFromLauncher(
+  WidgetTester tester,
+  AnnouncementModel trip, {
+  Map<String, int> initialGridQuantities = const {},
+}) async {
+  tester.view.physicalSize = const Size(800, 6000);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp.router(
+      theme: AppTheme.light(),
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [Locale('fr', 'FR'), Locale('en')],
+      routerConfig: GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => Scaffold(
+              body: Builder(
+                builder: (inner) => TextButton(
+                  onPressed: () => CreateBidBottomSheet.show(
+                    inner,
+                    announcement: trip,
+                    initialGridQuantities: initialGridQuantities,
+                  ),
+                  child: const Text('Ouvrir'),
+                ),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/bids/new',
+            builder: (_, state) {
+              final args = state.extra! as CreateBidArgs;
+              return CreateBidScreen(
+                announcement: args.announcement,
+                initialGridQuantities: args.initialGridQuantities,
+              );
+            },
+          ),
+        ],
+      ),
+    ),
+  );
+  await tester.tap(find.text('Ouvrir'));
+  await tester.pumpAndSettle();
+}
+
+/// Le moyen [name] est la carte choisie du récapitulatif (coche affichée).
+Finder _selectedPayment(String name) => find.descendant(
+  of: find.byKey(Key('summary-pay-$name')),
+  matching: find.byKey(const Key('summary-pay-check')),
 );
 
 Widget _app(AnnouncementModel trip, {bool negotiation = false}) =>
@@ -249,7 +315,7 @@ void main() {
     when(() => photos.close()).thenAnswer((_) async {});
     stubReadyPhoto(photos);
 
-    final repo = _MockBidRepository();
+    final repo = _captureRepo = _MockBidRepository();
     when(
       () => repo.uploadBidPhoto(any()),
     ).thenAnswer((_) async => 'bids/sender-1/panier.jpg');
@@ -259,7 +325,7 @@ void main() {
     ).thenAnswer((_) async {});
     _photoCubits
       ..clear()
-      ..addAll([photos, BidPhotosCubit(repo, analytics)]);
+      ..addAll([photos, _captureCubit = BidPhotosCubit(repo, analytics)]);
 
     _media = _MockMedia();
     when(
@@ -429,11 +495,127 @@ void main() {
     await wizardNext(tester);
     expect(find.byKey(const Key('summary-pay-cash')), findsOneWidget);
     expect(find.byKey(const Key('shopping-summary-card')), findsNothing);
+    // La carte, moyen par défaut du parcours ordinaire, reste choisie.
+    expect(_selectedPayment('stripe'), findsOneWidget);
+    expect(_selectedPayment('cash'), findsNothing);
 
     await wizardPay(tester);
     final checkout = bidEvents().whereType<BidCheckoutRequested>().single;
     expect(checkout.shopping, isNull);
     expect(checkout.photoKeys, ['bids/photo-1.jpg']);
+  });
+
+  testWidgets('aller-retour sur un trajet Mobile Money + espèces : les '
+      'espèces, choix par défaut, sont de nouveau choisies et envoyées', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      _trip(
+        methods: const {BidPaymentMethod.mobileMoney, BidPaymentMethod.cash},
+        currency: 'XOF',
+      ),
+    );
+    await _toParcelStep(tester);
+    await wizardTap(tester, find.byKey(const Key('shopping-choice-online')));
+    await wizardTap(tester, find.byKey(const Key('shopping-choice-have')));
+
+    await pickContent(tester);
+    await wizardNext(tester);
+    await fillRecipientStep(tester);
+    await wizardNext(tester);
+    expect(find.byType(SummaryStep), findsOneWidget);
+    expect(_selectedPayment('cash'), findsOneWidget);
+    expect(_selectedPayment('mobileMoney'), findsNothing);
+
+    await wizardPay(tester);
+    final create = bidEvents().whereType<BidCreateRequested>().single;
+    expect(create.paymentMethod, BidPaymentMethod.cash);
+    expect(create.shopping, isNull);
+  });
+
+  testWidgets('aller-retour sans rien saisir : la croix ferme sans demander '
+      'de confirmation', (tester) async {
+    // Article prérempli : l'écran 1 est complet sans aucune saisie.
+    await _openFromLauncher(
+      tester,
+      _trip(
+        methods: const {BidPaymentMethod.mobileMoney, BidPaymentMethod.cash},
+        currency: 'XOF',
+        grid: const [
+          AnnouncementGridItemModel(
+            id: 'g-1',
+            label: 'Valise',
+            unitPriceDisplay: 20000,
+          ),
+        ],
+      ),
+      initialGridQuantities: const {'g-1': 1},
+    );
+    await wizardNext(tester);
+    expect(find.byType(ParcelStep), findsOneWidget);
+    await wizardTap(tester, find.byKey(const Key('shopping-choice-online')));
+    await wizardTap(tester, find.byKey(const Key('shopping-choice-have')));
+
+    await tester.tap(find.byTooltip('Fermer'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Quitter sans enregistrer ?'), findsNothing);
+    expect(find.byType(CreateBidScreen), findsNothing);
+  });
+
+  testWidgets('capture du panier non envoyée : message, « Suivant » bloqué', (
+    tester,
+  ) async {
+    when(
+      () => _captureRepo.uploadBidPhoto(any()),
+    ).thenAnswer((_) async => throw Exception('réseau'));
+    await _open(tester, _trip());
+    await _toParcelStep(tester);
+    await _fillPurchase(tester);
+
+    expect(
+      find.text('La capture n\'est pas partie. Joignez-la de nouveau.'),
+      findsOneWidget,
+    );
+    await wizardNext(tester);
+    expect(find.byType(ShoppingPurchaseStep), findsOneWidget);
+    expect(find.byType(RecipientStep), findsNothing);
+    // Le cadre du panier le redit.
+    expect(
+      find.text('La capture n\'est pas partie. Joignez-la de nouveau.'),
+      findsNWidgets(2),
+    );
+  });
+
+  testWidgets('achat incomplet au moment d\'envoyer : message, rien ne part, '
+      'retour à l\'écran 2', (tester) async {
+    await _open(tester, _trip());
+    await _toParcelStep(tester);
+    await _fillPurchase(tester);
+    await wizardNext(tester);
+    await _fillRecipient(tester);
+    await wizardNext(tester);
+    expect(find.byType(SummaryStep), findsOneWidget);
+
+    // La capture disparaît entre l'écran 2 et l'envoi.
+    for (final upload in _captureCubit.state) {
+      _captureCubit.remove(upload.localId);
+    }
+    await tester.pump();
+
+    await wizardPay(tester);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Votre achat est incomplet. Vérifiez la boutique, la date et la '
+        'capture du panier.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(ShoppingPurchaseStep), findsOneWidget);
+    verifyNever(() => _bidBloc.add(any()));
   });
 
   testWidgets('422 shopping-delivery-too-late : le détail du back, avec le '

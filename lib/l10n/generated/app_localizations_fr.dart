@@ -29638,7 +29638,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shoppingIneligibleNoOnlinePayment =>
-      'Ce voyageur n\'accepte que les espèces. Un achat en ligne se règle par carte ou par mobile money.';
+      'Ce trajet ne propose pas de paiement en ligne compatible avec un achat en ligne.';
 
   @override
   String shoppingIneligibleTooLate(int days) {
@@ -29771,4 +29771,8 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get shoppingSummaryNoItemPayment =>
       'Vous ne payez pas vos articles tant qu\'un voyageur n\'a pas accepté.';
+
+  @override
+  String get shoppingIncompleteError =>
+      'Votre achat est incomplet. Vérifiez la boutique, la date et la capture du panier.';
 }

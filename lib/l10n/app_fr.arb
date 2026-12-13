@@ -26980,8 +26980,8 @@
   "@shoppingChoiceBulletMerchant": {"description": "Achat en ligne choisi : troisième ligne d'explication."},
   "shoppingIneligibleNotPlane": "Un achat en ligne ne voyage qu'en avion, et ce trajet n'est pas un vol.",
   "@shoppingIneligibleNotPlane": {"description": "Option achat en ligne grisée : le trajet n'est pas en avion."},
-  "shoppingIneligibleNoOnlinePayment": "Ce voyageur n'accepte que les espèces. Un achat en ligne se règle par carte ou par mobile money.",
-  "@shoppingIneligibleNoOnlinePayment": {"description": "Option achat en ligne grisée : le trajet ne propose ni carte ni mobile money."},
+  "shoppingIneligibleNoOnlinePayment": "Ce trajet ne propose pas de paiement en ligne compatible avec un achat en ligne.",
+  "@shoppingIneligibleNoOnlinePayment": {"description": "Option achat en ligne grisée : le trajet ne propose ni carte (hors zone CFA) ni mobile money (zone CFA)."},
   "shoppingIneligibleTooLate": "Ce trajet part trop tôt pour un achat en ligne : le marchand doit livrer {days, plural, =0{avant le départ} =1{au moins 1 jour avant le départ} other{au moins {days} jours avant le départ}}.",
   "@shoppingIneligibleTooLate": {"description": "Option achat en ligne grisée : départ trop proche. {days} = délai minimal entre la livraison et le départ.", "placeholders": {"days": {"type": "int"}}},
   "shoppingPurchaseTitle": "Qu'est-ce que vous achetez ?",
@@ -27051,5 +27051,7 @@
   "shoppingSummaryTotalMobileMoney": "Transport par mobile money",
   "@shoppingSummaryTotalMobileMoney": {"description": "Récapitulatif en achat en ligne : libellé du total, mobile money."},
   "shoppingSummaryNoItemPayment": "Vous ne payez pas vos articles tant qu'un voyageur n'a pas accepté.",
-  "@shoppingSummaryNoItemPayment": {"description": "Récapitulatif en achat en ligne : rien n'est payé chez le marchand avant l'accord."}
+  "@shoppingSummaryNoItemPayment": {"description": "Récapitulatif en achat en ligne : rien n'est payé chez le marchand avant l'accord."},
+  "shoppingIncompleteError": "Votre achat est incomplet. Vérifiez la boutique, la date et la capture du panier.",
+  "@shoppingIncompleteError": {"description": "Snack : envoi d'un achat en ligne dont la boutique, la date, la valeur ou la capture manque (l'écran 2 revient)."}
 }

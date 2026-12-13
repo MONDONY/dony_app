@@ -47190,10 +47190,10 @@ abstract class AppLocalizations {
   /// **'Un achat en ligne ne voyage qu\'en avion, et ce trajet n\'est pas un vol.'**
   String get shoppingIneligibleNotPlane;
 
-  /// Option achat en ligne grisée : le trajet ne propose ni carte ni mobile money.
+  /// Option achat en ligne grisée : le trajet ne propose ni carte (hors zone CFA) ni mobile money (zone CFA).
   ///
   /// In fr, this message translates to:
-  /// **'Ce voyageur n\'accepte que les espèces. Un achat en ligne se règle par carte ou par mobile money.'**
+  /// **'Ce trajet ne propose pas de paiement en ligne compatible avec un achat en ligne.'**
   String get shoppingIneligibleNoOnlinePayment;
 
   /// Option achat en ligne grisée : départ trop proche. {days} = délai minimal entre la livraison et le départ.
@@ -47405,6 +47405,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vous ne payez pas vos articles tant qu\'un voyageur n\'a pas accepté.'**
   String get shoppingSummaryNoItemPayment;
+
+  /// Snack : envoi d'un achat en ligne dont la boutique, la date, la valeur ou la capture manque (l'écran 2 revient).
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre achat est incomplet. Vérifiez la boutique, la date et la capture du panier.'**
+  String get shoppingIncompleteError;
 }
 
 class _AppLocalizationsDelegate

@@ -55,8 +55,8 @@ void main() {
     ShoppingIneligibleReason.notPlane:
         "Un achat en ligne ne voyage qu'en avion, et ce trajet n'est pas un vol.",
     ShoppingIneligibleReason.cardUnavailable:
-        "Ce voyageur n'accepte que les espèces. Un achat en ligne se règle par "
-        'carte ou par mobile money.',
+        'Ce trajet ne propose pas de paiement en ligne compatible avec un '
+        'achat en ligne.',
     ShoppingIneligibleReason.tooLate:
         'Ce trajet part trop tôt pour un achat en ligne : le marchand doit '
         'livrer au moins 2 jours avant le départ.',
