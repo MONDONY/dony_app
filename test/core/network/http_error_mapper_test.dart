@@ -4,12 +4,21 @@ import 'package:dony/core/network/api_client.dart';
 import 'package:dony/features/tracking/data/offline_sync_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-DioException _http(int status, {Map<String, Object?>? body}) {
+DioException _http(
+  int status, {
+  Map<String, Object?>? body,
+  Map<String, List<String>>? headers,
+}) {
   final options = RequestOptions(path: '/tracking/events');
   return DioException(
     requestOptions: options,
     type: DioExceptionType.badResponse,
-    response: Response(requestOptions: options, statusCode: status, data: body),
+    response: Response(
+      requestOptions: options,
+      statusCode: status,
+      data: body,
+      headers: Headers.fromMap(headers ?? const {}),
+    ),
   );
 }
 
@@ -121,6 +130,30 @@ void main() {
       expect((byType as RateLimitException).apiCode, 'recipient-lookup-quota');
       final bare = mapHttpError(_http(429));
       expect((bare as RateLimitException).apiCode, isNull);
+    });
+
+    test('429 : retryAfterSeconds du corps, sinon en-tête Retry-After', () {
+      final body = mapHttpError(
+        _http(
+          429,
+          body: {'code': 'too-many-registrations', 'retryAfterSeconds': 900},
+        ),
+      );
+      expect((body as RateLimitException).retryAfterSeconds, 900);
+      expect(body.apiCode, 'too-many-registrations');
+      final header = mapHttpError(
+        _http(
+          429,
+          headers: {
+            'retry-after': ['120'],
+          },
+        ),
+      );
+      expect((header as RateLimitException).retryAfterSeconds, 120);
+      expect(
+        (mapHttpError(_http(429)) as RateLimitException).retryAfterSeconds,
+        isNull,
+      );
     });
 
     test('409 → ConflictException avec le code RFC 7807', () {

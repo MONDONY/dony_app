@@ -512,6 +512,15 @@ class _AuthInterceptor extends Interceptor {
   }
 }
 
+/// Délai d'un 429 : `retryAfterSeconds` du corps, sinon l'en-tête `Retry-After`
+/// en secondes. `null` si absent, illisible ou négatif.
+int? _retryAfterSeconds(Object? data, String? header) {
+  final raw = data is Map ? data['retryAfterSeconds'] : null;
+  final fromBody = raw is num ? raw.toInt() : int.tryParse('${raw ?? ''}');
+  final seconds = fromBody ?? int.tryParse((header ?? '').trim());
+  return seconds == null || seconds < 0 ? null : seconds;
+}
+
 /// Traduit une réponse HTTP d'erreur en [AppException] typée. Seule source de
 /// vérité pour le statut : `OfflineSyncService.isDefinitiveRejection` et le
 /// catalogue d'erreurs raisonnent ensuite sur le type, jamais sur le code HTTP.
@@ -590,6 +599,7 @@ AppException mapHttpError(DioException err) {
     return RateLimitException(
       detail ?? l.networkFallbackTooManyAttempts,
       apiCode ?? (typeSlug.isEmpty ? null : typeSlug),
+      _retryAfterSeconds(data, err.response?.headers.value('retry-after')),
     );
   }
   // Fichier refusé pour sa taille : définitif (rejouer l'envoi échouerait à

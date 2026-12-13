@@ -29457,4 +29457,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String priceGridVitrineTileEditSemantics(String label, String price) {
     return '$label, $price, modifier';
   }
+
+  @override
+  String get errorTooManyRegistrationsTitle => 'Trop de créations de compte';
+
+  @override
+  String get errorTooManyRegistrationsMessage =>
+      'Trop de créations de compte depuis ce réseau. Réessayez un peu plus tard, ou connectez-vous si vous avez déjà un compte.';
+
+  @override
+  String errorTooManyRegistrationsRetryMessage(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return 'Trop de créations de compte depuis ce réseau. Réessayez dans $_temp0, ou connectez-vous si vous avez déjà un compte.';
+  }
 }

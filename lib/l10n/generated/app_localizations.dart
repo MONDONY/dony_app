@@ -46901,6 +46901,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{label}, {price}, modifier'**
   String priceGridVitrineTileEditSemantics(String label, String price);
+
+  /// No description provided for @errorTooManyRegistrationsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de créations de compte'**
+  String get errorTooManyRegistrationsTitle;
+
+  /// No description provided for @errorTooManyRegistrationsMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de créations de compte depuis ce réseau. Réessayez un peu plus tard, ou connectez-vous si vous avez déjà un compte.'**
+  String get errorTooManyRegistrationsMessage;
+
+  /// No description provided for @errorTooManyRegistrationsRetryMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de créations de compte depuis ce réseau. Réessayez dans {minutes, plural, =1{1 minute} other{{minutes} minutes}}, ou connectez-vous si vous avez déjà un compte.'**
+  String errorTooManyRegistrationsRetryMessage(int minutes);
 }
 
 class _AppLocalizationsDelegate
