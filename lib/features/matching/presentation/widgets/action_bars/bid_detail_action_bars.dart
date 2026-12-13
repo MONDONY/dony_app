@@ -21,6 +21,7 @@ import 'package:dony/features/matching/presentation/widgets/bid_detail/tracking_
 import 'package:dony/features/matching/presentation/widgets/reject_reason_sheet.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -195,6 +196,9 @@ class _SenderOptionsSheet extends StatelessWidget {
     final bottomPad = MediaQuery.of(context).padding.bottom;
 
     final h = DonyLayout.hPadding(context);
+    // Achat en ligne reçu conforme : plus d'annulation depuis l'app (409
+    // `shopping-cancel-after-reception`), « Signaler un problème » la remplace.
+    final cancelLocked = shoppingCancelLocked(bid);
     return Container(
       decoration: BoxDecoration(
         color: cs.surface,
@@ -225,7 +229,9 @@ class _SenderOptionsSheet extends StatelessWidget {
               iconAsset: 'flag',
               iconColor: cs.error,
               iconBg: cs.errorLight,
-              label: l.bidDetailReportTripLabel,
+              label: bid.isShopping
+                  ? l.shoppingReportProblem
+                  : l.bidDetailReportTripLabel,
               subtitle: l.bidDetailReportSubtitle,
               onTap: () {
                 context.pop();
@@ -290,7 +296,7 @@ class _SenderOptionsSheet extends StatelessWidget {
               ),
               const SizedBox(height: DonySpacing.sm),
             ],
-            if (bid.canCancelBeforeHandover) ...[
+            if (bid.canCancelBeforeHandover && !cancelLocked) ...[
               _OptionTile(
                 iconAsset: 'ban',
                 iconColor: cs.error,
@@ -310,7 +316,7 @@ class _SenderOptionsSheet extends StatelessWidget {
             ],
             // Annulation après remise (D5) — colis déjà chez le voyageur, avant le
             // départ. L'expéditeur récupère son colis via le code de retour.
-            if (bid.canCancelAfterHandover) ...[
+            if (bid.canCancelAfterHandover && !cancelLocked) ...[
               _OptionTile(
                 iconAsset: 'ban',
                 iconColor: cs.error,
@@ -323,6 +329,22 @@ class _SenderOptionsSheet extends StatelessWidget {
                   context.pop();
                   _showAfterHandoverCancelDialog(outerContext);
                 },
+              ),
+              const SizedBox(height: DonySpacing.sm),
+            ],
+            if (cancelLocked &&
+                (bid.canCancelBeforeHandover ||
+                    bid.canCancelAfterHandover)) ...[
+              Padding(
+                key: const Key('shopping-cancel-locked'),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: DonySpacing.xs,
+                  vertical: DonySpacing.sm,
+                ),
+                child: Text(
+                  l.shoppingCancelLocked,
+                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
               ),
               const SizedBox(height: DonySpacing.sm),
             ],

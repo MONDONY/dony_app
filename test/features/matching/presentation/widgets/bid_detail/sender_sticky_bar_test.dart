@@ -26,13 +26,16 @@ import 'package:dony/features/ratings/data/rating_entry_resolver.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
 import 'package:dony/features/tracking/bloc/tracking_event.dart';
 import 'package:dony/features/tracking/bloc/tracking_state.dart';
+import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../../helpers/app_fonts.dart';
 import '../../../../../helpers/l10n_test_helpers.dart';
+import '../../../../../helpers/shopping_fiche_test_helpers.dart';
 
 // ── Mock ──────────────────────────────────────────────────────────────────────
 
@@ -1565,5 +1568,165 @@ void main() {
       expect(pushed, isEmpty);
       expect(find.textContaining('Évaluer'), findsOneWidget);
     });
+  });
+
+  group('achat en ligne', () {
+    Future<void> pumpShopping(WidgetTester tester, BidModel bid) async {
+      final bloc = _MockBidBloc();
+      whenListen<BidState>(
+        bloc,
+        const Stream.empty(),
+        initialState: BidInitial(),
+      );
+      await tester.pumpWidget(
+        _host(bloc, bid, paymentLoaded: true, existingPayment: _payment()),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('accepté sans commande, boutique connue : « Commander chez '
+        'Zara » et « J\'ai passé commande », jamais le QR', (tester) async {
+      await pumpShopping(tester, shoppingTestBid());
+      expect(find.text('Commander chez Zara'), findsOneWidget);
+      expect(find.text("J'ai passé commande"), findsOneWidget);
+      expect(find.text('Afficher le QR de remise'), findsNothing);
+    });
+
+    testWidgets('boutique inconnue sans lien : « J\'ai passé commande » seul', (
+      tester,
+    ) async {
+      await pumpShopping(
+        tester,
+        shoppingTestBid(
+          shopping: shoppingTestView(
+            merchantCode: null,
+            merchantName: 'Decathlon',
+          ),
+        ),
+      );
+      expect(find.text("J'ai passé commande"), findsOneWidget);
+      expect(find.textContaining('Commander chez'), findsNothing);
+      expect(find.text('Afficher le QR de remise'), findsNothing);
+    });
+
+    testWidgets('commande enregistrée : pied vide, jamais le QR', (
+      tester,
+    ) async {
+      await pumpShopping(
+        tester,
+        shoppingTestBid(
+          shopping: shoppingTestView(orders: [shoppingTestOrder()]),
+        ),
+      );
+      expect(find.byType(DonyButton), findsNothing);
+      expect(find.text('Afficher le QR de remise'), findsNothing);
+    });
+
+    testWidgets('achat en ligne sans bloc shopping : aucun plantage, pas de '
+        'QR', (tester) async {
+      await pumpShopping(tester, shoppingTestBid(withShopping: false));
+      expect(tester.takeException(), isNull);
+      expect(find.text('Afficher le QR de remise'), findsNothing);
+    });
+
+    test('le QR n\'est jamais laissé au talon d\'un achat en ligne', () {
+      for (final (loaded, payment) in [
+        (false, null),
+        (true, null),
+        (true, _payment()),
+      ]) {
+        expect(
+          SenderStickyBar.leavesQrToTalon(
+            shoppingTestBid(),
+            paymentLoaded: loaded,
+            existingPayment: payment,
+          ),
+          isFalse,
+        );
+      }
+    });
+
+    testWidgets('carte pas encore payée : « Payer mon envoi » d\'abord', (
+      tester,
+    ) async {
+      final bloc = _MockBidBloc();
+      whenListen<BidState>(
+        bloc,
+        const Stream.empty(),
+        initialState: BidInitial(),
+      );
+      await tester.pumpWidget(
+        _host(bloc, shoppingTestBid(), paymentLoaded: true),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Payer mon envoi'), findsOneWidget);
+      expect(find.text("J'ai passé commande"), findsNothing);
+    });
+
+    for (final locale in [AppL10n.fr, AppL10n.en]) {
+      testWidgets('360 dp ${locale.languageCode} : deux boutons empilés, '
+          'une ligne chacun', (tester) async {
+        await loadAppFonts();
+        tester.view.physicalSize = const Size(360, 780) * 3;
+        tester.view.devicePixelRatio = 3;
+        addTearDown(tester.view.reset);
+        final bloc = _MockBidBloc();
+        whenListen<BidState>(
+          bloc,
+          const Stream.empty(),
+          initialState: BidInitial(),
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light(),
+            locale: locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: BlocProvider<BidBloc>.value(
+              value: bloc,
+              child: Scaffold(
+                bottomNavigationBar: SenderStickyBar(
+                  bid: shoppingTestBid(
+                    shopping: shoppingTestView(
+                      merchantCode: 'zalando',
+                      merchantName: 'Zalando Lounge Privé Outlet',
+                    ),
+                  ),
+                  isLoading: false,
+                  paymentLoaded: true,
+                  existingPayment: _payment(),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final buttons = find.byType(DonyButton);
+        expect(buttons, findsNWidgets(2));
+        final first = tester.getRect(buttons.at(0));
+        final second = tester.getRect(buttons.at(1));
+        // Empilés, pleine largeur, à la même hauteur.
+        expect(second.top, greaterThan(first.bottom - 1));
+        expect(first.height, second.height);
+        // Aucun libellé rapetissé par le FittedBox du bouton : le texte,
+        // mesuré à sa taille normale, tient dans la place qu'il reçoit.
+        for (final button in tester.widgetList<DonyButton>(buttons)) {
+          final label = find.descendant(
+            of: find.byWidget(button),
+            matching: find.text(button.label),
+          );
+          final fitted = find.ancestor(
+            of: label,
+            matching: find.byType(FittedBox),
+          );
+          expect(
+            tester.getSize(label).width,
+            lessThanOrEqualTo(tester.getSize(fitted.first).width + 0.5),
+            reason: button.label,
+          );
+        }
+      });
+    }
   });
 }

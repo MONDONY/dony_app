@@ -171,6 +171,14 @@ class BidDetailRequested extends BidEvent {
   BidDetailRequested(this.bidId);
 }
 
+/// La fiche affichée est remplacée par [bid], rendu par le back après un
+/// geste sur ce colis (commande d'un achat en ligne enregistrée, modifiée ou
+/// retirée) : aucune relecture, le relevé périodique reprend ensuite.
+class BidDetailReplaced extends BidEvent {
+  final BidModel bid;
+  BidDetailReplaced(this.bid);
+}
+
 /// La fiche d'un colis a peut-être changé hors de l'écran : application
 /// revenue au premier plan ([push] `null`), ou push reçue application
 /// ouverte ([push] = son `data`). Une push relit le colis seulement si son

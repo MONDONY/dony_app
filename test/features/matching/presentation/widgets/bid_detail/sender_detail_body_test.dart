@@ -16,6 +16,7 @@ import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
 import 'package:dony/features/matching/bloc/bid_supplement/supplement_action_cubit.dart';
+import 'package:dony/features/matching/bloc/contact_reveal/contact_reveal_bloc.dart';
 import 'package:dony/features/matching/bloc/traveler_tracking_card_cubit.dart';
 import 'package:dony/features/matching/data/models/address_data.dart';
 import 'package:dony/features/matching/data/models/bid_amendment.dart';
@@ -23,6 +24,7 @@ import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_supplement.dart';
 import 'package:dony/features/matching/data/models/trip_reschedule_info.dart';
 import 'package:dony/features/matching/data/repositories/bid_amendment_repository.dart';
+import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/matching/data/repositories/bid_supplement_repository.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/amendment_card.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/amendment_entry.dart';
@@ -45,6 +47,8 @@ import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
 import 'package:dony/features/payments/data/models/payment_model.dart';
 import 'package:dony/features/payments/data/models/payment_status.dart';
+import 'package:dony/features/shopping/bloc/shopping_order_cubit.dart';
+import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
 import 'package:dony/features/tracking/bloc/tracking_event.dart';
 import 'package:dony/features/tracking/bloc/tracking_state.dart';
@@ -59,6 +63,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../../helpers/l10n_test_helpers.dart';
 import '../../../../../helpers/shopping_consent_test_helpers.dart';
+import '../../../../../helpers/shopping_fiche_test_helpers.dart';
 
 // ── Mocks ─────────────────────────────────────────────────────────────────────
 
@@ -68,6 +73,10 @@ class _MockTrackingBloc extends MockBloc<TrackingEvent, TrackingState>
 class _MockAmendmentRepository extends Mock implements BidAmendmentRepository {}
 
 class _MockBidBloc extends MockBloc<BidEvent, BidState> implements BidBloc {}
+
+class _MockBidRepository extends Mock implements BidRepository {}
+
+class _MockShoppingRepository extends Mock implements ShoppingRepository {}
 
 /// Comme bid_detail_screen : le talon « Code de retrait bloqué » (FLUTTER-G1)
 /// lit TrackingBloc et BidBloc au build.
@@ -2022,6 +2031,79 @@ void main() {
 
       await pumpRefused(tester, asShoppingBid(_bid(status: 'PENDING')));
       expect(find.byKey(const ValueKey('info-shopping-refused')), findsNothing);
+    });
+  });
+
+  // ── Achat en ligne : adresse à copier et commandes ─────────────────────────
+  group('achat en ligne', () {
+    setUp(() {
+      getIt
+        ..registerFactory<ContactRevealBloc>(
+          () => ContactRevealBloc(_MockBidRepository()),
+        )
+        ..registerFactory<ShoppingOrderCubit>(
+          () => ShoppingOrderCubit(_MockShoppingRepository()),
+        );
+    });
+    tearDown(() async => getIt.reset());
+
+    Future<void> pumpShopping(WidgetTester tester, BidModel bid) async {
+      sizeView(tester);
+      await tester.pumpWidget(
+        _host(bid, cancellationBloc, conversationOpenBloc),
+      );
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+    }
+
+    double top(WidgetTester tester, String name) =>
+        tester.getTopLeft(find.byKey(ValueKey<String>(name))).dy;
+
+    testWidgets('accepté : section sous le billet, avant le voyageur, sans '
+        '« Préparez la remise »', (tester) async {
+      await pumpShopping(tester, shoppingTestBid());
+      expect(find.byKey(const ValueKey('shopping')), findsOneWidget);
+      expect(find.text('Livrer chez Moussa'), findsOneWidget);
+      expect(top(tester, 'billet'), lessThan(top(tester, 'shopping')));
+      expect(top(tester, 'shopping'), lessThan(top(tester, 'voyageur')));
+      expect(find.byType(NextActionCard), findsNothing);
+      expect(find.textContaining('Préparez la remise'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('colis ordinaire accepté : ni section ni adresse', (
+      tester,
+    ) async {
+      await pumpShopping(tester, _bid());
+      expect(find.byKey(const ValueKey('shopping')), findsNothing);
+      expect(find.textContaining('Livrer chez'), findsNothing);
+      expect(find.byType(NextActionCard), findsOneWidget);
+    });
+
+    testWidgets('avant l’accord (adresse non servie) : rien, aucune erreur', (
+      tester,
+    ) async {
+      await pumpShopping(
+        tester,
+        shoppingTestBid(
+          status: 'PENDING',
+          shopping: shoppingTestView(receptionAddress: null),
+        ),
+      );
+      expect(find.byKey(const ValueKey('shopping')), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('date limite de dépôt passée : pas de signalement d’absence', (
+      tester,
+    ) async {
+      await pumpShopping(
+        tester,
+        shoppingTestBid(handoverDeadline: DateTime(2020)),
+      );
+      expect(find.byType(SenderHeroCard), findsNothing);
+      expect(find.text("Signaler l'absence du voyageur"), findsNothing);
     });
   });
 }

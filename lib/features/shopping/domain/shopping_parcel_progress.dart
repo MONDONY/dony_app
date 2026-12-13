@@ -1,0 +1,174 @@
+import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/shopping/data/models/shopping_view.dart';
+import 'package:dony/features/shopping/domain/shopping_eligibility.dart'
+    show isValidShoppingCartUrl;
+
+/// Nombre d'étapes de la frise d'un colis achat en ligne : À commander,
+/// Commandé, Reçu par [prénom], En route, Arrivé, Livraison.
+const int kShoppingParcelSteps = 6;
+
+/// Commandes enregistrables sur un même colis (règle du back : 422
+/// `shopping-too-many-orders` au-delà).
+const int kShoppingMaxOrders = 10;
+
+/// États de la fiche où le voyageur a reçu le colis, ou clos le dossier : les
+/// commandes ne bougent plus (409 `shopping-orders-locked`).
+const _ordersFrozen = {
+  ShoppingState.received,
+  ShoppingState.problem,
+  ShoppingState.receivedDeferred,
+  ShoppingState.closed,
+};
+
+/// Étape en cours de la frise d'un colis achat en ligne, de 1 à
+/// [kShoppingParcelSteps], ou `null` : colis ordinaire, ou statut hors des
+/// rails (avant l'accord du voyageur, annulé, refusé).
+///
+/// L'étape est l'état atteint : « À commander » (1) tant qu'aucune commande
+/// n'est enregistrée, « Commandé » (2), « Reçu » (3) dès que le voyageur l'a
+/// reçu, y compris après le départ du trajet (colis reporté : l'étape est en
+/// cours, jamais cochée), puis En route, Arrivé, Livraison. Un problème
+/// signalé ou un report sans réception laisse l'étape à la commande. Sans
+/// bloc `shopping` (réponse incomplète), le colis accepté est « À commander ».
+/// Un colis ordinaire garde `shipmentStepFor`, inchangé.
+int? shoppingParcelStepFor(BidModel bid) {
+  if (!bid.isShopping) return null;
+  final shopping = bid.shopping;
+  switch (bid.status) {
+    case 'ACCEPTED':
+      if (shopping == null) return 1;
+      if (shopping.state == ShoppingState.received ||
+          shopping.state == ShoppingState.receivedDeferred) {
+        return 3;
+      }
+      return shopping.orders.isEmpty ? 1 : 2;
+    case 'HANDED_OVER' when !bid.hasDeparted:
+      return 3;
+    case 'HANDED_OVER' || 'IN_TRANSIT':
+      return 4;
+    case 'ARRIVED':
+      return 5;
+    case 'COMPLETED' || 'DELIVERED':
+      return 6;
+    default:
+      return null;
+  }
+}
+
+/// État écrit en grand sur la fiche d'un achat en ligne, à la place de celui
+/// du colis ordinaire.
+enum ShoppingStamp { toOrder, ordered, received, deferred, problem }
+
+/// Tampon d'un achat en ligne, ou `null` : colis ordinaire, ou statut dont le
+/// tampon habituel suffit (en route, arrivé, livré, clos).
+///
+/// Un colis reporté (reçu ou non après le départ du trajet) dit « Reporté »,
+/// jamais « Reçu » ni « Remis » : il n'est pas parti.
+ShoppingStamp? shoppingStampFor(BidModel bid) {
+  if (!bid.isShopping) return null;
+  final shopping = bid.shopping;
+  if (bid.status == 'ACCEPTED') {
+    if (shopping == null) return ShoppingStamp.toOrder;
+    return switch (shopping.state) {
+      ShoppingState.problem => ShoppingStamp.problem,
+      ShoppingState.deferred ||
+      ShoppingState.receivedDeferred => ShoppingStamp.deferred,
+      ShoppingState.received => ShoppingStamp.received,
+      _ =>
+        shopping.orders.isEmpty ? ShoppingStamp.toOrder : ShoppingStamp.ordered,
+    };
+  }
+  if (bid.status == 'HANDED_OVER' && !bid.hasDeparted) {
+    return ShoppingStamp.received;
+  }
+  return null;
+}
+
+/// L'expéditeur peut encore ajouter, corriger ou retirer une commande :
+/// colis accepté, pas encore reçu par le voyageur (miroir de
+/// `ShoppingService.lockForOrders`, le back reste juge).
+bool shoppingOrdersEditable(BidModel bid) {
+  final shopping = bid.shopping;
+  if (!bid.isShopping || shopping == null || bid.status != 'ACCEPTED') {
+    return false;
+  }
+  return shopping.reception?.receivedAt == null &&
+      !_ordersFrozen.contains(shopping.state);
+}
+
+/// Achat en ligne reçu conforme par le voyageur : l'expéditeur n'annule plus
+/// depuis l'app (409 `shopping-cancel-after-reception`), il passe par
+/// « Signaler un problème ». Miroir de `ShoppingGate.isReceivedConform`.
+bool shoppingCancelLocked(BidModel bid) {
+  final shopping = bid.shopping;
+  if (!bid.isShopping || shopping == null) return false;
+  return shopping.reception?.conform == true ||
+      shopping.state == ShoppingState.received ||
+      shopping.state == ShoppingState.receivedDeferred;
+}
+
+/// Sites des boutiques proposées au lot 1 (`kShoppingMerchants`), en
+/// français : le marchand livre en France, chez le voyageur.
+const Map<String, String> kShoppingMerchantSites = {
+  'shein': 'https://fr.shein.com/',
+  'zara': 'https://www.zara.com/fr/',
+  'amazon': 'https://www.amazon.fr/',
+  'asos': 'https://www.asos.com/fr/',
+  'hm': 'https://www2.hm.com/fr_fr/',
+  'zalando': 'https://www.zalando.fr/',
+};
+
+/// Site à ouvrir pour commander : le lien du panier de l'expéditeur s'il est
+/// en `https`, sinon le site connu de la boutique, sinon `null` (aucun
+/// bouton). Jamais un autre schéma que `https`.
+Uri? shoppingMerchantUri(ShoppingView shopping) {
+  final cart = shopping.cartUrl?.trim() ?? '';
+  if (cart.isNotEmpty && isValidShoppingCartUrl(cart)) return Uri.parse(cart);
+  final site = kShoppingMerchantSites[shopping.merchantCode];
+  return site == null ? null : Uri.parse(site);
+}
+
+/// Date à laquelle le colis est attendu chez le voyageur : la plus tardive des
+/// dates de livraison des commandes, sinon celle donnée à la création.
+DateTime? shoppingExpectedArrival(ShoppingView shopping) {
+  DateTime? latest;
+  for (final order in shopping.orders) {
+    final date = order.expectedDeliveryDate;
+    if (date != null && (latest == null || date.isAfter(latest))) {
+      latest = date;
+    }
+  }
+  if (latest != null) return latest;
+  return shopping.hasExpectedDeliveryDate
+      ? shopping.expectedDeliveryDate
+      : null;
+}
+
+/// Lien de suivi d'une commande s'il est en `https`, sinon `null`.
+Uri? shoppingOrderTrackingUri(ShoppingOrder order) {
+  final url = order.trackingUrl?.trim() ?? '';
+  return url.isNotEmpty && isValidShoppingCartUrl(url) ? Uri.parse(url) : null;
+}
+
+/// Clé de stockage de la capture d'une commande (`bids/{senderId}/…`),
+/// déduite de son lien signé, ou `null` : sans capture, capture purgée, ou
+/// lien qui ne pointe pas sous le dossier de [senderId].
+///
+/// Le back remplace la capture par celle envoyée à chaque modification : la
+/// renvoyer telle quelle la garde. Sans clé déductible, la feuille ne
+/// montre pas de capture jointe, et la modification la retire.
+String? shoppingOrderCaptureKey(
+  ShoppingOrder order, {
+  required String senderId,
+}) {
+  final url = order.captureUrl;
+  if (url == null || senderId.isEmpty) return null;
+  final uri = Uri.tryParse(url);
+  if (uri == null) return null;
+  final path = Uri.decodeComponent(uri.path);
+  final prefix = 'bids/$senderId/';
+  final at = path.indexOf('/$prefix');
+  if (at < 0) return null;
+  final key = path.substring(at + 1);
+  return key.length > prefix.length ? key : null;
+}

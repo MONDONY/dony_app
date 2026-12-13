@@ -18,6 +18,7 @@ import 'package:dony/features/matching/presentation/widgets/counterpart_call_lau
 import 'package:dony/features/payments/data/models/payment_model.dart';
 import 'package:dony/features/ratings/presentation/open_rating.dart';
 import 'package:dony/features/ratings/presentation/widgets/rating_bottom_sheet.dart';
+import 'package:dony/features/shopping/presentation/shopping_sender_footer.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -169,6 +170,9 @@ class SenderStickyBar extends StatelessWidget {
     required bool paymentLoaded,
     PaymentModel? existingPayment,
   }) =>
+      // Achat en ligne : jamais de QR, ni au pied ni au talon (le back refuse
+      // le scan de départ, 409 `shopping-handover-by-reception-only`).
+      !bid.isShopping &&
       bid.status == 'ACCEPTED' &&
       switch (_resolve(
         bid,
@@ -249,6 +253,14 @@ class SenderStickyBar extends StatelessWidget {
     }
 
     // 4. By status
+    // Achat en ligne accepté : « Commander chez [marchand] » et « J'ai passé
+    // commande » tant qu'aucune commande n'est enregistrée, puis rien ; jamais
+    // le QR de remise.
+    if (status == 'ACCEPTED' && bid.isShopping) {
+      return ShoppingSenderFooter.shows(bid)
+          ? _SenderFooterAction.shoppingOrder
+          : _SenderFooterAction.none;
+    }
     if (status == 'ACCEPTED') return _SenderFooterAction.showQr;
 
     // Colis chez le voyageur (rappels à chaque étape, spec §6.2) : le geste
@@ -365,6 +377,7 @@ class SenderStickyBar extends StatelessWidget {
           QrSheet.show(context, bidId: bid.id, status: bid.status);
         },
       ),
+      _SenderFooterAction.shoppingOrder => ShoppingSenderFooter(bid: bid),
       _SenderFooterAction.sendCode ||
       _SenderFooterAction.resendCode => _sendCodeButton(context),
       _SenderFooterAction.showMyCode => DonyButton(
@@ -529,6 +542,10 @@ enum _SenderFooterAction {
   payLoading,
   pay,
   showQr,
+
+  /// Achat en ligne accepté sans commande : « Commander chez [marchand] »
+  /// et « J'ai passé commande », empilés.
+  shoppingOrder,
 
   /// Colis remis ou en route : « Envoyer le code à {destinataire} ».
   sendCode,

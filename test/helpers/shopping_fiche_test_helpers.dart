@@ -1,0 +1,99 @@
+// Colis achat en ligne vus par l'expéditeur dans les tests de la fiche :
+// adresse de réception, commandes, réception du voyageur.
+import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/shopping/data/models/shopping_view.dart';
+
+/// Adresse de réception servie par le back une fois le colis accepté.
+const shoppingTestAddress = ShoppingReceptionAddress(
+  label: 'Maison',
+  street: '24 rue des Pyrénées',
+  extra: 'Bât. B, 3e étage',
+  postalCode: '75020',
+  city: 'Paris',
+  country: 'FR',
+  recipientName: 'Moussa Koné',
+);
+
+/// Commande enregistrée par l'expéditeur.
+ShoppingOrder shoppingTestOrder({
+  String id = 'order-1',
+  String orderNumber = 'ZR48201937',
+  double amount = 79.9,
+  String currency = 'EUR',
+  DateTime? expectedDeliveryDate,
+  String? trackingUrl,
+  String? captureUrl,
+}) => ShoppingOrder(
+  id: id,
+  orderNumber: orderNumber,
+  amount: amount,
+  currency: currency,
+  expectedDeliveryDate: expectedDeliveryDate,
+  trackingUrl: trackingUrl,
+  captureUrl: captureUrl,
+);
+
+/// Bloc `shopping` d'un achat en ligne accepté.
+ShoppingView shoppingTestView({
+  ShoppingState state = ShoppingState.consented,
+  String merchantName = 'Zara',
+  String? merchantCode = 'zara',
+  ShoppingReceptionAddress? receptionAddress = shoppingTestAddress,
+  List<ShoppingOrder> orders = const [],
+  ShoppingReception? reception,
+  String? cartUrl,
+  DateTime? expectedDeliveryDate,
+}) => ShoppingView(
+  state: state,
+  merchantCode: merchantCode,
+  merchantName: merchantName,
+  expectedDeliveryDate: expectedDeliveryDate ?? DateTime(2026, 12, 15),
+  consentGiven: true,
+  receptionAddress: receptionAddress,
+  orders: orders,
+  reception: reception,
+  cartUrl: cartUrl,
+  cartCaptureUrl: 'https://cdn.test/bids/sender-1/panier.jpg?sig=1',
+);
+
+/// Colis achat en ligne de l'expéditeur `sender-1`, voyageur Moussa.
+BidModel shoppingTestBid({
+  String status = 'ACCEPTED',
+  ShoppingView? shopping,
+  bool withShopping = true,
+  String parcelKind = 'SHOPPING',
+  String? travelerName = 'Moussa Koné',
+  bool travelerPhoneAvailable = true,
+  double? parcelValue = 79.9,
+  String? parcelValueCurrency = 'EUR',
+  String currency = 'EUR',
+  BidPaymentMethod paymentMethod = BidPaymentMethod.stripe,
+  DateTime? departureDate,
+  String? trackingNumber = 'DON-K4P8TR2M',
+  String? confirmationCode,
+  DateTime? handoverDeadline,
+}) => BidModel(
+  id: 'bid-shop-1',
+  announcementId: 'ann-1',
+  senderId: 'sender-1',
+  senderName: 'Awa Diop',
+  travelerId: 'traveler-1',
+  travelerName: travelerName,
+  travelerPhoneAvailable: travelerPhoneAvailable,
+  status: status,
+  paymentMethod: paymentMethod,
+  weightKg: 2,
+  departureCity: 'Paris',
+  arrivalCity: 'Dakar',
+  departureDate: departureDate ?? DateTime(2030, 1, 10),
+  trackingNumber: trackingNumber,
+  confirmationCode: confirmationCode,
+  handoverDeadline: handoverDeadline,
+  parcelValue: parcelValue,
+  parcelValueCurrency: parcelValueCurrency,
+  currency: currency,
+  parcelKind: parcelKind,
+  shopping: withShopping ? (shopping ?? shoppingTestView()) : null,
+  createdAt: DateTime(2026, 12),
+  updatedAt: DateTime(2026, 12),
+);

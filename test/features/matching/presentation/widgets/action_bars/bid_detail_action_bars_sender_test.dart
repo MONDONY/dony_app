@@ -24,6 +24,7 @@ import 'package:dony/features/matching/presentation/widgets/action_bars/bid_deta
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
+import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -31,6 +32,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../../../../helpers/shopping_fiche_test_helpers.dart';
 
 class _MockBidBloc extends MockBloc<BidEvent, BidState> implements BidBloc {}
 
@@ -503,6 +506,60 @@ void main() {
 
       expect(find.byType(AlertDialog), findsNothing);
       verifyNever(() => bidBloc.add(any()));
+    });
+  });
+
+  group('achat en ligne', () {
+    final notice = find.byKey(const Key('shopping-cancel-locked'));
+
+    testWidgets('reçu conforme par le voyageur : pas d\'annulation, message', (
+      tester,
+    ) async {
+      await openOptions(
+        tester,
+        shoppingTestBid(
+          status: 'HANDED_OVER',
+          shopping: shoppingTestView(state: ShoppingState.received),
+        ),
+      );
+      expect(find.text(_l.bidDetailCancelRequestLabel), findsNothing);
+      expect(notice, findsOneWidget);
+      expect(
+        find.text(
+          'Colis reçu par le voyageur : il ne peut plus être annulé ici. '
+          'Pour un problème, utilisez « Signaler un problème ».',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Signaler un problème'), findsOneWidget);
+      expect(find.text(_l.bidDetailReportTripLabel), findsNothing);
+    });
+
+    testWidgets('reçu après le départ (accepté) : pas d\'annulation', (
+      tester,
+    ) async {
+      await openOptions(
+        tester,
+        shoppingTestBid(
+          shopping: shoppingTestView(state: ShoppingState.receivedDeferred),
+        ),
+      );
+      expect(find.text(_l.bidDetailCancelRequestLabel), findsNothing);
+      expect(notice, findsOneWidget);
+    });
+
+    testWidgets('pas encore reçu : annulation proposée', (tester) async {
+      await openOptions(tester, shoppingTestBid());
+      expect(find.text(_l.bidDetailCancelRequestLabel), findsOneWidget);
+      expect(notice, findsNothing);
+      expect(find.text('Signaler un problème'), findsOneWidget);
+    });
+
+    testWidgets('colis ordinaire : menu inchangé', (tester) async {
+      await openOptions(tester, _bid(status: 'ACCEPTED'));
+      expect(find.text(_l.bidDetailReportTripLabel), findsOneWidget);
+      expect(find.text(_l.bidDetailCancelRequestLabel), findsOneWidget);
+      expect(notice, findsNothing);
     });
   });
 }

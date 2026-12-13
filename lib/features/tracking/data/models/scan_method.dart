@@ -4,7 +4,11 @@
 /// de propriété analytics.
 enum ScanMethod {
   qr('QR'),
-  manual('MANUAL');
+  manual('MANUAL'),
+
+  /// Réception d'un achat en ligne chez le voyageur (étape DEPART posée par
+  /// le serveur, jamais envoyée par l'app).
+  shoppingReception('SHOPPING_RECEPTION');
 
   const ScanMethod(this.wire);
 

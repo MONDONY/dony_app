@@ -9,6 +9,7 @@ import 'package:dony/features/matching/presentation/widgets/shipment_card.dart';
 import 'package:dony/features/receptions/bloc/receptions_cubit.dart';
 import 'package:dony/features/receptions/presentation/widgets/receptions_section.dart';
 import 'package:dony/features/recipients/presentation/widgets/recipient_invitations_banner.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
 import 'package:dony/features/tracking/bloc/suivi_cubit.dart';
 import 'package:dony/features/tracking/presentation/widgets/parcel_not_linked_notice.dart';
 import 'package:dony/features/tracking/presentation/widgets/route_label.dart';
@@ -381,7 +382,11 @@ class _ShipmentRow extends StatelessWidget {
     final from = bid.departureCity;
     final to = bid.arrivalCity;
     final titleStyle = tt.titleLarge?.copyWith(fontWeight: FontWeight.w700);
-    final step = shipmentStepFor(bid.status) ?? 1;
+    // Achat en ligne : six étapes, dont la commande et la réception.
+    final shopping = bid.isShopping;
+    final step =
+        (shopping ? shoppingParcelStepFor(bid) : shipmentStepFor(bid.status)) ??
+        1;
     final moving = bid.status == 'IN_TRANSIT'; // i18n-ignore — statut back
 
     return DonyPressable(
@@ -431,7 +436,12 @@ class _ShipmentRow extends StatelessWidget {
               ),
             ],
             const SizedBox(height: DonySpacing.md),
-            ShipmentProgressBar(step: step),
+            ShipmentProgressBar(
+              step: step,
+              count: shopping
+                  ? kShoppingParcelSteps
+                  : ShipmentProgressBar.segments,
+            ),
           ],
         ),
       ),

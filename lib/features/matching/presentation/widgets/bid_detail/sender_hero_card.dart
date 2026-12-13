@@ -101,9 +101,13 @@ class SenderHeroCard extends StatelessWidget {
 bool _isDeliveryNoShowOpen(String? status) =>
     status == 'PENDING_CONFIRMATION' || status == 'CONTESTED';
 
+/// Jamais pour un achat en ligne : personne ne remet rien à une date fixée,
+/// et le back refuse son signalement d'absence (409
+/// `shopping-noshow-not-applicable`).
 bool _isWindowExpired(BidModel bid) {
   final deadline = bid.handoverDeadline;
-  return bid.status == 'ACCEPTED' &&
+  return !bid.isShopping &&
+      bid.status == 'ACCEPTED' &&
       deadline != null &&
       DateTime.now().isAfter(deadline);
 }

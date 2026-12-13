@@ -68,6 +68,7 @@ class BidBloc extends Bloc<BidEvent, BidState> {
     on<BidCreateRequested>(_onCreateRequested);
     on<BidListRequested>(_onListRequested);
     on<BidDetailRequested>(_onDetailRequested);
+    on<BidDetailReplaced>((e, emit) => emit(BidDetailLoaded(e.bid)));
     on<BidDetailExternalChangeDetected>(_onExternalChangeDetected);
     on<BidAcceptRequested>(_onAcceptRequested);
     on<BidAcceptMobileMoneyRequested>(_onAcceptMobileMoneyRequested);

@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/mock_analytics_backend.dart';
+import '../../../helpers/shopping_fiche_test_helpers.dart';
 
 class _MockBidRepository extends Mock implements BidRepository {}
 
@@ -256,4 +257,15 @@ void main() {
       expect(event(_details) == event(null), isFalse);
     });
   });
+
+  blocTest<BidBloc, BidState>(
+    'BidDetailReplaced : la fiche rendue par une commande remplace la '
+    'fiche affichée, sans relecture',
+    build: buildBidBloc,
+    act: (bloc) => bloc.add(BidDetailReplaced(shoppingTestBid())),
+    expect: () => [
+      isA<BidDetailLoaded>().having((s) => s.bid.id, 'bid', 'bid-shop-1'),
+    ],
+    verify: (_) => verifyNever(() => repo.getBidById(any())),
+  );
 }

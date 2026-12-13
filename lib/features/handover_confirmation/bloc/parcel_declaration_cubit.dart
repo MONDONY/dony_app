@@ -108,7 +108,11 @@ ParcelDeclarationOffer? parcelDeclarationOfferFor(
   }
   // Un signalement d'absence en cours décide de la suite : rien à déclarer.
   // Remise en litige (`CONTESTED`) : l'équipe tranche.
+  // Achat en ligne : la remise passe par la réception du voyageur seule (409
+  // `shopping-handover-by-reception-only`), jamais par « J'ai donné mon
+  // colis ».
   if (isSender &&
+      !bid.isShopping &&
       bid.status == 'ACCEPTED' &&
       bid.cancellationNoShowStatus == null &&
       handover?.status != 'CONTESTED') {

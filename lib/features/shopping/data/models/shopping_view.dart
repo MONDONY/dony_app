@@ -124,13 +124,21 @@ class ShoppingReceptionAddress {
 
   /// Adresse complète à coller chez le marchand : nom, rue, complément,
   /// code postal et ville, pays, une ligne chacun (champs vides sautés).
-  String get copyAllText => [
+  String get copyAllText => copyAllTextWith();
+
+  /// [copyAllText] avec le pays écrit [country] (nom lisible du code servi
+  /// par le back, « France » pour `FR`), ou le code tel quel sans lui.
+  String copyAllTextWith({String? country}) => [
     recipientName,
     street,
     extra ?? '',
     cityLine,
-    country,
+    country ?? this.country,
   ].where((l) => l.trim().isNotEmpty).join('\n');
+
+  /// Jamais l'adresse dans un journal : seul le nom du type s'affiche.
+  @override
+  String toString() => 'ShoppingReceptionAddress(…)';
 }
 
 /// Commande passée par l'expéditeur chez le marchand.

@@ -32,6 +32,7 @@ import 'package:dony/features/matching/presentation/widgets/billet/colis_billet.
 import 'package:dony/features/matching/presentation/widgets/tool_status_badge.dart';
 import 'package:dony/features/payments/data/models/payment_model.dart';
 import 'package:dony/features/shopping/presentation/shopping_refused_notice.dart';
+import 'package:dony/features/shopping/presentation/shopping_sender_section.dart';
 import 'package:dony/features/video_modal/data/models/parcel_role.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -420,6 +421,7 @@ class _SenderDetailBodyState extends State<SenderDetailBody> {
               senderName: bid.senderName ?? '',
               recipientName: bid.recipientName ?? '',
               arrivalCity: bid.arrivalCity ?? '',
+              isShopping: bid.isShopping,
             ),
           );
 
@@ -443,6 +445,9 @@ class _SenderDetailBodyState extends State<SenderDetailBody> {
       ),
       if (nextAction != null)
         ('next-action', NextActionCard(action: nextAction)),
+      // Achat en ligne : adresse du voyageur à copier, commandes, réception.
+      if (ShoppingSenderSection.shows(bid))
+        ('shopping', ShoppingSenderSection(bid: bid)),
       // « J'ai donné mon colis » (déclaration sans QR, yadony-back #809).
       if (DeclarationCard.shows(bid, isSender: true))
         ('declaration', DeclarationCard(bid: bid, isSender: true)),

@@ -194,9 +194,12 @@ class BilletTalon extends StatelessWidget {
       // c'est justement le moment où le code de retrait sert le plus.
       // Un code expiré mais encore présent compte comme absent : le
       // voyageur ne peut plus s'en servir (FLUTTER-G2).
-      'HANDED_OVER' ||
-      'IN_TRANSIT' ||
-      'ARRIVED' when !bid.needsNewPickupCode => _TalonButtonPair(bid: bid),
+      // Achat en ligne : aucun QR sur le carton (le marchand l'a livré chez
+      // le voyageur), seul le code de retrait sert.
+      'HANDED_OVER' || 'IN_TRANSIT' || 'ARRIVED' when !bid.needsNewPickupCode =>
+        bid.isShopping
+            ? _RetraitTalonButton(bid: bid)
+            : _TalonButtonPair(bid: bid),
       // Colis remis sans code : le serveur l'a effacé après trois essais
       // faux du voyageur, ou à l'expiration (FLUTTER-G1). Le QR seul
       // laissait le colis inconfirmable : l'expéditeur peut en générer un
@@ -204,8 +207,10 @@ class BilletTalon extends StatelessWidget {
       'HANDED_OVER' || 'IN_TRANSIT' || 'ARRIVED' => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _QrTalonButton(bid: bid),
-          const SizedBox(height: DonySpacing.sm),
+          if (!bid.isShopping) ...[
+            _QrTalonButton(bid: bid),
+            const SizedBox(height: DonySpacing.sm),
+          ],
           TalonBlockedCodeBlock(
             bidId: bid.id,
             expired: bid.isPickupCodeExpired,

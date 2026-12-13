@@ -1,0 +1,277 @@
+import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/features/matching/bloc/contact_reveal/contact_reveal_bloc.dart';
+import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/matching/data/models/contact_phone_model.dart';
+import 'package:dony/features/matching/data/repositories/bid_repository.dart';
+import 'package:dony/features/shopping/data/models/shopping_view.dart';
+import 'package:dony/features/shopping/presentation/shopping_delivery_card.dart';
+import 'package:dony/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../helpers/app_fonts.dart';
+import '../../../helpers/shopping_fiche_test_helpers.dart';
+
+class _MockBidRepository extends Mock implements BidRepository {}
+
+void main() {
+  late _MockBidRepository bids;
+  late List<String> clipboard;
+
+  setUpAll(loadAppFonts);
+
+  setUp(() async {
+    bids = _MockBidRepository();
+    DonySnackbar.clearDedup();
+    await getIt.reset();
+    getIt.registerFactory<ContactRevealBloc>(() => ContactRevealBloc(bids));
+  });
+
+  tearDown(() => getIt.reset());
+
+  Future<void> pump(
+    WidgetTester tester,
+    Widget child, {
+    Locale locale = AppL10n.fr,
+    Size size = const Size(400, 900),
+  }) async {
+    tester.view.physicalSize = size * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    clipboard = [];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          clipboard.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: SingleChildScrollView(child: child)),
+      ),
+    );
+    await tester.pump();
+  }
+
+  Widget card(BidModelBuilder build) =>
+      ShoppingDeliveryCard(bid: build(), travelerFirstName: 'Moussa');
+
+  group('affichage', () {
+    testWidgets('colis ordinaire : rien, aucune erreur', (tester) async {
+      await pump(
+        tester,
+        card(
+          () => shoppingTestBid(parcelKind: 'STANDARD', withShopping: false),
+        ),
+      );
+      expect(find.byKey(const Key('shopping-delivery-card')), findsNothing);
+      expect(find.textContaining('Livrer chez'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('adresse pas encore servie (avant l’accord) : rien', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        card(
+          () => shoppingTestBid(
+            status: 'PENDING',
+            shopping: shoppingTestView(receptionAddress: null),
+          ),
+        ),
+      );
+      expect(find.byKey(const Key('shopping-delivery-card')), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('achat en ligne sans bloc shopping : rien', (tester) async {
+      await pump(tester, card(() => shoppingTestBid(withShopping: false)));
+      expect(find.byKey(const Key('shopping-delivery-card')), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('accepté : titre, 4 lignes à copier, pays lisible', (
+      tester,
+    ) async {
+      await pump(tester, card(shoppingTestBid));
+      expect(find.text('Livrer chez Moussa'), findsOneWidget);
+      for (final key in ['name', 'street', 'extra', 'city']) {
+        expect(
+          find.byKey(Key('shopping-copy-$key')),
+          findsOneWidget,
+          reason: key,
+        );
+      }
+      expect(find.text('Moussa Koné'), findsOneWidget);
+      expect(find.text('24 rue des Pyrénées'), findsOneWidget);
+      expect(find.text('Bât. B, 3e étage'), findsOneWidget);
+      expect(find.text('75020 Paris'), findsOneWidget);
+      expect(find.text('France'), findsOneWidget);
+      expect(find.text('Tout copier'), findsOneWidget);
+    });
+
+    testWidgets('sans complément : 3 lignes à copier', (tester) async {
+      await pump(
+        tester,
+        card(
+          () => shoppingTestBid(
+            shopping: shoppingTestView(
+              receptionAddress: const ShoppingReceptionAddress(
+                street: '3 rue Oberkampf',
+                postalCode: '75011',
+                city: 'Paris',
+                country: 'XK',
+                recipientName: 'Moussa Koné',
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.byKey(const Key('shopping-copy-extra')), findsNothing);
+      // Code de pays inconnu de l'app : affiché tel quel.
+      expect(find.text('XK'), findsOneWidget);
+    });
+  });
+
+  group('copie', () {
+    testWidgets('« Tout copier » met l’adresse complète au presse-papiers', (
+      tester,
+    ) async {
+      await pump(tester, card(shoppingTestBid));
+      await tester.tap(find.byKey(const Key('shopping-copy-all')));
+      await tester.pump();
+      expect(clipboard, [
+        shoppingTestAddress.copyAllTextWith(country: 'France'),
+      ]);
+      expect(
+        clipboard.single,
+        'Moussa Koné\n24 rue des Pyrénées\nBât. B, 3e étage\n75020 Paris\n'
+        'France',
+      );
+      await tester.pump(const Duration(seconds: 3));
+    });
+
+    testWidgets('« Copier » d’une ligne copie cette ligne seule', (
+      tester,
+    ) async {
+      await pump(tester, card(shoppingTestBid));
+      await tester.tap(find.byKey(const Key('shopping-copy-city')));
+      await tester.pump();
+      expect(clipboard, ['75020 Paris']);
+      expect(find.text('Copié'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+      expect(find.text('Copié'), findsNothing);
+    });
+  });
+
+  group('téléphone', () {
+    testWidgets('jamais demandé à l’affichage : aucun appel sans tap', (
+      tester,
+    ) async {
+      await pump(tester, card(shoppingTestBid));
+      expect(find.byKey(const Key('shopping-phone-reveal')), findsOneWidget);
+      expect(find.text('Afficher le numéro'), findsOneWidget);
+      verifyNever(() => bids.getCounterpartyContact(any()));
+    });
+
+    testWidgets('« Afficher le numéro » : demandé au tap, une fois', (
+      tester,
+    ) async {
+      when(() => bids.getCounterpartyContact(any())).thenAnswer(
+        (_) async => const ContactPhoneModel(phoneNumber: '+33612345678'),
+      );
+      await pump(tester, card(shoppingTestBid));
+      await tester.tap(find.byKey(const Key('shopping-phone-reveal')));
+      await tester.pump();
+      await tester.pump();
+      verify(() => bids.getCounterpartyContact('bid-shop-1')).called(1);
+      expect(find.text('+33612345678'), findsOneWidget);
+      expect(find.byKey(const Key('shopping-copy-phone')), findsOneWidget);
+    });
+
+    testWidgets('numéro masqué par le voyageur (403) : texte, pas d’erreur', (
+      tester,
+    ) async {
+      when(
+        () => bids.getCounterpartyContact(any()),
+      ).thenThrow(const ForbiddenException('hidden', 'phone-hidden-by-user'));
+      await pump(tester, card(shoppingTestBid));
+      await tester.tap(find.byKey(const Key('shopping-phone-reveal')));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(const Key('shopping-phone-hidden')), findsOneWidget);
+      expect(
+        find.text(
+          'Le voyageur ne partage pas son numéro. Indiquez le vôtre dans la '
+          'commande si le transporteur le demande.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('shopping-phone-reveal')), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('numéro non communicable : texte d’office, aucun appel', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        card(() => shoppingTestBid(travelerPhoneAvailable: false)),
+      );
+      expect(find.byKey(const Key('shopping-phone-hidden')), findsOneWidget);
+      expect(find.byKey(const Key('shopping-phone-reveal')), findsNothing);
+      verifyNever(() => bids.getCounterpartyContact(any()));
+    });
+  });
+
+  for (final locale in [AppL10n.fr, AppL10n.en]) {
+    testWidgets('360 dp ${locale.languageCode} : aucun débordement', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        ShoppingDeliveryCard(
+          bid: shoppingTestBid(
+            travelerName: 'Mamadou-Abdoulaye Traoré',
+            shopping: shoppingTestView(
+              receptionAddress: const ShoppingReceptionAddress(
+                street: '128 boulevard de la Villette, escalier C',
+                extra: 'Bâtiment B, 3e étage, porte gauche, code 1234A',
+                postalCode: '75019',
+                city: 'Paris',
+                country: 'FR',
+                recipientName: 'Mamadou-Abdoulaye Traoré Diakité',
+              ),
+            ),
+          ),
+          travelerFirstName: 'Mamadou-Abdoulaye',
+        ),
+        locale: locale,
+        size: const Size(360, 780),
+      );
+      expect(tester.takeException(), isNull);
+      final copyAll = find.byKey(const Key('shopping-copy-all'));
+      expect(tester.getSize(copyAll).height, greaterThanOrEqualTo(44));
+    });
+  }
+}
+
+typedef BidModelBuilder = BidModel Function();
