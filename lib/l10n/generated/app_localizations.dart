@@ -48293,6 +48293,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Un supplément attend encore la réponse de {sender}. Si la réception ne passe pas tout de suite, réessayez dès sa réponse.'**
   String shoppingReceiveSupplementPendingWarning(String sender);
+
+  /// Écran du trajet du voyageur : titre du bloc des achats en ligne qu'il reçoit chez lui, avec le nombre quand il y en a plusieurs.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Colis attendu chez vous} other{Colis attendus chez vous · {count}}}'**
+  String shoppingTripBlockTitle(int count);
+
+  /// Écran du trajet du voyageur : titre de la carte d'un achat en ligne attendu chez lui. {merchant} = boutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande {merchant}'**
+  String shoppingTripCardTitle(String merchant);
+
+  /// Carte d'un achat en ligne attendu : prénom de l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expéditeur : {sender}'**
+  String shoppingTripSender(String sender);
+
+  /// Carte d'un achat en ligne attendu : numéro de la dernière commande enregistrée par l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'N° de commande {number}'**
+  String shoppingTripOrderNumber(String number);
+
+  /// Carte d'un achat en ligne attendu : date de livraison prévue chez le voyageur. {date} = jour court.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévu le {date}'**
+  String shoppingTripExpectedOn(String date);
+
+  /// Carte d'un achat en ligne attendu : ligne qui ouvre le lien de suivi du livreur, hors de l'app.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivi du livreur'**
+  String get shoppingTripTrackingLabel;
 }
 
 class _AppLocalizationsDelegate

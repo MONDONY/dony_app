@@ -10362,6 +10362,17 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingReceiveGuardSenderNoShow': (l) => l.shoppingReceiveGuardSenderNoShow,
   'shoppingReceiveSupplementPendingWarning': (l) =>
       l.shoppingReceiveSupplementPendingWarning(placeholderMarker('sender')),
+  'shoppingTripBlockTitle': (l) =>
+      l.shoppingTripBlockTitle(intPlaceholderValue),
+  'shoppingTripCardTitle': (l) =>
+      l.shoppingTripCardTitle(placeholderMarker('merchant')),
+  'shoppingTripSender': (l) =>
+      l.shoppingTripSender(placeholderMarker('sender')),
+  'shoppingTripOrderNumber': (l) =>
+      l.shoppingTripOrderNumber(placeholderMarker('number')),
+  'shoppingTripExpectedOn': (l) =>
+      l.shoppingTripExpectedOn(placeholderMarker('date')),
+  'shoppingTripTrackingLabel': (l) => l.shoppingTripTrackingLabel,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui
@@ -11266,4 +11277,8 @@ const textParameters = <String, List<String>>{
   'shoppingReceiveOfferBody': ['sender'],
   'shoppingReceiveGuardSupplement': ['sender'],
   'shoppingReceiveSupplementPendingWarning': ['sender'],
+  'shoppingTripCardTitle': ['merchant'],
+  'shoppingTripSender': ['sender'],
+  'shoppingTripOrderNumber': ['number'],
+  'shoppingTripExpectedOn': ['date'],
 };

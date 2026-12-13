@@ -30333,4 +30333,38 @@ class AppLocalizationsFr extends AppLocalizations {
   String shoppingReceiveSupplementPendingWarning(String sender) {
     return 'Un supplément attend encore la réponse de $sender. Si la réception ne passe pas tout de suite, réessayez dès sa réponse.';
   }
+
+  @override
+  String shoppingTripBlockTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Colis attendus chez vous · $count',
+      one: 'Colis attendu chez vous',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingTripCardTitle(String merchant) {
+    return 'Commande $merchant';
+  }
+
+  @override
+  String shoppingTripSender(String sender) {
+    return 'Expéditeur : $sender';
+  }
+
+  @override
+  String shoppingTripOrderNumber(String number) {
+    return 'N° de commande $number';
+  }
+
+  @override
+  String shoppingTripExpectedOn(String date) {
+    return 'Prévu le $date';
+  }
+
+  @override
+  String get shoppingTripTrackingLabel => 'Suivi du livreur';
 }

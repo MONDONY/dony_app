@@ -30143,4 +30143,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String shoppingReceiveSupplementPendingWarning(String sender) {
     return 'An extra charge is still waiting for $sender\'s answer. If receipt doesn\'t go through right away, try again once they reply.';
   }
+
+  @override
+  String shoppingTripBlockTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Parcels arriving at your place · $count',
+      one: 'Parcel arriving at your place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingTripCardTitle(String merchant) {
+    return '$merchant order';
+  }
+
+  @override
+  String shoppingTripSender(String sender) {
+    return 'Sender: $sender';
+  }
+
+  @override
+  String shoppingTripOrderNumber(String number) {
+    return 'Order no. $number';
+  }
+
+  @override
+  String shoppingTripExpectedOn(String date) {
+    return 'Expected on $date';
+  }
+
+  @override
+  String get shoppingTripTrackingLabel => 'Courier tracking';
 }

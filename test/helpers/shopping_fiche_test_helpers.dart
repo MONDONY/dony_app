@@ -59,6 +59,8 @@ ShoppingView shoppingTestView({
 
 /// Colis achat en ligne de l'expéditeur `sender-1`, voyageur Moussa.
 BidModel shoppingTestBid({
+  String id = 'bid-shop-1',
+  String? senderName = 'Awa Diop',
   String status = 'ACCEPTED',
   ShoppingView? shopping,
   bool withShopping = true,
@@ -78,10 +80,10 @@ BidModel shoppingTestBid({
   bool voyageurConfirmed = false,
   BidSupplement? supplement,
 }) => BidModel(
-  id: 'bid-shop-1',
+  id: id,
   announcementId: 'ann-1',
   senderId: 'sender-1',
-  senderName: 'Awa Diop',
+  senderName: senderName,
   travelerId: 'traveler-1',
   travelerName: travelerName,
   travelerPhoneAvailable: travelerPhoneAvailable,

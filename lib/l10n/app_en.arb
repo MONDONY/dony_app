@@ -15027,5 +15027,17 @@
   "shoppingReceiveGuardSenderNoShow": "A report about this parcel is being reviewed by the Yadony team. You can confirm receipt once they've decided.",
   "@shoppingReceiveGuardSenderNoShow": {"description": "Écran de réception, 409 handover-sender-noshow-pending : l'équipe tranche."},
   "shoppingReceiveSupplementPendingWarning": "An extra charge is still waiting for {sender}'s answer. If receipt doesn't go through right away, try again once they reply.",
-  "@shoppingReceiveSupplementPendingWarning": {"description": "Écran de réception, mode conforme : avertissement quand un supplément bloque la remise, sans interdire l'envoi. {sender} = prénom de l'expéditeur.", "placeholders": {"sender": {"type": "String"}}}
+  "@shoppingReceiveSupplementPendingWarning": {"description": "Écran de réception, mode conforme : avertissement quand un supplément bloque la remise, sans interdire l'envoi. {sender} = prénom de l'expéditeur.", "placeholders": {"sender": {"type": "String"}}},
+  "shoppingTripBlockTitle": "{count, plural, =1{Parcel arriving at your place} other{Parcels arriving at your place · {count}}}",
+  "@shoppingTripBlockTitle": {"description": "Écran du trajet du voyageur : titre du bloc des achats en ligne qu'il reçoit chez lui, avec le nombre quand il y en a plusieurs.", "placeholders": {"count": {"type": "int"}}},
+  "shoppingTripCardTitle": "{merchant} order",
+  "@shoppingTripCardTitle": {"description": "Écran du trajet du voyageur : titre de la carte d'un achat en ligne attendu chez lui. {merchant} = boutique.", "placeholders": {"merchant": {"type": "String"}}},
+  "shoppingTripSender": "Sender: {sender}",
+  "@shoppingTripSender": {"description": "Carte d'un achat en ligne attendu : prénom de l'expéditeur.", "placeholders": {"sender": {"type": "String"}}},
+  "shoppingTripOrderNumber": "Order no. {number}",
+  "@shoppingTripOrderNumber": {"description": "Carte d'un achat en ligne attendu : numéro de la dernière commande enregistrée par l'expéditeur.", "placeholders": {"number": {"type": "String"}}},
+  "shoppingTripExpectedOn": "Expected on {date}",
+  "@shoppingTripExpectedOn": {"description": "Carte d'un achat en ligne attendu : date de livraison prévue chez le voyageur. {date} = jour court.", "placeholders": {"date": {"type": "String"}}},
+  "shoppingTripTrackingLabel": "Courier tracking",
+  "@shoppingTripTrackingLabel": {"description": "Carte d'un achat en ligne attendu : ligne qui ouvre le lien de suivi du livreur, hors de l'app."}
 }

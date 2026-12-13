@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/get_it_safe.dart';
+import 'package:dony/core/services/trip_bids_events_service.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_event.dart';
@@ -75,10 +77,29 @@ ShoppingReceptionFollowUp shoppingReceptionFollowUpFor(
 /// La fiche remplacée change son pied (ou le retire) : la suite part du
 /// contexte du navigateur racine, qui survit, avec le `BidBloc` de la fiche
 /// lu avant l'ouverture.
-Future<void> openShoppingReception(BuildContext context, BidModel bid) async {
+///
+/// Depuis l'écran du trajet (carte « Colis attendu chez vous »), [announcementId]
+/// est celui du trajet : le `BidBloc` de l'écran y porte la liste des colis,
+/// pas une fiche, et `BidDetailReplaced` la remplacerait par un détail. La
+/// réponse du back n'est pas poussée dans ce bloc : le trajet et ses colis
+/// sont relus (`TripBidsEventsService`), la suite est la même. La demande de
+/// supplément passe par un `BidBloc` de passage, fermé ensuite, pour la même
+/// raison.
+Future<void> openShoppingReception(
+  BuildContext context,
+  BidModel bid, {
+  String? announcementId,
+}) async {
   if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
-  final bids = context.read<BidBloc?>();
+  final fromTrip = announcementId != null;
+  final bids = fromTrip ? null : context.read<BidBloc?>();
   final host = Navigator.of(context, rootNavigator: true).context;
+  void reloadTrip() {
+    if (fromTrip) {
+      getItSafe<TripBidsEventsService>()?.notifyChanged(announcementId);
+    }
+  }
+
   final outcome = await context.push<ShoppingReceptionOutcome>(
     shoppingReceptionPath(bid.id),
     extra: bid,
@@ -88,9 +109,11 @@ Future<void> openShoppingReception(BuildContext context, BidModel bid) async {
       return;
     case ShoppingReceptionStale():
       bids?.add(BidDetailRequested(bid.id));
+      reloadTrip();
       return;
     case ShoppingReceptionDone(bid: final received):
       bids?.add(BidDetailReplaced(received));
+      reloadTrip();
       if (!host.mounted) return;
       final l = host.l10n;
       switch (shoppingReceptionFollowUpFor(
@@ -125,12 +148,20 @@ Future<void> openShoppingReception(BuildContext context, BidModel bid) async {
                 received.shopping?.reception?.weightKg ?? outcome.weightKg,
           );
           if (ask != true || !host.mounted) return;
-          await openSupplementRequestSheet(
-            host,
-            received,
-            initialReason: BidSupplementReason.extraWeight,
-            bidBloc: bids,
-          );
+          // Écran du trajet : un bloc de passage reçoit les relectures de la
+          // fiche que la feuille demande, celui de l'écran garde sa liste.
+          final detached = fromTrip ? getItSafe<BidBloc>() : null;
+          try {
+            await openSupplementRequestSheet(
+              host,
+              received,
+              initialReason: BidSupplementReason.extraWeight,
+              bidBloc: detached ?? bids,
+            );
+          } finally {
+            if (detached != null) unawaited(detached.close());
+            reloadTrip();
+          }
       }
   }
 }
