@@ -1,0 +1,332 @@
+// Discussion de prix d'un achat en ligne : bloc « Achat en ligne » dans le
+// colis, accord de réception du voyageur avant « Accepter » et
+// « Contre-offre », feuille rouverte sur un refus 422 du back, et, côté
+// expéditeur, discussion fermée : rien de payé ni de commandé.
+import 'dart:async';
+
+import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/features/matching/bloc/bid_acceptance_bloc.dart';
+import 'package:dony/features/matching/bloc/bid_acceptance_event.dart' as ace;
+import 'package:dony/features/matching/bloc/bid_acceptance_state.dart' as acs;
+import 'package:dony/features/matching/bloc/bid_negotiation_bloc.dart';
+import 'package:dony/features/matching/bloc/bid_negotiation_event.dart';
+import 'package:dony/features/matching/bloc/bid_negotiation_state.dart';
+import 'package:dony/features/matching/data/models/bid_negotiation.dart';
+import 'package:dony/features/matching/presentation/screens/bid_negotiation_thread_screen.dart';
+import 'package:dony/features/payments/bloc/payment_bloc.dart';
+import 'package:dony/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../helpers/error_reporting_test_doubles.dart';
+import '../../../helpers/shopping_consent_test_helpers.dart';
+
+class _MockNegotiationBloc
+    extends MockBloc<BidNegotiationEvent, BidNegotiationState>
+    implements BidNegotiationBloc {}
+
+class _MockPaymentBloc extends MockBloc<PaymentEvent, PaymentState>
+    implements PaymentBloc {}
+
+class _MockBidAcceptanceBloc
+    extends MockBloc<ace.BidAcceptanceEvent, acs.BidAcceptanceState>
+    implements BidAcceptanceBloc {}
+
+const _settle = Duration(milliseconds: 600);
+
+BidNegotiation _thread({
+  String role = 'TRAVELER',
+  String status = 'NEGOTIATING',
+  bool myTurn = true,
+  bool shopping = true,
+  bool consentGiven = false,
+  List<BidNegotiationMessage> messages = const [],
+}) => BidNegotiation(
+  bidId: 'bid1',
+  announcementId: 'ann1',
+  status: status,
+  role: role,
+  round: 1,
+  maxRounds: 5,
+  myTurn: myTurn,
+  canCounter: true,
+  proposedGrossEur: 32.1,
+  netEur: role == 'TRAVELER' ? 30 : null,
+  weightKg: 2,
+  contentCategory: 'Vêtements',
+  counterpartyName: role == 'TRAVELER' ? 'Awa T.' : 'Moussa K.',
+  departureCity: 'Paris',
+  arrivalCity: 'Abidjan',
+  messages: messages,
+  parcelKind: shopping ? 'SHOPPING' : 'STANDARD',
+  shoppingMerchantName: shopping ? 'Zara' : null,
+  shoppingExpectedDeliveryDate: shopping ? DateTime(2026, 12, 15) : null,
+  shoppingParcelValue: shopping ? 79.9 : null,
+  shoppingParcelValueCurrency: shopping ? 'EUR' : null,
+  shoppingCartCaptureUrl: shopping
+      ? 'https://cdn.test/bids/s1/panier.jpg?sig=1'
+      : null,
+  shoppingConsentGiven: consentGiven,
+);
+
+void main() {
+  late _MockNegotiationBloc bloc;
+  late _MockBidAcceptanceBloc acceptance;
+  late MockShoppingRepository shopping;
+  late List<Object?> searches;
+  late List<BidNegotiationEvent> events;
+
+  setUpAll(() async {
+    await initializeDateFormatting('fr');
+    registerFallbackValue(const BidNegotiationFetchRequested('fallback'));
+  });
+
+  setUp(() async {
+    await getIt.reset();
+    registerNoopErrorReporting();
+    DonySnackbar.clearDedup();
+    bloc = _MockNegotiationBloc();
+    acceptance = _MockBidAcceptanceBloc();
+    when(() => acceptance.state).thenReturn(acs.BidAcceptanceInitial());
+    final payment = _MockPaymentBloc();
+    when(() => payment.state).thenReturn(const PaymentInitial());
+    getIt.registerFactory<PaymentBloc>(() => payment);
+    shopping = registerShoppingConsentFakes();
+    searches = [];
+    events = [];
+    when(() => bloc.add(any())).thenAnswer(
+      (i) => events.add(i.positionalArguments.first as BidNegotiationEvent),
+    );
+  });
+
+  tearDown(() => getIt.reset());
+
+  Future<void> pump(
+    WidgetTester tester,
+    BidNegotiationState state, {
+    Stream<BidNegotiationState>? states,
+  }) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    whenListen(
+      bloc,
+      states ?? const Stream<BidNegotiationState>.empty(),
+      initialState: state,
+    );
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const BidNegotiationThreadScreen(bidId: 'bid1'),
+        ),
+        GoRoute(
+          path: '/home/recherche',
+          builder: (_, s) {
+            searches.add(s.extra);
+            return const Scaffold(body: Text('recherche'));
+          },
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<BidNegotiationBloc>.value(value: bloc),
+          BlocProvider<BidAcceptanceBloc>.value(value: acceptance),
+        ],
+        child: MaterialApp.router(
+          theme: AppTheme.light(),
+          locale: AppL10n.fr,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pump(_settle);
+  }
+
+  List<T> added<T>() => events.whereType<T>().toList();
+
+  Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await settleSheet(tester);
+    await tester.tap(finder);
+    await settleSheet(tester);
+  }
+
+  group('voyageur', () {
+    testWidgets('le colis porte le bloc « Achat en ligne » et le panier', (
+      tester,
+    ) async {
+      await pump(tester, BidNegotiationLoaded(_thread()));
+
+      expect(find.byKey(const Key('shopping-request-block')), findsOneWidget);
+      expect(find.textContaining('Achat en ligne Zara'), findsOneWidget);
+      expect(
+        find.text('Vous ouvrez et vérifiez le contenu avant de le prendre'),
+        findsOneWidget,
+      );
+      expect(find.text("Panier d'Awa"), findsOneWidget);
+    });
+
+    testWidgets('Accepter sans accord : la feuille d’abord ; fermée, rien '
+        'n’est envoyé ; accord donné, l’acceptation part', (tester) async {
+      await pump(tester, BidNegotiationLoaded(_thread()));
+
+      await tapVisible(tester, find.byKey(const Key('nego-accept-btn')));
+      expect(consentSheetTitle, findsOneWidget);
+      expect(added<BidNegotiationAcceptRequested>(), isEmpty);
+
+      await closeConsentSheet(tester);
+      expect(added<BidNegotiationAcceptRequested>(), isEmpty);
+
+      await tapVisible(tester, find.byKey(const Key('nego-accept-btn')));
+      await completeConsentSheet(tester);
+
+      verify(() => shopping.recordConsent('bid1', any())).called(1);
+      expect(added<BidNegotiationAcceptRequested>(), hasLength(1));
+    });
+
+    testWidgets('Contre-offre sans accord : la feuille d’accord avant celle '
+        'du prix', (tester) async {
+      await pump(tester, BidNegotiationLoaded(_thread()));
+
+      await tapVisible(tester, find.byKey(const Key('nego-counter-btn')));
+      expect(consentSheetTitle, findsOneWidget);
+      expect(find.byKey(const Key('nego-counter-submit')), findsNothing);
+
+      await closeConsentSheet(tester);
+      expect(find.byKey(const Key('nego-counter-submit')), findsNothing);
+
+      await tapVisible(tester, find.byKey(const Key('nego-counter-btn')));
+      await completeConsentSheet(tester);
+      expect(find.byKey(const Key('nego-counter-submit')), findsOneWidget);
+    });
+
+    testWidgets('accord déjà donné : Accepter part sans feuille', (
+      tester,
+    ) async {
+      await pump(tester, BidNegotiationLoaded(_thread(consentGiven: true)));
+
+      await tapVisible(tester, find.byKey(const Key('nego-accept-btn')));
+
+      expect(consentSheetTitle, findsNothing);
+      expect(added<BidNegotiationAcceptRequested>(), hasLength(1));
+    });
+
+    testWidgets('colis ordinaire : Accepter inchangé, pas de bloc', (
+      tester,
+    ) async {
+      await pump(tester, BidNegotiationLoaded(_thread(shopping: false)));
+
+      expect(find.byKey(const Key('shopping-request-block')), findsNothing);
+      await tapVisible(tester, find.byKey(const Key('nego-accept-btn')));
+
+      expect(consentSheetTitle, findsNothing);
+      expect(added<BidNegotiationAcceptRequested>(), hasLength(1));
+    });
+
+    testWidgets('refus 422 shopping-reception-consent-required (course) : la '
+        'feuille se rouvre au lieu du message, le fil est relu après '
+        'l’accord', (tester) async {
+      final states = StreamController<BidNegotiationState>.broadcast();
+      addTearDown(states.close);
+      final thread = _thread(consentGiven: true);
+      await pump(tester, BidNegotiationLoaded(thread), states: states.stream);
+
+      states.add(
+        BidNegotiationError(
+          const ValidationException(
+            'consent',
+            code: 'shopping-reception-consent-required',
+          ),
+          negotiation: thread,
+        ),
+      );
+      await settleSheet(tester);
+
+      expect(consentSheetTitle, findsOneWidget);
+      expect(find.text('Accord de réception requis'), findsNothing);
+
+      await completeConsentSheet(tester);
+      expect(added<BidNegotiationFetchRequested>(), isNotEmpty);
+    });
+  });
+
+  group('expéditeur', () {
+    testWidgets('son tour sur un achat en ligne : Accepter sans feuille', (
+      tester,
+    ) async {
+      await pump(tester, BidNegotiationLoaded(_thread(role: 'SENDER')));
+
+      expect(find.text('Votre panier'), findsOneWidget);
+      await tapVisible(tester, find.byKey(const Key('nego-accept-btn')));
+
+      expect(consentSheetTitle, findsNothing);
+      expect(added<BidNegotiationAcceptRequested>(), hasLength(1));
+    });
+
+    testWidgets('discussion fermée : rien payé ni commandé, « Trouver un '
+        'autre voyageur » ouvre la recherche', (tester) async {
+      await pump(
+        tester,
+        BidNegotiationLoaded(
+          _thread(
+            role: 'SENDER',
+            status: 'NEGOTIATION_CLOSED',
+            myTurn: false,
+            messages: const [
+              BidNegotiationMessage(
+                id: 'm1',
+                kind: BidNegotiationMessageKind.reject,
+                authorId: 'trav-1',
+              ),
+            ],
+          ),
+        ),
+      );
+
+      expect(find.byKey(const Key('nego-closed-hint')), findsOneWidget);
+      expect(find.text("Rien n'a été payé ni commandé."), findsOneWidget);
+
+      await tester.tap(find.text('Trouver un autre voyageur'));
+      await tester.pumpAndSettle();
+      expect(find.text('recherche'), findsOneWidget);
+      expect(searches, hasLength(1));
+    });
+
+    testWidgets('discussion fermée, colis ordinaire ou vue voyageur : pas '
+        'de message d’achat en ligne', (tester) async {
+      await pump(
+        tester,
+        BidNegotiationLoaded(
+          _thread(
+            role: 'SENDER',
+            status: 'NEGOTIATION_CLOSED',
+            myTurn: false,
+            shopping: false,
+          ),
+        ),
+      );
+      expect(find.text("Rien n'a été payé ni commandé."), findsNothing);
+
+      await pump(
+        tester,
+        BidNegotiationLoaded(
+          _thread(status: 'NEGOTIATION_CLOSED', myTurn: false),
+        ),
+      );
+      expect(find.text("Rien n'a été payé ni commandé."), findsNothing);
+    });
+  });
+}

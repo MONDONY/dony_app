@@ -10159,6 +10159,46 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingSummaryTotalMobileMoney': (l) => l.shoppingSummaryTotalMobileMoney,
   'shoppingSummaryNoItemPayment': (l) => l.shoppingSummaryNoItemPayment,
   'shoppingIncompleteError': (l) => l.shoppingIncompleteError,
+  'shoppingConsentTitle': (l) => l.shoppingConsentTitle,
+  'shoppingConsentSubtitle': (l) => l.shoppingConsentSubtitle(
+    placeholderMarker('sender'),
+    placeholderMarker('merchant'),
+  ),
+  'shoppingConsentNewAddress': (l) => l.shoppingConsentNewAddress,
+  'shoppingConsentStreetLabel': (l) => l.shoppingConsentStreetLabel,
+  'shoppingConsentStreetHint': (l) => l.shoppingConsentStreetHint,
+  'shoppingConsentExtraLabel': (l) => l.shoppingConsentExtraLabel,
+  'shoppingConsentExtraHint': (l) => l.shoppingConsentExtraHint,
+  'shoppingConsentNameLabel': (l) => l.shoppingConsentNameLabel,
+  'shoppingConsentNameHelp': (l) =>
+      l.shoppingConsentNameHelp(placeholderMarker('sender')),
+  'shoppingConsentCheckbox': (l) => l.shoppingConsentCheckbox,
+  'shoppingConsentAfter': (l) => l.shoppingConsentAfter(
+    placeholderMarker('sender'),
+    placeholderMarker('merchant'),
+  ),
+  'shoppingConsentAddressesLoading': (l) => l.shoppingConsentAddressesLoading,
+  'shoppingSenderFallback': (l) => l.shoppingSenderFallback,
+  'shoppingTravelerFallback': (l) => l.shoppingTravelerFallback,
+  'shoppingMerchantFallback': (l) => l.shoppingMerchantFallback,
+  'shoppingRequestTitle': (l) =>
+      l.shoppingRequestTitle(placeholderMarker('merchant')),
+  'shoppingRequestTitleBare': (l) => l.shoppingRequestTitleBare,
+  'shoppingRequestDelivered': (l) =>
+      l.shoppingRequestDelivered(placeholderMarker('date')),
+  'shoppingRequestCheck': (l) => l.shoppingRequestCheck,
+  'shoppingRequestCartOf': (l) => l.shoppingRequestCartOf(
+    placeholderMarker('elide'),
+    placeholderMarker('sender'),
+  ),
+  'shoppingRequestYourCart': (l) => l.shoppingRequestYourCart,
+  'shoppingRequestOpenCart': (l) => l.shoppingRequestOpenCart,
+  'shoppingRequestCartPhoto': (l) => l.shoppingRequestCartPhoto,
+  'shoppingRequestOpenCartFailed': (l) => l.shoppingRequestOpenCartFailed,
+  'shoppingRefusedTitle': (l) =>
+      l.shoppingRefusedTitle(placeholderMarker('traveler')),
+  'shoppingRefusedNothingPaid': (l) => l.shoppingRefusedNothingPaid,
+  'shoppingRefusedFindAnother': (l) => l.shoppingRefusedFindAnother,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui
@@ -11025,4 +11065,11 @@ const textParameters = <String, List<String>>{
   'shoppingDeliveryHelp': ['date'],
   'shoppingSummaryTitle': ['merchant', 'value'],
   'shoppingSummaryDelivery': ['date'],
+  'shoppingConsentSubtitle': ['sender', 'merchant'],
+  'shoppingConsentNameHelp': ['sender'],
+  'shoppingConsentAfter': ['sender', 'merchant'],
+  'shoppingRequestTitle': ['merchant'],
+  'shoppingRequestDelivered': ['date'],
+  'shoppingRequestCartOf': ['elide', 'sender'],
+  'shoppingRefusedTitle': ['traveler'],
 };

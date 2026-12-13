@@ -9,6 +9,7 @@ import 'package:dony/features/matching/presentation/widgets/bid_detail/traveler_
 import 'package:dony/features/matching/presentation/widgets/detail_card.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_bid_answer.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_parcel_rows.dart';
+import 'package:dony/features/shopping/presentation/shopping_request_block.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -69,6 +70,11 @@ class TripDirectRequestCard extends StatelessWidget {
                 key: Key('trip-direct-request-${bid.id}'),
                 bid: bid,
               ),
+              // Achat en ligne : boutique, date, panier, avant de répondre.
+              if (bid.isShopping) ...[
+                const SizedBox(height: DonySpacing.md),
+                ShoppingRequestBlock.ofBid(bid),
+              ],
               const SizedBox(height: DonySpacing.md),
               TripRequestAnswerButtons(bid: bid),
               if (pending.length > 1) ...[

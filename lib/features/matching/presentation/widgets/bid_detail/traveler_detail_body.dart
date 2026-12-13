@@ -24,6 +24,7 @@ import 'package:dony/features/matching/presentation/widgets/bid_detail/traveler_
 import 'package:dony/features/matching/presentation/widgets/bid_detail/traveler_transport_section.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/trip_reschedule_card.dart';
 import 'package:dony/features/matching/presentation/widgets/billet/colis_billet.dart';
+import 'package:dony/features/shopping/presentation/shopping_request_block.dart';
 import 'package:dony/features/tracking/presentation/widgets/delivery_departure_gate.dart';
 import 'package:dony/features/video_modal/data/models/parcel_role.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -365,6 +366,9 @@ class _TravelerDetailBodyState extends State<TravelerDetailBody> {
       if (DeclarationCard.shows(bid, isSender: false))
         ('declaration', DeclarationCard(bid: bid, isSender: false)),
       if (hero != null && !heroAction) ('hero', hero),
+      // Achat en ligne à accepter ou refuser : boutique, date, panier.
+      if (ShoppingRequestBlock.showsForTravelerDecision(bid))
+        ('shopping-request', ShoppingRequestBlock.ofBid(bid, framed: true)),
       if (actions.isNotEmpty)
         (
           'todo',

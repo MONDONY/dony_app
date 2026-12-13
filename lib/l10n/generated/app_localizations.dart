@@ -47411,6 +47411,168 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Votre achat est incomplet. Vérifiez la boutique, la date et la capture du panier.'**
   String get shoppingIncompleteError;
+
+  /// Feuille d'accord de réception du voyageur (achat en ligne) : titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où voulez-vous recevoir ce colis ?'**
+  String get shoppingConsentTitle;
+
+  /// Feuille d'accord de réception : sous-titre. {sender} = prénom de l'expéditeur (ou « L'expéditeur »), {merchant} = boutique (ou « le marchand »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{sender} verra cette adresse dès que vous aurez accepté, et la mettra sur sa commande chez {merchant}.'**
+  String shoppingConsentSubtitle(String sender, String merchant);
+
+  /// Feuille d'accord de réception : puce pour saisir une adresse hors du carnet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle adresse'**
+  String get shoppingConsentNewAddress;
+
+  /// Feuille d'accord de réception : champ rue de la nouvelle adresse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro et rue'**
+  String get shoppingConsentStreetLabel;
+
+  /// Feuille d'accord de réception : exemple du champ rue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. 24 rue des Pyrénées'**
+  String get shoppingConsentStreetHint;
+
+  /// Feuille d'accord de réception : complément d'adresse facultatif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Complément (facultatif)'**
+  String get shoppingConsentExtraLabel;
+
+  /// Feuille d'accord de réception : exemple du complément d'adresse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Bât. B, 3e étage, code 1234'**
+  String get shoppingConsentExtraHint;
+
+  /// Feuille d'accord de réception : champ du nom que l'expéditeur mettra sur la commande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom sur le colis'**
+  String get shoppingConsentNameLabel;
+
+  /// Feuille d'accord de réception : aide sous le nom. {sender} = prénom de l'expéditeur (ou « L'expéditeur »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le livreur demande ce nom. Vous pouvez le modifier. {sender} le voit dès que vous avez accepté.'**
+  String shoppingConsentNameHelp(String sender);
+
+  /// Feuille d'accord de réception : case à cocher (engagement du voyageur, à la première personne).
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'accepte de recevoir ce colis chez moi et de vérifier son contenu à la réception.'**
+  String get shoppingConsentCheckbox;
+
+  /// Feuille d'accord de réception : ce qui se passe ensuite. {sender} = prénom de l'expéditeur, {merchant} = boutique (ou « le marchand »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Après votre accord, {sender} passe commande chez {merchant} avec sa propre carte.'**
+  String shoppingConsentAfter(String sender, String merchant);
+
+  /// Lecteur d'écran : carnet d'adresses en cours de chargement dans la feuille d'accord.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chargement de vos adresses'**
+  String get shoppingConsentAddressesLoading;
+
+  /// Achat en ligne : expéditeur sans prénom connu, en début de phrase.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'expéditeur'**
+  String get shoppingSenderFallback;
+
+  /// Achat en ligne : voyageur sans prénom connu, en début de phrase.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur'**
+  String get shoppingTravelerFallback;
+
+  /// Achat en ligne : boutique inconnue, en milieu de phrase (« chez le marchand »).
+  ///
+  /// In fr, this message translates to:
+  /// **'le marchand'**
+  String get shoppingMerchantFallback;
+
+  /// Bloc d'une demande achat en ligne : titre sans valeur connue. {merchant} = boutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Achat en ligne {merchant}'**
+  String shoppingRequestTitle(String merchant);
+
+  /// Bloc d'une demande achat en ligne : titre sans boutique connue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Achat en ligne'**
+  String get shoppingRequestTitleBare;
+
+  /// Bloc d'une demande achat en ligne, vue voyageur : date de livraison prévue chez lui. {date} = date courte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livré chez vous vers le {date}'**
+  String shoppingRequestDelivered(String date);
+
+  /// Bloc d'une demande achat en ligne, vue voyageur : il vérifie le colis à la réception.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ouvrez et vérifiez le contenu avant de le prendre'**
+  String get shoppingRequestCheck;
+
+  /// Bloc d'une demande achat en ligne, vue voyageur : panier de l'expéditeur. {elide} : yes si le prénom commence par une voyelle ou un h (d'Awa), sinon de (de Moussa). {sender} = prénom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Panier {elide, select, yes{d\'} other{de }}{sender}'**
+  String shoppingRequestCartOf(String elide, String sender);
+
+  /// Bloc d'une demande achat en ligne, vue expéditeur : son panier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre panier'**
+  String get shoppingRequestYourCart;
+
+  /// Bloc d'une demande achat en ligne : lien du panier, ouvert dans le navigateur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir le panier'**
+  String get shoppingRequestOpenCart;
+
+  /// Lecteur d'écran : vignette de la capture du panier, l'ouvre en plein écran.
+  ///
+  /// In fr, this message translates to:
+  /// **'Agrandir la capture du panier'**
+  String get shoppingRequestCartPhoto;
+
+  /// Snack : le navigateur ne s'est pas ouvert sur le lien du panier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir le lien du panier.'**
+  String get shoppingRequestOpenCartFailed;
+
+  /// Achat en ligne refusé par le voyageur, vue expéditeur : titre. {traveler} = prénom du voyageur (ou « Le voyageur »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} ne peut pas recevoir votre colis.'**
+  String shoppingRefusedTitle(String traveler);
+
+  /// Achat en ligne refusé ou discussion fermée, vue expéditeur : rien n'est parti chez le marchand.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien n\'a été payé ni commandé.'**
+  String get shoppingRefusedNothingPaid;
+
+  /// Bouton : ouvre la recherche de trajets du même parcours après un refus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trouver un autre voyageur'**
+  String get shoppingRefusedFindAnother;
 }
 
 class _AppLocalizationsDelegate

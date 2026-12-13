@@ -23,6 +23,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../../helpers/shopping_consent_test_helpers.dart';
 import 'trip_answer_harness.dart';
 
 /// Laisse passer les animations des feuilles sans attendre la fin d'un
@@ -686,6 +687,67 @@ void main() {
       await tester.tap(accept('r1'), warnIfMissed: false);
       await tester.pump();
       expect(h.answerEvents, hasLength(1));
+    });
+  });
+
+  group('achat en ligne', () {
+    BidModel shoppingRequest({bool consentGiven = false}) => asShoppingBid(
+      answerBid('r1', status: 'PAYMENT_ESCROWED', senderName: 'Awa Traoré'),
+      consentGiven: consentGiven,
+    );
+
+    testWidgets('bloc « Achat en ligne » sous l’identité, avant les boutons', (
+      tester,
+    ) async {
+      await pumpCard(tester, bids: [shoppingRequest()]);
+
+      expect(find.byKey(const Key('shopping-request-block')), findsOneWidget);
+      expect(find.textContaining('Achat en ligne Zara'), findsOneWidget);
+      expect(find.text("Panier d'Awa"), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byKey(const Key('shopping-request-block'))).dy,
+        lessThan(tester.getTopLeft(accept('r1')).dy),
+      );
+    });
+
+    testWidgets('colis ordinaire : pas de bloc', (tester) async {
+      await pumpCard(tester, bids: answerRequests(1));
+      expect(find.byKey(const Key('shopping-request-block')), findsNothing);
+    });
+
+    testWidgets('sans accord : la feuille d’accord d’abord, aucune réponse '
+        'envoyée ni en cours tant qu’elle n’a pas abouti', (tester) async {
+      final shopping = registerShoppingConsentFakes();
+      await pumpCard(tester, bids: [shoppingRequest()]);
+
+      await tester.tap(accept('r1'));
+      await settle(tester);
+      expect(consentSheetTitle, findsOneWidget);
+      expect(h.answerEvents, isEmpty);
+
+      await closeConsentSheet(tester);
+      await settle(tester);
+      expect(h.answerEvents, isEmpty);
+      expect(button(tester, accept('r1')).isLoading, isFalse);
+      expect(button(tester, accept('r1')).onPressed, isNotNull);
+
+      await tester.tap(accept('r1'));
+      await settle(tester);
+      await completeConsentSheet(tester);
+      await settle(tester);
+
+      verify(() => shopping.recordConsent('r1', any())).called(1);
+      expect(h.answerEvents.single, isA<BidAcceptRequested>());
+    });
+
+    testWidgets('accord déjà donné : réponse directe', (tester) async {
+      await pumpCard(tester, bids: [shoppingRequest(consentGiven: true)]);
+
+      await tester.tap(accept('r1'));
+      await settle(tester);
+
+      expect(consentSheetTitle, findsNothing);
+      expect(h.answerEvents.single, isA<BidAcceptRequested>());
     });
   });
 

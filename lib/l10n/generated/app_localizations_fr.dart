@@ -29775,4 +29775,106 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get shoppingIncompleteError =>
       'Votre achat est incomplet. Vérifiez la boutique, la date et la capture du panier.';
+
+  @override
+  String get shoppingConsentTitle => 'Où voulez-vous recevoir ce colis ?';
+
+  @override
+  String shoppingConsentSubtitle(String sender, String merchant) {
+    return '$sender verra cette adresse dès que vous aurez accepté, et la mettra sur sa commande chez $merchant.';
+  }
+
+  @override
+  String get shoppingConsentNewAddress => 'Nouvelle adresse';
+
+  @override
+  String get shoppingConsentStreetLabel => 'Numéro et rue';
+
+  @override
+  String get shoppingConsentStreetHint => 'Ex. 24 rue des Pyrénées';
+
+  @override
+  String get shoppingConsentExtraLabel => 'Complément (facultatif)';
+
+  @override
+  String get shoppingConsentExtraHint => 'Ex. Bât. B, 3e étage, code 1234';
+
+  @override
+  String get shoppingConsentNameLabel => 'Nom sur le colis';
+
+  @override
+  String shoppingConsentNameHelp(String sender) {
+    return 'Le livreur demande ce nom. Vous pouvez le modifier. $sender le voit dès que vous avez accepté.';
+  }
+
+  @override
+  String get shoppingConsentCheckbox =>
+      'J\'accepte de recevoir ce colis chez moi et de vérifier son contenu à la réception.';
+
+  @override
+  String shoppingConsentAfter(String sender, String merchant) {
+    return 'Après votre accord, $sender passe commande chez $merchant avec sa propre carte.';
+  }
+
+  @override
+  String get shoppingConsentAddressesLoading => 'Chargement de vos adresses';
+
+  @override
+  String get shoppingSenderFallback => 'L\'expéditeur';
+
+  @override
+  String get shoppingTravelerFallback => 'Le voyageur';
+
+  @override
+  String get shoppingMerchantFallback => 'le marchand';
+
+  @override
+  String shoppingRequestTitle(String merchant) {
+    return 'Achat en ligne $merchant';
+  }
+
+  @override
+  String get shoppingRequestTitleBare => 'Achat en ligne';
+
+  @override
+  String shoppingRequestDelivered(String date) {
+    return 'Livré chez vous vers le $date';
+  }
+
+  @override
+  String get shoppingRequestCheck =>
+      'Vous ouvrez et vérifiez le contenu avant de le prendre';
+
+  @override
+  String shoppingRequestCartOf(String elide, String sender) {
+    String _temp0 = intl.Intl.selectLogic(elide, {
+      'yes': 'd\'',
+      'other': 'de ',
+    });
+    return 'Panier $_temp0$sender';
+  }
+
+  @override
+  String get shoppingRequestYourCart => 'Votre panier';
+
+  @override
+  String get shoppingRequestOpenCart => 'Ouvrir le panier';
+
+  @override
+  String get shoppingRequestCartPhoto => 'Agrandir la capture du panier';
+
+  @override
+  String get shoppingRequestOpenCartFailed =>
+      'Impossible d\'ouvrir le lien du panier.';
+
+  @override
+  String shoppingRefusedTitle(String traveler) {
+    return '$traveler ne peut pas recevoir votre colis.';
+  }
+
+  @override
+  String get shoppingRefusedNothingPaid => 'Rien n\'a été payé ni commandé.';
+
+  @override
+  String get shoppingRefusedFindAnother => 'Trouver un autre voyageur';
 }

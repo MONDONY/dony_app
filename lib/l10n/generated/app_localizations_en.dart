@@ -29587,4 +29587,105 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get shoppingIncompleteError =>
       'Your purchase details are incomplete. Check the store, the date and the cart screenshot.';
+
+  @override
+  String get shoppingConsentTitle => 'Where should this parcel be delivered?';
+
+  @override
+  String shoppingConsentSubtitle(String sender, String merchant) {
+    return '$sender will see this address once you accept, and will put it on their order from $merchant.';
+  }
+
+  @override
+  String get shoppingConsentNewAddress => 'New address';
+
+  @override
+  String get shoppingConsentStreetLabel => 'Street address';
+
+  @override
+  String get shoppingConsentStreetHint => 'E.g. 24 Baker Street';
+
+  @override
+  String get shoppingConsentExtraLabel => 'Apartment, floor (optional)';
+
+  @override
+  String get shoppingConsentExtraHint =>
+      'E.g. Building B, 3rd floor, code 1234';
+
+  @override
+  String get shoppingConsentNameLabel => 'Name on the parcel';
+
+  @override
+  String shoppingConsentNameHelp(String sender) {
+    return 'The courier asks for this name. You can change it. $sender sees it once you accept.';
+  }
+
+  @override
+  String get shoppingConsentCheckbox =>
+      'I agree to receive this parcel at my address and to check its contents on arrival.';
+
+  @override
+  String shoppingConsentAfter(String sender, String merchant) {
+    return 'Once you agree, $sender orders from $merchant with their own card.';
+  }
+
+  @override
+  String get shoppingConsentAddressesLoading => 'Loading your addresses';
+
+  @override
+  String get shoppingSenderFallback => 'The sender';
+
+  @override
+  String get shoppingTravelerFallback => 'The traveler';
+
+  @override
+  String get shoppingMerchantFallback => 'the store';
+
+  @override
+  String shoppingRequestTitle(String merchant) {
+    return 'Online purchase from $merchant';
+  }
+
+  @override
+  String get shoppingRequestTitleBare => 'Online purchase';
+
+  @override
+  String shoppingRequestDelivered(String date) {
+    return 'Delivered to your address around $date';
+  }
+
+  @override
+  String get shoppingRequestCheck =>
+      'You open it and check the contents before taking it';
+
+  @override
+  String shoppingRequestCartOf(String elide, String sender) {
+    String _temp0 = intl.Intl.selectLogic(elide, {'yes': '', 'other': ''});
+    return '$_temp0$sender\'s cart';
+  }
+
+  @override
+  String get shoppingRequestYourCart => 'Your cart';
+
+  @override
+  String get shoppingRequestOpenCart => 'Open cart';
+
+  @override
+  String get shoppingRequestCartPhoto => 'Enlarge the cart screenshot';
+
+  @override
+  String get shoppingRequestOpenCartFailed =>
+      'The cart link couldn\'t be opened.';
+
+  @override
+  String shoppingRefusedTitle(String traveler) {
+    return '$traveler can\'t receive your parcel.';
+  }
+
+  @override
+  String get shoppingRefusedNothingPaid =>
+      'Nothing has been paid for or ordered.';
+
+  @override
+  String get shoppingRefusedFindAnother => 'Find another traveler';
 }

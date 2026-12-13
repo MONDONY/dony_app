@@ -19,6 +19,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../../helpers/l10n_test_helpers.dart';
+import '../../../../../helpers/shopping_consent_test_helpers.dart';
 
 class MockBidBloc extends MockBloc<BidEvent, BidState> implements BidBloc {}
 
@@ -209,6 +210,70 @@ void main() {
         verifyNever(() => bidBloc.add(any()));
       },
     );
+  });
+
+  group('TravelerPendingBar — achat en ligne (accord de réception)', () {
+    late MockShoppingRepository shopping;
+
+    setUp(() => shopping = registerShoppingConsentFakes());
+
+    tearDown(() async {
+      await getIt.reset();
+    });
+
+    testWidgets('sans accord : la feuille d’abord, rien n’est envoyé tant '
+        'qu’elle n’a pas abouti', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          asShoppingBid(_makeBid(BidPaymentMethod.stripe)),
+          bidBloc,
+          accBloc,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(DonyButton, 'Accepter'));
+      await tester.pumpAndSettle();
+
+      expect(consentSheetTitle, findsOneWidget);
+      verifyNever(() => bidBloc.add(any()));
+
+      await closeConsentSheet(tester);
+      await tester.pumpAndSettle();
+      verifyNever(() => bidBloc.add(any()));
+
+      await tester.tap(find.widgetWithText(DonyButton, 'Accepter'));
+      await tester.pumpAndSettle();
+      await completeConsentSheet(tester);
+      await tester.pumpAndSettle();
+
+      verify(() => shopping.recordConsent('bid-001', any())).called(1);
+      verify(() => bidBloc.add(any(that: isA<BidAcceptRequested>()))).called(1);
+    });
+
+    testWidgets('accord déjà donné : acceptation directe, sans feuille', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          asShoppingBid(
+            _makeBid(BidPaymentMethod.mobileMoney),
+            consentGiven: true,
+          ),
+          bidBloc,
+          accBloc,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(DonyButton, 'Accepter'));
+      await tester.pumpAndSettle();
+
+      expect(consentSheetTitle, findsNothing);
+      verify(
+        () => bidBloc.add(any(that: isA<BidAcceptMobileMoneyRequested>())),
+      ).called(1);
+    });
   });
 
   group('showSenderOptionsSheet — Signaler ce trajet', () {

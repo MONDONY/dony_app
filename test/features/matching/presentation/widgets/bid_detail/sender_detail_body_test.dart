@@ -58,6 +58,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../../helpers/l10n_test_helpers.dart';
+import '../../../../../helpers/shopping_consent_test_helpers.dart';
 
 // ── Mocks ─────────────────────────────────────────────────────────────────────
 
@@ -1978,6 +1979,49 @@ void main() {
         _bid(status: 'IN_TRANSIT', confirmationCode: '482913'),
       );
       expect(_tile('Prévenir Fatou'), findsOneWidget);
+    });
+  });
+
+  group('achat en ligne refusé par le voyageur', () {
+    Future<void> pumpRefused(WidgetTester tester, BidModel bid) async {
+      sizeView(tester);
+      await tester.pumpWidget(
+        _host(bid, cancellationBloc, conversationOpenBloc),
+      );
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+    }
+
+    testWidgets('REJECTED : rien payé ni commandé, « Trouver un autre '
+        'voyageur », aucune adresse ni téléphone', (tester) async {
+      await pumpRefused(tester, asShoppingBid(_bid(status: 'REJECTED')));
+
+      final notice = find.byKey(const ValueKey('info-shopping-refused'));
+      expect(notice, findsOneWidget);
+      expect(
+        find.descendant(
+          of: notice,
+          matching: find.text('Mamadou ne peut pas recevoir votre colis.'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text("Rien n'a été payé ni commandé."), findsOneWidget);
+      expect(find.text('Trouver un autre voyageur'), findsOneWidget);
+      expect(
+        find.descendant(of: notice, matching: find.textContaining('+221')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('colis ordinaire refusé, ou achat en ligne accepté : rien', (
+      tester,
+    ) async {
+      await pumpRefused(tester, _bid(status: 'REJECTED'));
+      expect(find.byKey(const ValueKey('info-shopping-refused')), findsNothing);
+
+      await pumpRefused(tester, asShoppingBid(_bid(status: 'PENDING')));
+      expect(find.byKey(const ValueKey('info-shopping-refused')), findsNothing);
     });
   });
 }

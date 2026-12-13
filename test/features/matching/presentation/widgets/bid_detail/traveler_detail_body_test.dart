@@ -63,6 +63,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../../helpers/l10n_test_helpers.dart';
 import '../../../../../helpers/mock_analytics_backend.dart';
+import '../../../../../helpers/shopping_consent_test_helpers.dart';
 
 class _MockConvBloc
     extends MockBloc<ConversationOpenEvent, ConversationOpenState>
@@ -2071,6 +2072,36 @@ void main() {
         expect(_section('next-action'), findsNothing);
       });
     }
+  });
+
+  group('achat en ligne : bloc de la demande à décider', () {
+    for (final status in ['PENDING', 'PAYMENT_ESCROWED']) {
+      testWidgets('$status : bloc sous le billet, avant l’expéditeur', (
+        tester,
+      ) async {
+        await _pump(tester, asShoppingBid(_bid(status)));
+
+        expect(_section('shopping-request'), findsOneWidget);
+        expect(
+          _inSection('shopping-request', find.textContaining('Achat en ligne')),
+          findsOneWidget,
+        );
+        expect(
+          tester.getTopLeft(_section('shopping-request')).dy,
+          lessThan(tester.getTopLeft(_section('expediteur')).dy),
+        );
+      });
+    }
+
+    testWidgets('demande acceptée ou colis ordinaire : pas de bloc', (
+      tester,
+    ) async {
+      await _pump(tester, asShoppingBid(_bid('ACCEPTED'), consentGiven: true));
+      expect(_section('shopping-request'), findsNothing);
+
+      await _pump(tester, _bid('PENDING'));
+      expect(_section('shopping-request'), findsNothing);
+    });
   });
 }
 

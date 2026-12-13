@@ -27,6 +27,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/l10n_test_helpers.dart';
 import '../../../../helpers/mock_analytics_backend.dart';
+import '../../../../helpers/shopping_consent_test_helpers.dart';
 import '../../../../helpers/tracking_consent_test_helpers.dart';
 
 class _MockTravelerBidsBloc
@@ -364,6 +365,44 @@ void main() {
         find.textContaining('ne suffisent plus pour ce colis'),
         findsOneWidget,
       );
+    },
+  );
+
+  testWidgets(
+    'achat en ligne sans accord : la feuille d’accord d’abord, rien n’est '
+    'envoyé tant qu’elle n’a pas abouti',
+    (tester) async {
+      final shopping = registerShoppingConsentFakes();
+      final bidBloc = _MockBidBloc();
+      final acceptance = _MockBidAcceptanceBloc();
+
+      await _pump(
+        tester,
+        travelerBidsState: loaded([
+          asShoppingBid(_bid('shop-1', 'PAYMENT_ESCROWED')),
+        ]),
+        bidBloc: bidBloc,
+        acceptanceBloc: acceptance,
+      );
+
+      await tester.tap(find.text('Accepter'));
+      await tester.pumpAndSettle();
+      expect(consentSheetTitle, findsOneWidget);
+      verifyNever(() => bidBloc.add(any(that: isA<BidAcceptRequested>())));
+
+      await closeConsentSheet(tester);
+      await tester.pumpAndSettle();
+      verifyNever(() => bidBloc.add(any(that: isA<BidAcceptRequested>())));
+
+      await tester.tap(find.text('Accepter'));
+      await tester.pumpAndSettle();
+      await completeConsentSheet(tester);
+      // La demande tourne ensuite jusqu'à la réponse du serveur (simulé muet).
+      await tester.pump(const Duration(milliseconds: 600));
+
+      verify(() => shopping.recordConsent('shop-1', any())).called(1);
+      verify(() => bidBloc.add(any(that: isA<BidAcceptRequested>()))).called(1);
+      verifyNever(() => acceptance.add(any()));
     },
   );
 

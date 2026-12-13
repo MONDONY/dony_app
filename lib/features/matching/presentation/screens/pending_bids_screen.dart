@@ -16,7 +16,6 @@ import 'package:dony/features/matching/presentation/widgets/bid_accept_dispatch.
 import 'package:dony/features/matching/presentation/widgets/bid_accept_follow_ups.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_list/bid_card.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_list/bid_list_chrome.dart';
-import 'package:dony/features/matching/presentation/widgets/commission_allocation_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/reject_reason_sheet.dart';
 import 'package:dony/features/settings/bloc/business_prefs_bloc.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -240,9 +239,10 @@ class _PendingBidsViewState extends State<_PendingBidsView> {
     String bidId,
   ) async {
     final bid = pendingBids.firstWhere((b) => b.id == bidId);
-    // Espèces répartis sur plusieurs portefeuilles ou convertis : le voyageur
-    // voit d'où partira la commission avant de s'engager.
-    if (!await confirmCashCommissionAllocation(context, bid)) return;
+    // Accord de réception d'un achat en ligne, puis espèces réparties sur
+    // plusieurs portefeuilles ou converties : le voyageur voit tout avant de
+    // s'engager.
+    if (!await confirmBidAccept(context, bid)) return;
     if (!context.mounted) return;
     _addProcessing(bidId);
     if (bid.paymentMethod == BidPaymentMethod.cash) {

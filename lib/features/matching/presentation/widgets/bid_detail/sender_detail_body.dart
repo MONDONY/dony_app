@@ -31,6 +31,7 @@ import 'package:dony/features/matching/presentation/widgets/bid_detail/voyageur_
 import 'package:dony/features/matching/presentation/widgets/billet/colis_billet.dart';
 import 'package:dony/features/matching/presentation/widgets/tool_status_badge.dart';
 import 'package:dony/features/payments/data/models/payment_model.dart';
+import 'package:dony/features/shopping/presentation/shopping_refused_notice.dart';
 import 'package:dony/features/video_modal/data/models/parcel_role.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -381,6 +382,10 @@ class _SenderDetailBodyState extends State<SenderDetailBody> {
     ];
 
     final infos = <(String, Widget)>[
+      // Achat en ligne refusé par le voyageur : rien n'est parti chez le
+      // marchand, « Trouver un autre voyageur ».
+      if (ShoppingRefusedNotice.showsFor(bid))
+        ('info-shopping-refused', ShoppingRefusedNotice.ofBid(bid)),
       // Remise bloquée par une déclaration d'absence examinée par l'équipe :
       // ni QR au footer ni au talon, la carte dit pourquoi.
       if (SenderHandoverBlockedCard.shouldShow(bid))
