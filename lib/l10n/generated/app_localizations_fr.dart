@@ -28906,11 +28906,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tripWizardStepWhenTitle => 'Quand partez-vous ?';
 
   @override
-  String get tripWizardStepPlacesTitle =>
-      'Où remettre et récupérer les colis ?';
+  String get tripWizardStepPickupTitle => 'Où vous remet-on les colis ?';
 
   @override
-  String get tripWizardStepCapacityTitle => 'Combien de kilos, à quel prix ?';
+  String get tripWizardStepDeliveryTitle => 'Où récupère-t-on les colis ?';
+
+  @override
+  String get tripWizardStepKilosTitle => 'Combien de kilos emportez-vous ?';
+
+  @override
+  String get tripWizardStepPriceTitle => 'À quel prix le kilo ?';
+
+  @override
+  String get tripWizardStepItemPricesTitle => 'Des prix par article ?';
 
   @override
   String get tripWizardStepContentTitle =>
@@ -29024,23 +29032,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tripWizardRecurrenceNo => 'Non';
 
   @override
-  String tripWizardPlacesPickupTitle(String city) {
-    return 'À $city, on vous remet les colis';
+  String tripWizardPickupSubtitle(String city) {
+    return 'À $city, le jour du départ.';
   }
 
   @override
-  String get tripWizardPlacesPickupTitleNoCity => 'Où on vous remet les colis';
+  String get tripWizardPickupSubtitleNoCity => 'Le jour du départ.';
 
   @override
-  String tripWizardPlacesDeliveryTitle(String city) {
-    return 'À $city, on récupère les colis';
+  String tripWizardDeliverySubtitle(String city) {
+    return 'À $city, à votre arrivée.';
   }
 
   @override
-  String get tripWizardPlacesDeliveryTitleNoCity => 'Où on récupère les colis';
+  String get tripWizardDeliverySubtitleNoCity => 'À votre arrivée.';
 
   @override
   String get tripWizardPlacesStoresLabel => 'Vos magasins';
+
+  @override
+  String get tripWizardPlacesAddressesLabel => 'Vos adresses';
 
   @override
   String get tripWizardPlacesLastUsed => 'dernière utilisée';
@@ -29082,11 +29093,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tripWizardPlacesNotesHint =>
-      'Appelez-moi en arrivant, je descends. Dépôt le soir après 18 h, jusqu\'au jeudi 20 h.';
+      'Ex. : je suis joignable au guichet 5 de 9 h à 18 h, appelez-moi à l\'arrivée.';
 
   @override
   String get tripWizardPlacesNotesHelp =>
-      'Horaires, comment vous trouver, à qui sonner : les expéditeurs le lisent avant de venir.';
+      'Les expéditeurs le lisent avant de venir récupérer leur colis.';
 
   @override
   String get tripWizardCapacityKgTitle => 'Kilos disponibles';
@@ -29125,6 +29136,17 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get tripWizardCapacityItemsOffHint =>
       'Désactivés : seulement le prix au kilo';
+
+  @override
+  String get tripWizardItemPricesSubtitle =>
+      'Pour les objets qu\'on ne pèse pas : valise, téléphone, carton… Facultatif.';
+
+  @override
+  String get tripWizardItemPricesDecline => 'Non, c\'est bon comme ça';
+
+  @override
+  String get tripWizardItemPricesDeclineHint =>
+      'Passe à l\'écran suivant sans prix par article ; le prix au kilo reste.';
 
   @override
   String get tripWizardCapacityItemsEdit => 'Modifier mes prix';
@@ -29170,6 +29192,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tripWizardSummaryTileContent => 'Contenu';
+
+  @override
+  String get tripWizardSummaryTileItemPrices => 'Prix par article';
+
+  @override
+  String get tripWizardSummaryTilePayment => 'Paiement';
 
   @override
   String tripWizardSummaryHandover(String when) {
@@ -29249,6 +29277,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tripWizardSaveDraft => 'Enregistrer en brouillon';
+
+  @override
+  String get tripWizardPublishOpen => 'Publier le trajet';
+
+  @override
+  String get tripWizardPublishSheetTitle => 'Vérifiez votre trajet';
 
   @override
   String get priceItemSuitcase23 => 'Valise 23 kg';

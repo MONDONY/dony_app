@@ -5,7 +5,7 @@ import 'package:dony/features/content_categories/data/content_category_repositor
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Libellés du catalogue des contenus de colis (`content_categories`), pour
-/// l'écran 5 du parcours « Publier un trajet ».
+/// l'écran 8 du parcours « Publier un trajet ».
 ///
 /// Fourni au niveau du parcours : le catalogue est lu une fois, et le
 /// va-et-vient entre les écrans ne le relit pas. L'état démarre sur le

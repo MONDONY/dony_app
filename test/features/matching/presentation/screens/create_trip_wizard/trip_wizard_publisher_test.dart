@@ -269,12 +269,12 @@ void main() {
       data: _farData().copyWith(delivery: null),
     );
     await h.tapKey(tester, 'summary-publish');
-    expect(h.wizard.state.step, TripWizardStep.places);
+    expect(h.wizard.state.step, TripWizardStep.delivery);
     expect(h.wizard.state.highlighted, {TripWizardField.deliveryAddress});
     verifyNever(() => h.announcements.add(any()));
   });
 
-  testWidgets('store locked error returns to places with orange', (
+  testWidgets('store locked error returns to the departure address in orange', (
     tester,
   ) async {
     await h.pump(tester, stripeState: _ready, data: _farData());
@@ -286,7 +286,7 @@ void main() {
     await h.settle(tester);
 
     expect(h.stores.state.departureLocked, isTrue);
-    expect(h.wizard.state.step, TripWizardStep.places);
+    expect(h.wizard.state.step, TripWizardStep.pickup);
     expect(h.wizard.state.highlighted, {TripWizardField.pickupAddress});
   });
 

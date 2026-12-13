@@ -110,9 +110,12 @@ abstract final class AnalyticsEvents {
   static const announcementViewed = 'announcement_viewed';
   static const tripCreateStarted = 'trip_create_started';
 
-  /// Parcours « Publier un trajet » en six écrans : écran affiché (`step`
-  /// 1 à 6, `company`, `gp_pro`), écran des contenus passé (`step` 5) et
-  /// choix d'une adresse de remise ou de retrait (`side`, `source`).
+  /// Parcours « Publier un trajet » en neuf écrans (1 trajet, 2 départ,
+  /// 3 adresse de départ, 4 adresse d'arrivée, 5 kilos, 6 prix au kilo,
+  /// 7 prix par article, 8 contenu, 9 récapitulatif) : écran affiché (`step`
+  /// 1 à 9, `company`, `gp_pro`, `flow: wizard`), écran facultatif passé
+  /// (`step` 7 « Non, c'est bon comme ça » ou 8 « Passer », `flow: wizard`)
+  /// et choix d'une adresse de remise ou de retrait (`side`, `source`).
   static const tripCreateStepViewed = 'trip_create_step_viewed';
   static const tripCreateStepSkipped = 'trip_create_step_skipped';
   static const tripAddressOptionChosen = 'trip_address_option_chosen';
@@ -166,7 +169,8 @@ abstract final class AnalyticsEvents {
       'trip_recurrence_dates_customized';
 
   /// « Continuer » touché avec des champs obligatoires vides (étapes 1 et 2
-  /// de la création d'un trajet), et pastille d'un champ manquant touchée.
+  /// de la création d'un trajet ; écrans 1 à 9 du parcours en étapes, avec
+  /// `flow: wizard`), et pastille d'un champ manquant touchée.
   static const tripStepBlockedMissingFields =
       'trip_step_blocked_missing_fields';
   static const tripMissingFieldChipTapped = 'trip_missing_field_chip_tapped';

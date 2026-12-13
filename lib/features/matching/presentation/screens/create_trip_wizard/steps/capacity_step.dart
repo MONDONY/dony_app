@@ -48,48 +48,76 @@ const double kCapacityMaxKg = 500;
   return (min: b.min, max: b.max, step: currency.minorUnit == 0 ? b.step : 0.5);
 }
 
-/// Écran 4 « Combien de kilos, à quel prix ? » : kilos disponibles (« − »,
-/// « + » et raccourcis), prix au kilo prérempli avec le prix conseillé de la
-/// route, interrupteur « Vos prix par article » et « J'accepte les
-/// propositions de prix ».
-///
-/// La saisie vit dans le [TripWizardCubit] du contexte. [TripPriceSuggestionCubit]
-/// et [TripWizardGridCubit] sont fournis par l'écran du parcours ; sans eux
-/// (tests), le prix conseillé retombe sur la médiane embarquée de la devise
-/// et la grille est considérée vide.
-///
-/// Aucun état local : le seul geste asynchrone (ouvrir la vitrine des prix)
-/// écrit dans les cubits à son retour.
-class CapacityStep extends StatefulWidget {
-  const CapacityStep({super.key, @visibleForTesting this.openPriceGrid});
+/// Titre d'un des trois écrans de la capacité, au style des autres écrans
+/// du parcours.
+class _StepTitle extends StatelessWidget {
+  const _StepTitle(this.text);
 
-  final OpenPriceGrid? openPriceGrid;
+  final String text;
 
   @override
-  State<CapacityStep> createState() => _CapacityStepState();
+  Widget build(BuildContext context) => Text(
+    text,
+    style: TextStyle(
+      fontFamily: DonyTypography.fontDisplay,
+      fontSize: 32,
+      fontWeight: FontWeight.w700,
+      height: 1.15,
+      color: Theme.of(context).colorScheme.onSurface,
+    ),
+  );
 }
 
-class _CapacityStepState extends State<CapacityStep> {
-  TripWizardCubit get _wizard => context.read<TripWizardCubit>();
+/// Écran 5 « Combien de kilos emportez-vous ? » : kilos disponibles (« − »,
+/// « + » et raccourcis 5, 10, 23, 32, 46 kg), seul champ obligatoire de la
+/// capacité. La saisie vit dans le [TripWizardCubit] du contexte.
+class KilosStep extends StatelessWidget {
+  const KilosStep({super.key});
 
   @override
-  void initState() {
-    super.initState();
-    // Après l'image : poser la devise, le prix et la valeur d'office émet
-    // vers des parents qui se reconstruisent.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _wizard.ensureCurrency();
-      _seedPrice();
-      _requestSuggestion();
-      final grid = maybeRead<TripWizardGridCubit>(context);
-      if (grid != null && grid.state.loaded) _syncItemPrices(grid.state);
-    });
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return BlocBuilder<TripWizardCubit, TripWizardState>(
+      builder: (context, state) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _StepTitle(l.tripWizardStepKilosTitle),
+          const SizedBox(height: DonySpacing.xl),
+          _KgCard(
+            kg: state.data.availableKg,
+            missing: state.highlighted.contains(TripWizardField.availableKg),
+            attempt: state.attempt,
+            onChanged: (kg) => context.read<TripWizardCubit>().update(
+              (d) => d.copyWith(availableKg: kg),
+            ),
+          ),
+        ],
+      ),
+    );
   }
+}
+
+/// Prix au kilo conseillé par la route, partagé par l'écran du prix et celui
+/// des prix par article : la devise du trajet est posée, le prix prérempli
+/// (médiane embarquée de la devise, puis prix de la route dès que le serveur
+/// répond, tant que le voyageur n'y a pas touché).
+///
+/// [TripPriceSuggestionCubit] est fourni par l'écran du parcours ; sans lui
+/// (tests), le prix conseillé retombe sur la médiane embarquée de la devise.
+mixin _RoutePrice<T extends StatefulWidget> on State<T> {
+  TripWizardCubit get _wizard => context.read<TripWizardCubit>();
 
   SupportedCurrency _currencyOf(TripWizardData d) =>
       SupportedCurrency.fromCode(d.currency) ??
       tripCurrencyForCountry(d.departureCountryCode);
+
+  /// À appeler après la première image : poser la devise et le prix émet
+  /// vers des parents qui se reconstruisent.
+  void _preparePrice() {
+    _wizard.ensureCurrency();
+    _seedPrice();
+    _requestSuggestion();
+  }
 
   /// Prix affiché dès la première image : la médiane embarquée de la devise,
   /// remplacée par celle de la route dès que le serveur répond.
@@ -104,6 +132,8 @@ class _CapacityStepState extends State<CapacityStep> {
     _wizard.applySuggestedPrice(usable.suggestedPricePerKg);
   }
 
+  /// Prix de la route : lus une fois par route et par devise (le cubit ne
+  /// relit pas une route déjà demandée).
   void _requestSuggestion() {
     final cubit = maybeRead<TripPriceSuggestionCubit>(context);
     final data = _wizard.state.data;
@@ -119,7 +149,140 @@ class _CapacityStepState extends State<CapacityStep> {
     );
   }
 
-  // ── Prix par article ─────────────────────────────────────────────────────
+  /// [child] à l'écoute de la route et du prix conseillé.
+  Widget _listenRoutePrice({required Widget child}) {
+    // Route ou devise changée : prix conseillés à relire.
+    Widget listened = BlocListener<TripWizardCubit, TripWizardState>(
+      listenWhen: (a, b) =>
+          a.data.departureCity != b.data.departureCity ||
+          a.data.arrivalCity != b.data.arrivalCity ||
+          a.data.currency != b.data.currency,
+      listener: (context, _) {
+        _seedPrice();
+        _requestSuggestion();
+      },
+      child: child,
+    );
+    // Prix de la route reçu : il remplace le prix tant que le voyageur n'y a
+    // pas touché.
+    final suggestion = maybeRead<TripPriceSuggestionCubit>(context);
+    if (suggestion != null) {
+      listened =
+          BlocListener<TripPriceSuggestionCubit, TripPriceSuggestionState>(
+            bloc: suggestion,
+            listenWhen: (a, b) =>
+                b.status == TripPriceSuggestionStatus.loaded && a != b,
+            listener: (context, state) {
+              if (state.currency != _currencyOf(_wizard.state.data)) return;
+              _wizard.applySuggestedPrice(state.suggestedPricePerKg);
+            },
+            child: listened,
+          );
+    }
+    return listened;
+  }
+}
+
+/// Écran 6 « À quel prix le kilo ? » : prix au kilo prérempli avec le prix
+/// conseillé de la route (« − », « + », pastille « Prix conseillé », « Si
+/// tous vos kilos partent, vous recevez … ») et « J'accepte les propositions
+/// de prix ». Toujours complet : le prix est prérempli.
+class PriceStep extends StatefulWidget {
+  const PriceStep({super.key});
+
+  @override
+  State<PriceStep> createState() => _PriceStepState();
+}
+
+class _PriceStepState extends State<PriceStep> with _RoutePrice<PriceStep> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _preparePrice();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return _listenRoutePrice(
+      child: BlocBuilder<TripWizardCubit, TripWizardState>(
+        builder: (context, state) {
+          final data = state.data;
+          final currency = _currencyOf(data);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _StepTitle(l.tripWizardStepPriceTitle),
+              const SizedBox(height: DonySpacing.xl),
+              _SuggestionBuilder(
+                currency: currency,
+                builder: (context, suggestion, cubit) => _PriceCard(
+                  currency: currency,
+                  kg: data.availableKg,
+                  price: data.pricePerKg,
+                  suggestion: suggestion,
+                  onAdjust: (price, {required up, required fromSuggested}) {
+                    _wizard.setPrice(price);
+                    cubit?.priceAdjusted(up: up, fromSuggested: fromSuggested);
+                  },
+                  onReset: () {
+                    _wizard.resetPriceToSuggested(
+                      suggestion.suggestedPricePerKg,
+                    );
+                    cubit?.priceResetToSuggested();
+                  },
+                ),
+              ),
+              const SizedBox(height: DonySpacing.base),
+              _NegotiableCard(
+                value: data.negotiable,
+                onChanged: (v) =>
+                    _wizard.update((d) => d.copyWith(negotiable: v)),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Écran 7 « Des prix par article ? » (facultatif) : interrupteur « Vos prix
+/// par article » (inclus d'office pour un GP Pro ou une société qui a déjà
+/// une grille, [itemPricesDefaultOn]), liste des prix et « Modifier mes
+/// prix » (vitrine `/profile/price-grid`), puis « Non, c'est bon comme ça »,
+/// qui les écarte et passe aux contenus.
+///
+/// [TripWizardGridCubit] est fourni par l'écran du parcours ; sans lui
+/// (tests), la grille est considérée vide. Aucun état local : le seul geste
+/// asynchrone (ouvrir la vitrine des prix) écrit dans les cubits à son
+/// retour.
+class ItemPricesStep extends StatefulWidget {
+  const ItemPricesStep({super.key, @visibleForTesting this.openPriceGrid});
+
+  final OpenPriceGrid? openPriceGrid;
+
+  @override
+  State<ItemPricesStep> createState() => _ItemPricesStepState();
+}
+
+class _ItemPricesStepState extends State<ItemPricesStep>
+    with _RoutePrice<ItemPricesStep> {
+  @override
+  void initState() {
+    super.initState();
+    // Après l'image : la devise, le prix (« Le reste est compté au kilo ») et
+    // la valeur d'office émettent vers des parents qui se reconstruisent. Les
+    // prix de la route préremplissent la vitrine.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _preparePrice();
+      final grid = maybeRead<TripWizardGridCubit>(context);
+      if (grid != null && grid.state.loaded) _syncItemPrices(grid.state);
+    });
+  }
 
   /// Grille connue : valeur d'office, puis plus de prix par article inclus
   /// quand il n'y a plus de grille.
@@ -191,109 +354,70 @@ class _CapacityStepState extends State<CapacityStep> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
-    return MultiBlocListener(
-      listeners: [
-        // Route ou devise changée : prix conseillés à relire.
-        BlocListener<TripWizardCubit, TripWizardState>(
-          listenWhen: (a, b) =>
-              a.data.departureCity != b.data.departureCity ||
-              a.data.arrivalCity != b.data.arrivalCity ||
-              a.data.currency != b.data.currency,
-          listener: (context, _) {
-            _seedPrice();
-            _requestSuggestion();
-          },
-        ),
-        // Prix de la route reçu : il remplace le prix tant que le voyageur n'y
-        // a pas touché.
-        if (maybeRead<TripPriceSuggestionCubit>(context) != null)
-          BlocListener<TripPriceSuggestionCubit, TripPriceSuggestionState>(
-            listenWhen: (a, b) =>
-                b.status == TripPriceSuggestionStatus.loaded && a != b,
-            listener: (context, state) {
-              if (state.currency != _currencyOf(_wizard.state.data)) return;
-              _wizard.applySuggestedPrice(state.suggestedPricePerKg);
-            },
-          ),
-        // Grille du profil connue : prix par article inclus d'office pour un
-        // GP Pro ou une société qui en a une.
-        if (maybeRead<TripWizardGridCubit>(context) != null)
-          BlocListener<TripWizardGridCubit, TripWizardGridState>(
-            listenWhen: (a, b) => !a.loaded && b.loaded,
-            listener: (context, state) => _syncItemPrices(state),
-          ),
-      ],
-      child: BlocBuilder<TripWizardCubit, TripWizardState>(
-        builder: (context, state) {
-          final data = state.data;
-          final currency = _currencyOf(data);
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l.tripWizardStepCapacityTitle,
-                style: TextStyle(
-                  fontFamily: DonyTypography.fontDisplay,
-                  fontSize: 32,
-                  fontWeight: FontWeight.w700,
-                  height: 1.15,
-                  color: cs.onSurface,
-                ),
-              ),
-              const SizedBox(height: DonySpacing.xl),
-              _KgCard(
-                kg: data.availableKg,
-                missing: state.highlighted.contains(
-                  TripWizardField.availableKg,
-                ),
-                attempt: state.attempt,
-                onChanged: (kg) =>
-                    _wizard.update((d) => d.copyWith(availableKg: kg)),
-              ),
-              const SizedBox(height: DonySpacing.base),
-              _SuggestionBuilder(
+    final tt = Theme.of(context).textTheme;
+    final grid = maybeRead<TripWizardGridCubit>(context);
+    final Widget body = BlocBuilder<TripWizardCubit, TripWizardState>(
+      builder: (context, state) {
+        final data = state.data;
+        final currency = _currencyOf(data);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _StepTitle(l.tripWizardStepItemPricesTitle),
+            const SizedBox(height: DonySpacing.sm),
+            Text(
+              l.tripWizardItemPricesSubtitle,
+              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+            ),
+            const SizedBox(height: DonySpacing.xl),
+            _GridBuilder(
+              builder: (context, grid) => _SuggestionBuilder(
                 currency: currency,
-                builder: (context, suggestion, cubit) => _PriceCard(
+                builder: (context, suggestion, _) => _ItemPricesCard(
                   currency: currency,
-                  kg: data.availableKg,
-                  price: data.pricePerKg,
-                  suggestion: suggestion,
-                  onAdjust: (price, {required up, required fromSuggested}) {
-                    _wizard.setPrice(price);
-                    cubit?.priceAdjusted(up: up, fromSuggested: fromSuggested);
-                  },
-                  onReset: () {
-                    _wizard.resetPriceToSuggested(
-                      suggestion.suggestedPricePerKg,
-                    );
-                    cubit?.priceResetToSuggested();
-                  },
+                  on: data.itemPricesOn,
+                  items: grid.items,
+                  price: data.pricePerKg ?? suggestion.suggestedPricePerKg,
+                  onToggled: (on) => unawaited(_onItemPricesToggled(on)),
+                  onEdit: () => unawaited(_onEditPrices()),
                 ),
               ),
-              const SizedBox(height: DonySpacing.base),
-              _GridBuilder(
-                builder: (context, grid) => _SuggestionBuilder(
-                  currency: currency,
-                  builder: (context, suggestion, _) => _ItemPricesCard(
-                    currency: currency,
-                    on: data.itemPricesOn,
-                    items: grid.items,
-                    price: data.pricePerKg ?? suggestion.suggestedPricePerKg,
-                    onToggled: (on) => unawaited(_onItemPricesToggled(on)),
-                    onEdit: () => unawaited(_onEditPrices()),
-                  ),
+            ),
+            const SizedBox(height: DonySpacing.base),
+            DonyButton(
+              key: const Key('item-prices-decline'),
+              label: l.tripWizardItemPricesDecline,
+              variant: DonyButtonVariant.secondary,
+              onPressed: _wizard.declineItemPrices,
+            ),
+            // Le bouton n'éteint quelque chose que si les prix sont inclus :
+            // c'est seulement alors qu'il faut le dire.
+            if (data.itemPricesOn) ...[
+              const SizedBox(height: DonySpacing.sm),
+              Text(
+                l.tripWizardItemPricesDeclineHint,
+                key: const Key('item-prices-decline-hint'),
+                style: tt.bodySmall?.copyWith(
+                  fontSize: 13,
+                  color: cs.onSurfaceVariant,
                 ),
-              ),
-              const SizedBox(height: DonySpacing.base),
-              _NegotiableCard(
-                value: data.negotiable,
-                onChanged: (v) =>
-                    _wizard.update((d) => d.copyWith(negotiable: v)),
               ),
             ],
-          );
-        },
-      ),
+          ],
+        );
+      },
+    );
+    // Grille du profil connue : prix par article inclus d'office pour un GP
+    // Pro ou une société qui en a une.
+    return _listenRoutePrice(
+      child: grid == null
+          ? body
+          : BlocListener<TripWizardGridCubit, TripWizardGridState>(
+              bloc: grid,
+              listenWhen: (a, b) => !a.loaded && b.loaded,
+              listener: (context, state) => _syncItemPrices(state),
+              child: body,
+            ),
     );
   }
 }

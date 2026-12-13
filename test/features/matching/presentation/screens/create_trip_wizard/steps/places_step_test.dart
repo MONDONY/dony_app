@@ -166,18 +166,28 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     TripWizardData data = const TripWizardData(),
+    TripAddressSide side = TripAddressSide.pickup,
     bool isCompany = false,
     bool withSuggestions = true,
     String? lockedStore,
     Locale locale = AppL10n.fr,
     double width = 360,
+    double height = 3200,
+    double keyboard = 0,
   }) async {
-    tester.view.physicalSize = Size(width * 3, 3200 * 3);
+    tester.view.physicalSize = Size(width * 3, height * 3);
     tester.view.devicePixelRatio = 3;
+    if (keyboard > 0) {
+      tester.view.viewInsets = FakeViewPadding(bottom: keyboard * 3);
+    }
     addTearDown(tester.view.reset);
     wizard = TripWizardCubit(analytics, isCompany: isCompany, isGpPro: false)
       ..update((_) => data)
-      ..goTo(TripWizardStep.places);
+      ..goTo(
+        side == TripAddressSide.pickup
+            ? TripWizardStep.pickup
+            : TripWizardStep.delivery,
+      );
     suggestions = TripAddressSuggestionsCubit(
       pickups,
       announcements,
@@ -208,7 +218,14 @@ void main() {
             ],
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(20),
-              child: PlacesStep(autocompleteService: service),
+              // Une clé neuve à chaque montage : un second `pump` dans le même
+              // test repart d'un écran neuf, comme le parcours (une clé par
+              // écran).
+              child: PlacesStep(
+                key: UniqueKey(),
+                side: side,
+                autocompleteService: service,
+              ),
             ),
           ),
         ),
@@ -235,18 +252,37 @@ void main() {
   );
 
   group('cartes', () {
-    testWidgets('first option preselected', (tester) async {
+    testWidgets('departure screen: first option preselected', (tester) async {
       await pump(tester, data: _route());
 
       expect(wizard.state.data.pickup, _parisNew);
-      expect(wizard.state.data.delivery, _dakar);
-      expect(find.text('À Paris, on vous remet les colis'), findsOneWidget);
-      expect(find.text('À Dakar, on récupère les colis'), findsOneWidget);
-      // Les deux premières cartes portent « dernière utilisée ».
-      expect(find.text('dernière utilisée'), findsNWidgets(2));
+      // Un écran par ville : l'arrivée attend son propre écran.
+      expect(wizard.state.data.delivery, isNull);
+      expect(find.text('Où vous remet-on les colis ?'), findsOneWidget);
+      expect(find.text('À Paris, le jour du départ.'), findsOneWidget);
+      expect(find.text('Vos adresses'), findsOneWidget);
+      expect(find.text('Vos magasins'), findsNothing);
+      expect(find.text('dernière utilisée'), findsOneWidget);
       expect(find.text('12 rue de la Paix'), findsOneWidget);
       expect(find.text('Gare de Lyon'), findsOneWidget);
+      expect(find.byKey(const Key('places-delivery-block')), findsNothing);
+      // Pas de modalités au départ : elles sont sur l'écran de l'arrivée.
+      expect(find.byKey(const Key('places-notes')), findsNothing);
       // Une présélection n'est pas un choix du voyageur : rien n'est mesuré.
+      verifyNoChosen();
+    });
+
+    testWidgets('arrival screen: first option preselected', (tester) async {
+      await pump(tester, data: _route(), side: TripAddressSide.delivery);
+
+      expect(wizard.state.data.delivery, _dakar);
+      expect(wizard.state.data.pickup, isNull);
+      expect(find.text('Où récupère-t-on les colis ?'), findsOneWidget);
+      expect(find.text('À Dakar, à votre arrivée.'), findsOneWidget);
+      expect(find.text('Almadies'), findsOneWidget);
+      expect(find.text('dernière utilisée'), findsOneWidget);
+      expect(find.byKey(const Key('places-pickup-block')), findsNothing);
+      expect(find.byKey(const Key('places-notes')), findsOneWidget);
       verifyNoChosen();
     });
 
@@ -256,7 +292,7 @@ void main() {
       await pump(tester, data: _route().copyWith(pickup: _parisOld));
 
       expect(wizard.state.data.pickup, _parisOld);
-      expect(wizard.state.data.delivery, _dakar);
+      expect(wizard.state.data.delivery, isNull);
       // Le choix hors de la première carte reste montré comme choisi.
       expect(find.byKey(const Key('places-pickup-option-1')), findsOneWidget);
     });
@@ -327,8 +363,9 @@ void main() {
 
       expect(wizard.state.data.pickup, isNull);
       expect(find.byKey(const Key('places-pickup-search')), findsOneWidget);
-      expect(find.byKey(const Key('places-delivery-search')), findsOneWidget);
+      expect(find.byKey(const Key('places-delivery-search')), findsNothing);
       expect(find.byKey(const Key('places-pickup-position')), findsOneWidget);
+      expect(find.text('Vos adresses'), findsNothing);
       expect(find.byKey(const Key('places-pickup-option-0')), findsNothing);
       expect(find.byKey(const Key('places-pickup-other')), findsNothing);
       expect(
@@ -343,16 +380,35 @@ void main() {
       await pump(tester, data: _route(), withSuggestions: false);
 
       expect(find.byKey(const Key('places-pickup-search')), findsOneWidget);
-      expect(find.byKey(const Key('places-delivery-search')), findsOneWidget);
       expect(wizard.state.data.pickup, isNull);
+
+      await pump(
+        tester,
+        data: _route(),
+        side: TripAddressSide.delivery,
+        withSuggestions: false,
+      );
+      expect(find.byKey(const Key('places-delivery-search')), findsOneWidget);
+      expect(wizard.state.data.delivery, isNull);
     });
 
-    testWidgets('without cities the titles stay generic', (tester) async {
+    testWidgets('without cities the subtitles stay generic', (tester) async {
       await pump(tester);
 
-      expect(find.text('Où on vous remet les colis'), findsOneWidget);
-      expect(find.text('Où on récupère les colis'), findsOneWidget);
-      expect(find.text('Chercher un quartier, une rue'), findsNWidgets(2));
+      expect(find.text('Le jour du départ.'), findsOneWidget);
+      expect(find.text('Chercher un quartier, une rue'), findsOneWidget);
+
+      await pump(tester, side: TripAddressSide.delivery);
+      expect(find.text('À votre arrivée.'), findsOneWidget);
+      expect(find.text('Chercher un quartier, une rue'), findsOneWidget);
+    });
+
+    testWidgets('a city with its country keeps only the city name', (
+      tester,
+    ) async {
+      await pump(tester, data: _route(from: 'Abidjan, Côte d’Ivoire'));
+
+      expect(find.text('À Abidjan, le jour du départ.'), findsOneWidget);
     });
   });
 
@@ -386,8 +442,10 @@ void main() {
 
       expect(wizard.state.data.pickup?.label, '5 rue Oberkampf, Paris');
       verifyChosen('pickup', 'position');
-      // Une adresse hors cartes s'affiche comme choisie.
+      // Une adresse hors cartes s'affiche comme choisie, sous « Vos
+      // adresses ».
       expect(find.byKey(const Key('places-pickup-current')), findsOneWidget);
+      expect(find.text('Vos adresses'), findsOneWidget);
       expect(find.byKey(const Key('places-pickup-search')), findsNothing);
     });
 
@@ -520,7 +578,11 @@ void main() {
           city: 'Bamako',
         ),
       );
-      await pump(tester, data: _route(to: 'Bamako'));
+      await pump(
+        tester,
+        data: _route(to: 'Bamako'),
+        side: TripAddressSide.delivery,
+      );
       expect(wizard.state.data.delivery, isNull);
       expect(
         find.text('Chercher un quartier, une rue à Bamako'),
@@ -560,7 +622,11 @@ void main() {
       when(
         () => service.search(any(), any()),
       ).thenAnswer((_) async => const []);
-      await pump(tester, data: _route(to: 'Bamako'));
+      await pump(
+        tester,
+        data: _route(to: 'Bamako'),
+        side: TripAddressSide.delivery,
+      );
 
       await tester.enterText(
         find.descendant(
@@ -585,7 +651,11 @@ void main() {
           ),
         ],
       );
-      await pump(tester, data: _route(to: 'Bamako'));
+      await pump(
+        tester,
+        data: _route(to: 'Bamako'),
+        side: TripAddressSide.delivery,
+      );
       final field = find.descendant(
         of: find.byKey(const Key('places-delivery-search')),
         matching: find.byType(TextField),
@@ -605,7 +675,11 @@ void main() {
       when(
         () => service.search(any(), any()),
       ).thenAnswer((_) async => const []);
-      await pump(tester, data: _route(to: 'Bamako'));
+      await pump(
+        tester,
+        data: _route(to: 'Bamako'),
+        side: TripAddressSide.delivery,
+      );
       final field = find.descendant(
         of: find.byKey(const Key('places-delivery-search')),
         matching: find.byType(TextField),
@@ -652,7 +726,11 @@ void main() {
           placeName: any(named: 'placeName'),
         ),
       ).thenThrow(Exception('boom'));
-      await pump(tester, data: _route(to: 'Bamako'));
+      await pump(
+        tester,
+        data: _route(to: 'Bamako'),
+        side: TripAddressSide.delivery,
+      );
 
       await tester.enterText(
         find.descendant(
@@ -687,8 +765,11 @@ void main() {
             totalElements: 1,
           ),
         );
-        await pump(tester, data: _route());
-        expect(wizard.state.data.pickup, _parisNew);
+        await pump(
+          tester,
+          data: _route().copyWith(pickup: _parisNew),
+          side: TripAddressSide.delivery,
+        );
         expect(wizard.state.data.delivery, isNull);
 
         expect(
@@ -698,11 +779,11 @@ void main() {
         await settle(tester);
         await settle(tester);
 
+        expect(wizard.state.highlighted, {TripWizardField.deliveryAddress});
         expect(
           find.text('Cherchez un quartier ou une rue à Dakar'),
           findsOneWidget,
         );
-        // Un seul message : le départ est rempli.
         expect(find.textContaining('Cherchez un quartier'), findsOneWidget);
 
         // Le message disparaît dès qu'une adresse est choisie.
@@ -733,7 +814,7 @@ void main() {
       expect(find.text('Choisissez une adresse à Paris'), findsNothing);
     });
 
-    testWidgets('both missing: the message shows on both blocks', (
+    testWidgets('the departure screen only asks for its own address', (
       tester,
     ) async {
       await pump(
@@ -745,14 +826,25 @@ void main() {
       await settle(tester);
       await settle(tester);
 
+      expect(wizard.state.step, TripWizardStep.pickup);
+      expect(wizard.state.highlighted, {TripWizardField.pickupAddress});
       expect(
         find.text('Cherchez un quartier ou une rue à Lyon'),
         findsOneWidget,
       );
       expect(
         find.text('Cherchez un quartier ou une rue à Bamako'),
-        findsOneWidget,
+        findsNothing,
       );
+    });
+
+    testWidgets('a chosen departure address moves on to the arrival', (
+      tester,
+    ) async {
+      await pump(tester, data: _route());
+
+      expect(wizard.next(cardUsable: false, mobileMoneyUsable: false), isTrue);
+      expect(wizard.state.step, TripWizardStep.delivery);
     });
   });
 
@@ -771,8 +863,43 @@ void main() {
       // Un seul magasin dans la ville : il est choisi d'office.
       expect(wizard.state.data.pickup, isA<StoreAddressData>());
       expect(storeIdOf(wizard.state.data.pickup), 'a');
-      // Les adresses des trajets viennent après lui.
+      // Les adresses des trajets viennent après lui, sous « Vos adresses ».
       expect(find.byKey(const Key('places-pickup-option-1')), findsOneWidget);
+      double top(Finder f) => tester.getTopLeft(f).dy;
+      expect(
+        top(find.text('Vos magasins')),
+        lessThan(top(find.text('Boutique a'))),
+      );
+      expect(
+        top(find.text('Boutique a')),
+        lessThan(top(find.text('Vos adresses'))),
+      );
+      expect(
+        top(find.text('Vos adresses')),
+        lessThan(top(find.byKey(const Key('places-pickup-option-1')))),
+      );
+    });
+
+    testWidgets('the arrival screen proposes the stores of the arrival city', (
+      tester,
+    ) async {
+      when(
+        () => storesRepository.listStores(),
+      ).thenAnswer((_) async => [_store('a', 'Paris'), _store('d', 'Dakar')]);
+      await pump(
+        tester,
+        data: _route(),
+        side: TripAddressSide.delivery,
+        isCompany: true,
+      );
+
+      expect(find.text('Boutique d'), findsOneWidget);
+      expect(find.text('Boutique a'), findsNothing);
+      expect(storeIdOf(wizard.state.data.delivery), 'd');
+
+      await tester.tap(find.byKey(const Key('places-delivery-option-1')));
+      await settle(tester);
+      verifyChosen('delivery', 'recent');
     });
 
     testWidgets('several stores in the city: none is chosen for the company', (
@@ -856,8 +983,6 @@ void main() {
       await tester.tap(find.byKey(const Key('places-pickup-locked')));
       await settle(tester);
       expect(wizard.state.data.pickup, locked);
-      // L'autre côté reste libre.
-      expect(find.byKey(const Key('places-delivery-option-0')), findsOneWidget);
     });
 
     testWidgets('a store refused at publication comes back in orange', (
@@ -870,7 +995,7 @@ void main() {
       stores.lockFromError(
         const NetworkException('verrou', code: 'departure-store-locked'),
       );
-      wizard.showServerError(TripWizardStep.places, {
+      wizard.showServerError(TripWizardStep.pickup, {
         TripWizardField.pickupAddress,
       });
       await settle(tester);
@@ -895,18 +1020,35 @@ void main() {
 
       // Le départ figé n'est pas rempli d'office ; l'arrivée l'est.
       expect(wizard.state.data.pickup, isNull);
+
+      await pump(
+        tester,
+        data: _route(),
+        side: TripAddressSide.delivery,
+        lockedStore: 'departure-store-locked',
+      );
       expect(wizard.state.data.delivery, _dakar);
     });
 
     testWidgets('preselect skips a locked arrival side', (tester) async {
-      await pump(tester, data: _route(), lockedStore: 'arrival-store-locked');
-
-      expect(wizard.state.data.pickup, _parisNew);
+      await pump(
+        tester,
+        data: _route(),
+        side: TripAddressSide.delivery,
+        lockedStore: 'arrival-store-locked',
+      );
       expect(wizard.state.data.delivery, isNull);
+
+      await pump(tester, data: _route(), lockedStore: 'arrival-store-locked');
+      expect(wizard.state.data.pickup, _parisNew);
     });
 
     testWidgets('locked arrival side shows its own message', (tester) async {
-      await pump(tester, data: _route().copyWith(delivery: _dakar));
+      await pump(
+        tester,
+        data: _route().copyWith(delivery: _dakar),
+        side: TripAddressSide.delivery,
+      );
       stores.lockFromError(
         const NetworkException('verrou', code: 'arrival-store-locked'),
       );
@@ -924,7 +1066,7 @@ void main() {
 
   group('modalités', () {
     testWidgets('modalities text saved to description', (tester) async {
-      await pump(tester, data: _route());
+      await pump(tester, data: _route(), side: TripAddressSide.delivery);
       expect(
         find.textContaining(
           'Comment vous remettre le colis ?',
@@ -936,9 +1078,17 @@ void main() {
         find.textContaining('facultatif', findRichText: true),
         findsOneWidget,
       );
+      // Modalités du retrait à l'arrivée, pas du dépôt au départ.
       expect(
         find.text(
-          'Horaires, comment vous trouver, à qui sonner : les expéditeurs le lisent avant de venir.',
+          'Ex. : je suis joignable au guichet 5 de 9 h à 18 h, appelez-moi à '
+          "l'arrivée.",
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'Les expéditeurs le lisent avant de venir récupérer leur colis.',
         ),
         findsOneWidget,
       );
@@ -956,6 +1106,7 @@ void main() {
       await pump(
         tester,
         data: _route().copyWith(description: 'Dépôt après 18 h'),
+        side: TripAddressSide.delivery,
       );
 
       expect(find.text('Dépôt après 18 h'), findsOneWidget);
@@ -967,26 +1118,59 @@ void main() {
       tester,
     ) async {
       for (final locale in [AppL10n.fr, AppL10n.en]) {
-        await pump(tester, data: _route(), locale: locale);
-        expect(tester.takeException(), isNull, reason: locale.languageCode);
-        final position = find.byKey(const Key('places-pickup-position'));
-        expect(tester.getSize(position).height, 44);
-        expect(
-          tester.getSize(find.byKey(const Key('places-pickup-other'))).height,
-          44,
-        );
-        await tester.pumpWidget(const SizedBox());
+        for (final side in TripAddressSide.values) {
+          await pump(tester, data: _route(), side: side, locale: locale);
+          final reason = '${locale.languageCode} ${side.analytics}';
+          expect(tester.takeException(), isNull, reason: reason);
+          final position = find.byKey(Key('places-${side.analytics}-position'));
+          expect(tester.getSize(position).height, 44, reason: reason);
+          expect(
+            tester
+                .getSize(find.byKey(Key('places-${side.analytics}-other')))
+                .height,
+            44,
+            reason: reason,
+          );
+          await tester.pumpWidget(const SizedBox());
+        }
       }
     });
 
     testWidgets('English texts', (tester) async {
       await pump(tester, data: _route(), locale: AppL10n.en);
 
-      expect(find.text('In Paris, parcels are handed to you'), findsOneWidget);
-      expect(find.text('In Dakar, parcels are collected'), findsOneWidget);
-      expect(find.text('My location'), findsNWidgets(2));
-      expect(find.text('Other address'), findsNWidgets(2));
-      expect(find.text('last used'), findsNWidgets(2));
+      expect(find.text('Where are parcels handed to you?'), findsOneWidget);
+      expect(find.text('In Paris, on departure day.'), findsOneWidget);
+      expect(find.text('Your addresses'), findsOneWidget);
+      expect(find.text('My location'), findsOneWidget);
+      expect(find.text('Other address'), findsOneWidget);
+      expect(find.text('last used'), findsOneWidget);
+
+      await pump(
+        tester,
+        data: _route(),
+        side: TripAddressSide.delivery,
+        locale: AppL10n.en,
+      );
+      expect(find.text('Where are parcels collected?'), findsOneWidget);
+      expect(find.text('In Dakar, when you arrive.'), findsOneWidget);
+      expect(
+        find.textContaining(
+          'How can senders hand you the parcel?',
+          findRichText: true,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          "E.g. I'm at counter 5 from 9 am to 6 pm, call me when you arrive.",
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Senders read this before coming to collect their parcel.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('narrow phone with a long store name does not overflow', (
@@ -1007,6 +1191,60 @@ void main() {
       );
       await pump(tester, data: _route(), isCompany: true, width: 320);
 
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('clavier ouvert à 360 × 640', () {
+    testWidgets('address suggestions show above the keyboard', (tester) async {
+      when(() => service.search(any(), any())).thenAnswer(
+        (_) async => [
+          for (final name in [
+            'Croix-Rousse',
+            'Croix-Luizet',
+            'Croix-Paquet',
+            'Croix-Barret',
+            'Croix-Rousse Est',
+          ])
+            AddressSuggestion(
+              placeId: name,
+              mainText: name,
+              secondaryText: 'Lyon',
+            ),
+        ],
+      );
+      // Ville jamais faite : la recherche est directement sur l'écran.
+      await pump(
+        tester,
+        data: _route(from: 'Lyon'),
+        height: 640,
+        keyboard: 300,
+      );
+      final field = find.descendant(
+        of: find.byKey(const Key('places-pickup-search')),
+        matching: find.byType(TextField),
+      );
+      await tester.tap(field);
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.enterText(field, 'Croix');
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+
+      final viewport = tester.getRect(find.byType(SingleChildScrollView));
+      expect(viewport.bottom, lessThanOrEqualTo(640 - 300 + 0.5));
+      final input = tester.getRect(field);
+      expect(input.top, greaterThanOrEqualTo(viewport.top - 0.5));
+      // Le champ en tête, les propositions dessous, dans la zone visible.
+      for (final name in ['Croix-Rousse', 'Croix-Luizet', 'Croix-Paquet']) {
+        final row = tester.getRect(find.text(name));
+        expect(row.top, greaterThanOrEqualTo(viewport.top - 0.5), reason: name);
+        expect(
+          row.bottom,
+          lessThanOrEqualTo(viewport.bottom + 0.5),
+          reason: name,
+        );
+      }
       expect(tester.takeException(), isNull);
     });
   });

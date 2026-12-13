@@ -31,7 +31,7 @@ SupportedCurrency tripCurrencyForCountry(String? countryCode) =>
     SupportedCurrency.eur;
 
 /// Pilote l'écran courant, la saisie et les champs manquants surlignés du
-/// parcours « Publier un trajet » en six écrans.
+/// parcours « Publier un trajet » en neuf écrans ([TripWizardStep]).
 class TripWizardCubit extends Cubit<TripWizardState> {
   TripWizardCubit(
     this._analytics, {
@@ -103,7 +103,7 @@ class TripWizardCubit extends Cubit<TripWizardState> {
 
   /// Ouverture du parcours : `trip_create_started` et le premier écran sont
   /// mesurés une fois, par l'écran qui s'affiche. Les écrans suivants le sont
-  /// par [next], [previous], [goTo] et [skipContent].
+  /// par [next], [previous], [goTo], [declineItemPrices] et [skipContent].
   void opened() {
     _opened = true;
     unawaited(
@@ -277,9 +277,10 @@ class TripWizardCubit extends Cubit<TripWizardState> {
     return false;
   }
 
-  /// Publication : chaque écran de saisie (1 à 5) doit être complet. Le
-  /// premier incomplet s'affiche avec ses champs en orange, comme après un
-  /// « Suivant » refusé (même mesure). Renvoie `true` si rien ne manque.
+  /// Publication : chaque écran de saisie (avant le récapitulatif) doit être
+  /// complet. Le premier incomplet s'affiche avec ses champs en orange, comme
+  /// après un « Suivant » refusé (même mesure). Renvoie `true` si rien ne
+  /// manque.
   bool ensureStepsComplete({
     required bool cardUsable,
     required bool mobileMoneyUsable,
@@ -416,17 +417,32 @@ class TripWizardCubit extends Cubit<TripWizardState> {
     update((d) => d.copyWith(otherPrecision: precision));
   }
 
+  /// « Non, c'est bon comme ça » sur l'écran des prix par article : ils sont
+  /// écartés de ce trajet (geste du voyageur, mesuré comme l'interrupteur
+  /// s'ils étaient inclus), puis l'on passe à l'écran des contenus. L'écran
+  /// compte comme passé (`trip_create_step_skipped`).
+  void declineItemPrices() {
+    if (state.step != TripWizardStep.itemPrices) return;
+    setItemPrices(false);
+    _logSkipped(TripWizardStep.itemPrices);
+    _move(TripWizardStep.content);
+  }
+
   /// « Passer » sur l'écran des contenus : la saisie est gardée, on va au
   /// récapitulatif.
   void skipContent() {
     if (state.step != TripWizardStep.content) return;
+    _logSkipped(TripWizardStep.content);
+    _move(TripWizardStep.summary);
+  }
+
+  void _logSkipped(TripWizardStep step) {
     unawaited(
       _analytics?.logEvent(
         AnalyticsEvents.tripCreateStepSkipped,
-        properties: {'step': TripWizardStep.content.index + 1},
+        properties: {'step': step.index + 1, 'flow': 'wizard'},
       ),
     );
-    _move(TripWizardStep.summary);
   }
 
   /// Reprend un brouillon, un modèle ou une saisie enregistrée : la saisie
@@ -488,6 +504,7 @@ class TripWizardCubit extends Cubit<TripWizardState> {
           'step': step.index + 1,
           'company': state.isCompany,
           'gp_pro': state.isGpPro,
+          'flow': 'wizard',
         },
       ),
     );

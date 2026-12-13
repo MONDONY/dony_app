@@ -50,7 +50,7 @@ void main() {
         c.ensureStepsComplete(cardUsable: false, mobileMoneyUsable: false),
         isFalse,
       );
-      expect(c.state.step, TripWizardStep.places);
+      expect(c.state.step, TripWizardStep.pickup);
       expect(c.state.highlighted, {TripWizardField.pickupAddress});
       verify(
         () => analytics.logEvent(
@@ -77,7 +77,7 @@ void main() {
     test('all off: summary in orange and blocked payment logged', () {
       final c = cubitWith(
         completeData().copyWith(cash: false, card: true),
-        TripWizardStep.capacity,
+        TripWizardStep.price,
       );
       expect(
         c.ensurePaymentMethod(
@@ -104,13 +104,14 @@ void main() {
   test('showServerError goes to the screen with the fields', () {
     final c = cubitWith(completeData(), TripWizardStep.summary);
     final before = c.state.attempt;
-    c.showServerError(TripWizardStep.places, {TripWizardField.pickupAddress});
-    expect(c.state.step, TripWizardStep.places);
+    c.showServerError(TripWizardStep.pickup, {TripWizardField.pickupAddress});
+    expect(c.state.step, TripWizardStep.pickup);
     expect(c.state.highlighted, {TripWizardField.pickupAddress});
     expect(c.state.attempt, before + 1);
     // Même écran : seulement le surlignage.
-    c.showServerError(TripWizardStep.places, {TripWizardField.deliveryAddress});
-    expect(c.state.highlighted, {TripWizardField.deliveryAddress});
+    c.showServerError(TripWizardStep.pickup, {TripWizardField.pickupAddress});
+    expect(c.state.step, TripWizardStep.pickup);
+    expect(c.state.attempt, before + 2);
   });
 
   group('setCurrency', () {

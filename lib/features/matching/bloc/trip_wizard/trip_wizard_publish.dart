@@ -40,8 +40,8 @@ PricingMode wizardPricingMode({
     ? PricingMode.mixed
     : PricingMode.kg;
 
-/// Devise du trajet : celle choisie (ou posée par l'écran 4), à défaut celle
-/// du pays de départ.
+/// Devise du trajet : celle choisie (ou posée par l'écran du prix), à défaut
+/// celle du pays de départ.
 SupportedCurrency wizardCurrency(TripWizardData data) =>
     SupportedCurrency.fromCode(data.currency ?? '') ??
     tripCurrencyForCountry(data.departureCountryCode);
@@ -132,17 +132,17 @@ AnnouncementCreateRequested buildWizardCreateRequest(
   switch (e.code) {
     case 'departure-store-locked':
       return (
-        step: TripWizardStep.places,
+        step: TripWizardStep.pickup,
         fields: {TripWizardField.pickupAddress},
       );
     case 'arrival-store-locked':
       return (
-        step: TripWizardStep.places,
+        step: TripWizardStep.delivery,
         fields: {TripWizardField.deliveryAddress},
       );
     case 'price-out-of-bounds':
     case 'invalid-price':
-      return (step: TripWizardStep.capacity, fields: const {});
+      return (step: TripWizardStep.price, fields: const {});
     case 'weekly-limit-reached':
       return (step: TripWizardStep.route, fields: const {});
     case 'departure-date-passed':
@@ -198,22 +198,23 @@ TripWizardStep? stepForServerError(AppException e) =>
   'arrivalDate' ||
   'stops' => (step: TripWizardStep.when, fields: const {}),
   'pickupAddress' || 'departureStoreId' => (
-    step: TripWizardStep.places,
+    step: TripWizardStep.pickup,
     fields: {TripWizardField.pickupAddress},
   ),
   'deliveryAddress' || 'arrivalStoreId' => (
-    step: TripWizardStep.places,
+    step: TripWizardStep.delivery,
     fields: {TripWizardField.deliveryAddress},
   ),
-  'description' => (step: TripWizardStep.places, fields: const {}),
+  // « Comment vous remettre le colis ? » est sur l'écran de l'arrivée.
+  'description' => (step: TripWizardStep.delivery, fields: const {}),
   'availableKg' => (
-    step: TripWizardStep.capacity,
+    step: TripWizardStep.kilos,
     fields: {TripWizardField.availableKg},
   ),
+  'capacityUnit' => (step: TripWizardStep.kilos, fields: const {}),
   'pricePerKg' ||
-  'pricingMode' ||
-  'capacityUnit' ||
-  'negotiable' => (step: TripWizardStep.capacity, fields: const {}),
+  'negotiable' => (step: TripWizardStep.price, fields: const {}),
+  'pricingMode' => (step: TripWizardStep.itemPrices, fields: const {}),
   'acceptedContentTypes' ||
   'refusedTypes' => (step: TripWizardStep.content, fields: const {}),
   'acceptedPaymentMethods' => (
