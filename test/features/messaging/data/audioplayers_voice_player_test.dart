@@ -34,6 +34,9 @@ void main() {
     final source = verify(() => inner.play(captureAny())).captured.single;
     expect(source, isA<BytesSource>());
     expect((source as BytesSource).bytes, bytes);
+    // Sans type MIME, AVPlayer refuse le fichier temporaire sans extension
+    // que le plugin écrit sur iOS (FLUTTER-1MS).
+    expect(source.mimeType, 'audio/mp4');
   });
 
   test('pause, reprise, arrêt et libération sont relayés', () async {
