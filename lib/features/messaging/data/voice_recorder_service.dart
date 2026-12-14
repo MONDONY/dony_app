@@ -99,13 +99,10 @@ class RecordVoiceRecorderService implements VoiceRecorderService {
         '${dir.path}/voice_${DateTime.now().microsecondsSinceEpoch}.m4a';
     _path = path;
     _stopping = false;
+    // Encodeur (AAC-LC) et fréquence (44,1 kHz) sont les valeurs par défaut du
+    // plugin : seuls le débit et le mono sont choisis ici.
     await _recorder.start(
-      const RecordConfig(
-        encoder: AudioEncoder.aacLc,
-        bitRate: 64000,
-        sampleRate: 44100,
-        numChannels: 1,
-      ),
+      const RecordConfig(bitRate: 64000, numChannels: 1),
       path: path,
     );
     _stopwatch

@@ -90,6 +90,36 @@ class ChatImageDiscardRequested extends ChatEvent {
   const ChatImageDiscardRequested(this.localId);
 }
 
+/// Envoi d'un message vocal enregistré (YADO-2249) : le back le stocke et écrit
+/// lui-même le message dans Firestore. Une bulle locale « Envoi… » s'affiche
+/// jusqu'à l'arrivée du vrai message.
+class ChatVoiceSendRequested extends ChatEvent {
+  final String conversationId;
+  final Uint8List bytes;
+
+  /// Durée enregistrée, de 1000 à 60000 ms (bornes du back).
+  final int durationMs;
+  final String? replyToId;
+  const ChatVoiceSendRequested({
+    required this.conversationId,
+    required this.bytes,
+    required this.durationMs,
+    this.replyToId,
+  });
+}
+
+/// « Réessayer » sur une bulle vocale non envoyée.
+class ChatVoiceRetryRequested extends ChatEvent {
+  final String localId;
+  const ChatVoiceRetryRequested(this.localId);
+}
+
+/// « Supprimer » sur une bulle vocale non envoyée : elle disparaît du fil.
+class ChatVoiceDiscardRequested extends ChatEvent {
+  final String localId;
+  const ChatVoiceDiscardRequested(this.localId);
+}
+
 class ChatLocationSendRequested extends ChatEvent {
   final String firestoreConversationId;
   final String conversationId;
