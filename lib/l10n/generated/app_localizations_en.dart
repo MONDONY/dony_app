@@ -29624,6 +29624,78 @@ class AppLocalizationsEn extends AppLocalizations {
       'This link isn\'t valid yet. Tap Search to find out why.';
 
   @override
+  String shoppingSiteHostLine(String host) {
+    return '$host in Yadony';
+  }
+
+  @override
+  String get shoppingSiteHelp => 'Help';
+
+  @override
+  String shoppingSiteReminder(String merchant) {
+    return 'You pay $merchant directly, with your card. Your card details go to the merchant, not to Yadony.';
+  }
+
+  @override
+  String get shoppingSiteReminderGeneric =>
+      'You pay this merchant directly, with your card. Your card details go to the merchant, not to Yadony.';
+
+  @override
+  String shoppingSiteReminderShort(String merchant) {
+    return 'You pay $merchant directly';
+  }
+
+  @override
+  String get shoppingSiteReminderShortGeneric =>
+      'You pay this merchant directly';
+
+  @override
+  String get shoppingSiteReminderCollapse => 'Collapse the reminder';
+
+  @override
+  String get shoppingSiteReminderExpand => 'Show the reminder';
+
+  @override
+  String get shoppingSiteLinkBlocked => 'This link can\'t be opened here';
+
+  @override
+  String get shoppingSiteErrorTitle => 'This site couldn\'t be loaded';
+
+  @override
+  String get shoppingSiteErrorBody =>
+      'Check your connection, then try again. If the site still won\'t open, open it in your browser.';
+
+  @override
+  String get shoppingSiteOpenInBrowser => 'Open in browser';
+
+  @override
+  String get shoppingSiteBrowserFailed => 'Couldn\'t open your browser';
+
+  @override
+  String get shoppingCardRefusedTitle => 'Card declined by the merchant?';
+
+  @override
+  String get shoppingCardRefusedIntro =>
+      'Payment happens on the merchant\'s site: Yadony never sees your card. Here\'s what usually fixes it.';
+
+  @override
+  String get shoppingCardRefusedOtherCard => 'Try another card.';
+
+  @override
+  String get shoppingCardRefusedBankApp =>
+      'Turn on online and international payments in your banking app.';
+
+  @override
+  String get shoppingCardRefusedLimit => 'Check your card\'s payment limit.';
+
+  @override
+  String get shoppingCardRefusedTransport =>
+      'The transport you\'ve already paid for is still refundable: cancel before the parcel is received.';
+
+  @override
+  String get shoppingCardRefusedOk => 'Got it';
+
+  @override
   String get shoppingMissingMerchant => 'Choose the store';
 
   @override

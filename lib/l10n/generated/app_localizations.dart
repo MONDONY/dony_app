@@ -47478,6 +47478,126 @@ abstract class AppLocalizations {
   /// **'Ce lien n\'est pas encore valide. Touchez Rechercher pour savoir pourquoi.'**
   String get shoppingLinkPending;
 
+  /// Site d'un marchand dans l'app : ligne sous la barre du haut, à côté d'un cadenas. {host} = nom du site de la page affichée, sans www (« zara.com »), jamais l'adresse complète.
+  ///
+  /// In fr, this message translates to:
+  /// **'{host} dans Yadony'**
+  String shoppingSiteHostLine(String host);
+
+  /// Site d'un marchand dans l'app : bulle du bouton « ? » de la barre du haut, qui ouvre la feuille « carte refusée ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Aide'**
+  String get shoppingSiteHelp;
+
+  /// Site d'un marchand dans l'app : rappel déplié sous la barre du haut. {merchant} = nom de la boutique (« Zara »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous payez {merchant} directement, avec votre carte. Votre carte va chez le marchand, pas chez Yadony.'**
+  String shoppingSiteReminder(String merchant);
+
+  /// Site d'un marchand dans l'app : rappel déplié pour un site hors de la vitrine (« Autre site »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous payez ce marchand directement, avec votre carte. Votre carte va chez le marchand, pas chez Yadony.'**
+  String get shoppingSiteReminderGeneric;
+
+  /// Site d'un marchand dans l'app : rappel replié sur une ligne. {merchant} = nom de la boutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous payez {merchant} directement'**
+  String shoppingSiteReminderShort(String merchant);
+
+  /// Site d'un marchand dans l'app : rappel replié pour un site hors de la vitrine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous payez ce marchand directement'**
+  String get shoppingSiteReminderShortGeneric;
+
+  /// Site d'un marchand dans l'app : bulle du bouton qui replie le rappel de paiement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réduire le rappel'**
+  String get shoppingSiteReminderCollapse;
+
+  /// Site d'un marchand dans l'app : bulle du bouton qui déplie le rappel de paiement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher le rappel'**
+  String get shoppingSiteReminderExpand;
+
+  /// Site d'un marchand dans l'app : message discret quand la page tente d'ouvrir un lien qui n'est pas un site sécurisé (e-mail, téléphone, autre appli, http).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien ne peut pas s\'ouvrir ici'**
+  String get shoppingSiteLinkBlocked;
+
+  /// Site d'un marchand dans l'app : titre de la vue d'erreur quand la page ne se charge pas.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'afficher ce site'**
+  String get shoppingSiteErrorTitle;
+
+  /// Site d'un marchand dans l'app : texte de la vue d'erreur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre connexion, puis réessayez. Si le site ne s\'ouvre toujours pas, ouvrez-le dans votre navigateur.'**
+  String get shoppingSiteErrorBody;
+
+  /// Site d'un marchand dans l'app : lien de la vue d'erreur qui ouvre la page dans le navigateur du téléphone. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir dans le navigateur'**
+  String get shoppingSiteOpenInBrowser;
+
+  /// Site d'un marchand dans l'app : message quand le navigateur du téléphone ne s'ouvre pas.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir le navigateur'**
+  String get shoppingSiteBrowserFailed;
+
+  /// Feuille d'aide du site d'un marchand : titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre carte a été refusée par le marchand ?'**
+  String get shoppingCardRefusedTitle;
+
+  /// Feuille d'aide « carte refusée » : sous-titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement se fait chez le marchand : Yadony ne voit pas votre carte. Voici ce qui règle le plus souvent le problème.'**
+  String get shoppingCardRefusedIntro;
+
+  /// Feuille d'aide « carte refusée » : premier conseil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Essayez une autre carte.'**
+  String get shoppingCardRefusedOtherCard;
+
+  /// Feuille d'aide « carte refusée » : deuxième conseil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activez les paiements en ligne et internationaux dans l\'appli de votre banque.'**
+  String get shoppingCardRefusedBankApp;
+
+  /// Feuille d'aide « carte refusée » : troisième conseil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez le plafond de paiement de votre carte.'**
+  String get shoppingCardRefusedLimit;
+
+  /// Feuille d'aide « carte refusée » : rappel sur le transport déjà payé à un voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le transport déjà payé reste remboursable : annulez avant la réception du colis.'**
+  String get shoppingCardRefusedTransport;
+
+  /// Feuille d'aide « carte refusée » : bouton qui la referme. Court : une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compris'**
+  String get shoppingCardRefusedOk;
+
   /// Cadre orange : aucune boutique choisie.
   ///
   /// In fr, this message translates to:

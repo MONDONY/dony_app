@@ -1,0 +1,160 @@
+import 'dart:async';
+
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/features/shopping/domain/shopping_analytics.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+
+/// Repli du rappel de paiement du site marchand, gardé le temps de la
+/// session : replié une fois, il le reste d'une page à l'autre et d'une
+/// boutique à l'autre, jusqu'au prochain lancement de l'app.
+class ShoppingSiteBannerMemory {
+  bool collapsed = false;
+}
+
+/// État de l'écran du site marchand (`/shopping/site`).
+class ShoppingSiteState extends Equatable {
+  const ShoppingSiteState({
+    this.host = '',
+    this.loading = true,
+    this.failed = false,
+    this.reminderCollapsed = false,
+  });
+
+  /// Hôte de la page affichée (ou en cours de chargement). Jamais le chemin
+  /// ni les paramètres : une adresse peut porter un jeton de session.
+  final String host;
+
+  /// Une page principale est en cours de chargement.
+  final bool loading;
+
+  /// La page principale n'a pas pu se charger : la vue d'erreur s'affiche.
+  final bool failed;
+
+  /// Rappel « Vous payez … directement » replié sur une ligne.
+  final bool reminderCollapsed;
+
+  ShoppingSiteState copyWith({
+    String? host,
+    bool? loading,
+    bool? failed,
+    bool? reminderCollapsed,
+  }) => ShoppingSiteState(
+    host: host ?? this.host,
+    loading: loading ?? this.loading,
+    failed: failed ?? this.failed,
+    reminderCollapsed: reminderCollapsed ?? this.reminderCollapsed,
+  );
+
+  @override
+  List<Object?> get props => [host, loading, failed, reminderCollapsed];
+}
+
+/// Pilote l'écran du site marchand et ses mesures.
+///
+/// Les rappels de la WebView (début et fin de page, erreur) arrivent ici par
+/// `ShoppingSiteController`. Ils peuvent survenir après la fermeture de
+/// l'écran (la WebView native vit encore un instant) : ils sont alors
+/// ignorés.
+///
+/// Mesures : `shopping_site_opened`, `shopping_site_help_opened`,
+/// `shopping_site_load_failed`. Elles ne prennent qu'un code de boutique de
+/// la vitrine ([shoppingVitrineAnalyticsCode]), jamais une adresse ni un
+/// hôte.
+class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
+  ShoppingSiteCubit(this._analytics, ShoppingSiteBannerMemory memory)
+    : _memory = memory,
+      super(ShoppingSiteState(reminderCollapsed: memory.collapsed));
+
+  final AnalyticsService _analytics;
+  final ShoppingSiteBannerMemory _memory;
+
+  bool _openedLogged = false;
+
+  /// Code de la boutique à mesurer, `null` pour un autre site.
+  String? _merchant;
+
+  /// Écran ouvert sur [startUrl] : l'hôte de départ s'affiche, et
+  /// l'ouverture est mesurée une fois par écran. [withParcel] : ouvert pour
+  /// un colis déjà demandé (« Commander chez »).
+  void opened({
+    required String? merchantCode,
+    required Uri startUrl,
+    required bool withParcel,
+  }) {
+    if (isClosed || _openedLogged) return;
+    _openedLogged = true;
+    _merchant = shoppingVitrineAnalyticsCode(merchantCode);
+    emit(state.copyWith(host: startUrl.host));
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.shoppingSiteOpened,
+        properties: {'merchant': ?_merchant, 'with_parcel': withParcel},
+      ),
+    );
+  }
+
+  /// Une page principale commence à charger. [page] : son adresse si elle
+  /// est en `https`, sinon `null` (l'hôte affiché ne change pas).
+  void pageStarted(Uri? page) {
+    if (isClosed) return;
+    final host = page?.host;
+    emit(
+      state.copyWith(
+        loading: true,
+        failed: false,
+        host: host == null || host.isEmpty ? null : host,
+      ),
+    );
+  }
+
+  /// Fin du chargement. Une erreur déjà affichée reste : Android signale la
+  /// fin de la page après son erreur.
+  void pageFinished() {
+    if (isClosed) return;
+    emit(state.copyWith(loading: false));
+  }
+
+  /// La page principale n'a pas pu se charger.
+  void mainFrameFailed(WebResourceError error) {
+    if (isClosed) return;
+    emit(state.copyWith(loading: false, failed: true));
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.shoppingSiteLoadFailed,
+        properties: {
+          'merchant': ?_merchant,
+          'error_code': error.errorCode,
+          'error_type': ?error.errorType?.name,
+        },
+      ),
+    );
+  }
+
+  /// « Réessayer » : la vue d'erreur s'efface, le chargement reprend.
+  void retry() {
+    if (isClosed) return;
+    emit(state.copyWith(loading: true, failed: false));
+  }
+
+  /// Replie ou déplie le rappel de paiement, pour la session.
+  void toggleReminder() {
+    if (isClosed) return;
+    final collapsed = !state.reminderCollapsed;
+    _memory.collapsed = collapsed;
+    emit(state.copyWith(reminderCollapsed: collapsed));
+  }
+
+  /// « Aide » touché : la feuille « carte refusée » s'ouvre.
+  void helpOpened() {
+    if (isClosed) return;
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.shoppingSiteHelpOpened,
+        properties: {'merchant': ?_merchant},
+      ),
+    );
+  }
+}

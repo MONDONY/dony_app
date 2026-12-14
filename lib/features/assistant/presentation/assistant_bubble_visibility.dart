@@ -30,6 +30,9 @@ const _excludedPrefixes = <String>[
   '/profile/help/tutorial/',
   // Lecteur d'un modal vidéo.
   '/video-modal/',
+  // Site d'un marchand dans l'app : la bulle couvrirait sa page (boutons
+  // du panier, de la caisse). La vitrine `/shopping` la garde.
+  '/shopping/site',
   // L'assistant lui-même.
   '/assistant',
 ];

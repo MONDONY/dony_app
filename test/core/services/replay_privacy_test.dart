@@ -126,6 +126,15 @@ void main() {
       }
     });
 
+    // Site d'un marchand dans l'app : sa page (panier, adresse, carte
+    // bancaire saisie à la caisse) n'est jamais enregistrée. La vitrine des
+    // boutiques, elle, l'est.
+    test('site du marchand : hors replay, la vitrine reste enregistrée', () {
+      expect(isReplaySensitivePath('/shopping/site'), isTrue);
+      expect(isReplaySensitivePath('/shopping'), isFalse);
+      expect(isReplaySensitivePath('/shoppingx'), isFalse);
+    });
+
     test('écrans publics et de navigation : enregistrés', () {
       for (final p in [
         '/home',

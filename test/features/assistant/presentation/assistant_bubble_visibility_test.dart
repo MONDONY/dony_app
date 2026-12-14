@@ -32,6 +32,8 @@ void main() {
       '/payments/mobile-money/account',
       // Création / changement de code PIN (chemins réels du routeur).
       '/settings/security/change-pin', '/settings/security/create-pin',
+      // Site d'un marchand dans l'app : la bulle couvrirait sa page.
+      '/shopping/site',
     ]) {
       expect(isAssistantBubbleExcludedLocation(p), isTrue, reason: p);
     }
@@ -58,6 +60,8 @@ void main() {
       '/payments/wallet/refunds',
       '/payments/money',
       '/payments/money/trips',
+      // Vitrine Shopping : la bulle y reste.
+      '/shopping',
     ]) {
       expect(isAssistantBubbleExcludedLocation(p), isFalse, reason: p);
     }

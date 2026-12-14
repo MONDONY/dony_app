@@ -2193,4 +2193,25 @@ abstract final class AnalyticsEvents {
   /// (code d'une boutique de la vitrine, absent pour un site inconnu). Jamais
   /// l'adresse, l'hôte ni un nom saisi.
   static const shoppingMerchantOpened = 'shopping_merchant_opened';
+
+  /// Site d'un marchand affiché dans l'app (`/shopping/site`,
+  /// `ShoppingSiteCubit.opened`, une fois par écran), quelle que soit
+  /// l'entrée (vitrine, ou « Commander chez » d'un colis). Propriétés
+  /// `merchant` (code d'une boutique connue ou servie par le back, de la
+  /// forme `[a-z0-9_-]{1,40}` ; absent pour un autre site) et `with_parcel`
+  /// (ouvert pour un colis déjà demandé). Jamais l'adresse ni l'hôte.
+  static const shoppingSiteOpened = 'shopping_site_opened';
+
+  /// « Aide » touché sur le site du marchand : feuille « carte refusée »
+  /// ouverte (`ShoppingSiteCubit.helpOpened`). Propriété `merchant` (même
+  /// règle que `shopping_site_opened`).
+  static const shoppingSiteHelpOpened = 'shopping_site_help_opened';
+
+  /// La page principale du site du marchand ne se charge pas (les
+  /// sous-ressources sont ignorées) : vue d'erreur avec « Réessayer »
+  /// (`ShoppingSiteCubit.mainFrameFailed`). Propriétés `merchant`,
+  /// `error_code` (code de la WebView), `error_type` (type d'erreur de la
+  /// WebView, absent s'il est inconnu). Jamais l'adresse ni la description
+  /// de l'erreur, qui peut la contenir.
+  static const shoppingSiteLoadFailed = 'shopping_site_load_failed';
 }

@@ -373,6 +373,7 @@ import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_order_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_reception_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/bloc/stray_arrival_cubit.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_datasource.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
@@ -943,6 +944,17 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   // Vitrine Shopping (`/shopping`) : recherche, filtre et mesures.
   getIt.registerFactory<ShoppingHomeCubit>(
     () => ShoppingHomeCubit(getIt<AnalyticsService>()),
+  );
+  // Site d'un marchand dans l'app (`/shopping/site`) : état de la page,
+  // rappel de paiement (replié pour la session) et mesures.
+  getIt.registerLazySingleton<ShoppingSiteBannerMemory>(
+    ShoppingSiteBannerMemory.new,
+  );
+  getIt.registerFactory<ShoppingSiteCubit>(
+    () => ShoppingSiteCubit(
+      getIt<AnalyticsService>(),
+      getIt<ShoppingSiteBannerMemory>(),
+    ),
   );
   getIt.registerFactory<ShoppingConsentCubit>(
     () => ShoppingConsentCubit(

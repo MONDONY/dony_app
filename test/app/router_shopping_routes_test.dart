@@ -5,27 +5,33 @@ import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
 import 'package:dony/features/shopping/presentation/shopping_home_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
-import 'package:dony/features/shopping/presentation/shopping_site_placeholder_screen.dart';
+import 'package:dony/features/shopping/presentation/shopping_site_screen.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+
+import '../helpers/fake_web_view_platform.dart';
 
 class _MockAnalytics extends Mock implements AnalyticsService {}
 
 class _MockRepository extends Mock implements IShoppingMerchantsRepository {}
 
 /// Partie Shopping : la vitrine `/shopping` et le site du marchand
-/// `/shopping/site` (écran provisoire jusqu'à la tâche B3, sans WebView).
-/// Tout reste fermé tant que le drapeau est éteint.
+/// `/shopping/site` (WebView, jouée par la fausse plateforme). Tout reste
+/// fermé tant que le drapeau est éteint.
 void main() {
   // PosthogObserver (observers du routeur) lit WidgetsBinding.instance.
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() => WebViewPlatform.instance = FakeWebViewPlatform());
 
   test('chemins des routes', () {
     expect(kShoppingHomeRoute, '/shopping');
@@ -69,6 +75,7 @@ void main() {
 
     setUp(() async {
       visited = [];
+      FakeWebViewPlatform.reset();
       await getIt.reset();
       final analytics = _MockAnalytics();
       when(
@@ -82,8 +89,9 @@ void main() {
         ..registerFactory<ShoppingMerchantsCubit>(
           () => ShoppingMerchantsCubit(repository),
         )
-        ..registerFactory<ShoppingHomeCubit>(
-          () => ShoppingHomeCubit(analytics),
+        ..registerFactory<ShoppingHomeCubit>(() => ShoppingHomeCubit(analytics))
+        ..registerFactory<ShoppingSiteCubit>(
+          () => ShoppingSiteCubit(analytics, ShoppingSiteBannerMemory()),
         );
     });
 
@@ -120,6 +128,14 @@ void main() {
       return router;
     }
 
+    /// Le site affiche un indicateur de chargement qui tourne tant que la
+    /// page n'a pas fini : `pumpAndSettle` n'en verrait jamais la fin.
+    Future<void> settleSite(WidgetTester tester) async {
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
     testWidgets('drapeau éteint : /shopping renvoie à l accueil', (
       tester,
     ) async {
@@ -141,7 +157,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(ShoppingSitePlaceholderScreen), findsNothing);
+      expect(find.byType(ShoppingSiteScreen), findsNothing);
+      expect(FakeWebViewPlatform.loadedUrls, isEmpty);
       expect(visited, ['/home']);
     });
 
@@ -162,11 +179,11 @@ void main() {
       router.go(kShoppingSiteRoute);
       await tester.pumpAndSettle();
 
-      expect(find.byType(ShoppingSitePlaceholderScreen), findsNothing);
+      expect(find.byType(ShoppingSiteScreen), findsNothing);
       expect(find.byType(ShoppingHomeScreen), findsOneWidget);
     });
 
-    testWidgets('/shopping/site avec ShoppingSiteArgs : écran provisoire au '
+    testWidgets('/shopping/site avec ShoppingSiteArgs : site du marchand au '
         'nom de la boutique, jamais l URL', (tester) async {
       setShoppingConfig(const ShoppingConfig(enabled: true));
       final router = await pump(tester, '/host');
@@ -177,11 +194,19 @@ void main() {
           startUrl: Uri.parse('https://www.zara.com/fr/?session=abc'),
         ),
       );
-      await tester.pumpAndSettle();
+      await settleSite(tester);
 
-      expect(find.byType(ShoppingSitePlaceholderScreen), findsOneWidget);
+      expect(find.byType(ShoppingSiteScreen), findsOneWidget);
       expect(find.text('Zara'), findsOneWidget);
       expect(find.textContaining('session'), findsNothing);
+      // L'adresse arrive en `extra`, jamais dans l'adresse de la route.
+      expect(
+        router.routerDelegate.currentConfiguration.uri.toString(),
+        kShoppingSiteRoute,
+      );
+      expect(FakeWebViewPlatform.loadedUrls, [
+        Uri.parse('https://www.zara.com/fr/?session=abc'),
+      ]);
     });
 
     testWidgets('/shopping/site d un autre site : seul l hôte en titre', (
@@ -195,7 +220,7 @@ void main() {
           startUrl: Uri.parse('https://shop.example.com/robe?token=abc'),
         ),
       );
-      await tester.pumpAndSettle();
+      await settleSite(tester);
 
       expect(find.text('shop.example.com'), findsOneWidget);
       expect(find.textContaining('token'), findsNothing);

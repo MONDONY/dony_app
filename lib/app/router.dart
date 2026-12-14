@@ -275,7 +275,7 @@ import 'package:dony/features/settings/presentation/settings_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_home_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_reception_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
-import 'package:dony/features/shopping/presentation/shopping_site_placeholder_screen.dart';
+import 'package:dony/features/shopping/presentation/shopping_site_screen.dart';
 import 'package:dony/features/store_work/bloc/carrier_trip_detail_cubit.dart';
 import 'package:dony/features/store_work/bloc/carrier_trips_cubit.dart';
 import 'package:dony/features/store_work/bloc/store_delivery_cubit.dart';
@@ -2766,9 +2766,8 @@ List<GoRoute> buildShoppingRoutes() => [
       if (!shoppingEnabled()) return '/home';
       return state.extra is ShoppingSiteArgs ? null : kShoppingHomeRoute;
     },
-    // Écran provisoire, remplacé par le site marchand (tâche B3).
     builder: (_, state) =>
-        ShoppingSitePlaceholderScreen(args: state.extra! as ShoppingSiteArgs),
+        ShoppingSiteScreen(args: state.extra! as ShoppingSiteArgs),
   ),
   GoRoute(
     path: kShoppingHomeRoute,

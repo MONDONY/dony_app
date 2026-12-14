@@ -114,6 +114,9 @@ void main() {
       AnalyticsEvents.cancellationFeeConfigFailed,
       AnalyticsEvents.shoppingOpened,
       AnalyticsEvents.shoppingMerchantOpened,
+      AnalyticsEvents.shoppingSiteOpened,
+      AnalyticsEvents.shoppingSiteHelpOpened,
+      AnalyticsEvents.shoppingSiteLoadFailed,
       AnalyticsEvents.blocError,
     ];
     for (final e in events) {
@@ -192,5 +195,11 @@ void main() {
   test('noms exacts des mesures de la vitrine Shopping', () {
     expect(AnalyticsEvents.shoppingOpened, 'shopping_opened');
     expect(AnalyticsEvents.shoppingMerchantOpened, 'shopping_merchant_opened');
+  });
+
+  test('noms exacts des mesures du site marchand dans l\'app', () {
+    expect(AnalyticsEvents.shoppingSiteOpened, 'shopping_site_opened');
+    expect(AnalyticsEvents.shoppingSiteHelpOpened, 'shopping_site_help_opened');
+    expect(AnalyticsEvents.shoppingSiteLoadFailed, 'shopping_site_load_failed');
   });
 }

@@ -8,6 +8,11 @@ import 'package:webview_flutter_platform_interface/webview_flutter_platform_inte
 /// le canal natif : sans cela, `WebViewWidget` cherche une implémentation de
 /// plateforme absente du binaire de test. On ne teste jamais les entrailles de
 /// la WebView elle-même, seulement ce que l'écran construit autour.
+///
+/// Elle enregistre ce que l'écran demande à la WebView (scripts, canaux,
+/// pages chargées, retours, rechargements) et garde les rappels posés par
+/// l'écran, pour qu'un test joue la page : début et fin de chargement,
+/// erreur, demande de navigation.
 class FakeWebViewPlatform extends WebViewPlatform
     with MockPlatformInterfaceMixin {
   /// Canaux JavaScript déclarés par l'écran, par nom : un test peut simuler
@@ -17,9 +22,53 @@ class FakeWebViewPlatform extends WebViewPlatform
   /// Nombre d'appels à `reload()` depuis le dernier [reset].
   static int reloads = 0;
 
+  /// Scripts envoyés à la page (`runJavaScript` et
+  /// `runJavaScriptReturningResult`), dans l'ordre.
+  static final scripts = <String>[];
+
+  /// Adresses chargées par `loadRequest`, dans l'ordre.
+  static final loadedUrls = <Uri>[];
+
+  /// Dernier mode JavaScript demandé.
+  static JavaScriptMode? javaScriptMode;
+
+  /// Réponse de `canGoBack()`.
+  static bool canGoBack = false;
+
+  /// Nombre d'appels à `goBack()`.
+  static int goBacks = 0;
+
+  /// Réponse de `currentUrl()`.
+  static String? currentUrl;
+
+  /// `currentUrl()` lève au lieu de répondre.
+  static bool currentUrlThrows = false;
+
+  /// Rappels posés par l'écran sur son `NavigationDelegate`.
+  static NavigationRequestCallback? onNavigationRequest;
+  static PageEventCallback? onPageStarted;
+  static PageEventCallback? onPageFinished;
+  static WebResourceErrorCallback? onWebResourceError;
+
+  /// Rappel des demandes de permission de la page (caméra, micro).
+  static void Function(PlatformWebViewPermissionRequest request)?
+  onPermissionRequest;
+
   static void reset() {
     channels.clear();
     reloads = 0;
+    scripts.clear();
+    loadedUrls.clear();
+    javaScriptMode = null;
+    canGoBack = false;
+    goBacks = 0;
+    currentUrl = null;
+    currentUrlThrows = false;
+    onNavigationRequest = null;
+    onPageStarted = null;
+    onPageFinished = null;
+    onWebResourceError = null;
+    onPermissionRequest = null;
   }
 
   @override
@@ -43,7 +92,8 @@ class _FakePlatformWebViewController extends PlatformWebViewController
   _FakePlatformWebViewController(super.params) : super.implementation();
 
   @override
-  Future<void> setJavaScriptMode(JavaScriptMode javaScriptMode) async {}
+  Future<void> setJavaScriptMode(JavaScriptMode javaScriptMode) async =>
+      FakeWebViewPlatform.javaScriptMode = javaScriptMode;
 
   @override
   Future<void> setPlatformNavigationDelegate(
@@ -53,13 +103,28 @@ class _FakePlatformWebViewController extends PlatformWebViewController
   @override
   Future<void> setOnPlatformPermissionRequest(
     void Function(PlatformWebViewPermissionRequest request) onPermissionRequest,
-  ) async {}
+  ) async => FakeWebViewPlatform.onPermissionRequest = onPermissionRequest;
 
   @override
-  Future<void> loadRequest(LoadRequestParams params) async {}
+  Future<void> loadRequest(LoadRequestParams params) async =>
+      FakeWebViewPlatform.loadedUrls.add(params.uri);
 
   @override
   Future<void> reload() async => FakeWebViewPlatform.reloads++;
+
+  @override
+  Future<bool> canGoBack() async => FakeWebViewPlatform.canGoBack;
+
+  @override
+  Future<void> goBack() async => FakeWebViewPlatform.goBacks++;
+
+  @override
+  Future<String?> currentUrl() async {
+    if (FakeWebViewPlatform.currentUrlThrows) {
+      throw StateError('WebView détruite');
+    }
+    return FakeWebViewPlatform.currentUrl;
+  }
 
   @override
   Future<void> addJavaScriptChannel(
@@ -70,7 +135,14 @@ class _FakePlatformWebViewController extends PlatformWebViewController
   }
 
   @override
-  Future<void> runJavaScript(String javaScript) async {}
+  Future<void> runJavaScript(String javaScript) async =>
+      FakeWebViewPlatform.scripts.add(javaScript);
+
+  @override
+  Future<Object> runJavaScriptReturningResult(String javaScript) async {
+    FakeWebViewPlatform.scripts.add(javaScript);
+    return '';
+  }
 }
 
 class _FakePlatformNavigationDelegate extends PlatformNavigationDelegate
@@ -78,20 +150,22 @@ class _FakePlatformNavigationDelegate extends PlatformNavigationDelegate
   _FakePlatformNavigationDelegate(super.params) : super.implementation();
 
   @override
-  Future<void> setOnPageStarted(PageEventCallback onPageStarted) async {}
+  Future<void> setOnPageStarted(PageEventCallback onPageStarted) async =>
+      FakeWebViewPlatform.onPageStarted = onPageStarted;
 
   @override
-  Future<void> setOnPageFinished(PageEventCallback onPageFinished) async {}
+  Future<void> setOnPageFinished(PageEventCallback onPageFinished) async =>
+      FakeWebViewPlatform.onPageFinished = onPageFinished;
 
   @override
   Future<void> setOnWebResourceError(
     WebResourceErrorCallback onWebResourceError,
-  ) async {}
+  ) async => FakeWebViewPlatform.onWebResourceError = onWebResourceError;
 
   @override
   Future<void> setOnNavigationRequest(
     NavigationRequestCallback onNavigationRequest,
-  ) async {}
+  ) async => FakeWebViewPlatform.onNavigationRequest = onNavigationRequest;
 }
 
 class _FakePlatformWebViewWidget extends PlatformWebViewWidget

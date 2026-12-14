@@ -1,0 +1,214 @@
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+
+class _MockAnalytics extends Mock implements AnalyticsService {}
+
+final _zara = Uri.parse('https://www.zara.com/fr/panier?session=secret');
+final _other = Uri.parse('https://shop.example.com/robe?token=secret');
+
+void main() {
+  late _MockAnalytics analytics;
+  late ShoppingSiteBannerMemory memory;
+
+  setUp(() {
+    analytics = _MockAnalytics();
+    when(
+      () => analytics.logEvent(any(), properties: any(named: 'properties')),
+    ).thenAnswer((_) async {});
+    memory = ShoppingSiteBannerMemory();
+  });
+
+  ShoppingSiteCubit cubit() => ShoppingSiteCubit(analytics, memory);
+
+  /// Propriétés des émissions de [event] ; vide si l'événement n'est pas parti.
+  List<Map<String, Object>> emitted(String event) {
+    final calls = verify(
+      () => analytics.logEvent(
+        event,
+        properties: captureAny(named: 'properties'),
+      ),
+    );
+    return calls.captured.cast<Map<String, Object>>();
+  }
+
+  /// Aucune valeur mesurée ne porte une adresse, un hôte ou un chemin.
+  void expectNoUrl(Map<String, Object> properties) {
+    for (final value in properties.values) {
+      final text = '$value';
+      for (final leak in ['http', 'zara.com', 'example', 'secret', '/']) {
+        expect(text, isNot(contains(leak)), reason: '$properties');
+      }
+    }
+  }
+
+  test('état de départ : chargement, pas d erreur, rappel déplié', () {
+    final c = cubit();
+    expect(c.state.loading, isTrue);
+    expect(c.state.failed, isFalse);
+    expect(c.state.reminderCollapsed, isFalse);
+    expect(c.state.host, isEmpty);
+  });
+
+  group('ouverture', () {
+    test('boutique connue : code mesuré une fois, hôte de départ retenu', () {
+      final c = cubit()
+        ..opened(merchantCode: 'zara', startUrl: _zara, withParcel: false)
+        ..opened(merchantCode: 'zara', startUrl: _zara, withParcel: false);
+
+      expect(c.state.host, 'www.zara.com');
+      final events = emitted(AnalyticsEvents.shoppingSiteOpened);
+      expect(events, hasLength(1));
+      expect(events.single, {'merchant': 'zara', 'with_parcel': false});
+      expectNoUrl(events.single);
+    });
+
+    test('boutique servie par le back : son code, s il en a la forme', () {
+      cubit().opened(
+        merchantCode: 'decathlon',
+        startUrl: Uri.parse('https://www.decathlon.fr/'),
+        withParcel: true,
+      );
+      expect(emitted(AnalyticsEvents.shoppingSiteOpened).single, {
+        'merchant': 'decathlon',
+        'with_parcel': true,
+      });
+    });
+
+    test('autre site : aucun code, jamais l hôte', () {
+      cubit().opened(merchantCode: null, startUrl: _other, withParcel: false);
+      final props = emitted(AnalyticsEvents.shoppingSiteOpened).single;
+      expect(props.containsKey('merchant'), isFalse);
+      expectNoUrl(props);
+    });
+
+    test('code qui n a pas la forme d un code : écarté', () {
+      cubit().opened(
+        merchantCode: 'https://shop.example.com',
+        startUrl: _other,
+        withParcel: false,
+      );
+      final props = emitted(AnalyticsEvents.shoppingSiteOpened).single;
+      expect(props.containsKey('merchant'), isFalse);
+      expectNoUrl(props);
+    });
+  });
+
+  group('chargement', () {
+    test('début de page : chargement, hôte de la page, erreur effacée', () {
+      final c = cubit()
+        ..opened(merchantCode: 'zara', startUrl: _zara, withParcel: false)
+        ..mainFrameFailed(
+          const WebResourceError(errorCode: -2, description: 'x'),
+        )
+        ..pageStarted(Uri.parse('https://pay.banque.fr/3ds?t=secret'));
+
+      expect(c.state.loading, isTrue);
+      expect(c.state.failed, isFalse);
+      expect(c.state.host, 'pay.banque.fr');
+    });
+
+    test('début d une page sans adresse https : l hôte reste', () {
+      final c = cubit()
+        ..opened(merchantCode: 'zara', startUrl: _zara, withParcel: false)
+        ..pageStarted(null);
+      expect(c.state.host, 'www.zara.com');
+    });
+
+    test('fin de page : chargement terminé, une erreur reste affichée', () {
+      final c = cubit()..pageFinished();
+      expect(c.state.loading, isFalse);
+
+      // Android appelle la fin de page après l'erreur : elle reste.
+      c
+        ..mainFrameFailed(
+          const WebResourceError(errorCode: -2, description: 'x'),
+        )
+        ..pageFinished();
+      expect(c.state.failed, isTrue);
+    });
+
+    test('page principale en échec : erreur, mesure sans adresse', () {
+      final c = cubit()
+        ..opened(merchantCode: 'zara', startUrl: _zara, withParcel: false)
+        ..mainFrameFailed(
+          const WebResourceError(
+            errorCode: -2,
+            description: 'net::ERR_NAME_NOT_RESOLVED https://www.zara.com/',
+            errorType: WebResourceErrorType.hostLookup,
+            url: 'https://www.zara.com/fr/panier?session=secret',
+          ),
+        );
+
+      expect(c.state.failed, isTrue);
+      expect(c.state.loading, isFalse);
+      final props = emitted(AnalyticsEvents.shoppingSiteLoadFailed).single;
+      expect(props, {
+        'merchant': 'zara',
+        'error_code': -2,
+        'error_type': 'hostLookup',
+      });
+      expectNoUrl(props);
+    });
+
+    test('réessayer : erreur effacée, chargement repris', () {
+      final c = cubit()
+        ..mainFrameFailed(
+          const WebResourceError(errorCode: -2, description: 'x'),
+        )
+        ..retry();
+      expect(c.state.failed, isFalse);
+      expect(c.state.loading, isTrue);
+    });
+  });
+
+  group('rappel de paiement', () {
+    test('replié puis déplié, gardé pour la session', () {
+      final c = cubit()..toggleReminder();
+      expect(c.state.reminderCollapsed, isTrue);
+      expect(memory.collapsed, isTrue);
+
+      // Un autre site ouvert pendant la session le retrouve replié.
+      expect(cubit().state.reminderCollapsed, isTrue);
+
+      c.toggleReminder();
+      expect(c.state.reminderCollapsed, isFalse);
+      expect(memory.collapsed, isFalse);
+    });
+  });
+
+  test('aide ouverte : mesure avec le code seulement', () {
+    cubit()
+      ..opened(merchantCode: 'zara', startUrl: _zara, withParcel: false)
+      ..helpOpened();
+    final props = emitted(AnalyticsEvents.shoppingSiteHelpOpened).single;
+    expect(props, {'merchant': 'zara'});
+  });
+
+  test('aide d un autre site : aucune propriété', () {
+    cubit()
+      ..opened(merchantCode: null, startUrl: _other, withParcel: false)
+      ..helpOpened();
+    expect(emitted(AnalyticsEvents.shoppingSiteHelpOpened).single, isEmpty);
+  });
+
+  test('rappels de la WebView après la fermeture : sans effet', () async {
+    final c = cubit();
+    await c.close();
+    expect(
+      () => c
+        ..pageStarted(_zara)
+        ..pageFinished()
+        ..mainFrameFailed(
+          const WebResourceError(errorCode: -2, description: 'x'),
+        )
+        ..retry()
+        ..toggleReminder()
+        ..helpOpened(),
+      returnsNormally,
+    );
+  });
+}

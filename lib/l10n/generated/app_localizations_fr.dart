@@ -29815,6 +29815,80 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce lien n\'est pas encore valide. Touchez Rechercher pour savoir pourquoi.';
 
   @override
+  String shoppingSiteHostLine(String host) {
+    return '$host dans Yadony';
+  }
+
+  @override
+  String get shoppingSiteHelp => 'Aide';
+
+  @override
+  String shoppingSiteReminder(String merchant) {
+    return 'Vous payez $merchant directement, avec votre carte. Votre carte va chez le marchand, pas chez Yadony.';
+  }
+
+  @override
+  String get shoppingSiteReminderGeneric =>
+      'Vous payez ce marchand directement, avec votre carte. Votre carte va chez le marchand, pas chez Yadony.';
+
+  @override
+  String shoppingSiteReminderShort(String merchant) {
+    return 'Vous payez $merchant directement';
+  }
+
+  @override
+  String get shoppingSiteReminderShortGeneric =>
+      'Vous payez ce marchand directement';
+
+  @override
+  String get shoppingSiteReminderCollapse => 'Réduire le rappel';
+
+  @override
+  String get shoppingSiteReminderExpand => 'Afficher le rappel';
+
+  @override
+  String get shoppingSiteLinkBlocked => 'Ce lien ne peut pas s\'ouvrir ici';
+
+  @override
+  String get shoppingSiteErrorTitle => 'Impossible d\'afficher ce site';
+
+  @override
+  String get shoppingSiteErrorBody =>
+      'Vérifiez votre connexion, puis réessayez. Si le site ne s\'ouvre toujours pas, ouvrez-le dans votre navigateur.';
+
+  @override
+  String get shoppingSiteOpenInBrowser => 'Ouvrir dans le navigateur';
+
+  @override
+  String get shoppingSiteBrowserFailed => 'Impossible d\'ouvrir le navigateur';
+
+  @override
+  String get shoppingCardRefusedTitle =>
+      'Votre carte a été refusée par le marchand ?';
+
+  @override
+  String get shoppingCardRefusedIntro =>
+      'Le paiement se fait chez le marchand : Yadony ne voit pas votre carte. Voici ce qui règle le plus souvent le problème.';
+
+  @override
+  String get shoppingCardRefusedOtherCard => 'Essayez une autre carte.';
+
+  @override
+  String get shoppingCardRefusedBankApp =>
+      'Activez les paiements en ligne et internationaux dans l\'appli de votre banque.';
+
+  @override
+  String get shoppingCardRefusedLimit =>
+      'Vérifiez le plafond de paiement de votre carte.';
+
+  @override
+  String get shoppingCardRefusedTransport =>
+      'Le transport déjà payé reste remboursable : annulez avant la réception du colis.';
+
+  @override
+  String get shoppingCardRefusedOk => 'Compris';
+
+  @override
   String get shoppingMissingMerchant => 'Choisissez la boutique';
 
   @override
