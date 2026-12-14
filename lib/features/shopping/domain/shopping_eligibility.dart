@@ -2,6 +2,8 @@ import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/transport_mode.dart';
+import 'package:dony/features/shopping/data/models/shopping_view.dart'
+    show shoppingUrlAuthorityHasAt;
 import 'package:flutter/foundation.dart';
 
 /// Pourquoi un trajet ne peut pas recevoir un achat en ligne, dans l'ordre où
@@ -145,8 +147,8 @@ const int kShoppingCartUrlMaxLength = 500;
 /// identifiant avant l'hôte (`user:pass@`, ou un `@` seul), 500 caractères
 /// au plus (règle du back : 422 `shopping-invalid-cart-url`).
 ///
-/// Sert aussi à l'affichage des liens d'un colis (panier côté voyageur,
-/// suivi des commandes) : un lien à identifiants peut faire lire un autre
+/// Sert aussi à l'affichage des liens d'un colis (suivi des commandes, lien
+/// d'un article saisi à la main) : un lien à identifiants peut faire lire un autre
 /// site que celui affiché, il n'est jamais montré.
 bool isValidShoppingCartUrl(String raw) {
   final url = raw.trim();
@@ -154,13 +156,5 @@ bool isValidShoppingCartUrl(String raw) {
   if (RegExp(r'\s').hasMatch(url)) return false;
   final uri = Uri.tryParse(url);
   if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) return false;
-  return uri.userInfo.isEmpty && !_authorityHasAt(url);
-}
-
-/// Un `@` dans l'autorité du lien brut : `Uri` oublie un identifiant vide
-/// (`https://@zara.com` n'a pas de `userInfo`).
-bool _authorityHasAt(String url) {
-  final rest = url.substring(url.indexOf('//') + 2);
-  final end = rest.indexOf(RegExp('[/?#]'));
-  return (end < 0 ? rest : rest.substring(0, end)).contains('@');
+  return uri.userInfo.isEmpty && !shoppingUrlAuthorityHasAt(url);
 }

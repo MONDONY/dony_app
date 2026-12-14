@@ -111,12 +111,13 @@ void main() {
       expect(find.byType(ShoppingItemsList), findsNothing);
     });
 
-    testWidgets('items replace the cart link', (tester) async {
+    testWidgets('items replace the cart link (a served link is ignored)', (
+      tester,
+    ) async {
       await pump(
         tester,
         ShoppingRequestBlock.ofBid(
           _bid(
-            cartUrl: null,
             cartCaptureUrl: null,
             items: [
               shoppingTestItem(),
@@ -162,6 +163,9 @@ void main() {
         find.byKey(const Key('shopping-request-cart-capture')),
         findsOneWidget,
       );
+      // Le lien du panier servi par défaut dans `_bid` n'est pas montré.
+      expect(find.text('Ouvrir le panier'), findsNothing);
+      expect(find.byKey(const Key('shopping-request-open-cart')), findsNothing);
     });
 
     testWidgets('traveler without a sender name : generic title', (

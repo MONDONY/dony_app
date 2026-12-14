@@ -243,10 +243,18 @@ bool isValidShoppingItemUrl(String raw) {
   if (RegExp(r'\s').hasMatch(url) || url.contains('#')) return false;
   final uri = Uri.tryParse(url);
   if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) return false;
+  return uri.userInfo.isEmpty && !shoppingUrlAuthorityHasAt(url);
+}
+
+/// Un `@` dans l'autorité du lien brut `https://…` : `Uri` oublie un
+/// identifiant vide (`https://@zara.com` n'a pas de `userInfo`). Seule
+/// vérification de ce genre de l'app : [isValidShoppingItemUrl] et
+/// `isValidShoppingCartUrl` s'y appuient. Définie ici, dans `data/`, parce que
+/// les modèles de `data/` ne dépendent pas du domaine.
+bool shoppingUrlAuthorityHasAt(String url) {
   final rest = url.substring(url.indexOf('//') + 2);
-  final end = rest.indexOf(RegExp('[/?]'));
-  final authority = end < 0 ? rest : rest.substring(0, end);
-  return uri.userInfo.isEmpty && !authority.contains('@');
+  final end = rest.indexOf(RegExp('[/?#]'));
+  return (end < 0 ? rest : rest.substring(0, end)).contains('@');
 }
 
 /// Article de la sélection de l'expéditeur, tel que le back le sert au

@@ -29,9 +29,9 @@ import 'package:flutter/material.dart';
 /// la liste entière (sans bouton). Sous `DonyReplayMask` : ni un nom, ni une
 /// image d'article ne part dans le replay.
 ///
-/// Mesure `shopping_item_link_opened` : la boutique ([merchantCode] ou
-/// [merchantName], reconnue seulement si elle est connue) et le rôle, jamais
-/// le nom, le lien, le prix ni l'image.
+/// Mesure `shopping_item_link_opened` : la boutique ([merchantCode] de la
+/// vitrine, comme `shopping_parcel_created`, sinon le nom d'une boutique
+/// connue seulement) et le rôle, jamais le nom, le lien, le prix ni l'image.
 class ShoppingItemsList extends StatelessWidget {
   const ShoppingItemsList({
     super.key,
@@ -125,10 +125,9 @@ class ShoppingItemsList extends StatelessWidget {
         getItSafe<AnalyticsService>()?.logEvent(
           AnalyticsEvents.shoppingItemLinkOpened,
           properties: shoppingEventProperties(
-            merchant: shoppingMerchantAnalyticsCode(
-              code: merchantCode,
-              name: merchantName,
-            ),
+            merchant:
+                shoppingVitrineAnalyticsCode(merchantCode) ??
+                shoppingMerchantAnalyticsCode(name: merchantName),
             role: forTraveler ? 'traveler' : 'sender',
           ),
         ),
@@ -192,31 +191,40 @@ class _ItemRow extends StatelessWidget {
                 ),
               ),
               if (_canOpen(item))
-                TextButton(
-                  key: Key('shopping-items-open-${item.id}'),
-                  onPressed: onOpen,
-                  style: TextButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    minimumSize: const Size(kDonyMinTapTarget, 36),
-                    tapTargetSize: MaterialTapTargetSize.padded,
-                    alignment: AlignmentDirectional.centerStart,
-                    foregroundColor: cs.primary,
-                    textStyle: tt.labelLarge,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      DonyIcon('link', size: 15, color: cs.primary),
-                      const SizedBox(width: DonySpacing.xs),
-                      Flexible(
-                        child: Text(
-                          l.shoppingItemOpen,
-                          maxLines: 1,
-                          softWrap: false,
-                          overflow: TextOverflow.ellipsis,
+                // Annoncé avec le nom de l'article : plusieurs liens
+                // identiques se suivent dans la liste. `onTap` explicite : le
+                // nœud remplace celui du bouton.
+                Semantics(
+                  link: true,
+                  label: '${l.shoppingItemOpen}, ${item.name}',
+                  onTap: onOpen,
+                  excludeSemantics: true,
+                  child: TextButton(
+                    key: Key('shopping-items-open-${item.id}'),
+                    onPressed: onOpen,
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(kDonyMinTapTarget, 36),
+                      tapTargetSize: MaterialTapTargetSize.padded,
+                      alignment: AlignmentDirectional.centerStart,
+                      foregroundColor: cs.primary,
+                      textStyle: tt.labelLarge,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        DonyIcon('link', size: 15, color: cs.primary),
+                        const SizedBox(width: DonySpacing.xs),
+                        Flexible(
+                          child: Text(
+                            l.shoppingItemOpen,
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
             ],

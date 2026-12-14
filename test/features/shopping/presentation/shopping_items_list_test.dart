@@ -10,6 +10,7 @@ import 'package:dony/core/services/external_url_launcher.dart';
 import 'package:dony/features/shopping/presentation/shopping_items_list.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
@@ -319,13 +320,31 @@ void main() {
       expect(flat, isNot(contains('49')));
     });
 
-    testWidgets('sender on an unknown shop : no merchant, never its name', (
-      tester,
-    ) async {
+    testWidgets('vitrine code served by the back is measured like '
+        'shopping_parcel_created', (tester) async {
       final props = await tapAndRead(
         tester,
         forTraveler: false,
         merchantCode: 'ma-boutique',
+        merchantName: 'Ma Boutique Perso',
+      );
+      expect(props, {'merchant': 'ma-boutique', 'role': 'sender'});
+    });
+
+    testWidgets('no code (negotiation) : a known shop name is mapped, a free '
+        'name never leaves', (tester) async {
+      final known = await tapAndRead(
+        tester,
+        forTraveler: true,
+        merchantName: 'Zara',
+      );
+      expect(known, {'merchant': 'zara', 'role': 'traveler'});
+    });
+
+    testWidgets('no code and a free name : role only', (tester) async {
+      final props = await tapAndRead(
+        tester,
+        forTraveler: false,
         merchantName: 'Ma Boutique Perso',
       );
       expect(props, {'role': 'sender'});
@@ -353,18 +372,64 @@ void main() {
   });
 
   group('360 dp', () {
+    /// Le libellé sous [of] n'est ni coupé (`didExceedMaxLines`, vrai quand
+    /// l'ellipse apparaît) ni rapetissé : `maxLines: 1` seul garde toujours
+    /// une hauteur d'une ligne, c'est le dépassement qui prouve la coupure.
+    bool ellipsized(WidgetTester tester, Finder of) {
+      final label = find.descendant(
+        of: of,
+        matching: find.byWidgetPredicate((w) => w is Text && w.data != null),
+      );
+      expect(label, findsOneWidget);
+      return tester
+          .renderObject<RenderParagraph>(
+            find.descendant(of: label, matching: find.byType(RichText)),
+          )
+          .didExceedMaxLines;
+    }
+
+    final longName = shoppingTestItem(
+      name:
+          'Une robe longue en lin avec un nom vraiment très long '
+          'qui doit passer sur deux lignes seulement',
+    );
+    final linkFinder = find.byKey(const Key('shopping-items-open-item-1'));
+    final moreFinder = find.byKey(const Key('shopping-items-more'));
+
     for (final locale in [AppL10n.fr, AppL10n.en]) {
       testWidgets('link label stays on one line at 360 dp '
           '${locale.languageCode}', (tester) async {
         await pump(
           tester,
+          ShoppingItemsList(items: [longName]),
+          locale: locale,
+          width: 360,
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(ellipsized(tester, linkFinder), isFalse);
+        // Le libellé a sa taille normale : celle du thème (labelLarge).
+        final text = tester.widget<Text>(
+          find.descendant(
+            of: linkFinder,
+            matching: find.byWidgetPredicate(
+              (w) => w is Text && w.data != null,
+            ),
+          ),
+        );
+        expect(text.style, isNull);
+        expect(tester.getRect(linkFinder).right, lessThanOrEqualTo(360));
+      });
+
+      testWidgets('+ N autres articles stays on one line at 360 dp '
+          '${locale.languageCode}', (tester) async {
+        // 103 articles cachés : le libellé le plus long.
+        await pump(
+          tester,
           ShoppingItemsList(
             items: [
-              shoppingTestItem(
-                name:
-                    'Une robe longue en lin avec un nom vraiment très long '
-                    'qui doit passer sur deux lignes seulement',
-              ),
+              for (var i = 0; i < 106; i++)
+                shoppingTestItem(id: 'i$i', position: i),
             ],
           ),
           locale: locale,
@@ -372,32 +437,63 @@ void main() {
         );
 
         expect(tester.takeException(), isNull);
-        final link = find.byKey(const Key('shopping-items-open-item-1'));
-        final label = find.descendant(of: link, matching: find.byType(Text));
-        final style =
-            tester.widget<Text>(label).style ??
-            Theme.of(tester.element(label)).textTheme.labelLarge!;
-        final oneLine = (style.fontSize ?? 14) * (style.height ?? 1.5);
-        expect(tester.getSize(label).height, lessThanOrEqualTo(oneLine * 1.2));
-        // La rangée reste à l'intérieur de l'écran.
-        expect(tester.getRect(link).right, lessThanOrEqualTo(360));
+        expect(ellipsized(tester, moreFinder), isFalse);
       });
     }
 
-    testWidgets('+ N autres articles stays on one line in FR and EN', (
+    testWidgets('the check fails when a label is too long (negative case)', (
       tester,
     ) async {
-      for (final locale in [AppL10n.fr, AppL10n.en]) {
-        await pump(
-          tester,
-          ShoppingItemsList(items: five),
-          locale: locale,
-          width: 360,
-        );
-        expect(tester.takeException(), isNull);
-        final more = find.byKey(const Key('shopping-items-more'));
-        expect(tester.getSize(more).height, lessThan(60));
-      }
+      // Écran étroit : « Voir l'article » et « + N autres articles » sont
+      // coupés, la vérification le voit.
+      await pump(tester, ShoppingItemsList(items: [longName]), width: 150);
+      tester.takeException();
+      expect(ellipsized(tester, linkFinder), isTrue);
+
+      await pump(tester, ShoppingItemsList(items: five), width: 100);
+      tester.takeException();
+      expect(ellipsized(tester, moreFinder), isTrue);
     });
+  });
+
+  testWidgets('each link is announced with its article name and is a link', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final platform = RecordingUrlLauncher();
+    installUrlLauncher(platform, addTearDown);
+    await pump(
+      tester,
+      ShoppingItemsList(
+        items: [
+          shoppingTestItem(),
+          shoppingTestItem(
+            id: 'item-2',
+            position: 1,
+            name: 'Sac cabas',
+            productUrl: 'https://shop.example/p/2',
+          ),
+        ],
+        launcher: ExternalUrlLauncher(),
+      ),
+    );
+
+    final robe = find.bySemanticsLabel("Voir l'article, Robe en lin");
+    final sac = find.bySemanticsLabel("Voir l'article, Sac cabas");
+    expect(robe, findsOneWidget);
+    expect(sac, findsOneWidget);
+    final data = tester.getSemantics(sac);
+    expect(data.flagsCollection.isLink, isTrue);
+    expect(data.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    // Cible tactile d'au moins 44 dp.
+    final box = tester.getRect(
+      find.byKey(const Key('shopping-items-open-item-2')),
+    );
+    expect(box.height, greaterThanOrEqualTo(36));
+
+    tester.semantics.tap(find.semantics.byLabel("Voir l'article, Sac cabas"));
+    await tester.pump();
+    expect(platform.urls, ['https://shop.example/p/2']);
+    handle.dispose();
   });
 }

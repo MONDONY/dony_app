@@ -1,7 +1,7 @@
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/features/shopping/data/models/shopping_details.dart';
-import 'package:dony/features/shopping/domain/shopping_eligibility.dart'
-    show isValidShoppingCartUrl;
+import 'package:dony/features/shopping/data/models/shopping_view.dart'
+    show isValidShoppingItemUrl;
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 
 /// Longueur maximale du nom d'un article (règle du back).
@@ -32,7 +32,7 @@ ShoppingItemDetails? shoppingItemDetailsOf(
   final name = _name(item.name);
   if (name == null) return null;
   final url = item.productUrl.removeFragment().toString();
-  if (url.contains('#') || !isValidShoppingCartUrl(url)) return null;
+  if (!isValidShoppingItemUrl(url)) return null;
   final price = _price(item.priceAmount, item.priceCurrency);
   final key = imageKey?.trim();
   return ShoppingItemDetails(
