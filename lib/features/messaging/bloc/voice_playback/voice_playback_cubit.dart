@@ -37,8 +37,9 @@ class VoicePlaybackCubit extends Cubit<VoicePlaybackState> {
       switch (state.status) {
         case VoicePlaybackStatus.playing:
           await _player.pause();
-          if (!isClosed)
+          if (!isClosed) {
             emit(state.copyWith(status: VoicePlaybackStatus.paused));
+          }
         case VoicePlaybackStatus.paused:
           await _player.resume();
           if (!isClosed) {

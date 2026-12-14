@@ -22,6 +22,23 @@ class DonyComposerAttach {
   final bool locked;
 }
 
+/// Micro de la barre de saisie (messages vocaux, YADO-2249) : il prend la place
+/// du bouton d'envoi tant que le champ est vide.
+///
+/// [locked] : les vocaux ne sont pas (encore) permis, le micro est grisé et son
+/// tap appelle [onLocked] pour expliquer pourquoi.
+class DonyComposerMic {
+  const DonyComposerMic({
+    required this.onTap,
+    required this.onLocked,
+    this.locked = false,
+  });
+
+  final VoidCallback onTap;
+  final VoidCallback onLocked;
+  final bool locked;
+}
+
 /// Barre de saisie façon WhatsApp, partagée par le chat des messages et le fil
 /// d'un ticket de support : « + » à gauche, champ au milieu, appareil photo à
 /// l'intérieur à droite (masqué dès qu'un texte est saisi), bouton rond
@@ -40,6 +57,7 @@ class DonyChatComposer extends StatelessWidget {
     this.focusNode,
     this.sending = false,
     this.attach,
+    this.mic,
     this.above,
     this.maxLength,
     this.onSubmitted,
@@ -55,6 +73,11 @@ class DonyChatComposer extends StatelessWidget {
 
   /// `null` : ni « + » ni appareil photo.
   final DonyComposerAttach? attach;
+
+  /// `null` : pas de micro, le bouton d'envoi reste seul (chat du support,
+  /// fonction éteinte). Sinon le micro remplace l'envoi tant que le champ est
+  /// vide.
+  final DonyComposerMic? mic;
 
   /// Contenu posé au-dessus de la pilule (vignettes d'images en attente).
   final Widget? above;
@@ -177,15 +200,22 @@ class DonyChatComposer extends StatelessWidget {
                               ? attach.onLocked
                               : attach.onCamera,
                         ),
-                      _SendButton(
-                        key: const Key('chat-send-button'),
-                        enabled: canSend(value.text) && !sending,
-                        sending: sending,
-                        onTap: onSend,
-                        duration: reduceMotion
-                            ? Duration.zero
-                            : const Duration(milliseconds: 150),
-                      ),
+                      if (mic != null && !hasText)
+                        _MicButton(
+                          key: const Key('chat-mic-button'),
+                          locked: mic!.locked,
+                          onTap: mic!.locked ? mic!.onLocked : mic!.onTap,
+                        )
+                      else
+                        _SendButton(
+                          key: const Key('chat-send-button'),
+                          enabled: canSend(value.text) && !sending,
+                          sending: sending,
+                          onTap: onSend,
+                          duration: reduceMotion
+                              ? Duration.zero
+                              : const Duration(milliseconds: 150),
+                        ),
                     ],
                   );
                 },
@@ -305,6 +335,49 @@ class _SendButton extends StatelessWidget {
                     ),
                   ),
                 ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bouton rond du micro : primaire, grisé quand les vocaux ne sont pas permis.
+class _MicButton extends StatelessWidget {
+  const _MicButton({super.key, required this.locked, required this.onTap});
+
+  final bool locked;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
+    return Semantics(
+      button: true,
+      label: locked ? l.chatVoiceLockedSemantics : l.chatVoiceRecordTooltip,
+      container: true,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SizedBox(
+          width: DonyChatComposer._hit,
+          height: DonyChatComposer._hit,
+          child: Center(
+            child: Opacity(
+              opacity: locked ? 0.4 : 1,
+              child: Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: cs.primary,
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: Icon(Icons.mic_rounded, size: 20, color: cs.onPrimary),
               ),
             ),
           ),

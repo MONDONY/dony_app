@@ -29287,6 +29287,150 @@ abstract class AppLocalizations {
   /// **'La photo n\'a pas pu être envoyée.'**
   String get chatPhotoSendFailed;
 
+  /// Extrait d'une citation dont le message cité est un message vocal (YADO-2249).
+  ///
+  /// In fr, this message translates to:
+  /// **'Message vocal'**
+  String get chatQuoteVoice;
+
+  /// Libellé d'accessibilité du bouton micro de la saisie (YADO-2249).
+  ///
+  /// In fr, this message translates to:
+  /// **'Message vocal'**
+  String get chatVoiceRecordTooltip;
+
+  /// Libellé d'accessibilité du micro grisé (YADO-2249).
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages vocaux indisponibles pour le moment'**
+  String get chatVoiceLockedSemantics;
+
+  /// Titre de la feuille ouverte par le micro grisé (YADO-2249).
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages vocaux disponibles après le paiement'**
+  String get chatVoiceLockedTitle;
+
+  /// Corps de la feuille du micro grisé (YADO-2249).
+  ///
+  /// In fr, this message translates to:
+  /// **'Les messages vocaux seront disponibles une fois la demande acceptée et payée.'**
+  String get chatVoiceLockedMessage;
+
+  /// Libellé de la barre d'enregistrement d'un message vocal (YADO-2249).
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrement'**
+  String get chatVoiceRecording;
+
+  /// Libellé d'accessibilité de la corbeille de la barre d'enregistrement (YADO-2249).
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer l\'enregistrement'**
+  String get chatVoiceCancelTooltip;
+
+  /// Libellé d'accessibilité du bouton d'envoi de la barre d'enregistrement (YADO-2249).
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer le message vocal'**
+  String get chatVoiceSendTooltip;
+
+  /// Snackbar : enregistrement de moins d'une seconde, rien n'est envoyé (YADO-2249).
+  ///
+  /// In fr, this message translates to:
+  /// **'Message vocal trop court. Parlez au moins 1 seconde.'**
+  String get chatVoiceTooShort;
+
+  /// Snackbar : le micro n'a pas pu démarrer, par exemple pris par un appel (YADO-2249).
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de démarrer l\'enregistrement. Réessayez.'**
+  String get chatVoiceUnavailable;
+
+  /// Snackbar : micro refusé cette fois, un nouveau tap le redemande (YADO-2249).
+  ///
+  /// In fr, this message translates to:
+  /// **'Micro refusé. Autorisez-le pour envoyer un message vocal.'**
+  String get chatVoicePermissionDenied;
+
+  /// Titre de la feuille affichée quand le micro est refusé pour de bon (YADO-2249).
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisez le micro'**
+  String get chatVoicePermissionTitle;
+
+  /// Corps de la feuille du micro refusé pour de bon (YADO-2249).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour envoyer un message vocal, Yadony a besoin d\'accéder à votre micro. Vous pouvez l\'activer dans les réglages de votre téléphone.'**
+  String get chatVoicePermissionBody;
+
+  /// Bouton de la feuille du micro refusé : ouvre les réglages du téléphone (YADO-2249).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir les réglages'**
+  String get chatVoiceOpenSettings;
+
+  /// Bulle d'un vocal purgé par le back : le message reste, l'audio n'est plus disponible (YADO-2249).
+  ///
+  /// In fr, this message translates to:
+  /// **'Message vocal expiré'**
+  String get chatVoiceExpired;
+
+  /// Libellé d'accessibilité du bouton lecture d'une bulle vocale (YADO-2249).
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire le message vocal'**
+  String get chatVoicePlay;
+
+  /// Libellé d'accessibilité du bouton pause d'une bulle vocale (YADO-2249).
+  ///
+  /// In fr, this message translates to:
+  /// **'Mettre le message vocal en pause'**
+  String get chatVoicePause;
+
+  /// Sous une bulle vocale dont le téléchargement a échoué : un tap réessaie (YADO-2249).
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture impossible. Touchez pour réessayer.'**
+  String get chatVoiceLoadFailed;
+
+  /// Sous une bulle vocale en cours d'envoi (YADO-2249).
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi…'**
+  String get chatVoiceSending;
+
+  /// Sous une bulle vocale dont l'envoi a échoué, avec Réessayer et Supprimer (YADO-2249).
+  ///
+  /// In fr, this message translates to:
+  /// **'Non envoyé'**
+  String get chatVoiceNotSent;
+
+  /// Snackbar : le serveur a refusé un vocal (403 media-not-allowed, YADO-2249).
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'envoi de messages vocaux n\'est plus possible dans cette conversation.'**
+  String get chatVoiceNotAllowed;
+
+  /// Snackbar : trop de vocaux envoyés (429 media-rate-limited, YADO-2249).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez envoyé beaucoup de messages vocaux. Réessayez dans quelques minutes.'**
+  String get chatVoiceRateLimited;
+
+  /// Snackbar : échec d'envoi d'un vocal, réessayable depuis la bulle (YADO-2249).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le message vocal n\'a pas pu être envoyé.'**
+  String get chatVoiceSendFailed;
+
+  /// Snackbar : vocal refusé par le back (422, YADO-2249).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce message vocal n\'a pas pu être envoyé : format ou durée refusés.'**
+  String get chatVoiceInvalid;
+
   /// Entrée de l'appui long sur un message reçu : signaler ce message (FLUTTER-B4).
   ///
   /// In fr, this message translates to:

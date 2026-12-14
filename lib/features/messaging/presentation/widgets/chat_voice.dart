@@ -247,7 +247,6 @@ class ChatPendingVoiceBubble extends StatelessWidget {
                 opacity: failed ? 0.6 : 0.85,
                 child: DonyChatBubbleShell(
                   isMe: true,
-                  tail: true,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [

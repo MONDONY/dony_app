@@ -117,6 +117,9 @@ class VoiceRecorderCubit extends Cubit<VoiceRecorderState> {
     }
   }
 
+  /// Ouvre les réglages du téléphone (micro refusé pour de bon).
+  Future<void> openSettings() => _service.openSettings();
+
   /// Corbeille : abandonne l'enregistrement ou le vocal arrêté.
   Future<void> cancel() => _abandon('user');
 

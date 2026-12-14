@@ -42,6 +42,8 @@ import 'package:dony/features/messaging/presentation/chat_photo_viewer_screen.da
 import 'package:dony/features/messaging/presentation/widgets/chat_photo.dart';
 import 'package:dony/features/messaging/presentation/widgets/chat_retention_banner.dart';
 import 'package:dony/features/messaging/presentation/widgets/chat_support_line.dart';
+import 'package:dony/features/messaging/presentation/widgets/chat_voice.dart';
+import 'package:dony/features/messaging/presentation/widgets/chat_voice_scope.dart';
 import 'package:dony/features/messaging/presentation/widgets/edit_message_sheet.dart';
 import 'package:dony/features/messaging/presentation/widgets/inquiry_booking_card.dart';
 import 'package:dony/features/messaging/presentation/widgets/inquiry_locked_bar.dart';
@@ -782,6 +784,23 @@ class _ChatScreenState extends State<ChatScreen> {
     bloc.add(ChatMessageDeleteRequested(message.id));
   }
 
+  void _onVoiceSendFailed(ChatVoiceSendFailed state) {
+    final l = context.l10n;
+    final message = switch (state.failure) {
+      ChatImageFailure.notAllowed => l.chatVoiceNotAllowed,
+      ChatImageFailure.rateLimited => l.chatVoiceRateLimited,
+      ChatImageFailure.invalid => l.chatVoiceInvalid,
+      ChatImageFailure.other => l.chatVoiceSendFailed,
+    };
+    DonySnackbar.show(
+      context,
+      message: message,
+      type: state.failure == ChatImageFailure.rateLimited
+          ? DonySnackbarType.warning
+          : DonySnackbarType.error,
+    );
+  }
+
   void _onImageSendFailed(ChatImageSendFailed state) {
     final l = context.l10n;
     final message = switch (state.failure) {
@@ -1140,408 +1159,447 @@ class _ChatScreenState extends State<ChatScreen> {
           child: Divider(height: 1, color: cs.outlineVariant),
         ),
       ),
-      body: BlocConsumer<ChatBloc, ChatState>(
-        listenWhen: (_, current) =>
-            current is ChatConversationDeleted ||
-            current is ChatError ||
-            current is ChatSendRejected ||
-            current is ChatSendFailed ||
-            current is ChatImageSendFailed ||
-            current is ChatMessageEditFailed,
-        // Signaux ponctuels aussitôt remplacés par l'état du fil : jamais
-        // dessinés, la liste des messages reste à l'écran.
-        buildWhen: (_, current) =>
-            current is! ChatSendRejected &&
-            current is! ChatSendFailed &&
-            current is! ChatImageSendFailed &&
-            current is! ChatMessageEditFailed,
-        listener: (context, state) {
-          if (state is ChatSendRejected) {
-            _onSendRejected(state);
-          } else if (state is ChatSendFailed) {
-            _onSendFailed(state);
-          } else if (state is ChatImageSendFailed) {
-            _onImageSendFailed(state);
-          } else if (state is ChatMessageEditFailed) {
-            DonySnackbar.show(
-              context,
-              message: chatMessageEditFailureMessage(
-                l,
-                state.action,
-                state.failure,
-              ),
-              type: DonySnackbarType.error,
-            );
-          } else if (state is ChatConversationDeleted) {
-            getIt<ConversationListBloc>().add(
-              ConversationRemovedLocally(widget.conversation.id),
-            );
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (!context.mounted) return;
+      body: ChatVoiceScope(
+        conversationId: widget.conversation.id,
+        child: BlocConsumer<ChatBloc, ChatState>(
+          listenWhen: (_, current) =>
+              current is ChatConversationDeleted ||
+              current is ChatError ||
+              current is ChatSendRejected ||
+              current is ChatSendFailed ||
+              current is ChatImageSendFailed ||
+              current is ChatVoiceSendFailed ||
+              current is ChatMessageEditFailed,
+          // Signaux ponctuels aussitôt remplacés par l'état du fil : jamais
+          // dessinés, la liste des messages reste à l'écran.
+          buildWhen: (_, current) =>
+              current is! ChatSendRejected &&
+              current is! ChatSendFailed &&
+              current is! ChatImageSendFailed &&
+              current is! ChatVoiceSendFailed &&
+              current is! ChatMessageEditFailed,
+          listener: (context, state) {
+            if (state is ChatSendRejected) {
+              _onSendRejected(state);
+            } else if (state is ChatSendFailed) {
+              _onSendFailed(state);
+            } else if (state is ChatImageSendFailed) {
+              _onImageSendFailed(state);
+            } else if (state is ChatVoiceSendFailed) {
+              _onVoiceSendFailed(state);
+            } else if (state is ChatMessageEditFailed) {
               DonySnackbar.show(
                 context,
-                message: l.chatConversationDeletedSnackbar,
+                message: chatMessageEditFailureMessage(
+                  l,
+                  state.action,
+                  state.failure,
+                ),
+                type: DonySnackbarType.error,
               );
-              if (context.canPop()) context.pop();
-            });
-          } else if (state is ChatError) {
-            ErrorPresenter.show(context, state.error);
-          }
-        },
-        builder: (context, state) {
-          final isReadOnly = state is ChatReadOnly;
-          final pendingImages = state is ChatLoaded
-              ? state.pendingImages
-              : const <PendingChatImage>[];
-          // Le bloc ne sert un compteur qu'au demandeur d'un fil limité : le
-          // créateur, un fil ordinaire ou un fil levé n'ont rien de tout cela.
-          final inquiryRemaining = conversation.isInquiry && state is ChatLoaded
-              ? state.inquiryRemaining
-              : null;
-          final inquiryAsker = inquiryRemaining != null;
-          final inquiryLocked =
-              inquiryAsker && state is ChatLoaded && state.inquiryLimitReached;
-          final attachState = chatAttachStateFor(
-            conversation,
-            mediaAllowed: state is ChatLoaded && state.mediaAllowed,
-            readOnly: isReadOnly,
-          );
-          return Column(
-            children: [
-              // Effacement des échanges 3 jours après la livraison : rappelé
-              // en tête de chaque fil, avant comme après la purge. Pas sur une
-              // question avant réservation, sans colis ni livraison (supprimée
-              // après 30 jours sans activité).
-              if (!conversation.isInquiry)
-                ChatRetentionBanner(conversation: conversation),
-              // Question à un GP Pro sans trajet : son profil et ses départs,
-              // pour le demandeur seulement (le GP Pro n'a rien à y ouvrir).
-              if (conversation.isGpProInquiry && inquiryAsker)
-                _GpProInquiryBanner(
-                  cs: cs,
-                  tt: tt,
-                  disabled: isReadOnly,
-                  onTap: _openInquiryTrip,
-                )
-              else if (conversation.tripLabel != null)
-                _TripBanner(
-                  conversation: conversation,
-                  cs: cs,
-                  tt: tt,
-                  disabled:
-                      isReadOnly ||
-                      (conversation.isInquiry &&
-                          inquiryTripPathFor(conversation) == null),
-                  // Le destinataire n'a pas accès au détail du bid : son
-                  // bandeau mène à l'écran du colis qu'il va recevoir.
-                  // Question sans annonce : bandeau désactivé (`disabled`).
-                  onTap: conversation.isInquiry
-                      ? _openInquiryTrip
-                      : () => _navigate(trackingPathFor(conversation), null),
-                ),
-              // Question pour l'équipe Yadony : WhatsApp du support, sans
-              // quitter la discussion. Absente tant que le numéro n'est pas
-              // réglé dans l'admin.
-              ChatSupportLine(tripLabel: conversation.tripLabel),
-              if (isReadOnly && !conversation.messagesPurged)
-                _ReadOnlyBanner(cs: cs, tt: tt),
-              if (conversation.bidStatus != null)
-                _BidStatusBanner(
-                  status: conversation.bidStatus!,
-                  cs: cs,
-                  tt: tt,
-                ),
-              // « J'ai donné mon colis » : l'expéditeur déclare la remise
-              // sans QR (yadony-back #809).
-              ChatHandoverLink(conversation: conversation),
+            } else if (state is ChatConversationDeleted) {
+              getIt<ConversationListBloc>().add(
+                ConversationRemovedLocally(widget.conversation.id),
+              );
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (!context.mounted) return;
+                DonySnackbar.show(
+                  context,
+                  message: l.chatConversationDeletedSnackbar,
+                );
+                if (context.canPop()) context.pop();
+              });
+            } else if (state is ChatError) {
+              ErrorPresenter.show(context, state.error);
+            }
+          },
+          builder: (context, state) {
+            final isReadOnly = state is ChatReadOnly;
+            final pendingImages = state is ChatLoaded
+                ? state.pendingImages
+                : const <PendingChatImage>[];
+            final pendingVoices = state is ChatLoaded
+                ? state.pendingVoices
+                : const <PendingChatVoice>[];
+            // Le bloc ne sert un compteur qu'au demandeur d'un fil limité : le
+            // créateur, un fil ordinaire ou un fil levé n'ont rien de tout cela.
+            final inquiryRemaining =
+                conversation.isInquiry && state is ChatLoaded
+                ? state.inquiryRemaining
+                : null;
+            final inquiryAsker = inquiryRemaining != null;
+            final inquiryLocked =
+                inquiryAsker &&
+                state is ChatLoaded &&
+                state.inquiryLimitReached;
+            final attachState = chatAttachStateFor(
+              conversation,
+              mediaAllowed: state is ChatLoaded && state.mediaAllowed,
+              readOnly: isReadOnly,
+            );
+            return Column(
+              children: [
+                // Effacement des échanges 3 jours après la livraison : rappelé
+                // en tête de chaque fil, avant comme après la purge. Pas sur une
+                // question avant réservation, sans colis ni livraison (supprimée
+                // après 30 jours sans activité).
+                if (!conversation.isInquiry)
+                  ChatRetentionBanner(conversation: conversation),
+                // Question à un GP Pro sans trajet : son profil et ses départs,
+                // pour le demandeur seulement (le GP Pro n'a rien à y ouvrir).
+                if (conversation.isGpProInquiry && inquiryAsker)
+                  _GpProInquiryBanner(
+                    cs: cs,
+                    tt: tt,
+                    disabled: isReadOnly,
+                    onTap: _openInquiryTrip,
+                  )
+                else if (conversation.tripLabel != null)
+                  _TripBanner(
+                    conversation: conversation,
+                    cs: cs,
+                    tt: tt,
+                    disabled:
+                        isReadOnly ||
+                        (conversation.isInquiry &&
+                            inquiryTripPathFor(conversation) == null),
+                    // Le destinataire n'a pas accès au détail du bid : son
+                    // bandeau mène à l'écran du colis qu'il va recevoir.
+                    // Question sans annonce : bandeau désactivé (`disabled`).
+                    onTap: conversation.isInquiry
+                        ? _openInquiryTrip
+                        : () => _navigate(trackingPathFor(conversation), null),
+                  ),
+                // Question pour l'équipe Yadony : WhatsApp du support, sans
+                // quitter la discussion. Absente tant que le numéro n'est pas
+                // réglé dans l'admin.
+                ChatSupportLine(tripLabel: conversation.tripLabel),
+                if (isReadOnly && !conversation.messagesPurged)
+                  _ReadOnlyBanner(cs: cs, tt: tt),
+                if (conversation.bidStatus != null)
+                  _BidStatusBanner(
+                    status: conversation.bidStatus!,
+                    cs: cs,
+                    tt: tt,
+                  ),
+                // « J'ai donné mon colis » : l'expéditeur déclare la remise
+                // sans QR (yadony-back #809).
+                ChatHandoverLink(conversation: conversation),
 
-              Expanded(
-                child: Builder(
-                  builder: (context) {
-                    if (state is ChatLoading || state is ChatInitial) {
-                      return const DonyChatSkeleton();
-                    }
-                    if (state is ChatError) {
-                      return DonyEmptyState(
-                        type: DonyEmptyStateType.error,
-                        mascotte: DonyMascotteType.erreurLegere,
-                        iconAsset: 'wifi-off',
-                        title: l.chatConnectionLostTitle,
-                        description: ErrorPresenter.resolve(
-                          state.error,
-                          l10n: context.l10n,
-                        ).message,
-                        actionLabel: l.commonRetry,
-                        onAction: () =>
-                            context.read<ChatBloc>().add(_subscribeEvent()),
-                      );
-                    }
-
-                    final messages = switch (state) {
-                      ChatLoaded(:final messages) => messages,
-                      ChatReadOnly(:final messages) => messages,
-                      _ => null,
-                    };
-                    final quotedMessages = switch (state) {
-                      ChatLoaded(:final quotedMessages) => quotedMessages,
-                      ChatReadOnly(:final quotedMessages) => quotedMessages,
-                      _ => const <String, MessageModel?>{},
-                    };
-                    final loaded = {
-                      for (final m in messages ?? const <MessageModel>[])
-                        m.id: m,
-                    };
-                    _messageKeys.removeWhere(
-                      (id, _) => !loaded.containsKey(id),
-                    );
-
-                    if (messages != null) {
-                      if (messages.isEmpty && pendingImages.isEmpty) {
-                        return Center(
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: DonySpacing.lg,
-                            ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                DonyIcon(
-                                  'message-circle',
-                                  size: 48,
-                                  color: cs.onSurfaceVariant.withValues(
-                                    alpha: 0.35,
-                                  ),
-                                ),
-                                const SizedBox(height: DonySpacing.md),
-                                Text(
-                                  conversation.messagesPurged
-                                      ? l.chatMessagesPurgedEmptyTitle
-                                      : l.chatEmptyStateTitle,
-                                  style: tt.bodyMedium?.copyWith(
-                                    color: cs.onSurfaceVariant,
-                                  ),
-                                ),
-                                if (inquiryAsker)
-                                  InquiryNote(
-                                    text: inquiryIntroText(l, conversation),
-                                  ),
-                              ],
-                            ),
-                          ),
+                Expanded(
+                  child: Builder(
+                    builder: (context) {
+                      if (state is ChatLoading || state is ChatInitial) {
+                        return const DonyChatSkeleton();
+                      }
+                      if (state is ChatError) {
+                        return DonyEmptyState(
+                          type: DonyEmptyStateType.error,
+                          mascotte: DonyMascotteType.erreurLegere,
+                          iconAsset: 'wifi-off',
+                          title: l.chatConnectionLostTitle,
+                          description: ErrorPresenter.resolve(
+                            state.error,
+                            l10n: context.l10n,
+                          ).message,
+                          actionLabel: l.commonRetry,
+                          onAction: () =>
+                              context.read<ChatBloc>().add(_subscribeEvent()),
                         );
                       }
-                      return ListView.builder(
-                        controller: _scrollController,
-                        reverse: true,
-                        padding: const EdgeInsets.fromLTRB(
-                          DonySpacing.lg,
-                          DonySpacing.sm,
-                          DonySpacing.lg,
-                          DonySpacing.md,
-                        ),
-                        itemCount: pendingImages.length + messages.length,
-                        itemBuilder: (context, rawIndex) {
-                          // La carte « Prêt à… » et le plafond d'une question
-                          // vivent sous le fil, au-dessus de la saisie.
-                          final itemIndex = rawIndex;
-                          // Photos en cours d'envoi en bas du fil (liste
-                          // inversée : index 0 = le plus récent).
-                          if (itemIndex < pendingImages.length) {
-                            final pending = pendingImages[itemIndex];
-                            return ChatPendingImageBubble(
-                              image: pending,
-                              onRetry: () => context.read<ChatBloc>().add(
-                                ChatImageRetryRequested(pending.localId),
-                              ),
-                              onDiscard: () => context.read<ChatBloc>().add(
-                                ChatImageDiscardRequested(pending.localId),
-                              ),
-                            ).animate().fadeIn(
-                              duration: 180.ms,
-                              curve: Curves.easeOutCubic,
-                            );
-                          }
-                          final index = itemIndex - pendingImages.length;
-                          final message = messages[index];
-                          final isMe = message.senderId == _myUid;
-                          final quote = _quoteFor(
-                            message,
-                            loaded,
-                            quotedMessages,
-                            displayName,
-                          );
-                          final canReply =
-                              !isReadOnly &&
-                              !message.isDeleted &&
-                              message.type != MessageType.system;
-                          final quotedId = message.replyToId;
-                          final canReport =
-                              !isMe &&
-                              !message.isDeleted &&
-                              message.type != MessageType.system;
-                          // FLUTTER-MG : ses propres messages texte, moins
-                          // de 15 min, fil modifiable. Le délai est revu à
-                          // l'ouverture du menu ; le serveur reste seul juge.
-                          final canEdit =
-                              !isReadOnly &&
-                              message.isEditableBy(_myUid, DateTime.now());
-                          final showSep = _showDateSeparator(messages, index);
-                          // Dernier d'un groupe (visuellement en bas du groupe) :
-                          // le message plus récent (index-1) a un autre expéditeur,
-                          // ou c'est le plus récent, ou un séparateur les coupe.
-                          final isLastOfGroup =
-                              index == 0 ||
-                              messages[index - 1].senderId !=
-                                  message.senderId ||
-                              _showDateSeparator(messages, index - 1);
-                          return Column(
-                            children: [
-                              if (showSep)
-                                DonyChatDateSeparator(date: message.sentAt),
-                              KeyedSubtree(
-                                key: _keyFor(message.id),
-                                child: ValueListenableBuilder<String?>(
-                                  valueListenable: _highlighted,
-                                  builder: (context, highlighted, child) =>
-                                      _HighlightFlash(
-                                        active: highlighted == message.id,
-                                        child: child!,
-                                      ),
-                                  child:
-                                      _MessageBubble(
-                                            message: message,
-                                            isMe: isMe,
-                                            isLastOfGroup: isLastOfGroup,
-                                            quote: quote,
-                                            conversationId: conversation.id,
-                                            onReply: canReply
-                                                ? () => _startReply(message)
-                                                : null,
-                                            // FLUTTER-CD : « Consultez les
-                                            // instructions… dans le suivi » mène
-                                            // au suivi du colis de ce fil.
-                                            onOpenTracking:
-                                                systemMessageLinksToTracking(
-                                                  message,
-                                                )
-                                                ? () => _navigate(
-                                                    trackingPathFor(
-                                                      conversation,
-                                                    ),
-                                                    null,
-                                                  )
-                                                : null,
-                                            onReport: canReport
-                                                ? () => _reportMessage(message)
-                                                : null,
-                                            onEdit: canEdit
-                                                ? () => unawaited(
-                                                    _editMessage(message),
-                                                  )
-                                                : null,
-                                            onDelete: canEdit
-                                                ? () => unawaited(
-                                                    _deleteMessage(message),
-                                                  )
-                                                : null,
-                                            onOpenImage: () =>
-                                                _openPhoto(message),
-                                            onQuoteTap:
-                                                quote != null &&
-                                                    quote.inThread &&
-                                                    quotedId != null
-                                                ? () => unawaited(
-                                                    _scrollToMessage(quotedId),
-                                                  )
-                                                : null,
-                                          )
-                                          .animate()
-                                          .fadeIn(
-                                            duration: 180.ms,
-                                            curve: Curves.easeOutCubic,
-                                          )
-                                          .slideY(
-                                            begin: 0.06,
-                                            end: 0,
-                                            duration: 180.ms,
-                                            curve: Curves.easeOutCubic,
-                                          ),
-                                ),
-                              ),
-                            ],
-                          );
-                        },
-                      );
-                    }
-                    return const SizedBox.shrink();
-                  },
-                ),
-              ),
 
-              _MessagingMuteGate(
-                builder: (mutedUntil) => mutedUntil != null
-                    ? _MutedBanner(until: mutedUntil)
-                    : inquiryLocked
-                    ? InquiryLockedBar(
-                        limit:
-                            conversation.inquiryMessageLimit ??
-                            ConversationModel.defaultInquiryMessageLimit,
-                        name: inquiryCounterpartFirstName(l, conversation),
-                        gpPro: conversation.isGpProInquiry,
-                        onBook: () =>
-                            _openInquiryTrip(source: InquiryBookingSource.lock),
-                      )
-                    : _withInquiryQuota(
-                        // Carte « Prêt à… » puis compteur, juste au-dessus de
-                        // la saisie, toujours visibles (maquette du lot C).
-                        quota: inquiryAsker && !isReadOnly
-                            ? Column(
+                      final messages = switch (state) {
+                        ChatLoaded(:final messages) => messages,
+                        ChatReadOnly(:final messages) => messages,
+                        _ => null,
+                      };
+                      final quotedMessages = switch (state) {
+                        ChatLoaded(:final quotedMessages) => quotedMessages,
+                        ChatReadOnly(:final quotedMessages) => quotedMessages,
+                        _ => const <String, MessageModel?>{},
+                      };
+                      final loaded = {
+                        for (final m in messages ?? const <MessageModel>[])
+                          m.id: m,
+                      };
+                      _messageKeys.removeWhere(
+                        (id, _) => !loaded.containsKey(id),
+                      );
+
+                      if (messages != null) {
+                        if (messages.isEmpty &&
+                            pendingImages.isEmpty &&
+                            pendingVoices.isEmpty) {
+                          return Center(
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: DonySpacing.lg,
+                              ),
+                              child: Column(
                                 mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  _inquiryBookingCard(conversation),
-                                  InquiryQuotaBar(
-                                    remaining: inquiryRemaining,
-                                    limit:
-                                        conversation.inquiryMessageLimit ??
-                                        ConversationModel
-                                            .defaultInquiryMessageLimit,
+                                  DonyIcon(
+                                    'message-circle',
+                                    size: 48,
+                                    color: cs.onSurfaceVariant.withValues(
+                                      alpha: 0.35,
+                                    ),
                                   ),
+                                  const SizedBox(height: DonySpacing.md),
+                                  Text(
+                                    conversation.messagesPurged
+                                        ? l.chatMessagesPurgedEmptyTitle
+                                        : l.chatEmptyStateTitle,
+                                    style: tt.bodyMedium?.copyWith(
+                                      color: cs.onSurfaceVariant,
+                                    ),
+                                  ),
+                                  if (inquiryAsker)
+                                    InquiryNote(
+                                      text: inquiryIntroText(l, conversation),
+                                    ),
                                 ],
-                              )
-                            : null,
-                        compose: _ComposeArea(
-                          replyingTo: state is ChatLoaded
-                              ? state.replyingTo
-                              : null,
-                          replyAuthorIsMe: state is ChatLoaded
-                              ? state.replyingTo?.senderId == _myUid
-                              : false,
-                          otherName: displayName,
-                          onCancelReply: () => context.read<ChatBloc>().add(
-                            const ChatReplyCancelled(),
+                              ),
+                            ),
+                          );
+                        }
+                        return ListView.builder(
+                          controller: _scrollController,
+                          reverse: true,
+                          padding: const EdgeInsets.fromLTRB(
+                            DonySpacing.lg,
+                            DonySpacing.sm,
+                            DonySpacing.lg,
+                            DonySpacing.md,
                           ),
-                          input: _InputBar(
-                            controller: _controller,
-                            focusNode: _inputFocus,
-                            showTopBorder:
-                                state is! ChatLoaded ||
-                                state.replyingTo == null,
-                            isSending: _isSending,
-                            disabled: isReadOnly,
-                            onSendText: _sendText,
-                            attachState: attachState,
-                            onPlus: () => unawaited(_onPlusTapped()),
-                            onCamera: () =>
-                                unawaited(_sendPhotoFrom(ImageSource.camera)),
-                            onAttachLocked: _onAttachLocked,
+                          itemCount:
+                              pendingVoices.length +
+                              pendingImages.length +
+                              messages.length,
+                          itemBuilder: (context, rawIndex) {
+                            // La carte « Prêt à… » et le plafond d'une question
+                            // vivent sous le fil, au-dessus de la saisie.
+                            final itemIndex = rawIndex;
+                            // Vocaux puis photos en cours d'envoi en bas du fil
+                            // (liste inversée : index 0 = le plus récent).
+                            if (itemIndex < pendingVoices.length) {
+                              final pending = pendingVoices[itemIndex];
+                              return ChatPendingVoiceBubble(
+                                voice: pending,
+                                onRetry: () => context.read<ChatBloc>().add(
+                                  ChatVoiceRetryRequested(pending.localId),
+                                ),
+                                onDiscard: () => context.read<ChatBloc>().add(
+                                  ChatVoiceDiscardRequested(pending.localId),
+                                ),
+                              ).animate().fadeIn(
+                                duration: 180.ms,
+                                curve: Curves.easeOutCubic,
+                              );
+                            }
+                            final imageIndex = itemIndex - pendingVoices.length;
+                            if (imageIndex < pendingImages.length) {
+                              final pending = pendingImages[imageIndex];
+                              return ChatPendingImageBubble(
+                                image: pending,
+                                onRetry: () => context.read<ChatBloc>().add(
+                                  ChatImageRetryRequested(pending.localId),
+                                ),
+                                onDiscard: () => context.read<ChatBloc>().add(
+                                  ChatImageDiscardRequested(pending.localId),
+                                ),
+                              ).animate().fadeIn(
+                                duration: 180.ms,
+                                curve: Curves.easeOutCubic,
+                              );
+                            }
+                            final index = imageIndex - pendingImages.length;
+                            final message = messages[index];
+                            final isMe = message.senderId == _myUid;
+                            final quote = _quoteFor(
+                              message,
+                              loaded,
+                              quotedMessages,
+                              displayName,
+                            );
+                            final canReply =
+                                !isReadOnly &&
+                                !message.isDeleted &&
+                                message.type != MessageType.system;
+                            final quotedId = message.replyToId;
+                            final canReport =
+                                !isMe &&
+                                !message.isDeleted &&
+                                message.type != MessageType.system;
+                            // FLUTTER-MG : ses propres messages texte, moins
+                            // de 15 min, fil modifiable. Le délai est revu à
+                            // l'ouverture du menu ; le serveur reste seul juge.
+                            final canEdit =
+                                !isReadOnly &&
+                                message.isEditableBy(_myUid, DateTime.now());
+                            final showSep = _showDateSeparator(messages, index);
+                            // Dernier d'un groupe (visuellement en bas du groupe) :
+                            // le message plus récent (index-1) a un autre expéditeur,
+                            // ou c'est le plus récent, ou un séparateur les coupe.
+                            final isLastOfGroup =
+                                index == 0 ||
+                                messages[index - 1].senderId !=
+                                    message.senderId ||
+                                _showDateSeparator(messages, index - 1);
+                            return Column(
+                              children: [
+                                if (showSep)
+                                  DonyChatDateSeparator(date: message.sentAt),
+                                KeyedSubtree(
+                                  key: _keyFor(message.id),
+                                  child: ValueListenableBuilder<String?>(
+                                    valueListenable: _highlighted,
+                                    builder: (context, highlighted, child) =>
+                                        _HighlightFlash(
+                                          active: highlighted == message.id,
+                                          child: child!,
+                                        ),
+                                    child:
+                                        _MessageBubble(
+                                              message: message,
+                                              isMe: isMe,
+                                              isLastOfGroup: isLastOfGroup,
+                                              quote: quote,
+                                              conversationId: conversation.id,
+                                              onReply: canReply
+                                                  ? () => _startReply(message)
+                                                  : null,
+                                              // FLUTTER-CD : « Consultez les
+                                              // instructions… dans le suivi » mène
+                                              // au suivi du colis de ce fil.
+                                              onOpenTracking:
+                                                  systemMessageLinksToTracking(
+                                                    message,
+                                                  )
+                                                  ? () => _navigate(
+                                                      trackingPathFor(
+                                                        conversation,
+                                                      ),
+                                                      null,
+                                                    )
+                                                  : null,
+                                              onReport: canReport
+                                                  ? () =>
+                                                        _reportMessage(message)
+                                                  : null,
+                                              onEdit: canEdit
+                                                  ? () => unawaited(
+                                                      _editMessage(message),
+                                                    )
+                                                  : null,
+                                              onDelete: canEdit
+                                                  ? () => unawaited(
+                                                      _deleteMessage(message),
+                                                    )
+                                                  : null,
+                                              onOpenImage: () =>
+                                                  _openPhoto(message),
+                                              onQuoteTap:
+                                                  quote != null &&
+                                                      quote.inThread &&
+                                                      quotedId != null
+                                                  ? () => unawaited(
+                                                      _scrollToMessage(
+                                                        quotedId,
+                                                      ),
+                                                    )
+                                                  : null,
+                                            )
+                                            .animate()
+                                            .fadeIn(
+                                              duration: 180.ms,
+                                              curve: Curves.easeOutCubic,
+                                            )
+                                            .slideY(
+                                              begin: 0.06,
+                                              end: 0,
+                                              duration: 180.ms,
+                                              curve: Curves.easeOutCubic,
+                                            ),
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        );
+                      }
+                      return const SizedBox.shrink();
+                    },
+                  ),
+                ),
+
+                _MessagingMuteGate(
+                  builder: (mutedUntil) => mutedUntil != null
+                      ? _MutedBanner(until: mutedUntil)
+                      : inquiryLocked
+                      ? InquiryLockedBar(
+                          limit:
+                              conversation.inquiryMessageLimit ??
+                              ConversationModel.defaultInquiryMessageLimit,
+                          name: inquiryCounterpartFirstName(l, conversation),
+                          gpPro: conversation.isGpProInquiry,
+                          onBook: () => _openInquiryTrip(
+                            source: InquiryBookingSource.lock,
+                          ),
+                        )
+                      : _withInquiryQuota(
+                          // Carte « Prêt à… » puis compteur, juste au-dessus de
+                          // la saisie, toujours visibles (maquette du lot C).
+                          quota: inquiryAsker && !isReadOnly
+                              ? Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    _inquiryBookingCard(conversation),
+                                    InquiryQuotaBar(
+                                      remaining: inquiryRemaining,
+                                      limit:
+                                          conversation.inquiryMessageLimit ??
+                                          ConversationModel
+                                              .defaultInquiryMessageLimit,
+                                    ),
+                                  ],
+                                )
+                              : null,
+                          compose: _ComposeArea(
+                            replyingTo: state is ChatLoaded
+                                ? state.replyingTo
+                                : null,
+                            replyAuthorIsMe: state is ChatLoaded
+                                ? state.replyingTo?.senderId == _myUid
+                                : false,
+                            otherName: displayName,
+                            onCancelReply: () => context.read<ChatBloc>().add(
+                              const ChatReplyCancelled(),
+                            ),
+                            input: _InputBar(
+                              controller: _controller,
+                              focusNode: _inputFocus,
+                              showTopBorder:
+                                  state is! ChatLoaded ||
+                                  state.replyingTo == null,
+                              isSending: _isSending,
+                              disabled: isReadOnly,
+                              onSendText: _sendText,
+                              attachState: attachState,
+                              onPlus: () => unawaited(_onPlusTapped()),
+                              onCamera: () =>
+                                  unawaited(_sendPhotoFrom(ImageSource.camera)),
+                              onAttachLocked: _onAttachLocked,
+                            ),
                           ),
                         ),
-                      ),
-              ),
-            ],
-          );
-        },
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -2152,7 +2210,8 @@ class _MessageBubble extends StatelessWidget {
     final longPressable =
         (onReply != null || onReport != null) &&
         (message.type == MessageType.image ||
-            message.type == MessageType.location);
+            message.type == MessageType.location ||
+            message.type == MessageType.voice);
     Widget bubble = Padding(
       padding: EdgeInsets.only(bottom: isLastOfGroup ? DonySpacing.sm : 2),
       child: Row(
@@ -2225,6 +2284,12 @@ class _MessageBubble extends StatelessWidget {
                               byAuthor: message.isDeletedByAuthor,
                               cs: cs,
                               tt: tt,
+                            )
+                          : message.type == MessageType.voice
+                          ? ChatVoiceContent(
+                              message: message,
+                              conversationId: conversationId,
+                              isMe: isMe,
                             )
                           : message.isServerImage
                           ? ChatServerImage(
@@ -2345,6 +2410,7 @@ class _QuoteData {
   return switch (message.type) {
     MessageType.image => ('image', l.chatQuotePhoto, false),
     MessageType.location => ('map-pin', l.chatQuoteLocation, false),
+    MessageType.voice => (null, l.chatQuoteVoice, false),
     _ => (null, message.body ?? '', false),
   };
 }
@@ -3100,22 +3166,27 @@ class _InputBar extends StatelessWidget {
       );
     }
 
-    return DonyChatComposer(
-      controller: controller,
-      focusNode: focusNode,
-      hintText: l.chatMessageHint,
-      maxLength: ChatMessageRules.maxLength,
+    return ChatVoiceInput(
+      attachState: attachState,
       showTopBorder: showTopBorder,
-      onSend: onSendText,
-      canSend: (draft) => draft.trim().isNotEmpty && !isSending,
-      attach: attachState == ChatAttachState.hidden
-          ? null
-          : DonyComposerAttach(
-              onPlus: onPlus ?? () {},
-              onCamera: onCamera ?? () {},
-              onLocked: onAttachLocked ?? () {},
-              locked: attachState == ChatAttachState.locked,
-            ),
+      composer: (mic) => DonyChatComposer(
+        controller: controller,
+        focusNode: focusNode,
+        hintText: l.chatMessageHint,
+        maxLength: ChatMessageRules.maxLength,
+        showTopBorder: showTopBorder,
+        onSend: onSendText,
+        canSend: (draft) => draft.trim().isNotEmpty && !isSending,
+        mic: mic,
+        attach: attachState == ChatAttachState.hidden
+            ? null
+            : DonyComposerAttach(
+                onPlus: onPlus ?? () {},
+                onCamera: onCamera ?? () {},
+                onLocked: onAttachLocked ?? () {},
+                locked: attachState == ChatAttachState.locked,
+              ),
+      ),
     );
   }
 }
