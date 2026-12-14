@@ -1,5 +1,6 @@
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_session_reset.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
@@ -26,16 +27,35 @@ void main() {
         createdAt: DateTime(2026, 12, 14, 10),
       ),
     );
+    ShoppingSelectionStore.add(
+      ShoppingSelectionItem(
+        localId: 'a',
+        merchantKey: 'amazon',
+        merchantCode: 'amazon',
+        merchantName: 'Amazon',
+        name: 'Bouilloire électrique',
+        priceAmount: 29.99,
+        priceCurrency: 'EUR',
+        productUrl: Uri.parse('https://www.amazon.fr/dp/B0C1ABCD23'),
+        imageSourceUrl: null,
+        source: ShoppingItemSource.page,
+        addedAt: DateTime(2026, 12, 14, 10),
+      ),
+    );
   });
 
-  tearDown(ShoppingCartDraftStore.clear);
+  tearDown(() {
+    ShoppingCartDraftStore.clear();
+    ShoppingSelectionStore.clear();
+  });
 
-  test('déconnexion : panier gardé vidé, rappel de paiement déplié, cookies '
-      'des sites marchands vidés', () async {
+  test('déconnexion : panier gardé vidé, sélection vidée, rappel de paiement '
+      'déplié, cookies des sites marchands vidés', () async {
     resetShoppingSessionMemory(bannerMemory: memory);
     await pumpEventQueue();
 
     expect(ShoppingCartDraftStore.current, isNull);
+    expect(ShoppingSelectionStore.items, isEmpty);
     expect(memory.collapsed, isFalse);
     expect(FakeWebViewPlatform.cookieClears, 1);
   });

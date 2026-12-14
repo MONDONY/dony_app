@@ -1,0 +1,30 @@
+{
+  "_note": "Écrit à la main d'après la forme publique d'une fiche produit H&M (JSON-LD Product, offres en liste, image en chaîne avec paramètres), tel que le rendrait kShoppingProductReaderScript. À recaler sur appareil.",
+  "page": "https://www2.hm.com/fr_fr/productpage.1234567001.html",
+  "title": "Pull en maille fine - Beige clair - FEMME | H&M FR",
+  "envelope": {
+    "v": 1,
+    "blocked": false,
+    "page": "https://www2.hm.com/fr_fr/productpage.1234567001.html",
+    "ld": [
+      {
+        "@type": "Product",
+        "name": "Pull en maille fine",
+        "image": "https://image.hm.com/assets/hm/3a/4b/3a4b5c6d7e8f.jpg?imwidth=1260",
+        "offers": [
+          {
+            "@type": "Offer",
+            "price": "24.99",
+            "priceCurrency": "EUR"
+          }
+        ]
+      }
+    ],
+    "meta": {
+      "og:title": "Pull en maille fine - Beige clair - FEMME | H&M FR",
+      "og:url": "https://www2.hm.com/fr_fr/productpage.1234567001.html",
+      "og:type": "product"
+    },
+    "canonical": "https://www2.hm.com/fr_fr/productpage.1234567001.html"
+  }
+}

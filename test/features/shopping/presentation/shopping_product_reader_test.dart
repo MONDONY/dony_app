@@ -1,0 +1,174 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:dony/features/shopping/domain/shopping_product_snapshot.dart';
+import 'package:dony/features/shopping/presentation/shopping_product_reader.dart';
+import 'package:fake_async/fake_async.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Lecteur de fiche produit : contrôle de la page AVANT le script, script
+/// constant lancé une fois, délai de 3 s, toute erreur en `invalidResult`.
+void main() {
+  final product = Uri.parse('https://www.zara.com/fr/fr/robe-p1.html?v1=2');
+
+  String envelopeFor(Uri page, {Map<String, Object?>? ld}) => jsonEncode({
+    'v': 1,
+    'blocked': false,
+    'page': 'https://${page.host}${page.path}',
+    'ld': [?ld],
+    'meta': <String, String>{},
+    'canonical': null,
+  });
+
+  late List<String> scripts;
+  late int titleReads;
+
+  setUp(() {
+    scripts = [];
+    titleReads = 0;
+  });
+
+  ShoppingProductReader reader({
+    Uri? page,
+    bool noPage = false,
+    FutureOr<Object> Function()? result,
+    String? title = 'Titre de la page',
+  }) => ShoppingProductReader(
+    runScript: (script) async {
+      scripts.add(script);
+      return result == null
+          ? envelopeFor(
+              page ?? product,
+              ld: {'@type': 'Product', 'name': 'Robe'},
+            )
+          : await result();
+    },
+    currentUrl: () async => noPage ? null : page ?? product,
+    title: () async {
+      titleReads++;
+      return title;
+    },
+  );
+
+  ShoppingProductReadFailure refused(ShoppingProductRead read) {
+    expect(read, isA<ShoppingProductRefused>());
+    return (read as ShoppingProductRefused).reason;
+  }
+
+  test('runs the constant script once and returns the product', () async {
+    final read = await reader().read();
+    expect(read, isA<ShoppingProductFound>());
+    expect((read as ShoppingProductFound).snapshot.name, 'Robe');
+    expect(scripts, [kShoppingProductReaderScript]);
+    // Le titre ne sert qu'à l'ajout à la main.
+    expect(titleReads, 0);
+  });
+
+  test('never runs the script on a refused page', () async {
+    for (final page in [
+      'https://www.zara.com/fr/fr/shop/cart',
+      'https://www.amazon.fr/ap/signin',
+      'https://secure.asos.com/fr/identity/login',
+    ]) {
+      final read = await reader(page: Uri.parse(page)).read();
+      expect(refused(read), ShoppingProductReadFailure.blockedPage);
+    }
+    expect(scripts, isEmpty);
+    expect(titleReads, 0);
+  });
+
+  test('no readable page : invalidResult without script', () async {
+    expect(
+      refused(await reader(noPage: true).read()),
+      ShoppingProductReadFailure.invalidResult,
+    );
+    final throwing = ShoppingProductReader(
+      runScript: (script) async {
+        scripts.add(script);
+        return '';
+      },
+      currentUrl: () async => throw StateError('WebView détruite'),
+      title: () async => null,
+    );
+    expect(
+      refused(await throwing.read()),
+      ShoppingProductReadFailure.invalidResult,
+    );
+    expect(scripts, isEmpty);
+  });
+
+  test('script error gives invalidResult', () async {
+    final read = await reader(
+      result: () => throw Exception('JavaScript error'),
+    ).read();
+    expect(refused(read), ShoppingProductReadFailure.invalidResult);
+  });
+
+  test('timeout after 3 s gives invalidResult', () {
+    fakeAsync((async) {
+      final never = Completer<Object>();
+      ShoppingProductRead? read;
+      unawaited(
+        reader(result: () => never.future).read().then((r) => read = r),
+      );
+      async.elapse(const Duration(milliseconds: 2900));
+      expect(read, isNull);
+      async.elapse(const Duration(milliseconds: 200));
+      expect(read, isA<ShoppingProductRefused>());
+      expect(
+        (read! as ShoppingProductRefused).reason,
+        ShoppingProductReadFailure.invalidResult,
+      );
+    });
+    expect(ShoppingProductReader.timeout, const Duration(seconds: 3));
+  });
+
+  test('no name : the page title is read for the manual add', () async {
+    final read = await reader(
+      result: () => envelopeFor(product),
+      title: '  Robe   midi  ',
+    ).read();
+    expect(read, isA<ShoppingProductManual>());
+    expect((read as ShoppingProductManual).title, 'Robe midi');
+    expect(
+      read.productUrl,
+      Uri.parse('https://www.zara.com/fr/fr/robe-p1.html'),
+    );
+    expect(titleReads, 1);
+  });
+
+  test('title that fails to read : manual add with an empty title', () async {
+    final failing = ShoppingProductReader(
+      runScript: (_) async => envelopeFor(product),
+      currentUrl: () async => product,
+      title: () async => throw StateError('pas de titre'),
+    );
+    final read = await failing.read();
+    expect(read, isA<ShoppingProductManual>());
+    expect((read as ShoppingProductManual).title, isEmpty);
+  });
+
+  test('the script stays the closed reader of D1', () {
+    // Jamais de canal ni d'envoi : seul un retour de valeur.
+    for (final forbidden in [
+      'postMessage',
+      'fetch(',
+      'XMLHttpRequest',
+      'document.cookie',
+      'localStorage',
+      'sessionStorage',
+      '.value',
+      'innerText',
+      'src=',
+      'eval(',
+    ]) {
+      expect(
+        kShoppingProductReaderScript,
+        isNot(contains(forbidden)),
+        reason: forbidden,
+      );
+    }
+    expect(kShoppingProductReaderScript, contains('input[type=password]'));
+    expect(kShoppingProductReaderScript, contains('out.length>65536'));
+  });
+}

@@ -4,6 +4,7 @@ import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/shopping/domain/shopping_analytics.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_product_page.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -26,6 +27,7 @@ class ShoppingSiteState extends Equatable {
     this.loading = true,
     this.failed = false,
     this.reminderCollapsed = false,
+    this.productPage = false,
   });
 
   /// Hôte de la page affichée (ou en cours de chargement). Jamais le chemin
@@ -41,20 +43,35 @@ class ShoppingSiteState extends Equatable {
   /// Rappel « Vous payez … directement » replié sur une ligne.
   final bool reminderCollapsed;
 
+  /// La page affichée peut être lue par « Ajouter à ma sélection »
+  /// ([isShoppingProductPageReadable] : ni panier, ni caisse, ni paiement,
+  /// ni connexion, ni compte). Faux : le bouton est grisé, avec l'indice ;
+  /// son appui relit quand même la page (cet état peut avoir un temps de
+  /// retard sur la WebView).
+  final bool productPage;
+
   ShoppingSiteState copyWith({
     String? host,
     bool? loading,
     bool? failed,
     bool? reminderCollapsed,
+    bool? productPage,
   }) => ShoppingSiteState(
     host: host ?? this.host,
     loading: loading ?? this.loading,
     failed: failed ?? this.failed,
     reminderCollapsed: reminderCollapsed ?? this.reminderCollapsed,
+    productPage: productPage ?? this.productPage,
   );
 
   @override
-  List<Object?> get props => [host, loading, failed, reminderCollapsed];
+  List<Object?> get props => [
+    host,
+    loading,
+    failed,
+    reminderCollapsed,
+    productPage,
+  ];
 }
 
 /// Pilote l'écran du site marchand et ses mesures.
@@ -97,7 +114,12 @@ class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
     _openedLogged = true;
     _merchant = shoppingVitrineAnalyticsCode(merchantCode);
     _startUrl = startUrl;
-    emit(state.copyWith(host: startUrl.host));
+    emit(
+      state.copyWith(
+        host: startUrl.host,
+        productPage: isShoppingProductPageReadable(startUrl),
+      ),
+    );
     unawaited(
       _analytics.logEvent(
         AnalyticsEvents.shoppingSiteOpened,
@@ -115,10 +137,17 @@ class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
   }
 
   /// Adresse `https` de la page affichée (changement d'adresse de la
-  /// WebView, fin de chargement) : l'hôte de la ligne au cadenas la suit.
+  /// WebView, fin de chargement) : l'hôte de la ligne au cadenas la suit, et
+  /// le bouton « Ajouter à ma sélection » se grise hors d'une page lisible
+  /// ([ShoppingSiteState.productPage]).
   void pageShown(Uri page) {
     if (isClosed || page.host.isEmpty) return;
-    emit(state.copyWith(host: page.host));
+    emit(
+      state.copyWith(
+        host: page.host,
+        productPage: isShoppingProductPageReadable(page),
+      ),
+    );
   }
 
   /// Fin du chargement (page chargée, ou navigation abandonnée alors qu'une

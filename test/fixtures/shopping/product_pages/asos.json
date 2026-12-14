@@ -1,0 +1,48 @@
+{
+  "_note": "Écrit à la main d'après la forme publique d'une fiche produit ASOS (JSON-LD ProductGroup, prix porté par la première variante hasVariant, image en ImageObject, sans lien canonique), tel que le rendrait kShoppingProductReaderScript. À recaler sur appareil.",
+  "page": "https://www.asos.com/fr/asos-design/asos-design-sac-cabas-en-toile/prd/203456789#colourWayId-203456790",
+  "title": "ASOS DESIGN - Sac cabas en toile - Écru | ASOS",
+  "envelope": {
+    "v": 1,
+    "blocked": false,
+    "page": "https://www.asos.com/fr/asos-design/asos-design-sac-cabas-en-toile/prd/203456789",
+    "ld": [
+      {
+        "@type": "ProductGroup",
+        "name": "ASOS DESIGN - Sac cabas en toile - Écru",
+        "url": "https://www.asos.com/fr/asos-design/asos-design-sac-cabas-en-toile/prd/203456789",
+        "image": [
+          {
+            "@type": "ImageObject",
+            "url": "https://images.asos-media.com/products/asos-design-sac-cabas-en-toile/203456789-1-ecru"
+          }
+        ],
+        "hasVariant": [
+          {
+            "@type": "Product",
+            "name": "ASOS DESIGN - Sac cabas en toile - Écru",
+            "offers": {
+              "@type": "Offer",
+              "price": 22.99,
+              "priceCurrency": "EUR"
+            }
+          },
+          {
+            "@type": "Product",
+            "name": "ASOS DESIGN - Sac cabas en toile - Noir",
+            "offers": {
+              "@type": "Offer",
+              "price": 24.99,
+              "priceCurrency": "EUR"
+            }
+          }
+        ]
+      }
+    ],
+    "meta": {
+      "og:title": "ASOS DESIGN - Sac cabas en toile - Écru | ASOS",
+      "og:type": "product"
+    },
+    "canonical": null
+  }
+}

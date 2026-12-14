@@ -1,0 +1,575 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+
+/// Ce que la lecture d'une fiche produit retient d'un article : son nom, son
+/// prix s'il est sûr, le lien `https` de l'article et celui de son image.
+///
+/// Rien d'autre de la page n'est gardé. [toString] ne montre ni le nom ni
+/// une adresse : un article peut finir dans un journal.
+@immutable
+class ShoppingProductSnapshot {
+  const ShoppingProductSnapshot({
+    required this.name,
+    required this.productUrl,
+    this.priceAmount,
+    this.priceCurrency,
+    this.imageUrl,
+  });
+
+  /// Nom de l'article, 1 à 200 caractères, espaces regroupés.
+  final String name;
+
+  /// Prix dans ]0 ; 100 000], toujours avec [priceCurrency], ou nul.
+  final double? priceAmount;
+
+  /// Devise ISO à trois lettres majuscules, toujours avec [priceAmount].
+  final String? priceCurrency;
+
+  /// Lien `https` de l'article, du même site que la page, sans fragment.
+  final Uri productUrl;
+
+  /// Image `https` de l'article (sur le site ou son CDN), ou nulle.
+  final Uri? imageUrl;
+
+  @override
+  String toString() =>
+      'ShoppingProductSnapshot(price: ${priceAmount != null}, '
+      'image: ${imageUrl != null})';
+}
+
+/// Raison d'une lecture refusée.
+enum ShoppingProductReadFailure {
+  /// L'adresse est celle d'un panier, d'une caisse, d'un paiement, d'une
+  /// connexion ou d'un compte : le script n'a pas été lancé.
+  blockedPage,
+
+  /// La page porte un champ de mot de passe ou de carte, ou un cadre de
+  /// paiement : le script n'a rien lu.
+  sensitivePage,
+
+  /// La page a changé entre le contrôle de l'adresse et la lecture.
+  pageChanged,
+
+  /// Réponse absente, illisible, trop longue, en erreur ou hors délai.
+  invalidResult,
+}
+
+/// Résultat d'une lecture de fiche produit.
+sealed class ShoppingProductRead {
+  const ShoppingProductRead();
+}
+
+/// L'article a été lu.
+final class ShoppingProductFound extends ShoppingProductRead {
+  const ShoppingProductFound(this.snapshot);
+
+  final ShoppingProductSnapshot snapshot;
+
+  @override
+  String toString() => 'ShoppingProductFound($snapshot)';
+}
+
+/// La page ne donne pas le nom de l'article : il s'ajoute à la main, avec
+/// le lien de la page (sans paramètres ni fragment) et son titre.
+final class ShoppingProductManual extends ShoppingProductRead {
+  const ShoppingProductManual({required this.productUrl, required this.title});
+
+  final Uri productUrl;
+
+  /// Titre de la page, 200 caractères au plus, vide s'il manque.
+  final String title;
+
+  @override
+  String toString() => 'ShoppingProductManual';
+}
+
+/// La lecture est refusée ([reason]).
+final class ShoppingProductRefused extends ShoppingProductRead {
+  const ShoppingProductRefused(this.reason);
+
+  final ShoppingProductReadFailure reason;
+
+  @override
+  String toString() => 'ShoppingProductRefused(${reason.name})';
+}
+
+/// Longueur maximale de l'enveloppe rendue par le script.
+const kShoppingProductEnvelopeMaxChars = 65536;
+
+/// Longueur maximale d'un nom d'article ou d'un titre de page.
+const kShoppingProductNameMaxChars = 200;
+
+/// Longueur maximale d'un lien d'article ou d'image.
+const kShoppingProductUrlMaxChars = 500;
+
+/// Prix maximal retenu.
+const _maxPrice = 100000;
+
+/// Clés gardées dans un bloc JSON-LD : les mêmes que le script.
+const _ldKeys = [
+  '@type',
+  '@graph',
+  'name',
+  'url',
+  'image',
+  'offers',
+  'price',
+  'lowPrice',
+  'priceCurrency',
+  'priceSpecification',
+  'hasVariant',
+];
+
+/// Balises `<meta>` lues par le script.
+const _metaKeys = [
+  'og:title',
+  'og:url',
+  'og:image',
+  'og:type',
+  'product:price:amount',
+  'product:price:currency',
+  'og:price:amount',
+  'og:price:currency',
+];
+
+/// Lit l'enveloppe [raw] rendue par `kShoppingProductReaderScript` pour la
+/// page [page] (adresse contrôlée avant le script) ; [title] est le titre
+/// de la page, pour l'ajout à la main.
+///
+/// - [raw] est une chaîne JSON (iOS), une chaîne JSON encodée une seconde
+///   fois (Android), ou déjà un objet ; plus de 65 536 caractères, illisible
+///   ou en erreur : [ShoppingProductReadFailure.invalidResult] ;
+/// - `blocked` : [ShoppingProductReadFailure.sensitivePage] ;
+/// - page lue ≠ hôte et chemin de [page] :
+///   [ShoppingProductReadFailure.pageChanged] ;
+/// - les blocs JSON-LD sont élagués une seconde fois ici
+///   ([pruneShoppingProductLd]) : une page hostile peut détourner `JSON` ou
+///   `Array` et rendre autre chose que la liste blanche ;
+/// - premier nœud `Product` ou `ProductGroup` (dans `@graph`, une liste ou
+///   un objet), repli sur les balises `og:` ; aucun nom :
+///   [ShoppingProductManual].
+ShoppingProductRead parseShoppingProductEnvelope(
+  Object? raw, {
+  required Uri page,
+  String? title,
+}) {
+  final envelope = _decodeEnvelope(raw);
+  if (envelope == null ||
+      envelope['v'] != 1 ||
+      envelope['error'] == true ||
+      envelope['blocked'] is! bool) {
+    return const ShoppingProductRefused(
+      ShoppingProductReadFailure.invalidResult,
+    );
+  }
+  if (envelope['blocked'] == true) {
+    return const ShoppingProductRefused(
+      ShoppingProductReadFailure.sensitivePage,
+    );
+  }
+  if (!_samePage(envelope['page'], page)) {
+    return const ShoppingProductRefused(ShoppingProductReadFailure.pageChanged);
+  }
+
+  final rawLd = envelope['ld'];
+  final ld = [
+    if (rawLd is List)
+      for (final block in rawLd.take(5)) pruneShoppingProductLd(block),
+  ];
+  final meta = _meta(envelope['meta']);
+  final canonical = envelope['canonical'];
+
+  final product = _findProduct(ld, 0);
+  final variant = _firstVariant(product);
+  final name =
+      shoppingProductCleanText(product?['name']) ??
+      shoppingProductCleanText(variant?['name']) ??
+      shoppingProductCleanText(meta['og:title']);
+  final pageOnly = _pageWithoutQuery(page);
+  if (name == null) {
+    return ShoppingProductManual(
+      productUrl: pageOnly,
+      title: shoppingProductCleanText(title) ?? '',
+    );
+  }
+
+  final price = _price(product, variant, meta);
+  final productUrl =
+      _sameSiteUrl(canonical, page) ??
+      _sameSiteUrl(product?['url'], page) ??
+      _sameSiteUrl(meta['og:url'], page) ??
+      pageOnly;
+  final imageUrl = _image(product, variant, meta, page);
+  return ShoppingProductFound(
+    ShoppingProductSnapshot(
+      name: name,
+      priceAmount: price?.amount,
+      priceCurrency: price?.currency,
+      productUrl: productUrl,
+      imageUrl: imageUrl,
+    ),
+  );
+}
+
+/// Élague un bloc JSON-LD comme le script : seules les clés de la liste
+/// blanche, profondeur 6, 10 éléments par liste, chaînes de 500 caractères
+/// au plus ; tout autre type (booléen) devient nul.
+@visibleForTesting
+Object? pruneShoppingProductLd(Object? node) => _prune(node, 0);
+
+Object? _prune(Object? node, int depth) {
+  if (depth > 6 || node == null) return null;
+  if (node is String) {
+    return node.length > kShoppingProductUrlMaxChars
+        ? node.substring(0, kShoppingProductUrlMaxChars)
+        : node;
+  }
+  if (node is num) return node;
+  if (node is List) {
+    return [for (final x in node.take(10)) _prune(x, depth + 1)];
+  }
+  if (node is Map) {
+    return <String, Object?>{
+      for (final key in _ldKeys)
+        if (node.containsKey(key)) key: _prune(node[key], depth + 1),
+    };
+  }
+  return null;
+}
+
+/// Texte affichable tiré de [value] : entités `&amp; &quot; &#39; &lt;
+/// &gt;` décodées, espaces regroupés, [max] caractères au plus. Nul s'il ne
+/// reste rien, ou si [value] n'est pas une chaîne.
+String? shoppingProductCleanText(
+  Object? value, {
+  int max = kShoppingProductNameMaxChars,
+}) {
+  if (value is! String) return null;
+  final decoded = value.replaceAllMapped(
+    _entity,
+    (m) => _entities[m.group(1)]!,
+  );
+  var text = decoded.replaceAll(RegExp(r'\s+'), ' ').trim();
+  if (text.isEmpty) return null;
+  if (text.length > max) {
+    text = text.substring(0, max);
+    // Ne jamais couper une paire de substitution en deux.
+    final last = text.codeUnitAt(text.length - 1);
+    if (last >= 0xD800 && last <= 0xDBFF) {
+      text = text.substring(0, text.length - 1);
+    }
+    text = text.trimRight();
+  }
+  return text.isEmpty ? null : text;
+}
+
+final _entity = RegExp('&(amp|quot|#39|lt|gt);');
+const _entities = {'amp': '&', 'quot': '"', '#39': "'", 'lt': '<', 'gt': '>'};
+
+/// Enveloppe décodée, ou nulle (illisible, trop longue, pas un objet).
+Map<String, Object?>? _decodeEnvelope(Object? raw) {
+  Object? value = raw;
+  if (value is String) {
+    // Android ré-encode la chaîne rendue : la première lecture donne une
+    // chaîne, la seconde l'enveloppe. La borne porte sur l'enveloppe.
+    if (value.length > 2 * kShoppingProductEnvelopeMaxChars + 2) return null;
+    final first = _tryJson(value);
+    if (first is String) {
+      if (first.length > kShoppingProductEnvelopeMaxChars) return null;
+      value = _tryJson(first);
+    } else {
+      if (value.length > kShoppingProductEnvelopeMaxChars) return null;
+      value = first;
+    }
+  } else if (value is Map) {
+    final encoded = _tryEncode(value);
+    if (encoded == null || encoded.length > kShoppingProductEnvelopeMaxChars) {
+      return null;
+    }
+  }
+  if (value is! Map) return null;
+  return {
+    for (final entry in value.entries)
+      if (entry.key is String) entry.key as String: entry.value,
+  };
+}
+
+Object? _tryJson(String text) {
+  try {
+    return jsonDecode(text);
+  } catch (_) {
+    return null;
+  }
+}
+
+String? _tryEncode(Object value) {
+  try {
+    return jsonEncode(value);
+  } catch (_) {
+    return null;
+  }
+}
+
+/// La page lue par le script est-elle [page] (même hôte, port et chemin) ?
+bool _samePage(Object? reported, Uri page) {
+  if (reported is! String) return false;
+  final seen = Uri.tryParse(reported);
+  if (seen == null ||
+      seen.scheme.toLowerCase() != 'https' ||
+      seen.host.toLowerCase() != page.host.toLowerCase() ||
+      seen.port != page.port) {
+    return false;
+  }
+  return _comparablePath(seen) == _comparablePath(page);
+}
+
+/// Chemin décodé, `/` pour un chemin vide.
+String _comparablePath(Uri url) {
+  final path = url.path.isEmpty ? '/' : url.path;
+  try {
+    return Uri.decodeFull(path);
+  } catch (_) {
+    return path;
+  }
+}
+
+/// [page] sans identifiant, paramètres ni fragment.
+Uri _pageWithoutQuery(Uri page) => Uri(
+  scheme: 'https',
+  host: page.host,
+  port: page.hasPort ? page.port : null,
+  path: page.path,
+);
+
+/// Balises `<meta>` connues, en chaînes de 500 caractères au plus.
+Map<String, String> _meta(Object? raw) {
+  if (raw is! Map) return const {};
+  return {
+    for (final key in _metaKeys)
+      if (raw[key] is String && (raw[key] as String).trim().isNotEmpty)
+        key: _bounded(raw[key] as String),
+  };
+}
+
+String _bounded(String text) => text.length > kShoppingProductUrlMaxChars
+    ? text.substring(0, kShoppingProductUrlMaxChars)
+    : text;
+
+/// Premier nœud `Product` ou `ProductGroup` de [node] : un objet, une liste,
+/// ou le `@graph` d'un objet.
+Map<String, Object?>? _findProduct(Object? node, int depth) {
+  if (depth > 8) return null;
+  if (node is List) {
+    for (final child in node) {
+      final found = _findProduct(child, depth + 1);
+      if (found != null) return found;
+    }
+    return null;
+  }
+  if (node is Map<String, Object?>) {
+    if (_isProductType(node['@type'])) return node;
+    final graph = node['@graph'];
+    if (graph != null) return _findProduct(graph, depth + 1);
+  }
+  return null;
+}
+
+bool _isProductType(Object? type) {
+  if (type is List) return type.any(_isProductType);
+  if (type is! String) return false;
+  var name = type.trim();
+  for (final prefix in ['https://schema.org/', 'http://schema.org/']) {
+    if (name.startsWith(prefix)) name = name.substring(prefix.length);
+  }
+  if (name.startsWith('schema:')) name = name.substring('schema:'.length);
+  return name == 'Product' || name == 'ProductGroup';
+}
+
+/// Première variante (`hasVariant`) d'un `ProductGroup`.
+Map<String, Object?>? _firstVariant(Map<String, Object?>? product) {
+  final variants = product?['hasVariant'];
+  if (variants is List) {
+    for (final v in variants) {
+      if (v is Map<String, Object?>) return v;
+    }
+  }
+  if (variants is Map<String, Object?>) return variants;
+  return null;
+}
+
+/// Prix et devise : `offers` du produit, puis de sa première variante, puis
+/// `product:price:*` et `og:price:*`. Un prix hors ]0 ; 100 000] ou sans
+/// devise `[A-Z]{3}` n'est pas retenu.
+({double amount, String currency})? _price(
+  Map<String, Object?>? product,
+  Map<String, Object?>? variant,
+  Map<String, String> meta,
+) {
+  final fallbackCurrency =
+      meta['product:price:currency'] ?? meta['og:price:currency'];
+  for (final holder in [product, variant]) {
+    for (final offer in _offers(holder?['offers'])) {
+      final spec = _firstMap(offer['priceSpecification']);
+      final amount =
+          _amount(offer['price']) ??
+          _amount(offer['lowPrice']) ??
+          _amount(spec?['price']);
+      final currency =
+          _currency(offer['priceCurrency']) ??
+          _currency(spec?['priceCurrency']) ??
+          _currency(fallbackCurrency);
+      if (amount != null && currency != null) {
+        return (amount: amount, currency: currency);
+      }
+    }
+  }
+  for (final (amountKey, currencyKey) in [
+    ('product:price:amount', 'product:price:currency'),
+    ('og:price:amount', 'og:price:currency'),
+  ]) {
+    final amount = _amount(meta[amountKey]);
+    final currency =
+        _currency(meta[currencyKey]) ?? _currency(fallbackCurrency);
+    if (amount != null && currency != null) {
+      return (amount: amount, currency: currency);
+    }
+  }
+  return null;
+}
+
+/// Offres d'un produit : un objet ou une liste d'objets.
+List<Map<String, Object?>> _offers(Object? offers) => [
+  if (offers is Map<String, Object?>) offers,
+  if (offers is List)
+    for (final o in offers)
+      if (o is Map<String, Object?>) o,
+];
+
+Map<String, Object?>? _firstMap(Object? value) {
+  if (value is Map<String, Object?>) return value;
+  if (value is List) {
+    for (final v in value) {
+      if (v is Map<String, Object?>) return v;
+    }
+  }
+  return null;
+}
+
+final _currencyPattern = RegExp(r'^[A-Z]{3}$');
+
+String? _currency(Object? value) {
+  if (value is! String) return null;
+  final code = value.trim().toUpperCase();
+  return _currencyPattern.hasMatch(code) ? code : null;
+}
+
+/// Montant lu dans [value] : un nombre, ou une chaîne comme « 39.95 »,
+/// « 1.299,00 », « 1,299.00 » ou « 1 299,00 € ». Le dernier séparateur est
+/// décimal s'il est suivi d'un ou deux chiffres, de milliers sinon. Hors
+/// ]0 ; 100 000] : nul.
+double? _amount(Object? value) {
+  double? amount;
+  if (value is num) {
+    amount = value.toDouble();
+  } else if (value is String) {
+    amount = _parseAmount(value);
+  }
+  if (amount == null || amount.isNaN || amount <= 0 || amount > _maxPrice) {
+    return null;
+  }
+  return amount;
+}
+
+final _amountBody = RegExp(r'^\d[\d.,]*$');
+
+double? _parseAmount(String text) {
+  if (text.contains('-')) return null;
+  var body = text.replaceAll(RegExp(r'[\s  ]'), '');
+  // Symbole ou code de devise avant ou après le nombre.
+  body = body.replaceAll(RegExp(r'^[^\d]+|[^\d]+$'), '');
+  if (body.isEmpty || !_amountBody.hasMatch(body)) return null;
+  final last = body.lastIndexOf(RegExp('[.,]'));
+  String normalized;
+  if (last < 0) {
+    normalized = body;
+  } else {
+    final decimals = body.length - last - 1;
+    final integer = body.substring(0, last).replaceAll(RegExp('[.,]'), '');
+    if (decimals == 1 || decimals == 2) {
+      normalized = '$integer.${body.substring(last + 1)}';
+    } else {
+      normalized = body.replaceAll(RegExp('[.,]'), '');
+    }
+  }
+  return double.tryParse(normalized);
+}
+
+/// Lien `https` de l'article tiré de [candidate], résolu sur [page] : sans
+/// identifiant, 500 caractères au plus, du même hôte que la page ou d'un
+/// sous-domaine de l'un ou l'autre ; paramètres gardés, fragment retiré.
+Uri? _sameSiteUrl(Object? candidate, Uri page) {
+  final url = _httpsUrl(candidate, page);
+  if (url == null) return null;
+  final host = url.host.toLowerCase();
+  final pageHost = page.host.toLowerCase();
+  final related =
+      host == pageHost ||
+      host.endsWith('.$pageHost') ||
+      pageHost.endsWith('.$host');
+  return related ? url : null;
+}
+
+/// Image de l'article : `image` du produit (chaîne, liste, `ImageObject`),
+/// puis de sa première variante, puis `og:image`.
+Uri? _image(
+  Map<String, Object?>? product,
+  Map<String, Object?>? variant,
+  Map<String, String> meta,
+  Uri page,
+) {
+  for (final candidate in [
+    ..._imageCandidates(product?['image']),
+    ..._imageCandidates(variant?['image']),
+    meta['og:image'],
+  ]) {
+    final url = _httpsUrl(candidate, page);
+    if (url != null) return url;
+  }
+  return null;
+}
+
+Iterable<Object?> _imageCandidates(Object? image) sync* {
+  if (image is String) {
+    yield image;
+  } else if (image is Map) {
+    yield image['url'];
+  } else if (image is List) {
+    for (final entry in image) {
+      yield* _imageCandidates(entry);
+    }
+  }
+}
+
+/// [candidate] résolu sur [page] (lien relatif, `//cdn…`) s'il est en
+/// `https`, avec un hôte, sans identifiant, sans espace et de 500
+/// caractères au plus ; sans fragment.
+Uri? _httpsUrl(Object? candidate, Uri page) {
+  if (candidate is! String) return null;
+  final text = candidate.trim();
+  if (text.isEmpty || text.contains(RegExp(r'\s'))) return null;
+  final Uri resolved;
+  try {
+    resolved = page.resolve(text);
+  } catch (_) {
+    return null;
+  }
+  if (resolved.scheme.toLowerCase() != 'https' ||
+      resolved.host.isEmpty ||
+      resolved.userInfo.isNotEmpty) {
+    return null;
+  }
+  final clean = resolved.hasFragment ? resolved.removeFragment() : resolved;
+  if (clean.toString().length > kShoppingProductUrlMaxChars) return null;
+  return clean;
+}

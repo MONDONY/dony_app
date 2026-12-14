@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/design_system.dart';
@@ -11,14 +12,18 @@ import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_card_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_card_refused_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_find_traveler_button.dart';
+import 'package:dony/features/shopping/presentation/shopping_product_reader.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
+import 'package:dony/features/shopping/presentation/shopping_selection_bar.dart';
 import 'package:dony/features/shopping/presentation/shopping_site_screen.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -80,6 +85,7 @@ void main() {
     FakeWebViewPlatform.reset();
     DonySnackbar.clearDedup();
     ShoppingCartDraftStore.clear();
+    ShoppingSelectionStore.clear();
     searchExtra = null;
     analytics = _MockAnalytics();
     when(
@@ -106,11 +112,15 @@ void main() {
         () =>
             ShoppingSiteCardCubit(bids, analytics, hasRealSession: () => true),
       )
-      ..registerFactory<ContactRevealBloc>(() => ContactRevealBloc(bids));
+      ..registerFactory<ContactRevealBloc>(() => ContactRevealBloc(bids))
+      ..registerFactory<ShoppingSelectionCubit>(
+        () => ShoppingSelectionCubit(analytics),
+      );
   });
 
   tearDown(() async {
     ShoppingCartDraftStore.clear();
+    ShoppingSelectionStore.clear();
     resetShoppingFlagForTest();
     await getIt.reset();
   });
@@ -847,20 +857,149 @@ void main() {
       });
     });
 
-    testWidgets('clavier ouvert : la carte s efface, la page garde toute la '
-        'place ; clavier fermé : elle revient', (tester) async {
+    testWidgets('clavier ouvert : la carte et la barre de sélection '
+        's effacent, la page garde toute la place ; clavier fermé : elles '
+        'reviennent', (tester) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      final bar = find.byType(ShoppingSelectionBar);
       await pump(tester);
       await pageLoaded(tester);
       expect(card, findsOneWidget);
+      expect(bar, findsOneWidget);
 
       tester.view.viewInsets = const FakeViewPadding(bottom: 900);
       await settle(tester);
       expect(card, findsNothing);
+      expect(bar, findsNothing);
       expect(tester.takeException(), isNull);
 
       tester.view.resetViewInsets();
       await settle(tester);
       expect(card, findsOneWidget);
+      expect(bar, findsOneWidget);
+    });
+  });
+
+  group('sélection', () {
+    final bar = find.byKey(const Key('shopping-selection-bar'));
+    final add = find.byKey(const Key('shopping-selection-add'));
+    const product = 'https://www.zara.com/fr/fr/robe-midi-p1.html?v1=2';
+
+    String envelope(String page) => jsonEncode({
+      'v': 1,
+      'blocked': false,
+      'page': page,
+      'ld': [
+        {
+          '@type': 'Product',
+          'name': 'Robe midi satinée',
+          'offers': {'price': '39.95', 'priceCurrency': 'EUR'},
+        },
+      ],
+      'meta': <String, String>{},
+      'canonical': null,
+    });
+
+    testWidgets('drapeau éteint : pas de barre de sélection', (tester) async {
+      await pump(tester);
+      await pageLoaded(tester);
+      expect(bar, findsNothing);
+    });
+
+    testWidgets('drapeau allumé : barre sous le rappel, au-dessus de la '
+        'page, et aucun script tant que personne ne la touche', (tester) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      await pump(tester);
+      FakeWebViewPlatform.onPageStarted!('https://www.zara.com/fr/');
+      await pageLoaded(tester);
+
+      expect(bar, findsOneWidget);
+      expect(
+        tester.getTopLeft(bar).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(_reminder).dy),
+      );
+      expect(
+        tester.getBottomLeft(bar).dy,
+        lessThanOrEqualTo(tester.getTopLeft(find.byType(WebViewWidget)).dy),
+      );
+      expect(FakeWebViewPlatform.scripts, isEmpty);
+      expect(FakeWebViewPlatform.channels, isEmpty);
+    });
+
+    testWidgets('tap sur une fiche produit : le script constant, une seule '
+        'fois, et l article entre dans la sélection', (tester) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      await pump(tester);
+      await pageLoaded(tester);
+      FakeWebViewPlatform.currentUrl = product;
+      FakeWebViewPlatform.scriptResult = envelope(
+        'https://www.zara.com/fr/fr/robe-midi-p1.html',
+      );
+
+      await tester.tap(add);
+      await settle(tester);
+
+      expect(FakeWebViewPlatform.scripts, [kShoppingProductReaderScript]);
+      expect(FakeWebViewPlatform.channels, isEmpty);
+      final item = ShoppingSelectionStore.items.single;
+      expect(item.merchantKey, 'zara');
+      expect(item.merchantName, 'Zara');
+      expect(item.name, 'Robe midi satinée');
+      expect(find.text('Article ajouté à votre sélection'), findsOneWidget);
+      expect(
+        emitted(AnalyticsEvents.shoppingSelectionItemAdded).single['merchant'],
+        'zara',
+      );
+    });
+
+    testWidgets('page affichée = panier : barre grisée avec l indice, le tap '
+        'ne lance aucun script', (tester) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      await pump(tester);
+      await pageLoaded(tester);
+      FakeWebViewPlatform.currentUrl = 'https://www.zara.com/fr/fr/shop/cart';
+      FakeWebViewPlatform.onUrlChange!(
+        const UrlChange(url: 'https://www.zara.com/fr/fr/shop/cart'),
+      );
+      await settle(tester);
+      expect(find.byKey(const Key('shopping-selection-hint')), findsOneWidget);
+
+      await tester.tap(add);
+      await settle(tester);
+
+      expect(FakeWebViewPlatform.scripts, isEmpty);
+      expect(ShoppingSelectionStore.items, isEmpty);
+      expect(emitted(AnalyticsEvents.shoppingSelectionReadFailed).single, {
+        'merchant': 'zara',
+        'reason': 'blockedPage',
+      });
+    });
+
+    testWidgets('autre site : la boutique est l hôte affiché, jamais mesuré', (
+      tester,
+    ) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      await pump(tester, args: _otherArgs);
+      FakeWebViewPlatform.currentUrl =
+          'https://shop.example.com/robe-rouge?token=secret123';
+      FakeWebViewPlatform.scriptResult = envelope(
+        'https://shop.example.com/robe-rouge',
+      );
+
+      await tester.tap(add);
+      await settle(tester);
+
+      final item = ShoppingSelectionStore.items.single;
+      expect(item.merchantKey, 'shop.example.com');
+      expect(item.merchantCode, isNull);
+      expect(item.merchantName, 'shop.example.com');
+      expect(item.productUrl, Uri.parse('https://shop.example.com/robe-rouge'));
+      expect(emitted(AnalyticsEvents.shoppingSelectionItemAdded).single, {
+        'source': 'page',
+        'with_price': true,
+        'with_image': false,
+        'count': 1,
+      });
     });
   });
 
@@ -876,6 +1015,7 @@ void main() {
     for (final locale in [AppL10n.fr, AppL10n.en]) {
       testWidgets('${locale.languageCode} : barre, rappel et erreur sans '
           'débordement, bouton à sa taille', (tester) async {
+        setShoppingConfig(const ShoppingConfig(enabled: true));
         await pump(
           tester,
           locale: locale,
@@ -893,6 +1033,7 @@ void main() {
           tester,
           find.byType(ShoppingFindTravelerButton),
         );
+        expectDonyButtonLabelsFit(tester, find.byType(ShoppingSelectionBar));
 
         FakeWebViewPlatform.onWebResourceError!(
           const WebResourceError(

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dony/features/shopping/presentation/shopping_product_reader.dart';
 import 'package:flutter/foundation.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
@@ -120,10 +121,19 @@ Uri? _httpsUri(String? url) {
 /// testables sans plateforme ([decide], [shoppingSiteNavigationFor],
 /// [isShoppingSiteMainFrameError], [isShoppingSiteAbandonedNavigation]).
 ///
-/// La page n'est jamais lue ni modifiée : JavaScript actif pour que le site
-/// fonctionne, mais aucun script injecté (`runJavaScript`), aucun canal
-/// JavaScript. L'app ne lit que l'adresse de la page ([currentUrl]), une
-/// lecture du navigateur, pas de la page.
+/// La page n'est jamais modifiée et presque jamais lue : JavaScript actif
+/// pour que le site fonctionne, aucun canal JavaScript, aucun script chargé
+/// à distance. Le lot 2 disait « aucun script » ; depuis le lot 2b
+/// (décision D1 du propriétaire, écart assumé), c'est « un seul script
+/// constant, lu au tap, structure fermée » : [runReaderScript] lance
+/// `kShoppingProductReaderScript` et rien d'autre, seulement quand
+/// l'utilisateur touche « Ajouter à ma sélection », jamais sur un panier,
+/// une caisse, un paiement, une connexion ou un compte
+/// (`ShoppingProductReader` contrôle l'adresse avant), et ne rend qu'une
+/// enveloppe fermée (nom, prix, lien et image de l'article tirés des
+/// métadonnées publiques). Aucune autre méthode ne lance de script. L'app
+/// lit aussi l'adresse de la page ([currentUrl]) et son titre ([title]),
+/// des lectures du navigateur, pas de la page.
 ///
 /// Cookies : magasin par défaut de la WebView, conservé entre les visites
 /// (le panier et la connexion au site restent), vidé à la déconnexion ou au
@@ -340,6 +350,24 @@ class ShoppingSiteController {
   Future<Uri?> currentUrl() async {
     try {
       return _httpsUri(await webView.currentUrl());
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Lance le lecteur de fiche produit, `kShoppingProductReaderScript`, et
+  /// rend sa réponse brute (`parseShoppingProductEnvelope` la lit). Seul
+  /// script de l'écran : à n'appeler que par `ShoppingProductReader`, au
+  /// tap, une fois l'adresse contrôlée. Peut lever (WebView détruite, erreur
+  /// JavaScript) : le lecteur en fait une lecture ratée.
+  Future<Object> runReaderScript() =>
+      webView.runJavaScriptReturningResult(kShoppingProductReaderScript);
+
+  /// Titre de la page affichée (ajout à la main d'un article), `null` s'il
+  /// manque ou si la WebView ne répond pas. Jamais mesuré ni journalisé.
+  Future<String?> title() async {
+    try {
+      return await webView.getTitle();
     } catch (_) {
       return null;
     }

@@ -29789,6 +29789,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingSiteCardLoading => 'Loading your parcel';
 
   @override
+  String get shoppingSelectionAdd => 'Add to my selection';
+
+  @override
+  String shoppingSelectionOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'My selection, $count items',
+      one: 'My selection, 1 item',
+      zero: 'My selection, no items',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingSelectionAdded => 'Item added to your selection';
+
+  @override
+  String get shoppingSelectionReplaced =>
+      'This item was already in your selection, it\'s been updated';
+
+  @override
+  String get shoppingSelectionFull =>
+      'Your selection already has 20 items. Remove one to add another.';
+
+  @override
+  String get shoppingSelectionNotProductPage =>
+      'Open an item\'s page to add it. Your cart, checkout and account are never read.';
+
+  @override
+  String get shoppingSelectionPageChanged =>
+      'The page just changed. Tap the button again.';
+
+  @override
+  String get shoppingSelectionReadFailed =>
+      'We couldn\'t read this item. Try again, or add it manually.';
+
+  @override
+  String get shoppingSelectionNoInfo =>
+      'This page doesn\'t give the item\'s details. Add it manually.';
+
+  @override
   String get shoppingCardRefusedTitle => 'Card declined by the merchant?';
 
   @override

@@ -1,3 +1,4 @@
+import 'package:dony/features/shopping/presentation/shopping_product_reader.dart';
 import 'package:dony/features/shopping/presentation/shopping_site_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -194,6 +195,28 @@ void main() {
       expect(FakeWebViewPlatform.loadedUrls, [start]);
       expect(FakeWebViewPlatform.scripts, isEmpty);
       expect(FakeWebViewPlatform.channels, isEmpty);
+    });
+
+    test('runReaderScript : seul le script constant du lecteur, sa réponse '
+        'brute, aucun canal', () async {
+      final site = controller()..webView;
+      await pumpEventQueue();
+      FakeWebViewPlatform.scriptResult = '{"v":1,"error":true}';
+
+      expect(await site.runReaderScript(), '{"v":1,"error":true}');
+      expect(FakeWebViewPlatform.scripts, [kShoppingProductReaderScript]);
+      expect(FakeWebViewPlatform.channels, isEmpty);
+    });
+
+    test('title : titre de la page, nul si la WebView ne répond pas', () async {
+      final site = controller()..webView;
+      await pumpEventQueue();
+      expect(await site.title(), isNull);
+
+      FakeWebViewPlatform.title = 'Robe midi satinée | ZARA';
+      expect(await site.title(), 'Robe midi satinée | ZARA');
+      // Lire le titre ne lance aucun script.
+      expect(FakeWebViewPlatform.scripts, isEmpty);
     });
 
     test('la page demande la caméra ou le micro : refusé', () async {

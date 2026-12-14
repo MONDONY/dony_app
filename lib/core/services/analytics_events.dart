@@ -2268,4 +2268,22 @@ abstract final class AnalyticsEvents {
   /// pour un colis écarté parce qu'il n'attend plus sa commande ou n'a pas
   /// d'adresse. Jamais d'adresse, de nom, d'identifiant ni de message.
   static const shoppingSiteCardFailed = 'shopping_site_card_failed';
+
+  /// « Ajouter à ma sélection » sur le site d'un marchand : un nouvel
+  /// article entre dans la sélection (`ShoppingSelectionCubit.addFromRead`,
+  /// rien pour un article déjà présent, simplement mis à jour). Propriétés
+  /// `merchant` (code d'une boutique de la vitrine, absent pour un autre
+  /// site), `source` (`page` : lu sur la fiche, `manual` : ajouté à la
+  /// main), `with_price`, `with_image` et `count` (articles de la sélection
+  /// après l'ajout). Jamais le nom de l'article, son lien ni l'hôte.
+  static const shoppingSelectionItemAdded = 'shopping_selection_item_added';
+
+  /// « Ajouter à ma sélection » sans ajout (`ShoppingSelectionCubit`).
+  /// Propriétés `merchant` et `reason` : `blockedPage` (panier, caisse,
+  /// paiement, connexion ou compte, aucun script lancé), `sensitivePage`
+  /// (champ de mot de passe ou de carte, cadre de paiement), `pageChanged`,
+  /// `invalidResult` (réponse illisible, en erreur ou après 3 s),
+  /// `no_metadata` (la page ne donne pas le nom : ajout à la main) ou `full`
+  /// (20 articles déjà). Jamais le nom, le lien ni l'hôte.
+  static const shoppingSelectionReadFailed = 'shopping_selection_read_failed';
 }

@@ -1,16 +1,20 @@
 import 'dart:async';
 
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/external_url_launcher.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_card_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/presentation/shopping_card_refused_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_find_traveler_button.dart';
+import 'package:dony/features/shopping/presentation/shopping_product_reader.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
+import 'package:dony/features/shopping/presentation/shopping_selection_bar.dart';
 import 'package:dony/features/shopping/presentation/shopping_site_bottom_card.dart';
 import 'package:dony/features/shopping/presentation/shopping_site_controller.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -20,13 +24,17 @@ import 'package:go_router/go_router.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 /// Site d'un marchand affiché dans l'app (`/shopping/site`), sous un bandeau
-/// Yadony. La page n'est jamais lue ni modifiée (`ShoppingSiteController`).
+/// Yadony. La page n'est jamais modifiée ; elle n'est lue que par le script
+/// constant du lecteur de fiche produit, au tap sur « Ajouter à ma
+/// sélection » (`ShoppingSiteController.runReaderScript`).
 ///
 /// De haut en bas : la barre (croix de sortie, nom de la boutique ou hôte
 /// seul d'un « Autre site », bouton « Aide » qui ouvre la feuille « carte
 /// refusée », puis une ligne « zara.com dans Yadony » avec un cadenas : le
 /// site réellement affiché), le rappel de paiement repliable (« Vous payez
-/// Zara directement, avec votre carte… »), la page, puis la carte du bas
+/// Zara directement, avec votre carte… »), drapeau Shopping allumé la barre
+/// « Ajouter à ma sélection » et son sac (`ShoppingSelectionBar`, grisée
+/// hors d'une fiche produit), la page, puis la carte du bas
 /// (`ShoppingSiteBottomCard`, sous la page, réductible) : « Trouver un
 /// voyageur » tant qu'aucun colis n'attend de commande (panier gardé en
 /// brouillon, recherche des trajets en avion), sinon l'adresse du voyageur
@@ -34,7 +42,8 @@ import 'package:webview_flutter/webview_flutter.dart';
 /// Sur le site d'une boutique de la vitrine, seuls les colis de cette
 /// boutique sont proposés. Ouvert par « Commander chez » d'un colis
 /// ([ShoppingSiteArgs.bidId]), ce colis est choisi d'office. Clavier ouvert,
-/// la carte s'efface : la page garde toute la place.
+/// la barre de sélection et la carte s'effacent : la page garde toute la
+/// place.
 ///
 /// Retour du téléphone : la page précédente du site, puis la sortie. La
 /// croix sort aussitôt. Sortie : l'écran d'où le site a été ouvert, la
@@ -63,6 +72,9 @@ class ShoppingSiteScreen extends StatelessWidget {
               withParcel: args.bidId != null,
             ),
         ),
+        BlocProvider<ShoppingSelectionCubit>(
+          create: (_) => getIt<ShoppingSelectionCubit>(),
+        ),
         BlocProvider<ShoppingSiteCardCubit>(
           create: (_) {
             final cubit = getIt<ShoppingSiteCardCubit>();
@@ -90,6 +102,10 @@ class _ShoppingSiteView extends StatefulWidget {
 class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
   late final ShoppingSiteController _site;
 
+  /// Lecteur de la fiche produit affichée : seul chemin vers le script
+  /// constant du contrôleur.
+  late final ShoppingProductReader _reader;
+
   /// Sortie en cours : un second retour ou un second appui sur la croix ne
   /// relance pas la navigation.
   bool _leaving = false;
@@ -106,6 +122,11 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
       onMainFrameError: cubit.mainFrameFailed,
       onBlockedLink: _onBlockedLink,
     )..webView;
+    _reader = ShoppingProductReader(
+      runScript: (_) => _site.runReaderScript(),
+      currentUrl: _site.currentUrl,
+      title: _site.title,
+    );
   }
 
   void _onBlockedLink() {
@@ -213,6 +234,22 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _PaymentReminder(merchantName: merchant?.name),
+              if (!keyboardOpen)
+                ValueListenableBuilder<ShoppingConfig>(
+                  valueListenable: shoppingConfigListenable,
+                  builder: (context, config, _) => config.enabled
+                      ? ShoppingSelectionBar(
+                          reader: _reader,
+                          merchantKey:
+                              widget.args.merchantCode ??
+                              shoppingSiteDisplayHost(
+                                widget.args.startUrl.host,
+                              ),
+                          merchantCode: widget.args.merchantCode,
+                          merchantName: title,
+                        )
+                      : const SizedBox.shrink(),
+                ),
               Expanded(
                 // La page occupe toute la place sous le rappel ; la vue
                 // d'erreur la recouvre sans la démonter (la WebView garde

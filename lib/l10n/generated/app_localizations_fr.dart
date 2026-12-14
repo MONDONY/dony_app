@@ -29983,6 +29983,48 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingSiteCardLoading => 'Chargement de votre colis';
 
   @override
+  String get shoppingSelectionAdd => 'Ajouter à ma sélection';
+
+  @override
+  String shoppingSelectionOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ma sélection, $count articles',
+      one: 'Ma sélection, 1 article',
+      zero: 'Ma sélection, aucun article',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingSelectionAdded => 'Article ajouté à votre sélection';
+
+  @override
+  String get shoppingSelectionReplaced =>
+      'Cet article était déjà dans votre sélection, il est mis à jour';
+
+  @override
+  String get shoppingSelectionFull =>
+      'Votre sélection compte déjà 20 articles. Retirez-en un pour en ajouter un autre.';
+
+  @override
+  String get shoppingSelectionNotProductPage =>
+      'Ouvrez la page d\'un article pour l\'ajouter. Le panier, la caisse et votre compte ne sont jamais lus.';
+
+  @override
+  String get shoppingSelectionPageChanged =>
+      'La page vient de changer. Touchez de nouveau le bouton.';
+
+  @override
+  String get shoppingSelectionReadFailed =>
+      'Impossible de lire cet article. Réessayez, ou ajoutez-le à la main.';
+
+  @override
+  String get shoppingSelectionNoInfo =>
+      'Cette page ne donne pas les informations de l\'article. Ajoutez-le à la main.';
+
+  @override
   String get shoppingCardRefusedTitle =>
       'Votre carte a été refusée par le marchand ?';
 

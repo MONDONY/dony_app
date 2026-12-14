@@ -47760,6 +47760,60 @@ abstract class AppLocalizations {
   /// **'Chargement de votre colis'**
   String get shoppingSiteCardLoading;
 
+  /// Site d'un marchand dans l'app : bouton de la barre sous le rappel de paiement. Lit la fiche produit affichée (nom, prix, lien, image) et l'ajoute à la sélection Yadony. Une ligne à 360 dp, à côté du bouton du sac.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter à ma sélection'**
+  String get shoppingSelectionAdd;
+
+  /// Site d'un marchand dans l'app : texte lu par le lecteur d'écran sur le bouton du sac, à droite de « Ajouter à ma sélection ». {count} = articles de la sélection.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Ma sélection, aucun article} =1{Ma sélection, 1 article} other{Ma sélection, {count} articles}}'**
+  String shoppingSelectionOpen(int count);
+
+  /// Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand l'article est ajouté.
+  ///
+  /// In fr, this message translates to:
+  /// **'Article ajouté à votre sélection'**
+  String get shoppingSelectionAdded;
+
+  /// Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand le même article (même lien) y était déjà : nom, prix et image sont remplacés.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet article était déjà dans votre sélection, il est mis à jour'**
+  String get shoppingSelectionReplaced;
+
+  /// Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand la sélection a atteint son maximum (20 articles).
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre sélection compte déjà 20 articles. Retirez-en un pour en ajouter un autre.'**
+  String get shoppingSelectionFull;
+
+  /// Site d'un marchand dans l'app : indice sous « Ajouter à ma sélection » grisé, et message après un appui, sur un panier, une caisse, un paiement, une connexion ou un compte (aucune lecture de la page).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrez la page d\'un article pour l\'ajouter. Le panier, la caisse et votre compte ne sont jamais lus.'**
+  String get shoppingSelectionNotProductPage;
+
+  /// Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand la page a changé pendant la lecture.
+  ///
+  /// In fr, this message translates to:
+  /// **'La page vient de changer. Touchez de nouveau le bouton.'**
+  String get shoppingSelectionPageChanged;
+
+  /// Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand la lecture de la page échoue (erreur, délai de 3 s dépassé).
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de lire cet article. Réessayez, ou ajoutez-le à la main.'**
+  String get shoppingSelectionReadFailed;
+
+  /// Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand la page ne donne pas le nom de l'article (ni données produit, ni balises og:).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette page ne donne pas les informations de l\'article. Ajoutez-le à la main.'**
+  String get shoppingSelectionNoInfo;
+
   /// Feuille d'aide du site d'un marchand : titre.
   ///
   /// In fr, this message translates to:

@@ -123,6 +123,34 @@ void main() {
       expect(c.state.loading, isTrue);
     });
 
+    test('productPage : faux avant l ouverture, suit la page affichée (panier '
+        'et caisse grisent « Ajouter à ma sélection »)', () {
+      final c = cubit();
+      expect(c.state.productPage, isFalse);
+
+      c.opened(
+        merchantCode: 'zara',
+        startUrl: Uri.parse('https://www.zara.com/fr/'),
+        withParcel: false,
+      );
+      expect(c.state.productPage, isTrue);
+
+      c.pageShown(Uri.parse('https://www.zara.com/fr/fr/shop/cart'));
+      expect(c.state.productPage, isFalse);
+
+      c.pageShown(Uri.parse('https://www.zara.com/fr/fr/robe-p1.html?v1=2'));
+      expect(c.state.productPage, isTrue);
+
+      c.pageShown(Uri.parse('https://secure.zara.com/fr/login'));
+      expect(c.state.productPage, isFalse);
+    });
+
+    test('productPage : ouvert directement sur un panier, grisé', () {
+      final c = cubit()
+        ..opened(merchantCode: 'zara', startUrl: _zara, withParcel: false);
+      expect(c.state.productPage, isFalse);
+    });
+
     test('fin de page : chargement terminé, une erreur reste affichée', () {
       final c = cubit()..pageFinished();
       expect(c.state.loading, isFalse);
