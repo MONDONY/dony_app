@@ -1,4 +1,3 @@
-import 'package:dony/features/shopping/domain/shopping_eligibility.dart';
 import 'package:flutter/foundation.dart';
 
 /// Les quatre écrans plein écran de la demande de kilos. `index + 1` est le
@@ -12,14 +11,17 @@ enum CreateBidField {
   gridItems,
   proposalPrice,
   // Écran 2 : colis (achat en ligne : boutique, contenu, valeur, date de
-  // livraison et panier, sans photo du colis)
+  // livraison et preuve du panier, sans photo du colis)
   photo,
   photoUploading,
   merchant,
   content,
   otherContent,
   deliveryDate,
+  // Ni article de la sélection ni capture du panier prête (D2, lot 2b).
   cartProof,
+  // Photos des articles de la sélection encore en cours d'envoi.
+  itemImagesUploading,
   gridSuggestion,
   // Écran 3 : destinataire et valeur
   recipientAccount,
@@ -63,9 +65,11 @@ class CreateBidSnapshot {
     this.isShopping = false,
     this.merchantName = '',
     this.deliveryDate,
-    this.cartUrl = '',
     this.cartCapturePath,
     this.cartCaptureReady = false,
+    this.itemCount = 0,
+    this.itemImagesUploading = false,
+    this.captureRequired = false,
   });
 
   /// Formulaire vide : au kilo, rien saisi.
@@ -94,9 +98,11 @@ class CreateBidSnapshot {
       isShopping = false,
       merchantName = '',
       deliveryDate = null,
-      cartUrl = '',
       cartCapturePath = null,
-      cartCaptureReady = false;
+      cartCaptureReady = false,
+      itemCount = 0,
+      itemImagesUploading = false,
+      captureRequired = false;
 
   /// Formulaire entièrement rempli, au kilo, 5 kg. Sert de point de départ aux
   /// tests, qui dégradent un champ à la fois.
@@ -126,9 +132,11 @@ class CreateBidSnapshot {
       isShopping = false,
       merchantName = '',
       deliveryDate = null,
-      cartUrl = '',
       cartCapturePath = null,
-      cartCaptureReady = false;
+      cartCaptureReady = false,
+      itemCount = 0,
+      itemImagesUploading = false,
+      captureRequired = false;
 
   final bool kgPricing;
   final bool gridOnly;
@@ -167,14 +175,23 @@ class CreateBidSnapshot {
   /// Date de livraison prévue chez le voyageur.
   final DateTime? deliveryDate;
 
-  /// Lien du panier saisi, facultatif mais `https` valide s'il est rempli.
-  final String cartUrl;
-
-  /// Capture du panier jointe (chemin local), obligatoire.
+  /// Capture du panier jointe (chemin local). Obligatoire sans article de
+  /// la sélection, facultative avec.
   final String? cartCapturePath;
 
   /// La capture est téléversée : sa clé partira dans `cartCaptureKey`.
   final bool cartCaptureReady;
+
+  /// Articles de la sélection Yadony qui partent avec la demande.
+  final int itemCount;
+
+  /// Des photos d'articles s'envoient encore (`POST /bids/photos`).
+  final bool itemImagesUploading;
+
+  /// Le back a refusé la demande faute de preuve alors que des articles
+  /// partaient (back antérieur à #846, qui ignore `items`) : la capture
+  /// redevient la seule preuve recevable.
+  final bool captureRequired;
 
   /// Les champs nullables ([proposalPrice], [recipientUsername],
   /// [parcelValue], [deliveryDate], [cartCapturePath]) acceptent un `null`
@@ -204,9 +221,11 @@ class CreateBidSnapshot {
     bool? isShopping,
     String? merchantName,
     Object? deliveryDate = _keep,
-    String? cartUrl,
     Object? cartCapturePath = _keep,
     bool? cartCaptureReady,
+    int? itemCount,
+    bool? itemImagesUploading,
+    bool? captureRequired,
   }) {
     return CreateBidSnapshot(
       kgPricing: kgPricing ?? this.kgPricing,
@@ -243,22 +262,25 @@ class CreateBidSnapshot {
       deliveryDate: identical(deliveryDate, _keep)
           ? this.deliveryDate
           : deliveryDate as DateTime?,
-      cartUrl: cartUrl ?? this.cartUrl,
       cartCapturePath: identical(cartCapturePath, _keep)
           ? this.cartCapturePath
           : cartCapturePath as String?,
       cartCaptureReady: cartCaptureReady ?? this.cartCaptureReady,
+      itemCount: itemCount ?? this.itemCount,
+      itemImagesUploading: itemImagesUploading ?? this.itemImagesUploading,
+      captureRequired: captureRequired ?? this.captureRequired,
     );
   }
 }
 
-/// Le panier d'un achat en ligne est prouvé : capture téléversée, et lien
-/// `https` valide s'il est saisi (facultatif).
-bool _cartProofComplete(CreateBidSnapshot s) {
-  if (s.cartCapturePath == null || !s.cartCaptureReady) return false;
-  final url = s.cartUrl.trim();
-  return url.isEmpty || isValidShoppingCartUrl(url);
-}
+/// Le panier d'un achat en ligne est prouvé (D2, lot 2b) : au moins un
+/// article de la sélection, ou une capture téléversée. Un lien de panier
+/// n'est plus une preuve (il menait à l'accueil du site). Après un refus
+/// d'un back qui ignore les articles ([CreateBidSnapshot.captureRequired]),
+/// seule la capture prête compte.
+bool _cartProofComplete(CreateBidSnapshot s) =>
+    (!s.captureRequired && s.itemCount > 0) ||
+    (s.cartCapturePath != null && s.cartCaptureReady);
 
 bool _missingValue(CreateBidSnapshot s) =>
     s.parcelValue == null || s.parcelValue! <= 0;
@@ -310,6 +332,7 @@ List<CreateBidField> missingFieldsFor(CreateBidStep step, CreateBidSnapshot s) {
           if (_missingValue(s)) CreateBidField.parcelValue,
           if (s.deliveryDate == null) CreateBidField.deliveryDate,
           if (!_cartProofComplete(s)) CreateBidField.cartProof,
+          if (s.itemImagesUploading) CreateBidField.itemImagesUploading,
         ],
         if (s.pendingGridSuggestion) CreateBidField.gridSuggestion,
       ];

@@ -25,7 +25,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 ///
 /// Toute la carte est masquée du replay. L'adresse ne vient que de la fiche
 /// relue du colis choisi (`ShoppingSiteCardCubit`). Doit vivre sous un
-/// `ShoppingSiteCardCubit`. L'écran la retire quand le clavier est ouvert.
+/// `ShoppingSiteCardCubit`. Clavier ouvert, l'écran la remplace par la barre
+/// de copie (`ShoppingCopyBar`) quand un colis est affiché avec son adresse,
+/// par rien sinon.
 class ShoppingSiteBottomCard extends StatelessWidget {
   const ShoppingSiteBottomCard({super.key, required this.findTraveler});
 

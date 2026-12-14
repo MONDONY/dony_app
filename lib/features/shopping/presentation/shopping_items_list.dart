@@ -1,0 +1,294 @@
+import 'dart:async';
+
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/get_it_safe.dart';
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/core/services/external_url_launcher.dart';
+import 'package:dony/core/widgets/dony_icon.dart';
+import 'package:dony/features/shopping/data/models/shopping_view.dart';
+import 'package:dony/features/shopping/domain/shopping_analytics.dart';
+import 'package:dony/features/shopping/presentation/shopping_item_row.dart';
+import 'package:dony/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+
+/// Articles de la sélection d'une demande achat en ligne, vus par le voyageur
+/// avant de répondre (ou par l'expéditeur, [forTraveler] faux) : une ligne par
+/// article, vignette de 56 dp, nom sur deux lignes, prix ou « Prix non
+/// indiqué », et « Voir l'article ».
+///
+/// « Voir l'article » ouvre la page de l'article dans le navigateur du
+/// téléphone ([ExternalUrlLauncher], jamais la WebView Yadony ni une route),
+/// et seulement si l'adresse est un `https` sans identifiants ni fragment :
+/// l'app la revérifie, elle ne fait pas confiance au serveur. Une ligne dont
+/// l'adresse n'est pas sûre n'a pas de lien. Le nom est un texte, jamais
+/// interprété.
+///
+/// Au-delà de [maxRows] lignes, « + N autres articles » ouvre une feuille avec
+/// la liste entière (sans bouton). Sous `DonyReplayMask` : ni un nom, ni une
+/// image d'article ne part dans le replay.
+///
+/// Mesure `shopping_item_link_opened` : la boutique ([merchantCode] de la
+/// vitrine, comme `shopping_parcel_created`, sinon le nom d'une boutique
+/// connue seulement) et le rôle, jamais le nom, le lien, le prix ni l'image.
+class ShoppingItemsList extends StatelessWidget {
+  const ShoppingItemsList({
+    super.key,
+    required this.items,
+    this.maxRows = 3,
+    this.forTraveler = true,
+    this.merchantCode,
+    this.merchantName,
+    this.launcher,
+  });
+
+  final List<ShoppingItem> items;
+
+  /// Lignes montrées avant « + N autres articles ».
+  final int maxRows;
+  final bool forTraveler;
+  final String? merchantCode;
+  final String? merchantName;
+
+  /// Injecté en test ; sinon celui du conteneur.
+  final ExternalUrlLauncher? launcher;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = items.length > maxRows ? items.take(maxRows).toList() : items;
+    final hidden = items.length - shown.length;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return DonyReplayMask(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < shown.length; i++) ...[
+            if (i > 0) const Divider(height: DonySpacing.base),
+            _ItemRow(
+              item: shown[i],
+              onOpen: () => unawaited(_open(context, shown[i])),
+            ),
+          ],
+          if (hidden > 0)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                key: const Key('shopping-items-more'),
+                onPressed: () => unawaited(_showAll(context)),
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(kDonyMinTapTarget, kDonyMinTapTarget),
+                  tapTargetSize: MaterialTapTargetSize.padded,
+                  alignment: AlignmentDirectional.centerStart,
+                  foregroundColor: cs.primary,
+                  textStyle: tt.labelLarge,
+                ),
+                child: Text(
+                  context.l10n.shoppingItemsMore(hidden),
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showAll(BuildContext context) {
+    final l = context.l10n;
+    return DonyBottomSheet.show<void>(
+      context,
+      title: l.shoppingItemsSheetTitle,
+      maskReplay: true,
+      child: ShoppingItemsList(
+        items: items,
+        maxRows: items.length,
+        forTraveler: forTraveler,
+        merchantCode: merchantCode,
+        merchantName: merchantName,
+        launcher: launcher,
+      ),
+    );
+  }
+
+  Future<void> _open(BuildContext context, ShoppingItem item) async {
+    if (!_canOpen(item)) return;
+    final opener =
+        launcher ?? getItSafe<ExternalUrlLauncher>() ?? ExternalUrlLauncher();
+    final opened = await opener.open(item.productUrl);
+    if (opened) {
+      unawaited(
+        getItSafe<AnalyticsService>()?.logEvent(
+          AnalyticsEvents.shoppingItemLinkOpened,
+          properties: shoppingEventProperties(
+            merchant:
+                shoppingVitrineAnalyticsCode(merchantCode) ??
+                shoppingMerchantAnalyticsCode(name: merchantName),
+            role: forTraveler ? 'traveler' : 'sender',
+          ),
+        ),
+      );
+      return;
+    }
+    if (!context.mounted) return;
+    DonySnackbar.show(
+      context,
+      message: context.l10n.shoppingItemOpenFailed,
+      type: DonySnackbarType.error,
+    );
+  }
+}
+
+/// L'adresse de l'article est un `https` sûr (revérifié à chaque ouverture).
+bool _canOpen(ShoppingItem item) =>
+    isValidShoppingItemUrl(item.productUrl.toString());
+
+class _ItemRow extends StatelessWidget {
+  const _ItemRow({required this.item, required this.onOpen});
+
+  final ShoppingItem item;
+  final VoidCallback onOpen;
+
+  static const double _thumb = 56;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final amount = item.priceAmount;
+    final currency = item.priceCurrency;
+    final priced = amount != null && currency != null;
+    return Row(
+      key: Key('shopping-items-row-${item.id}'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Thumbnail(item: item, size: _thumb),
+        const SizedBox(width: DonySpacing.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                item.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                priced
+                    ? ShoppingItemRow.formatPrice(amount, currency)
+                    : l.shoppingItemNoPrice,
+                style: tt.bodySmall?.copyWith(
+                  color: priced ? cs.onSurface : cs.onSurfaceVariant,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              if (_canOpen(item))
+                // Annoncé avec le nom de l'article : plusieurs liens
+                // identiques se suivent dans la liste. `onTap` explicite : le
+                // nœud remplace celui du bouton.
+                Semantics(
+                  link: true,
+                  label: l.shoppingItemOpenLabel(item.name),
+                  onTap: onOpen,
+                  excludeSemantics: true,
+                  child: TextButton(
+                    key: Key('shopping-items-open-${item.id}'),
+                    onPressed: onOpen,
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(kDonyMinTapTarget, 36),
+                      tapTargetSize: MaterialTapTargetSize.padded,
+                      alignment: AlignmentDirectional.centerStart,
+                      foregroundColor: cs.primary,
+                      textStyle: tt.labelLarge,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        DonyIcon('link', size: 15, color: cs.primary),
+                        const SizedBox(width: DonySpacing.xs),
+                        Flexible(
+                          child: Text(
+                            l.shoppingItemOpen,
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Vignette de l'article : l'image servie (URL signée d'une heure, mise en
+/// cache sur l'identifiant de l'article, donc rechargée seulement si
+/// l'article change), ou une icône sans image ou si elle ne se charge pas.
+class _Thumbnail extends StatelessWidget {
+  const _Thumbnail({required this.item, required this.size});
+
+  final ShoppingItem item;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = item.imageUrl;
+    final cache = (size * MediaQuery.devicePixelRatioOf(context)).round();
+    return ExcludeSemantics(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(DonyRadius.md),
+        child: SizedBox.square(
+          dimension: size,
+          child: url == null
+              ? const _Placeholder()
+              : CachedNetworkImage(
+                  imageUrl: url,
+                  cacheKey: item.id.isEmpty
+                      ? DonyImage.stableCacheKey(url)
+                      : item.id,
+                  fit: BoxFit.cover,
+                  memCacheWidth: cache,
+                  fadeInDuration: DonyDuration.base,
+                  fadeInCurve: DonyCurve.enter,
+                  placeholder: (context, _) => ColoredBox(
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.surfaceContainerHighest,
+                  ),
+                  errorWidget: (_, _, _) => const _Placeholder(),
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Placeholder extends StatelessWidget {
+  const _Placeholder();
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return ColoredBox(
+      key: const Key('shopping-items-placeholder'),
+      color: donyInsetCardColor(context),
+      child: Center(
+        child: DonyIcon('image', size: 22, color: cs.onSurfaceVariant),
+      ),
+    );
+  }
+}

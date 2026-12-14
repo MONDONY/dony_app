@@ -226,35 +226,42 @@ void main() {
       );
     });
 
-    test('boutique : lien du panier https, sinon site connu, sinon rien', () {
+    test('merchant uri ignores cartUrl and falls back to the first item '
+        'origin', () {
+      // Boutique connue : son site, jamais le lien du panier servi.
       expect(
         shoppingMerchantUri(
           shoppingTestView(cartUrl: 'https://www.zara.com/fr/panier'),
         ),
-        Uri.parse('https://www.zara.com/fr/panier'),
+        Uri.parse('https://www.zara.com/fr/'),
       );
       expect(
-        shoppingMerchantUri(shoppingTestView(cartUrl: 'http://zara.com')),
-        isNotNull,
+        shoppingMerchantUri(shoppingTestView(cartUrl: 'http://evil.example')),
+        Uri.parse('https://www.zara.com/fr/'),
       );
+      // Boutique inconnue : l'origine https du premier article.
+      final items = [
+        shoppingTestItem(productUrl: 'https://boutique.example:8443/a/b?c=d'),
+        shoppingTestItem(id: 'i2', productUrl: 'https://autre.example/x'),
+      ];
       expect(
         shoppingMerchantUri(
-          shoppingTestView(cartUrl: 'http://zara.com'),
-        )!.scheme,
-        'https',
-      );
-      expect(
-        shoppingMerchantUri(
-          shoppingTestView(merchantCode: null, merchantName: 'Decathlon'),
+          shoppingTestView(
+            merchantCode: null,
+            merchantName: 'Boutique',
+            cartUrl: 'https://panier.example/cart',
+            items: items,
+          ),
         ),
-        isNull,
+        Uri.parse('https://boutique.example:8443/'),
       );
+      // Ni site connu ni article : rien, même avec un lien de panier.
       expect(
         shoppingMerchantUri(
           shoppingTestView(
             merchantCode: null,
             merchantName: 'Decathlon',
-            cartUrl: 'javascript:alert(1)',
+            cartUrl: 'https://www.decathlon.fr/panier',
           ),
         ),
         isNull,

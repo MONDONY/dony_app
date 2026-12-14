@@ -26,6 +26,12 @@ class FakeWebViewPlatform extends WebViewPlatform
   /// `runJavaScriptReturningResult`), dans l'ordre.
   static final scripts = <String>[];
 
+  /// Réponse de `runJavaScriptReturningResult` (lecteur de fiche produit).
+  static Object scriptResult = '';
+
+  /// Réponse de `getTitle()`.
+  static String? title;
+
   /// Adresses chargées par `loadRequest`, dans l'ordre.
   static final loadedUrls = <Uri>[];
 
@@ -69,6 +75,8 @@ class FakeWebViewPlatform extends WebViewPlatform
     channels.clear();
     reloads = 0;
     scripts.clear();
+    scriptResult = '';
+    title = null;
     loadedUrls.clear();
     javaScriptMode = null;
     canGoBack = false;
@@ -180,8 +188,11 @@ class _FakePlatformWebViewController extends PlatformWebViewController
   @override
   Future<Object> runJavaScriptReturningResult(String javaScript) async {
     FakeWebViewPlatform.scripts.add(javaScript);
-    return '';
+    return FakeWebViewPlatform.scriptResult;
   }
+
+  @override
+  Future<String?> getTitle() async => FakeWebViewPlatform.title;
 }
 
 class _FakePlatformNavigationDelegate extends PlatformNavigationDelegate

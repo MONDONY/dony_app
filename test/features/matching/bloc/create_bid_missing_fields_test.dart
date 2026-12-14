@@ -399,54 +399,135 @@ void main() {
       );
     });
 
-    test('un lien https valide sans capture ne suffit pas', () {
+    test('cartProof present with nothing', () {
+      // Ni article ni capture : le lien du panier n'existe plus (D2).
       expect(
         missingFieldsFor(
           CreateBidStep.parcel,
           shopping.copyWith(
             cartCapturePath: null,
             cartCaptureReady: false,
-            cartUrl: 'https://www.zara.com/fr/panier',
+            itemCount: 0,
           ),
         ),
         [CreateBidField.cartProof],
       );
     });
 
-    test('capture en cours d\'envoi : cartProof reste signalé', () {
+    test('cartProof absent with one item', () {
       expect(
         missingFieldsFor(
           CreateBidStep.parcel,
-          shopping.copyWith(cartCaptureReady: false),
+          shopping.copyWith(
+            cartCapturePath: null,
+            cartCaptureReady: false,
+            itemCount: 1,
+          ),
         ),
-        [CreateBidField.cartProof],
+        isEmpty,
       );
     });
 
-    test('capture jointe et lien invalide : cartProof', () {
-      for (final bad in ['http://zara.com/panier', 'zara.com', 'https://']) {
-        expect(
-          missingFieldsFor(
-            CreateBidStep.parcel,
-            shopping.copyWith(cartUrl: bad),
-          ),
-          [CreateBidField.cartProof],
-          reason: bad,
-        );
-      }
+    test('un article et une capture qui ne part pas : rien ne manque', () {
+      expect(
+        missingFieldsFor(
+          CreateBidStep.parcel,
+          shopping.copyWith(cartCaptureReady: false, itemCount: 2),
+        ),
+        isEmpty,
+      );
     });
 
-    test('capture jointe et lien https valide (ou vide) : rien', () {
-      for (final ok in ['', '   ', 'https://www.zara.com/fr/panier']) {
+    test(
+      'capture en cours d\'envoi sans article : cartProof reste signalé',
+      () {
         expect(
           missingFieldsFor(
             CreateBidStep.parcel,
-            shopping.copyWith(cartUrl: ok),
+            shopping.copyWith(cartCaptureReady: false),
+          ),
+          [CreateBidField.cartProof],
+        );
+      },
+    );
+
+    test('capture seule, sans article : elle suffit', () {
+      expect(
+        missingFieldsFor(CreateBidStep.parcel, shopping.copyWith(itemCount: 0)),
+        isEmpty,
+      );
+    });
+
+    test('itemImagesUploading blocks the screen while an upload runs', () {
+      final uploading = shopping.copyWith(
+        cartCapturePath: null,
+        cartCaptureReady: false,
+        itemCount: 3,
+        itemImagesUploading: true,
+      );
+      expect(missingFieldsFor(CreateBidStep.parcel, uploading), [
+        CreateBidField.itemImagesUploading,
+      ]);
+      expect(
+        missingFieldsFor(
+          CreateBidStep.parcel,
+          uploading.copyWith(itemImagesUploading: false),
+        ),
+        isEmpty,
+      );
+    });
+
+    test(
+      'capture exigée après un refus du back (ancien contrat) : les '
+      'articles ne suffisent plus, seule la capture prête lève cartProof',
+      () {
+        final required = shopping.copyWith(
+          cartCapturePath: null,
+          cartCaptureReady: false,
+          itemCount: 2,
+          captureRequired: true,
+        );
+        expect(missingFieldsFor(CreateBidStep.parcel, required), [
+          CreateBidField.cartProof,
+        ]);
+        expect(
+          missingFieldsFor(
+            CreateBidStep.parcel,
+            required.copyWith(cartCapturePath: '/tmp/panier.png'),
+          ),
+          [CreateBidField.cartProof],
+          reason: 'capture encore en cours d envoi',
+        );
+        expect(
+          missingFieldsFor(
+            CreateBidStep.parcel,
+            required.copyWith(
+              cartCapturePath: '/tmp/panier.png',
+              cartCaptureReady: true,
+            ),
           ),
           isEmpty,
-          reason: ok,
         );
-      }
+      },
+    );
+
+    test('itemImagesUploading juste après cartProof', () {
+      expect(
+        CreateBidField.values.indexOf(CreateBidField.itemImagesUploading),
+        CreateBidField.values.indexOf(CreateBidField.cartProof) + 1,
+      );
+    });
+
+    test('colis ordinaire : les envois d images d articles sont ignorés', () {
+      expect(
+        missingFieldsFor(
+          CreateBidStep.parcel,
+          const CreateBidSnapshot.complete().copyWith(
+            itemImagesUploading: true,
+          ),
+        ),
+        isEmpty,
+      );
     });
 
     test('écran 3 : la valeur n\'y est plus demandée', () {

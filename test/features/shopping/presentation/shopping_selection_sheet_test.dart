@@ -1,0 +1,323 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/features/home/domain/home_search_filters.dart';
+import 'package:dony/features/matching/data/models/transport_mode.dart';
+import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
+import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_selection.dart';
+import 'package:dony/features/shopping/presentation/shopping_routes.dart';
+import 'package:dony/features/shopping/presentation/shopping_selection_sheet.dart';
+import 'package:dony/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../helpers/app_fonts.dart';
+import '../../../helpers/button_label_fit.dart';
+import '../../../helpers/shopping_selection_test_doubles.dart';
+
+class _MockAnalytics extends Mock implements AnalyticsService {}
+
+final _open = find.byKey(const Key('open-selection'));
+final _findTraveler = find.byKey(const Key('shopping-selection-find-traveler'));
+final _footer = find.byKey(const Key('donyBottomSheetFooter'));
+
+ShoppingSelectionItem _item(
+  String id, {
+  String key = 'zara',
+  String? code = 'zara',
+  String shop = 'Zara',
+  String name = 'Robe midi satinée',
+  double? price = 39.95,
+  String? image,
+}) => ShoppingSelectionItem(
+  localId: id,
+  merchantKey: key,
+  merchantCode: code,
+  merchantName: shop,
+  name: name,
+  priceAmount: price,
+  priceCurrency: price == null ? null : 'EUR',
+  productUrl: Uri.parse('https://$key/p/$id'),
+  imageSourceUrl: null,
+  localImagePath: image,
+  source: ShoppingItemSource.page,
+  addedAt: DateTime(2026, 12, 14, 10),
+);
+
+/// Feuille « Ma sélection » : articles de la boutique choisie, retrait,
+/// « Trouver un voyageur » dans le pied collant.
+void main() {
+  late _MockAnalytics analytics;
+  late FakeShoppingImages images;
+  late Object? searchExtra;
+  late String location;
+
+  setUpAll(loadAppFonts);
+
+  setUp(() async {
+    ShoppingSelectionStore.clear();
+    ShoppingCartDraftStore.clear();
+    DonySnackbar.clearDedup();
+    analytics = _MockAnalytics();
+    when(
+      () => analytics.logEvent(any(), properties: any(named: 'properties')),
+    ).thenAnswer((_) async {});
+    images = FakeShoppingImages();
+    searchExtra = null;
+    location = '/site';
+    await getIt.reset();
+    getIt.registerFactory<ShoppingSelectionCubit>(
+      () => ShoppingSelectionCubit(analytics, images),
+    );
+  });
+
+  tearDown(() async {
+    ShoppingSelectionStore.clear();
+    ShoppingCartDraftStore.clear();
+    await getIt.reset();
+  });
+
+  Future<void> pump(
+    WidgetTester tester, {
+    String initial = 'zara',
+    Locale locale = AppL10n.fr,
+    double width = 400,
+  }) async {
+    tester.view.physicalSize = Size(width * 3, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final router = GoRouter(
+      initialLocation: '/site',
+      routes: [
+        GoRoute(
+          path: '/site',
+          builder: (_, _) => Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                key: const Key('open-selection'),
+                onPressed: () => unawaited(
+                  ShoppingSelectionSheet.show(
+                    context,
+                    initialMerchantKey: initial,
+                  ),
+                ),
+                child: const Text('ouvrir'),
+              ),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: kShoppingFindTravelerRoute,
+          builder: (_, state) {
+            searchExtra = state.extra;
+            location = state.uri.path;
+            return const Scaffold(body: Text('recherche'));
+          },
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        routerConfig: router,
+        theme: AppTheme.light(),
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
+    );
+    await tester.pump();
+    await tester.tap(_open);
+    await tester.pumpAndSettle();
+  }
+
+  List<Map<String, Object>> emitted(String event) => verify(
+    () =>
+        analytics.logEvent(event, properties: captureAny(named: 'properties')),
+  ).captured.cast<Map<String, Object>>();
+
+  testWidgets('lists the chosen merchant\'s items', (tester) async {
+    ShoppingSelectionStore.add(_item('z1'));
+    ShoppingSelectionStore.add(_item('z2', name: 'Jupe plissée', price: null));
+    ShoppingSelectionStore.add(
+      _item(
+        'a1',
+        key: 'amazon',
+        code: 'amazon',
+        shop: 'Amazon',
+        name: 'Bouilloire électrique',
+      ),
+    );
+    await pump(tester);
+
+    expect(find.text('Ma sélection'), findsOneWidget);
+    // Une puce par boutique, la boutique du site choisie.
+    expect(
+      find.byKey(const Key('shopping-selection-merchant-zara')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('shopping-selection-merchant-amazon')),
+      findsOneWidget,
+    );
+    expect(find.text('Robe midi satinée'), findsOneWidget);
+    expect(find.text('Jupe plissée'), findsOneWidget);
+    expect(find.text('Prix non lu'), findsOneWidget);
+    expect(find.text('2 articles'), findsOneWidget);
+    expect(find.text('Bouilloire électrique'), findsNothing);
+    expect(emitted(AnalyticsEvents.shoppingSelectionOpened).single, {
+      'count': 3,
+      'merchants': 2,
+    });
+
+    await tester.tap(
+      find.byKey(const Key('shopping-selection-merchant-amazon')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Bouilloire électrique'), findsOneWidget);
+    expect(find.text('Robe midi satinée'), findsNothing);
+    expect(find.text('1 article'), findsOneWidget);
+  });
+
+  testWidgets('one shop only : no chips', (tester) async {
+    ShoppingSelectionStore.add(_item('z1'));
+    await pump(tester);
+    expect(
+      find.byKey(const Key('shopping-selection-merchant-zara')),
+      findsNothing,
+    );
+    expect(find.text('Robe midi satinée'), findsOneWidget);
+  });
+
+  testWidgets('opened from a shop without items : another shop is shown', (
+    tester,
+  ) async {
+    ShoppingSelectionStore.add(
+      _item('a1', key: 'amazon', code: 'amazon', shop: 'Amazon'),
+    );
+    // Ouverte depuis Zara, qui n'a aucun article.
+    await pump(tester);
+    expect(find.byKey(const Key('shopping-selection-item-a1')), findsOneWidget);
+    expect(tester.widget<DonyButton>(_findTraveler).onPressed, isNotNull);
+  });
+
+  testWidgets('remove deletes the row and its file', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('shopping_sheet_test');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/z1.jpg')..writeAsBytesSync([1, 2, 3]);
+    ShoppingSelectionStore.add(_item('z1', image: file.path));
+    ShoppingSelectionStore.add(_item('z2', name: 'Jupe plissée'));
+    await pump(tester);
+
+    await tester.tap(find.byKey(const Key('shopping-selection-remove-z1')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Robe midi satinée'), findsNothing);
+    expect(find.text('Jupe plissée'), findsOneWidget);
+    expect(ShoppingSelectionStore.items.map((i) => i.localId), ['z2']);
+    expect(images.discarded, [file.path]);
+    expect(file.existsSync(), isFalse);
+    expect(emitted(AnalyticsEvents.shoppingSelectionItemRemoved).single, {
+      'merchant': 'zara',
+      'count': 1,
+    });
+  });
+
+  testWidgets('last item of a shop removed : the other shop is shown', (
+    tester,
+  ) async {
+    ShoppingSelectionStore.add(_item('z1'));
+    ShoppingSelectionStore.add(
+      _item(
+        'a1',
+        key: 'amazon',
+        code: 'amazon',
+        shop: 'Amazon',
+        name: 'Bouilloire électrique',
+      ),
+    );
+    await pump(tester);
+    await tester.tap(find.byKey(const Key('shopping-selection-remove-z1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Bouilloire électrique'), findsOneWidget);
+    expect(tester.widget<DonyButton>(_findTraveler).onPressed, isNotNull);
+  });
+
+  testWidgets('disabled without items', (tester) async {
+    await pump(tester);
+    expect(
+      find.text(
+        "Votre sélection est vide. Ouvrez la page d'un article et touchez "
+        'Ajouter à ma sélection.',
+      ),
+      findsOneWidget,
+    );
+    expect(tester.widget<DonyButton>(_findTraveler).onPressed, isNull);
+  });
+
+  testWidgets('Trouver un voyageur : draft of the chosen shop, plane '
+      'search', (tester) async {
+    ShoppingSelectionStore.add(_item('z1'));
+    ShoppingSelectionStore.add(
+      _item('a1', key: 'amazon', code: 'amazon', shop: 'Amazon'),
+    );
+    await pump(tester);
+
+    await tester.tap(_findTraveler);
+    await tester.pumpAndSettle();
+
+    final draft = ShoppingCartDraftStore.current!;
+    expect(draft.merchantKey, 'zara');
+    expect(draft.items.map((i) => i.localId), ['z1']);
+    expect(location, kShoppingFindTravelerRoute);
+    expect(
+      (searchExtra! as HomeSearchFilters).transportMode,
+      TransportMode.plane,
+    );
+    expect(find.text('Ma sélection'), findsNothing);
+    expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
+      'merchant': 'zara',
+      'items': 1,
+    });
+  });
+
+  group(
+    'Trouver un voyageur lives in stickyBottom and fits at 360 dp FR/EN',
+    () {
+      for (final locale in [AppL10n.fr, AppL10n.en]) {
+        testWidgets(locale.languageCode, (tester) async {
+          ShoppingSelectionStore.add(
+            _item(
+              'z1',
+              name:
+                  'Robe midi satinée à fines bretelles, coupe ajustée et '
+                  'longueur mi-mollet, coloris vert sauge',
+            ),
+          );
+          ShoppingSelectionStore.add(
+            _item('a1', key: 'amazon', code: 'amazon', shop: 'Amazon'),
+          );
+          await pump(tester, locale: locale, width: 360);
+
+          expect(tester.takeException(), isNull);
+          expect(
+            find.descendant(of: _footer, matching: _findTraveler),
+            findsOneWidget,
+          );
+          expect(
+            find.ancestor(of: _findTraveler, matching: find.byType(Scrollable)),
+            findsNothing,
+          );
+          expectDonyButtonLabelsFit(tester, _footer);
+        });
+      }
+    },
+  );
+}

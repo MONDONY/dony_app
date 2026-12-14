@@ -121,6 +121,9 @@ void main() {
       AnalyticsEvents.shoppingSiteCardState,
       AnalyticsEvents.shoppingOrderTappedFromSite,
       AnalyticsEvents.shoppingSiteCardFailed,
+      AnalyticsEvents.shoppingSelectionItemAdded,
+      AnalyticsEvents.shoppingSelectionReadFailed,
+      AnalyticsEvents.shoppingItemLinkOpened,
       AnalyticsEvents.blocError,
     ];
     for (final e in events) {
@@ -221,5 +224,16 @@ void main() {
       'shopping_order_tapped_from_site',
     );
     expect(AnalyticsEvents.shoppingSiteCardFailed, 'shopping_site_card_failed');
+  });
+
+  test('noms exacts de « Ajouter à ma sélection » du site marchand', () {
+    expect(
+      AnalyticsEvents.shoppingSelectionItemAdded,
+      'shopping_selection_item_added',
+    );
+    expect(
+      AnalyticsEvents.shoppingSelectionReadFailed,
+      'shopping_selection_read_failed',
+    );
   });
 }

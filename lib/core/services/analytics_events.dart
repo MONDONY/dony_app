@@ -2153,8 +2153,11 @@ abstract final class AnalyticsEvents {
 
   /// Demande de colis achat en ligne créée avec succès, sur l'un des trois
   /// chemins (paiement par carte, autre moyen, proposition de prix). Propriétés
-  /// `merchant`, `weight`. Doublée de `bid_submitted` / `bid_checkout_started` /
-  /// `trip_negotiation_proposed`, qui portent alors `parcel_kind: shopping`.
+  /// `merchant`, `weight`, `items` (articles de la sélection envoyés, 0
+  /// possible) et `proof` (`items`, `capture` ou `both` : ce qui prouve le
+  /// panier), `shoppingParcelCreatedProperties`. Doublée de `bid_submitted` /
+  /// `bid_checkout_started` / `trip_negotiation_proposed`, qui portent alors
+  /// `parcel_kind: shopping`.
   static const shoppingParcelCreated = 'shopping_parcel_created';
 
   /// Accord de réception donné par le voyageur (`PUT …/reception-consent`
@@ -2168,8 +2171,15 @@ abstract final class AnalyticsEvents {
   static const shoppingConsentFailed = 'shopping_consent_failed';
 
   /// Adresse de réception du voyageur copiée par l'expéditeur (« Tout
-  /// copier » ou « Copier » d'une ligne). Propriétés `merchant`, `field`
-  /// (`all`, `name`, `street`, `extra`, `city` : le champ, jamais sa valeur).
+  /// copier », « Copier » d'une ligne ou du téléphone, ou une puce de la
+  /// barre de copie au-dessus du clavier). Propriétés `merchant` (code de la
+  /// boutique de la vitrine, `shoppingVitrineAnalyticsCode`, comme les
+  /// mesures de sélection et de colis ; à défaut le code d'une boutique
+  /// embarquée reconnue par son nom ; absent sinon), `field`
+  /// (`all`, `name`, `street`, `extra`, `postal_code` (barre seulement),
+  /// `city`, `phone` : le champ, jamais sa valeur), `surface` (`card` :
+  /// carte « Livrer chez » ; `keyboard_bar` : barre de copie du site
+  /// marchand, clavier ouvert).
   static const shoppingAddressCopied = 'shopping_address_copied';
 
   /// Commande enregistrée par l'expéditeur (`POST …/shopping/orders`).
@@ -2238,11 +2248,15 @@ abstract final class AnalyticsEvents {
   /// de l'erreur, qui peut la contenir.
   static const shoppingSiteLoadFailed = 'shopping_site_load_failed';
 
-  /// « Trouver un voyageur » touché sur le site du marchand : le panier est
-  /// gardé en brouillon (boutique, adresse de la page) et la recherche des
-  /// trajets en avion s'ouvre (`ShoppingSiteCubit.findTraveler`). Propriété
-  /// `merchant` (même code que `shopping_site_opened`, absent pour un autre
-  /// site). Jamais l'adresse de la page ni l'hôte.
+  /// « Trouver un voyageur » touché, sous la page du site du marchand
+  /// (`ShoppingSiteCubit.findTraveler`) ou dans « Ma sélection »
+  /// (`ShoppingSelectionCubit.findTraveler`) : l'achat est gardé en
+  /// brouillon (boutique et articles de cette boutique dans la sélection,
+  /// jamais de lien de panier) et la recherche des trajets en avion s'ouvre.
+  /// Propriétés `merchant` (même code que `shopping_site_opened`, absent
+  /// pour un autre site) et `items` (articles de la boutique dans le
+  /// brouillon, 0 possible sous la page). Jamais l'adresse de la page ni
+  /// l'hôte.
   static const shoppingFindTravelerTapped = 'shopping_find_traveler_tapped';
 
   /// Carte du bas du site marchand affichée dans un nouvel état
@@ -2268,4 +2282,61 @@ abstract final class AnalyticsEvents {
   /// pour un colis écarté parce qu'il n'attend plus sa commande ou n'a pas
   /// d'adresse. Jamais d'adresse, de nom, d'identifiant ni de message.
   static const shoppingSiteCardFailed = 'shopping_site_card_failed';
+
+  /// « Ajouter à ma sélection » sur le site d'un marchand : un nouvel
+  /// article entre dans la sélection (`ShoppingSelectionCubit.addFromRead`,
+  /// rien pour un article déjà présent, simplement mis à jour). Propriétés
+  /// `merchant` (code d'une boutique de la vitrine, absent pour un autre
+  /// site), `source` (`page` : lu sur la fiche, `manual` : ajouté à la
+  /// main), `with_price`, `with_image` et `count` (articles de la sélection
+  /// après l'ajout). Jamais le nom de l'article, son lien ni l'hôte.
+  static const shoppingSelectionItemAdded = 'shopping_selection_item_added';
+
+  /// « Ajouter à ma sélection » sans ajout (`ShoppingSelectionCubit`).
+  /// Propriétés `merchant` et `reason` : `blockedPage` (panier, caisse,
+  /// paiement, connexion ou compte, aucun script lancé), `sensitivePage`
+  /// (champ de mot de passe ou de carte, cadre de paiement), `pageChanged`,
+  /// `invalidResult` (réponse illisible, en erreur ou après 3 s),
+  /// `no_metadata` (la page ne donne pas le nom : ajout à la main) ou `full`
+  /// (20 articles déjà). Jamais le nom, le lien ni l'hôte.
+  static const shoppingSelectionReadFailed = 'shopping_selection_read_failed';
+
+  /// Image d'un article lu sur sa fiche non gardée : l'article reste dans la
+  /// sélection, sans image (`ShoppingImageFetcher` borné : `https`, 3
+  /// redirections, 5 Mo, JPEG, PNG ou WebP reconnu aux octets, dimensions
+  /// lues dans l'en-tête, 10 s). Propriétés `merchant` (code d'une boutique
+  /// de la vitrine, absent pour un autre site) et `reason` (`notHttps`,
+  /// `redirectNotHttps`, `tooManyRedirects`, `httpError`, `notImage` (y
+  /// compris un en-tête aux dimensions illisibles ou nulles), `tooLarge`,
+  /// `tooManyPixels` (plus de 8000 px de côté ou de 40 mégapixels),
+  /// `timeout`, `network`). Émise aussi par
+  /// `ShoppingPurchaseController` avec `reason: upload` quand le
+  /// téléversement de l'image d'un article de la demande échoue (quota
+  /// `photo-upload-quota-exceeded`, réseau) : l'article part sans image.
+  /// Jamais l'adresse de l'image ni l'hôte.
+  static const shoppingSelectionImageFailed = 'shopping_selection_image_failed';
+
+  /// « Ma sélection » ouverte par le sac de la barre du site marchand
+  /// (`ShoppingSelectionCubit.selectionOpened`). Propriétés `count`
+  /// (articles de la sélection) et `merchants` (nombre de boutiques).
+  /// Jamais un nom de boutique, d'article ni un hôte.
+  static const shoppingSelectionOpened = 'shopping_selection_opened';
+
+  /// « Retirer » touché sur un article de « Ma sélection »
+  /// (`ShoppingSelectionCubit.remove`, image supprimée du téléphone).
+  /// Propriétés `merchant` (même règle) et `count` (articles restants dans
+  /// la sélection). Jamais le nom de l'article ni son lien.
+  static const shoppingSelectionItemRemoved = 'shopping_selection_item_removed';
+
+  /// « Voir l'article » touché sur un article de la sélection d'une demande
+  /// achat en ligne (`ShoppingItemsList`, vue du voyageur ou de
+  /// l'expéditeur) et la page ouverte dans le navigateur du téléphone.
+  /// Propriétés `merchant` (code de la boutique de la vitrine,
+  /// `shoppingVitrineAnalyticsCode`, comme `shopping_parcel_created` ; à
+  /// défaut le code d'une boutique embarquée reconnue par son nom,
+  /// `shoppingMerchantAnalyticsCode` ; absent sinon) et `role`
+  /// (`traveler`/`sender`). Jamais le nom de l'article, son lien, son prix,
+  /// l'hôte ni l'image. Émis depuis le widget (geste d'intention sans état
+  /// métier).
+  static const shoppingItemLinkOpened = 'shopping_item_link_opened';
 }

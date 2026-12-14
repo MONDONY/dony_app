@@ -1,0 +1,18 @@
+{
+  "_note": "Écrit à la main d'après la forme publique d'une fiche produit Shein (aucun JSON-LD lisible au moment du tap, balises og: seulement, image en //cdn, sans prix), tel que le rendrait kShoppingProductReaderScript. À recaler sur appareil.",
+  "page": "https://fr.shein.com/Robe-a-fleurs-manches-bouffantes-p-12345678.html?src_identifier=fc%3DWomen&mallCode=1",
+  "title": "Robe à fleurs manches bouffantes | SHEIN FR",
+  "envelope": {
+    "v": 1,
+    "blocked": false,
+    "page": "https://fr.shein.com/Robe-a-fleurs-manches-bouffantes-p-12345678.html",
+    "ld": [],
+    "meta": {
+      "og:title": "Robe à fleurs manches bouffantes | SHEIN FR",
+      "og:url": "https://fr.shein.com/Robe-a-fleurs-manches-bouffantes-p-12345678.html",
+      "og:image": "//img.ltwebstatic.com/images3_spmp/2024/05/10/ab/1715312345.jpg",
+      "og:type": "product"
+    },
+    "canonical": null
+  }
+}

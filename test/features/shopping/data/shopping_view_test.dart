@@ -205,6 +205,118 @@ void main() {
     });
   });
 
+  group('ShoppingView : articles de la sélection', () {
+    Map<String, dynamic> item(
+      String id,
+      int position, {
+      String url = 'https://shop.example/p/1',
+      Object? name = 'Robe',
+      Object? amount = 49.9,
+      Object? currency = 'EUR',
+      Object? imageUrl = 'https://cdn.test/items/1.jpg?sig=1',
+    }) => {
+      'id': id,
+      'position': position,
+      'name': name,
+      'priceAmount': amount,
+      'priceCurrency': currency,
+      'productUrl': url,
+      'imageUrl': imageUrl,
+    };
+
+    ShoppingView view(List<Object?> items) => ShoppingView.fromJsonOrNull({
+      'state': 'AWAITING_CONSENT',
+      'items': items,
+    })!;
+
+    test('parses items in position order', () {
+      final v = view([
+        item('c', 2, url: 'https://shop.example/p/3'),
+        item('a', 0),
+        item('b', 1, url: 'https://shop.example/p/2'),
+      ]);
+      expect([for (final i in v.items) i.id], ['a', 'b', 'c']);
+      final first = v.items.first;
+      expect(first.name, 'Robe');
+      expect(first.priceAmount, 49.9);
+      expect(first.priceCurrency, 'EUR');
+      expect(first.productUrl, Uri.parse('https://shop.example/p/1'));
+      expect(first.imageUrl, 'https://cdn.test/items/1.jpg?sig=1');
+    });
+
+    test('drops an http item', () {
+      final v = view([
+        item('a', 0, url: 'http://shop.example/p/1'),
+        item('b', 1),
+      ]);
+      expect([for (final i in v.items) i.id], ['b']);
+    });
+
+    test('drops an item with credentials, a fragment, a javascript link or '
+        'no link', () {
+      final v = view([
+        item('a', 0, url: 'https://user:secret@shop.example/p/1'),
+        item('b', 1, url: 'https://@shop.example/p/1'),
+        item('c', 2, url: 'https://shop.example/p/1#avis'),
+        item('d', 3, url: 'javascript:alert(1)'),
+        item('e', 4, url: ''),
+        {'id': 'f', 'position': 5, 'name': 'Sans lien'},
+        'pas un objet',
+        item('ok', 6),
+      ]);
+      expect([for (final i in v.items) i.id], ['ok']);
+    });
+
+    test('old back without items gives an empty list', () {
+      final v = ShoppingView.fromJsonOrNull({'state': 'AWAITING_CONSENT'})!;
+      expect(v.items, isEmpty);
+      expect(
+        ShoppingView.fromJsonOrNull({
+          'state': 'CONSENTED',
+          'items': 'x',
+        })!.items,
+        isEmpty,
+      );
+    });
+
+    test('price needs both amount and currency, and a positive amount', () {
+      final v = view([
+        item('a', 0, currency: null),
+        item('b', 1, amount: null),
+        item('c', 2, amount: 0),
+        item('d', 3, amount: '12.5', currency: 'USD'),
+      ]);
+      expect(v.items[0].priceAmount, isNull);
+      expect(v.items[0].priceCurrency, isNull);
+      expect(v.items[1].priceAmount, isNull);
+      expect(v.items[2].priceAmount, isNull);
+      expect(v.items[3].priceAmount, 12.5);
+      expect(v.items[3].priceCurrency, 'USD');
+    });
+
+    test('a non https image is ignored', () {
+      final v = view([
+        item('a', 0, imageUrl: 'http://cdn.test/1.jpg'),
+        item('b', 1, imageUrl: null),
+      ]);
+      expect(v.items[0].imageUrl, isNull);
+      expect(v.items[1].imageUrl, isNull);
+    });
+
+    test('toJson never writes the signed image url nor a name in toString', () {
+      final v = view([item('a', 0)]);
+      final json = v.toJson();
+      expect(json.toString(), isNot(contains('cdn.test')));
+      expect(json['items'], hasLength(1));
+      expect(
+        ShoppingView.fromJsonOrNull(json)!.items.single.productUrl,
+        Uri.parse('https://shop.example/p/1'),
+      );
+      expect(v.items.single.toString(), isNot(contains('Robe')));
+      expect(v.items.single.toString(), isNot(contains('shop.example')));
+    });
+  });
+
   group('ShoppingState.fromApi', () {
     test('tous les états du contrat', () {
       expect(

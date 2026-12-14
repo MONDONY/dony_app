@@ -37,7 +37,8 @@ class ShoppingOrderReminderBanner extends StatelessWidget {
   static bool shows(BidModel bid) => shoppingAwaitsOrder(bid);
 
   /// La bannière porte « J'ai passé commande » : seulement quand le pied a un
-  /// site du marchand à ouvrir (`ShoppingSenderFooter`).
+  /// site du marchand à ouvrir (`ShoppingSenderFooter` : site connu de la
+  /// boutique, sinon origine du premier article).
   static bool carriesOrderButton(BidModel bid) {
     final shopping = bid.shopping;
     return shopping != null && shoppingMerchantUri(shopping) != null;

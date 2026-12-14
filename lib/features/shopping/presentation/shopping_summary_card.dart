@@ -15,26 +15,32 @@ String shoppingSummaryTotalLabel(AppLocalizations l, BidPaymentMethod m) =>
 
 /// Carte du récapitulatif d'un achat en ligne, entre le titre et les tuiles :
 /// « Achat en ligne Zara · 79,90 € », la date de livraison prévue chez le
-/// voyageur et le panier joint.
+/// voyageur et ce qui prouve le panier : articles de la sélection, capture,
+/// ou les deux.
 class ShoppingSummaryCard extends StatelessWidget {
   const ShoppingSummaryCard({
     super.key,
     required this.merchantName,
     required this.valueLabel,
     required this.deliveryDate,
-    required this.withLink,
+    required this.itemCount,
+    required this.withCapture,
   });
 
-  /// Carte tirée de la saisie de l'écran 2.
+  /// Carte tirée de ce qui part avec la demande (`details()`).
   factory ShoppingSummaryCard.of(
     ShoppingPurchaseController controller, {
     required String valueLabel,
-  }) => ShoppingSummaryCard(
-    merchantName: controller.merchantName,
-    valueLabel: valueLabel,
-    deliveryDate: controller.deliveryDate.value,
-    withLink: controller.details()?.cartUrl != null,
-  );
+  }) {
+    final details = controller.details();
+    return ShoppingSummaryCard(
+      merchantName: controller.merchantName,
+      valueLabel: valueLabel,
+      deliveryDate: controller.deliveryDate.value,
+      itemCount: details?.items.length ?? 0,
+      withCapture: details?.cartCaptureKey != null,
+    );
+  }
 
   final String merchantName;
 
@@ -42,8 +48,11 @@ class ShoppingSummaryCard extends StatelessWidget {
   final String valueLabel;
   final DateTime? deliveryDate;
 
-  /// Un lien de panier part avec la capture.
-  final bool withLink;
+  /// Articles de la sélection qui partent avec la demande.
+  final int itemCount;
+
+  /// La capture du panier part avec la demande.
+  final bool withCapture;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +60,11 @@ class ShoppingSummaryCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final date = deliveryDate;
+    final proof = itemCount > 0
+        ? (withCapture
+              ? l.shoppingSummaryItemsAndCapture(itemCount)
+              : l.shoppingSummaryItems(itemCount))
+        : (withCapture ? l.shoppingSummaryCartCapture : null);
     return Container(
       key: const Key('shopping-summary-card'),
       padding: const EdgeInsets.symmetric(
@@ -95,24 +109,25 @@ class ShoppingSummaryCard extends StatelessWidget {
                     ),
                   ),
                 ],
-                const SizedBox(height: 2),
-                Row(
-                  children: [
-                    DonyIcon('circle-check', size: 14, color: cs.success),
-                    const SizedBox(width: DonySpacing.xs),
-                    Flexible(
-                      child: Text(
-                        withLink
-                            ? l.shoppingSummaryCartBoth
-                            : l.shoppingSummaryCartCapture,
-                        style: tt.bodySmall?.copyWith(
-                          color: cs.success,
-                          fontWeight: FontWeight.w700,
+                if (proof != null) ...[
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      DonyIcon('circle-check', size: 14, color: cs.success),
+                      const SizedBox(width: DonySpacing.xs),
+                      Flexible(
+                        child: Text(
+                          proof,
+                          key: const Key('shopping-summary-proof'),
+                          style: tt.bodySmall?.copyWith(
+                            color: cs.success,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),

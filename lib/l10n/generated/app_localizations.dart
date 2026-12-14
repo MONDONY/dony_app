@@ -47181,7 +47181,7 @@ abstract class AppLocalizations {
   /// Message de l'erreur shopping-cart-proof-required (error_catalog.dart).
   ///
   /// In fr, this message translates to:
-  /// **'Joignez le lien ou une capture de votre panier pour que le voyageur voie ce que vous voulez acheter.'**
+  /// **'Ajoutez au moins un article ou une capture de votre panier pour que le voyageur voie ce que vous voulez acheter.'**
   String get errorShoppingCartProofRequiredMessage;
 
   /// Titre de l'erreur shopping-invalid-cart-url (error_catalog.dart).
@@ -47760,6 +47760,198 @@ abstract class AppLocalizations {
   /// **'Chargement de votre colis'**
   String get shoppingSiteCardLoading;
 
+  /// Site d'un marchand dans l'app : bouton de la barre sous le rappel de paiement. Lit la fiche produit affichée (nom, prix, lien, image) et l'ajoute à la sélection Yadony. Une ligne à 360 dp, à côté du bouton du sac.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter à ma sélection'**
+  String get shoppingSelectionAdd;
+
+  /// Site d'un marchand dans l'app : texte lu par le lecteur d'écran sur le bouton du sac, à droite de « Ajouter à ma sélection ». {count} = articles de la sélection.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Ma sélection, aucun article} =1{Ma sélection, 1 article} other{Ma sélection, {count} articles}}'**
+  String shoppingSelectionOpen(int count);
+
+  /// Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand l'article est ajouté.
+  ///
+  /// In fr, this message translates to:
+  /// **'Article ajouté à votre sélection'**
+  String get shoppingSelectionAdded;
+
+  /// Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand le même article (même lien) y était déjà : nom, prix et image sont remplacés.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet article était déjà dans votre sélection, il est mis à jour'**
+  String get shoppingSelectionReplaced;
+
+  /// Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand la sélection a atteint son maximum (20 articles).
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre sélection compte déjà 20 articles. Retirez-en un pour en ajouter un autre.'**
+  String get shoppingSelectionFull;
+
+  /// Site d'un marchand dans l'app : indice sous « Ajouter à ma sélection » grisé, et message après un appui, sur un panier, une caisse, un paiement, une connexion ou un compte (aucune lecture de la page).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrez la page d\'un article pour l\'ajouter. Le panier, la caisse et votre compte ne sont jamais lus.'**
+  String get shoppingSelectionNotProductPage;
+
+  /// Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand la page porte un champ de carte ou de mot de passe (même caché), ou un cadre de paiement (Stripe, PayPal…) : le lecteur n'a rien lu, même sur une vraie fiche produit. « paiement ou connexion » : un champ de mot de passe suffit à refuser la page.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette page contient un champ de paiement ou de connexion : elle n\'est pas lue. Ajoutez l\'article à la main.'**
+  String get shoppingSelectionPaymentPage;
+
+  /// Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand la page a changé pendant la lecture.
+  ///
+  /// In fr, this message translates to:
+  /// **'La page vient de changer. Touchez de nouveau le bouton.'**
+  String get shoppingSelectionPageChanged;
+
+  /// Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand la lecture de la page échoue (erreur, délai de 3 s dépassé).
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de lire cet article. Réessayez, ou ajoutez-le à la main.'**
+  String get shoppingSelectionReadFailed;
+
+  /// Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand la page ne donne pas le nom de l'article (ni données produit, ni balises og:).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette page ne donne pas les informations de l\'article. Ajoutez-le à la main.'**
+  String get shoppingSelectionNoInfo;
+
+  /// Feuille « Ma sélection » (sac de la barre du site d'un marchand) : titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma sélection'**
+  String get shoppingSelectionTitle;
+
+  /// Feuille « Ma sélection » : texte quand aucun article n'a encore été ajouté.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre sélection est vide. Ouvrez la page d\'un article et touchez Ajouter à ma sélection.'**
+  String get shoppingSelectionEmpty;
+
+  /// Feuille « Ma sélection » : lien texte d'une ligne d'article, qui la retire de la sélection (et efface son image du téléphone). Court : une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get shoppingSelectionRemove;
+
+  /// Feuille « Ma sélection » : à la place du prix d'un article dont la page ne donnait pas de prix.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix non lu'**
+  String get shoppingSelectionNoPrice;
+
+  /// Site d'un marchand : action du message après « Ajouter à ma sélection » quand la page n'a pas pu être lue (pas d'informations, paiement, erreur). Ouvre la feuille d'ajout à la main. Court : une ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter à la main'**
+  String get shoppingSelectionManualAction;
+
+  /// Feuille d'ajout à la main d'un article à la sélection : titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter l\'article à la main'**
+  String get shoppingSelectionManualTitle;
+
+  /// Feuille d'ajout à la main : libellé du champ du nom (prérempli avec le titre de la page, 200 caractères au plus).
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de l\'article'**
+  String get shoppingSelectionManualName;
+
+  /// Feuille d'ajout à la main : libellé du champ du prix, avec sa devise à droite (euro par défaut).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix (facultatif)'**
+  String get shoppingSelectionManualPrice;
+
+  /// Feuille d'ajout à la main : libellé du champ du lien (prérempli avec la page, https seulement).
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien de l\'article'**
+  String get shoppingSelectionManualLink;
+
+  /// Feuille d'ajout à la main : bouton qui ouvre la galerie pour joindre une photo de l'article (facultatif).
+  ///
+  /// In fr, this message translates to:
+  /// **'Joindre une photo'**
+  String get shoppingSelectionManualPhoto;
+
+  /// Feuille d'ajout à la main : à la place de « Joindre une photo » une fois une photo choisie (vignette à gauche, croix pour la retirer ; toucher la ligne la remplace).
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo jointe'**
+  String get shoppingSelectionManualPhotoAttached;
+
+  /// Feuille d'ajout à la main : bouton du pied collant qui ajoute l'article à la sélection. Court : une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter l\'article'**
+  String get shoppingSelectionManualSubmit;
+
+  /// Feuille d'ajout à la main : erreur sous le champ du lien quand il n'est pas un lien https recevable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien ne peut pas être ajouté : il doit commencer par https://'**
+  String get shoppingSelectionManualBadLink;
+
+  /// Feuille « Ma sélection » : nombre d'articles de la boutique choisie, au-dessus de la liste. {count} = articles.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 article} other{{count} articles}}'**
+  String shoppingSelectionItems(int count);
+
+  /// Bloc d'une demande achat en ligne, vue voyageur : titre de la liste des articles choisis par l'expéditeur, suivi du nombre d'articles. {elide} : yes si le prénom commence par une voyelle ou un h (d'Awa), sinon de (de Moussa). {name} = prénom de l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sélection {elide, select, yes{d\'} other{de }}{name}'**
+  String shoppingItemsOf(String elide, String name);
+
+  /// Bloc d'une demande achat en ligne, vue expéditeur : titre de la liste des articles qu'il a choisis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre sélection'**
+  String get shoppingItemsYours;
+
+  /// Ligne d'un article d'une demande achat en ligne : lien texte qui ouvre la page de l'article dans le navigateur du téléphone. Une ligne à 360 dp, icône et texte ensemble.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir l\'article'**
+  String get shoppingItemOpen;
+
+  /// Lecteur d'écran seulement : libellé du lien « Voir l'article » d'une ligne d'article d'une demande achat en ligne, annoncé avec le nom de l'article (plusieurs liens identiques se suivent dans la liste). {name} = nom de l'article.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir l\'article, {name}'**
+  String shoppingItemOpenLabel(String name);
+
+  /// Liste des articles d'une demande achat en ligne : lien sous les trois premières lignes, qui ouvre la liste entière. {count} = articles non montrés.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{+ 1 autre article} other{+ {count} autres articles}}'**
+  String shoppingItemsMore(int count);
+
+  /// Feuille qui liste tous les articles d'une demande achat en ligne : titre. Sert aussi de titre de la liste quand le prénom de l'expéditeur est inconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Articles demandés'**
+  String get shoppingItemsSheetTitle;
+
+  /// Ligne d'un article d'une demande achat en ligne : à la place du prix quand l'expéditeur ne l'a pas donné.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix non indiqué'**
+  String get shoppingItemNoPrice;
+
+  /// Snack : le navigateur ne s'est pas ouvert sur la page de l'article.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir l\'article.'**
+  String get shoppingItemOpenFailed;
+
   /// Feuille d'aide du site d'un marchand : titre.
   ///
   /// In fr, this message translates to:
@@ -47850,7 +48042,7 @@ abstract class AppLocalizations {
   /// **'Choisissez la date de livraison prévue'**
   String get shoppingMissingDeliveryDate;
 
-  /// Écran 2 en achat en ligne : libellé de la capture du panier (obligatoire).
+  /// Écran 2 en achat en ligne : libellé de la capture du panier, obligatoire quand aucun article de la sélection ne part avec la demande.
   ///
   /// In fr, this message translates to:
   /// **'Capture de votre panier'**
@@ -47898,35 +48090,53 @@ abstract class AppLocalizations {
   /// **'Retirer la capture'**
   String get shoppingCartRemove;
 
-  /// Champ facultatif du lien https du panier.
+  /// Écran 2 en achat en ligne : libellé de la capture du panier quand au moins un article de la sélection part avec la demande (la capture devient facultative).
   ///
   /// In fr, this message translates to:
-  /// **'Lien du panier (facultatif)'**
-  String get shoppingCartLinkLabel;
+  /// **'Capture du panier (facultatif)'**
+  String get shoppingCartLabelOptional;
 
-  /// Exemple dans le champ du lien du panier.
+  /// Écran 2 en achat en ligne : titre du bloc des articles de la sélection Yadony qui partent avec la demande (vignette, nom, prix, « Retirer »), au-dessus de la capture du panier.
   ///
   /// In fr, this message translates to:
-  /// **'Ex. https://www.zara.com/fr/panier'**
-  String get shoppingCartLinkHint;
+  /// **'Articles de votre sélection'**
+  String get shoppingRequestItemsTitle;
 
-  /// Aide sous le panier : le voyageur voit la capture et le lien avant d'accepter.
+  /// Écran 2 en achat en ligne : les images des articles de la sélection sont en cours d'envoi ; ligne sous les articles et cadre orange quand « Suivant » est touché avant la fin.
   ///
   /// In fr, this message translates to:
-  /// **'Le voyageur le verra avant d\'accepter.'**
-  String get shoppingCartHelp;
+  /// **'Les photos des articles s\'envoient'**
+  String get shoppingItemsUploading;
 
-  /// Cadre orange : capture du panier manquante.
+  /// Cadre orange de l'écran 2 en achat en ligne, et message d'un refus 422 shopping-cart-proof-required : ni article de la sélection ni capture du panier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez au moins un article ou une capture du panier'**
+  String get shoppingCartProofMissing;
+
+  /// Cadre orange de l'écran 2 en achat en ligne quand aucun article de la sélection ne part avec la demande, et message d'un refus 422 shopping-cart-proof-required dans ce cas : la capture est la seule preuve possible depuis cet écran.
   ///
   /// In fr, this message translates to:
   /// **'Joignez une capture de votre panier'**
   String get shoppingMissingCapture;
 
-  /// Cadre orange : lien du panier saisi mais invalide.
+  /// Snack et cadre orange de l'écran 2 en achat en ligne : un back qui ignore les articles a refusé la demande faute de preuve (422 shopping-cart-proof-required) ; les articles restent, la capture devient obligatoire.
   ///
   /// In fr, this message translates to:
-  /// **'Collez un lien complet qui commence par https://'**
-  String get shoppingInvalidCartLink;
+  /// **'Joignez aussi une capture de votre panier'**
+  String get shoppingCartCaptureAlsoRequired;
+
+  /// Snack : la demande d'achat en ligne est refusée par le back à cause d'un article (422 shopping-invalid-item, shopping-invalid-item-url, shopping-too-many-items ou champ d'un article vide ou trop long) ; l'écran 2 revient. Jamais le texte technique du serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Certains articles de votre sélection ne peuvent pas partir. Retirez-les, puis réessayez.'**
+  String get shoppingItemsRefused;
+
+  /// Aide sous le panier : le voyageur voit les articles et la capture avant d'accepter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur le verra avant d\'accepter.'**
+  String get shoppingCartHelp;
 
   /// Snack : la galerie n'a pas pu rendre la capture.
   ///
@@ -47946,17 +48156,23 @@ abstract class AppLocalizations {
   /// **'Livraison prévue chez le voyageur le {date}'**
   String shoppingSummaryDelivery(String date);
 
-  /// Récapitulatif : capture jointe, sans lien.
+  /// Récapitulatif : capture du panier jointe, sans article de la sélection.
   ///
   /// In fr, this message translates to:
   /// **'Capture du panier jointe'**
   String get shoppingSummaryCartCapture;
 
-  /// Récapitulatif : capture et lien joints.
+  /// Récapitulatif d'un achat en ligne : articles de la sélection joints, sans capture. {count} = articles.
   ///
   /// In fr, this message translates to:
-  /// **'Capture et lien du panier joints'**
-  String get shoppingSummaryCartBoth;
+  /// **'{count, plural, =1{1 article de votre sélection} other{{count} articles de votre sélection}}'**
+  String shoppingSummaryItems(int count);
+
+  /// Récapitulatif d'un achat en ligne : articles de la sélection et capture du panier joints. {count} = articles.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 article et la capture du panier} other{{count} articles et la capture du panier}}'**
+  String shoppingSummaryItemsAndCapture(int count);
 
   /// Récapitulatif : libellé de la tuile du contenu en achat en ligne.
   ///
@@ -48126,23 +48342,11 @@ abstract class AppLocalizations {
   /// **'Votre panier'**
   String get shoppingRequestYourCart;
 
-  /// Bloc d'une demande achat en ligne : lien du panier, ouvert dans le navigateur.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ouvrir le panier'**
-  String get shoppingRequestOpenCart;
-
   /// Lecteur d'écran : vignette de la capture du panier, l'ouvre en plein écran.
   ///
   /// In fr, this message translates to:
   /// **'Agrandir la capture du panier'**
   String get shoppingRequestCartPhoto;
-
-  /// Snack : le navigateur ne s'est pas ouvert sur le lien du panier.
-  ///
-  /// In fr, this message translates to:
-  /// **'Impossible d\'ouvrir le lien du panier.'**
-  String get shoppingRequestOpenCartFailed;
 
   /// Achat en ligne refusé par le voyageur, vue expéditeur : titre. {traveler} = prénom du voyageur (ou « Le voyageur »).
   ///
@@ -48233,6 +48437,54 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Le voyageur ne partage pas son numéro. Indiquez le vôtre dans la commande si le transporteur le demande.'**
   String get shoppingPhoneHidden;
+
+  /// Barre de copie au-dessus du clavier (site marchand) : puce qui copie le nom sur le colis. Court : une puce sur une ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get shoppingCopyChipName;
+
+  /// Barre de copie au-dessus du clavier : puce qui copie la rue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rue'**
+  String get shoppingCopyChipStreet;
+
+  /// Barre de copie au-dessus du clavier : puce qui copie le complément d'adresse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Complément'**
+  String get shoppingCopyChipExtra;
+
+  /// Barre de copie au-dessus du clavier : puce qui copie le code postal seul (la puce « Ville » copie la ville seule).
+  ///
+  /// In fr, this message translates to:
+  /// **'Code postal'**
+  String get shoppingCopyChipPostalCode;
+
+  /// Barre de copie au-dessus du clavier : puce qui copie le code postal et la ville.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville'**
+  String get shoppingCopyChipCity;
+
+  /// Barre de copie au-dessus du clavier : puce qui demande le numéro du voyageur au serveur (au tap seulement) puis le copie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone'**
+  String get shoppingCopyChipPhone;
+
+  /// Barre de copie au-dessus du clavier : puce juste après la copie (2 s).
+  ///
+  /// In fr, this message translates to:
+  /// **'Copié'**
+  String get shoppingCopyChipDone;
+
+  /// Barre de copie au-dessus du clavier : puce inerte, le voyageur ne partage pas son numéro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro masqué'**
+  String get shoppingCopyPhoneHidden;
 
   /// Pied de la fiche colis, achat en ligne à commander : ouvre le site du marchand. {merchant} = boutique (raccourcie).
   ///

@@ -29429,7 +29429,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorShoppingCartProofRequiredMessage =>
-      'Attach the link or a screenshot of your cart so the traveler can see what you want to buy.';
+      'Add at least one item or a screenshot of your cart so the traveler can see what you want to buy.';
 
   @override
   String get errorShoppingInvalidCartUrlTitle => 'Invalid cart link';
@@ -29789,6 +29789,141 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingSiteCardLoading => 'Loading your parcel';
 
   @override
+  String get shoppingSelectionAdd => 'Add to my selection';
+
+  @override
+  String shoppingSelectionOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'My selection, $count items',
+      one: 'My selection, 1 item',
+      zero: 'My selection, no items',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingSelectionAdded => 'Item added to your selection';
+
+  @override
+  String get shoppingSelectionReplaced =>
+      'This item was already in your selection, it\'s been updated';
+
+  @override
+  String get shoppingSelectionFull =>
+      'Your selection already has 20 items. Remove one to add another.';
+
+  @override
+  String get shoppingSelectionNotProductPage =>
+      'Open an item\'s page to add it. Your cart, checkout and account are never read.';
+
+  @override
+  String get shoppingSelectionPaymentPage =>
+      'This page contains a payment or sign-in field, so it isn\'t read. Add the item manually.';
+
+  @override
+  String get shoppingSelectionPageChanged =>
+      'The page just changed. Tap the button again.';
+
+  @override
+  String get shoppingSelectionReadFailed =>
+      'We couldn\'t read this item. Try again, or add it manually.';
+
+  @override
+  String get shoppingSelectionNoInfo =>
+      'This page doesn\'t give the item\'s details. Add it manually.';
+
+  @override
+  String get shoppingSelectionTitle => 'My selection';
+
+  @override
+  String get shoppingSelectionEmpty =>
+      'Your selection is empty. Open an item\'s page and tap Add to my selection.';
+
+  @override
+  String get shoppingSelectionRemove => 'Remove';
+
+  @override
+  String get shoppingSelectionNoPrice => 'Price not read';
+
+  @override
+  String get shoppingSelectionManualAction => 'Add manually';
+
+  @override
+  String get shoppingSelectionManualTitle => 'Add the item manually';
+
+  @override
+  String get shoppingSelectionManualName => 'Item name';
+
+  @override
+  String get shoppingSelectionManualPrice => 'Price (optional)';
+
+  @override
+  String get shoppingSelectionManualLink => 'Item link';
+
+  @override
+  String get shoppingSelectionManualPhoto => 'Attach a photo';
+
+  @override
+  String get shoppingSelectionManualPhotoAttached => 'Photo attached';
+
+  @override
+  String get shoppingSelectionManualSubmit => 'Add the item';
+
+  @override
+  String get shoppingSelectionManualBadLink =>
+      'This link can\'t be added: it must start with https://';
+
+  @override
+  String shoppingSelectionItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingItemsOf(String elide, String name) {
+    String _temp0 = intl.Intl.selectLogic(elide, {'yes': '', 'other': ''});
+    return '$_temp0$name\'s selection';
+  }
+
+  @override
+  String get shoppingItemsYours => 'Your selection';
+
+  @override
+  String get shoppingItemOpen => 'View the item';
+
+  @override
+  String shoppingItemOpenLabel(String name) {
+    return 'View the item, $name';
+  }
+
+  @override
+  String shoppingItemsMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+ $count more items',
+      one: '+ 1 more item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingItemsSheetTitle => 'Requested items';
+
+  @override
+  String get shoppingItemNoPrice => 'Price not given';
+
+  @override
+  String get shoppingItemOpenFailed => 'The item couldn\'t be opened.';
+
+  @override
   String get shoppingCardRefusedTitle => 'Card declined by the merchant?';
 
   @override
@@ -29872,20 +30007,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingCartRemove => 'Remove the screenshot';
 
   @override
-  String get shoppingCartLinkLabel => 'Cart link (optional)';
+  String get shoppingCartLabelOptional => 'Cart screenshot (optional)';
 
   @override
-  String get shoppingCartLinkHint => 'E.g. https://www.zara.com/uk/cart';
+  String get shoppingRequestItemsTitle => 'Items from your selection';
 
   @override
-  String get shoppingCartHelp => 'The traveler sees it before accepting.';
+  String get shoppingItemsUploading => 'Uploading the item photos';
+
+  @override
+  String get shoppingCartProofMissing =>
+      'Add at least one item or a cart screenshot';
 
   @override
   String get shoppingMissingCapture => 'Attach a screenshot of your cart';
 
   @override
-  String get shoppingInvalidCartLink =>
-      'Paste a full link starting with https://';
+  String get shoppingCartCaptureAlsoRequired =>
+      'Please also attach a screenshot of your cart';
+
+  @override
+  String get shoppingItemsRefused =>
+      'Some items from your selection can\'t be sent. Remove them, then try again.';
+
+  @override
+  String get shoppingCartHelp => 'The traveler sees it before accepting.';
 
   @override
   String get shoppingCaptureFailed =>
@@ -29905,7 +30051,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingSummaryCartCapture => 'Cart screenshot attached';
 
   @override
-  String get shoppingSummaryCartBoth => 'Cart screenshot and link attached';
+  String shoppingSummaryItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items from your selection',
+      one: '1 item from your selection',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingSummaryItemsAndCapture(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items and the cart screenshot',
+      one: '1 item and the cart screenshot',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get shoppingSummaryTilePurchase => 'Your purchase';
@@ -30010,14 +30175,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingRequestYourCart => 'Your cart';
 
   @override
-  String get shoppingRequestOpenCart => 'Open cart';
-
-  @override
   String get shoppingRequestCartPhoto => 'Enlarge the cart screenshot';
-
-  @override
-  String get shoppingRequestOpenCartFailed =>
-      'The cart link couldn\'t be opened.';
 
   @override
   String shoppingRefusedTitle(String traveler) {
@@ -30071,6 +30229,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get shoppingPhoneHidden =>
       'The traveler keeps their number private. Add your own to the order if the carrier asks for one.';
+
+  @override
+  String get shoppingCopyChipName => 'Name';
+
+  @override
+  String get shoppingCopyChipStreet => 'Street';
+
+  @override
+  String get shoppingCopyChipExtra => 'Address line 2';
+
+  @override
+  String get shoppingCopyChipPostalCode => 'Postal code';
+
+  @override
+  String get shoppingCopyChipCity => 'City';
+
+  @override
+  String get shoppingCopyChipPhone => 'Phone';
+
+  @override
+  String get shoppingCopyChipDone => 'Copied';
+
+  @override
+  String get shoppingCopyPhoneHidden => 'Number hidden';
 
   @override
   String shoppingOrderAt(String merchant) {

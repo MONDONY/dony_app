@@ -43,11 +43,11 @@ String shoppingButtonMerchant(
 /// Dans l'app seulement si tout est sûr : fonction Shopping allumée, colis
 /// que la carte du bas du site proposera (accepté, aucune commande, ni
 /// reporté, ni reçu : [shoppingAwaitsOrder]), boutique de la vitrine
-/// embarquée ([kEmbeddedShoppingMerchants]), et adresse (lien du panier, ou
-/// site de la boutique, [shoppingMerchantUri]) qui passe la vérification des
-/// liens de la vitrine ([parseShoppingSiteUrl] : `https`, nom de site
-/// public, ni identifiants ni fragment). Jamais une adresse non vérifiée
-/// dans la WebView.
+/// embarquée ([kEmbeddedShoppingMerchants]), et adresse (site de la boutique,
+/// [shoppingMerchantUri] : le lien du panier servi n'est plus lu) qui passe
+/// la vérification des liens de la vitrine ([parseShoppingSiteUrl] : `https`,
+/// nom de site public, ni identifiants ni fragment). Jamais une adresse non
+/// vérifiée dans la WebView.
 ShoppingSiteArgs? shoppingSiteArgsForParcel(BidModel bid) {
   if (!shoppingEnabled() || !shoppingAwaitsOrder(bid)) return null;
   final shopping = bid.shopping;
@@ -92,8 +92,8 @@ class ShoppingOrderFocus {
 
 /// Pied de la fiche d'un achat en ligne accepté, tant qu'aucune commande
 /// n'est enregistrée (écran 14) : « Commander chez [marchand] » ouvre le
-/// site du marchand (lien du panier `https`, sinon site connu de la
-/// boutique, sinon pas de bouton) dans l'app, carte du bas sur ce colis
+/// site du marchand (site connu de la boutique, sinon origine du premier
+/// article de la sélection, sinon pas de bouton) dans l'app, carte du bas sur ce colis
 /// ([shoppingSiteArgsForParcel]), ou dans le navigateur du téléphone quand
 /// la vitrine ne peut pas l'ouvrir ; puis « J'ai passé commande » ouvre la
 /// feuille de commande. Au retour du site, la fiche est relue (une commande

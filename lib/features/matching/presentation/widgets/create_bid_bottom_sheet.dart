@@ -10,9 +10,11 @@ import 'package:dony/core/error/error_presenter.dart';
 import 'package:dony/core/pricing/commission_calculator.dart';
 import 'package:dony/core/pricing/commission_pricing.dart';
 import 'package:dony/core/pricing/dony_pricing.dart';
+import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/storage/hive_service.dart';
 import 'package:dony/core/utils/format_weight.dart';
 import 'package:dony/core/utils/maybe_read.dart';
+import 'package:dony/core/widgets/parcel_value_field.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/services/local_auth_service.dart';
@@ -37,6 +39,7 @@ import 'package:dony/features/matching/data/grid_item_declaration_matcher.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_quote_response.dart';
+import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/create_bid_nav_bar.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/create_bid_wizard_scaffold.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/parcel_step.dart';
@@ -56,6 +59,7 @@ import 'package:dony/features/recipients/data/repositories/recipient_invitation_
 import 'package:dony/features/recipients/presentation/widgets/recipient_section.dart';
 import 'package:dony/features/shopping/data/models/shopping_details.dart';
 import 'package:dony/features/shopping/domain/shopping_eligibility.dart';
+import 'package:dony/features/shopping/domain/shopping_request_items.dart';
 import 'package:dony/features/shopping/domain/shopping_sender_step.dart';
 import 'package:dony/features/shopping/presentation/shopping_buy_online_choice.dart';
 import 'package:dony/features/shopping/presentation/shopping_progress_header.dart';
@@ -428,6 +432,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
       if (!methods.contains(_methodNotifier.value)) {
         _methodNotifier.value = defaultSummaryMethod(methods);
       }
+      _prefillShoppingValue();
       return;
     }
     final saved = _ordinaryMethod;
@@ -442,6 +447,57 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   void _onShoppingIncomplete() {
     _showError(context.l10n.shoppingIncompleteError);
     _wizard.goTo(CreateBidStep.parcel);
+  }
+
+  /// Valeur de la commande proposée à partir des articles de la sélection
+  /// (somme de leurs prix dans la devise du trajet), seulement si le champ
+  /// est vide : une valeur saisie n'est jamais écrasée. Au passage en achat
+  /// en ligne, dont celui du brouillon à l'ouverture.
+  void _prefillShoppingValue() {
+    final shopping = _shopping;
+    if (shopping == null || _parcelValueCtrl.text.trim().isNotEmpty) return;
+    final suggested = shopping.suggestedParcelValue(_currency.code);
+    if (suggested == null) return;
+    _parcelValueCtrl.text = ParcelValueField.initialText(suggested, _currency);
+  }
+
+  /// Refus du back sur l'achat en ligne (preuve du panier, article refusé,
+  /// champ de l'achat invalide) : un message de l'app, jamais le texte
+  /// technique du serveur, et retour à l'écran 2. Faux pour toute autre
+  /// erreur, qui garde le catalogue habituel.
+  ///
+  /// Preuve refusée alors que des articles partaient : le back est antérieur
+  /// à yadony-back #846 et ignore `items`. La capture devient obligatoire
+  /// pour cette demande ([ShoppingPurchaseController.requireCapture]), son
+  /// cadre est signalé d'office et « Suivant » attend la capture : sans
+  /// elle, la même demande serait refusée en boucle.
+  bool _onShoppingRefused(AppException error) {
+    final shopping = _shopping;
+    if (shopping == null || !_isShopping) return false;
+    final refusal = shoppingRequestRefusalOf(error);
+    if (refusal == null) return false;
+    final l = context.l10n;
+    final withItems = shopping.items.value.isNotEmpty;
+    if (refusal == ShoppingRequestRefusal.proof && withItems) {
+      shopping.requireCapture();
+    }
+    _showError(switch (refusal) {
+      ShoppingRequestRefusal.proof when withItems =>
+        l.shoppingCartCaptureAlsoRequired,
+      ShoppingRequestRefusal.proof => l.shoppingMissingCapture,
+      ShoppingRequestRefusal.items => l.shoppingItemsRefused,
+      ShoppingRequestRefusal.incomplete => l.shoppingIncompleteError,
+    });
+    final missing = missingFieldsFor(CreateBidStep.parcel, _snapshot());
+    _wizard.goTo(
+      CreateBidStep.parcel,
+      highlighted: {
+        if (refusal == ShoppingRequestRefusal.proof &&
+            missing.contains(CreateBidField.cartProof))
+          CreateBidField.cartProof,
+      },
+    );
+    return true;
   }
 
   /// Net voyageur. `null` seulement pour un lecteur anonyme (le backend
@@ -673,7 +729,6 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     _methodNotifier = ValueNotifier<BidPaymentMethod>(
       defaultSummaryMethod(_paymentMethods),
     );
-    _initShopping();
 
     // Toujours 0 au départ : « Suivant » réclame le poids (ou un article) à
     // l'écran 1.
@@ -681,6 +736,9 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
 
     _parcelValueCtrl.addListener(_onParcelValueTextChanged);
     _parcelValueNotifier.addListener(_onParcelValueChanged);
+    // Après les écouteurs de la valeur : un brouillon de la sélection peut
+    // la préremplir (`_prefillShoppingValue`).
+    _initShopping();
 
     _weightNotifier.addListener(_invalidateQuote);
     _gridQuantitiesNotifier.addListener(_invalidateQuote);
@@ -736,9 +794,17 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     if (!eligibility.eligible) return;
     final shopping = _shopping = ShoppingPurchaseController(
       capture: getIt<BidPhotosCubit>(),
+      // Images des articles de la sélection, téléversées à l'ouverture.
+      repository: getIt.isRegistered<BidRepository>()
+          ? getIt<BidRepository>()
+          : null,
+      analytics: getIt.isRegistered<AnalyticsService>()
+          ? getIt<AnalyticsService>()
+          : null,
     )..online.addListener(_onShoppingToggled);
     // Panier gardé par « Trouver un voyageur » de la vitrine : prérempli,
-    // une fois `_shopping` posé (le passage en ligne relit le moyen).
+    // une fois `_shopping` posé (le passage en ligne relit le moyen et la
+    // valeur suggérée).
     shopping.applyPendingDraft();
   }
 
@@ -1069,6 +1135,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
         unawaited(_onIdentityRefused(state.error));
         return;
       }
+      if (_onShoppingRefused(state.error)) return;
       unawaited(ErrorPresenter.show(context, state.error));
     }
   }
@@ -1597,6 +1664,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
         unawaited(_onIdentityRefused(state.error));
         return;
       }
+      if (_onShoppingRefused(state.error)) return;
       ErrorPresenter.show(context, state.error);
       // Trajet parti, complet ou fermé entre-temps : la demande ne pourra plus
       // aboutir, on rend la main au lieu de laisser un formulaire bloqué

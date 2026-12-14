@@ -525,6 +525,8 @@ void main() {
         () => backend.capture(AnalyticsEvents.shoppingParcelCreated, {
           'merchant': 'shein',
           'weight': 3.0,
+          'items': 0,
+          'proof': 'capture',
         }),
       ).called(1);
       final captured =
@@ -586,6 +588,71 @@ void main() {
         () => backend.capture(AnalyticsEvents.shoppingParcelCreated, {
           'merchant': 'decathlon',
           'weight': 3.0,
+          'items': 0,
+          'proof': 'capture',
+        }),
+      ).called(1);
+    });
+
+    test('proposition avec les articles de la sélection : '
+        'shopping_parcel_created carries items and proof', () async {
+      when(
+        () => repo.propose(
+          parcelValue: any(named: 'parcelValue'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
+          announcementId: any(named: 'announcementId'),
+          weightKg: any(named: 'weightKg'),
+          description: any(named: 'description'),
+          contentCategory: any(named: 'contentCategory'),
+          recipientName: any(named: 'recipientName'),
+          recipientPhone: any(named: 'recipientPhone'),
+          proposedTotalEur: any(named: 'proposedTotalEur'),
+          paymentMethod: any(named: 'paymentMethod'),
+          countryCode: any(named: 'countryCode'),
+          photoKeys: any(named: 'photoKeys'),
+          customItems: any(named: 'customItems'),
+          gridItems: any(named: 'gridItems'),
+          shopping: any(named: 'shopping'),
+        ),
+      ).thenAnswer((_) async => _thread());
+      final bloc = buildBloc();
+      bloc.add(
+        BidNegotiationProposeRequested(
+          parcelValue: 120,
+          customsRiskAcknowledged: false,
+          announcementId: 'ann1',
+          weightKg: 3,
+          description: 'Robe',
+          contentCategory: 'CLOTHING',
+          recipientName: 'Awa Diop',
+          recipientPhone: '+221700000000',
+          proposedTotalEur: 42,
+          shopping: ShoppingDetails(
+            merchantCode: 'zara',
+            merchantName: 'Zara',
+            expectedDeliveryDate: DateTime(2026, 12, 20),
+            items: const [
+              ShoppingItemDetails(
+                name: 'Robe midi satinée',
+                productUrl: 'https://www.zara.com/fr/fr/robe-p1.html',
+              ),
+              ShoppingItemDetails(
+                name: 'Sac cabas',
+                productUrl: 'https://www.zara.com/fr/fr/sac-p2.html',
+              ),
+            ],
+          ),
+        ),
+      );
+      await bloc.stream.firstWhere((s) => s is BidNegotiationLoaded);
+      await Future<void>.delayed(Duration.zero);
+
+      verify(
+        () => backend.capture(AnalyticsEvents.shoppingParcelCreated, {
+          'merchant': 'zara',
+          'weight': 3.0,
+          'items': 2,
+          'proof': 'items',
         }),
       ).called(1);
     });

@@ -93,6 +93,7 @@ void main() {
     expect(AnalyticsEvents.shoppingParcelCreated, 'shopping_parcel_created');
     expect(AnalyticsEvents.shoppingConsentGiven, 'shopping_consent_given');
     expect(AnalyticsEvents.shoppingAddressCopied, 'shopping_address_copied');
+    expect(AnalyticsEvents.shoppingItemLinkOpened, 'shopping_item_link_opened');
     expect(AnalyticsEvents.shoppingOrderRecorded, 'shopping_order_recorded');
     expect(AnalyticsEvents.shoppingOrderFailed, 'shopping_order_failed');
     expect(

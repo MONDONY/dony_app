@@ -1,6 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dony/core/design/design_system.dart';
-import 'package:dony/core/services/external_url_launcher.dart';
 import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/home/presentation/home_hub_screen.dart'
     show kHomeHubSearchRoute;
@@ -8,6 +7,7 @@ import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
+import 'package:dony/features/shopping/presentation/shopping_items_list.dart';
 import 'package:dony/features/shopping/presentation/shopping_refused_notice.dart';
 import 'package:dony/features/shopping/presentation/shopping_request_block.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
@@ -16,10 +16,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import '../../../helpers/app_fonts.dart';
-import '../../../helpers/recording_url_launcher.dart';
+import '../../../helpers/shopping_fiche_test_helpers.dart';
 
 const _capture =
     'https://cdn.test/bids/sender-1/panier.jpg?X-Amz-Signature=aaa&X-Amz-Date=1';
@@ -30,6 +29,7 @@ BidModel _bid({
   String? cartCaptureUrl = _capture,
   String kind = 'SHOPPING',
   bool withShopping = true,
+  List<ShoppingItem> items = const [],
 }) => BidModel(
   id: 'bid-1',
   announcementId: 'a1',
@@ -50,6 +50,7 @@ BidModel _bid({
           expectedDeliveryDate: DateTime(2026, 12, 15),
           cartUrl: cartUrl,
           cartCaptureUrl: cartCaptureUrl,
+          items: items,
         )
       : null,
   createdAt: DateTime(2026),
@@ -90,10 +91,10 @@ void main() {
   }
 
   group('ShoppingRequestBlock (voyageur)', () {
-    testWidgets('boutique, valeur, date, vérification et panier', (
+    testWidgets('boutique, valeur, date, vérification et capture du panier', (
       tester,
     ) async {
-      await pump(tester, ShoppingRequestBlock.ofBid(_bid()));
+      await pump(tester, ShoppingRequestBlock.ofBid(_bid(cartUrl: null)));
 
       expect(find.text('Achat en ligne Zara · 79,90\u00A0€'), findsOneWidget);
       expect(find.textContaining('Livré chez vous vers le'), findsOneWidget);
@@ -103,46 +104,93 @@ void main() {
         findsOneWidget,
       );
       expect(find.text("Panier d'Awa"), findsOneWidget);
-      expect(find.text('Ouvrir le panier'), findsOneWidget);
       expect(
         find.byKey(const Key('shopping-request-cart-capture')),
         findsOneWidget,
       );
+      expect(find.byType(ShoppingItemsList), findsNothing);
     });
 
-    testWidgets('« Ouvrir le panier » ouvre le lien hors de l’app', (
-      tester,
-    ) async {
-      final launcher = RecordingUrlLauncher();
-      installUrlLauncher(launcher, addTearDown);
-      await pump(
-        tester,
-        ShoppingRequestBlock.ofBid(_bid(), launcher: ExternalUrlLauncher()),
-      );
-
-      await tester.tap(find.text('Ouvrir le panier'));
-      await tester.pump();
-
-      expect(launcher.urls, ['https://www.zara.com/fr/panier']);
-      expect(launcher.modes, [PreferredLaunchMode.externalApplication]);
-    });
-
-    testWidgets('lien non https : pas de bouton, la capture reste', (
+    testWidgets('items replace the cart link (a served link is ignored)', (
       tester,
     ) async {
       await pump(
         tester,
-        ShoppingRequestBlock.ofBid(_bid(cartUrl: 'http://zara.com/panier')),
+        ShoppingRequestBlock.ofBid(
+          _bid(
+            cartCaptureUrl: null,
+            items: [
+              shoppingTestItem(),
+              shoppingTestItem(
+                id: 'item-2',
+                position: 1,
+                name: 'Sac cabas',
+                productUrl: 'https://shop.example/p/2',
+              ),
+            ],
+          ),
+        ),
       );
+
+      expect(find.text("Sélection d'Awa · 2 articles"), findsOneWidget);
+      expect(find.text('Robe en lin'), findsOneWidget);
+      expect(find.text('Sac cabas'), findsOneWidget);
+      expect(find.text("Panier d'Awa"), findsNothing);
+      expect(find.text('Ouvrir le panier'), findsNothing);
+    });
+
+    testWidgets('legacy cartUrl is not shown', (tester) async {
+      await pump(tester, ShoppingRequestBlock.ofBid(_bid()));
 
       expect(find.text('Ouvrir le panier'), findsNothing);
+      expect(find.byKey(const Key('shopping-request-open-cart')), findsNothing);
+      // La capture reste la vignette de la demande.
       expect(
         find.byKey(const Key('shopping-request-cart-capture')),
         findsOneWidget,
       );
     });
 
-    testWidgets('ni capture ni lien : pas de ligne panier', (tester) async {
+    testWidgets('capture still shown next to items', (tester) async {
+      await pump(
+        tester,
+        ShoppingRequestBlock.ofBid(_bid(items: [shoppingTestItem()])),
+      );
+
+      expect(find.text("Sélection d'Awa · 1 article"), findsOneWidget);
+      expect(find.text('Robe en lin'), findsOneWidget);
+      expect(
+        find.byKey(const Key('shopping-request-cart-capture')),
+        findsOneWidget,
+      );
+      // Le lien du panier servi par défaut dans `_bid` n'est pas montré.
+      expect(find.text('Ouvrir le panier'), findsNothing);
+      expect(find.byKey(const Key('shopping-request-open-cart')), findsNothing);
+    });
+
+    testWidgets('traveler without a sender name : generic title', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        ShoppingRequestBlock(merchantName: 'Zara', items: [shoppingTestItem()]),
+      );
+      expect(find.text('Articles demandés · 1 article'), findsOneWidget);
+    });
+
+    testWidgets('sender sees Votre sélection', (tester) async {
+      await pump(
+        tester,
+        ShoppingRequestBlock.ofBid(
+          _bid(cartUrl: null, items: [shoppingTestItem()]),
+          forTraveler: false,
+        ),
+      );
+      expect(find.text('Votre sélection'), findsOneWidget);
+      expect(find.text('Robe en lin'), findsOneWidget);
+    });
+
+    testWidgets('ni capture ni article : pas de ligne panier', (tester) async {
       await pump(
         tester,
         ShoppingRequestBlock.ofBid(_bid(cartUrl: null, cartCaptureUrl: null)),
@@ -217,6 +265,28 @@ void main() {
       expect(find.text('Ouvrir le panier'), findsNothing);
     });
 
+    testWidgets('discussion : les articles du fil, côté voyageur', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        ShoppingRequestBlock.ofNegotiation(
+          BidNegotiation(
+            bidId: 'bid-1',
+            announcementId: 'a1',
+            status: 'NEGOTIATING',
+            role: 'TRAVELER',
+            parcelKind: 'SHOPPING',
+            shoppingMerchantName: 'Zara',
+            shoppingItems: [shoppingTestItem()],
+            counterpartyName: 'Awa T.',
+          ),
+        ),
+      );
+      expect(find.text("Sélection d'Awa · 1 article"), findsOneWidget);
+      expect(find.text('Robe en lin'), findsOneWidget);
+    });
+
     testWidgets('vue expéditeur : date chez le voyageur, « Votre panier », '
         'pas de consigne de vérification', (tester) async {
       await pump(
@@ -230,6 +300,7 @@ void main() {
             shoppingMerchantName: 'Zara',
             shoppingExpectedDeliveryDate: DateTime(2026, 12, 15),
             shoppingCartUrl: 'https://www.zara.com/fr/panier',
+            shoppingItems: [shoppingTestItem()],
           ),
         ),
       );
@@ -239,7 +310,8 @@ void main() {
         find.textContaining('Livraison prévue chez le voyageur'),
         findsOneWidget,
       );
-      expect(find.text('Votre panier'), findsOneWidget);
+      expect(find.text('Votre sélection'), findsOneWidget);
+      expect(find.text('Ouvrir le panier'), findsNothing);
       expect(find.textContaining('vérifiez le contenu'), findsNothing);
     });
 
@@ -249,7 +321,18 @@ void main() {
       ) async {
         await pump(
           tester,
-          ShoppingRequestBlock.ofBid(_bid()),
+          ShoppingRequestBlock.ofBid(
+            _bid(
+              items: [
+                for (var i = 0; i < 4; i++)
+                  shoppingTestItem(
+                    id: 'i$i',
+                    position: i,
+                    productUrl: 'https://shop.example/p/$i',
+                  ),
+              ],
+            ),
+          ),
           locale: locale,
           width: 360,
         );

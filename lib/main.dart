@@ -10,7 +10,6 @@ import 'package:dony/core/config/environment.dart';
 import 'package:dony/core/config/flights_flag.dart';
 import 'package:dony/core/config/payment_methods_flag.dart';
 import 'package:dony/core/config/pro_flag.dart';
-import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/config/sms_auth_flag.dart';
 import 'package:dony/core/currency/active_rates.dart';
 import 'package:dony/core/di/injection.dart';
@@ -28,6 +27,7 @@ import 'package:dony/features/app_update/data/services/app_update_service.dart';
 import 'package:dony/features/config/data/config_repository.dart';
 import 'package:dony/features/maintenance/bloc/maintenance_cubit.dart';
 import 'package:dony/features/notifications/data/notification_service.dart';
+import 'package:dony/features/shopping/presentation/shopping_session_reset.dart';
 import 'package:dony/features/tracking/data/offline_sync_service.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
@@ -272,13 +272,13 @@ Future<void> _loadPaymentMethods() async {
   }
 }
 
-Future<void> _loadShoppingConfig() async {
-  try {
-    setShoppingConfig(await getIt<IConfigRepository>().getShoppingConfig());
-  } catch (_) {
-    // Repli sur ShoppingConfig.off() conservé — non bloquant.
-  }
-}
+// Images de la sélection laissées par une session arrêtée sans déconnexion :
+// vidées pendant la lecture du drapeau, et le drapeau n'est allumé qu'après
+// (attente bornée à 2 s), donc avant tout ajout d'article de cette session.
+// Repli sur ShoppingConfig.off() en cas d'échec — non bloquant.
+Future<void> _loadShoppingConfig() => loadShoppingConfigAtLaunch(
+  () => getIt<IConfigRepository>().getShoppingConfig(),
+);
 
 Future<void> _loadFlightsEnabled() async {
   try {

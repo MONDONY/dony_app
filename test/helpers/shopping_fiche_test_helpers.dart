@@ -43,6 +43,7 @@ ShoppingView shoppingTestView({
   List<ShoppingOrder> orders = const [],
   ShoppingReception? reception,
   String? cartUrl,
+  List<ShoppingItem> items = const [],
   DateTime? expectedDeliveryDate,
 }) => ShoppingView(
   state: state,
@@ -54,7 +55,27 @@ ShoppingView shoppingTestView({
   orders: orders,
   reception: reception,
   cartUrl: cartUrl,
+  items: items,
   cartCaptureUrl: 'https://cdn.test/bids/sender-1/panier.jpg?sig=1',
+);
+
+/// Article de la sélection, tel que le back le sert.
+ShoppingItem shoppingTestItem({
+  String id = 'item-1',
+  int position = 0,
+  String name = 'Robe en lin',
+  double? priceAmount = 49.9,
+  String? priceCurrency = 'EUR',
+  String productUrl = 'https://shop.example/p/1',
+  String? imageUrl = 'https://cdn.test/items/item-1.jpg?sig=1',
+}) => ShoppingItem(
+  id: id,
+  position: position,
+  name: name,
+  priceAmount: priceAmount,
+  priceCurrency: priceCurrency,
+  productUrl: Uri.parse(productUrl),
+  imageUrl: imageUrl,
 );
 
 /// Colis achat en ligne de l'expéditeur `sender-1`, voyageur Moussa.

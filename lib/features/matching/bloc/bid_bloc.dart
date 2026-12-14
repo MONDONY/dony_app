@@ -186,16 +186,15 @@ class BidBloc extends Bloc<BidEvent, BidState> {
 
   /// Demande de colis achat en ligne créée : `merchant` (code d'une boutique
   /// de la vitrine, le même que `shopping_merchant_opened` ; absent pour
-  /// « Autre ») et `weight`, rien d'autre. Un colis ordinaire n'émet rien.
+  /// « Autre »), `weight`, `items` et `proof`
+  /// ([shoppingParcelCreatedProperties]), rien d'autre. Un colis ordinaire
+  /// n'émet rien.
   void _logShoppingCreated(ShoppingDetails? shopping, double? weightKg) {
     if (shopping == null) return;
     unawaited(
       _analytics.logEvent(
         AnalyticsEvents.shoppingParcelCreated,
-        properties: shoppingEventProperties(
-          merchant: shoppingVitrineAnalyticsCode(shopping.merchantCode),
-          weight: weightKg,
-        ),
+        properties: shoppingParcelCreatedProperties(shopping, weight: weightKg),
       ),
     );
   }

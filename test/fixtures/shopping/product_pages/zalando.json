@@ -1,0 +1,36 @@
+{
+  "_note": "Écrit à la main d'après la forme publique d'une fiche produit Zalando (JSON-LD en @graph : fil d'Ariane puis Product, nom avec une entité HTML), tel que le rendrait kShoppingProductReaderScript. À recaler sur appareil.",
+  "page": "https://www.zalando.fr/levis-501-original-jean-droit-le221n0ok-k11.html?size=W32",
+  "title": "Levi's® 501® ORIGINAL - Jean droit - stonewash - Zalando.fr",
+  "envelope": {
+    "v": 1,
+    "blocked": false,
+    "page": "https://www.zalando.fr/levis-501-original-jean-droit-le221n0ok-k11.html",
+    "ld": [
+      {
+        "@graph": [
+          {
+            "@type": "BreadcrumbList"
+          },
+          {
+            "@type": "Product",
+            "name": "Levi&#39;s® 501®   ORIGINAL - Jean droit",
+            "image": [
+              "https://img01.ztat.net/article/spp-media-p1/0a1b2c3d4e5f/0a1b2c3d.jpg"
+            ],
+            "offers": {
+              "@type": "Offer",
+              "price": "109.95",
+              "priceCurrency": "EUR"
+            }
+          }
+        ]
+      }
+    ],
+    "meta": {
+      "og:title": "Levi's® 501® ORIGINAL - Jean droit - stonewash - Zalando.fr",
+      "og:type": "product"
+    },
+    "canonical": "https://www.zalando.fr/levis-501-original-jean-droit-le221n0ok-k11.html"
+  }
+}

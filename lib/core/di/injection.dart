@@ -379,9 +379,11 @@ import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_order_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_reception_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_card_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/bloc/stray_arrival_cubit.dart';
+import 'package:dony/features/shopping/data/shopping_image_fetcher.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_datasource.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
 import 'package:dony/features/shopping/data/shopping_remote_datasource.dart';
@@ -972,6 +974,18 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       hasRealSession: () =>
           getIt.isRegistered<FirebaseSessionProbe>() &&
           getIt<FirebaseSessionProbe>().hasRealSession,
+    ),
+  );
+  // Images des articles de la sélection : un Dio nu (sans jeton ni
+  // intercepteur de l'app), borné, fichiers dans le dossier temporaire
+  // `shopping_selection`.
+  getIt.registerLazySingleton<ShoppingImageFetcher>(ShoppingImageFetcher.new);
+  // « Ajouter à ma sélection » du site marchand : sélection de la session
+  // (`ShoppingSelectionStore`, en mémoire), images et mesures.
+  getIt.registerFactory<ShoppingSelectionCubit>(
+    () => ShoppingSelectionCubit(
+      getIt<AnalyticsService>(),
+      getIt<ShoppingImageFetcher>(),
     ),
   );
   getIt.registerFactory<ShoppingConsentCubit>(

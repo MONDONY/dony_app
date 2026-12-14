@@ -634,10 +634,12 @@ class _DonyAppState extends State<DonyApp> {
                     getIt<TrackingConsentCubit>().onLoggedOut();
                     getIt<PositionReporterCubit>().onLoggedOut();
                     // Achats en ligne : accords de réception retenus, panier
-                    // gardé par « Trouver un voyageur », repli du rappel de
-                    // paiement et cookies des sites marchands (le compte
+                    // gardé par « Trouver un voyageur », articles de la
+                    // sélection (« Ajouter à ma sélection »), repli du rappel
+                    // de paiement et cookies des sites marchands (le compte
                     // suivant n'ouvre pas Amazon connecté comme celui qui
-                    // part). Le vidage des cookies ne bloque rien.
+                    // part, ni ne voit sa sélection). Le vidage des cookies
+                    // ne bloque rien.
                     resetShoppingSessionMemory(
                       bannerMemory:
                           getIt.isRegistered<ShoppingSiteBannerMemory>()

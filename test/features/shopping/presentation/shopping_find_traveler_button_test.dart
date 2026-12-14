@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
@@ -7,6 +5,7 @@ import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_find_traveler_button.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -22,7 +21,6 @@ import '../../../helpers/button_label_fit.dart';
 class _MockAnalytics extends Mock implements AnalyticsService {}
 
 final _start = Uri.parse('https://www.zara.com/fr/');
-final _cart = Uri.parse('https://www.zara.com/fr/panier?session=secret');
 final _button = find.byKey(const Key('shopping-find-traveler'));
 
 void main() {
@@ -41,13 +39,34 @@ void main() {
     location = '/site';
   });
 
-  tearDown(ShoppingCartDraftStore.clear);
+  tearDown(() {
+    ShoppingCartDraftStore.clear();
+    ShoppingSelectionStore.clear();
+  });
 
-  /// Monte le bouton sur un faux site. [readPage] : lecture de l'adresse de
-  /// la page affichée (celle du contrôleur du site, en vrai).
+  ShoppingSelectionItem item(
+    String id, {
+    String key = 'zara',
+    String? code = 'zara',
+    String url = 'https://www.zara.com/fr/fr/robe-p1.html',
+  }) => ShoppingSelectionItem(
+    localId: id,
+    merchantKey: key,
+    merchantCode: code,
+    merchantName: code == null ? key : 'Zara',
+    name: 'Robe midi',
+    priceAmount: 39.95,
+    priceCurrency: 'EUR',
+    productUrl: Uri.parse(url),
+    imageSourceUrl: null,
+    source: ShoppingItemSource.page,
+    addedAt: DateTime(2026, 12, 14, 10),
+  );
+
+  /// Monte le bouton sur un faux site de la boutique [merchantKey].
   Future<void> pump(
     WidgetTester tester, {
-    required Future<Uri?> Function() readPage,
+    String merchantKey = 'zara',
     String? merchantCode = 'zara',
     String? merchantName = 'Zara',
     Uri? startUrl,
@@ -77,7 +96,7 @@ void main() {
                 child: Padding(
                   padding: const EdgeInsets.all(DonySpacing.base),
                   child: ShoppingFindTravelerButton(
-                    readPage: readPage,
+                    merchantKey: merchantKey,
                     merchantName: merchantName,
                   ),
                 ),
@@ -115,18 +134,28 @@ void main() {
     ),
   ).captured.cast<Map<String, Object>>();
 
-  testWidgets('lit l adresse de la page, pose le brouillon (lien sans ses '
-      'paramètres), ouvre la recherche des trajets en avion', (tester) async {
-    await pump(tester, readPage: () async => _cart);
+  testWidgets('ne lit plus la page : brouillon avec les articles de la '
+      'boutique du site, recherche des trajets en avion', (tester) async {
+    ShoppingSelectionStore.add(item('a'));
+    ShoppingSelectionStore.add(
+      item(
+        'b',
+        key: 'amazon',
+        code: 'amazon',
+        url: 'https://www.amazon.fr/dp/B0C1ABCD23',
+      ),
+    );
+    await pump(tester);
 
     expect(find.text('Trouver un voyageur'), findsOneWidget);
     await tester.tap(_button);
     await tester.pumpAndSettle();
 
     final draft = ShoppingCartDraftStore.current!;
+    expect(draft.merchantKey, 'zara');
     expect(draft.merchantCode, 'zara');
     expect(draft.merchantName, 'Zara');
-    expect(draft.cartUrl, Uri.parse('https://www.zara.com/fr/panier'));
+    expect(draft.items.map((i) => i.localId), ['a']);
 
     expect(location, kShoppingFindTravelerRoute);
     final filters = searchExtra! as HomeSearchFilters;
@@ -135,73 +164,46 @@ void main() {
     expect(filters.arrivalCity, isNull);
   });
 
-  testWidgets('mesure : le code de la boutique seulement, jamais l adresse', (
-    tester,
-  ) async {
-    await pump(tester, readPage: () async => _cart);
+  testWidgets('sans article : la recherche s ouvre quand même (capture du '
+      'panier en secours)', (tester) async {
+    await pump(tester);
+    await tester.tap(_button);
+    await tester.pumpAndSettle();
+    expect(ShoppingCartDraftStore.current!.items, isEmpty);
+    expect(location, kShoppingFindTravelerRoute);
+  });
+
+  testWidgets('mesure : le code de la boutique et le nombre d articles, '
+      'jamais une adresse', (tester) async {
+    ShoppingSelectionStore.add(item('a'));
+    await pump(tester);
     await tester.tap(_button);
     await tester.pumpAndSettle();
 
     final props = emitted().single;
-    expect(props, {'merchant': 'zara'});
+    expect(props, {'merchant': 'zara', 'items': 1});
     for (final value in props.values) {
-      for (final leak in ['http', 'zara.com', 'panier', 'secret']) {
+      for (final leak in ['http', 'zara.com', 'robe']) {
         expect('$value', isNot(contains(leak)));
       }
     }
   });
 
-  // Plus de repli sur l'adresse de départ (revue finale du lot 2, I2) : une
-  // page d'accueil n'est pas un panier, le brouillon part sans lien.
-  testWidgets('page illisible : brouillon sans lien, jamais l adresse de '
-      'départ', (tester) async {
-    await pump(tester, readPage: () async => null);
-    await tester.tap(_button);
-    await tester.pumpAndSettle();
-    final draft = ShoppingCartDraftStore.current!;
-    expect(draft.cartUrl, isNull);
-    expect(draft.merchantCode, 'zara');
-    expect(location, kShoppingFindTravelerRoute);
-  });
-
-  testWidgets('page non https : brouillon sans lien', (tester) async {
-    await pump(
-      tester,
-      readPage: () async => Uri.parse('http://www.zara.com/fr/panier'),
-    );
-    await tester.tap(_button);
-    await tester.pumpAndSettle();
-    expect(ShoppingCartDraftStore.current!.cartUrl, isNull);
-  });
-
-  testWidgets('lecture en échec : brouillon sans lien, la recherche s ouvre', (
-    tester,
-  ) async {
-    await pump(tester, readPage: () async => throw StateError('WebView'));
-    await tester.tap(_button);
-    await tester.pumpAndSettle();
-    expect(ShoppingCartDraftStore.current!.cartUrl, isNull);
-    expect(location, kShoppingFindTravelerRoute);
-  });
-
-  testWidgets('page de départ de la boutique (avec paramètres) : brouillon '
-      'sans lien', (tester) async {
-    await pump(
-      tester,
-      readPage: () async => Uri.parse('https://www.zara.com/fr/?utm=app'),
-    );
-    await tester.tap(_button);
-    await tester.pumpAndSettle();
-    expect(ShoppingCartDraftStore.current!.cartUrl, isNull);
-  });
-
-  testWidgets('autre site : brouillon sans boutique, mesure sans propriété', (
+  testWidgets('autre site : brouillon sans boutique, mesure sans l hôte', (
     tester,
   ) async {
     final other = Uri.parse('https://shop.example.com/robe?token=secret');
+    ShoppingSelectionStore.add(
+      item(
+        'x',
+        key: 'shop.example.com',
+        code: null,
+        url: 'https://shop.example.com/robe',
+      ),
+    );
     await pump(
       tester,
-      readPage: () async => other,
+      merchantKey: 'shop.example.com',
       merchantCode: null,
       merchantName: null,
       startUrl: other,
@@ -212,30 +214,18 @@ void main() {
     final draft = ShoppingCartDraftStore.current!;
     expect(draft.merchantCode, isNull);
     expect(draft.merchantName, isNull);
-    // Page de départ du site : aucun lien.
-    expect(draft.cartUrl, isNull);
-    expect(emitted().single, isEmpty);
+    expect(draft.items, hasLength(1));
+    expect(emitted().single, {'items': 1});
   });
 
-  testWidgets('double appui pendant la lecture : un seul brouillon, une '
-      'seule mesure', (tester) async {
-    final read = Completer<Uri?>();
-    var reads = 0;
-    await pump(
-      tester,
-      readPage: () {
-        reads++;
-        return read.future;
-      },
-    );
+  testWidgets('double appui : un seul brouillon, une seule mesure', (
+    tester,
+  ) async {
+    await pump(tester);
     await tester.tap(_button);
-    await tester.pump();
-    await tester.tap(_button);
-    await tester.pump();
-    read.complete(_cart);
+    await tester.tap(_button, warnIfMissed: false);
     await tester.pumpAndSettle();
 
-    expect(reads, 1);
     expect(emitted(), hasLength(1));
     expect(location, kShoppingFindTravelerRoute);
   });
@@ -244,12 +234,7 @@ void main() {
     for (final locale in [AppL10n.fr, AppL10n.en]) {
       testWidgets('${locale.languageCode} : libellé sur une ligne, à sa '
           'taille', (tester) async {
-        await pump(
-          tester,
-          readPage: () async => _cart,
-          locale: locale,
-          width: 360,
-        );
+        await pump(tester, locale: locale, width: 360);
         expect(tester.takeException(), isNull);
         expectDonyButtonLabelsFit(
           tester,
