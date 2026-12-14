@@ -131,6 +131,49 @@ void main() {
       expect(merchants.map((m) => m.code), ['ok']);
     });
 
+    test('ignore une adresse refusée par la règle des liens de la vitrine '
+        '(IP, localhost, barre inverse, trop longue, sans schéma)', () async {
+      answer({
+        'merchants': [
+          _merchant('ok'),
+          _merchant('ipv4', startUrl: 'https://192.168.1.10/boutique'),
+          _merchant('ipv6', startUrl: 'https://[::1]/boutique'),
+          _merchant('local', startUrl: 'https://localhost/boutique'),
+          _merchant('sanspoint', startUrl: 'https://intranet/boutique'),
+          _merchant('inverse', startUrl: r'https://www.zara.com\@evil.com/'),
+          _merchant('arobase', startUrl: 'https://@www.arobase.com/'),
+          _merchant('long', startUrl: 'https://www.long.com/${'a' * 500}'),
+          _merchant('sansschema', startUrl: 'www.sansschema.com/fr/'),
+          _merchant('port', startUrl: 'https://www.port.com:0/'),
+        ],
+      });
+
+      final merchants = await datasource.getMerchants();
+
+      expect(merchants.map((m) => m.code), ['ok']);
+    });
+
+    test(
+      'garde une adresse publique avec chemin, paramètres ou port',
+      () async {
+        answer({
+          'merchants': [
+            _merchant('chemin', startUrl: 'https://www.chemin.com/fr/femme'),
+            _merchant('params', startUrl: 'https://www.params.com/?lang=fr'),
+            _merchant('port', startUrl: 'https://www.port.com:8443/', order: 2),
+          ],
+        });
+
+        final merchants = await datasource.getMerchants();
+
+        expect(merchants.map((m) => m.code), ['chemin', 'params', 'port']);
+        expect(
+          merchants.first.startUrl,
+          Uri.parse('https://www.chemin.com/fr/femme'),
+        );
+      },
+    );
+
     test('ignore un code en double (le premier est gardé)', () async {
       answer({
         'merchants': [

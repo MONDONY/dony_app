@@ -11,9 +11,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 /// « Trouver un voyageur » sur le site d'un marchand : lit l'adresse de la
-/// page affichée ([readPage], `https` seulement, sinon [startUrl]), garde le
-/// panier en brouillon (`ShoppingSiteCubit.findTraveler`), puis ouvre la
-/// recherche des trajets en avion (un achat en ligne ne voyage qu'en avion).
+/// page affichée ([readPage], `https` seulement), garde le panier en
+/// brouillon (`ShoppingSiteCubit.findTraveler`, qui n'en garde que le
+/// schéma, l'hôte et le chemin, et aucun lien pour une page illisible ou la
+/// page de départ du site), puis ouvre la recherche des trajets en avion
+/// (un achat en ligne ne voyage qu'en avion).
 ///
 /// La page n'est jamais lue : seule son adresse l'est, par le navigateur.
 /// L'expéditeur joindra lui-même la capture de son panier dans la demande.
@@ -24,17 +26,12 @@ class ShoppingFindTravelerButton extends StatefulWidget {
   const ShoppingFindTravelerButton({
     super.key,
     required this.readPage,
-    required this.startUrl,
     this.merchantName,
   });
 
   /// Adresse `https` de la page affichée, nulle si elle ne peut pas être lue
   /// (`ShoppingSiteController.currentUrl`).
   final Future<Uri?> Function() readPage;
-
-  /// Adresse de départ du site (boutique ou lien vérifié), repli quand la
-  /// page ne peut pas être lue.
-  final Uri startUrl;
 
   /// Nom de la boutique de la vitrine, nul pour un autre site.
   final String? merchantName;
@@ -53,7 +50,7 @@ class _ShoppingFindTravelerButtonState
   Future<void> _onPressed() async {
     if (_going) return;
     _going = true;
-    final page = await _pageOrStart();
+    final page = await _readPage();
     if (!mounted) return;
     context.read<ShoppingSiteCubit>().findTraveler(
       page: page,
@@ -65,18 +62,19 @@ class _ShoppingFindTravelerButtonState
     );
   }
 
-  /// Page affichée si elle est en `https` avec un hôte, l'adresse de départ
-  /// sinon (page illisible, WebView détruite, autre schéma).
-  Future<Uri> _pageOrStart() async {
+  /// Page affichée si elle est en `https` avec un hôte, nulle sinon (page
+  /// illisible, WebView détruite, autre schéma) : le brouillon part alors
+  /// sans lien, jamais avec l'adresse de départ à sa place.
+  Future<Uri?> _readPage() async {
     try {
       final page = await widget.readPage();
       if (page != null && page.scheme == 'https' && page.host.isNotEmpty) {
         return page;
       }
     } catch (_) {
-      // Lecture impossible : l'adresse de départ suffit.
+      // Lecture impossible : le brouillon part sans lien.
     }
-    return widget.startUrl;
+    return null;
   }
 
   @override

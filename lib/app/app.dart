@@ -72,8 +72,8 @@ import 'package:dony/features/settings/bloc/language_sync_cubit.dart';
 import 'package:dony/features/settings/data/models/user_preferences_model.dart';
 import 'package:dony/features/settings/data/repositories/privacy_settings_repository.dart';
 import 'package:dony/features/settings/presentation/widgets/language_sync_gate.dart';
-import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
-import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart';
+import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
+import 'package:dony/features/shopping/presentation/shopping_session_reset.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/tracking/bloc/position_reporter_cubit.dart';
 import 'package:dony/features/tracking/bloc/tracking_consent_cubit.dart';
@@ -633,11 +633,17 @@ class _DonyAppState extends State<DonyApp> {
                     }
                     getIt<TrackingConsentCubit>().onLoggedOut();
                     getIt<PositionReporterCubit>().onLoggedOut();
-                    // Accords de réception d'achats en ligne retenus pour la
-                    // session, et panier gardé par « Trouver un voyageur » :
-                    // propres au compte qui part.
-                    resetShoppingConsentMemory();
-                    ShoppingCartDraftStore.clear();
+                    // Achats en ligne : accords de réception retenus, panier
+                    // gardé par « Trouver un voyageur », repli du rappel de
+                    // paiement et cookies des sites marchands (le compte
+                    // suivant n'ouvre pas Amazon connecté comme celui qui
+                    // part). Le vidage des cookies ne bloque rien.
+                    resetShoppingSessionMemory(
+                      bannerMemory:
+                          getIt.isRegistered<ShoppingSiteBannerMemory>()
+                          ? getIt<ShoppingSiteBannerMemory>()
+                          : null,
+                    );
                     // `BusinessPrefsBloc`/`StripeAccountBloc` sont des
                     // `lazySingleton` GetIt jamais recréés par `AuthBloc` —
                     // sans ce reset, ils continueraient de porter le pays /

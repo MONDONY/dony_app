@@ -102,7 +102,11 @@ void main() {
           () => ShoppingSiteCubit(analytics, ShoppingSiteBannerMemory()),
         )
         ..registerFactory<ShoppingSiteCardCubit>(
-          () => ShoppingSiteCardCubit(bids, analytics),
+          () => ShoppingSiteCardCubit(
+            bids,
+            analytics,
+            hasRealSession: () => true,
+          ),
         );
     });
 

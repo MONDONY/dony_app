@@ -263,6 +263,25 @@ void main() {
       }
     });
 
+    test('refuse un identifiant avant l hôte, même vide (un autre site que '
+        'celui affiché pourrait être lu)', () {
+      for (final bad in [
+        'https://user:pass@zara.com/cart',
+        'https://user@zara.com/cart',
+        'https://@zara.com',
+        'https://@zara.com/cart',
+        'https://zara.com@evil.example/cart',
+      ]) {
+        expect(isValidShoppingCartUrl(bad), isFalse, reason: bad);
+      }
+      // Un `@` après l'hôte (chemin, paramètres) n'est pas un identifiant.
+      expect(isValidShoppingCartUrl('https://zara.com/@moi/panier'), isTrue);
+      expect(
+        isValidShoppingCartUrl('https://zara.com/panier?mail=a@b.fr'),
+        isTrue,
+      );
+    });
+
     test('refuse un lien de plus de 500 caractères', () {
       final long = 'https://shein.com/${'a' * 490}';
       expect(long.length, greaterThan(500));

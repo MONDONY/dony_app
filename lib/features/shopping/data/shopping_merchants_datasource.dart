@@ -1,5 +1,6 @@
 import 'package:dony/core/network/api_client.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
+import 'package:dony/features/shopping/domain/shopping_site_url.dart';
 
 /// Accès HTTP à la vitrine (`GET /config/shopping-merchants`, route publique).
 ///
@@ -78,8 +79,12 @@ ShoppingMerchant? _parseMerchant(Object? raw) {
   );
 }
 
-/// Adresse de départ d'une boutique : `https` seulement, avec un hôte, sans
-/// espace, sans identifiant (`user:pass@`) ni fragment. Sinon `null`.
+/// Adresse de départ d'une boutique : `https` écrit en toutes lettres (pas
+/// de schéma ajouté), avec un hôte, sans espace, sans identifiant
+/// (`user:pass@`) ni fragment, et recevable comme un lien saisi dans la
+/// vitrine ([checkShoppingSiteUrl] : nom de site public, ni adresse IP ni
+/// `localhost`, aucun `\` ni caractère de contrôle, 500 caractères au plus).
+/// Sinon `null`.
 Uri? _safeStartUrl(Object? raw) {
   if (raw is! String) return null;
   final url = raw.trim();
@@ -92,5 +97,5 @@ Uri? _safeStartUrl(Object? raw) {
       uri.hasFragment) {
     return null;
   }
-  return uri;
+  return parseShoppingSiteUrl(url);
 }

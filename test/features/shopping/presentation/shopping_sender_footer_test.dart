@@ -65,6 +65,23 @@ void main() {
       );
     });
 
+    // Un lien à identifiants n'est plus un lien de panier recevable
+    // (`isValidShoppingCartUrl`, revue finale du lot 2) : il est écarté, le
+    // site connu de la boutique s'ouvre à sa place, jamais `user:secret@`.
+    test('identifiants dans le lien : lien écarté, site connu de la '
+        'boutique', () {
+      for (final link in [
+        'https://user:secret@www.zara.com/fr/panier',
+        'https://@www.zara.com/fr/panier',
+      ]) {
+        expect(
+          shoppingSiteArgsForParcel(_bid(cartUrl: link))?.startUrl,
+          Uri.parse('https://www.zara.com/fr/'),
+          reason: link,
+        );
+      }
+    });
+
     final refused = <String, BidModel>{
       'boutique hors vitrine (nom libre)': _bid(
         merchantCode: null,
@@ -75,9 +92,6 @@ void main() {
         merchantCode: 'decathlon',
         merchantName: 'Decathlon',
         cartUrl: 'https://www.decathlon.fr/panier',
-      ),
-      'identifiants dans le lien': _bid(
-        cartUrl: 'https://user:secret@www.zara.com/fr/panier',
       ),
       'adresse IP': _bid(cartUrl: 'https://192.168.1.10/panier'),
       'fragment': _bid(cartUrl: 'https://www.zara.com/fr/panier#etape'),
@@ -203,10 +217,7 @@ void main() {
       await pump(tester, _bid());
       expect(tester.widget<DonyButton>(_shop).iconAsset, 'store');
 
-      await pump(
-        tester,
-        _bid(cartUrl: 'https://user:secret@www.zara.com/fr/panier'),
-      );
+      await pump(tester, _bid(cartUrl: 'https://www.zara.com/fr/panier#etape'));
       expect(tester.widget<DonyButton>(_shop).iconAsset, 'external-link');
     });
 
@@ -241,6 +252,16 @@ void main() {
     testWidgets('lien non vérifié : navigateur externe, jamais la vitrine', (
       tester,
     ) async {
+      await pump(tester, _bid(cartUrl: 'https://www.zara.com/fr/panier#etape'));
+      await tester.tap(_shop);
+      await tester.pumpAndSettle();
+
+      expect(siteExtra, isNull);
+      expect(platform.urls, ['https://www.zara.com/fr/panier#etape']);
+    });
+
+    testWidgets('lien à identifiants : jamais ouvert, ni dans l app ni dans '
+        'le navigateur ; le site connu de la boutique s ouvre', (tester) async {
       await pump(
         tester,
         _bid(cartUrl: 'https://user:secret@www.zara.com/fr/panier'),
@@ -248,8 +269,11 @@ void main() {
       await tester.tap(_shop);
       await tester.pumpAndSettle();
 
-      expect(siteExtra, isNull);
-      expect(platform.urls, ['https://user:secret@www.zara.com/fr/panier']);
+      expect(
+        (siteExtra! as ShoppingSiteArgs).startUrl,
+        Uri.parse('https://www.zara.com/fr/'),
+      );
+      expect(platform.urls, isEmpty);
     });
 
     testWidgets('drapeau éteint : navigateur externe', (tester) async {

@@ -109,8 +109,9 @@ class ShoppingPurchaseController {
 
   /// Préremplit la saisie avec le brouillon de panier laissé par « Trouver
   /// un voyageur » ([ShoppingCartDraftStore]) : « Je l'achète en ligne »,
-  /// la boutique et le lien (seulement s'il est recevable par le back). Rien
-  /// sans brouillon. La date, la valeur et la capture restent à saisir.
+  /// la boutique et le lien (seulement si le brouillon en a un et qu'il est
+  /// recevable par le back ; le champ reste modifiable). Rien sans
+  /// brouillon. La date, la valeur et la capture restent à saisir.
   ///
   /// À appeler à la création, pour un trajet éligible seulement : un
   /// brouillon ne s'applique jamais à une demande ordinaire.
@@ -130,8 +131,8 @@ class ShoppingPurchaseController {
       otherMerchantCtrl.text = name;
       if (code != null) _vitrineMerchant = (code: code, name: name);
     }
-    final url = draft.cartUrl.toString();
-    if (isValidShoppingCartUrl(url)) cartUrlCtrl.text = url;
+    final url = draft.cartUrl?.toString();
+    if (url != null && isValidShoppingCartUrl(url)) cartUrlCtrl.text = url;
     online.value = true;
   }
 

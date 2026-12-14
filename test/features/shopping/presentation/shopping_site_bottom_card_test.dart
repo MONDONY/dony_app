@@ -124,7 +124,11 @@ void main() {
     tester.view.physicalSize = size * 3;
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    final cubit = ShoppingSiteCardCubit(bids, analytics);
+    final cubit = ShoppingSiteCardCubit(
+      bids,
+      analytics,
+      hasRealSession: () => true,
+    );
     addTearDown(cubit.close);
     if (load) unawaited(cubit.load(bidId: bidId));
     await tester.pumpWidget(

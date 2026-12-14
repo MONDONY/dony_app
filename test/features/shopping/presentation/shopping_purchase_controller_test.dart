@@ -101,6 +101,28 @@ void main() {
       );
     });
 
+    test('brouillon sans lien (page illisible ou page de départ) : boutique '
+        'préremplie, champ du lien vide et modifiable', () async {
+      ShoppingCartDraftStore.set(
+        ShoppingCartDraft(
+          merchantCode: 'zara',
+          merchantName: 'Zara',
+          createdAt: DateTime(2026, 12, 14, 10),
+        ),
+      );
+      final c = controller()..applyPendingDraft();
+      await complete(c);
+
+      expect(c.online.value, isTrue);
+      expect(c.merchant.value, 'zara');
+      expect(c.cartUrlCtrl.text, isEmpty);
+      expect(c.details()!.cartUrl, isNull);
+
+      // L'expéditeur colle lui-même le lien de son panier.
+      c.cartUrlCtrl.text = 'https://www.zara.com/fr/panier';
+      expect(c.details()!.cartUrl, 'https://www.zara.com/fr/panier');
+    });
+
     test('lien trop long pour le back : champ vide, rien dans '
         'shopping.cartUrl', () async {
       final long = Uri.parse('https://www.amazon.fr/panier?${'a' * 600}');

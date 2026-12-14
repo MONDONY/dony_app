@@ -17,7 +17,8 @@ const kShoppingConsentRequiredCode = 'shopping-reception-consent-required';
 final Set<String> _consentRecorded = <String>{};
 
 /// Vide la mémoire de session : déconnexion, changement de compte ou
-/// nouvelle inscription (`AccountResetGuard`, `app.dart`), et tests.
+/// nouvelle inscription (`resetShoppingSessionMemory`, appelé par
+/// `app.dart` sous `AccountResetGuard`), et tests.
 void resetShoppingConsentMemory() => _consentRecorded.clear();
 
 /// Vrai pour le refus « accord de réception requis » du back.

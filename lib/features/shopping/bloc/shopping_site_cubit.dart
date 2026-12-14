@@ -10,9 +10,13 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 /// Repli du rappel de paiement du site marchand, gardé le temps de la
 /// session : replié une fois, il le reste d'une page à l'autre et d'une
-/// boutique à l'autre, jusqu'au prochain lancement de l'app.
+/// boutique à l'autre, jusqu'au prochain lancement de l'app ou à la
+/// déconnexion ([reset], `resetShoppingSessionMemory`).
 class ShoppingSiteBannerMemory {
   bool collapsed = false;
+
+  /// Rappel de nouveau déplié : le compte suivant le voit en entier.
+  void reset() => collapsed = false;
 }
 
 /// État de l'écran du site marchand (`/shopping/site`).
@@ -61,10 +65,9 @@ class ShoppingSiteState extends Equatable {
 /// ignorés.
 ///
 /// Mesures : `shopping_site_opened`, `shopping_site_help_opened`,
-/// `shopping_site_load_failed`, `shopping_find_traveler_tapped`. Elles ne
-/// prennent qu'un code de boutique de
-/// la vitrine ([shoppingVitrineAnalyticsCode]), jamais une adresse ni un
-/// hôte.
+/// `shopping_site_load_failed`, `shopping_find_traveler_tapped`. Seul le
+/// code d'une boutique de la vitrine ([shoppingVitrineAnalyticsCode]) y
+/// figure, jamais une adresse ni un hôte.
 class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
   ShoppingSiteCubit(this._analytics, ShoppingSiteBannerMemory memory)
     : _memory = memory,
@@ -78,6 +81,10 @@ class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
   /// Code de la boutique à mesurer, `null` pour un autre site.
   String? _merchant;
 
+  /// Adresse de départ du site : une page lue qui est celle-ci n'est pas un
+  /// panier ([findTraveler]).
+  Uri? _startUrl;
+
   /// Écran ouvert sur [startUrl] : l'hôte de départ s'affiche, et
   /// l'ouverture est mesurée une fois par écran. [withParcel] : ouvert pour
   /// un colis déjà demandé (« Commander chez »).
@@ -89,6 +96,7 @@ class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
     if (isClosed || _openedLogged) return;
     _openedLogged = true;
     _merchant = shoppingVitrineAnalyticsCode(merchantCode);
+    _startUrl = startUrl;
     emit(state.copyWith(host: startUrl.host));
     unawaited(
       _analytics.logEvent(
@@ -164,21 +172,26 @@ class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
 
   /// « Trouver un voyageur » : le panier est gardé en brouillon pour la
   /// demande à venir ([ShoppingCartDraftStore], à la place d'un brouillon
-  /// précédent), puis le geste est mesuré. [page] : adresse `https` de la
-  /// page affichée, ou l'adresse de départ. [merchantName] : nom de la
+  /// précédent), puis le geste est mesuré. [page] : adresse de la page
+  /// affichée, nulle si elle n'a pas pu être lue. [merchantName] : nom de la
   /// boutique de la vitrine, nul pour un autre site.
+  ///
+  /// Le lien du panier ([shoppingCartDraftUrl]) ne garde que le schéma,
+  /// l'hôte et le chemin de la page ; il manque si la page ne se lit pas en
+  /// `https` (jamais l'adresse de départ à sa place) ou si c'est la page de
+  /// départ du site. La capture du panier reste la preuve.
   ///
   /// Le brouillon et la mesure prennent le même code de boutique que
   /// `shopping_site_opened` ([shoppingVitrineAnalyticsCode]) ; la mesure ne
   /// porte jamais l'adresse.
-  void findTraveler({required Uri page, String? merchantName}) {
+  void findTraveler({required Uri? page, String? merchantName}) {
     if (isClosed) return;
     final merchant = _merchant;
     ShoppingCartDraftStore.set(
       ShoppingCartDraft(
         merchantCode: merchant,
         merchantName: merchant == null ? null : merchantName,
-        cartUrl: page,
+        cartUrl: shoppingCartDraftUrl(page, startUrl: _startUrl),
         createdAt: DateTime.now(),
       ),
     );

@@ -957,11 +957,15 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<ShoppingSiteBannerMemory>(),
     ),
   );
-  // Carte du bas du site marchand : colis qui attendent leur commande.
+  // Carte du bas du site marchand : colis qui attendent leur commande. Rien
+  // n'est lu pour un visiteur sans compte.
   getIt.registerFactory<ShoppingSiteCardCubit>(
     () => ShoppingSiteCardCubit(
       getIt<BidRepository>(),
       getIt<AnalyticsService>(),
+      hasRealSession: () =>
+          getIt.isRegistered<FirebaseSessionProbe>() &&
+          getIt<FirebaseSessionProbe>().hasRealSession,
     ),
   );
   getIt.registerFactory<ShoppingConsentCubit>(

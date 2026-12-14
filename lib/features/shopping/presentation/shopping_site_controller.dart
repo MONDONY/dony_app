@@ -126,7 +126,9 @@ Uri? _httpsUri(String? url) {
 /// lecture du navigateur, pas de la page.
 ///
 /// Cookies : magasin par défaut de la WebView, conservé entre les visites
-/// (rien n'est effacé : le panier et la connexion au site restent). Sur
+/// (le panier et la connexion au site restent), vidé à la déconnexion ou au
+/// changement de compte Yadony (`resetShoppingSessionMemory`) : un autre
+/// compte sur le même téléphone n'hérite pas des sessions des marchands. Sur
 /// Android, les cookies tiers sont acceptés pour cette WebView seulement
 /// (3-D Secure de la banque dans un cadre intérieur). Caméra, micro : refusés
 /// à la page.
@@ -363,7 +365,14 @@ class ShoppingSiteController {
   /// affichée, la WebView garde l'adresse de la page précédente ; `reload()`
   /// recharge donc cette page-là, pas le lien en échec. Android recharge le
   /// lien en échec.
+  ///
+  /// Le compte des navigations en cours repart de zéro : un début de page
+  /// resté sans fin avant l'erreur ferait prendre l'abandon (iOS) de la
+  /// page rechargée pour un remplacement, et le chargement ne finirait
+  /// jamais. Les compteurs de débuts de page et d'événements, eux, ne font
+  /// que croître : ils invalident toujours une relecture d'adresse dépassée.
   Future<void> retry() async {
+    _inFlight = 0;
     try {
       if (await currentUrl() == null) {
         await webView.loadRequest(startUrl);

@@ -10,9 +10,9 @@ import 'package:webview_flutter_platform_interface/webview_flutter_platform_inte
 /// la WebView elle-même, seulement ce que l'écran construit autour.
 ///
 /// Elle enregistre ce que l'écran demande à la WebView (scripts, canaux,
-/// pages chargées, retours, rechargements) et garde les rappels posés par
-/// l'écran, pour qu'un test joue la page : début et fin de chargement,
-/// erreur, demande de navigation.
+/// pages chargées, retours, rechargements, vidage des cookies) et garde les
+/// rappels posés par l'écran, pour qu'un test joue la page : début et fin de
+/// chargement, erreur, demande de navigation.
 class FakeWebViewPlatform extends WebViewPlatform
     with MockPlatformInterfaceMixin {
   /// Canaux JavaScript déclarés par l'écran, par nom : un test peut simuler
@@ -56,6 +56,15 @@ class FakeWebViewPlatform extends WebViewPlatform
   static void Function(PlatformWebViewPermissionRequest request)?
   onPermissionRequest;
 
+  /// Nombre d'appels à `WebViewCookieManager().clearCookies()`.
+  static int cookieClears = 0;
+
+  /// `clearCookies()` échoue (refus du système).
+  static bool clearCookiesThrows = false;
+
+  /// La plateforme n'a pas de gestionnaire de cookies : sa création lève.
+  static bool cookieManagerUnavailable = false;
+
   static void reset() {
     channels.clear();
     reloads = 0;
@@ -72,6 +81,9 @@ class FakeWebViewPlatform extends WebViewPlatform
     onWebResourceError = null;
     onUrlChange = null;
     onPermissionRequest = null;
+    cookieClears = 0;
+    clearCookiesThrows = false;
+    cookieManagerUnavailable = false;
   }
 
   @override
@@ -88,6 +100,30 @@ class FakeWebViewPlatform extends WebViewPlatform
   PlatformWebViewWidget createPlatformWebViewWidget(
     PlatformWebViewWidgetCreationParams params,
   ) => _FakePlatformWebViewWidget(params);
+
+  @override
+  PlatformWebViewCookieManager createPlatformCookieManager(
+    PlatformWebViewCookieManagerCreationParams params,
+  ) {
+    if (cookieManagerUnavailable) {
+      throw UnimplementedError('Pas de gestionnaire de cookies');
+    }
+    return _FakePlatformCookieManager(params);
+  }
+}
+
+class _FakePlatformCookieManager extends PlatformWebViewCookieManager
+    with MockPlatformInterfaceMixin {
+  _FakePlatformCookieManager(super.params) : super.implementation();
+
+  @override
+  Future<bool> clearCookies() async {
+    FakeWebViewPlatform.cookieClears++;
+    if (FakeWebViewPlatform.clearCookiesThrows) {
+      throw StateError('Cookies indisponibles');
+    }
+    return true;
+  }
 }
 
 class _FakePlatformWebViewController extends PlatformWebViewController

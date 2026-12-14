@@ -551,6 +551,44 @@ void main() {
       expect(FakeWebViewPlatform.loadedUrls, [start, start]);
     });
 
+    test('retry : le compte des navigations repart de zéro, l abandon (iOS) '
+        'de la page rechargée finit le chargement', () async {
+      final site = controller()..webView;
+      await pumpEventQueue();
+      // Un début de page resté sans fin, puis la page suivante en échec :
+      // une navigation reste comptée en cours.
+      FakeWebViewPlatform.onPageStarted!('https://www.zara.com/fr/');
+      FakeWebViewPlatform.onPageStarted!('https://www.zara.com/fr/panier');
+      FakeWebViewPlatform.onWebResourceError!(
+        const WebResourceError(
+          errorCode: -2,
+          description: 'net::ERR_INTERNET_DISCONNECTED',
+          isForMainFrame: true,
+        ),
+      );
+      expect(failures, hasLength(1));
+
+      FakeWebViewPlatform.currentUrl = 'https://www.zara.com/fr/panier';
+      await site.retry();
+      expect(FakeWebViewPlatform.reloads, 1);
+
+      // La page rechargée commence puis s'abandonne (iOS) : sans remise à
+      // zéro, l'ancien début la ferait prendre pour une page remplacée et
+      // le chargement ne finirait jamais.
+      FakeWebViewPlatform.onPageStarted!('https://www.zara.com/fr/panier');
+      FakeWebViewPlatform.onWebResourceError!(
+        const WebResourceError(
+          errorCode: -999,
+          description: 'cancelled',
+          isForMainFrame: true,
+        ),
+      );
+      await pumpEventQueue();
+      expect(finished, 1);
+      expect(shown, [Uri.parse('https://www.zara.com/fr/panier')]);
+      expect(failures, hasLength(1));
+    });
+
     test('toString ne porte jamais l adresse', () {
       final site = ShoppingSiteController(
         startUrl: Uri.parse('https://shop.example.com/robe?token=secret'),

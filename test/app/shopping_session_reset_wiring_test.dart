@@ -2,21 +2,24 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Ce qui appartient au compte qui part s'oublie à la déconnexion : le
-/// brouillon de panier de la vitrine (« Trouver un voyageur ») est vidé dans
-/// le même bloc que les accords de réception retenus pour la session. Sans
-/// lui, le compte suivant retrouvait la boutique et le lien du panier du
-/// précédent dans sa première demande « achat en ligne ».
+/// Ce qui appartient au compte qui part s'oublie à la déconnexion : la
+/// partie Shopping est remise à zéro (`resetShoppingSessionMemory`) dans le
+/// bloc `AccountResetGuard` du `BlocListener<AuthBloc>` de `app.dart`.
+///
+/// Le contenu de cette remise à zéro (accords, panier gardé, rappel de
+/// paiement, cookies des sites marchands, échecs du vidage tus) est vérifié
+/// par son propre test : `shopping_session_reset_test.dart`. Celui-ci ne
+/// garde que le branchement, faute de pouvoir monter toute l'application.
 void main() {
-  test('déconnexion : le brouillon de panier est vidé avec les accords de '
-      'réception', () {
+  test('déconnexion : la mémoire Shopping est remise à zéro sous '
+      'AccountResetGuard', () {
     final source = File('lib/app/app.dart').readAsStringSync();
     final start = source.indexOf(
       'AccountResetGuard.shouldResetAccountScopedBlocs(state)',
     );
     expect(start, isNot(-1));
     final block = source.substring(start, start + 2500);
-    expect(block, contains('resetShoppingConsentMemory();'));
-    expect(block, contains('ShoppingCartDraftStore.clear();'));
+    expect(block, contains('resetShoppingSessionMemory('));
+    expect(block, contains('getIt<ShoppingSiteBannerMemory>()'));
   });
 }

@@ -103,7 +103,8 @@ void main() {
         () => ShoppingSiteCubit(analytics, memory),
       )
       ..registerFactory<ShoppingSiteCardCubit>(
-        () => ShoppingSiteCardCubit(bids, analytics),
+        () =>
+            ShoppingSiteCardCubit(bids, analytics, hasRealSession: () => true),
       )
       ..registerFactory<ContactRevealBloc>(() => ContactRevealBloc(bids));
   });
@@ -664,10 +665,8 @@ void main() {
       final draft = ShoppingCartDraftStore.current!;
       expect(draft.merchantCode, 'zara');
       expect(draft.merchantName, 'Zara');
-      expect(
-        draft.cartUrl,
-        Uri.parse('https://www.zara.com/fr/panier?session=secret'),
-      );
+      // Sans paramètres : les jetons de caisse y vivent.
+      expect(draft.cartUrl, Uri.parse('https://www.zara.com/fr/panier'));
       expect(find.text('recherche'), findsOneWidget);
       expect(
         (searchExtra! as HomeSearchFilters).transportMode,
@@ -701,23 +700,33 @@ void main() {
       }
     });
 
-    testWidgets('page en http : repli sur l adresse de départ', (tester) async {
+    // Plus de repli sur l'adresse de départ (revue finale du lot 2, I2).
+    testWidgets('page en http : brouillon sans lien', (tester) async {
       await pump(tester);
       FakeWebViewPlatform.currentUrl = 'http://www.zara.com/fr/panier';
       await tester.tap(findTraveler);
       await settle(tester);
-      expect(ShoppingCartDraftStore.current!.cartUrl, _zaraArgs.startUrl);
+      expect(ShoppingCartDraftStore.current!.cartUrl, isNull);
     });
 
-    testWidgets('WebView illisible : repli sur l adresse de départ', (
-      tester,
-    ) async {
+    testWidgets('WebView illisible : brouillon sans lien, la recherche '
+        's ouvre', (tester) async {
       await pump(tester);
       FakeWebViewPlatform.currentUrlThrows = true;
       await tester.tap(findTraveler);
       await settle(tester);
-      expect(ShoppingCartDraftStore.current!.cartUrl, _zaraArgs.startUrl);
+      expect(ShoppingCartDraftStore.current!.cartUrl, isNull);
       expect(find.text('recherche'), findsOneWidget);
+    });
+
+    testWidgets('page de départ de la boutique : brouillon sans lien', (
+      tester,
+    ) async {
+      await pump(tester);
+      FakeWebViewPlatform.currentUrl = 'https://www.zara.com/fr/?utm=app';
+      await tester.tap(findTraveler);
+      await settle(tester);
+      expect(ShoppingCartDraftStore.current!.cartUrl, isNull);
     });
 
     testWidgets('autre site : ni boutique ni nom dans le brouillon', (

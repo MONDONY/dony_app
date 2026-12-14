@@ -139,17 +139,26 @@ class ShoppingSiteCardState extends Equatable {
 /// (`shopping_site_card_failed`, sauf la fiche en 404 : colis disparu). Un
 /// colis écarté parce qu'il n'attend plus sa commande ou n'a pas d'adresse
 /// n'est pas une erreur : rien n'est mesuré. Drapeau `shopping-enabled`
-/// éteint : état 1, rien n'est lu.
+/// éteint, ou visiteur sans compte (session anonyme, qui n'a aucun colis) :
+/// état 1, rien n'est lu, aucun échec mesuré.
 ///
 /// Mesures : `shopping_site_card_state` (état affiché),
 /// `shopping_order_tapped_from_site` (feuille de commande ouverte),
 /// `shopping_site_card_failed` (lecture en échec).
 class ShoppingSiteCardCubit extends Cubit<ShoppingSiteCardState> {
-  ShoppingSiteCardCubit(this._bids, this._analytics)
-    : super(const ShoppingSiteCardState());
+  ShoppingSiteCardCubit(
+    this._bids,
+    this._analytics, {
+    required bool Function() hasRealSession,
+  }) : _hasRealSession = hasRealSession,
+       super(const ShoppingSiteCardState());
 
   final BidRepository _bids;
   final AnalyticsService _analytics;
+
+  /// Session Firebase d'un vrai compte (pas un visiteur anonyme), lue au
+  /// chargement (`FirebaseSessionProbe.hasRealSession`).
+  final bool Function() _hasRealSession;
 
   bool _loadStarted = false;
 
@@ -164,7 +173,9 @@ class ShoppingSiteCardCubit extends Cubit<ShoppingSiteCardState> {
   Future<void> load({String? bidId, String? merchantCode}) async {
     if (_loadStarted || isClosed) return;
     _loadStarted = true;
-    if (!shoppingEnabled()) {
+    // Un visiteur n'a aucun colis : `GET /bids/me` lui serait refusé et
+    // chaque site ouvert mesurerait un faux échec.
+    if (!shoppingEnabled() || !_hasRealSession()) {
       _settle(const ShoppingSiteCardState(view: ShoppingSiteCardView.none));
       return;
     }

@@ -247,7 +247,6 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
                 ShoppingSiteBottomCard(
                   findTraveler: ShoppingFindTravelerButton(
                     readPage: _site.currentUrl,
-                    startUrl: widget.args.startUrl,
                     merchantName: merchant?.name,
                   ),
                 ),

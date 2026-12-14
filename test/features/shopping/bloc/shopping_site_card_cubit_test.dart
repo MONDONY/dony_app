@@ -77,7 +77,9 @@ void main() {
 
   tearDown(resetShoppingFlagForTest);
 
-  ShoppingSiteCardCubit cubit() => ShoppingSiteCardCubit(bids, analytics);
+  /// [realSession] faux : visiteur sans compte (session anonyme).
+  ShoppingSiteCardCubit cubit({bool realSession = true}) =>
+      ShoppingSiteCardCubit(bids, analytics, hasRealSession: () => realSession);
 
   void list(List<BidModel> parcels) => when(
     () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
@@ -414,13 +416,21 @@ void main() {
       verifyNever(() => bids.getBidById('b'));
     });
 
-    test('code comparé sans la casse ni les espaces', () async {
-      list([_listed('a', merchantCode: ' ZARA ')]);
-      detail(_detail('a'));
-      final c = cubit();
-      await c.load(merchantCode: 'zara');
-      expect(c.state.view, ShoppingSiteCardView.single);
-    });
+    test(
+      'code comparé sans la casse ni les espaces : site « Zara » avec '
+      'des espaces, colis « ZARA » et Amazon, état 2 sur le Zara seul',
+      () async {
+        list([_listed('a', merchantCode: ' ZARA '), amazon('b')]);
+        detail(_detail('a'));
+        final c = cubit();
+        await c.load(merchantCode: ' Zara ');
+
+        expect(c.state.view, ShoppingSiteCardView.single);
+        expect(c.state.parcels.map((b) => b.id), ['a']);
+        expect(c.state.selected!.id, 'a');
+        verifyNever(() => bids.getBidById('b'));
+      },
+    );
 
     test('site sans code (autre site) : tous les colis, état 3', () async {
       list([_listed('a'), amazon('b')]);
@@ -520,6 +530,27 @@ void main() {
     expect(c.state.view, ShoppingSiteCardView.none);
     verifyNever(() => bids.getMyBidsFiltered(statuses: any(named: 'statuses')));
     verifyNever(() => bids.getBidById(any()));
+  });
+
+  test('visiteur sans compte : état 1 tout de suite, aucune lecture, aucun '
+      'échec mesuré', () async {
+    list([_listed('a')]);
+    detail(_detail('a'));
+    final c = cubit(realSession: false);
+    await c.load(bidId: 'a', merchantCode: 'zara');
+
+    expect(c.state.view, ShoppingSiteCardView.none);
+    verifyNever(() => bids.getMyBidsFiltered(statuses: any(named: 'statuses')));
+    verifyNever(() => bids.getBidById(any()));
+    verifyNever(
+      () => analytics.logEvent(
+        AnalyticsEvents.shoppingSiteCardFailed,
+        properties: any(named: 'properties'),
+      ),
+    );
+    expect(emitted(AnalyticsEvents.shoppingSiteCardState), [
+      {'state': 1, 'count': 0},
+    ]);
   });
 
   test('une seule lecture de la liste, même appelé deux fois', () async {
