@@ -6,6 +6,7 @@ import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_card_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
@@ -21,6 +22,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../helpers/fake_web_view_platform.dart';
+import '../helpers/shopping_selection_test_doubles.dart';
 
 class _MockAnalytics extends Mock implements AnalyticsService {}
 
@@ -107,6 +109,10 @@ void main() {
             analytics,
             hasRealSession: () => true,
           ),
+        )
+        // Drapeau allumé : la barre « Ajouter à ma sélection » lit ce cubit.
+        ..registerFactory<ShoppingSelectionCubit>(
+          () => ShoppingSelectionCubit(analytics, FakeShoppingImages()),
         );
     });
 

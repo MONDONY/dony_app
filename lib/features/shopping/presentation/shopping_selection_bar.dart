@@ -243,15 +243,19 @@ class _SelectionBag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final label = context.l10n.shoppingSelectionOpen(count);
     return Semantics(
       key: const Key('shopping-selection-open'),
       container: true,
       button: true,
       enabled: onPressed != null,
-      label: context.l10n.shoppingSelectionOpen(count),
+      label: label,
       onTap: onPressed,
       excludeSemantics: true,
       child: IconButton(
+        // Infobulle à l'appui long ; le nom lu par le lecteur d'écran reste
+        // celui du `Semantics` (les nœuds de l'enfant sont exclus).
+        tooltip: label,
         onPressed: onPressed,
         icon: Badge(
           isLabelVisible: count > 0,
