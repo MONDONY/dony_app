@@ -5,6 +5,7 @@ import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/shopping/domain/shopping_analytics.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_product_page.dart';
+import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -98,10 +99,6 @@ class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
   /// Code de la boutique à mesurer, `null` pour un autre site.
   String? _merchant;
 
-  /// Adresse de départ du site : une page lue qui est celle-ci n'est pas un
-  /// panier ([findTraveler]).
-  Uri? _startUrl;
-
   /// Écran ouvert sur [startUrl] : l'hôte de départ s'affiche, et
   /// l'ouverture est mesurée une fois par écran. [withParcel] : ouvert pour
   /// un colis déjà demandé (« Commander chez »).
@@ -113,7 +110,6 @@ class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
     if (isClosed || _openedLogged) return;
     _openedLogged = true;
     _merchant = shoppingVitrineAnalyticsCode(merchantCode);
-    _startUrl = startUrl;
     emit(
       state.copyWith(
         host: startUrl.host,
@@ -199,35 +195,37 @@ class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
     );
   }
 
-  /// « Trouver un voyageur » : le panier est gardé en brouillon pour la
-  /// demande à venir ([ShoppingCartDraftStore], à la place d'un brouillon
-  /// précédent), puis le geste est mesuré. [page] : adresse de la page
-  /// affichée, nulle si elle n'a pas pu être lue. [merchantName] : nom de la
-  /// boutique de la vitrine, nul pour un autre site.
+  /// « Trouver un voyageur » de la carte du bas : l'achat est gardé en
+  /// brouillon pour la demande à venir ([ShoppingCartDraftStore], à la place
+  /// d'un brouillon précédent), avec les articles de la boutique du site
+  /// dans la sélection ([ShoppingSelectionStore.forMerchant] de
+  /// [merchantKey]), même s'il n'y en a aucun (la capture du panier reste la
+  /// preuve), puis le geste est mesuré. [merchantName] : nom de la boutique
+  /// de la vitrine, nul pour un autre site.
   ///
-  /// Le lien du panier ([shoppingCartDraftUrl]) ne garde que le schéma,
-  /// l'hôte et le chemin de la page ; il manque si la page ne se lit pas en
-  /// `https` (jamais l'adresse de départ à sa place) ou si c'est la page de
-  /// départ du site. La capture du panier reste la preuve.
+  /// La page affichée n'est jamais lue : un lien de panier menait le
+  /// voyageur à l'accueil du site (lot 2b).
   ///
   /// Le brouillon et la mesure prennent le même code de boutique que
   /// `shopping_site_opened` ([shoppingVitrineAnalyticsCode]) ; la mesure ne
-  /// porte jamais l'adresse.
-  void findTraveler({required Uri? page, String? merchantName}) {
+  /// porte que ce code et le nombre d'articles (`items`).
+  void findTraveler({required String merchantKey, String? merchantName}) {
     if (isClosed) return;
     final merchant = _merchant;
+    final items = ShoppingSelectionStore.forMerchant(merchantKey);
     ShoppingCartDraftStore.set(
       ShoppingCartDraft(
+        merchantKey: merchantKey,
         merchantCode: merchant,
         merchantName: merchant == null ? null : merchantName,
-        cartUrl: shoppingCartDraftUrl(page, startUrl: _startUrl),
+        items: items,
         createdAt: DateTime.now(),
       ),
     );
     unawaited(
       _analytics.logEvent(
         AnalyticsEvents.shoppingFindTravelerTapped,
-        properties: {'merchant': ?merchant},
+        properties: {'merchant': ?merchant, 'items': items.length},
       ),
     );
   }

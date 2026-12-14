@@ -4,6 +4,8 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
+import 'package:dony/features/shopping/domain/shopping_product_snapshot.dart';
+import 'package:dony/features/shopping/presentation/shopping_manual_item_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_product_reader.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +23,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// s'affiche dessous ; son appui relit quand même la page, l'état de l'écran
 /// pouvant avoir un temps de retard sur la WebView. Chaque geste se termine
 /// par un message (ajouté, mis à jour, sélection pleine, page refusée…).
+/// Quand la page ne se lit pas mais qu'elle reste une page d'article (pas
+/// d'informations, cadre de paiement, réponse illisible), le message porte
+/// l'action « Ajouter à la main », qui ouvre `ShoppingManualItemSheet`
+/// préremplie avec le lien et le titre de la page.
 ///
 /// Effacée clavier ouvert : la page garde toute la place. Masquée du replay.
 /// Doit vivre sous un `ShoppingSiteCubit` et un `ShoppingSelectionCubit`.
@@ -46,8 +52,13 @@ class ShoppingSelectionBar extends StatelessWidget {
   /// Nom de la boutique (vitrine) ou hôte d'un autre site.
   final String merchantName;
 
-  /// Ouvre la sélection ; nul : le sac ne fait rien.
+  /// Ouvre « Ma sélection » (`ShoppingSelectionSheet`) ; nul : le sac ne
+  /// fait rien.
   final VoidCallback? onOpenSelection;
+
+  /// Délai d'un message qui propose l'ajout à la main : le temps de lire le
+  /// message puis de toucher l'action.
+  static const _manualNoticeDuration = Duration(seconds: 8);
 
   Future<void> _add(BuildContext context) async {
     await context.read<ShoppingSelectionCubit>().addFromPage(
@@ -58,9 +69,27 @@ class ShoppingSelectionBar extends StatelessWidget {
     );
   }
 
-  static void _showNotice(
+  /// « Ajouter à la main » : la feuille s'ouvre avec le lien et le titre de
+  /// la page ; elle annonce elle-même l'ajout.
+  Future<void> _openManual(
+    BuildContext context,
+    ShoppingProductManual manual,
+  ) async {
+    if (!context.mounted) return;
+    await ShoppingManualItemSheet.show(
+      context,
+      productUrl: manual.productUrl,
+      title: manual.title,
+      merchantKey: merchantKey,
+      merchantCode: merchantCode,
+      merchantName: merchantName,
+    );
+  }
+
+  void _showNotice(
     BuildContext context,
     ShoppingSelectionNotice notice,
+    ShoppingProductManual? manual,
   ) {
     final l = context.l10n;
     final (message, type) = switch (notice) {
@@ -97,7 +126,18 @@ class ShoppingSelectionBar extends StatelessWidget {
         DonySnackbarType.info,
       ),
     };
-    DonySnackbar.show(context, message: message, type: type);
+    if (manual == null) {
+      DonySnackbar.show(context, message: message, type: type);
+      return;
+    }
+    DonySnackbar.show(
+      context,
+      message: message,
+      type: type,
+      duration: _manualNoticeDuration,
+      actionLabel: l.shoppingSelectionManualAction,
+      onAction: () => unawaited(_openManual(context, manual)),
+    );
   }
 
   @override
@@ -115,7 +155,8 @@ class ShoppingSelectionBar extends StatelessWidget {
     );
     return BlocConsumer<ShoppingSelectionCubit, ShoppingSelectionState>(
       listenWhen: (a, b) => b.notice != null && a.notice != b.notice,
-      listener: (context, state) => _showNotice(context, state.notice!),
+      listener: (context, state) =>
+          _showNotice(context, state.notice!, state.manual),
       builder: (context, state) => DonyReplayMask(
         child: DecoratedBox(
           key: const Key('shopping-selection-bar'),

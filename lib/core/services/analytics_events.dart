@@ -2238,11 +2238,15 @@ abstract final class AnalyticsEvents {
   /// de l'erreur, qui peut la contenir.
   static const shoppingSiteLoadFailed = 'shopping_site_load_failed';
 
-  /// « Trouver un voyageur » touché sur le site du marchand : le panier est
-  /// gardé en brouillon (boutique, adresse de la page) et la recherche des
-  /// trajets en avion s'ouvre (`ShoppingSiteCubit.findTraveler`). Propriété
-  /// `merchant` (même code que `shopping_site_opened`, absent pour un autre
-  /// site). Jamais l'adresse de la page ni l'hôte.
+  /// « Trouver un voyageur » touché, sous la page du site du marchand
+  /// (`ShoppingSiteCubit.findTraveler`) ou dans « Ma sélection »
+  /// (`ShoppingSelectionCubit.findTraveler`) : l'achat est gardé en
+  /// brouillon (boutique et articles de cette boutique dans la sélection,
+  /// jamais de lien de panier) et la recherche des trajets en avion s'ouvre.
+  /// Propriétés `merchant` (même code que `shopping_site_opened`, absent
+  /// pour un autre site) et `items` (articles de la boutique dans le
+  /// brouillon, 0 possible sous la page). Jamais l'adresse de la page ni
+  /// l'hôte.
   static const shoppingFindTravelerTapped = 'shopping_find_traveler_tapped';
 
   /// Carte du bas du site marchand affichée dans un nouvel état
@@ -2286,4 +2290,26 @@ abstract final class AnalyticsEvents {
   /// `no_metadata` (la page ne donne pas le nom : ajout à la main) ou `full`
   /// (20 articles déjà). Jamais le nom, le lien ni l'hôte.
   static const shoppingSelectionReadFailed = 'shopping_selection_read_failed';
+
+  /// Image d'un article lu sur sa fiche non gardée : l'article reste dans la
+  /// sélection, sans image (`ShoppingSelectionCubit`, `ShoppingImageFetcher`
+  /// borné : `https`, 3 redirections, 5 Mo, JPEG, PNG ou WebP reconnu aux
+  /// octets, 10 s). Propriétés `merchant` (code d'une boutique de la
+  /// vitrine, absent pour un autre site) et `reason` (`notHttps`,
+  /// `redirectNotHttps`, `tooManyRedirects`, `httpError`, `notImage`,
+  /// `tooLarge`, `timeout`, `network`). Jamais l'adresse de l'image ni
+  /// l'hôte.
+  static const shoppingSelectionImageFailed = 'shopping_selection_image_failed';
+
+  /// « Ma sélection » ouverte par le sac de la barre du site marchand
+  /// (`ShoppingSelectionCubit.selectionOpened`). Propriétés `count`
+  /// (articles de la sélection) et `merchants` (nombre de boutiques).
+  /// Jamais un nom de boutique, d'article ni un hôte.
+  static const shoppingSelectionOpened = 'shopping_selection_opened';
+
+  /// « Retirer » touché sur un article de « Ma sélection »
+  /// (`ShoppingSelectionCubit.remove`, image supprimée du téléphone).
+  /// Propriétés `merchant` (même règle) et `count` (articles restants dans
+  /// la sélection). Jamais le nom de l'article ni son lien.
+  static const shoppingSelectionItemRemoved = 'shopping_selection_item_removed';
 }

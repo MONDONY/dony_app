@@ -30,6 +30,7 @@ import 'package:dony/features/payments/wallet/bloc/wallet_bloc.dart';
 import 'package:dony/features/recipients/bloc/recipient_bloc.dart';
 import 'package:dony/features/shopping/data/models/shopping_details.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_purchase_step.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -661,20 +662,31 @@ void main() {
   });
 
   group('brouillon de panier (« Trouver un voyageur » de la vitrine)', () {
-    const cartUrl = 'https://www.zara.com/fr/panier?session=abc';
     const captureHint =
         'Prenez une capture de votre panier, puis joignez-la ici.';
 
-    ShoppingCartDraft draft({
-      String? code = 'zara',
-      String? name = 'Zara',
-      String url = cartUrl,
-    }) => ShoppingCartDraft(
-      merchantCode: code,
-      merchantName: name,
-      cartUrl: Uri.parse(url),
-      createdAt: DateTime(2026, 12, 14, 10),
-    );
+    ShoppingCartDraft draft({String? code = 'zara', String? name = 'Zara'}) =>
+        ShoppingCartDraft(
+          merchantKey: code ?? 'shop.example.com',
+          merchantCode: code,
+          merchantName: name,
+          items: [
+            ShoppingSelectionItem(
+              localId: 'item-1',
+              merchantKey: code ?? 'shop.example.com',
+              merchantCode: code,
+              merchantName: name ?? 'shop.example.com',
+              name: 'Robe midi satinée',
+              priceAmount: 39.95,
+              priceCurrency: 'EUR',
+              productUrl: Uri.parse('https://www.zara.com/fr/fr/robe-p1.html'),
+              imageSourceUrl: null,
+              source: ShoppingItemSource.page,
+              addedAt: DateTime(2026, 12, 14, 10),
+            ),
+          ],
+          createdAt: DateTime(2026, 12, 14, 10),
+        );
 
     tearDown(ShoppingCartDraftStore.clear);
 
@@ -693,9 +705,8 @@ void main() {
     }
 
     testWidgets('trajet éligible : « Je l’achète en ligne » présélectionné, '
-        'boutique et lien préremplis, capture toujours obligatoire', (
-      tester,
-    ) async {
+        'boutique préremplie, jamais de lien de panier, capture toujours '
+        'obligatoire', (tester) async {
       ShoppingCartDraftStore.set(draft());
       await _open(tester, _trip());
       await _toParcelStep(tester);
@@ -720,7 +731,7 @@ void main() {
             )
             .controller
             .text,
-        cartUrl,
+        isEmpty,
       );
       expect(find.text(captureHint), findsOneWidget);
 
@@ -753,17 +764,14 @@ void main() {
           merchantCode: 'zara',
           merchantName: 'Zara',
           expectedDeliveryDate: _todayDay,
-          cartUrl: cartUrl,
           cartCaptureKey: 'bids/sender-1/panier.jpg',
         ),
       );
     });
 
-    testWidgets('lien du brouillon trop long : rien dans shopping.cartUrl ; '
+    testWidgets('brouillon avec des articles : rien dans shopping.cartUrl ; '
         'espèces jamais choisies, même par défaut', (tester) async {
-      ShoppingCartDraftStore.set(
-        draft(url: 'https://www.amazon.fr/panier?${'a' * 600}'),
-      );
+      ShoppingCartDraftStore.set(draft());
       // Espèces : moyen par défaut du parcours ordinaire de ce trajet.
       await _open(
         tester,

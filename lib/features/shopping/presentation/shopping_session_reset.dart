@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
+import 'package:dony/features/shopping/data/shopping_image_fetcher.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart';
@@ -12,8 +13,10 @@ import 'package:webview_flutter/webview_flutter.dart';
 ///
 /// - accords de réception retenus pour la session
 ///   ([resetShoppingConsentMemory]) ;
-/// - panier gardé par « Trouver un voyageur » ([ShoppingCartDraftStore]) ;
-/// - articles de la sélection Yadony ([ShoppingSelectionStore]) ;
+/// - achat gardé par « Trouver un voyageur » ([ShoppingCartDraftStore]) ;
+/// - articles de la sélection Yadony ([ShoppingSelectionStore]) et leurs
+///   images, dans le dossier temporaire `shopping_selection` : vidé sans
+///   attente, ses échecs tus ([deleteShoppingSelectionFiles]) ;
 /// - repli du rappel de paiement du site marchand ([bannerMemory], nul si la
 ///   mémoire n'est pas enregistrée) ;
 /// - cookies des sites marchands : la WebView les garde dans le magasin
@@ -25,6 +28,7 @@ void resetShoppingSessionMemory({ShoppingSiteBannerMemory? bannerMemory}) {
   resetShoppingConsentMemory();
   ShoppingCartDraftStore.clear();
   ShoppingSelectionStore.clear();
+  unawaited(deleteShoppingSelectionFiles());
   bannerMemory?.reset();
   unawaited(clearShoppingSiteCookies());
 }

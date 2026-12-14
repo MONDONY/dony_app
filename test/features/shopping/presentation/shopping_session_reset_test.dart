@@ -1,11 +1,25 @@
+import 'dart:io';
+
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
+import 'package:dony/features/shopping/data/shopping_image_fetcher.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_session_reset.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
 import '../../../helpers/fake_web_view_platform.dart';
+
+/// Dossier temporaire du téléphone, pointé sur un dossier de test.
+class _FakePathProvider extends PathProviderPlatform {
+  _FakePathProvider(this.root);
+
+  final String root;
+
+  @override
+  Future<String?> getTemporaryPath() async => root;
+}
 
 /// Ce que la partie Shopping garde pour le compte qui part s'oublie à la
 /// déconnexion (revue finale du lot 2, I1) : sans le vidage des cookies, un
@@ -13,40 +27,66 @@ import '../../../helpers/fake_web_view_platform.dart';
 /// connecté comme le premier.
 void main() {
   late ShoppingSiteBannerMemory memory;
+  late Directory temp;
+  late PathProviderPlatform originalPaths;
 
   setUpAll(() => WebViewPlatform.instance = FakeWebViewPlatform());
 
-  setUp(() {
+  setUp(() async {
     FakeWebViewPlatform.reset();
+    temp = await Directory.systemTemp.createTemp('shopping_reset_test');
+    originalPaths = PathProviderPlatform.instance;
+    PathProviderPlatform.instance = _FakePathProvider(temp.path);
     memory = ShoppingSiteBannerMemory()..collapsed = true;
+    final item = ShoppingSelectionItem(
+      localId: 'a',
+      merchantKey: 'amazon',
+      merchantCode: 'amazon',
+      merchantName: 'Amazon',
+      name: 'Bouilloire électrique',
+      priceAmount: 29.99,
+      priceCurrency: 'EUR',
+      productUrl: Uri.parse('https://www.amazon.fr/dp/B0C1ABCD23'),
+      imageSourceUrl: null,
+      source: ShoppingItemSource.page,
+      addedAt: DateTime(2026, 12, 14, 10),
+    );
     ShoppingCartDraftStore.set(
       ShoppingCartDraft(
-        merchantCode: 'amazon',
-        merchantName: 'Amazon',
-        cartUrl: Uri.parse('https://www.amazon.fr/gp/cart/view.html'),
-        createdAt: DateTime(2026, 12, 14, 10),
-      ),
-    );
-    ShoppingSelectionStore.add(
-      ShoppingSelectionItem(
-        localId: 'a',
         merchantKey: 'amazon',
         merchantCode: 'amazon',
         merchantName: 'Amazon',
-        name: 'Bouilloire électrique',
-        priceAmount: 29.99,
-        priceCurrency: 'EUR',
-        productUrl: Uri.parse('https://www.amazon.fr/dp/B0C1ABCD23'),
-        imageSourceUrl: null,
-        source: ShoppingItemSource.page,
-        addedAt: DateTime(2026, 12, 14, 10),
+        items: [item],
+        createdAt: DateTime(2026, 12, 14, 10),
       ),
     );
+    ShoppingSelectionStore.add(item);
   });
 
-  tearDown(() {
+  tearDown(() async {
     ShoppingCartDraftStore.clear();
     ShoppingSelectionStore.clear();
+    PathProviderPlatform.instance = originalPaths;
+    if (temp.existsSync()) await temp.delete(recursive: true);
+  });
+
+  test('reset clears the selection and deletes its folder', () async {
+    final folder = Directory('${temp.path}/$kShoppingSelectionFolderName')
+      ..createSync(recursive: true);
+    final image = File('${folder.path}/a.jpg')..writeAsBytesSync([1, 2, 3]);
+
+    resetShoppingSessionMemory(bannerMemory: memory);
+
+    expect(ShoppingSelectionStore.items, isEmpty);
+    expect(ShoppingCartDraftStore.current, isNull);
+    // Vidage du dossier sans attente : il finit sans rien lever.
+    for (var i = 0; i < 100 && folder.existsSync(); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    expect(image.existsSync(), isFalse);
+    expect(folder.existsSync(), isFalse);
+    // Le reste du dossier temporaire du téléphone n'est pas touché.
+    expect(temp.existsSync(), isTrue);
   });
 
   test('déconnexion : panier gardé vidé, sélection vidée, rappel de paiement '

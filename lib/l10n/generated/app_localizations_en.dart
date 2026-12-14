@@ -29835,6 +29835,58 @@ class AppLocalizationsEn extends AppLocalizations {
       'This page doesn\'t give the item\'s details. Add it manually.';
 
   @override
+  String get shoppingSelectionTitle => 'My selection';
+
+  @override
+  String get shoppingSelectionEmpty =>
+      'Your selection is empty. Open an item\'s page and tap Add to my selection.';
+
+  @override
+  String get shoppingSelectionRemove => 'Remove';
+
+  @override
+  String get shoppingSelectionNoPrice => 'Price not read';
+
+  @override
+  String get shoppingSelectionManualAction => 'Add manually';
+
+  @override
+  String get shoppingSelectionManualTitle => 'Add the item manually';
+
+  @override
+  String get shoppingSelectionManualName => 'Item name';
+
+  @override
+  String get shoppingSelectionManualPrice => 'Price (optional)';
+
+  @override
+  String get shoppingSelectionManualLink => 'Item link';
+
+  @override
+  String get shoppingSelectionManualPhoto => 'Attach a photo';
+
+  @override
+  String get shoppingSelectionManualPhotoAttached => 'Photo attached';
+
+  @override
+  String get shoppingSelectionManualSubmit => 'Add the item';
+
+  @override
+  String get shoppingSelectionManualBadLink =>
+      'This link can\'t be added: it must start with https://';
+
+  @override
+  String shoppingSelectionItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get shoppingCardRefusedTitle => 'Card declined by the merchant?';
 
   @override

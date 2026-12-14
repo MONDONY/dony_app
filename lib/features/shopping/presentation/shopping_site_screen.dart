@@ -15,6 +15,7 @@ import 'package:dony/features/shopping/presentation/shopping_find_traveler_butto
 import 'package:dony/features/shopping/presentation/shopping_product_reader.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/shopping/presentation/shopping_selection_bar.dart';
+import 'package:dony/features/shopping/presentation/shopping_selection_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_site_bottom_card.dart';
 import 'package:dony/features/shopping/presentation/shopping_site_controller.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -34,10 +35,12 @@ import 'package:webview_flutter/webview_flutter.dart';
 /// site réellement affiché), le rappel de paiement repliable (« Vous payez
 /// Zara directement, avec votre carte… »), drapeau Shopping allumé la barre
 /// « Ajouter à ma sélection » et son sac (`ShoppingSelectionBar`, grisée
-/// hors d'une fiche produit), la page, puis la carte du bas
+/// hors d'une fiche produit ; le sac ouvre « Ma sélection »,
+/// `ShoppingSelectionSheet`), la page, puis la carte du bas
 /// (`ShoppingSiteBottomCard`, sous la page, réductible) : « Trouver un
-/// voyageur » tant qu'aucun colis n'attend de commande (panier gardé en
-/// brouillon, recherche des trajets en avion), sinon l'adresse du voyageur
+/// voyageur » tant qu'aucun colis n'attend de commande (achat gardé en
+/// brouillon avec les articles de la boutique dans la sélection, recherche
+/// des trajets en avion), sinon l'adresse du voyageur
 /// et « J'ai passé commande », avec le choix du colis s'il y en a plusieurs.
 /// Sur le site d'une boutique de la vitrine, seuls les colis de cette
 /// boutique sont proposés. Ouvert par « Commander chez » d'un colis
@@ -198,6 +201,11 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
     // peut porter un jeton de session.
     final title =
         merchant?.name ?? shoppingSiteDisplayHost(widget.args.startUrl.host);
+    // Boutique des articles de la sélection : code de la vitrine, sinon hôte
+    // affiché (une demande porte une seule boutique).
+    final merchantKey =
+        widget.args.merchantCode ??
+        shoppingSiteDisplayHost(widget.args.startUrl.host);
     // Lu au-dessus du Scaffold : son corps ne voit plus le clavier
     // (`resizeToAvoidBottomInset`). Aussi sous la feuille de commande : la
     // carte a lu son cubit avant de l'ouvrir, son retrait ne gêne rien.
@@ -240,13 +248,15 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
                   builder: (context, config, _) => config.enabled
                       ? ShoppingSelectionBar(
                           reader: _reader,
-                          merchantKey:
-                              widget.args.merchantCode ??
-                              shoppingSiteDisplayHost(
-                                widget.args.startUrl.host,
-                              ),
+                          merchantKey: merchantKey,
                           merchantCode: widget.args.merchantCode,
                           merchantName: title,
+                          onOpenSelection: () => unawaited(
+                            ShoppingSelectionSheet.show(
+                              context,
+                              initialMerchantKey: merchantKey,
+                            ),
+                          ),
                         )
                       : const SizedBox.shrink(),
                 ),
@@ -283,7 +293,7 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
               if (!keyboardOpen)
                 ShoppingSiteBottomCard(
                   findTraveler: ShoppingFindTravelerButton(
-                    readPage: _site.currentUrl,
+                    merchantKey: merchantKey,
                     merchantName: merchant?.name,
                   ),
                 ),

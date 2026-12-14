@@ -189,6 +189,24 @@ abstract final class ShoppingSelectionStore {
     ]);
   }
 
+  /// Article d'identifiant local [localId], nul s'il n'y est plus.
+  static ShoppingSelectionItem? byLocalId(String localId) {
+    for (final i in items) {
+      if (i.localId == localId) return i;
+    }
+    return null;
+  }
+
+  /// Article de même lien que [productUrl] (sans fragment ni barre finale),
+  /// nul s'il n'y est pas.
+  static ShoppingSelectionItem? byProductUrl(Uri productUrl) {
+    final key = _productKey(productUrl);
+    for (final i in items) {
+      if (_productKey(i.productUrl) == key) return i;
+    }
+    return null;
+  }
+
   /// Articles d'une boutique, dans l'ordre d'ajout.
   static List<ShoppingSelectionItem> forMerchant(String merchantKey) => [
     for (final i in items)

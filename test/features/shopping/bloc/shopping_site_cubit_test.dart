@@ -2,6 +2,7 @@ import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -240,10 +241,44 @@ void main() {
   });
 
   group('trouver un voyageur', () {
-    tearDown(ShoppingCartDraftStore.clear);
+    tearDown(() {
+      ShoppingCartDraftStore.clear();
+      ShoppingSelectionStore.clear();
+    });
 
-    test('boutique connue : brouillon (code, nom, lien de la page sans ses '
-        'paramètres) et mesure avec le code seulement', () {
+    ShoppingSelectionItem item(
+      String id, {
+      String key = 'zara',
+      String? code = 'zara',
+      String url = 'https://www.zara.com/fr/fr/robe-p1.html',
+    }) => ShoppingSelectionItem(
+      localId: id,
+      merchantKey: key,
+      merchantCode: code,
+      merchantName: code == null ? key : 'Zara',
+      name: 'Robe midi',
+      priceAmount: null,
+      priceCurrency: null,
+      productUrl: Uri.parse(url),
+      imageSourceUrl: null,
+      source: ShoppingItemSource.page,
+      addedAt: DateTime(2026, 12, 14, 10),
+    );
+
+    test('boutique connue : brouillon avec les articles de cette boutique '
+        'seulement, mesure avec le code et le nombre d articles', () {
+      ShoppingSelectionStore.add(item('a'));
+      ShoppingSelectionStore.add(
+        item('b', url: 'https://www.zara.com/fr/fr/jupe-p2.html'),
+      );
+      ShoppingSelectionStore.add(
+        item(
+          'c',
+          key: 'amazon',
+          code: 'amazon',
+          url: 'https://www.amazon.fr/dp/B0C1ABCD23',
+        ),
+      );
       final before = DateTime.now();
       cubit()
         ..opened(
@@ -251,17 +286,41 @@ void main() {
           startUrl: Uri.parse('https://www.zara.com/fr/'),
           withParcel: false,
         )
-        ..findTraveler(page: _zara, merchantName: 'Zara');
+        ..pageShown(_zara)
+        ..findTraveler(merchantKey: 'zara', merchantName: 'Zara');
+
+      final draft = ShoppingCartDraftStore.current!;
+      expect(draft.merchantKey, 'zara');
+      expect(draft.merchantCode, 'zara');
+      expect(draft.merchantName, 'Zara');
+      expect(draft.items.map((i) => i.localId), ['a', 'b']);
+      expect(draft.createdAt.isBefore(before), isFalse);
+      // La page affichée (un panier, avec son jeton) n'entre jamais dans le
+      // brouillon.
+      expect('$draft', isNot(contains('panier')));
+
+      final props = emitted(AnalyticsEvents.shoppingFindTravelerTapped).single;
+      expect(props, {'merchant': 'zara', 'items': 2});
+      expectNoUrl(props);
+    });
+
+    test('sans article : brouillon quand même (la capture reste la '
+        'preuve), items 0', () {
+      cubit()
+        ..opened(
+          merchantCode: 'zara',
+          startUrl: Uri.parse('https://www.zara.com/fr/'),
+          withParcel: false,
+        )
+        ..findTraveler(merchantKey: 'zara', merchantName: 'Zara');
 
       final draft = ShoppingCartDraftStore.current!;
       expect(draft.merchantCode, 'zara');
-      expect(draft.merchantName, 'Zara');
-      expect(draft.cartUrl, Uri.parse('https://www.zara.com/fr/panier'));
-      expect(draft.createdAt.isBefore(before), isFalse);
-
-      final props = emitted(AnalyticsEvents.shoppingFindTravelerTapped).single;
-      expect(props, {'merchant': 'zara'});
-      expectNoUrl(props);
+      expect(draft.items, isEmpty);
+      expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
+        'merchant': 'zara',
+        'items': 0,
+      });
     });
 
     test(
@@ -273,10 +332,7 @@ void main() {
             startUrl: Uri.parse('https://www.decathlon.fr/'),
             withParcel: false,
           )
-          ..findTraveler(
-            page: Uri.parse('https://www.decathlon.fr/panier'),
-            merchantName: 'Decathlon',
-          );
+          ..findTraveler(merchantKey: 'decathlon', merchantName: 'Decathlon');
 
         expect(ShoppingCartDraftStore.current!.merchantCode, 'decathlon');
         expect(
@@ -288,63 +344,27 @@ void main() {
       },
     );
 
-    test('autre site : brouillon sans boutique, mesure sans propriété', () {
+    test('autre site : brouillon sans boutique ni nom, mesure sans l hôte', () {
+      ShoppingSelectionStore.add(
+        item(
+          'x',
+          key: 'shop.example.com',
+          code: null,
+          url: 'https://shop.example.com/robe',
+        ),
+      );
       cubit()
         ..opened(merchantCode: null, startUrl: _other, withParcel: false)
-        ..findTraveler(
-          page: Uri.parse('https://shop.example.com/panier?token=secret'),
-        );
+        ..findTraveler(merchantKey: 'shop.example.com');
 
       final draft = ShoppingCartDraftStore.current!;
+      expect(draft.merchantKey, 'shop.example.com');
       expect(draft.merchantCode, isNull);
       expect(draft.merchantName, isNull);
-      expect(draft.cartUrl, Uri.parse('https://shop.example.com/panier'));
-      expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {});
-    });
-
-    test('page illisible : brouillon sans lien, jamais l adresse de départ '
-        'à sa place ; le geste est mesuré quand même', () {
-      cubit()
-        ..opened(
-          merchantCode: 'zara',
-          startUrl: Uri.parse('https://www.zara.com/fr/'),
-          withParcel: false,
-        )
-        ..findTraveler(page: null, merchantName: 'Zara');
-
-      final draft = ShoppingCartDraftStore.current!;
-      expect(draft.merchantCode, 'zara');
-      expect(draft.cartUrl, isNull);
-      expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
-        'merchant': 'zara',
-      });
-    });
-
-    test('page de départ de la boutique (paramètres, fragment ou barre '
-        'finale en plus) : brouillon sans lien', () {
-      for (final page in [
-        'https://www.zara.com/fr/',
-        'https://www.zara.com/fr',
-        'https://www.zara.com/fr/?utm_source=yadony',
-        'https://www.zara.com/fr/#haut',
-      ]) {
-        final c = cubit()
-          ..opened(
-            merchantCode: 'zara',
-            startUrl: Uri.parse('https://www.zara.com/fr/?ref=app'),
-            withParcel: false,
-          )
-          ..findTraveler(page: Uri.parse(page), merchantName: 'Zara');
-        expect(ShoppingCartDraftStore.current!.cartUrl, isNull, reason: page);
-        addTearDown(c.close);
-      }
-    });
-
-    test('page en http : brouillon sans lien', () {
-      cubit()
-        ..opened(merchantCode: null, startUrl: _other, withParcel: false)
-        ..findTraveler(page: Uri.parse('http://shop.example.com/panier'));
-      expect(ShoppingCartDraftStore.current!.cartUrl, isNull);
+      expect(draft.items, hasLength(1));
+      final props = emitted(AnalyticsEvents.shoppingFindTravelerTapped).single;
+      expect(props, {'items': 1});
+      expectNoUrl(props);
     });
 
     test('code qui n a pas la forme d un code : ni brouillon ni mesure ne '
@@ -355,7 +375,7 @@ void main() {
           startUrl: _other,
           withParcel: false,
         )
-        ..findTraveler(page: _other);
+        ..findTraveler(merchantKey: 'shop.example.com');
 
       expect(ShoppingCartDraftStore.current!.merchantCode, isNull);
       final props = emitted(AnalyticsEvents.shoppingFindTravelerTapped).single;
@@ -366,7 +386,7 @@ void main() {
     test('écran fermé : rien', () async {
       final c = cubit();
       await c.close();
-      c.findTraveler(page: _zara);
+      c.findTraveler(merchantKey: 'zara');
       expect(ShoppingCartDraftStore.current, isNull);
       verifyNever(
         () => analytics.logEvent(

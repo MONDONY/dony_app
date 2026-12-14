@@ -3,6 +3,7 @@ import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/shopping/data/models/shopping_details.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_purchase_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -11,16 +12,30 @@ class _MockBidRepository extends Mock implements BidRepository {}
 
 class _MockAnalytics extends Mock implements AnalyticsService {}
 
-final _cart = Uri.parse('https://www.zara.com/fr/panier?session=abc');
+ShoppingSelectionItem _item(String key) => ShoppingSelectionItem(
+  localId: 'item-1',
+  merchantKey: key,
+  merchantCode: key == 'zara' ? 'zara' : null,
+  merchantName: 'Zara',
+  name: 'Robe midi satinée',
+  priceAmount: 39.95,
+  priceCurrency: 'EUR',
+  productUrl: Uri.parse('https://www.zara.com/fr/fr/robe-p1.html'),
+  imageSourceUrl: null,
+  source: ShoppingItemSource.page,
+  addedAt: DateTime(2026, 12, 14, 10),
+);
 
 ShoppingCartDraft _draft({
   String? code = 'zara',
   String? name = 'Zara',
-  Uri? cartUrl,
+  String key = 'zara',
+  bool withItem = true,
 }) => ShoppingCartDraft(
+  merchantKey: key,
   merchantCode: code,
   merchantName: name,
-  cartUrl: cartUrl ?? _cart,
+  items: [if (withItem) _item(key)],
   createdAt: DateTime(2026, 12, 14, 10),
 );
 
@@ -69,7 +84,7 @@ void main() {
     });
 
     test('boutique de la liste : « Je l achète en ligne », puce de la '
-        'boutique et lien', () {
+        'boutique, jamais de lien de panier', () {
       ShoppingCartDraftStore.set(_draft());
       final c = controller()..applyPendingDraft();
 
@@ -77,14 +92,14 @@ void main() {
       expect(c.merchant.value, 'zara');
       expect(c.merchantName, 'Zara');
       expect(c.merchantCode, 'zara');
-      expect(c.cartUrlCtrl.text, _cart.toString());
+      expect(c.cartUrlCtrl.text, isEmpty);
       // La capture reste à joindre : rien n'est prêt sans elle.
       expect(c.captureKey, isNull);
       expect(c.details(), isNull);
     });
 
-    test('lien du brouillon dans shopping.cartUrl une fois la saisie '
-        'complète', () async {
+    test('saisie complète : jamais de lien du brouillon dans '
+        'shopping.cartUrl', () async {
       ShoppingCartDraftStore.set(_draft());
       final c = controller()..applyPendingDraft();
       await complete(c);
@@ -95,21 +110,14 @@ void main() {
           merchantCode: 'zara',
           merchantName: 'Zara',
           expectedDeliveryDate: DateTime(2026, 12, 20),
-          cartUrl: _cart.toString(),
           cartCaptureKey: 'bids/sender-1/panier.jpg',
         ),
       );
     });
 
-    test('brouillon sans lien (page illisible ou page de départ) : boutique '
-        'préremplie, champ du lien vide et modifiable', () async {
-      ShoppingCartDraftStore.set(
-        ShoppingCartDraft(
-          merchantCode: 'zara',
-          merchantName: 'Zara',
-          createdAt: DateTime(2026, 12, 14, 10),
-        ),
-      );
+    test('brouillon sans article : boutique préremplie, champ du lien vide '
+        'et modifiable', () async {
+      ShoppingCartDraftStore.set(_draft(withItem: false));
       final c = controller()..applyPendingDraft();
       await complete(c);
 
@@ -123,16 +131,17 @@ void main() {
       expect(c.details()!.cartUrl, 'https://www.zara.com/fr/panier');
     });
 
-    test('lien trop long pour le back : champ vide, rien dans '
-        'shopping.cartUrl', () async {
-      final long = Uri.parse('https://www.amazon.fr/panier?${'a' * 600}');
-      ShoppingCartDraftStore.set(_draft(cartUrl: long));
-      final c = controller()..applyPendingDraft();
-      await complete(c);
+    test(
+      'les liens des articles ne deviennent jamais un lien de panier',
+      () async {
+        ShoppingCartDraftStore.set(_draft());
+        final c = controller()..applyPendingDraft();
+        await complete(c);
 
-      expect(c.cartUrlCtrl.text, isEmpty);
-      expect(c.details()!.cartUrl, isNull);
-    });
+        expect(c.cartUrlCtrl.text, isEmpty);
+        expect(c.details()!.cartUrl, isNull);
+      },
+    );
 
     test('boutique servie par le back (hors des puces) : « Autre » avec son '
         'nom, et son code part tant que le nom n est pas changé', () async {
@@ -156,20 +165,16 @@ void main() {
       expect(c.merchantCode, 'shein');
     });
 
-    test('autre site : aucune boutique choisie, le lien seul', () {
+    test('autre site : aucune boutique choisie, aucun lien', () {
       ShoppingCartDraftStore.set(
-        _draft(
-          code: null,
-          name: null,
-          cartUrl: Uri.parse('https://shop.example.com/panier'),
-        ),
+        _draft(code: null, name: null, key: 'shop.example.com'),
       );
       final c = controller()..applyPendingDraft();
 
       expect(c.online.value, isTrue);
       expect(c.merchant.value, isNull);
       expect(c.merchantCode, isNull);
-      expect(c.cartUrlCtrl.text, 'https://shop.example.com/panier');
+      expect(c.cartUrlCtrl.text, isEmpty);
     });
 
     test('code qui n a pas la forme d un code : jamais envoyé', () async {

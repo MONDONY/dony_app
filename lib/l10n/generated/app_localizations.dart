@@ -47820,6 +47820,90 @@ abstract class AppLocalizations {
   /// **'Cette page ne donne pas les informations de l\'article. Ajoutez-le à la main.'**
   String get shoppingSelectionNoInfo;
 
+  /// Feuille « Ma sélection » (sac de la barre du site d'un marchand) : titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma sélection'**
+  String get shoppingSelectionTitle;
+
+  /// Feuille « Ma sélection » : texte quand aucun article n'a encore été ajouté.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre sélection est vide. Ouvrez la page d\'un article et touchez Ajouter à ma sélection.'**
+  String get shoppingSelectionEmpty;
+
+  /// Feuille « Ma sélection » : lien texte d'une ligne d'article, qui la retire de la sélection (et efface son image du téléphone). Court : une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get shoppingSelectionRemove;
+
+  /// Feuille « Ma sélection » : à la place du prix d'un article dont la page ne donnait pas de prix.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix non lu'**
+  String get shoppingSelectionNoPrice;
+
+  /// Site d'un marchand : action du message après « Ajouter à ma sélection » quand la page n'a pas pu être lue (pas d'informations, paiement, erreur). Ouvre la feuille d'ajout à la main. Court : une ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter à la main'**
+  String get shoppingSelectionManualAction;
+
+  /// Feuille d'ajout à la main d'un article à la sélection : titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter l\'article à la main'**
+  String get shoppingSelectionManualTitle;
+
+  /// Feuille d'ajout à la main : libellé du champ du nom (prérempli avec le titre de la page, 200 caractères au plus).
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de l\'article'**
+  String get shoppingSelectionManualName;
+
+  /// Feuille d'ajout à la main : libellé du champ du prix, avec sa devise à droite (euro par défaut).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix (facultatif)'**
+  String get shoppingSelectionManualPrice;
+
+  /// Feuille d'ajout à la main : libellé du champ du lien (prérempli avec la page, https seulement).
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien de l\'article'**
+  String get shoppingSelectionManualLink;
+
+  /// Feuille d'ajout à la main : bouton qui ouvre la galerie pour joindre une photo de l'article (facultatif).
+  ///
+  /// In fr, this message translates to:
+  /// **'Joindre une photo'**
+  String get shoppingSelectionManualPhoto;
+
+  /// Feuille d'ajout à la main : à la place de « Joindre une photo » une fois une photo choisie (vignette à gauche, croix pour la retirer ; toucher la ligne la remplace).
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo jointe'**
+  String get shoppingSelectionManualPhotoAttached;
+
+  /// Feuille d'ajout à la main : bouton du pied collant qui ajoute l'article à la sélection. Court : une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter l\'article'**
+  String get shoppingSelectionManualSubmit;
+
+  /// Feuille d'ajout à la main : erreur sous le champ du lien quand il n'est pas un lien https recevable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien ne peut pas être ajouté : il doit commencer par https://'**
+  String get shoppingSelectionManualBadLink;
+
+  /// Feuille « Ma sélection » : nombre d'articles de la boutique choisie, au-dessus de la liste. {count} = articles.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 article} other{{count} articles}}'**
+  String shoppingSelectionItems(int count);
+
   /// Feuille d'aide du site d'un marchand : titre.
   ///
   /// In fr, this message translates to:

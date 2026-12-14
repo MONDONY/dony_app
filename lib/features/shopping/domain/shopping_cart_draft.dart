@@ -1,20 +1,28 @@
+import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:flutter/foundation.dart';
 
-/// Panier laissé par « Trouver un voyageur » sur le site d'un marchand : la
-/// boutique et, s'il y en a un, le lien de la page, gardés le temps de
-/// choisir un trajet. La demande « achat en ligne » suivante s'en sert pour
-/// se préremplir (`ShoppingPurchaseController.applyPendingDraft`).
+/// Achat laissé par « Trouver un voyageur » : la boutique choisie et ses
+/// articles de la sélection Yadony, gardés le temps de choisir un trajet.
+/// La demande « achat en ligne » suivante s'en sert pour se préremplir
+/// (`ShoppingPurchaseController.applyPendingDraft`).
 ///
-/// Rien n'est lu dans la page : seule son adresse (`https`) est connue, par
-/// le navigateur. La capture du panier, elle, est jointe par l'expéditeur.
+/// Plus jamais de lien de panier (lot 2b) : un panier de marchand est lié à
+/// la session de l'expéditeur, son adresse menait le voyageur à l'accueil
+/// du site. Seuls les articles portent un lien, celui de leur fiche
+/// produit. Sans article, la capture du panier reste la preuve.
 @immutable
 class ShoppingCartDraft {
-  const ShoppingCartDraft({
+  ShoppingCartDraft({
+    required this.merchantKey,
     this.merchantCode,
     this.merchantName,
-    this.cartUrl,
+    List<ShoppingSelectionItem> items = const [],
     required this.createdAt,
-  });
+  }) : items = List.unmodifiable(items);
+
+  /// Boutique de la sélection (`ShoppingSelectionItem.merchantKey`) : code
+  /// de la vitrine, sinon hôte affiché d'un autre site.
+  final String merchantKey;
 
   /// Code de la boutique de la vitrine (`shoppingVitrineAnalyticsCode`),
   /// nul pour un autre site.
@@ -23,53 +31,20 @@ class ShoppingCartDraft {
   /// Nom de la boutique dans la vitrine, nul pour un autre site.
   final String? merchantName;
 
-  /// Lien de la page affichée au moment du geste ([shoppingCartDraftUrl] :
-  /// schéma, hôte et chemin seulement). Nul quand la page n'a pas pu être
-  /// lue en `https` ou qu'elle est la page de départ du site.
-  final Uri? cartUrl;
+  /// Articles de cette boutique dans la sélection au moment du geste, dans
+  /// l'ordre d'ajout (copie figée, vide s'il n'y en avait pas).
+  final List<ShoppingSelectionItem> items;
 
   final DateTime createdAt;
 
-  /// Jamais l'adresse : elle peut porter un jeton de session et finirait
-  /// dans un journal.
+  /// Le code d'une boutique de la vitrine et le nombre d'articles : jamais
+  /// un nom, une adresse ni l'hôte d'un autre site.
   @override
-  String toString() => 'ShoppingCartDraft(${merchantCode ?? 'other'})';
+  String toString() =>
+      'ShoppingCartDraft(${merchantCode ?? 'other'}, items: ${items.length})';
 }
 
-/// Lien de panier à garder dans le brouillon, tiré de [page], l'adresse de
-/// la page affichée au moment de « Trouver un voyageur ».
-///
-/// Seuls le schéma, l'hôte (avec un port explicite) et le chemin sont
-/// gardés : ni identifiant, ni paramètres, ni fragment, où vivent les
-/// jetons de session et de caisse. Nul, sans repli sur l'adresse de départ,
-/// quand [page] manque ou n'est pas en `https` avec un hôte, et quand c'est
-/// la page de départ du site ([startUrl], comparée sans paramètres, fragment
-/// ni barre finale) : une page d'accueil n'est pas un panier.
-Uri? shoppingCartDraftUrl(Uri? page, {required Uri? startUrl}) {
-  if (page == null || page.scheme != 'https' || page.host.isEmpty) {
-    return null;
-  }
-  final link = Uri(
-    scheme: 'https',
-    host: page.host,
-    port: page.hasPort ? page.port : null,
-    path: page.path,
-  );
-  if (startUrl != null && _pageKey(link) == _pageKey(startUrl)) return null;
-  return link;
-}
-
-/// Page comparable : schéma, hôte, port et chemin sans barre finale.
-String _pageKey(Uri url) {
-  var path = url.path;
-  while (path.endsWith('/')) {
-    path = path.substring(0, path.length - 1);
-  }
-  return '${url.scheme.toLowerCase()}://${url.host.toLowerCase()}'
-      ':${url.port}$path';
-}
-
-/// Brouillon de panier de la session, calqué sur `shopping_flag.dart` : une
+/// Brouillon d'achat de la session, calqué sur `shopping_flag.dart` : une
 /// seule valeur globale en mémoire, jamais écrite sur le téléphone.
 ///
 /// Posé par « Trouver un voyageur » (un nouveau geste remplace le

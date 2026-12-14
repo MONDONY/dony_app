@@ -24,7 +24,7 @@ const String kShoppingOtherMerchant = 'other';
 /// téléversée (`POST /bids/photos`) dès qu'elle est jointe, donc avant
 /// l'envoi, et sa clé part dans `cartCaptureKey`.
 ///
-/// Un panier gardé par « Trouver un voyageur » de la vitrine
+/// Un achat gardé par « Trouver un voyageur » de la vitrine
 /// (`ShoppingCartDraftStore`) préremplit la saisie à la création
 /// ([applyPendingDraft]) ; il est vidé une fois la demande partie
 /// ([requestSent]) ou quand la demande se ferme sur « J'ai déjà le colis ».
@@ -107,11 +107,11 @@ class ShoppingPurchaseController {
     return vitrine.code;
   }
 
-  /// Préremplit la saisie avec le brouillon de panier laissé par « Trouver
-  /// un voyageur » ([ShoppingCartDraftStore]) : « Je l'achète en ligne »,
-  /// la boutique et le lien (seulement si le brouillon en a un et qu'il est
-  /// recevable par le back ; le champ reste modifiable). Rien sans
-  /// brouillon. La date, la valeur et la capture restent à saisir.
+  /// Préremplit la saisie avec le brouillon d'achat laissé par « Trouver
+  /// un voyageur » ([ShoppingCartDraftStore]) : « Je l'achète en ligne » et
+  /// la boutique. Jamais de lien de panier : le brouillon n'en porte plus
+  /// (il menait à l'accueil du site). Rien sans brouillon. La date, la
+  /// valeur et la capture restent à saisir.
   ///
   /// À appeler à la création, pour un trajet éligible seulement : un
   /// brouillon ne s'applique jamais à une demande ordinaire.
@@ -131,8 +131,6 @@ class ShoppingPurchaseController {
       otherMerchantCtrl.text = name;
       if (code != null) _vitrineMerchant = (code: code, name: name);
     }
-    final url = draft.cartUrl?.toString();
-    if (url != null && isValidShoppingCartUrl(url)) cartUrlCtrl.text = url;
     online.value = true;
   }
 

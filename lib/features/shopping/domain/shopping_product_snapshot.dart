@@ -103,8 +103,8 @@ const kShoppingProductNameMaxChars = 200;
 /// Longueur maximale d'un lien d'article ou d'image.
 const kShoppingProductUrlMaxChars = 500;
 
-/// Prix maximal retenu.
-const _maxPrice = 100000;
+/// Prix maximal d'un article (lu sur sa fiche ou saisi à la main).
+const kShoppingItemMaxPrice = 100000;
 
 /// Clés gardées dans un bloc JSON-LD : exactement celles du tableau `K` du
 /// script (un test vérifie qu'elles ne divergent pas).
@@ -198,7 +198,7 @@ ShoppingProductRead parseShoppingProductEnvelope(
       shoppingProductCleanText(product?['name']) ??
       shoppingProductCleanText(variant?['name']) ??
       shoppingProductCleanText(meta['og:title']);
-  final pageOnly = _pageWithoutQuery(page);
+  final pageOnly = shoppingProductPageLink(page);
   if (name == null) {
     if (pageOnly == null) {
       return const ShoppingProductRefused(
@@ -398,9 +398,12 @@ String _comparablePath(Uri url) {
   }
 }
 
-/// [page] sans identifiant, paramètres ni fragment ; nulle au-delà de 500
-/// caractères (jamais un lien plus long dans un article).
-Uri? _pageWithoutQuery(Uri page) {
+/// [page] sans identifiant, paramètres ni fragment (où vivent les jetons de
+/// session) : schéma `https`, hôte, port explicite et chemin ; nul au-delà
+/// de 500 caractères (jamais un lien plus long dans un article). Sert aussi
+/// au préremplissage de l'ajout à la main (`ShoppingProductReader
+/// .manualPrefill`).
+Uri? shoppingProductPageLink(Uri page) {
   final link = Uri(
     scheme: 'https',
     host: page.host,
@@ -543,7 +546,10 @@ double? _amount(Object? value) {
   } else if (value is String) {
     amount = _parseAmount(value);
   }
-  if (amount == null || !amount.isFinite || amount <= 0 || amount > _maxPrice) {
+  if (amount == null ||
+      !amount.isFinite ||
+      amount <= 0 ||
+      amount > kShoppingItemMaxPrice) {
     return null;
   }
   return amount;

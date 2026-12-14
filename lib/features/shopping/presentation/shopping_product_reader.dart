@@ -99,6 +99,34 @@ class ShoppingProductReader {
     );
   }
 
+  /// Lien et titre de la page affichée, pour proposer l'ajout à la main
+  /// après une lecture refusée (cadre de paiement, réponse illisible) : lien
+  /// `https` sans paramètres ni fragment ([shoppingProductPageLink]), titre
+  /// nettoyé (vide s'il manque). Aucun script : l'adresse et le titre
+  /// viennent de la WebView. Nul si l'adresse ne se lit pas, n'est pas en
+  /// `https` ou est celle d'un panier, d'une caisse, d'un paiement, d'une
+  /// connexion ou d'un compte ([isShoppingProductPageReadable]).
+  Future<ShoppingProductManual?> manualPrefill() async {
+    final Uri? page;
+    try {
+      page = await _currentUrl();
+    } catch (_) {
+      return null;
+    }
+    if (page == null ||
+        page.scheme != 'https' ||
+        page.host.isEmpty ||
+        !isShoppingProductPageReadable(page)) {
+      return null;
+    }
+    final link = shoppingProductPageLink(page);
+    if (link == null) return null;
+    return ShoppingProductManual(
+      productUrl: link,
+      title: shoppingProductCleanText(await _readTitle()) ?? '',
+    );
+  }
+
   Future<String?> _readTitle() async {
     try {
       return await _title().timeout(timeout);

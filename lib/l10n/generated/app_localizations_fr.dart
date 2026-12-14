@@ -30029,6 +30029,58 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cette page ne donne pas les informations de l\'article. Ajoutez-le à la main.';
 
   @override
+  String get shoppingSelectionTitle => 'Ma sélection';
+
+  @override
+  String get shoppingSelectionEmpty =>
+      'Votre sélection est vide. Ouvrez la page d\'un article et touchez Ajouter à ma sélection.';
+
+  @override
+  String get shoppingSelectionRemove => 'Retirer';
+
+  @override
+  String get shoppingSelectionNoPrice => 'Prix non lu';
+
+  @override
+  String get shoppingSelectionManualAction => 'Ajouter à la main';
+
+  @override
+  String get shoppingSelectionManualTitle => 'Ajouter l\'article à la main';
+
+  @override
+  String get shoppingSelectionManualName => 'Nom de l\'article';
+
+  @override
+  String get shoppingSelectionManualPrice => 'Prix (facultatif)';
+
+  @override
+  String get shoppingSelectionManualLink => 'Lien de l\'article';
+
+  @override
+  String get shoppingSelectionManualPhoto => 'Joindre une photo';
+
+  @override
+  String get shoppingSelectionManualPhotoAttached => 'Photo jointe';
+
+  @override
+  String get shoppingSelectionManualSubmit => 'Ajouter l\'article';
+
+  @override
+  String get shoppingSelectionManualBadLink =>
+      'Ce lien ne peut pas être ajouté : il doit commencer par https://';
+
+  @override
+  String shoppingSelectionItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count articles',
+      one: '1 article',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get shoppingCardRefusedTitle =>
       'Votre carte a été refusée par le marchand ?';
 

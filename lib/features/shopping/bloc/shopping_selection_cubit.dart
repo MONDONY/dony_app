@@ -2,7 +2,11 @@ import 'dart:async';
 
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/features/shopping/data/shopping_image_fetcher.dart';
 import 'package:dony/features/shopping/domain/shopping_analytics.dart';
+import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_eligibility.dart'
+    show isValidShoppingCartUrl;
 import 'package:dony/features/shopping/domain/shopping_product_snapshot.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_product_reader.dart';
@@ -46,6 +50,7 @@ class ShoppingSelectionState extends Equatable {
     this.items = const [],
     this.busy = false,
     this.notice,
+    this.manual,
   });
 
   /// Articles de la sélection (toutes boutiques), dans l'ordre d'ajout.
@@ -57,46 +62,77 @@ class ShoppingSelectionState extends Equatable {
   /// Message du dernier geste, nul au début de chaque geste.
   final ShoppingSelectionNotice? notice;
 
+  /// Lien et titre de la page pour proposer « Ajouter à la main » après le
+  /// dernier geste (page sans les informations de l'article, cadre de
+  /// paiement, réponse illisible), nul sinon. Effacé au geste suivant.
+  final ShoppingProductManual? manual;
+
   ShoppingSelectionState copyWith({
     List<ShoppingSelectionItem>? items,
     bool? busy,
     ShoppingSelectionNotice? notice,
+    ShoppingProductManual? manual,
     bool clearNotice = false,
   }) => ShoppingSelectionState(
     items: items ?? this.items,
     busy: busy ?? this.busy,
     notice: clearNotice ? null : notice ?? this.notice,
+    manual: clearNotice ? null : manual ?? this.manual,
   );
 
   @override
-  List<Object?> get props => [items, busy, notice];
+  List<Object?> get props => [items, busy, notice, manual];
 }
 
-/// « Ajouter à ma sélection » sur le site d'un marchand : ce qu'une lecture
-/// de fiche produit ([ShoppingProductReader]) devient dans la sélection
-/// ([ShoppingSelectionStore], suivie en direct dans [ShoppingSelectionState
-/// .items]), le message à montrer et les mesures.
+/// Sélection Yadony vue depuis un écran : ce qu'une lecture de fiche
+/// produit ([ShoppingProductReader]) ou un ajout à la main devient dans la
+/// sélection ([ShoppingSelectionStore], suivie en direct dans
+/// [ShoppingSelectionState.items]), l'image de chaque article, le retrait,
+/// le brouillon de « Trouver un voyageur », le message à montrer et les
+/// mesures.
+///
+/// Images : celle d'un article lu sur sa fiche est téléchargée par
+/// [ShoppingImageFetcher] (borné : `https`, 5 Mo, 3 redirections, octets
+/// vérifiés, 10 s, sans jeton ni cookie) sous l'identifiant local que garde
+/// la sélection ; la photo d'un article ajouté à la main y est rangée. Le
+/// fichier d'un article retiré est supprimé. Un échec laisse l'article sans
+/// image. La mise à jour vise la sélection elle-même : elle aboutit même si
+/// l'écran qui l'a lancée est fermé.
 ///
 /// Mesures : `shopping_selection_item_added` (`merchant`, `source`,
 /// `with_price`, `with_image`, `count`) pour un nouvel article ;
 /// `shopping_selection_read_failed` (`merchant`, `reason` : nom de
-/// [ShoppingProductReadFailure], `no_metadata` ou `full`). `merchant` est le
+/// [ShoppingProductReadFailure], `no_metadata` ou `full`) ;
+/// `shopping_selection_image_failed` (`merchant`, `reason` : nom de
+/// [ShoppingImageFailure]) ; `shopping_selection_opened` (`count`,
+/// `merchants`) ; `shopping_selection_item_removed` (`merchant`, `count`) ;
+/// `shopping_find_traveler_tapped` (`merchant`, `items`). `merchant` est le
 /// code d'une boutique de la vitrine ([shoppingVitrineAnalyticsCode]),
 /// absent pour un autre site. Jamais un nom d'article, une adresse ni un
 /// hôte.
 class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
-  ShoppingSelectionCubit(this._analytics, {DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now,
-      super(ShoppingSelectionState(items: ShoppingSelectionStore.items)) {
+  ShoppingSelectionCubit(
+    this._analytics,
+    this._images, {
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now,
+       super(ShoppingSelectionState(items: ShoppingSelectionStore.items)) {
     ShoppingSelectionStore.listenable.addListener(_onStoreChanged);
   }
 
   final AnalyticsService _analytics;
+  final ShoppingImageFetcher _images;
   final DateTime Function() _clock;
 
   /// Numéro de l'article suivant : avec l'heure, un identifiant local
   /// unique pour la session.
   static int _sequence = 0;
+
+  /// Dernier téléchargement lancé pour chaque identifiant local : seul le
+  /// plus récent décide de l'image (un article remplacé deux fois de suite).
+  /// Partagé entre les écrans : la sélection l'est aussi.
+  static final Map<String, int> _imageRuns = {};
+  static int _imageRunSequence = 0;
 
   void _onStoreChanged() {
     if (isClosed) return;
@@ -104,7 +140,9 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
   }
 
   /// Lit la page par [reader] puis l'ajoute ([addFromRead]). Un second
-  /// appui pendant la lecture est ignoré (`null`).
+  /// appui pendant la lecture est ignoré (`null`). Après un cadre de
+  /// paiement ou une réponse illisible, le lien et le titre de la page
+  /// ([ShoppingProductReader.manualPrefill]) préparent l'ajout à la main.
   Future<ShoppingSelectionAdd?> addFromPage(
     ShoppingProductReader reader, {
     required String merchantKey,
@@ -113,35 +151,48 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
   }) async {
     if (isClosed || state.busy) return null;
     emit(state.copyWith(busy: true, clearNotice: true));
-    final ShoppingProductRead read;
+    ShoppingProductRead read;
     try {
       read = await reader.read();
     } catch (_) {
       // Le lecteur ne lève pas ; par sûreté, une lecture ratée.
-      return addFromRead(
-        const ShoppingProductRefused(ShoppingProductReadFailure.invalidResult),
-        merchantKey: merchantKey,
-        merchantCode: merchantCode,
-        merchantName: merchantName,
+      read = const ShoppingProductRefused(
+        ShoppingProductReadFailure.invalidResult,
       );
+    }
+    ShoppingProductManual? prefill;
+    if (read case ShoppingProductRefused(
+      reason: ShoppingProductReadFailure.sensitivePage ||
+          ShoppingProductReadFailure.invalidResult,
+    )) {
+      try {
+        prefill = await reader.manualPrefill();
+      } catch (_) {
+        prefill = null;
+      }
     }
     return addFromRead(
       read,
       merchantKey: merchantKey,
       merchantCode: merchantCode,
       merchantName: merchantName,
+      manualPrefill: prefill,
     );
   }
 
-  /// Ajoute l'article lu ([ShoppingProductFound]) à la sélection.
+  /// Ajoute l'article lu ([ShoppingProductFound]) à la sélection, puis
+  /// télécharge son image.
   ///
   /// Rend l'issue de l'ajout, ou `null` quand rien n'est ajouté (page
   /// refusée, page sans les informations de l'article, cubit fermé).
+  /// [manualPrefill] : lien et titre de la page, proposés pour l'ajout à la
+  /// main après un cadre de paiement ou une réponse illisible.
   Future<ShoppingSelectionAdd?> addFromRead(
     ShoppingProductRead read, {
     required String merchantKey,
     String? merchantCode,
     required String merchantName,
+    ShoppingProductManual? manualPrefill,
   }) async {
     if (isClosed) return null;
     final merchant = shoppingVitrineAnalyticsCode(merchantCode);
@@ -157,16 +208,16 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
             ShoppingSelectionNotice.pageChanged,
           ShoppingProductReadFailure.invalidResult =>
             ShoppingSelectionNotice.readFailed,
-        });
+        }, manual: _offersManual(reason) ? manualPrefill : null);
         return null;
       case ShoppingProductManual():
         _logFailed(merchant, 'no_metadata');
-        _finish(ShoppingSelectionNotice.noInfo);
+        _finish(ShoppingSelectionNotice.noInfo, manual: read);
         return null;
       case ShoppingProductFound(:final snapshot):
         final now = _clock();
         final item = ShoppingSelectionItem(
-          localId: '${now.microsecondsSinceEpoch}-${_sequence++}',
+          localId: _nextLocalId(now),
           merchantKey: merchantKey,
           merchantCode: merchantCode,
           merchantName: merchantName,
@@ -178,20 +229,15 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
           source: ShoppingItemSource.page,
           addedAt: now,
         );
+        final previous = ShoppingSelectionStore.byProductUrl(item.productUrl);
         final result = ShoppingSelectionStore.add(item);
         switch (result) {
           case ShoppingSelectionAdd.added:
-            unawaited(
-              _analytics.logEvent(
-                AnalyticsEvents.shoppingSelectionItemAdded,
-                properties: {
-                  'merchant': ?merchant,
-                  'source': ShoppingItemSource.page.name,
-                  'with_price': snapshot.priceAmount != null,
-                  'with_image': snapshot.imageUrl != null,
-                  'count': ShoppingSelectionStore.items.length,
-                },
-              ),
+            _logAdded(
+              merchant,
+              ShoppingItemSource.page,
+              withPrice: snapshot.priceAmount != null,
+              withImage: snapshot.imageUrl != null,
             );
             _finish(ShoppingSelectionNotice.added);
           case ShoppingSelectionAdd.replaced:
@@ -199,18 +245,282 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
           case ShoppingSelectionAdd.full:
             _logFailed(merchant, 'full');
             _finish(ShoppingSelectionNotice.full);
+            return result;
         }
+        // Le remplacement garde l'ancien identifiant : l'image est rangée
+        // sous celui que la sélection a gardé.
+        final localId = previous?.localId ?? item.localId;
+        unawaited(
+          _attachImage(
+            localId: localId,
+            source: snapshot.imageUrl,
+            previous: previous,
+            merchant: merchant,
+          ),
+        );
         return result;
     }
   }
 
-  void _finish(ShoppingSelectionNotice notice) {
+  /// « Ajouter l'article à la main » : nom (1 à 200 caractères), lien de
+  /// l'article (`https`, sans identifiants ni espace, 500 caractères au
+  /// plus ; le fragment est retiré), prix facultatif dans ]0 ; 100 000]
+  /// avec sa devise `[A-Z]{3}`, photo facultative ([photoPath], rangée dans
+  /// le dossier de la sélection puis effacée de son emplacement d'origine).
+  ///
+  /// Rend l'issue de l'ajout, ou `null` pour une saisie hors de ces bornes
+  /// (rien n'est ajouté). La photo est prise en charge dans tous les cas :
+  /// rangée, ou effacée si rien n'est ajouté.
+  Future<ShoppingSelectionAdd?> addManual({
+    required String name,
+    required Uri productUrl,
+    double? priceAmount,
+    String? priceCurrency,
+    String? photoPath,
+    required String merchantKey,
+    String? merchantCode,
+    required String merchantName,
+  }) async {
+    final cleanName = shoppingProductCleanText(name);
+    final link = productUrl.removeFragment();
+    final priceOk = priceAmount == null
+        ? priceCurrency == null
+        : priceAmount.isFinite &&
+              priceAmount > 0 &&
+              priceAmount <= kShoppingItemMaxPrice &&
+              priceCurrency != null &&
+              RegExp(r'^[A-Z]{3}$').hasMatch(priceCurrency);
+    if (cleanName == null ||
+        !isValidShoppingCartUrl(link.toString()) ||
+        !priceOk) {
+      if (photoPath != null) await _images.discard(photoPath);
+      return null;
+    }
+    final merchant = shoppingVitrineAnalyticsCode(merchantCode);
+    final now = _clock();
+    final item = ShoppingSelectionItem(
+      localId: _nextLocalId(now),
+      merchantKey: merchantKey,
+      merchantCode: merchantCode,
+      merchantName: merchantName,
+      name: cleanName,
+      priceAmount: priceAmount,
+      priceCurrency: priceAmount == null ? null : priceCurrency,
+      productUrl: link,
+      imageSourceUrl: null,
+      source: ShoppingItemSource.manual,
+      addedAt: now,
+    );
+    final previous = ShoppingSelectionStore.byProductUrl(link);
+    final result = ShoppingSelectionStore.add(item);
+    if (result == ShoppingSelectionAdd.full) {
+      _logFailed(merchant, 'full');
+      _finish(ShoppingSelectionNotice.full);
+      if (photoPath != null) await _images.discard(photoPath);
+      return result;
+    }
+    final localId = previous?.localId ?? item.localId;
+    final previousPath = previous?.localImagePath;
+    var withImage = false;
+    if (photoPath != null) {
+      final adopted = await _images.adoptPhoto(photoPath, localId: localId);
+      await _images.discard(photoPath);
+      if (adopted case ShoppingImageFetched(:final path)) {
+        withImage = _setImage(localId, path);
+        if (withImage && previousPath != null && previousPath != path) {
+          await _images.discard(previousPath);
+        } else if (!withImage) {
+          await _images.discard(path);
+        }
+      }
+    } else if (previousPath != null) {
+      // Sans nouvelle photo, l'article remplacé garde la sienne.
+      _setImage(localId, previousPath);
+    }
+    if (result == ShoppingSelectionAdd.added) {
+      _logAdded(
+        merchant,
+        ShoppingItemSource.manual,
+        withPrice: priceAmount != null,
+        withImage: withImage,
+      );
+    }
+    _finish(
+      result == ShoppingSelectionAdd.added
+          ? ShoppingSelectionNotice.added
+          : ShoppingSelectionNotice.replaced,
+    );
+    return result;
+  }
+
+  /// Retire l'article [localId] de la sélection et supprime son image.
+  /// Rien s'il n'y est plus.
+  Future<void> remove(String localId) async {
+    final item = ShoppingSelectionStore.byLocalId(localId);
+    if (item == null) return;
+    ShoppingSelectionStore.remove(localId);
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.shoppingSelectionItemRemoved,
+        properties: {
+          'merchant': ?shoppingVitrineAnalyticsCode(item.merchantCode),
+          'count': ShoppingSelectionStore.items.length,
+        },
+      ),
+    );
+    final path = item.localImagePath;
+    if (path != null) await _images.discard(path);
+  }
+
+  /// Photo choisie pour un ajout à la main qui n'a pas eu lieu (feuille
+  /// fermée) : effacée.
+  Future<void> discardPhoto(String path) => _images.discard(path);
+
+  /// « Ma sélection » ouverte : nombre d'articles et de boutiques, jamais
+  /// leurs noms.
+  void selectionOpened() {
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.shoppingSelectionOpened,
+        properties: {
+          'count': ShoppingSelectionStore.items.length,
+          'merchants': ShoppingSelectionStore.merchantKeys.length,
+        },
+      ),
+    );
+  }
+
+  /// « Trouver un voyageur » de « Ma sélection » : l'achat est gardé en
+  /// brouillon avec les articles de la boutique [merchantKey]
+  /// ([ShoppingCartDraftStore], à la place d'un brouillon précédent), puis
+  /// le geste est mesuré (`merchant`, `items`). Le code et le nom de la
+  /// boutique viennent de ses articles ; un autre site n'a ni l'un ni
+  /// l'autre.
+  void findTraveler(String merchantKey) {
+    final items = ShoppingSelectionStore.forMerchant(merchantKey);
+    final first = items.isEmpty ? null : items.first;
+    final code = shoppingVitrineAnalyticsCode(first?.merchantCode);
+    ShoppingCartDraftStore.set(
+      ShoppingCartDraft(
+        merchantKey: merchantKey,
+        merchantCode: code,
+        merchantName: code == null ? null : first?.merchantName,
+        items: items,
+        createdAt: _clock(),
+      ),
+    );
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.shoppingFindTravelerTapped,
+        properties: {'merchant': ?code, 'items': items.length},
+      ),
+    );
+  }
+
+  /// Image de l'article [localId] lu sur sa fiche : celle déjà téléchargée
+  /// est gardée si l'adresse n'a pas changé ; sinon [source] est téléchargée
+  /// (l'ancienne image reste affichée en attendant, puis son fichier est
+  /// supprimé). Un article retiré ou une sélection vidée entre-temps (autre
+  /// compte) : le fichier téléchargé est supprimé.
+  Future<void> _attachImage({
+    required String localId,
+    required Uri? source,
+    required ShoppingSelectionItem? previous,
+    required String? merchant,
+  }) async {
+    final previousPath = previous?.localImagePath;
+    if (previousPath != null) _setImage(localId, previousPath);
+    if (source == null) return;
+    if (previousPath != null && previous?.imageSourceUrl == source) return;
+
+    final run = ++_imageRunSequence;
+    _imageRuns[localId] = run;
+    ShoppingImageFetch result;
+    try {
+      result = await _images.fetch(source, localId: localId);
+    } catch (_) {
+      // Le téléchargeur ne lève pas ; par sûreté, l'article reste sans image.
+      result = const ShoppingImageFetchFailed(ShoppingImageFailure.network);
+    }
+    final latest = _imageRuns[localId] == run;
+    if (latest) _imageRuns.remove(localId);
+    switch (result) {
+      case ShoppingImageFetched(:final path):
+        final current = ShoppingSelectionStore.byLocalId(localId);
+        if (current == null) {
+          await _images.discard(path);
+          return;
+        }
+        // Un téléchargement plus récent du même article décide. Son fichier
+        // peut porter le même nom : rien n'est supprimé ici, le dossier de
+        // la sélection est vidé à la déconnexion.
+        if (!latest) return;
+        final old = current.localImagePath;
+        _setImage(localId, path);
+        if (old != null && old != path) await _images.discard(old);
+      case ShoppingImageFetchFailed(:final reason):
+        if (!latest || ShoppingSelectionStore.byLocalId(localId) == null) {
+          return;
+        }
+        unawaited(
+          _analytics.logEvent(
+            AnalyticsEvents.shoppingSelectionImageFailed,
+            properties: {'merchant': ?merchant, 'reason': reason.name},
+          ),
+        );
+    }
+  }
+
+  /// Pose [path] comme image de l'article [localId] ; faux s'il n'est plus
+  /// dans la sélection.
+  static bool _setImage(String localId, String path) {
+    final current = ShoppingSelectionStore.byLocalId(localId);
+    if (current == null) return false;
+    if (current.localImagePath != path) {
+      ShoppingSelectionStore.update(current.copyWith(localImagePath: path));
+    }
+    return true;
+  }
+
+  static String _nextLocalId(DateTime now) =>
+      '${now.microsecondsSinceEpoch}-${_sequence++}';
+
+  /// Un cadre de paiement ou une réponse illisible laissent proposer
+  /// l'ajout à la main ; un panier, une page changée, non.
+  static bool _offersManual(ShoppingProductReadFailure reason) =>
+      reason == ShoppingProductReadFailure.sensitivePage ||
+      reason == ShoppingProductReadFailure.invalidResult;
+
+  void _finish(
+    ShoppingSelectionNotice notice, {
+    ShoppingProductManual? manual,
+  }) {
     if (isClosed) return;
     emit(
-      state.copyWith(
+      ShoppingSelectionState(
         items: ShoppingSelectionStore.items,
-        busy: false,
         notice: notice,
+        manual: manual,
+      ),
+    );
+  }
+
+  void _logAdded(
+    String? merchant,
+    ShoppingItemSource source, {
+    required bool withPrice,
+    required bool withImage,
+  }) {
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.shoppingSelectionItemAdded,
+        properties: {
+          'merchant': ?merchant,
+          'source': source.name,
+          'with_price': withPrice,
+          'with_image': withImage,
+          'count': ShoppingSelectionStore.items.length,
+        },
       ),
     );
   }

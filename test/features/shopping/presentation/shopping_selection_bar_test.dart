@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
@@ -15,6 +16,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/app_fonts.dart';
 import '../../../helpers/button_label_fit.dart';
+import '../../../helpers/shopping_selection_test_doubles.dart';
 
 class _MockAnalytics extends Mock implements AnalyticsService {}
 
@@ -41,10 +43,12 @@ void main() {
   late int pageReads;
   late Uri? currentPage;
   late bool paymentFrame;
+  late String? pageTitle;
+  late bool noProductData;
 
   setUpAll(loadAppFonts);
 
-  setUp(() {
+  setUp(() async {
     ShoppingSelectionStore.clear();
     DonySnackbar.clearDedup();
     analytics = _MockAnalytics();
@@ -55,9 +59,20 @@ void main() {
     pageReads = 0;
     currentPage = _product;
     paymentFrame = false;
+    pageTitle = null;
+    noProductData = false;
+    // Feuille « Ajouter l'article à la main », ouverte par l'action du
+    // message : son propre cubit.
+    await getIt.reset();
+    getIt.registerFactory<ShoppingSelectionCubit>(
+      () => ShoppingSelectionCubit(analytics, FakeShoppingImages()),
+    );
   });
 
-  tearDown(ShoppingSelectionStore.clear);
+  tearDown(() async {
+    ShoppingSelectionStore.clear();
+    await getIt.reset();
+  });
 
   ShoppingProductReader reader() => ShoppingProductReader(
     runScript: (script) async {
@@ -75,7 +90,7 @@ void main() {
         'blocked': false,
         'page': 'https://${page.host}${page.path}',
         'ld': [
-          {'@type': 'Product', 'name': 'Robe midi satinée'},
+          if (!noProductData) {'@type': 'Product', 'name': 'Robe midi satinée'},
         ],
         'meta': <String, String>{},
         'canonical': null,
@@ -85,7 +100,7 @@ void main() {
       pageReads++;
       return currentPage;
     },
-    title: () async => null,
+    title: () async => pageTitle,
   );
 
   Future<void> settle(WidgetTester tester) async {
@@ -103,6 +118,7 @@ void main() {
     Size size = const Size(400, 800),
     Uri? shown,
     bool resizeForKeyboard = true,
+    VoidCallback? onOpenSelection,
   }) async {
     tester.view.physicalSize = size * 3;
     tester.view.devicePixelRatio = 3;
@@ -110,7 +126,7 @@ void main() {
     site = ShoppingSiteCubit(analytics, ShoppingSiteBannerMemory())
       ..opened(merchantCode: 'zara', startUrl: _product, withParcel: false);
     if (shown != null) site.pageShown(shown);
-    selection = ShoppingSelectionCubit(analytics);
+    selection = ShoppingSelectionCubit(analytics, FakeShoppingImages());
     addTearDown(site.close);
     addTearDown(selection.close);
     await tester.pumpWidget(
@@ -133,6 +149,7 @@ void main() {
                   merchantKey: 'zara',
                   merchantCode: 'zara',
                   merchantName: 'Zara',
+                  onOpenSelection: onOpenSelection,
                 ),
                 const Expanded(child: SizedBox.expand()),
               ],
@@ -268,13 +285,86 @@ void main() {
     expect(_add, findsOneWidget);
   });
 
-  testWidgets('bag stays inert until the selection sheet exists', (
-    tester,
-  ) async {
+  testWidgets('bag without onOpenSelection stays inert', (tester) async {
     await pump(tester);
     await tester.tap(_open, warnIfMissed: false);
     await settle(tester);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('bag opens the selection', (tester) async {
+    var opened = 0;
+    await pump(tester, onOpenSelection: () => opened++);
+    await tester.tap(_open);
+    await settle(tester);
+    expect(opened, 1);
+  });
+
+  group('« Ajouter à la main »', () {
+    const manualFr = 'Ajouter à la main';
+
+    testWidgets('payment page : offered, opens the manual sheet with the '
+        'page link and title', (tester) async {
+      pageTitle = 'Robe midi satinée | ZARA';
+      await pump(tester);
+      paymentFrame = true;
+      await tester.tap(_add);
+      await settle(tester);
+
+      expect(find.text(manualFr), findsOneWidget);
+      await tester.tap(find.text(manualFr));
+      await settle(tester);
+
+      expect(find.text("Ajouter l'article à la main"), findsOneWidget);
+      final link = tester.widget<EditableText>(
+        find.descendant(
+          of: find.byKey(const Key('shopping-manual-link')),
+          matching: find.byType(EditableText),
+        ),
+      );
+      // Sans paramètres : ils peuvent porter un jeton.
+      expect(link.controller.text, 'https://www.zara.com/fr/fr/robe-p1.html');
+      final name = tester.widget<EditableText>(
+        find.descendant(
+          of: find.byKey(const Key('shopping-manual-name')),
+          matching: find.byType(EditableText),
+        ),
+      );
+      expect(name.controller.text, 'Robe midi satinée | ZARA');
+
+      await tester.tap(find.byKey(const Key('shopping-manual-submit')));
+      await settle(tester);
+      expect(ShoppingSelectionStore.items.single.source.name, 'manual');
+      expect(find.text('Article ajouté à votre sélection'), findsOneWidget);
+    });
+
+    testWidgets('page without the item details : offered', (tester) async {
+      pageTitle = 'Robe midi satinée | ZARA';
+      await pump(tester);
+      noProductData = true;
+      await tester.tap(_add);
+      await settle(tester);
+
+      expect(
+        find.text(
+          "Cette page ne donne pas les informations de l'article. "
+          'Ajoutez-le à la main.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text(manualFr));
+      await settle(tester);
+      expect(find.text("Ajouter l'article à la main"), findsOneWidget);
+    });
+
+    testWidgets('cart page : not offered', (tester) async {
+      await pump(tester);
+      currentPage = _cart;
+      await tester.tap(_add);
+      await settle(tester);
+      expect(find.text(_notProductFr), findsOneWidget);
+      expect(find.text(manualFr), findsNothing);
+    });
   });
 
   testWidgets('english semantics of the bag', (tester) async {

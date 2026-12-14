@@ -39,6 +39,7 @@ import '../../../helpers/button_label_fit.dart';
 import '../../../helpers/fake_web_view_platform.dart';
 import '../../../helpers/recording_url_launcher.dart';
 import '../../../helpers/shopping_fiche_test_helpers.dart';
+import '../../../helpers/shopping_selection_test_doubles.dart';
 
 class _MockAnalytics extends Mock implements AnalyticsService {}
 
@@ -114,7 +115,7 @@ void main() {
       )
       ..registerFactory<ContactRevealBloc>(() => ContactRevealBloc(bids))
       ..registerFactory<ShoppingSelectionCubit>(
-        () => ShoppingSelectionCubit(analytics),
+        () => ShoppingSelectionCubit(analytics, FakeShoppingImages()),
       );
   });
 
@@ -654,8 +655,27 @@ void main() {
   group('trouver un voyageur', () {
     final findTraveler = find.byKey(const Key('shopping-find-traveler'));
 
-    testWidgets('sous la page : lit l adresse de la page, garde le panier, '
-        'ouvre la recherche en avion', (tester) async {
+    ShoppingSelectionItem item(String id, {String key = 'zara'}) =>
+        ShoppingSelectionItem(
+          localId: id,
+          merchantKey: key,
+          merchantCode: key == 'zara' ? 'zara' : null,
+          merchantName: key == 'zara' ? 'Zara' : key,
+          name: 'Robe midi satinée',
+          priceAmount: 39.95,
+          priceCurrency: 'EUR',
+          productUrl: Uri.parse('https://$key/p/$id'),
+          imageSourceUrl: null,
+          source: ShoppingItemSource.page,
+          addedAt: DateTime(2026, 12, 14, 10),
+        );
+
+    testWidgets('sous la page : garde les articles de la boutique, ne lit '
+        'plus l adresse de la page, ouvre la recherche en avion', (
+      tester,
+    ) async {
+      ShoppingSelectionStore.add(item('z1'));
+      ShoppingSelectionStore.add(item('o1', key: 'shop.example.com'));
       await pump(tester);
       await pageLoaded(tester);
       expect(find.text('Trouver un voyageur'), findsOneWidget);
@@ -673,10 +693,10 @@ void main() {
       await settle(tester);
 
       final draft = ShoppingCartDraftStore.current!;
+      expect(draft.merchantKey, 'zara');
       expect(draft.merchantCode, 'zara');
       expect(draft.merchantName, 'Zara');
-      // Sans paramètres : les jetons de caisse y vivent.
-      expect(draft.cartUrl, Uri.parse('https://www.zara.com/fr/panier'));
+      expect(draft.items.map((i) => i.localId), ['z1']);
       expect(find.text('recherche'), findsOneWidget);
       expect(
         (searchExtra! as HomeSearchFilters).transportMode,
@@ -703,55 +723,28 @@ void main() {
         AnalyticsEvents.shoppingFindTravelerTapped,
       );
       expect(index, isNot(-1));
-      expect(captured[index + 1], {'merchant': 'zara'});
+      expect(captured[index + 1], {'merchant': 'zara', 'items': 0});
       final all = captured.map((value) => '$value').join('|');
       for (final leak in ['http', 'zara.com', 'panier', 'secret']) {
         expect(all, isNot(contains(leak)), reason: all);
       }
     });
 
-    // Plus de repli sur l'adresse de départ (revue finale du lot 2, I2).
-    testWidgets('page en http : brouillon sans lien', (tester) async {
-      await pump(tester);
-      FakeWebViewPlatform.currentUrl = 'http://www.zara.com/fr/panier';
-      await tester.tap(findTraveler);
-      await settle(tester);
-      expect(ShoppingCartDraftStore.current!.cartUrl, isNull);
-    });
-
-    testWidgets('WebView illisible : brouillon sans lien, la recherche '
-        's ouvre', (tester) async {
-      await pump(tester);
-      FakeWebViewPlatform.currentUrlThrows = true;
-      await tester.tap(findTraveler);
-      await settle(tester);
-      expect(ShoppingCartDraftStore.current!.cartUrl, isNull);
-      expect(find.text('recherche'), findsOneWidget);
-    });
-
-    testWidgets('page de départ de la boutique : brouillon sans lien', (
-      tester,
-    ) async {
-      await pump(tester);
-      FakeWebViewPlatform.currentUrl = 'https://www.zara.com/fr/?utm=app';
-      await tester.tap(findTraveler);
-      await settle(tester);
-      expect(ShoppingCartDraftStore.current!.cartUrl, isNull);
-    });
-
-    testWidgets('autre site : ni boutique ni nom dans le brouillon', (
-      tester,
-    ) async {
+    testWidgets('autre site : la boutique est l hôte affiché, ni code ni nom '
+        'dans le brouillon', (tester) async {
+      ShoppingSelectionStore.add(item('o1', key: 'shop.example.com'));
       await pump(tester, args: _otherArgs);
-      FakeWebViewPlatform.currentUrl = 'https://shop.example.com/panier';
       await tester.tap(findTraveler);
       await settle(tester);
 
       final draft = ShoppingCartDraftStore.current!;
+      expect(draft.merchantKey, 'shop.example.com');
       expect(draft.merchantCode, isNull);
       expect(draft.merchantName, isNull);
-      expect(draft.cartUrl, Uri.parse('https://shop.example.com/panier'));
-      expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {});
+      expect(draft.items, hasLength(1));
+      expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
+        'items': 1,
+      });
     });
   });
 
@@ -972,6 +965,42 @@ void main() {
       expect(emitted(AnalyticsEvents.shoppingSelectionReadFailed).single, {
         'merchant': 'zara',
         'reason': 'blockedPage',
+      });
+    });
+
+    testWidgets('le sac ouvre « Ma sélection » sur la boutique du site', (
+      tester,
+    ) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      ShoppingSelectionStore.add(
+        ShoppingSelectionItem(
+          localId: 'z1',
+          merchantKey: 'zara',
+          merchantCode: 'zara',
+          merchantName: 'Zara',
+          name: 'Robe midi satinée',
+          priceAmount: 39.95,
+          priceCurrency: 'EUR',
+          productUrl: Uri.parse('https://www.zara.com/fr/fr/robe-p1.html'),
+          imageSourceUrl: null,
+          source: ShoppingItemSource.page,
+          addedAt: DateTime(2026, 12, 14, 10),
+        ),
+      );
+      await pump(tester);
+      await pageLoaded(tester);
+
+      await tester.tap(find.byKey(const Key('shopping-selection-open')));
+      await settle(tester);
+
+      expect(find.text('Ma sélection'), findsOneWidget);
+      expect(
+        find.byKey(const Key('shopping-selection-item-z1')),
+        findsOneWidget,
+      );
+      expect(emitted(AnalyticsEvents.shoppingSelectionOpened).single, {
+        'count': 1,
+        'merchants': 1,
       });
     });
 
