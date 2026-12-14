@@ -112,6 +112,8 @@ void main() {
       AnalyticsEvents.handoverBlockedSenderNoShow,
       AnalyticsEvents.cancellationFeePreviewFailed,
       AnalyticsEvents.cancellationFeeConfigFailed,
+      AnalyticsEvents.shoppingOpened,
+      AnalyticsEvents.shoppingMerchantOpened,
       AnalyticsEvents.blocError,
     ];
     for (final e in events) {
@@ -185,5 +187,10 @@ void main() {
       AnalyticsEvents.cancellationFeeConfigFailed,
       'cancellation_fee_config_failed',
     );
+  });
+
+  test('noms exacts des mesures de la vitrine Shopping', () {
+    expect(AnalyticsEvents.shoppingOpened, 'shopping_opened');
+    expect(AnalyticsEvents.shoppingMerchantOpened, 'shopping_merchant_opened');
   });
 }

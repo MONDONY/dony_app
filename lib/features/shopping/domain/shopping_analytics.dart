@@ -22,6 +22,22 @@ String? shoppingMerchantAnalyticsCode({String? code, String? name}) {
   return null;
 }
 
+/// Forme d'un code de boutique de la vitrine (`GET /config/shopping-merchants`,
+/// validé au démarrage du back : `[a-z0-9-]{1,40}`).
+final RegExp _vitrineCode = RegExp(r'^[a-z0-9][a-z0-9_-]{0,39}$');
+
+/// Code de boutique à mesurer quand il vient de la vitrine (tuile touchée,
+/// lien reconnu comme celui d'une boutique) : un code embarqué, ou le code
+/// d'une boutique servie par le back. Ces codes sont des identifiants de
+/// configuration, jamais une saisie : seule leur forme est vérifiée, pour
+/// qu'un hôte, une URL ou un nom ne puisse jamais partir par ici. `null`
+/// sinon (« Autre site »).
+String? shoppingVitrineAnalyticsCode(String? code) {
+  if (code == null) return null;
+  return shoppingMerchantAnalyticsCode(code: code) ??
+      (_vitrineCode.hasMatch(code) ? code : null);
+}
+
 /// Propriétés d'une mesure shopping : seulement des valeurs sans donnée
 /// personnelle. Les clés absentes (valeur `null`) ne sont pas envoyées.
 ///

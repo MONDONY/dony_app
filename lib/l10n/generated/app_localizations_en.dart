@@ -29539,6 +29539,67 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingCategoryOther => 'Other';
 
   @override
+  String get shoppingHomeIntro =>
+      'Order from your favorite sites in France. A Yadony traveler receives the parcel and brings it to you.';
+
+  @override
+  String get shoppingHomeHowTitle => 'How it works';
+
+  @override
+  String get shoppingHomeStep1 => 'Pick your items on the store\'s website.';
+
+  @override
+  String get shoppingHomeStep2 => 'Find a traveler before you pay.';
+
+  @override
+  String get shoppingHomeStep3 =>
+      'You pay the store, the traveler receives your order and brings you the parcel.';
+
+  @override
+  String get shoppingHomeSearchHint => 'Search for a store or paste a link';
+
+  @override
+  String get shoppingHomeCategoryAll => 'All';
+
+  @override
+  String get shoppingHomeEmpty =>
+      'No store matches. Paste the site\'s link, or choose “Another site”.';
+
+  @override
+  String shoppingMerchantDeliveryDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Delivered in France in ~$days days',
+      one: 'Delivered in France in ~1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingOtherSiteTitle => 'Another site';
+
+  @override
+  String get shoppingOtherSiteSubtitle => 'Paste a link to an item';
+
+  @override
+  String get shoppingOtherSiteSheetSubtitle =>
+      'The site opens in Yadony. Then you find a traveler before you pay.';
+
+  @override
+  String get shoppingOtherSiteFieldLabel => 'Website link';
+
+  @override
+  String get shoppingOtherSiteFieldHint => 'https://www.example.com/item';
+
+  @override
+  String get shoppingOpenSite => 'Open this site';
+
+  @override
+  String get shoppingLinkInvalid =>
+      'This link can\'t be opened in Yadony. Paste the address of a secure website, starting with https://';
+
+  @override
   String get shoppingMissingMerchant => 'Choose the store';
 
   @override

@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/theme/app_theme.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_events.dart';
@@ -163,7 +164,10 @@ void main() {
     pushedExtras = [];
   });
 
-  tearDown(getIt.reset);
+  tearDown(() async {
+    resetShoppingFlagForTest();
+    await getIt.reset();
+  });
 
   Future<void> pump(
     WidgetTester tester, {
@@ -273,6 +277,7 @@ void main() {
           '/negotiations',
           '/profile/referral',
           '/parcels/send-intro',
+          '/shopping',
         ])
           GoRoute(
             path: path,
@@ -542,6 +547,90 @@ void main() {
         },
       ),
     ).called(1);
+  });
+
+  group('Shopping, drapeau allumé', () {
+    setUp(() => setShoppingConfig(const ShoppingConfig(enabled: true)));
+
+    List<String> rowKeys(WidgetTester tester) => [
+      for (final e
+          in find
+              .descendant(
+                of: find.byKey(const Key('home-hub-services')),
+                matching: find.byType(HubServiceTile),
+              )
+              .evaluate())
+        (e.widget as HubServiceTile).service.analyticsName,
+    ];
+
+    testWidgets('« J envoie » : 3ᵉ tuile, sans « Bientôt », ouvre /shopping', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      expect(rowKeys(tester).take(3), [
+        'send_parcel',
+        'publish_trip',
+        'shopping',
+      ]);
+      expect(find.text('Bientôt'), findsNothing);
+
+      final tile = find.byKey(const Key('hub-service-shopping'));
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+
+      expect(pushed, ['/shopping']);
+      expect(find.text('Bientôt disponible sur Yadony'), findsNothing);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.homeHubServiceTapped,
+          properties: {
+            'service': 'shopping',
+            'source': 'row',
+            'soon': false,
+            'mode': 'trips',
+            'experience': 'test',
+          },
+        ),
+      ).called(1);
+    });
+
+    testWidgets('« Je voyage » : tuile en dernier, ouverte', (tester) async {
+      await pump(tester);
+      await tester.tap(find.text('Je voyage'));
+      await tester.pump();
+
+      expect(rowKeys(tester).last, 'shopping');
+      expect(find.text('Bientôt'), findsNothing);
+    });
+
+    testWidgets('« Tous les services » : shopping sous « Envoyer », plus de '
+        'famille « Bientôt »', (tester) async {
+      await pump(tester);
+
+      await tester.tap(find.text('Tout voir').first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tous les services'), findsOneWidget);
+      expect(find.text('Bientôt'), findsNothing);
+      expect(find.byKey(const Key('hub-service-shopping')), findsNWidgets(2));
+    });
+  });
+
+  testWidgets('drapeau allumé pendant que l accueil est ouvert : la tuile se '
+      'reconstruit, puis redevient « Bientôt » s il s éteint', (tester) async {
+    await pump(tester);
+    expect(find.text('Bientôt'), findsOneWidget);
+
+    setShoppingConfig(const ShoppingConfig(enabled: true));
+    await tester.pump();
+    expect(find.text('Bientôt'), findsNothing);
+
+    resetShoppingFlagForTest();
+    await tester.pump();
+    expect(find.text('Bientôt'), findsOneWidget);
   });
 
   testWidgets('un service ouvre son écran', (tester) async {

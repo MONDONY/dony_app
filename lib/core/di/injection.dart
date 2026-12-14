@@ -369,6 +369,7 @@ import 'package:dony/features/settings/data/repositories/notification_prefs_repo
 import 'package:dony/features/settings/data/repositories/privacy_settings_repository.dart';
 import 'package:dony/features/settings/data/repositories/user_language_repository.dart';
 import 'package:dony/features/shopping/bloc/shopping_consent_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_order_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_reception_cubit.dart';
@@ -938,6 +939,10 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   );
   getIt.registerFactory<ShoppingMerchantsCubit>(
     () => ShoppingMerchantsCubit(getIt<IShoppingMerchantsRepository>()),
+  );
+  // Vitrine Shopping (`/shopping`) : recherche, filtre et mesures.
+  getIt.registerFactory<ShoppingHomeCubit>(
+    () => ShoppingHomeCubit(getIt<AnalyticsService>()),
   );
   getIt.registerFactory<ShoppingConsentCubit>(
     () => ShoppingConsentCubit(

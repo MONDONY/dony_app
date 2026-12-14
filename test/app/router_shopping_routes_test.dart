@@ -1,0 +1,205 @@
+import 'package:dony/app/router.dart';
+import 'package:dony/core/config/shopping_flag.dart';
+import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
+import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
+import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
+import 'package:dony/features/shopping/presentation/shopping_home_screen.dart';
+import 'package:dony/features/shopping/presentation/shopping_routes.dart';
+import 'package:dony/features/shopping/presentation/shopping_site_placeholder_screen.dart';
+import 'package:dony/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockAnalytics extends Mock implements AnalyticsService {}
+
+class _MockRepository extends Mock implements IShoppingMerchantsRepository {}
+
+/// Partie Shopping : la vitrine `/shopping` et le site du marchand
+/// `/shopping/site` (écran provisoire jusqu'à la tâche B3, sans WebView).
+/// Tout reste fermé tant que le drapeau est éteint.
+void main() {
+  // PosthogObserver (observers du routeur) lit WidgetsBinding.instance.
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('chemins des routes', () {
+    expect(kShoppingHomeRoute, '/shopping');
+    expect(kShoppingSiteRoute, '/shopping/site');
+    expect(buildShoppingRoutes().map((r) => r.path), [
+      kShoppingSiteRoute,
+      kShoppingHomeRoute,
+    ]);
+  });
+
+  test('/shopping et /shopping/site sont résolues par leurs routes', () {
+    for (final path in [kShoppingHomeRoute, kShoppingSiteRoute]) {
+      final match = appRouter.configuration.findMatch(Uri.parse(path));
+      expect((match.matches.last.route as GoRoute).path, path);
+    }
+  });
+
+  test('ShoppingSiteArgs : égalité, et jamais l URL dans toString', () {
+    final a = ShoppingSiteArgs(
+      merchantCode: 'zara',
+      startUrl: Uri.parse('https://www.zara.com/fr/?token=secret'),
+      bidId: 'b-1',
+    );
+    final b = ShoppingSiteArgs(
+      merchantCode: 'zara',
+      startUrl: Uri.parse('https://www.zara.com/fr/?token=secret'),
+      bidId: 'b-1',
+    );
+    expect(a, b);
+    expect(a.hashCode, b.hashCode);
+    expect(
+      a,
+      isNot(ShoppingSiteArgs(startUrl: Uri.parse('https://www.zara.com/fr/'))),
+    );
+    expect(a.toString(), isNot(contains('zara.com')));
+    expect(a.toString(), isNot(contains('secret')));
+  });
+
+  group('navigation', () {
+    late List<String> visited;
+
+    setUp(() async {
+      visited = [];
+      await getIt.reset();
+      final analytics = _MockAnalytics();
+      when(
+        () => analytics.logEvent(any(), properties: any(named: 'properties')),
+      ).thenAnswer((_) async {});
+      final repository = _MockRepository();
+      when(
+        repository.merchants,
+      ).thenAnswer((_) async => kEmbeddedShoppingMerchants);
+      getIt
+        ..registerFactory<ShoppingMerchantsCubit>(
+          () => ShoppingMerchantsCubit(repository),
+        )
+        ..registerFactory<ShoppingHomeCubit>(
+          () => ShoppingHomeCubit(analytics),
+        );
+    });
+
+    tearDown(() async {
+      resetShoppingFlagForTest();
+      await getIt.reset();
+    });
+
+    Future<GoRouter> pump(WidgetTester tester, String location) async {
+      final router = GoRouter(
+        initialLocation: '/host',
+        routes: [
+          GoRoute(path: '/host', builder: (_, _) => const SizedBox()),
+          GoRoute(
+            path: '/home',
+            builder: (_, _) {
+              visited.add('/home');
+              return const Text('home');
+            },
+          ),
+          ...buildShoppingRoutes(),
+        ],
+      );
+      await tester.pumpWidget(
+        MaterialApp.router(
+          routerConfig: router,
+          theme: AppTheme.light(),
+          locale: AppL10n.fr,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      );
+      await tester.pumpAndSettle();
+      return router;
+    }
+
+    testWidgets('drapeau éteint : /shopping renvoie à l accueil', (
+      tester,
+    ) async {
+      final router = await pump(tester, '/host');
+      router.go(kShoppingHomeRoute);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ShoppingHomeScreen), findsNothing);
+      expect(visited, ['/home']);
+    });
+
+    testWidgets('drapeau éteint : /shopping/site renvoie aussi à l accueil', (
+      tester,
+    ) async {
+      final router = await pump(tester, '/host');
+      router.go(
+        kShoppingSiteRoute,
+        extra: ShoppingSiteArgs(startUrl: Uri.parse('https://www.zara.com/')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ShoppingSitePlaceholderScreen), findsNothing);
+      expect(visited, ['/home']);
+    });
+
+    testWidgets('drapeau allumé : /shopping ouvre la vitrine', (tester) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      final router = await pump(tester, '/host');
+      router.go(kShoppingHomeRoute);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ShoppingHomeScreen), findsOneWidget);
+    });
+
+    testWidgets('/shopping/site sans ShoppingSiteArgs : retour à la vitrine', (
+      tester,
+    ) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      final router = await pump(tester, '/host');
+      router.go(kShoppingSiteRoute);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ShoppingSitePlaceholderScreen), findsNothing);
+      expect(find.byType(ShoppingHomeScreen), findsOneWidget);
+    });
+
+    testWidgets('/shopping/site avec ShoppingSiteArgs : écran provisoire au '
+        'nom de la boutique, jamais l URL', (tester) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      final router = await pump(tester, '/host');
+      router.go(
+        kShoppingSiteRoute,
+        extra: ShoppingSiteArgs(
+          merchantCode: 'zara',
+          startUrl: Uri.parse('https://www.zara.com/fr/?session=abc'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ShoppingSitePlaceholderScreen), findsOneWidget);
+      expect(find.text('Zara'), findsOneWidget);
+      expect(find.textContaining('session'), findsNothing);
+    });
+
+    testWidgets('/shopping/site d un autre site : seul l hôte en titre', (
+      tester,
+    ) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      final router = await pump(tester, '/host');
+      router.go(
+        kShoppingSiteRoute,
+        extra: ShoppingSiteArgs(
+          startUrl: Uri.parse('https://shop.example.com/robe?token=abc'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('shop.example.com'), findsOneWidget);
+      expect(find.textContaining('token'), findsNothing);
+      expect(find.textContaining('robe'), findsNothing);
+    });
+  });
+}

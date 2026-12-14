@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/home/bloc/home_hub_cubit.dart';
 import 'package:dony/features/home/domain/search_mode.dart';
+import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,6 +18,11 @@ enum HubServiceTone { blue, terra, neutral }
 /// Un service du nouvel accueil : son nom technique (mesure), son icône, sa
 /// teinte et l'écran qu'il ouvre. `route == null` : service à venir, marqué
 /// « Bientôt », qui n'ouvre rien.
+///
+/// [shopping] suit le drapeau `GET /config/shopping-enabled`
+/// ([shoppingEnabled]) : allumé, il ouvre la vitrine `/shopping` en terre
+/// cuite ; éteint, il reste « Bientôt », en gris. L'écran qui affiche les
+/// tuiles se reconstruit sur `shoppingConfigListenable`.
 enum HubService {
   sendParcel(
     'send_parcel',
@@ -66,22 +73,29 @@ enum HubService {
     HubServiceTone.blue,
     '/assistant?source=home_hub',
   ),
-  shopping('shopping', 'tag', HubServiceTone.neutral, null);
+  shopping('shopping', 'tag', HubServiceTone.terra, kShoppingHomeRoute);
 
   const HubService(
     this.analyticsName,
     this.iconName,
-    this.tone,
-    this.route, {
+    this._tone,
+    this._route, {
     this.tab = false,
   });
 
   final String analyticsName;
   final String iconName;
-  final HubServiceTone tone;
+  final HubServiceTone _tone;
+  final String? _route;
+
+  /// Service ouvert seulement quand son drapeau est allumé.
+  bool get _closed => this == HubService.shopping && !shoppingEnabled();
+
+  /// Teinte de la pastille : neutre tant que le service est à venir.
+  HubServiceTone get tone => _closed ? HubServiceTone.neutral : _tone;
 
   /// Écran ouvert, ou `null` pour un service à venir.
-  final String? route;
+  String? get route => _closed ? null : _route;
 
   /// Onglet du shell : ouvert par `go` (convention des onglets), pas `push`.
   final bool tab;
@@ -112,18 +126,38 @@ enum HubService {
 
 /// Services de la rangée de l'accueil, dans l'ordre du mode : l'expéditeur
 /// voit d'abord l'envoi, le voyageur la publication et le scan.
-List<HubService> hubRowServices(SearchMode mode, {required bool flights}) {
+///
+/// [shopping] : drapeau `shopping-enabled` allumé. En mode « J'envoie »,
+/// Shopping passe alors en 3ᵉ place ; éteint, il reste en dernier, « Bientôt ».
+/// En mode « Je voyage », il garde sa place (dernier) : seule son ouverture
+/// suit le drapeau.
+List<HubService> hubRowServices(
+  SearchMode mode, {
+  required bool flights,
+  required bool shopping,
+}) {
   final list = mode.isTrips
-      ? const [
-          HubService.sendParcel,
-          HubService.publishTrip,
-          HubService.flights,
-          HubService.track,
-          HubService.alerts,
-          HubService.wallet,
-          HubService.referral,
-          HubService.shopping,
-        ]
+      ? shopping
+            ? const [
+                HubService.sendParcel,
+                HubService.publishTrip,
+                HubService.shopping,
+                HubService.flights,
+                HubService.track,
+                HubService.alerts,
+                HubService.wallet,
+                HubService.referral,
+              ]
+            : const [
+                HubService.sendParcel,
+                HubService.publishTrip,
+                HubService.flights,
+                HubService.track,
+                HubService.alerts,
+                HubService.wallet,
+                HubService.referral,
+                HubService.shopping,
+              ]
       : const [
           HubService.publishTrip,
           HubService.scan,
@@ -141,13 +175,18 @@ List<HubService> hubRowServices(SearchMode mode, {required bool flights}) {
 }
 
 /// Familles de la feuille « Tous les services ».
+///
+/// [shopping] : drapeau `shopping-enabled` allumé. Shopping quitte alors la
+/// famille « Bientôt » (vide, donc masquée par la feuille) pour « Envoyer ».
 List<(String Function(AppLocalizations), List<HubService>)> hubServiceFamilies({
   required bool flights,
+  required bool shopping,
 }) => [
   (
     (l) => l.homeHubFamilySend,
-    const [
+    [
       HubService.sendParcel,
+      if (shopping) HubService.shopping,
       HubService.track,
       HubService.myParcels,
       HubService.recipients,
@@ -178,7 +217,7 @@ List<(String Function(AppLocalizations), List<HubService>)> hubServiceFamilies({
       HubService.assistant,
     ],
   ),
-  ((l) => l.homeHubFamilySoon, const [HubService.shopping]),
+  ((l) => l.homeHubFamilySoon, [if (!shopping) HubService.shopping]),
 ];
 
 /// Ouvre un service, ou annonce « Bientôt » pour un service à venir.
@@ -323,6 +362,7 @@ class HubServiceTile extends StatelessWidget {
 Future<void> showHubAllServices(
   BuildContext context, {
   required bool flights,
+  required bool shopping,
 }) async {
   final cubit = context.read<HomeHubCubit>()..allServicesOpened();
   final picked = await DonyBottomSheet.show<HubService>(
@@ -330,7 +370,7 @@ Future<void> showHubAllServices(
     title: context.l10n.homeHubAllServicesTitle,
     analyticsName: 'home/all-services',
     wrapper: (child) => BlocProvider.value(value: cubit, child: child),
-    child: _AllServicesBody(flights: flights),
+    child: _AllServicesBody(flights: flights, shopping: shopping),
   );
   if (picked != null && context.mounted) {
     openHubService(context, picked, source: 'sheet');
@@ -338,9 +378,10 @@ Future<void> showHubAllServices(
 }
 
 class _AllServicesBody extends StatelessWidget {
-  const _AllServicesBody({required this.flights});
+  const _AllServicesBody({required this.flights, required this.shopping});
 
   final bool flights;
+  final bool shopping;
 
   @override
   Widget build(BuildContext context) {
@@ -350,7 +391,10 @@ class _AllServicesBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final (title, services) in hubServiceFamilies(flights: flights))
+        for (final (title, services) in hubServiceFamilies(
+          flights: flights,
+          shopping: shopping,
+        ))
           if (services.isNotEmpty) ...[
             Padding(
               padding: const EdgeInsets.only(

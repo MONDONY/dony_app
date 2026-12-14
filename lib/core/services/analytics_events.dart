@@ -2181,4 +2181,16 @@ abstract final class AnalyticsEvents {
   /// réseau…). Propriétés `merchant`, `error_code` (`unknown` sans code).
   /// Jamais le commentaire, les photos ni le message d'erreur.
   static const shoppingStrayFailed = 'shopping_stray_failed';
+
+  /// Vitrine Shopping (`/shopping`) ouverte depuis la tuile du nouvel
+  /// accueil (`ShoppingHomeCubit.opened`, une fois par écran). Aucune
+  /// propriété.
+  static const shoppingOpened = 'shopping_opened';
+
+  /// Site d'un marchand ouvert depuis la vitrine (`ShoppingHomeCubit.siteOpened`).
+  /// Propriétés `source` (`merchant` : boutique touchée, `search_link` : lien
+  /// collé dans la recherche, `other_site` : « Autre site ») et `merchant`
+  /// (code d'une boutique de la vitrine, absent pour un site inconnu). Jamais
+  /// l'adresse, l'hôte ni un nom saisi.
+  static const shoppingMerchantOpened = 'shopping_merchant_opened';
 }

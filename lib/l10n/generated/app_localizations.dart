@@ -47346,6 +47346,102 @@ abstract class AppLocalizations {
   /// **'Autre'**
   String get shoppingCategoryOther;
 
+  /// Vitrine Shopping : phrase d'introduction sous le titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandez sur vos sites préférés en France. Un voyageur Yadony reçoit le colis et vous l\'apporte.'**
+  String get shoppingHomeIntro;
+
+  /// Vitrine Shopping : titre de la carte des trois étapes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment ça marche'**
+  String get shoppingHomeHowTitle;
+
+  /// Vitrine Shopping, « Comment ça marche » : étape 1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez vos articles sur le site du marchand.'**
+  String get shoppingHomeStep1;
+
+  /// Vitrine Shopping, « Comment ça marche » : étape 2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trouvez un voyageur avant de payer.'**
+  String get shoppingHomeStep2;
+
+  /// Vitrine Shopping, « Comment ça marche » : étape 3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous payez chez le marchand, le voyageur reçoit votre commande et vous apporte le colis.'**
+  String get shoppingHomeStep3;
+
+  /// Vitrine Shopping : texte d'aide du champ de recherche, qui accepte aussi un lien.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher une boutique ou coller un lien'**
+  String get shoppingHomeSearchHint;
+
+  /// Vitrine Shopping : puce de filtre qui montre toutes les boutiques.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout'**
+  String get shoppingHomeCategoryAll;
+
+  /// Vitrine Shopping : la recherche ne trouve aucune boutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune boutique ne correspond. Collez le lien du site, ou choisissez « Autre site ».'**
+  String get shoppingHomeEmpty;
+
+  /// Vitrine Shopping, tuile d'une boutique : délai indicatif de livraison du marchand en France, affiché seulement s'il est connu. {days} = nombre de jours.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days, plural, =1{Livré en France en ~1 jour} other{Livré en France en ~{days} jours}}'**
+  String shoppingMerchantDeliveryDays(int days);
+
+  /// Vitrine Shopping : tuile et titre de la feuille pour ouvrir un site qui n'est pas dans la liste.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre site'**
+  String get shoppingOtherSiteTitle;
+
+  /// Vitrine Shopping : sous-titre de la tuile « Autre site ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Collez le lien d\'un article'**
+  String get shoppingOtherSiteSubtitle;
+
+  /// Feuille « Autre site » : sous-titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le site s\'ouvre dans Yadony. Vous trouverez ensuite un voyageur avant de payer.'**
+  String get shoppingOtherSiteSheetSubtitle;
+
+  /// Feuille « Autre site » : libellé du champ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien du site'**
+  String get shoppingOtherSiteFieldLabel;
+
+  /// Feuille « Autre site » : exemple dans le champ.
+  ///
+  /// In fr, this message translates to:
+  /// **'https://www.exemple.fr/article'**
+  String get shoppingOtherSiteFieldHint;
+
+  /// Vitrine Shopping : bouton de la feuille « Autre site » et carte sous un lien collé dans la recherche. Court : une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir ce site'**
+  String get shoppingOpenSite;
+
+  /// Vitrine Shopping : lien refusé (pas https, sans nom de site, avec espaces, identifiants ou fragment).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien ne peut pas s\'ouvrir dans Yadony. Collez l\'adresse d\'un site sécurisé, qui commence par https://'**
+  String get shoppingLinkInvalid;
+
   /// Cadre orange : aucune boutique choisie.
   ///
   /// In fr, this message translates to:

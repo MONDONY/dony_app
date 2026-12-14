@@ -29728,6 +29728,69 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingCategoryOther => 'Autre';
 
   @override
+  String get shoppingHomeIntro =>
+      'Commandez sur vos sites préférés en France. Un voyageur Yadony reçoit le colis et vous l\'apporte.';
+
+  @override
+  String get shoppingHomeHowTitle => 'Comment ça marche';
+
+  @override
+  String get shoppingHomeStep1 =>
+      'Choisissez vos articles sur le site du marchand.';
+
+  @override
+  String get shoppingHomeStep2 => 'Trouvez un voyageur avant de payer.';
+
+  @override
+  String get shoppingHomeStep3 =>
+      'Vous payez chez le marchand, le voyageur reçoit votre commande et vous apporte le colis.';
+
+  @override
+  String get shoppingHomeSearchHint =>
+      'Chercher une boutique ou coller un lien';
+
+  @override
+  String get shoppingHomeCategoryAll => 'Tout';
+
+  @override
+  String get shoppingHomeEmpty =>
+      'Aucune boutique ne correspond. Collez le lien du site, ou choisissez « Autre site ».';
+
+  @override
+  String shoppingMerchantDeliveryDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Livré en France en ~$days jours',
+      one: 'Livré en France en ~1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingOtherSiteTitle => 'Autre site';
+
+  @override
+  String get shoppingOtherSiteSubtitle => 'Collez le lien d\'un article';
+
+  @override
+  String get shoppingOtherSiteSheetSubtitle =>
+      'Le site s\'ouvre dans Yadony. Vous trouverez ensuite un voyageur avant de payer.';
+
+  @override
+  String get shoppingOtherSiteFieldLabel => 'Lien du site';
+
+  @override
+  String get shoppingOtherSiteFieldHint => 'https://www.exemple.fr/article';
+
+  @override
+  String get shoppingOpenSite => 'Ouvrir ce site';
+
+  @override
+  String get shoppingLinkInvalid =>
+      'Ce lien ne peut pas s\'ouvrir dans Yadony. Collez l\'adresse d\'un site sécurisé, qui commence par https://';
+
+  @override
   String get shoppingMissingMerchant => 'Choisissez la boutique';
 
   @override
