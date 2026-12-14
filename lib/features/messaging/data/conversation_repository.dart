@@ -383,6 +383,52 @@ class ConversationRepository {
     return id is String ? id : '';
   }
 
+  /// Envoie un message vocal (YADO-2249) : le back valide le fichier M4A, le
+  /// range dans R2 puis écrit lui-même le message `VOICE` dans Firestore (le
+  /// client n'écrit jamais ce type). Rend l'id du message Firestore créé (201
+  /// `{messageId}`), qui permet de retirer la bulle locale à l'arrivée du vrai
+  /// message. [durationMs] est la durée enregistrée, de 1000 à 60000.
+  ///
+  /// Erreurs : 403 `media-not-allowed` (vocaux pas ou plus permis), 422
+  /// (`invalid-voice`, `invalid-voice-duration`), 429 `media-rate-limited`.
+  /// Une requête multipart ne se rejoue pas : aucun retry automatique ne la
+  /// renvoie (cf. `RetryOnRateLimitInterceptor`).
+  Future<String> sendVoice(
+    String conversationId,
+    Uint8List bytes,
+    int durationMs, {
+    String? replyToId,
+  }) async {
+    final formData = FormData.fromMap({
+      'file': MultipartFile.fromBytes(
+        bytes,
+        filename: 'voice.m4a',
+        contentType: DioMediaType('audio', 'mp4'),
+      ),
+      'durationMs': durationMs,
+      'replyToId': ?replyToId,
+    });
+    final response = await _api.dio.post(
+      '/conversations/$conversationId/voice',
+      data: formData,
+    );
+    final data = response.data;
+    final id = data is Map ? data['messageId'] : null;
+    return id is String ? id : '';
+  }
+
+  /// Octets d'un message vocal du fil. Passe par le Dio d'[ApiClient] : le jeton
+  /// Firebase est injecté et rafraîchi par l'intercepteur, jamais d'URL publique
+  /// ni signée. 410 = vocal supprimé ou purgé.
+  Future<Uint8List> fetchVoice(String conversationId, String messageId) async {
+    final response = await _api.dio.get<List<int>>(
+      '/conversations/$conversationId/messages/$messageId/voice',
+      options: Options(responseType: ResponseType.bytes),
+    );
+    final data = response.data ?? const <int>[];
+    return data is Uint8List ? data : Uint8List.fromList(data);
+  }
+
   /// Octets d'une photo du fil, variante `thumb` (miniature carrée) ou
   /// `full`. Passe par le Dio d'[ApiClient] : le jeton Firebase est injecté
   /// et rafraîchi par l'intercepteur. 410 = photo supprimée ou purgée.

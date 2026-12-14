@@ -1,4 +1,4 @@
-enum MessageType { text, image, location, system }
+enum MessageType { text, image, location, system, voice }
 
 /// Délai pendant lequel l'auteur peut modifier ou supprimer son message texte
 /// (FLUTTER-MG). Miroir de `EDIT_WINDOW_MS` (dony-functions), seul juge : le
@@ -45,6 +45,18 @@ class MessageModel {
   /// l'image s'affiche « Photo expirée » sans requête.
   final bool imageExpired;
 
+  /// Message vocal (YADO-2249), écrit par le back seulement : clé R2 du
+  /// fichier (sa seule présence dit que l'audio se charge par l'API,
+  /// `GET /conversations/{id}/messages/{messageId}/voice`), durée déclarée en
+  /// millisecondes (affichage seulement). Le `body` du document est un texte de
+  /// repli pour les anciennes versions de l'app : l'écran ne l'affiche jamais.
+  final String? voiceKey;
+  final int? voiceDurationMs;
+
+  /// Vocal purgé par le back (conservation dépassée) : le message reste, la
+  /// bulle affiche « Message vocal expiré » sans requête.
+  final bool voiceExpired;
+
   const MessageModel({
     required this.id,
     required this.senderId,
@@ -62,10 +74,16 @@ class MessageModel {
     this.imageKey,
     this.thumbKey,
     this.imageExpired = false,
+    this.voiceKey,
+    this.voiceDurationMs,
+    this.voiceExpired = false,
   });
 
   /// Photo servie par l'API du back (et non par une URL signée historique).
   bool get isServerImage => type == MessageType.image && imageKey != null;
+
+  /// Vocal servi par l'API du back.
+  bool get isServerVoice => type == MessageType.voice && voiceKey != null;
 
   bool get isDeleted => deletedAt != null;
 
@@ -91,6 +109,7 @@ class MessageModel {
     final typeStr = data['type'] as String? ?? 'TEXT';
     final type = switch (typeStr) {
       'IMAGE' => MessageType.image,
+      'VOICE' => MessageType.voice,
       'LOCATION' => MessageType.location,
       'SYSTEM' => MessageType.system,
       _ => MessageType.text,
@@ -112,6 +131,11 @@ class MessageModel {
       imageKey: _nonBlank(data['imageKey']),
       thumbKey: _nonBlank(data['thumbKey']),
       imageExpired: data['imageExpired'] == true,
+      voiceKey: _nonBlank(data['voiceKey']),
+      voiceDurationMs: data['voiceDurationMs'] is num
+          ? (data['voiceDurationMs'] as num).toInt()
+          : null,
+      voiceExpired: data['voiceExpired'] == true,
     );
   }
 
