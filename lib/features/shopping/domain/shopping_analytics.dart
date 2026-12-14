@@ -60,3 +60,31 @@ Map<String, Object> shoppingEventProperties({
   'action': ?action,
   'field': ?field,
 };
+
+/// Propriétés de `shopping_parcel_created` : `merchant` (code d'une boutique
+/// de la vitrine, [shoppingVitrineAnalyticsCode]), `weight`, `items`
+/// (nombre d'articles de la sélection envoyés, 0 possible) et `proof` : ce
+/// qui prouve le panier, `items`, `capture` ou `both` (absente pour une
+/// demande sans l'un ni l'autre, que l'app n'envoie plus). Jamais un nom
+/// d'article, un lien, une clé d'image ni un montant.
+Map<String, Object> shoppingParcelCreatedProperties(
+  ShoppingDetails details, {
+  double? weight,
+}) {
+  final items = details.items.length;
+  final capture = details.cartCaptureKey != null;
+  final proof = switch ((items > 0, capture)) {
+    (true, true) => 'both',
+    (true, false) => 'items',
+    (false, true) => 'capture',
+    (false, false) => null,
+  };
+  return {
+    ...shoppingEventProperties(
+      merchant: shoppingVitrineAnalyticsCode(details.merchantCode),
+      weight: weight,
+    ),
+    'items': items,
+    'proof': ?proof,
+  };
+}

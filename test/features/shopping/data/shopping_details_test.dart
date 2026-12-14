@@ -30,6 +30,84 @@ void main() {
         'cartCaptureKey': 'bids/sender-1/capture.jpg',
       });
     });
+
+    test('deux articles de la sélection : items[0] sans imageKey nulle, '
+        'aucun cartUrl', () {
+      final details = ShoppingDetails(
+        merchantCode: 'zara',
+        merchantName: 'Zara',
+        expectedDeliveryDate: DateTime(2026, 12, 20),
+        items: const [
+          ShoppingItemDetails(
+            name: 'Robe midi satinée',
+            priceAmount: 39.95,
+            priceCurrency: 'EUR',
+            productUrl: 'https://www.zara.com/fr/fr/robe-p1.html',
+          ),
+          ShoppingItemDetails(
+            name: 'Sac cabas',
+            productUrl: 'https://www.zara.com/fr/fr/sac-p2.html',
+            imageKey: 'bids/sender-1/sac.jpg',
+          ),
+        ],
+      );
+      final json = details.toJson();
+      expect(json, {
+        'merchantName': 'Zara',
+        'merchantCode': 'zara',
+        'expectedDeliveryDate': '2026-12-20',
+        'items': [
+          {
+            'name': 'Robe midi satinée',
+            'priceAmount': 39.95,
+            'priceCurrency': 'EUR',
+            'productUrl': 'https://www.zara.com/fr/fr/robe-p1.html',
+          },
+          {
+            'name': 'Sac cabas',
+            'productUrl': 'https://www.zara.com/fr/fr/sac-p2.html',
+            'imageKey': 'bids/sender-1/sac.jpg',
+          },
+        ],
+      });
+      expect((json['items'] as List).first, isNot(contains('imageKey')));
+      expect(json, isNot(contains('cartUrl')));
+    });
+
+    test('sans article : la clé items est absente', () {
+      final json = ShoppingDetails(
+        merchantName: 'Zara',
+        expectedDeliveryDate: DateTime(2026, 12, 20),
+        cartCaptureKey: 'bids/sender-1/capture.jpg',
+      ).toJson();
+      expect(json, isNot(contains('items')));
+    });
+
+    test('égalité : les articles comptent', () {
+      ShoppingDetails details(String name) => ShoppingDetails(
+        merchantName: 'Zara',
+        expectedDeliveryDate: DateTime(2026, 12, 20),
+        items: [
+          ShoppingItemDetails(
+            name: name,
+            productUrl: 'https://www.zara.com/fr/fr/robe-p1.html',
+          ),
+        ],
+      );
+      expect(details('Robe'), details('Robe'));
+      expect(details('Robe').hashCode, details('Robe').hashCode);
+      expect(details('Robe'), isNot(details('Sac')));
+    });
+
+    test('toString d un article : ni nom, ni lien', () {
+      const item = ShoppingItemDetails(
+        name: 'Robe midi satinée',
+        productUrl: 'https://www.zara.com/fr/fr/robe-p1.html',
+        imageKey: 'bids/sender-1/robe.jpg',
+      );
+      expect('$item', isNot(contains('Robe')));
+      expect('$item', isNot(contains('zara')));
+    });
   });
 
   group('kShoppingMerchants', () {

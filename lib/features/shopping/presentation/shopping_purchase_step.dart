@@ -11,11 +11,10 @@ import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/parcel_step.dart';
 import 'package:dony/features/shopping/data/models/shopping_details.dart';
-import 'package:dony/features/shopping/domain/shopping_eligibility.dart';
+import 'package:dony/features/shopping/presentation/shopping_item_row.dart';
 import 'package:dony/features/shopping/presentation/shopping_purchase_controller.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
@@ -26,10 +25,13 @@ import 'package:intl/intl.dart';
 /// boutique (liste fixe ou « Autre » avec un nom libre), le contenu (mêmes
 /// puces que l'écran ordinaire, [ParcelContentSection]), la valeur de la
 /// commande ([ParcelValueField]), la date de livraison prévue chez le
-/// voyageur (calendrier borné à [firstDate] et [lastDate]) et le panier : une
-/// capture obligatoire, jointe par l'expéditeur (« Prenez une capture de
-/// votre panier, puis joignez-la ici. » tant qu'elle manque), un lien
-/// `https` facultatif. Pas de photo du colis.
+/// voyageur (calendrier borné à [firstDate] et [lastDate]), les articles de
+/// la sélection Yadony venus de « Trouver un voyageur » (vignette, nom,
+/// prix, « Retirer » ; masqués du replay) et la capture du panier, jointe
+/// par l'expéditeur : obligatoire sans article (« Prenez une capture de
+/// votre panier, puis joignez-la ici. »), facultative avec. Plus de lien
+/// du panier (lot 2b, D2) : il menait le voyageur à l'accueil du site. Pas
+/// de photo du colis.
 ///
 /// Aucun état métier : la saisie vit dans [controller] et dans les
 /// contrôleurs de `CreateBidScreen`. Seul le premier champ signalé (dans
@@ -117,7 +119,6 @@ class _ShoppingPurchaseStepState extends State<ShoppingPurchaseStep> {
   // Focus des champs : bookkeeping local de saisie, aucun état métier.
   final _merchantNameFocus = FocusNode();
   final _valueFocus = FocusNode();
-  final _cartUrlFocus = FocusNode();
 
   ShoppingPurchaseController get _c => widget.controller;
 
@@ -125,7 +126,6 @@ class _ShoppingPurchaseStepState extends State<ShoppingPurchaseStep> {
   void dispose() {
     _merchantNameFocus.dispose();
     _valueFocus.dispose();
-    _cartUrlFocus.dispose();
     super.dispose();
   }
 
@@ -180,12 +180,6 @@ class _ShoppingPurchaseStepState extends State<ShoppingPurchaseStep> {
     return file?.path;
   }
 
-  /// Le lien saisi n'est pas un lien `https` valide.
-  bool get _linkInvalid {
-    final url = _c.cartUrlCtrl.text.trim();
-    return url.isNotEmpty && !isValidShoppingCartUrl(url);
-  }
-
   /// Premier champ signalé dans l'ordre d'affichage.
   CreateBidField? _firstMissing() {
     final h = widget.highlighted;
@@ -195,6 +189,8 @@ class _ShoppingPurchaseStepState extends State<ShoppingPurchaseStep> {
       if (widget.otherSelected.value) CreateBidField.otherContent,
       CreateBidField.parcelValue,
       CreateBidField.deliveryDate,
+      // Les articles sont affichés au-dessus de la capture.
+      CreateBidField.itemImagesUploading,
       CreateBidField.cartProof,
     ]) {
       if (h.contains(field)) return field;
@@ -217,11 +213,13 @@ class _ShoppingPurchaseStepState extends State<ShoppingPurchaseStep> {
         widget.otherSelected,
         _c.merchant,
         _c.deliveryDate,
-        _c.cartUrlCtrl,
         _c.captureState,
+        _c.items,
+        _c.pendingImages,
       ]),
       builder: (context, _) {
         final first = _firstMissing();
+        final withItems = _c.items.value.isNotEmpty;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -284,13 +282,23 @@ class _ShoppingPurchaseStepState extends State<ShoppingPurchaseStep> {
             _SectionLabel(l.shoppingDeliveryLabel),
             const SizedBox(height: DonySpacing.md),
             _buildDeliveryDate(context, first),
+            if (withItems) ...[
+              const SizedBox(height: DonySpacing.xl),
+              _SectionLabel(l.shoppingRequestItemsTitle),
+              const SizedBox(height: DonySpacing.md),
+              _buildItems(context, first),
+            ],
             const SizedBox(height: DonySpacing.xl),
-            _SectionLabel(
-              l.shoppingCartLabel,
-              trailing: l.shoppingCartRequired,
-            ),
+            // Avec un article, la capture n'est plus la preuve du panier.
+            if (withItems)
+              _SectionLabel(l.shoppingCartLabelOptional)
+            else
+              _SectionLabel(
+                l.shoppingCartLabel,
+                trailing: l.shoppingCartRequired,
+              ),
             const SizedBox(height: DonySpacing.md),
-            _buildCart(context, first),
+            _buildCart(context, first, withItems: withItems),
             if (widget.gridSuggestions.isNotEmpty) ...[
               const SizedBox(height: DonySpacing.xl),
               GridSuggestionFrame(
@@ -442,33 +450,86 @@ class _ShoppingPurchaseStepState extends State<ShoppingPurchaseStep> {
     );
   }
 
-  Widget _buildCart(BuildContext context, CreateBidField? first) {
+  /// Articles de la sélection qui partent avec la demande, masqués du
+  /// replay, et l'envoi de leurs photos tant qu'il dure.
+  Widget _buildItems(BuildContext context, CreateBidField? first) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final items = _c.items.value;
+    return MissingFieldFrame(
+      active: widget.highlighted.contains(CreateBidField.itemImagesUploading),
+      message: l.shoppingItemsUploading,
+      attempt: widget.attempt,
+      scrollTarget: first == CreateBidField.itemImagesUploading,
+      radius: BorderRadius.circular(DonyRadius.card),
+      child: _WhiteCard(
+        padding: const EdgeInsets.symmetric(
+          horizontal: DonySpacing.base,
+          vertical: DonySpacing.sm,
+        ),
+        child: DonyReplayMask(
+          child: Column(
+            key: const Key('shopping-request-items'),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final item in items) ...[
+                ShoppingItemRow(
+                  item: item,
+                  keyPrefix: 'shopping-request',
+                  onRemove: () => _c.removeItem(item.localId),
+                ),
+                if (item != items.last) const Divider(height: DonySpacing.base),
+              ],
+              if (_c.itemImagesUploading) ...[
+                const SizedBox(height: DonySpacing.sm),
+                Row(
+                  key: const Key('shopping-request-items-uploading'),
+                  children: [
+                    // Icône fixe : l'envoi dure peu, et la ligne disparaît
+                    // dès qu'il est fini.
+                    DonyIcon('upload', size: 14, color: cs.onSurfaceVariant),
+                    const SizedBox(width: DonySpacing.sm),
+                    Expanded(
+                      child: Text(
+                        l.shoppingItemsUploading,
+                        style: tt.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: DonySpacing.xs),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCart(
+    BuildContext context,
+    CreateBidField? first, {
+    required bool withItems,
+  }) {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final upload = _c.captureUpload;
-    final linkInvalid = _linkInvalid;
-    final String message;
-    if (upload == null) {
-      message = l.shoppingMissingCapture;
-    } else if (upload.status == BidPhotoUploadStatus.uploading) {
-      message = l.shoppingCartUploading;
-    } else if (upload.status == BidPhotoUploadStatus.failed) {
-      message = l.shoppingCartUploadFailed;
-    } else if (linkInvalid) {
-      message = l.shoppingInvalidCartLink;
-    } else {
-      message = l.shoppingMissingCapture;
-    }
-    // Capture là mais lien invalide : le lien prend le focus.
-    final focusLink =
-        upload?.status == BidPhotoUploadStatus.ready && linkInvalid;
+    final message = switch (upload?.status) {
+      BidPhotoUploadStatus.uploading => l.shoppingCartUploading,
+      BidPhotoUploadStatus.failed => l.shoppingCartUploadFailed,
+      _ => l.shoppingCartProofMissing,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // L'app ne capture rien : l'expéditeur fait sa capture d'écran du
-        // panier (sur le site du marchand), puis la joint ici.
-        if (upload == null) ...[
+        // panier (sur le site du marchand), puis la joint ici. Sans article,
+        // c'est la seule preuve du panier.
+        if (upload == null && !withItems) ...[
           Text(
             l.shoppingCartCaptureHint,
             style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
@@ -480,31 +541,10 @@ class _ShoppingPurchaseStepState extends State<ShoppingPurchaseStep> {
           message: message,
           attempt: widget.attempt,
           scrollTarget: first == CreateBidField.cartProof,
-          focusNode: focusLink ? _cartUrlFocus : null,
           radius: BorderRadius.circular(DonyRadius.card),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (upload == null)
-                _AttachCaptureButton(onTap: _attachCapture)
-              else
-                _CaptureTile(upload: upload, onRemove: _c.removeCapture),
-              const SizedBox(height: DonySpacing.md),
-              DonyTextField(
-                key: const Key('shopping-cart-link-field'),
-                controller: _c.cartUrlCtrl,
-                focusNode: _cartUrlFocus,
-                label: l.shoppingCartLinkLabel,
-                hint: l.shoppingCartLinkHint,
-                keyboardType: TextInputType.url,
-                autocorrect: false,
-                enableSuggestions: false,
-                inputFormatters: [
-                  LengthLimitingTextInputFormatter(kShoppingCartUrlMaxLength),
-                ],
-              ),
-            ],
-          ),
+          child: upload == null
+              ? _AttachCaptureButton(onTap: _attachCapture)
+              : _CaptureTile(upload: upload, onRemove: _c.removeCapture),
         ),
         const SizedBox(height: DonySpacing.xs),
         Padding(

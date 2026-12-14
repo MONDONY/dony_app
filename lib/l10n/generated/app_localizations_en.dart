@@ -29429,7 +29429,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorShoppingCartProofRequiredMessage =>
-      'Attach the link or a screenshot of your cart so the traveler can see what you want to buy.';
+      'Add at least one item or a screenshot of your cart so the traveler can see what you want to buy.';
 
   @override
   String get errorShoppingInvalidCartUrlTitle => 'Invalid cart link';
@@ -29970,20 +29970,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingCartRemove => 'Remove the screenshot';
 
   @override
-  String get shoppingCartLinkLabel => 'Cart link (optional)';
+  String get shoppingCartLabelOptional => 'Cart screenshot (optional)';
 
   @override
-  String get shoppingCartLinkHint => 'E.g. https://www.zara.com/uk/cart';
+  String get shoppingRequestItemsTitle => 'Items from your selection';
+
+  @override
+  String get shoppingItemsUploading => 'Uploading the item photos';
+
+  @override
+  String get shoppingCartProofMissing =>
+      'Add at least one item or a cart screenshot';
+
+  @override
+  String get shoppingItemsRefused =>
+      'Some items from your selection can\'t be sent. Remove them, then try again.';
 
   @override
   String get shoppingCartHelp => 'The traveler sees it before accepting.';
-
-  @override
-  String get shoppingMissingCapture => 'Attach a screenshot of your cart';
-
-  @override
-  String get shoppingInvalidCartLink =>
-      'Paste a full link starting with https://';
 
   @override
   String get shoppingCaptureFailed =>
@@ -30003,7 +30007,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingSummaryCartCapture => 'Cart screenshot attached';
 
   @override
-  String get shoppingSummaryCartBoth => 'Cart screenshot and link attached';
+  String shoppingSummaryItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items from your selection',
+      one: '1 item from your selection',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingSummaryItemsAndCapture(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items and the cart screenshot',
+      one: '1 item and the cart screenshot',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get shoppingSummaryTilePurchase => 'Your purchase';

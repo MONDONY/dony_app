@@ -426,6 +426,8 @@ void main() {
           () => backend.capture(AnalyticsEvents.shoppingParcelCreated, {
             'merchant': 'zara',
             'weight': 5.0,
+            'items': 0,
+            'proof': 'capture',
           }),
         ).called(1);
         verify(
@@ -462,6 +464,8 @@ void main() {
         () => backend.capture(AnalyticsEvents.shoppingParcelCreated, {
           'merchant': 'decathlon',
           'weight': 5.0,
+          'items': 0,
+          'proof': 'capture',
         }),
       ).called(1);
     });
@@ -486,6 +490,8 @@ void main() {
       verify(
         () => backend.capture(AnalyticsEvents.shoppingParcelCreated, {
           'weight': 5.0,
+          'items': 0,
+          'proof': 'capture',
         }),
       ).called(1);
     });
@@ -501,6 +507,7 @@ void main() {
       verify(
         () => backend.capture(AnalyticsEvents.shoppingParcelCreated, {
           'weight': 5.0,
+          'items': 0,
         }),
       ).called(1);
       final all = verify(
@@ -509,6 +516,58 @@ void main() {
       expect(all, isNot(contains('Awa')));
       expect(all, isNot(contains('secret')));
       expect(all, isNot(contains('boutique.example')));
+    });
+
+    test('shopping_parcel_created carries items and proof', () async {
+      stubCreate().thenAnswer((_) async => _buildBid());
+      ShoppingDetails withItems({String? capture}) => ShoppingDetails(
+        merchantCode: 'zara',
+        merchantName: 'Zara',
+        expectedDeliveryDate: DateTime(2026, 12, 20),
+        cartCaptureKey: capture,
+        items: const [
+          ShoppingItemDetails(
+            name: 'Robe midi satinée',
+            productUrl: 'https://www.zara.com/fr/fr/robe-p1.html',
+            imageKey: 'bids/sender1/robe.jpg',
+          ),
+          ShoppingItemDetails(
+            name: 'Sac cabas',
+            productUrl: 'https://www.zara.com/fr/fr/sac-p2.html',
+          ),
+        ],
+      );
+
+      final bloc = makeBloc();
+      bloc.add(create(withItems()));
+      await bloc.stream.firstWhere((s) => s is BidCreated);
+      bloc.add(create(withItems(capture: 'bids/sender1/panier.jpg')));
+      await bloc.stream.firstWhere((s) => s is BidCreated);
+      await Future<void>.delayed(Duration.zero);
+
+      verify(
+        () => backend.capture(AnalyticsEvents.shoppingParcelCreated, {
+          'merchant': 'zara',
+          'weight': 5.0,
+          'items': 2,
+          'proof': 'items',
+        }),
+      ).called(1);
+      verify(
+        () => backend.capture(AnalyticsEvents.shoppingParcelCreated, {
+          'merchant': 'zara',
+          'weight': 5.0,
+          'items': 2,
+          'proof': 'both',
+        }),
+      ).called(1);
+      // Ni nom d'article, ni lien, ni clé d'image dans une mesure.
+      final all = verify(
+        () => backend.capture(any(), captureAny()),
+      ).captured.map((p) => '$p').join('|');
+      expect(all, isNot(contains('Robe')));
+      expect(all, isNot(contains('zara.com')));
+      expect(all, isNot(contains('bids/')));
     });
 
     test(
@@ -611,6 +670,8 @@ void main() {
           () => backend.capture(AnalyticsEvents.shoppingParcelCreated, {
             'merchant': 'zara',
             'weight': 3.0,
+            'items': 0,
+            'proof': 'capture',
           }),
         ).called(1);
         verify(

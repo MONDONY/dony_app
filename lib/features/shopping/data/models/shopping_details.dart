@@ -11,12 +11,72 @@ final List<({String code, String name})> kShoppingMerchants = List.unmodifiable(
 /// Longueur maximale du nom d'une boutique « Autre » (règle du back).
 const int kShoppingMerchantNameMaxLength = 80;
 
+/// Article de la sélection Yadony envoyé avec la demande (élément de
+/// `shopping.items[]`, yadony-back #846), déjà mis au format du back par
+/// `shoppingItemDetailsOf` : nom de 1 à 200 caractères, prix arrondi au
+/// centime dans ]0 ; 100 000] avec sa devise (les deux ou aucun), lien
+/// `https` sans fragment de 500 caractères au plus, clé d'image rendue par
+/// `POST /bids/photos`. L'adresse de l'image chez le marchand n'en fait
+/// jamais partie.
+///
+/// Un champ nul est absent du JSON. [toString] ne montre ni le nom ni le
+/// lien : un article peut finir dans un journal.
+@immutable
+class ShoppingItemDetails {
+  const ShoppingItemDetails({
+    required this.name,
+    this.priceAmount,
+    this.priceCurrency,
+    required this.productUrl,
+    this.imageKey,
+  });
+
+  final String name;
+  final double? priceAmount;
+
+  /// Code ISO à trois lettres majuscules, présent si et seulement si
+  /// [priceAmount] l'est.
+  final String? priceCurrency;
+  final String productUrl;
+
+  /// Clé de l'image téléversée (sous `bids/{senderId}/`), nulle sans image.
+  final String? imageKey;
+
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'priceAmount': ?priceAmount,
+    'priceCurrency': ?priceCurrency,
+    'productUrl': productUrl,
+    'imageKey': ?imageKey,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is ShoppingItemDetails &&
+      other.name == name &&
+      other.priceAmount == priceAmount &&
+      other.priceCurrency == priceCurrency &&
+      other.productUrl == productUrl &&
+      other.imageKey == imageKey;
+
+  @override
+  int get hashCode =>
+      Object.hash(name, priceAmount, priceCurrency, productUrl, imageKey);
+
+  @override
+  String toString() =>
+      'ShoppingItemDetails(price: ${priceAmount != null}, '
+      'image: ${imageKey != null})';
+}
+
 /// Bloc `shopping` d'une demande « achat en ligne », envoyé avec la demande
 /// sur les trois chemins de création (`POST /bids/checkout`,
 /// `POST /announcements/{id}/bids`, `POST /announcements/{id}/bids/negotiation`).
 ///
-/// Un champ nul est absent du JSON. La date part en `yyyy-MM-dd`. Le back
-/// exige au moins le lien ou la clé de la capture ; l'app exige la capture.
+/// Un champ nul est absent du JSON, `items` aussi quand il n'y a pas
+/// d'article. La date part en `yyyy-MM-dd`. Preuve du panier (D2, lot 2b) :
+/// au moins un article ou la clé de la capture. L'app n'envoie plus de lien
+/// de panier ([cartUrl] reste dans le modèle, le back l'accepte encore).
 @immutable
 class ShoppingDetails {
   const ShoppingDetails({
@@ -25,6 +85,7 @@ class ShoppingDetails {
     required this.expectedDeliveryDate,
     this.cartUrl,
     this.cartCaptureKey,
+    this.items = const [],
   });
 
   /// Code d'une boutique de [kShoppingMerchants], ou d'une boutique de la
@@ -36,11 +97,15 @@ class ShoppingDetails {
   /// Date de livraison annoncée par le marchand, chez le voyageur.
   final DateTime expectedDeliveryDate;
 
-  /// Lien `https` du panier, facultatif.
+  /// Lien `https` du panier. Jamais rempli par l'app depuis le lot 2b : il
+  /// menait le voyageur à l'accueil du site.
   final String? cartUrl;
 
   /// Clé de la capture du panier, rendue par `POST /bids/photos`.
   final String? cartCaptureKey;
+
+  /// Articles de la sélection (20 au plus), dans l'ordre de la sélection.
+  final List<ShoppingItemDetails> items;
 
   Map<String, dynamic> toJson() => {
     'merchantName': merchantName,
@@ -48,6 +113,7 @@ class ShoppingDetails {
     'expectedDeliveryDate': _dateOnly(expectedDeliveryDate),
     'cartUrl': ?cartUrl,
     'cartCaptureKey': ?cartCaptureKey,
+    if (items.isNotEmpty) 'items': [for (final i in items) i.toJson()],
   };
 
   @override
@@ -57,7 +123,8 @@ class ShoppingDetails {
       other.merchantName == merchantName &&
       other.expectedDeliveryDate == expectedDeliveryDate &&
       other.cartUrl == cartUrl &&
-      other.cartCaptureKey == cartCaptureKey;
+      other.cartCaptureKey == cartCaptureKey &&
+      listEquals(other.items, items);
 
   @override
   int get hashCode => Object.hash(
@@ -66,6 +133,7 @@ class ShoppingDetails {
     expectedDeliveryDate,
     cartUrl,
     cartCaptureKey,
+    Object.hashAll(items),
   );
 }
 

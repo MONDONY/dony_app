@@ -59,6 +59,45 @@ const _shoppingJson = {
   'cartCaptureKey': 'bids/sender-001/panier.jpg',
 };
 
+/// Achat du lot 2b : les articles de la sélection, sans lien de panier ni
+/// capture (un article suffit comme preuve).
+final _withItems = ShoppingDetails(
+  merchantCode: 'zara',
+  merchantName: 'Zara',
+  expectedDeliveryDate: DateTime(2026, 12, 15),
+  items: const [
+    ShoppingItemDetails(
+      name: 'Robe midi satinée',
+      priceAmount: 39.95,
+      priceCurrency: 'EUR',
+      productUrl: 'https://www.zara.com/fr/fr/robe-p1.html',
+      imageKey: 'bids/sender-001/robe.jpg',
+    ),
+    ShoppingItemDetails(
+      name: 'Sac cabas',
+      productUrl: 'https://www.zara.com/fr/fr/sac-p2.html',
+    ),
+  ],
+);
+
+const _itemsJson = [
+  {
+    'name': 'Robe midi satinée',
+    'priceAmount': 39.95,
+    'priceCurrency': 'EUR',
+    'productUrl': 'https://www.zara.com/fr/fr/robe-p1.html',
+    'imageKey': 'bids/sender-001/robe.jpg',
+  },
+  {'name': 'Sac cabas', 'productUrl': 'https://www.zara.com/fr/fr/sac-p2.html'},
+];
+
+const _withItemsJson = {
+  'merchantName': 'Zara',
+  'merchantCode': 'zara',
+  'expectedDeliveryDate': '2026-12-15',
+  'items': _itemsJson,
+};
+
 void main() {
   late RecordingApi api;
 
@@ -86,6 +125,13 @@ void main() {
       await checkout(shopping: _details);
       expect(lastBody()['shopping'], _shoppingJson);
       expect(lastBody()['parcelValue'], 79.9);
+    });
+
+    test('request body carries shopping.items', () async {
+      await checkout(shopping: _withItems);
+      final body = jsonDecode(jsonEncode(lastBody())) as Map<String, dynamic>;
+      expect(body['shopping'], _withItemsJson);
+      expect(body['shopping'], isNot(contains('cartUrl')));
     });
 
     test('colis ordinaire : corps inchangé, octet pour octet', () async {
@@ -127,6 +173,12 @@ void main() {
       expect(lastBody()['shopping'], _shoppingJson);
     });
 
+    test('articles de la sélection : shopping.items dans le corps', () async {
+      await create(shopping: _withItems);
+      final body = jsonDecode(jsonEncode(lastBody())) as Map<String, dynamic>;
+      expect(body['shopping'], _withItemsJson);
+    });
+
     test('colis ordinaire : corps inchangé, octet pour octet', () async {
       await create(method: BidPaymentMethod.cash);
       expect(
@@ -163,6 +215,15 @@ void main() {
         await propose(shopping: _details);
         expect(lastBody()['shopping'], _shoppingJson);
         expect(lastBody()['paymentMethod'], 'STRIPE');
+      },
+    );
+
+    test(
+      'articles de la sélection : shopping.items avec la proposition',
+      () async {
+        await propose(shopping: _withItems);
+        final body = jsonDecode(jsonEncode(lastBody())) as Map<String, dynamic>;
+        expect(body['shopping'], _withItemsJson);
       },
     );
 

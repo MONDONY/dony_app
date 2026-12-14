@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
 import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
+import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_purchase_controller.dart';
 import 'package:dony/features/shopping/presentation/shopping_purchase_step.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -16,6 +19,47 @@ import 'package:mocktail/mocktail.dart';
 class _MockBidRepository extends Mock implements BidRepository {}
 
 class _MockAnalytics extends Mock implements AnalyticsService {}
+
+ShoppingSelectionItem _item(
+  String localId, {
+  String name = 'Robe midi satinée',
+  double? price = 39.95,
+  String url = 'https://www.zara.com/fr/fr/robe-p1.html',
+}) => ShoppingSelectionItem(
+  localId: localId,
+  merchantKey: 'zara',
+  merchantCode: 'zara',
+  merchantName: 'Zara',
+  name: name,
+  priceAmount: price,
+  priceCurrency: price == null ? null : 'EUR',
+  productUrl: Uri.parse(url),
+  imageSourceUrl: null,
+  source: ShoppingItemSource.page,
+  addedAt: DateTime(2026, 12, 14, 10),
+);
+
+/// Brouillon de « Trouver un voyageur » chez Zara, avec [items].
+void _setDraft(List<ShoppingSelectionItem> items) => ShoppingCartDraftStore.set(
+  ShoppingCartDraft(
+    merchantKey: 'zara',
+    merchantCode: 'zara',
+    merchantName: 'Zara',
+    items: items,
+    createdAt: DateTime(2026, 12, 14, 10),
+  ),
+);
+
+/// Deux articles de la sélection : une robe à 39,95 € et un sac sans prix.
+final _twoItems = [
+  _item('item-1'),
+  _item(
+    'item-2',
+    name: 'Sac cabas',
+    price: null,
+    url: 'https://www.zara.com/fr/fr/sac-p2.html',
+  ),
+];
 
 void main() {
   late _MockBidRepository repo;
@@ -47,6 +91,8 @@ void main() {
     ).thenAnswer((_) async {});
     controller = ShoppingPurchaseController(
       capture: BidPhotosCubit(repo, analytics),
+      repository: repo,
+      analytics: analytics,
     )..online.value = true;
     contents = ValueNotifier({});
     otherSelected = ValueNotifier(false);
@@ -55,6 +101,7 @@ void main() {
   });
 
   tearDown(() {
+    ShoppingCartDraftStore.clear();
     controller.dispose();
     contents.dispose();
     otherSelected.dispose();
@@ -139,9 +186,14 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Joindre une capture'), findsOneWidget);
-    expect(find.text('Lien du panier (facultatif)'), findsOneWidget);
     expect(find.text("Le voyageur le verra avant d'accepter."), findsOneWidget);
     expect(find.text('Montrez-nous votre colis'), findsNothing);
+    // Plus de lien du panier (D2) : il menait à l'accueil du site.
+    expect(find.text('Lien du panier (facultatif)'), findsNothing);
+    expect(find.byKey(const Key('shopping-cart-link-field')), findsNothing);
+    // Sans article, la capture reste obligatoire.
+    expect(find.text('Articles de votre sélection'), findsNothing);
+    expect(find.textContaining('obligatoire'), findsOneWidget);
   });
 
   testWidgets('boutique de la liste, puis « Autre » avec un nom libre', (
@@ -262,23 +314,62 @@ void main() {
     expect(find.text('Touchez au moins un contenu'), findsOneWidget);
     expect(find.text('Indiquez la valeur de votre commande'), findsOneWidget);
     expect(find.text('Choisissez la date de livraison prévue'), findsOneWidget);
-    expect(find.text('Joignez une capture de votre panier'), findsOneWidget);
-  });
-
-  testWidgets('capture jointe mais lien invalide : le message le dit', (
-    tester,
-  ) async {
-    await controller.attachCapture('/tmp/panier.png');
-    controller.cartUrlCtrl.text = 'http://zara.com/panier';
-    await pump(
-      tester,
-      step(highlighted: const {CreateBidField.cartProof}, attempt: 1),
-    );
-
     expect(
-      find.text('Collez un lien complet qui commence par https://'),
+      find.text('Ajoutez au moins un article ou une capture du panier'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('articles de la sélection : bloc au-dessus de la capture, '
+      'capture facultative', (tester) async {
+    _setDraft(_twoItems);
+    controller.applyPendingDraft();
+    await pump(tester, step());
+
+    expect(find.text('Articles de votre sélection'), findsOneWidget);
+    expect(find.text('Robe midi satinée'), findsOneWidget);
+    expect(find.text('Sac cabas'), findsOneWidget);
+    expect(find.text(formatPriceIn(39.95, 'EUR')), findsOneWidget);
+    expect(find.text('Prix non lu'), findsOneWidget);
+    expect(find.text('Capture du panier (facultatif)'), findsOneWidget);
+    expect(find.textContaining('obligatoire'), findsNothing);
+    // Au-dessus de la capture du panier.
+    expect(
+      tester.getTopLeft(find.text('Articles de votre sélection')).dy,
+      lessThan(
+        tester.getTopLeft(find.byKey(const Key('shopping-cart-attach'))).dy,
+      ),
+    );
+  });
+
+  testWidgets('retirer un article : il quitte la demande ; le dernier '
+      'retiré, la capture redevient obligatoire', (tester) async {
+    _setDraft(_twoItems);
+    controller.applyPendingDraft();
+    await pump(tester, step());
+
+    await tap(tester, find.byKey(const Key('shopping-request-remove-item-1')));
+    expect(controller.items.value.map((i) => i.localId), ['item-2']);
+    expect(find.text('Robe midi satinée'), findsNothing);
+
+    await tap(tester, find.byKey(const Key('shopping-request-remove-item-2')));
+    expect(controller.items.value, isEmpty);
+    expect(find.text('Articles de votre sélection'), findsNothing);
+    expect(find.textContaining('Capture de votre panier'), findsOneWidget);
+    expect(find.textContaining('obligatoire'), findsOneWidget);
+  });
+
+  testWidgets('photos des articles en cours d\'envoi : le cadre le dit', (
+    tester,
+  ) async {
+    _setDraft([_item('item-1')]);
+    controller.applyPendingDraft();
+    await pump(
+      tester,
+      step(highlighted: const {CreateBidField.itemImagesUploading}, attempt: 1),
+    );
+
+    expect(find.text("Les photos des articles s'envoient"), findsOneWidget);
   });
 
   testWidgets('« Autre » sans nom : le cadre est sur le champ du nom', (
@@ -299,10 +390,21 @@ void main() {
       testWidgets('${locale.languageCode} : tout rempli et tout signalé', (
         tester,
       ) async {
+        _setDraft([
+          ..._twoItems,
+          _item(
+            'item-3',
+            name:
+                'Ensemble pantalon large taille haute et veste '
+                'croisée en lin mélangé, coupe ample, édition limitée',
+            price: 99999.99,
+            url: 'https://www.zara.com/fr/fr/ensemble-p3.html',
+          ),
+        ]);
+        controller.applyPendingDraft();
         await controller.attachCapture('/tmp/panier.png');
         controller.merchant.value = kShoppingOtherMerchant;
         controller.deliveryDate.value = DateTime(2026, 12, 15);
-        controller.cartUrlCtrl.text = 'zara.com';
         otherSelected.value = true;
         await pump(
           tester,
@@ -313,13 +415,25 @@ void main() {
               CreateBidField.otherContent,
               CreateBidField.parcelValue,
               CreateBidField.cartProof,
+              CreateBidField.itemImagesUploading,
             },
             attempt: 1,
           ),
         );
         expect(tester.takeException(), isNull);
+        // « Retirer » tient sur une ligne, à sa taille normale.
+        final remove = find.byKey(const Key('shopping-request-remove-item-1'));
+        expect(tester.getSize(remove).height, lessThan(56));
       });
     }
+
+    testWidgets('anglais : bloc des articles traduit', (tester) async {
+      _setDraft(_twoItems);
+      controller.applyPendingDraft();
+      await pump(tester, step(locale: AppL10n.en));
+      expect(find.text('Items from your selection'), findsOneWidget);
+      expect(find.text('Cart screenshot (optional)'), findsOneWidget);
+    });
 
     testWidgets('anglais : textes traduits', (tester) async {
       await pump(tester, step(locale: AppL10n.en));
@@ -329,7 +443,7 @@ void main() {
         find.text('Take a screenshot of your cart, then attach it here.'),
         findsOneWidget,
       );
-      expect(find.text('Cart link (optional)'), findsOneWidget);
+      expect(find.text('Cart link (optional)'), findsNothing);
       expect(
         find.text('By Wed 16 Dec at the latest, 2 days before departure.'),
         findsOneWidget,

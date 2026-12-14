@@ -2153,8 +2153,11 @@ abstract final class AnalyticsEvents {
 
   /// Demande de colis achat en ligne créée avec succès, sur l'un des trois
   /// chemins (paiement par carte, autre moyen, proposition de prix). Propriétés
-  /// `merchant`, `weight`. Doublée de `bid_submitted` / `bid_checkout_started` /
-  /// `trip_negotiation_proposed`, qui portent alors `parcel_kind: shopping`.
+  /// `merchant`, `weight`, `items` (articles de la sélection envoyés, 0
+  /// possible) et `proof` (`items`, `capture` ou `both` : ce qui prouve le
+  /// panier), `shoppingParcelCreatedProperties`. Doublée de `bid_submitted` /
+  /// `bid_checkout_started` / `trip_negotiation_proposed`, qui portent alors
+  /// `parcel_kind: shopping`.
   static const shoppingParcelCreated = 'shopping_parcel_created';
 
   /// Accord de réception donné par le voyageur (`PUT …/reception-consent`
@@ -2297,8 +2300,11 @@ abstract final class AnalyticsEvents {
   /// octets, 10 s). Propriétés `merchant` (code d'une boutique de la
   /// vitrine, absent pour un autre site) et `reason` (`notHttps`,
   /// `redirectNotHttps`, `tooManyRedirects`, `httpError`, `notImage`,
-  /// `tooLarge`, `timeout`, `network`). Jamais l'adresse de l'image ni
-  /// l'hôte.
+  /// `tooLarge`, `timeout`, `network`). Émise aussi par
+  /// `ShoppingPurchaseController` avec `reason: upload` quand le
+  /// téléversement de l'image d'un article de la demande échoue (quota
+  /// `photo-upload-quota-exceeded`, réseau) : l'article part sans image.
+  /// Jamais l'adresse de l'image ni l'hôte.
   static const shoppingSelectionImageFailed = 'shopping_selection_image_failed';
 
   /// « Ma sélection » ouverte par le sac de la barre du site marchand

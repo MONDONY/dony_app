@@ -47181,7 +47181,7 @@ abstract class AppLocalizations {
   /// Message de l'erreur shopping-cart-proof-required (error_catalog.dart).
   ///
   /// In fr, this message translates to:
-  /// **'Joignez le lien ou une capture de votre panier pour que le voyageur voie ce que vous voulez acheter.'**
+  /// **'Ajoutez au moins un article ou une capture de votre panier pour que le voyageur voie ce que vous voulez acheter.'**
   String get errorShoppingCartProofRequiredMessage;
 
   /// Titre de l'erreur shopping-invalid-cart-url (error_catalog.dart).
@@ -47994,7 +47994,7 @@ abstract class AppLocalizations {
   /// **'Choisissez la date de livraison prévue'**
   String get shoppingMissingDeliveryDate;
 
-  /// Écran 2 en achat en ligne : libellé de la capture du panier (obligatoire).
+  /// Écran 2 en achat en ligne : libellé de la capture du panier, obligatoire quand aucun article de la sélection ne part avec la demande.
   ///
   /// In fr, this message translates to:
   /// **'Capture de votre panier'**
@@ -48042,35 +48042,41 @@ abstract class AppLocalizations {
   /// **'Retirer la capture'**
   String get shoppingCartRemove;
 
-  /// Champ facultatif du lien https du panier.
+  /// Écran 2 en achat en ligne : libellé de la capture du panier quand au moins un article de la sélection part avec la demande (la capture devient facultative).
   ///
   /// In fr, this message translates to:
-  /// **'Lien du panier (facultatif)'**
-  String get shoppingCartLinkLabel;
+  /// **'Capture du panier (facultatif)'**
+  String get shoppingCartLabelOptional;
 
-  /// Exemple dans le champ du lien du panier.
+  /// Écran 2 en achat en ligne : titre du bloc des articles de la sélection Yadony qui partent avec la demande (vignette, nom, prix, « Retirer »), au-dessus de la capture du panier.
   ///
   /// In fr, this message translates to:
-  /// **'Ex. https://www.zara.com/fr/panier'**
-  String get shoppingCartLinkHint;
+  /// **'Articles de votre sélection'**
+  String get shoppingRequestItemsTitle;
 
-  /// Aide sous le panier : le voyageur voit la capture et le lien avant d'accepter.
+  /// Écran 2 en achat en ligne : les images des articles de la sélection sont en cours d'envoi ; ligne sous les articles et cadre orange quand « Suivant » est touché avant la fin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les photos des articles s\'envoient'**
+  String get shoppingItemsUploading;
+
+  /// Cadre orange de l'écran 2 en achat en ligne, et message d'un refus 422 shopping-cart-proof-required : ni article de la sélection ni capture du panier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez au moins un article ou une capture du panier'**
+  String get shoppingCartProofMissing;
+
+  /// Snack : la demande d'achat en ligne est refusée par le back à cause d'un article (422 shopping-invalid-item, shopping-invalid-item-url, shopping-too-many-items ou champ d'un article vide ou trop long) ; l'écran 2 revient. Jamais le texte technique du serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Certains articles de votre sélection ne peuvent pas partir. Retirez-les, puis réessayez.'**
+  String get shoppingItemsRefused;
+
+  /// Aide sous le panier : le voyageur voit les articles et la capture avant d'accepter.
   ///
   /// In fr, this message translates to:
   /// **'Le voyageur le verra avant d\'accepter.'**
   String get shoppingCartHelp;
-
-  /// Cadre orange : capture du panier manquante.
-  ///
-  /// In fr, this message translates to:
-  /// **'Joignez une capture de votre panier'**
-  String get shoppingMissingCapture;
-
-  /// Cadre orange : lien du panier saisi mais invalide.
-  ///
-  /// In fr, this message translates to:
-  /// **'Collez un lien complet qui commence par https://'**
-  String get shoppingInvalidCartLink;
 
   /// Snack : la galerie n'a pas pu rendre la capture.
   ///
@@ -48090,17 +48096,23 @@ abstract class AppLocalizations {
   /// **'Livraison prévue chez le voyageur le {date}'**
   String shoppingSummaryDelivery(String date);
 
-  /// Récapitulatif : capture jointe, sans lien.
+  /// Récapitulatif : capture du panier jointe, sans article de la sélection.
   ///
   /// In fr, this message translates to:
   /// **'Capture du panier jointe'**
   String get shoppingSummaryCartCapture;
 
-  /// Récapitulatif : capture et lien joints.
+  /// Récapitulatif d'un achat en ligne : articles de la sélection joints, sans capture. {count} = articles.
   ///
   /// In fr, this message translates to:
-  /// **'Capture et lien du panier joints'**
-  String get shoppingSummaryCartBoth;
+  /// **'{count, plural, =1{1 article de votre sélection} other{{count} articles de votre sélection}}'**
+  String shoppingSummaryItems(int count);
+
+  /// Récapitulatif d'un achat en ligne : articles de la sélection et capture du panier joints. {count} = articles.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 article et la capture du panier} other{{count} articles et la capture du panier}}'**
+  String shoppingSummaryItemsAndCapture(int count);
 
   /// Récapitulatif : libellé de la tuile du contenu en achat en ligne.
   ///

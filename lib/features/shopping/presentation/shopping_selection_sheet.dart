@@ -1,15 +1,13 @@
 import 'dart:async';
-import 'dart:io';
 
-import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
-import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
+import 'package:dony/features/shopping/presentation/shopping_item_row.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -206,8 +204,9 @@ class _SelectionContentState extends State<_SelectionContent> {
         ),
         const SizedBox(height: DonySpacing.sm),
         for (final item in shownItems) ...[
-          _ItemRow(
+          ShoppingItemRow(
             item: item,
+            keyPrefix: 'shopping-selection',
             onRemove: () => unawaited(
               context.read<ShoppingSelectionCubit>().remove(item.localId),
             ),
@@ -215,119 +214,6 @@ class _SelectionContentState extends State<_SelectionContent> {
           if (item != shownItems.last) const Divider(height: DonySpacing.base),
         ],
       ],
-    );
-  }
-}
-
-/// Ligne d'un article : vignette, nom, prix, « Retirer ».
-class _ItemRow extends StatelessWidget {
-  const _ItemRow({required this.item, required this.onRemove});
-
-  final ShoppingSelectionItem item;
-  final VoidCallback onRemove;
-
-  static const double _thumb = 56;
-
-  /// Prix dans sa devise ; une devise hors du catalogue de l'app garde son
-  /// code (jamais affichée en euros par erreur).
-  static String _price(double amount, String currency) =>
-      SupportedCurrency.fromCode(currency) != null
-      ? formatPriceIn(amount, currency)
-      : '${formatKgPrice(amount)} $currency';
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    final amount = item.priceAmount;
-    final currency = item.priceCurrency;
-    final priced = amount != null && currency != null;
-    return Padding(
-      key: Key('shopping-selection-item-${item.localId}'),
-      padding: const EdgeInsets.symmetric(vertical: DonySpacing.xs),
-      child: Row(
-        children: [
-          _Thumbnail(path: item.localImagePath, size: _thumb),
-          const SizedBox(width: DonySpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  item.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  priced
-                      ? _price(amount, currency)
-                      : l.shoppingSelectionNoPrice,
-                  style: tt.bodySmall?.copyWith(
-                    color: priced ? cs.onSurface : cs.onSurfaceVariant,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: DonySpacing.xs),
-          TextButton(
-            key: Key('shopping-selection-remove-${item.localId}'),
-            onPressed: onRemove,
-            style: TextButton.styleFrom(
-              foregroundColor: cs.error,
-              minimumSize: const Size(kDonyMinTapTarget, kDonyMinTapTarget),
-            ),
-            child: Text(
-              l.shoppingSelectionRemove,
-              maxLines: 1,
-              softWrap: false,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Vignette de l'image gardée sur le téléphone, ou une icône sans image.
-class _Thumbnail extends StatelessWidget {
-  const _Thumbnail({required this.path, required this.size});
-
-  final String? path;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final placeholder = ColoredBox(
-      color: donyInsetCardColor(context),
-      child: Center(
-        child: DonyIcon('image', size: 22, color: cs.onSurfaceVariant),
-      ),
-    );
-    final local = path;
-    final cache = (size * MediaQuery.devicePixelRatioOf(context)).round();
-    return ExcludeSemantics(
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(DonyRadius.md),
-        child: SizedBox.square(
-          dimension: size,
-          child: local == null
-              ? placeholder
-              : Image.file(
-                  File(local),
-                  fit: BoxFit.cover,
-                  cacheWidth: cache,
-                  gaplessPlayback: true,
-                  errorBuilder: (_, _, _) => placeholder,
-                ),
-        ),
-      ),
     );
   }
 }

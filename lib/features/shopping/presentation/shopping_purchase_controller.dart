@@ -1,12 +1,18 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:math' as math;
 
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/matching/bloc/bid_photo_upload.dart';
 import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
 import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
+import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/shopping/data/models/shopping_details.dart';
 import 'package:dony/features/shopping/domain/shopping_analytics.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
-import 'package:dony/features/shopping/domain/shopping_eligibility.dart';
+import 'package:dony/features/shopping/domain/shopping_request_items.dart';
+import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -15,8 +21,9 @@ import 'package:flutter/widgets.dart';
 const String kShoppingOtherMerchant = 'other';
 
 /// Saisie de l'achat en ligne à l'écran 2 de « Faire une demande » : choix
-/// « Je l'achète en ligne », boutique, date de livraison prévue, lien et
-/// capture du panier. La valeur et le contenu restent ceux de l'écran.
+/// « Je l'achète en ligne », boutique, date de livraison prévue, articles de
+/// la sélection et capture du panier. La valeur et le contenu restent ceux
+/// de l'écran.
 ///
 /// Comme `RecipientSectionController`, il vit dans le `State` de
 /// `CreateBidScreen`, créé seulement pour un trajet éligible, et y est disposé
@@ -26,18 +33,35 @@ const String kShoppingOtherMerchant = 'other';
 ///
 /// Un achat gardé par « Trouver un voyageur » de la vitrine
 /// (`ShoppingCartDraftStore`) préremplit la saisie à la création
-/// ([applyPendingDraft]) ; il est vidé une fois la demande partie
-/// ([requestSent]) ou quand la demande se ferme sur « J'ai déjà le colis ».
+/// ([applyPendingDraft]) : boutique et articles, dont les images gardées
+/// sur le téléphone sont alors téléversées ([maxConcurrentUploads] à la
+/// fois, par [BidRepository.uploadBidPhoto]). Une sélection jamais envoyée
+/// ne consomme donc pas le quota de photos. Le brouillon est vidé une fois
+/// la demande partie ([requestSent]) ou quand la demande se ferme sur
+/// « J'ai déjà le colis ».
 class ShoppingPurchaseController {
-  ShoppingPurchaseController({required this.capture})
-    : _captureState = ValueNotifier(capture.state) {
+  ShoppingPurchaseController({
+    required this.capture,
+    BidRepository? repository,
+    AnalyticsService? analytics,
+  }) : _repository = repository,
+       _analytics = analytics,
+       _captureState = ValueNotifier(capture.state) {
     _captureSub = capture.stream.listen((uploads) {
       _captureState.value = uploads;
     });
   }
 
+  /// Envois d'images d'articles menés en même temps.
+  static const maxConcurrentUploads = 3;
+
   /// Téléversement de la capture du panier (une seule à la fois).
   final BidPhotosCubit capture;
+
+  /// Téléversement des images des articles ; nul (tests d'écran sans
+  /// dépôt) : les articles partent sans image.
+  final BidRepository? _repository;
+  final AnalyticsService? _analytics;
 
   /// « Je l'achète en ligne » choisi.
   final online = ValueNotifier<bool>(false);
@@ -52,14 +76,32 @@ class ShoppingPurchaseController {
   /// Date de livraison prévue chez le voyageur (jour seul).
   final deliveryDate = ValueNotifier<DateTime?>(null);
 
-  /// Lien du panier, facultatif.
-  final cartUrlCtrl = TextEditingController();
-
   final ValueNotifier<List<BidPhotoUpload>> _captureState;
   StreamSubscription<List<BidPhotoUpload>>? _captureSub;
 
+  final _items = ValueNotifier<List<ShoppingSelectionItem>>(const []);
+
+  /// Identifiants locaux des articles dont l'image attend son envoi ou
+  /// s'envoie.
+  final _pendingImages = ValueNotifier<Set<String>>(const {});
+
+  /// Clés des images téléversées, par identifiant local d'article.
+  final _imageKeys = <String, String>{};
+
+  bool _disposed = false;
+
   /// État du téléversement de la capture, suivi par l'écran.
   ValueListenable<List<BidPhotoUpload>> get captureState => _captureState;
+
+  /// Articles de la sélection qui partent avec la demande, dans l'ordre de
+  /// la sélection (copie du brouillon, sans ceux retirés de la demande).
+  ValueListenable<List<ShoppingSelectionItem>> get items => _items;
+
+  /// Envois des images d'articles, suivis par l'écran.
+  ValueListenable<Set<String>> get pendingImages => _pendingImages;
+
+  /// Des images d'articles s'envoient encore : l'écran 2 attend.
+  bool get itemImagesUploading => _pendingImages.value.isNotEmpty;
 
   /// Tout ce qui peut changer dans la saisie de l'achat.
   Listenable get listenable => Listenable.merge([
@@ -67,8 +109,9 @@ class ShoppingPurchaseController {
     merchant,
     otherMerchantCtrl,
     deliveryDate,
-    cartUrlCtrl,
     _captureState,
+    _items,
+    _pendingImages,
   ]);
 
   /// Capture jointe (dernière), téléversée ou non.
@@ -108,10 +151,12 @@ class ShoppingPurchaseController {
   }
 
   /// Préremplit la saisie avec le brouillon d'achat laissé par « Trouver
-  /// un voyageur » ([ShoppingCartDraftStore]) : « Je l'achète en ligne » et
-  /// la boutique. Jamais de lien de panier : le brouillon n'en porte plus
-  /// (il menait à l'accueil du site). Rien sans brouillon. La date, la
-  /// valeur et la capture restent à saisir.
+  /// un voyageur » ([ShoppingCartDraftStore]) : « Je l'achète en ligne », la
+  /// boutique et ses articles de la sélection (20 au plus, ceux qui ne
+  /// peuvent pas partir écartés), puis lance l'envoi de leurs images. Jamais
+  /// de lien de panier : le brouillon n'en porte plus (il menait à l'accueil
+  /// du site). Rien sans brouillon. La date, la valeur et la capture restent
+  /// à saisir.
   ///
   /// À appeler à la création, pour un trajet éligible seulement : un
   /// brouillon ne s'applique jamais à une demande ordinaire.
@@ -131,12 +176,111 @@ class ShoppingPurchaseController {
       otherMerchantCtrl.text = name;
       if (code != null) _vitrineMerchant = (code: code, name: name);
     }
+    final loaded = [
+      for (final item in draft.items)
+        if (shoppingItemDetailsOf(item) != null) item,
+    ].take(ShoppingSelectionStore.maxItems).toList();
+    _items.value = List.unmodifiable(loaded);
+    // Après les articles : le passage en ligne relit la valeur suggérée.
     online.value = true;
+    unawaited(_uploadImages(loaded));
   }
 
-  /// La demande est partie (créée par le serveur) : le brouillon qui l'a
-  /// préremplie est vidé.
-  void requestSent() => _releaseDraft();
+  /// Retire un article de cette demande (il reste dans la sélection).
+  void removeItem(String localId) {
+    _items.value = List.unmodifiable([
+      for (final i in _items.value)
+        if (i.localId != localId) i,
+    ]);
+    _imageKeys.remove(localId);
+    if (_pendingImages.value.contains(localId)) {
+      _pendingImages.value = {..._pendingImages.value}..remove(localId);
+    }
+  }
+
+  /// Téléverse les images des articles, [maxConcurrentUploads] à la fois,
+  /// dans l'ordre de la sélection.
+  Future<void> _uploadImages(List<ShoppingSelectionItem> items) async {
+    final repository = _repository;
+    final queue = [
+      for (final i in items)
+        if (i.localImagePath != null) i,
+    ];
+    if (repository == null || queue.isEmpty) return;
+    _pendingImages.value = {for (final i in queue) i.localId};
+    var next = 0;
+    Future<void> worker() async {
+      while (next < queue.length && !_disposed) {
+        await _uploadImage(repository, queue[next++]);
+      }
+    }
+
+    await Future.wait([
+      for (var w = 0; w < math.min(maxConcurrentUploads, queue.length); w++)
+        worker(),
+    ]);
+  }
+
+  /// Un échec (quota `photo-upload-quota-exceeded`, réseau, fichier déjà
+  /// effacé) laisse l'article sans image : jamais d'exception, la demande
+  /// peut partir.
+  Future<void> _uploadImage(
+    BidRepository repository,
+    ShoppingSelectionItem item,
+  ) async {
+    final id = item.localId;
+    try {
+      // Retiré de la demande entre-temps : rien à envoyer.
+      if (!_pendingImages.value.contains(id)) return;
+      // Image effacée du téléphone (« Retirer » de la sélection après
+      // « Trouver un voyageur », déconnexion) : l'article part sans elle.
+      if (!File(item.localImagePath!).existsSync()) return;
+      final key = await repository.uploadBidPhoto(item.localImagePath!);
+      if (_disposed) return;
+      if (_items.value.any((i) => i.localId == id)) _imageKeys[id] = key;
+    } catch (_) {
+      if (_disposed) return;
+      unawaited(
+        _analytics?.logEvent(
+          AnalyticsEvents.shoppingSelectionImageFailed,
+          properties: {
+            'merchant': ?shoppingVitrineAnalyticsCode(item.merchantCode),
+            'reason': 'upload',
+          },
+        ),
+      );
+    } finally {
+      if (!_disposed && _pendingImages.value.contains(id)) {
+        _pendingImages.value = {..._pendingImages.value}..remove(id);
+      }
+    }
+  }
+
+  /// Valeur de la commande à proposer, dans [tripCurrency] : la somme des
+  /// prix des articles quand TOUS en ont un dans cette devise, nulle sinon
+  /// (sans article, un prix manquant ou une autre devise).
+  double? suggestedParcelValue(String tripCurrency) {
+    final items = _items.value;
+    if (items.isEmpty) return null;
+    final currency = tripCurrency.trim().toUpperCase();
+    var cents = 0;
+    for (final item in items) {
+      final details = shoppingItemDetailsOf(item);
+      final amount = details?.priceAmount;
+      if (amount == null || details!.priceCurrency != currency) return null;
+      cents += (amount * 100).round();
+    }
+    return cents / 100;
+  }
+
+  /// La demande est partie (créée par le serveur) : ses articles quittent la
+  /// sélection (ceux retirés de la demande y restent), puis le brouillon qui
+  /// l'a préremplie est vidé.
+  void requestSent() {
+    final sent = [for (final i in _items.value) i.localId];
+    if (sent.isNotEmpty) ShoppingSelectionStore.removeAll(sent);
+    _releaseDraft();
+  }
 
   /// Vide le brouillon appliqué, sauf s'il a été remplacé entre-temps (un
   /// autre panier gardé depuis la vitrine).
@@ -165,27 +309,34 @@ class ShoppingPurchaseController {
     isShopping: online.value,
     merchantName: merchantName,
     deliveryDate: deliveryDate.value,
-    cartUrl: cartUrlCtrl.text,
     cartCapturePath: captureUpload?.localPath,
     cartCaptureReady: captureKey != null,
+    itemCount: _items.value.length,
+    itemImagesUploading: itemImagesUploading,
   );
 
   /// Bloc `shopping` à envoyer. Nul pour un colis ordinaire, et aussi quand
-  /// la saisie est incomplète : l'appelant n'envoie alors rien plutôt qu'une
-  /// demande ordinaire par erreur.
+  /// la saisie est incomplète (sans date, sans boutique, ni article ni
+  /// capture prête) : l'appelant n'envoie alors rien plutôt qu'une demande
+  /// ordinaire par erreur. Les articles partent avec la clé de leur image
+  /// quand elle a pu être téléversée.
   ShoppingDetails? details() {
     if (!online.value) return null;
     final date = deliveryDate.value;
-    final key = captureKey;
     final name = merchantName;
-    if (date == null || key == null || name.isEmpty) return null;
-    final url = cartUrlCtrl.text.trim();
+    if (date == null || name.isEmpty) return null;
+    final key = captureKey;
+    final items = [
+      for (final i in _items.value)
+        ?shoppingItemDetailsOf(i, imageKey: _imageKeys[i.localId]),
+    ];
+    if (items.isEmpty && key == null) return null;
     return ShoppingDetails(
       merchantCode: merchantCode,
       merchantName: name,
       expectedDeliveryDate: date,
-      cartUrl: url.isNotEmpty && isValidShoppingCartUrl(url) ? url : null,
       cartCaptureKey: key,
+      items: items,
     );
   }
 
@@ -195,7 +346,7 @@ class ShoppingPurchaseController {
     merchant.value ?? '',
     otherMerchantCtrl.text,
     deliveryDate.value?.toIso8601String() ?? '',
-    cartUrlCtrl.text,
+    _items.value.map((i) => i.localId).join(','),
     captureUpload?.localId ?? '',
   ].join('|');
 
@@ -213,8 +364,10 @@ class ShoppingPurchaseController {
 
   /// La demande se ferme. Le brouillon appliqué est vidé si l'expéditeur a
   /// choisi « J'ai déjà le colis » ; gardé s'il abandonne son achat en ligne
-  /// sans l'envoyer (il peut choisir un autre voyageur).
+  /// sans l'envoyer (il peut choisir un autre voyageur). Un envoi d'image
+  /// encore en cours n'écrit plus rien.
   void dispose() {
+    _disposed = true;
     if (!online.value) _releaseDraft();
     unawaited(_captureSub?.cancel());
     unawaited(capture.close());
@@ -222,7 +375,8 @@ class ShoppingPurchaseController {
     merchant.dispose();
     otherMerchantCtrl.dispose();
     deliveryDate.dispose();
-    cartUrlCtrl.dispose();
     _captureState.dispose();
+    _items.dispose();
+    _pendingImages.dispose();
   }
 }

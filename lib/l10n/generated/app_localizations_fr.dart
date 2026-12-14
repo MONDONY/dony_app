@@ -29621,7 +29621,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errorShoppingCartProofRequiredMessage =>
-      'Joignez le lien ou une capture de votre panier pour que le voyageur voie ce que vous voulez acheter.';
+      'Ajoutez au moins un article ou une capture de votre panier pour que le voyageur voie ce que vous voulez acheter.';
 
   @override
   String get errorShoppingInvalidCartUrlTitle => 'Lien du panier invalide';
@@ -30167,20 +30167,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingCartRemove => 'Retirer la capture';
 
   @override
-  String get shoppingCartLinkLabel => 'Lien du panier (facultatif)';
+  String get shoppingCartLabelOptional => 'Capture du panier (facultatif)';
 
   @override
-  String get shoppingCartLinkHint => 'Ex. https://www.zara.com/fr/panier';
+  String get shoppingRequestItemsTitle => 'Articles de votre sélection';
+
+  @override
+  String get shoppingItemsUploading => 'Les photos des articles s\'envoient';
+
+  @override
+  String get shoppingCartProofMissing =>
+      'Ajoutez au moins un article ou une capture du panier';
+
+  @override
+  String get shoppingItemsRefused =>
+      'Certains articles de votre sélection ne peuvent pas partir. Retirez-les, puis réessayez.';
 
   @override
   String get shoppingCartHelp => 'Le voyageur le verra avant d\'accepter.';
-
-  @override
-  String get shoppingMissingCapture => 'Joignez une capture de votre panier';
-
-  @override
-  String get shoppingInvalidCartLink =>
-      'Collez un lien complet qui commence par https://';
 
   @override
   String get shoppingCaptureFailed =>
@@ -30200,7 +30204,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingSummaryCartCapture => 'Capture du panier jointe';
 
   @override
-  String get shoppingSummaryCartBoth => 'Capture et lien du panier joints';
+  String shoppingSummaryItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count articles de votre sélection',
+      one: '1 article de votre sélection',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingSummaryItemsAndCapture(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count articles et la capture du panier',
+      one: '1 article et la capture du panier',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get shoppingSummaryTilePurchase => 'Votre achat';

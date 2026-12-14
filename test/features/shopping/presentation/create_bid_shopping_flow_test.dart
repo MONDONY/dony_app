@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/config/shopping_flag.dart';
@@ -223,9 +224,9 @@ Future<void> _toParcelStep(WidgetTester tester) async {
   await wizardNext(tester);
 }
 
-/// Écran 2 en achat en ligne : Zara, premier contenu, 80, date du jour,
-/// capture jointe, et éventuellement un lien.
-Future<void> _fillPurchase(WidgetTester tester, {String? link}) async {
+/// Écran 2 en achat en ligne : Zara, premier contenu, 80, date du jour et
+/// capture jointe. Plus de lien du panier (lot 2b, D2).
+Future<void> _fillPurchase(WidgetTester tester) async {
   await wizardTap(tester, find.byKey(const Key('shopping-choice-online')));
   expect(find.byType(ShoppingPurchaseStep), findsOneWidget);
   await wizardTap(tester, find.byKey(const Key('shopping-merchant-zara')));
@@ -236,14 +237,13 @@ Future<void> _fillPurchase(WidgetTester tester, {String? link}) async {
   await tester.tap(find.text('OK'));
   await tester.pumpAndSettle();
   await wizardTap(tester, find.byKey(const Key('shopping-cart-attach')));
-  if (link != null) {
-    await tester.enterText(
-      find.byKey(const Key('shopping-cart-link-field')),
-      link,
-    );
-    await tester.pumpAndSettle();
-  }
 }
+
+/// Date au format du back (`yyyy-MM-dd`).
+String _isoDay(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-'
+    '${d.month.toString().padLeft(2, '0')}-'
+    '${d.day.toString().padLeft(2, '0')}';
 
 /// Écran 3 : destinataire et douane, sans valeur.
 Future<void> _fillRecipient(WidgetTester tester) =>
@@ -293,6 +293,11 @@ void main() {
     }
     if (!getIt.isRegistered<DonyMediaService>()) {
       getIt.registerFactory<DonyMediaService>(() => _media);
+    }
+    // Images des articles de la sélection : même dépôt simulé que la
+    // capture du panier.
+    if (!getIt.isRegistered<BidRepository>()) {
+      getIt.registerFactory<BidRepository>(() => _captureRepo);
     }
   });
 
@@ -431,9 +436,14 @@ void main() {
     await wizardNext(tester);
     expect(find.byType(ShoppingPurchaseStep), findsOneWidget);
     expect(find.text('Choisissez la boutique'), findsOneWidget);
-    expect(find.text('Joignez une capture de votre panier'), findsOneWidget);
+    expect(
+      find.text('Ajoutez au moins un article ou une capture du panier'),
+      findsOneWidget,
+    );
+    // Plus de champ « Lien du panier ».
+    expect(find.byKey(const Key('shopping-cart-link-field')), findsNothing);
 
-    await _fillPurchase(tester, link: 'https://www.zara.com/fr/panier');
+    await _fillPurchase(tester);
     await wizardNext(tester);
     expect(find.byType(RecipientStep), findsOneWidget);
     expect(find.byKey(const Key('recipient-step-value-field')), findsNothing);
@@ -465,10 +475,10 @@ void main() {
         merchantCode: 'zara',
         merchantName: 'Zara',
         expectedDeliveryDate: _todayDay,
-        cartUrl: 'https://www.zara.com/fr/panier',
         cartCaptureKey: 'bids/sender-1/panier.jpg',
       ),
     );
+    expect(checkout.shopping!.toJson(), isNot(contains('cartUrl')));
     expect(checkout.parcelValue, 80);
     // Pas de photo du colis pour un achat en ligne.
     expect(checkout.photoKeys, isNull);
@@ -665,12 +675,38 @@ void main() {
     const captureHint =
         'Prenez une capture de votre panier, puis joignez-la ici.';
 
-    ShoppingCartDraft draft({String? code = 'zara', String? name = 'Zara'}) =>
-        ShoppingCartDraft(
-          merchantKey: code ?? 'shop.example.com',
-          merchantCode: code,
-          merchantName: name,
-          items: [
+    ShoppingSelectionItem item({
+      String localId = 'item-1',
+      String name = 'Robe midi satinée',
+      double? price = 39.95,
+      String url = 'https://www.zara.com/fr/fr/robe-p1.html',
+      String? image,
+    }) => ShoppingSelectionItem(
+      localId: localId,
+      merchantKey: 'zara',
+      merchantCode: 'zara',
+      merchantName: 'Zara',
+      name: name,
+      priceAmount: price,
+      priceCurrency: price == null ? null : 'EUR',
+      productUrl: Uri.parse(url),
+      imageSourceUrl: null,
+      localImagePath: image,
+      source: ShoppingItemSource.page,
+      addedAt: DateTime(2026, 12, 14, 10),
+    );
+
+    ShoppingCartDraft draft({
+      String? code = 'zara',
+      String? name = 'Zara',
+      List<ShoppingSelectionItem>? items,
+    }) => ShoppingCartDraft(
+      merchantKey: code ?? 'shop.example.com',
+      merchantCode: code,
+      merchantName: name,
+      items:
+          items ??
+          [
             ShoppingSelectionItem(
               localId: 'item-1',
               merchantKey: code ?? 'shop.example.com',
@@ -685,10 +721,13 @@ void main() {
               addedAt: DateTime(2026, 12, 14, 10),
             ),
           ],
-          createdAt: DateTime(2026, 12, 14, 10),
-        );
+      createdAt: DateTime(2026, 12, 14, 10),
+    );
 
-    tearDown(ShoppingCartDraftStore.clear);
+    tearDown(() {
+      ShoppingCartDraftStore.clear();
+      ShoppingSelectionStore.clear();
+    });
 
     /// Écran 2 d'un achat prérempli : contenu, valeur, date et capture.
     Future<void> completePrefilled(WidgetTester tester) async {
@@ -705,8 +744,8 @@ void main() {
     }
 
     testWidgets('trajet éligible : « Je l’achète en ligne » présélectionné, '
-        'boutique préremplie, jamais de lien de panier, capture toujours '
-        'obligatoire', (tester) async {
+        'boutique et articles préremplis, jamais de lien de panier, capture '
+        'facultative', (tester) async {
       ShoppingCartDraftStore.set(draft());
       await _open(tester, _trip());
       await _toParcelStep(tester);
@@ -721,38 +760,19 @@ void main() {
             .selected,
         isTrue,
       );
-      expect(
-        tester
-            .widget<EditableText>(
-              find.descendant(
-                of: find.byKey(const Key('shopping-cart-link-field')),
-                matching: find.byType(EditableText),
-              ),
-            )
-            .controller
-            .text,
-        isEmpty,
-      );
-      expect(find.text(captureHint), findsOneWidget);
+      expect(find.byKey(const Key('shopping-cart-link-field')), findsNothing);
+      expect(find.text('Articles de votre sélection'), findsOneWidget);
+      expect(find.text('Robe midi satinée'), findsOneWidget);
+      expect(find.text('Capture du panier (facultatif)'), findsOneWidget);
+      expect(find.text(captureHint), findsNothing);
 
-      // Sans capture, « Suivant » ne passe pas.
+      // Sans capture, « Suivant » passe : l'article suffit (D2).
       await pickContent(tester);
-      await tester.enterText(
-        find.byKey(const Key('shopping-value-field')),
-        '80',
-      );
-      await tester.pumpAndSettle();
       await wizardTap(tester, find.byKey(const Key('shopping-delivery-date')));
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
       await wizardNext(tester);
-      expect(find.byType(ShoppingPurchaseStep), findsOneWidget);
-      expect(find.byType(RecipientStep), findsNothing);
-      expect(find.text('Joignez une capture de votre panier'), findsWidgets);
-
-      await wizardTap(tester, find.byKey(const Key('shopping-cart-attach')));
-      expect(find.text(captureHint), findsNothing);
-      await wizardNext(tester);
+      expect(find.byType(RecipientStep), findsOneWidget);
       await _fillRecipient(tester);
       await wizardNext(tester);
       await wizardPay(tester);
@@ -764,9 +784,251 @@ void main() {
           merchantCode: 'zara',
           merchantName: 'Zara',
           expectedDeliveryDate: _todayDay,
-          cartCaptureKey: 'bids/sender-1/panier.jpg',
+          items: const [
+            ShoppingItemDetails(
+              name: 'Robe midi satinée',
+              priceAmount: 39.95,
+              priceCurrency: 'EUR',
+              productUrl: 'https://www.zara.com/fr/fr/robe-p1.html',
+            ),
+          ],
         ),
       );
+      // Valeur suggérée : le prix de l'article.
+      expect(checkout.parcelValue, 39.95);
+      verifyNever(() => _media.pick(source: any(named: 'source')));
+    });
+
+    testWidgets('request body carries shopping.items', (tester) async {
+      final tmp = Directory.systemTemp.createTempSync('shopping_flow_');
+      addTearDown(() => tmp.deleteSync(recursive: true));
+      final robe = File('${tmp.path}/item-1.jpg')
+        ..writeAsBytesSync(const [0xFF, 0xD8, 0xFF, 0xE0]);
+      when(
+        () => _captureRepo.uploadBidPhoto(robe.path),
+      ).thenAnswer((_) async => 'bids/sender-1/robe.jpg');
+      ShoppingCartDraftStore.set(
+        draft(
+          items: [
+            item(image: robe.path),
+            item(
+              localId: 'item-2',
+              name: 'Sac cabas',
+              price: null,
+              url: 'https://www.zara.com/fr/fr/sac-p2.html#avis',
+            ),
+          ],
+        ),
+      );
+      await _open(tester, _trip());
+      await _toParcelStep(tester);
+      await completePrefilled(tester);
+      await wizardNext(tester);
+      await _fillRecipient(tester);
+      await wizardNext(tester);
+      await wizardPay(tester);
+
+      final checkout = bidEvents().whereType<BidCheckoutRequested>().single;
+      expect(checkout.shopping!.toJson(), {
+        'merchantName': 'Zara',
+        'merchantCode': 'zara',
+        'expectedDeliveryDate': _isoDay(_todayDay),
+        'cartCaptureKey': 'bids/sender-1/panier.jpg',
+        'items': [
+          {
+            'name': 'Robe midi satinée',
+            'priceAmount': 39.95,
+            'priceCurrency': 'EUR',
+            'productUrl': 'https://www.zara.com/fr/fr/robe-p1.html',
+            'imageKey': 'bids/sender-1/robe.jpg',
+          },
+          {
+            'name': 'Sac cabas',
+            'productUrl': 'https://www.zara.com/fr/fr/sac-p2.html',
+          },
+        ],
+      });
+      verify(() => _captureRepo.uploadBidPhoto(robe.path)).called(1);
+    });
+
+    testWidgets('value prefilled only when empty', (tester) async {
+      ShoppingCartDraftStore.set(
+        draft(
+          items: [
+            item(),
+            item(
+              localId: 'item-2',
+              name: 'Sac cabas',
+              price: 20.05,
+              url: 'https://www.zara.com/fr/fr/sac-p2.html',
+            ),
+          ],
+        ),
+      );
+      await _open(tester, _trip());
+      await _toParcelStep(tester);
+
+      String valueText() => tester
+          .widget<EditableText>(
+            find.descendant(
+              of: find.byKey(const Key('shopping-value-field')),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .controller
+          .text;
+
+      // Somme des prix des articles, dans la devise du trajet.
+      expect(valueText(), '60');
+
+      // Une valeur saisie n'est jamais écrasée.
+      await tester.enterText(
+        find.byKey(const Key('shopping-value-field')),
+        '75',
+      );
+      await tester.pumpAndSettle();
+      await wizardTap(tester, find.byKey(const Key('shopping-choice-have')));
+      await wizardTap(tester, find.byKey(const Key('shopping-choice-online')));
+      expect(valueText(), '75');
+
+      // Vidée, elle revient au passage suivant en achat en ligne.
+      await tester.enterText(find.byKey(const Key('shopping-value-field')), '');
+      await tester.pumpAndSettle();
+      await wizardTap(tester, find.byKey(const Key('shopping-choice-have')));
+      await wizardTap(tester, find.byKey(const Key('shopping-choice-online')));
+      expect(valueText(), '60');
+    });
+
+    testWidgets('un prix manquant ou dans une autre devise : rien de '
+        'prérempli', (tester) async {
+      ShoppingCartDraftStore.set(
+        draft(
+          items: [
+            item(),
+            item(
+              localId: 'item-2',
+              name: 'Sac cabas',
+              price: null,
+              url: 'https://www.zara.com/fr/fr/sac-p2.html',
+            ),
+          ],
+        ),
+      );
+      await _open(tester, _trip());
+      await _toParcelStep(tester);
+      expect(
+        tester
+            .widget<EditableText>(
+              find.descendant(
+                of: find.byKey(const Key('shopping-value-field')),
+                matching: find.byType(EditableText),
+              ),
+            )
+            .controller
+            .text,
+        isEmpty,
+      );
+    });
+
+    testWidgets('photos des articles en cours d’envoi : « Suivant » attend', (
+      tester,
+    ) async {
+      final tmp = Directory.systemTemp.createTempSync('shopping_flow_');
+      addTearDown(() => tmp.deleteSync(recursive: true));
+      final robe = File('${tmp.path}/item-1.jpg')
+        ..writeAsBytesSync(const [0xFF, 0xD8, 0xFF, 0xE0]);
+      final upload = Completer<String>();
+      when(
+        () => _captureRepo.uploadBidPhoto(robe.path),
+      ).thenAnswer((_) => upload.future);
+      ShoppingCartDraftStore.set(draft(items: [item(image: robe.path)]));
+      await _open(tester, _trip());
+      await _toParcelStep(tester);
+      await pickContent(tester);
+      await wizardTap(tester, find.byKey(const Key('shopping-delivery-date')));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      await wizardNext(tester);
+      expect(find.byType(ShoppingPurchaseStep), findsOneWidget);
+      expect(find.text("Les photos des articles s'envoient"), findsWidgets);
+
+      upload.complete('bids/sender-1/robe.jpg');
+      await tester.pumpAndSettle();
+      await wizardNext(tester);
+      expect(find.byType(RecipientStep), findsOneWidget);
+    });
+
+    testWidgets('422 sur un article : message neutre, retour à l’écran 2, '
+        'aucun texte technique', (tester) async {
+      final states = StreamController<BidState>.broadcast();
+      addTearDown(states.close);
+      when(() => _bidBloc.stream).thenAnswer((_) => states.stream);
+      ShoppingCartDraftStore.set(draft());
+      await _open(tester, _trip());
+      await _toParcelStep(tester);
+      await completePrefilled(tester);
+      await wizardNext(tester);
+      await _fillRecipient(tester);
+      await wizardNext(tester);
+      expect(find.byType(SummaryStep), findsOneWidget);
+      await wizardPay(tester);
+
+      states.add(
+        BidError(
+          const ValidationException(
+            'Validation failed',
+            code: 'validation',
+            errors: {
+              'shopping.items[0].name': ['size must be between 1 and 200'],
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Certains articles de votre sélection ne peuvent pas partir. '
+          'Retirez-les, puis réessayez.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('size must be'), findsNothing);
+      expect(find.byType(ShoppingPurchaseStep), findsOneWidget);
+    });
+
+    testWidgets('422 shopping-cart-proof-required : « Ajoutez au moins un '
+        'article ou une capture du panier », retour à l’écran 2', (
+      tester,
+    ) async {
+      final states = StreamController<BidState>.broadcast();
+      addTearDown(states.close);
+      when(() => _bidBloc.stream).thenAnswer((_) => states.stream);
+      ShoppingCartDraftStore.set(draft());
+      await _open(tester, _trip());
+      await _toParcelStep(tester);
+      await completePrefilled(tester);
+      await wizardNext(tester);
+      await _fillRecipient(tester);
+      await wizardNext(tester);
+      await wizardPay(tester);
+
+      states.add(
+        BidError(
+          const ValidationException(
+            'Joignez une preuve',
+            code: 'shopping-cart-proof-required',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Ajoutez au moins un article ou une capture du panier'),
+        findsWidgets,
+      );
+      expect(find.byType(ShoppingPurchaseStep), findsOneWidget);
     });
 
     testWidgets('brouillon avec des articles : rien dans shopping.cartUrl ; '
@@ -781,18 +1043,7 @@ void main() {
         ),
       );
       await _toParcelStep(tester);
-      expect(
-        tester
-            .widget<EditableText>(
-              find.descendant(
-                of: find.byKey(const Key('shopping-cart-link-field')),
-                matching: find.byType(EditableText),
-              ),
-            )
-            .controller
-            .text,
-        isEmpty,
-      );
+      expect(find.byKey(const Key('shopping-cart-link-field')), findsNothing);
       await completePrefilled(tester);
       await wizardNext(tester);
       await _fillRecipient(tester);
@@ -880,6 +1131,7 @@ void main() {
       addTearDown(states.close);
       when(() => _bidBloc.stream).thenAnswer((_) => states.stream);
       ShoppingCartDraftStore.set(draft());
+      ShoppingSelectionStore.add(draft().items.single);
       await _openFromLauncher(tester, _trip());
 
       states.add(
@@ -900,6 +1152,8 @@ void main() {
 
       expect(find.byType(DonySuccessScreen), findsOneWidget);
       expect(ShoppingCartDraftStore.current, isNull);
+      // L'article parti quitte la sélection.
+      expect(ShoppingSelectionStore.items, isEmpty);
     });
   });
 

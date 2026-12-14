@@ -10272,11 +10272,12 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingCartUploading': (l) => l.shoppingCartUploading,
   'shoppingCartUploadFailed': (l) => l.shoppingCartUploadFailed,
   'shoppingCartRemove': (l) => l.shoppingCartRemove,
-  'shoppingCartLinkLabel': (l) => l.shoppingCartLinkLabel,
-  'shoppingCartLinkHint': (l) => l.shoppingCartLinkHint,
+  'shoppingCartLabelOptional': (l) => l.shoppingCartLabelOptional,
+  'shoppingRequestItemsTitle': (l) => l.shoppingRequestItemsTitle,
+  'shoppingItemsUploading': (l) => l.shoppingItemsUploading,
+  'shoppingCartProofMissing': (l) => l.shoppingCartProofMissing,
+  'shoppingItemsRefused': (l) => l.shoppingItemsRefused,
   'shoppingCartHelp': (l) => l.shoppingCartHelp,
-  'shoppingMissingCapture': (l) => l.shoppingMissingCapture,
-  'shoppingInvalidCartLink': (l) => l.shoppingInvalidCartLink,
   'shoppingCaptureFailed': (l) => l.shoppingCaptureFailed,
   'shoppingSummaryTitle': (l) => l.shoppingSummaryTitle(
     placeholderMarker('merchant'),
@@ -10285,7 +10286,9 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingSummaryDelivery': (l) =>
       l.shoppingSummaryDelivery(placeholderMarker('date')),
   'shoppingSummaryCartCapture': (l) => l.shoppingSummaryCartCapture,
-  'shoppingSummaryCartBoth': (l) => l.shoppingSummaryCartBoth,
+  'shoppingSummaryItems': (l) => l.shoppingSummaryItems(intPlaceholderValue),
+  'shoppingSummaryItemsAndCapture': (l) =>
+      l.shoppingSummaryItemsAndCapture(intPlaceholderValue),
   'shoppingSummaryTilePurchase': (l) => l.shoppingSummaryTilePurchase,
   'shoppingSummaryPayQuestion': (l) => l.shoppingSummaryPayQuestion,
   'shoppingSummaryTotalCard': (l) => l.shoppingSummaryTotalCard,
