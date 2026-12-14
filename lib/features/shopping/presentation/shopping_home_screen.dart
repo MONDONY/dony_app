@@ -66,7 +66,10 @@ class _ShoppingHomeView extends StatelessWidget {
       category: category,
     );
     final isLink = looksLikeShoppingLink(state.query);
-    final link = isLink ? parseShoppingSiteUrl(state.query) : null;
+    final check = isLink ? checkShoppingSiteUrl(state.query) : null;
+    final link = check?.url;
+    // La raison d'un refus ne s'affiche qu'une fois le texte envoyé.
+    final issue = state.linkIssueVisible ? check?.issue : null;
 
     return Scaffold(
       appBar: DonyAppBar(title: l.homeHubServiceShopping),
@@ -94,35 +97,38 @@ class _ShoppingHomeView extends StatelessWidget {
               hint: l.shoppingHomeSearchHint,
               onChanged: context.read<ShoppingHomeCubit>().queryChanged,
               onSubmitted: (text) {
+                if (!looksLikeShoppingLink(text)) return;
                 final url = parseShoppingSiteUrl(text);
-                if (looksLikeShoppingLink(text) && url != null) {
-                  _openLink(
-                    context,
-                    url,
-                    merchants,
-                    ShoppingSiteSource.searchLink,
-                  );
+                if (url == null) {
+                  context.read<ShoppingHomeCubit>().querySubmitted();
+                  return;
                 }
+                _openLink(
+                  context,
+                  url,
+                  merchants,
+                  ShoppingSiteSource.searchLink,
+                );
               },
             ),
           ),
-          if (isLink) ...[
+          if (link != null) ...[
             const SizedBox(height: DonySpacing.sm),
-            if (link != null)
-              _OpenLinkCard(
-                url: link,
-                onTap: () => _openLink(
-                  context,
-                  link,
-                  merchants,
-                  ShoppingSiteSource.searchLink,
-                ),
-              )
-            else
-              DonyFieldError(
-                message: l.shoppingLinkInvalid,
-                textKey: const Key('shopping-link-error'),
+            _OpenLinkCard(
+              url: link,
+              onTap: () => _openLink(
+                context,
+                link,
+                merchants,
+                ShoppingSiteSource.searchLink,
               ),
+            ),
+          ] else if (issue != null) ...[
+            const SizedBox(height: DonySpacing.sm),
+            DonyFieldError(
+              message: shoppingSiteUrlIssueMessage(l, issue),
+              textKey: const Key('shopping-link-error'),
+            ),
           ],
           if (categories.length > 1) ...[
             const SizedBox(height: DonySpacing.base),

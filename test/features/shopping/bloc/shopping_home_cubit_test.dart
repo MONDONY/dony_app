@@ -62,6 +62,28 @@ void main() {
     expect: () => const <ShoppingHomeState>[],
   );
 
+  blocTest<ShoppingHomeCubit, ShoppingHomeState>(
+    'raison d un lien refusé visible seulement après l envoi, effacée à la '
+    'frappe suivante, gardée au changement de catégorie',
+    build: () => ShoppingHomeCubit(analytics),
+    act: (c) => c
+      ..queryChanged('http://x.com')
+      ..querySubmitted()
+      ..querySubmitted()
+      ..categorySelected('fashion')
+      ..queryChanged('http://x.co'),
+    expect: () => const [
+      ShoppingHomeState(query: 'http://x.com'),
+      ShoppingHomeState(query: 'http://x.com', linkIssueVisible: true),
+      ShoppingHomeState(
+        query: 'http://x.com',
+        category: 'fashion',
+        linkIssueVisible: true,
+      ),
+      ShoppingHomeState(query: 'http://x.co', category: 'fashion'),
+    ],
+  );
+
   group('siteOpened', () {
     test('boutique de la vitrine : son code et la source', () {
       ShoppingHomeCubit(

@@ -597,13 +597,43 @@ void main() {
       ).called(1);
     });
 
-    testWidgets('« Je voyage » : tuile en dernier, ouverte', (tester) async {
+    testWidgets('« Je voyage » : tuile en dernier, ouvre /shopping', (
+      tester,
+    ) async {
       await pump(tester);
       await tester.tap(find.text('Je voyage'));
       await tester.pump();
 
       expect(rowKeys(tester).last, 'shopping');
       expect(find.text('Bientôt'), findsNothing);
+
+      // Le squelette des colis à transporter s'anime sans fin :
+      // pompes bornées plutôt que pumpAndSettle.
+      Future<void> frames() async {
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      final tile = find.byKey(const Key('hub-service-shopping'));
+      await tester.ensureVisible(tile);
+      await frames();
+      await tester.tap(tile);
+      await frames();
+
+      expect(pushed, ['/shopping']);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.homeHubServiceTapped,
+          properties: {
+            'service': 'shopping',
+            'source': 'row',
+            'soon': false,
+            'mode': 'parcels',
+            'experience': 'test',
+          },
+        ),
+      ).called(1);
     });
 
     testWidgets('« Tous les services » : shopping sous « Envoyer », plus de '
@@ -616,6 +646,23 @@ void main() {
       expect(find.text('Tous les services'), findsOneWidget);
       expect(find.text('Bientôt'), findsNothing);
       expect(find.byKey(const Key('hub-service-shopping')), findsNWidgets(2));
+
+      // Dans la feuille, Shopping est rangé sous « Envoyer », avant
+      // « Voyager ».
+      final sheetTile = find.byKey(const Key('hub-service-shopping')).last;
+      final send = tester.getTopLeft(find.text('Envoyer').last).dy;
+      final travel = tester.getTopLeft(find.text('Voyager').last).dy;
+      final tileY = tester.getTopLeft(sheetTile).dy;
+      expect(send, lessThan(tileY));
+      expect(tileY, lessThan(travel));
+
+      // La toucher ferme la feuille et ouvre la vitrine.
+      await tester.ensureVisible(sheetTile);
+      await tester.pumpAndSettle();
+      await tester.tap(sheetTile);
+      await tester.pumpAndSettle();
+      expect(find.text('Tous les services'), findsNothing);
+      expect(pushed, ['/shopping']);
     });
   });
 

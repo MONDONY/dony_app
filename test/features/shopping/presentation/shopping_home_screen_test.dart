@@ -67,6 +67,27 @@ final _sheetOpen = find.byKey(const Key('shopping-other-site-open'));
 
 Finder _merchant(String code) => find.byKey(Key('shopping-merchant-$code'));
 
+/// Messages de refus affichés, par raison (français).
+const _messages = {
+  'notHttps':
+      "Yadony n'ouvre que les sites sécurisés. Collez une adresse qui "
+      'commence par https://',
+  'tooLong':
+      'Ce lien est trop long. Raccourcissez-le : retirez ce qui suit le point '
+      "d'interrogation (?).",
+  'hasCredentials':
+      'Ce lien contient un identifiant avant le signe @. Collez '
+      "l'adresse du site sans cette partie.",
+  'hasFragment':
+      'Retirez ce qui suit le signe # à la fin du lien, puis réessayez.',
+  'hasSpaces':
+      "Ce lien contient des espaces. Collez seulement l'adresse du site, "
+      'sans autre texte.',
+  'notWebsite':
+      'Ce lien ne ressemble pas à un site web sécurisé. Vérifiez '
+      "l'adresse, par exemple www.zara.com/fr.",
+};
+
 void main() {
   late _MockAnalytics analytics;
   late _MockRepository repository;
@@ -372,35 +393,60 @@ void main() {
       expect(opened, hasLength(1));
     });
 
-    testWidgets('lien refusé dans la recherche : message clair, rien ne '
-        's ouvre', (tester) async {
+    testWidgets('lien refusé dans la recherche : rien pendant la frappe, '
+        'la raison à l envoi, rien ne s ouvre', (tester) async {
       await pump(tester);
 
-      for (final bad in [
-        'http://x.com',
-        'javascript:alert(1)',
-        'localhost:80',
-      ]) {
-        await type(tester, bad);
-        expect(_linkError, findsOneWidget, reason: bad);
-        expect(_openLink, findsNothing, reason: bad);
-        await tester.testTextInput.receiveAction(TextInputAction.search);
-        await settle(tester);
-      }
+      await type(tester, 'http://x.com');
+      expect(_linkError, findsNothing, reason: 'pas pendant la frappe');
+      expect(_openLink, findsNothing);
 
-      expect(
-        find.text(
-          "Ce lien ne peut pas s'ouvrir dans Yadony. Collez l'adresse "
-          "d'un site sécurisé, qui commence par https://",
-        ),
-        findsOneWidget,
-      );
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await settle(tester);
+      expect(_linkError, findsOneWidget);
+      expect(find.text(_messages['notHttps']!), findsOneWidget);
+
+      // La frappe suivante efface le message.
+      await type(tester, 'http://x.co');
+      expect(_linkError, findsNothing);
+
       expect(opened, isEmpty);
       verifyNever(
         () => analytics.logEvent(
           AnalyticsEvents.shoppingMerchantOpened,
           properties: any(named: 'properties'),
         ),
+      );
+    });
+
+    testWidgets('chaque raison de refus a son message', (tester) async {
+      await pump(tester);
+      const amazon = 'https://www.amazon.fr/dp/B0?';
+      final cases = {
+        'javascript:alert(1)': 'notHttps',
+        amazon + 'x' * (501 - amazon.length): 'tooLong',
+        'https://u:p@shop.example.com/': 'hasCredentials',
+        'https://www.zara.com/fr/#panier': 'hasFragment',
+        'localhost:80': 'notWebsite',
+      };
+      for (final MapEntry(key: input, value: reason) in cases.entries) {
+        await type(tester, input);
+        await tester.testTextInput.receiveAction(TextInputAction.search);
+        await settle(tester);
+        expect(find.text(_messages[reason]!), findsOneWidget, reason: reason);
+      }
+      expect(opened, isEmpty);
+    });
+
+    testWidgets('le champ de recherche reste hors du replay', (tester) async {
+      await pump(tester);
+
+      expect(
+        find.ancestor(
+          of: find.byKey(const Key('shopping-home-search')),
+          matching: find.byType(DonyReplayMask),
+        ),
+        findsOneWidget,
       );
     });
 
@@ -424,10 +470,13 @@ void main() {
           reason: 'champ vide : bouton inactif',
         );
 
-        for (final bad in [
-          'http://shop.example.com',
-          'https://u:p@shop.example.com',
-          'https://shop.example.com/a b',
+        for (final (bad, reason) in [
+          ('http://shop.example.com', 'notHttps'),
+          ('https://u:p@shop.example.com', 'hasCredentials'),
+          ('https://shop.example.com/a b', 'hasSpaces'),
+          ('https://shop.example.com/#x', 'hasFragment'),
+          ('https://${'a' * 500}.com', 'tooLong'),
+          ('https://10.0.0.1/', 'notWebsite'),
         ]) {
           await tester.enterText(_sheetField, bad);
           await settle(tester);
@@ -439,6 +488,7 @@ void main() {
             findsOneWidget,
             reason: bad,
           );
+          expect(find.text(_messages[reason]!), findsOneWidget, reason: reason);
           expect(_sheetField, findsOneWidget, reason: bad);
         }
         expect(opened, isEmpty);
@@ -517,6 +567,9 @@ void main() {
         await type(tester, 'www.decathlon.fr');
         expect(tester.takeException(), isNull);
         await type(tester, 'http://x.com');
+        await tester.testTextInput.receiveAction(TextInputAction.search);
+        await settle(tester);
+        expect(_linkError, findsOneWidget);
         expect(tester.takeException(), isNull);
       });
 

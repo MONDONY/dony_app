@@ -1,3 +1,4 @@
+import 'package:dony/features/shopping/domain/shopping_site_url.dart';
 import 'package:dony/l10n/l10n.dart';
 
 /// Libellé AFFICHÉ d'une catégorie de boutique (`fashion`, `electronics`,
@@ -22,3 +23,17 @@ String shoppingCategoryLabel(AppLocalizations l, String code) {
       return code; // i18n-ignore
   }
 }
+
+/// Message AFFICHÉ pour un lien refusé : il dit quoi corriger selon la raison
+/// du refus ([checkShoppingSiteUrl]).
+String shoppingSiteUrlIssueMessage(
+  AppLocalizations l,
+  ShoppingSiteUrlIssue issue,
+) => switch (issue) {
+  ShoppingSiteUrlIssue.notHttps => l.shoppingLinkNotHttps,
+  ShoppingSiteUrlIssue.tooLong => l.shoppingLinkTooLong,
+  ShoppingSiteUrlIssue.hasCredentials => l.shoppingLinkHasCredentials,
+  ShoppingSiteUrlIssue.hasFragment => l.shoppingLinkHasFragment,
+  ShoppingSiteUrlIssue.hasSpaces => l.shoppingLinkHasSpaces,
+  ShoppingSiteUrlIssue.notAWebsite => l.shoppingLinkNotWebsite,
+};

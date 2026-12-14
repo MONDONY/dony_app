@@ -1,4 +1,5 @@
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/features/shopping/domain/shopping_merchant_labels.dart';
 import 'package:dony/features/shopping/domain/shopping_site_url.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -6,9 +7,10 @@ import 'package:flutter/material.dart';
 /// Feuille « Autre site » de la vitrine Shopping : l'utilisateur colle le
 /// lien d'un site qui n'est pas dans la liste.
 ///
-/// Rend l'adresse validée par [parseShoppingSiteUrl], ou `null` si la feuille
+/// Rend l'adresse validée par [checkShoppingSiteUrl], ou `null` si la feuille
 /// est fermée sans lien. Un lien refusé laisse la feuille ouverte avec un
-/// message qui explique quoi coller : rien ne s'ouvre.
+/// message propre à la raison du refus (pas https, trop long, identifiants,
+/// fragment, espaces, pas un site) : rien ne s'ouvre.
 abstract final class ShoppingOtherSiteSheet {
   /// Nom de la feuille dans les mesures d'écran (`/sheet/...`).
   static const analyticsName = 'shopping/other-site';
@@ -61,8 +63,9 @@ class ShoppingOtherSiteField extends StatefulWidget {
 class _ShoppingOtherSiteFieldState extends State<ShoppingOtherSiteField> {
   final _controller = TextEditingController();
 
-  /// Le dernier lien soumis a été refusé ; effacé dès que le texte change.
-  final _refused = ValueNotifier<bool>(false);
+  /// Raison du refus du dernier lien soumis ; effacée dès que le texte
+  /// change.
+  final _issue = ValueNotifier<ShoppingSiteUrlIssue?>(null);
 
   @override
   void initState() {
@@ -80,14 +83,15 @@ class _ShoppingOtherSiteFieldState extends State<ShoppingOtherSiteField> {
     if (text == _lastText) return;
     _lastText = text;
     widget.canSubmit.value = text.trim().isNotEmpty;
-    _refused.value = false;
+    _issue.value = null;
   }
 
   void _submit() {
     if (_controller.text.trim().isEmpty) return;
-    final url = parseShoppingSiteUrl(_controller.text);
+    final check = checkShoppingSiteUrl(_controller.text);
+    final url = check.url;
     if (url == null) {
-      _refused.value = true;
+      _issue.value = check.issue;
       return;
     }
     Navigator.of(context).pop(url);
@@ -96,7 +100,7 @@ class _ShoppingOtherSiteFieldState extends State<ShoppingOtherSiteField> {
   @override
   void dispose() {
     _controller.dispose();
-    _refused.dispose();
+    _issue.dispose();
     widget.canSubmit.dispose();
     super.dispose();
   }
@@ -106,9 +110,9 @@ class _ShoppingOtherSiteFieldState extends State<ShoppingOtherSiteField> {
     final l = context.l10n;
     return Padding(
       padding: const EdgeInsets.only(bottom: DonySpacing.base),
-      child: ValueListenableBuilder<bool>(
-        valueListenable: _refused,
-        builder: (context, refused, _) => Column(
+      child: ValueListenableBuilder<ShoppingSiteUrlIssue?>(
+        valueListenable: _issue,
+        builder: (context, issue, _) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -124,10 +128,10 @@ class _ShoppingOtherSiteFieldState extends State<ShoppingOtherSiteField> {
               autofocus: true,
               onSubmitted: (_) => _submit(),
             ),
-            if (refused) ...[
+            if (issue != null) ...[
               const SizedBox(height: DonySpacing.sm),
               DonyFieldError(
-                message: l.shoppingLinkInvalid,
+                message: shoppingSiteUrlIssueMessage(l, issue),
                 textKey: const Key('shopping-other-site-error'),
               ),
             ],

@@ -29787,8 +29787,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingOpenSite => 'Ouvrir ce site';
 
   @override
-  String get shoppingLinkInvalid =>
-      'Ce lien ne peut pas s\'ouvrir dans Yadony. Collez l\'adresse d\'un site sécurisé, qui commence par https://';
+  String get shoppingLinkNotHttps =>
+      'Yadony n\'ouvre que les sites sécurisés. Collez une adresse qui commence par https://';
+
+  @override
+  String get shoppingLinkTooLong =>
+      'Ce lien est trop long. Raccourcissez-le : retirez ce qui suit le point d\'interrogation (?).';
+
+  @override
+  String get shoppingLinkHasCredentials =>
+      'Ce lien contient un identifiant avant le signe @. Collez l\'adresse du site sans cette partie.';
+
+  @override
+  String get shoppingLinkHasFragment =>
+      'Retirez ce qui suit le signe # à la fin du lien, puis réessayez.';
+
+  @override
+  String get shoppingLinkHasSpaces =>
+      'Ce lien contient des espaces. Collez seulement l\'adresse du site, sans autre texte.';
+
+  @override
+  String get shoppingLinkNotWebsite =>
+      'Ce lien ne ressemble pas à un site web sécurisé. Vérifiez l\'adresse, par exemple www.zara.com/fr.';
 
   @override
   String get shoppingMissingMerchant => 'Choisissez la boutique';

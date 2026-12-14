@@ -47436,11 +47436,41 @@ abstract class AppLocalizations {
   /// **'Ouvrir ce site'**
   String get shoppingOpenSite;
 
-  /// Vitrine Shopping : lien refusé (pas https, sans nom de site, avec espaces, identifiants ou fragment).
+  /// Vitrine Shopping : lien refusé, autre schéma que https (http, javascript, intent…).
   ///
   /// In fr, this message translates to:
-  /// **'Ce lien ne peut pas s\'ouvrir dans Yadony. Collez l\'adresse d\'un site sécurisé, qui commence par https://'**
-  String get shoppingLinkInvalid;
+  /// **'Yadony n\'ouvre que les sites sécurisés. Collez une adresse qui commence par https://'**
+  String get shoppingLinkNotHttps;
+
+  /// Vitrine Shopping : lien refusé, plus de 500 caractères (liens Amazon par exemple).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien est trop long. Raccourcissez-le : retirez ce qui suit le point d\'interrogation (?).'**
+  String get shoppingLinkTooLong;
+
+  /// Vitrine Shopping : lien refusé, identifiants ou @ avant le nom du site.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien contient un identifiant avant le signe @. Collez l\'adresse du site sans cette partie.'**
+  String get shoppingLinkHasCredentials;
+
+  /// Vitrine Shopping : lien refusé, fragment (#…) en fin de lien.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirez ce qui suit le signe # à la fin du lien, puis réessayez.'**
+  String get shoppingLinkHasFragment;
+
+  /// Vitrine Shopping : lien refusé, espaces (souvent un texte de partage collé avec le lien).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien contient des espaces. Collez seulement l\'adresse du site, sans autre texte.'**
+  String get shoppingLinkHasSpaces;
+
+  /// Vitrine Shopping : lien refusé, pas un nom de site public (adresse IP, sans nom de domaine, port invalide…).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien ne ressemble pas à un site web sécurisé. Vérifiez l\'adresse, par exemple www.zara.com/fr.'**
+  String get shoppingLinkNotWebsite;
 
   /// Cadre orange : aucune boutique choisie.
   ///

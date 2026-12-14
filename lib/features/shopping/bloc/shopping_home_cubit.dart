@@ -25,7 +25,11 @@ enum ShoppingSiteSource {
 
 /// Recherche et filtre de la vitrine Shopping.
 class ShoppingHomeState extends Equatable {
-  const ShoppingHomeState({this.query = '', this.category});
+  const ShoppingHomeState({
+    this.query = '',
+    this.category,
+    this.linkIssueVisible = false,
+  });
 
   /// Texte du champ « Chercher une boutique ou coller un lien ».
   final String query;
@@ -33,8 +37,13 @@ class ShoppingHomeState extends Equatable {
   /// Code de la catégorie choisie, `null` pour « Tout ».
   final String? category;
 
+  /// Le texte a été envoyé (touche « Rechercher ») alors que c'est un lien
+  /// refusé : la raison du refus s'affiche. Jamais pendant la frappe, un
+  /// lien à moitié tapé n'est pas une erreur ; effacé à la frappe suivante.
+  final bool linkIssueVisible;
+
   @override
-  List<Object?> get props => [query, category];
+  List<Object?> get props => [query, category, linkIssueVisible];
 }
 
 /// Pilote la vitrine Shopping (`/shopping`) et ses mesures.
@@ -61,10 +70,29 @@ class ShoppingHomeCubit extends Cubit<ShoppingHomeState> {
     emit(ShoppingHomeState(query: query, category: state.category));
   }
 
+  /// Texte envoyé par la touche « Rechercher » sans ouvrir de site : la
+  /// raison d'un lien refusé devient visible.
+  void querySubmitted() {
+    if (state.linkIssueVisible) return;
+    emit(
+      ShoppingHomeState(
+        query: state.query,
+        category: state.category,
+        linkIssueVisible: true,
+      ),
+    );
+  }
+
   /// Catégorie choisie, `null` pour « Tout ».
   void categorySelected(String? category) {
     if (category == state.category) return;
-    emit(ShoppingHomeState(query: state.query, category: category));
+    emit(
+      ShoppingHomeState(
+        query: state.query,
+        category: category,
+        linkIssueVisible: state.linkIssueVisible,
+      ),
+    );
   }
 
   /// Un site marchand s'ouvre. [merchantCode] : code de la boutique de la
