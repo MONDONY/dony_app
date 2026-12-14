@@ -7,7 +7,7 @@
 
 "NSLocationWhenInUseUsageDescription" = "Yadony uses your location while you use the app to show trips and parcels near you, find the nearest airport and record where each parcel handover step takes place, and share the approximate city and progress of your trip with the senders of the parcels you carry.";
 
-"NSMicrophoneUsageDescription" = "Yadony uses the microphone for audio calls with the sender, traveler or recipient of a parcel, and to dictate a trip or a parcel request to the AI assistant.";
+"NSMicrophoneUsageDescription" = "Yadony uses the microphone for audio calls with the sender, traveler or recipient of a parcel, to record voice messages in conversations, and to dictate a trip or a parcel request to the AI assistant.";
 
 "NSSpeechRecognitionUsageDescription" = "Yadony turns your voice into text with Apple speech recognition to fill in a trip or a parcel request with the AI assistant.";
 

@@ -7,7 +7,7 @@
 
 "NSLocationWhenInUseUsageDescription" = "Yadony utilise votre position pendant que vous utilisez l'application pour afficher les trajets et colis près de chez vous, trouver l'aéroport le plus proche et enregistrer le lieu de chaque étape de remise d'un colis, et partager la ville approximative et l'avancée de votre trajet avec les expéditeurs des colis que vous transportez.";
 
-"NSMicrophoneUsageDescription" = "Yadony utilise le micro pour vos appels audio avec l'expéditeur, le voyageur ou le destinataire d'un colis, et pour dicter un trajet ou une demande d'envoi à l'assistant IA.";
+"NSMicrophoneUsageDescription" = "Yadony utilise le micro pour vos appels audio avec l'expéditeur, le voyageur ou le destinataire d'un colis, pour enregistrer des messages vocaux dans les conversations, et pour dicter un trajet ou une demande d'envoi à l'assistant IA.";
 
 "NSSpeechRecognitionUsageDescription" = "Yadony convertit votre voix en texte avec la reconnaissance vocale d'Apple pour remplir un trajet ou une demande d'envoi avec l'assistant IA.";
 
