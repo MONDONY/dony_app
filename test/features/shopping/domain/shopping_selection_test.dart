@@ -70,7 +70,9 @@ void main() {
       ),
     );
     expect(result, ShoppingSelectionAdd.replaced);
-    expect(ShoppingSelectionStore.items.map((i) => i.localId), ['c', 'b']);
+    // Remplacé à sa place, sous son ANCIEN identifiant local (l'image
+    // téléchargée est rangée sous ce nom).
+    expect(ShoppingSelectionStore.items.map((i) => i.localId), ['a', 'b']);
     expect(ShoppingSelectionStore.items.first.name, 'Robe mise à jour');
 
     // Une autre variante (paramètre différent) est un autre article.

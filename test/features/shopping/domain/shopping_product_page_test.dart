@@ -21,12 +21,33 @@ void main() {
       'https://www.zalando.fr/myaccount/',
       'https://exemple.fr/mon-compte',
       'https://exemple.fr/paiement/carte',
+      // Relecture B1, round 1 : vraies pages de compte et de commandes.
+      'https://www.amazon.fr/gp/css/order-history',
+      'https://www.amazon.fr/gp/css/homepage.html',
+      'https://www.amazon.fr/your-account',
+      'https://www.amazon.fr/gp/your-account/order-history',
+      'https://fr.shein.com/user/index',
+      'https://www.zara.com/fr/fr/logon',
+      'https://www.zara.com/fr/fr/user/orders',
+      'https://www.zara.com/fr/fr/user/personal-data',
+      'https://my.asos.com/identity/register',
     ]) {
       expect(isShoppingProductPageReadable(Uri.parse(u)), isFalse, reason: u);
     }
   });
 
   test('allows product pages that only contain a refused word', () {
+    for (final u in [
+      'https://www.zara.com/fr/fr/ordinateur-portable-p123.html',
+      'https://www.example.com/fr/orderly-dress-p1.html',
+      'https://www.example.com/fr/users-guide-book-p2.html',
+      'https://www.example.com/fr/user-manual-p3.html',
+      'https://www.example.com/fr/logon-bag-p4.html',
+      'https://www.asos.com/fr/asos-design/asos-design-robe-midi/prd/204',
+      'https://www.example.com/fr/css-grid-book-p5.html',
+    ]) {
+      expect(isShoppingProductPageReadable(Uri.parse(u)), isTrue, reason: u);
+    }
     expect(
       isShoppingProductPageReadable(
         Uri.parse(
@@ -70,8 +91,43 @@ void main() {
       'https://www.example.com/fr/my-account/orders',
       'https://www.example.com/fr/commande/123',
       'https://www.example.com/fr/wallet',
+      'https://www.example.com/order',
+      'https://www.example.com/orders',
+      'https://www.example.com/order-status/123',
+      'https://www.example.com/order_detail',
+      'https://www.example.com/order.html',
+      'https://www.example.com/ordersummary',
+      'https://www.example.com/Order-History',
+      'https://www.example.com/account-settings',
+      'https://www.example.com/accountsettings',
+      'https://www.example.com/fr/youraccount',
+      'https://www.example.com/fr/users/42',
     ]) {
       expect(isShoppingProductPageReadable(Uri.parse(u)), isFalse, reason: u);
+    }
+  });
+
+  test('order rule : refused when followed by nothing, -, _, . or s', () {
+    bool readable(String segment) =>
+        isShoppingProductPageReadable(Uri.parse('https://x.example/$segment'));
+    for (final refused in [
+      'order',
+      'order-1',
+      'order_1',
+      'order.html',
+      'orders',
+      'orderstatus',
+    ]) {
+      expect(readable(refused), isFalse, reason: refused);
+    }
+    for (final kept in [
+      'ordinateur',
+      'orderly',
+      'ordre',
+      'border',
+      'reorder',
+    ]) {
+      expect(readable(kept), isTrue, reason: kept);
     }
   });
 

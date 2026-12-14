@@ -141,7 +141,7 @@ void main() {
       ShoppingProductReadFailure.blockedPage:
           ShoppingSelectionNotice.notProductPage,
       ShoppingProductReadFailure.sensitivePage:
-          ShoppingSelectionNotice.notProductPage,
+          ShoppingSelectionNotice.paymentPage,
       ShoppingProductReadFailure.pageChanged:
           ShoppingSelectionNotice.pageChanged,
       ShoppingProductReadFailure.invalidResult:

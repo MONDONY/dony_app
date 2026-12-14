@@ -30013,6 +30013,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ouvrez la page d\'un article pour l\'ajouter. Le panier, la caisse et votre compte ne sont jamais lus.';
 
   @override
+  String get shoppingSelectionPaymentPage =>
+      'Cette page contient un paiement : elle n\'est pas lue. Ajoutez l\'article à la main.';
+
+  @override
   String get shoppingSelectionPageChanged =>
       'La page vient de changer. Touchez de nouveau le bouton.';
 

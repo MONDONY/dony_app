@@ -27199,6 +27199,8 @@
   "@shoppingSelectionFull": {"description": "Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand la sélection a atteint son maximum (20 articles)."},
   "shoppingSelectionNotProductPage": "Ouvrez la page d'un article pour l'ajouter. Le panier, la caisse et votre compte ne sont jamais lus.",
   "@shoppingSelectionNotProductPage": {"description": "Site d'un marchand dans l'app : indice sous « Ajouter à ma sélection » grisé, et message après un appui, sur un panier, une caisse, un paiement, une connexion ou un compte (aucune lecture de la page)."},
+  "shoppingSelectionPaymentPage": "Cette page contient un paiement : elle n'est pas lue. Ajoutez l'article à la main.",
+  "@shoppingSelectionPaymentPage": {"description": "Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand la page porte un champ de carte ou de mot de passe, ou un cadre de paiement (Stripe, PayPal…) : le lecteur n'a rien lu, même sur une vraie fiche produit."},
   "shoppingSelectionPageChanged": "La page vient de changer. Touchez de nouveau le bouton.",
   "@shoppingSelectionPageChanged": {"description": "Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand la page a changé pendant la lecture."},
   "shoppingSelectionReadFailed": "Impossible de lire cet article. Réessayez, ou ajoutez-le à la main.",

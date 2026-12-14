@@ -578,6 +578,245 @@ void main() {
       final noTitle = parse(envelope()) as ShoppingProductManual;
       expect(noTitle.title, isEmpty);
     });
+
+    test('1e999 and a huge integer : no crash, no price', () {
+      for (final raw in [
+        '{"v":1,"blocked":false,"page":"$pageSeen","ld":[{"@type":"Product",'
+            '"name":"Robe","offers":{"price":1e999,"priceCurrency":"EUR"}}],'
+            '"meta":{},"canonical":null}',
+        '{"v":1,"blocked":false,"page":"$pageSeen","ld":[{"@type":"Product",'
+            '"name":"Robe","offers":{"price":123456789012345678901234567890,'
+            '"priceCurrency":"EUR"}}],"meta":{},"canonical":null}',
+      ]) {
+        final s = found(parse(raw));
+        expect(s.priceAmount, isNull);
+        expect(s.priceCurrency, isNull);
+      }
+      for (final price in ['1e999', '99999999999999999999999', 'Infinity']) {
+        final s = found(
+          parse(
+            envelope(
+              ld: [
+                product(offers: {'price': price, 'priceCurrency': 'EUR'}),
+              ],
+            ),
+          ),
+        );
+        expect(s.priceAmount, isNull, reason: price);
+      }
+    });
+
+    test('several Product : the first one is taken', () {
+      final s = found(
+        parse(
+          envelope(
+            ld: [
+              {'@type': 'BreadcrumbList'},
+              [
+                product(
+                  name: 'Première robe',
+                  offers: {'price': '10', 'priceCurrency': 'EUR'},
+                ),
+                product(
+                  name: 'Seconde robe',
+                  offers: {'price': '20', 'priceCurrency': 'EUR'},
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+      expect(s.name, 'Première robe');
+      expect(s.priceAmount, 10);
+    });
+
+    test('ProductGroup without a name : the first variant names it', () {
+      final s = found(
+        parse(
+          envelope(
+            ld: [
+              {
+                '@type': 'ProductGroup',
+                'hasVariant': [
+                  {
+                    '@type': 'Product',
+                    'name': 'Sac cabas, écru',
+                    'offers': {'price': '22.99', 'priceCurrency': 'EUR'},
+                  },
+                ],
+              },
+            ],
+          ),
+        ),
+      );
+      expect(s.name, 'Sac cabas, écru');
+      expect(s.priceAmount, 22.99);
+    });
+  });
+
+  group('repli og: (relecture B1, round 1)', () {
+    test('home page : og:type website without price gives a manual add, '
+        'never a ghost item', () {
+      final read = parse(
+        envelope(
+          meta: {
+            'og:title': 'ZARA France | Nouvelle collection',
+            'og:type': 'website',
+            'og:url': 'https://www.zara.com/fr/',
+            'og:image': 'https://static.zara.net/accueil.jpg',
+          },
+        ),
+        title: 'ZARA France | Nouvelle collection',
+      );
+      expect(read, isA<ShoppingProductManual>());
+      final manual = read as ShoppingProductManual;
+      expect(manual.productUrl, Uri.parse(pageSeen));
+      expect(manual.title, 'ZARA France | Nouvelle collection');
+
+      // Sans og:type du tout ni prix : même chose.
+      expect(
+        parse(envelope(meta: {'og:title': 'Nouvelle collection'})),
+        isA<ShoppingProductManual>(),
+      );
+    });
+
+    test('og:type product (any case, product.item) : read', () {
+      for (final type in ['product', 'Product', 'product.item', 'og:Product']) {
+        final read = parse(
+          envelope(meta: {'og:title': 'Robe og', 'og:type': type}),
+        );
+        if (type == 'og:Product') {
+          // Ne commence pas par « product » : rien n'est lu.
+          expect(read, isA<ShoppingProductManual>(), reason: type);
+        } else {
+          expect(found(read).name, 'Robe og', reason: type);
+        }
+      }
+      expect(found(readFixture('shein')).name, contains('Robe à fleurs'));
+    });
+
+    test('og: without og:type but with a price tag : read', () {
+      for (final key in ['product:price:amount', 'og:price:amount']) {
+        final s = found(
+          parse(
+            envelope(
+              meta: {
+                'og:title': 'Robe og',
+                key: '29.90',
+                'og:price:currency': 'EUR',
+              },
+            ),
+          ),
+        );
+        expect(s.name, 'Robe og', reason: key);
+        expect(s.priceAmount, 29.9, reason: key);
+      }
+    });
+
+    test('category page listing Products : the first product is read (its '
+        'link comes from the canonical, to watch on device)', () {
+      final s = found(
+        parse(
+          envelope(
+            ld: [
+              [
+                product(name: 'Robe A', url: '/fr/fr/robe-a-p1.html'),
+                product(name: 'Robe B', url: '/fr/fr/robe-b-p2.html'),
+              ],
+            ],
+            canonical: 'https://www.zara.com/fr/fr/femme-robes-l1066.html',
+          ),
+        ),
+      );
+      expect(s.name, 'Robe A');
+      expect(
+        s.productUrl,
+        Uri.parse('https://www.zara.com/fr/fr/femme-robes-l1066.html'),
+      );
+    });
+  });
+
+  group('lien de repli borné (relecture B1, round 1)', () {
+    final longPage = Uri.parse(
+      'https://www.zara.com/fr/${'a' * 600}.html?v1=2',
+    );
+    final longSeen = 'https://www.zara.com/fr/${'a' * 600}.html';
+
+    String longEnvelope({List<Object?> ld = const [], String? canonical}) =>
+        jsonEncode({
+          'v': 1,
+          'blocked': false,
+          'page': longSeen,
+          'ld': ld,
+          'meta': <String, String>{},
+          'canonical': canonical,
+        });
+
+    test('page over 500 chars, no other link : refused, never a longer '
+        'URL', () {
+      expect(
+        refused(
+          parseShoppingProductEnvelope(
+            longEnvelope(ld: [product()]),
+            page: longPage,
+          ),
+        ),
+        ShoppingProductReadFailure.invalidResult,
+      );
+      expect(
+        refused(parseShoppingProductEnvelope(longEnvelope(), page: longPage)),
+        ShoppingProductReadFailure.invalidResult,
+      );
+    });
+
+    test('page over 500 chars with a short canonical : read with it', () {
+      final s = found(
+        parseShoppingProductEnvelope(
+          longEnvelope(
+            ld: [product()],
+            canonical: 'https://www.zara.com/fr/robe-p1.html',
+          ),
+          page: longPage,
+        ),
+      );
+      expect(s.productUrl, Uri.parse('https://www.zara.com/fr/robe-p1.html'));
+      expect(s.productUrl.toString().length, lessThanOrEqualTo(500));
+    });
+  });
+
+  group('nettoyage du nom (relecture B1, round 1)', () {
+    String? nameOf(String raw) {
+      final read = parse(envelope(ld: [product(name: raw)]));
+      return read is ShoppingProductFound ? read.snapshot.name : null;
+    }
+
+    test('decodes &#039; &#x27; &nbsp; &apos; and numeric references', () {
+      expect(nameOf('Levi&#039;s 501'), "Levi's 501");
+      expect(nameOf('Levi&#x27;s 501'), "Levi's 501");
+      expect(nameOf('Levi&apos;s 501'), "Levi's 501");
+      expect(nameOf('Robe&nbsp;&nbsp;midi'), 'Robe midi');
+      expect(nameOf('Caf&#233; &#x2764; T&#X2D;shirt'), 'Café ❤ T-shirt');
+      // Une seule passe : « &amp;lt; » reste « &lt; ».
+      expect(nameOf('A &amp;lt; B'), 'A &lt; B');
+      // Références impossibles laissées telles quelles.
+      expect(nameOf('Robe &#xD800; &#99999999;'), 'Robe &#xD800; &#99999999;');
+    });
+
+    test('strips control, format and bidi characters', () {
+      expect(nameOf('Ro\u200Bbe\u200F mi\u202Edi\u2066\uFEFF'), 'Robe midi');
+      expect(nameOf('Robe\u0007 midi\u0000'), 'Robe midi');
+      expect(nameOf('Robe&#8203; midi&#x202E;'), 'Robe midi');
+      expect(nameOf('Robe\tmidi\nsatinée'), 'Robe midi satinée');
+    });
+
+    test('a name empty after cleaning is no name', () {
+      expect(nameOf('\u200B\uFEFF\u202E'), isNull);
+      expect(nameOf('&#8203;&nbsp;'), isNull);
+      expect(
+        parse(envelope(ld: [product(name: '\u200B')])),
+        isA<ShoppingProductManual>(),
+      );
+    });
   });
 
   test('toString never shows name nor url', () {

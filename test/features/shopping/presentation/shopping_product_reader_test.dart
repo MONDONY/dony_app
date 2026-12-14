@@ -171,4 +171,23 @@ void main() {
     expect(kShoppingProductReaderScript, contains('input[type=password]'));
     expect(kShoppingProductReaderScript, contains('out.length>65536'));
   });
+
+  test('the script and the parser read exactly the same keys', () {
+    // Tableaux `K` (JSON-LD) et `M` (balises meta) du script.
+    Set<String> jsArray(String name) {
+      final match = RegExp(
+        'var $name=\\[([^\\]]*)\\]',
+      ).firstMatch(kShoppingProductReaderScript);
+      expect(match, isNotNull, reason: name);
+      return {
+        for (final raw in match!.group(1)!.split(','))
+          raw.trim().replaceAll("'", ''),
+      };
+    }
+
+    expect(jsArray('K'), kShoppingProductLdKeys.toSet());
+    expect(kShoppingProductLdKeys.toSet(), hasLength(11));
+    expect(jsArray('M'), kShoppingProductMetaKeys.toSet());
+    expect(kShoppingProductMetaKeys.toSet(), hasLength(8));
+  });
 }

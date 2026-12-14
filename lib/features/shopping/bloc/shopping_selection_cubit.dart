@@ -24,6 +24,12 @@ enum ShoppingSelectionNotice {
   /// article pour l'ajouter… ».
   notProductPage,
 
+  /// La page porte un champ de carte ou de mot de passe, ou un cadre de
+  /// paiement : « Cette page contient un paiement : elle n'est pas lue… »
+  /// (aussi sur une vraie fiche produit qui embarque un cadre Stripe ou
+  /// PayPal).
+  paymentPage,
+
   /// « La page vient de changer. Touchez de nouveau le bouton. »
   pageChanged,
 
@@ -143,9 +149,10 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
       case ShoppingProductRefused(:final reason):
         _logFailed(merchant, reason.name);
         _finish(switch (reason) {
-          ShoppingProductReadFailure.blockedPage ||
-          ShoppingProductReadFailure.sensitivePage =>
+          ShoppingProductReadFailure.blockedPage =>
             ShoppingSelectionNotice.notProductPage,
+          ShoppingProductReadFailure.sensitivePage =>
+            ShoppingSelectionNotice.paymentPage,
           ShoppingProductReadFailure.pageChanged =>
             ShoppingSelectionNotice.pageChanged,
           ShoppingProductReadFailure.invalidResult =>

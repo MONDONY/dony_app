@@ -29819,6 +29819,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Open an item\'s page to add it. Your cart, checkout and account are never read.';
 
   @override
+  String get shoppingSelectionPaymentPage =>
+      'This page contains a payment form, so it isn\'t read. Add the item manually.';
+
+  @override
   String get shoppingSelectionPageChanged =>
       'The page just changed. Tap the button again.';
 

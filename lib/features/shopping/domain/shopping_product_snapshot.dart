@@ -106,8 +106,9 @@ const kShoppingProductUrlMaxChars = 500;
 /// Prix maximal retenu.
 const _maxPrice = 100000;
 
-/// Clés gardées dans un bloc JSON-LD : les mêmes que le script.
-const _ldKeys = [
+/// Clés gardées dans un bloc JSON-LD : exactement celles du tableau `K` du
+/// script (un test vérifie qu'elles ne divergent pas).
+const kShoppingProductLdKeys = [
   '@type',
   '@graph',
   'name',
@@ -121,8 +122,9 @@ const _ldKeys = [
   'hasVariant',
 ];
 
-/// Balises `<meta>` lues par le script.
-const _metaKeys = [
+/// Balises `<meta>` lues : exactement celles du tableau `M` du script (un
+/// test vérifie qu'elles ne divergent pas).
+const kShoppingProductMetaKeys = [
   'og:title',
   'og:url',
   'og:image',
@@ -147,8 +149,12 @@ const _metaKeys = [
 ///   ([pruneShoppingProductLd]) : une page hostile peut détourner `JSON` ou
 ///   `Array` et rendre autre chose que la liste blanche ;
 /// - premier nœud `Product` ou `ProductGroup` (dans `@graph`, une liste ou
-///   un objet), repli sur les balises `og:` ; aucun nom :
-///   [ShoppingProductManual].
+///   un objet) ; sans lui, repli sur les balises `og:` seulement si la page
+///   se dit produit (`og:type` qui commence par `product`, ou balise de
+///   prix) : l'accueil ou une catégorie (`og:type` `website`) ne devient
+///   jamais un article ; aucun nom : [ShoppingProductManual] ;
+/// - aucun lien de 500 caractères au plus (lien de l'article ni page sans
+///   paramètres) : [ShoppingProductReadFailure.invalidResult].
 ShoppingProductRead parseShoppingProductEnvelope(
   Object? raw, {
   required Uri page,
@@ -177,29 +183,45 @@ ShoppingProductRead parseShoppingProductEnvelope(
     if (rawLd is List)
       for (final block in rawLd.take(5)) pruneShoppingProductLd(block),
   ];
-  final meta = _meta(envelope['meta']);
   final canonical = envelope['canonical'];
-
   final product = _findProduct(ld, 0);
   final variant = _firstVariant(product);
+  // Sans nœud produit, les balises `og:` d'un accueil ou d'une catégorie
+  // feraient un article fantôme (« ZARA France | Nouvelle collection ») :
+  // elles ne servent que si la page se dit produit.
+  final allMeta = _meta(envelope['meta']);
+  final meta = product != null || _metaDescribesProduct(allMeta)
+      ? allMeta
+      : const <String, String>{};
+
   final name =
       shoppingProductCleanText(product?['name']) ??
       shoppingProductCleanText(variant?['name']) ??
       shoppingProductCleanText(meta['og:title']);
   final pageOnly = _pageWithoutQuery(page);
   if (name == null) {
+    if (pageOnly == null) {
+      return const ShoppingProductRefused(
+        ShoppingProductReadFailure.invalidResult,
+      );
+    }
     return ShoppingProductManual(
       productUrl: pageOnly,
       title: shoppingProductCleanText(title) ?? '',
     );
   }
 
-  final price = _price(product, variant, meta);
   final productUrl =
       _sameSiteUrl(canonical, page) ??
       _sameSiteUrl(product?['url'], page) ??
       _sameSiteUrl(meta['og:url'], page) ??
       pageOnly;
+  if (productUrl == null) {
+    return const ShoppingProductRefused(
+      ShoppingProductReadFailure.invalidResult,
+    );
+  }
+  final price = _price(product, variant, meta);
   final imageUrl = _image(product, variant, meta, page);
   return ShoppingProductFound(
     ShoppingProductSnapshot(
@@ -231,26 +253,36 @@ Object? _prune(Object? node, int depth) {
   }
   if (node is Map) {
     return <String, Object?>{
-      for (final key in _ldKeys)
+      for (final key in kShoppingProductLdKeys)
         if (node.containsKey(key)) key: _prune(node[key], depth + 1),
     };
   }
   return null;
 }
 
-/// Texte affichable tiré de [value] : entités `&amp; &quot; &#39; &lt;
-/// &gt;` décodées, espaces regroupés, [max] caractères au plus. Nul s'il ne
-/// reste rien, ou si [value] n'est pas une chaîne.
+/// Texte affichable tiré de [value], comme le nettoie le back :
+/// - entités `&amp; &quot; &apos; &lt; &gt; &nbsp;` et références
+///   numériques décimales ou hexadécimales (`&#039;`, `&#x27;`) décodées en
+///   une seule passe (`&amp;lt;` reste `&lt;`) ; une référence impossible
+///   (substitut, hors Unicode, nul) reste telle quelle ;
+/// - caractères de format et de sens d'écriture retirés (`Cf` : U+200B à
+///   U+200F, U+202A à U+202E, U+2066 à U+2069, U+FEFF…), espaces regroupés,
+///   caractères de contrôle retirés ;
+/// - [max] caractères au plus.
+///
+/// Nul s'il ne reste rien, ou si [value] n'est pas une chaîne.
 String? shoppingProductCleanText(
   Object? value, {
   int max = kShoppingProductNameMaxChars,
 }) {
   if (value is! String) return null;
-  final decoded = value.replaceAllMapped(
-    _entity,
-    (m) => _entities[m.group(1)]!,
-  );
-  var text = decoded.replaceAll(RegExp(r'\s+'), ' ').trim();
+  final decoded = value.replaceAllMapped(_entity, _decodeEntity);
+  var text = decoded
+      .replaceAll(_formatChars, '')
+      .replaceAll(_spaces, ' ')
+      .replaceAll(_controlChars, '')
+      .replaceAll(_spaces, ' ')
+      .trim();
   if (text.isEmpty) return null;
   if (text.length > max) {
     text = text.substring(0, max);
@@ -264,8 +296,40 @@ String? shoppingProductCleanText(
   return text.isEmpty ? null : text;
 }
 
-final _entity = RegExp('&(amp|quot|#39|lt|gt);');
-const _entities = {'amp': '&', 'quot': '"', '#39': "'", 'lt': '<', 'gt': '>'};
+final _entity = RegExp(
+  r'&(?:(amp|quot|apos|lt|gt|nbsp)|#([0-9]{1,7})|#[xX]([0-9a-fA-F]{1,6}));',
+);
+const _namedEntities = {
+  'amp': '&',
+  'quot': '"',
+  'apos': "'",
+  'lt': '<',
+  'gt': '>',
+  'nbsp': ' ',
+};
+final _formatChars = RegExp(r'\p{Cf}', unicode: true);
+final _controlChars = RegExp(r'\p{Cc}', unicode: true);
+final _spaces = RegExp(r'\s+');
+
+String _decodeEntity(Match m) {
+  final named = m.group(1);
+  if (named != null) return _namedEntities[named]!;
+  final decimal = m.group(2);
+  final code = decimal != null
+      ? int.parse(decimal)
+      : int.parse(m.group(3)!, radix: 16);
+  final valid =
+      code > 0 && code <= 0x10FFFF && (code < 0xD800 || code > 0xDFFF);
+  return valid ? String.fromCharCode(code) : m.group(0)!;
+}
+
+/// Les balises `og:` décrivent-elles un article : `og:type` qui commence
+/// par `product` (`product`, `product.item`, sans casse), ou une balise de
+/// prix (`product:price:amount`, `og:price:amount`) ?
+bool _metaDescribesProduct(Map<String, String> meta) =>
+    (meta['og:type']?.trim().toLowerCase().startsWith('product') ?? false) ||
+    meta.containsKey('product:price:amount') ||
+    meta.containsKey('og:price:amount');
 
 /// Enveloppe décodée, ou nulle (illisible, trop longue, pas un objet).
 Map<String, Object?>? _decodeEnvelope(Object? raw) {
@@ -334,19 +398,23 @@ String _comparablePath(Uri url) {
   }
 }
 
-/// [page] sans identifiant, paramètres ni fragment.
-Uri _pageWithoutQuery(Uri page) => Uri(
-  scheme: 'https',
-  host: page.host,
-  port: page.hasPort ? page.port : null,
-  path: page.path,
-);
+/// [page] sans identifiant, paramètres ni fragment ; nulle au-delà de 500
+/// caractères (jamais un lien plus long dans un article).
+Uri? _pageWithoutQuery(Uri page) {
+  final link = Uri(
+    scheme: 'https',
+    host: page.host,
+    port: page.hasPort ? page.port : null,
+    path: page.path,
+  );
+  return link.toString().length > kShoppingProductUrlMaxChars ? null : link;
+}
 
 /// Balises `<meta>` connues, en chaînes de 500 caractères au plus.
 Map<String, String> _meta(Object? raw) {
   if (raw is! Map) return const {};
   return {
-    for (final key in _metaKeys)
+    for (final key in kShoppingProductMetaKeys)
       if (raw[key] is String && (raw[key] as String).trim().isNotEmpty)
         key: _bounded(raw[key] as String),
   };
@@ -475,7 +543,7 @@ double? _amount(Object? value) {
   } else if (value is String) {
     amount = _parseAmount(value);
   }
-  if (amount == null || amount.isNaN || amount <= 0 || amount > _maxPrice) {
+  if (amount == null || !amount.isFinite || amount <= 0 || amount > _maxPrice) {
     return null;
   }
   return amount;
@@ -485,7 +553,8 @@ final _amountBody = RegExp(r'^\d[\d.,]*$');
 
 double? _parseAmount(String text) {
   if (text.contains('-')) return null;
-  var body = text.replaceAll(RegExp(r'[\s  ]'), '');
+  // `\s` couvre aussi les espaces insécables (U+00A0, U+202F).
+  var body = text.replaceAll(_spaces, '');
   // Symbole ou code de devise avant ou après le nombre.
   body = body.replaceAll(RegExp(r'^[^\d]+|[^\d]+$'), '');
   if (body.isEmpty || !_amountBody.hasMatch(body)) return null;

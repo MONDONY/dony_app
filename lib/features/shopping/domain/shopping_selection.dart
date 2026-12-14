@@ -121,7 +121,7 @@ enum ShoppingSelectionAdd {
   added,
 
   /// Le même article (même lien, sans fragment ni barre finale) y était
-  /// déjà : il est remplacé à sa place.
+  /// déjà : il est remplacé à sa place, sous son ancien identifiant local.
   replaced,
 
   /// La sélection compte déjà [ShoppingSelectionStore.maxItems] articles.
@@ -150,13 +150,17 @@ abstract final class ShoppingSelectionStore {
   static void _set(List<ShoppingSelectionItem> items) =>
       _notifier.value = List.unmodifiable(items);
 
-  /// Ajoute [item], ou remplace l'article de même lien à sa place.
+  /// Ajoute [item], ou remplace l'article de même lien à sa place. Un
+  /// article remplacé garde son ancien [ShoppingSelectionItem.localId] :
+  /// son image téléchargée est rangée sous ce nom.
   static ShoppingSelectionAdd add(ShoppingSelectionItem item) {
     final key = _productKey(item.productUrl);
     final current = items;
     final index = current.indexWhere((i) => _productKey(i.productUrl) == key);
     if (index >= 0) {
-      _set([...current]..[index] = item);
+      _set(
+        [...current]..[index] = item.copyWith(localId: current[index].localId),
+      );
       return ShoppingSelectionAdd.replaced;
     }
     if (current.length >= maxItems) return ShoppingSelectionAdd.full;

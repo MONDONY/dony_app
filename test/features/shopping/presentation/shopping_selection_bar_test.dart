@@ -40,6 +40,7 @@ void main() {
   late List<String> scripts;
   late int pageReads;
   late Uri? currentPage;
+  late bool paymentFrame;
 
   setUpAll(loadAppFonts);
 
@@ -53,6 +54,7 @@ void main() {
     scripts = [];
     pageReads = 0;
     currentPage = _product;
+    paymentFrame = false;
   });
 
   tearDown(ShoppingSelectionStore.clear);
@@ -61,6 +63,13 @@ void main() {
     runScript: (script) async {
       scripts.add(script);
       final page = currentPage!;
+      if (paymentFrame) {
+        return jsonEncode({
+          'v': 1,
+          'blocked': true,
+          'page': 'https://${page.host}${page.path}',
+        });
+      }
       return jsonEncode({
         'v': 1,
         'blocked': false,
@@ -205,6 +214,25 @@ void main() {
     expect(pageReads, 1);
     expect(ShoppingSelectionStore.items, isEmpty);
     expect(find.text(_notProductFr), findsOneWidget);
+  });
+
+  testWidgets('product page with a payment frame : dedicated message, '
+      'nothing added', (tester) async {
+    await pump(tester);
+    paymentFrame = true;
+    await tester.tap(_add);
+    await settle(tester);
+
+    expect(scripts, [kShoppingProductReaderScript]);
+    expect(ShoppingSelectionStore.items, isEmpty);
+    expect(
+      find.text(
+        "Cette page contient un paiement : elle n'est pas lue. Ajoutez "
+        "l'article à la main.",
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(_notProductFr), findsNothing);
   });
 
   testWidgets('greyed with the hint off a product page, the tap still reads '

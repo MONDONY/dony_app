@@ -47796,6 +47796,12 @@ abstract class AppLocalizations {
   /// **'Ouvrez la page d\'un article pour l\'ajouter. Le panier, la caisse et votre compte ne sont jamais lus.'**
   String get shoppingSelectionNotProductPage;
 
+  /// Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand la page porte un champ de carte ou de mot de passe, ou un cadre de paiement (Stripe, PayPal…) : le lecteur n'a rien lu, même sur une vraie fiche produit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette page contient un paiement : elle n\'est pas lue. Ajoutez l\'article à la main.'**
+  String get shoppingSelectionPaymentPage;
+
   /// Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand la page a changé pendant la lecture.
   ///
   /// In fr, this message translates to:

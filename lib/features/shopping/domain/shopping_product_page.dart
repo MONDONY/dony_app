@@ -55,10 +55,21 @@ const _refusedSegments = {
   'wallet',
   'ap',
   'auth',
+  'user',
+  'users',
+  'logon',
+  'identity',
+  'your-account',
+  'youraccount',
+  // Amazon range ses pages de compte sous `/gp/css/` (`order-history`,
+  // `homepage.html`) : aucune fiche produit n'y vit.
+  'css',
 };
 
-/// Débuts de segment refusés (`checkoutv2`, `SignIn`, `login-form`…).
+/// Débuts de segment refusés, quelle que soit la suite (`checkoutv2`,
+/// `SignIn`, `login-form`, `account-settings`…).
 const _refusedSegmentPrefixes = [
+  'account',
   'checkout',
   'signin',
   'login',
@@ -66,14 +77,29 @@ const _refusedSegmentPrefixes = [
   'paiement',
 ];
 
+/// `order` ouvre une page de commandes seulement s'il est seul ou suivi de
+/// `-`, `_`, `.` ou `s` (`order`, `order-history`, `order_detail`,
+/// `order.html`, `orders`, `orderstatus`) : `ordinateur-portable`,
+/// `orderly-dress`, `reorder` restent lisibles.
+const _orderPrefix = 'order';
+const _orderBoundaries = {'-', '_', '.', 's'};
+
+bool _isOrderSegment(String segment) {
+  if (!segment.startsWith(_orderPrefix)) return false;
+  if (segment.length == _orderPrefix.length) return true;
+  return _orderBoundaries.contains(segment[_orderPrefix.length]);
+}
+
 /// Le lecteur de fiche produit peut-il lire [page] ?
 ///
 /// Faux si la page n'est pas en `https` avec un hôte et sans identifiant,
 /// si l'hôte commence par un préfixe sensible (`secure.`, `checkout.`,
 /// `pay.`, `payment.`, `login.`, `account.`, `accounts.`, `auth.`), ou si un
-/// segment du chemin (en minuscules) est un mot refusé ou commence par
-/// `checkout`, `signin`, `login`, `payment` ou `paiement`. Un segment suivi
-/// d'une extension (`cart.html`) est comparé aussi sans elle.
+/// segment du chemin (en minuscules) est un mot refusé (comparé entier :
+/// `tote-bag` n'est pas `bag`), commence par `account`, `checkout`,
+/// `signin`, `login`, `payment` ou `paiement`, ou est un segment de
+/// commandes (`order` seul ou suivi de `-`, `_`, `.` ou `s`). Un segment
+/// suivi d'une extension (`cart.html`) est comparé aussi sans elle.
 bool isShoppingProductPageReadable(Uri page) {
   if (page.scheme.toLowerCase() != 'https' ||
       page.host.isEmpty ||
@@ -95,6 +121,7 @@ bool isShoppingProductPageReadable(Uri page) {
     for (final prefix in _refusedSegmentPrefixes) {
       if (segment.startsWith(prefix)) return false;
     }
+    if (_isOrderSegment(segment)) return false;
   }
   return true;
 }

@@ -80,6 +80,10 @@ class ShoppingSelectionBar extends StatelessWidget {
         l.shoppingSelectionNotProductPage,
         DonySnackbarType.info,
       ),
+      ShoppingSelectionNotice.paymentPage => (
+        l.shoppingSelectionPaymentPage,
+        DonySnackbarType.info,
+      ),
       ShoppingSelectionNotice.pageChanged => (
         l.shoppingSelectionPageChanged,
         DonySnackbarType.info,
