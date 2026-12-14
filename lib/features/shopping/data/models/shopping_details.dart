@@ -1,15 +1,12 @@
+import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:flutter/foundation.dart';
 
 /// Boutiques proposées au lot 1, dans l'ordre de l'écran. « Autre » s'y
-/// ajoute avec un nom libre (et aucun code).
-const List<({String code, String name})> kShoppingMerchants = [
-  (code: 'shein', name: 'Shein'),
-  (code: 'zara', name: 'Zara'),
-  (code: 'amazon', name: 'Amazon'),
-  (code: 'asos', name: 'ASOS'),
-  (code: 'hm', name: 'H&M'),
-  (code: 'zalando', name: 'Zalando'),
-];
+/// ajoute avec un nom libre (et aucun code). Vue de
+/// [kEmbeddedShoppingMerchants], seule source des boutiques embarquées.
+final List<({String code, String name})> kShoppingMerchants = List.unmodifiable(
+  [for (final m in kEmbeddedShoppingMerchants) (code: m.code, name: m.name)],
+);
 
 /// Longueur maximale du nom d'une boutique « Autre » (règle du back).
 const int kShoppingMerchantNameMaxLength = 80;

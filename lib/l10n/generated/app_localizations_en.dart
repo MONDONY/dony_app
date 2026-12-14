@@ -29521,6 +29521,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingMerchantOtherHint => 'E.g. Decathlon';
 
   @override
+  String get shoppingCategoryFashion => 'Fashion';
+
+  @override
+  String get shoppingCategoryElectronics => 'Electronics';
+
+  @override
+  String get shoppingCategoryBeauty => 'Beauty';
+
+  @override
+  String get shoppingCategoryHome => 'Home';
+
+  @override
+  String get shoppingCategorySport => 'Sports';
+
+  @override
+  String get shoppingCategoryOther => 'Other';
+
+  @override
   String get shoppingMissingMerchant => 'Choose the store';
 
   @override

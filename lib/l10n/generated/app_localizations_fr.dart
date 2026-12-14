@@ -29710,6 +29710,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingMerchantOtherHint => 'Ex. Decathlon';
 
   @override
+  String get shoppingCategoryFashion => 'Mode';
+
+  @override
+  String get shoppingCategoryElectronics => 'Électronique';
+
+  @override
+  String get shoppingCategoryBeauty => 'Beauté';
+
+  @override
+  String get shoppingCategoryHome => 'Maison';
+
+  @override
+  String get shoppingCategorySport => 'Sport';
+
+  @override
+  String get shoppingCategoryOther => 'Autre';
+
+  @override
   String get shoppingMissingMerchant => 'Choisissez la boutique';
 
   @override

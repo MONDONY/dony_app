@@ -47310,6 +47310,42 @@ abstract class AppLocalizations {
   /// **'Ex. Decathlon'**
   String get shoppingMerchantOtherHint;
 
+  /// Vitrine achat en ligne : catégorie de boutique « fashion » (shopping_merchant_labels.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode'**
+  String get shoppingCategoryFashion;
+
+  /// Vitrine achat en ligne : catégorie de boutique « electronics » (shopping_merchant_labels.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Électronique'**
+  String get shoppingCategoryElectronics;
+
+  /// Vitrine achat en ligne : catégorie de boutique « beauty » (shopping_merchant_labels.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Beauté'**
+  String get shoppingCategoryBeauty;
+
+  /// Vitrine achat en ligne : catégorie de boutique « home » (shopping_merchant_labels.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Maison'**
+  String get shoppingCategoryHome;
+
+  /// Vitrine achat en ligne : catégorie de boutique « sport » (shopping_merchant_labels.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Sport'**
+  String get shoppingCategorySport;
+
+  /// Vitrine achat en ligne : catégorie de boutique « other » (shopping_merchant_labels.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get shoppingCategoryOther;
+
   /// Cadre orange : aucune boutique choisie.
   ///
   /// In fr, this message translates to:

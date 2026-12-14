@@ -1,4 +1,5 @@
 import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/domain/shopping_eligibility.dart'
     show isValidShoppingCartUrl;
@@ -129,15 +130,11 @@ bool shoppingCancelLocked(BidModel bid) {
 }
 
 /// Sites des boutiques proposées au lot 1 (`kShoppingMerchants`), en
-/// français : le marchand livre en France, chez le voyageur.
-const Map<String, String> kShoppingMerchantSites = {
-  'shein': 'https://fr.shein.com/',
-  'zara': 'https://www.zara.com/fr/',
-  'amazon': 'https://www.amazon.fr/',
-  'asos': 'https://www.asos.com/fr/',
-  'hm': 'https://www2.hm.com/fr_fr/',
-  'zalando': 'https://www.zalando.fr/',
-};
+/// français : le marchand livre en France, chez le voyageur. Vue de
+/// [kEmbeddedShoppingMerchants], seule source des adresses embarquées.
+final Map<String, String> kShoppingMerchantSites = Map.unmodifiable({
+  for (final m in kEmbeddedShoppingMerchants) m.code: m.startUrl.toString(),
+});
 
 /// Site à ouvrir pour commander : le lien du panier de l'expéditeur s'il est
 /// en `https`, sinon le site connu de la boutique, sinon `null` (aucun
