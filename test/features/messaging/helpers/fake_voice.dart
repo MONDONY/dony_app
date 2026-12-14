@@ -10,8 +10,8 @@ class FakeVoiceRecorder implements VoiceRecorderService {
   MicPermission permission = MicPermission.granted;
   bool startFails = false;
   VoiceRecording? next;
-  final elapsedController = StreamController<Duration>.broadcast();
-  final interruptedController = StreamController<void>.broadcast();
+  final elapsedController = StreamController<Duration>.broadcast(sync: true);
+  final interruptedController = StreamController<void>.broadcast(sync: true);
   int started = 0;
   int stopped = 0;
   int cancelled = 0;
@@ -56,8 +56,8 @@ class FakeVoiceRecorder implements VoiceRecorderService {
 
 /// Lecteur simulé : position et fin de lecture pilotées par le test.
 class FakeVoicePlayer implements VoicePlayer {
-  final positionController = StreamController<Duration>.broadcast();
-  final completedController = StreamController<void>.broadcast();
+  final positionController = StreamController<Duration>.broadcast(sync: true);
+  final completedController = StreamController<void>.broadcast(sync: true);
   final played = <Uint8List>[];
   int paused = 0;
   int resumed = 0;
