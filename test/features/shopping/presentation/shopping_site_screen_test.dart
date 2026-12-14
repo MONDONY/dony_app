@@ -346,6 +346,7 @@ void main() {
           'Réessayer redemande la page de départ', (tester) async {
         await pump(tester);
         FakeWebViewPlatform.currentUrl = null;
+        FakeWebViewPlatform.onPageStarted!('https://www.zara.com/fr/');
         abandon(code);
         await settle(tester);
 
@@ -359,6 +360,54 @@ void main() {
           _zaraArgs.startUrl,
         ]);
         expect(_error, findsNothing);
+      });
+
+      // iOS peut signaler le début de la page suivante avant l'abandon de
+      // la précédente : celle-ci est remplacée, la suivante charge.
+      testWidgets('$code d une page remplacée par une autre déjà commencée, '
+          'premier chargement : ni vue d erreur, ni mesure, la barre '
+          'continue', (tester) async {
+        await pump(tester);
+        FakeWebViewPlatform.currentUrl = null;
+        FakeWebViewPlatform.onPageStarted!('https://www.zara.com/fr/');
+        FakeWebViewPlatform.onPageStarted!('https://www.zara.com/fr/home');
+        abandon(code);
+        await settle(tester);
+
+        expect(_error, findsNothing);
+        expect(find.byType(LinearProgressIndicator), findsOneWidget);
+        verifyNever(
+          () => analytics.logEvent(
+            AnalyticsEvents.shoppingSiteLoadFailed,
+            properties: any(named: 'properties'),
+          ),
+        );
+
+        await pageLoaded(tester);
+        expect(_error, findsNothing);
+        expect(find.byType(LinearProgressIndicator), findsNothing);
+      });
+
+      testWidgets('$code d une page remplacée par une autre déjà commencée, '
+          'page affichée : la barre continue, ni erreur ni mesure', (
+        tester,
+      ) async {
+        await pump(tester);
+        await pageLoaded(tester);
+        FakeWebViewPlatform.currentUrl = 'https://www.zara.com/fr/';
+        FakeWebViewPlatform.onPageStarted!('https://www.zara.com/fr/b');
+        FakeWebViewPlatform.onPageStarted!('https://www.zara.com/fr/c');
+        abandon(code);
+        await settle(tester);
+
+        expect(find.byType(LinearProgressIndicator), findsOneWidget);
+        expect(_error, findsNothing);
+        verifyNever(
+          () => analytics.logEvent(
+            AnalyticsEvents.shoppingSiteLoadFailed,
+            properties: any(named: 'properties'),
+          ),
+        );
       });
     }
   });

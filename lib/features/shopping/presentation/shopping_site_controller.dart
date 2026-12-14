@@ -178,6 +178,22 @@ class ShoppingSiteController {
   /// page a pris le relais pendant la relecture de l'adresse est ignorée.
   int _pageStarts = 0;
 
+  /// Navigations de la page principale en cours : +1 au début, -1 à la
+  /// fin, à l'erreur ou à l'abandon, jamais sous zéro (Android signale la
+  /// fin d'une page après son erreur). iOS peut signaler le début de la page
+  /// suivante AVANT l'abandon de la précédente : s'il reste une navigation
+  /// en cours après cet abandon, la page a été remplacée, pas abandonnée.
+  int _inFlight = 0;
+
+  /// Compte tout ce qui renseigne la page affichée (début de page,
+  /// changement d'adresse) : une relecture de l'adresse dépassée par l'un
+  /// d'eux pendant qu'elle attend sa réponse est ignorée.
+  int _pageEvents = 0;
+
+  void _navigationEnded() {
+    if (_inFlight > 0) _inFlight--;
+  }
+
   /// WebView du site, créée au premier accès et chargée sur [startUrl].
   late final WebViewController webView = _create();
 
@@ -194,13 +210,17 @@ class ShoppingSiteController {
               onNavigationRequest: decide,
               onPageStarted: (_) {
                 _pageStarts++;
+                _pageEvents++;
+                _inFlight++;
                 onPageStarted?.call();
               },
               onPageFinished: (_) {
+                _navigationEnded();
                 onPageFinished?.call();
                 unawaited(_reportShownPage());
               },
               onUrlChange: (change) {
+                _pageEvents++;
                 final page = _httpsUri(change.url);
                 if (page != null) onPageShown?.call(page);
               },
@@ -270,24 +290,37 @@ class ShoppingSiteController {
   /// fin de page ([_settleAbandoned]).
   void handleError(WebResourceError error) {
     if (isShoppingSiteAbandonedNavigation(error)) {
+      _navigationEnded();
+      // Une autre navigation est encore en cours : la page abandonnée a été
+      // remplacée. La suivante finira ou échouera d'elle-même ; rien ici
+      // (ni vue d'erreur, ni fin de page qui couperait la barre).
+      if (_inFlight > 0) return;
       unawaited(_settleAbandoned(error));
       return;
     }
-    if (isShoppingSiteMainFrameError(error)) onMainFrameError?.call(error);
+    if (isShoppingSiteMainFrameError(error)) {
+      _navigationEnded();
+      onMainFrameError?.call(error);
+    }
   }
 
   /// Relit l'adresse de la page affichée et la signale si elle est en
-  /// `https`.
+  /// `https`. Une réponse dépassée par un début de page ou un changement
+  /// d'adresse arrivé entre-temps est ignorée : elle remettrait l'hôte de la
+  /// page précédente.
   Future<void> _reportShownPage() async {
+    final events = _pageEvents;
     final page = await currentUrl();
+    if (events != _pageEvents) return;
     if (page != null) onPageShown?.call(page);
   }
 
-  /// Navigation abandonnée (iOS) : aucune fin de page ne viendra. Si une
-  /// page reste affichée, c'est une fin de page (chargement terminé, hôte
-  /// relu) ; si aucune page n'a jamais été affichée (premier chargement),
-  /// c'est une erreur de la page, pour offrir « Réessayer ». Une autre page
-  /// qui commence pendant la relecture prend le relais : rien.
+  /// Navigation abandonnée (iOS), aucune autre navigation en cours : aucune
+  /// fin de page ne viendra. Si une page reste affichée, c'est une fin de
+  /// page (chargement terminé, hôte relu) ; si aucune page n'a jamais été
+  /// affichée (premier chargement), c'est une erreur de la page, pour offrir
+  /// « Réessayer ». Une autre page qui commence pendant la relecture prend
+  /// le relais : rien.
   Future<void> _settleAbandoned(WebResourceError error) async {
     final starts = _pageStarts;
     final page = await currentUrl();
