@@ -513,6 +513,29 @@ abstract final class AnalyticsEvents {
   /// `rateLimited` / `invalid` / `other`).
   static const chatPhotoFailed = 'chat_photo_failed';
 
+  /// Message vocal envoyé dans le chat, accepté par le back (YADO-2249).
+  /// Propriété `duration_s` (secondes, entier).
+  static const chatVoiceSent = 'chat_voice_sent';
+
+  /// Envoi de vocal refusé ou échoué (propriété `reason` : `notAllowed` /
+  /// `rateLimited` / `invalid` / `other`).
+  static const chatVoiceFailed = 'chat_voice_failed';
+
+  /// Enregistrement d'un vocal lancé (micro autorisé, enregistrement démarré).
+  static const chatVoiceRecordStarted = 'chat_voice_record_started';
+
+  /// Enregistrement abandonné sans envoi (propriété `reason` : `user`
+  /// corbeille / `too_short` moins d'une seconde / `background` app passée en
+  /// arrière-plan / `interrupted` micro repris par le système).
+  static const chatVoiceRecordCancelled = 'chat_voice_record_cancelled';
+
+  /// Micro refusé au lancement d'un enregistrement (propriété `permanent` :
+  /// refus définitif, seul le réglage du téléphone le rend).
+  static const chatVoicePermissionDenied = 'chat_voice_permission_denied';
+
+  /// Lecture d'un vocal reçu ou envoyé lancée.
+  static const chatVoicePlayed = 'chat_voice_played';
+
   /// Message texte modifié / supprimé par son auteur, confirmé par le serveur
   /// (FLUTTER-MG). Aucune propriété : jamais le contenu.
   static const messageEdited = 'message_edited';

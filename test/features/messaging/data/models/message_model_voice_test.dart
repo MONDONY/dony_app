@@ -34,22 +34,25 @@ void main() {
     expect(m.isServerVoice, isTrue);
   });
 
-  test('sans clé ni durée valides, ce n’est pas un vocal servi par le back', () {
-    final noKey = MessageModel.fromFirestore(
-      'm1',
-      doc(extra: {'voiceKey': ' '}),
-    );
-    expect(noKey.voiceKey, isNull);
-    expect(noKey.isServerVoice, isFalse);
+  test(
+    'sans clé ni durée valides, ce n’est pas un vocal servi par le back',
+    () {
+      final noKey = MessageModel.fromFirestore(
+        'm1',
+        doc(extra: {'voiceKey': ' '}),
+      );
+      expect(noKey.voiceKey, isNull);
+      expect(noKey.isServerVoice, isFalse);
 
-    final badDuration = MessageModel.fromFirestore(
-      'm2',
-      doc(extra: {'voiceDurationMs': 'long'}),
-    );
-    expect(badDuration.voiceDurationMs, isNull);
-    // La clé suffit à servir le fichier ; la durée n'est qu'un affichage.
-    expect(badDuration.isServerVoice, isTrue);
-  });
+      final badDuration = MessageModel.fromFirestore(
+        'm2',
+        doc(extra: {'voiceDurationMs': 'long'}),
+      );
+      expect(badDuration.voiceDurationMs, isNull);
+      // La clé suffit à servir le fichier ; la durée n'est qu'un affichage.
+      expect(badDuration.isServerVoice, isTrue);
+    },
+  );
 
   test('le texte de repli du document n’est pas un message texte', () {
     final m = MessageModel.fromFirestore('m1', doc());
