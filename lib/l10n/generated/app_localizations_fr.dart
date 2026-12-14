@@ -30180,6 +30180,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ajoutez au moins un article ou une capture du panier';
 
   @override
+  String get shoppingMissingCapture => 'Joignez une capture de votre panier';
+
+  @override
+  String get shoppingCartCaptureAlsoRequired =>
+      'Joignez aussi une capture de votre panier';
+
+  @override
   String get shoppingItemsRefused =>
       'Certains articles de votre sélection ne peuvent pas partir. Retirez-les, puis réessayez.';
 

@@ -216,10 +216,14 @@ class _ShoppingPurchaseStepState extends State<ShoppingPurchaseStep> {
         _c.captureState,
         _c.items,
         _c.pendingImages,
+        _c.captureRequired,
       ]),
       builder: (context, _) {
         final first = _firstMissing();
         final withItems = _c.items.value.isNotEmpty;
+        // Sans article, ou après le refus d'un back qui ignore les
+        // articles, la capture est la preuve du panier.
+        final captureMandatory = !withItems || _c.captureRequired.value;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -289,16 +293,20 @@ class _ShoppingPurchaseStepState extends State<ShoppingPurchaseStep> {
               _buildItems(context, first),
             ],
             const SizedBox(height: DonySpacing.xl),
-            // Avec un article, la capture n'est plus la preuve du panier.
-            if (withItems)
-              _SectionLabel(l.shoppingCartLabelOptional)
-            else
+            if (captureMandatory)
               _SectionLabel(
                 l.shoppingCartLabel,
                 trailing: l.shoppingCartRequired,
-              ),
+              )
+            else
+              _SectionLabel(l.shoppingCartLabelOptional),
             const SizedBox(height: DonySpacing.md),
-            _buildCart(context, first, withItems: withItems),
+            _buildCart(
+              context,
+              first,
+              withItems: withItems,
+              mandatory: captureMandatory,
+            ),
             if (widget.gridSuggestions.isNotEmpty) ...[
               const SizedBox(height: DonySpacing.xl),
               GridSuggestionFrame(
@@ -513,6 +521,7 @@ class _ShoppingPurchaseStepState extends State<ShoppingPurchaseStep> {
     BuildContext context,
     CreateBidField? first, {
     required bool withItems,
+    required bool mandatory,
   }) {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
@@ -521,6 +530,10 @@ class _ShoppingPurchaseStepState extends State<ShoppingPurchaseStep> {
     final message = switch (upload?.status) {
       BidPhotoUploadStatus.uploading => l.shoppingCartUploading,
       BidPhotoUploadStatus.failed => l.shoppingCartUploadFailed,
+      // Sans article, la capture est la seule preuve possible ici (aucun
+      // article ne s'ajoute depuis cet écran).
+      _ when !withItems => l.shoppingMissingCapture,
+      _ when _c.captureRequired.value => l.shoppingCartCaptureAlsoRequired,
       _ => l.shoppingCartProofMissing,
     };
     return Column(
@@ -528,8 +541,8 @@ class _ShoppingPurchaseStepState extends State<ShoppingPurchaseStep> {
       children: [
         // L'app ne capture rien : l'expéditeur fait sa capture d'écran du
         // panier (sur le site du marchand), puis la joint ici. Sans article,
-        // c'est la seule preuve du panier.
-        if (upload == null && !withItems) ...[
+        // ou quand le back l'exige, c'est la preuve du panier.
+        if (upload == null && mandatory) ...[
           Text(
             l.shoppingCartCaptureHint,
             style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),

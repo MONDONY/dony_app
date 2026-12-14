@@ -35,10 +35,12 @@ const String kShoppingOtherMerchant = 'other';
 /// (`ShoppingCartDraftStore`) préremplit la saisie à la création
 /// ([applyPendingDraft]) : boutique et articles, dont les images gardées
 /// sur le téléphone sont alors téléversées ([maxConcurrentUploads] à la
-/// fois, par [BidRepository.uploadBidPhoto]). Une sélection jamais envoyée
-/// ne consomme donc pas le quota de photos. Le brouillon est vidé une fois
-/// la demande partie ([requestSent]) ou quand la demande se ferme sur
-/// « J'ai déjà le colis ».
+/// fois, par [BidRepository.uploadBidPhoto]). Chaque ouverture d'une
+/// demande préremplie téléverse de nouveau ces images (jusqu'à 20) et
+/// compte dans le quota de photos du back (60 envois par 24 h) : trois
+/// demandes abandonnées avec 20 articles l'atteignent, les articles partent
+/// alors sans image. Le brouillon est vidé une fois la demande partie
+/// ([requestSent]) ou quand la demande se ferme sur « J'ai déjà le colis ».
 class ShoppingPurchaseController {
   ShoppingPurchaseController({
     required this.capture,
@@ -88,6 +90,8 @@ class ShoppingPurchaseController {
   /// Clés des images téléversées, par identifiant local d'article.
   final _imageKeys = <String, String>{};
 
+  final _captureRequired = ValueNotifier<bool>(false);
+
   bool _disposed = false;
 
   /// État du téléversement de la capture, suivi par l'écran.
@@ -103,6 +107,18 @@ class ShoppingPurchaseController {
   /// Des images d'articles s'envoient encore : l'écran 2 attend.
   bool get itemImagesUploading => _pendingImages.value.isNotEmpty;
 
+  /// La capture du panier est exigée même avec des articles
+  /// ([requireCapture]).
+  ValueListenable<bool> get captureRequired => _captureRequired;
+
+  /// Le back a refusé la demande faute de preuve (422
+  /// `shopping-cart-proof-required`) alors que des articles partaient : un
+  /// back antérieur à #846 ignore `items`. La capture redevient obligatoire
+  /// pour cette demande (cadre orange, « Suivant » bloqué sans elle), sans
+  /// quoi la même demande serait refusée en boucle. Les articles restent et
+  /// partent avec elle.
+  void requireCapture() => _captureRequired.value = true;
+
   /// Tout ce qui peut changer dans la saisie de l'achat.
   Listenable get listenable => Listenable.merge([
     online,
@@ -112,6 +128,7 @@ class ShoppingPurchaseController {
     _captureState,
     _items,
     _pendingImages,
+    _captureRequired,
   ]);
 
   /// Capture jointe (dernière), téléversée ou non.
@@ -161,6 +178,8 @@ class ShoppingPurchaseController {
   /// À appeler à la création, pour un trajet éligible seulement : un
   /// brouillon ne s'applique jamais à une demande ordinaire.
   void applyPendingDraft() {
+    // Déjà appliqué : jamais un deuxième lot d'envois.
+    if (_draft != null) return;
     final draft = ShoppingCartDraftStore.current;
     if (draft == null) return;
     _draft = draft;
@@ -274,12 +293,32 @@ class ShoppingPurchaseController {
   }
 
   /// La demande est partie (créée par le serveur) : ses articles quittent la
-  /// sélection (ceux retirés de la demande y restent), puis le brouillon qui
-  /// l'a préremplie est vidé.
+  /// sélection et leurs images sont effacées du téléphone (leurs clés sont
+  /// déjà téléversées) ; ceux retirés de la demande restent dans la
+  /// sélection avec leur image. Puis le brouillon qui l'a préremplie est
+  /// vidé.
   void requestSent() {
-    final sent = [for (final i in _items.value) i.localId];
-    if (sent.isNotEmpty) ShoppingSelectionStore.removeAll(sent);
+    final sent = _items.value;
+    if (sent.isNotEmpty) {
+      ShoppingSelectionStore.removeAll([for (final i in sent) i.localId]);
+      for (final item in sent) {
+        _deleteQuietly(item.localImagePath);
+      }
+    }
+    _captureRequired.value = false;
     _releaseDraft();
+  }
+
+  /// Efface une image du téléphone ; jamais d'exception (déjà effacée,
+  /// dossier vidé par la déconnexion).
+  static void _deleteQuietly(String? path) {
+    if (path == null) return;
+    try {
+      final file = File(path);
+      if (file.existsSync()) file.deleteSync();
+    } catch (_) {
+      // Rien à faire : le dossier est vidé à la déconnexion.
+    }
   }
 
   /// Vide le brouillon appliqué, sauf s'il a été remplacé entre-temps (un
@@ -313,12 +352,13 @@ class ShoppingPurchaseController {
     cartCaptureReady: captureKey != null,
     itemCount: _items.value.length,
     itemImagesUploading: itemImagesUploading,
+    captureRequired: _captureRequired.value,
   );
 
   /// Bloc `shopping` à envoyer. Nul pour un colis ordinaire, et aussi quand
   /// la saisie est incomplète (sans date, sans boutique, ni article ni
-  /// capture prête) : l'appelant n'envoie alors rien plutôt qu'une demande
-  /// ordinaire par erreur. Les articles partent avec la clé de leur image
+  /// capture prête, ou sans capture quand elle est exigée) : l'appelant
+  /// n'envoie alors rien plutôt qu'une demande ordinaire par erreur. Les articles partent avec la clé de leur image
   /// quand elle a pu être téléversée.
   ShoppingDetails? details() {
     if (!online.value) return null;
@@ -330,7 +370,7 @@ class ShoppingPurchaseController {
       for (final i in _items.value)
         ?shoppingItemDetailsOf(i, imageKey: _imageKeys[i.localId]),
     ];
-    if (items.isEmpty && key == null) return null;
+    if ((items.isEmpty || _captureRequired.value) && key == null) return null;
     return ShoppingDetails(
       merchantCode: merchantCode,
       merchantName: name,
@@ -378,5 +418,6 @@ class ShoppingPurchaseController {
     _captureState.dispose();
     _items.dispose();
     _pendingImages.dispose();
+    _captureRequired.dispose();
   }
 }

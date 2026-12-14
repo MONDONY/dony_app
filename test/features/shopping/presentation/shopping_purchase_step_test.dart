@@ -314,8 +314,36 @@ void main() {
     expect(find.text('Touchez au moins un contenu'), findsOneWidget);
     expect(find.text('Indiquez la valeur de votre commande'), findsOneWidget);
     expect(find.text('Choisissez la date de livraison prévue'), findsOneWidget);
+    // Sans article, la capture est la seule preuve possible depuis cet
+    // écran : le message le dit, sans parler d'articles.
+    expect(find.text('Joignez une capture de votre panier'), findsOneWidget);
     expect(
       find.text('Ajoutez au moins un article ou une capture du panier'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('capture exigée après un refus du back : articles gardés, '
+      'capture redevenue obligatoire, message dédié', (tester) async {
+    _setDraft(_twoItems);
+    controller
+      ..applyPendingDraft()
+      ..requireCapture();
+    await pump(
+      tester,
+      step(highlighted: const {CreateBidField.cartProof}, attempt: 1),
+    );
+
+    expect(find.text('Articles de votre sélection'), findsOneWidget);
+    expect(find.text('Capture du panier (facultatif)'), findsNothing);
+    expect(find.textContaining('Capture de votre panier'), findsOneWidget);
+    expect(find.textContaining('obligatoire'), findsOneWidget);
+    expect(
+      find.text('Prenez une capture de votre panier, puis joignez-la ici.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Joignez aussi une capture de votre panier'),
       findsOneWidget,
     );
   });
@@ -433,6 +461,28 @@ void main() {
       await pump(tester, step(locale: AppL10n.en));
       expect(find.text('Items from your selection'), findsOneWidget);
       expect(find.text('Cart screenshot (optional)'), findsOneWidget);
+    });
+
+    testWidgets('anglais : capture exigée après un refus du back', (
+      tester,
+    ) async {
+      _setDraft(_twoItems);
+      controller
+        ..applyPendingDraft()
+        ..requireCapture();
+      await pump(
+        tester,
+        step(
+          locale: AppL10n.en,
+          highlighted: const {CreateBidField.cartProof},
+          attempt: 1,
+        ),
+      );
+      expect(
+        find.text('Please also attach a screenshot of your cart'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('anglais : textes traduits', (tester) async {

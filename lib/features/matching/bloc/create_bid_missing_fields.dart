@@ -69,6 +69,7 @@ class CreateBidSnapshot {
     this.cartCaptureReady = false,
     this.itemCount = 0,
     this.itemImagesUploading = false,
+    this.captureRequired = false,
   });
 
   /// Formulaire vide : au kilo, rien saisi.
@@ -100,7 +101,8 @@ class CreateBidSnapshot {
       cartCapturePath = null,
       cartCaptureReady = false,
       itemCount = 0,
-      itemImagesUploading = false;
+      itemImagesUploading = false,
+      captureRequired = false;
 
   /// Formulaire entièrement rempli, au kilo, 5 kg. Sert de point de départ aux
   /// tests, qui dégradent un champ à la fois.
@@ -133,7 +135,8 @@ class CreateBidSnapshot {
       cartCapturePath = null,
       cartCaptureReady = false,
       itemCount = 0,
-      itemImagesUploading = false;
+      itemImagesUploading = false,
+      captureRequired = false;
 
   final bool kgPricing;
   final bool gridOnly;
@@ -185,6 +188,11 @@ class CreateBidSnapshot {
   /// Des photos d'articles s'envoient encore (`POST /bids/photos`).
   final bool itemImagesUploading;
 
+  /// Le back a refusé la demande faute de preuve alors que des articles
+  /// partaient (back antérieur à #846, qui ignore `items`) : la capture
+  /// redevient la seule preuve recevable.
+  final bool captureRequired;
+
   /// Les champs nullables ([proposalPrice], [recipientUsername],
   /// [parcelValue], [deliveryDate], [cartCapturePath]) acceptent un `null`
   /// explicite pour effacer la valeur.
@@ -217,6 +225,7 @@ class CreateBidSnapshot {
     bool? cartCaptureReady,
     int? itemCount,
     bool? itemImagesUploading,
+    bool? captureRequired,
   }) {
     return CreateBidSnapshot(
       kgPricing: kgPricing ?? this.kgPricing,
@@ -259,15 +268,19 @@ class CreateBidSnapshot {
       cartCaptureReady: cartCaptureReady ?? this.cartCaptureReady,
       itemCount: itemCount ?? this.itemCount,
       itemImagesUploading: itemImagesUploading ?? this.itemImagesUploading,
+      captureRequired: captureRequired ?? this.captureRequired,
     );
   }
 }
 
 /// Le panier d'un achat en ligne est prouvé (D2, lot 2b) : au moins un
 /// article de la sélection, ou une capture téléversée. Un lien de panier
-/// n'est plus une preuve (il menait à l'accueil du site).
+/// n'est plus une preuve (il menait à l'accueil du site). Après un refus
+/// d'un back qui ignore les articles ([CreateBidSnapshot.captureRequired]),
+/// seule la capture prête compte.
 bool _cartProofComplete(CreateBidSnapshot s) =>
-    s.itemCount > 0 || (s.cartCapturePath != null && s.cartCaptureReady);
+    (!s.captureRequired && s.itemCount > 0) ||
+    (s.cartCapturePath != null && s.cartCaptureReady);
 
 bool _missingValue(CreateBidSnapshot s) =>
     s.parcelValue == null || s.parcelValue! <= 0;

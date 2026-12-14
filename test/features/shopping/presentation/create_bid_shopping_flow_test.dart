@@ -239,6 +239,12 @@ Future<void> _fillPurchase(WidgetTester tester) async {
   await wizardTap(tester, find.byKey(const Key('shopping-cart-attach')));
 }
 
+/// Laisse le message du bas (4 s) se refermer : il couvre « Suivant ».
+Future<void> _dismissSnack(WidgetTester tester) async {
+  await tester.pump(const Duration(seconds: 5));
+  await tester.pumpAndSettle();
+}
+
 /// Date au format du back (`yyyy-MM-dd`).
 String _isoDay(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-'
@@ -436,10 +442,8 @@ void main() {
     await wizardNext(tester);
     expect(find.byType(ShoppingPurchaseStep), findsOneWidget);
     expect(find.text('Choisissez la boutique'), findsOneWidget);
-    expect(
-      find.text('Ajoutez au moins un article ou une capture du panier'),
-      findsOneWidget,
-    );
+    // Sans article, la capture est la seule preuve possible ici.
+    expect(find.text('Joignez une capture de votre panier'), findsOneWidget);
     // Plus de champ « Lien du panier ».
     expect(find.byKey(const Key('shopping-cart-link-field')), findsNothing);
 
@@ -532,6 +536,40 @@ void main() {
     expect(propose.shopping?.merchantName, 'Zara');
     expect(propose.paymentMethod, BidPaymentMethod.stripe);
     expect(propose.photoKeys, isNull);
+  });
+
+  testWidgets('proposition de prix refusée sur un article (422) : message '
+      'neutre, retour à l’écran 2', (tester) async {
+    final states = StreamController<BidNegotiationState>.broadcast();
+    addTearDown(states.close);
+    when(() => _negotiationBloc.stream).thenAnswer((_) => states.stream);
+    await _open(tester, _trip(negotiable: true), negotiation: true);
+    await _toParcelStep(tester);
+    await _fillPurchase(tester);
+    await wizardNext(tester);
+    await _fillRecipient(tester);
+    await wizardNext(tester);
+    await wizardPay(tester);
+
+    states.add(
+      const BidNegotiationError(
+        ValidationException(
+          'Validation failed',
+          code: 'shopping-invalid-item-url',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Certains articles de votre sélection ne peuvent pas partir. '
+        'Retirez-les, puis réessayez.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Validation failed'), findsNothing);
+    expect(find.byType(ShoppingPurchaseStep), findsOneWidget);
   });
 
   testWidgets('retour au colis ordinaire : les espèces reviennent, rien '
@@ -998,8 +1036,9 @@ void main() {
       expect(find.byType(ShoppingPurchaseStep), findsOneWidget);
     });
 
-    testWidgets('422 shopping-cart-proof-required : « Ajoutez au moins un '
-        'article ou une capture du panier », retour à l’écran 2', (
+    testWidgets('back ancien (sans articles) : articles sans capture, 422 '
+        'shopping-cart-proof-required, la capture redevient obligatoire, '
+        '« Suivant » attend la capture, puis la demande repart', (
       tester,
     ) async {
       final states = StreamController<BidState>.broadcast();
@@ -1008,7 +1047,77 @@ void main() {
       ShoppingCartDraftStore.set(draft());
       await _open(tester, _trip());
       await _toParcelStep(tester);
-      await completePrefilled(tester);
+      // Articles seuls, sans capture : la demande part (D2).
+      await pickContent(tester);
+      await wizardTap(tester, find.byKey(const Key('shopping-delivery-date')));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await wizardNext(tester);
+      await _fillRecipient(tester);
+      await wizardNext(tester);
+      await wizardPay(tester);
+
+      // Le back ancien ignore `items` : pas de preuve à ses yeux.
+      states.add(
+        BidError(
+          const ValidationException(
+            'Joignez le lien ou une capture de votre panier.',
+            code: 'shopping-cart-proof-required',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ShoppingPurchaseStep), findsOneWidget);
+      // Message du snack et cadre orange de la capture, signalé d'office.
+      expect(
+        find.text('Joignez aussi une capture de votre panier'),
+        findsNWidgets(2),
+      );
+      expect(
+        find.text('Joignez le lien ou une capture de votre panier.'),
+        findsNothing,
+      );
+      expect(find.text('Articles de votre sélection'), findsOneWidget);
+      expect(find.text('Capture du panier (facultatif)'), findsNothing);
+      expect(find.textContaining('obligatoire'), findsOneWidget);
+      await _dismissSnack(tester);
+
+      // Sans capture, « Suivant » ne passe plus (plus de boucle de 422).
+      await wizardNext(tester);
+      expect(find.byType(ShoppingPurchaseStep), findsOneWidget);
+      expect(find.byType(RecipientStep), findsNothing);
+      expect(
+        find.text('Joignez aussi une capture de votre panier'),
+        findsOneWidget,
+      );
+
+      // La capture jointe débloque l'écran.
+      await wizardTap(tester, find.byKey(const Key('shopping-cart-attach')));
+      await wizardNext(tester);
+      expect(find.byType(RecipientStep), findsOneWidget);
+      await wizardNext(tester);
+      await wizardPay(tester);
+
+      final checkouts = bidEvents().whereType<BidCheckoutRequested>().toList();
+      expect(checkouts, hasLength(2));
+      expect(checkouts.first.shopping!.cartCaptureKey, isNull);
+      expect(checkouts.last.shopping!.items, hasLength(1));
+      expect(
+        checkouts.last.shopping!.cartCaptureKey,
+        'bids/sender-1/panier.jpg',
+      );
+    });
+
+    testWidgets('422 shopping-cart-proof-required sans article : « Joignez '
+        'une capture de votre panier », jamais « Ajoutez au moins un '
+        'article »', (tester) async {
+      final states = StreamController<BidState>.broadcast();
+      addTearDown(states.close);
+      when(() => _bidBloc.stream).thenAnswer((_) => states.stream);
+      await _open(tester, _trip());
+      await _toParcelStep(tester);
+      await _fillPurchase(tester);
       await wizardNext(tester);
       await _fillRecipient(tester);
       await wizardNext(tester);
@@ -1024,11 +1133,24 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(find.byType(ShoppingPurchaseStep), findsOneWidget);
+      expect(find.text('Joignez une capture de votre panier'), findsOneWidget);
       expect(
         find.text('Ajoutez au moins un article ou une capture du panier'),
-        findsWidgets,
+        findsNothing,
       );
+      await _dismissSnack(tester);
+
+      // Capture retirée : « Suivant » attend, le cadre le redit.
+      await wizardTap(tester, find.byKey(const Key('shopping-cart-remove')));
+      await wizardNext(tester);
       expect(find.byType(ShoppingPurchaseStep), findsOneWidget);
+      expect(find.byType(RecipientStep), findsNothing);
+      expect(find.text('Joignez une capture de votre panier'), findsWidgets);
+
+      await wizardTap(tester, find.byKey(const Key('shopping-cart-attach')));
+      await wizardNext(tester);
+      expect(find.byType(RecipientStep), findsOneWidget);
     });
 
     testWidgets('brouillon avec des articles : rien dans shopping.cartUrl ; '

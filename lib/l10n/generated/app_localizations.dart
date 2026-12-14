@@ -48066,6 +48066,18 @@ abstract class AppLocalizations {
   /// **'Ajoutez au moins un article ou une capture du panier'**
   String get shoppingCartProofMissing;
 
+  /// Cadre orange de l'écran 2 en achat en ligne quand aucun article de la sélection ne part avec la demande, et message d'un refus 422 shopping-cart-proof-required dans ce cas : la capture est la seule preuve possible depuis cet écran.
+  ///
+  /// In fr, this message translates to:
+  /// **'Joignez une capture de votre panier'**
+  String get shoppingMissingCapture;
+
+  /// Snack et cadre orange de l'écran 2 en achat en ligne : un back qui ignore les articles a refusé la demande faute de preuve (422 shopping-cart-proof-required) ; les articles restent, la capture devient obligatoire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Joignez aussi une capture de votre panier'**
+  String get shoppingCartCaptureAlsoRequired;
+
   /// Snack : la demande d'achat en ligne est refusée par le back à cause d'un article (422 shopping-invalid-item, shopping-invalid-item-url, shopping-too-many-items ou champ d'un article vide ou trop long) ; l'écran 2 revient. Jamais le texte technique du serveur.
   ///
   /// In fr, this message translates to:

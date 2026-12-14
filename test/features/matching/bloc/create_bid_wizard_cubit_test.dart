@@ -218,6 +218,42 @@ void main() {
       ],
       verify: (_) => verifyZeroInteractions(analytics),
     );
+
+    blocTest<CreateBidWizardCubit, CreateBidWizardState>(
+      'avec des champs à signaler (refus du serveur) : surlignés, attempt '
+      'incrémenté, aucune mesure de champ manquant',
+      build: () => CreateBidWizardCubit(analytics),
+      seed: () => const CreateBidWizardState(
+        step: CreateBidStep.summary,
+        highlighted: {},
+        attempt: 1,
+      ),
+      act: (c) => c.goTo(
+        CreateBidStep.parcel,
+        highlighted: const {CreateBidField.cartProof},
+      ),
+      expect: () => [
+        const CreateBidWizardState(
+          step: CreateBidStep.parcel,
+          highlighted: {CreateBidField.cartProof},
+          attempt: 2,
+        ),
+      ],
+      verify: (_) {
+        verify(
+          () => analytics.logEvent(
+            AnalyticsEvents.bidCreateStepViewed,
+            properties: {'step': 2},
+          ),
+        ).called(1);
+        verifyNever(
+          () => analytics.logEvent(
+            AnalyticsEvents.bidCreateMissingField,
+            properties: any(named: 'properties'),
+          ),
+        );
+      },
+    );
   });
 
   group('refresh', () {

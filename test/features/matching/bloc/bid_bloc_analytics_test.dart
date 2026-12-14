@@ -686,5 +686,76 @@ void main() {
         ).called(1);
       },
     );
+
+    test('offre carte avec les articles de la sélection : '
+        'shopping_parcel_created carries items and proof', () async {
+      when(
+        () => repo.checkoutBid(
+          parcelValue: any(named: 'parcelValue'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
+          announcementId: any(named: 'announcementId'),
+          weightKg: any(named: 'weightKg'),
+          description: any(named: 'description'),
+          contentCategory: any(named: 'contentCategory'),
+          recipientName: any(named: 'recipientName'),
+          recipientPhone: any(named: 'recipientPhone'),
+          photoKeys: any(named: 'photoKeys'),
+          gridItems: any(named: 'gridItems'),
+          shopping: any(named: 'shopping'),
+        ),
+      ).thenAnswer(
+        (_) async => BidCheckoutResponseModel(
+          bidId: 'bid10',
+          clientSecret: 'pi_10_secret_x',
+          publishableKey: 'pk_test',
+          expiresAt: DateTime(2026, 10, 18),
+          paymentMethodTypes: const ['card'],
+        ),
+      );
+
+      final bloc = makeBloc();
+      bloc.add(
+        BidCheckoutRequested(
+          parcelValue: 120,
+          customsRiskAcknowledged: false,
+          announcementId: 'ann1',
+          weightKg: 3.0,
+          description: 'test',
+          contentCategory: 'OTHER',
+          recipientName: 'Test',
+          recipientPhone: '+221700000000',
+          shopping: ShoppingDetails(
+            merchantCode: 'zara',
+            merchantName: 'Zara',
+            expectedDeliveryDate: DateTime(2026, 12, 20),
+            items: const [
+              ShoppingItemDetails(
+                name: 'Robe midi satinée',
+                productUrl: 'https://www.zara.com/fr/fr/robe-p1.html',
+              ),
+              ShoppingItemDetails(
+                name: 'Sac cabas',
+                productUrl: 'https://www.zara.com/fr/fr/sac-p2.html',
+              ),
+              ShoppingItemDetails(
+                name: 'Pull',
+                productUrl: 'https://www.zara.com/fr/fr/pull-p3.html',
+              ),
+            ],
+          ),
+        ),
+      );
+      await bloc.stream.firstWhere((s) => s is BidCheckoutReady);
+      await Future<void>.delayed(Duration.zero);
+
+      verify(
+        () => backend.capture(AnalyticsEvents.shoppingParcelCreated, {
+          'merchant': 'zara',
+          'weight': 3.0,
+          'items': 3,
+          'proof': 'items',
+        }),
+      ).called(1);
+    });
   });
 }

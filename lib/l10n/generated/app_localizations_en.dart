@@ -29983,6 +29983,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add at least one item or a cart screenshot';
 
   @override
+  String get shoppingMissingCapture => 'Attach a screenshot of your cart';
+
+  @override
+  String get shoppingCartCaptureAlsoRequired =>
+      'Please also attach a screenshot of your cart';
+
+  @override
   String get shoppingItemsRefused =>
       'Some items from your selection can\'t be sent. Remove them, then try again.';
 

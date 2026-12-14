@@ -465,17 +465,38 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   /// champ de l'achat invalide) : un message de l'app, jamais le texte
   /// technique du serveur, et retour à l'écran 2. Faux pour toute autre
   /// erreur, qui garde le catalogue habituel.
+  ///
+  /// Preuve refusée alors que des articles partaient : le back est antérieur
+  /// à yadony-back #846 et ignore `items`. La capture devient obligatoire
+  /// pour cette demande ([ShoppingPurchaseController.requireCapture]), son
+  /// cadre est signalé d'office et « Suivant » attend la capture : sans
+  /// elle, la même demande serait refusée en boucle.
   bool _onShoppingRefused(AppException error) {
-    if (!_isShopping) return false;
+    final shopping = _shopping;
+    if (shopping == null || !_isShopping) return false;
     final refusal = shoppingRequestRefusalOf(error);
     if (refusal == null) return false;
     final l = context.l10n;
+    final withItems = shopping.items.value.isNotEmpty;
+    if (refusal == ShoppingRequestRefusal.proof && withItems) {
+      shopping.requireCapture();
+    }
     _showError(switch (refusal) {
-      ShoppingRequestRefusal.proof => l.shoppingCartProofMissing,
+      ShoppingRequestRefusal.proof when withItems =>
+        l.shoppingCartCaptureAlsoRequired,
+      ShoppingRequestRefusal.proof => l.shoppingMissingCapture,
       ShoppingRequestRefusal.items => l.shoppingItemsRefused,
       ShoppingRequestRefusal.incomplete => l.shoppingIncompleteError,
     });
-    _wizard.goTo(CreateBidStep.parcel);
+    final missing = missingFieldsFor(CreateBidStep.parcel, _snapshot());
+    _wizard.goTo(
+      CreateBidStep.parcel,
+      highlighted: {
+        if (refusal == ShoppingRequestRefusal.proof &&
+            missing.contains(CreateBidField.cartProof))
+          CreateBidField.cartProof,
+      },
+    );
     return true;
   }
 

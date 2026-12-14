@@ -477,6 +477,40 @@ void main() {
       );
     });
 
+    test(
+      'capture exigée après un refus du back (ancien contrat) : les '
+      'articles ne suffisent plus, seule la capture prête lève cartProof',
+      () {
+        final required = shopping.copyWith(
+          cartCapturePath: null,
+          cartCaptureReady: false,
+          itemCount: 2,
+          captureRequired: true,
+        );
+        expect(missingFieldsFor(CreateBidStep.parcel, required), [
+          CreateBidField.cartProof,
+        ]);
+        expect(
+          missingFieldsFor(
+            CreateBidStep.parcel,
+            required.copyWith(cartCapturePath: '/tmp/panier.png'),
+          ),
+          [CreateBidField.cartProof],
+          reason: 'capture encore en cours d envoi',
+        );
+        expect(
+          missingFieldsFor(
+            CreateBidStep.parcel,
+            required.copyWith(
+              cartCapturePath: '/tmp/panier.png',
+              cartCaptureReady: true,
+            ),
+          ),
+          isEmpty,
+        );
+      },
+    );
+
     test('itemImagesUploading juste après cartProof', () {
       expect(
         CreateBidField.values.indexOf(CreateBidField.itemImagesUploading),

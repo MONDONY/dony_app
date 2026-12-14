@@ -258,6 +258,21 @@ void main() {
       expect(c.details()!.merchantCode, isNull);
     });
 
+    test(
+      'appelé deux fois : un seul chargement, un seul lot d envois',
+      () async {
+        final path = image('item-1');
+        ShoppingCartDraftStore.set(_draft(items: [_item('zara', image: path)]));
+        final c = controller()
+          ..applyPendingDraft()
+          ..applyPendingDraft();
+        await settle();
+
+        verify(() => repo.uploadBidPhoto(path)).called(1);
+        expect(c.items.value, hasLength(1));
+      },
+    );
+
     test('nom trop long : coupé à la limite du back', () {
       ShoppingCartDraftStore.set(_draft(code: 'longue', name: 'N' * 120));
       final c = controller()..applyPendingDraft();
@@ -445,6 +460,27 @@ void main() {
       expect(c.details(), isNull);
     });
 
+    test('capture exigée après un refus du back : sans capture, plus rien '
+        'ne part ; avec, articles et capture partent', () async {
+      ShoppingCartDraftStore.set(_draft());
+      final c = controller()..applyPendingDraft();
+      c.deliveryDate.value = DateTime(2026, 12, 20);
+      expect(c.details(), isNotNull);
+      expect(c.captureRequired.value, isFalse);
+
+      c.requireCapture();
+      expect(c.captureRequired.value, isTrue);
+      expect(c.details(), isNull);
+      final snapshot = c.applyTo(const CreateBidSnapshot.empty());
+      expect(snapshot.captureRequired, isTrue);
+      expect(snapshot.itemCount, 1);
+
+      await complete(c);
+      final details = c.details()!;
+      expect(details.items, hasLength(1));
+      expect(details.cartCaptureKey, 'bids/sender-1/panier.jpg');
+    });
+
     test('instantané : nombre d articles et envois en cours', () async {
       final path = image('item-1');
       final upload = Completer<String>();
@@ -560,6 +596,42 @@ void main() {
         'item-4',
       ]);
       expect(ShoppingCartDraftStore.current, isNull);
+    });
+
+    test('requestSent efface les images des articles partis, jamais celles '
+        'des articles retirés de la demande', () {
+      final robePath = image('item-1');
+      final sacPath = image('item-2');
+      final robe = _item('zara', image: robePath);
+      final sac = _item(
+        'zara',
+        localId: 'item-2',
+        name: 'Sac cabas',
+        url: 'https://www.zara.com/fr/fr/sac-p2.html',
+        image: sacPath,
+      );
+      // Image déjà effacée : jamais d'exception.
+      final pull = _item(
+        'zara',
+        localId: 'item-3',
+        name: 'Pull',
+        url: 'https://www.zara.com/fr/fr/pull-p3.html',
+        image: '${tmp.path}/disparu.jpg',
+      );
+      for (final i in [robe, sac, pull]) {
+        ShoppingSelectionStore.add(i);
+      }
+      ShoppingCartDraftStore.set(_draft(items: [robe, sac, pull]));
+      final c = controller()..applyPendingDraft();
+      c.removeItem('item-2');
+
+      c.requestSent();
+
+      expect(File(robePath).existsSync(), isFalse);
+      // Le sac reste dans la sélection, avec son image.
+      expect(File(sacPath).existsSync(), isTrue);
+      expect(ShoppingSelectionStore.items.map((i) => i.localId), ['item-2']);
+      expect(c.captureRequired.value, isFalse);
     });
 
     test('« J ai déjà le colis » puis fermeture : brouillon vidé, sélection '
