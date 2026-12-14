@@ -6,6 +6,10 @@ import 'package:dony/features/shopping/domain/shopping_analytics.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+/// Caractères ajoutés en un seul changement à partir desquels le texte de la
+/// recherche est tenu pour collé, et non tapé.
+const int kShoppingPasteJump = 8;
+
 /// D'où part l'ouverture d'un site marchand depuis la vitrine.
 enum ShoppingSiteSource {
   /// Tuile d'une boutique de la vitrine.
@@ -37,9 +41,10 @@ class ShoppingHomeState extends Equatable {
   /// Code de la catégorie choisie, `null` pour « Tout ».
   final String? category;
 
-  /// Le texte a été envoyé (touche « Rechercher ») alors que c'est un lien
-  /// refusé : la raison du refus s'affiche. Jamais pendant la frappe, un
-  /// lien à moitié tapé n'est pas une erreur ; effacé à la frappe suivante.
+  /// La raison d'un lien refusé s'affiche : texte envoyé (touche
+  /// « Rechercher ») ou arrivé d'un coup (collage). Jamais pendant la frappe
+  /// caractère par caractère, un lien à moitié tapé n'est pas une erreur ;
+  /// une ligne neutre invite alors à valider. Effacé à la frappe suivante.
   final bool linkIssueVisible;
 
   @override
@@ -65,9 +70,19 @@ class ShoppingHomeCubit extends Cubit<ShoppingHomeState> {
     unawaited(_analytics.logEvent(AnalyticsEvents.shoppingOpened));
   }
 
+  /// Nouveau texte du champ. Un texte qui grandit d'au moins
+  /// [kShoppingPasteJump] caractères d'un coup est un collage : la raison
+  /// d'un lien refusé s'affiche aussitôt.
   void queryChanged(String query) {
     if (query == state.query) return;
-    emit(ShoppingHomeState(query: query, category: state.category));
+    final pasted = query.length - state.query.length >= kShoppingPasteJump;
+    emit(
+      ShoppingHomeState(
+        query: query,
+        category: state.category,
+        linkIssueVisible: pasted,
+      ),
+    );
   }
 
   /// Texte envoyé par la touche « Rechercher » sans ouvrir de site : la

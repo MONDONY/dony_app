@@ -10164,6 +10164,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingLinkHasFragment': (l) => l.shoppingLinkHasFragment,
   'shoppingLinkHasSpaces': (l) => l.shoppingLinkHasSpaces,
   'shoppingLinkNotWebsite': (l) => l.shoppingLinkNotWebsite,
+  'shoppingLinkPending': (l) => l.shoppingLinkPending,
   'shoppingMissingMerchant': (l) => l.shoppingMissingMerchant,
   'shoppingMissingMerchantName': (l) => l.shoppingMissingMerchantName,
   'shoppingMissingValue': (l) => l.shoppingMissingValue,

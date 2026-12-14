@@ -47445,7 +47445,7 @@ abstract class AppLocalizations {
   /// Vitrine Shopping : lien refusé, plus de 500 caractères (liens Amazon par exemple).
   ///
   /// In fr, this message translates to:
-  /// **'Ce lien est trop long. Raccourcissez-le : retirez ce qui suit le point d\'interrogation (?).'**
+  /// **'Ce lien est trop long. Collez un lien plus court.'**
   String get shoppingLinkTooLong;
 
   /// Vitrine Shopping : lien refusé, identifiants ou @ avant le nom du site.
@@ -47471,6 +47471,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce lien ne ressemble pas à un site web sécurisé. Vérifiez l\'adresse, par exemple www.zara.com/fr.'**
   String get shoppingLinkNotWebsite;
+
+  /// Vitrine Shopping : ligne neutre sous la recherche quand le texte tapé ressemble à un lien encore invalide. La raison précise s'affiche après la touche « Rechercher » du clavier, ou tout de suite après un collage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien n\'est pas encore valide. Touchez Rechercher pour savoir pourquoi.'**
+  String get shoppingLinkPending;
 
   /// Cadre orange : aucune boutique choisie.
   ///

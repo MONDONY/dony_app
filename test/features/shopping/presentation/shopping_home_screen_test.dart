@@ -59,6 +59,7 @@ final _search = find.descendant(
 final _otherSite = find.byKey(const Key('shopping-other-site'));
 final _openLink = find.byKey(const Key('shopping-open-link'));
 final _linkError = find.byKey(const Key('shopping-link-error'));
+final _linkPending = find.byKey(const Key('shopping-link-pending'));
 final _sheetField = find.descendant(
   of: find.byKey(const Key('shopping-other-site-field')),
   matching: find.byType(EditableText),
@@ -72,9 +73,7 @@ const _messages = {
   'notHttps':
       "Yadony n'ouvre que les sites sécurisés. Collez une adresse qui "
       'commence par https://',
-  'tooLong':
-      'Ce lien est trop long. Raccourcissez-le : retirez ce qui suit le point '
-      "d'interrogation (?).",
+  'tooLong': 'Ce lien est trop long. Collez un lien plus court.',
   'hasCredentials':
       'Ce lien contient un identifiant avant le signe @. Collez '
       "l'adresse du site sans cette partie.",
@@ -179,6 +178,16 @@ void main() {
 
   Future<void> type(WidgetTester tester, String text) async {
     await tester.enterText(_search, text);
+    await settle(tester);
+  }
+
+  /// Frappe caractère par caractère (un changement par caractère), à
+  /// l'opposé d'un collage.
+  Future<void> typeSlowly(WidgetTester tester, String text) async {
+    for (var i = 1; i <= text.length; i++) {
+      await tester.enterText(_search, text.substring(0, i));
+      await tester.pump();
+    }
     await settle(tester);
   }
 
@@ -393,22 +402,34 @@ void main() {
       expect(opened, hasLength(1));
     });
 
-    testWidgets('lien refusé dans la recherche : rien pendant la frappe, '
+    testWidgets('lien refusé tapé caractère par caractère : ligne neutre, '
         'la raison à l envoi, rien ne s ouvre', (tester) async {
       await pump(tester);
 
-      await type(tester, 'http://x.com');
-      expect(_linkError, findsNothing, reason: 'pas pendant la frappe');
+      await typeSlowly(tester, 'http://x.com');
+      expect(_linkError, findsNothing, reason: 'pas d erreur à la frappe');
+      expect(_linkPending, findsOneWidget);
+      expect(
+        find.text(
+          "Ce lien n'est pas encore valide. Touchez Rechercher pour savoir "
+          'pourquoi.',
+        ),
+        findsOneWidget,
+      );
       expect(_openLink, findsNothing);
+      expect(find.byKey(const Key('shopping-home-empty')), findsNothing);
 
       await tester.testTextInput.receiveAction(TextInputAction.search);
       await settle(tester);
       expect(_linkError, findsOneWidget);
+      expect(_linkPending, findsNothing);
       expect(find.text(_messages['notHttps']!), findsOneWidget);
 
-      // La frappe suivante efface le message.
-      await type(tester, 'http://x.co');
+      // La frappe suivante remet la ligne neutre.
+      await tester.enterText(_search, 'http://x.co');
+      await settle(tester);
       expect(_linkError, findsNothing);
+      expect(_linkPending, findsOneWidget);
 
       expect(opened, isEmpty);
       verifyNever(
@@ -417,6 +438,31 @@ void main() {
           properties: any(named: 'properties'),
         ),
       );
+    });
+
+    testWidgets('lien refusé collé : la raison s affiche aussitôt', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      await type(tester, 'https://u:p@shop.example.com/');
+
+      expect(_linkError, findsOneWidget);
+      expect(_linkPending, findsNothing);
+      expect(find.text(_messages['hasCredentials']!), findsOneWidget);
+      expect(opened, isEmpty);
+    });
+
+    testWidgets('lien valide tapé : « Ouvrir ce site », aucune ligne neutre', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      await typeSlowly(tester, 'zara.fr');
+
+      expect(_openLink, findsOneWidget);
+      expect(_linkPending, findsNothing);
+      expect(_linkError, findsNothing);
     });
 
     testWidgets('chaque raison de refus a son message', (tester) async {

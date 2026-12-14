@@ -66,6 +66,31 @@ final RegExp _hostWithPort = RegExp(r'^[^/?#:@]+:\d+(?:[/?#]|$)');
 /// fragment.
 final RegExp _authorityEnd = RegExp('[/?#]');
 
+/// Schémas connus qui ne sont pas des identifiants : `mailto:a@b` reste un
+/// lien « pas https », alors que `user:pass@zara.com` est un identifiant.
+const Set<String> _knownSchemes = {
+  'http',
+  'https',
+  'javascript',
+  'data',
+  'intent',
+  'mailto',
+  'tel',
+  'sms',
+  'market',
+  'file',
+  'ftp',
+  'about',
+  'blob',
+  'content',
+};
+
+/// Le texte, lu comme `hôte/chemin`, porte un `@` avant le chemin.
+bool _authorityHasAt(String text) {
+  final end = text.indexOf(_authorityEnd);
+  return (end < 0 ? text : text.substring(0, end)).contains('@');
+}
+
 /// Nom d'hôte : lettres, chiffres, tirets et points, en minuscules (Uri les
 /// abaisse). Un hôte accentué (IDN en Unicode) est refusé ; sa forme
 /// `xn--…` passe.
@@ -101,7 +126,16 @@ ShoppingSiteUrlCheck checkShoppingSiteUrl(String input) {
   if (text.startsWith('//')) {
     candidate = 'https:$text';
   } else if (scheme != null && !_hostWithPort.hasMatch(text)) {
-    if (scheme.group(1)!.toLowerCase() != 'https') {
+    final name = scheme.group(1)!.toLowerCase();
+    // `user:pass@zara.com` saisi sans schéma : `user:` n'est pas un schéma.
+    if (!_knownSchemes.contains(name) &&
+        !text.substring(scheme.end).startsWith('//') &&
+        _authorityHasAt(text)) {
+      return const ShoppingSiteUrlCheck.refused(
+        ShoppingSiteUrlIssue.hasCredentials,
+      );
+    }
+    if (name != 'https') {
       return const ShoppingSiteUrlCheck.refused(ShoppingSiteUrlIssue.notHttps);
     }
     // `https:evil.com` : aucun hôte annoncé par `//`.

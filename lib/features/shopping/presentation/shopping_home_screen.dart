@@ -68,8 +68,9 @@ class _ShoppingHomeView extends StatelessWidget {
     final isLink = looksLikeShoppingLink(state.query);
     final check = isLink ? checkShoppingSiteUrl(state.query) : null;
     final link = check?.url;
-    // La raison d'un refus ne s'affiche qu'une fois le texte envoyé.
-    final issue = state.linkIssueVisible ? check?.issue : null;
+    // La raison d'un refus s'affiche une fois le texte envoyé ou collé ;
+    // pendant la frappe, une ligne neutre invite à valider.
+    final issue = check?.issue;
 
     return Scaffold(
       appBar: DonyAppBar(title: l.homeHubServiceShopping),
@@ -123,11 +124,18 @@ class _ShoppingHomeView extends StatelessWidget {
                 ShoppingSiteSource.searchLink,
               ),
             ),
-          ] else if (issue != null) ...[
+          ] else if (issue != null && state.linkIssueVisible) ...[
             const SizedBox(height: DonySpacing.sm),
             DonyFieldError(
               message: shoppingSiteUrlIssueMessage(l, issue),
               textKey: const Key('shopping-link-error'),
+            ),
+          ] else if (issue != null) ...[
+            const SizedBox(height: DonySpacing.sm),
+            Text(
+              l.shoppingLinkPending,
+              key: const Key('shopping-link-pending'),
+              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
             ),
           ],
           if (categories.length > 1) ...[

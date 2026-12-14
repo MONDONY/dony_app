@@ -63,26 +63,56 @@ void main() {
   );
 
   blocTest<ShoppingHomeCubit, ShoppingHomeState>(
-    'raison d un lien refusé visible seulement après l envoi, effacée à la '
-    'frappe suivante, gardée au changement de catégorie',
+    'frappe caractère par caractère : raison cachée ; envoi : visible, '
+    'gardée au changement de catégorie ; frappe suivante : cachée',
     build: () => ShoppingHomeCubit(analytics),
     act: (c) => c
-      ..queryChanged('http://x.com')
+      ..queryChanged('h')
+      ..queryChanged('ht')
       ..querySubmitted()
       ..querySubmitted()
       ..categorySelected('fashion')
-      ..queryChanged('http://x.co'),
+      ..queryChanged('htt'),
     expect: () => const [
-      ShoppingHomeState(query: 'http://x.com'),
-      ShoppingHomeState(query: 'http://x.com', linkIssueVisible: true),
+      ShoppingHomeState(query: 'h'),
+      ShoppingHomeState(query: 'ht'),
+      ShoppingHomeState(query: 'ht', linkIssueVisible: true),
       ShoppingHomeState(
-        query: 'http://x.com',
+        query: 'ht',
         category: 'fashion',
         linkIssueVisible: true,
       ),
-      ShoppingHomeState(query: 'http://x.co', category: 'fashion'),
+      ShoppingHomeState(query: 'htt', category: 'fashion'),
     ],
   );
+
+  blocTest<ShoppingHomeCubit, ShoppingHomeState>(
+    'collage : au moins 8 caractères d un coup, raison visible aussitôt',
+    build: () => ShoppingHomeCubit(analytics),
+    act: (c) => c
+      ..queryChanged('http://x.com')
+      ..queryChanged('http://x.co'),
+    expect: () => const [
+      ShoppingHomeState(query: 'http://x.com', linkIssueVisible: true),
+      ShoppingHomeState(query: 'http://x.co'),
+    ],
+  );
+
+  blocTest<ShoppingHomeCubit, ShoppingHomeState>(
+    '7 caractères d un coup : pas un collage',
+    build: () => ShoppingHomeCubit(analytics),
+    act: (c) => c
+      ..queryChanged('a')
+      ..queryChanged('a.bcdefg'),
+    expect: () => const [
+      ShoppingHomeState(query: 'a'),
+      ShoppingHomeState(query: 'a.bcdefg'),
+    ],
+  );
+
+  test('seuil du collage : 8 caractères', () {
+    expect(kShoppingPasteJump, 8);
+  });
 
   group('siteOpened', () {
     test('boutique de la vitrine : son code et la source', () {

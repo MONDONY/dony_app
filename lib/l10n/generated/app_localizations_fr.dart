@@ -29792,7 +29792,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shoppingLinkTooLong =>
-      'Ce lien est trop long. Raccourcissez-le : retirez ce qui suit le point d\'interrogation (?).';
+      'Ce lien est trop long. Collez un lien plus court.';
 
   @override
   String get shoppingLinkHasCredentials =>
@@ -29809,6 +29809,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get shoppingLinkNotWebsite =>
       'Ce lien ne ressemble pas à un site web sécurisé. Vérifiez l\'adresse, par exemple www.zara.com/fr.';
+
+  @override
+  String get shoppingLinkPending =>
+      'Ce lien n\'est pas encore valide. Touchez Rechercher pour savoir pourquoi.';
 
   @override
   String get shoppingMissingMerchant => 'Choisissez la boutique';

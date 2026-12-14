@@ -218,6 +218,33 @@ void main() {
       }
     });
 
+    test('identifiants saisis sans schéma : pas lus comme un schéma', () {
+      for (final input in ['user:pass@zara.com', 'u:p@www.zara.com/fr/']) {
+        expect(
+          issueOf(input),
+          ShoppingSiteUrlIssue.hasCredentials,
+          reason: input,
+        );
+      }
+      // Un vrai schéma connu reste « pas https ».
+      expect(issueOf('mailto:contact@zara.com'), ShoppingSiteUrlIssue.notHttps);
+    });
+
+    test('un @ dans les paramètres n est pas un identifiant', () {
+      expect(
+        parseShoppingSiteUrl('https://www.zara.com/fr/?x=a@b'),
+        Uri.parse('https://www.zara.com/fr/?x=a@b'),
+      );
+    });
+
+    test('@ encodé dans l hôte : pas un site', () {
+      expect(parseShoppingSiteUrl('https://zara.com%40evil.com'), isNull);
+      expect(
+        issueOf('https://zara.com%40evil.com'),
+        ShoppingSiteUrlIssue.notAWebsite,
+      );
+    });
+
     test('un @ dans le chemin n est pas un identifiant', () {
       expect(
         parseShoppingSiteUrl('https://www.zara.com/fr/@collection'),
