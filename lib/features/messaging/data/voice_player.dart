@@ -24,8 +24,15 @@ abstract interface class VoicePlayer {
   Future<void> dispose();
 }
 
+/// Type MIME des vocaux (AAC dans un conteneur M4A, voir `VoiceLimits`).
+///
+/// Obligatoire sur iOS : `audioplayers` y écrit les octets dans un fichier
+/// temporaire sans extension, et AVPlayer ne sait pas en reconnaître le
+/// format sans ce type (« Failed to set playerItem », FLUTTER-1MS).
+const kVoiceMimeType = 'audio/mp4';
+
 /// Implémentation `audioplayers` : le vocal se joue depuis la mémoire
-/// (`BytesSource`), sans fichier sur le disque.
+/// (`BytesSource`), le fichier temporaire éventuel étant géré par le plugin.
 class AudioplayersVoicePlayer implements VoicePlayer {
   AudioplayersVoicePlayer({AudioPlayer? player})
     : _player = player ?? AudioPlayer();
@@ -39,7 +46,8 @@ class AudioplayersVoicePlayer implements VoicePlayer {
   Stream<void> get completed => _player.onPlayerComplete;
 
   @override
-  Future<void> play(Uint8List bytes) => _player.play(BytesSource(bytes));
+  Future<void> play(Uint8List bytes) =>
+      _player.play(BytesSource(bytes, mimeType: kVoiceMimeType));
 
   @override
   Future<void> pause() => _player.pause();
