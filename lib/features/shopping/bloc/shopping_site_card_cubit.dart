@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dony/core/config/shopping_flag.dart';
+import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
@@ -122,15 +123,27 @@ class ShoppingSiteCardState extends Equatable {
 /// livraison et « J'ai passé commande ») ou état 3 (plusieurs : choix du
 /// colis).
 ///
+/// Sur le site d'une boutique de la vitrine, seuls les colis de cette
+/// boutique sont proposés (même code, casse et espaces ignorés), plus le
+/// colis pour lequel le site a été ouvert (« Commander chez ») ; sur un autre
+/// site, tous les colis qui attendent leur commande. Un colis demandé (ouvert
+/// pour lui, ou touché dans le choix) dont la fiche ne se lit pas n'est
+/// jamais remplacé d'office par un autre : état 3 sans choix s'il en reste
+/// plusieurs, état 1 sinon.
+///
 /// La liste (`GET /bids/me`, colis acceptés) ne sert qu'à savoir quels colis
 /// attendent : l'adresse du voyageur n'est lue que sur la fiche du colis
 /// choisi (`GET /bids/{id}`), jamais gardée au-delà de l'écran, jamais
 /// mesurée ni journalisée. Un colis ordinaire n'est jamais proposé. Toute
-/// erreur ramène à l'état 1, sans message. Drapeau `shopping-enabled`
+/// erreur ramène à l'état 1, sans message, et se mesure
+/// (`shopping_site_card_failed`, sauf la fiche en 404 : colis disparu). Un
+/// colis écarté parce qu'il n'attend plus sa commande ou n'a pas d'adresse
+/// n'est pas une erreur : rien n'est mesuré. Drapeau `shopping-enabled`
 /// éteint : état 1, rien n'est lu.
 ///
 /// Mesures : `shopping_site_card_state` (état affiché),
-/// `shopping_order_tapped_from_site` (feuille de commande ouverte).
+/// `shopping_order_tapped_from_site` (feuille de commande ouverte),
+/// `shopping_site_card_failed` (lecture en échec).
 class ShoppingSiteCardCubit extends Cubit<ShoppingSiteCardState> {
   ShoppingSiteCardCubit(this._bids, this._analytics)
     : super(const ShoppingSiteCardState());
@@ -143,10 +156,12 @@ class ShoppingSiteCardCubit extends Cubit<ShoppingSiteCardState> {
   /// Dernier état mesuré : un même état n'est pas mesuré deux fois de suite.
   int? _loggedNumber;
 
-  /// Lit les colis qui attendent leur commande. [bidId] : colis pour lequel
-  /// le site a été ouvert (« Commander chez »), choisi d'office s'il attend
-  /// encore sa commande. Une seule lecture par carte.
-  Future<void> load({String? bidId}) async {
+  /// Lit les colis qui attendent leur commande. [merchantCode] : boutique de
+  /// la vitrine du site ouvert, `null` pour un autre site. [bidId] : colis
+  /// pour lequel le site a été ouvert (« Commander chez »), toujours proposé
+  /// et choisi d'office s'il attend encore sa commande. Une seule lecture par
+  /// carte.
+  Future<void> load({String? bidId, String? merchantCode}) async {
     if (_loadStarted || isClosed) return;
     _loadStarted = true;
     if (!shoppingEnabled()) {
@@ -157,18 +172,35 @@ class ShoppingSiteCardCubit extends Cubit<ShoppingSiteCardState> {
     final List<BidModel> listed;
     try {
       listed = await _bids.getMyBidsFiltered(statuses: const {'ACCEPTED'});
-    } catch (_) {
+    } catch (e) {
+      _logFailure('list', e);
       if (isClosed) return;
       _settle(state.copyWith(view: ShoppingSiteCardView.none, parcels: []));
       return;
     }
     if (isClosed) return;
-    await _show(listed.where(shoppingAwaitsOrder).toList(), preferred: bidId);
+    final site = _merchantKey(merchantCode);
+    final parcels = listed
+        .where(
+          (b) =>
+              shoppingAwaitsOrder(b) &&
+              (b.id == bidId ||
+                  site == null ||
+                  _merchantKey(b.shopping?.merchantCode) == site),
+        )
+        .toList();
+    await _show(
+      parcels,
+      preferred: bidId,
+      // Ouvert pour un colis qui n'attend plus sa commande : jamais un
+      // autre colis à sa place d'office.
+      autoSingle: bidId == null || parcels.any((b) => b.id == bidId),
+    );
   }
 
   /// État 3 : le colis [bidId] est choisi, sa fiche est relue pour son
   /// adresse. Un colis dont la fiche ne se lit pas, ou qui n'attend plus sa
-  /// commande, sort du choix.
+  /// commande, sort du choix ; aucun autre n'est choisi à sa place.
   Future<void> select(String bidId) async {
     if (isClosed ||
         state.view != ShoppingSiteCardView.many ||
@@ -184,7 +216,7 @@ class ShoppingSiteCardCubit extends Cubit<ShoppingSiteCardState> {
       emit(state.copyWith(selected: () => detail));
       return;
     }
-    await _show(_without(bidId));
+    await _show(_without(bidId), autoSingle: false);
   }
 
   /// « J'ai passé commande » : rend la fiche du colis choisi à passer à la
@@ -217,18 +249,24 @@ class ShoppingSiteCardCubit extends Cubit<ShoppingSiteCardState> {
   /// reste affiché jusqu'au nouveau, sans passage par un chargement.
   Future<void> orderFinished(BidModel? updated) async {
     if (isClosed) return;
-    if (updated == null || shoppingAwaitsOrder(updated)) {
-      emit(
-        state.copyWith(
-          ordering: false,
-          selected: updated != null && updated.id == state.selectedId
-              ? () => updated
-              : null,
-        ),
-      );
+    if (updated == null) {
+      emit(state.copyWith(ordering: false));
       return;
     }
-    await _show(_without(updated.id));
+    if (!shoppingAwaitsOrder(updated)) {
+      await _show(_without(updated.id));
+      return;
+    }
+    if (updated.id != state.selectedId) {
+      emit(state.copyWith(ordering: false));
+      return;
+    }
+    if (updated.shopping?.receptionAddress != null) {
+      emit(state.copyWith(ordering: false, selected: () => updated));
+      return;
+    }
+    // Fiche rendue sans adresse : relue, ou le colis sort de la carte.
+    await _show(state.parcels, preferred: updated.id);
   }
 
   /// Réduit la carte à son titre, ou la déplie.
@@ -237,17 +275,48 @@ class ShoppingSiteCardCubit extends Cubit<ShoppingSiteCardState> {
     emit(state.copyWith(collapsed: !state.collapsed));
   }
 
+  /// Code de boutique comparable (casse et espaces ignorés), `null` sans
+  /// code.
+  static String? _merchantKey(String? code) {
+    final key = code?.trim().toLowerCase() ?? '';
+    return key.isEmpty ? null : key;
+  }
+
   List<BidModel> _without(String bidId) =>
       state.parcels.where((b) => b.id != bidId).toList();
 
-  /// Affiche [parcels] : état 1, 2 ou 3. Un colis dont la fiche ne se lit
-  /// pas (ou n'attend plus sa commande) est écarté. L'état courant reste
-  /// affiché pendant la lecture d'une fiche.
-  Future<void> _show(List<BidModel> parcels, {String? preferred}) async {
+  /// Affiche [parcels] : état 1, 2 ou 3. [preferred] est choisi s'il est
+  /// dans la liste. Sans lui, un colis seul n'est montré d'office qu'avec
+  /// [autoSingle] ; un colis demandé dont la fiche ne se lit pas coupe ce
+  /// choix d'office (jamais l'état 2 d'un colis non demandé). Un colis dont
+  /// la fiche ne se lit pas (ou n'attend plus sa commande) est écarté.
+  /// L'état courant reste affiché pendant la lecture d'une fiche.
+  Future<void> _show(
+    List<BidModel> parcels, {
+    String? preferred,
+    bool autoSingle = true,
+  }) async {
     var remaining = parcels;
     var wanted = preferred;
+    var auto = autoSingle;
     while (!isClosed) {
-      if (remaining.isEmpty) {
+      final String pick;
+      if (wanted != null && remaining.any((b) => b.id == wanted)) {
+        pick = wanted;
+      } else if (remaining.length == 1 && auto) {
+        pick = remaining.single.id;
+      } else if (remaining.length >= 2) {
+        _settle(
+          state.copyWith(
+            view: ShoppingSiteCardView.many,
+            parcels: remaining,
+            selectedId: () => null,
+            selected: () => null,
+            ordering: false,
+          ),
+        );
+        return;
+      } else {
         _settle(
           state.copyWith(
             view: ShoppingSiteCardView.none,
@@ -259,27 +328,11 @@ class ShoppingSiteCardCubit extends Cubit<ShoppingSiteCardState> {
         );
         return;
       }
-      final String? pick;
-      if (remaining.length == 1) {
-        pick = remaining.single.id;
-      } else if (wanted != null && remaining.any((b) => b.id == wanted)) {
-        pick = wanted;
-      } else {
-        _settle(
-          state.copyWith(
-            view: ShoppingSiteCardView.many,
-            parcels: remaining,
-            selectedId: () => null,
-            selected: () => null,
-            ordering: false,
-          ),
-        );
-        return;
-      }
       final detail = await _readDetail(pick);
       if (isClosed) return;
       if (detail == null) {
         remaining = remaining.where((b) => b.id != pick).toList();
+        if (pick == wanted) auto = false;
         wanted = null;
         continue;
       }
@@ -299,19 +352,36 @@ class ShoppingSiteCardCubit extends Cubit<ShoppingSiteCardState> {
   }
 
   /// Fiche du colis [bidId] relue par `GET /bids/{id}`, ou `null` : lecture
-  /// en échec, autre colis, colis qui n'attend plus sa commande, ou sans
-  /// adresse à recopier.
+  /// en échec (mesurée, sauf le 404 d'un colis disparu), autre colis, colis
+  /// qui n'attend plus sa commande, ou sans adresse à recopier (écartés sans
+  /// mesure : ce ne sont pas des erreurs).
   Future<BidModel?> _readDetail(String bidId) async {
+    final BidModel bid;
     try {
-      final bid = await _bids.getBidById(bidId);
-      final address = bid.shopping?.receptionAddress;
-      if (bid.id != bidId || !shoppingAwaitsOrder(bid) || address == null) {
-        return null;
-      }
-      return bid;
-    } catch (_) {
+      bid = await _bids.getBidById(bidId);
+    } catch (e) {
+      if (unwrapDioError(e) is! NotFoundException) _logFailure('detail', e);
       return null;
     }
+    final address = bid.shopping?.receptionAddress;
+    if (bid.id != bidId || !shoppingAwaitsOrder(bid) || address == null) {
+      return null;
+    }
+    return bid;
+  }
+
+  /// Mesure une lecture en échec : l'étape et le code de l'erreur
+  /// (`unknown` sans code), jamais son message ni une donnée du colis.
+  void _logFailure(String stage, Object error) {
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.shoppingSiteCardFailed,
+        properties: {
+          'stage': stage,
+          'error_code': unwrapDioError(error).code ?? 'unknown',
+        },
+      ),
+    );
   }
 
   /// Émet [next] et mesure l'état s'il change.

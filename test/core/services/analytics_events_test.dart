@@ -120,6 +120,7 @@ void main() {
       AnalyticsEvents.shoppingFindTravelerTapped,
       AnalyticsEvents.shoppingSiteCardState,
       AnalyticsEvents.shoppingOrderTappedFromSite,
+      AnalyticsEvents.shoppingSiteCardFailed,
       AnalyticsEvents.blocError,
     ];
     for (final e in events) {
@@ -219,5 +220,6 @@ void main() {
       AnalyticsEvents.shoppingOrderTappedFromSite,
       'shopping_order_tapped_from_site',
     );
+    expect(AnalyticsEvents.shoppingSiteCardFailed, 'shopping_site_card_failed');
   });
 }

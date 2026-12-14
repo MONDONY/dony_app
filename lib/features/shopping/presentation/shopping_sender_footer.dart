@@ -130,27 +130,6 @@ class ShoppingSenderFooter extends StatelessWidget {
   static bool shows(BidModel bid) =>
       shoppingOrdersEditable(bid) && (bid.shopping?.orders.isEmpty ?? false);
 
-  Future<void> _openShop(BuildContext context, Uri uri) async {
-    unawaited(HapticFeedback.lightImpact());
-    final args = shoppingSiteArgsForParcel(bid);
-    if (args != null && GoRouter.maybeOf(context) != null) {
-      // Lu avant de partir : la fiche est relue au retour du site.
-      final bids = context.read<BidBloc?>();
-      await context.push<void>(kShoppingSiteRoute, extra: args);
-      bids?.add(BidDetailExternalChangeDetected(bid.id));
-      return;
-    }
-    final opener =
-        launcher ?? getItSafe<ExternalUrlLauncher>() ?? ExternalUrlLauncher();
-    final opened = await opener.open(uri);
-    if (opened || !context.mounted) return;
-    DonySnackbar.show(
-      context,
-      message: context.l10n.shoppingShopOpenFailed,
-      type: DonySnackbarType.error,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -169,13 +148,13 @@ class ShoppingSenderFooter extends StatelessWidget {
     if (uri == null) return _FocusRing(focus: focus, child: ordered);
     final shop = _FocusRing(
       focus: focus,
-      child: DonyButton(
-        key: const Key('shopping-footer-shop'),
+      child: _ShopButton(
+        bid: bid,
+        uri: uri,
+        launcher: launcher,
         label: merchant.isEmpty
             ? l.shoppingOpenShop
             : l.shoppingOrderAt(shoppingButtonMerchant(merchant)),
-        iconAsset: 'external-link',
-        onPressed: () => unawaited(_openShop(context, uri)),
       ),
     );
     // Le rappel de la fiche porte déjà « J'ai passé commande ».
@@ -188,6 +167,83 @@ class ShoppingSenderFooter extends StatelessWidget {
         const SizedBox(height: DonySpacing.sm),
         ordered,
       ],
+    );
+  }
+}
+
+/// « Commander chez [marchand] » : le site dans l'app quand la vitrine peut
+/// l'ouvrir ([shoppingSiteArgsForParcel], icône de boutique), sinon dans le
+/// navigateur du téléphone (icône de lien externe). Un second appui pendant
+/// l'ouverture n'ouvre rien : une seule page du site, une seule mesure
+/// `shopping_site_opened`.
+class _ShopButton extends StatefulWidget {
+  const _ShopButton({
+    required this.bid,
+    required this.uri,
+    required this.label,
+    this.launcher,
+  });
+
+  final BidModel bid;
+
+  /// Site à ouvrir dans le navigateur quand la vitrine ne peut pas l'ouvrir.
+  final Uri uri;
+  final String label;
+  final ExternalUrlLauncher? launcher;
+
+  @override
+  State<_ShopButton> createState() => _ShopButtonState();
+}
+
+class _ShopButtonState extends State<_ShopButton> {
+  /// Ouverture en cours (jusqu'au retour du site) : garde locale, aucun état
+  /// affiché.
+  bool _opening = false;
+
+  Future<void> _open() async {
+    if (_opening) return;
+    _opening = true;
+    try {
+      await _openShop();
+    } finally {
+      _opening = false;
+    }
+  }
+
+  Future<void> _openShop() async {
+    unawaited(HapticFeedback.lightImpact());
+    final bid = widget.bid;
+    final args = shoppingSiteArgsForParcel(bid);
+    if (args != null && GoRouter.maybeOf(context) != null) {
+      // Lu avant de partir : la fiche est relue au retour du site.
+      final bids = context.read<BidBloc?>();
+      await context.push<void>(kShoppingSiteRoute, extra: args);
+      if (bids != null && !bids.isClosed) {
+        bids.add(BidDetailExternalChangeDetected(bid.id));
+      }
+      return;
+    }
+    final opener =
+        widget.launcher ??
+        getItSafe<ExternalUrlLauncher>() ??
+        ExternalUrlLauncher();
+    final opened = await opener.open(widget.uri);
+    if (opened || !mounted) return;
+    DonySnackbar.show(
+      context,
+      message: context.l10n.shoppingShopOpenFailed,
+      type: DonySnackbarType.error,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final inApp = shoppingSiteArgsForParcel(widget.bid) != null;
+    return DonyButton(
+      key: const Key('shopping-footer-shop'),
+      label: widget.label,
+      iconAsset: inApp ? 'store' : 'external-link',
+      onPressed: () => unawaited(_open()),
     );
   }
 }

@@ -2236,4 +2236,13 @@ abstract final class AnalyticsEvents {
   /// comme `shopping_order_recorded`) et `state` (2 ou 3). L'enregistrement
   /// lui-même reste `shopping_order_recorded`.
   static const shoppingOrderTappedFromSite = 'shopping_order_tapped_from_site';
+
+  /// Carte du bas du site marchand : une lecture a échoué, la carte retombe
+  /// sur l'état 1 sans message (`ShoppingSiteCardCubit`). Propriétés `stage`
+  /// (`list` : colis acceptés, `GET /bids/me` ; `detail` : fiche du colis
+  /// choisi, `GET /bids/{id}`) et `error_code` (`AppException.code`,
+  /// `unknown` sans code). Jamais sur la fiche en 404 (colis disparu), ni
+  /// pour un colis écarté parce qu'il n'attend plus sa commande ou n'a pas
+  /// d'adresse. Jamais d'adresse, de nom, d'identifiant ni de message.
+  static const shoppingSiteCardFailed = 'shopping_site_card_failed';
 }

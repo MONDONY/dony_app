@@ -306,6 +306,213 @@ void main() {
     });
   });
 
+  group('échecs mesurés, sans adresse ni nom', () {
+    /// Aucune propriété ne porte l'adresse, le nom ou un identifiant.
+    void expectNoPersonalData(Map<String, Object> properties) {
+      final text = '$properties';
+      for (final leak in ['Pyrénées', 'Paris', '75020', 'Moussa', 'a-']) {
+        expect(text, isNot(contains(leak)), reason: text);
+      }
+    }
+
+    test('liste en échec : état 1 et stage list avec le code', () async {
+      when(
+        () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
+      ).thenThrow(const OfflineException());
+      final c = cubit();
+      await c.load();
+
+      expect(c.state.view, ShoppingSiteCardView.none);
+      final props = emitted(AnalyticsEvents.shoppingSiteCardFailed).single;
+      expect(props, {'stage': 'list', 'error_code': 'OFFLINE'});
+      expectNoPersonalData(props);
+    });
+
+    test('liste en échec sans code : unknown', () async {
+      when(
+        () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
+      ).thenThrow(StateError('boom'));
+      final c = cubit();
+      await c.load();
+      expect(emitted(AnalyticsEvents.shoppingSiteCardFailed).single, {
+        'stage': 'list',
+        'error_code': 'unknown',
+      });
+    });
+
+    test('fiche en échec réseau : état 1 et stage detail', () async {
+      list([_listed('a-1')]);
+      when(
+        () => bids.getBidById('a-1'),
+      ).thenThrow(const NetworkException('x', code: 'SERVER_ERROR'));
+      final c = cubit();
+      await c.load();
+
+      expect(c.state.view, ShoppingSiteCardView.none);
+      final props = emitted(AnalyticsEvents.shoppingSiteCardFailed).single;
+      expect(props, {'stage': 'detail', 'error_code': 'SERVER_ERROR'});
+      expectNoPersonalData(props);
+    });
+
+    test('fiche en 404 (colis disparu) : rien de mesuré', () async {
+      list([_listed('a')]);
+      when(() => bids.getBidById('a')).thenThrow(const NotFoundException());
+      final c = cubit();
+      await c.load();
+      verifyNever(
+        () => analytics.logEvent(
+          AnalyticsEvents.shoppingSiteCardFailed,
+          properties: any(named: 'properties'),
+        ),
+      );
+    });
+
+    test(
+      'fiche déjà commandée ou sans adresse : écartée sans mesure',
+      () async {
+        list([_listed('a'), _listed('b'), _listed('c')]);
+        detail(_detail('a', ordered: true));
+        detail(_detail('b', withAddress: false));
+        final c = cubit();
+        await c.load();
+        await c.select('a');
+        await c.select('b');
+        verifyNever(
+          () => analytics.logEvent(
+            AnalyticsEvents.shoppingSiteCardFailed,
+            properties: any(named: 'properties'),
+          ),
+        );
+      },
+    );
+  });
+
+  group('boutique du site ouvert', () {
+    BidModel amazon(String id) =>
+        _listed(id, merchantName: 'Amazon', merchantCode: 'amazon');
+
+    test('site Zara, seul un colis Amazon : état 1, « Trouver un voyageur » '
+        'reste', () async {
+      list([amazon('b')]);
+      final c = cubit();
+      await c.load(merchantCode: 'zara');
+
+      expect(c.state.view, ShoppingSiteCardView.none);
+      verifyNever(() => bids.getBidById(any()));
+    });
+
+    test('site Zara, un colis Zara et un Amazon : état 2 sur le Zara '
+        'seulement', () async {
+      list([_listed('a'), amazon('b')]);
+      detail(_detail('a'));
+      final c = cubit();
+      await c.load(merchantCode: 'zara');
+
+      expect(c.state.view, ShoppingSiteCardView.single);
+      expect(c.state.parcels.map((b) => b.id), ['a']);
+      expect(c.state.selected!.id, 'a');
+      verifyNever(() => bids.getBidById('b'));
+    });
+
+    test('code comparé sans la casse ni les espaces', () async {
+      list([_listed('a', merchantCode: ' ZARA ')]);
+      detail(_detail('a'));
+      final c = cubit();
+      await c.load(merchantCode: 'zara');
+      expect(c.state.view, ShoppingSiteCardView.single);
+    });
+
+    test('site sans code (autre site) : tous les colis, état 3', () async {
+      list([_listed('a'), amazon('b')]);
+      final c = cubit();
+      await c.load();
+
+      expect(c.state.view, ShoppingSiteCardView.many);
+      expect(c.state.parcels.map((b) => b.id), ['a', 'b']);
+    });
+
+    test('colis d une autre boutique passé en bidId : proposé', () async {
+      list([amazon('b')]);
+      when(() => bids.getBidById('b')).thenAnswer(
+        (_) async =>
+            _detail('b', merchantName: 'Amazon', merchantCode: 'amazon'),
+      );
+      final c = cubit();
+      await c.load(merchantCode: 'zara', bidId: 'b');
+
+      expect(c.state.view, ShoppingSiteCardView.single);
+      expect(c.state.selected!.id, 'b');
+    });
+
+    test(
+      'autre site avec un bidId : il reste choisi parmi plusieurs',
+      () async {
+        list([_listed('a'), amazon('b')]);
+        when(() => bids.getBidById('b')).thenAnswer(
+          (_) async =>
+              _detail('b', merchantName: 'Amazon', merchantCode: 'amazon'),
+        );
+        final c = cubit();
+        await c.load(bidId: 'b');
+
+        expect(c.state.view, ShoppingSiteCardView.many);
+        expect(c.state.selectedId, 'b');
+      },
+    );
+  });
+
+  group('colis demandé illisible : jamais un autre colis d office', () {
+    test('bidId illisible, un seul autre colis : état 1, jamais l état 2 de '
+        'l autre', () async {
+      list([_listed('a'), _listed('b')]);
+      when(() => bids.getBidById('b')).thenThrow(const NetworkException('x'));
+      detail(_detail('a'));
+      final c = cubit();
+      final states = await record(c, () => c.load(bidId: 'b'));
+
+      expect(c.state.view, ShoppingSiteCardView.none);
+      expect(
+        states.map((s) => s.view),
+        isNot(contains(ShoppingSiteCardView.single)),
+      );
+      verifyNever(() => bids.getBidById('a'));
+    });
+
+    test('bidId illisible, deux autres colis : état 3 sans choix', () async {
+      list([_listed('a'), _listed('b'), _listed('c')]);
+      when(() => bids.getBidById('b')).thenThrow(const NetworkException('x'));
+      final c = cubit();
+      await c.load(bidId: 'b');
+
+      expect(c.state.view, ShoppingSiteCardView.many);
+      expect(c.state.parcels.map((b) => b.id), ['a', 'c']);
+      expect(c.state.selectedId, isNull);
+      verifyNever(() => bids.getBidById('a'));
+    });
+
+    test('bidId qui n attend plus de commande, un seul autre colis : '
+        'état 1', () async {
+      list([_listed('a'), _listed('b', ordered: true)]);
+      final c = cubit();
+      await c.load(bidId: 'b');
+
+      expect(c.state.view, ShoppingSiteCardView.none);
+      verifyNever(() => bids.getBidById(any()));
+    });
+
+    test('colis touché illisible, un seul autre : état 1, l autre n est pas '
+        'montré', () async {
+      list([_listed('a'), _listed('b')]);
+      when(() => bids.getBidById('b')).thenThrow(const NetworkException('x'));
+      final c = cubit();
+      await c.load();
+      await c.select('b');
+
+      expect(c.state.view, ShoppingSiteCardView.none);
+      verifyNever(() => bids.getBidById('a'));
+    });
+  });
+
   test('drapeau éteint : état 1, aucune lecture', () async {
     resetShoppingFlagForTest();
     final c = cubit();
@@ -425,6 +632,35 @@ void main() {
       expect(c.state.view, ShoppingSiteCardView.many);
       expect(c.state.parcels.map((b) => b.id), ['b', 'c']);
       expect(c.state.selectedId, isNull);
+    });
+
+    test('fiche rendue qui attend encore, avec son adresse : elle remplace '
+        'la fiche affichée', () async {
+      list([_listed('a')]);
+      detail(_detail('a'));
+      final c = cubit();
+      await c.load();
+      c.beginOrder();
+      await c.orderFinished(_detail('a'));
+
+      expect(c.state.view, ShoppingSiteCardView.single);
+      expect(c.state.ordering, isFalse);
+      expect(c.state.selected!.shopping!.receptionAddress, isNotNull);
+    });
+
+    test('fiche rendue sans adresse : relue, jamais affichée sans '
+        'adresse', () async {
+      list([_listed('a')]);
+      detail(_detail('a'));
+      final c = cubit();
+      await c.load();
+      c.beginOrder();
+      await c.orderFinished(_detail('a', withAddress: false));
+
+      verify(() => bids.getBidById('a')).called(2);
+      expect(c.state.view, ShoppingSiteCardView.single);
+      expect(c.state.selected!.shopping!.receptionAddress, shoppingTestAddress);
+      expect(c.state.ordering, isFalse);
     });
 
     test('feuille fermée sans rien enregistrer : rien ne change', () async {

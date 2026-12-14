@@ -31,9 +31,10 @@ import 'package:webview_flutter/webview_flutter.dart';
 /// voyageur » tant qu'aucun colis n'attend de commande (panier gardé en
 /// brouillon, recherche des trajets en avion), sinon l'adresse du voyageur
 /// et « J'ai passé commande », avec le choix du colis s'il y en a plusieurs.
-/// Ouvert par « Commander chez » d'un colis ([ShoppingSiteArgs.bidId]), ce
-/// colis est choisi d'office. Clavier ouvert, la carte s'efface : la page
-/// garde toute la place.
+/// Sur le site d'une boutique de la vitrine, seuls les colis de cette
+/// boutique sont proposés. Ouvert par « Commander chez » d'un colis
+/// ([ShoppingSiteArgs.bidId]), ce colis est choisi d'office. Clavier ouvert,
+/// la carte s'efface : la page garde toute la place.
 ///
 /// Retour du téléphone : la page précédente du site, puis la sortie. La
 /// croix sort aussitôt. Sortie : l'écran d'où le site a été ouvert, la
@@ -65,7 +66,9 @@ class ShoppingSiteScreen extends StatelessWidget {
         BlocProvider<ShoppingSiteCardCubit>(
           create: (_) {
             final cubit = getIt<ShoppingSiteCardCubit>();
-            unawaited(cubit.load(bidId: args.bidId));
+            unawaited(
+              cubit.load(bidId: args.bidId, merchantCode: args.merchantCode),
+            );
             return cubit;
           },
         ),
@@ -175,11 +178,9 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
     final title =
         merchant?.name ?? shoppingSiteDisplayHost(widget.args.startUrl.host);
     // Lu au-dessus du Scaffold : son corps ne voit plus le clavier
-    // (`resizeToAvoidBottomInset`). Une feuille ouverte par-dessus (commande)
-    // ne retire pas la carte de l'écran du dessous.
-    final keyboardOpen =
-        MediaQuery.viewInsetsOf(context).bottom > 0 &&
-        (ModalRoute.isCurrentOf(context) ?? true);
+    // (`resizeToAvoidBottomInset`). Aussi sous la feuille de commande : la
+    // carte a lu son cubit avant de l'ouvrir, son retrait ne gêne rien.
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: _onSystemBack,

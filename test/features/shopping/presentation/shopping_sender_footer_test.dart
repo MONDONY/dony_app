@@ -106,6 +106,9 @@ void main() {
     late _MockBidBloc bids;
     Object? siteExtra;
 
+    /// Pages du site ouvertes (une par `push`, pas par reconstruction).
+    var sitePushes = 0;
+
     setUp(() {
       platform = RecordingUrlLauncher();
       bids = _MockBidBloc();
@@ -114,7 +117,9 @@ void main() {
         const Stream.empty(),
         initialState: BidInitial(),
       );
+      when(() => bids.isClosed).thenReturn(false);
       siteExtra = null;
+      sitePushes = 0;
     });
 
     Future<void> pump(WidgetTester tester, BidModel bid) async {
@@ -139,12 +144,7 @@ void main() {
             path: kShoppingSiteRoute,
             builder: (context, state) {
               siteExtra = state.extra;
-              return Scaffold(
-                body: TextButton(
-                  onPressed: () => context.pop(),
-                  child: const Text('site'),
-                ),
-              );
+              return _SitePage(onCreated: () => sitePushes++);
             },
           ),
         ],
@@ -198,6 +198,46 @@ void main() {
       expect(event.push, isNull);
     });
 
+    testWidgets('icône de boutique pour la vitrine, de lien externe pour le '
+        'navigateur', (tester) async {
+      await pump(tester, _bid());
+      expect(tester.widget<DonyButton>(_shop).iconAsset, 'store');
+
+      await pump(
+        tester,
+        _bid(cartUrl: 'https://user:secret@www.zara.com/fr/panier'),
+      );
+      expect(tester.widget<DonyButton>(_shop).iconAsset, 'external-link');
+    });
+
+    testWidgets('double appui : une seule page du site, un seul retour', (
+      tester,
+    ) async {
+      await pump(tester, _bid());
+      await tester.tap(_shop);
+      await tester.tap(_shop, warnIfMissed: false);
+      await tester.pumpAndSettle();
+
+      expect(sitePushes, 1);
+      await tester.tap(find.text('site'));
+      await tester.pumpAndSettle();
+      expect(find.text('site'), findsNothing);
+      expect(find.text('Commander chez Zara'), findsOneWidget);
+      verify(() => bids.add(any())).called(1);
+    });
+
+    testWidgets('fiche fermée pendant la visite du site : rien n est envoyé '
+        'au bloc fermé', (tester) async {
+      await pump(tester, _bid());
+      await tester.tap(_shop);
+      await tester.pumpAndSettle();
+      when(() => bids.isClosed).thenReturn(true);
+
+      await tester.tap(find.text('site'));
+      await tester.pumpAndSettle();
+      verifyNever(() => bids.add(any()));
+    });
+
     testWidgets('lien non vérifié : navigateur externe, jamais la vitrine', (
       tester,
     ) async {
@@ -222,4 +262,28 @@ void main() {
       expect(platform.urls, ['https://www.zara.com/fr/']);
     });
   });
+}
+
+/// Page du site factice : compte ses créations (une par ouverture de la
+/// route), la croix la referme.
+class _SitePage extends StatefulWidget {
+  const _SitePage({required this.onCreated});
+
+  final VoidCallback onCreated;
+
+  @override
+  State<_SitePage> createState() => _SitePageState();
+}
+
+class _SitePageState extends State<_SitePage> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onCreated();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: TextButton(onPressed: () => context.pop(), child: const Text('site')),
+  );
 }

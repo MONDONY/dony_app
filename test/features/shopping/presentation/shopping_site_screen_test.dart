@@ -786,6 +786,31 @@ void main() {
       );
     });
 
+    testWidgets('site Zara, colis Amazon seulement : « Trouver un voyageur » '
+        'reste, aucune adresse lue', (tester) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      when(
+        () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
+      ).thenAnswer(
+        (_) async => [
+          shoppingTestBid(
+            id: 'b',
+            shopping: shoppingTestView(
+              merchantName: 'Amazon',
+              merchantCode: 'amazon',
+              receptionAddress: null,
+            ),
+          ),
+        ],
+      );
+      await pump(tester);
+      await pageLoaded(tester);
+
+      expect(find.text('Avant de payer, trouvez un voyageur'), findsOneWidget);
+      expect(findTraveler, findsOneWidget);
+      verifyNever(() => bids.getBidById(any()));
+    });
+
     testWidgets('ouvert pour un colis (« Commander chez ») : ce colis est '
         'déjà choisi', (tester) async {
       setShoppingConfig(const ShoppingConfig(enabled: true));
