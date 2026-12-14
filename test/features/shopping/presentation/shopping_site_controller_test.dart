@@ -10,6 +10,9 @@ void main() {
   group('shoppingSiteNavigationFor', () {
     ShoppingSiteNavigation main(String url) =>
         shoppingSiteNavigationFor(url, isMainFrame: true);
+    // Navigation d'un cadre intérieur : seul iOS la transmet à
+    // `onNavigationRequest` (webview_flutter_android 4.13.0 ne passe que les
+    // navigations de la page principale). Ces règles ne jouent que sur iOS.
     ShoppingSiteNavigation frame(String url) =>
         shoppingSiteNavigationFor(url, isMainFrame: false);
 
@@ -109,9 +112,32 @@ void main() {
       expect(isShoppingSiteMainFrameError(error(mainFrame: null)), isTrue);
     });
 
-    test('navigation remplacée par une autre (iOS) : ignorée', () {
+    test('navigation remplacée par une autre (iOS) : pas une panne', () {
       expect(isShoppingSiteMainFrameError(error(code: -999)), isFalse);
       expect(isShoppingSiteMainFrameError(error(code: 102)), isFalse);
+    });
+  });
+
+  group('isShoppingSiteAbandonedNavigation', () {
+    WebResourceError error({bool? mainFrame = true, int code = -999}) =>
+        WebResourceError(
+          errorCode: code,
+          description: 'cancelled',
+          isForMainFrame: mainFrame,
+        );
+
+    test('page principale abandonnée (iOS -999, 102) : retenue', () {
+      expect(isShoppingSiteAbandonedNavigation(error()), isTrue);
+      expect(isShoppingSiteAbandonedNavigation(error(code: 102)), isTrue);
+      expect(isShoppingSiteAbandonedNavigation(error(mainFrame: null)), isTrue);
+    });
+
+    test('vraie panne ou sous-ressource : non', () {
+      expect(isShoppingSiteAbandonedNavigation(error(code: -2)), isFalse);
+      expect(
+        isShoppingSiteAbandonedNavigation(error(mainFrame: false)),
+        isFalse,
+      );
     });
   });
 
@@ -126,8 +152,9 @@ void main() {
     final start = Uri.parse('https://www.zara.com/fr/');
     late DateTime now;
     late int blocked;
-    late List<Uri?> started;
+    late int started;
     late int finished;
+    late List<Uri> shown;
     late List<WebResourceError> failures;
 
     setUpAll(() => WebViewPlatform.instance = FakeWebViewPlatform());
@@ -136,8 +163,9 @@ void main() {
       FakeWebViewPlatform.reset();
       now = DateTime(2026, 12, 14, 10);
       blocked = 0;
-      started = [];
+      started = 0;
       finished = 0;
+      shown = [];
       failures = [];
     });
 
@@ -145,8 +173,9 @@ void main() {
       startUrl: start,
       clock: () => now,
       onBlockedLink: () => blocked++,
-      onPageStarted: started.add,
+      onPageStarted: () => started++,
       onPageFinished: () => finished++,
+      onPageShown: shown.add,
       onMainFrameError: failures.add,
     );
 
@@ -224,13 +253,110 @@ void main() {
       },
     );
 
-    test('début de page : adresse https transmise, autre schéma nul', () {
+    test('début de page signalé, sans adresse (provisoire sur iOS)', () {
       controller().webView;
       FakeWebViewPlatform.onPageStarted!('https://www.zara.com/fr/panier?t=1');
-      FakeWebViewPlatform.onPageStarted!('about:blank');
-      FakeWebViewPlatform.onPageFinished!('https://www.zara.com/fr/panier');
-      expect(started, [Uri.parse('https://www.zara.com/fr/panier?t=1'), null]);
+      expect(started, 1);
+      expect(shown, isEmpty);
+    });
+
+    test('adresse de la page qui change (redirection comprise) : https '
+        'transmise, autre schéma ignoré', () {
+      controller().webView;
+      FakeWebViewPlatform.onUrlChange!(
+        const UrlChange(url: 'https://autre-site.example/page?t=secret'),
+      );
+      FakeWebViewPlatform.onUrlChange!(const UrlChange(url: 'about:blank'));
+      FakeWebViewPlatform.onUrlChange!(const UrlChange(url: null));
+      FakeWebViewPlatform.onUrlChange!(
+        const UrlChange(url: 'http://www.zara.com/'),
+      );
+      expect(shown, [Uri.parse('https://autre-site.example/page?t=secret')]);
+    });
+
+    test('fin de page : signalée aussitôt, puis adresse relue par '
+        'currentUrl (https seulement)', () async {
+      controller().webView;
+      FakeWebViewPlatform.currentUrl = 'https://autre-site.example/fin';
+      FakeWebViewPlatform.onPageFinished!('https://www.zara.com/fr/');
       expect(finished, 1);
+      await pumpEventQueue();
+      expect(shown, [Uri.parse('https://autre-site.example/fin')]);
+
+      FakeWebViewPlatform.currentUrl = 'http://www.zara.com/';
+      FakeWebViewPlatform.onPageFinished!('http://www.zara.com/');
+      await pumpEventQueue();
+      expect(finished, 2);
+      expect(shown, hasLength(1));
+    });
+
+    group('navigation abandonnée (iOS)', () {
+      for (final code in [-999, 102]) {
+        test('$code avec une page affichée : traitée comme une fin de page, '
+            'adresse relue, aucune erreur', () async {
+          controller().webView;
+          FakeWebViewPlatform.currentUrl = 'https://www.zara.com/fr/panier';
+          FakeWebViewPlatform.onPageStarted!('https://autre.example/');
+          FakeWebViewPlatform.onWebResourceError!(
+            WebResourceError(
+              errorCode: code,
+              description: 'cancelled',
+              isForMainFrame: true,
+            ),
+          );
+          await pumpEventQueue();
+          expect(finished, 1);
+          expect(shown, [Uri.parse('https://www.zara.com/fr/panier')]);
+          expect(failures, isEmpty);
+        });
+
+        test('$code sans aucune page affichée : erreur de la page', () async {
+          controller().webView;
+          FakeWebViewPlatform.currentUrl = null;
+          FakeWebViewPlatform.onWebResourceError!(
+            WebResourceError(
+              errorCode: code,
+              description: 'cancelled',
+              isForMainFrame: true,
+            ),
+          );
+          await pumpEventQueue();
+          expect(failures.single.errorCode, code);
+          expect(finished, 0);
+          expect(shown, isEmpty);
+        });
+      }
+
+      test('une autre page commence entre-temps : rien, elle prend le '
+          'relais', () async {
+        controller().webView;
+        FakeWebViewPlatform.currentUrl = null;
+        FakeWebViewPlatform.onWebResourceError!(
+          const WebResourceError(
+            errorCode: -999,
+            description: 'cancelled',
+            isForMainFrame: true,
+          ),
+        );
+        FakeWebViewPlatform.onPageStarted!('https://www.zara.com/fr/autre');
+        await pumpEventQueue();
+        expect(failures, isEmpty);
+        expect(finished, 0);
+      });
+
+      test('sous-ressource abandonnée : ignorée', () async {
+        controller().webView;
+        FakeWebViewPlatform.onWebResourceError!(
+          const WebResourceError(
+            errorCode: -999,
+            description: 'cancelled',
+            isForMainFrame: false,
+          ),
+        );
+        await pumpEventQueue();
+        expect(failures, isEmpty);
+        expect(finished, 0);
+      });
     });
 
     test('erreur de la page principale transmise, sous-ressource ignorée', () {

@@ -28,12 +28,18 @@ enum ShoppingSiteNavigation {
 ///
 /// Sur la page principale, le refus s'annonce ([ShoppingSiteNavigation
 /// .blockAndNotify]) : l'utilisateur a touché un lien, il doit savoir
-/// pourquoi rien ne se passe. Un cadre intérieur, lui, se refuse sans bruit :
-/// une publicité qui tente d'ouvrir une appli ne doit pas afficher de
-/// message. `javascript:` n'est jamais annoncé (bouton d'une page qui ne
-/// navigue pas). La page vide (`about:blank`, `about:srcdoc`) reste permise
-/// dans un cadre intérieur : des widgets de paiement en ont besoin ; sur la
-/// page principale, elle remplacerait le site par une page blanche.
+/// pourquoi rien ne se passe. `javascript:` n'est jamais annoncé (bouton
+/// d'une page qui ne navigue pas). Sur la page principale, la page vide
+/// (`about:blank`) est ignorée : elle remplacerait le site par une page
+/// blanche.
+///
+/// Cadres intérieurs (`isMainFrame` faux) : seul iOS transmet leurs
+/// navigations ; `webview_flutter_android` 4.13.0 ne passe à
+/// `onNavigationRequest` que celles de la page principale, ces règles-là ne
+/// jouent donc que sur iOS. Un cadre se refuse sans bruit (une publicité qui
+/// tente d'ouvrir une appli ne doit pas afficher de message), et la page
+/// vide (`about:blank`, `about:srcdoc`) y reste permise : des widgets de
+/// paiement en ont besoin.
 ShoppingSiteNavigation shoppingSiteNavigationFor(
   String url, {
   required bool isMainFrame,
@@ -47,11 +53,13 @@ ShoppingSiteNavigation shoppingSiteNavigationFor(
     return ShoppingSiteNavigation.allow;
   }
   if (scheme == 'about') {
+    // Page vide permise dans un cadre intérieur seulement (iOS).
     final page = uri?.path.toLowerCase();
     return !isMainFrame && (page == 'blank' || page == 'srcdoc')
         ? ShoppingSiteNavigation.allow
         : ShoppingSiteNavigation.blockSilently;
   }
+  // Un cadre intérieur (iOS seulement) se refuse sans avis.
   if (scheme.isEmpty || scheme == 'javascript' || !isMainFrame) {
     return ShoppingSiteNavigation.blockSilently;
   }
@@ -65,9 +73,11 @@ String _rawScheme(String url) {
 }
 
 /// Codes d'erreur d'une navigation abandonnée, pas en échec : iOS annule la
-/// page en cours quand une autre la remplace (`NSURLErrorCancelled`, -999)
+/// page en cours quand une autre la remplace (`NSURLErrorCancelled`, -999 :
+/// lien ouvert par une autre appli, `window.stop()`, nouveau lien touché)
 /// ou quand une réponse n'est pas affichable dans la page (« Frame load
-/// interrupted », 102). Les afficher comme une panne serait faux.
+/// interrupted », 102 : `.pkpass`, `.ics`, téléchargement). Les afficher
+/// comme une panne serait faux.
 const _abandonedNavigationCodes = {-999, 102};
 
 /// L'erreur [error] empêche-t-elle d'afficher la page ?
@@ -75,10 +85,19 @@ const _abandonedNavigationCodes = {-999, 102};
 /// Une sous-ressource en échec (image, vidéo, script d'un tiers) est sans
 /// conséquence : la page reste. `isForMainFrame` peut être nul selon la
 /// plateforme : dans le doute, l'erreur est retenue, pour ne jamais taire
-/// une vraie panne.
+/// une vraie panne. Une navigation abandonnée
+/// ([isShoppingSiteAbandonedNavigation]) n'en est pas une.
 bool isShoppingSiteMainFrameError(WebResourceError error) =>
     error.isForMainFrame != false &&
     !_abandonedNavigationCodes.contains(error.errorCode);
+
+/// La page principale a-t-elle abandonné une navigation (iOS -999, 102) ?
+///
+/// iOS le signale par une erreur, sans fin de page : sans traitement, le
+/// chargement ne finirait jamais (barre sans fin, hôte provisoire).
+bool isShoppingSiteAbandonedNavigation(WebResourceError error) =>
+    error.isForMainFrame != false &&
+    _abandonedNavigationCodes.contains(error.errorCode);
 
 /// Hôte affiché à l'utilisateur : en minuscules, sans `www.` en tête. Jamais
 /// le chemin ni les paramètres.
@@ -99,7 +118,7 @@ Uri? _httpsUri(String? url) {
 ///
 /// Construit le [WebViewController] et porte les règles de navigation,
 /// testables sans plateforme ([decide], [shoppingSiteNavigationFor],
-/// [isShoppingSiteMainFrameError]).
+/// [isShoppingSiteMainFrameError], [isShoppingSiteAbandonedNavigation]).
 ///
 /// La page n'est jamais lue ni modifiée : JavaScript actif pour que le site
 /// fonctionne, mais aucun script injecté (`runJavaScript`), aucun canal
@@ -116,6 +135,7 @@ class ShoppingSiteController {
     required this.startUrl,
     this.onPageStarted,
     this.onPageFinished,
+    this.onPageShown,
     this.onMainFrameError,
     this.onBlockedLink,
     DateTime Function()? clock,
@@ -128,13 +148,23 @@ class ShoppingSiteController {
   /// Adresse `https` de départ, déjà validée (boutique ou lien vérifié).
   final Uri startUrl;
 
-  /// Une page principale commence : son adresse si elle est en `https`,
-  /// sinon `null`.
-  final void Function(Uri? page)? onPageStarted;
+  /// Une page principale commence à charger. Sans adresse : sur iOS, le
+  /// début est provisoire et ne suit pas les redirections du serveur.
+  final VoidCallback? onPageStarted;
 
+  /// Le chargement est fini : page chargée, ou navigation abandonnée (iOS)
+  /// alors qu'une page reste affichée.
   final VoidCallback? onPageFinished;
 
-  /// La page principale ne se charge pas ([isShoppingSiteMainFrameError]).
+  /// Adresse `https` de la page affichée : à chaque changement d'adresse de
+  /// la WebView (`onUrlChange`, redirections comprises), et relue par
+  /// [currentUrl] à la fin du chargement ou d'une navigation abandonnée.
+  /// Jamais une adresse d'un autre schéma.
+  final void Function(Uri page)? onPageShown;
+
+  /// La page principale ne se charge pas ([isShoppingSiteMainFrameError]),
+  /// ou une navigation abandonnée ne laisse aucune page affichée (premier
+  /// chargement).
   final void Function(WebResourceError error)? onMainFrameError;
 
   /// Un lien de la page principale a été refusé : au plus un appel par
@@ -143,6 +173,10 @@ class ShoppingSiteController {
 
   final DateTime Function() _clock;
   DateTime? _lastBlockedNotice;
+
+  /// Compte les débuts de page : une navigation abandonnée dont une autre
+  /// page a pris le relais pendant la relecture de l'adresse est ignorée.
+  int _pageStarts = 0;
 
   /// WebView du site, créée au premier accès et chargée sur [startUrl].
   late final WebViewController webView = _create();
@@ -158,8 +192,18 @@ class ShoppingSiteController {
           ..setNavigationDelegate(
             NavigationDelegate(
               onNavigationRequest: decide,
-              onPageStarted: (url) => onPageStarted?.call(_httpsUri(url)),
-              onPageFinished: (_) => onPageFinished?.call(),
+              onPageStarted: (_) {
+                _pageStarts++;
+                onPageStarted?.call();
+              },
+              onPageFinished: (_) {
+                onPageFinished?.call();
+                unawaited(_reportShownPage());
+              },
+              onUrlChange: (change) {
+                final page = _httpsUri(change.url);
+                if (page != null) onPageShown?.call(page);
+              },
               onWebResourceError: handleError,
             ),
           );
@@ -222,9 +266,38 @@ class ShoppingSiteController {
   }
 
   /// Erreur de chargement signalée par la WebView : seule la page
-  /// principale compte.
+  /// principale compte. Une navigation abandonnée (iOS) se traite comme une
+  /// fin de page ([_settleAbandoned]).
   void handleError(WebResourceError error) {
+    if (isShoppingSiteAbandonedNavigation(error)) {
+      unawaited(_settleAbandoned(error));
+      return;
+    }
     if (isShoppingSiteMainFrameError(error)) onMainFrameError?.call(error);
+  }
+
+  /// Relit l'adresse de la page affichée et la signale si elle est en
+  /// `https`.
+  Future<void> _reportShownPage() async {
+    final page = await currentUrl();
+    if (page != null) onPageShown?.call(page);
+  }
+
+  /// Navigation abandonnée (iOS) : aucune fin de page ne viendra. Si une
+  /// page reste affichée, c'est une fin de page (chargement terminé, hôte
+  /// relu) ; si aucune page n'a jamais été affichée (premier chargement),
+  /// c'est une erreur de la page, pour offrir « Réessayer ». Une autre page
+  /// qui commence pendant la relecture prend le relais : rien.
+  Future<void> _settleAbandoned(WebResourceError error) async {
+    final starts = _pageStarts;
+    final page = await currentUrl();
+    if (starts != _pageStarts) return;
+    if (page == null) {
+      onMainFrameError?.call(error);
+      return;
+    }
+    onPageFinished?.call();
+    onPageShown?.call(page);
   }
 
   /// Adresse de la page affichée, seulement si elle est en `https` ; `null`
@@ -252,6 +325,11 @@ class ShoppingSiteController {
   /// « Réessayer » après une erreur de la page principale. Sans page
   /// affichée (premier chargement raté : iOS n'a alors aucune adresse à
   /// recharger), la page de départ est redemandée.
+  ///
+  /// Limite connue (iOS) : après l'échec d'un lien touché sur une page déjà
+  /// affichée, la WebView garde l'adresse de la page précédente ; `reload()`
+  /// recharge donc cette page-là, pas le lien en échec. Android recharge le
+  /// lien en échec.
   Future<void> retry() async {
     try {
       if (await currentUrl() == null) {

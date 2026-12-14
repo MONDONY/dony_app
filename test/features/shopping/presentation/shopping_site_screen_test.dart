@@ -166,6 +166,11 @@ void main() {
       FakeWebViewPlatform.onPageStarted!(
         'https://shop.example.com/caisse?session=secret456',
       );
+      FakeWebViewPlatform.onUrlChange!(
+        const UrlChange(
+          url: 'https://shop.example.com/caisse?session=secret456',
+        ),
+      );
       await settle(tester);
 
       expect(find.text('shop.example.com'), findsOneWidget);
@@ -178,12 +183,47 @@ void main() {
     testWidgets('la page change de site : la ligne suit l hôte, le titre '
         'reste', (tester) async {
       await pump(tester);
-      FakeWebViewPlatform.onPageStarted!('https://pay.banque.fr/3ds?t=secret');
+      FakeWebViewPlatform.onUrlChange!(
+        const UrlChange(url: 'https://pay.banque.fr/3ds?t=secret'),
+      );
       await settle(tester);
 
       expect(find.text('Zara'), findsOneWidget);
       expect(find.text('pay.banque.fr dans Yadony'), findsOneWidget);
       expect(find.textContaining('secret'), findsNothing);
+    });
+
+    // iOS : le début de page est provisoire et ne suit pas les redirections
+    // du serveur. zara.com → 302 → autre-site.example ne doit jamais
+    // afficher « zara.com » sur la page d'autre-site.example.
+    testWidgets('redirection : la ligne montre le site affiché, pas celui '
+        'demandé', (tester) async {
+      await pump(tester);
+      await pageLoaded(tester);
+      FakeWebViewPlatform.onPageStarted!('https://piege.example/');
+      await settle(tester);
+      // Le début seul ne change rien : la page affichée n'a pas changé.
+      expect(find.text('zara.com dans Yadony'), findsOneWidget);
+      expect(find.textContaining('piege'), findsNothing);
+
+      FakeWebViewPlatform.currentUrl = 'https://autre-site.example/page?t=x';
+      FakeWebViewPlatform.onPageFinished!('https://piege.example/');
+      await settle(tester);
+
+      expect(find.text('autre-site.example dans Yadony'), findsOneWidget);
+      expect(find.text('zara.com dans Yadony'), findsNothing);
+      expect(find.textContaining('piege'), findsNothing);
+    });
+
+    testWidgets('redirection signalée en cours de chargement (onUrlChange) : '
+        'la ligne suit', (tester) async {
+      await pump(tester);
+      FakeWebViewPlatform.onPageStarted!('https://www.zara.com/fr/');
+      FakeWebViewPlatform.onUrlChange!(
+        const UrlChange(url: 'https://autre-site.example/'),
+      );
+      await settle(tester);
+      expect(find.text('autre-site.example dans Yadony'), findsOneWidget);
     });
 
     testWidgets('pas de scarabée de signalement (capture envoyée à Sentry)', (
@@ -265,6 +305,62 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Ce lien ne peut pas s\'ouvrir ici'), findsNothing);
     });
+  });
+
+  group('navigation abandonnée (iOS)', () {
+    void abandon(int code) => FakeWebViewPlatform.onWebResourceError!(
+      WebResourceError(
+        errorCode: code,
+        description: 'cancelled',
+        isForMainFrame: true,
+      ),
+    );
+
+    for (final code in [-999, 102]) {
+      testWidgets('$code après une page affichée : la barre s arrête, pas '
+          'd erreur, ligne relue', (tester) async {
+        await pump(tester);
+        await pageLoaded(tester);
+        FakeWebViewPlatform.currentUrl = 'https://www.zara.com/fr/panier';
+        // Lien touché (ouvert par une autre appli, téléchargement non
+        // affichable) : la page commence puis s'abandonne, sans fin.
+        FakeWebViewPlatform.onPageStarted!('https://autre.example/offre');
+        await settle(tester);
+        expect(find.byType(LinearProgressIndicator), findsOneWidget);
+
+        abandon(code);
+        await settle(tester);
+
+        expect(find.byType(LinearProgressIndicator), findsNothing);
+        expect(_error, findsNothing);
+        expect(find.text('zara.com dans Yadony'), findsOneWidget);
+        verifyNever(
+          () => analytics.logEvent(
+            AnalyticsEvents.shoppingSiteLoadFailed,
+            properties: any(named: 'properties'),
+          ),
+        );
+      });
+
+      testWidgets('$code au premier chargement (aucune page) : vue d erreur, '
+          'Réessayer redemande la page de départ', (tester) async {
+        await pump(tester);
+        FakeWebViewPlatform.currentUrl = null;
+        abandon(code);
+        await settle(tester);
+
+        expect(_error, findsOneWidget);
+        expect(find.byType(LinearProgressIndicator), findsNothing);
+
+        await tester.tap(_retry);
+        await settle(tester);
+        expect(FakeWebViewPlatform.loadedUrls, [
+          _zaraArgs.startUrl,
+          _zaraArgs.startUrl,
+        ]);
+        expect(_error, findsNothing);
+      });
+    }
   });
 
   group('erreur de la page', () {

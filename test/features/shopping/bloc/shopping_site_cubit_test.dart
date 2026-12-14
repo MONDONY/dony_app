@@ -98,24 +98,28 @@ void main() {
   });
 
   group('chargement', () {
-    test('début de page : chargement, hôte de la page, erreur effacée', () {
+    test('début de page : chargement, erreur effacée, hôte inchangé (le '
+        'début est provisoire sur iOS)', () {
       final c = cubit()
         ..opened(merchantCode: 'zara', startUrl: _zara, withParcel: false)
         ..mainFrameFailed(
           const WebResourceError(errorCode: -2, description: 'x'),
         )
-        ..pageStarted(Uri.parse('https://pay.banque.fr/3ds?t=secret'));
+        ..pageStarted();
 
       expect(c.state.loading, isTrue);
       expect(c.state.failed, isFalse);
-      expect(c.state.host, 'pay.banque.fr');
+      expect(c.state.host, 'www.zara.com');
     });
 
-    test('début d une page sans adresse https : l hôte reste', () {
+    test('page affichée : l hôte suit (redirection, banque du 3-D Secure)', () {
       final c = cubit()
         ..opened(merchantCode: 'zara', startUrl: _zara, withParcel: false)
-        ..pageStarted(null);
-      expect(c.state.host, 'www.zara.com');
+        ..pageStarted()
+        ..pageShown(Uri.parse('https://pay.banque.fr/3ds?t=secret'));
+
+      expect(c.state.host, 'pay.banque.fr');
+      expect(c.state.loading, isTrue);
     });
 
     test('fin de page : chargement terminé, une erreur reste affichée', () {
@@ -200,7 +204,8 @@ void main() {
     await c.close();
     expect(
       () => c
-        ..pageStarted(_zara)
+        ..pageStarted()
+        ..pageShown(_zara)
         ..pageFinished()
         ..mainFrameFailed(
           const WebResourceError(errorCode: -2, description: 'x'),

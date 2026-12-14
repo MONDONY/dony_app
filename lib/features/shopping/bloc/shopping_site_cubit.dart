@@ -96,22 +96,24 @@ class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
     );
   }
 
-  /// Une page principale commence à charger. [page] : son adresse si elle
-  /// est en `https`, sinon `null` (l'hôte affiché ne change pas).
-  void pageStarted(Uri? page) {
+  /// Une page principale commence à charger. L'hôte affiché ne change pas
+  /// ici : sur iOS, ce début est provisoire et ne suit pas les redirections
+  /// du serveur ; c'est [pageShown] qui le met à jour.
+  void pageStarted() {
     if (isClosed) return;
-    final host = page?.host;
-    emit(
-      state.copyWith(
-        loading: true,
-        failed: false,
-        host: host == null || host.isEmpty ? null : host,
-      ),
-    );
+    emit(state.copyWith(loading: true, failed: false));
   }
 
-  /// Fin du chargement. Une erreur déjà affichée reste : Android signale la
-  /// fin de la page après son erreur.
+  /// Adresse `https` de la page affichée (changement d'adresse de la
+  /// WebView, fin de chargement) : l'hôte de la ligne au cadenas la suit.
+  void pageShown(Uri page) {
+    if (isClosed || page.host.isEmpty) return;
+    emit(state.copyWith(host: page.host));
+  }
+
+  /// Fin du chargement (page chargée, ou navigation abandonnée alors qu'une
+  /// page reste affichée). Une erreur déjà affichée reste : Android signale
+  /// la fin de la page après son erreur.
   void pageFinished() {
     if (isClosed) return;
     emit(state.copyWith(loading: false));

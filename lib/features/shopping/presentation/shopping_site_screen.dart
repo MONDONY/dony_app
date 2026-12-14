@@ -82,6 +82,7 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
       startUrl: widget.args.startUrl,
       onPageStarted: cubit.pageStarted,
       onPageFinished: cubit.pageFinished,
+      onPageShown: cubit.pageShown,
       onMainFrameError: cubit.mainFrameFailed,
       onBlockedLink: _onBlockedLink,
     )..webView;
@@ -228,7 +229,10 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
 
 /// Ligne sous la barre du haut : cadenas et site réellement affiché
 /// (« zara.com dans Yadony »), qui suit la page (banque du 3-D Secure,
-/// autre site). Hôte seul, jamais le chemin ni les paramètres.
+/// autre site, redirection du serveur) : mise à jour par les changements
+/// d'adresse de la WebView et relue à la fin de chaque page, jamais par le
+/// début provisoire d'une navigation. Hôte seul, jamais le chemin ni les
+/// paramètres.
 class _SiteHostLine extends StatelessWidget implements PreferredSizeWidget {
   const _SiteHostLine();
 

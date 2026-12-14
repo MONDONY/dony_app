@@ -44,11 +44,13 @@ class FakeWebViewPlatform extends WebViewPlatform
   /// `currentUrl()` lève au lieu de répondre.
   static bool currentUrlThrows = false;
 
-  /// Rappels posés par l'écran sur son `NavigationDelegate`.
+  /// Rappels posés par l'écran sur son `NavigationDelegate` (`onUrlChange` :
+  /// adresse de la page qui change, redirection comprise).
   static NavigationRequestCallback? onNavigationRequest;
   static PageEventCallback? onPageStarted;
   static PageEventCallback? onPageFinished;
   static WebResourceErrorCallback? onWebResourceError;
+  static UrlChangeCallback? onUrlChange;
 
   /// Rappel des demandes de permission de la page (caméra, micro).
   static void Function(PlatformWebViewPermissionRequest request)?
@@ -68,6 +70,7 @@ class FakeWebViewPlatform extends WebViewPlatform
     onPageStarted = null;
     onPageFinished = null;
     onWebResourceError = null;
+    onUrlChange = null;
     onPermissionRequest = null;
   }
 
@@ -166,6 +169,10 @@ class _FakePlatformNavigationDelegate extends PlatformNavigationDelegate
   Future<void> setOnNavigationRequest(
     NavigationRequestCallback onNavigationRequest,
   ) async => FakeWebViewPlatform.onNavigationRequest = onNavigationRequest;
+
+  @override
+  Future<void> setOnUrlChange(UrlChangeCallback onUrlChange) async =>
+      FakeWebViewPlatform.onUrlChange = onUrlChange;
 }
 
 class _FakePlatformWebViewWidget extends PlatformWebViewWidget
