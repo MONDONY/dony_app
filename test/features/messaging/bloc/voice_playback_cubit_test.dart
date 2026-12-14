@@ -7,49 +7,13 @@ import 'package:dony/features/messaging/bloc/voice_playback/voice_playback_cubit
 import 'package:dony/features/messaging/bloc/voice_playback/voice_playback_state.dart';
 import 'package:dony/features/messaging/data/chat_voice_cache.dart';
 import 'package:dony/features/messaging/data/conversation_repository.dart';
-import 'package:dony/features/messaging/data/voice_player.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/mock_analytics_backend.dart';
+import '../helpers/fake_voice.dart';
 
 class _MockRepo extends Mock implements ConversationRepository {}
-
-/// Lecteur simulé : position et fin de lecture pilotées par le test.
-class _FakePlayer implements VoicePlayer {
-  final positionController = StreamController<Duration>.broadcast();
-  final completedController = StreamController<void>.broadcast();
-  final played = <Uint8List>[];
-  int paused = 0;
-  int resumed = 0;
-  int stopped = 0;
-  int disposed = 0;
-  bool playFails = false;
-
-  @override
-  Stream<Duration> get position => positionController.stream;
-
-  @override
-  Stream<void> get completed => completedController.stream;
-
-  @override
-  Future<void> play(Uint8List bytes) async {
-    if (playFails) throw StateError('format illisible');
-    played.add(bytes);
-  }
-
-  @override
-  Future<void> pause() async => paused++;
-
-  @override
-  Future<void> resume() async => resumed++;
-
-  @override
-  Future<void> stop() async => stopped++;
-
-  @override
-  Future<void> dispose() async => disposed++;
-}
 
 DioException _http(int status) => DioException(
   requestOptions: RequestOptions(path: '/x'),
@@ -62,7 +26,7 @@ DioException _http(int status) => DioException(
 /// Lecture des vocaux (YADO-2249) : un seul à la fois, expiré, échec.
 void main() {
   late _MockRepo repo;
-  late _FakePlayer player;
+  late FakeVoicePlayer player;
   late MockAnalyticsBackend backend;
   late VoicePlaybackCubit cubit;
 
@@ -71,7 +35,7 @@ void main() {
 
   setUp(() {
     repo = _MockRepo();
-    player = _FakePlayer();
+    player = FakeVoicePlayer();
     backend = MockAnalyticsBackend();
     final analytics = makeEnabledAnalytics(backend)..onConfigured();
     cubit = VoicePlaybackCubit(player, ChatVoiceCache(repo), analytics);
@@ -81,8 +45,7 @@ void main() {
 
   tearDown(() async {
     await cubit.close();
-    await player.positionController.close();
-    await player.completedController.close();
+    await player.close();
   });
 
   Future<void> tap(String id) =>

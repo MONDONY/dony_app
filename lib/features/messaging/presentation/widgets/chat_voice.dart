@@ -239,76 +239,82 @@ class ChatPendingVoiceBubble extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Opacity(
-                opacity: failed ? 0.6 : 0.85,
-                child: DonyChatBubbleShell(
-                  isMe: true,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+          // Flexible : la largeur est bornée, la ligne « Non envoyé · Réessayer
+          // · Supprimer » passe sur deux lignes sur un petit écran au lieu de
+          // déborder.
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Opacity(
+                  opacity: failed ? 0.6 : 0.85,
+                  child: DonyChatBubbleShell(
+                    isMe: true,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: failed
+                              ? Icon(
+                                  Icons.error_outline_rounded,
+                                  size: 20,
+                                  color: cs.onPrimary,
+                                )
+                              : CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: cs.onPrimary,
+                                ),
+                        ),
+                        const SizedBox(width: DonySpacing.sm),
+                        Text(
+                          formatVoiceDuration(
+                            Duration(milliseconds: voice.durationMs),
+                          ),
+                          style: tt.bodyMedium?.copyWith(
+                            color: cs.onPrimary,
+                            fontFeatures: _kTabular,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 3),
+                if (!failed)
+                  Text(
+                    l.chatVoiceSending,
+                    style: tt.bodySmall?.copyWith(
+                      fontSize: 10,
+                      color: cs.onSurfaceVariant,
+                    ),
+                  )
+                else
+                  Wrap(
+                    alignment: WrapAlignment.end,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: failed
-                            ? Icon(
-                                Icons.error_outline_rounded,
-                                size: 20,
-                                color: cs.onPrimary,
-                              )
-                            : CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: cs.onPrimary,
-                              ),
-                      ),
-                      const SizedBox(width: DonySpacing.sm),
                       Text(
-                        formatVoiceDuration(
-                          Duration(milliseconds: voice.durationMs),
-                        ),
-                        style: tt.bodyMedium?.copyWith(
-                          color: cs.onPrimary,
-                          fontFeatures: _kTabular,
-                        ),
+                        l.chatVoiceNotSent,
+                        style: tt.bodySmall?.copyWith(color: cs.error),
+                      ),
+                      TextButton(
+                        key: const Key('chat-pending-retry'),
+                        onPressed: onRetry,
+                        child: Text(l.commonRetry),
+                      ),
+                      TextButton(
+                        key: const Key('chat-pending-discard'),
+                        onPressed: onDiscard,
+                        style: TextButton.styleFrom(foregroundColor: cs.error),
+                        child: Text(l.commonDelete),
                       ),
                     ],
                   ),
-                ),
-              ),
-              const SizedBox(height: 3),
-              if (!failed)
-                Text(
-                  l.chatVoiceSending,
-                  style: tt.bodySmall?.copyWith(
-                    fontSize: 10,
-                    color: cs.onSurfaceVariant,
-                  ),
-                )
-              else
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      l.chatVoiceNotSent,
-                      style: tt.bodySmall?.copyWith(color: cs.error),
-                    ),
-                    TextButton(
-                      key: const Key('chat-pending-retry'),
-                      onPressed: onRetry,
-                      child: Text(l.commonRetry),
-                    ),
-                    TextButton(
-                      key: const Key('chat-pending-discard'),
-                      onPressed: onDiscard,
-                      style: TextButton.styleFrom(foregroundColor: cs.error),
-                      child: Text(l.commonDelete),
-                    ),
-                  ],
-                ),
-            ],
+              ],
+            ),
           ),
         ],
       ),

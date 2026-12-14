@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dony/core/services/analytics_events.dart';
@@ -10,55 +9,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/mock_analytics_backend.dart';
-
-/// Micro simulé : la durée écoulée et les interruptions du système sont pilotées
-/// par le test.
-class _FakeRecorder implements VoiceRecorderService {
-  MicPermission permission = MicPermission.granted;
-  bool startFails = false;
-  VoiceRecording? next;
-  final elapsedController = StreamController<Duration>.broadcast();
-  final interruptedController = StreamController<void>.broadcast();
-  int started = 0;
-  int stopped = 0;
-  int cancelled = 0;
-  int disposed = 0;
-  int settingsOpened = 0;
-
-  @override
-  Future<MicPermission> ensurePermission() async => permission;
-
-  @override
-  Future<void> start() async {
-    if (startFails) throw StateError('micro pris');
-    started++;
-  }
-
-  @override
-  Stream<Duration> get elapsed => elapsedController.stream;
-
-  @override
-  Stream<void> get interrupted => interruptedController.stream;
-
-  @override
-  Future<VoiceRecording?> stop() async {
-    stopped++;
-    return next;
-  }
-
-  @override
-  Future<void> cancel() async => cancelled++;
-
-  @override
-  Future<void> openSettings() async => settingsOpened++;
-
-  @override
-  Future<void> dispose() async => disposed++;
-}
+import '../helpers/fake_voice.dart';
 
 /// Enregistrement du vocal (YADO-2249) : durée, abandon, permissions.
 void main() {
-  late _FakeRecorder recorder;
+  late FakeVoiceRecorder recorder;
   late MockAnalyticsBackend backend;
   late VoiceRecorderCubit cubit;
   late List<VoiceRecorderState> seen;
@@ -66,7 +21,7 @@ void main() {
   final bytes = Uint8List.fromList([1, 2, 3, 4]);
 
   setUp(() {
-    recorder = _FakeRecorder();
+    recorder = FakeVoiceRecorder();
     backend = MockAnalyticsBackend();
     final analytics = makeEnabledAnalytics(backend)..onConfigured();
     cubit = VoiceRecorderCubit(recorder, analytics);
@@ -76,8 +31,7 @@ void main() {
 
   tearDown(() async {
     await cubit.close();
-    await recorder.elapsedController.close();
-    await recorder.interruptedController.close();
+    await recorder.close();
   });
 
   List<String> loggedEvents() => verify(
