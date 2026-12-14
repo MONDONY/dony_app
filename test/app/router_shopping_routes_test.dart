@@ -3,8 +3,10 @@ import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_site_card_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
@@ -23,6 +25,8 @@ import '../helpers/fake_web_view_platform.dart';
 class _MockAnalytics extends Mock implements AnalyticsService {}
 
 class _MockRepository extends Mock implements IShoppingMerchantsRepository {}
+
+class _MockBidRepository extends Mock implements BidRepository {}
 
 /// Partie Shopping : la vitrine `/shopping` et le site du marchand
 /// `/shopping/site` (WebView, jouée par la fausse plateforme). Tout reste
@@ -85,6 +89,10 @@ void main() {
       when(
         repository.merchants,
       ).thenAnswer((_) async => kEmbeddedShoppingMerchants);
+      final bids = _MockBidRepository();
+      when(
+        () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
+      ).thenAnswer((_) async => const []);
       getIt
         ..registerFactory<ShoppingMerchantsCubit>(
           () => ShoppingMerchantsCubit(repository),
@@ -92,6 +100,9 @@ void main() {
         ..registerFactory<ShoppingHomeCubit>(() => ShoppingHomeCubit(analytics))
         ..registerFactory<ShoppingSiteCubit>(
           () => ShoppingSiteCubit(analytics, ShoppingSiteBannerMemory()),
+        )
+        ..registerFactory<ShoppingSiteCardCubit>(
+          () => ShoppingSiteCardCubit(bids, analytics),
         );
     });
 

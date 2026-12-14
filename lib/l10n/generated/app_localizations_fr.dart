@@ -29866,6 +29866,40 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingFindTraveler => 'Trouver un voyageur';
 
   @override
+  String get shoppingSiteCardFindTitle => 'Avant de payer, trouvez un voyageur';
+
+  @override
+  String get shoppingSiteCardFindNote =>
+      'Vous ne payez rien tant qu\'un voyageur n\'a pas accepté.';
+
+  @override
+  String get shoppingSiteCardChooseTitle => 'Quel colis commandez-vous ?';
+
+  @override
+  String shoppingSiteCardParcelLine(String merchant, String date) {
+    return '$merchant, départ le $date';
+  }
+
+  @override
+  String shoppingSiteCardOptionDetail(String traveler, String date) {
+    return 'Avec $traveler, départ le $date';
+  }
+
+  @override
+  String shoppingSiteCardOptionTraveler(String traveler) {
+    return 'Avec $traveler';
+  }
+
+  @override
+  String get shoppingSiteCardCollapse => 'Réduire la carte';
+
+  @override
+  String get shoppingSiteCardExpand => 'Afficher la carte';
+
+  @override
+  String get shoppingSiteCardLoading => 'Chargement de votre colis';
+
+  @override
   String get shoppingCardRefusedTitle =>
       'Votre carte a été refusée par le marchand ?';
 

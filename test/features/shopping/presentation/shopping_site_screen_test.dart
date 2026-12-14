@@ -1,12 +1,17 @@
 import 'dart:async';
 
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/home/domain/home_search_filters.dart';
+import 'package:dony/features/matching/bloc/contact_reveal/contact_reveal_bloc.dart';
+import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/transport_mode.dart';
+import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_site_card_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
@@ -28,10 +33,13 @@ import '../../../helpers/app_fonts.dart';
 import '../../../helpers/button_label_fit.dart';
 import '../../../helpers/fake_web_view_platform.dart';
 import '../../../helpers/recording_url_launcher.dart';
+import '../../../helpers/shopping_fiche_test_helpers.dart';
 
 class _MockAnalytics extends Mock implements AnalyticsService {}
 
 class _MockRepository extends Mock implements IShoppingMerchantsRepository {}
+
+class _MockBidRepository extends Mock implements BidRepository {}
 
 final _zaraArgs = ShoppingSiteArgs(
   merchantCode: 'zara',
@@ -58,6 +66,7 @@ const _reminderFr =
 void main() {
   late _MockAnalytics analytics;
   late ShoppingSiteBannerMemory memory;
+  late _MockBidRepository bids;
 
   /// `extra` reçu par la recherche des trajets (« Trouver un voyageur »).
   Object? searchExtra;
@@ -81,6 +90,10 @@ void main() {
     when(
       repository.merchants,
     ).thenAnswer((_) async => kEmbeddedShoppingMerchants);
+    bids = _MockBidRepository();
+    when(
+      () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
+    ).thenAnswer((_) async => const []);
     await getIt.reset();
     getIt
       ..registerFactory<ShoppingMerchantsCubit>(
@@ -88,11 +101,16 @@ void main() {
       )
       ..registerFactory<ShoppingSiteCubit>(
         () => ShoppingSiteCubit(analytics, memory),
-      );
+      )
+      ..registerFactory<ShoppingSiteCardCubit>(
+        () => ShoppingSiteCardCubit(bids, analytics),
+      )
+      ..registerFactory<ContactRevealBloc>(() => ContactRevealBloc(bids));
   });
 
   tearDown(() async {
     ShoppingCartDraftStore.clear();
+    resetShoppingFlagForTest();
     await getIt.reset();
   });
 
@@ -715,6 +733,100 @@ void main() {
       expect(draft.merchantName, isNull);
       expect(draft.cartUrl, Uri.parse('https://shop.example.com/panier'));
       expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {});
+    });
+  });
+
+  group('carte du bas', () {
+    final card = find.byKey(const Key('shopping-site-card'));
+    final findTraveler = find.byKey(const Key('shopping-find-traveler'));
+
+    /// Colis de la liste (sans adresse) et sa fiche relue (avec adresse).
+    BidModel listed(String id, {String traveler = 'Moussa Koné'}) =>
+        shoppingTestBid(
+          id: id,
+          travelerName: traveler,
+          shopping: shoppingTestView(receptionAddress: null),
+        );
+    BidModel detailed(String id, {String traveler = 'Moussa Koné'}) =>
+        shoppingTestBid(id: id, travelerName: traveler);
+
+    testWidgets('drapeau éteint : état 1, aucun colis lu', (tester) async {
+      await pump(tester);
+      await pageLoaded(tester);
+
+      expect(find.text('Avant de payer, trouvez un voyageur'), findsOneWidget);
+      expect(findTraveler, findsOneWidget);
+      verifyNever(
+        () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
+      );
+    });
+
+    testWidgets('un colis à commander : « Livrer chez Moussa » sous la page '
+        'à la place de « Trouver un voyageur »', (tester) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      when(
+        () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
+      ).thenAnswer((_) async => [listed('a')]);
+      when(() => bids.getBidById('a')).thenAnswer((_) async => detailed('a'));
+      await pump(tester);
+      await pageLoaded(tester);
+
+      expect(find.text('Livrer chez Moussa'), findsOneWidget);
+      expect(find.text('24 rue des Pyrénées'), findsOneWidget);
+      expect(findTraveler, findsNothing);
+      expect(
+        tester.getTopLeft(card).dy,
+        greaterThanOrEqualTo(
+          tester.getBottomLeft(find.byType(WebViewWidget)).dy,
+        ),
+      );
+      expect(
+        find.ancestor(of: card, matching: find.byType(DonyReplayMask)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('ouvert pour un colis (« Commander chez ») : ce colis est '
+        'déjà choisi', (tester) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      when(
+        () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
+      ).thenAnswer((_) async => [listed('a'), listed('b', traveler: 'Awa')]);
+      when(
+        () => bids.getBidById('b'),
+      ).thenAnswer((_) async => detailed('b', traveler: 'Awa'));
+      await pump(
+        tester,
+        args: ShoppingSiteArgs(
+          merchantCode: 'zara',
+          startUrl: Uri.parse('https://www.zara.com/fr/'),
+          bidId: 'b',
+        ),
+      );
+      await pageLoaded(tester);
+
+      expect(find.text('Livrer chez Awa'), findsOneWidget);
+      verifyNever(() => bids.getBidById('a'));
+      expect(emitted(AnalyticsEvents.shoppingSiteOpened).single, {
+        'merchant': 'zara',
+        'with_parcel': true,
+      });
+    });
+
+    testWidgets('clavier ouvert : la carte s efface, la page garde toute la '
+        'place ; clavier fermé : elle revient', (tester) async {
+      await pump(tester);
+      await pageLoaded(tester);
+      expect(card, findsOneWidget);
+
+      tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+      await settle(tester);
+      expect(card, findsNothing);
+      expect(tester.takeException(), isNull);
+
+      tester.view.resetViewInsets();
+      await settle(tester);
+      expect(card, findsOneWidget);
     });
   });
 

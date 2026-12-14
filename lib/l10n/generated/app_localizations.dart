@@ -47556,11 +47556,65 @@ abstract class AppLocalizations {
   /// **'Impossible d\'ouvrir le navigateur'**
   String get shoppingSiteBrowserFailed;
 
-  /// Site d'un marchand dans l'app : bouton de la barre fixe sous la page. Garde le panier (boutique, adresse de la page) et ouvre la recherche des trajets en avion. Une ligne à 360 dp, avec une icône d'avion.
+  /// Site d'un marchand dans l'app : bouton de l'état 1 de la carte du bas, sous la page. Garde le panier (boutique, adresse de la page) et ouvre la recherche des trajets en avion. Une ligne à 360 dp, avec une icône d'avion.
   ///
   /// In fr, this message translates to:
   /// **'Trouver un voyageur'**
   String get shoppingFindTraveler;
+
+  /// Site d'un marchand dans l'app, carte du bas, état 1 (aucun colis n'attend de commande) : titre au-dessus de « Trouver un voyageur ». Reste visible carte réduite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avant de payer, trouvez un voyageur'**
+  String get shoppingSiteCardFindTitle;
+
+  /// Site d'un marchand dans l'app, carte du bas, état 1 : rappel sous « Trouver un voyageur » (le transport n'est payé qu'une fois la demande acceptée).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne payez rien tant qu\'un voyageur n\'a pas accepté.'**
+  String get shoppingSiteCardFindNote;
+
+  /// Site d'un marchand dans l'app, carte du bas, état 3 (plusieurs colis attendent leur commande) : titre du choix du colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quel colis commandez-vous ?'**
+  String get shoppingSiteCardChooseTitle;
+
+  /// Site d'un marchand dans l'app, carte du bas, état 2 : ligne sous « Livrer chez [prénom] » qui dit de quel colis il s'agit. {merchant} = boutique du colis (« Zara »), {date} = date courte du départ du trajet (« jeu. 10 janv. »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{merchant}, départ le {date}'**
+  String shoppingSiteCardParcelLine(String merchant, String date);
+
+  /// Site d'un marchand dans l'app, carte du bas, état 3 : sous le nom de la boutique d'un colis à choisir. {traveler} = prénom du voyageur (ou « le voyageur »), {date} = date courte du départ du trajet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec {traveler}, départ le {date}'**
+  String shoppingSiteCardOptionDetail(String traveler, String date);
+
+  /// Site d'un marchand dans l'app, carte du bas, état 3 : sous le nom de la boutique d'un colis dont la date de départ est inconnue. {traveler} = prénom du voyageur (ou « le voyageur »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec {traveler}'**
+  String shoppingSiteCardOptionTraveler(String traveler);
+
+  /// Site d'un marchand dans l'app : bulle du bouton qui réduit la carte du bas à son titre, pour laisser voir le site.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réduire la carte'**
+  String get shoppingSiteCardCollapse;
+
+  /// Site d'un marchand dans l'app : bulle du bouton qui déplie la carte du bas réduite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher la carte'**
+  String get shoppingSiteCardExpand;
+
+  /// Site d'un marchand dans l'app, carte du bas ouverte pour un colis (« Commander chez ») : texte à côté d'une petite roue pendant la lecture du colis, à la place de « Trouver un voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Chargement de votre colis'**
+  String get shoppingSiteCardLoading;
 
   /// Feuille d'aide du site d'un marchand : titre.
   ///

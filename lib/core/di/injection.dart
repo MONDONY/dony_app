@@ -373,6 +373,7 @@ import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_order_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_reception_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_site_card_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/bloc/stray_arrival_cubit.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_datasource.dart';
@@ -954,6 +955,13 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
     () => ShoppingSiteCubit(
       getIt<AnalyticsService>(),
       getIt<ShoppingSiteBannerMemory>(),
+    ),
+  );
+  // Carte du bas du site marchand : colis qui attendent leur commande.
+  getIt.registerFactory<ShoppingSiteCardCubit>(
+    () => ShoppingSiteCardCubit(
+      getIt<BidRepository>(),
+      getIt<AnalyticsService>(),
     ),
   );
   getIt.registerFactory<ShoppingConsentCubit>(

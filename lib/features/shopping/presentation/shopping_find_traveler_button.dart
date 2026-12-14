@@ -18,7 +18,8 @@ import 'package:go_router/go_router.dart';
 /// La page n'est jamais lue : seule son adresse l'est, par le navigateur.
 /// L'expéditeur joindra lui-même la capture de son panier dans la demande.
 ///
-/// Doit vivre sous un `ShoppingSiteCubit` (écran du site marchand).
+/// Doit vivre sous un `ShoppingSiteCubit` (écran du site marchand). Posé
+/// dans l'état 1 de la carte du bas (`ShoppingSiteBottomCard`).
 class ShoppingFindTravelerButton extends StatefulWidget {
   const ShoppingFindTravelerButton({
     super.key,
@@ -84,7 +85,7 @@ class _ShoppingFindTravelerButtonState
       key: const Key('shopping-find-traveler'),
       label: context.l10n.shoppingFindTraveler,
       iconAsset: 'plane',
-      // Barre fixe sous la page : sans halo qui déborderait sur le site.
+      // Carte du bas, sous la page : sans halo qui déborderait sur le site.
       flat: true,
       onPressed: () => unawaited(_onPressed()),
     );

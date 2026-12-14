@@ -2221,4 +2221,19 @@ abstract final class AnalyticsEvents {
   /// `merchant` (même code que `shopping_site_opened`, absent pour un autre
   /// site). Jamais l'adresse de la page ni l'hôte.
   static const shoppingFindTravelerTapped = 'shopping_find_traveler_tapped';
+
+  /// Carte du bas du site marchand affichée dans un nouvel état
+  /// (`ShoppingSiteCardCubit`, une mesure par changement d'état, jamais deux
+  /// fois de suite le même) : 1 « Avant de payer, trouvez un voyageur »,
+  /// 2 « Livrer chez [prénom] », 3 choix du colis. Propriétés `state`
+  /// (1, 2 ou 3) et `count` (colis qui attendent leur commande). Jamais
+  /// d'adresse, de nom ni d'identifiant.
+  static const shoppingSiteCardState = 'shopping_site_card_state';
+
+  /// « J'ai passé commande » touché dans la carte du bas du site marchand :
+  /// la feuille de commande s'ouvre (`ShoppingSiteCardCubit.beginOrder`, une
+  /// fois par feuille). Propriétés `merchant` (boutique connue seulement,
+  /// comme `shopping_order_recorded`) et `state` (2 ou 3). L'enregistrement
+  /// lui-même reste `shopping_order_recorded`.
+  static const shoppingOrderTappedFromSite = 'shopping_order_tapped_from_site';
 }

@@ -29675,6 +29675,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingFindTraveler => 'Find a traveler';
 
   @override
+  String get shoppingSiteCardFindTitle => 'Before you pay, find a traveler';
+
+  @override
+  String get shoppingSiteCardFindNote =>
+      'You pay nothing until a traveler has accepted.';
+
+  @override
+  String get shoppingSiteCardChooseTitle => 'Which parcel are you ordering?';
+
+  @override
+  String shoppingSiteCardParcelLine(String merchant, String date) {
+    return '$merchant, leaving $date';
+  }
+
+  @override
+  String shoppingSiteCardOptionDetail(String traveler, String date) {
+    return 'With $traveler, leaving $date';
+  }
+
+  @override
+  String shoppingSiteCardOptionTraveler(String traveler) {
+    return 'With $traveler';
+  }
+
+  @override
+  String get shoppingSiteCardCollapse => 'Collapse the card';
+
+  @override
+  String get shoppingSiteCardExpand => 'Show the card';
+
+  @override
+  String get shoppingSiteCardLoading => 'Loading your parcel';
+
+  @override
   String get shoppingCardRefusedTitle => 'Card declined by the merchant?';
 
   @override

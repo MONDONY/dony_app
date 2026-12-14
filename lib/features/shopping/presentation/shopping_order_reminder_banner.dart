@@ -34,9 +34,7 @@ class ShoppingOrderReminderBanner extends StatelessWidget {
   /// Ouvre la feuille de commande.
   final VoidCallback onRegister;
 
-  static bool shows(BidModel bid) =>
-      shoppingSenderProgress(bid)?.title == ShoppingSenderTitle.orderAtStore &&
-      shoppingOrdersEditable(bid);
+  static bool shows(BidModel bid) => shoppingAwaitsOrder(bid);
 
   /// La bannière porte « J'ai passé commande » : seulement quand le pied a un
   /// site du marchand à ouvrir (`ShoppingSenderFooter`).

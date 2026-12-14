@@ -5,11 +5,13 @@ import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/external_url_launcher.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_site_card_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/presentation/shopping_card_refused_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_find_traveler_button.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
+import 'package:dony/features/shopping/presentation/shopping_site_bottom_card.dart';
 import 'package:dony/features/shopping/presentation/shopping_site_controller.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -24,9 +26,14 @@ import 'package:webview_flutter/webview_flutter.dart';
 /// seul d'un « Autre site », bouton « Aide » qui ouvre la feuille « carte
 /// refusée », puis une ligne « zara.com dans Yadony » avec un cadenas : le
 /// site réellement affiché), le rappel de paiement repliable (« Vous payez
-/// Zara directement, avec votre carte… »), la page, puis une barre fixe
-/// « Trouver un voyageur » (panier gardé en brouillon, recherche des trajets
-/// en avion).
+/// Zara directement, avec votre carte… »), la page, puis la carte du bas
+/// (`ShoppingSiteBottomCard`, sous la page, réductible) : « Trouver un
+/// voyageur » tant qu'aucun colis n'attend de commande (panier gardé en
+/// brouillon, recherche des trajets en avion), sinon l'adresse du voyageur
+/// et « J'ai passé commande », avec le choix du colis s'il y en a plusieurs.
+/// Ouvert par « Commander chez » d'un colis ([ShoppingSiteArgs.bidId]), ce
+/// colis est choisi d'office. Clavier ouvert, la carte s'efface : la page
+/// garde toute la place.
 ///
 /// Retour du téléphone : la page précédente du site, puis la sortie. La
 /// croix sort aussitôt. Sortie : l'écran d'où le site a été ouvert, la
@@ -54,6 +61,13 @@ class ShoppingSiteScreen extends StatelessWidget {
               startUrl: args.startUrl,
               withParcel: args.bidId != null,
             ),
+        ),
+        BlocProvider<ShoppingSiteCardCubit>(
+          create: (_) {
+            final cubit = getIt<ShoppingSiteCardCubit>();
+            unawaited(cubit.load(bidId: args.bidId));
+            return cubit;
+          },
         ),
       ],
       child: _ShoppingSiteView(args: args),
@@ -160,6 +174,12 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
     // peut porter un jeton de session.
     final title =
         merchant?.name ?? shoppingSiteDisplayHost(widget.args.startUrl.host);
+    // Lu au-dessus du Scaffold : son corps ne voit plus le clavier
+    // (`resizeToAvoidBottomInset`). Une feuille ouverte par-dessus (commande)
+    // ne retire pas la carte de l'écran du dessous.
+    final keyboardOpen =
+        MediaQuery.viewInsetsOf(context).bottom > 0 &&
+        (ModalRoute.isCurrentOf(context) ?? true);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: _onSystemBack,
@@ -222,41 +242,17 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
                   ],
                 ),
               ),
-              _FindTravelerBar(
-                child: ShoppingFindTravelerButton(
-                  readPage: _site.currentUrl,
-                  startUrl: widget.args.startUrl,
-                  merchantName: merchant?.name,
+              if (!keyboardOpen)
+                ShoppingSiteBottomCard(
+                  findTraveler: ShoppingFindTravelerButton(
+                    readPage: _site.currentUrl,
+                    startUrl: widget.args.startUrl,
+                    merchantName: merchant?.name,
+                  ),
                 ),
-              ),
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Barre fixe sous la page, jamais par-dessus : « Trouver un voyageur ».
-class _FindTravelerBar extends StatelessWidget {
-  const _FindTravelerBar({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: cs.surface,
-        border: Border(top: BorderSide(color: cs.outlineVariant)),
-      ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: DonyLayout.hPadding(context),
-          vertical: DonySpacing.sm,
-        ),
-        child: child,
       ),
     );
   }

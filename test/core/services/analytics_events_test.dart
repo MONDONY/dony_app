@@ -118,6 +118,8 @@ void main() {
       AnalyticsEvents.shoppingSiteHelpOpened,
       AnalyticsEvents.shoppingSiteLoadFailed,
       AnalyticsEvents.shoppingFindTravelerTapped,
+      AnalyticsEvents.shoppingSiteCardState,
+      AnalyticsEvents.shoppingOrderTappedFromSite,
       AnalyticsEvents.blocError,
     ];
     for (final e in events) {
@@ -208,6 +210,14 @@ void main() {
     expect(
       AnalyticsEvents.shoppingFindTravelerTapped,
       'shopping_find_traveler_tapped',
+    );
+  });
+
+  test('noms exacts de la carte du bas du site marchand', () {
+    expect(AnalyticsEvents.shoppingSiteCardState, 'shopping_site_card_state');
+    expect(
+      AnalyticsEvents.shoppingOrderTappedFromSite,
+      'shopping_order_tapped_from_site',
     );
   });
 }
