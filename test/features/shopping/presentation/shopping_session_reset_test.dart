@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/data/shopping_image_fetcher.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
@@ -168,6 +170,60 @@ void main() {
       await deleteShoppingFilesOfPreviousRun();
 
       expect(image.existsSync(), isTrue);
+    });
+
+    group('premier chargement du drapeau', () {
+      tearDown(resetShoppingFlagForTest);
+
+      test('le drapeau ne s allume qu une fois le dossier vidé', () async {
+        ShoppingSelectionStore.clear();
+        final folder = Directory('${temp.path}/$kShoppingSelectionFolderName')
+          ..createSync(recursive: true);
+        final orphan = File('${folder.path}/1765700000-1.jpg')
+          ..writeAsBytesSync([1, 2, 3]);
+        final root = Completer<Directory>();
+
+        final launch = loadShoppingConfigAtLaunch(
+          () async => const ShoppingConfig(enabled: true),
+          tempRoot: () => root.future,
+        );
+        await pumpEventQueue();
+        // Drapeau lu, nettoyage pas fini : toujours éteint.
+        expect(shoppingEnabled(), isFalse);
+        expect(orphan.existsSync(), isTrue);
+
+        root.complete(temp);
+        await launch;
+        expect(orphan.existsSync(), isFalse);
+        expect(shoppingEnabled(), isTrue);
+      });
+
+      test('nettoyage trop lent : le drapeau s allume après le délai, sans '
+          'attendre davantage', () async {
+        ShoppingSelectionStore.clear();
+        await loadShoppingConfigAtLaunch(
+          () async => const ShoppingConfig(enabled: true),
+          cleanupTimeout: const Duration(milliseconds: 20),
+          tempRoot: () => Completer<Directory>().future,
+        );
+        expect(shoppingEnabled(), isTrue);
+      });
+
+      test('lecture du drapeau en échec : éteint, rien ne remonte, le '
+          'dossier est quand même vidé', () async {
+        ShoppingSelectionStore.clear();
+        final folder = Directory('${temp.path}/$kShoppingSelectionFolderName')
+          ..createSync(recursive: true);
+        await expectLater(
+          loadShoppingConfigAtLaunch(() async => throw StateError('404')),
+          completes,
+        );
+        expect(shoppingEnabled(), isFalse);
+        for (var i = 0; i < 100 && folder.existsSync(); i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+        expect(folder.existsSync(), isFalse);
+      });
     });
 
     test('dossier absent ou dossier temporaire illisible : rien ne '

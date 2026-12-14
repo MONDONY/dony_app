@@ -467,7 +467,9 @@ class ShoppingImageFetcher {
 /// - JPEG : premier segment `SOF0` à `SOF15` (hors `DHT` C4, `JPG` C8 et
 ///   `DAC` CC), segments parcourus par leur longueur depuis `SOI`, octets de
 ///   remplissage `FF` et marqueurs sans longueur (`RST`, `TEM`) sautés ;
-///   `SOS` ou `EOI` avant lui : illisible ;
+///   `SOS` ou `EOI` avant lui, octet parasite entre deux segments, ou
+///   marqueur que libjpeg ne lit pas comme un segment (`FF 00`, `FF 02`,
+///   `FF F0`…) : illisible ;
 /// - WebP : premier bloc après `RIFF????WEBP` : `VP8 ` (trame clé, code de
 ///   départ `9D 01 2A`, 14 bits par côté), `VP8L` (signature `2F`, 14 bits
 ///   par côté moins un) ou `VP8X` (toile, 24 bits par côté moins un).
@@ -514,6 +516,17 @@ class ShoppingImageFetcher {
     }
     // Fin de l'image ou début des données avant toute trame : illisible.
     if (marker == 0xD9 || marker == 0xDA) return null;
+    // Seuls les segments à longueur que libjpeg lit : SOF, DHT, JPG et DAC
+    // (C0 à CF), DQT, DNL, DRI, DHP et EXP (DB à DF), APPn (E0 à EF), COM
+    // (FE). Tout autre octet après FF, `00` compris, libjpeg le jette sans
+    // lire de longueur : le suivre ici ferait lire une autre trame que la
+    // sienne (une trame de 40 000 px cachée derrière une de 800).
+    final knownSegment =
+        (marker >= 0xC0 && marker <= 0xCF) ||
+        (marker >= 0xDB && marker <= 0xDF) ||
+        (marker >= 0xE0 && marker <= 0xEF) ||
+        marker == 0xFE;
+    if (!knownSegment) return null;
     if (i + 2 > b.length) return null;
     final length = (b[i] << 8) | b[i + 1];
     if (length < 2) return null;

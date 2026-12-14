@@ -10,7 +10,6 @@ import 'package:dony/core/config/environment.dart';
 import 'package:dony/core/config/flights_flag.dart';
 import 'package:dony/core/config/payment_methods_flag.dart';
 import 'package:dony/core/config/pro_flag.dart';
-import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/config/sms_auth_flag.dart';
 import 'package:dony/core/currency/active_rates.dart';
 import 'package:dony/core/di/injection.dart';
@@ -273,17 +272,13 @@ Future<void> _loadPaymentMethods() async {
   }
 }
 
-Future<void> _loadShoppingConfig() async {
-  // Images de la sélection laissées par une session arrêtée sans
-  // déconnexion : vidées avant que le drapeau n'ouvre le Shopping, donc
-  // avant tout ajout d'article de cette session.
-  unawaited(deleteShoppingFilesOfPreviousRun());
-  try {
-    setShoppingConfig(await getIt<IConfigRepository>().getShoppingConfig());
-  } catch (_) {
-    // Repli sur ShoppingConfig.off() conservé — non bloquant.
-  }
-}
+// Images de la sélection laissées par une session arrêtée sans déconnexion :
+// vidées pendant la lecture du drapeau, et le drapeau n'est allumé qu'après
+// (attente bornée à 2 s), donc avant tout ajout d'article de cette session.
+// Repli sur ShoppingConfig.off() en cas d'échec — non bloquant.
+Future<void> _loadShoppingConfig() => loadShoppingConfigAtLaunch(
+  () => getIt<IConfigRepository>().getShoppingConfig(),
+);
 
 Future<void> _loadFlightsEnabled() async {
   try {

@@ -572,6 +572,65 @@ void main() {
       ));
       expect(shoppingImagePixelSize('GIF89a......'.codeUnits), isNull);
     });
+
+    /// Table de quantification (DQT) d'une image plausible.
+    final dqt = [0xFF, 0xDB, 0x00, 0x43, 0x00, ...List.filled(64, 0x01)];
+
+    test('forged JPEG : FF 00 is a stuffed byte for libjpeg, never a '
+        'segment, so the parser cannot read another frame : refused', () async {
+      final forged = [
+        // 0-5 : SOI, puis FF 00 (bourrage jeté par libjpeg) et 00 1A, que
+        // l'ancien parseur lisait comme une longueur de 26 (saut à 30).
+        0xFF, 0xD8, 0xFF, 0x00, 0x00, 0x1A,
+        // 6-18 : SOF0 de 40000 x 40000, la trame que libjpeg décoderait.
+        0xFF, 0xC0, 0x00, 0x0B, 0x08, 0x9C, 0x40, 0x9C, 0x40, //
+        0x01, 0x01, 0x11, 0x00,
+        // 19-42 : COM de 22 octets qui couvre l'octet 30.
+        0xFF, 0xFE, 0x00, 0x16, ...List.filled(7, 0x20),
+        // 30-42 : SOF0 de 800 x 600 caché dans le commentaire.
+        0xFF, 0xC0, 0x00, 0x0B, 0x08, 0x02, 0x58, 0x03, 0x20, //
+        0x01, 0x01, 0x11, 0x00,
+        // Suite plausible : table de quantification, fin de l'image.
+        ...dqt,
+        0xFF, 0xD9,
+      ];
+      expect(forged.sublist(30, 32), [0xFF, 0xC0]);
+      expect(shoppingImagePixelSize(forged), isNull);
+      adapter.replies[_image] = _Reply.image('image/jpeg', forged);
+      final result = await fetcher().fetch(Uri.parse(_image), localId: 'a');
+      expect(failure(result), ShoppingImageFailure.notImage);
+      expect(leftFiles(), isEmpty);
+    });
+
+    test('markers libjpeg does not know (00, 02, F0, FD) : unreadable', () {
+      for (final marker in [0x00, 0x02, 0xBF, 0xF0, 0xFD]) {
+        final jpeg = [
+          0xFF, 0xD8, 0xFF, marker, 0x00, 0x04, 0x00, 0x00, //
+          ..._jpegOf(800, 600).sublist(2),
+        ];
+        expect(shoppingImagePixelSize(jpeg), isNull, reason: '$marker');
+      }
+    });
+
+    test('JPEG 800 x 600 with APP0, COM, DQT, DRI, APP1 and SOF0 : '
+        'accepted', () async {
+      final jpeg = [
+        0xFF, 0xD8, //
+        0xFF, 0xE0, 0x00, 0x10, ...'JFIF'.codeUnits, 0, 1, 1, 0, 0, 1, 0, 1, //
+        0, 0,
+        0xFF, 0xFE, 0x00, 0x08, ...'Yadony'.codeUnits,
+        ...dqt,
+        0xFF, 0xDD, 0x00, 0x04, 0x00, 0x10, // DRI
+        0xFF, 0xE1, 0x00, 0x06, ...'Exif'.codeUnits,
+        0xFF, 0xC0, 0x00, 0x11, 0x08, 0x02, 0x58, 0x03, 0x20, //
+        3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1, //
+        0xFF, 0xD9,
+      ];
+      expect(shoppingImagePixelSize(jpeg), (width: 800, height: 600));
+      adapter.replies[_image] = _Reply.image('image/jpeg', jpeg);
+      final result = await fetcher().fetch(Uri.parse(_image), localId: 'a');
+      expect(result, isA<ShoppingImageFetched>());
+    });
   });
 
   group('photo joined by hand', () {
