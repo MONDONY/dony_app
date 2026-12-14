@@ -2214,4 +2214,11 @@ abstract final class AnalyticsEvents {
   /// WebView, absent s'il est inconnu). Jamais l'adresse ni la description
   /// de l'erreur, qui peut la contenir.
   static const shoppingSiteLoadFailed = 'shopping_site_load_failed';
+
+  /// « Trouver un voyageur » touché sur le site du marchand : le panier est
+  /// gardé en brouillon (boutique, adresse de la page) et la recherche des
+  /// trajets en avion s'ouvre (`ShoppingSiteCubit.findTraveler`). Propriété
+  /// `merchant` (même code que `shopping_site_opened`, absent pour un autre
+  /// site). Jamais l'adresse de la page ni l'hôte.
+  static const shoppingFindTravelerTapped = 'shopping_find_traveler_tapped';
 }

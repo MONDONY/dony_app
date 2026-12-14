@@ -47556,6 +47556,12 @@ abstract class AppLocalizations {
   /// **'Impossible d\'ouvrir le navigateur'**
   String get shoppingSiteBrowserFailed;
 
+  /// Site d'un marchand dans l'app : bouton de la barre fixe sous la page. Garde le panier (boutique, adresse de la page) et ouvre la recherche des trajets en avion. Une ligne à 360 dp, avec une icône d'avion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trouver un voyageur'**
+  String get shoppingFindTraveler;
+
   /// Feuille d'aide du site d'un marchand : titre.
   ///
   /// In fr, this message translates to:
@@ -47663,6 +47669,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Joindre une capture'**
   String get shoppingCartAttach;
+
+  /// Achat en ligne, écran « Votre achat » : phrase d'aide au-dessus du bouton « Joindre une capture », tant qu'aucune capture n'est jointe. L'app ne capture rien : l'expéditeur fait lui-même la capture d'écran de son panier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prenez une capture de votre panier, puis joignez-la ici.'**
+  String get shoppingCartCaptureHint;
 
   /// Capture du panier téléversée.
   ///

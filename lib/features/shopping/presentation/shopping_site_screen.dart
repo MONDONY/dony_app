@@ -8,6 +8,7 @@ import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/presentation/shopping_card_refused_sheet.dart';
+import 'package:dony/features/shopping/presentation/shopping_find_traveler_button.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/shopping/presentation/shopping_site_controller.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -23,7 +24,9 @@ import 'package:webview_flutter/webview_flutter.dart';
 /// seul d'un « Autre site », bouton « Aide » qui ouvre la feuille « carte
 /// refusée », puis une ligne « zara.com dans Yadony » avec un cadenas : le
 /// site réellement affiché), le rappel de paiement repliable (« Vous payez
-/// Zara directement, avec votre carte… »), puis la page.
+/// Zara directement, avec votre carte… »), la page, puis une barre fixe
+/// « Trouver un voyageur » (panier gardé en brouillon, recherche des trajets
+/// en avion).
 ///
 /// Retour du téléphone : la page précédente du site, puis la sortie. La
 /// croix sort aussitôt. Sortie : l'écran d'où le site a été ouvert, la
@@ -219,9 +222,41 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
                   ],
                 ),
               ),
+              _FindTravelerBar(
+                child: ShoppingFindTravelerButton(
+                  readPage: _site.currentUrl,
+                  startUrl: widget.args.startUrl,
+                  merchantName: merchant?.name,
+                ),
+              ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Barre fixe sous la page, jamais par-dessus : « Trouver un voyageur ».
+class _FindTravelerBar extends StatelessWidget {
+  const _FindTravelerBar({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: cs.surface,
+        border: Border(top: BorderSide(color: cs.outlineVariant)),
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: DonyLayout.hPadding(context),
+          vertical: DonySpacing.sm,
+        ),
+        child: child,
       ),
     );
   }

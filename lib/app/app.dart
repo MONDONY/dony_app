@@ -72,6 +72,7 @@ import 'package:dony/features/settings/bloc/language_sync_cubit.dart';
 import 'package:dony/features/settings/data/models/user_preferences_model.dart';
 import 'package:dony/features/settings/data/repositories/privacy_settings_repository.dart';
 import 'package:dony/features/settings/presentation/widgets/language_sync_gate.dart';
+import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/tracking/bloc/position_reporter_cubit.dart';
@@ -633,8 +634,10 @@ class _DonyAppState extends State<DonyApp> {
                     getIt<TrackingConsentCubit>().onLoggedOut();
                     getIt<PositionReporterCubit>().onLoggedOut();
                     // Accords de réception d'achats en ligne retenus pour la
-                    // session : propres au compte qui part.
+                    // session, et panier gardé par « Trouver un voyageur » :
+                    // propres au compte qui part.
                     resetShoppingConsentMemory();
+                    ShoppingCartDraftStore.clear();
                     // `BusinessPrefsBloc`/`StripeAccountBloc` sont des
                     // `lazySingleton` GetIt jamais recréés par `AuthBloc` —
                     // sans ce reset, ils continueraient de porter le pays /

@@ -27,7 +27,9 @@ import 'package:intl/intl.dart';
 /// puces que l'écran ordinaire, [ParcelContentSection]), la valeur de la
 /// commande ([ParcelValueField]), la date de livraison prévue chez le
 /// voyageur (calendrier borné à [firstDate] et [lastDate]) et le panier : une
-/// capture obligatoire, un lien `https` facultatif. Pas de photo du colis.
+/// capture obligatoire, jointe par l'expéditeur (« Prenez une capture de
+/// votre panier, puis joignez-la ici. » tant qu'elle manque), un lien
+/// `https` facultatif. Pas de photo du colis.
 ///
 /// Aucun état métier : la saisie vit dans [controller] et dans les
 /// contrôleurs de `CreateBidScreen`. Seul le premier champ signalé (dans
@@ -464,6 +466,15 @@ class _ShoppingPurchaseStepState extends State<ShoppingPurchaseStep> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // L'app ne capture rien : l'expéditeur fait sa capture d'écran du
+        // panier (sur le site du marchand), puis la joint ici.
+        if (upload == null) ...[
+          Text(
+            l.shoppingCartCaptureHint,
+            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+          ),
+          const SizedBox(height: DonySpacing.sm),
+        ],
         MissingFieldFrame(
           active: widget.highlighted.contains(CreateBidField.cartProof),
           message: message,

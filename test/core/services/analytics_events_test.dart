@@ -117,6 +117,7 @@ void main() {
       AnalyticsEvents.shoppingSiteOpened,
       AnalyticsEvents.shoppingSiteHelpOpened,
       AnalyticsEvents.shoppingSiteLoadFailed,
+      AnalyticsEvents.shoppingFindTravelerTapped,
       AnalyticsEvents.blocError,
     ];
     for (final e in events) {
@@ -201,5 +202,12 @@ void main() {
     expect(AnalyticsEvents.shoppingSiteOpened, 'shopping_site_opened');
     expect(AnalyticsEvents.shoppingSiteHelpOpened, 'shopping_site_help_opened');
     expect(AnalyticsEvents.shoppingSiteLoadFailed, 'shopping_site_load_failed');
+  });
+
+  test('nom exact de « Trouver un voyageur » du site marchand', () {
+    expect(
+      AnalyticsEvents.shoppingFindTravelerTapped,
+      'shopping_find_traveler_tapped',
+    );
   });
 }

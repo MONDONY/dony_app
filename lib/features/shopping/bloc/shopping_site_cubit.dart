@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/shopping/domain/shopping_analytics.dart';
+import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -60,7 +61,8 @@ class ShoppingSiteState extends Equatable {
 /// ignorés.
 ///
 /// Mesures : `shopping_site_opened`, `shopping_site_help_opened`,
-/// `shopping_site_load_failed`. Elles ne prennent qu'un code de boutique de
+/// `shopping_site_load_failed`, `shopping_find_traveler_tapped`. Elles ne
+/// prennent qu'un code de boutique de
 /// la vitrine ([shoppingVitrineAnalyticsCode]), jamais une adresse ni un
 /// hôte.
 class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
@@ -156,6 +158,34 @@ class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
       _analytics.logEvent(
         AnalyticsEvents.shoppingSiteHelpOpened,
         properties: {'merchant': ?_merchant},
+      ),
+    );
+  }
+
+  /// « Trouver un voyageur » : le panier est gardé en brouillon pour la
+  /// demande à venir ([ShoppingCartDraftStore], à la place d'un brouillon
+  /// précédent), puis le geste est mesuré. [page] : adresse `https` de la
+  /// page affichée, ou l'adresse de départ. [merchantName] : nom de la
+  /// boutique de la vitrine, nul pour un autre site.
+  ///
+  /// Le brouillon et la mesure prennent le même code de boutique que
+  /// `shopping_site_opened` ([shoppingVitrineAnalyticsCode]) ; la mesure ne
+  /// porte jamais l'adresse.
+  void findTraveler({required Uri page, String? merchantName}) {
+    if (isClosed) return;
+    final merchant = _merchant;
+    ShoppingCartDraftStore.set(
+      ShoppingCartDraft(
+        merchantCode: merchant,
+        merchantName: merchant == null ? null : merchantName,
+        cartUrl: page,
+        createdAt: DateTime.now(),
+      ),
+    );
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.shoppingFindTravelerTapped,
+        properties: {'merchant': ?merchant},
       ),
     );
   }

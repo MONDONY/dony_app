@@ -29863,6 +29863,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingSiteBrowserFailed => 'Impossible d\'ouvrir le navigateur';
 
   @override
+  String get shoppingFindTraveler => 'Trouver un voyageur';
+
+  @override
   String get shoppingCardRefusedTitle =>
       'Votre carte a été refusée par le marchand ?';
 
@@ -29930,6 +29933,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shoppingCartAttach => 'Joindre une capture';
+
+  @override
+  String get shoppingCartCaptureHint =>
+      'Prenez une capture de votre panier, puis joignez-la ici.';
 
   @override
   String get shoppingCartAttached => 'Capture jointe';

@@ -4,6 +4,8 @@ import 'package:dony/features/matching/bloc/bid_photo_upload.dart';
 import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
 import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
 import 'package:dony/features/shopping/data/models/shopping_details.dart';
+import 'package:dony/features/shopping/domain/shopping_analytics.dart';
+import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_eligibility.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -21,6 +23,11 @@ const String kShoppingOtherMerchant = 'other';
 /// dans `dispose()`. La capture passe par un [BidPhotosCubit] dédié : elle est
 /// téléversée (`POST /bids/photos`) dès qu'elle est jointe, donc avant
 /// l'envoi, et sa clé part dans `cartCaptureKey`.
+///
+/// Un panier gardé par « Trouver un voyageur » de la vitrine
+/// (`ShoppingCartDraftStore`) préremplit la saisie à la création
+/// ([applyPendingDraft]) ; il est vidé une fois la demande partie
+/// ([requestSent]) ou quand la demande se ferme sur « J'ai déjà le colis ».
 class ShoppingPurchaseController {
   ShoppingPurchaseController({required this.capture})
     : _captureState = ValueNotifier(capture.state) {
@@ -76,10 +83,71 @@ class ShoppingPurchaseController {
     return upload.remoteKey;
   }
 
-  /// Code de la boutique, nul pour « Autre » ou sans choix.
+  /// Brouillon de panier de la vitrine qui a prérempli la saisie
+  /// ([applyPendingDraft]), nul sinon.
+  ShoppingCartDraft? _draft;
+
+  /// Boutique de la vitrine absente des puces (servie par le back), venue du
+  /// brouillon et posée en « Autre » avec son nom : son code part avec la
+  /// demande tant que ce nom n'est pas changé (même code que les mesures de
+  /// la vitrine).
+  ({String code, String name})? _vitrineMerchant;
+
+  /// Code de la boutique : celui d'une puce, ou celui d'une boutique de la
+  /// vitrine venue du brouillon ; nul pour une boutique « Autre » saisie ou
+  /// sans choix.
   String? get merchantCode {
     final code = merchant.value;
-    return code == null || code == kShoppingOtherMerchant ? null : code;
+    if (code == null) return null;
+    if (code != kShoppingOtherMerchant) return code;
+    final vitrine = _vitrineMerchant;
+    if (vitrine == null || otherMerchantCtrl.text.trim() != vitrine.name) {
+      return null;
+    }
+    return vitrine.code;
+  }
+
+  /// Préremplit la saisie avec le brouillon de panier laissé par « Trouver
+  /// un voyageur » ([ShoppingCartDraftStore]) : « Je l'achète en ligne »,
+  /// la boutique et le lien (seulement s'il est recevable par le back). Rien
+  /// sans brouillon. La date, la valeur et la capture restent à saisir.
+  ///
+  /// À appeler à la création, pour un trajet éligible seulement : un
+  /// brouillon ne s'applique jamais à une demande ordinaire.
+  void applyPendingDraft() {
+    final draft = ShoppingCartDraftStore.current;
+    if (draft == null) return;
+    _draft = draft;
+    final code = shoppingVitrineAnalyticsCode(draft.merchantCode);
+    var name = draft.merchantName?.trim() ?? '';
+    if (name.length > kShoppingMerchantNameMaxLength) {
+      name = name.substring(0, kShoppingMerchantNameMaxLength).trim();
+    }
+    if (code != null && kShoppingMerchants.any((m) => m.code == code)) {
+      merchant.value = code;
+    } else if (name.isNotEmpty) {
+      merchant.value = kShoppingOtherMerchant;
+      otherMerchantCtrl.text = name;
+      if (code != null) _vitrineMerchant = (code: code, name: name);
+    }
+    final url = draft.cartUrl.toString();
+    if (isValidShoppingCartUrl(url)) cartUrlCtrl.text = url;
+    online.value = true;
+  }
+
+  /// La demande est partie (créée par le serveur) : le brouillon qui l'a
+  /// préremplie est vidé.
+  void requestSent() => _releaseDraft();
+
+  /// Vide le brouillon appliqué, sauf s'il a été remplacé entre-temps (un
+  /// autre panier gardé depuis la vitrine).
+  void _releaseDraft() {
+    final draft = _draft;
+    if (draft == null) return;
+    _draft = null;
+    if (identical(ShoppingCartDraftStore.current, draft)) {
+      ShoppingCartDraftStore.clear();
+    }
   }
 
   /// Nom de la boutique envoyé au back, vide tant que rien n'est choisi.
@@ -144,7 +212,11 @@ class ShoppingPurchaseController {
     }
   }
 
+  /// La demande se ferme. Le brouillon appliqué est vidé si l'expéditeur a
+  /// choisi « J'ai déjà le colis » ; gardé s'il abandonne son achat en ligne
+  /// sans l'envoyer (il peut choisir un autre voyageur).
   void dispose() {
+    if (!online.value) _releaseDraft();
     unawaited(_captureSub?.cancel());
     unawaited(capture.close());
     online.dispose();

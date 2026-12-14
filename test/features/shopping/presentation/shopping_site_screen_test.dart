@@ -4,11 +4,15 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/features/home/domain/home_search_filters.dart';
+import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
+import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/presentation/shopping_card_refused_sheet.dart';
+import 'package:dony/features/shopping/presentation/shopping_find_traveler_button.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/shopping/presentation/shopping_site_screen.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -55,6 +59,9 @@ void main() {
   late _MockAnalytics analytics;
   late ShoppingSiteBannerMemory memory;
 
+  /// `extra` reçu par la recherche des trajets (« Trouver un voyageur »).
+  Object? searchExtra;
+
   setUpAll(() async {
     WebViewPlatform.instance = FakeWebViewPlatform();
     await loadAppFonts();
@@ -63,6 +70,8 @@ void main() {
   setUp(() async {
     FakeWebViewPlatform.reset();
     DonySnackbar.clearDedup();
+    ShoppingCartDraftStore.clear();
+    searchExtra = null;
     analytics = _MockAnalytics();
     when(
       () => analytics.logEvent(any(), properties: any(named: 'properties')),
@@ -82,7 +91,10 @@ void main() {
       );
   });
 
-  tearDown(() => getIt.reset());
+  tearDown(() async {
+    ShoppingCartDraftStore.clear();
+    await getIt.reset();
+  });
 
   Future<void> settle(WidgetTester tester) async {
     for (var i = 0; i < 6; i++) {
@@ -116,6 +128,13 @@ void main() {
           path: kShoppingSiteRoute,
           builder: (_, state) =>
               ShoppingSiteScreen(args: state.extra! as ShoppingSiteArgs),
+        ),
+        GoRoute(
+          path: kShoppingFindTravelerRoute,
+          builder: (_, state) {
+            searchExtra = state.extra;
+            return const Text('recherche');
+          },
         ),
       ],
     );
@@ -603,6 +622,102 @@ void main() {
     });
   });
 
+  group('trouver un voyageur', () {
+    final findTraveler = find.byKey(const Key('shopping-find-traveler'));
+
+    testWidgets('sous la page : lit l adresse de la page, garde le panier, '
+        'ouvre la recherche en avion', (tester) async {
+      await pump(tester);
+      await pageLoaded(tester);
+      expect(find.text('Trouver un voyageur'), findsOneWidget);
+      // Sous la page, jamais par-dessus.
+      expect(
+        tester.getTopLeft(findTraveler).dy,
+        greaterThanOrEqualTo(
+          tester.getBottomLeft(find.byType(WebViewWidget)).dy,
+        ),
+      );
+
+      FakeWebViewPlatform.currentUrl =
+          'https://www.zara.com/fr/panier?session=secret';
+      await tester.tap(findTraveler);
+      await settle(tester);
+
+      final draft = ShoppingCartDraftStore.current!;
+      expect(draft.merchantCode, 'zara');
+      expect(draft.merchantName, 'Zara');
+      expect(
+        draft.cartUrl,
+        Uri.parse('https://www.zara.com/fr/panier?session=secret'),
+      );
+      expect(find.text('recherche'), findsOneWidget);
+      expect(
+        (searchExtra! as HomeSearchFilters).transportMode,
+        TransportMode.plane,
+      );
+    });
+
+    testWidgets('aucune adresse dans les mesures', (tester) async {
+      await pump(tester);
+      await pageLoaded(tester);
+      FakeWebViewPlatform.currentUrl =
+          'https://www.zara.com/fr/panier?session=secret';
+      await tester.tap(findTraveler);
+      await settle(tester);
+
+      // Toutes les mesures de l'écran (nom puis propriétés, à la suite).
+      final captured = verify(
+        () => analytics.logEvent(
+          captureAny(),
+          properties: captureAny(named: 'properties'),
+        ),
+      ).captured;
+      final index = captured.indexOf(
+        AnalyticsEvents.shoppingFindTravelerTapped,
+      );
+      expect(index, isNot(-1));
+      expect(captured[index + 1], {'merchant': 'zara'});
+      final all = captured.map((value) => '$value').join('|');
+      for (final leak in ['http', 'zara.com', 'panier', 'secret']) {
+        expect(all, isNot(contains(leak)), reason: all);
+      }
+    });
+
+    testWidgets('page en http : repli sur l adresse de départ', (tester) async {
+      await pump(tester);
+      FakeWebViewPlatform.currentUrl = 'http://www.zara.com/fr/panier';
+      await tester.tap(findTraveler);
+      await settle(tester);
+      expect(ShoppingCartDraftStore.current!.cartUrl, _zaraArgs.startUrl);
+    });
+
+    testWidgets('WebView illisible : repli sur l adresse de départ', (
+      tester,
+    ) async {
+      await pump(tester);
+      FakeWebViewPlatform.currentUrlThrows = true;
+      await tester.tap(findTraveler);
+      await settle(tester);
+      expect(ShoppingCartDraftStore.current!.cartUrl, _zaraArgs.startUrl);
+      expect(find.text('recherche'), findsOneWidget);
+    });
+
+    testWidgets('autre site : ni boutique ni nom dans le brouillon', (
+      tester,
+    ) async {
+      await pump(tester, args: _otherArgs);
+      FakeWebViewPlatform.currentUrl = 'https://shop.example.com/panier';
+      await tester.tap(findTraveler);
+      await settle(tester);
+
+      final draft = ShoppingCartDraftStore.current!;
+      expect(draft.merchantCode, isNull);
+      expect(draft.merchantName, isNull);
+      expect(draft.cartUrl, Uri.parse('https://shop.example.com/panier'));
+      expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {});
+    });
+  });
+
   testWidgets('mesure d ouverture : le code seulement', (tester) async {
     await pump(tester);
     expect(emitted(AnalyticsEvents.shoppingSiteOpened).single, {
@@ -628,6 +743,10 @@ void main() {
         await pageLoaded(tester);
         expect(tester.takeException(), isNull);
         expect(_reminder, findsOneWidget);
+        expectDonyButtonLabelsFit(
+          tester,
+          find.byType(ShoppingFindTravelerButton),
+        );
 
         FakeWebViewPlatform.onWebResourceError!(
           const WebResourceError(

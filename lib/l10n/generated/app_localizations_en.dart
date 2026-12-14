@@ -29672,6 +29672,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingSiteBrowserFailed => 'Couldn\'t open your browser';
 
   @override
+  String get shoppingFindTraveler => 'Find a traveler';
+
+  @override
   String get shoppingCardRefusedTitle => 'Card declined by the merchant?';
 
   @override
@@ -29736,6 +29739,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingCartAttach => 'Attach a screenshot';
+
+  @override
+  String get shoppingCartCaptureHint =>
+      'Take a screenshot of your cart, then attach it here.';
 
   @override
   String get shoppingCartAttached => 'Screenshot attached';

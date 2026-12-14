@@ -734,8 +734,12 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     final eligibility = shoppingEligibilityFor(widget.announcement, cfg);
     _shoppingEligibility = eligibility;
     if (!eligibility.eligible) return;
-    _shopping = ShoppingPurchaseController(capture: getIt<BidPhotosCubit>())
-      ..online.addListener(_onShoppingToggled);
+    final shopping = _shopping = ShoppingPurchaseController(
+      capture: getIt<BidPhotosCubit>(),
+    )..online.addListener(_onShoppingToggled);
+    // Panier gardé par « Trouver un voyageur » de la vitrine : prérempli,
+    // une fois `_shopping` posé (le passage en ligne relit le moyen).
+    shopping.applyPendingDraft();
   }
 
   /// Prend la référence de comparaison une fois les post-frames
@@ -1052,6 +1056,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     if (state is BidNegotiationLoaded &&
         state.action == BidNegotiationAction.proposed) {
       _kycGate?.publicationSucceeded();
+      _shopping?.requestSent();
       context.pop();
       DonySnackbar.show(
         context,
@@ -1533,12 +1538,14 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     _quoteLoadingNotifier.value = state is BidQuoteLoading;
     if (state is BidCreated) {
       _kycGate?.publicationSucceeded();
+      _shopping?.requestSent();
       context.pop();
       if (context.mounted) {
         _showOfflinePaymentSuccess(context, state.bid);
       }
     } else if (state is BidCheckoutReady) {
       _kycGate?.publicationSucceeded();
+      _shopping?.requestSent();
       context.read<PaymentBloc>().add(
         BidCheckoutPaymentRequested(
           clientSecret: state.response.clientSecret,

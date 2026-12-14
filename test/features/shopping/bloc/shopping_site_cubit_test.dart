@@ -1,6 +1,7 @@
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
+import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -197,6 +198,97 @@ void main() {
       ..opened(merchantCode: null, startUrl: _other, withParcel: false)
       ..helpOpened();
     expect(emitted(AnalyticsEvents.shoppingSiteHelpOpened).single, isEmpty);
+  });
+
+  group('trouver un voyageur', () {
+    tearDown(ShoppingCartDraftStore.clear);
+
+    test('boutique connue : brouillon (code, nom, page) et mesure avec le '
+        'code seulement', () {
+      final before = DateTime.now();
+      cubit()
+        ..opened(
+          merchantCode: 'zara',
+          startUrl: Uri.parse('https://www.zara.com/fr/'),
+          withParcel: false,
+        )
+        ..findTraveler(page: _zara, merchantName: 'Zara');
+
+      final draft = ShoppingCartDraftStore.current!;
+      expect(draft.merchantCode, 'zara');
+      expect(draft.merchantName, 'Zara');
+      expect(draft.cartUrl, _zara);
+      expect(draft.createdAt.isBefore(before), isFalse);
+
+      final props = emitted(AnalyticsEvents.shoppingFindTravelerTapped).single;
+      expect(props, {'merchant': 'zara'});
+      expectNoUrl(props);
+    });
+
+    test(
+      'boutique servie par le back : même code que shopping_site_opened',
+      () {
+        cubit()
+          ..opened(
+            merchantCode: 'decathlon',
+            startUrl: Uri.parse('https://www.decathlon.fr/'),
+            withParcel: false,
+          )
+          ..findTraveler(
+            page: Uri.parse('https://www.decathlon.fr/panier'),
+            merchantName: 'Decathlon',
+          );
+
+        expect(ShoppingCartDraftStore.current!.merchantCode, 'decathlon');
+        expect(
+          emitted(
+            AnalyticsEvents.shoppingFindTravelerTapped,
+          ).single['merchant'],
+          emitted(AnalyticsEvents.shoppingSiteOpened).single['merchant'],
+        );
+      },
+    );
+
+    test('autre site : brouillon sans boutique, mesure sans propriété', () {
+      cubit()
+        ..opened(merchantCode: null, startUrl: _other, withParcel: false)
+        ..findTraveler(page: _other);
+
+      final draft = ShoppingCartDraftStore.current!;
+      expect(draft.merchantCode, isNull);
+      expect(draft.merchantName, isNull);
+      expect(draft.cartUrl, _other);
+      expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {});
+    });
+
+    test('code qui n a pas la forme d un code : ni brouillon ni mesure ne '
+        'le gardent', () {
+      cubit()
+        ..opened(
+          merchantCode: 'https://shop.example.com',
+          startUrl: _other,
+          withParcel: false,
+        )
+        ..findTraveler(page: _other);
+
+      expect(ShoppingCartDraftStore.current!.merchantCode, isNull);
+      final props = emitted(AnalyticsEvents.shoppingFindTravelerTapped).single;
+      expect(props.containsKey('merchant'), isFalse);
+      expectNoUrl(props);
+    });
+
+    test('écran fermé : rien', () async {
+      final c = cubit();
+      await c.close();
+      c.findTraveler(page: _zara);
+      expect(ShoppingCartDraftStore.current, isNull);
+      verifyNever(
+        () => analytics.logEvent(
+          AnalyticsEvents.shoppingFindTravelerTapped,
+          properties: any(named: 'properties'),
+        ),
+      );
+    });
   });
 
   test('rappels de la WebView après la fermeture : sans effet', () async {

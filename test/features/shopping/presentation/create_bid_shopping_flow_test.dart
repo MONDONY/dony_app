@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/design_system.dart';
@@ -27,6 +29,7 @@ import 'package:dony/features/payments/bloc/payment_bloc.dart';
 import 'package:dony/features/payments/wallet/bloc/wallet_bloc.dart';
 import 'package:dony/features/recipients/bloc/recipient_bloc.dart';
 import 'package:dony/features/shopping/data/models/shopping_details.dart';
+import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/presentation/shopping_purchase_step.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -655,6 +658,241 @@ void main() {
     );
     expect(find.byType(ShoppingPurchaseStep), findsOneWidget);
     verifyNever(() => _bidBloc.add(any()));
+  });
+
+  group('brouillon de panier (« Trouver un voyageur » de la vitrine)', () {
+    const cartUrl = 'https://www.zara.com/fr/panier?session=abc';
+    const captureHint =
+        'Prenez une capture de votre panier, puis joignez-la ici.';
+
+    ShoppingCartDraft draft({
+      String? code = 'zara',
+      String? name = 'Zara',
+      String url = cartUrl,
+    }) => ShoppingCartDraft(
+      merchantCode: code,
+      merchantName: name,
+      cartUrl: Uri.parse(url),
+      createdAt: DateTime(2026, 12, 14, 10),
+    );
+
+    tearDown(ShoppingCartDraftStore.clear);
+
+    /// Écran 2 d'un achat prérempli : contenu, valeur, date et capture.
+    Future<void> completePrefilled(WidgetTester tester) async {
+      await pickContent(tester);
+      await tester.enterText(
+        find.byKey(const Key('shopping-value-field')),
+        '80',
+      );
+      await tester.pumpAndSettle();
+      await wizardTap(tester, find.byKey(const Key('shopping-delivery-date')));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await wizardTap(tester, find.byKey(const Key('shopping-cart-attach')));
+    }
+
+    testWidgets('trajet éligible : « Je l’achète en ligne » présélectionné, '
+        'boutique et lien préremplis, capture toujours obligatoire', (
+      tester,
+    ) async {
+      ShoppingCartDraftStore.set(draft());
+      await _open(tester, _trip());
+      await _toParcelStep(tester);
+
+      expect(find.byType(ShoppingPurchaseStep), findsOneWidget);
+      expect(find.text('Étape 1 sur 6'), findsOneWidget);
+      expect(
+        tester
+            .widget<ParcelChoiceChip>(
+              find.byKey(const Key('shopping-merchant-zara')),
+            )
+            .selected,
+        isTrue,
+      );
+      expect(
+        tester
+            .widget<EditableText>(
+              find.descendant(
+                of: find.byKey(const Key('shopping-cart-link-field')),
+                matching: find.byType(EditableText),
+              ),
+            )
+            .controller
+            .text,
+        cartUrl,
+      );
+      expect(find.text(captureHint), findsOneWidget);
+
+      // Sans capture, « Suivant » ne passe pas.
+      await pickContent(tester);
+      await tester.enterText(
+        find.byKey(const Key('shopping-value-field')),
+        '80',
+      );
+      await tester.pumpAndSettle();
+      await wizardTap(tester, find.byKey(const Key('shopping-delivery-date')));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await wizardNext(tester);
+      expect(find.byType(ShoppingPurchaseStep), findsOneWidget);
+      expect(find.byType(RecipientStep), findsNothing);
+      expect(find.text('Joignez une capture de votre panier'), findsWidgets);
+
+      await wizardTap(tester, find.byKey(const Key('shopping-cart-attach')));
+      expect(find.text(captureHint), findsNothing);
+      await wizardNext(tester);
+      await _fillRecipient(tester);
+      await wizardNext(tester);
+      await wizardPay(tester);
+
+      final checkout = bidEvents().whereType<BidCheckoutRequested>().single;
+      expect(
+        checkout.shopping,
+        ShoppingDetails(
+          merchantCode: 'zara',
+          merchantName: 'Zara',
+          expectedDeliveryDate: _todayDay,
+          cartUrl: cartUrl,
+          cartCaptureKey: 'bids/sender-1/panier.jpg',
+        ),
+      );
+    });
+
+    testWidgets('lien du brouillon trop long : rien dans shopping.cartUrl ; '
+        'espèces jamais choisies, même par défaut', (tester) async {
+      ShoppingCartDraftStore.set(
+        draft(url: 'https://www.amazon.fr/panier?${'a' * 600}'),
+      );
+      // Espèces : moyen par défaut du parcours ordinaire de ce trajet.
+      await _open(
+        tester,
+        _trip(
+          methods: const {BidPaymentMethod.mobileMoney, BidPaymentMethod.cash},
+          currency: 'XOF',
+        ),
+      );
+      await _toParcelStep(tester);
+      expect(
+        tester
+            .widget<EditableText>(
+              find.descendant(
+                of: find.byKey(const Key('shopping-cart-link-field')),
+                matching: find.byType(EditableText),
+              ),
+            )
+            .controller
+            .text,
+        isEmpty,
+      );
+      await completePrefilled(tester);
+      await wizardNext(tester);
+      await _fillRecipient(tester);
+      await wizardNext(tester);
+      expect(find.byKey(const Key('summary-pay-cash')), findsNothing);
+      expect(_selectedPayment('mobileMoney'), findsOneWidget);
+      await wizardPay(tester);
+
+      final create = bidEvents().whereType<BidCreateRequested>().single;
+      expect(create.paymentMethod, BidPaymentMethod.mobileMoney);
+      expect(create.shopping?.merchantCode, 'zara');
+      expect(create.shopping?.cartUrl, isNull);
+      expect(create.shopping?.cartCaptureKey, 'bids/sender-1/panier.jpg');
+    });
+
+    testWidgets('trajet non éligible : option grisée comme au lot 1, '
+        'brouillon conservé', (tester) async {
+      final kept = draft();
+      ShoppingCartDraftStore.set(kept);
+      await _open(tester, _trip(mode: TransportMode.boat));
+      await _toParcelStep(tester);
+
+      expect(find.byKey(const Key('shopping-choice-reason')), findsOneWidget);
+      expect(find.byType(ParcelStep), findsOneWidget);
+      expect(find.byType(ShoppingPurchaseStep), findsNothing);
+
+      // La demande se ferme : le brouillon attend un trajet éligible.
+      await tester.pumpWidget(const SizedBox());
+      expect(ShoppingCartDraftStore.current, same(kept));
+    });
+
+    testWidgets('sans brouillon : écran 2 ordinaire, rien de choisi', (
+      tester,
+    ) async {
+      await _open(tester, _trip());
+      await _toParcelStep(tester);
+      expect(find.byType(ParcelStep), findsOneWidget);
+      expect(find.byType(ShoppingPurchaseStep), findsNothing);
+      expect(find.text('Étape 1 sur 6'), findsNothing);
+    });
+
+    testWidgets('« J’ai déjà le colis » : demande ordinaire, sans rien du '
+        'brouillon, qui est vidé à la fermeture', (tester) async {
+      ShoppingCartDraftStore.set(draft());
+      await _open(tester, _trip());
+      await _toParcelStep(tester);
+      await wizardTap(tester, find.byKey(const Key('shopping-choice-have')));
+      expect(find.byType(ParcelStep), findsOneWidget);
+      // Le choix seul n'efface rien : l'expéditeur peut revenir en arrière.
+      expect(ShoppingCartDraftStore.current, isNotNull);
+
+      await pickContent(tester);
+      await wizardNext(tester);
+      await fillRecipientStep(tester);
+      await wizardNext(tester);
+      expect(find.byKey(const Key('summary-pay-cash')), findsOneWidget);
+      expect(_selectedPayment('stripe'), findsOneWidget);
+      await wizardPay(tester);
+
+      // Même corps qu'une demande ordinaire sans brouillon.
+      final checkout = bidEvents().whereType<BidCheckoutRequested>().single;
+      expect(checkout.shopping, isNull);
+      expect(checkout.photoKeys, ['bids/photo-1.jpg']);
+
+      await tester.pumpWidget(const SizedBox());
+      expect(ShoppingCartDraftStore.current, isNull);
+    });
+
+    testWidgets('achat en ligne fermé sans envoi : aucune confirmation, '
+        'brouillon gardé pour un autre voyageur', (tester) async {
+      final kept = draft();
+      ShoppingCartDraftStore.set(kept);
+      await _openFromLauncher(tester, _trip());
+
+      await tester.tap(find.byTooltip('Fermer'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Quitter sans enregistrer ?'), findsNothing);
+      expect(find.byType(CreateBidScreen), findsNothing);
+      expect(ShoppingCartDraftStore.current, same(kept));
+    });
+
+    testWidgets('demande envoyée : brouillon vidé', (tester) async {
+      final states = StreamController<BidState>.broadcast();
+      addTearDown(states.close);
+      when(() => _bidBloc.stream).thenAnswer((_) => states.stream);
+      ShoppingCartDraftStore.set(draft());
+      await _openFromLauncher(tester, _trip());
+
+      states.add(
+        BidCreated(
+          BidModel(
+            id: 'bid-shop-1',
+            announcementId: 'ann-shop',
+            senderId: 'sender-1',
+            weightKg: 2,
+            status: 'PENDING',
+            createdAt: DateTime(2026),
+            updatedAt: DateTime(2026),
+            paymentMethod: BidPaymentMethod.mobileMoney,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DonySuccessScreen), findsOneWidget);
+      expect(ShoppingCartDraftStore.current, isNull);
+    });
   });
 
   testWidgets('422 shopping-delivery-too-late : le détail du back, avec le '

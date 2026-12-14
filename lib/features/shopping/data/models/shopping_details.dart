@@ -27,7 +27,9 @@ class ShoppingDetails {
     this.cartCaptureKey,
   });
 
-  /// Code d'une boutique de [kShoppingMerchants], nul pour « Autre ».
+  /// Code d'une boutique de [kShoppingMerchants], ou d'une boutique de la
+  /// vitrine servie par le back venue d'un brouillon de panier
+  /// (`[a-z0-9_-]`, 40 caractères au plus) ; nul pour « Autre ».
   final String? merchantCode;
   final String merchantName;
 
