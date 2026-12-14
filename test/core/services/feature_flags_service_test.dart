@@ -26,6 +26,48 @@ void main() {
     return FeatureFlagsService(analytics, backend: flags, timeout: timeout);
   }
 
+  group('enabled (interrupteur)', () {
+    test(
+      'true pour un booléen vrai ou une variante autre que control',
+      () async {
+        final service = await enabledService();
+        when(() => flags.flag('k')).thenAnswer((_) async => true);
+        expect(await service.enabled('k'), isTrue);
+        when(() => flags.flag('k')).thenAnswer((_) async => 'test');
+        expect(await service.enabled('k'), isTrue);
+      },
+    );
+
+    test('false pour faux, control, vide, absent ou autre type', () async {
+      final service = await enabledService();
+      for (final value in <Object?>[false, 'control', '', null, 3]) {
+        when(() => flags.flag('k')).thenAnswer((_) async => value);
+        expect(await service.enabled('k'), isFalse, reason: '$value');
+      }
+    });
+
+    test('false sur erreur ou délai dépassé', () async {
+      final service = await enabledService(
+        timeout: const Duration(milliseconds: 10),
+      );
+      when(() => flags.flag('k')).thenThrow(PlatformException(code: 'x'));
+      expect(await service.enabled('k'), isFalse);
+      when(
+        () => flags.flag('k'),
+      ).thenAnswer((_) => Completer<Object?>().future);
+      expect(await service.enabled('k'), isFalse);
+    });
+
+    test('false sans mesure active : le flag n’est pas lu', () async {
+      final analytics = makeDisabledAnalytics(backend);
+      await analytics.onConfigured();
+      final service = FeatureFlagsService(analytics, backend: flags);
+
+      expect(await service.enabled('k'), isFalse);
+      verifyNever(() => flags.flag(any()));
+    });
+  });
+
   test('rend la variante reçue du flag', () async {
     when(() => flags.flag('k')).thenAnswer((_) async => 'test');
     final service = await enabledService();

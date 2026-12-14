@@ -49,6 +49,21 @@ class FeatureFlagsService {
     if (!_reloaded.isClosed) _reloaded.add(null);
   }
 
+  /// Valeur d'un flag simple (interrupteur) : `true` seulement s'il répond
+  /// `true`, ou par une variante autre que `control`/`false` (un flag multivarié
+  /// lu comme interrupteur). Mesure inactive, flag absent, éteint, erreur ou
+  /// délai dépassé : `false`, la fonctionnalité reste cachée.
+  Future<bool> enabled(String key) async {
+    if (!_analytics.isEnabled) return false;
+    try {
+      final value = await _backend.flag(key).timeout(_timeout);
+      if (value is bool) return value;
+      return value is String && value.isNotEmpty && value != 'control';
+    } on Object {
+      return false;
+    }
+  }
+
   /// Variante d'un flag multivarié (`control`, `test`…), ou `null` : mesure
   /// inactive, flag absent, éteint (`false`), booléen, erreur ou délai dépassé.
   Future<String?> variant(String key) async {

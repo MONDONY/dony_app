@@ -100,6 +100,8 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
   bool _mediaAllowed = false;
   List<PendingChatImage> _pendingImages = const [];
   int _localImageSeq = 0;
+  List<PendingChatVoice> _pendingVoices = const [];
+  int _localVoiceSeq = 0;
 
   // Conversation de questions avant réservation (quota non levé) : seul le
   // texte est écrit dans le fil (règles Firestore), pour les deux parties.
@@ -160,6 +162,9 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     on<ChatImageSendRequested>(_onSendImage);
     on<ChatImageRetryRequested>(_onRetryImage);
     on<ChatImageDiscardRequested>(_onDiscardImage);
+    on<ChatVoiceSendRequested>(_onSendVoice);
+    on<ChatVoiceRetryRequested>(_onRetryVoice);
+    on<ChatVoiceDiscardRequested>(_onDiscardVoice);
     on<ChatLocationSendRequested>(_onSendLocation);
     on<ChatConversationDeleteRequested>(_onDeleteConversation);
     on<_DeletedByOtherParty>(_onDeletedByOtherParty);
@@ -475,6 +480,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
             replyingTo: _replyingTo,
             quotedMessages: quoted,
             pendingImages: List.unmodifiable(_pendingImages),
+            pendingVoices: List.unmodifiable(_pendingVoices),
             // Fil de questions sous quota : les règles Firestore n'acceptent
             // que du texte, pour les deux parties.
             mediaAllowed: _mediaAllowed && !_inquiryLimited,
@@ -492,12 +498,14 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         :final messages,
         :final replyingTo,
         :final pendingImages,
+        :final pendingVoices,
         :final mediaAllowed,
       ):
         _messages = messages;
         _readOnly = false;
         _replyingTo = replyingTo;
         _pendingImages = pendingImages;
+        _pendingVoices = pendingVoices;
         _mediaAllowed = mediaAllowed;
         return true;
       case ChatReadOnly(:final messages):
@@ -582,6 +590,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     _refreshRetryTimer = null;
     _mediaAllowed = event.mediaAllowed;
     _pendingImages = const [];
+    _pendingVoices = const [];
     _inquiryGeneration++;
     _completeInquiryWaiters();
     await _cancelInquirySubs();
@@ -648,6 +657,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       onData: (messages) {
         _messages = messages;
         _dropArrivedImages();
+        _dropArrivedVoices();
         _resolveMissingQuotes();
         return _snapshot();
       },
@@ -997,6 +1007,120 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       for (final p in _pendingImages)
         if (p.localId != localId) p else ?next,
     ];
+  }
+
+  /// Retire les bulles vocales locales dont le vrai message est arrivé.
+  void _dropArrivedVoices() {
+    if (_pendingVoices.isEmpty) return;
+    final ids = {for (final m in _messages) m.id};
+    _pendingVoices = [
+      for (final p in _pendingVoices)
+        if (p.messageId == null || !ids.contains(p.messageId)) p,
+    ];
+  }
+
+  void _replacePendingVoice(String localId, PendingChatVoice? next) {
+    _pendingVoices = [
+      for (final p in _pendingVoices)
+        if (p.localId != localId) p else ?next,
+    ];
+  }
+
+  Future<void> _onSendVoice(
+    ChatVoiceSendRequested event,
+    Emitter<ChatState> emit,
+  ) async {
+    // Les règles n'acceptent que du texte dans une conversation de questions.
+    if (_inquiryLimited || !_syncWithThread() || _readOnly) return;
+    if (event.conversationId.isNotEmpty) _conversationId = event.conversationId;
+    final pending = PendingChatVoice(
+      localId: 'local-voice-${++_localVoiceSeq}',
+      bytes: event.bytes,
+      durationMs: event.durationMs,
+      replyToId: event.replyToId,
+    );
+    _pendingVoices = [pending, ..._pendingVoices];
+    emit(_snapshot());
+    await _uploadVoice(pending, emit);
+  }
+
+  Future<void> _onRetryVoice(
+    ChatVoiceRetryRequested event,
+    Emitter<ChatState> emit,
+  ) async {
+    if (!_syncWithThread() || _readOnly) return;
+    final failed = _pendingVoices
+        .where((p) => p.localId == event.localId && p.isFailed)
+        .firstOrNull;
+    if (failed == null) return;
+    final retry = failed.copyWith(status: PendingChatImageStatus.sending);
+    _replacePendingVoice(failed.localId, retry);
+    emit(_snapshot());
+    await _uploadVoice(retry, emit);
+  }
+
+  void _onDiscardVoice(
+    ChatVoiceDiscardRequested event,
+    Emitter<ChatState> emit,
+  ) {
+    if (!_syncWithThread()) return;
+    _replacePendingVoice(event.localId, null);
+    emit(_snapshot());
+  }
+
+  /// POST du vocal. Le back écrit le message dans Firestore : la bulle locale
+  /// reste jusqu'à son arrivée dans le fil (cf. [_dropArrivedVoices]).
+  Future<void> _uploadVoice(
+    PendingChatVoice pending,
+    Emitter<ChatState> emit,
+  ) async {
+    try {
+      final messageId = await _conversationRepo.sendVoice(
+        _conversationId,
+        pending.bytes,
+        pending.durationMs,
+        replyToId: pending.replyToId,
+      );
+      final arrived =
+          messageId.isEmpty || _messages.any((m) => m.id == messageId);
+      _syncWithThread();
+      _replacePendingVoice(
+        pending.localId,
+        arrived ? null : pending.copyWith(messageId: messageId),
+      );
+      emit(_snapshot());
+      unawaited(
+        _analytics.logEvent(
+          AnalyticsEvents.chatVoiceSent,
+          properties: {'duration_s': (pending.durationMs / 1000).round()},
+        ),
+      );
+      _clearReplyAfterSend(pending.replyToId, emit);
+    } catch (e) {
+      final failure = _classify(unwrapDioError(e));
+      unawaited(
+        _analytics.logEvent(
+          AnalyticsEvents.chatVoiceFailed,
+          properties: {'reason': failure.name},
+        ),
+      );
+      _syncWithThread();
+      final retryable =
+          failure == ChatImageFailure.other ||
+          failure == ChatImageFailure.rateLimited;
+      _replacePendingVoice(
+        pending.localId,
+        retryable
+            ? pending.copyWith(status: PendingChatImageStatus.failed)
+            : null,
+      );
+      if (failure == ChatImageFailure.notAllowed) _mediaAllowed = false;
+      emit(ChatVoiceSendFailed(failure));
+      emit(_snapshot());
+      if (failure == ChatImageFailure.notAllowed) {
+        await _reloadMediaAllowed(emit);
+      }
+    }
   }
 
   Future<void> _onSendImage(

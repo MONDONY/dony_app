@@ -138,8 +138,8 @@ class ChatImageCache {
   }
 
   /// 410 (supprimée ou purgée) ou 404 (aucune photo pour ce message) : la
-  /// photo ne reviendra pas, inutile de proposer « Réessayer ».
-  @visibleForTesting
+  /// photo ne reviendra pas, inutile de proposer « Réessayer ». Aussi utilisé
+  /// par `ChatVoiceCache` pour les vocaux.
   static bool isUnavailable(Object e) {
     final status = e is DioException ? e.response?.statusCode : null;
     if (status == 410 || status == 404) return true;

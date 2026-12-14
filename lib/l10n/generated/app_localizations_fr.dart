@@ -17895,6 +17895,89 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chatPhotoSendFailed => 'La photo n\'a pas pu être envoyée.';
 
   @override
+  String get chatQuoteVoice => 'Message vocal';
+
+  @override
+  String get chatVoiceRecordTooltip => 'Message vocal';
+
+  @override
+  String get chatVoiceLockedSemantics =>
+      'Messages vocaux indisponibles pour le moment';
+
+  @override
+  String get chatVoiceLockedTitle =>
+      'Messages vocaux disponibles après le paiement';
+
+  @override
+  String get chatVoiceLockedMessage =>
+      'Les messages vocaux seront disponibles une fois la demande acceptée et payée.';
+
+  @override
+  String get chatVoiceRecording => 'Enregistrement';
+
+  @override
+  String get chatVoiceCancelTooltip => 'Supprimer l\'enregistrement';
+
+  @override
+  String get chatVoiceSendTooltip => 'Envoyer le message vocal';
+
+  @override
+  String get chatVoiceTooShort =>
+      'Message vocal trop court. Parlez au moins 1 seconde.';
+
+  @override
+  String get chatVoiceUnavailable =>
+      'Impossible de démarrer l\'enregistrement. Réessayez.';
+
+  @override
+  String get chatVoicePermissionDenied =>
+      'Micro refusé. Autorisez-le pour envoyer un message vocal.';
+
+  @override
+  String get chatVoicePermissionTitle => 'Autorisez le micro';
+
+  @override
+  String get chatVoicePermissionBody =>
+      'Pour envoyer un message vocal, Yadony a besoin d\'accéder à votre micro. Vous pouvez l\'activer dans les réglages de votre téléphone.';
+
+  @override
+  String get chatVoiceOpenSettings => 'Ouvrir les réglages';
+
+  @override
+  String get chatVoiceExpired => 'Message vocal expiré';
+
+  @override
+  String get chatVoicePlay => 'Lire le message vocal';
+
+  @override
+  String get chatVoicePause => 'Mettre le message vocal en pause';
+
+  @override
+  String get chatVoiceLoadFailed =>
+      'Lecture impossible. Touchez pour réessayer.';
+
+  @override
+  String get chatVoiceSending => 'Envoi…';
+
+  @override
+  String get chatVoiceNotSent => 'Non envoyé';
+
+  @override
+  String get chatVoiceNotAllowed =>
+      'L\'envoi de messages vocaux n\'est plus possible dans cette conversation.';
+
+  @override
+  String get chatVoiceRateLimited =>
+      'Vous avez envoyé beaucoup de messages vocaux. Réessayez dans quelques minutes.';
+
+  @override
+  String get chatVoiceSendFailed => 'Le message vocal n\'a pas pu être envoyé.';
+
+  @override
+  String get chatVoiceInvalid =>
+      'Ce message vocal n\'a pas pu être envoyé : format ou durée refusés.';
+
+  @override
   String get chatReportMessageAction => 'Signaler';
 
   @override

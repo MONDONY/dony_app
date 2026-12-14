@@ -234,12 +234,18 @@ import 'package:dony/features/messaging/bloc/conversation_list/conversation_list
 import 'package:dony/features/messaging/bloc/conversation_notifications/conversation_notifications_cubit.dart';
 import 'package:dony/features/messaging/bloc/conversation_selection/conversation_selection_cubit.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
+import 'package:dony/features/messaging/bloc/voice_flag/voice_messages_flag_cubit.dart';
+import 'package:dony/features/messaging/bloc/voice_playback/voice_playback_cubit.dart';
+import 'package:dony/features/messaging/bloc/voice_recorder/voice_recorder_cubit.dart';
 import 'package:dony/features/messaging/data/chat_draft_store.dart';
 import 'package:dony/features/messaging/data/chat_image_cache.dart';
+import 'package:dony/features/messaging/data/chat_voice_cache.dart';
 import 'package:dony/features/messaging/data/conversation_repository.dart';
 import 'package:dony/features/messaging/data/firestore_chat_repository.dart';
 import 'package:dony/features/messaging/data/message_edit_repository.dart';
 import 'package:dony/features/messaging/data/models/conversation_model.dart';
+import 'package:dony/features/messaging/data/voice_player.dart';
+import 'package:dony/features/messaging/data/voice_recorder_service.dart';
 import 'package:dony/features/notifications/bloc/announcements_inbox_bloc.dart';
 import 'package:dony/features/notifications/bloc/notification_bloc.dart';
 import 'package:dony/features/notifications/bloc/notification_detail_cubit.dart';
@@ -1503,6 +1509,27 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   // visionneuse.
   getIt.registerLazySingleton<ChatImageCache>(
     () => ChatImageCache(getIt<ConversationRepository>()),
+  );
+  // Messages vocaux (YADO-2249) : octets en mémoire, téléchargés au tap sur
+  // lecture ; un lecteur et un enregistreur par écran de chat.
+  getIt.registerLazySingleton<ChatVoiceCache>(
+    () => ChatVoiceCache(getIt<ConversationRepository>()),
+  );
+  getIt.registerFactory<VoiceRecorderCubit>(
+    () => VoiceRecorderCubit(
+      RecordVoiceRecorderService(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  getIt.registerFactory<VoicePlaybackCubit>(
+    () => VoicePlaybackCubit(
+      AudioplayersVoicePlayer(),
+      getIt<ChatVoiceCache>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  getIt.registerFactory<VoiceMessagesFlagCubit>(
+    () => VoiceMessagesFlagCubit(getIt<FeatureFlagsService>()),
   );
   getIt.registerLazySingleton<FirestoreChatRepository>(
     () => FirestoreChatRepository(FirebaseFirestore.instance),

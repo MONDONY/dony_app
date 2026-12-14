@@ -32,6 +32,10 @@ class ChatLoaded extends ChatState {
   /// Firestore (FLUTTER-B4), la plus récente en tête.
   final List<PendingChatImage> pendingImages;
 
+  /// Messages vocaux envoyés par l'utilisateur, pas encore arrivés dans le fil
+  /// Firestore (YADO-2249), le plus récent en tête.
+  final List<PendingChatVoice> pendingVoices;
+
   /// Photos permises dans ce fil : valeur de la conversation à l'ouverture,
   /// relue auprès du back après un refus `media-not-allowed`.
   final bool mediaAllowed;
@@ -52,6 +56,7 @@ class ChatLoaded extends ChatState {
     this.replyingTo,
     this.quotedMessages = const {},
     this.pendingImages = const [],
+    this.pendingVoices = const [],
     this.mediaAllowed = false,
     this.inquiryRemaining,
     this.inquiryLimitReached = false,
@@ -96,7 +101,47 @@ class PendingChatImage {
   );
 }
 
-/// Cause d'un échec d'envoi de photo, pour le message affiché.
+/// Message vocal en cours d'envoi, ou dont l'envoi a échoué (YADO-2249). Les
+/// octets restent en mémoire pour un nouvel essai (« Réessayer »).
+class PendingChatVoice {
+  /// Identifiant local, stable entre les essais.
+  final String localId;
+  final Uint8List bytes;
+
+  /// Durée enregistrée, en millisecondes (affichée dans la bulle locale).
+  final int durationMs;
+  final String? replyToId;
+  final PendingChatImageStatus status;
+
+  /// Id du message Firestore rendu par le back : la bulle disparaît quand il
+  /// arrive dans le fil. `null` tant que le back n'a pas répondu.
+  final String? messageId;
+
+  const PendingChatVoice({
+    required this.localId,
+    required this.bytes,
+    required this.durationMs,
+    this.replyToId,
+    this.status = PendingChatImageStatus.sending,
+    this.messageId,
+  });
+
+  bool get isFailed => status == PendingChatImageStatus.failed;
+
+  PendingChatVoice copyWith({
+    PendingChatImageStatus? status,
+    String? messageId,
+  }) => PendingChatVoice(
+    localId: localId,
+    bytes: bytes,
+    durationMs: durationMs,
+    replyToId: replyToId,
+    status: status ?? this.status,
+    messageId: messageId ?? this.messageId,
+  );
+}
+
+/// Cause d'un échec d'envoi de photo ou de vocal, pour le message affiché.
 enum ChatImageFailure {
   /// 403 `media-not-allowed` : photos pas ou plus permises dans ce fil.
   notAllowed,
@@ -116,6 +161,13 @@ enum ChatImageFailure {
 class ChatImageSendFailed extends ChatState {
   final ChatImageFailure failure;
   const ChatImageSendFailed(this.failure);
+}
+
+/// Envoi de vocal refusé. Signal ponctuel, aussitôt suivi de l'état du fil :
+/// l'écran l'écoute sans jamais le dessiner (comme [ChatImageSendFailed]).
+class ChatVoiceSendFailed extends ChatState {
+  final ChatImageFailure failure;
+  const ChatVoiceSendFailed(this.failure);
 }
 
 class ChatError extends ChatState {
