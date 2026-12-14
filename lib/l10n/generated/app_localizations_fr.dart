@@ -30436,6 +30436,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingCopyChipExtra => 'Complément';
 
   @override
+  String get shoppingCopyChipPostalCode => 'Code postal';
+
+  @override
   String get shoppingCopyChipCity => 'Ville';
 
   @override

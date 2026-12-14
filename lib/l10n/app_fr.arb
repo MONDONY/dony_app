@@ -27417,6 +27417,8 @@
   "@shoppingCopyChipStreet": {"description": "Barre de copie au-dessus du clavier : puce qui copie la rue."},
   "shoppingCopyChipExtra": "Complément",
   "@shoppingCopyChipExtra": {"description": "Barre de copie au-dessus du clavier : puce qui copie le complément d'adresse."},
+  "shoppingCopyChipPostalCode": "Code postal",
+  "@shoppingCopyChipPostalCode": {"description": "Barre de copie au-dessus du clavier : puce qui copie le code postal seul (la puce « Ville » copie la ville seule)."},
   "shoppingCopyChipCity": "Ville",
   "@shoppingCopyChipCity": {"description": "Barre de copie au-dessus du clavier : puce qui copie le code postal et la ville."},
   "shoppingCopyChipPhone": "Téléphone",

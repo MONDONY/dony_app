@@ -47,11 +47,11 @@ import 'package:webview_flutter/webview_flutter.dart';
 /// Sur le site d'une boutique de la vitrine, seuls les colis de cette
 /// boutique sont proposés. Ouvert par « Commander chez » d'un colis
 /// ([ShoppingSiteArgs.bidId]), ce colis est choisi d'office. Clavier ouvert
-/// (champ du formulaire du marchand), la barre de sélection s'efface et la
-/// carte laisse place à la barre de copie (`ShoppingCopyBar`, 52 dp, juste
-/// au-dessus du clavier) quand un colis est affiché avec son adresse : elle
-/// reste copiable au moment où le marchand la demande. Sans colis affiché,
-/// rien : la page garde toute la place.
+/// (champ du formulaire du marchand), le rappel de paiement et la barre de
+/// sélection s'effacent, et la carte laisse place à la barre de copie
+/// (`ShoppingCopyBar`, 52 dp, juste au-dessus du clavier) quand un colis est
+/// affiché avec son adresse : elle reste copiable au moment où le marchand
+/// la demande. Sans colis affiché, rien : la page garde toute la place.
 ///
 /// Retour du téléphone : la page précédente du site, puis la sortie. La
 /// croix sort aussitôt. Sortie : l'écran d'où le site a été ouvert, la
@@ -246,7 +246,11 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _PaymentReminder(merchantName: merchant?.name),
+              // Clavier ouvert : le rappel s'efface comme la barre de
+              // sélection, pour que le champ du marchand reste visible au
+              // dessus de la barre de copie (360×640 : ~110 dp de page
+              // sinon).
+              if (!keyboardOpen) _PaymentReminder(merchantName: merchant?.name),
               if (!keyboardOpen)
                 ValueListenableBuilder<ShoppingConfig>(
                   valueListenable: shoppingConfigListenable,
@@ -307,9 +311,12 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
                   BidModel?
                 >(
                   selector: shoppingCopyBarBid,
+                  // Clé du colis : un autre colis (commande enregistrée,
+                  // colis suivant) repart d'une barre neuve, jamais avec le
+                  // numéro ni le « Copié » du précédent.
                   builder: (context, bid) => bid == null
                       ? const SizedBox.shrink()
-                      : ShoppingCopyBar(bid: bid),
+                      : ShoppingCopyBar(key: ValueKey(bid.id), bid: bid),
                 )
               else
                 ShoppingSiteBottomCard(

@@ -48450,6 +48450,12 @@ abstract class AppLocalizations {
   /// **'Complément'**
   String get shoppingCopyChipExtra;
 
+  /// Barre de copie au-dessus du clavier : puce qui copie le code postal seul (la puce « Ville » copie la ville seule).
+  ///
+  /// In fr, this message translates to:
+  /// **'Code postal'**
+  String get shoppingCopyChipPostalCode;
+
   /// Barre de copie au-dessus du clavier : puce qui copie le code postal et la ville.
   ///
   /// In fr, this message translates to:

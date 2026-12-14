@@ -9,6 +9,7 @@ import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/matching/bloc/contact_reveal/contact_reveal_bloc.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/matching/data/models/contact_phone_model.dart';
 import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
@@ -30,6 +31,7 @@ import 'package:dony/features/shopping/presentation/shopping_site_screen.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
@@ -76,6 +78,9 @@ void main() {
   late ShoppingSiteBannerMemory memory;
   late _MockBidRepository bids;
 
+  /// Carte du bas créée par l'écran (dernière instance).
+  ShoppingSiteCardCubit? cardCubit;
+
   /// `extra` reçu par la recherche des trajets (« Trouver un voyageur »).
   Object? searchExtra;
 
@@ -112,8 +117,11 @@ void main() {
         () => ShoppingSiteCubit(analytics, memory),
       )
       ..registerFactory<ShoppingSiteCardCubit>(
-        () =>
-            ShoppingSiteCardCubit(bids, analytics, hasRealSession: () => true),
+        () => cardCubit = ShoppingSiteCardCubit(
+          bids,
+          analytics,
+          hasRealSession: () => true,
+        ),
       )
       ..registerFactory<ContactRevealBloc>(() => ContactRevealBloc(bids))
       ..registerFactory<ShoppingSelectionCubit>(
@@ -866,6 +874,7 @@ void main() {
       await settle(tester);
       expect(card, findsNothing);
       expect(bar, findsNothing);
+      expect(_reminder, findsNothing);
       expect(find.byType(ShoppingCopyBar), findsNothing);
       expect(tester.takeException(), isNull);
 
@@ -873,6 +882,7 @@ void main() {
       await settle(tester);
       expect(card, findsOneWidget);
       expect(bar, findsOneWidget);
+      expect(_reminder, findsOneWidget);
     });
 
     group('barre de copie', () {
@@ -892,6 +902,7 @@ void main() {
         await pump(tester);
         await pageLoaded(tester);
         expect(find.text('Livrer chez Moussa'), findsOneWidget);
+        expect(_reminder, findsOneWidget);
         expect(copyBar, findsNothing);
 
         keyboardOpen(tester);
@@ -899,6 +910,13 @@ void main() {
 
         expect(copyBar, findsOneWidget);
         expect(find.byType(ShoppingSiteBottomCard), findsNothing);
+        // Rappel de paiement retiré pendant la saisie : la page garde la
+        // place pour le champ du marchand.
+        expect(_reminder, findsNothing);
+        expect(
+          tester.getTopLeft(find.byType(WebViewWidget)).dy,
+          lessThanOrEqualTo(tester.getBottomLeft(find.byType(AppBar)).dy),
+        );
         expect(tester.widget<ShoppingCopyBar>(copyBar).bid.id, 'a');
         // 900 dp d'écran, 300 dp de clavier : la barre finit au bord du
         // clavier, sous la page.
@@ -926,6 +944,79 @@ void main() {
         await settle(tester);
         expect(copyBar, findsNothing);
         expect(find.text('Livrer chez Moussa'), findsOneWidget);
+        expect(_reminder, findsOneWidget);
+      });
+
+      testWidgets('le colis change clavier ouvert : la barre repart de zéro, '
+          'le numéro copié est celui du nouveau colis', (tester) async {
+        final clipboard = <String>[];
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          (call) async {
+            if (call.method == 'Clipboard.setData') {
+              clipboard.add((call.arguments as Map)['text'] as String);
+            }
+            return null;
+          },
+        );
+        addTearDown(
+          () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            SystemChannels.platform,
+            null,
+          ),
+        );
+        setShoppingConfig(const ShoppingConfig(enabled: true));
+        when(
+          () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
+        ).thenAnswer((_) async => [listed('a'), listed('b', traveler: 'Awa')]);
+        when(
+          () => bids.getBidById('b'),
+        ).thenAnswer((_) async => detailed('b', traveler: 'Awa'));
+        when(() => bids.getCounterpartyContact('b')).thenAnswer(
+          (_) async => const ContactPhoneModel(phoneNumber: '+33611111111'),
+        );
+        when(() => bids.getCounterpartyContact('a')).thenAnswer(
+          (_) async => const ContactPhoneModel(phoneNumber: '+33622222222'),
+        );
+        await pump(
+          tester,
+          size: const Size(1000, 900),
+          args: ShoppingSiteArgs(
+            merchantCode: 'zara',
+            startUrl: Uri.parse('https://www.zara.com/fr/'),
+            bidId: 'b',
+          ),
+        );
+        await pageLoaded(tester);
+        keyboardOpen(tester);
+        await settle(tester);
+        final phone = find.byKey(const Key('shopping-copy-bar-phone'));
+
+        expect(tester.widget<ShoppingCopyBar>(copyBar).bid.id, 'b');
+        await tester.tap(phone);
+        await settle(tester);
+        expect(clipboard, ['+33611111111']);
+
+        // Commande de b enregistrée (feuille de commande, clavier encore
+        // ouvert) : la carte passe d'elle-même au colis a.
+        when(() => bids.getBidById('a')).thenAnswer((_) async => detailed('a'));
+        unawaited(
+          cardCubit!.orderFinished(
+            shoppingTestBid(
+              id: 'b',
+              travelerName: 'Awa',
+              shopping: shoppingTestView(orders: [shoppingTestOrder()]),
+            ),
+          ),
+        );
+        await settle(tester);
+        expect(tester.widget<ShoppingCopyBar>(copyBar).bid.id, 'a');
+
+        await tester.tap(phone);
+        await settle(tester);
+        verify(() => bids.getCounterpartyContact('a')).called(1);
+        expect(clipboard, ['+33611111111', '+33622222222']);
+        await tester.pump(const Duration(seconds: 3));
       });
 
       testWidgets('plusieurs colis, l un choisi : la barre porte son adresse', (

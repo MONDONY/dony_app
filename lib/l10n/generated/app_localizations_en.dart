@@ -30235,6 +30235,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingCopyChipExtra => 'Address line 2';
 
   @override
+  String get shoppingCopyChipPostalCode => 'Postal code';
+
+  @override
   String get shoppingCopyChipCity => 'City';
 
   @override

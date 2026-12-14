@@ -10360,6 +10360,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingCopyChipName': (l) => l.shoppingCopyChipName,
   'shoppingCopyChipStreet': (l) => l.shoppingCopyChipStreet,
   'shoppingCopyChipExtra': (l) => l.shoppingCopyChipExtra,
+  'shoppingCopyChipPostalCode': (l) => l.shoppingCopyChipPostalCode,
   'shoppingCopyChipCity': (l) => l.shoppingCopyChipCity,
   'shoppingCopyChipPhone': (l) => l.shoppingCopyChipPhone,
   'shoppingCopyChipDone': (l) => l.shoppingCopyChipDone,

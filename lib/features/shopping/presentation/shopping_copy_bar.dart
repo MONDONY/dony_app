@@ -9,6 +9,7 @@ import 'package:dony/features/matching/bloc/contact_reveal/contact_reveal_event.
 import 'package:dony/features/matching/bloc/contact_reveal/contact_reveal_state.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_card_cubit.dart';
+import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/presentation/shopping_delivery_card.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -30,21 +31,40 @@ BidModel? shoppingCopyBarBid(ShoppingSiteCardState state) {
   return ShoppingDeliveryCard.shows(bid) ? bid : null;
 }
 
+/// Lignes de la barre de copie : celles de la carte « Livrer chez »
+/// ([shoppingCopyLines]), mais le code postal et la ville en deux puces,
+/// comme les demandent presque tous les formulaires des marchands. Une
+/// ligne vide est sautée.
+List<ShoppingCopyLine> shoppingCopyBarLines(ShoppingReceptionAddress address) {
+  final postalCode = address.postalCode.trim();
+  final city = address.city.trim();
+  return [
+    for (final line in shoppingCopyLines(address))
+      if (line.field != ShoppingCopyField.city) line,
+    if (postalCode.isNotEmpty)
+      ShoppingCopyLine(ShoppingCopyField.postalCode, postalCode),
+    if (city.isNotEmpty) ShoppingCopyLine(ShoppingCopyField.city, city),
+  ];
+}
+
 /// Barre de copie du site marchand, au-dessus du clavier : quand l'expéditeur
 /// touche un champ du formulaire du marchand, le clavier s'ouvre et l'écran
 /// remplace la carte du bas (trop haute) par cette barre de 52 dp, pour
 /// coller l'adresse du voyageur au moment même où le marchand la demande.
 ///
-/// Une puce par ligne de l'adresse (Nom, Rue, Complément s'il existe, Ville :
-/// [shoppingCopyLines], les mêmes que la carte « Livrer chez »), puis
-/// Téléphone et « Tout copier ». Une puce copie sa seule valeur, vibre
+/// Une puce par ligne de l'adresse (Nom, Rue, Complément, Code postal,
+/// Ville, chacune seulement si sa valeur existe : [shoppingCopyBarLines]),
+/// puis Téléphone et « Tout copier ». Une puce copie sa seule valeur, vibre
 /// légèrement et affiche « Copié » pendant [feedbackDuration] ; la valeur
-/// n'est jamais écrite dans la barre.
+/// n'est jamais écrite dans la barre. Texte agrandi : la barre grandit avec
+/// ses puces, jamais un libellé rogné.
 ///
 /// Téléphone : demandé au serveur au tap seulement (`ContactRevealBloc`,
 /// `GET /bids/{id}/contact`, journalisé par le back), jamais au rendu, puis
-/// copié. Un voyageur qui masque son numéro : puce inerte « Numéro masqué ».
-/// Une autre erreur : un message, jamais un dialogue.
+/// copié, sauf si une autre puce a été copiée entre le tap et la réponse
+/// (la copie la plus récente reste). Un voyageur qui masque son numéro :
+/// puce inerte « Numéro masqué ». Une autre erreur : un message, jamais un
+/// dialogue.
 ///
 /// Les puces ne prennent jamais le focus (`ExcludeFocus`) et aucun geste
 /// n'ouvre de feuille ni de dialogue : le champ du marchand, dans la
@@ -52,7 +72,8 @@ BidModel? shoppingCopyBarBid(ShoppingSiteCardState state) {
 ///
 /// Rien si le back ne sert pas l'adresse. Masquée du replay. Chaque copie
 /// mesure son champ (`shopping_address_copied`, `surface: keyboard_bar`),
-/// jamais sa valeur.
+/// jamais sa valeur. L'écran la clé par l'identifiant du colis : un autre
+/// colis repart d'une barre neuve (numéro du bon colis).
 class ShoppingCopyBar extends StatefulWidget {
   const ShoppingCopyBar({
     super.key,
@@ -66,7 +87,8 @@ class ShoppingCopyBar extends StatefulWidget {
   /// Durée du « Copié » d'une puce.
   final Duration feedbackDuration;
 
-  /// Hauteur de la barre : une puce de 44 dp et sa marge.
+  /// Hauteur de la barre à la taille de texte normale : une puce de 44 dp et
+  /// sa marge. Plus haute si le texte est agrandi.
   static const double height = 52;
 
   @override
@@ -79,8 +101,16 @@ class _ShoppingCopyBarState extends State<ShoppingCopyBar> {
   final _copied = ValueNotifier<ShoppingCopyField?>(null);
   Timer? _reset;
 
+  /// Copies faites depuis l'ouverture de la barre.
+  int _copies = 0;
+
+  /// Valeur de [_copies] au tap qui a demandé le numéro, nulle hors
+  /// demande : un numéro reçu après une autre copie ne l'écrase pas.
+  int? _phoneTicket;
+
   void _copy(ShoppingCopyField field, String text) {
     if (!mounted) return;
+    _copies++;
     unawaited(Clipboard.setData(ClipboardData(text: text)));
     unawaited(HapticFeedback.selectionClick());
     logShoppingAddressCopied(
@@ -95,6 +125,17 @@ class _ShoppingCopyBarState extends State<ShoppingCopyBar> {
     });
   }
 
+  void _phoneRequested() => _phoneTicket = _copies;
+
+  /// Numéro reçu du serveur : copié seulement si rien d'autre ne l'a été
+  /// depuis le tap. Sinon il reste copiable d'un nouveau tap.
+  void _phoneArrived(String phone) {
+    final ticket = _phoneTicket;
+    _phoneTicket = null;
+    if (ticket == null || ticket != _copies) return;
+    _copy(ShoppingCopyField.phone, phone);
+  }
+
   @override
   void dispose() {
     _reset?.cancel();
@@ -107,6 +148,7 @@ class _ShoppingCopyBarState extends State<ShoppingCopyBar> {
         ShoppingCopyField.name => l.shoppingCopyChipName,
         ShoppingCopyField.street => l.shoppingCopyChipStreet,
         ShoppingCopyField.extra => l.shoppingCopyChipExtra,
+        ShoppingCopyField.postalCode => l.shoppingCopyChipPostalCode,
         ShoppingCopyField.city => l.shoppingCopyChipCity,
         ShoppingCopyField.phone => l.shoppingCopyChipPhone,
         ShoppingCopyField.all => l.shoppingCopyAll,
@@ -119,62 +161,84 @@ class _ShoppingCopyBarState extends State<ShoppingCopyBar> {
     if (address == null) return const SizedBox.shrink();
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
-    final lines = shoppingCopyLines(address);
+    final lines = shoppingCopyBarLines(address);
     final allText = address.copyAllTextWith(
       country: shoppingCountryLabel(l, address),
     );
     return BlocProvider<ContactRevealBloc>(
       create: (_) => getIt<ContactRevealBloc>(),
       child: DonyReplayMask(
-        child: DecoratedBox(
-          key: const Key('shopping-copy-bar'),
-          decoration: BoxDecoration(
-            color: cs.surface,
-            border: Border(top: BorderSide(color: cs.outlineVariant)),
-          ),
-          child: SizedBox(
-            height: ShoppingCopyBar.height,
-            // Les puces ne prennent jamais le focus : le champ du marchand
-            // le garde, le clavier reste ouvert.
-            child: ExcludeFocus(
-              child: ValueListenableBuilder<ShoppingCopyField?>(
-                valueListenable: _copied,
-                builder: (context, copied, _) {
-                  final chips = <Widget>[
-                    for (final line in lines)
-                      _CopyChip(
-                        field: line.field,
-                        label: _label(l, line.field),
-                        copied: copied == line.field,
-                        onTap: () => _copy(line.field, line.value),
+        // Absorbe tout tap hors d'une puce active (espace entre deux puces,
+        // marges, puce inerte « Numéro masqué », Téléphone en chargement) :
+        // sans lui, le tap descend jusqu'au `DonyKeyboardScope` de l'app,
+        // qui retire le focus ; sur Android la WebView le perd et le clavier
+        // se ferme. Les puces, plus profondes, gagnent toujours leur tap.
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTap: () {},
+          child: DecoratedBox(
+            key: const Key('shopping-copy-bar'),
+            decoration: BoxDecoration(
+              color: cs.surface,
+              border: Border(top: BorderSide(color: cs.outlineVariant)),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: ShoppingCopyBar.height,
+              ),
+              // Les puces ne prennent jamais le focus : le champ du marchand
+              // le garde, le clavier reste ouvert.
+              child: ExcludeFocus(
+                child: ValueListenableBuilder<ShoppingCopyField?>(
+                  valueListenable: _copied,
+                  builder: (context, copied, _) {
+                    final chips = <Widget>[
+                      for (final line in lines)
+                        _CopyChip(
+                          field: line.field,
+                          label: _label(l, line.field),
+                          copied: copied == line.field,
+                          onTap: () => _copy(line.field, line.value),
+                        ),
+                      _PhoneChip(
+                        bid: bid,
+                        label: _label(l, ShoppingCopyField.phone),
+                        copied: copied == ShoppingCopyField.phone,
+                        onRequested: _phoneRequested,
+                        onArrived: _phoneArrived,
+                        onCopy: (phone) =>
+                            _copy(ShoppingCopyField.phone, phone),
                       ),
-                    _PhoneChip(
-                      bid: bid,
-                      label: _label(l, ShoppingCopyField.phone),
-                      copied: copied == ShoppingCopyField.phone,
-                      onCopy: (phone) => _copy(ShoppingCopyField.phone, phone),
-                    ),
-                    _CopyChip(
-                      field: ShoppingCopyField.all,
-                      label: _label(l, ShoppingCopyField.all),
-                      semanticsLabel: l.shoppingCopyAll,
-                      copied: copied == ShoppingCopyField.all,
-                      onTap: () => _copy(ShoppingCopyField.all, allText),
-                    ),
-                  ];
-                  return ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: DonyLayout.hPadding(context),
-                      vertical:
-                          (ShoppingCopyBar.height - kDonyMinTapTarget) / 2,
-                    ),
-                    itemCount: chips.length,
-                    itemBuilder: (_, i) => chips[i],
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(width: DonySpacing.sm),
-                  );
-                },
+                      _CopyChip(
+                        field: ShoppingCopyField.all,
+                        label: _label(l, ShoppingCopyField.all),
+                        semanticsLabel: l.shoppingCopyAll,
+                        copied: copied == ShoppingCopyField.all,
+                        onTap: () => _copy(ShoppingCopyField.all, allText),
+                      ),
+                    ];
+                    // Rangée qui défile, haute comme ses puces : un texte
+                    // agrandi fait grandir la barre au lieu de rogner les
+                    // libellés.
+                    return SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: DonyLayout.hPadding(context),
+                        vertical:
+                            (ShoppingCopyBar.height - kDonyMinTapTarget) / 2,
+                      ),
+                      child: Row(
+                        children: [
+                          for (var i = 0; i < chips.length; i++) ...[
+                            if (i > 0) const SizedBox(width: DonySpacing.sm),
+                            chips[i],
+                          ],
+                        ],
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -215,11 +279,12 @@ class _CopyChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return Semantics(
-      key: Key('shopping-copy-bar-${field.name}'),
+      key: Key('shopping-copy-bar-${field.wire}'),
       container: true,
       button: true,
       enabled: onTap != null,
-      liveRegion: true,
+      // Seule la puce qui vient d'être copiée annonce « Copié ».
+      liveRegion: copied,
       label: copied
           ? l.shoppingCopyChipDone
           : (semanticsLabel ?? l.shoppingCopyField(label)),
@@ -248,6 +313,8 @@ class _PhoneChip extends StatelessWidget {
     required this.bid,
     required this.label,
     required this.copied,
+    required this.onRequested,
+    required this.onArrived,
     required this.onCopy,
   });
 
@@ -255,7 +322,14 @@ class _PhoneChip extends StatelessWidget {
   final String label;
   final bool copied;
 
-  /// Copie le numéro reçu (jamais affiché ni mesuré).
+  /// Tap qui demande le numéro au serveur.
+  final VoidCallback onRequested;
+
+  /// Numéro reçu du serveur (copié s'il n'a pas été devancé).
+  final void Function(String phone) onArrived;
+
+  /// Tap sur un numéro déjà reçu : copié aussitôt (jamais affiché ni
+  /// mesuré).
   final void Function(String phone) onCopy;
 
   static String? _phone(ContactRevealState state) {
@@ -276,7 +350,7 @@ class _PhoneChip extends StatelessWidget {
       listener: (context, state) {
         final phone = _phone(state);
         if (phone != null) {
-          onCopy(phone);
+          onArrived(phone);
           return;
         }
         if (state is ContactRevealError &&
@@ -310,6 +384,7 @@ class _PhoneChip extends StatelessWidget {
                     onCopy(phone);
                     return;
                   }
+                  onRequested();
                   context.read<ContactRevealBloc>().add(
                     ContactRevealRequested(bid.id),
                   );
@@ -328,7 +403,7 @@ class _PhoneHiddenChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = context.l10n.shoppingCopyPhoneHidden;
     return Semantics(
-      key: Key('shopping-copy-bar-${ShoppingCopyField.phone.name}'),
+      key: Key('shopping-copy-bar-${ShoppingCopyField.phone.wire}'),
       container: true,
       label: label,
       excludeSemantics: true,

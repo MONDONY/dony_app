@@ -25,10 +25,26 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// ne pas partager son numéro.
 const kPhoneHiddenByUserCode = 'phone-hidden-by-user';
 
-/// Champ copié de l'adresse du voyageur, valeur `field` de
-/// `shopping_address_copied` (son nom : `name`, `street`, `extra`, `city`,
-/// `phone`, `all`).
-enum ShoppingCopyField { name, street, extra, city, phone, all }
+/// Champ copié de l'adresse du voyageur ; [wire] est la valeur `field` de
+/// `shopping_address_copied` et le suffixe des clés de test.
+enum ShoppingCopyField {
+  name('name'),
+  street('street'),
+  extra('extra'),
+
+  /// Code postal seul (barre de copie seulement).
+  postalCode('postal_code'),
+
+  /// Carte : code postal et ville (`cityLine`) ; barre de copie : ville
+  /// seule.
+  city('city'),
+  phone('phone'),
+  all('all');
+
+  const ShoppingCopyField(this.wire);
+
+  final String wire;
+}
 
 /// Surface d'où l'adresse est copiée, valeur `surface` de
 /// `shopping_address_copied`.
@@ -54,7 +70,7 @@ class ShoppingCopyLine {
 
   /// Jamais la valeur dans un journal : le champ seul.
   @override
-  String toString() => 'ShoppingCopyLine(${field.name})';
+  String toString() => 'ShoppingCopyLine(${field.wire})';
 }
 
 /// Lignes à copier de [address], dans l'ordre : nom sur le colis, rue,
@@ -99,7 +115,7 @@ void logShoppingAddressCopied(
           code: bid.shopping?.merchantCode,
           name: bid.shopping?.merchantName,
         ),
-        field: field.name,
+        field: field.wire,
         surface: surface.wire,
       ),
     ),
@@ -162,13 +178,16 @@ class ShoppingDeliveryCard extends StatelessWidget {
     final rows = <Widget>[
       for (final line in shoppingCopyLines(address))
         _CopyRow(
-          field: line.field.name,
+          field: line.field.wire,
           onCopied: () => _logCopied(line.field),
           label: switch (line.field) {
             ShoppingCopyField.name => l.shoppingConsentNameLabel,
             ShoppingCopyField.street => l.shoppingDeliveryStreetLabel,
             ShoppingCopyField.extra => l.shoppingDeliveryExtraLabel,
-            _ => l.shoppingDeliveryCityLabel,
+            ShoppingCopyField.postalCode => l.shoppingCopyChipPostalCode,
+            ShoppingCopyField.city => l.shoppingDeliveryCityLabel,
+            ShoppingCopyField.phone => l.shoppingPhoneLabel,
+            ShoppingCopyField.all => l.shoppingCopyAll,
           },
           value: line.value,
           note: line.field == ShoppingCopyField.city ? countryLabel : null,

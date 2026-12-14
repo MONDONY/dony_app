@@ -2173,9 +2173,10 @@ abstract final class AnalyticsEvents {
   /// Adresse de réception du voyageur copiée par l'expéditeur (« Tout
   /// copier », « Copier » d'une ligne ou du téléphone, ou une puce de la
   /// barre de copie au-dessus du clavier). Propriétés `merchant`, `field`
-  /// (`all`, `name`, `street`, `extra`, `city`, `phone` : le champ, jamais sa
-  /// valeur), `surface` (`card` : carte « Livrer chez » ; `keyboard_bar` :
-  /// barre de copie du site marchand, clavier ouvert).
+  /// (`all`, `name`, `street`, `extra`, `postal_code` (barre seulement),
+  /// `city`, `phone` : le champ, jamais sa valeur), `surface` (`card` :
+  /// carte « Livrer chez » ; `keyboard_bar` : barre de copie du site
+  /// marchand, clavier ouvert).
   static const shoppingAddressCopied = 'shopping_address_copied';
 
   /// Commande enregistrée par l'expéditeur (`POST …/shopping/orders`).
