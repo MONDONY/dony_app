@@ -196,7 +196,7 @@ class _ItemRow extends StatelessWidget {
                 // nœud remplace celui du bouton.
                 Semantics(
                   link: true,
-                  label: '${l.shoppingItemOpen}, ${item.name}',
+                  label: l.shoppingItemOpenLabel(item.name),
                   onTap: onOpen,
                   excludeSemantics: true,
                   child: TextButton(

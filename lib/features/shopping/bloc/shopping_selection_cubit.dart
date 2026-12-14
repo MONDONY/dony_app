@@ -5,11 +5,14 @@ import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/shopping/data/shopping_image_fetcher.dart';
 import 'package:dony/features/shopping/domain/shopping_analytics.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_currency.dart';
 import 'package:dony/features/shopping/domain/shopping_eligibility.dart'
     show isValidShoppingCartUrl;
 import 'package:dony/features/shopping/domain/shopping_product_snapshot.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_product_reader.dart';
+import 'package:dony/features/shopping/presentation/shopping_site_controller.dart'
+    show shoppingSiteDisplayHost;
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -29,7 +32,8 @@ enum ShoppingSelectionNotice {
   notProductPage,
 
   /// La page porte un champ de carte ou de mot de passe, ou un cadre de
-  /// paiement : « Cette page contient un paiement : elle n'est pas lue… »
+  /// paiement : « Cette page contient un champ de paiement ou de connexion :
+  /// elle n'est pas lue… »
   /// (aussi sur une vraie fiche produit qui embarque un cadre Stripe ou
   /// PayPal).
   paymentPage,
@@ -143,11 +147,13 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
   /// appui pendant la lecture est ignoré (`null`). Après un cadre de
   /// paiement ou une réponse illisible, le lien et le titre de la page
   /// ([ShoppingProductReader.manualPrefill]) préparent l'ajout à la main.
+  /// [siteHost] : voir [addFromRead].
   Future<ShoppingSelectionAdd?> addFromPage(
     ShoppingProductReader reader, {
     required String merchantKey,
     String? merchantCode,
     required String merchantName,
+    String? siteHost,
   }) async {
     if (isClosed || state.busy) return null;
     emit(state.copyWith(busy: true, clearNotice: true));
@@ -177,6 +183,7 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
       merchantCode: merchantCode,
       merchantName: merchantName,
       manualPrefill: prefill,
+      siteHost: siteHost,
     );
   }
 
@@ -187,15 +194,30 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
   /// refusée, page sans les informations de l'article, cubit fermé).
   /// [manualPrefill] : lien et titre de la page, proposés pour l'ajout à la
   /// main après un cadre de paiement ou une réponse illisible.
+  ///
+  /// [siteHost] : hôte du site ouvert dans l'app. Un article d'un autre site
+  /// (l'expéditeur a suivi un lien vers une autre boutique) n'est jamais
+  /// rangé sous la boutique ouverte : il devient un « Autre site » sous
+  /// l'hôte de l'article ([_merchantFor]).
   Future<ShoppingSelectionAdd?> addFromRead(
     ShoppingProductRead read, {
     required String merchantKey,
     String? merchantCode,
     required String merchantName,
     ShoppingProductManual? manualPrefill,
+    String? siteHost,
   }) async {
     if (isClosed) return null;
-    final merchant = shoppingVitrineAnalyticsCode(merchantCode);
+    final shop = read is ShoppingProductFound
+        ? _merchantFor(
+            read.snapshot.productUrl,
+            merchantKey: merchantKey,
+            merchantCode: merchantCode,
+            merchantName: merchantName,
+            siteHost: siteHost,
+          )
+        : (key: merchantKey, code: merchantCode, name: merchantName);
+    final merchant = shoppingVitrineAnalyticsCode(shop.code);
     switch (read) {
       case ShoppingProductRefused(:final reason):
         _logFailed(merchant, reason.name);
@@ -218,9 +240,9 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
         final now = _clock();
         final item = ShoppingSelectionItem(
           localId: _nextLocalId(now),
-          merchantKey: merchantKey,
-          merchantCode: merchantCode,
-          merchantName: merchantName,
+          merchantKey: shop.key,
+          merchantCode: shop.code,
+          merchantName: shop.name,
           name: snapshot.name,
           priceAmount: snapshot.priceAmount,
           priceCurrency: snapshot.priceCurrency,
@@ -267,6 +289,9 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
   /// plus ; le fragment est retiré), prix facultatif dans ]0 ; 100 000]
   /// avec sa devise `[A-Z]{3}`, photo facultative ([photoPath], rangée dans
   /// le dossier de la sélection puis effacée de son emplacement d'origine).
+  /// Une devise hors des codes ISO 4217 en circulation
+  /// ([shoppingIsoCurrency]) laisse l'article sans prix. [siteHost] : voir
+  /// [addFromRead].
   ///
   /// Rend l'issue de l'ajout, ou `null` pour une saisie hors de ces bornes
   /// (rien n'est ajouté). La photo est prise en charge dans tous les cas :
@@ -280,6 +305,7 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
     required String merchantKey,
     String? merchantCode,
     required String merchantName,
+    String? siteHost,
   }) async {
     final cleanName = shoppingProductCleanText(name);
     final link = productUrl.removeFragment();
@@ -296,16 +322,28 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
       if (photoPath != null) await _images.discard(photoPath);
       return null;
     }
-    final merchant = shoppingVitrineAnalyticsCode(merchantCode);
-    final now = _clock();
-    final item = ShoppingSelectionItem(
-      localId: _nextLocalId(now),
+    // `RMB`, `NTD` : le back refuserait toute la demande, l'article reste
+    // sans prix.
+    final currency = priceAmount == null
+        ? null
+        : shoppingIsoCurrency(priceCurrency);
+    final shop = _merchantFor(
+      link,
       merchantKey: merchantKey,
       merchantCode: merchantCode,
       merchantName: merchantName,
+      siteHost: siteHost,
+    );
+    final merchant = shoppingVitrineAnalyticsCode(shop.code);
+    final now = _clock();
+    final item = ShoppingSelectionItem(
+      localId: _nextLocalId(now),
+      merchantKey: shop.key,
+      merchantCode: shop.code,
+      merchantName: shop.name,
       name: cleanName,
-      priceAmount: priceAmount,
-      priceCurrency: priceAmount == null ? null : priceCurrency,
+      priceAmount: currency == null ? null : priceAmount,
+      priceCurrency: currency,
       productUrl: link,
       imageSourceUrl: null,
       source: ShoppingItemSource.manual,
@@ -323,7 +361,12 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
     final previousPath = previous?.localImagePath;
     var withImage = false;
     if (photoPath != null) {
+      // Un téléchargement de la page encore en cours pour cet article n'est
+      // plus le plus récent : il ne remplacera pas la photo choisie.
+      final run = ++_imageRunSequence;
+      _imageRuns[localId] = run;
       final adopted = await _images.adoptPhoto(photoPath, localId: localId);
+      if (_imageRuns[localId] == run) _imageRuns.remove(localId);
       await _images.discard(photoPath);
       if (adopted case ShoppingImageFetched(:final path)) {
         withImage = _setImage(localId, path);
@@ -341,7 +384,7 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
       _logAdded(
         merchant,
         ShoppingItemSource.manual,
-        withPrice: priceAmount != null,
+        withPrice: item.priceAmount != null,
         withImage: withImage,
       );
     }
@@ -484,6 +527,29 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
 
   static String _nextLocalId(DateTime now) =>
       '${now.microsecondsSinceEpoch}-${_sequence++}';
+
+  /// Boutique d'un article de lien [productUrl] : celle du site ouvert
+  /// ([merchantKey], [merchantCode], [merchantName]) si l'article est sur ce
+  /// site ([siteHost], `shoppingIsSameSite` : même hôte, sous-domaine, ou
+  /// sous-domaine du même domaine parent, `m.shein.com` sur
+  /// `fr.shein.com`) ou si [siteHost] est nul ; sinon un « Autre site » sous
+  /// l'hôte affiché de l'article (code nul, clé et nom = hôte), que les
+  /// mesures ne portent jamais.
+  static ({String key, String? code, String name}) _merchantFor(
+    Uri productUrl, {
+    required String merchantKey,
+    required String? merchantCode,
+    required String merchantName,
+    required String? siteHost,
+  }) {
+    if (siteHost == null ||
+        siteHost.isEmpty ||
+        shoppingIsSameSite(productUrl.host, siteHost)) {
+      return (key: merchantKey, code: merchantCode, name: merchantName);
+    }
+    final host = shoppingSiteDisplayHost(productUrl.host);
+    return (key: host, code: null, name: host);
+  }
 
   /// Un cadre de paiement ou une réponse illisible laissent proposer
   /// l'ajout à la main ; un panier, une page changée, non.

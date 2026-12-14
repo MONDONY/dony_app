@@ -72,16 +72,64 @@ List<int> _padded(List<int> head, [int length = 64]) => [
   ...List.filled(length - head.length, 0x11),
 ];
 
-final _jpeg = _padded([0xFF, 0xD8, 0xFF, 0xE0]);
-final _png = _padded([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
-final _webp = _padded([
-  ...'RIFF'.codeUnits,
-  0x24,
-  0,
-  0,
-  0,
-  ...'WEBP'.codeUnits,
+List<int> _u32be(int v) => [
+  v >> 24 & 0xFF,
+  v >> 16 & 0xFF,
+  v >> 8 & 0xFF,
+  v & 0xFF,
+];
+
+List<int> _u24le(int v) => [v & 0xFF, v >> 8 & 0xFF, v >> 16 & 0xFF];
+
+/// JPEG minuscule construit à la main : SOI, APP0 (JFIF), SOF0 aux
+/// dimensions données, EOI. Jamais décodé : seul l'en-tête compte.
+List<int> _jpegOf(int width, int height, {int sof = 0xC0}) => [
+  0xFF, 0xD8, //
+  0xFF, 0xE0, 0x00, 0x10, ...'JFIF'.codeUnits, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0,
+  0xFF, sof, 0x00, 0x11, 0x08, height >> 8, height & 0xFF, //
+  width >> 8, width & 0xFF, 3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1,
+  0xFF, 0xD9,
+];
+
+/// PNG minuscule : signature puis bloc `IHDR` aux dimensions données (CRC
+/// nul, jamais vérifié : l'image n'est pas décodée).
+List<int> _pngOf(int width, int height) => [
+  0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, //
+  ..._u32be(13), ...'IHDR'.codeUnits, ..._u32be(width), ..._u32be(height),
+  8, 6, 0, 0, 0, 0, 0, 0, 0,
+];
+
+List<int> _riff(String chunk, List<int> data) => [
+  ...'RIFF'.codeUnits, ..._u24le(12 + data.length), 0, //
+  ...'WEBP'.codeUnits, ...chunk.codeUnits, ..._u24le(data.length), 0,
+  ...data,
+];
+
+/// WebP avec pertes (`VP8 `, trame clé, 14 bits par côté).
+List<int> _webpLossyOf(int width, int height) => _riff('VP8 ', [
+  0x00, 0x00, 0x00, 0x9D, 0x01, 0x2A, //
+  width & 0xFF, width >> 8 & 0x3F, height & 0xFF, height >> 8 & 0x3F,
 ]);
+
+/// WebP sans perte (`VP8L`, largeur - 1 et hauteur - 1 sur 14 bits).
+List<int> _webpLosslessOf(int width, int height) {
+  final bits = (width - 1) | (height - 1) << 14;
+  return _riff('VP8L', [
+    0x2F,
+    bits & 0xFF,
+    bits >> 8 & 0xFF,
+    bits >> 16 & 0xFF,
+    bits >> 24 & 0xFF,
+  ]);
+}
+
+/// WebP étendu (`VP8X`, toile de largeur - 1 et hauteur - 1 sur 24 bits).
+List<int> _webpExtendedOf(int width, int height) =>
+    _riff('VP8X', [0, 0, 0, 0, ..._u24le(width - 1), ..._u24le(height - 1)]);
+
+final _jpeg = _jpegOf(800, 600);
+final _png = _pngOf(800, 600);
+final _webp = _webpLossyOf(800, 600);
 
 const _image = 'https://static.zara.net/photos/robe.jpg';
 
@@ -383,6 +431,149 @@ void main() {
     expect(leftFiles(), isEmpty);
   });
 
+  test('duplicate header (Headers.value throws) : network, never throws, '
+      'no file', () async {
+    adapter.replies[_image] = _Reply(
+      200,
+      headers: {
+        'content-type': ['image/jpeg', 'image/png'],
+      },
+      body: [Uint8List.fromList(_jpeg)],
+    );
+    expect(
+      failure(await fetcher().fetch(Uri.parse(_image), localId: 'a')),
+      ShoppingImageFailure.network,
+    );
+    adapter.replies[_image] = _Reply(
+      302,
+      headers: {
+        'location': [
+          'https://cdn1.zara.net/r.jpg',
+          'https://cdn2.zara.net/r.jpg',
+        ],
+      },
+    );
+    expect(
+      failure(await fetcher().fetch(Uri.parse(_image), localId: 'a')),
+      ShoppingImageFailure.network,
+    );
+    expect(leftFiles(), isEmpty);
+  });
+
+  group('dimensions read in the header', () {
+    Future<ShoppingImageFetch> serve(String type, List<int> bytes) {
+      adapter.replies[_image] = _Reply.image(type, bytes);
+      return fetcher().fetch(Uri.parse(_image), localId: 'a');
+    }
+
+    test('PNG with an IHDR of 20000 x 20000 (a tiny file) : refused, the '
+        'folder stays empty', () async {
+      final bomb = _pngOf(20000, 20000);
+      expect(bomb.length, lessThan(64));
+      final result = await serve('image/png', bomb);
+      expect(failure(result), ShoppingImageFailure.tooManyPixels);
+      expect(leftFiles(), isEmpty);
+    });
+
+    test('JPEG with a SOF of 9000 x 100 : refused (side over 8000)', () async {
+      final result = await serve('image/jpeg', _jpegOf(9000, 100));
+      expect(failure(result), ShoppingImageFailure.tooManyPixels);
+      expect(leftFiles(), isEmpty);
+    });
+
+    test('WebP VP8X of 10000 x 10000 : refused', () async {
+      final result = await serve('image/webp', _webpExtendedOf(10000, 10000));
+      expect(failure(result), ShoppingImageFailure.tooManyPixels);
+      expect(leftFiles(), isEmpty);
+    });
+
+    test('7000 x 7000 : each side fits, 49 megapixels do not', () async {
+      final result = await serve('image/png', _pngOf(7000, 7000));
+      expect(failure(result), ShoppingImageFailure.tooManyPixels);
+      expect(leftFiles(), isEmpty);
+    });
+
+    test('800 x 600 in every format : accepted', () async {
+      for (final (type, bytes) in [
+        ('image/jpeg', _jpegOf(800, 600)),
+        ('image/png', _pngOf(800, 600)),
+        ('image/webp', _webpLossyOf(800, 600)),
+        ('image/webp', _webpLosslessOf(800, 600)),
+        ('image/webp', _webpExtendedOf(800, 600)),
+      ]) {
+        final result = await serve(type, bytes);
+        expect(result, isA<ShoppingImageFetched>(), reason: '$type $bytes');
+        expect((result as ShoppingImageFetched).bytes, bytes.length);
+      }
+    });
+
+    test('8000 x 5000 (exactly 40 megapixels) : accepted', () async {
+      final result = await serve('image/jpeg', _jpegOf(8000, 5000));
+      expect(result, isA<ShoppingImageFetched>());
+    });
+
+    test('truncated or unreadable header : refused, no file', () async {
+      final png = _pngOf(800, 600);
+      final jpeg = _jpegOf(800, 600);
+      for (final (type, bytes) in [
+        // Signature et longueur du bloc, sans les dimensions.
+        ('image/png', png.sublist(0, 18)),
+        // Premier bloc autre que IHDR.
+        ('image/png', [...png.sublist(0, 12), ...'IDAT'.codeUnits, ...png]),
+        // SOI et APP0, puis la fin du fichier avant toute trame.
+        ('image/jpeg', jpeg.sublist(0, 20)),
+        // SOF coupé au milieu des dimensions.
+        ('image/jpeg', jpeg.sublist(0, 26)),
+        // Début des données (SOS) avant toute trame.
+        ('image/jpeg', [0xFF, 0xD8, 0xFF, 0xDA, 0x00, 0x08, ...jpeg]),
+        // VP8 sans code de départ.
+        ('image/webp', _webpLossyOf(800, 600)..[23] = 0),
+        // Bloc inconnu.
+        ('image/webp', _riff('ALPH', List.filled(20, 1))),
+      ]) {
+        expect(
+          failure(await serve(type, bytes)),
+          ShoppingImageFailure.notImage,
+          reason: '$type $bytes',
+        );
+      }
+      // Dimension nulle.
+      expect(
+        failure(await serve('image/png', _pngOf(0, 600))),
+        ShoppingImageFailure.notImage,
+      );
+      expect(leftFiles(), isEmpty);
+    });
+
+    test('shoppingImagePixelSize skips fill bytes, RST markers, DHT and a '
+        'large APP1 before the frame', () {
+      final exif = List.filled(70000, 0x45);
+      final jpeg = [
+        0xFF, 0xD8, //
+        0xFF, 0xE1, 0xFF, 0xFF, ...exif.sublist(0, 0xFFFF - 2),
+        0xFF, 0xFF, 0xFF, 0xD0, // remplissage puis RST0
+        0xFF, 0xC4, 0x00, 0x04, 0x00, 0x00, // DHT : pas une trame
+        0xFF, 0xC2, 0x00, 0x11, 0x08, 0x02, 0x58, 0x03, 0x20, //
+        3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1, //
+      ];
+      expect(shoppingImagePixelSize(jpeg), (width: 800, height: 600));
+      expect(shoppingImagePixelSize(_jpegOf(800, 600, sof: 0xCC)), isNull);
+      expect(shoppingImagePixelSize(_pngOf(20000, 20000)), (
+        width: 20000,
+        height: 20000,
+      ));
+      expect(shoppingImagePixelSize(_webpLosslessOf(16384, 1)), (
+        width: 16384,
+        height: 1,
+      ));
+      expect(shoppingImagePixelSize(_webpExtendedOf(10000, 10000)), (
+        width: 10000,
+        height: 10000,
+      ));
+      expect(shoppingImagePixelSize('GIF89a......'.codeUnits), isNull);
+    });
+  });
+
   group('photo joined by hand', () {
     test('copied under <localId> in the selection folder', () async {
       final picked = File('${root.path}/picked.jpg')..writeAsBytesSync(_jpeg);
@@ -418,6 +609,19 @@ void main() {
         expect(
           failure(await fetcher().adoptPhoto(big.path, localId: 'm1')),
           ShoppingImageFailure.tooLarge,
+        );
+        expect(leftFiles(), isEmpty);
+      },
+    );
+
+    test(
+      '20000 x 20000 photo : refused by its header, nothing copied',
+      () async {
+        final bomb = File('${root.path}/bomb.png')
+          ..writeAsBytesSync(_pngOf(20000, 20000));
+        expect(
+          failure(await fetcher().adoptPhoto(bomb.path, localId: 'm1')),
+          ShoppingImageFailure.tooManyPixels,
         );
         expect(leftFiles(), isEmpty);
       },

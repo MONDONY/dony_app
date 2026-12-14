@@ -140,6 +140,49 @@ void main() {
     expect(FakeWebViewPlatform.cookieClears, 1);
   });
 
+  group('lancement de l app', () {
+    test('images laissées par une session arrêtée sans déconnexion : le '
+        'dossier est vidé, le reste du dossier temporaire gardé', () async {
+      // Lancement : la sélection, en mémoire, est vide.
+      ShoppingSelectionStore.clear();
+      ShoppingCartDraftStore.clear();
+      final folder = Directory('${temp.path}/$kShoppingSelectionFolderName')
+        ..createSync(recursive: true);
+      final orphan = File('${folder.path}/1765700000-1.jpg')
+        ..writeAsBytesSync([1, 2, 3]);
+      final other = File('${temp.path}/autre.tmp')..writeAsBytesSync([4]);
+
+      await deleteShoppingFilesOfPreviousRun();
+
+      expect(orphan.existsSync(), isFalse);
+      expect(folder.existsSync(), isFalse);
+      expect(other.existsSync(), isTrue);
+    });
+
+    test('la sélection compte déjà un article : rien n est effacé', () async {
+      expect(ShoppingSelectionStore.items, isNotEmpty);
+      final folder = Directory('${temp.path}/$kShoppingSelectionFolderName')
+        ..createSync(recursive: true);
+      final image = File('${folder.path}/a.jpg')..writeAsBytesSync([1, 2, 3]);
+
+      await deleteShoppingFilesOfPreviousRun();
+
+      expect(image.existsSync(), isTrue);
+    });
+
+    test('dossier absent ou dossier temporaire illisible : rien ne '
+        'remonte', () async {
+      ShoppingSelectionStore.clear();
+      await expectLater(deleteShoppingFilesOfPreviousRun(), completes);
+      await expectLater(
+        deleteShoppingFilesOfPreviousRun(
+          tempRoot: () async => throw const FileSystemException('refusé'),
+        ),
+        completes,
+      );
+    });
+  });
+
   test('clearShoppingSiteCookies ne lève jamais', () async {
     FakeWebViewPlatform.clearCookiesThrows = true;
     await expectLater(clearShoppingSiteCookies(), completes);

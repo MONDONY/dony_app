@@ -256,6 +256,47 @@ void main() {
       expect(logged(), {'field': 'all', 'surface': 'card'});
     });
 
+    testWidgets('boutique de la vitrine servie par le back : son code, comme '
+        'les mesures de sélection et de colis', (tester) async {
+      await pump(
+        tester,
+        card(
+          () => shoppingTestBid(
+            shopping: shoppingTestView(
+              merchantCode: 'sephora',
+              merchantName: 'Sephora',
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const Key('shopping-copy-all')));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 3));
+
+      expect(logged(), {
+        'merchant': 'sephora',
+        'field': 'all',
+        'surface': 'card',
+      });
+    });
+
+    testWidgets('sans code, une boutique embarquée reconnue par son nom : son '
+        'code, comme shopping_item_link_opened', (tester) async {
+      await pump(
+        tester,
+        card(
+          () => shoppingTestBid(
+            shopping: shoppingTestView(merchantCode: null, merchantName: 'H&M'),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const Key('shopping-copy-all')));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 3));
+
+      expect(logged(), {'merchant': 'hm', 'field': 'all', 'surface': 'card'});
+    });
+
     testWidgets('copier le téléphone : le champ phone, jamais le numéro', (
       tester,
     ) async {

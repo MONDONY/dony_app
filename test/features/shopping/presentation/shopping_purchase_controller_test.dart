@@ -380,6 +380,25 @@ void main() {
       expect(c.details()!.items.single.imageKey, isNull);
     });
 
+    test('image arrivée après « Trouver un voyageur » : la demande prend '
+        'celle que la sélection garde maintenant', () async {
+      // Copie figée du brouillon : l'image n'était pas encore téléchargée.
+      final frozen = _item('zara');
+      ShoppingSelectionStore.add(frozen);
+      ShoppingCartDraftStore.set(_draft(items: [frozen]));
+      // Elle arrive ensuite dans la sélection.
+      final path = image('item-1');
+      ShoppingSelectionStore.update(frozen.copyWith(localImagePath: path));
+
+      final c = controller()..applyPendingDraft();
+      c.deliveryDate.value = DateTime(2026, 12, 20);
+      await settle();
+
+      expect(c.items.value.single.localImagePath, path);
+      verify(() => repo.uploadBidPhoto(path)).called(1);
+      expect(c.details()!.items.single.imageKey, 'bids/sender-1/panier.jpg');
+    });
+
     test('fichier déjà effacé (« Retirer », déconnexion) : aucun envoi, '
         'article sans image, jamais d exception', () async {
       final gone = '${tmp.path}/disparu.jpg';

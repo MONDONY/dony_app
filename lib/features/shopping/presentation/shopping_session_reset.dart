@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/data/shopping_image_fetcher.dart';
@@ -31,6 +32,23 @@ void resetShoppingSessionMemory({ShoppingSiteBannerMemory? bannerMemory}) {
   unawaited(deleteShoppingSelectionFiles());
   bannerMemory?.reset();
   unawaited(clearShoppingSiteCookies());
+}
+
+/// Lancement de l'app : vide le dossier des images de la sélection
+/// ([deleteShoppingSelectionFiles]). La sélection ne vit qu'en mémoire : une
+/// session arrêtée sans déconnexion (app tuée, téléphone redémarré) y laisse
+/// des images que plus rien ne référence. Ne lève jamais.
+///
+/// Appelé par `main.dart` au premier chargement du drapeau Shopping, avant
+/// de l'allumer : tant qu'il est éteint, la barre « Ajouter à ma
+/// sélection » n'existe pas, aucun article de la session courante ne peut
+/// donc perdre son image. Par sûreté, rien si la sélection compte déjà un
+/// article.
+Future<void> deleteShoppingFilesOfPreviousRun({
+  Future<Directory> Function()? tempRoot,
+}) async {
+  if (ShoppingSelectionStore.items.isNotEmpty) return;
+  await deleteShoppingSelectionFiles(tempRoot: tempRoot);
 }
 
 /// Vide les cookies de la WebView (`WebViewCookieManager`). Ne lève jamais :

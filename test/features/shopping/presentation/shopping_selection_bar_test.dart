@@ -244,8 +244,8 @@ void main() {
     expect(ShoppingSelectionStore.items, isEmpty);
     expect(
       find.text(
-        "Cette page contient un paiement : elle n'est pas lue. Ajoutez "
-        "l'article à la main.",
+        'Cette page contient un champ de paiement ou de connexion : elle '
+        "n'est pas lue. Ajoutez l'article à la main.",
       ),
       findsOneWidget,
     );

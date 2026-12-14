@@ -29820,7 +29820,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingSelectionPaymentPage =>
-      'This page contains a payment form, so it isn\'t read. Add the item manually.';
+      'This page contains a payment or sign-in field, so it isn\'t read. Add the item manually.';
 
   @override
   String get shoppingSelectionPageChanged =>
@@ -29897,6 +29897,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingItemOpen => 'View the item';
+
+  @override
+  String shoppingItemOpenLabel(String name) {
+    return 'View the item, $name';
+  }
 
   @override
   String shoppingItemsMore(int count) {

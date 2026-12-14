@@ -65,6 +65,22 @@ void main() {
       );
     });
 
+    test('devise hors ISO 4217 (RMB, NTD, GBX) : l article part sans prix, '
+        'jamais un 422 sur toute la demande', () {
+      for (final bad in ['RMB', 'NTD', 'GBX', 'rmb', 'XTS']) {
+        final d = shoppingItemDetailsOf(_item(currency: bad));
+        expect(d, isNotNull, reason: bad);
+        expect(d!.name, 'Robe midi satinée');
+        expect(d.priceAmount, isNull, reason: bad);
+        expect(d.priceCurrency, isNull, reason: bad);
+      }
+      for (final ok in ['EUR', 'XOF', 'XAF', 'USD', 'MAD', 'AED', 'GBP']) {
+        final d = shoppingItemDetailsOf(_item(currency: ok))!;
+        expect(d.priceAmount, 39.95, reason: ok);
+        expect(d.priceCurrency, ok);
+      }
+    });
+
     test('prix sans devise (ou l inverse) : ni l un ni l autre', () {
       final noCurrency = shoppingItemDetailsOf(_item(currency: null))!;
       expect(noCurrency.priceAmount, isNull);

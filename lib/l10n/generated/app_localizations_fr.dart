@@ -30014,7 +30014,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shoppingSelectionPaymentPage =>
-      'Cette page contient un paiement : elle n\'est pas lue. Ajoutez l\'article à la main.';
+      'Cette page contient un champ de paiement ou de connexion : elle n\'est pas lue. Ajoutez l\'article à la main.';
 
   @override
   String get shoppingSelectionPageChanged =>
@@ -30094,6 +30094,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shoppingItemOpen => 'Voir l\'article';
+
+  @override
+  String shoppingItemOpenLabel(String name) {
+    return 'Voir l\'article, $name';
+  }
 
   @override
   String shoppingItemsMore(int count) {

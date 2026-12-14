@@ -3,10 +3,20 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Taille maximale d'une image d'article gardée sur le téléphone.
 const kShoppingItemImageMaxBytes = 5 * 1024 * 1024;
+
+/// Côté maximal d'une image d'article, en pixels.
+const kShoppingItemImageMaxSide = 8000;
+
+/// Pixels au plus d'une image d'article (largeur × hauteur), la borne du
+/// back (`ImageProcessingService.MAX_PIXELS`). La borne de 5 Mo porte sur
+/// le fichier compressé : un PNG uni de 20 000 × 20 000 tient en 2 Mo et
+/// prendrait ~1,6 Go une fois décodé, `cacheWidth` ou non.
+const kShoppingItemImageMaxPixels = 40000000;
 
 /// Redirections suivies au plus pour une image d'article.
 const kShoppingItemImageMaxRedirects = 3;
@@ -37,11 +47,16 @@ enum ShoppingImageFailure {
   /// Réponse autre que 2xx (ou redirection sans adresse).
   httpError,
 
-  /// Type annoncé ou octets de tête autres que JPEG, PNG ou WebP.
+  /// Type annoncé ou octets de tête autres que JPEG, PNG ou WebP, ou
+  /// dimensions illisibles ou nulles dans l'en-tête.
   notImage,
 
   /// Plus de [kShoppingItemImageMaxBytes] octets.
   tooLarge,
+
+  /// Dimensions lues dans l'en-tête au-delà de [kShoppingItemImageMaxSide]
+  /// pixels de côté ou de [kShoppingItemImageMaxPixels] pixels.
+  tooManyPixels,
 
   /// Délai total dépassé.
   timeout,
@@ -97,6 +112,11 @@ final class ShoppingImageFetchFailed extends ShoppingImageFetch {
 ///   avant d'écrire quoi que ce soit ; l'extension suit les octets ;
 /// - [kShoppingItemImageMaxBytes] au plus : lecture coupée et fichier
 ///   partiel supprimé au-delà ;
+/// - dimensions lues dans l'en-tête, sans décoder l'image
+///   ([shoppingImagePixelSize] : PNG `IHDR`, JPEG `SOF`, WebP `VP8`, `VP8L`,
+///   `VP8X`) : [kShoppingItemImageMaxSide] pixels de côté et
+///   [kShoppingItemImageMaxPixels] pixels au plus, sinon le fichier est
+///   supprimé avant d'être rendu ;
 /// - [timeout] au total, requêtes et écriture comprises.
 ///
 /// L'image n'est écrite que dans `<temp>/shopping_selection/<localId>.<ext>`
@@ -130,7 +150,9 @@ class ShoppingImageFetcher {
   static int _partSequence = 0;
 
   /// Télécharge [url] sous `<localId>.<ext>` dans le dossier de la
-  /// sélection. Ne lève jamais.
+  /// sélection. Ne lève jamais : une erreur imprévue (`Headers.value` sur un
+  /// en-tête en double, dossier illisible) donne
+  /// [ShoppingImageFailure.network].
   Future<ShoppingImageFetch> fetch(Uri url, {required String localId}) async {
     if (!_isSafe(url)) {
       return const ShoppingImageFetchFailed(ShoppingImageFailure.notHttps);
@@ -142,13 +164,17 @@ class ShoppingImageFetcher {
       job.abandon();
       await job.discardPart();
       return const ShoppingImageFetchFailed(ShoppingImageFailure.timeout);
+    } on Object {
+      job.abandon();
+      await job.discardPart();
+      return const ShoppingImageFetchFailed(ShoppingImageFailure.network);
     }
   }
 
   /// Range la photo [sourcePath] (jointe à la main) sous `<localId>.<ext>`
   /// dans le dossier de la sélection, mêmes bornes que [fetch] (5 Mo, JPEG,
-  /// PNG ou WebP reconnu aux octets). La photo d'origine n'est pas touchée.
-  /// Ne lève jamais.
+  /// PNG ou WebP reconnu aux octets, dimensions lues dans l'en-tête). La
+  /// photo d'origine n'est pas touchée. Ne lève jamais.
   Future<ShoppingImageFetch> adoptPhoto(
     String sourcePath, {
     required String localId,
@@ -164,6 +190,8 @@ class ShoppingImageFetcher {
       if (kind == null) {
         return const ShoppingImageFetchFailed(ShoppingImageFailure.notImage);
       }
+      final pixels = _checkPixels(await source.readAsBytes());
+      if (pixels != null) return ShoppingImageFetchFailed(pixels);
       final dir = await _selectionDir();
       final target = '${dir.path}/${_fileStem(localId)}.${kind.extension}';
       await source.copy(target);
@@ -310,6 +338,13 @@ class ShoppingImageFetcher {
       if (job.abandoned) {
         return const ShoppingImageFetchFailed(ShoppingImageFailure.timeout);
       }
+      // Dimensions lues dans l'en-tête avant de rendre le fichier : refusé,
+      // le fichier partiel est supprimé (`finally`).
+      final pixels = _checkPixels(await part.readAsBytes());
+      if (pixels != null) return ShoppingImageFetchFailed(pixels);
+      if (job.abandoned) {
+        return const ShoppingImageFetchFailed(ShoppingImageFailure.timeout);
+      }
       final target = '${part.parent.path}/$stem.${kind.extension}';
       await part.rename(target);
       job.part = null;
@@ -399,12 +434,138 @@ class ShoppingImageFetcher {
     return null;
   }
 
+  /// Raison du refus d'une image d'octets [bytes] par ses dimensions, nulle
+  /// si elle passe : en-tête illisible ou dimension nulle
+  /// ([ShoppingImageFailure.notImage]), plus de [kShoppingItemImageMaxSide]
+  /// pixels de côté ou de [kShoppingItemImageMaxPixels] pixels
+  /// ([ShoppingImageFailure.tooManyPixels]).
+  static ShoppingImageFailure? _checkPixels(Uint8List bytes) {
+    final size = shoppingImagePixelSize(bytes);
+    if (size == null || size.width <= 0 || size.height <= 0) {
+      return ShoppingImageFailure.notImage;
+    }
+    if (size.width > kShoppingItemImageMaxSide ||
+        size.height > kShoppingItemImageMaxSide ||
+        size.width * size.height > kShoppingItemImageMaxPixels) {
+      return ShoppingImageFailure.tooManyPixels;
+    }
+    return null;
+  }
+
   /// Nom de fichier sûr tiré de l'identifiant local (généré par l'app).
   static String _fileStem(String localId) {
     final stem = localId.replaceAll(RegExp('[^A-Za-z0-9_-]'), '_');
     return stem.isEmpty ? '_' : stem;
   }
 }
+
+/// Largeur et hauteur d'une image JPEG, PNG ou WebP lues dans son en-tête,
+/// sans la décoder ; nulles si l'en-tête est illisible ou tronqué, ou si le
+/// format n'est pas l'un des trois.
+///
+/// - PNG : bloc `IHDR`, premier bloc après la signature (octets 16 à 24) ;
+/// - JPEG : premier segment `SOF0` à `SOF15` (hors `DHT` C4, `JPG` C8 et
+///   `DAC` CC), segments parcourus par leur longueur depuis `SOI`, octets de
+///   remplissage `FF` et marqueurs sans longueur (`RST`, `TEM`) sautés ;
+///   `SOS` ou `EOI` avant lui : illisible ;
+/// - WebP : premier bloc après `RIFF????WEBP` : `VP8 ` (trame clé, code de
+///   départ `9D 01 2A`, 14 bits par côté), `VP8L` (signature `2F`, 14 bits
+///   par côté moins un) ou `VP8X` (toile, 24 bits par côté moins un).
+@visibleForTesting
+({int width, int height})? shoppingImagePixelSize(List<int> bytes) {
+  final b = bytes;
+  if (b.length >= 3 && b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF) {
+    return _jpegPixelSize(b);
+  }
+  if (b.length >= 8 &&
+      b[0] == 0x89 &&
+      b[1] == 0x50 &&
+      b[2] == 0x4E &&
+      b[3] == 0x47) {
+    // Signature (8), longueur du bloc (4), « IHDR » (4), largeur, hauteur.
+    if (b.length < 24 || String.fromCharCodes(b.sublist(12, 16)) != 'IHDR') {
+      return null;
+    }
+    return (width: _uint32be(b, 16), height: _uint32be(b, 20));
+  }
+  if (b.length >= 16 &&
+      String.fromCharCodes(b.sublist(0, 4)) == 'RIFF' &&
+      String.fromCharCodes(b.sublist(8, 12)) == 'WEBP') {
+    return _webpPixelSize(b);
+  }
+  return null;
+}
+
+({int width, int height})? _jpegPixelSize(List<int> b) {
+  var i = 2;
+  while (i < b.length) {
+    if (b[i] != 0xFF) return null;
+    // Octets de remplissage avant le marqueur.
+    while (i < b.length && b[i] == 0xFF) {
+      i++;
+    }
+    if (i >= b.length) return null;
+    final marker = b[i++];
+    // Marqueurs sans longueur : SOI, TEM, RST0 à RST7.
+    if (marker == 0xD8 ||
+        marker == 0x01 ||
+        (marker >= 0xD0 && marker <= 0xD7)) {
+      continue;
+    }
+    // Fin de l'image ou début des données avant toute trame : illisible.
+    if (marker == 0xD9 || marker == 0xDA) return null;
+    if (i + 2 > b.length) return null;
+    final length = (b[i] << 8) | b[i + 1];
+    if (length < 2) return null;
+    final isFrame =
+        marker >= 0xC0 &&
+        marker <= 0xCF &&
+        marker != 0xC4 &&
+        marker != 0xC8 &&
+        marker != 0xCC;
+    if (isFrame) {
+      // Longueur (2), précision (1), hauteur (2), largeur (2).
+      if (length < 8 || i + 7 > b.length) return null;
+      return (
+        width: (b[i + 5] << 8) | b[i + 6],
+        height: (b[i + 3] << 8) | b[i + 4],
+      );
+    }
+    i += length;
+  }
+  return null;
+}
+
+({int width, int height})? _webpPixelSize(List<int> b) {
+  switch (String.fromCharCodes(b.sublist(12, 16))) {
+    case 'VP8 ':
+      // Étiquette de trame (3), code de départ 9D 01 2A, puis 14 bits par
+      // côté (les 2 bits hauts portent l'échelle). Trame clé seulement.
+      if (b.length < 30 || (b[20] & 0x01) != 0) return null;
+      if (b[23] != 0x9D || b[24] != 0x01 || b[25] != 0x2A) return null;
+      return (
+        width: (b[26] | (b[27] << 8)) & 0x3FFF,
+        height: (b[28] | (b[29] << 8)) & 0x3FFF,
+      );
+    case 'VP8L':
+      // Signature 2F, puis largeur - 1 et hauteur - 1 sur 14 bits chacune.
+      if (b.length < 25 || b[20] != 0x2F) return null;
+      final bits = b[21] | (b[22] << 8) | (b[23] << 16) | (b[24] << 24);
+      return (width: (bits & 0x3FFF) + 1, height: ((bits >> 14) & 0x3FFF) + 1);
+    case 'VP8X':
+      // Drapeaux (1), réservé (3), puis largeur - 1 et hauteur - 1 de la
+      // toile sur 24 bits chacune.
+      if (b.length < 30) return null;
+      return (
+        width: 1 + (b[24] | (b[25] << 8) | (b[26] << 16)),
+        height: 1 + (b[27] | (b[28] << 8) | (b[29] << 16)),
+      );
+  }
+  return null;
+}
+
+int _uint32be(List<int> b, int at) =>
+    (b[at] << 24) | (b[at + 1] << 16) | (b[at + 2] << 8) | b[at + 3];
 
 /// Vide le dossier des images de la sélection (déconnexion, changement de
 /// compte : `resetShoppingSessionMemory`). Ne lève jamais.

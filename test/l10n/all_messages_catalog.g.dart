@@ -10252,6 +10252,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.shoppingItemsOf(placeholderMarker('elide'), placeholderMarker('name')),
   'shoppingItemsYours': (l) => l.shoppingItemsYours,
   'shoppingItemOpen': (l) => l.shoppingItemOpen,
+  'shoppingItemOpenLabel': (l) =>
+      l.shoppingItemOpenLabel(placeholderMarker('name')),
   'shoppingItemsMore': (l) => l.shoppingItemsMore(intPlaceholderValue),
   'shoppingItemsSheetTitle': (l) => l.shoppingItemsSheetTitle,
   'shoppingItemNoPrice': (l) => l.shoppingItemNoPrice,
@@ -11465,6 +11467,7 @@ const textParameters = <String, List<String>>{
   'shoppingSiteCardOptionDetail': ['traveler', 'date'],
   'shoppingSiteCardOptionTraveler': ['traveler'],
   'shoppingItemsOf': ['elide', 'name'],
+  'shoppingItemOpenLabel': ['name'],
   'shoppingDeliveryHelp': ['date'],
   'shoppingSummaryTitle': ['merchant', 'value'],
   'shoppingSummaryDelivery': ['date'],

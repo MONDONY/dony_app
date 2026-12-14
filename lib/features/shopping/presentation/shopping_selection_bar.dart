@@ -37,6 +37,7 @@ class ShoppingSelectionBar extends StatelessWidget {
     required this.merchantKey,
     this.merchantCode,
     required this.merchantName,
+    this.siteHost,
     this.onOpenSelection,
   });
 
@@ -52,6 +53,11 @@ class ShoppingSelectionBar extends StatelessWidget {
   /// Nom de la boutique (vitrine) ou hôte d'un autre site.
   final String merchantName;
 
+  /// Hôte du site ouvert : un article lu sur un autre site est rangé sous
+  /// son propre hôte, jamais sous la boutique ouverte
+  /// (`ShoppingSelectionCubit.addFromRead`).
+  final String? siteHost;
+
   /// Ouvre « Ma sélection » (`ShoppingSelectionSheet`) ; nul : le sac ne
   /// fait rien.
   final VoidCallback? onOpenSelection;
@@ -66,6 +72,7 @@ class ShoppingSelectionBar extends StatelessWidget {
       merchantKey: merchantKey,
       merchantCode: merchantCode,
       merchantName: merchantName,
+      siteHost: siteHost,
     );
   }
 
@@ -83,6 +90,7 @@ class ShoppingSelectionBar extends StatelessWidget {
       merchantKey: merchantKey,
       merchantCode: merchantCode,
       merchantName: merchantName,
+      siteHost: siteHost,
     );
   }
 

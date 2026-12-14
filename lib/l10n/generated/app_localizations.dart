@@ -47796,10 +47796,10 @@ abstract class AppLocalizations {
   /// **'Ouvrez la page d\'un article pour l\'ajouter. Le panier, la caisse et votre compte ne sont jamais lus.'**
   String get shoppingSelectionNotProductPage;
 
-  /// Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand la page porte un champ de carte ou de mot de passe, ou un cadre de paiement (Stripe, PayPal…) : le lecteur n'a rien lu, même sur une vraie fiche produit.
+  /// Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand la page porte un champ de carte ou de mot de passe (même caché), ou un cadre de paiement (Stripe, PayPal…) : le lecteur n'a rien lu, même sur une vraie fiche produit. « paiement ou connexion » : un champ de mot de passe suffit à refuser la page.
   ///
   /// In fr, this message translates to:
-  /// **'Cette page contient un paiement : elle n\'est pas lue. Ajoutez l\'article à la main.'**
+  /// **'Cette page contient un champ de paiement ou de connexion : elle n\'est pas lue. Ajoutez l\'article à la main.'**
   String get shoppingSelectionPaymentPage;
 
   /// Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand la page a changé pendant la lecture.
@@ -47921,6 +47921,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Voir l\'article'**
   String get shoppingItemOpen;
+
+  /// Lecteur d'écran seulement : libellé du lien « Voir l'article » d'une ligne d'article d'une demande achat en ligne, annoncé avec le nom de l'article (plusieurs liens identiques se suivent dans la liste). {name} = nom de l'article.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir l\'article, {name}'**
+  String shoppingItemOpenLabel(String name);
 
   /// Liste des articles d'une demande achat en ligne : lien sous les trois premières lignes, qui ouvre la liste entière. {count} = articles non montrés.
   ///

@@ -321,6 +321,75 @@ void main() {
     await c.close();
   });
 
+  group('page of another site than the one open', () {
+    test('a product read on another shop is an « Autre site » under its '
+        'host, never the open shop', () async {
+      final c = cubit();
+      await c.addFromRead(
+        found(url: 'https://www.amazon.fr/dp/B0C1ABCD23'),
+        merchantKey: 'zara',
+        merchantCode: 'zara',
+        merchantName: 'Zara',
+        siteHost: 'www.zara.com',
+      );
+      final item = ShoppingSelectionStore.items.single;
+      expect(item.merchantKey, 'amazon.fr');
+      expect(item.merchantCode, isNull);
+      expect(item.merchantName, 'amazon.fr');
+      // L'hôte ne sort jamais dans une mesure : pas de `merchant` du tout.
+      final added = emitted(AnalyticsEvents.shoppingSelectionItemAdded).single;
+      expect(added, isNot(contains('merchant')));
+      expect(added.values.join('|'), isNot(contains('amazon')));
+
+      // « Trouver un voyageur » pour cette boutique : ni code ni nom.
+      c.findTraveler('amazon.fr');
+      expect(ShoppingCartDraftStore.current!.merchantCode, isNull);
+      expect(ShoppingCartDraftStore.current!.items, hasLength(1));
+      await c.close();
+    });
+
+    test('same site : the host, a sub-domain, the parent domain or a '
+        'sibling under it keep the open shop', () async {
+      final c = cubit();
+      for (final (site, url) in [
+        ('www.zara.com', 'https://www.zara.com/fr/fr/robe-p1.html'),
+        ('www.zara.com', 'https://zara.com/fr/fr/robe-p2.html'),
+        ('zara.com', 'https://static.zara.com/fr/robe-p3.html'),
+        ('fr.shein.com', 'https://m.shein.com/fr/robe-p4.html'),
+      ]) {
+        await c.addFromRead(
+          found(url: url),
+          merchantKey: 'zara',
+          merchantCode: 'zara',
+          merchantName: 'Zara',
+          siteHost: site,
+        );
+      }
+      expect(ShoppingSelectionStore.items, hasLength(4));
+      for (final item in ShoppingSelectionStore.items) {
+        expect(item.merchantKey, 'zara', reason: '${item.productUrl}');
+        expect(item.merchantCode, 'zara');
+      }
+      await c.close();
+    });
+
+    test('another site open (« Autre site ») then a third site : filed under '
+        'the third site', () async {
+      final c = cubit();
+      await c.addFromRead(
+        found(url: 'https://boutique-b.example/robe'),
+        merchantKey: 'boutique-a.example',
+        merchantName: 'boutique-a.example',
+        siteHost: 'www.boutique-a.example',
+      );
+      expect(
+        ShoppingSelectionStore.items.single.merchantKey,
+        'boutique-b.example',
+      );
+      await c.close();
+    });
+  });
+
   test('items follow the store, also when changed elsewhere', () async {
     final c = cubit();
     await add(c, found());
@@ -549,6 +618,121 @@ void main() {
       await c.close();
     });
 
+    test('currency outside ISO 4217 (RMB) : the item is kept without a '
+        'price', () async {
+      final c = cubit();
+      final result = await manual(c, price: 120, currency: 'RMB');
+      expect(result, ShoppingSelectionAdd.added);
+      final item = ShoppingSelectionStore.items.single;
+      expect(item.name, 'Bouilloire électrique');
+      expect(item.priceAmount, isNull);
+      expect(item.priceCurrency, isNull);
+      expect(
+        emitted(
+          AnalyticsEvents.shoppingSelectionItemAdded,
+        ).single['with_price'],
+        isFalse,
+      );
+
+      await manual(
+        c,
+        productUrl: Uri.parse('https://www.amazon.fr/dp/XOF1'),
+        price: 15000,
+        currency: 'XOF',
+      );
+      expect(ShoppingSelectionStore.items.last.priceCurrency, 'XOF');
+      expect(ShoppingSelectionStore.items.last.priceAmount, 15000);
+      await c.close();
+    });
+
+    test('a page download still running for the same item never replaces '
+        'the photo picked by hand', () async {
+      final download = Completer<ShoppingImageFetch>();
+      images.onFetch = (_, _) => download.future;
+      final c = cubit();
+      await add(
+        c,
+        found(
+          url: 'https://www.amazon.fr/dp/B0C1ABCD23',
+          image: Uri.parse('https://m.media-amazon.com/bouilloire.jpg'),
+        ),
+        merchantKey: 'amazon',
+        merchantCode: 'amazon',
+      );
+      final localId = ShoppingSelectionStore.items.single.localId;
+      expect(images.fetches.single.localId, localId);
+
+      // La page ne se relit pas bien : l'article est repris à la main, avec
+      // sa photo, pendant que l'image de la page se télécharge encore.
+      expect(
+        await manual(c, photo: '/tmp/dony_media_photo.jpg'),
+        ShoppingSelectionAdd.replaced,
+      );
+      final manualPath = '/selection/$localId.jpg';
+      expect(ShoppingSelectionStore.items.single.localImagePath, manualPath);
+
+      download.complete(
+        ShoppingImageFetched('/selection/$localId-page.jpg', 'image/jpeg', 90),
+      );
+      await pumpEventQueue();
+      expect(ShoppingSelectionStore.items.single.localImagePath, manualPath);
+      // La photo choisie n'est pas effacée par l'image de la page arrivée
+      // après elle.
+      expect(images.discarded, isNot(contains(manualPath)));
+      await c.close();
+    });
+
+    test('a page download failing after a photo picked by hand : no image '
+        'failure measured', () async {
+      final download = Completer<ShoppingImageFetch>();
+      images.onFetch = (_, _) => download.future;
+      final c = cubit();
+      await add(
+        c,
+        found(
+          url: 'https://www.amazon.fr/dp/B0C1ABCD23',
+          image: Uri.parse('https://m.media-amazon.com/bouilloire.jpg'),
+        ),
+        merchantKey: 'amazon',
+        merchantCode: 'amazon',
+      );
+      await manual(c, photo: '/tmp/dony_media_photo.jpg');
+      download.complete(
+        const ShoppingImageFetchFailed(ShoppingImageFailure.httpError),
+      );
+      await pumpEventQueue();
+      expect(ShoppingSelectionStore.items.single.localImagePath, isNotNull);
+      verifyNever(
+        () => analytics.logEvent(
+          AnalyticsEvents.shoppingSelectionImageFailed,
+          properties: any(named: 'properties'),
+        ),
+      );
+      await c.close();
+    });
+
+    test('link of another site than the one open : « Autre site » under '
+        'its host', () async {
+      final c = cubit();
+      await c.addManual(
+        name: 'Robe midi',
+        productUrl: Uri.parse('https://www.zara.com/fr/fr/robe-p1.html'),
+        merchantKey: 'amazon',
+        merchantCode: 'amazon',
+        merchantName: 'Amazon',
+        siteHost: 'www.amazon.fr',
+      );
+      final item = ShoppingSelectionStore.items.single;
+      expect(item.merchantKey, 'zara.com');
+      expect(item.merchantCode, isNull);
+      expect(item.merchantName, 'zara.com');
+      expect(
+        emitted(AnalyticsEvents.shoppingSelectionItemAdded).single,
+        isNot(contains('merchant')),
+      );
+      await c.close();
+    });
+
     test(
       'selection full : full notice, the picked photo is discarded',
       () async {
@@ -660,9 +844,18 @@ void main() {
   });
 
   group('manual prefill after a failed read', () {
+    /// Scripts lancés dans la page : seule la lecture en lance un, le
+    /// préremplissage de l'ajout à la main aucun.
+    late List<String> scripts;
+
+    setUp(() => scripts = []);
+
     ShoppingProductReader reader(Object envelope, {String? title}) =>
         ShoppingProductReader(
-          runScript: (_) async => envelope,
+          runScript: (script) async {
+            scripts.add(script);
+            return envelope;
+          },
           currentUrl: () async =>
               Uri.parse('https://www.zara.com/fr/fr/robe-p1.html?v1=2#top'),
           title: () async => title,
@@ -685,6 +878,10 @@ void main() {
         Uri.parse('https://www.zara.com/fr/fr/robe-p1.html'),
       );
       expect(c.state.manual?.title, 'Robe midi | ZARA');
+      // Le script de la lecture, et lui seul : le préremplissage n'en lance
+      // aucun (il ne lit que l'adresse et le titre de la WebView).
+      expect(scripts, [kShoppingProductReaderScript]);
+      expect(scripts.skip(1), isEmpty);
       await c.close();
     });
 
@@ -702,6 +899,8 @@ void main() {
         Uri.parse('https://www.zara.com/fr/fr/robe-p1.html'),
       );
       expect(c.state.manual?.title, isEmpty);
+      expect(scripts, [kShoppingProductReaderScript]);
+      expect(scripts.skip(1), isEmpty);
       await c.close();
     });
 

@@ -260,6 +260,10 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
                           merchantKey: merchantKey,
                           merchantCode: widget.args.merchantCode,
                           merchantName: title,
+                          // Un article lu sur un autre site que celui
+                          // ouvert (lien suivi vers une autre boutique)
+                          // devient un « Autre site » sous son hôte.
+                          siteHost: widget.args.startUrl.host,
                           onOpenSelection: () => unawaited(
                             ShoppingSelectionSheet.show(
                               context,

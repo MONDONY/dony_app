@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:dony/features/shopping/domain/shopping_currency.dart';
 import 'package:flutter/foundation.dart';
 
 /// Ce que la lecture d'une fiche produit retient d'un article : son nom, son
@@ -23,7 +24,8 @@ class ShoppingProductSnapshot {
   /// Prix dans ]0 ; 100 000], toujours avec [priceCurrency], ou nul.
   final double? priceAmount;
 
-  /// Devise ISO à trois lettres majuscules, toujours avec [priceAmount].
+  /// Devise ISO 4217 en circulation (`kShoppingIsoCurrencies`), toujours
+  /// avec [priceAmount].
   final String? priceCurrency;
 
   /// Lien `https` de l'article, du même site que la page, sans fragment.
@@ -471,7 +473,7 @@ Map<String, Object?>? _firstVariant(Map<String, Object?>? product) {
 
 /// Prix et devise : `offers` du produit, puis de sa première variante, puis
 /// `product:price:*` et `og:price:*`. Un prix hors ]0 ; 100 000] ou sans
-/// devise `[A-Z]{3}` n'est pas retenu.
+/// devise ISO 4217 en circulation ([shoppingIsoCurrency]) n'est pas retenu.
 ({double amount, String currency})? _price(
   Map<String, Object?>? product,
   Map<String, Object?>? variant,
@@ -527,13 +529,9 @@ Map<String, Object?>? _firstMap(Object? value) {
   return null;
 }
 
-final _currencyPattern = RegExp(r'^[A-Z]{3}$');
-
-String? _currency(Object? value) {
-  if (value is! String) return null;
-  final code = value.trim().toUpperCase();
-  return _currencyPattern.hasMatch(code) ? code : null;
-}
+/// Devise ISO 4217 en circulation ([shoppingIsoCurrency]) : `RMB`, `NTD`,
+/// `GBX` ou une valeur forgée par la page ne font pas un prix.
+String? _currency(Object? value) => shoppingIsoCurrency(value);
 
 /// Montant lu dans [value] : un nombre, ou une chaîne comme « 39.95 »,
 /// « 1.299,00 », « 1,299.00 » ou « 1 299,00 € ». Le dernier séparateur est
@@ -582,17 +580,75 @@ double? _parseAmount(String text) {
 
 /// Lien `https` de l'article tiré de [candidate], résolu sur [page] : sans
 /// identifiant, 500 caractères au plus, du même hôte que la page ou d'un
-/// sous-domaine de l'un ou l'autre ; paramètres gardés, fragment retiré.
+/// sous-domaine de l'un ou l'autre ([shoppingHostsRelated] : jamais un
+/// suffixe public comme `com` ou `co.uk`) ; paramètres gardés, fragment
+/// retiré.
 Uri? _sameSiteUrl(Object? candidate, Uri page) {
   final url = _httpsUrl(candidate, page);
   if (url == null) return null;
-  final host = url.host.toLowerCase();
-  final pageHost = page.host.toLowerCase();
-  final related =
-      host == pageHost ||
-      host.endsWith('.$pageHost') ||
-      pageHost.endsWith('.$host');
-  return related ? url : null;
+  return shoppingHostsRelated(url.host, page.host) ? url : null;
+}
+
+/// Premiers libellés des suffixes publics à deux libellés courants
+/// (`co.uk`, `com.br`, `gouv.fr`…), suivis d'un pays sur deux lettres.
+const _publicSecondLevels = {
+  'ac',
+  'co',
+  'com',
+  'edu',
+  'go',
+  'gob',
+  'gouv',
+  'gov',
+  'ltd',
+  'mil',
+  'ne',
+  'net',
+  'nic',
+  'or',
+  'org',
+  'plc',
+  'sch',
+};
+
+/// [host] peut-il être le domaine « parent » d'un autre : au moins deux
+/// libellés non vides, et pas un suffixe public à deux libellés
+/// (`co.uk`, `com.br` : premier libellé de [_publicSecondLevels] suivi d'un
+/// pays sur deux lettres). `com` ou `co.uk` ne rapprochent jamais deux
+/// sites.
+bool _isParentDomain(String host) {
+  final labels = host.split('.');
+  if (labels.length < 2 || labels.any((l) => l.isEmpty)) return false;
+  return !(labels.length == 2 &&
+      labels.last.length == 2 &&
+      _publicSecondLevels.contains(labels.first));
+}
+
+/// Les hôtes [a] et [b] sont-ils le même site : même hôte (sans casse), ou
+/// l'un sous-domaine de l'autre, le parent ayant au moins deux libellés sans
+/// être un suffixe public (`www.zara.com` et `zara.com` oui ; `zara.com` et
+/// `com`, `amazon.co.uk` et `co.uk` non).
+bool shoppingHostsRelated(String a, String b) {
+  final x = a.toLowerCase();
+  final y = b.toLowerCase();
+  if (x.isEmpty || y.isEmpty) return false;
+  if (x == y) return true;
+  return (x.endsWith('.$y') && _isParentDomain(y)) ||
+      (y.endsWith('.$x') && _isParentDomain(x));
+}
+
+/// La page d'hôte [host] est-elle sur le site [siteHost] ouvert dans l'app :
+/// [shoppingHostsRelated], ou sous-domaine du domaine parent de [siteHost]
+/// (`m.shein.com` sur le site `fr.shein.com`, `www.zara.com` sur
+/// `shop.zara.com`) quand ce parent n'est pas un suffixe public.
+bool shoppingIsSameSite(String host, String siteHost) {
+  if (shoppingHostsRelated(host, siteHost)) return true;
+  final site = siteHost.toLowerCase();
+  final dot = site.indexOf('.');
+  if (dot < 0) return false;
+  final parent = site.substring(dot + 1);
+  return _isParentDomain(parent) &&
+      shoppingHostsRelated(host.toLowerCase(), parent);
 }
 
 /// Image de l'article : `image` du produit (chaîne, liste, `ImageObject`),

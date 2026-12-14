@@ -2172,7 +2172,10 @@ abstract final class AnalyticsEvents {
 
   /// Adresse de réception du voyageur copiée par l'expéditeur (« Tout
   /// copier », « Copier » d'une ligne ou du téléphone, ou une puce de la
-  /// barre de copie au-dessus du clavier). Propriétés `merchant`, `field`
+  /// barre de copie au-dessus du clavier). Propriétés `merchant` (code de la
+  /// boutique de la vitrine, `shoppingVitrineAnalyticsCode`, comme les
+  /// mesures de sélection et de colis ; à défaut le code d'une boutique
+  /// embarquée reconnue par son nom ; absent sinon), `field`
   /// (`all`, `name`, `street`, `extra`, `postal_code` (barre seulement),
   /// `city`, `phone` : le champ, jamais sa valeur), `surface` (`card` :
   /// carte « Livrer chez » ; `keyboard_bar` : barre de copie du site
@@ -2299,12 +2302,14 @@ abstract final class AnalyticsEvents {
   static const shoppingSelectionReadFailed = 'shopping_selection_read_failed';
 
   /// Image d'un article lu sur sa fiche non gardée : l'article reste dans la
-  /// sélection, sans image (`ShoppingSelectionCubit`, `ShoppingImageFetcher`
-  /// borné : `https`, 3 redirections, 5 Mo, JPEG, PNG ou WebP reconnu aux
-  /// octets, 10 s). Propriétés `merchant` (code d'une boutique de la
-  /// vitrine, absent pour un autre site) et `reason` (`notHttps`,
-  /// `redirectNotHttps`, `tooManyRedirects`, `httpError`, `notImage`,
-  /// `tooLarge`, `timeout`, `network`). Émise aussi par
+  /// sélection, sans image (`ShoppingImageFetcher` borné : `https`, 3
+  /// redirections, 5 Mo, JPEG, PNG ou WebP reconnu aux octets, dimensions
+  /// lues dans l'en-tête, 10 s). Propriétés `merchant` (code d'une boutique
+  /// de la vitrine, absent pour un autre site) et `reason` (`notHttps`,
+  /// `redirectNotHttps`, `tooManyRedirects`, `httpError`, `notImage` (y
+  /// compris un en-tête aux dimensions illisibles ou nulles), `tooLarge`,
+  /// `tooManyPixels` (plus de 8000 px de côté ou de 40 mégapixels),
+  /// `timeout`, `network`). Émise aussi par
   /// `ShoppingPurchaseController` avec `reason: upload` quand le
   /// téléversement de l'image d'un article de la demande échoue (quota
   /// `photo-upload-quota-exceeded`, réseau) : l'article part sans image.
@@ -2326,8 +2331,10 @@ abstract final class AnalyticsEvents {
   /// « Voir l'article » touché sur un article de la sélection d'une demande
   /// achat en ligne (`ShoppingItemsList`, vue du voyageur ou de
   /// l'expéditeur) et la page ouverte dans le navigateur du téléphone.
-  /// Propriétés `merchant` (code d'une boutique connue seulement,
-  /// `shoppingMerchantAnalyticsCode`, absent sinon) et `role`
+  /// Propriétés `merchant` (code de la boutique de la vitrine,
+  /// `shoppingVitrineAnalyticsCode`, comme `shopping_parcel_created` ; à
+  /// défaut le code d'une boutique embarquée reconnue par son nom,
+  /// `shoppingMerchantAnalyticsCode` ; absent sinon) et `role`
   /// (`traveler`/`sender`). Jamais le nom de l'article, son lien, son prix,
   /// l'hôte ni l'image. Émis depuis le widget (geste d'intention sans état
   /// métier).

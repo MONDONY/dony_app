@@ -100,8 +100,14 @@ String? shoppingCountryLabel(
 }
 
 /// Mesure `shopping_address_copied` : le champ copié, la surface et la
-/// boutique connue, jamais la valeur copiée (ni l'adresse, ni le nom, ni le
+/// boutique, jamais la valeur copiée (ni l'adresse, ni le nom, ni le
 /// numéro). Émis depuis le widget : geste d'intention sans état métier.
+///
+/// `merchant` suit la règle des mesures de sélection et de colis : code de
+/// la boutique de la vitrine ([shoppingVitrineAnalyticsCode], embarquée ou
+/// servie par le back), à défaut le code d'une boutique embarquée reconnue
+/// par son nom, comme `shopping_item_link_opened` ; jamais le nom libre d'un
+/// « Autre ».
 void logShoppingAddressCopied(
   BidModel bid,
   ShoppingCopyField field,
@@ -111,10 +117,9 @@ void logShoppingAddressCopied(
     getItSafe<AnalyticsService>()?.logEvent(
       AnalyticsEvents.shoppingAddressCopied,
       properties: shoppingEventProperties(
-        merchant: shoppingMerchantAnalyticsCode(
-          code: bid.shopping?.merchantCode,
-          name: bid.shopping?.merchantName,
-        ),
+        merchant:
+            shoppingVitrineAnalyticsCode(bid.shopping?.merchantCode) ??
+            shoppingMerchantAnalyticsCode(name: bid.shopping?.merchantName),
         field: field.wire,
         surface: surface.wire,
       ),

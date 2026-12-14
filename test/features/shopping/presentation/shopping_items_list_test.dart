@@ -496,4 +496,23 @@ void main() {
     expect(platform.urls, ['https://shop.example/p/2']);
     handle.dispose();
   });
+
+  testWidgets('the link label comes from its translation (English too), '
+      'never assembled by hand', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pump(
+      tester,
+      ShoppingItemsList(
+        items: [shoppingTestItem(name: 'Sac cabas')],
+        launcher: ExternalUrlLauncher(),
+      ),
+      locale: AppL10n.en,
+    );
+    expect(find.bySemanticsLabel('View the item, Sac cabas'), findsOneWidget);
+    expect(
+      lookupAppLocalizations(AppL10n.fr).shoppingItemOpenLabel('Sac cabas'),
+      "Voir l'article, Sac cabas",
+    );
+    handle.dispose();
+  });
 }

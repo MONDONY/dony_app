@@ -2,6 +2,7 @@ import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/features/shopping/data/models/shopping_details.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart'
     show isValidShoppingItemUrl;
+import 'package:dony/features/shopping/domain/shopping_currency.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 
 /// Longueur maximale du nom d'un article (règle du back).
@@ -10,7 +11,6 @@ const int kShoppingItemNameMaxLength = 200;
 /// Prix maximal d'un article (règle du back), dans sa devise.
 const double kShoppingItemPriceMax = 100000;
 
-final RegExp _currencyCode = RegExp(r'^[A-Z]{3}$');
 final RegExp _spaces = RegExp(r'\s+');
 
 /// Article de la sélection mis au format du back (`shopping.items[]`,
@@ -21,7 +21,9 @@ final RegExp _spaces = RegExp(r'\s+');
 /// - nom : espaces regroupés, 1 à 200 caractères (coupé au-delà), vide :
 ///   nul ;
 /// - prix arrondi au centime (le back refuse plus de deux décimales), dans
-///   ]0 ; 100 000], avec une devise `[A-Z]{3}` : sinon ni prix ni devise ;
+///   ]0 ; 100 000], avec une devise ISO 4217 en circulation
+///   ([shoppingIsoCurrency]) : sinon ni prix ni devise (le back refuserait
+///   toute la demande pour `RMB` ou `NTD`) ;
 /// - lien `https` sans fragment (retiré ici), sans identifiants, 500
 ///   caractères au plus : sinon nul ;
 /// - l'adresse de l'image chez le marchand ne part jamais.
@@ -61,8 +63,8 @@ String? _name(String raw) {
 
 ({double amount, String currency})? _price(double? amount, String? currency) {
   if (amount == null || currency == null || !amount.isFinite) return null;
-  final code = currency.trim().toUpperCase();
-  if (!_currencyCode.hasMatch(code)) return null;
+  final code = shoppingIsoCurrency(currency);
+  if (code == null) return null;
   final rounded = (amount * 100).round() / 100;
   if (rounded <= 0 || rounded > kShoppingItemPriceMax) return null;
   return (amount: rounded, currency: code);

@@ -525,6 +525,96 @@ void main() {
       expect(badCurrency.priceCurrency, isNull);
     });
 
+    test('currency outside ISO 4217 (RMB, NTD, GBX, forged) : the item is '
+        'kept without a price', () {
+      ShoppingProductSnapshot withCurrency(String currency) => found(
+        parse(
+          envelope(
+            ld: [
+              product(offers: {'price': '39.95', 'priceCurrency': currency}),
+            ],
+          ),
+        ),
+      );
+      for (final currency in ['RMB', 'NTD', 'GBX', 'ABC', 'XXX', 'XAU']) {
+        final s = withCurrency(currency);
+        expect(s.name, 'Robe', reason: currency);
+        expect(s.priceAmount, isNull, reason: currency);
+        expect(s.priceCurrency, isNull, reason: currency);
+      }
+      for (final currency in [
+        'EUR',
+        'XOF',
+        'XAF',
+        'USD',
+        'MAD',
+        'AED',
+        'GBP',
+      ]) {
+        final s = withCurrency(currency);
+        expect(s.priceAmount, 39.95, reason: currency);
+        expect(s.priceCurrency, currency);
+      }
+      // Minuscules et espaces normalisés, comme avant.
+      expect(withCurrency(' xof ').priceCurrency, 'XOF');
+      // Balises og : même règle.
+      final og = found(
+        parse(
+          envelope(
+            meta: {
+              'og:title': 'Robe og',
+              'og:price:amount': '29,90',
+              'og:price:currency': 'RMB',
+            },
+          ),
+        ),
+      );
+      expect(og.name, 'Robe og');
+      expect(og.priceAmount, isNull);
+    });
+
+    test('canonical on a public suffix (com, co.uk) : refused, the page '
+        'link is kept', () {
+      ShoppingProductSnapshot withCanonical(Uri on, String canonical) => found(
+        parseShoppingProductEnvelope(
+          jsonEncode({
+            'v': 1,
+            'blocked': false,
+            'page': 'https://${on.host}${on.path}',
+            'ld': [product()],
+            'meta': <String, String>{},
+            'canonical': canonical,
+          }),
+          page: on,
+        ),
+      );
+      final uk = Uri.parse('https://www.zara.co.uk/robe-p1.html');
+      expect(
+        withCanonical(page, 'https://com/x').productUrl,
+        Uri.parse(pageSeen),
+      );
+      expect(withCanonical(uk, 'https://co.uk/x').productUrl, uk);
+      expect(
+        withCanonical(
+          Uri.parse('https://www.loja.com.br/p1'),
+          'https://com.br/x',
+        ).productUrl,
+        Uri.parse('https://www.loja.com.br/p1'),
+      );
+      // Le domaine du site, lui, reste un parent accepté.
+      expect(
+        withCanonical(uk, 'https://zara.co.uk/robe').productUrl,
+        Uri.parse('https://zara.co.uk/robe'),
+      );
+      expect(
+        withCanonical(
+          Uri.parse('https://zara.com/fr/robe-p1.html'),
+          'https://www.zara.com/fr/robe-p1.html',
+        ).productUrl,
+        Uri.parse('https://www.zara.com/fr/robe-p1.html'),
+      );
+    });
+
     test('truncates a 300-char name to 200', () {
       final s = found(parse(envelope(ld: [product(name: 'a' * 300)])));
       expect(s.name, hasLength(200));
@@ -827,5 +917,34 @@ void main() {
     expect('$manual', isNot(contains('amazon')));
     expect('$manual', isNot(contains('Bouilloire')));
     expect('${ShoppingProductFound(s)}', isNot(contains('zara')));
+  });
+
+  group('même site', () {
+    test('shoppingHostsRelated : same host or sub-domain, never a public '
+        'suffix as the parent', () {
+      expect(shoppingHostsRelated('www.zara.com', 'zara.com'), isTrue);
+      expect(shoppingHostsRelated('zara.com', 'www.zara.com'), isTrue);
+      expect(shoppingHostsRelated('WWW.Zara.com', 'www.zara.com'), isTrue);
+      expect(shoppingHostsRelated('www.amazon.co.uk', 'amazon.co.uk'), isTrue);
+      expect(shoppingHostsRelated('www.zara.com', 'com'), isFalse);
+      expect(shoppingHostsRelated('com', 'www.zara.com'), isFalse);
+      expect(shoppingHostsRelated('www.zara.co.uk', 'co.uk'), isFalse);
+      expect(shoppingHostsRelated('www.loja.com.br', 'com.br'), isFalse);
+      expect(shoppingHostsRelated('fr.shein.com', 'm.shein.com'), isFalse);
+      expect(shoppingHostsRelated('evilzara.com', 'zara.com'), isFalse);
+      expect(shoppingHostsRelated('', 'zara.com'), isFalse);
+    });
+
+    test('shoppingIsSameSite : siblings under the site parent domain', () {
+      expect(shoppingIsSameSite('m.shein.com', 'fr.shein.com'), isTrue);
+      expect(shoppingIsSameSite('www.zara.com', 'www.zara.com'), isTrue);
+      expect(shoppingIsSameSite('zara.com', 'www.zara.com'), isTrue);
+      expect(shoppingIsSameSite('www2.hm.com', 'www2.hm.com'), isTrue);
+      expect(shoppingIsSameSite('www.amazon.fr', 'www.zara.com'), isFalse);
+      expect(shoppingIsSameSite('www.amazon.com', 'www.amazon.fr'), isFalse);
+      // Le parent d'un site sur un suffixe public n'est pas un site.
+      expect(shoppingIsSameSite('www.other.co.uk', 'zara.co.uk'), isFalse);
+      expect(shoppingIsSameSite('other.com', 'zara.com'), isFalse);
+    });
   });
 }

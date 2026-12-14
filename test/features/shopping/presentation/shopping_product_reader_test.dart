@@ -148,6 +148,45 @@ void main() {
     expect((read as ShoppingProductManual).title, isEmpty);
   });
 
+  test('manualPrefill : page link without query and title, never a '
+      'script', () async {
+    final prefill = await reader(title: '  Robe   midi ').manualPrefill();
+    expect(prefill, isNotNull);
+    expect(
+      prefill!.productUrl,
+      Uri.parse('https://www.zara.com/fr/fr/robe-p1.html'),
+    );
+    expect(prefill.title, 'Robe midi');
+    expect(scripts, isEmpty);
+  });
+
+  test('manualPrefill on a refused page, an http page or no page : null, '
+      'never a script', () async {
+    for (final page in [
+      'https://www.zara.com/fr/fr/shop/cart',
+      'https://www.amazon.fr/ap/signin',
+      'http://www.zara.com/fr/fr/robe-p1.html',
+    ]) {
+      expect(
+        await reader(page: Uri.parse(page)).manualPrefill(),
+        isNull,
+        reason: page,
+      );
+    }
+    expect(await reader(noPage: true).manualPrefill(), isNull);
+    final throwing = ShoppingProductReader(
+      runScript: (script) async {
+        scripts.add(script);
+        return '';
+      },
+      currentUrl: () async => throw StateError('WebView détruite'),
+      title: () async => 'Titre',
+    );
+    expect(await throwing.manualPrefill(), isNull);
+    expect(scripts, isEmpty);
+    expect(titleReads, 0);
+  });
+
   test('the script stays the closed reader of D1', () {
     // Jamais de canal ni d'envoi : seul un retour de valeur.
     for (final forbidden in [

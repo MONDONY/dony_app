@@ -28,6 +28,7 @@ import 'package:dony/features/app_update/data/services/app_update_service.dart';
 import 'package:dony/features/config/data/config_repository.dart';
 import 'package:dony/features/maintenance/bloc/maintenance_cubit.dart';
 import 'package:dony/features/notifications/data/notification_service.dart';
+import 'package:dony/features/shopping/presentation/shopping_session_reset.dart';
 import 'package:dony/features/tracking/data/offline_sync_service.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
@@ -273,6 +274,10 @@ Future<void> _loadPaymentMethods() async {
 }
 
 Future<void> _loadShoppingConfig() async {
+  // Images de la sélection laissées par une session arrêtée sans
+  // déconnexion : vidées avant que le drapeau n'ouvre le Shopping, donc
+  // avant tout ajout d'article de cette session.
+  unawaited(deleteShoppingFilesOfPreviousRun());
   try {
     setShoppingConfig(await getIt<IConfigRepository>().getShoppingConfig());
   } catch (_) {

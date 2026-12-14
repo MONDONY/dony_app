@@ -585,6 +585,34 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
     });
 
+    testWidgets('360 dp : un glissement horizontal fait défiler la barre, « '
+        'Tout copier » devient atteignable et le champ garde le focus', (
+      tester,
+    ) async {
+      await pump(tester, shoppingTestBid(), size: const Size(360, 640));
+      expectFieldKeepsKeyboard(tester, 'avant');
+      final screen = tester.getRect(find.byType(Scaffold));
+      // Hors de l'écran au départ : la barre doit défiler pour l'atteindre.
+      expect(tester.getRect(_chip('all')).left, greaterThan(screen.right));
+      final nameBefore = tester.getRect(_chip('name')).left;
+
+      await tester.drag(_chip('street'), const Offset(-1000, 0));
+      await tester.pumpAndSettle();
+
+      expectFieldKeepsKeyboard(tester, 'après le glissement');
+      final all = tester.getRect(_chip('all'));
+      expect(all.left, greaterThanOrEqualTo(screen.left));
+      expect(all.right, lessThanOrEqualTo(screen.right + 0.5));
+      expect(tester.getRect(_chip('name')).left, lessThan(nameBefore));
+      expect(clipboard, isEmpty, reason: 'un glissement ne copie rien');
+
+      await tester.tap(_chip('all'));
+      await tester.pump();
+      expect(clipboard, hasLength(1));
+      expectFieldKeepsKeyboard(tester, 'après « Tout copier »');
+      await tester.pump(const Duration(seconds: 3));
+    });
+
     testWidgets('aucune puce n est atteignable par le focus (clavier '
         'physique, Tab)', (tester) async {
       await pump(tester, shoppingTestBid());
@@ -656,6 +684,27 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 3));
       expect(copiedEvents().single, {
+        'field': 'all',
+        'surface': 'keyboard_bar',
+      });
+    });
+
+    testWidgets('boutique de la vitrine servie par le back : son code, comme '
+        'les mesures de sélection et de colis', (tester) async {
+      await pump(
+        tester,
+        shoppingTestBid(
+          shopping: shoppingTestView(
+            merchantCode: 'sephora',
+            merchantName: 'Sephora',
+          ),
+        ),
+      );
+      await tester.tap(_chip('all'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 3));
+      expect(copiedEvents().single, {
+        'merchant': 'sephora',
         'field': 'all',
         'surface': 'keyboard_bar',
       });

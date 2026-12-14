@@ -45,6 +45,7 @@ abstract final class ShoppingManualItemSheet {
     required String merchantKey,
     String? merchantCode,
     required String merchantName,
+    String? siteHost,
     Future<String?> Function()? pickPhoto,
   }) {
     VoidCallback? submit;
@@ -78,6 +79,7 @@ abstract final class ShoppingManualItemSheet {
         merchantKey: merchantKey,
         merchantCode: merchantCode,
         merchantName: merchantName,
+        siteHost: siteHost,
         pickPhoto: pickPhoto,
         form: form,
         onSubmitReady: (fn) => submit = fn,
@@ -93,6 +95,7 @@ class _ManualItemForm extends StatefulWidget {
     required this.merchantKey,
     required this.merchantCode,
     required this.merchantName,
+    required this.siteHost,
     required this.pickPhoto,
     required this.form,
     required this.onSubmitReady,
@@ -103,6 +106,10 @@ class _ManualItemForm extends StatefulWidget {
   final String merchantKey;
   final String? merchantCode;
   final String merchantName;
+
+  /// Hôte du site ouvert : un lien d'un autre site range l'article sous son
+  /// propre hôte (`ShoppingSelectionCubit.addManual`).
+  final String? siteHost;
   final Future<String?> Function()? pickPhoto;
   final ValueNotifier<_SubmitState> form;
   final void Function(VoidCallback) onSubmitReady;
@@ -192,6 +199,7 @@ class _ManualItemFormState extends State<_ManualItemForm> {
       merchantKey: widget.merchantKey,
       merchantCode: widget.merchantCode,
       merchantName: widget.merchantName,
+      siteHost: widget.siteHost,
     );
     if (!mounted) return;
     Navigator.of(context).pop(result);

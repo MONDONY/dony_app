@@ -197,12 +197,23 @@ class ShoppingPurchaseController {
     }
     final loaded = [
       for (final item in draft.items)
-        if (shoppingItemDetailsOf(item) != null) item,
+        if (shoppingItemDetailsOf(item) != null) _withCurrentImage(item),
     ].take(ShoppingSelectionStore.maxItems).toList();
     _items.value = List.unmodifiable(loaded);
     // Après les articles : le passage en ligne relit la valeur suggérée.
     online.value = true;
     unawaited(_uploadImages(loaded));
+  }
+
+  /// [item] du brouillon avec l'image que la sélection garde maintenant :
+  /// le brouillon est une copie figée au moment de « Trouver un voyageur »,
+  /// et une image téléchargée juste après n'y est pas. Retiré de la
+  /// sélection entre-temps : la copie du brouillon reste (son fichier
+  /// effacé ne sera pas envoyé).
+  static ShoppingSelectionItem _withCurrentImage(ShoppingSelectionItem item) {
+    final path = ShoppingSelectionStore.byLocalId(item.localId)?.localImagePath;
+    if (path == null || path == item.localImagePath) return item;
+    return item.copyWith(localImagePath: path);
   }
 
   /// Retire un article de cette demande (il reste dans la sélection).
