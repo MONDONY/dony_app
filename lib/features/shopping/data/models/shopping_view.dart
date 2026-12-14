@@ -229,6 +229,106 @@ class ShoppingReception {
   };
 }
 
+/// Longueur maximale du lien d'un article (règle du back).
+const int kShoppingItemUrlMaxLength = 500;
+
+/// Lien d'article recevable : `https`, hôte non vide, sans espace, sans
+/// fragment, sans identifiant avant l'hôte (`user:pass@`, ou un `@` seul),
+/// 500 caractères au plus. Même règle que le back (A1) et que l'envoi de la
+/// demande : l'app la revérifie à la lecture et au moment d'ouvrir le lien,
+/// sans faire confiance au serveur.
+bool isValidShoppingItemUrl(String raw) {
+  final url = raw.trim();
+  if (url.isEmpty || url.length > kShoppingItemUrlMaxLength) return false;
+  if (RegExp(r'\s').hasMatch(url) || url.contains('#')) return false;
+  final uri = Uri.tryParse(url);
+  if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) return false;
+  final rest = url.substring(url.indexOf('//') + 2);
+  final end = rest.indexOf(RegExp('[/?]'));
+  final authority = end < 0 ? rest : rest.substring(0, end);
+  return uri.userInfo.isEmpty && !authority.contains('@');
+}
+
+/// Article de la sélection de l'expéditeur, tel que le back le sert au
+/// voyageur et à l'expéditeur du colis (yadony-back #846).
+///
+/// [imageUrl] est une URL SIGNÉE d'une heure : jamais gardée durablement
+/// ([toJson] ne l'écrit pas), jamais mise dans une mesure ni un journal.
+class ShoppingItem {
+  final String id;
+  final int position;
+  final String name;
+  final double? priceAmount;
+  final String? priceCurrency;
+  final Uri productUrl;
+  final String? imageUrl;
+
+  const ShoppingItem({
+    required this.id,
+    required this.position,
+    required this.name,
+    this.priceAmount,
+    this.priceCurrency,
+    required this.productUrl,
+    this.imageUrl,
+  });
+
+  /// `null` si l'article est mal formé, sans nom, ou si son lien n'est pas un
+  /// `https` sûr ([isValidShoppingItemUrl]) : il est écarté à la lecture,
+  /// jamais affiché ni ouvert. Un prix demande son montant (positif) ET sa
+  /// devise, sinon l'article est sans prix. Une image qui n'est pas en
+  /// `https` est ignorée.
+  static ShoppingItem? fromJsonOrNull(Object? json) {
+    if (json is! Map<String, dynamic>) return null;
+    final rawUrl = _asString(json['productUrl'])?.trim() ?? '';
+    if (!isValidShoppingItemUrl(rawUrl)) return null;
+    final name = _asString(json['name'])?.trim() ?? '';
+    if (name.isEmpty) return null;
+    final amount = _asDouble(json['priceAmount']);
+    final currency = _asString(json['priceCurrency'])?.trim();
+    final priced =
+        amount != null &&
+        amount.isFinite &&
+        amount > 0 &&
+        currency != null &&
+        currency.isNotEmpty;
+    final image = _asString(json['imageUrl'])?.trim() ?? '';
+    final position = json['position'];
+    return ShoppingItem(
+      id: _asString(json['id']) ?? '',
+      position: position is num ? position.toInt() : 0,
+      name: name,
+      priceAmount: priced ? amount : null,
+      priceCurrency: priced ? currency : null,
+      productUrl: Uri.parse(rawUrl),
+      imageUrl: image.startsWith('https://') ? image : null,
+    );
+  }
+
+  /// Liste servie par le back : articles valides seulement, dans l'ordre de
+  /// `position`. Clé absente ou de mauvais type (back antérieur) : liste vide.
+  static List<ShoppingItem> listFromJson(Object? json) {
+    if (json is! List) return const [];
+    final items = [for (final i in json) ?ShoppingItem.fromJsonOrNull(i)];
+    items.sort((a, b) => a.position.compareTo(b.position));
+    return List.unmodifiable(items);
+  }
+
+  /// Sans l'URL signée de l'image (aller-retour de `BidModel.toJson`).
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'position': position,
+    'name': name,
+    'priceAmount': ?priceAmount,
+    'priceCurrency': ?priceCurrency,
+    'productUrl': productUrl.toString(),
+  };
+
+  /// Jamais le nom ni le lien d'un article dans un journal.
+  @override
+  String toString() => 'ShoppingItem(…)';
+}
+
 /// Bloc `shopping` d'un colis achat en ligne.
 class ShoppingView {
   final ShoppingState state;
@@ -245,6 +345,10 @@ class ShoppingView {
   final DateTime? deferredAt;
   final String? cartUrl;
   final String? cartCaptureUrl;
+
+  /// Articles de la sélection de l'expéditeur, dans l'ordre. Vide avec un
+  /// back antérieur (clé absente) ou pour une demande sans sélection.
+  final List<ShoppingItem> items;
   final DateTime? strayArrivalAt;
   final bool strayDeclarable;
 
@@ -260,6 +364,7 @@ class ShoppingView {
     this.deferredAt,
     this.cartUrl,
     this.cartCaptureUrl,
+    this.items = const [],
     this.strayArrivalAt,
     this.strayDeclarable = false,
   });
@@ -290,6 +395,7 @@ class ShoppingView {
       deferredAt: _asInstant(json['deferredAt']),
       cartUrl: _asString(json['cartUrl']),
       cartCaptureUrl: _asString(json['cartCaptureUrl']),
+      items: ShoppingItem.listFromJson(json['items']),
       strayArrivalAt: _asInstant(json['strayArrivalAt']),
       strayDeclarable: json['strayDeclarable'] == true,
     );
@@ -308,6 +414,7 @@ class ShoppingView {
     'reception': ?reception?.toJson(),
     'cartUrl': ?cartUrl,
     'cartCaptureUrl': ?cartCaptureUrl,
+    if (items.isNotEmpty) 'items': [for (final i in items) i.toJson()],
     'deferredAt': ?deferredAt?.toUtc().toIso8601String(),
     'strayArrivalAt': ?strayArrivalAt?.toUtc().toIso8601String(),
     'strayDeclarable': strayDeclarable,

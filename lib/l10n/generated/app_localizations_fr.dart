@@ -30081,6 +30081,41 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String shoppingItemsOf(String elide, String name) {
+    String _temp0 = intl.Intl.selectLogic(elide, {
+      'yes': 'd\'',
+      'other': 'de ',
+    });
+    return 'Sélection $_temp0$name';
+  }
+
+  @override
+  String get shoppingItemsYours => 'Votre sélection';
+
+  @override
+  String get shoppingItemOpen => 'Voir l\'article';
+
+  @override
+  String shoppingItemsMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+ $count autres articles',
+      one: '+ 1 autre article',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingItemsSheetTitle => 'Articles demandés';
+
+  @override
+  String get shoppingItemNoPrice => 'Prix non indiqué';
+
+  @override
+  String get shoppingItemOpenFailed => 'Impossible d\'ouvrir l\'article.';
+
+  @override
   String get shoppingCardRefusedTitle =>
       'Votre carte a été refusée par le marchand ?';
 
@@ -30337,14 +30372,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingRequestYourCart => 'Votre panier';
 
   @override
-  String get shoppingRequestOpenCart => 'Ouvrir le panier';
-
-  @override
   String get shoppingRequestCartPhoto => 'Agrandir la capture du panier';
-
-  @override
-  String get shoppingRequestOpenCartFailed =>
-      'Impossible d\'ouvrir le lien du panier.';
 
   @override
   String shoppingRefusedTitle(String traveler) {

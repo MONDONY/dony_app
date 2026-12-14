@@ -47904,6 +47904,48 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 article} other{{count} articles}}'**
   String shoppingSelectionItems(int count);
 
+  /// Bloc d'une demande achat en ligne, vue voyageur : titre de la liste des articles choisis par l'expéditeur, suivi du nombre d'articles. {elide} : yes si le prénom commence par une voyelle ou un h (d'Awa), sinon de (de Moussa). {name} = prénom de l'expéditeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sélection {elide, select, yes{d\'} other{de }}{name}'**
+  String shoppingItemsOf(String elide, String name);
+
+  /// Bloc d'une demande achat en ligne, vue expéditeur : titre de la liste des articles qu'il a choisis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre sélection'**
+  String get shoppingItemsYours;
+
+  /// Ligne d'un article d'une demande achat en ligne : lien texte qui ouvre la page de l'article dans le navigateur du téléphone. Une ligne à 360 dp, icône et texte ensemble.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir l\'article'**
+  String get shoppingItemOpen;
+
+  /// Liste des articles d'une demande achat en ligne : lien sous les trois premières lignes, qui ouvre la liste entière. {count} = articles non montrés.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{+ 1 autre article} other{+ {count} autres articles}}'**
+  String shoppingItemsMore(int count);
+
+  /// Feuille qui liste tous les articles d'une demande achat en ligne : titre. Sert aussi de titre de la liste quand le prénom de l'expéditeur est inconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Articles demandés'**
+  String get shoppingItemsSheetTitle;
+
+  /// Ligne d'un article d'une demande achat en ligne : à la place du prix quand l'expéditeur ne l'a pas donné.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix non indiqué'**
+  String get shoppingItemNoPrice;
+
+  /// Snack : le navigateur ne s'est pas ouvert sur la page de l'article.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir l\'article.'**
+  String get shoppingItemOpenFailed;
+
   /// Feuille d'aide du site d'un marchand : titre.
   ///
   /// In fr, this message translates to:
@@ -48294,23 +48336,11 @@ abstract class AppLocalizations {
   /// **'Votre panier'**
   String get shoppingRequestYourCart;
 
-  /// Bloc d'une demande achat en ligne : lien du panier, ouvert dans le navigateur.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ouvrir le panier'**
-  String get shoppingRequestOpenCart;
-
   /// Lecteur d'écran : vignette de la capture du panier, l'ouvre en plein écran.
   ///
   /// In fr, this message translates to:
   /// **'Agrandir la capture du panier'**
   String get shoppingRequestCartPhoto;
-
-  /// Snack : le navigateur ne s'est pas ouvert sur le lien du panier.
-  ///
-  /// In fr, this message translates to:
-  /// **'Impossible d\'ouvrir le lien du panier.'**
-  String get shoppingRequestOpenCartFailed;
 
   /// Achat en ligne refusé par le voyageur, vue expéditeur : titre. {traveler} = prénom du voyageur (ou « Le voyageur »).
   ///

@@ -51,6 +51,7 @@ Map<String, Object> shoppingEventProperties({
   String? errorCode,
   String? action,
   String? field,
+  String? role,
 }) => {
   'merchant': ?merchant,
   'weight': ?weight,
@@ -59,6 +60,7 @@ Map<String, Object> shoppingEventProperties({
   'error_code': ?errorCode,
   'action': ?action,
   'field': ?field,
+  'role': ?role,
 };
 
 /// Propriétés de `shopping_parcel_created` : `merchant` (code d'une boutique

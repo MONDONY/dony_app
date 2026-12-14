@@ -5,6 +5,7 @@
 // dans le datasource), un aller-retour build_runner n'apporterait rien.
 
 import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/shopping/data/models/shopping_view.dart';
 
 /// Type d'un message du fil.
 ///
@@ -214,6 +215,10 @@ class BidNegotiation {
   final DateTime? shoppingExpectedDeliveryDate;
   final String? shoppingCartUrl;
   final String? shoppingCartCaptureUrl;
+
+  /// Articles de la sélection de l'expéditeur, dans l'ordre (vide avec un
+  /// serveur antérieur, clé `shoppingItems` absente).
+  final List<ShoppingItem> shoppingItems;
   final double? shoppingParcelValue;
   final String? shoppingParcelValueCurrency;
   final bool shoppingConsentGiven;
@@ -258,6 +263,7 @@ class BidNegotiation {
     this.shoppingExpectedDeliveryDate,
     this.shoppingCartUrl,
     this.shoppingCartCaptureUrl,
+    this.shoppingItems = const [],
     this.shoppingParcelValue,
     this.shoppingParcelValueCurrency,
     this.shoppingConsentGiven = false,
@@ -313,6 +319,7 @@ class BidNegotiation {
     shoppingExpectedDeliveryDate: _asDate(json['shoppingExpectedDeliveryDate']),
     shoppingCartUrl: json['shoppingCartUrl'] as String?,
     shoppingCartCaptureUrl: json['shoppingCartCaptureUrl'] as String?,
+    shoppingItems: ShoppingItem.listFromJson(json['shoppingItems']),
     shoppingParcelValue: _asDouble(json['shoppingParcelValue']),
     shoppingParcelValueCurrency: json['shoppingParcelValueCurrency'] as String?,
     shoppingConsentGiven: json['shoppingConsentGiven'] as bool? ?? false,

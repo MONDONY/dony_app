@@ -1,5 +1,4 @@
 import 'package:dony/core/design/design_system.dart';
-import 'package:dony/core/di/get_it_safe.dart';
 import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/core/services/external_url_launcher.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
@@ -8,8 +7,9 @@ import 'package:dony/features/handover_confirmation/presentation/declaration_lab
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:dony/features/package_request/presentation/widgets/request_detail/request_photo_viewer.dart';
-import 'package:dony/features/shopping/domain/shopping_eligibility.dart'
-    show isValidShoppingCartUrl;
+import 'package:dony/features/shopping/data/models/shopping_view.dart'
+    show ShoppingItem;
+import 'package:dony/features/shopping/presentation/shopping_items_list.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -44,11 +44,13 @@ String shoppingShortDate(AppLocalizations l, DateTime date) =>
 /// répondre (discussion, fiche de la demande, carte de réponse directe de
 /// l'écran du trajet) : boutique et valeur, livraison chez lui vers la date
 /// prévue, vérification du contenu à la réception, et le panier de
-/// l'expéditeur (vignette de la capture, lien « Ouvrir le panier » ouvert hors
-/// de l'app, `https` seulement).
+/// l'expéditeur : sa sélection d'articles (« Sélection d'Awa · 3 articles »,
+/// [ShoppingItemsList] : photo, nom, prix, lien « Voir l'article » ouvert hors
+/// de l'app) et la vignette de la capture de son panier. Le lien du panier n'est
+/// plus montré, même servi (anciennes demandes) : il menait à l'accueil du site.
 ///
 /// Vu par l'expéditeur ([forTraveler] faux) : date chez le voyageur et « Votre
-/// panier », sans la consigne de vérification.
+/// sélection », sans la consigne de vérification.
 ///
 /// Aucun téléphone ni adresse ici : l'adresse de réception n'existe qu'après
 /// l'accord du voyageur, et ne se lit que sur la fiche.
@@ -59,8 +61,9 @@ class ShoppingRequestBlock extends StatelessWidget {
     this.expectedDeliveryDate,
     this.parcelValue,
     this.currency,
-    this.cartUrl,
+    this.merchantCode,
     this.cartCaptureUrl,
+    this.items = const [],
     this.senderName,
     this.forTraveler = true,
     this.framed = false,
@@ -92,8 +95,9 @@ class ShoppingRequestBlock extends StatelessWidget {
           : null,
       parcelValue: bid.parcelValue,
       currency: bid.parcelValueCurrency ?? bid.currency,
-      cartUrl: shopping.cartUrl,
+      merchantCode: shopping.merchantCode,
       cartCaptureUrl: shopping.cartCaptureUrl,
+      items: shopping.items,
       senderName: bid.senderName,
       forTraveler: forTraveler,
       framed: framed,
@@ -110,8 +114,8 @@ class ShoppingRequestBlock extends StatelessWidget {
       expectedDeliveryDate: negotiation.shoppingExpectedDeliveryDate,
       parcelValue: negotiation.shoppingParcelValue,
       currency: negotiation.shoppingParcelValueCurrency ?? negotiation.currency,
-      cartUrl: negotiation.shoppingCartUrl,
       cartCaptureUrl: negotiation.shoppingCartCaptureUrl,
+      items: negotiation.shoppingItems,
       senderName: negotiation.counterpartyName,
       forTraveler: negotiation.isTravelerView,
     );
@@ -123,10 +127,15 @@ class ShoppingRequestBlock extends StatelessWidget {
 
   /// Devise de [parcelValue].
   final String? currency;
-  final String? cartUrl;
+
+  /// Code de la boutique de la vitrine (mesure du lien d'un article).
+  final String? merchantCode;
 
   /// URL signée (1 h) : l'image est mise en cache sur une clé stable.
   final String? cartCaptureUrl;
+
+  /// Articles de la sélection de l'expéditeur.
+  final List<ShoppingItem> items;
 
   /// Nom de l'expéditeur (vue voyageur) : « Panier d'Awa ».
   final String? senderName;
@@ -144,8 +153,6 @@ class ShoppingRequestBlock extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final date = expectedDeliveryDate;
-    final rawLink = cartUrl?.trim() ?? '';
-    final link = isValidShoppingCartUrl(rawLink) ? rawLink : null;
     final rawCapture = cartCaptureUrl?.trim() ?? '';
     final capture = rawCapture.isEmpty ? null : rawCapture;
 
@@ -185,15 +192,22 @@ class ShoppingRequestBlock extends StatelessWidget {
                   : l.shoppingSummaryDelivery(shoppingShortDate(l, date)),
             ),
           if (forTraveler) _Line(icon: 'check', text: l.shoppingRequestCheck),
-          if (link != null || capture != null)
+          if (items.isNotEmpty)
+            _ItemsPanel(
+              title: _itemsTitle(l),
+              items: items,
+              forTraveler: forTraveler,
+              merchantCode: merchantCode,
+              merchantName: merchantName,
+              launcher: launcher,
+            ),
+          if (capture != null)
             _CartRow(
               title: forTraveler
                   ? _cartOf(l, senderName)
                   : l.shoppingRequestYourCart,
               merchantName: merchantName.trim(),
               capture: capture,
-              link: link,
-              launcher: launcher,
             ),
         ],
       ),
@@ -209,6 +223,17 @@ class ShoppingRequestBlock extends StatelessWidget {
       ),
       child: panel,
     );
+  }
+
+  /// « Sélection d'Awa · 3 articles » (voyageur ; sans prénom, « Articles
+  /// demandés ») ou « Votre sélection » (expéditeur).
+  String _itemsTitle(AppLocalizations l) {
+    if (!forTraveler) return l.shoppingItemsYours;
+    final first = firstNameOf(senderName);
+    final head = first.isEmpty
+        ? l.shoppingItemsSheetTitle
+        : l.shoppingItemsOf(elidesFrenchDe(first) ? 'yes' : 'no', first);
+    return '$head · ${l.shoppingSelectionItems(items.length)}';
   }
 
   static String _cartOf(AppLocalizations l, String? senderName) {
@@ -250,44 +275,78 @@ class _Line extends StatelessWidget {
   }
 }
 
-/// Le panier : vignette de la capture (plein écran au toucher) et lien
-/// « Ouvrir le panier » sous le titre, pour tenir à 360 dp.
+/// Les articles de la sélection : titre, puis la liste sur une carte claire.
+class _ItemsPanel extends StatelessWidget {
+  const _ItemsPanel({
+    required this.title,
+    required this.items,
+    required this.forTraveler,
+    required this.merchantCode,
+    required this.merchantName,
+    required this.launcher,
+  });
+
+  final String title;
+  final List<ShoppingItem> items;
+  final bool forTraveler;
+  final String? merchantCode;
+  final String merchantName;
+  final ExternalUrlLauncher? launcher;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Container(
+      key: const Key('shopping-request-items'),
+      padding: const EdgeInsets.all(DonySpacing.sm),
+      decoration: BoxDecoration(
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(DonyRadius.md),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: DonySpacing.sm),
+            child: Text(
+              title,
+              style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w800),
+            ),
+          ),
+          ShoppingItemsList(
+            items: items,
+            forTraveler: forTraveler,
+            merchantCode: merchantCode,
+            merchantName: merchantName,
+            launcher: launcher,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// La capture du panier : vignette (plein écran au toucher) sous un titre.
+/// Le lien du panier n'est plus montré.
 class _CartRow extends StatelessWidget {
   const _CartRow({
     required this.title,
     required this.merchantName,
     required this.capture,
-    required this.link,
-    required this.launcher,
   });
 
   final String title;
   final String merchantName;
-  final String? capture;
-  final String? link;
-  final ExternalUrlLauncher? launcher;
+  final String capture;
 
   static const double _thumb = 52;
-
-  Future<void> _open(BuildContext context, String url) async {
-    final opener =
-        launcher ?? getItSafe<ExternalUrlLauncher>() ?? ExternalUrlLauncher();
-    final opened = await opener.open(Uri.parse(url));
-    if (opened || !context.mounted) return;
-    DonySnackbar.show(
-      context,
-      message: context.l10n.shoppingRequestOpenCartFailed,
-      type: DonySnackbarType.error,
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final shot = capture;
-    final url = link;
     return Container(
       padding: const EdgeInsets.all(DonySpacing.sm),
       decoration: BoxDecoration(
@@ -296,32 +355,21 @@ class _CartRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          if (shot != null)
-            Semantics(
-              button: true,
-              label: l.shoppingRequestCartPhoto,
-              excludeSemantics: true,
-              child: DonyPressable(
-                key: const Key('shopping-request-cart-capture'),
-                onTap: () => RequestPhotoViewer.show(context, urls: [shot]),
-                child: DonyImage(
-                  url: shot,
-                  width: _thumb,
-                  height: _thumb,
-                  borderRadius: BorderRadius.circular(DonyRadius.iconBtn),
-                ),
-              ),
-            )
-          else
-            Container(
-              width: _thumb,
-              height: _thumb,
-              decoration: BoxDecoration(
-                color: cs.surfaceContainerHighest,
+          Semantics(
+            button: true,
+            label: l.shoppingRequestCartPhoto,
+            excludeSemantics: true,
+            child: DonyPressable(
+              key: const Key('shopping-request-cart-capture'),
+              onTap: () => RequestPhotoViewer.show(context, urls: [capture]),
+              child: DonyImage(
+                url: capture,
+                width: _thumb,
+                height: _thumb,
                 borderRadius: BorderRadius.circular(DonyRadius.iconBtn),
               ),
-              child: DonyIcon('link', size: 22, color: cs.onSurfaceVariant),
             ),
+          ),
           const SizedBox(width: DonySpacing.md),
           Expanded(
             child: Column(
@@ -339,34 +387,6 @@ class _CartRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                  ),
-                if (url != null)
-                  TextButton(
-                    key: const Key('shopping-request-open-cart'),
-                    onPressed: () => _open(context, url),
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(kDonyMinTapTarget, 36),
-                      tapTargetSize: MaterialTapTargetSize.padded,
-                      alignment: AlignmentDirectional.centerStart,
-                      foregroundColor: cs.primary,
-                      textStyle: tt.labelLarge,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        DonyIcon('link', size: 15, color: cs.primary),
-                        const SizedBox(width: DonySpacing.xs),
-                        Flexible(
-                          child: Text(
-                            l.shoppingRequestOpenCart,
-                            maxLines: 1,
-                            softWrap: false,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
                   ),
               ],
             ),

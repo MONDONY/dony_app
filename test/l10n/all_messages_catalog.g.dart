@@ -10248,6 +10248,14 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingSelectionManualBadLink': (l) => l.shoppingSelectionManualBadLink,
   'shoppingSelectionItems': (l) =>
       l.shoppingSelectionItems(intPlaceholderValue),
+  'shoppingItemsOf': (l) =>
+      l.shoppingItemsOf(placeholderMarker('elide'), placeholderMarker('name')),
+  'shoppingItemsYours': (l) => l.shoppingItemsYours,
+  'shoppingItemOpen': (l) => l.shoppingItemOpen,
+  'shoppingItemsMore': (l) => l.shoppingItemsMore(intPlaceholderValue),
+  'shoppingItemsSheetTitle': (l) => l.shoppingItemsSheetTitle,
+  'shoppingItemNoPrice': (l) => l.shoppingItemNoPrice,
+  'shoppingItemOpenFailed': (l) => l.shoppingItemOpenFailed,
   'shoppingCardRefusedTitle': (l) => l.shoppingCardRefusedTitle,
   'shoppingCardRefusedIntro': (l) => l.shoppingCardRefusedIntro,
   'shoppingCardRefusedOtherCard': (l) => l.shoppingCardRefusedOtherCard,
@@ -10331,9 +10339,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
     placeholderMarker('sender'),
   ),
   'shoppingRequestYourCart': (l) => l.shoppingRequestYourCart,
-  'shoppingRequestOpenCart': (l) => l.shoppingRequestOpenCart,
   'shoppingRequestCartPhoto': (l) => l.shoppingRequestCartPhoto,
-  'shoppingRequestOpenCartFailed': (l) => l.shoppingRequestOpenCartFailed,
   'shoppingRefusedTitle': (l) =>
       l.shoppingRefusedTitle(placeholderMarker('traveler')),
   'shoppingRefusedNothingPaid': (l) => l.shoppingRefusedNothingPaid,
@@ -11450,6 +11456,7 @@ const textParameters = <String, List<String>>{
   'shoppingSiteCardParcelLine': ['merchant', 'date'],
   'shoppingSiteCardOptionDetail': ['traveler', 'date'],
   'shoppingSiteCardOptionTraveler': ['traveler'],
+  'shoppingItemsOf': ['elide', 'name'],
   'shoppingDeliveryHelp': ['date'],
   'shoppingSummaryTitle': ['merchant', 'value'],
   'shoppingSummaryDelivery': ['date'],

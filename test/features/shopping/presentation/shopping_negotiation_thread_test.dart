@@ -17,6 +17,7 @@ import 'package:dony/features/matching/bloc/bid_negotiation_state.dart';
 import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:dony/features/matching/presentation/screens/bid_negotiation_thread_screen.dart';
 import 'package:dony/features/payments/bloc/payment_bloc.dart';
+import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -27,6 +28,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/error_reporting_test_doubles.dart';
 import '../../../helpers/shopping_consent_test_helpers.dart';
+import '../../../helpers/shopping_fiche_test_helpers.dart';
 
 class _MockNegotiationBloc
     extends MockBloc<BidNegotiationEvent, BidNegotiationState>
@@ -47,6 +49,7 @@ BidNegotiation _thread({
   bool myTurn = true,
   bool shopping = true,
   bool consentGiven = false,
+  List<ShoppingItem> items = const [],
   List<BidNegotiationMessage> messages = const [],
 }) => BidNegotiation(
   bidId: 'bid1',
@@ -74,6 +77,7 @@ BidNegotiation _thread({
       ? 'https://cdn.test/bids/s1/panier.jpg?sig=1'
       : null,
   shoppingConsentGiven: consentGiven,
+  shoppingItems: items,
 );
 
 void main() {
@@ -177,6 +181,26 @@ void main() {
         findsOneWidget,
       );
       expect(find.text("Panier d'Awa"), findsOneWidget);
+    });
+
+    testWidgets('la sélection d\'articles du fil s\'affiche, sans lien de '
+        'panier', (tester) async {
+      await pump(
+        tester,
+        BidNegotiationLoaded(
+          _thread(
+            items: [
+              shoppingTestItem(),
+              shoppingTestItem(id: 'i2'),
+            ],
+          ),
+        ),
+      );
+
+      expect(find.text("Sélection d'Awa · 2 articles"), findsOneWidget);
+      expect(find.text('Robe en lin'), findsNWidgets(2));
+      expect(find.text("Voir l'article"), findsNWidgets(2));
+      expect(find.text('Ouvrir le panier'), findsNothing);
     });
 
     testWidgets('Accepter sans accord : la feuille d’abord ; fermée, rien '

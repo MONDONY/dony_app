@@ -32,7 +32,7 @@ class ShoppingItemRow extends StatelessWidget {
 
   /// Prix dans sa devise ; une devise hors du catalogue de l'app garde son
   /// code (jamais affichée en euros par erreur).
-  static String _price(double amount, String currency) =>
+  static String formatPrice(double amount, String currency) =>
       SupportedCurrency.fromCode(currency) != null
       ? formatPriceIn(amount, currency)
       : '${formatKgPrice(amount)} $currency';
@@ -66,7 +66,7 @@ class ShoppingItemRow extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   priced
-                      ? _price(amount, currency)
+                      ? formatPrice(amount, currency)
                       : l.shoppingSelectionNoPrice,
                   style: tt.bodySmall?.copyWith(
                     color: priced ? cs.onSurface : cs.onSurfaceVariant,

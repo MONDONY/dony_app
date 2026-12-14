@@ -29887,6 +29887,38 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String shoppingItemsOf(String elide, String name) {
+    String _temp0 = intl.Intl.selectLogic(elide, {'yes': '', 'other': ''});
+    return '$_temp0$name\'s selection';
+  }
+
+  @override
+  String get shoppingItemsYours => 'Your selection';
+
+  @override
+  String get shoppingItemOpen => 'View the item';
+
+  @override
+  String shoppingItemsMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+ $count more items',
+      one: '+ 1 more item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingItemsSheetTitle => 'Requested items';
+
+  @override
+  String get shoppingItemNoPrice => 'Price not given';
+
+  @override
+  String get shoppingItemOpenFailed => 'The item couldn\'t be opened.';
+
+  @override
   String get shoppingCardRefusedTitle => 'Card declined by the merchant?';
 
   @override
@@ -30138,14 +30170,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingRequestYourCart => 'Your cart';
 
   @override
-  String get shoppingRequestOpenCart => 'Open cart';
-
-  @override
   String get shoppingRequestCartPhoto => 'Enlarge the cart screenshot';
-
-  @override
-  String get shoppingRequestOpenCartFailed =>
-      'The cart link couldn\'t be opened.';
 
   @override
   String shoppingRefusedTitle(String traveler) {

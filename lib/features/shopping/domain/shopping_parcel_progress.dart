@@ -136,14 +136,26 @@ final Map<String, String> kShoppingMerchantSites = Map.unmodifiable({
   for (final m in kEmbeddedShoppingMerchants) m.code: m.startUrl.toString(),
 });
 
-/// Site à ouvrir pour commander : le lien du panier de l'expéditeur s'il est
-/// en `https`, sinon le site connu de la boutique, sinon `null` (aucun
-/// bouton). Jamais un autre schéma que `https`.
+/// Site à ouvrir pour commander : le site connu de la boutique, sinon
+/// l'origine `https` du premier article de la sélection (jamais plus que son
+/// site : le chemin d'un article n'est pas celui du panier), sinon `null`
+/// (aucun bouton). Le lien du panier servi (`cartUrl`) n'est plus lu : il
+/// menait à l'accueil du site. Jamais un autre schéma que `https`.
 Uri? shoppingMerchantUri(ShoppingView shopping) {
-  final cart = shopping.cartUrl?.trim() ?? '';
-  if (cart.isNotEmpty && isValidShoppingCartUrl(cart)) return Uri.parse(cart);
   final site = kShoppingMerchantSites[shopping.merchantCode];
-  return site == null ? null : Uri.parse(site);
+  if (site != null) return Uri.parse(site);
+  for (final item in shopping.items) {
+    final url = item.productUrl;
+    if (url.scheme == 'https' && url.host.isNotEmpty) {
+      return Uri(
+        scheme: 'https',
+        host: url.host,
+        port: url.hasPort ? url.port : null,
+        path: '/',
+      );
+    }
+  }
+  return null;
 }
 
 /// Date à laquelle le colis est attendu chez le voyageur : la plus tardive des

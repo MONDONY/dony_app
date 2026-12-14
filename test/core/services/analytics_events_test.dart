@@ -123,6 +123,7 @@ void main() {
       AnalyticsEvents.shoppingSiteCardFailed,
       AnalyticsEvents.shoppingSelectionItemAdded,
       AnalyticsEvents.shoppingSelectionReadFailed,
+      AnalyticsEvents.shoppingItemLinkOpened,
       AnalyticsEvents.blocError,
     ];
     for (final e in events) {

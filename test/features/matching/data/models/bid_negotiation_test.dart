@@ -104,5 +104,41 @@ void main() {
       expect(t.shoppingParcelValueCurrency, 'EUR');
       expect(t.shoppingConsentGiven, isTrue);
     });
+
+    test('negotiation reads shoppingItems', () {
+      final t = BidNegotiation.fromJson({
+        ...base(),
+        'parcelKind': 'SHOPPING',
+        'shoppingItems': [
+          {
+            'id': 'i2',
+            'position': 1,
+            'name': 'Sac',
+            'productUrl': 'https://shop.example/p/2',
+          },
+          {
+            'id': 'i1',
+            'position': 0,
+            'name': 'Robe',
+            'priceAmount': 49.9,
+            'priceCurrency': 'EUR',
+            'productUrl': 'https://shop.example/p/1',
+            'imageUrl': 'https://cdn.test/1.jpg?sig=1',
+          },
+          {
+            'id': 'bad',
+            'position': 2,
+            'name': 'Piège',
+            'productUrl': 'http://shop.example/p/3',
+          },
+        ],
+      });
+      expect([for (final i in t.shoppingItems) i.id], ['i1', 'i2']);
+      expect(t.shoppingItems.first.priceAmount, 49.9);
+    });
+
+    test('negotiation without shoppingItems (old back) has an empty list', () {
+      expect(BidNegotiation.fromJson(base()).shoppingItems, isEmpty);
+    });
   });
 }

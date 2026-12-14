@@ -23,17 +23,21 @@ class _MockBidBloc extends MockBloc<BidEvent, BidState> implements BidBloc {}
 
 final _shop = find.byKey(const Key('shopping-footer-shop'));
 
+final _item = shoppingTestItem(productUrl: 'https://boutique.example/p/9?x=1');
+
 /// Achat en ligne accepté, sans commande, chez [merchantCode].
 BidModel _bid({
   String? merchantCode = 'zara',
   String merchantName = 'Zara',
   String? cartUrl,
+  List<ShoppingItem> items = const [],
   ShoppingState state = ShoppingState.consented,
 }) => shoppingTestBid(
   shopping: shoppingTestView(
     merchantCode: merchantCode,
     merchantName: merchantName,
     cartUrl: cartUrl,
+    items: items,
     state: state,
   ),
 );
@@ -56,19 +60,18 @@ void main() {
       );
     });
 
-    test('lien du panier https vérifié : le panier', () {
+    // Le lien du panier n'est plus lu (lot 2b : il menait à l'accueil du
+    // site) : le site connu de la boutique s'ouvre, jamais le lien servi.
+    test('lien du panier servi : ignoré, site connu de la boutique', () {
       expect(
         shoppingSiteArgsForParcel(
           _bid(cartUrl: 'https://www.zara.com/fr/panier?id=42'),
         )?.startUrl,
-        Uri.parse('https://www.zara.com/fr/panier?id=42'),
+        Uri.parse('https://www.zara.com/fr/'),
       );
     });
 
-    // Un lien à identifiants n'est plus un lien de panier recevable
-    // (`isValidShoppingCartUrl`, revue finale du lot 2) : il est écarté, le
-    // site connu de la boutique s'ouvre à sa place, jamais `user:secret@`.
-    test('identifiants dans le lien : lien écarté, site connu de la '
+    test('identifiants dans le lien servi : jamais lu, site connu de la '
         'boutique', () {
       for (final link in [
         'https://user:secret@www.zara.com/fr/panier',
@@ -93,8 +96,6 @@ void main() {
         merchantName: 'Decathlon',
         cartUrl: 'https://www.decathlon.fr/panier',
       ),
-      'adresse IP': _bid(cartUrl: 'https://192.168.1.10/panier'),
-      'fragment': _bid(cartUrl: 'https://www.zara.com/fr/panier#etape'),
       'colis reporté (la carte ne le propose pas)': _bid(
         state: ShoppingState.deferred,
       ),
@@ -217,7 +218,7 @@ void main() {
       await pump(tester, _bid());
       expect(tester.widget<DonyButton>(_shop).iconAsset, 'store');
 
-      await pump(tester, _bid(cartUrl: 'https://www.zara.com/fr/panier#etape'));
+      await pump(tester, _bid(merchantCode: null, items: [_item]));
       expect(tester.widget<DonyButton>(_shop).iconAsset, 'external-link');
     });
 
@@ -249,15 +250,14 @@ void main() {
       verifyNever(() => bids.add(any()));
     });
 
-    testWidgets('lien non vérifié : navigateur externe, jamais la vitrine', (
-      tester,
-    ) async {
-      await pump(tester, _bid(cartUrl: 'https://www.zara.com/fr/panier#etape'));
+    testWidgets('boutique hors vitrine : navigateur externe sur l origine du '
+        'premier article, jamais la vitrine', (tester) async {
+      await pump(tester, _bid(merchantCode: null, items: [_item]));
       await tester.tap(_shop);
       await tester.pumpAndSettle();
 
       expect(siteExtra, isNull);
-      expect(platform.urls, ['https://www.zara.com/fr/panier#etape']);
+      expect(platform.urls, ['https://boutique.example/']);
     });
 
     testWidgets('lien à identifiants : jamais ouvert, ni dans l app ni dans '

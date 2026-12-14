@@ -2318,4 +2318,14 @@ abstract final class AnalyticsEvents {
   /// Propriétés `merchant` (même règle) et `count` (articles restants dans
   /// la sélection). Jamais le nom de l'article ni son lien.
   static const shoppingSelectionItemRemoved = 'shopping_selection_item_removed';
+
+  /// « Voir l'article » touché sur un article de la sélection d'une demande
+  /// achat en ligne (`ShoppingItemsList`, vue du voyageur ou de
+  /// l'expéditeur) et la page ouverte dans le navigateur du téléphone.
+  /// Propriétés `merchant` (code d'une boutique connue seulement,
+  /// `shoppingMerchantAnalyticsCode`, absent sinon) et `role`
+  /// (`traveler`/`sender`). Jamais le nom de l'article, son lien, son prix,
+  /// l'hôte ni l'image. Émis depuis le widget (geste d'intention sans état
+  /// métier).
+  static const shoppingItemLinkOpened = 'shopping_item_link_opened';
 }
