@@ -30427,6 +30427,27 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le voyageur ne partage pas son numéro. Indiquez le vôtre dans la commande si le transporteur le demande.';
 
   @override
+  String get shoppingCopyChipName => 'Nom';
+
+  @override
+  String get shoppingCopyChipStreet => 'Rue';
+
+  @override
+  String get shoppingCopyChipExtra => 'Complément';
+
+  @override
+  String get shoppingCopyChipCity => 'Ville';
+
+  @override
+  String get shoppingCopyChipPhone => 'Téléphone';
+
+  @override
+  String get shoppingCopyChipDone => 'Copié';
+
+  @override
+  String get shoppingCopyPhoneHidden => 'Numéro masqué';
+
+  @override
   String shoppingOrderAt(String merchant) {
     return 'Commander chez $merchant';
   }

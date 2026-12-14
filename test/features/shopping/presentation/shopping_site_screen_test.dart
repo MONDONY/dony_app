@@ -20,10 +20,12 @@ import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_card_refused_sheet.dart';
+import 'package:dony/features/shopping/presentation/shopping_copy_bar.dart';
 import 'package:dony/features/shopping/presentation/shopping_find_traveler_button.dart';
 import 'package:dony/features/shopping/presentation/shopping_product_reader.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/shopping/presentation/shopping_selection_bar.dart';
+import 'package:dony/features/shopping/presentation/shopping_site_bottom_card.dart';
 import 'package:dony/features/shopping/presentation/shopping_site_screen.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -850,9 +852,9 @@ void main() {
       });
     });
 
-    testWidgets('clavier ouvert : la carte et la barre de sélection '
-        's effacent, la page garde toute la place ; clavier fermé : elles '
-        'reviennent', (tester) async {
+    testWidgets('no bar in state 1 : clavier ouvert, la carte et la barre de '
+        'sélection s effacent, aucune barre de copie, la page garde toute la '
+        'place ; clavier fermé : elles reviennent', (tester) async {
       setShoppingConfig(const ShoppingConfig(enabled: true));
       final bar = find.byType(ShoppingSelectionBar);
       await pump(tester);
@@ -864,12 +866,125 @@ void main() {
       await settle(tester);
       expect(card, findsNothing);
       expect(bar, findsNothing);
+      expect(find.byType(ShoppingCopyBar), findsNothing);
       expect(tester.takeException(), isNull);
 
       tester.view.resetViewInsets();
       await settle(tester);
       expect(card, findsOneWidget);
       expect(bar, findsOneWidget);
+    });
+
+    group('barre de copie', () {
+      final copyBar = find.byType(ShoppingCopyBar);
+
+      void keyboardOpen(WidgetTester tester) =>
+          tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+
+      testWidgets('keyboard open on the site shows the copy bar, not the '
+          'card : juste au-dessus du clavier, masquée du replay ; clavier '
+          'fermé, la carte revient', (tester) async {
+        setShoppingConfig(const ShoppingConfig(enabled: true));
+        when(
+          () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
+        ).thenAnswer((_) async => [listed('a')]);
+        when(() => bids.getBidById('a')).thenAnswer((_) async => detailed('a'));
+        await pump(tester);
+        await pageLoaded(tester);
+        expect(find.text('Livrer chez Moussa'), findsOneWidget);
+        expect(copyBar, findsNothing);
+
+        keyboardOpen(tester);
+        await settle(tester);
+
+        expect(copyBar, findsOneWidget);
+        expect(find.byType(ShoppingSiteBottomCard), findsNothing);
+        expect(tester.widget<ShoppingCopyBar>(copyBar).bid.id, 'a');
+        // 900 dp d'écran, 300 dp de clavier : la barre finit au bord du
+        // clavier, sous la page.
+        expect(tester.getBottomLeft(copyBar).dy, lessThanOrEqualTo(600));
+        expect(tester.getBottomLeft(copyBar).dy, greaterThan(590));
+        expect(
+          tester.getTopLeft(copyBar).dy,
+          greaterThanOrEqualTo(
+            tester.getBottomLeft(find.byType(WebViewWidget)).dy,
+          ),
+        );
+        expect(
+          find.ancestor(
+            of: find.byKey(const Key('shopping-copy-bar')),
+            matching: find.byType(DonyReplayMask),
+          ),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+        // Rien de plus n'est lu pour la barre : la fiche déjà relue sert.
+        verify(() => bids.getBidById('a')).called(1);
+        verifyNever(() => bids.getCounterpartyContact(any()));
+
+        tester.view.resetViewInsets();
+        await settle(tester);
+        expect(copyBar, findsNothing);
+        expect(find.text('Livrer chez Moussa'), findsOneWidget);
+      });
+
+      testWidgets('plusieurs colis, l un choisi : la barre porte son adresse', (
+        tester,
+      ) async {
+        setShoppingConfig(const ShoppingConfig(enabled: true));
+        when(
+          () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
+        ).thenAnswer((_) async => [listed('a'), listed('b', traveler: 'Awa')]);
+        when(
+          () => bids.getBidById('b'),
+        ).thenAnswer((_) async => detailed('b', traveler: 'Awa'));
+        await pump(
+          tester,
+          args: ShoppingSiteArgs(
+            merchantCode: 'zara',
+            startUrl: Uri.parse('https://www.zara.com/fr/'),
+            bidId: 'b',
+          ),
+        );
+        await pageLoaded(tester);
+
+        keyboardOpen(tester);
+        await settle(tester);
+
+        expect(tester.widget<ShoppingCopyBar>(copyBar).bid.id, 'b');
+        expect(card, findsNothing);
+      });
+
+      testWidgets('plusieurs colis, aucun choisi : aucune barre (aucune '
+          'adresse lue)', (tester) async {
+        setShoppingConfig(const ShoppingConfig(enabled: true));
+        when(
+          () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
+        ).thenAnswer((_) async => [listed('a'), listed('b', traveler: 'Awa')]);
+        await pump(tester);
+        await pageLoaded(tester);
+        expect(find.text('Quel colis commandez-vous ?'), findsOneWidget);
+
+        keyboardOpen(tester);
+        await settle(tester);
+
+        expect(copyBar, findsNothing);
+        expect(card, findsNothing);
+        verifyNever(() => bids.getBidById(any()));
+      });
+
+      testWidgets('drapeau éteint : aucune barre, rien n est lu', (
+        tester,
+      ) async {
+        await pump(tester);
+        await pageLoaded(tester);
+        keyboardOpen(tester);
+        await settle(tester);
+        expect(copyBar, findsNothing);
+        verifyNever(
+          () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
+        );
+      });
     });
   });
 

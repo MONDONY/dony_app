@@ -215,7 +215,7 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
 
       final props = logged();
-      expect(props, {'merchant': 'zara', 'field': 'all'});
+      expect(props, {'merchant': 'zara', 'field': 'all', 'surface': 'card'});
       final flat = props.values.join('|');
       expect(flat, isNot(contains('Pyrénées')));
       expect(flat, isNot(contains('Moussa')));
@@ -230,7 +230,11 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 3));
 
-      expect(logged(), {'merchant': 'zara', 'field': 'street'});
+      expect(logged(), {
+        'merchant': 'zara',
+        'field': 'street',
+        'surface': 'card',
+      });
     });
 
     testWidgets('boutique libre : aucun merchant', (tester) async {
@@ -249,10 +253,12 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 3));
 
-      expect(logged(), {'field': 'all'});
+      expect(logged(), {'field': 'all', 'surface': 'card'});
     });
 
-    testWidgets('copier le téléphone ne mesure rien', (tester) async {
+    testWidgets('copier le téléphone : le champ phone, jamais le numéro', (
+      tester,
+    ) async {
       when(() => bids.getCounterpartyContact(any())).thenAnswer(
         (_) async => const ContactPhoneModel(phoneNumber: '+33612345678'),
       );
@@ -264,9 +270,9 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 3));
 
-      verifyNever(
-        () => analytics.logEvent(any(), properties: any(named: 'properties')),
-      );
+      final props = logged();
+      expect(props, {'merchant': 'zara', 'field': 'phone', 'surface': 'card'});
+      expect(props.values.join('|'), isNot(contains('612345678')));
     });
 
     testWidgets('sans service de mesure : la copie marche, aucune erreur', (

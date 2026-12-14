@@ -5,12 +5,14 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/external_url_launcher.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
+import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_card_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/presentation/shopping_card_refused_sheet.dart';
+import 'package:dony/features/shopping/presentation/shopping_copy_bar.dart';
 import 'package:dony/features/shopping/presentation/shopping_find_traveler_button.dart';
 import 'package:dony/features/shopping/presentation/shopping_product_reader.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
@@ -44,9 +46,12 @@ import 'package:webview_flutter/webview_flutter.dart';
 /// et « J'ai passé commande », avec le choix du colis s'il y en a plusieurs.
 /// Sur le site d'une boutique de la vitrine, seuls les colis de cette
 /// boutique sont proposés. Ouvert par « Commander chez » d'un colis
-/// ([ShoppingSiteArgs.bidId]), ce colis est choisi d'office. Clavier ouvert,
-/// la barre de sélection et la carte s'effacent : la page garde toute la
-/// place.
+/// ([ShoppingSiteArgs.bidId]), ce colis est choisi d'office. Clavier ouvert
+/// (champ du formulaire du marchand), la barre de sélection s'efface et la
+/// carte laisse place à la barre de copie (`ShoppingCopyBar`, 52 dp, juste
+/// au-dessus du clavier) quand un colis est affiché avec son adresse : elle
+/// reste copiable au moment où le marchand la demande. Sans colis affiché,
+/// rien : la page garde toute la place.
 ///
 /// Retour du téléphone : la page précédente du site, puis la sortie. La
 /// croix sort aussitôt. Sortie : l'écran d'où le site a été ouvert, la
@@ -290,7 +295,23 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
                   ],
                 ),
               ),
-              if (!keyboardOpen)
+              // Clavier ouvert (champ du marchand) : la carte, trop haute,
+              // laisse place à la barre de copie quand un colis est affiché
+              // avec son adresse, pour la coller au moment où le marchand la
+              // demande ; rien sinon. Le Scaffold se redimensionne : la barre
+              // reste juste au-dessus du clavier.
+              if (keyboardOpen)
+                BlocSelector<
+                  ShoppingSiteCardCubit,
+                  ShoppingSiteCardState,
+                  BidModel?
+                >(
+                  selector: shoppingCopyBarBid,
+                  builder: (context, bid) => bid == null
+                      ? const SizedBox.shrink()
+                      : ShoppingCopyBar(bid: bid),
+                )
+              else
                 ShoppingSiteBottomCard(
                   findTraveler: ShoppingFindTravelerButton(
                     merchantKey: merchantKey,

@@ -48432,6 +48432,48 @@ abstract class AppLocalizations {
   /// **'Le voyageur ne partage pas son numéro. Indiquez le vôtre dans la commande si le transporteur le demande.'**
   String get shoppingPhoneHidden;
 
+  /// Barre de copie au-dessus du clavier (site marchand) : puce qui copie le nom sur le colis. Court : une puce sur une ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get shoppingCopyChipName;
+
+  /// Barre de copie au-dessus du clavier : puce qui copie la rue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rue'**
+  String get shoppingCopyChipStreet;
+
+  /// Barre de copie au-dessus du clavier : puce qui copie le complément d'adresse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Complément'**
+  String get shoppingCopyChipExtra;
+
+  /// Barre de copie au-dessus du clavier : puce qui copie le code postal et la ville.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville'**
+  String get shoppingCopyChipCity;
+
+  /// Barre de copie au-dessus du clavier : puce qui demande le numéro du voyageur au serveur (au tap seulement) puis le copie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone'**
+  String get shoppingCopyChipPhone;
+
+  /// Barre de copie au-dessus du clavier : puce juste après la copie (2 s).
+  ///
+  /// In fr, this message translates to:
+  /// **'Copié'**
+  String get shoppingCopyChipDone;
+
+  /// Barre de copie au-dessus du clavier : puce inerte, le voyageur ne partage pas son numéro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro masqué'**
+  String get shoppingCopyPhoneHidden;
+
   /// Pied de la fiche colis, achat en ligne à commander : ouvre le site du marchand. {merchant} = boutique (raccourcie).
   ///
   /// In fr, this message translates to:

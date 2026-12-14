@@ -30226,6 +30226,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'The traveler keeps their number private. Add your own to the order if the carrier asks for one.';
 
   @override
+  String get shoppingCopyChipName => 'Name';
+
+  @override
+  String get shoppingCopyChipStreet => 'Street';
+
+  @override
+  String get shoppingCopyChipExtra => 'Address line 2';
+
+  @override
+  String get shoppingCopyChipCity => 'City';
+
+  @override
+  String get shoppingCopyChipPhone => 'Phone';
+
+  @override
+  String get shoppingCopyChipDone => 'Copied';
+
+  @override
+  String get shoppingCopyPhoneHidden => 'Number hidden';
+
+  @override
   String shoppingOrderAt(String merchant) {
     return 'Order from $merchant';
   }
