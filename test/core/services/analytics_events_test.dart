@@ -112,6 +112,15 @@ void main() {
       AnalyticsEvents.handoverBlockedSenderNoShow,
       AnalyticsEvents.cancellationFeePreviewFailed,
       AnalyticsEvents.cancellationFeeConfigFailed,
+      AnalyticsEvents.shoppingOpened,
+      AnalyticsEvents.shoppingMerchantOpened,
+      AnalyticsEvents.shoppingSiteOpened,
+      AnalyticsEvents.shoppingSiteHelpOpened,
+      AnalyticsEvents.shoppingSiteLoadFailed,
+      AnalyticsEvents.shoppingFindTravelerTapped,
+      AnalyticsEvents.shoppingSiteCardState,
+      AnalyticsEvents.shoppingOrderTappedFromSite,
+      AnalyticsEvents.shoppingSiteCardFailed,
       AnalyticsEvents.blocError,
     ];
     for (final e in events) {
@@ -185,5 +194,32 @@ void main() {
       AnalyticsEvents.cancellationFeeConfigFailed,
       'cancellation_fee_config_failed',
     );
+  });
+
+  test('noms exacts des mesures de la vitrine Shopping', () {
+    expect(AnalyticsEvents.shoppingOpened, 'shopping_opened');
+    expect(AnalyticsEvents.shoppingMerchantOpened, 'shopping_merchant_opened');
+  });
+
+  test('noms exacts des mesures du site marchand dans l\'app', () {
+    expect(AnalyticsEvents.shoppingSiteOpened, 'shopping_site_opened');
+    expect(AnalyticsEvents.shoppingSiteHelpOpened, 'shopping_site_help_opened');
+    expect(AnalyticsEvents.shoppingSiteLoadFailed, 'shopping_site_load_failed');
+  });
+
+  test('nom exact de « Trouver un voyageur » du site marchand', () {
+    expect(
+      AnalyticsEvents.shoppingFindTravelerTapped,
+      'shopping_find_traveler_tapped',
+    );
+  });
+
+  test('noms exacts de la carte du bas du site marchand', () {
+    expect(AnalyticsEvents.shoppingSiteCardState, 'shopping_site_card_state');
+    expect(
+      AnalyticsEvents.shoppingOrderTappedFromSite,
+      'shopping_order_tapped_from_site',
+    );
+    expect(AnalyticsEvents.shoppingSiteCardFailed, 'shopping_site_card_failed');
   });
 }

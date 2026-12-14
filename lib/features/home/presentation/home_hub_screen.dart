@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_service.dart';
@@ -182,7 +183,16 @@ class _HomeHubViewState extends State<_HomeHubView> {
                 ),
               ),
               if (_signedIn) const _HubActionsSection(),
-              _HubServicesSection(mode: mode, flights: flights),
+              // La tuile Shopping s'ouvre ou redevient « Bientôt » dès que le
+              // drapeau change, sans redémarrage.
+              ValueListenableBuilder<ShoppingConfig>(
+                valueListenable: shoppingConfigListenable,
+                builder: (context, shopping, _) => _HubServicesSection(
+                  mode: mode,
+                  flights: flights,
+                  shopping: shopping.enabled,
+                ),
+              ),
               _HubResultsSection(mode: mode, onSeeAll: _openSearch),
               const _HubOffersSection(),
               const SizedBox(height: DonySpacing.xl),
@@ -494,15 +504,22 @@ class _ActionRow extends StatelessWidget {
 // ── Nos services ──────────────────────────────────────────────────────────────
 
 class _HubServicesSection extends StatelessWidget {
-  const _HubServicesSection({required this.mode, required this.flights});
+  const _HubServicesSection({
+    required this.mode,
+    required this.flights,
+    required this.shopping,
+  });
 
   final SearchMode mode;
   final bool flights;
 
+  /// Drapeau `shopping-enabled` : place et ouverture de la tuile Shopping.
+  final bool shopping;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final services = hubRowServices(mode, flights: flights);
+    final services = hubRowServices(mode, flights: flights, shopping: shopping);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -510,8 +527,9 @@ class _HubServicesSection extends StatelessWidget {
           title: l.homeHubServicesTitle,
           top: DonySpacing.sm,
           action: l.homeHubSeeAll,
-          onAction: () =>
-              unawaited(showHubAllServices(context, flights: flights)),
+          onAction: () => unawaited(
+            showHubAllServices(context, flights: flights, shopping: shopping),
+          ),
         ),
         SingleChildScrollView(
           key: const Key('home-hub-services'),

@@ -215,6 +215,25 @@ void main() {
     expect(find.byKey(const Key('shopping-cart-attach')), findsOneWidget);
   });
 
+  testWidgets('phrase d\'aide de la capture tant qu\'elle n\'est pas jointe', (
+    tester,
+  ) async {
+    const hint = 'Prenez une capture de votre panier, puis joignez-la ici.';
+    await pump(tester, step());
+    expect(find.text(hint), findsOneWidget);
+    // Au-dessus du bouton qui la joint.
+    expect(
+      tester.getTopLeft(find.text(hint)).dy,
+      lessThan(
+        tester.getTopLeft(find.byKey(const Key('shopping-cart-attach'))).dy,
+      ),
+    );
+
+    await tap(tester, find.byKey(const Key('shopping-cart-attach')));
+    expect(find.text('Capture jointe'), findsOneWidget);
+    expect(find.text(hint), findsNothing);
+  });
+
   testWidgets('aucune image choisie : rien n\'est envoyé', (tester) async {
     await pump(tester, step(pickCapture: () async => null));
 
@@ -306,6 +325,10 @@ void main() {
       await pump(tester, step(locale: AppL10n.en));
       expect(find.text('What are you buying?'), findsOneWidget);
       expect(find.text('Attach a screenshot'), findsOneWidget);
+      expect(
+        find.text('Take a screenshot of your cart, then attach it here.'),
+        findsOneWidget,
+      );
       expect(find.text('Cart link (optional)'), findsOneWidget);
       expect(
         find.text('By Wed 16 Dec at the latest, 2 days before departure.'),

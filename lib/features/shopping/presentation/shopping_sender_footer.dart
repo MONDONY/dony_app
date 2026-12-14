@@ -1,15 +1,24 @@
 import 'dart:async';
 
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/get_it_safe.dart';
 import 'package:dony/core/services/external_url_launcher.dart';
+import 'package:dony/features/matching/bloc/bid_bloc.dart';
+import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
+import 'package:dony/features/shopping/domain/shopping_sender_step.dart';
+import 'package:dony/features/shopping/domain/shopping_site_url.dart';
 import 'package:dony/features/shopping/presentation/shopping_order_reminder_banner.dart';
 import 'package:dony/features/shopping/presentation/shopping_order_sheet.dart';
+import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 /// Longueur maximale, points de suspension compris, du nom de la boutique
 /// dans « Commander chez [boutique] » : le libellé tient sur une ligne à
@@ -25,6 +34,33 @@ String shoppingButtonMerchant(
   final chars = name.trim().characters;
   if (chars.length <= maxChars) return chars.string;
   return '${chars.take(maxChars - 1).string.trimRight()}…';
+}
+
+/// Site du marchand à ouvrir dans l'app pour commander le colis [bid]
+/// (« Commander chez »), ou `null` : le site s'ouvre alors dans le
+/// navigateur du téléphone, comme avant la vitrine.
+///
+/// Dans l'app seulement si tout est sûr : fonction Shopping allumée, colis
+/// que la carte du bas du site proposera (accepté, aucune commande, ni
+/// reporté, ni reçu : [shoppingAwaitsOrder]), boutique de la vitrine
+/// embarquée ([kEmbeddedShoppingMerchants]), et adresse (lien du panier, ou
+/// site de la boutique, [shoppingMerchantUri]) qui passe la vérification des
+/// liens de la vitrine ([parseShoppingSiteUrl] : `https`, nom de site
+/// public, ni identifiants ni fragment). Jamais une adresse non vérifiée
+/// dans la WebView.
+ShoppingSiteArgs? shoppingSiteArgsForParcel(BidModel bid) {
+  if (!shoppingEnabled() || !shoppingAwaitsOrder(bid)) return null;
+  final shopping = bid.shopping;
+  final code = shopping?.merchantCode;
+  if (shopping == null ||
+      code == null ||
+      shoppingMerchantByCode(kEmbeddedShoppingMerchants, code) == null) {
+    return null;
+  }
+  final uri = shoppingMerchantUri(shopping);
+  final start = uri == null ? null : parseShoppingSiteUrl(uri.toString());
+  if (start == null) return null;
+  return ShoppingSiteArgs(merchantCode: code, startUrl: start, bidId: bid.id);
 }
 
 /// Mise en avant du bouton principal du pied, à jouer une seule fois par
@@ -56,11 +92,14 @@ class ShoppingOrderFocus {
 
 /// Pied de la fiche d'un achat en ligne accepté, tant qu'aucune commande
 /// n'est enregistrée (écran 14) : « Commander chez [marchand] » ouvre le
-/// site du marchand hors de l'app (lien du panier `https`, sinon site connu
-/// de la boutique, sinon pas de bouton), puis « J'ai passé commande » ouvre
-/// la feuille de commande. Deux libellés longs : empilés en pleine largeur,
-/// le principal en haut. Sans site à ouvrir, « J'ai passé commande » seul,
-/// en bouton principal.
+/// site du marchand (lien du panier `https`, sinon site connu de la
+/// boutique, sinon pas de bouton) dans l'app, carte du bas sur ce colis
+/// ([shoppingSiteArgsForParcel]), ou dans le navigateur du téléphone quand
+/// la vitrine ne peut pas l'ouvrir ; puis « J'ai passé commande » ouvre la
+/// feuille de commande. Au retour du site, la fiche est relue (une commande
+/// a pu y être enregistrée). Deux libellés longs : empilés en pleine
+/// largeur, le principal en haut. Sans site à ouvrir, « J'ai passé
+/// commande » seul, en bouton principal.
 ///
 /// Quand le rappel de commande de la fiche est visible avec un site à
 /// ouvrir, c'est lui qui porte « J'ai passé commande » : le pied ne garde
@@ -91,19 +130,6 @@ class ShoppingSenderFooter extends StatelessWidget {
   static bool shows(BidModel bid) =>
       shoppingOrdersEditable(bid) && (bid.shopping?.orders.isEmpty ?? false);
 
-  Future<void> _openShop(BuildContext context, Uri uri) async {
-    unawaited(HapticFeedback.lightImpact());
-    final opener =
-        launcher ?? getItSafe<ExternalUrlLauncher>() ?? ExternalUrlLauncher();
-    final opened = await opener.open(uri);
-    if (opened || !context.mounted) return;
-    DonySnackbar.show(
-      context,
-      message: context.l10n.shoppingShopOpenFailed,
-      type: DonySnackbarType.error,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -122,13 +148,13 @@ class ShoppingSenderFooter extends StatelessWidget {
     if (uri == null) return _FocusRing(focus: focus, child: ordered);
     final shop = _FocusRing(
       focus: focus,
-      child: DonyButton(
-        key: const Key('shopping-footer-shop'),
+      child: _ShopButton(
+        bid: bid,
+        uri: uri,
+        launcher: launcher,
         label: merchant.isEmpty
             ? l.shoppingOpenShop
             : l.shoppingOrderAt(shoppingButtonMerchant(merchant)),
-        iconAsset: 'external-link',
-        onPressed: () => unawaited(_openShop(context, uri)),
       ),
     );
     // Le rappel de la fiche porte déjà « J'ai passé commande ».
@@ -141,6 +167,83 @@ class ShoppingSenderFooter extends StatelessWidget {
         const SizedBox(height: DonySpacing.sm),
         ordered,
       ],
+    );
+  }
+}
+
+/// « Commander chez [marchand] » : le site dans l'app quand la vitrine peut
+/// l'ouvrir ([shoppingSiteArgsForParcel], icône de boutique), sinon dans le
+/// navigateur du téléphone (icône de lien externe). Un second appui pendant
+/// l'ouverture n'ouvre rien : une seule page du site, une seule mesure
+/// `shopping_site_opened`.
+class _ShopButton extends StatefulWidget {
+  const _ShopButton({
+    required this.bid,
+    required this.uri,
+    required this.label,
+    this.launcher,
+  });
+
+  final BidModel bid;
+
+  /// Site à ouvrir dans le navigateur quand la vitrine ne peut pas l'ouvrir.
+  final Uri uri;
+  final String label;
+  final ExternalUrlLauncher? launcher;
+
+  @override
+  State<_ShopButton> createState() => _ShopButtonState();
+}
+
+class _ShopButtonState extends State<_ShopButton> {
+  /// Ouverture en cours (jusqu'au retour du site) : garde locale, aucun état
+  /// affiché.
+  bool _opening = false;
+
+  Future<void> _open() async {
+    if (_opening) return;
+    _opening = true;
+    try {
+      await _openShop();
+    } finally {
+      _opening = false;
+    }
+  }
+
+  Future<void> _openShop() async {
+    unawaited(HapticFeedback.lightImpact());
+    final bid = widget.bid;
+    final args = shoppingSiteArgsForParcel(bid);
+    if (args != null && GoRouter.maybeOf(context) != null) {
+      // Lu avant de partir : la fiche est relue au retour du site.
+      final bids = context.read<BidBloc?>();
+      await context.push<void>(kShoppingSiteRoute, extra: args);
+      if (bids != null && !bids.isClosed) {
+        bids.add(BidDetailExternalChangeDetected(bid.id));
+      }
+      return;
+    }
+    final opener =
+        widget.launcher ??
+        getItSafe<ExternalUrlLauncher>() ??
+        ExternalUrlLauncher();
+    final opened = await opener.open(widget.uri);
+    if (opened || !mounted) return;
+    DonySnackbar.show(
+      context,
+      message: context.l10n.shoppingShopOpenFailed,
+      type: DonySnackbarType.error,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final inApp = shoppingSiteArgsForParcel(widget.bid) != null;
+    return DonyButton(
+      key: const Key('shopping-footer-shop'),
+      label: widget.label,
+      iconAsset: inApp ? 'store' : 'external-link',
+      onPressed: () => unawaited(_open()),
     );
   }
 }

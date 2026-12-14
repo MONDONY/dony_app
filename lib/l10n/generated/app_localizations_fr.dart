@@ -29793,6 +29793,222 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingMerchantOtherHint => 'Ex. Decathlon';
 
   @override
+  String get shoppingCategoryFashion => 'Mode';
+
+  @override
+  String get shoppingCategoryElectronics => 'Électronique';
+
+  @override
+  String get shoppingCategoryBeauty => 'Beauté';
+
+  @override
+  String get shoppingCategoryHome => 'Maison';
+
+  @override
+  String get shoppingCategorySport => 'Sport';
+
+  @override
+  String get shoppingCategoryOther => 'Autre';
+
+  @override
+  String get shoppingHomeIntro =>
+      'Commandez sur vos sites préférés en France. Un voyageur Yadony reçoit le colis et vous l\'apporte.';
+
+  @override
+  String get shoppingHomeHowTitle => 'Comment ça marche';
+
+  @override
+  String get shoppingHomeStep1 =>
+      'Choisissez vos articles sur le site du marchand.';
+
+  @override
+  String get shoppingHomeStep2 => 'Trouvez un voyageur avant de payer.';
+
+  @override
+  String get shoppingHomeStep3 =>
+      'Vous payez chez le marchand, le voyageur reçoit votre commande et vous apporte le colis.';
+
+  @override
+  String get shoppingHomeSearchHint =>
+      'Chercher une boutique ou coller un lien';
+
+  @override
+  String get shoppingHomeCategoryAll => 'Tout';
+
+  @override
+  String get shoppingHomeEmpty =>
+      'Aucune boutique ne correspond. Collez le lien du site, ou choisissez « Autre site ».';
+
+  @override
+  String shoppingMerchantDeliveryDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Livré en France en ~$days jours',
+      one: 'Livré en France en ~1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingOtherSiteTitle => 'Autre site';
+
+  @override
+  String get shoppingOtherSiteSubtitle => 'Collez le lien d\'un article';
+
+  @override
+  String get shoppingOtherSiteSheetSubtitle =>
+      'Le site s\'ouvre dans Yadony. Vous trouverez ensuite un voyageur avant de payer.';
+
+  @override
+  String get shoppingOtherSiteFieldLabel => 'Lien du site';
+
+  @override
+  String get shoppingOtherSiteFieldHint => 'https://www.exemple.fr/article';
+
+  @override
+  String get shoppingOpenSite => 'Ouvrir ce site';
+
+  @override
+  String get shoppingLinkNotHttps =>
+      'Yadony n\'ouvre que les sites sécurisés. Collez une adresse qui commence par https://';
+
+  @override
+  String get shoppingLinkTooLong =>
+      'Ce lien est trop long. Collez un lien plus court.';
+
+  @override
+  String get shoppingLinkHasCredentials =>
+      'Ce lien contient un identifiant avant le signe @. Collez l\'adresse du site sans cette partie.';
+
+  @override
+  String get shoppingLinkHasFragment =>
+      'Retirez ce qui suit le signe # à la fin du lien, puis réessayez.';
+
+  @override
+  String get shoppingLinkHasSpaces =>
+      'Ce lien contient des espaces. Collez seulement l\'adresse du site, sans autre texte.';
+
+  @override
+  String get shoppingLinkNotWebsite =>
+      'Ce lien ne ressemble pas à un site web sécurisé. Vérifiez l\'adresse, par exemple www.zara.com/fr.';
+
+  @override
+  String get shoppingLinkPending =>
+      'Ce lien n\'est pas encore valide. Touchez Rechercher pour savoir pourquoi.';
+
+  @override
+  String shoppingSiteHostLine(String host) {
+    return '$host dans Yadony';
+  }
+
+  @override
+  String get shoppingSiteHelp => 'Aide';
+
+  @override
+  String shoppingSiteReminder(String merchant) {
+    return 'Vous payez $merchant directement, avec votre carte. Votre carte va chez le marchand, pas chez Yadony.';
+  }
+
+  @override
+  String get shoppingSiteReminderGeneric =>
+      'Vous payez ce marchand directement, avec votre carte. Votre carte va chez le marchand, pas chez Yadony.';
+
+  @override
+  String shoppingSiteReminderShort(String merchant) {
+    return 'Vous payez $merchant directement';
+  }
+
+  @override
+  String get shoppingSiteReminderShortGeneric =>
+      'Vous payez ce marchand directement';
+
+  @override
+  String get shoppingSiteReminderCollapse => 'Réduire le rappel';
+
+  @override
+  String get shoppingSiteReminderExpand => 'Afficher le rappel';
+
+  @override
+  String get shoppingSiteLinkBlocked => 'Ce lien ne peut pas s\'ouvrir ici';
+
+  @override
+  String get shoppingSiteErrorTitle => 'Impossible d\'afficher ce site';
+
+  @override
+  String get shoppingSiteErrorBody =>
+      'Vérifiez votre connexion, puis réessayez. Si le site ne s\'ouvre toujours pas, ouvrez-le dans votre navigateur.';
+
+  @override
+  String get shoppingSiteOpenInBrowser => 'Ouvrir dans le navigateur';
+
+  @override
+  String get shoppingSiteBrowserFailed => 'Impossible d\'ouvrir le navigateur';
+
+  @override
+  String get shoppingFindTraveler => 'Trouver un voyageur';
+
+  @override
+  String get shoppingSiteCardFindTitle => 'Avant de payer, trouvez un voyageur';
+
+  @override
+  String get shoppingSiteCardFindNote =>
+      'Vous ne payez rien tant qu\'un voyageur n\'a pas accepté.';
+
+  @override
+  String get shoppingSiteCardChooseTitle => 'Quel colis commandez-vous ?';
+
+  @override
+  String shoppingSiteCardParcelLine(String merchant, String date) {
+    return '$merchant, départ le $date';
+  }
+
+  @override
+  String shoppingSiteCardOptionDetail(String traveler, String date) {
+    return 'Avec $traveler, départ le $date';
+  }
+
+  @override
+  String shoppingSiteCardOptionTraveler(String traveler) {
+    return 'Avec $traveler';
+  }
+
+  @override
+  String get shoppingSiteCardCollapse => 'Réduire la carte';
+
+  @override
+  String get shoppingSiteCardExpand => 'Afficher la carte';
+
+  @override
+  String get shoppingSiteCardLoading => 'Chargement de votre colis';
+
+  @override
+  String get shoppingCardRefusedTitle =>
+      'Votre carte a été refusée par le marchand ?';
+
+  @override
+  String get shoppingCardRefusedIntro =>
+      'Le paiement se fait chez le marchand : Yadony ne voit pas votre carte. Voici ce qui règle le plus souvent le problème.';
+
+  @override
+  String get shoppingCardRefusedOtherCard => 'Essayez une autre carte.';
+
+  @override
+  String get shoppingCardRefusedBankApp =>
+      'Activez les paiements en ligne et internationaux dans l\'appli de votre banque.';
+
+  @override
+  String get shoppingCardRefusedLimit =>
+      'Vérifiez le plafond de paiement de votre carte.';
+
+  @override
+  String get shoppingCardRefusedTransport =>
+      'Le transport déjà payé reste remboursable : annulez avant la réception du colis.';
+
+  @override
+  String get shoppingCardRefusedOk => 'Compris';
+
+  @override
   String get shoppingMissingMerchant => 'Choisissez la boutique';
 
   @override
@@ -29834,6 +30050,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shoppingCartAttach => 'Joindre une capture';
+
+  @override
+  String get shoppingCartCaptureHint =>
+      'Prenez une capture de votre panier, puis joignez-la ici.';
 
   @override
   String get shoppingCartAttached => 'Capture jointe';

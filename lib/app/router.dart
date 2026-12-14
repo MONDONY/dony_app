@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:dony/app/main_shell.dart';
 import 'package:dony/core/config/flights_flag.dart';
 import 'package:dony/core/config/pro_flag.dart';
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/phone/phone_country.dart';
 import 'package:dony/core/services/analytics_route_filter.dart';
@@ -271,8 +272,10 @@ import 'package:dony/features/settings/presentation/screens/notification_setting
 import 'package:dony/features/settings/presentation/screens/privacy_settings_screen.dart';
 import 'package:dony/features/settings/presentation/screens/security_settings_screen.dart';
 import 'package:dony/features/settings/presentation/settings_screen.dart';
+import 'package:dony/features/shopping/presentation/shopping_home_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_reception_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
+import 'package:dony/features/shopping/presentation/shopping_site_screen.dart';
 import 'package:dony/features/store_work/bloc/carrier_trip_detail_cubit.dart';
 import 'package:dony/features/store_work/bloc/carrier_trips_cubit.dart';
 import 'package:dony/features/store_work/bloc/store_delivery_cubit.dart';
@@ -695,6 +698,9 @@ final GoRouter appRouter = GoRouter(
     // ── Réception d'un achat en ligne par le voyageur (hors shell) ───────
     // Déclarée avant `/bids/:bidId`, même raison que `/negotiation`.
     buildShoppingReceptionRoute(),
+
+    // ── Vitrine Shopping et site du marchand (hors shell) ────────────────
+    ...buildShoppingRoutes(),
 
     // ── Bid detail (hors shell) ──────────────────────────────────────────
     GoRoute(
@@ -2745,6 +2751,31 @@ GoRoute buildShoppingReceptionRoute() => GoRoute(
       state.extra is BidModel ? null : '/bids/${state.pathParameters['bidId']}',
   builder: (_, state) => ShoppingReceptionScreen(bid: state.extra! as BidModel),
 );
+
+/// Partie Shopping, fermée tant que la fonction est éteinte
+/// (`shoppingEnabled`, renvoi vers l'accueil) : la vitrine `/shopping` et le
+/// site du marchand `/shopping/site`, dont l'adresse arrive en `extra`
+/// ([ShoppingSiteArgs], jamais en paramètre d'URL). Sans `extra`
+/// (restauration, lien), le site renvoie à la vitrine. Toutes deux nommées
+/// par leur chemin.
+List<GoRoute> buildShoppingRoutes() => [
+  GoRoute(
+    path: kShoppingSiteRoute,
+    name: kShoppingSiteRoute,
+    redirect: (_, state) {
+      if (!shoppingEnabled()) return '/home';
+      return state.extra is ShoppingSiteArgs ? null : kShoppingHomeRoute;
+    },
+    builder: (_, state) =>
+        ShoppingSiteScreen(args: state.extra! as ShoppingSiteArgs),
+  ),
+  GoRoute(
+    path: kShoppingHomeRoute,
+    name: kShoppingHomeRoute,
+    redirect: (_, _) => shoppingEnabled() ? null : '/home',
+    builder: (_, _) => const ShoppingHomeScreen(),
+  ),
+];
 
 /// Routes de l'écran « Payer le colis » en mobile money (bid, fil de
 /// négociation, supplément de prix, modification de colis), isolées du routeur pour être montées dans

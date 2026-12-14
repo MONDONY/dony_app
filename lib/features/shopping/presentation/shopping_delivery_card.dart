@@ -47,6 +47,7 @@ class ShoppingDeliveryCard extends StatelessWidget {
     super.key,
     required this.bid,
     required this.travelerFirstName,
+    this.showTitle = true,
   });
 
   final BidModel bid;
@@ -54,6 +55,10 @@ class ShoppingDeliveryCard extends StatelessWidget {
   /// Prénom du voyageur (titre « Livrer chez Moussa ») ; vide : « le
   /// voyageur ».
   final String travelerFirstName;
+
+  /// Titre « Livrer chez [prénom] » en tête de la carte. Faux quand le
+  /// conteneur l'affiche déjà (carte du bas du site marchand, état 2).
+  final bool showTitle;
 
   /// La carte a une adresse à montrer.
   static bool shows(BidModel bid) =>
@@ -115,25 +120,26 @@ class ShoppingDeliveryCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                DonyIcon('house', size: 22, color: cs.primary),
-                const SizedBox(width: DonySpacing.sm),
-                Expanded(
-                  child: Text(
-                    l.shoppingDeliverTo(
-                      first.isEmpty ? l.shoppingTravelerFallbackMid : first,
-                    ),
-                    style: tt.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
+            if (showTitle)
+              Row(
+                children: [
+                  DonyIcon('house', size: 22, color: cs.primary),
+                  const SizedBox(width: DonySpacing.sm),
+                  Expanded(
+                    child: Text(
+                      l.shoppingDeliverTo(
+                        first.isEmpty ? l.shoppingTravelerFallbackMid : first,
+                      ),
+                      style: tt.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
             // Aide à la copie, tant qu'une commande peut encore être passée.
             if (shoppingOrdersEditable(bid)) ...[
-              const SizedBox(height: DonySpacing.sm),
+              if (showTitle) const SizedBox(height: DonySpacing.sm),
               const ShoppingCopyHelp(),
             ],
             const SizedBox(height: DonySpacing.xs),

@@ -156,14 +156,13 @@ class BidNegotiationBloc
       );
       final shopping = event.shopping;
       if (shopping != null) {
-        // Achat en ligne : boutique connue (jamais le nom libre) et poids.
+        // Achat en ligne : boutique de la vitrine, même code que
+        // `shopping_merchant_opened` (jamais le nom libre), et poids.
         unawaited(
           _analytics.logEvent(
             AnalyticsEvents.shoppingParcelCreated,
             properties: shoppingEventProperties(
-              merchant: shoppingMerchantAnalyticsCode(
-                code: shopping.merchantCode,
-              ),
+              merchant: shoppingVitrineAnalyticsCode(shopping.merchantCode),
               weight: event.weightKg,
             ),
           ),

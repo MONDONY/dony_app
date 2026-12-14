@@ -440,6 +440,56 @@ void main() {
       },
     );
 
+    test('boutique de la vitrine servie par le back : même code que '
+        'shopping_merchant_opened', () async {
+      stubCreate().thenAnswer((_) async => _buildBid());
+
+      final bloc = makeBloc();
+      bloc.add(
+        create(
+          ShoppingDetails(
+            merchantCode: 'decathlon',
+            merchantName: 'Decathlon',
+            expectedDeliveryDate: DateTime(2026, 12, 20),
+            cartCaptureKey: 'bids/sender1/panier.jpg',
+          ),
+        ),
+      );
+      await bloc.stream.firstWhere((s) => s is BidCreated);
+      await Future<void>.delayed(Duration.zero);
+
+      verify(
+        () => backend.capture(AnalyticsEvents.shoppingParcelCreated, {
+          'merchant': 'decathlon',
+          'weight': 5.0,
+        }),
+      ).called(1);
+    });
+
+    test('code qui n a pas la forme d un code : jamais mesuré', () async {
+      stubCreate().thenAnswer((_) async => _buildBid());
+
+      final bloc = makeBloc();
+      bloc.add(
+        create(
+          ShoppingDetails(
+            merchantCode: 'https://boutique.example',
+            merchantName: 'Boutique',
+            expectedDeliveryDate: DateTime(2026, 12, 20),
+            cartCaptureKey: 'bids/sender1/panier.jpg',
+          ),
+        ),
+      );
+      await bloc.stream.firstWhere((s) => s is BidCreated);
+      await Future<void>.delayed(Duration.zero);
+
+      verify(
+        () => backend.capture(AnalyticsEvents.shoppingParcelCreated, {
+          'weight': 5.0,
+        }),
+      ).called(1);
+    });
+
     test('boutique libre : ni nom, ni lien dans aucune mesure', () async {
       stubCreate().thenAnswer((_) async => _buildBid());
 

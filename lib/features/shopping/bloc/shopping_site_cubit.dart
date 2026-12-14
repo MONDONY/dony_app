@@ -1,0 +1,205 @@
+import 'dart:async';
+
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/features/shopping/domain/shopping_analytics.dart';
+import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+
+/// Repli du rappel de paiement du site marchand, gardé le temps de la
+/// session : replié une fois, il le reste d'une page à l'autre et d'une
+/// boutique à l'autre, jusqu'au prochain lancement de l'app ou à la
+/// déconnexion ([reset], `resetShoppingSessionMemory`).
+class ShoppingSiteBannerMemory {
+  bool collapsed = false;
+
+  /// Rappel de nouveau déplié : le compte suivant le voit en entier.
+  void reset() => collapsed = false;
+}
+
+/// État de l'écran du site marchand (`/shopping/site`).
+class ShoppingSiteState extends Equatable {
+  const ShoppingSiteState({
+    this.host = '',
+    this.loading = true,
+    this.failed = false,
+    this.reminderCollapsed = false,
+  });
+
+  /// Hôte de la page affichée (ou en cours de chargement). Jamais le chemin
+  /// ni les paramètres : une adresse peut porter un jeton de session.
+  final String host;
+
+  /// Une page principale est en cours de chargement.
+  final bool loading;
+
+  /// La page principale n'a pas pu se charger : la vue d'erreur s'affiche.
+  final bool failed;
+
+  /// Rappel « Vous payez … directement » replié sur une ligne.
+  final bool reminderCollapsed;
+
+  ShoppingSiteState copyWith({
+    String? host,
+    bool? loading,
+    bool? failed,
+    bool? reminderCollapsed,
+  }) => ShoppingSiteState(
+    host: host ?? this.host,
+    loading: loading ?? this.loading,
+    failed: failed ?? this.failed,
+    reminderCollapsed: reminderCollapsed ?? this.reminderCollapsed,
+  );
+
+  @override
+  List<Object?> get props => [host, loading, failed, reminderCollapsed];
+}
+
+/// Pilote l'écran du site marchand et ses mesures.
+///
+/// Les rappels de la WebView (début et fin de page, erreur) arrivent ici par
+/// `ShoppingSiteController`. Ils peuvent survenir après la fermeture de
+/// l'écran (la WebView native vit encore un instant) : ils sont alors
+/// ignorés.
+///
+/// Mesures : `shopping_site_opened`, `shopping_site_help_opened`,
+/// `shopping_site_load_failed`, `shopping_find_traveler_tapped`. Seul le
+/// code d'une boutique de la vitrine ([shoppingVitrineAnalyticsCode]) y
+/// figure, jamais une adresse ni un hôte.
+class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
+  ShoppingSiteCubit(this._analytics, ShoppingSiteBannerMemory memory)
+    : _memory = memory,
+      super(ShoppingSiteState(reminderCollapsed: memory.collapsed));
+
+  final AnalyticsService _analytics;
+  final ShoppingSiteBannerMemory _memory;
+
+  bool _openedLogged = false;
+
+  /// Code de la boutique à mesurer, `null` pour un autre site.
+  String? _merchant;
+
+  /// Adresse de départ du site : une page lue qui est celle-ci n'est pas un
+  /// panier ([findTraveler]).
+  Uri? _startUrl;
+
+  /// Écran ouvert sur [startUrl] : l'hôte de départ s'affiche, et
+  /// l'ouverture est mesurée une fois par écran. [withParcel] : ouvert pour
+  /// un colis déjà demandé (« Commander chez »).
+  void opened({
+    required String? merchantCode,
+    required Uri startUrl,
+    required bool withParcel,
+  }) {
+    if (isClosed || _openedLogged) return;
+    _openedLogged = true;
+    _merchant = shoppingVitrineAnalyticsCode(merchantCode);
+    _startUrl = startUrl;
+    emit(state.copyWith(host: startUrl.host));
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.shoppingSiteOpened,
+        properties: {'merchant': ?_merchant, 'with_parcel': withParcel},
+      ),
+    );
+  }
+
+  /// Une page principale commence à charger. L'hôte affiché ne change pas
+  /// ici : sur iOS, ce début est provisoire et ne suit pas les redirections
+  /// du serveur ; c'est [pageShown] qui le met à jour.
+  void pageStarted() {
+    if (isClosed) return;
+    emit(state.copyWith(loading: true, failed: false));
+  }
+
+  /// Adresse `https` de la page affichée (changement d'adresse de la
+  /// WebView, fin de chargement) : l'hôte de la ligne au cadenas la suit.
+  void pageShown(Uri page) {
+    if (isClosed || page.host.isEmpty) return;
+    emit(state.copyWith(host: page.host));
+  }
+
+  /// Fin du chargement (page chargée, ou navigation abandonnée alors qu'une
+  /// page reste affichée). Une erreur déjà affichée reste : Android signale
+  /// la fin de la page après son erreur.
+  void pageFinished() {
+    if (isClosed) return;
+    emit(state.copyWith(loading: false));
+  }
+
+  /// La page principale n'a pas pu se charger.
+  void mainFrameFailed(WebResourceError error) {
+    if (isClosed) return;
+    emit(state.copyWith(loading: false, failed: true));
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.shoppingSiteLoadFailed,
+        properties: {
+          'merchant': ?_merchant,
+          'error_code': error.errorCode,
+          'error_type': ?error.errorType?.name,
+        },
+      ),
+    );
+  }
+
+  /// « Réessayer » : la vue d'erreur s'efface, le chargement reprend.
+  void retry() {
+    if (isClosed) return;
+    emit(state.copyWith(loading: true, failed: false));
+  }
+
+  /// Replie ou déplie le rappel de paiement, pour la session.
+  void toggleReminder() {
+    if (isClosed) return;
+    final collapsed = !state.reminderCollapsed;
+    _memory.collapsed = collapsed;
+    emit(state.copyWith(reminderCollapsed: collapsed));
+  }
+
+  /// « Aide » touché : la feuille « carte refusée » s'ouvre.
+  void helpOpened() {
+    if (isClosed) return;
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.shoppingSiteHelpOpened,
+        properties: {'merchant': ?_merchant},
+      ),
+    );
+  }
+
+  /// « Trouver un voyageur » : le panier est gardé en brouillon pour la
+  /// demande à venir ([ShoppingCartDraftStore], à la place d'un brouillon
+  /// précédent), puis le geste est mesuré. [page] : adresse de la page
+  /// affichée, nulle si elle n'a pas pu être lue. [merchantName] : nom de la
+  /// boutique de la vitrine, nul pour un autre site.
+  ///
+  /// Le lien du panier ([shoppingCartDraftUrl]) ne garde que le schéma,
+  /// l'hôte et le chemin de la page ; il manque si la page ne se lit pas en
+  /// `https` (jamais l'adresse de départ à sa place) ou si c'est la page de
+  /// départ du site. La capture du panier reste la preuve.
+  ///
+  /// Le brouillon et la mesure prennent le même code de boutique que
+  /// `shopping_site_opened` ([shoppingVitrineAnalyticsCode]) ; la mesure ne
+  /// porte jamais l'adresse.
+  void findTraveler({required Uri? page, String? merchantName}) {
+    if (isClosed) return;
+    final merchant = _merchant;
+    ShoppingCartDraftStore.set(
+      ShoppingCartDraft(
+        merchantCode: merchant,
+        merchantName: merchant == null ? null : merchantName,
+        cartUrl: shoppingCartDraftUrl(page, startUrl: _startUrl),
+        createdAt: DateTime.now(),
+      ),
+    );
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.shoppingFindTravelerTapped,
+        properties: {'merchant': ?merchant},
+      ),
+    );
+  }
+}

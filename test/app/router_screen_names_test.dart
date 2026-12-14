@@ -133,6 +133,19 @@ void main() {
     }
   });
 
+  test('Shopping : vitrine et site du marchand, hors shell, nommés par leur '
+      'chemin complet', () {
+    final names = <String, String?>{};
+    for (final route in appRouter.configuration.routes.whereType<GoRoute>()) {
+      names[route.path] = route.name;
+    }
+
+    for (final path in const ['/shopping', '/shopping/site']) {
+      expect(names.containsKey(path), isTrue, reason: path);
+      expect(names[path], path, reason: path);
+    }
+  });
+
   test('mode magasin : name exact « /tracking/store/:storeId »', () {
     GoRoute? found;
     void visit(List<RouteBase> routes) {

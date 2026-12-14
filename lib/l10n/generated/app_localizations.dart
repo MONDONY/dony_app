@@ -47454,6 +47454,354 @@ abstract class AppLocalizations {
   /// **'Ex. Decathlon'**
   String get shoppingMerchantOtherHint;
 
+  /// Vitrine achat en ligne : catégorie de boutique « fashion » (shopping_merchant_labels.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode'**
+  String get shoppingCategoryFashion;
+
+  /// Vitrine achat en ligne : catégorie de boutique « electronics » (shopping_merchant_labels.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Électronique'**
+  String get shoppingCategoryElectronics;
+
+  /// Vitrine achat en ligne : catégorie de boutique « beauty » (shopping_merchant_labels.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Beauté'**
+  String get shoppingCategoryBeauty;
+
+  /// Vitrine achat en ligne : catégorie de boutique « home » (shopping_merchant_labels.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Maison'**
+  String get shoppingCategoryHome;
+
+  /// Vitrine achat en ligne : catégorie de boutique « sport » (shopping_merchant_labels.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Sport'**
+  String get shoppingCategorySport;
+
+  /// Vitrine achat en ligne : catégorie de boutique « other » (shopping_merchant_labels.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get shoppingCategoryOther;
+
+  /// Vitrine Shopping : phrase d'introduction sous le titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandez sur vos sites préférés en France. Un voyageur Yadony reçoit le colis et vous l\'apporte.'**
+  String get shoppingHomeIntro;
+
+  /// Vitrine Shopping : titre de la carte des trois étapes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment ça marche'**
+  String get shoppingHomeHowTitle;
+
+  /// Vitrine Shopping, « Comment ça marche » : étape 1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez vos articles sur le site du marchand.'**
+  String get shoppingHomeStep1;
+
+  /// Vitrine Shopping, « Comment ça marche » : étape 2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trouvez un voyageur avant de payer.'**
+  String get shoppingHomeStep2;
+
+  /// Vitrine Shopping, « Comment ça marche » : étape 3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous payez chez le marchand, le voyageur reçoit votre commande et vous apporte le colis.'**
+  String get shoppingHomeStep3;
+
+  /// Vitrine Shopping : texte d'aide du champ de recherche, qui accepte aussi un lien.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher une boutique ou coller un lien'**
+  String get shoppingHomeSearchHint;
+
+  /// Vitrine Shopping : puce de filtre qui montre toutes les boutiques.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout'**
+  String get shoppingHomeCategoryAll;
+
+  /// Vitrine Shopping : la recherche ne trouve aucune boutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune boutique ne correspond. Collez le lien du site, ou choisissez « Autre site ».'**
+  String get shoppingHomeEmpty;
+
+  /// Vitrine Shopping, tuile d'une boutique : délai indicatif de livraison du marchand en France, affiché seulement s'il est connu. {days} = nombre de jours.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days, plural, =1{Livré en France en ~1 jour} other{Livré en France en ~{days} jours}}'**
+  String shoppingMerchantDeliveryDays(int days);
+
+  /// Vitrine Shopping : tuile et titre de la feuille pour ouvrir un site qui n'est pas dans la liste.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre site'**
+  String get shoppingOtherSiteTitle;
+
+  /// Vitrine Shopping : sous-titre de la tuile « Autre site ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Collez le lien d\'un article'**
+  String get shoppingOtherSiteSubtitle;
+
+  /// Feuille « Autre site » : sous-titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le site s\'ouvre dans Yadony. Vous trouverez ensuite un voyageur avant de payer.'**
+  String get shoppingOtherSiteSheetSubtitle;
+
+  /// Feuille « Autre site » : libellé du champ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien du site'**
+  String get shoppingOtherSiteFieldLabel;
+
+  /// Feuille « Autre site » : exemple dans le champ.
+  ///
+  /// In fr, this message translates to:
+  /// **'https://www.exemple.fr/article'**
+  String get shoppingOtherSiteFieldHint;
+
+  /// Vitrine Shopping : bouton de la feuille « Autre site » et carte sous un lien collé dans la recherche. Court : une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir ce site'**
+  String get shoppingOpenSite;
+
+  /// Vitrine Shopping : lien refusé, autre schéma que https (http, javascript, intent…).
+  ///
+  /// In fr, this message translates to:
+  /// **'Yadony n\'ouvre que les sites sécurisés. Collez une adresse qui commence par https://'**
+  String get shoppingLinkNotHttps;
+
+  /// Vitrine Shopping : lien refusé, plus de 500 caractères (liens Amazon par exemple).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien est trop long. Collez un lien plus court.'**
+  String get shoppingLinkTooLong;
+
+  /// Vitrine Shopping : lien refusé, identifiants ou @ avant le nom du site.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien contient un identifiant avant le signe @. Collez l\'adresse du site sans cette partie.'**
+  String get shoppingLinkHasCredentials;
+
+  /// Vitrine Shopping : lien refusé, fragment (#…) en fin de lien.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirez ce qui suit le signe # à la fin du lien, puis réessayez.'**
+  String get shoppingLinkHasFragment;
+
+  /// Vitrine Shopping : lien refusé, espaces (souvent un texte de partage collé avec le lien).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien contient des espaces. Collez seulement l\'adresse du site, sans autre texte.'**
+  String get shoppingLinkHasSpaces;
+
+  /// Vitrine Shopping : lien refusé, pas un nom de site public (adresse IP, sans nom de domaine, port invalide…).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien ne ressemble pas à un site web sécurisé. Vérifiez l\'adresse, par exemple www.zara.com/fr.'**
+  String get shoppingLinkNotWebsite;
+
+  /// Vitrine Shopping : ligne neutre sous la recherche quand le texte tapé ressemble à un lien encore invalide. La raison précise s'affiche après la touche « Rechercher » du clavier, ou tout de suite après un collage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien n\'est pas encore valide. Touchez Rechercher pour savoir pourquoi.'**
+  String get shoppingLinkPending;
+
+  /// Site d'un marchand dans l'app : ligne sous la barre du haut, à côté d'un cadenas. {host} = nom du site de la page affichée, sans www (« zara.com »), jamais l'adresse complète.
+  ///
+  /// In fr, this message translates to:
+  /// **'{host} dans Yadony'**
+  String shoppingSiteHostLine(String host);
+
+  /// Site d'un marchand dans l'app : bulle du bouton « ? » de la barre du haut, qui ouvre la feuille « carte refusée ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Aide'**
+  String get shoppingSiteHelp;
+
+  /// Site d'un marchand dans l'app : rappel déplié sous la barre du haut. {merchant} = nom de la boutique (« Zara »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous payez {merchant} directement, avec votre carte. Votre carte va chez le marchand, pas chez Yadony.'**
+  String shoppingSiteReminder(String merchant);
+
+  /// Site d'un marchand dans l'app : rappel déplié pour un site hors de la vitrine (« Autre site »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous payez ce marchand directement, avec votre carte. Votre carte va chez le marchand, pas chez Yadony.'**
+  String get shoppingSiteReminderGeneric;
+
+  /// Site d'un marchand dans l'app : rappel replié sur une ligne. {merchant} = nom de la boutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous payez {merchant} directement'**
+  String shoppingSiteReminderShort(String merchant);
+
+  /// Site d'un marchand dans l'app : rappel replié pour un site hors de la vitrine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous payez ce marchand directement'**
+  String get shoppingSiteReminderShortGeneric;
+
+  /// Site d'un marchand dans l'app : bulle du bouton qui replie le rappel de paiement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réduire le rappel'**
+  String get shoppingSiteReminderCollapse;
+
+  /// Site d'un marchand dans l'app : bulle du bouton qui déplie le rappel de paiement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher le rappel'**
+  String get shoppingSiteReminderExpand;
+
+  /// Site d'un marchand dans l'app : message discret quand la page tente d'ouvrir un lien qui n'est pas un site sécurisé (e-mail, téléphone, autre appli, http).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien ne peut pas s\'ouvrir ici'**
+  String get shoppingSiteLinkBlocked;
+
+  /// Site d'un marchand dans l'app : titre de la vue d'erreur quand la page ne se charge pas.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'afficher ce site'**
+  String get shoppingSiteErrorTitle;
+
+  /// Site d'un marchand dans l'app : texte de la vue d'erreur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre connexion, puis réessayez. Si le site ne s\'ouvre toujours pas, ouvrez-le dans votre navigateur.'**
+  String get shoppingSiteErrorBody;
+
+  /// Site d'un marchand dans l'app : lien de la vue d'erreur qui ouvre la page dans le navigateur du téléphone. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir dans le navigateur'**
+  String get shoppingSiteOpenInBrowser;
+
+  /// Site d'un marchand dans l'app : message quand le navigateur du téléphone ne s'ouvre pas.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir le navigateur'**
+  String get shoppingSiteBrowserFailed;
+
+  /// Site d'un marchand dans l'app : bouton de l'état 1 de la carte du bas, sous la page. Garde le panier (boutique, adresse de la page) et ouvre la recherche des trajets en avion. Une ligne à 360 dp, avec une icône d'avion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trouver un voyageur'**
+  String get shoppingFindTraveler;
+
+  /// Site d'un marchand dans l'app, carte du bas, état 1 (aucun colis n'attend de commande) : titre au-dessus de « Trouver un voyageur ». Reste visible carte réduite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avant de payer, trouvez un voyageur'**
+  String get shoppingSiteCardFindTitle;
+
+  /// Site d'un marchand dans l'app, carte du bas, état 1 : rappel sous « Trouver un voyageur » (le transport n'est payé qu'une fois la demande acceptée).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne payez rien tant qu\'un voyageur n\'a pas accepté.'**
+  String get shoppingSiteCardFindNote;
+
+  /// Site d'un marchand dans l'app, carte du bas, état 3 (plusieurs colis attendent leur commande) : titre du choix du colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quel colis commandez-vous ?'**
+  String get shoppingSiteCardChooseTitle;
+
+  /// Site d'un marchand dans l'app, carte du bas, état 2 : ligne sous « Livrer chez [prénom] » qui dit de quel colis il s'agit. {merchant} = boutique du colis (« Zara »), {date} = date courte du départ du trajet (« jeu. 10 janv. »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{merchant}, départ le {date}'**
+  String shoppingSiteCardParcelLine(String merchant, String date);
+
+  /// Site d'un marchand dans l'app, carte du bas, état 3 : sous le nom de la boutique d'un colis à choisir. {traveler} = prénom du voyageur (ou « le voyageur »), {date} = date courte du départ du trajet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec {traveler}, départ le {date}'**
+  String shoppingSiteCardOptionDetail(String traveler, String date);
+
+  /// Site d'un marchand dans l'app, carte du bas, état 3 : sous le nom de la boutique d'un colis dont la date de départ est inconnue. {traveler} = prénom du voyageur (ou « le voyageur »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec {traveler}'**
+  String shoppingSiteCardOptionTraveler(String traveler);
+
+  /// Site d'un marchand dans l'app : bulle du bouton qui réduit la carte du bas à son titre, pour laisser voir le site.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réduire la carte'**
+  String get shoppingSiteCardCollapse;
+
+  /// Site d'un marchand dans l'app : bulle du bouton qui déplie la carte du bas réduite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher la carte'**
+  String get shoppingSiteCardExpand;
+
+  /// Site d'un marchand dans l'app, carte du bas ouverte pour un colis (« Commander chez ») : texte à côté d'une petite roue pendant la lecture du colis, à la place de « Trouver un voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Chargement de votre colis'**
+  String get shoppingSiteCardLoading;
+
+  /// Feuille d'aide du site d'un marchand : titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre carte a été refusée par le marchand ?'**
+  String get shoppingCardRefusedTitle;
+
+  /// Feuille d'aide « carte refusée » : sous-titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement se fait chez le marchand : Yadony ne voit pas votre carte. Voici ce qui règle le plus souvent le problème.'**
+  String get shoppingCardRefusedIntro;
+
+  /// Feuille d'aide « carte refusée » : premier conseil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Essayez une autre carte.'**
+  String get shoppingCardRefusedOtherCard;
+
+  /// Feuille d'aide « carte refusée » : deuxième conseil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activez les paiements en ligne et internationaux dans l\'appli de votre banque.'**
+  String get shoppingCardRefusedBankApp;
+
+  /// Feuille d'aide « carte refusée » : troisième conseil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez le plafond de paiement de votre carte.'**
+  String get shoppingCardRefusedLimit;
+
+  /// Feuille d'aide « carte refusée » : rappel sur le transport déjà payé à un voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le transport déjà payé reste remboursable : annulez avant la réception du colis.'**
+  String get shoppingCardRefusedTransport;
+
+  /// Feuille d'aide « carte refusée » : bouton qui la referme. Court : une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compris'**
+  String get shoppingCardRefusedOk;
+
   /// Cadre orange : aucune boutique choisie.
   ///
   /// In fr, this message translates to:
@@ -47519,6 +47867,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Joindre une capture'**
   String get shoppingCartAttach;
+
+  /// Achat en ligne, écran « Votre achat » : phrase d'aide au-dessus du bouton « Joindre une capture », tant qu'aucune capture n'est jointe. L'app ne capture rien : l'expéditeur fait lui-même la capture d'écran de son panier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prenez une capture de votre panier, puis joignez-la ici.'**
+  String get shoppingCartCaptureHint;
 
   /// Capture du panier téléversée.
   ///

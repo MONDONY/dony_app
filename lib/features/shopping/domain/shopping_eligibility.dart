@@ -141,12 +141,26 @@ ShoppingEligibility shoppingEligibilityFor(
 /// Longueur maximale d'un lien de panier acceptée par le back.
 const int kShoppingCartUrlMaxLength = 500;
 
-/// Lien de panier recevable : `https`, hôte non vide, sans espace, 500
-/// caractères au plus (règle du back : 422 `shopping-invalid-cart-url`).
+/// Lien de panier recevable : `https`, hôte non vide, sans espace, sans
+/// identifiant avant l'hôte (`user:pass@`, ou un `@` seul), 500 caractères
+/// au plus (règle du back : 422 `shopping-invalid-cart-url`).
+///
+/// Sert aussi à l'affichage des liens d'un colis (panier côté voyageur,
+/// suivi des commandes) : un lien à identifiants peut faire lire un autre
+/// site que celui affiché, il n'est jamais montré.
 bool isValidShoppingCartUrl(String raw) {
   final url = raw.trim();
   if (url.isEmpty || url.length > kShoppingCartUrlMaxLength) return false;
   if (RegExp(r'\s').hasMatch(url)) return false;
   final uri = Uri.tryParse(url);
-  return uri != null && uri.scheme == 'https' && uri.host.isNotEmpty;
+  if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) return false;
+  return uri.userInfo.isEmpty && !_authorityHasAt(url);
+}
+
+/// Un `@` dans l'autorité du lien brut : `Uri` oublie un identifiant vide
+/// (`https://@zara.com` n'a pas de `userInfo`).
+bool _authorityHasAt(String url) {
+  final rest = url.substring(url.indexOf('//') + 2);
+  final end = rest.indexOf(RegExp('[/?#]'));
+  return (end < 0 ? rest : rest.substring(0, end)).contains('@');
 }

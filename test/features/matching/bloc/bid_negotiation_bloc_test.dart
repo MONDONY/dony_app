@@ -538,6 +538,58 @@ void main() {
       expect(captured['parcel_kind'], 'shopping');
     });
 
+    test('proposition pour une boutique de la vitrine servie par le back : '
+        'même code que shopping_merchant_opened', () async {
+      when(
+        () => repo.propose(
+          parcelValue: any(named: 'parcelValue'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
+          announcementId: any(named: 'announcementId'),
+          weightKg: any(named: 'weightKg'),
+          description: any(named: 'description'),
+          contentCategory: any(named: 'contentCategory'),
+          recipientName: any(named: 'recipientName'),
+          recipientPhone: any(named: 'recipientPhone'),
+          proposedTotalEur: any(named: 'proposedTotalEur'),
+          paymentMethod: any(named: 'paymentMethod'),
+          countryCode: any(named: 'countryCode'),
+          photoKeys: any(named: 'photoKeys'),
+          customItems: any(named: 'customItems'),
+          gridItems: any(named: 'gridItems'),
+          shopping: any(named: 'shopping'),
+        ),
+      ).thenAnswer((_) async => _thread());
+      final bloc = buildBloc();
+      bloc.add(
+        BidNegotiationProposeRequested(
+          parcelValue: 120,
+          customsRiskAcknowledged: false,
+          announcementId: 'ann1',
+          weightKg: 3,
+          description: 'Chaussures de sport',
+          contentCategory: 'CLOTHING',
+          recipientName: 'Awa Diop',
+          recipientPhone: '+221700000000',
+          proposedTotalEur: 42,
+          shopping: ShoppingDetails(
+            merchantCode: 'decathlon',
+            merchantName: 'Decathlon',
+            expectedDeliveryDate: DateTime(2026, 12, 20),
+            cartCaptureKey: 'bids/s/panier.jpg',
+          ),
+        ),
+      );
+      await bloc.stream.firstWhere((s) => s is BidNegotiationLoaded);
+      await Future<void>.delayed(Duration.zero);
+
+      verify(
+        () => backend.capture(AnalyticsEvents.shoppingParcelCreated, {
+          'merchant': 'decathlon',
+          'weight': 3.0,
+        }),
+      ).called(1);
+    });
+
     test(
       'proposition ordinaire : aucune mesure shopping, pas de parcel_kind',
       () async {

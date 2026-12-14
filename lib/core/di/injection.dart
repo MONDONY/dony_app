@@ -375,9 +375,15 @@ import 'package:dony/features/settings/data/repositories/notification_prefs_repo
 import 'package:dony/features/settings/data/repositories/privacy_settings_repository.dart';
 import 'package:dony/features/settings/data/repositories/user_language_repository.dart';
 import 'package:dony/features/shopping/bloc/shopping_consent_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_order_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_reception_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_site_card_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/bloc/stray_arrival_cubit.dart';
+import 'package:dony/features/shopping/data/shopping_merchants_datasource.dart';
+import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
 import 'package:dony/features/shopping/data/shopping_remote_datasource.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/store_work/bloc/carrier_trip_detail_cubit.dart';
@@ -930,6 +936,42 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<ShoppingRemoteDatasource>(),
       getIt<TrackingRepository>(),
       getIt<BidRepository>(),
+    ),
+  );
+  // Vitrine des boutiques (GET /config/shopping-merchants), repli embarqué.
+  getIt.registerLazySingleton<ShoppingMerchantsDatasource>(
+    () => ShoppingMerchantsDatasource(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton<IShoppingMerchantsRepository>(
+    () => ShoppingMerchantsRepository(getIt<ShoppingMerchantsDatasource>()),
+  );
+  getIt.registerFactory<ShoppingMerchantsCubit>(
+    () => ShoppingMerchantsCubit(getIt<IShoppingMerchantsRepository>()),
+  );
+  // Vitrine Shopping (`/shopping`) : recherche, filtre et mesures.
+  getIt.registerFactory<ShoppingHomeCubit>(
+    () => ShoppingHomeCubit(getIt<AnalyticsService>()),
+  );
+  // Site d'un marchand dans l'app (`/shopping/site`) : état de la page,
+  // rappel de paiement (replié pour la session) et mesures.
+  getIt.registerLazySingleton<ShoppingSiteBannerMemory>(
+    ShoppingSiteBannerMemory.new,
+  );
+  getIt.registerFactory<ShoppingSiteCubit>(
+    () => ShoppingSiteCubit(
+      getIt<AnalyticsService>(),
+      getIt<ShoppingSiteBannerMemory>(),
+    ),
+  );
+  // Carte du bas du site marchand : colis qui attendent leur commande. Rien
+  // n'est lu pour un visiteur sans compte.
+  getIt.registerFactory<ShoppingSiteCardCubit>(
+    () => ShoppingSiteCardCubit(
+      getIt<BidRepository>(),
+      getIt<AnalyticsService>(),
+      hasRealSession: () =>
+          getIt.isRegistered<FirebaseSessionProbe>() &&
+          getIt<FirebaseSessionProbe>().hasRealSession,
     ),
   );
   getIt.registerFactory<ShoppingConsentCubit>(

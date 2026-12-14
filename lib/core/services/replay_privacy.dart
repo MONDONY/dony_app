@@ -48,6 +48,10 @@ const kReplaySensitivePathPrefixes = <String>[
   '/tracking/scan',
   // Mode magasin : colis, prénoms des clients, magasin attendu.
   '/tracking/store',
+  // Site d'un marchand dans l'app (WebView) : panier, adresse de livraison,
+  // carte bancaire saisie à la caisse. La vitrine (`/shopping`) reste
+  // enregistrée.
+  '/shopping/site',
   // Invitation d'équipe (lien à usage unique, société, magasin) et
   // invitations reçues.
   '/invite',

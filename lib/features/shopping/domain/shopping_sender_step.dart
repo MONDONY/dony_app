@@ -1,5 +1,6 @@
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
 
 /// Nombre d'étapes du parcours d'un achat en ligne vu par l'expéditeur :
 /// Votre panier, Le voyageur répond, Commandez chez le marchand, Commande
@@ -121,3 +122,14 @@ ShoppingSenderProgress? shoppingSenderProgress(BidModel bid) {
 
 /// Étape de l'en-tête ([shoppingSenderProgress]), ou `0` sans en-tête.
 int shoppingSenderStep(BidModel bid) => shoppingSenderProgress(bid)?.step ?? 0;
+
+/// Achat en ligne qui attend sa commande chez le marchand : accepté par le
+/// voyageur, aucune commande enregistrée, commandes encore modifiables, ni
+/// reçu, ni problème signalé, ni reporté (étape « À commander »).
+///
+/// Règle du rappel de commande de la fiche et de la carte du bas du site
+/// marchand : un colis ordinaire n'y répond jamais.
+bool shoppingAwaitsOrder(BidModel bid) =>
+    (bid.shopping?.orders.isEmpty ?? false) &&
+    shoppingSenderProgress(bid)?.title == ShoppingSenderTitle.orderAtStore &&
+    shoppingOrdersEditable(bid);

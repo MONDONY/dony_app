@@ -205,4 +205,26 @@ void main() {
       });
     }
   });
+
+  group('shoppingAwaitsOrder : colis qui attend sa commande', () {
+    test('accepté, accord donné, aucune commande : oui', () {
+      expect(shoppingAwaitsOrder(_accepted(ShoppingState.consented)), isTrue);
+    });
+
+    final refused = <String, BidModel>{
+      'commande enregistrée': _accepted(ShoppingState.consented, ordered: true),
+      'reçu': _accepted(ShoppingState.received),
+      'problème signalé': _accepted(ShoppingState.problem),
+      'reporté': _accepted(ShoppingState.deferred),
+      'reçu puis reporté': _accepted(ShoppingState.receivedDeferred),
+      'clos': _accepted(ShoppingState.closed),
+      'pas encore accepté': shoppingTestBid(status: 'PENDING'),
+      'en route': shoppingTestBid(status: 'IN_TRANSIT'),
+      'colis ordinaire': shoppingTestBid(parcelKind: 'STANDARD'),
+      'sans bloc shopping': shoppingTestBid(withShopping: false),
+    };
+    for (final MapEntry(key: name, value: bid) in refused.entries) {
+      test('$name : non', () => expect(shoppingAwaitsOrder(bid), isFalse));
+    }
+  });
 }

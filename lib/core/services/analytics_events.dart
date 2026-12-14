@@ -2204,4 +2204,68 @@ abstract final class AnalyticsEvents {
   /// réseau…). Propriétés `merchant`, `error_code` (`unknown` sans code).
   /// Jamais le commentaire, les photos ni le message d'erreur.
   static const shoppingStrayFailed = 'shopping_stray_failed';
+
+  /// Vitrine Shopping (`/shopping`) ouverte depuis la tuile du nouvel
+  /// accueil (`ShoppingHomeCubit.opened`, une fois par écran). Aucune
+  /// propriété.
+  static const shoppingOpened = 'shopping_opened';
+
+  /// Site d'un marchand ouvert depuis la vitrine (`ShoppingHomeCubit.siteOpened`).
+  /// Propriétés `source` (`merchant` : boutique touchée, `search_link` : lien
+  /// collé dans la recherche, `other_site` : « Autre site ») et `merchant`
+  /// (code d'une boutique de la vitrine, absent pour un site inconnu). Jamais
+  /// l'adresse, l'hôte ni un nom saisi.
+  static const shoppingMerchantOpened = 'shopping_merchant_opened';
+
+  /// Site d'un marchand affiché dans l'app (`/shopping/site`,
+  /// `ShoppingSiteCubit.opened`, une fois par écran), quelle que soit
+  /// l'entrée (vitrine, ou « Commander chez » d'un colis). Propriétés
+  /// `merchant` (code d'une boutique connue ou servie par le back, de la
+  /// forme `[a-z0-9_-]{1,40}` ; absent pour un autre site) et `with_parcel`
+  /// (ouvert pour un colis déjà demandé). Jamais l'adresse ni l'hôte.
+  static const shoppingSiteOpened = 'shopping_site_opened';
+
+  /// « Aide » touché sur le site du marchand : feuille « carte refusée »
+  /// ouverte (`ShoppingSiteCubit.helpOpened`). Propriété `merchant` (même
+  /// règle que `shopping_site_opened`).
+  static const shoppingSiteHelpOpened = 'shopping_site_help_opened';
+
+  /// La page principale du site du marchand ne se charge pas (les
+  /// sous-ressources sont ignorées) : vue d'erreur avec « Réessayer »
+  /// (`ShoppingSiteCubit.mainFrameFailed`). Propriétés `merchant`,
+  /// `error_code` (code de la WebView), `error_type` (type d'erreur de la
+  /// WebView, absent s'il est inconnu). Jamais l'adresse ni la description
+  /// de l'erreur, qui peut la contenir.
+  static const shoppingSiteLoadFailed = 'shopping_site_load_failed';
+
+  /// « Trouver un voyageur » touché sur le site du marchand : le panier est
+  /// gardé en brouillon (boutique, adresse de la page) et la recherche des
+  /// trajets en avion s'ouvre (`ShoppingSiteCubit.findTraveler`). Propriété
+  /// `merchant` (même code que `shopping_site_opened`, absent pour un autre
+  /// site). Jamais l'adresse de la page ni l'hôte.
+  static const shoppingFindTravelerTapped = 'shopping_find_traveler_tapped';
+
+  /// Carte du bas du site marchand affichée dans un nouvel état
+  /// (`ShoppingSiteCardCubit`, une mesure par changement d'état, jamais deux
+  /// fois de suite le même) : 1 « Avant de payer, trouvez un voyageur »,
+  /// 2 « Livrer chez [prénom] », 3 choix du colis. Propriétés `state`
+  /// (1, 2 ou 3) et `count` (colis qui attendent leur commande). Jamais
+  /// d'adresse, de nom ni d'identifiant.
+  static const shoppingSiteCardState = 'shopping_site_card_state';
+
+  /// « J'ai passé commande » touché dans la carte du bas du site marchand :
+  /// la feuille de commande s'ouvre (`ShoppingSiteCardCubit.beginOrder`, une
+  /// fois par feuille). Propriétés `merchant` (boutique connue seulement,
+  /// comme `shopping_order_recorded`) et `state` (2 ou 3). L'enregistrement
+  /// lui-même reste `shopping_order_recorded`.
+  static const shoppingOrderTappedFromSite = 'shopping_order_tapped_from_site';
+
+  /// Carte du bas du site marchand : une lecture a échoué, la carte retombe
+  /// sur l'état 1 sans message (`ShoppingSiteCardCubit`). Propriétés `stage`
+  /// (`list` : colis acceptés, `GET /bids/me` ; `detail` : fiche du colis
+  /// choisi, `GET /bids/{id}`) et `error_code` (`AppException.code`,
+  /// `unknown` sans code). Jamais sur la fiche en 404 (colis disparu), ni
+  /// pour un colis écarté parce qu'il n'attend plus sa commande ou n'a pas
+  /// d'adresse. Jamais d'adresse, de nom, d'identifiant ni de message.
+  static const shoppingSiteCardFailed = 'shopping_site_card_failed';
 }
