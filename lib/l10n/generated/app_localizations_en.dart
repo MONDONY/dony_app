@@ -29922,7 +29922,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get shoppingThreadExpiry => 'Closes after 7 days without a message';
+  String get shoppingThreadExpiry => 'Closes after 7 days without a new offer';
 
   @override
   String get shoppingThreadPayTransport => 'Pay for transport';

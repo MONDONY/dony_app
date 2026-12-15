@@ -30118,7 +30118,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get shoppingThreadExpiry => 'Fermée après 7 jours sans message';
+  String get shoppingThreadExpiry =>
+      'Fermée après 7 jours sans nouvelle proposition';
 
   @override
   String get shoppingThreadPayTransport => 'Payer le transport';

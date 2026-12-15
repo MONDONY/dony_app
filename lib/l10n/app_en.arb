@@ -14816,7 +14816,7 @@
   "shoppingProposalRateLimited": "Too many proposals in a short time. Try again in a moment.",
   "shoppingThreadChatTooltip": "Chat with {role, select, traveler{the traveler} other{the sender}}",
   "shoppingThreadPurchaseStep": "{who, select, you{You will buy from the store after the agreement} sender{The sender will buy from the store after the agreement} other{The traveler will buy from the store after the agreement}}",
-  "shoppingThreadExpiry": "Closes after 7 days without a message",
+  "shoppingThreadExpiry": "Closes after 7 days without a new offer",
   "shoppingThreadPayTransport": "Pay for transport",
   "shoppingChatBannerTitle": "Order under discussion",
   "shoppingChatBannerLink": "See offers",

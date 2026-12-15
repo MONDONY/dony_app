@@ -47940,10 +47940,10 @@ abstract class AppLocalizations {
   /// **'{who, select, you{Vous achèterez chez le marchand après l\'accord} sender{L\'expéditeur achètera chez le marchand après l\'accord} other{Le voyageur achètera chez le marchand après l\'accord}}'**
   String shoppingThreadPurchaseStep(String who);
 
-  /// Fil de négociation d'une commande en ligne, en discussion : le back ferme le fil après 168 h sans message (propositions ou conversation).
+  /// Fil de négociation d'une commande en ligne, en discussion (back du lot 3, tours illimités) : le back ferme le fil après 168 h sans nouvelle proposition du fil (proposition, contre-offre). Les messages, vocaux et appels de la conversation « Discuter » ne repoussent PAS l'échéance.
   ///
   /// In fr, this message translates to:
-  /// **'Fermée après 7 jours sans message'**
+  /// **'Fermée après 7 jours sans nouvelle proposition'**
   String get shoppingThreadExpiry;
 
   /// Fil de négociation d'une commande en ligne, après l'accord (AWAITING_PAYMENT), vue expéditeur : bouton qui ouvre le paiement existant (carte ou mobile money). Jamais avant l'accord.

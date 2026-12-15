@@ -525,18 +525,80 @@ void main() {
     testWidgets('purchase step and 7-day expiry follow shoppingPurchaser', (
       tester,
     ) async {
-      await pump(tester, BidNegotiationLoaded(_thread(role: 'SENDER')));
+      await pump(
+        tester,
+        BidNegotiationLoaded(_thread(role: 'SENDER', roundsLimited: false)),
+      );
       expect(
         find.text("Vous achèterez chez le marchand après l'accord"),
         findsOneWidget,
       );
-      expect(find.text('Fermée après 7 jours sans message'), findsOneWidget);
+      // Le back ne compte que les propositions : jamais « sans message ».
+      expect(
+        find.text('Fermée après 7 jours sans nouvelle proposition'),
+        findsOneWidget,
+      );
 
-      await pump(tester, BidNegotiationLoaded(_thread()));
+      await pump(tester, BidNegotiationLoaded(_thread(roundsLimited: false)));
       expect(
         find.text("L'expéditeur achètera chez le marchand après l'accord"),
         findsOneWidget,
       );
+    });
+
+    testWidgets('unknown purchaser falls back to the sender', (tester) async {
+      await pump(
+        tester,
+        BidNegotiationLoaded(
+          _thread(roundsLimited: false, purchaser: 'BROKER'),
+        ),
+      );
+      expect(
+        find.text("L'expéditeur achètera chez le marchand après l'accord"),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('older back (limited rounds): no 7-day notes', (tester) async {
+      await pump(tester, BidNegotiationLoaded(_thread(role: 'SENDER')));
+      expect(find.byKey(const Key('nego-shopping-notes')), findsNothing);
+      expect(find.textContaining('7 jours'), findsNothing);
+    });
+
+    testWidgets('Discuter survives a thread reload while opening', (
+      tester,
+    ) async {
+      final opened = StreamController<ConversationOpenState>.broadcast();
+      addTearDown(opened.close);
+      whenListen(
+        conversationOpen,
+        opened.stream,
+        initialState: const ConversationOpenInitial(),
+      );
+      final states = StreamController<BidNegotiationState>.broadcast();
+      addTearDown(states.close);
+      final thread = _thread(role: 'SENDER', roundsLimited: false);
+      await pump(tester, BidNegotiationLoaded(thread), states: states.stream);
+
+      await tester.tap(chatButton);
+      await tester.pump();
+      // Nouvelle proposition reçue : le fil se relit pendant l'ouverture.
+      states.add(const BidNegotiationLoading());
+      await tester.pump();
+      expect(chatButton, findsOneWidget);
+
+      opened.add(
+        const ConversationOpenSuccess(
+          ConversationModel(
+            id: 'conv-9',
+            bidId: 'bid1',
+            firestoreConversationId: 'conv_bid1',
+            otherParticipant: ParticipantModel(id: 'u2', name: 'Moussa K.'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(pushed, ['/conversations/conv-9']);
     });
 
     testWidgets('sender pays only after agreement', (tester) async {
@@ -592,7 +654,11 @@ void main() {
         find.descendant(of: pay, matching: find.text('Payer le transport')),
         findsOneWidget,
       );
-      await tapVisible(tester, pay);
+      await tester.ensureVisible(pay);
+      await tester.pump();
+      // Double appui rapide : un seul écran de paiement.
+      await tester.tap(pay);
+      await tester.tap(pay, warnIfMissed: false);
       await tester.pumpAndSettle();
       expect(pushed, ['/bids/bid1/mobile-money/awaiting']);
       expect(added<BidNegotiationCheckoutRequested>(), isEmpty);
