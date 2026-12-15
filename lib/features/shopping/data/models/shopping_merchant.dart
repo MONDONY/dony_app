@@ -8,6 +8,11 @@ const int kShoppingSlowDeliveryDays = 15;
 /// Pays de livraison par défaut d'une boutique (pays de départ des trajets).
 const String kShoppingDefaultDeliveryCountry = 'FR';
 
+/// Code d'une boutique « Autre site » (saisie libre, site hors vitrine) :
+/// inconnu du catalogue, il compte comme « Autre site » côté back (10 à 25
+/// jours, date figée). Aussi la valeur du choix « Autre » de l'écran 2.
+const String kShoppingOtherMerchantCode = 'other';
+
 /// Boutique de la vitrine « achat en ligne » : un site marchand qu'on ouvre
 /// dans l'app pour remplir son panier (`GET /config/shopping-merchants`).
 ///

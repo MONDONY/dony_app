@@ -11,6 +11,8 @@ import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/parcel_step.dart';
 import 'package:dony/features/shopping/data/models/shopping_details.dart';
+import 'package:dony/features/shopping/data/models/shopping_merchant.dart'
+    show kShoppingOtherMerchantCode;
 import 'package:dony/features/shopping/presentation/shopping_item_row.dart';
 import 'package:dony/features/shopping/presentation/shopping_purchase_controller.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -132,7 +134,7 @@ class _ShoppingPurchaseStepState extends State<ShoppingPurchaseStep> {
   void _chooseMerchant(String code) {
     if (_c.merchant.value == code) return;
     _c.merchant.value = code;
-    if (code != kShoppingOtherMerchant) return;
+    if (code != kShoppingOtherMerchantCode) return;
     // Le champ du nom naît à l'image suivante : le clavier s'ouvre dessus.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _merchantNameFocus.requestFocus();
@@ -329,7 +331,7 @@ class _ShoppingPurchaseStepState extends State<ShoppingPurchaseStep> {
     final l = context.l10n;
     final code = _c.merchant.value;
     final missing = widget.highlighted.contains(CreateBidField.merchant);
-    final other = code == kShoppingOtherMerchant;
+    final other = code == kShoppingOtherMerchantCode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -354,7 +356,7 @@ class _ShoppingPurchaseStepState extends State<ShoppingPurchaseStep> {
                 key: const Key('shopping-merchant-other'),
                 label: l.bidWizardOtherChip,
                 selected: other,
-                onTap: () => _chooseMerchant(kShoppingOtherMerchant),
+                onTap: () => _chooseMerchant(kShoppingOtherMerchantCode),
               ),
             ],
           ),

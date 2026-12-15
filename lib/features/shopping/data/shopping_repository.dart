@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart' show DioException;
 import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
@@ -21,6 +22,40 @@ export 'package:dony/features/shopping/data/shopping_remote_datasource.dart'
 /// Dépôt du colis achat en ligne. Mêmes erreurs que `BidRepository` : les
 /// `AppException` de l'intercepteur Dio remontent telles quelles, sans
 /// traduction ici.
+/// Pages du serveur lues au plus par appel du repli local de
+/// [ShoppingRepository.shoppingTrips].
+const int kShoppingLegacyMaxServerPages = 5;
+
+DateTime _utcNow() => DateTime.now().toUtc();
+
+/// Réponse d'un back antérieur au lot 3 à `GET
+/// /announcements/shopping-trips`, qui déclenche le repli local :
+/// - 400 `bad-parameter` (ProblemDetail `type` en `…/bad-parameter` ou
+///   `code`, avec `parameter: id` ou sans `parameter`) : sans route littérale, le chemin tombe sur
+///   `GET /announcements/{id}` dont l'identifiant UUID ne se lit pas
+///   (`MethodArgumentTypeMismatchException` du `GlobalExceptionHandler`) ;
+/// - 404 sans `feature-disabled` (route absente).
+/// Jamais pour `feature-disabled` (fonction éteinte), un 422 ou une autre
+/// erreur.
+bool isLegacyShoppingTripsError(Object error) {
+  if (isFeatureDisabledError(error)) return false;
+  final app = unwrapDioError(error);
+  if (app is NotFoundException) return true;
+  if (error is! DioException || error.response?.statusCode != 400) {
+    return false;
+  }
+  final data = error.response?.data;
+  if (data is! Map) return false;
+  final type = data['type'];
+  final badParameter =
+      (type is String && type.split('/').last == 'bad-parameter') ||
+      data['code'] == 'bad-parameter';
+  // Le nouveau back peut aussi rendre `bad-parameter` pour `deliveryDate` ou
+  // `page` illisibles : seul l'identifiant de `/{id}` signe l'ancien back.
+  final parameter = data['parameter'];
+  return badParameter && (parameter == null || parameter == 'id');
+}
+
 class ShoppingRepository {
   ShoppingRepository(
     this._datasource,
@@ -29,7 +64,7 @@ class ShoppingRepository {
     AnnouncementRepository? announcements,
     IShoppingMerchantsRepository? merchants,
     ShoppingConfig Function() config = shoppingConfig,
-    DateTime Function() clock = DateTime.now,
+    DateTime Function() clock = _utcNow,
   }) : _announcements = announcements,
        _merchants = merchants,
        _config = config,
@@ -53,8 +88,8 @@ class ShoppingRepository {
   /// remontent telles quelles (`feature-disabled`,
   /// `shopping-delivery-too-early`, `shopping-delivery-fixed`…).
   ///
-  /// Back antérieur (404 sans `feature-disabled`, route absente) : repli
-  /// local. La fenêtre est calculée sur le catalogue
+  /// Back antérieur ([isLegacyShoppingTripsError] : 400 `bad-parameter` de
+  /// la route `/{id}`, ou 404 sans `feature-disabled`) : repli local. La fenêtre est calculée sur le catalogue
   /// ([shoppingDeliveryWindowFor]), puis la recherche publique en avion à
   /// partir du premier départ accepté, filtrée ici : pays de départ = pays
   /// de livraison de la boutique la plus lente, pays d'arrivée =
@@ -77,9 +112,7 @@ class ShoppingRepository {
       );
     } catch (e) {
       final announcements = _announcements;
-      final legacy =
-          unwrapDioError(e) is NotFoundException && !isFeatureDisabledError(e);
-      if (!legacy || announcements == null) rethrow;
+      if (!isLegacyShoppingTripsError(e) || announcements == null) rethrow;
       return _legacyShoppingTrips(
         announcements,
         merchantCodes: merchantCodes,
@@ -100,26 +133,48 @@ class ShoppingRepository {
     final catalog = await _merchants?.merchants() ?? kEmbeddedShoppingMerchants;
     final window = shoppingDeliveryWindowFor(
       shoppingMerchantsForCodes(merchantCodes, catalog),
-      today: _clock(),
+      // Jour civil UTC, comme le back (plancher, fin, tolérance d'un jour).
+      today: _clock().toUtc(),
     );
     final delivery = window.deliveryDateFor(deliveryDate);
     final earliest = shoppingEarliestDeparture(delivery, _config());
-    final result = await announcements.searchAnnouncementsPage(
-      transportMode: TransportMode.plane,
-      departureDateFrom: earliest,
-      page: page,
-    );
     final arrival = arrivalCountry?.trim().toUpperCase();
-    final trips = [
-      for (final trip in result.content)
-        if (_legacyCompatible(
-          trip,
-          earliest: earliest,
-          departureCountry: window.deliveryCountry,
-          arrivalCountry: arrival == null || arrival.isEmpty ? null : arrival,
-        ))
-          trip,
-    ]..sort(_byDepartureThenPrice);
+    // Pages du serveur lues jusqu'à une page pleine de trajets compatibles,
+    // la fin des résultats ou [kShoppingLegacyMaxServerPages] : jamais une
+    // page vide annoncée « suite » tant qu'il reste de quoi lire. [page] de
+    // la réponse = dernière page du serveur lue ; l'appelant demande la
+    // suivante (`page + 1`).
+    final trips = <AnnouncementModel>[];
+    var serverPage = page;
+    var serverHasMore = false;
+    for (var read = 0; read < kShoppingLegacyMaxServerPages; read++) {
+      final result = await announcements.searchAnnouncementsPage(
+        transportMode: TransportMode.plane,
+        departureDateFrom: earliest,
+        sortBy: 'date',
+        page: serverPage,
+      );
+      trips.addAll(
+        result.content.where(
+          (trip) => _legacyCompatible(
+            trip,
+            earliest: earliest,
+            departureCountry: window.deliveryCountry,
+            arrivalCountry: arrival == null || arrival.isEmpty ? null : arrival,
+          ),
+        ),
+      );
+      serverHasMore =
+          result.content.isNotEmpty &&
+          (serverPage + 1) * kShoppingTripsPageSize < result.totalElements;
+      if (!serverHasMore ||
+          trips.length >= kShoppingTripsPageSize ||
+          read == kShoppingLegacyMaxServerPages - 1) {
+        break;
+      }
+      serverPage++;
+    }
+    trips.sort(_byDepartureThenPrice);
     return ShoppingTripsPage(
       deliveryDate: delivery,
       deliveryDateMin: window.min,
@@ -127,8 +182,8 @@ class ShoppingRepository {
       earliestDeparture: earliest,
       slowDelivery: window.slow,
       trips: trips,
-      page: page,
-      hasMore: (page + 1) * kShoppingTripsPageSize < result.totalElements,
+      page: serverPage,
+      hasMore: serverHasMore,
     );
   }
 

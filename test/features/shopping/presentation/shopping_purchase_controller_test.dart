@@ -8,6 +8,8 @@ import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
 import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/shopping/data/models/shopping_details.dart';
+import 'package:dony/features/shopping/data/models/shopping_merchant.dart'
+    show kShoppingOtherMerchantCode;
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_purchase_controller.dart';
@@ -222,7 +224,7 @@ void main() {
       final c = controller()..applyPendingDraft();
       await complete(c);
 
-      expect(c.merchant.value, kShoppingOtherMerchant);
+      expect(c.merchant.value, kShoppingOtherMerchantCode);
       expect(c.otherMerchantCtrl.text, 'Decathlon');
       expect(c.merchantCode, 'decathlon');
       expect(c.details()!.merchantCode, 'decathlon');
@@ -256,7 +258,7 @@ void main() {
       );
       final c = controller()..applyPendingDraft();
       await complete(c);
-      expect(c.merchant.value, kShoppingOtherMerchant);
+      expect(c.merchant.value, kShoppingOtherMerchantCode);
       expect(c.merchantCode, isNull);
       expect(c.details()!.merchantCode, isNull);
     });

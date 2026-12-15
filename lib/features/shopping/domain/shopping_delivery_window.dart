@@ -5,7 +5,10 @@ import 'package:dony/features/shopping/domain/shopping_eligibility.dart'
 import 'package:flutter/foundation.dart';
 
 export 'package:dony/features/shopping/data/models/shopping_merchant.dart'
-    show kShoppingSlowDeliveryDays, kShoppingDefaultDeliveryCountry;
+    show
+        kShoppingSlowDeliveryDays,
+        kShoppingDefaultDeliveryCountry,
+        kShoppingOtherMerchantCode;
 
 /// Fourchette « Autre site » (saisie libre, boutique hors vitrine ou sans
 /// délais connus) : 10 à 25 jours, donc toujours lente (décision du 15/12,
@@ -13,17 +16,14 @@ export 'package:dony/features/shopping/data/models/shopping_merchant.dart'
 const int kShoppingUnknownDaysMin = 10;
 const int kShoppingUnknownDaysMax = 25;
 
-/// Code envoyé pour une saisie libre ou « Autre site » : inconnu du
-/// catalogue, il compte comme « Autre site » côté back.
-const String kShoppingOtherMerchantCode = 'other';
-
 /// Fenêtre de livraison d'une commande chez le voyageur : la boutique la plus
 /// lente fixe tout (règle C2 du lot 3, calquée sur `ShoppingDeliveryWindows`
 /// du back). Sert à l'affichage et au repli local : le back reste juge.
 ///
 /// [min] est le plancher (aucune date avant), [max] la fin de fourchette.
 /// [slow] : une fin de fourchette atteint [kShoppingSlowDeliveryDays], la
-/// date est alors figée à [max]. [deliveryCountry] est le pays de livraison
+/// date est alors figée à [max] (seule la fin compte, comme le back : le
+/// drapeau `slowDelivery` d'une boutique n'y change rien). [deliveryCountry] est le pays de livraison
 /// de la boutique la plus lente (pays de départ des trajets), [slowestCode]
 /// son code, nul pour « Autre site ».
 @immutable
@@ -73,7 +73,8 @@ class ShoppingDeliveryWindow {
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
 /// Fenêtre de livraison pour les boutiques [merchants] d'une commande, à
-/// partir d'[today] (jour seul). Une boutique nulle ou sans fourchette
+/// partir d'[today] (jour civil de ses champs : passer une date UTC pour
+/// compter comme le back). Une boutique nulle ou sans fourchette
 /// compte comme « Autre site » ([kShoppingUnknownDaysMin]..
 /// [kShoppingUnknownDaysMax]) ; une liste vide aussi.
 ///
@@ -118,9 +119,8 @@ ShoppingDeliveryWindow shoppingDeliveryWindowFor(
   return ShoppingDeliveryWindow(
     min: DateTime(day.year, day.month, day.day + minDays),
     max: DateTime(day.year, day.month, day.day + maxDays),
-    slow:
-        maxDays >= kShoppingSlowDeliveryDays ||
-        entries.any((e) => e.merchant?.slowDelivery ?? false),
+    // Comme le back : seule la plus grande fin de fourchette compte.
+    slow: maxDays >= kShoppingSlowDeliveryDays,
     deliveryCountry:
         slowest?.deliveryCountry ?? kShoppingDefaultDeliveryCountry,
     slowestCode: slowest?.code,

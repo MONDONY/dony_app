@@ -1,17 +1,28 @@
+import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/shopping/data/models/shopping_trips_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// Carte de trajet telle que la sert `shopping-trips` (AnnouncementSearchResponse
+/// sans adresse de remise ni d'arrivée).
 Map<String, dynamic> _trip(String id) => {
   'id': id,
   'travelerId': 'trav-1',
   'departureCity': 'Paris',
   'arrivalCity': 'Abidjan',
+  'departureCountryCode': 'FR',
+  'arrivalCountryCode': 'CI',
+  'departureFlag': '🇫🇷',
+  'arrivalFlag': '🇨🇮',
   'departureDate': '2027-01-12',
+  'departureTime': '10:30',
   'availableKg': 10.0,
-  'totalKg': 10.0,
+  'totalKg': 23.0,
   'pricePerKg': 12.0,
   'status': 'ACTIVE',
   'transportMode': 'PLANE',
+  'acceptedPaymentMethods': ['STRIPE', 'MOBILE_MONEY'],
+  'currency': 'EUR',
+  'traveler': {'id': 'trav-1', 'firstName': 'Moussa', 'kycVerified': true},
   'createdAt': '2026-12-01T00:00:00.000Z',
   'updatedAt': '2026-12-01T00:00:00.000Z',
 };
@@ -47,6 +58,12 @@ void main() {
     expect([for (final t in page.trips) t.id], ['a', 'b']);
     expect(page.hasMore, isFalse);
     expect(page.page, 0);
+    final first = page.trips.first;
+    expect(first.departureCountryCode, 'FR');
+    expect(first.arrivalCountryCode, 'CI');
+    expect(first.pickupAddress, isNull);
+    expect(first.deliveryAddress, isNull);
+    expect(first.acceptedPaymentMethods, contains(BidPaymentMethod.stripe));
   });
 
   test('hasMore follows totalPages', () {

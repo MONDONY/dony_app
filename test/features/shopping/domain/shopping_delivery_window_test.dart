@@ -82,7 +82,7 @@ void main() {
     expect(w.max, DateTime(2026, 12, 20));
   });
 
-  test('slow when only slowDelivery is set, or max reaches 15', () {
+  test('slow only when the end of range reaches 15, like the back', () {
     final flagged = ShoppingMerchant(
       code: 'slow',
       name: 'Slow',
@@ -92,7 +92,9 @@ void main() {
       slowDelivery: true,
       order: 1,
     );
-    expect(shoppingDeliveryWindowFor([flagged], today: today).slow, isTrue);
+    // Un drapeau incohérent (fin à 6 jours) ne rend pas la fenêtre lente :
+    // le back ne regarde que la fin de fourchette.
+    expect(shoppingDeliveryWindowFor([flagged], today: today).slow, isFalse);
     final fifteen = ShoppingMerchant(
       code: 'f',
       name: 'F',
@@ -102,7 +104,19 @@ void main() {
       order: 1,
     );
     expect(fifteen.slowDelivery, isTrue);
+    expect(shoppingDeliveryWindowFor([fifteen], today: today).slow, isTrue);
   });
+
+  test(
+    'today is read from its own fields: a UTC instant gives the UTC day',
+    () {
+      final w = shoppingDeliveryWindowFor([
+        zara,
+      ], today: DateTime.utc(2026, 12, 14, 23, 30));
+      expect(w.min, DateTime(2026, 12, 17));
+      expect(w.max, DateTime(2026, 12, 21));
+    },
+  );
 
   test('ties on the end of range pick the top of the vitrine', () {
     final other = ShoppingMerchant(

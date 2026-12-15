@@ -500,31 +500,55 @@ void main() {
         announcements: announcements,
         merchants: merchants,
         config: () => const ShoppingConfig(enabled: true),
-        clock: () => DateTime(2026, 12, 15, 9),
+        clock: () => DateTime.utc(2026, 12, 15, 9),
       );
     });
 
-    void stubSearch(List<AnnouncementModel> trips, {int total = -1}) {
-      when(
-        () => announcements.searchAnnouncementsPage(
+    Future<AnnouncementSearchPage> search() =>
+        announcements.searchAnnouncementsPage(
           transportMode: any(named: 'transportMode'),
           departureDateFrom: any(named: 'departureDateFrom'),
+          sortBy: any(named: 'sortBy'),
           page: any(named: 'page'),
-        ),
-      ).thenAnswer(
-        (_) async => AnnouncementSearchPage(
-          content: trips,
-          totalElements: total < 0 ? trips.length : total,
-          page: 0,
-        ),
-      );
+        );
+
+    /// Pages du serveur, par numéro ; [total] = `totalElements` servi.
+    void stubPages(Map<int, List<AnnouncementModel>> pages, {int? total}) {
+      final all = pages.values.fold<int>(0, (n, p) => n + p.length);
+      when(search).thenAnswer((invocation) async {
+        final page = invocation.namedArguments[#page] as int;
+        return AnnouncementSearchPage(
+          content: pages[page] ?? const [],
+          totalElements: total ?? all,
+          page: page,
+        );
+      });
     }
+
+    void stubSearch(List<AnnouncementModel> trips, {int? total}) =>
+        stubPages({0: trips}, total: total);
+
+    // Réponse exacte d'un back antérieur au lot 3 : la route `/{id}` reçoit
+    // « shopping-trips » comme UUID (GlobalExceptionHandler.handleTypeMismatch).
+    Map<String, Object?> oldBackBadParameter({String parameter = 'id'}) => {
+      'type': 'https://yadony.app/errors/bad-parameter',
+      'title': 'Bad Request',
+      'status': 400,
+      'detail': "Invalid value for parameter '$parameter'",
+      'instance': '/api/v1/announcements/shopping-trips',
+      'parameter': parameter,
+    };
+
+    List<AnnouncementModel> compatibleTrips(int n, {int fromDay = 1}) => [
+      for (var i = 0; i < n; i++)
+        _legacyTrip('t$fromDay-$i', departure: DateTime(2027, 1, fromDay)),
+    ];
 
     test('lot 3 back: GET with repeated codes, date and country', () async {
       api.on('GET', '/announcements/shopping-trips', _tripsBody());
 
       final page = await withFallback.shoppingTrips(
-        merchantCodes: const ['zara'],
+        merchantCodes: const ['zara', 'shein'],
         deliveryDate: DateTime(2026, 12, 22),
         arrivalCountry: 'CI',
         page: 1,
@@ -532,25 +556,24 @@ void main() {
 
       expect(api.last.method, 'GET');
       expect(api.last.queryParameters, {
-        'merchantCodes': ['zara'],
+        'merchantCodes': ['zara', 'shein'],
         'deliveryDate': '2026-12-22',
         'arrivalCountry': 'CI',
         'page': 1,
         'size': 20,
       });
-      expect(api.last.uri.query, contains('merchantCodes=zara'));
+      // Paramètre répété (`a=1&a=2`), jamais `merchantCodes[]=`.
+      expect(
+        api.last.uri.query,
+        contains('merchantCodes=zara&merchantCodes=shein'),
+      );
+      expect(api.last.uri.query, isNot(contains('%5B')));
       expect(
         api.last.queryParameters.containsKey('departureDateFrom'),
         isFalse,
       );
       expect(page.earliestDeparture, DateTime(2026, 12, 24));
-      verifyNever(
-        () => announcements.searchAnnouncementsPage(
-          transportMode: any(named: 'transportMode'),
-          departureDateFrom: any(named: 'departureDateFrom'),
-          page: any(named: 'page'),
-        ),
-      );
+      verifyNever(search);
     });
 
     test('feature-disabled 404 is rethrown, never a fallback', () async {
@@ -574,25 +597,127 @@ void main() {
           ),
         ),
       );
-      verifyNever(
-        () => announcements.searchAnnouncementsPage(
-          transportMode: any(named: 'transportMode'),
-          departureDateFrom: any(named: 'departureDateFrom'),
-          page: any(named: 'page'),
-        ),
-      );
+      verifyNever(search);
     });
+
+    test(
+      'feature-disabled carried by the type only is never a fallback',
+      () async {
+        api.on('GET', '/announcements/shopping-trips', {
+          'type': 'https://yadony.app/errors/feature-disabled',
+          'status': 404,
+        }, status: 404);
+
+        await expectLater(
+          withFallback.shoppingTrips(merchantCodes: const ['zara']),
+          throwsA(isA<DioException>()),
+        );
+        verifyNever(search);
+      },
+    );
 
     test('422 too-early is rethrown untouched', () async {
       api.on('GET', '/announcements/shopping-trips', {
+        'type': 'https://yadony.app/errors/shopping-delivery-too-early',
         'code': 'shopping-delivery-too-early',
         'status': 422,
+        'earliestDeliveryDate': '2026-12-18',
       }, status: 422);
 
       await expectLater(
         withFallback.shoppingTrips(merchantCodes: const ['zara']),
-        throwsA(isA<DioException>()),
+        throwsA(
+          isA<DioException>().having(
+            (e) => e.error,
+            'error',
+            isA<ValidationException>()
+                .having((e) => e.code, 'code', 'shopping-delivery-too-early')
+                .having(
+                  (e) => e.extensions?['earliestDeliveryDate'],
+                  'earliestDeliveryDate',
+                  '2026-12-18',
+                ),
+          ),
+        ),
       );
+      verifyNever(search);
+    });
+
+    test('old back 400 bad-parameter on /{id} falls back to the local '
+        'search', () async {
+      api.on(
+        'GET',
+        '/announcements/shopping-trips',
+        oldBackBadParameter(),
+        status: 400,
+      );
+      stubSearch(compatibleTrips(2));
+
+      final page = await withFallback.shoppingTrips(
+        merchantCodes: const ['zara'],
+      );
+
+      expect(page.trips, hasLength(2));
+      verify(search).called(1);
+    });
+
+    test(
+      'a bad-parameter on another parameter (new back) is rethrown',
+      () async {
+        api.on(
+          'GET',
+          '/announcements/shopping-trips',
+          oldBackBadParameter(parameter: 'deliveryDate'),
+          status: 400,
+        );
+
+        await expectLater(
+          withFallback.shoppingTrips(merchantCodes: const ['zara']),
+          throwsA(isA<DioException>()),
+        );
+        verifyNever(search);
+      },
+    );
+
+    test('isLegacyShoppingTripsError: 400 id or 404 bare, nothing else', () {
+      DioException err(int status, Object? body) => DioException(
+        requestOptions: RequestOptions(path: '/announcements/shopping-trips'),
+        response: Response(
+          requestOptions: RequestOptions(path: '/x'),
+          statusCode: status,
+          data: body,
+        ),
+        error: status == 404
+            ? NotFoundException(
+                extensions: body is Map
+                    ? Map<String, Object?>.from(body)
+                    : null,
+                apiCode: body is Map ? body['code'] as String? : null,
+              )
+            : const ValidationException('x'),
+      );
+      expect(
+        isLegacyShoppingTripsError(err(400, oldBackBadParameter())),
+        isTrue,
+      );
+      expect(
+        isLegacyShoppingTripsError(err(400, {'code': 'bad-parameter'})),
+        isTrue,
+      );
+      expect(
+        isLegacyShoppingTripsError(
+          err(400, oldBackBadParameter(parameter: 'page')),
+        ),
+        isFalse,
+      );
+      expect(isLegacyShoppingTripsError(err(400, {'code': 'other'})), isFalse);
+      expect(isLegacyShoppingTripsError(err(400, null)), isFalse);
+      expect(isLegacyShoppingTripsError(err(404, null)), isTrue);
+      expect(
+        isLegacyShoppingTripsError(err(404, {'code': 'feature-disabled'})),
+        isFalse,
+      );
+      expect(isLegacyShoppingTripsError(const OfflineException()), isFalse);
     });
 
     test('old back 404 falls back to local filter and never lists a trip '
@@ -622,7 +747,7 @@ void main() {
           from: null,
           to: null,
         ),
-      ], total: 45);
+      ]);
 
       final page = await withFallback.shoppingTrips(
         merchantCodes: const ['shein'],
@@ -637,19 +762,100 @@ void main() {
       expect(page.deliveryDateMin, DateTime(2026, 12, 22));
       expect(page.earliestDeparture, DateTime(2026, 12, 31));
       expect(page.slowDelivery, isFalse);
-      expect(page.hasMore, isTrue);
+      expect(page.hasMore, isFalse);
       final captured = verify(
         () => announcements.searchAnnouncementsPage(
           transportMode: captureAny(named: 'transportMode'),
           departureDateFrom: captureAny(named: 'departureDateFrom'),
+          sortBy: captureAny(named: 'sortBy'),
           page: captureAny(named: 'page'),
         ),
       ).captured;
       // Ordre des captures nommées non garanti : le contenu seul compte.
       expect(
         captured,
-        unorderedEquals([TransportMode.plane, DateTime(2026, 12, 31), 0]),
+        unorderedEquals([
+          TransportMode.plane,
+          DateTime(2026, 12, 31),
+          'date',
+          0,
+        ]),
       );
+    });
+
+    test('fallback reads further server pages until a full page, hasMore '
+        'follows the last server page read', () async {
+      api.on('GET', '/announcements/shopping-trips', null, status: 404);
+      final incompatible = [
+        for (var i = 0; i < 20; i++)
+          _legacyTrip('be-$i', departure: DateTime(2027, 1, 2), from: 'BE'),
+      ];
+      stubPages({
+        0: incompatible,
+        1: compatibleTrips(12, fromDay: 3),
+        2: compatibleTrips(12, fromDay: 4),
+        3: compatibleTrips(5, fromDay: 5),
+      }, total: 69);
+
+      final first = await withFallback.shoppingTrips(
+        merchantCodes: const ['zara'],
+      );
+      // Page 0 vide une fois filtrée : jamais rendue seule avec « suite ».
+      expect(first.trips, hasLength(24));
+      expect(first.page, 2);
+      expect(first.hasMore, isTrue);
+
+      final next = await withFallback.shoppingTrips(
+        merchantCodes: const ['zara'],
+        page: first.page + 1,
+      );
+      expect(next.trips, hasLength(5));
+      expect(next.page, 3);
+      expect(next.hasMore, isFalse);
+    });
+
+    test('fallback stops after the server page cap', () async {
+      api.on('GET', '/announcements/shopping-trips', null, status: 404);
+      stubPages({
+        for (var p = 0; p < 10; p++)
+          p: [
+            for (var i = 0; i < 20; i++)
+              _legacyTrip(
+                'be-$p-$i',
+                departure: DateTime(2027, 1, 2),
+                from: 'BE',
+              ),
+          ],
+      });
+
+      final page = await withFallback.shoppingTrips(
+        merchantCodes: const ['zara'],
+      );
+      expect(page.trips, isEmpty);
+      expect(page.page, kShoppingLegacyMaxServerPages - 1);
+      // La page suivante à demander reprend juste après la dernière lue.
+      expect(page.hasMore, isTrue);
+      verify(search).called(kShoppingLegacyMaxServerPages);
+    });
+
+    test('fallback counts today as the UTC calendar day', () async {
+      api.on('GET', '/announcements/shopping-trips', null, status: 404);
+      stubSearch(const []);
+      final lateUtc = ShoppingRepository(
+        ShoppingRemoteDatasource(api.client),
+        tracking,
+        bids,
+        announcements: announcements,
+        merchants: merchants,
+        config: () => const ShoppingConfig(enabled: true),
+        // 23 h 30 UTC le 14 : déjà le 15 à Paris, encore le 14 pour le back.
+        clock: () => DateTime.utc(2026, 12, 14, 23, 30),
+      );
+
+      final page = await lateUtc.shoppingTrips(merchantCodes: const ['shein']);
+
+      expect(page.deliveryDateMin, DateTime(2026, 12, 21));
+      expect(page.deliveryDate, DateTime(2026, 12, 28));
     });
 
     test('fallback for other site is fixed at today + 25', () async {

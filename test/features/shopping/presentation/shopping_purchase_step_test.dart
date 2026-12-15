@@ -6,6 +6,8 @@ import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
 import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
+import 'package:dony/features/shopping/data/models/shopping_merchant.dart'
+    show kShoppingOtherMerchantCode;
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_purchase_controller.dart';
@@ -403,7 +405,7 @@ void main() {
   testWidgets('« Autre » sans nom : le cadre est sur le champ du nom', (
     tester,
   ) async {
-    controller.merchant.value = kShoppingOtherMerchant;
+    controller.merchant.value = kShoppingOtherMerchantCode;
     await pump(
       tester,
       step(highlighted: const {CreateBidField.merchant}, attempt: 1),
@@ -431,7 +433,7 @@ void main() {
         ]);
         controller.applyPendingDraft();
         await controller.attachCapture('/tmp/panier.png');
-        controller.merchant.value = kShoppingOtherMerchant;
+        controller.merchant.value = kShoppingOtherMerchantCode;
         controller.deliveryDate.value = DateTime(2026, 12, 15);
         otherSelected.value = true;
         await pump(

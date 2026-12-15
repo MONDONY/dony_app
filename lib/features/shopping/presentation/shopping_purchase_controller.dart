@@ -9,16 +9,14 @@ import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
 import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/shopping/data/models/shopping_details.dart';
+import 'package:dony/features/shopping/data/models/shopping_merchant.dart'
+    show kShoppingOtherMerchantCode;
 import 'package:dony/features/shopping/domain/shopping_analytics.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_request_items.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-
-/// Valeur de [ShoppingPurchaseController.merchant] pour la boutique « Autre »
-/// (nom libre, aucun code).
-const String kShoppingOtherMerchant = 'other';
 
 /// Saisie de l'achat en ligne à l'écran 2 de « Faire une demande » : choix
 /// « Je l'achète en ligne », boutique, date de livraison prévue, articles de
@@ -69,7 +67,7 @@ class ShoppingPurchaseController {
   final online = ValueNotifier<bool>(false);
 
   /// Code de la boutique choisie dans [kShoppingMerchants],
-  /// [kShoppingOtherMerchant] pour « Autre », nul tant que rien n'est choisi.
+  /// [kShoppingOtherMerchantCode] pour « Autre », nul tant que rien n'est choisi.
   final merchant = ValueNotifier<String?>(null);
 
   /// Nom libre de la boutique « Autre ».
@@ -159,7 +157,7 @@ class ShoppingPurchaseController {
   String? get merchantCode {
     final code = merchant.value;
     if (code == null) return null;
-    if (code != kShoppingOtherMerchant) return code;
+    if (code != kShoppingOtherMerchantCode) return code;
     final vitrine = _vitrineMerchant;
     if (vitrine == null || otherMerchantCtrl.text.trim() != vitrine.name) {
       return null;
@@ -191,7 +189,7 @@ class ShoppingPurchaseController {
     if (code != null && kShoppingMerchants.any((m) => m.code == code)) {
       merchant.value = code;
     } else if (name.isNotEmpty) {
-      merchant.value = kShoppingOtherMerchant;
+      merchant.value = kShoppingOtherMerchantCode;
       otherMerchantCtrl.text = name;
       if (code != null) _vitrineMerchant = (code: code, name: name);
     }
@@ -348,7 +346,9 @@ class ShoppingPurchaseController {
   String get merchantName {
     final code = merchant.value;
     if (code == null) return '';
-    if (code == kShoppingOtherMerchant) return otherMerchantCtrl.text.trim();
+    if (code == kShoppingOtherMerchantCode) {
+      return otherMerchantCtrl.text.trim();
+    }
     for (final known in kShoppingMerchants) {
       if (known.code == code) return known.name;
     }
