@@ -157,7 +157,10 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
   /// appui pendant la lecture est ignoré (`null`). Après un cadre de
   /// paiement ou une réponse illisible, le lien réel et le titre de la page
   /// ([ShoppingProductReader.manualPrefill], sans script) donnent un
-  /// article au titre de la page. [siteHost], [asNewLine] : voir
+  /// article au titre de la page : ce repli n'écarte pas une fiche produit
+  /// dotée d'un module de paiement intégré, mais `manualPrefill` rend nul sous
+  /// un chemin de panier, de caisse, de connexion, de compte ou de mot de
+  /// passe, et rien n'est alors ajouté. [siteHost], [asNewLine] : voir
   /// [addFromRead].
   Future<ShoppingSelectionAdd?> addFromPage(
     ShoppingProductReader reader, {

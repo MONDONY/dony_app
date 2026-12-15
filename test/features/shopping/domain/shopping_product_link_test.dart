@@ -1,4 +1,5 @@
 import 'package:dony/features/shopping/domain/shopping_product_link.dart';
+import 'package:dony/features/shopping/domain/shopping_product_snapshot.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Lien réel d'un article (C1, lot 2c) : l'adresse ouverte, variante
@@ -80,10 +81,10 @@ void main() {
       link('https://exemple.fr/p?utm%5Fsource=x&Color=Bleu%2FNoir&ref=1'),
       'https://exemple.fr/p?Color=Bleu%2FNoir',
     );
-    // Un segment `;nom=valeur` hors de la liste session reste.
+    // Tout paramètre de chemin `;nom=valeur` part, sensible ou non.
     expect(
       link('https://exemple.fr/p;v=2;jsessionid=x/q'),
-      'https://exemple.fr/p;v=2/q',
+      'https://exemple.fr/p/q',
     );
   });
 
@@ -189,7 +190,7 @@ void main() {
     test('a sensitive ;param in a path segment is dropped too', () {
       expect(
         link('https://exemple.fr/p;auth_token=x;v=2/q'),
-        'https://exemple.fr/p;v=2/q',
+        'https://exemple.fr/p/q',
       );
     });
 
@@ -216,6 +217,115 @@ void main() {
       link('https://exemple.fr:8443/p?utm_source=x&v=1'),
       'https://exemple.fr:8443/p?v=1',
     );
+  });
+
+  group('sensitive values (security hardening)', () {
+    String? kept(String pair) => link('https://exemple.fr/p?$pair&size=M');
+
+    test('nested URLs are dropped whatever the param name', () {
+      for (final pair in [
+        'next=https://evil.example/x?token=1',
+        'redirect=http%3A%2F%2Fevil.example',
+        'u=HTTPS%3A%2F%2Fx.example%2Fa',
+        'back=//evil.example://x',
+        'r=httpfoo',
+        'x=a%3A%2F%2Fb',
+      ]) {
+        expect(kept(pair), 'https://exemple.fr/p?size=M', reason: pair);
+      }
+    });
+
+    test('JWT values are dropped, even encoded', () {
+      for (final pair in [
+        'x=eyJhbGciOiJIUzI1NiJ9.e30.abc',
+        'x=eyJ',
+        'x=%65yJhbGciOiJIUzI1NiJ9',
+      ]) {
+        expect(kept(pair), 'https://exemple.fr/p?size=M', reason: pair);
+      }
+    });
+
+    test('long mixed tokens are dropped', () {
+      const token = 'a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6'; // 32 caractères
+      expect(token.length, 32);
+      for (final pair in [
+        'x=$token',
+        'x=${token}_-.~+/=',
+        'x=${'Ab1' * 20}',
+        // `+` en base64 : le décodage le change en espace, pas le jeton brut.
+        'x=a1B2c3D4e5F6g7H8+i9J0k1L2m3N4o5P6',
+      ]) {
+        expect(kept(pair), 'https://exemple.fr/p?size=M', reason: pair);
+      }
+    });
+
+    test('an undecodable value is dropped', () {
+      // Octets qui ne forment pas de l'UTF-8 : décodage impossible.
+      expect(kept('x=%FF%FE'), 'https://exemple.fr/p?size=M');
+      expect(kept('x=%E0%A4'), 'https://exemple.fr/p?size=M');
+    });
+
+    test('short variant values stay byte for byte', () {
+      for (final pair in [
+        'color=noir',
+        'size=M',
+        'v1=B0ABC12345',
+        'th=1',
+        'psc=1',
+        'sku=1234567890123',
+        'v1=364177',
+        'color=Bleu%2FNoir',
+        'taille=',
+        'flag',
+        // 31 caractères : sous le seuil.
+        'x=a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P',
+        // 32 caractères sans chiffre ou sans lettre : pas un jeton.
+        'x=${'robe' * 8}',
+        'x=${'1' * 32}',
+        // Un caractère hors de la classe : pas un jeton.
+        'x=robe-longue-en-coton-bio-t42-noir*',
+      ]) {
+        expect(kept(pair), 'https://exemple.fr/p?$pair&size=M', reason: pair);
+      }
+    });
+
+    test('isShoppingSensitiveValue on its own', () {
+      expect(isShoppingSensitiveValue(''), isFalse);
+      expect(isShoppingSensitiveValue('M'), isFalse);
+      expect(isShoppingSensitiveValue('https://x.example'), isTrue);
+      expect(isShoppingSensitiveValue('eyJabc'), isTrue);
+      expect(isShoppingSensitiveValue('%'), isTrue);
+      expect(isShoppingSensitiveValue('%ZZ'), isTrue);
+    });
+  });
+
+  group('path params (security hardening)', () {
+    test('every segment is cut at the first semicolon', () {
+      expect(
+        link('https://exemple.fr/p/robe;jsessionid=ABC?color=red'),
+        'https://exemple.fr/p/robe?color=red',
+      );
+      expect(
+        link('https://exemple.fr/a;x=1/b;y=2;z=3/c'),
+        'https://exemple.fr/a/b/c',
+      );
+      expect(link('https://exemple.fr/p;'), 'https://exemple.fr/p');
+    });
+
+    test('the page-only fallback drops them too', () {
+      expect(
+        shoppingProductPageLink(
+          Uri.parse('https://exemple.fr/p/robe;jsessionid=ABC/x;v=1?a=b#c'),
+        )?.toString(),
+        'https://exemple.fr/p/robe/x',
+      );
+      expect(
+        shoppingProductPageLink(
+          Uri.parse('https://exemple.fr:8443/p;sid=1'),
+        )?.toString(),
+        'https://exemple.fr:8443/p',
+      );
+    });
   });
 
   test('the lists are lower case and closed', () {

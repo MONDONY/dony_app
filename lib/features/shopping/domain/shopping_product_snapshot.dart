@@ -410,7 +410,8 @@ String _comparablePath(Uri url) {
 }
 
 /// [page] sans identifiant, paramètres ni fragment (où vivent les jetons de
-/// session) : schéma `https`, hôte, port explicite et chemin ; nul au-delà
+/// session), ni paramètres de chemin `;xxx` ([shoppingPathWithoutParams]) :
+/// schéma `https`, hôte, port explicite et chemin ; nul au-delà
 /// de 500 caractères (jamais un lien plus long dans un article). Sert aussi
 /// au lien d'un article au titre de la page (`ShoppingProductReader
 /// .manualPrefill`).
@@ -419,7 +420,7 @@ Uri? shoppingProductPageLink(Uri page) {
     scheme: 'https',
     host: page.host,
     port: page.hasPort ? page.port : null,
-    path: page.path,
+    path: shoppingPathWithoutParams(page.path),
   );
   return link.toString().length > kShoppingProductUrlMaxChars ? null : link;
 }

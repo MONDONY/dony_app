@@ -1241,6 +1241,31 @@ void main() {
       await c.close();
     });
 
+    test('sensitive page under a refused path adds nothing', () async {
+      final c = cubit();
+      page = Uri.parse('https://www.zara.com/fr/fr/account/reset-password');
+      final r = reader('pas du json');
+      // Le lecteur lui-même refuse le chemin (aucun script lancé).
+      expect(await r.manualPrefill(), isNull);
+      expect(
+        await c.addFromRead(
+          const ShoppingProductRefused(
+            ShoppingProductReadFailure.sensitivePage,
+          ),
+          merchantKey: 'zara',
+          merchantCode: 'zara',
+          merchantName: 'Zara',
+          fallback: await r.manualPrefill(),
+        ),
+        isNull,
+      );
+      expect(await addPage(c, r), isNull);
+      expect(ShoppingSelectionStore.items, isEmpty);
+      expect(c.state.notice, isNot(ShoppingSelectionNotice.added));
+      expect(scripts, isEmpty);
+      await c.close();
+    });
+
     test('empty title falls back to the shop name', () async {
       final c = cubit();
       await addPage(c, reader('pas du json'));

@@ -141,17 +141,72 @@ bool isShoppingSensitiveParam(String name) {
       .any(kShoppingSensitiveParamSegments.contains);
 }
 
+final RegExp _longTokenChars = RegExp(r'^[A-Za-z0-9_\-.~+/=]+$');
+final RegExp _hasLetter = RegExp(r'[A-Za-z]');
+final RegExp _hasDigit = RegExp(r'[0-9]');
+
+/// Longueur à partir de laquelle une valeur faite d'un seul « mot » de
+/// lettres et de chiffres est prise pour un jeton.
+const int _kTokenMinChars = 32;
+
+/// La VALEUR [rawValue] (telle qu'écrite dans le lien, encore encodée) d'un
+/// paramètre ressemble-t-elle à un jeton, à un identifiant de session ou à
+/// une adresse imbriquée ? Le nom d'un paramètre ne suffit pas : un jeton
+/// voyage aussi sous un nom neutre (`?x=eyJ…`, `?next=https://…?token=…`),
+/// et le lien part chez le voyageur. Une valeur est sensible si, une fois
+/// décodée (`Uri.decodeQueryComponent`) :
+/// - elle contient `://` ou commence par `http` (URL imbriquée, qui peut
+///   porter ses propres jetons) ;
+/// - elle commence par `eyJ` (jeton JWT) ;
+/// - c'est un jeton long : 32 caractères ou plus, tous dans
+///   `[A-Za-z0-9_\-.~+/=]`, avec au moins une lettre ET un chiffre.
+///
+/// Une valeur indécodable est sensible (elle cache peut-être autre chose).
+/// Les valeurs courtes de variante (`color=noir`, `size=M`, `v1=B0ABC12345`,
+/// `th=1`, `psc=1`, un sku numérique) ne le sont jamais. Le jeton long est
+/// aussi testé sur la valeur brute : un `+` décodé en espace ne doit pas
+/// faire échapper un jeton en base64.
+bool isShoppingSensitiveValue(String rawValue) {
+  final String decoded;
+  try {
+    decoded = Uri.decodeQueryComponent(rawValue);
+  } catch (_) {
+    return true;
+  }
+  final lower = decoded.toLowerCase();
+  if (lower.contains('://') || lower.startsWith('http')) return true;
+  if (decoded.startsWith('eyJ')) return true;
+  return _isLongToken(decoded) || _isLongToken(rawValue);
+}
+
+bool _isLongToken(String value) =>
+    value.length >= _kTokenMinChars &&
+    _longTokenChars.hasMatch(value) &&
+    _hasLetter.hasMatch(value) &&
+    _hasDigit.hasMatch(value);
+
+/// [path] sans paramètres de chemin : chaque segment est coupé au premier
+/// `;` (`/p/robe;jsessionid=ABC/x` devient `/p/robe/x`). Un identifiant de
+/// session se glisse là sans que la requête n'en porte la trace.
+String shoppingPathWithoutParams(String path) => path
+    .split('/')
+    .map((segment) {
+      final semicolon = segment.indexOf(';');
+      return semicolon < 0 ? segment : segment.substring(0, semicolon);
+    })
+    .join('/');
+
 /// Lien réel de l'article affiché à [page], ou nul :
 /// - nul si [page] n'est pas en `https`, n'a pas d'hôte ou porte des
 ///   identifiants ;
 /// - fragment retiré ;
-/// - segments de chemin qui commencent par `ref=` retirés (Amazon), et dans
-///   chaque segment les paramètres `;nom=valeur` sensibles
-///   ([isShoppingSensitiveParam]) ;
+/// - segments de chemin qui commencent par `ref=` retirés (Amazon), et
+///   chaque segment coupé au premier `;` ([shoppingPathWithoutParams]) ;
 /// - requête découpée sur `&` en paires brutes : une paire est retirée si
 ///   son nom décodé, en minuscules, est dans [kShoppingTrackingParams],
-///   commence par un préfixe de [kShoppingTrackingParamPrefixes], ou est
-///   sensible ([isShoppingSensitiveParam]) ; les autres restent telles quelles,
+///   commence par un préfixe de [kShoppingTrackingParamPrefixes], est
+///   sensible ([isShoppingSensitiveParam]), ou si sa valeur l'est
+///   ([isShoppingSensitiveValue]) ; les autres restent telles quelles,
 ///   dans leur ordre ; sans paire restante, pas de `?` ;
 /// - nul au-delà de 500 caractères.
 Uri? shoppingProductLink(Uri page) {
@@ -160,23 +215,15 @@ Uri? shoppingProductLink(Uri page) {
       page.userInfo.isNotEmpty) {
     return null;
   }
-  final segments = <String>[];
-  for (final segment in page.path.split('/')) {
-    if (segment.startsWith('ref=')) continue;
-    final parts = segment.split(';');
-    segments.add(
-      [
-        parts.first,
-        for (final param in parts.skip(1))
-          if (!isShoppingSensitiveParam(_paramName(param))) param,
-      ].join(';'),
-    );
-  }
-  final path = segments.join('/');
+  final segments = [
+    for (final segment in page.path.split('/'))
+      if (!segment.startsWith('ref=')) segment,
+  ];
+  final path = shoppingPathWithoutParams(segments.join('/'));
   final pairs = [
     if (page.hasQuery)
       for (final pair in page.query.split('&'))
-        if (pair.isNotEmpty && !_isDropped(_paramName(pair))) pair,
+        if (pair.isNotEmpty && !_isDropped(pair)) pair,
   ];
   final port = page.hasPort ? ':${page.port}' : '';
   final query = pairs.isEmpty ? '' : '?${pairs.join('&')}';
@@ -196,10 +243,21 @@ String _paramName(String pair) {
   }
 }
 
-bool _isDropped(String name) =>
-    kShoppingTrackingParams.contains(name) ||
-    kShoppingTrackingParamPrefixes.any(name.startsWith) ||
-    isShoppingSensitiveParam(name);
+/// Valeur brute (encore encodée) d'une paire `nom=valeur`, vide sans `=`.
+String _paramValue(String pair) {
+  final eq = pair.indexOf('=');
+  return eq < 0 ? '' : pair.substring(eq + 1);
+}
+
+/// La paire brute [pair] est-elle retirée : par son nom (suivi, session,
+/// sensible) ou par sa valeur ([isShoppingSensitiveValue]) ?
+bool _isDropped(String pair) {
+  final name = _paramName(pair);
+  return kShoppingTrackingParams.contains(name) ||
+      kShoppingTrackingParamPrefixes.any(name.startsWith) ||
+      isShoppingSensitiveParam(name) ||
+      isShoppingSensitiveValue(_paramValue(pair));
+}
 
 /// Lien comparable : schéma et hôte en minuscules, port, chemin sans barre
 /// finale, paramètres ; jamais le fragment.
