@@ -74,16 +74,72 @@ const Set<String> kShoppingSessionParams = {
   'pwd',
 };
 
+/// Familles de paramètres sensibles : un nom (décodé, en minuscules) qui
+/// CONTIENT l'une d'elles est retiré (`id_token`, `refresh_token`,
+/// `sessionId`, `PHPSESSID`, `X-Api-Key`, `csrf_token`, `user_email`).
+/// Elles complètent les listes exactes : une liste fermée de noms laisserait
+/// passer les variantes d'un jeton chez le voyageur.
+const List<String> kShoppingSensitiveParamFamilies = [
+  'token',
+  'session',
+  'sess',
+  'auth',
+  'jwt',
+  'csrf',
+  'xsrf',
+  'secret',
+  'passw',
+  'pwd',
+  'apikey',
+  'api_key',
+  'signature',
+  'email',
+  'mail',
+  'phone',
+];
+
+/// Mots trop courts pour une recherche par sous-chaîne (`tel` dans
+/// `hotel`, `sid` dans `sidebar`, `otp` dans `hotpink`) : le nom est
+/// retiré seulement si l'un de ses SEGMENTS (séparés par `_`, `-` ou `.`)
+/// vaut exactement l'un d'eux (`sig`, `my_sid`, `access-key`,
+/// `promo-code` ; jamais `size`, `keyword`, `mallcode`).
+const Set<String> kShoppingSensitiveParamSegments = {
+  'tel',
+  'sig',
+  'sid',
+  'key',
+  'uid',
+  'code',
+  'state',
+  'otp',
+};
+
+final RegExp _nameSeparators = RegExp(r'[_.\-]');
+
+/// Le paramètre de nom [name] (décodé) est-il sensible : liste exacte de
+/// session ([kShoppingSessionParams]), famille contenue
+/// ([kShoppingSensitiveParamFamilies]) ou segment exact
+/// ([kShoppingSensitiveParamSegments]) ? Comparaison sans casse.
+bool isShoppingSensitiveParam(String name) {
+  final lower = name.toLowerCase();
+  if (kShoppingSessionParams.contains(lower)) return true;
+  if (kShoppingSensitiveParamFamilies.any(lower.contains)) return true;
+  return lower
+      .split(_nameSeparators)
+      .any(kShoppingSensitiveParamSegments.contains);
+}
+
 /// Lien réel de l'article affiché à [page], ou nul :
 /// - nul si [page] n'est pas en `https`, n'a pas d'hôte ou porte des
 ///   identifiants ;
 /// - fragment retiré ;
 /// - segments de chemin qui commencent par `ref=` retirés (Amazon), et dans
-///   chaque segment les paramètres `;nom=valeur` de [kShoppingSessionParams] ;
+///   chaque segment les paramètres `;nom=valeur` sensibles
+///   ([isShoppingSensitiveParam]) ;
 /// - requête découpée sur `&` en paires brutes : une paire est retirée si
-///   son nom décodé, en minuscules, est dans [kShoppingTrackingParams] ou
-///   [kShoppingSessionParams], ou commence par un préfixe de
-///   [kShoppingTrackingParamPrefixes] ; les autres restent telles quelles,
+///   son nom décodé, en minuscules, est dans [kShoppingTrackingParams],
+///   commence par un préfixe de [kShoppingTrackingParamPrefixes], ou est
+///   sensible ([isShoppingSensitiveParam]) ; les autres restent telles quelles,
 ///   dans leur ordre ; sans paire restante, pas de `?` ;
 /// - nul au-delà de 500 caractères.
 Uri? shoppingProductLink(Uri page) {
@@ -100,7 +156,7 @@ Uri? shoppingProductLink(Uri page) {
       [
         parts.first,
         for (final param in parts.skip(1))
-          if (!kShoppingSessionParams.contains(_paramName(param))) param,
+          if (!isShoppingSensitiveParam(_paramName(param))) param,
       ].join(';'),
     );
   }
@@ -130,8 +186,8 @@ String _paramName(String pair) {
 
 bool _isDropped(String name) =>
     kShoppingTrackingParams.contains(name) ||
-    kShoppingSessionParams.contains(name) ||
-    kShoppingTrackingParamPrefixes.any(name.startsWith);
+    kShoppingTrackingParamPrefixes.any(name.startsWith) ||
+    isShoppingSensitiveParam(name);
 
 /// Lien comparable : schéma et hôte en minuscules, port, chemin sans barre
 /// finale, paramètres ; jamais le fragment.

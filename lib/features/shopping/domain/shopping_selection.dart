@@ -275,10 +275,11 @@ abstract final class ShoppingSelectionStore {
   /// [priceCurrency] vont ensemble). Quantité bornée à [1 ; 99], précisions
   /// nettoyées comme un nom et coupées à 120 caractères, vides : nulles.
   ///
-  /// Si la ligne prend la clé d'une AUTRE ligne, celle-ci (la plus
-  /// ancienne) est gardée avec la somme des quantités (99 au plus) et la
-  /// ligne modifiée est retirée, rendue dans `mergedAway` (son image est à
-  /// effacer par l'appelant). Nul si la ligne n'y est plus.
+  /// Si la ligne prend la clé d'une AUTRE ligne, les deux fusionnent : la
+  /// plus ancienne (index le plus bas) est gardée, avec la somme des
+  /// quantités (99 au plus) et, si c'est la ligne modifiée, ses nouvelles
+  /// précisions ; l'autre est retirée et rendue dans `mergedAway` (son
+  /// image est à effacer par l'appelant). Nul si la ligne n'y est plus.
   static ({String keptId, ShoppingSelectionItem? mergedAway})? updateDetails(
     String localId, {
     required int quantity,
@@ -310,15 +311,20 @@ abstract final class ShoppingSelectionStore {
       _set([...current]..[index] = updated);
       return (keptId: localId, mergedAway: null);
     }
-    final kept = current[other];
+    final editedFirst = index < other;
+    final kept = editedFirst ? updated : current[other];
+    final away = editedFirst ? current[other] : current[index];
     final merged = kept.copyWith(
-      quantity: _boundedQuantity(kept.quantity + updated.quantity),
+      quantity: _boundedQuantity(current[other].quantity + updated.quantity),
     );
     _set([
       for (final i in current)
-        if (i.localId == kept.localId) merged else if (i.localId != localId) i,
+        if (i.localId == kept.localId)
+          merged
+        else if (i.localId != away.localId)
+          i,
     ]);
-    return (keptId: kept.localId, mergedAway: current[index]);
+    return (keptId: kept.localId, mergedAway: away);
   }
 
   static int _boundedQuantity(int quantity) =>

@@ -87,6 +87,86 @@ void main() {
     );
   });
 
+  group('sensitive families (fix round 1)', () {
+    String? kept(String name) => link('https://exemple.fr/p?$name=x&size=M');
+
+    test('credential, session and contact params are dropped by family', () {
+      for (final name in [
+        'id_token',
+        'refresh_token',
+        'api_key',
+        'X-Api-Key',
+        'jwt',
+        'sig',
+        'signature',
+        'csrf_token',
+        'phone',
+        'user_email',
+        'sessionId',
+        'PHPSESSID',
+        'my_sid',
+        'access-key',
+        'otp',
+        'user.uid',
+        'auth_code',
+        'oauth_state',
+        'client_secret',
+        'Password',
+        'tel',
+        'xsrf',
+      ]) {
+        expect(kept(name), 'https://exemple.fr/p?size=M', reason: name);
+      }
+    });
+
+    test('variant and ordinary params are kept', () {
+      for (final name in [
+        'size',
+        'color',
+        'v1',
+        'th',
+        'psc',
+        'mallCode',
+        'hotel',
+        'stelle',
+        'keyword',
+        'hotpink',
+        'colorCode',
+      ]) {
+        expect(kept(name), 'https://exemple.fr/p?$name=x&size=M', reason: name);
+      }
+    });
+
+    test('a sensitive ;param in a path segment is dropped too', () {
+      expect(
+        link('https://exemple.fr/p;auth_token=x;v=2/q'),
+        'https://exemple.fr/p;v=2/q',
+      );
+    });
+
+    test('isShoppingSensitiveParam reads segments on _ - . only', () {
+      expect(isShoppingSensitiveParam('user_sid'), isTrue);
+      expect(isShoppingSensitiveParam('sidebar'), isFalse);
+      expect(isShoppingSensitiveParam('keyword'), isFalse);
+      expect(isShoppingSensitiveParam('promo-code'), isTrue);
+      expect(isShoppingSensitiveParam('mallcode'), isFalse);
+    });
+  });
+
+  test('a raw link over 500 chars that drops under 500 once cleaned is '
+      'kept', () {
+    final raw = 'https://exemple.fr/p?utm_source=${'a' * 600}&size=M';
+    expect(raw.length, greaterThan(500));
+    expect(link(raw), 'https://exemple.fr/p?size=M');
+  });
+
+  test('an explicit port is kept', () {
+    expect(
+      link('https://exemple.fr:8443/p?utm_source=x&v=1'),
+      'https://exemple.fr:8443/p?v=1',
+    );
+  });
+
   test('the lists are lower case and closed', () {
     for (final name in [
       ...kShoppingTrackingParams,

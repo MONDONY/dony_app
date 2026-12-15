@@ -324,6 +324,16 @@ void main() {
       expect(v.items[0].toString(), isNot(contains('bleu')));
     });
 
+    test('options cut at 120 never split a surrogate pair', () {
+      final v = view([
+        {...item('a', 0), 'options': '${'x' * 119}\u{1F600}suite'},
+      ]);
+      final options = v.items.single.options!;
+      expect(options, 'x' * 119);
+      final last = options.codeUnitAt(options.length - 1);
+      expect(last < 0xD800 || last > 0xDBFF, isTrue);
+    });
+
     test('a non https image is ignored', () {
       final v = view([
         item('a', 0, imageUrl: 'http://cdn.test/1.jpg'),

@@ -8,6 +8,7 @@ import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_currency.dart';
 import 'package:dony/features/shopping/domain/shopping_eligibility.dart'
     show isValidShoppingCartUrl;
+import 'package:dony/features/shopping/domain/shopping_product_link.dart';
 import 'package:dony/features/shopping/domain/shopping_product_snapshot.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_product_reader.dart';
@@ -308,7 +309,10 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
     String? siteHost,
   }) async {
     final cleanName = shoppingProductCleanText(name);
-    final link = productUrl.removeFragment();
+    // Lien collé : suivi et session retirés comme pour une page lue
+    // (C1) ; un lien que la règle refuse (http, identifiants) reste tel
+    // quel pour être refusé plus bas.
+    final link = shoppingProductLink(productUrl) ?? productUrl.removeFragment();
     final priceOk = priceAmount == null
         ? priceCurrency == null
         : priceAmount.isFinite &&

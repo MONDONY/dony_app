@@ -192,6 +192,23 @@ void main() {
     expect(ShoppingSelectionStore.items.single.localId, 'a');
   });
 
+  test('updateDetails merge keeps the older line even when it is the one '
+      'edited', () {
+    ShoppingSelectionStore.add(item('a', options: 'L', quantity: 2));
+    ShoppingSelectionStore.add(item('b', options: 'M', quantity: 3));
+    final result = ShoppingSelectionStore.updateDetails(
+      'a',
+      quantity: 2,
+      options: 'm',
+    );
+    expect(result!.keptId, 'a');
+    expect(result.mergedAway?.localId, 'b');
+    final line = ShoppingSelectionStore.items.single;
+    expect(line.localId, 'a');
+    expect(line.quantity, 5);
+    expect(line.options, 'm');
+  });
+
   test('updateDetails bounds quantity, cleans options, sets name and price, '
       'and is null for a line gone', () {
     ShoppingSelectionStore.add(item('a'));

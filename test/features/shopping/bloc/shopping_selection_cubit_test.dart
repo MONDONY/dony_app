@@ -547,6 +547,23 @@ void main() {
       merchantName: 'Amazon',
     );
 
+    test('a pasted link loses its session and tracking params', () async {
+      final c = cubit();
+      final result = await manual(
+        c,
+        productUrl: Uri.parse(
+          'https://www.amazon.fr/dp/B0C1ABCD23?th=1&token=abc&sid=9'
+          '&utm_source=x#avis',
+        ),
+      );
+      expect(result, ShoppingSelectionAdd.added);
+      expect(
+        ShoppingSelectionStore.items.single.productUrl,
+        Uri.parse('https://www.amazon.fr/dp/B0C1ABCD23?th=1'),
+      );
+      await c.close();
+    });
+
     test('added with source manual, photo copied under its localId', () async {
       final c = cubit();
       final result = await manual(
