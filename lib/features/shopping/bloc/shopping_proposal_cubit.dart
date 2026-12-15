@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:dony/core/config/shopping_flag.dart' show shoppingConfig;
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_properties.dart';
@@ -21,7 +20,7 @@ import 'package:dony/features/shopping/domain/shopping_analytics.dart'
     show shoppingParcelCreatedProperties, shoppingVitrineAnalyticsCode;
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_eligibility.dart'
-    show shoppingTransportMethods;
+    show kShoppingCashOffered, shoppingTransportMethods;
 import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart';
 import 'package:dony/features/shopping/domain/shopping_request_items.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
@@ -38,8 +37,7 @@ const int kShoppingProposalUploadConcurrency = 3;
 /// Saisie de « Proposer ma commande », lue par [ShoppingProposalCubit.submit].
 ///
 /// Le destinataire est soit un compte Yadony ([recipientUsername]), soit un
-/// nom et un téléphone. [method] vient de [ShoppingProposalCubit.methodsFor] :
-/// les espèces seulement si le back les autorise.
+/// nom et un téléphone. [method] vient de [ShoppingProposalCubit.methodsFor].
 @immutable
 class ShoppingProposalForm {
   const ShoppingProposalForm({
@@ -170,10 +168,10 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
   final _uploadedPaths = <String, String>{};
 
   /// Moyens proposés pour le transport : carte et mobile money acceptés par
-  /// le trajet dans sa devise, puis les espèces à la livraison si le trajet
-  /// les accepte ET si le back les autorise (configuration courante).
+  /// le trajet dans sa devise. Pas encore les espèces, même si le back les
+  /// autorise : branché en B5 ([kShoppingCashOffered]).
   static List<BidPaymentMethod> methodsFor(AnnouncementModel trip) =>
-      shoppingTransportMethods(trip, cashAllowed: shoppingConfig().cashAllowed);
+      shoppingTransportMethods(trip, cashAllowed: kShoppingCashOffered);
 
   /// Articles du brouillon qui peuvent partir (`shoppingItemDetailsOf`).
   static List<ShoppingSelectionItem> sendableItems(ShoppingCartDraft draft) => [
@@ -183,8 +181,8 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
 
   Future<void> submit(ShoppingProposalForm form) async {
     if (state is ShoppingProposalSending || isClosed) return;
-    // Garde-fou : jamais un moyen que le trajet ou le back n'accepte pas,
-    // même si l'écran en proposait un.
+    // Garde-fou : jamais un moyen qui n'est pas proposé (les espèces), même si
+    // l'écran en envoyait un.
     if (!methodsFor(form.trip).contains(form.method)) return;
     final items = sendableItems(form.draft);
     if (items.isEmpty) return;

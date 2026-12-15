@@ -190,48 +190,35 @@ void main() {
     await cubit.close();
   });
 
-  test('cash hidden when the back does not allow it : espèces écartées et '
-      'jamais envoyées', () async {
-    // Ancien back : `cashAllowed` absent, donc faux.
-    setShoppingConfig(const ShoppingConfig(enabled: true));
-    final trip = _trip();
-    expect(ShoppingProposalCubit.methodsFor(trip), [BidPaymentMethod.stripe]);
-    expect(
-      ShoppingProposalCubit.methodsFor(
-        _trip(methods: const {BidPaymentMethod.cash}),
-      ),
-      isEmpty,
+  // Espèces pas encore branchées : un back qui les autorise ne change rien.
+  for (final cashAllowed in [false, true]) {
+    test(
+      'cash is never offered nor sent (cashAllowed: $cashAllowed)',
+      () async {
+        setShoppingConfig(
+          ShoppingConfig(enabled: true, cashAllowed: cashAllowed),
+        );
+        final trip = _trip();
+        expect(ShoppingProposalCubit.methodsFor(trip), [
+          BidPaymentMethod.stripe,
+        ]);
+        expect(
+          ShoppingProposalCubit.methodsFor(
+            _trip(methods: const {BidPaymentMethod.cash}),
+          ),
+          isEmpty,
+        );
+        stubPropose(() async => _negotiation());
+        final cubit = build();
+        await cubit.submit(
+          _form(_draft([_item('a')]), method: BidPaymentMethod.cash),
+        );
+        expect(cubit.state, isA<ShoppingProposalIdle>());
+        verifyZeroInteractions(negotiations);
+        await cubit.close();
+      },
     );
-    stubPropose(() async => _negotiation());
-    final cubit = build();
-    await cubit.submit(
-      _form(_draft([_item('a')]), method: BidPaymentMethod.cash),
-    );
-    expect(cubit.state, isA<ShoppingProposalIdle>());
-    verifyZeroInteractions(negotiations);
-    await cubit.close();
-  });
-
-  test('methodsFor follows the current config : espèces en dernier quand le '
-      'back les autorise', () {
-    setShoppingConfig(const ShoppingConfig(enabled: true, cashAllowed: true));
-    expect(ShoppingProposalCubit.methodsFor(_trip()), [
-      BidPaymentMethod.stripe,
-      BidPaymentMethod.cash,
-    ]);
-    expect(
-      ShoppingProposalCubit.methodsFor(
-        _trip(methods: const {BidPaymentMethod.cash}),
-      ),
-      [BidPaymentMethod.cash],
-    );
-    expect(
-      ShoppingProposalCubit.methodsFor(
-        _trip(methods: const {BidPaymentMethod.stripe}),
-      ),
-      [BidPaymentMethod.stripe],
-    );
-  });
+  }
 
   test('analytics never carry item names or urls', () async {
     stubPropose(() async => _negotiation());

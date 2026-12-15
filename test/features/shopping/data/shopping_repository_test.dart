@@ -576,22 +576,17 @@ void main() {
       verifyNever(search);
     });
 
-    test('includeCash is sent only when the back allows cash', () async {
+    test('datasource contract: includeCash leaves only when asked', () async {
       api.on('GET', '/announcements/shopping-trips', _tripsBody());
-      var config = const ShoppingConfig(enabled: true);
-      final repository = ShoppingRepository(
-        ShoppingRemoteDatasource(api.client),
-        tracking,
-        bids,
-        config: () => config,
-      );
+      final datasource = ShoppingRemoteDatasource(api.client);
 
-      await repository.shoppingTrips(merchantCodes: const ['zara']);
+      await datasource.getShoppingTrips(merchantCodes: const ['zara']);
       expect(api.last.queryParameters.containsKey('includeCash'), isFalse);
 
-      // Configuration relue à chaque appel, jamais figée à la construction.
-      config = const ShoppingConfig(enabled: true, cashAllowed: true);
-      await repository.shoppingTrips(merchantCodes: const ['zara']);
+      await datasource.getShoppingTrips(
+        merchantCodes: const ['zara'],
+        includeCash: true,
+      );
       expect(api.last.queryParameters, {
         'merchantCodes': ['zara'],
         'includeCash': true,
@@ -599,6 +594,26 @@ void main() {
         'size': 20,
       });
       expect(api.last.uri.query, contains('includeCash=true'));
+    });
+
+    // Espèces pas encore branchées : l'écran qui les explique n'existe pas.
+    test('a back that allows cash changes nothing: includeCash is never '
+        'sent', () async {
+      api.on('GET', '/announcements/shopping-trips', _tripsBody());
+      final repository = ShoppingRepository(
+        ShoppingRemoteDatasource(api.client),
+        tracking,
+        bids,
+        config: () => const ShoppingConfig(enabled: true, cashAllowed: true),
+      );
+
+      await repository.shoppingTrips(merchantCodes: const ['zara']);
+
+      expect(api.last.queryParameters, {
+        'merchantCodes': ['zara'],
+        'page': 0,
+        'size': 20,
+      });
     });
 
     test('feature-disabled 404 is rethrown, never a fallback', () async {
@@ -808,7 +823,8 @@ void main() {
       );
     });
 
-    test('fallback lists a cash only trip only when cash is allowed', () async {
+    test('fallback never lists a cash only trip, even when the back allows '
+        'cash', () async {
       api.on('GET', '/announcements/shopping-trips', null, status: 404);
       stubSearch([
         _legacyTrip(
@@ -816,28 +832,23 @@ void main() {
           departure: DateTime(2027, 1, 2),
           methods: const {BidPaymentMethod.cash},
         ),
+        _legacyTrip('with-card', departure: DateTime(2027, 1, 2)),
       ]);
-      ShoppingRepository build({required bool cashAllowed}) =>
-          ShoppingRepository(
-            ShoppingRemoteDatasource(api.client),
-            tracking,
-            bids,
-            announcements: announcements,
-            merchants: merchants,
-            config: () =>
-                ShoppingConfig(enabled: true, cashAllowed: cashAllowed),
-            clock: () => DateTime.utc(2026, 12, 15, 9),
-          );
+      final cashAllowed = ShoppingRepository(
+        ShoppingRemoteDatasource(api.client),
+        tracking,
+        bids,
+        announcements: announcements,
+        merchants: merchants,
+        config: () => const ShoppingConfig(enabled: true, cashAllowed: true),
+        clock: () => DateTime.utc(2026, 12, 15, 9),
+      );
 
-      final without = await build(
-        cashAllowed: false,
-      ).shoppingTrips(merchantCodes: const ['shein']);
-      expect(without.trips, isEmpty);
+      final page = await cashAllowed.shoppingTrips(
+        merchantCodes: const ['shein'],
+      );
 
-      final withCash = await build(
-        cashAllowed: true,
-      ).shoppingTrips(merchantCodes: const ['shein']);
-      expect([for (final t in withCash.trips) t.id], ['cash-only']);
+      expect([for (final t in page.trips) t.id], ['with-card']);
     });
 
     test('fallback reads further server pages until a full page, hasMore '

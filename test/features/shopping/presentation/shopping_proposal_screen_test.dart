@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
@@ -246,6 +247,22 @@ void main() {
   });
 
   testWidgets('cash is never offered', (tester) async {
+    await pump(tester);
+    expect(
+      find.byKey(const Key('shopping-proposal-method-STRIPE')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('shopping-proposal-method-CASH')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('a back that allows cash changes nothing on the screen', (
+    tester,
+  ) async {
+    setShoppingConfig(const ShoppingConfig(enabled: true, cashAllowed: true));
+    addTearDown(resetShoppingFlagForTest);
     await pump(tester);
     expect(
       find.byKey(const Key('shopping-proposal-method-STRIPE')),
