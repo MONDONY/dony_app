@@ -23,6 +23,7 @@ import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:dony/features/matching/data/models/bid_negotiation_pricing.dart';
 import 'package:dony/features/matching/presentation/activity_refresh.dart';
 import 'package:dony/features/matching/presentation/bid_labels.dart';
+import 'package:dony/features/matching/presentation/negotiation_thread_navigation.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_negotiation_parcel_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/reject_reason_sheet.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
@@ -903,12 +904,12 @@ class _ShoppingChatButton extends StatelessWidget {
       child: BlocConsumer<ConversationOpenBloc, ConversationOpenState>(
         listener: (context, state) {
           if (state is ConversationOpenSuccess) {
-            unawaited(
-              context.push(
-                '/conversations/${state.conversation.id}',
-                extra: state.conversation,
-              ),
-            );
+            final location = '/conversations/${state.conversation.id}';
+            // Fil ouvert depuis ce chat (« Voir les propositions ») : on y
+            // revient plutôt que d'empiler un second chat (recette du 15/12,
+            // E3).
+            if (popBackTo(context, location)) return;
+            unawaited(context.push(location, extra: state.conversation));
           } else if (state is ConversationOpenError) {
             unawaited(ErrorPresenter.show(context, state.error));
           }
