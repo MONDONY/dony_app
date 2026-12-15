@@ -32,6 +32,10 @@ enum ShoppingSelectionNotice {
   /// article pour l'ajouter… ».
   notProductPage,
 
+  /// Résultats de recherche, liste ou catégorie : « Ouvrez la fiche d'un
+  /// article pour l'ajouter. » (recette du 15/12, E1).
+  listingPage,
+
   /// « La page vient de changer. Touchez de nouveau le bouton. »
   pageChanged,
 
@@ -212,6 +216,7 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
   ///   boutique s'il est vide ([ShoppingItemSource.title]), sans prix ni
   ///   image ;
   /// - `blockedPage` : [ShoppingSelectionNotice.notProductPage] ;
+  ///   `listingPage` : [ShoppingSelectionNotice.listingPage] ;
   ///   `pageChanged` : [ShoppingSelectionNotice.pageChanged] ; sans
   ///   [fallback] (adresse illisible) : [ShoppingSelectionNotice.readFailed].
   ///
@@ -263,6 +268,10 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
         final (notice, logged) = switch (reason) {
           ShoppingProductReadFailure.blockedPage => (
             ShoppingSelectionNotice.notProductPage,
+            reason.name,
+          ),
+          ShoppingProductReadFailure.listingPage => (
+            ShoppingSelectionNotice.listingPage,
             reason.name,
           ),
           ShoppingProductReadFailure.pageChanged => (

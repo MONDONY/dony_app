@@ -44,8 +44,9 @@ return out.length>65536?JSON.stringify({v:1,blocked:false,page:page,ld:[],meta:m
 /// Lit la fiche produit affichée dans le site d'un marchand.
 ///
 /// L'adresse de la page est contrôlée AVANT le script
-/// ([isShoppingProductPageReadable]) : sur un panier, une caisse, un
-/// paiement, une connexion ou un compte, aucun script n'est lancé. Le script
+/// ([shoppingPageRefusal]) : sur un panier, une caisse, un paiement, une
+/// connexion ou un compte, ou sur des résultats de recherche, une liste ou
+/// une catégorie, aucun script n'est lancé. Le script
 /// est lancé une fois, avec un délai de [timeout] ; toute erreur donne
 /// [ShoppingProductReadFailure.invalidResult]. Le titre de la page n'est lu
 /// que si la fiche ne donne pas de nom (article au titre de la page).
@@ -79,10 +80,18 @@ class ShoppingProductReader {
         ShoppingProductReadFailure.invalidResult,
       );
     }
-    if (!isShoppingProductPageReadable(page)) {
-      return const ShoppingProductRefused(
-        ShoppingProductReadFailure.blockedPage,
-      );
+    switch (shoppingPageRefusal(page)) {
+      case ShoppingPageRefusal.sensitive:
+        return const ShoppingProductRefused(
+          ShoppingProductReadFailure.blockedPage,
+        );
+      // Résultats de recherche, liste, catégorie : pas un article (E1).
+      case ShoppingPageRefusal.listing:
+        return const ShoppingProductRefused(
+          ShoppingProductReadFailure.listingPage,
+        );
+      case null:
+        break;
     }
     final Object raw;
     try {
@@ -108,7 +117,7 @@ class ShoppingProductReader {
   /// nettoyé (vide s'il manque). Aucun script : l'adresse et le titre
   /// viennent de la WebView. Nul si l'adresse ne se lit pas, n'est pas en
   /// `https` ou est celle d'un panier, d'une caisse, d'un paiement, d'une
-  /// connexion ou d'un compte ([isShoppingProductPageReadable]).
+  /// connexion, d'un compte ou d'une liste ([isShoppingProductPageReadable]).
   Future<ShoppingProductManual?> manualPrefill() async {
     final Uri? page;
     try {

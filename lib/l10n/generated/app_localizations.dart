@@ -9397,10 +9397,10 @@ abstract class AppLocalizations {
   /// **'Aucune capacité disponible'**
   String get bidCreateNoCapacityAvailable;
 
-  /// Titre de l'encart disclaimer douanier (create_bid_bottom_sheet.dart)
+  /// Titre de l'encart douane partagé (CustomsNoticeCard : « Proposer ma commande », formulaire de demande, vues du voyageur). Titre sans point final, sans mot anglais (recette du 15/12).
   ///
   /// In fr, this message translates to:
-  /// **'Disclaimer douane.'**
+  /// **'Attention : contrôle douanier'**
   String get bidCreateDisclaimerTitle;
 
   /// Texte de l'encart disclaimer douanier (create_bid_bottom_sheet.dart)
@@ -48029,6 +48029,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ouvrez la page d\'un article pour l\'ajouter. Le panier, la caisse et votre compte ne sont jamais lus.'**
   String get shoppingSelectionNotProductPage;
+
+  /// Site d'un marchand dans l'app : message après « Ajouter à ma sélection » (bouton grisé) sur des résultats de recherche, une liste ou une catégorie (ShoppingSelectionNotice.listingPage, recette du 15/12) : rien n'est ajouté.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrez la fiche d\'un article pour l\'ajouter.'**
+  String get shoppingSelectionListingPage;
 
   /// Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand la page a changé pendant la lecture.
   ///

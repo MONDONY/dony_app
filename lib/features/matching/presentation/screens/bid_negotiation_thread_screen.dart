@@ -23,11 +23,13 @@ import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:dony/features/matching/data/models/bid_negotiation_pricing.dart';
 import 'package:dony/features/matching/presentation/activity_refresh.dart';
 import 'package:dony/features/matching/presentation/bid_labels.dart';
+import 'package:dony/features/matching/presentation/negotiation_thread_navigation.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_negotiation_parcel_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/reject_reason_sheet.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
+import 'package:dony/features/notifications/data/notification_service.dart';
 import 'package:dony/features/package_request/data/models/nego_entry.dart';
 import 'package:dony/features/package_request/presentation/widgets/commission_settlement_sheet.dart';
 import 'package:dony/features/package_request/presentation/widgets/nego_archive_actions.dart';
@@ -42,6 +44,7 @@ import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart';
 import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart';
 import 'package:dony/features/shopping/presentation/shopping_refused_notice.dart';
 import 'package:dony/features/shopping/presentation/shopping_request_block.dart';
+import 'package:dony/features/shopping/presentation/shopping_return_watcher.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -111,6 +114,20 @@ class _BidNegotiationThreadScreenState
   /// de rendu, jamais source d'un nouveau rendu.
   BidNegotiation? _lastThread;
 
+  /// Recette du 15/12 (E2) : le fil restait sur « En attente de la réponse »
+  /// après l'accord de l'autre partie (et sur « Paiement » après le
+  /// paiement) tant qu'on ne quittait pas l'écran. Il se relit désormais en
+  /// silence (`BidNegotiationRefreshRequested` : ni squelette ni erreur, une
+  /// lecture à la fois) au retour au premier plan, à chaque push reçue
+  /// application ouverte qui concerne ce colis, et quand l'écran redevient
+  /// celui du dessus (conversation, fiche du colis, paiement mobile money
+  /// refermés). Aucun relevé périodique.
+  late final AppLifecycleListener _lifecycle;
+  StreamSubscription<Map<String, dynamic>>? _pushSub;
+  late final ShoppingReturnWatcher _returns = ShoppingReturnWatcher(
+    onReturn: _refreshSilently,
+  );
+
   @override
   void initState() {
     super.initState();
@@ -123,10 +140,41 @@ class _BidNegotiationThreadScreenState
         BidNegotiationReadRequested(widget.bidId),
       );
     });
+    // Vrai retour d'arrière-plan seulement (`onShow` : l'app redevient
+    // visible), jamais Face ID, la feuille Stripe ni le centre de
+    // notifications (`inactive` puis `resumed`). Sous un autre écran, rien à
+    // relire : le retour sur le fil s'en charge.
+    _lifecycle = AppLifecycleListener(
+      onShow: () {
+        if (_returns.onTop) _refreshSilently();
+      },
+    );
+    if (getIt.isRegistered<NotificationService>()) {
+      // Le filtre sur le colis vit dans le bloc.
+      _pushSub = getIt<NotificationService>().foregroundPushStream.listen(
+        (data) => _refreshSilently(push: data),
+      );
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _returns.attach(context);
+  }
+
+  void _refreshSilently({Map<String, dynamic>? push}) {
+    if (!mounted) return;
+    context.read<BidNegotiationBloc>().add(
+      BidNegotiationRefreshRequested(widget.bidId, push: push),
+    );
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
+    unawaited(_pushSub?.cancel());
+    _returns.dispose();
     unawaited(_paymentBloc.close());
     super.dispose();
   }
@@ -858,12 +906,12 @@ class _ShoppingChatButton extends StatelessWidget {
       child: BlocConsumer<ConversationOpenBloc, ConversationOpenState>(
         listener: (context, state) {
           if (state is ConversationOpenSuccess) {
-            unawaited(
-              context.push(
-                '/conversations/${state.conversation.id}',
-                extra: state.conversation,
-              ),
-            );
+            final location = '/conversations/${state.conversation.id}';
+            // Fil ouvert depuis ce chat (« Voir les propositions ») : on y
+            // revient plutôt que d'empiler un second chat (recette du 15/12,
+            // E3).
+            if (popBackTo(context, location)) return;
+            unawaited(context.push(location, extra: state.conversation));
           } else if (state is ConversationOpenError) {
             unawaited(ErrorPresenter.show(context, state.error));
           }
@@ -1144,7 +1192,8 @@ class _ThreadActions extends StatelessWidget {
                       shopping: negotiation.isShopping,
                     );
                   } else {
-                    bloc.add(BidNegotiationFetchRequested(bidId));
+                    // En silence : le fil reste affiché pendant la lecture.
+                    bloc.add(BidNegotiationRefreshRequested(bidId));
                   }
                 }),
               ),

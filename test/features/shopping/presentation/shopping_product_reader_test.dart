@@ -78,6 +78,32 @@ void main() {
     expect(titleReads, 0);
   });
 
+  // Recette du 15/12 (E1) : la page de résultats de Zara donnait un article
+  // au titre de la page (« Moteur de recherche | ZARA France »).
+  test(
+    'search results and listings : listingPage, no script, no prefill',
+    () async {
+      for (final page in [
+        'https://www.zara.com/fr/fr/search?searchTerm=robe%20noire&section=WOMAN',
+        'https://www.amazon.fr/s?k=robe',
+        'https://boutique.example.com/collections/robes',
+      ]) {
+        final r = reader(page: Uri.parse(page));
+        expect(refused(await r.read()), ShoppingProductReadFailure.listingPage);
+        expect(await r.manualPrefill(), isNull, reason: page);
+      }
+      expect(scripts, isEmpty);
+      expect(titleReads, 0);
+    },
+  );
+
+  test('a cart with a search parameter stays a blockedPage', () async {
+    final read = await reader(
+      page: Uri.parse('https://www.zara.com/fr/fr/shop/cart?searchTerm=robe'),
+    ).read();
+    expect(refused(read), ShoppingProductReadFailure.blockedPage);
+  });
+
   test('no readable page : invalidResult without script', () async {
     expect(
       refused(await reader(noPage: true).read()),

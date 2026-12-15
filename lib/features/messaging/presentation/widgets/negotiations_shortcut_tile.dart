@@ -26,19 +26,24 @@ import 'package:go_router/go_router.dart';
   final openTrips = trips.summaries.where((s) => !s.isClosed);
   return (
     open: requests.activeCount + openTrips.length,
-    awaitingMe:
-        requests.actionableCount +
-        openTrips
-            .where(
-              // `myTurn` n'a de sens qu'en pleine discussion : le back le
-              // laissait à vrai sur un fil PENDING (FLUTTER-EA), allumant
-              // « Une offre attend votre réponse » sans offre à traiter.
-              (s) =>
-                  (s.status == 'NEGOTIATING' && s.myTurn) || s.needsMyPayment,
-            )
-            .length,
+    awaitingMe: requests.actionableCount + tripNegotiationsAwaitingMe(trips),
   );
 }
+
+/// Fils sur le prix d'un trajet (commandes en ligne comprises) où c'est à
+/// l'utilisateur de répondre ou de payer : la part « trajet » de
+/// [negotiationsShortcutCounts], lue seule par le point de l'onglet
+/// Activités.
+int tripNegotiationsAwaitingMe(BidNegotiationListState trips) => trips.summaries
+    .where(
+      // `myTurn` n'a de sens qu'en pleine discussion : le back le laissait à
+      // vrai sur un fil PENDING (FLUTTER-EA), allumant « Une offre attend
+      // votre réponse » sans offre à traiter.
+      (s) =>
+          !s.isClosed &&
+          ((s.status == 'NEGOTIATING' && s.myTurn) || s.needsMyPayment),
+    )
+    .length;
 
 /// Ligne épinglée « Discussions de prix » en tête de Messages (FLUTTER-44).
 ///

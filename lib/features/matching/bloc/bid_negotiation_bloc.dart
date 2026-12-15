@@ -46,6 +46,7 @@ class BidNegotiationBloc
     on<BidNegotiationCancelRequested>(_onCancel);
     on<BidNegotiationReadRequested>(_onRead);
     on<BidNegotiationCheckoutRequested>(_onCheckout);
+    on<BidNegotiationRefreshRequested>(_onRefresh);
   }
 
   /// Dernier fil connu : sert à garder l'écran affichable derrière une erreur.
@@ -54,6 +55,24 @@ class BidNegotiationBloc
   /// [BidNegotiationLoading], donc au moment du `catch` le state a déjà oublié
   /// le fil.
   BidNegotiation? _cachedThread;
+
+  /// Numéro du dernier chargement ou de la dernière action : une relecture
+  /// silencieuse partie avant eux n'a plus le droit d'émettre, sinon le fil
+  /// d'avant un accord pouvait remplacer le fil accepté.
+  int _loadSeq = 0;
+
+  /// Relecture silencieuse en cours : une seule à la fois.
+  bool _refreshing = false;
+
+  /// Relecture demandée pendant celle en cours (push d'accord arrivée
+  /// pendant la relecture du premier plan) : rejouée une fois à la fin,
+  /// jamais jetée, sinon le fil gardait l'état d'avant l'accord.
+  bool _refreshAgain = false;
+
+  void _startLoading(Emitter<BidNegotiationState> emit) {
+    _loadSeq++;
+    emit(const BidNegotiationLoading());
+  }
 
   void _emitLoaded(
     BidNegotiation thread,
@@ -87,15 +106,67 @@ class BidNegotiationBloc
     return thread;
   }
 
-  void _emitError(Object e, Emitter<BidNegotiationState> emit) {
+  /// [refreshBidId] : action sur un fil déjà affiché, refusée ou ratée. Le
+  /// fil est relu en silence derrière le message : un refus vient souvent
+  /// d'un fil changé entre-temps (l'autre partie a accepté, le fil a
+  /// expiré), et ses boutons ne doivent pas rester ceux d'un état dépassé.
+  void _emitError(
+    Object e,
+    Emitter<BidNegotiationState> emit, {
+    String? refreshBidId,
+  }) {
     emit(BidNegotiationError(unwrapDioError(e), negotiation: _cachedThread));
+    // Écran quitté pendant l'appel : le bloc est fermé, `add` lèverait
+    // « Cannot add new events after calling close » (erreur non rattrapée).
+    if (refreshBidId != null && _cachedThread != null && !isClosed) {
+      add(BidNegotiationRefreshRequested(refreshBidId));
+    }
+  }
+
+  /// Voir [BidNegotiationRefreshRequested].
+  Future<void> _onRefresh(
+    BidNegotiationRefreshRequested event,
+    Emitter<BidNegotiationState> emit,
+  ) async {
+    final push = event.push;
+    if (push != null &&
+        (push['bidId']?.toString() != event.bidId ||
+            push['type'] == 'NEW_MESSAGE')) {
+      return;
+    }
+    if (state is BidNegotiationInitial || state is BidNegotiationLoading) {
+      return;
+    }
+    if (_refreshing) {
+      _refreshAgain = true;
+      return;
+    }
+    _refreshing = true;
+    _refreshAgain = false;
+    final seq = _loadSeq;
+    try {
+      final thread = await _withGrid(await _repository.thread(event.bidId));
+      if (seq != _loadSeq || state is BidNegotiationLoading) return;
+      _emitLoaded(thread, BidNegotiationAction.fetched, emit);
+    } catch (_) {
+      // Silence intentionnel : le fil affiché reste lisible.
+    } finally {
+      _refreshing = false;
+      // Une seule relecture de plus pour toutes les demandes arrivées
+      // pendant celle-ci. Inutile si une action a relu le fil entre-temps.
+      final again = _refreshAgain;
+      _refreshAgain = false;
+      if (again && !isClosed && seq == _loadSeq) {
+        add(BidNegotiationRefreshRequested(event.bidId));
+      }
+    }
   }
 
   Future<void> _onFetch(
     BidNegotiationFetchRequested event,
     Emitter<BidNegotiationState> emit,
   ) async {
-    emit(const BidNegotiationLoading());
+    _startLoading(emit);
     try {
       final thread = await _withGrid(await _repository.thread(event.bidId));
       _emitLoaded(thread, BidNegotiationAction.fetched, emit);
@@ -122,7 +193,7 @@ class BidNegotiationBloc
     BidNegotiationProposeRequested event,
     Emitter<BidNegotiationState> emit,
   ) async {
-    emit(const BidNegotiationLoading());
+    _startLoading(emit);
     try {
       // La réponse d'une proposition est toujours en vue expéditeur : aucune
       // grille figée à précharger (voir `_withGrid`).
@@ -167,7 +238,7 @@ class BidNegotiationBloc
     BidNegotiationCounterRequested event,
     Emitter<BidNegotiationState> emit,
   ) async {
-    emit(const BidNegotiationLoading());
+    _startLoading(emit);
     try {
       final thread = await _withGrid(
         await _repository.counter(
@@ -190,7 +261,7 @@ class BidNegotiationBloc
         ),
       );
     } catch (e) {
-      _emitError(e, emit);
+      _emitError(e, emit, refreshBidId: event.bidId);
     }
   }
 
@@ -198,7 +269,7 @@ class BidNegotiationBloc
     BidNegotiationAcceptRequested event,
     Emitter<BidNegotiationState> emit,
   ) async {
-    emit(const BidNegotiationLoading());
+    _startLoading(emit);
     try {
       final thread = await _withGrid(await _repository.accept(event.bidId));
       _emitLoaded(thread, BidNegotiationAction.accepted, emit);
@@ -214,7 +285,7 @@ class BidNegotiationBloc
         ),
       );
     } catch (e) {
-      _emitError(e, emit);
+      _emitError(e, emit, refreshBidId: event.bidId);
     }
   }
 
@@ -222,7 +293,7 @@ class BidNegotiationBloc
     BidNegotiationRejectRequested event,
     Emitter<BidNegotiationState> emit,
   ) async {
-    emit(const BidNegotiationLoading());
+    _startLoading(emit);
     try {
       final thread = await _withGrid(await _repository.reject(event.bidId));
       _emitLoaded(thread, BidNegotiationAction.rejected, emit);
@@ -238,7 +309,7 @@ class BidNegotiationBloc
         ),
       );
     } catch (e) {
-      _emitError(e, emit);
+      _emitError(e, emit, refreshBidId: event.bidId);
     }
   }
 
@@ -246,7 +317,7 @@ class BidNegotiationBloc
     BidNegotiationCancelRequested event,
     Emitter<BidNegotiationState> emit,
   ) async {
-    emit(const BidNegotiationLoading());
+    _startLoading(emit);
     try {
       final thread = await _withGrid(await _repository.cancel(event.bidId));
       _emitLoaded(thread, BidNegotiationAction.cancelled, emit);
@@ -264,7 +335,7 @@ class BidNegotiationBloc
         ),
       );
     } catch (e) {
-      _emitError(e, emit);
+      _emitError(e, emit, refreshBidId: event.bidId);
     }
   }
 
@@ -278,7 +349,7 @@ class BidNegotiationBloc
     BidNegotiationCheckoutRequested event,
     Emitter<BidNegotiationState> emit,
   ) async {
-    emit(const BidNegotiationLoading());
+    _startLoading(emit);
     try {
       final checkout = await _repository.negotiationCheckout(event.bidId);
       emit(BidNegotiationCheckoutReady(checkout, negotiation: _cachedThread));
@@ -291,7 +362,7 @@ class BidNegotiationBloc
         ),
       );
     } catch (e) {
-      _emitError(e, emit);
+      _emitError(e, emit, refreshBidId: event.bidId);
     }
   }
 

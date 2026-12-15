@@ -26,6 +26,7 @@ import 'package:dony/features/kyc/presentation/widgets/kyc_required_bottom_sheet
 import 'package:dony/features/matching/bloc/contact_reveal/contact_reveal_bloc.dart';
 import 'package:dony/features/matching/bloc/contact_reveal/contact_reveal_event.dart';
 import 'package:dony/features/matching/bloc/contact_reveal/contact_reveal_state.dart';
+import 'package:dony/features/matching/presentation/negotiation_thread_navigation.dart';
 import 'package:dony/features/matching/presentation/widgets/block_user_action.dart';
 import 'package:dony/features/messaging/bloc/chat/chat_bloc.dart';
 import 'package:dony/features/messaging/bloc/chat/chat_event.dart';
@@ -340,6 +341,18 @@ class _ChatScreenState extends State<ChatScreen> {
       return;
     }
     context.push(path, extra: extra);
+  }
+
+  /// « Voir les propositions » : revient au fil déjà ouvert sous le chat
+  /// (chat ouvert par « Discuter »), sinon l'ouvre (recette du 15/12, E3 :
+  /// un second fil s'empilait sur le premier, resté périmé dessous).
+  void _openNegotiationThread(String bidId) {
+    final override = widget.onNavigate;
+    if (override != null) {
+      override(bidNegotiationThreadPath(bidId), null);
+      return;
+    }
+    openBidNegotiationThread(context, bidId);
   }
 
   void _confirmAndDelete() {
@@ -1277,10 +1290,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 // le fil des propositions.
                 if (chatShowsShoppingNegotiation(conversation))
                   _ShoppingNegotiationBanner(
-                    onTap: () => _navigate(
-                      '/bids/${conversation.bidId}/negotiation',
-                      null,
-                    ),
+                    onTap: () => _openNegotiationThread(conversation.bidId!),
                   ),
                 // Question pour l'équipe Yadony : WhatsApp du support, sans
                 // quitter la discussion. Absente tant que le numéro n'est pas

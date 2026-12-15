@@ -9,9 +9,11 @@ import 'package:dony/features/auth/bloc/active_role_cubit.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_event.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
+import 'package:dony/features/matching/bloc/bid_negotiation_list_bloc.dart';
 import 'package:dony/features/matching/bloc/traveler_bids_bloc.dart';
 import 'package:dony/features/matching/bloc/traveler_bids_event.dart';
 import 'package:dony/features/matching/bloc/traveler_bids_state.dart';
+import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:dony/features/package_request/bloc/negotiation_list_bloc.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -32,6 +34,10 @@ class _MockTravelerBidsBloc
 class _MockNegotiationListBloc
     extends MockBloc<NegotiationListEvent, NegotiationListState>
     implements NegotiationListBloc {}
+
+class _MockBidNegotiationListBloc
+    extends MockBloc<BidNegotiationListEvent, BidNegotiationListState>
+    implements BidNegotiationListBloc {}
 
 /// Visiteur : pas de flux Firestore pour le compteur de Messages.
 class _GuestProbe implements FirebaseSessionProbe {
@@ -57,6 +63,9 @@ void main() {
 
   tearDown(() {
     getIt.unregister<FirebaseSessionProbe>();
+    if (getIt.isRegistered<BidNegotiationListBloc>()) {
+      getIt.unregister<BidNegotiationListBloc>();
+    }
     resetFlightsFlagForTest();
   });
 
@@ -128,6 +137,72 @@ void main() {
     await tester.tap(find.text('Moi'));
 
     expect(taps, [0, 1, 3, 4]);
+  });
+
+  // Recette du 15/12 (E2) : une commande en ligne en discussion (prix d'un
+  // trajet) n'allumait pas le point d'Activités.
+  group('point de l onglet Activités', () {
+    bool activitiesDot(WidgetTester tester) => tester
+        .widget<DonyNavItem>(
+          find.ancestor(
+            of: find.text('Activités'),
+            matching: find.byType(DonyNavItem),
+          ),
+        )
+        .showDot;
+
+    void registerTrips(List<BidNegotiationSummary> summaries) {
+      final trips = _MockBidNegotiationListBloc();
+      when(() => trips.state).thenReturn(
+        BidNegotiationListState(
+          status: BidNegotiationListStatus.loaded,
+          summaries: summaries,
+        ),
+      );
+      getIt.registerSingleton<BidNegotiationListBloc>(trips);
+    }
+
+    testWidgets('allumé par une discussion de trajet à mon tour', (
+      tester,
+    ) async {
+      registerTrips(const [
+        BidNegotiationSummary(
+          bidId: 'b1',
+          announcementId: 'a1',
+          status: 'NEGOTIATING',
+          myTurn: true,
+          role: 'TRAVELER',
+        ),
+      ]);
+      await pumpNav(tester);
+      expect(activitiesDot(tester), isTrue);
+    });
+
+    testWidgets('allumé par un accord carte à payer', (tester) async {
+      registerTrips(const [
+        BidNegotiationSummary(
+          bidId: 'b1',
+          announcementId: 'a1',
+          status: 'AWAITING_PAYMENT',
+          role: 'SENDER',
+        ),
+      ]);
+      await pumpNav(tester);
+      expect(activitiesDot(tester), isTrue);
+    });
+
+    testWidgets('éteint quand on attend l autre partie', (tester) async {
+      registerTrips(const [
+        BidNegotiationSummary(
+          bidId: 'b1',
+          announcementId: 'a1',
+          status: 'NEGOTIATING',
+          role: 'SENDER',
+        ),
+      ]);
+      await pumpNav(tester);
+      expect(activitiesDot(tester), isFalse);
+    });
   });
 
   testWidgets('libellés traduits en anglais', (tester) async {

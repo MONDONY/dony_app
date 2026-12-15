@@ -5665,7 +5665,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bidCreateNoCapacityAvailable => 'Aucune capacité disponible';
 
   @override
-  String get bidCreateDisclaimerTitle => 'Disclaimer douane.';
+  String get bidCreateDisclaimerTitle => 'Attention : contrôle douanier';
 
   @override
   String get bidCreateDisclaimerBody =>
@@ -30184,6 +30184,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get shoppingSelectionNotProductPage =>
       'Ouvrez la page d\'un article pour l\'ajouter. Le panier, la caisse et votre compte ne sont jamais lus.';
+
+  @override
+  String get shoppingSelectionListingPage =>
+      'Ouvrez la fiche d\'un article pour l\'ajouter.';
 
   @override
   String get shoppingSelectionPageChanged =>

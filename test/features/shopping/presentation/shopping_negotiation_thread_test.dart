@@ -507,6 +507,92 @@ void main() {
       expect(pushed, ['/conversations/conv-9']);
     });
 
+    // Recette du 15/12 (E3) : chat ouvert depuis Messages, « Voir les
+    // propositions » puis « Discuter » empilait un second chat.
+    testWidgets('Discuter returns to the bid conversation already below', (
+      tester,
+    ) async {
+      final opened = StreamController<ConversationOpenState>.broadcast();
+      addTearDown(opened.close);
+      whenListen(
+        conversationOpen,
+        opened.stream,
+        initialState: const ConversationOpenInitial(),
+      );
+      whenListen(
+        bloc,
+        const Stream<BidNegotiationState>.empty(),
+        initialState: BidNegotiationLoaded(_thread(role: 'SENDER')),
+      );
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => const Scaffold(body: Text('messages')),
+          ),
+          GoRoute(
+            path: '/conversations/:id',
+            builder: (_, _) => const Scaffold(body: Text('conversation')),
+          ),
+          GoRoute(
+            path: '/bids/:bidId/negotiation',
+            builder: (_, _) => const BidNegotiationThreadScreen(bidId: 'bid1'),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<BidNegotiationBloc>.value(value: bloc),
+            BlocProvider<BidAcceptanceBloc>.value(value: acceptance),
+          ],
+          child: MaterialApp.router(
+            theme: AppTheme.light(),
+            locale: AppL10n.fr,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router,
+          ),
+        ),
+      );
+      unawaited(router.push<void>('/conversations/conv-9'));
+      await tester.pump();
+      await tester.pump(_settle);
+      unawaited(router.push<void>('/bids/bid1/negotiation'));
+      await tester.pump();
+      await tester.pump(_settle);
+
+      await tester.tap(chatButton);
+      await tester.pump();
+      opened.add(
+        const ConversationOpenSuccess(
+          ConversationModel(
+            id: 'conv-9',
+            bidId: 'bid1',
+            firestoreConversationId: 'conv_bid1',
+            otherParticipant: ParticipantModel(id: 'u2', name: 'Moussa K.'),
+          ),
+        ),
+      );
+      await tester.pump(_settle);
+      // Fin de l'animation de sortie du fil.
+      await tester.pump(_settle);
+
+      expect(
+        [
+          for (final m in router.routerDelegate.currentConfiguration.matches)
+            m.matchedLocation,
+        ],
+        ['/', '/conversations/conv-9'],
+      );
+      expect(find.text('conversation'), findsOneWidget);
+      expect(find.byType(BidNegotiationThreadScreen), findsNothing);
+    });
+
     testWidgets('traveler: tooltip names the sender role', (tester) async {
       await pump(tester, BidNegotiationLoaded(_thread()));
       expect(find.byTooltip("Discuter avec l'expéditeur"), findsOneWidget);

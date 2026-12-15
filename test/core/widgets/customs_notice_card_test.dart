@@ -46,7 +46,9 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(host(highValue: false));
-    expect(find.text('Disclaimer douane.'), findsOneWidget);
+    // Recette du 15/12 (E4) : plus de mot anglais ni de point final.
+    expect(find.text('Attention : contrôle douanier'), findsOneWidget);
+    expect(find.text('Disclaimer douane.'), findsNothing);
     expect(
       find.textContaining(
         "contrôle douanier et, dans certains cas, d'une saisie, quelle que soit sa valeur",
@@ -107,6 +109,12 @@ void main() {
     expect(find.text('Cochez la case pour continuer.'), findsOneWidget);
     final checkbox = tester.widget<Checkbox>(find.byType(Checkbox));
     expect(checkbox.isError, isTrue);
+  });
+
+  testWidgets('english_title_is_a_plain_warning', (tester) async {
+    await tester.pumpWidget(host(highValue: false, locale: AppL10n.en));
+    expect(find.text('Warning: customs check'), findsOneWidget);
+    expect(find.text('Customs disclaimer.'), findsNothing);
   });
 
   for (final locale in [AppL10n.fr, AppL10n.en]) {

@@ -277,6 +277,165 @@ void main() {
     }
   });
 
+  // Recette du 15/12 (E1) : une page de résultats ajoutait une ligne
+  // « Moteur de recherche | ZARA France », sans prix.
+  group('search results and listing pages', () {
+    const listings = [
+      // L'adresse exacte de la recette.
+      'https://www.zara.com/fr/fr/search?searchTerm=robe%20noire&section=WOMAN',
+      'https://www.zara.com/fr/fr/search/home?searchTerm=robe',
+      'https://www.zara.com/fr/fr/femme-robes-l1066.html?v1=2420896',
+      'https://www.amazon.fr/s?k=robe+noire&crid=2ABC&sprefix=robe',
+      'https://www.amazon.fr/s/?k=robe',
+      'https://fr.shein.com/pdsearch/robe%20noire/?ici=s1',
+      'https://fr.shein.com/Women-Dresses-c-1727.html?ici=fr_tab01',
+      'https://www.asos.com/fr/search/?q=robe+noire',
+      'https://www.asos.com/fr/femme/robes/cat/?cid=8799',
+      'https://www2.hm.com/fr_fr/search-results.html?q=robe',
+      'https://www.zalando.fr/catalogue/?q=robe+noire',
+      'https://www.temu.com/fr/search_result.html?search_key=robe%20noire',
+      'https://fr.aliexpress.com/w/wholesale-robe-noire.html?spm=a2g0o',
+      'https://www.aliexpress.com/wholesale?SearchText=robe',
+      'https://www.aliexpress.com/category/200000345/dresses.html',
+      // Autres sites : mots du chemin seuls, paramètres de recherche.
+      'https://boutique.example.com/search?q=robe',
+      'https://boutique.example.com/fr/recherche?query=robe',
+      'https://boutique.example.com/catalogsearch/result/?q=robe',
+      'https://boutique.example.com/collections/robes',
+      'https://boutique.example.com/collections',
+      'https://boutique.example.com/collection/ete',
+      'https://boutique.example.com/catalog/femme',
+      'https://boutique.example.com/catalogue',
+      'https://boutique.example.com/category/robes',
+      'https://boutique.example.com/categorie/robes',
+      'https://boutique.example.com/?keyword=robe',
+      'https://boutique.example.com/robes?Keywords=robe',
+      'https://boutique.example.com/shop?searchTerm=robe',
+    ];
+
+    test('are listing pages, never readable', () {
+      for (final u in listings) {
+        final page = Uri.parse(u);
+        expect(isShoppingListingPage(page), isTrue, reason: u);
+        expect(isShoppingProductPageReadable(page), isFalse, reason: u);
+        expect(
+          shoppingPageRefusal(page),
+          ShoppingPageRefusal.listing,
+          reason: u,
+        );
+      }
+    });
+
+    test('a cart stays a sensitive page, even with a search parameter', () {
+      final page = Uri.parse('https://www.example.com/cart?q=robe');
+      expect(shoppingPageRefusal(page), ShoppingPageRefusal.sensitive);
+    });
+
+    test('an empty search parameter does not make a listing', () {
+      expect(
+        isShoppingListingPage(
+          Uri.parse('https://boutique.example.com/robe?q='),
+        ),
+        isFalse,
+      );
+    });
+
+    test('a product word in the path is not a listing word', () {
+      for (final u in [
+        'https://boutique.example.com/robe-collection-ete',
+        'https://boutique.example.com/searchlight-lamp',
+        'https://boutique.example.com/category-robe-noire',
+        'https://boutique.example.com/s-robe-noire',
+        // `s` seul n'est une recherche qu'en fin de chemin (Amazon) :
+        // Salesforce Commerce range ses fiches sous `/s/<site>/`.
+        'https://www.marque.example/s/marque-fr/robe-noire/123456.html',
+      ]) {
+        expect(isShoppingListingPage(Uri.parse(u)), isFalse, reason: u);
+        expect(isShoppingProductPageReadable(Uri.parse(u)), isTrue, reason: u);
+      }
+    });
+
+    // Un test par boutique : sa fiche produit reste lisible, y compris
+    // ouverte depuis la recherche du site (paramètres de recherche gardés).
+    void productStaysReadable(String shop, List<String> pages) {
+      test('$shop product pages stay readable', () {
+        for (final u in pages) {
+          final page = Uri.parse(u);
+          expect(isShoppingListingPage(page), isFalse, reason: u);
+          expect(isShoppingProductPageReadable(page), isTrue, reason: u);
+          expect(shoppingPageRefusal(page), isNull, reason: u);
+        }
+      });
+    }
+
+    productStaysReadable('Shein', [
+      'https://fr.shein.com/Robe-noire-p-12345678.html',
+      'https://fr.shein.com/Robe-Longue-Florale-p-123456-cat-1727.html',
+      'https://fr.shein.com/Robe-noire-p-12345678.html?src_identifier=st%3D2'
+          '%60sc%3Drobe&src_module=search&src_tab_page_id=page_search',
+    ]);
+    productStaysReadable('Amazon', [
+      'https://www.amazon.fr/dp/B0C1XYZ123',
+      'https://www.amazon.fr/gp/product/B0C1XYZ123',
+      'https://www.amazon.fr/Robe-Noire/dp/B0C1XYZ123/ref=sr_1_1'
+          '?keywords=robe+noire&qid=1700000000&sr=8-1',
+      'https://www.amazon.fr/Robe-Noire/dp/B0C1XYZ123?k=robe&th=1',
+    ]);
+    productStaysReadable('Zara', [
+      'https://www.zara.com/fr/fr/robe-mini-manches-plis-p07827777.html',
+      'https://www.zara.com/fr/fr/robe-mini-manches-plis-p07827777.html'
+          '?v1=609450285',
+      'https://www.zara.com/fr/fr/robe-mini-manches-plis-p07827777.html'
+          '?v1=609450285&searchTerm=robe%20noire',
+    ]);
+    productStaysReadable('ASOS', [
+      'https://www.asos.com/fr/marque/robe/prd/123',
+      'https://www.asos.com/fr/asos-design/robe-midi/prd/204'
+          '?clr=noir&colourWayId=204&searchTerm=robe',
+    ]);
+    productStaysReadable('H&M', [
+      'https://www2.hm.com/fr_fr/productpage.0123.html',
+      'https://www2.hm.com/fr_fr/productpage.0123456001.html?q=robe',
+    ]);
+    productStaysReadable('Zalando', [
+      'https://www.zalando.fr/robe-ab12.html',
+      'https://www.zalando.fr/vero-moda-robe-dete-black-ve121c2xx-q11.html',
+      'https://www.zalando.fr/vero-moda-robe-dete-black-ve121c2xx-q11.html'
+          '?q=robe+noire',
+    ]);
+    productStaysReadable('Temu', [
+      'https://www.temu.com/fr/robe-femme-g-601099512345678.html',
+      'https://www.temu.com/fr/robe-femme-g-601099512345678.html'
+          '?refer_page_name=search_result&search_key=robe%20noire',
+      'https://www.temu.com/goods.html?goods_id=601099512345678'
+          '&search_key=robe',
+    ]);
+    productStaysReadable('AliExpress', [
+      'https://www.aliexpress.com/item/1005005123456789.html',
+      'https://fr.aliexpress.com/item/1005005123456789.html'
+          '?spm=a2g0o.productlist&SearchText=robe',
+    ]);
+    // Revue finale (M3) : PrestaShop garde `search_query` sur la fiche ;
+    // sa page de résultats reste refusée par son segment.
+    productStaysReadable('PrestaShop', [
+      'https://boutique.example.com/fr/robes/123-robe-fleurie.html'
+          '?search_query=robe&results=12',
+    ]);
+    test('PrestaShop search results stay a listing page', () {
+      for (final u in [
+        'https://boutique.example.com/fr/recherche'
+            '?controller=search&search_query=robe',
+        'https://boutique.example.com/fr/search?search_query=robe',
+      ]) {
+        expect(isShoppingListingPage(Uri.parse(u)), isTrue, reason: u);
+      }
+    });
+    productStaysReadable('Shopify', [
+      'https://boutique.example.com/collections/robes/products/robe-noire',
+      'https://boutique.example.com/products/robe-noire?_pos=1&_sid=a&_ss=r',
+    ]);
+  });
+
   test('allows home and category pages (no sensitive word)', () {
     for (final u in [
       'https://www.zara.com/fr/',

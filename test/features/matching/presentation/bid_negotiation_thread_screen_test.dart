@@ -1861,13 +1861,14 @@ void main() {
       await tester.tap(find.byKey(const Key('fake-mm-done')));
       await tester.pumpAndSettle();
 
-      // L'accord a pu être annulé à l'échéance du dépôt : on relit le fil.
+      // L'accord a pu être annulé à l'échéance du dépôt : on relit le fil,
+      // en silence (recette du 15/12, E2 : ni squelette ni clignotement).
       expect(find.byType(BidNegotiationThreadScreen), findsOneWidget);
-      final fetches = verify(
-        () => bloc.add(captureAny()),
-      ).captured.whereType<BidNegotiationFetchRequested>().toList();
-      expect(fetches, hasLength(1));
-      expect(fetches.single.bidId, 'bid1');
+      final events = verify(() => bloc.add(captureAny())).captured;
+      expect(events.whereType<BidNegotiationFetchRequested>(), isEmpty);
+      final refreshes = events.whereType<BidNegotiationRefreshRequested>();
+      expect(refreshes, isNotEmpty);
+      expect(refreshes.map((e) => e.bidId).toSet(), {'bid1'});
     });
   });
 

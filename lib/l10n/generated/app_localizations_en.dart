@@ -5637,7 +5637,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bidCreateNoCapacityAvailable => 'No capacity available';
 
   @override
-  String get bidCreateDisclaimerTitle => 'Customs disclaimer.';
+  String get bidCreateDisclaimerTitle => 'Warning: customs check';
 
   @override
   String get bidCreateDisclaimerBody =>
@@ -29987,6 +29987,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get shoppingSelectionNotProductPage =>
       'Open an item\'s page to add it. Your cart, checkout and account are never read.';
+
+  @override
+  String get shoppingSelectionListingPage => 'Open an item\'s page to add it.';
 
   @override
   String get shoppingSelectionPageChanged =>
