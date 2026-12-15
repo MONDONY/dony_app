@@ -12,16 +12,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Carte du bas du site marchand, sous la page (jamais par-dessus, jamais
-/// modale), réductible à son titre pour laisser voir le site :
+/// modale), quand un colis attend sa commande :
 ///
-/// 1. aucun colis n'attend de commande : « Avant de payer, trouvez un
-///    voyageur », [findTraveler] (« Trouver un voyageur ») et « Vous ne payez
-///    rien tant qu'un voyageur n'a pas accepté. » ;
+/// 1. aucun colis n'attend de commande : rien (la page garde la place ;
+///    « Trouver un voyageur » est dans « Ma sélection ») ;
 /// 2. un colis attend sa commande : « Livrer chez [prénom] », l'adresse à
 ///    recopier chez le marchand (`ShoppingDeliveryCard`) et « J'ai passé
 ///    commande » ;
 /// 3. plusieurs colis : le choix du colis (boutique, voyageur, date de
 ///    départ), puis son adresse et « J'ai passé commande ».
+///
+/// Aux états 2 et 3, repliée par défaut sur une ligne de 48 dp (titre et
+/// chevron) : un tap sur la ligne la déplie. Pendant la lecture du colis de
+/// « Commander chez », une attente.
 ///
 /// Toute la carte est masquée du replay. L'adresse ne vient que de la fiche
 /// relue du colis choisi (`ShoppingSiteCardCubit`). Doit vivre sous un
@@ -29,11 +32,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// de copie (`ShoppingCopyBar`) quand un colis est affiché avec son adresse,
 /// par rien sinon.
 class ShoppingSiteBottomCard extends StatelessWidget {
-  const ShoppingSiteBottomCard({super.key, required this.findTraveler});
-
-  /// Bouton « Trouver un voyageur » de l'état 1
-  /// (`ShoppingFindTravelerButton`).
-  final Widget findTraveler;
+  const ShoppingSiteBottomCard({super.key});
 
   /// Part de la hauteur de l'écran que peut prendre le contenu qui défile
   /// (adresse, choix du colis) : la page reste visible au-dessus.
@@ -62,25 +61,31 @@ class ShoppingSiteBottomCard extends StatelessWidget {
     final state = context.watch<ShoppingSiteCardCubit>().state;
     final waiting =
         state.view == ShoppingSiteCardView.loading && state.expectParcel;
-    final findView =
-        state.view == ShoppingSiteCardView.none ||
-        (state.view == ShoppingSiteCardView.loading && !state.expectParcel);
+    // État 1, ou lecture sans colis attendu : rien sous la page.
+    if (!waiting &&
+        (state.view == ShoppingSiteCardView.none ||
+            state.view == ShoppingSiteCardView.loading)) {
+      return const SizedBox.shrink();
+    }
     final selected = state.selected;
     final maxBody = MediaQuery.sizeOf(context).height * _bodyMaxShare;
     final hPad = DonyLayout.hPadding(context);
+    final collapsed = !waiting && state.collapsed;
 
     final Widget content;
     if (waiting) {
       content = const _Waiting();
     } else {
+      // Repliée avec un colis choisi (état 3 compris) : la ligne dit chez
+      // qui livrer.
       final title = switch (state.view) {
         ShoppingSiteCardView.single when selected != null =>
           l.shoppingDeliverTo(shoppingTravelerMid(l, selected)),
-        ShoppingSiteCardView.many => l.shoppingSiteCardChooseTitle,
-        _ => l.shoppingSiteCardFindTitle,
+        ShoppingSiteCardView.many when selected != null && state.collapsed =>
+          l.shoppingDeliverTo(shoppingTravelerMid(l, selected)),
+        _ => l.shoppingSiteCardChooseTitle,
       };
-      final body = findView ? null : _ParcelBody(state: state);
-      final canOrder = !findView && selected != null && !state.readingSelection;
+      final canOrder = selected != null && !state.readingSelection;
       content = Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -91,16 +96,11 @@ class ShoppingSiteBottomCard extends StatelessWidget {
             onToggle: context.read<ShoppingSiteCardCubit>().toggleCollapsed,
           ),
           if (!state.collapsed) ...[
-            if (body != null)
-              ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: maxBody),
-                child: SingleChildScrollView(child: body),
-              ),
-            if (findView) ...[
-              findTraveler,
-              const SizedBox(height: DonySpacing.xs),
-              _Note(text: l.shoppingSiteCardFindNote),
-            ] else if (canOrder) ...[
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: maxBody),
+              child: SingleChildScrollView(child: _ParcelBody(state: state)),
+            ),
+            if (canOrder) ...[
               const SizedBox(height: DonySpacing.sm),
               DonyButton(
                 key: const Key('shopping-site-card-ordered'),
@@ -126,11 +126,12 @@ class ShoppingSiteBottomCard extends StatelessWidget {
           border: Border(top: BorderSide(color: cs.outlineVariant)),
         ),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(
+          // Repliée : la ligne seule, 48 dp sous la bordure.
+          padding: EdgeInsetsDirectional.fromSTEB(
             hPad,
-            DonySpacing.xs,
-            hPad,
-            DonySpacing.sm,
+            collapsed ? 0 : DonySpacing.xs,
+            collapsed ? hPad - DonySpacing.xs : hPad,
+            collapsed ? 0 : DonySpacing.sm,
           ),
           // Hauteur animée d'un état à l'autre et au repli : la page suit
           // sans sauter.
@@ -159,6 +160,9 @@ class _Header extends StatelessWidget {
   final bool collapsed;
   final VoidCallback onToggle;
 
+  /// Hauteur de la ligne repliée.
+  static const double _height = 48;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -168,36 +172,41 @@ class _Header extends StatelessWidget {
         ? l.shoppingSiteCardExpand
         : l.shoppingSiteCardCollapse;
     return InkWell(
+      key: const Key('shopping-site-card-header'),
       onTap: onToggle,
       borderRadius: BorderRadius.circular(DonyRadius.sm),
       excludeFromSemantics: true,
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: tt.titleSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: cs.onSurface,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: _height),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                // Repliée : une seule ligne.
+                maxLines: collapsed ? 1 : 2,
+                overflow: TextOverflow.ellipsis,
+                style: tt.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: cs.onSurface,
+                ),
               ),
             ),
-          ),
-          IconButton(
-            key: const Key('shopping-site-card-toggle'),
-            tooltip: label,
-            onPressed: onToggle,
-            icon: AnimatedRotation(
-              // Repliée : chevron vers le haut (la carte s'ouvre vers le
-              // haut) ; dépliée : vers le bas.
-              turns: collapsed ? 0.5 : 0,
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeOut,
-              child: DonyIcon('chevron-down', size: 20, color: cs.primary),
+            IconButton(
+              key: const Key('shopping-site-card-toggle'),
+              tooltip: label,
+              onPressed: onToggle,
+              icon: AnimatedRotation(
+                // Repliée : chevron vers le haut (la carte s'ouvre vers le
+                // haut) ; dépliée : vers le bas.
+                turns: collapsed ? 0.5 : 0,
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOut,
+                child: DonyIcon('chevron-down', size: 20, color: cs.primary),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

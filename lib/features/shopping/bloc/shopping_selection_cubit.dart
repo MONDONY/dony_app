@@ -536,17 +536,27 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
   /// brouillon avec les articles de la boutique [merchantKey]
   /// ([ShoppingCartDraftStore], à la place d'un brouillon précédent), puis
   /// le geste est mesuré (`merchant`, `items`). Le code et le nom de la
-  /// boutique viennent de ses articles ; un autre site n'a ni l'un ni
-  /// l'autre.
-  void findTraveler(String merchantKey) {
+  /// boutique viennent de sa première ligne ; sans article, de la boutique
+  /// du site ouvert ([siteMerchantCode], [siteMerchantName], seulement si
+  /// [merchantKey] est la sienne : la capture du panier reste la preuve).
+  /// Le code passe par [shoppingVitrineAnalyticsCode] ; un autre site n'a
+  /// ni code ni nom.
+  void findTraveler(
+    String merchantKey, {
+    String? siteMerchantCode,
+    String? siteMerchantName,
+  }) {
     final items = ShoppingSelectionStore.forMerchant(merchantKey);
     final first = items.isEmpty ? null : items.first;
-    final code = shoppingVitrineAnalyticsCode(first?.merchantCode);
+    final code = shoppingVitrineAnalyticsCode(
+      first == null ? siteMerchantCode : first.merchantCode,
+    );
+    final name = first == null ? siteMerchantName : first.merchantName;
     ShoppingCartDraftStore.set(
       ShoppingCartDraft(
         merchantKey: merchantKey,
         merchantCode: code,
-        merchantName: code == null ? null : first?.merchantName,
+        merchantName: code == null ? null : name,
         items: items,
         createdAt: _clock(),
       ),

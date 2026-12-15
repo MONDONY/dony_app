@@ -635,7 +635,7 @@ class _DonyAppState extends State<DonyApp> {
                     getIt<PositionReporterCubit>().onLoggedOut();
                     // Achats en ligne : accords de réception retenus, panier
                     // gardé par « Trouver un voyageur », articles de la
-                    // sélection (« Ajouter à ma sélection »), repli du rappel
+                    // sélection (« Ajouter à ma sélection »), mémoire du rappel
                     // de paiement et cookies des sites marchands (le compte
                     // suivant n'ouvre pas Amazon connecté comme celui qui
                     // part, ni ne voit sa sélection). Le vidage des cookies

@@ -40,7 +40,7 @@ class ShoppingSiteCardState extends Equatable {
     this.selectedId,
     this.selected,
     this.expectParcel = false,
-    this.collapsed = false,
+    this.collapsed = true,
     this.ordering = false,
   });
 
@@ -60,7 +60,8 @@ class ShoppingSiteCardState extends Equatable {
   /// lecture, une attente plutôt que l'état 1.
   final bool expectParcel;
 
-  /// Carte réduite à son titre, pour laisser voir le site.
+  /// Carte réduite à son titre (une ligne), pour laisser voir le site :
+  /// repliée par défaut, l'adresse s'affiche au tap.
   final bool collapsed;
 
   /// Feuille de commande ouverte (ou son résultat en cours de traitement) :
@@ -119,7 +120,8 @@ class ShoppingSiteCardState extends Equatable {
 
 /// Carte du bas du site marchand (`/shopping/site`) : selon les colis
 /// « achat en ligne » de l'expéditeur qui attendent leur commande, état 1
-/// (aucun : « Trouver un voyageur »), état 2 (un seul : son adresse de
+/// (aucun : rien sous la page, « Trouver un voyageur » est dans « Ma
+/// sélection »), état 2 (un seul : son adresse de
 /// livraison et « J'ai passé commande ») ou état 3 (plusieurs : choix du
 /// colis).
 ///

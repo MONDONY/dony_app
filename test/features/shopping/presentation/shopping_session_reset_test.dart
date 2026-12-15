@@ -39,7 +39,7 @@ void main() {
     temp = await Directory.systemTemp.createTemp('shopping_reset_test');
     originalPaths = PathProviderPlatform.instance;
     PathProviderPlatform.instance = _FakePathProvider(temp.path);
-    memory = ShoppingSiteBannerMemory()..collapsed = true;
+    memory = ShoppingSiteBannerMemory()..markSeen();
     final item = ShoppingSelectionItem(
       localId: 'a',
       merchantKey: 'amazon',
@@ -91,14 +91,15 @@ void main() {
     expect(temp.existsSync(), isTrue);
   });
 
-  test('déconnexion : panier gardé vidé, sélection vidée, rappel de paiement '
-      'déplié, cookies des sites marchands vidés', () async {
+  test('logout clears the reminder memory : panier gardé vidé, sélection '
+      'vidée, rappel de paiement à revoir, cookies des sites marchands '
+      'vidés', () async {
     resetShoppingSessionMemory(bannerMemory: memory);
     await pumpEventQueue();
 
     expect(ShoppingCartDraftStore.current, isNull);
     expect(ShoppingSelectionStore.items, isEmpty);
-    expect(memory.collapsed, isFalse);
+    expect(memory.seen, isFalse);
     expect(FakeWebViewPlatform.cookieClears, 1);
   });
 
@@ -115,7 +116,7 @@ void main() {
 
     expect(FakeWebViewPlatform.cookieClears, 1);
     expect(ShoppingCartDraftStore.current, isNull);
-    expect(memory.collapsed, isFalse);
+    expect(memory.seen, isFalse);
   });
 
   test('plateforme sans gestionnaire de cookies : le reste est remis à '
@@ -130,7 +131,7 @@ void main() {
 
     expect(FakeWebViewPlatform.cookieClears, 0);
     expect(ShoppingCartDraftStore.current, isNull);
-    expect(memory.collapsed, isFalse);
+    expect(memory.seen, isFalse);
   });
 
   test('mémoire du bandeau non enregistrée : panier et cookies vidés quand '

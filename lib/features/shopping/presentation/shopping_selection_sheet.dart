@@ -24,19 +24,25 @@ import 'package:go_router/go_router.dart';
 /// sur deux lignes, quantité et précisions, prix dans la devise du lecteur
 /// ou « Prix non lu », « Retirer » ; un tap sur la ligne ouvre la feuille de
 /// précisions `ShoppingItemDetailsSheet`) ; un texte quand
-/// la sélection est vide. Pied collant : « Trouver un voyageur », grisé sans
-/// article, qui garde l'achat en brouillon avec les articles de la boutique
-/// choisie (`ShoppingSelectionCubit.findTraveler`) puis ouvre la recherche
-/// des trajets en avion.
+/// la sélection est vide ; sous la liste, « Vous ne payez rien tant qu'un
+/// voyageur n'a pas accepté. ». Pied collant : « Trouver un voyageur », seul
+/// endroit où il vit, qui garde l'achat en brouillon avec les articles de la
+/// boutique affichée (`ShoppingSelectionCubit.findTraveler`) puis ouvre la
+/// recherche des trajets en avion. Actif si la boutique affichée a des
+/// articles, ou si c'est celle du site ouvert ([ShoppingSelectionSite] : la
+/// capture du panier reste la preuve de secours) ; grisé sinon.
 ///
 /// Masquée du replay. Ouverture mesurée (`shopping_selection_opened`).
 abstract final class ShoppingSelectionSheet {
   /// Nom de la feuille dans les mesures d'écran (`/sheet/...`).
   static const analyticsName = 'shopping/selection';
 
+  /// [site] : boutique du site d'où la feuille est ouverte, nulle
+  /// ailleurs.
   static Future<void> show(
     BuildContext context, {
     required String initialMerchantKey,
+    ShoppingSelectionSite? site,
   }) {
     // Lu avant la feuille : elle vit sur le navigateur racine.
     final router = GoRouter.maybeOf(context);
@@ -64,16 +70,19 @@ abstract final class ShoppingSelectionSheet {
                   chosenKey,
                 );
                 final hasItems = state.items.any((i) => i.merchantKey == key);
+                final ofSite = site != null && site.merchantKey == key;
                 return DonyButton(
                   key: const Key('shopping-selection-find-traveler'),
                   label: context.l10n.shoppingFindTraveler,
                   iconAsset: 'plane',
-                  onPressed: hasItems
+                  onPressed: hasItems || ofSite
                       ? () {
                           if (going) return;
                           going = true;
                           context.read<ShoppingSelectionCubit>().findTraveler(
                             key,
+                            siteMerchantCode: ofSite ? site.merchantCode : null,
+                            siteMerchantName: ofSite ? site.merchantName : null,
                           );
                           Navigator.of(context).pop();
                           router?.go(
@@ -92,6 +101,15 @@ abstract final class ShoppingSelectionSheet {
     );
   }
 }
+
+/// Boutique du site d'où « Ma sélection » est ouverte : sa clé dans la
+/// sélection (code de la vitrine, sinon hôte affiché), son code (nul pour un
+/// autre site) et son nom (ou hôte).
+typedef ShoppingSelectionSite = ({
+  String merchantKey,
+  String? merchantCode,
+  String merchantName,
+});
 
 /// Boutique affichée : celle choisie si elle a des articles, sinon la
 /// première de la sélection (ouverte depuis une boutique sans article, ou
@@ -164,6 +182,8 @@ class _SelectionContentState extends State<_SelectionContent> {
               textAlign: TextAlign.center,
               style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
             ),
+            const SizedBox(height: DonySpacing.base),
+            const _NothingToPayNote(),
           ],
         ),
       );
@@ -219,7 +239,28 @@ class _SelectionContentState extends State<_SelectionContent> {
           ),
           if (item != shownItems.last) const Divider(height: DonySpacing.base),
         ],
+        const SizedBox(height: DonySpacing.base),
+        const _NothingToPayNote(),
       ],
+    );
+  }
+}
+
+/// « Vous ne payez rien tant qu'un voyageur n'a pas accepté. », sous la
+/// liste, au-dessus de « Trouver un voyageur ».
+class _NothingToPayNote extends StatelessWidget {
+  const _NothingToPayNote();
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Text(
+      context.l10n.shoppingSiteCardFindNote,
+      key: const Key('shopping-selection-note'),
+      textAlign: TextAlign.center,
+      style: Theme.of(
+        context,
+      ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant, height: 1.35),
     );
   }
 }

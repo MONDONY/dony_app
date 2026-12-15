@@ -95,6 +95,7 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     String initial = 'zara',
+    ShoppingSelectionSite? site,
     Locale locale = AppL10n.fr,
     double width = 400,
   }) async {
@@ -114,6 +115,7 @@ void main() {
                   ShoppingSelectionSheet.show(
                     context,
                     initialMerchantKey: initial,
+                    site: site,
                   ),
                 ),
                 child: const Text('ouvrir'),
@@ -294,6 +296,90 @@ void main() {
       'merchant': 'zara',
       'items': 1,
     });
+  });
+
+  const zaraSite = (
+    merchantKey: 'zara',
+    merchantCode: 'zara',
+    merchantName: 'Zara',
+  );
+  const noteFr = "Vous ne payez rien tant qu'un voyageur n'a pas accepté.";
+
+  testWidgets('Trouver un voyageur without items drafts the site merchant '
+      'with its code', (tester) async {
+    await pump(tester, site: zaraSite);
+    expect(tester.widget<DonyButton>(_findTraveler).onPressed, isNotNull);
+
+    await tester.tap(_findTraveler);
+    // Second appui pendant la fermeture : ni second brouillon ni seconde
+    // mesure.
+    await tester.tap(_findTraveler, warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    final draft = ShoppingCartDraftStore.current!;
+    expect(draft.merchantKey, 'zara');
+    expect(draft.merchantCode, 'zara');
+    expect(draft.merchantName, 'Zara');
+    expect(draft.items, isEmpty);
+    expect(location, kShoppingFindTravelerRoute);
+    expect(
+      (searchExtra! as HomeSearchFilters).transportMode,
+      TransportMode.plane,
+    );
+    expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
+      'merchant': 'zara',
+      'items': 0,
+    });
+  });
+
+  testWidgets('other site without items : the host is drafted, never '
+      'measured', (tester) async {
+    await pump(
+      tester,
+      initial: 'shop.example.com',
+      site: (
+        merchantKey: 'shop.example.com',
+        merchantCode: null,
+        merchantName: 'shop.example.com',
+      ),
+    );
+    await tester.tap(_findTraveler);
+    await tester.pumpAndSettle();
+
+    final draft = ShoppingCartDraftStore.current!;
+    expect(draft.merchantKey, 'shop.example.com');
+    expect(draft.merchantCode, isNull);
+    expect(draft.merchantName, isNull);
+    expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
+      'items': 0,
+    });
+  });
+
+  testWidgets('disabled without items for another merchant', (tester) async {
+    await pump(tester, initial: 'shein', site: zaraSite);
+    expect(tester.widget<DonyButton>(_findTraveler).onPressed, isNull);
+  });
+
+  testWidgets('note Vous ne payez rien… under the list', (tester) async {
+    ShoppingSelectionStore.add(_item('z1'));
+    await pump(tester, site: zaraSite);
+    final note = find.text(noteFr);
+    expect(note, findsOneWidget);
+    expect(
+      tester.getTopLeft(note).dy,
+      greaterThan(
+        tester
+            .getBottomLeft(
+              find.byKey(const Key('shopping-selection-remove-z1')),
+            )
+            .dy,
+      ),
+    );
+  });
+
+  testWidgets('note under the empty selection too', (tester) async {
+    await pump(tester, site: zaraSite);
+    expect(find.text(noteFr), findsOneWidget);
   });
 
   group(

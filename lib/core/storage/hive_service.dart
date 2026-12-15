@@ -151,6 +151,12 @@ class HiveService {
   /// dernières recherches (villes) et personnes ouvertes, par mode
   /// (`SearchRecentsStore`). Vidé avec `user_prefs` à la déconnexion.
   static const String kSearchRecents = 'search_recents_v1'; // List<Map>
+
+  /// Rappel de paiement du site d'un marchand déjà montré sur ce téléphone
+  /// (`ShoppingSiteBannerMemory`) : montré à la première visite seulement,
+  /// ensuite dans l'aide « ? ». Effacé à la déconnexion.
+  static const String kShoppingPaymentReminderSeen =
+      'shopping_payment_reminder_seen'; // bool
   // Code ISO-3166-1 alpha-2 détecté par GPS (ex: 'FR', 'SN'). Absent = non détecté.
   static const String kDetectedCountryCode = 'detected_country_code'; // String?
 

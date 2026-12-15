@@ -29915,19 +29915,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous payez ce marchand directement, avec votre carte. Votre carte va chez le marchand, pas chez Yadony.';
 
   @override
-  String shoppingSiteReminderShort(String merchant) {
-    return 'Vous payez $merchant directement';
-  }
-
-  @override
-  String get shoppingSiteReminderShortGeneric =>
-      'Vous payez ce marchand directement';
-
-  @override
-  String get shoppingSiteReminderCollapse => 'Réduire le rappel';
-
-  @override
-  String get shoppingSiteReminderExpand => 'Afficher le rappel';
+  String get shoppingSiteReminderClose => 'Fermer le rappel';
 
   @override
   String get shoppingSiteLinkBlocked => 'Ce lien ne peut pas s\'ouvrir ici';

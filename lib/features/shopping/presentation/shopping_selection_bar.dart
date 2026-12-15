@@ -12,12 +12,13 @@ import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Barre « Ajouter à ma sélection » du site d'un marchand, sous le rappel
-/// de paiement : le bouton lit la fiche produit affichée ([reader], au tap
-/// seulement) et l'ajoute à la sélection Yadony ; le sac, à droite, porte le
-/// nombre d'articles de la sélection (« Ma sélection, N articles » pour le
-/// lecteur d'écran) et ouvre la sélection ([onOpenSelection], inerte tant
-/// qu'il est nul).
+/// Barre « Ajouter à ma sélection » du site d'un marchand, tout en bas sous
+/// la page, 52 dp (bouton compact de 44) : le bouton lit la fiche produit
+/// affichée ([reader], au tap seulement) et l'ajoute à la sélection
+/// Yadony ; le bouton « Ma sélection », à droite (sac et nombre
+/// d'articles, lu « Ma sélection, N articles »), ouvre la sélection
+/// ([onOpenSelection], inerte tant qu'il est nul), où se trouve « Trouver un
+/// voyageur ».
 ///
 /// L'ajout réussit toujours sur une page d'article (lot 2c) : la feuille de
 /// précisions (`ShoppingItemDetailsSheet`) s'ouvre aussitôt, titrée
@@ -35,9 +36,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// page déjà dans la sélection n'ajoute donc jamais de ligne.
 ///
 /// Hors d'une page lisible (`ShoppingSiteState.productPage` faux : panier,
-/// caisse, paiement, connexion, compte), le bouton est grisé et l'indice
-/// s'affiche dessous ; son appui relit quand même la page, l'état de l'écran
-/// pouvant avoir un temps de retard sur la WebView.
+/// caisse, paiement, connexion, compte), le bouton est à 50 % d'opacité,
+/// sans indice dessous ; son appui relit quand même la page (l'état de
+/// l'écran peut avoir un temps de retard sur la WebView) et dit pourquoi
+/// elle ne s'ajoute pas.
 ///
 /// Effacée clavier ouvert : la page garde toute la place. Masquée du replay.
 /// Doit vivre sous un `ShoppingSiteCubit` et un `ShoppingSelectionCubit`.
@@ -159,6 +161,9 @@ class ShoppingSelectionBar extends StatelessWidget {
     );
   }
 
+  /// Hauteur de la barre : 4 + bouton de 44 + 4.
+  static const double height = 52;
+
   @override
   Widget build(BuildContext context) {
     // Clavier ouvert (champ du marchand) : la page garde toute la place.
@@ -167,7 +172,6 @@ class ShoppingSelectionBar extends StatelessWidget {
     }
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
     final hPad = DonyLayout.hPadding(context);
     final productPage = context.select<ShoppingSiteCubit, bool>(
       (c) => c.state.productPage,
@@ -189,84 +193,69 @@ class ShoppingSelectionBar extends StatelessWidget {
             key: const Key('shopping-selection-bar'),
             decoration: BoxDecoration(
               color: cs.surface,
-              border: Border(bottom: BorderSide(color: cs.outlineVariant)),
+              border: Border(top: BorderSide(color: cs.outlineVariant)),
             ),
-            child: Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(
-                hPad,
-                DonySpacing.xs,
-                hPad - DonySpacing.md,
-                DonySpacing.xs,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      if (already) ...[
-                        Expanded(
-                          child: DonyButton(
-                            key: const Key('shopping-selection-already'),
-                            label: l.shoppingSelectionAlready,
-                            iconAsset: 'check',
-                            variant: DonyButtonVariant.secondary,
-                            flat: true,
-                            // « Ajouter une autre taille » lit la page.
-                            isLoading: state.busy,
-                            onPressed: () =>
-                                unawaited(_openLines(context, shownPage)),
-                          ),
+            child: ConstrainedBox(
+              // 52 dp ; plus haute seulement si le texte est agrandi.
+              constraints: const BoxConstraints(minHeight: height),
+              child: Padding(
+                padding: EdgeInsetsDirectional.symmetric(
+                  horizontal: hPad,
+                  vertical: DonySpacing.xs,
+                ),
+                child: Row(
+                  children: [
+                    if (already) ...[
+                      Expanded(
+                        child: DonyButton(
+                          key: const Key('shopping-selection-already'),
+                          label: l.shoppingSelectionAlready,
+                          iconAsset: 'check',
+                          variant: DonyButtonVariant.secondary,
+                          flat: true,
+                          compact: true,
+                          // « Ajouter une autre taille » lit la page.
+                          isLoading: state.busy,
+                          onPressed: () =>
+                              unawaited(_openLines(context, shownPage)),
                         ),
-                        const SizedBox(width: DonySpacing.xs),
-                        DonyButton(
-                          key: const Key('shopping-selection-remove'),
-                          label: l.shoppingSelectionRemove,
-                          variant: DonyButtonVariant.destructiveGhost,
-                          fullWidth: false,
-                          onPressed: () => _remove(context, shownPage, lines),
-                        ),
-                      ] else
-                        Expanded(
-                          // Grisé hors fiche, mais toujours actif : l'appui
-                          // relit la page.
-                          child: Opacity(
-                            opacity: productPage ? 1 : 0.5,
-                            child: DonyButton(
-                              key: const Key('shopping-selection-add'),
-                              label: l.shoppingSelectionAdd,
-                              iconAsset: 'plus',
-                              // Sous le rappel, au-dessus de la page : sans
-                              // halo qui déborderait sur le site.
-                              flat: true,
-                              isLoading: state.busy,
-                              onPressed: () => unawaited(_add(context)),
-                            ),
-                          ),
-                        ),
+                      ),
                       const SizedBox(width: DonySpacing.xs),
-                      _SelectionBag(
-                        count: state.items.length,
-                        onPressed: onOpenSelection,
+                      DonyButton(
+                        key: const Key('shopping-selection-remove'),
+                        label: l.shoppingSelectionRemove,
+                        variant: DonyButtonVariant.destructiveGhost,
+                        fullWidth: false,
+                        compact: true,
+                        onPressed: () => _remove(context, shownPage, lines),
                       ),
-                    ],
-                  ),
-                  if (!productPage && !already)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        top: DonySpacing.xs,
-                        end: DonySpacing.md,
-                      ),
-                      child: Text(
-                        l.shoppingSelectionNotProductPage,
-                        key: const Key('shopping-selection-hint'),
-                        style: tt.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                          height: 1.35,
+                    ] else
+                      Expanded(
+                        // À moitié transparent hors fiche, mais toujours
+                        // actif : l'appui relit la page et dit pourquoi elle
+                        // ne s'ajoute pas.
+                        child: Opacity(
+                          opacity: productPage ? 1 : 0.5,
+                          child: DonyButton(
+                            key: const Key('shopping-selection-add'),
+                            label: l.shoppingSelectionAdd,
+                            iconAsset: 'plus',
+                            // Sous la page : sans halo qui déborderait sur
+                            // le site.
+                            flat: true,
+                            compact: true,
+                            isLoading: state.busy,
+                            onPressed: () => unawaited(_add(context)),
+                          ),
                         ),
                       ),
+                    const SizedBox(width: DonySpacing.sm),
+                    _SelectionButton(
+                      count: state.items.length,
+                      onPressed: onOpenSelection,
                     ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -276,9 +265,11 @@ class ShoppingSelectionBar extends StatelessWidget {
   }
 }
 
-/// Sac de la sélection, avec la pastille du nombre d'articles.
-class _SelectionBag extends StatelessWidget {
-  const _SelectionBag({required this.count, required this.onPressed});
+/// Bouton « Ma sélection » : sac et nombre d'articles (chiffres tabulaires),
+/// lu « Ma sélection, N articles ». Bouton contour de 44 × 64 au moins, pas
+/// un `IconButton` : le nombre se lit à côté du sac.
+class _SelectionButton extends StatelessWidget {
+  const _SelectionButton({required this.count, required this.onPressed});
 
   final int count;
   final VoidCallback? onPressed;
@@ -286,6 +277,7 @@ class _SelectionBag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     final label = context.l10n.shoppingSelectionOpen(count);
     return Semantics(
       key: const Key('shopping-selection-open'),
@@ -295,17 +287,35 @@ class _SelectionBag extends StatelessWidget {
       label: label,
       onTap: onPressed,
       excludeSemantics: true,
-      child: IconButton(
-        // Infobulle à l'appui long ; le nom lu par le lecteur d'écran reste
-        // celui du `Semantics` (les nœuds de l'enfant sont exclus).
-        tooltip: label,
-        onPressed: onPressed,
-        icon: Badge(
-          isLabelVisible: count > 0,
-          backgroundColor: cs.primary,
-          textColor: cs.onPrimary,
-          label: Text('$count'),
-          child: DonyIcon('shopping-bag', color: cs.onSurface),
+      child: Tooltip(
+        message: label,
+        excludeFromSemantics: true,
+        child: OutlinedButton(
+          onPressed: onPressed,
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(64, kDonyMinTapTarget),
+            padding: const EdgeInsets.symmetric(horizontal: DonySpacing.md),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DonyIcon(
+                'shopping-bag',
+                size: 20,
+                color: onPressed == null ? cs.onSurfaceVariant : cs.primary,
+              ),
+              const SizedBox(width: DonySpacing.xs),
+              Text(
+                '$count',
+                maxLines: 1,
+                softWrap: false,
+                style: tt.labelLarge?.copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -10195,11 +10195,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingSiteReminder': (l) =>
       l.shoppingSiteReminder(placeholderMarker('merchant')),
   'shoppingSiteReminderGeneric': (l) => l.shoppingSiteReminderGeneric,
-  'shoppingSiteReminderShort': (l) =>
-      l.shoppingSiteReminderShort(placeholderMarker('merchant')),
-  'shoppingSiteReminderShortGeneric': (l) => l.shoppingSiteReminderShortGeneric,
-  'shoppingSiteReminderCollapse': (l) => l.shoppingSiteReminderCollapse,
-  'shoppingSiteReminderExpand': (l) => l.shoppingSiteReminderExpand,
+  'shoppingSiteReminderClose': (l) => l.shoppingSiteReminderClose,
   'shoppingSiteLinkBlocked': (l) => l.shoppingSiteLinkBlocked,
   'shoppingSiteErrorTitle': (l) => l.shoppingSiteErrorTitle,
   'shoppingSiteErrorBody': (l) => l.shoppingSiteErrorBody,
@@ -11474,7 +11470,6 @@ const textParameters = <String, List<String>>{
   'shoppingChoiceOnlineBody': ['city'],
   'shoppingSiteHostLine': ['host'],
   'shoppingSiteReminder': ['merchant'],
-  'shoppingSiteReminderShort': ['merchant'],
   'shoppingSiteCardParcelLine': ['merchant', 'date'],
   'shoppingSiteCardOptionDetail': ['traveler', 'date'],
   'shoppingSiteCardOptionTraveler': ['traveler'],

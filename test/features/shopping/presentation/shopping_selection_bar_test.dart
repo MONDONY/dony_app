@@ -166,25 +166,44 @@ void main() {
     await tester.pump();
   }
 
-  group('360 dp', () {
+  /// Chaque texte de [finder] est peint à sa largeur intrinsèque, sur une
+  /// ligne : ni coupé, ni rapetissé par un `FittedBox`.
+  void expectPaintedAtIntrinsicWidth(WidgetTester tester, Finder text) {
+    final paragraph = tester.renderObject<RenderParagraph>(text);
+    expect(paragraph.didExceedMaxLines, isFalse);
+    final intrinsic = paragraph.getMaxIntrinsicWidth(double.infinity);
+    expect(paragraph.size.width, greaterThanOrEqualTo(intrinsic - 0.5));
+    // Aucun FittedBox qui rapetisse : la largeur peinte (transformée) est
+    // celle du texte.
+    final painted = tester.getSize(text).width;
+    final fitted = find.ancestor(of: text, matching: find.byType(FittedBox));
+    if (fitted.evaluate().isNotEmpty) {
+      expect(
+        painted,
+        lessThanOrEqualTo(tester.getSize(fitted.first).width + 0.5),
+      );
+    }
+  }
+
+  group('labels painted at intrinsic width at 360 dp FR and EN', () {
     for (final locale in [AppL10n.fr, AppL10n.en]) {
-      testWidgets('label fits on one line at 360 dp in '
-          '${locale.languageCode}', (tester) async {
+      testWidgets(locale.languageCode, (tester) async {
         await pump(tester, locale: locale, size: const Size(360, 640));
         expect(tester.takeException(), isNull);
         expectDonyButtonLabelsFit(tester, _bar);
         final label = locale == AppL10n.fr
             ? 'Ajouter à ma sélection'
             : 'Add to my selection';
-        expect(find.text(label), findsOneWidget);
-        expect(tester.getSize(find.byType(DonyButton)).height, 54);
+        expectPaintedAtIntrinsicWidth(tester, find.text(label));
+        expect(tester.getSize(find.byType(DonyButton)).height, 44);
+        expect(tester.getSize(_bar).height, 52);
 
-        // Grisée hors fiche : l'indice sous le bouton ne déborde pas non
-        // plus, le libellé garde sa taille.
+        // Grisée hors fiche : aucun indice sous la barre, même hauteur.
         site.pageShown(_cart);
         await settle(tester);
         expect(tester.takeException(), isNull);
-        expect(_hint, findsOneWidget);
+        expect(_hint, findsNothing);
+        expect(tester.getSize(_bar).height, 52);
         expectDonyButtonLabelsFit(tester, _bar);
       });
     }
@@ -418,7 +437,19 @@ void main() {
           tester.getSize(remove).width,
           lessThanOrEqualTo(tester.getSize(_remove).width),
         );
-        expect(tester.getSize(_already).height, 54);
+        expect(tester.getSize(_already).height, 44);
+        expect(tester.getSize(_remove).height, 44);
+        expect(tester.getSize(_bar).height, 52);
+        expectPaintedAtIntrinsicWidth(
+          tester,
+          find.descendant(
+            of: _already,
+            matching: find.text(
+              locale == AppL10n.fr ? 'Déjà ajouté' : 'Already added',
+            ),
+          ),
+        );
+        expectPaintedAtIntrinsicWidth(tester, remove);
       });
     }
   });
@@ -439,16 +470,28 @@ void main() {
     expect(find.text(_notProductFr), findsOneWidget);
   });
 
-  testWidgets('greyed with the hint off a product page, the tap still reads '
-      'the page', (tester) async {
+  testWidgets('outside a product page the button is dimmed and tapping '
+      'shows the message', (tester) async {
+    currentPage = _cart;
     await pump(tester, shown: _cart);
-    expect(_hint, findsOneWidget);
-    expect(find.text(_notProductFr), findsOneWidget);
+    expect(_hint, findsNothing);
+    expect(find.text(_notProductFr), findsNothing);
     final opacity = tester.widget<Opacity>(
       find.ancestor(of: _add, matching: find.byType(Opacity)).first,
     );
-    expect(opacity.opacity, lessThan(1));
+    expect(opacity.opacity, 0.5);
 
+    await tester.tap(_add);
+    await settle(tester);
+    expect(pageReads, 1);
+    expect(scripts, isEmpty);
+    expect(find.text(_notProductFr), findsOneWidget);
+  });
+
+  testWidgets('dimmed off a product page, the tap still reads the page', (
+    tester,
+  ) async {
+    await pump(tester, shown: _cart);
     // La page a changé sans que l'écran le sache encore : le tap relit.
     await tester.tap(_add);
     await settle(tester);
@@ -546,5 +589,60 @@ void main() {
   testWidgets('english semantics of the bag', (tester) async {
     await pump(tester, locale: AppL10n.en);
     expect(find.bySemanticsLabel('My selection, no items'), findsOneWidget);
+  });
+
+  testWidgets('selection button reads Ma sélection, 3 articles', (
+    tester,
+  ) async {
+    for (final id in ['a', 'b', 'c']) {
+      ShoppingSelectionStore.add(
+        ShoppingSelectionItem(
+          localId: id,
+          merchantKey: 'zara',
+          merchantCode: 'zara',
+          merchantName: 'Zara',
+          name: 'Article $id',
+          priceAmount: null,
+          priceCurrency: null,
+          productUrl: Uri.parse('https://www.zara.com/fr/fr/a-$id.html'),
+          imageSourceUrl: null,
+          source: ShoppingItemSource.page,
+          addedAt: DateTime(2026, 12, 15),
+        ),
+      );
+    }
+    var opened = 0;
+    await pump(tester, onOpenSelection: () => opened++);
+    final handle = tester.ensureSemantics();
+    expect(find.bySemanticsLabel('Ma sélection, 3 articles'), findsOneWidget);
+    expect(
+      tester.getSemantics(_open),
+      matchesSemantics(
+        label: 'Ma sélection, 3 articles',
+        isButton: true,
+        isEnabled: true,
+        hasEnabledState: true,
+        hasTapAction: true,
+      ),
+    );
+    // Le nombre se voit, en chiffres tabulaires ; aucun IconButton.
+    final count = find.descendant(of: _open, matching: find.text('3'));
+    expect(count, findsOneWidget);
+    expect(
+      tester.widget<Text>(count).style?.fontFeatures,
+      contains(const FontFeature.tabularFigures()),
+    );
+    expect(
+      find.descendant(of: _bar, matching: find.byType(IconButton)),
+      findsNothing,
+    );
+    expect(find.byTooltip('Ma sélection, 3 articles'), findsOneWidget);
+    final size = tester.getSize(_open);
+    expect(size.height, greaterThanOrEqualTo(44));
+    expect(size.width, greaterThanOrEqualTo(64));
+    await tester.tap(_open);
+    await settle(tester);
+    expect(opened, 1);
+    handle.dispose();
   });
 }

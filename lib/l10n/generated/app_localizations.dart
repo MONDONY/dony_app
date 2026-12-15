@@ -47646,29 +47646,11 @@ abstract class AppLocalizations {
   /// **'Vous payez ce marchand directement, avec votre carte. Votre carte va chez le marchand, pas chez Yadony.'**
   String get shoppingSiteReminderGeneric;
 
-  /// Site d'un marchand dans l'app : rappel replié sur une ligne. {merchant} = nom de la boutique.
+  /// Site d'un marchand dans l'app : bulle de la croix qui ferme le rappel de paiement, montré à la première visite seulement.
   ///
   /// In fr, this message translates to:
-  /// **'Vous payez {merchant} directement'**
-  String shoppingSiteReminderShort(String merchant);
-
-  /// Site d'un marchand dans l'app : rappel replié pour un site hors de la vitrine.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous payez ce marchand directement'**
-  String get shoppingSiteReminderShortGeneric;
-
-  /// Site d'un marchand dans l'app : bulle du bouton qui replie le rappel de paiement.
-  ///
-  /// In fr, this message translates to:
-  /// **'Réduire le rappel'**
-  String get shoppingSiteReminderCollapse;
-
-  /// Site d'un marchand dans l'app : bulle du bouton qui déplie le rappel de paiement.
-  ///
-  /// In fr, this message translates to:
-  /// **'Afficher le rappel'**
-  String get shoppingSiteReminderExpand;
+  /// **'Fermer le rappel'**
+  String get shoppingSiteReminderClose;
 
   /// Site d'un marchand dans l'app : message discret quand la page tente d'ouvrir un lien qui n'est pas un site sécurisé (e-mail, téléphone, autre appli, http).
   ///

@@ -989,6 +989,60 @@ void main() {
       await c.close();
     });
 
+    test('without items : the site merchant code and name are drafted, '
+        'items 0', () async {
+      final c = cubit();
+      c.findTraveler(
+        'zara',
+        siteMerchantCode: 'zara',
+        siteMerchantName: 'Zara',
+      );
+
+      final draft = ShoppingCartDraftStore.current!;
+      expect(draft.merchantKey, 'zara');
+      expect(draft.merchantCode, 'zara');
+      expect(draft.merchantName, 'Zara');
+      expect(draft.items, isEmpty);
+      expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
+        'merchant': 'zara',
+        'items': 0,
+      });
+      await c.close();
+    });
+
+    test('site code that is not a code shape : neither drafted nor '
+        'measured', () async {
+      final c = cubit();
+      c.findTraveler(
+        'shop.example.com',
+        siteMerchantCode: 'https://shop.example.com',
+        siteMerchantName: 'shop.example.com',
+      );
+
+      final draft = ShoppingCartDraftStore.current!;
+      expect(draft.merchantCode, isNull);
+      expect(draft.merchantName, isNull);
+      expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
+        'items': 0,
+      });
+      await c.close();
+    });
+
+    test('items win over the site : code and name of the first line', () async {
+      final c = cubit();
+      await add(c, found());
+      c.findTraveler(
+        'zara',
+        siteMerchantCode: 'decathlon',
+        siteMerchantName: 'Decathlon',
+      );
+
+      final draft = ShoppingCartDraftStore.current!;
+      expect(draft.merchantCode, 'zara');
+      expect(draft.merchantName, 'Zara');
+      await c.close();
+    });
+
     test('other site : no shop code nor name in the draft, the host is '
         'never measured', () async {
       final c = cubit();
