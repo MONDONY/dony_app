@@ -280,9 +280,17 @@ void main() {
       verify: (_) => verifyNever(() => repo.thread(any())),
     );
 
-    test('une lecture a la fois', () async {
-      final pending = Completer<BidNegotiation>();
-      when(() => repo.thread('bid1')).thenAnswer((_) => pending.future);
+    test('une lecture a la fois, et une seule de plus pour les demandes '
+        'arrivees pendant', () async {
+      // Revue finale (M1) : la push d'accord arrivée pendant la relecture
+      // du premier plan était jetée, le fil gardait l'état d'avant.
+      final first = Completer<BidNegotiation>();
+      var reads = 0;
+      when(() => repo.thread('bid1')).thenAnswer(
+        (_) => ++reads == 1
+            ? first.future
+            : Future.value(_thread(status: 'AWAITING_PAYMENT')),
+      );
       final bloc = buildBloc()..emit(loaded());
       bloc
         ..add(const BidNegotiationRefreshRequested('bid1'))
@@ -294,14 +302,73 @@ void main() {
           ),
         );
       await Future<void>.delayed(Duration.zero);
-      pending.complete(_thread(status: 'AWAITING_PAYMENT'));
-      await Future<void>.delayed(Duration.zero);
-      verify(() => repo.thread('bid1')).called(1);
+      expect(reads, 1);
+      // La première lecture rapporte l'état d'avant l'accord.
+      first.complete(_thread());
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+      expect(reads, 2);
       expect(
         (bloc.state as BidNegotiationLoaded).negotiation.status,
         'AWAITING_PAYMENT',
       );
       await bloc.close();
+    });
+
+    test('pas de relecture rejouee quand une action a relu le fil', () async {
+      final first = Completer<BidNegotiation>();
+      when(() => repo.thread('bid1')).thenAnswer((_) => first.future);
+      when(
+        () => repo.accept('bid1'),
+      ).thenAnswer((_) async => _thread(status: 'AWAITING_PAYMENT'));
+      final bloc = buildBloc()..emit(loaded());
+      bloc
+        ..add(const BidNegotiationRefreshRequested('bid1'))
+        ..add(const BidNegotiationRefreshRequested('bid1'));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const BidNegotiationAcceptRequested('bid1'));
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+      first.complete(_thread());
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+      verify(() => repo.thread('bid1')).called(1);
+      expect(bloc.state, isA<BidNegotiationLoaded>());
+      expect(
+        (bloc.state as BidNegotiationLoaded).action,
+        BidNegotiationAction.accepted,
+      );
+      await bloc.close();
+    });
+
+    // Revue finale (I1) : action ratée après la sortie du fil (retour, ou
+    // « Discuter » qui referme le fil) : le bloc est fermé, la relecture ne
+    // doit jamais lever « Cannot add new events after calling close ».
+    test('action ratee apres la fermeture du bloc : aucune erreur non '
+        'rattrapee', () async {
+      when(() => repo.thread('bid1')).thenAnswer((_) async => _thread());
+      final errors = <Object>[];
+      final done = Completer<void>();
+      unawaited(
+        runZonedGuarded(() async {
+          // Le délai naît dans la zone gardée : son erreur y est livrée.
+          when(() => repo.accept('bid1')).thenAnswer((_) async {
+            await Future<void>.delayed(const Duration(milliseconds: 20));
+            throw const ConflictException(
+              'Fil clos',
+              code: 'negotiation-closed',
+            );
+          });
+          final bloc = buildBloc();
+          bloc.add(const BidNegotiationFetchRequested('bid1'));
+          await bloc.stream.firstWhere((s) => s is BidNegotiationLoaded);
+          bloc.add(const BidNegotiationAcceptRequested('bid1'));
+          await Future<void>.delayed(const Duration(milliseconds: 5));
+          await bloc.close();
+          await Future<void>.delayed(const Duration(milliseconds: 60));
+          done.complete();
+        }, (e, _) => errors.add(e)),
+      );
+      await done.future;
+      expect(errors, isEmpty);
+      verify(() => repo.thread('bid1')).called(1);
     });
 
     test('une relecture partie avant une action ne remplace jamais son '

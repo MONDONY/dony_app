@@ -237,6 +237,22 @@ void main() {
     expect(pay, findsOneWidget);
   });
 
+  // Revue finale (M4) : Face ID, la feuille Stripe ou le centre de
+  // notifications ne passent que par `inactive`.
+  testWidgets('Face ID ou le centre de notifications ne relisent pas', (
+    tester,
+  ) async {
+    await pump(tester);
+    acceptOnServer();
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await settle(tester);
+
+    expect(reads, hasLength(1));
+    expect(waiting, findsOneWidget);
+  });
+
   testWidgets('le fil redevenu l ecran du dessus se relit (conversation, '
       'fiche refermees)', (tester) async {
     final router = await pump(tester);
@@ -247,6 +263,10 @@ void main() {
     acceptOnServer();
     // Sous un autre écran, le premier plan ne relit rien : le retour s'en
     // charge.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await settle(tester);

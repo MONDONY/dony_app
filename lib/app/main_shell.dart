@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dony/app/activity_indicators.dart';
 import 'package:dony/app/notification_badge_sync.dart';
 import 'package:dony/app/rating_prompt_guard.dart';
 import 'package:dony/app/resume_refresh_policy.dart';
@@ -25,7 +26,6 @@ import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/bloc/bid_negotiation_list_bloc.dart';
 import 'package:dony/features/matching/bloc/traveler_bids_bloc.dart';
-import 'package:dony/features/matching/bloc/traveler_bids_event.dart';
 import 'package:dony/features/matching/bloc/traveler_bids_state.dart';
 import 'package:dony/features/messaging/bloc/conversation_list/conversation_list_bloc.dart';
 import 'package:dony/features/messaging/bloc/conversation_list/conversation_list_event.dart';
@@ -158,32 +158,16 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     unawaited(getIt<AnalyticsService>().logScreen(_tabScreenNames[index]));
   }
 
-  /// Recharge les compteurs qui allument le point d'attention de l'onglet
-  /// Activités et ses tuiles « Demandes reçues » et « Discussions de prix » :
-  /// demandes reçues (TravelerBidsBloc) + négociations actives, sur une
-  /// demande d'envoi (NegotiationListBloc) comme sur le prix d'un trajet
-  /// (BidNegotiationListBloc, commandes en ligne comprises). Les
-  /// notifications non lues n'en font pas partie — elles alimentent la
-  /// cloche de l'Accueil, rechargée de son côté.
-  ///
-  /// Relectures silencieuses : les compteurs restent affichés pendant
-  /// l'appel. Appelé au démarrage, à chaque push reçue application ouverte et
-  /// au retour au premier plan (recette du 15/12, E2).
+  /// Relit en silence les compteurs du point d'attention de l'onglet
+  /// Activités et de ses tuiles ([loadActivityIndicators]). Appelé au
+  /// démarrage et à chaque push reçue application ouverte ; le vrai retour
+  /// d'arrière-plan passe par [ActivityIndicatorsResumeReload] (recette du
+  /// 15/12, E2).
   void _loadActivityIndicators() {
     if (!mounted) {
       return;
     }
-    context.read<TravelerBidsBloc>().add(
-      const TravelerBidsRequested(force: true),
-    );
-    context.read<NegotiationListBloc>().add(
-      const NegotiationListRefreshRequested(),
-    );
-    if (getIt.isRegistered<BidNegotiationListBloc>()) {
-      getIt<BidNegotiationListBloc>().add(
-        const BidNegotiationListRefreshRequested(),
-      );
-    }
+    loadActivityIndicators(context);
   }
 
   void _onTap(int index) {
@@ -344,18 +328,6 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     unawaited(_badgeSync.onLifecycleChanged(state));
     final hiddenAt = _hiddenAt;
     _hiddenAt = null;
-    // Vrai retour d'arrière-plan (pas Face ID ni le centre de
-    // notifications) : une discussion a pu avancer pendant l'absence, sans
-    // push reçue application ouverte. Onglet Activités affiché : tout le hub
-    // se relit (même chemin que le retour sur l'onglet, bridé à 3 s), ses
-    // tuiles comprises ; sinon seuls les compteurs du point de l'onglet.
-    if (hiddenAt != null) {
-      if (widget.navigationShell.currentIndex == 1) {
-        getIt<EnvoisRefreshNotifier>().requestRefresh();
-      } else {
-        _loadActivityIndicators();
-      }
-    }
     // Support et compte Stripe ne bougent pas en quelques secondes : on ne les
     // relit qu'après une vraie absence, pas après Face ID ou un coup d'œil au
     // centre de notifications.
@@ -407,88 +379,94 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return ConsentPromptHost(
-      // Modals vidéo de l'admin : APP_OPEN puis le déclencheur de l'onglet
-      // affiché, jamais par-dessus une autre feuille.
-      child: VideoModalHost(
-        tabIndex: widget.navigationShell.currentIndex,
-        child: RatingPromptHost(
-          cubit: _ratingPrompt,
-          enabled: () => getIt<FirebaseSessionProbe>().hasRealSession,
-          canPresent: shellCanPresentRatingSheet,
-          onLegacy: () {
-            final ratingBloc = context.read<RatingBloc>();
-            if (!ratingBloc.isClosed) {
-              ratingBloc.add(const PendingRatingChecked());
-            }
-          },
-          onSheetClosed: notifyDeliveryMomentForRatingQueue,
-          child: MultiBlocListener(
-            listeners: [
-              NotificationBadgeListener(badge: getIt<AppBadgeService>()),
-              BlocListener<RatingBloc, RatingState>(
-                listener: (context, state) {
-                  if (state is PendingRatingFound && !_ratingPromptShown) {
-                    _ratingPromptShown = true;
-                    notifyDeliveryMomentForRatingPrompt(state);
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (!mounted) return;
-                      RatingBottomSheet.show(
-                        context,
-                        bidId: state.bidId,
-                        travelerName: state.otherPartyName,
-                        isTravelerRating: state.isTravelerRating,
-                      );
-                    });
+    // Vrai retour d'arrière-plan : les compteurs d'Activités se relisent en
+    // silence, quel que soit l'onglet (le toucher de l'onglet garde sa
+    // relecture complète du hub).
+    return ActivityIndicatorsResumeReload(
+      child: ConsentPromptHost(
+        // Modals vidéo de l'admin : APP_OPEN puis le déclencheur de l'onglet
+        // affiché, jamais par-dessus une autre feuille.
+        child: VideoModalHost(
+          tabIndex: widget.navigationShell.currentIndex,
+          child: RatingPromptHost(
+            cubit: _ratingPrompt,
+            enabled: () => getIt<FirebaseSessionProbe>().hasRealSession,
+            canPresent: shellCanPresentRatingSheet,
+            onLegacy: () {
+              final ratingBloc = context.read<RatingBloc>();
+              if (!ratingBloc.isClosed) {
+                ratingBloc.add(const PendingRatingChecked());
+              }
+            },
+            onSheetClosed: notifyDeliveryMomentForRatingQueue,
+            child: MultiBlocListener(
+              listeners: [
+                NotificationBadgeListener(badge: getIt<AppBadgeService>()),
+                BlocListener<RatingBloc, RatingState>(
+                  listener: (context, state) {
+                    if (state is PendingRatingFound && !_ratingPromptShown) {
+                      _ratingPromptShown = true;
+                      notifyDeliveryMomentForRatingPrompt(state);
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (!mounted) return;
+                        RatingBottomSheet.show(
+                          context,
+                          bidId: state.bidId,
+                          travelerName: state.otherPartyName,
+                          isTravelerRating: state.isTravelerRating,
+                        );
+                      });
+                    }
+                  },
+                ),
+              ],
+              child: BlocBuilder<StripeAccountBloc, StripeAccountState>(
+                buildWhen: (prev, curr) {
+                  if (prev is StripeAccountReady &&
+                      curr is StripeAccountReady) {
+                    return prev.accountStatus.isRejected !=
+                        curr.accountStatus.isRejected;
                   }
+                  return prev.runtimeType != curr.runtimeType;
+                },
+                builder: (context, accountState) {
+                  Widget? banner;
+                  // Seul un compte REJETÉ garde un bandeau permanent : c'est un état
+                  // terminal qui exige de contacter le support, l'utilisateur doit le
+                  // voir sans le chercher.
+                  //
+                  // Un compte simplement désactivé n'en a plus : le bandeau squattait
+                  // le haut de toutes les pages avec l'allure d'une erreur réseau,
+                  // pour un état qui se règle en reprenant l'onboarding Stripe. Le
+                  // gating de `/trips/create` (voir router.dart) suffit à l'annoncer
+                  // au moment où il gêne vraiment.
+                  if (accountState is StripeAccountReady) {
+                    if (accountState.accountStatus.isRejected) {
+                      banner = const AccountRejectedBanner();
+                    }
+                  }
+                  return Scaffold(
+                    // Le contenu passe DERRIÈRE la bottom nav (bar ancrée dont le
+                    // fond s'étend sous le home indicator). Scaffold injecte la
+                    // hauteur de la nav dans MediaQuery.padding.bottom du body,
+                    // donc les écrans en SafeArea réservent l'espace.
+                    extendBody: true,
+                    body: Column(
+                      children: [
+                        ?banner,
+                        const AppUpdatePromptGate(
+                          key: ValueKey('app-update-prompt'),
+                        ),
+                        Expanded(child: widget.navigationShell),
+                      ],
+                    ),
+                    bottomNavigationBar: MainShellBottomNav(
+                      currentIndex: widget.navigationShell.currentIndex,
+                      onTap: _onTap,
+                    ),
+                  );
                 },
               ),
-            ],
-            child: BlocBuilder<StripeAccountBloc, StripeAccountState>(
-              buildWhen: (prev, curr) {
-                if (prev is StripeAccountReady && curr is StripeAccountReady) {
-                  return prev.accountStatus.isRejected !=
-                      curr.accountStatus.isRejected;
-                }
-                return prev.runtimeType != curr.runtimeType;
-              },
-              builder: (context, accountState) {
-                Widget? banner;
-                // Seul un compte REJETÉ garde un bandeau permanent : c'est un état
-                // terminal qui exige de contacter le support, l'utilisateur doit le
-                // voir sans le chercher.
-                //
-                // Un compte simplement désactivé n'en a plus : le bandeau squattait
-                // le haut de toutes les pages avec l'allure d'une erreur réseau,
-                // pour un état qui se règle en reprenant l'onboarding Stripe. Le
-                // gating de `/trips/create` (voir router.dart) suffit à l'annoncer
-                // au moment où il gêne vraiment.
-                if (accountState is StripeAccountReady) {
-                  if (accountState.accountStatus.isRejected) {
-                    banner = const AccountRejectedBanner();
-                  }
-                }
-                return Scaffold(
-                  // Le contenu passe DERRIÈRE la bottom nav (bar ancrée dont le
-                  // fond s'étend sous le home indicator). Scaffold injecte la
-                  // hauteur de la nav dans MediaQuery.padding.bottom du body,
-                  // donc les écrans en SafeArea réservent l'espace.
-                  extendBody: true,
-                  body: Column(
-                    children: [
-                      ?banner,
-                      const AppUpdatePromptGate(
-                        key: ValueKey('app-update-prompt'),
-                      ),
-                      Expanded(child: widget.navigationShell),
-                    ],
-                  ),
-                  bottomNavigationBar: MainShellBottomNav(
-                    currentIndex: widget.navigationShell.currentIndex,
-                    onTap: _onTap,
-                  ),
-                );
-              },
             ),
           ),
         ),

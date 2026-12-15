@@ -64,6 +64,11 @@ class BidNegotiationBloc
   /// Relecture silencieuse en cours : une seule à la fois.
   bool _refreshing = false;
 
+  /// Relecture demandée pendant celle en cours (push d'accord arrivée
+  /// pendant la relecture du premier plan) : rejouée une fois à la fin,
+  /// jamais jetée, sinon le fil gardait l'état d'avant l'accord.
+  bool _refreshAgain = false;
+
   void _startLoading(Emitter<BidNegotiationState> emit) {
     _loadSeq++;
     emit(const BidNegotiationLoading());
@@ -111,7 +116,9 @@ class BidNegotiationBloc
     String? refreshBidId,
   }) {
     emit(BidNegotiationError(unwrapDioError(e), negotiation: _cachedThread));
-    if (refreshBidId != null && _cachedThread != null) {
+    // Écran quitté pendant l'appel : le bloc est fermé, `add` lèverait
+    // « Cannot add new events after calling close » (erreur non rattrapée).
+    if (refreshBidId != null && _cachedThread != null && !isClosed) {
       add(BidNegotiationRefreshRequested(refreshBidId));
     }
   }
@@ -127,12 +134,15 @@ class BidNegotiationBloc
             push['type'] == 'NEW_MESSAGE')) {
       return;
     }
-    if (_refreshing ||
-        state is BidNegotiationInitial ||
-        state is BidNegotiationLoading) {
+    if (state is BidNegotiationInitial || state is BidNegotiationLoading) {
+      return;
+    }
+    if (_refreshing) {
+      _refreshAgain = true;
       return;
     }
     _refreshing = true;
+    _refreshAgain = false;
     final seq = _loadSeq;
     try {
       final thread = await _withGrid(await _repository.thread(event.bidId));
@@ -142,6 +152,13 @@ class BidNegotiationBloc
       // Silence intentionnel : le fil affiché reste lisible.
     } finally {
       _refreshing = false;
+      // Une seule relecture de plus pour toutes les demandes arrivées
+      // pendant celle-ci. Inutile si une action a relu le fil entre-temps.
+      final again = _refreshAgain;
+      _refreshAgain = false;
+      if (again && !isClosed && seq == _loadSeq) {
+        add(BidNegotiationRefreshRequested(event.bidId));
+      }
     }
   }
 

@@ -140,10 +140,12 @@ class _BidNegotiationThreadScreenState
         BidNegotiationReadRequested(widget.bidId),
       );
     });
-    // Sous un autre écran, le retour au premier plan n'a rien à relire : le
-    // retour sur le fil s'en charge.
+    // Vrai retour d'arrière-plan seulement (`onShow` : l'app redevient
+    // visible), jamais Face ID, la feuille Stripe ni le centre de
+    // notifications (`inactive` puis `resumed`). Sous un autre écran, rien à
+    // relire : le retour sur le fil s'en charge.
     _lifecycle = AppLifecycleListener(
-      onResume: () {
+      onShow: () {
         if (_returns.onTop) _refreshSilently();
       },
     );
