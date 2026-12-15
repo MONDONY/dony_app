@@ -169,7 +169,11 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
     // rappel générique (jamais l'hôte dans une phrase de rappel).
     final merchant = _merchant(context.read<ShoppingMerchantsCubit>().state);
     unawaited(
-      ShoppingCardRefusedSheet.show(context, merchantName: merchant?.name),
+      ShoppingCardRefusedSheet.show(
+        context,
+        merchantName: merchant?.name,
+        onOpenInBrowser: () => unawaited(_openInBrowser(surface: 'help')),
+      ),
     );
   }
 
@@ -179,13 +183,17 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
   }
 
   /// La page dans le navigateur du téléphone : celle affichée si elle est en
-  /// `https`, sinon l'adresse de départ.
-  Future<void> _openInBrowser() async {
+  /// `https`, sinon l'adresse de départ. Secours de la carte refusée ou de la
+  /// banque qui ne s'affiche pas ([surface] `help`, feuille d'aide) et de la
+  /// page en échec (`error`) ; mesuré une fois le navigateur ouvert.
+  Future<void> _openInBrowser({required String surface}) async {
+    final cubit = context.read<ShoppingSiteCubit>();
     final url = await _site.currentUrl() ?? widget.args.startUrl;
     final launcher = getIt.isRegistered<ExternalUrlLauncher>()
         ? getIt<ExternalUrlLauncher>()
         : ExternalUrlLauncher();
     final opened = await launcher.open(url);
+    if (opened) cubit.browserOpened(surface: surface);
     if (opened || !mounted) return;
     DonySnackbar.show(
       context,
@@ -301,7 +309,8 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
                         if (state.failed) {
                           return _SiteErrorView(
                             onRetry: _retry,
-                            onOpenInBrowser: () => unawaited(_openInBrowser()),
+                            onOpenInBrowser: () =>
+                                unawaited(_openInBrowser(surface: 'error')),
                           );
                         }
                         if (!state.loading) return const SizedBox.shrink();

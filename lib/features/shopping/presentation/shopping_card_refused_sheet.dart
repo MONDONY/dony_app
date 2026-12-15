@@ -14,15 +14,24 @@ import 'package:flutter/material.dart';
 /// à activer dans l'appli de la banque, plafond), puis le transport déjà
 /// payé, remboursable en annulant avant la réception du colis.
 ///
-/// Le bouton « Compris » est dans le pied collant. Masquée du replay (le
+/// Le bouton « Compris » est dans le pied collant, suivi d'« Ouvrir dans le
+/// navigateur » quand l'appelant le permet : là où l'on arrive quand la carte
+/// est refusée ou que la page de la banque ne s'affiche pas. Une note dit ce
+/// qui ne suit pas (le panier) et où reste l'adresse. Masquée du replay (le
 /// site du marchand l'est déjà, la feuille suit la même règle).
 abstract final class ShoppingCardRefusedSheet {
   /// Nom de la feuille dans les mesures d'écran (`/sheet/...`).
   static const analyticsName = 'shopping/card-refused';
 
   /// [merchantName] : nom de la boutique du site (« Zara ») pour le rappel ;
-  /// nul pour un autre site (rappel générique).
-  static Future<void> show(BuildContext context, {String? merchantName}) {
+  /// nul pour un autre site (rappel générique). [onOpenInBrowser] : ouvre la
+  /// page dans le navigateur du téléphone, une fois la feuille fermée ; nul :
+  /// ni bouton, ni note.
+  static Future<void> show(
+    BuildContext context, {
+    String? merchantName,
+    VoidCallback? onOpenInBrowser,
+  }) {
     final l = context.l10n;
     return DonyBottomSheet.show<void>(
       context,
@@ -30,13 +39,39 @@ abstract final class ShoppingCardRefusedSheet {
       analyticsName: analyticsName,
       maskReplay: true,
       stickyBottom: Builder(
-        builder: (ctx) => DonyButton(
-          key: const Key('shopping-card-refused-ok'),
-          label: l.shoppingCardRefusedOk,
-          onPressed: () => Navigator.of(ctx).pop(),
-        ),
+        builder: (ctx) {
+          final ok = DonyButton(
+            key: const Key('shopping-card-refused-ok'),
+            label: l.shoppingCardRefusedOk,
+            onPressed: () => Navigator.of(ctx).pop(),
+          );
+          if (onOpenInBrowser == null) return ok;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ok,
+              const SizedBox(height: DonySpacing.sm),
+              DonyButton(
+                key: const Key('shopping-card-refused-browser'),
+                label: l.shoppingSiteOpenInBrowser,
+                iconAsset: 'external-link',
+                variant: DonyButtonVariant.secondary,
+                onPressed: () {
+                  // Un second appui pendant la fermeture quitterait le site.
+                  if (!(ModalRoute.of(ctx)?.isCurrent ?? false)) return;
+                  Navigator.of(ctx).pop();
+                  onOpenInBrowser();
+                },
+              ),
+            ],
+          );
+        },
       ),
-      child: ShoppingCardRefusedContent(merchantName: merchantName),
+      child: ShoppingCardRefusedContent(
+        merchantName: merchantName,
+        withBrowser: onOpenInBrowser != null,
+      ),
     );
   }
 }
@@ -45,10 +80,18 @@ abstract final class ShoppingCardRefusedSheet {
 /// la carte refusée et le rappel sur le transport. Sans bouton (il est dans
 /// le pied collant).
 class ShoppingCardRefusedContent extends StatelessWidget {
-  const ShoppingCardRefusedContent({super.key, this.merchantName});
+  const ShoppingCardRefusedContent({
+    super.key,
+    this.merchantName,
+    this.withBrowser = false,
+  });
 
   /// Nom de la boutique du site, nul pour un autre site.
   final String? merchantName;
+
+  /// Le pied propose « Ouvrir dans le navigateur » : la note qui le
+  /// concerne s'affiche.
+  final bool withBrowser;
 
   @override
   Widget build(BuildContext context) {
@@ -153,6 +196,17 @@ class ShoppingCardRefusedContent extends StatelessWidget {
               ],
             ),
           ),
+          if (withBrowser) ...[
+            const SizedBox(height: DonySpacing.base),
+            Text(
+              l.shoppingSiteBrowserNote,
+              key: const Key('shopping-card-refused-browser-note'),
+              style: tt.bodySmall?.copyWith(
+                color: cs.onSurfaceVariant,
+                height: 1.35,
+              ),
+            ),
+          ],
         ],
       ),
     );

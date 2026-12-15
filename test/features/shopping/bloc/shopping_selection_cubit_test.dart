@@ -1038,6 +1038,7 @@ void main() {
       expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
         'merchant': 'zara',
         'items': 2,
+        'surface': 'sheet',
       });
       await c.close();
     });
@@ -1076,6 +1077,7 @@ void main() {
       expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
         'merchant': 'zara',
         'items': 0,
+        'surface': 'sheet',
       });
       await c.close();
     });
@@ -1092,6 +1094,19 @@ void main() {
       expect(draft.merchantName, isNull);
       expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
         'items': 0,
+        'surface': 'sheet',
+      });
+      await c.close();
+    });
+
+    test('drafted from the home: measured with its surface', () async {
+      final c = cubit();
+      await add(c, found());
+      c.findTraveler('zara', surface: 'home');
+      expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
+        'merchant': 'zara',
+        'items': 1,
+        'surface': 'home',
       });
       await c.close();
     });
@@ -1126,6 +1141,7 @@ void main() {
       expect(draft.merchantCodes, ['other']);
       expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
         'items': 1,
+        'surface': 'sheet',
       });
       await c.close();
     });

@@ -2263,6 +2263,14 @@ abstract final class AnalyticsEvents {
   /// règle que `shopping_site_opened`).
   static const shoppingSiteHelpOpened = 'shopping_site_help_opened';
 
+  /// « Ouvrir dans le navigateur » : la page du site du marchand s'est
+  /// ouverte dans le navigateur du téléphone
+  /// (`ShoppingSiteCubit.browserOpened`). Propriétés `merchant` (même règle
+  /// que `shopping_site_opened`) et `surface` : `help` (feuille d'aide, carte
+  /// refusée ou banque qui ne s'affiche pas) ou `error` (vue d'erreur de la
+  /// page). Rien si le navigateur ne s'ouvre pas. Jamais l'adresse ni l'hôte.
+  static const shoppingSiteBrowserOpened = 'shopping_site_browser_opened';
+
   /// La page principale du site du marchand ne se charge pas (les
   /// sous-ressources sont ignorées) : vue d'erreur avec « Réessayer »
   /// (`ShoppingSiteCubit.mainFrameFailed`). Propriétés `merchant`,
@@ -2271,16 +2279,16 @@ abstract final class AnalyticsEvents {
   /// de l'erreur, qui peut la contenir.
   static const shoppingSiteLoadFailed = 'shopping_site_load_failed';
 
-  /// « Trouver un voyageur » touché, sous la page du site du marchand
-  /// (`ShoppingSiteCubit.findTraveler`) ou dans « Ma sélection »
-  /// (`ShoppingSelectionCubit.findTraveler`) : l'achat est gardé en
+  /// « Trouver un voyageur » touché dans « Ma sélection » ou dans « En
+  /// cours » de la vitrine (`ShoppingSelectionCubit.findTraveler`) : l'achat est gardé en
   /// brouillon (boutique et articles de cette boutique dans la sélection,
   /// jamais de lien de panier) et « Voyageurs pour votre commande »
   /// (`/shopping/voyageurs`) s'ouvre.
   /// Propriétés `merchant` (même code que `shopping_site_opened`, absent
-  /// pour un autre site) et `items` (articles de la boutique dans le
-  /// brouillon, 0 possible sous la page). Jamais l'adresse de la page ni
-  /// l'hôte.
+  /// pour un autre site), `items` (articles de la boutique dans le
+  /// brouillon, 0 possible pour la boutique du site) et `surface` (`sheet` :
+  /// « Ma sélection », `home` : « En cours »). Jamais l'adresse de la page
+  /// ni l'hôte.
   static const shoppingFindTravelerTapped = 'shopping_find_traveler_tapped';
 
   /// « Voyageurs pour votre commande » (`/shopping/voyageurs`) affiché avec

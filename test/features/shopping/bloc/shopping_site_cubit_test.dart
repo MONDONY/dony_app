@@ -336,6 +336,19 @@ void main() {
     expect(emitted(AnalyticsEvents.shoppingSiteHelpOpened).single, isEmpty);
   });
 
+  test('navigateur ouvert : le code et la surface seulement', () {
+    cubit()
+      ..opened(merchantCode: 'zara', startUrl: _zara, withParcel: true)
+      ..browserOpened(surface: 'help');
+    cubit()
+      ..opened(merchantCode: null, startUrl: _other, withParcel: false)
+      ..browserOpened(surface: 'error');
+    expect(emitted(AnalyticsEvents.shoppingSiteBrowserOpened), [
+      {'merchant': 'zara', 'surface': 'help'},
+      {'surface': 'error'},
+    ]);
+  });
+
   test('rappels de la WebView après la fermeture : sans effet', () async {
     final c = cubit();
     await c.close();

@@ -10,6 +10,7 @@ import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/domain/shopping_analytics.dart';
 import 'package:dony/features/shopping/domain/shopping_price_display.dart';
+import 'package:dony/features/shopping/presentation/shopping_item_row.dart';
 import 'package:dony/features/shopping/presentation/shopping_price_label.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -28,6 +29,11 @@ import 'package:flutter/material.dart';
 /// l'adresse n'est pas sûre n'a pas de lien. Le nom est un texte, jamais
 /// interprété.
 ///
+/// [onOpenItem] remplace ce navigateur : « En cours » de la vitrine ouvre
+/// l'article dans le site du marchand, dans l'app. L'adresse y passe la même
+/// vérification avant l'appel, et `shopping_item_link_opened` n'est pas
+/// mesuré (l'appelant mesure son geste).
+///
 /// Au-delà de [maxRows] lignes, « + N autres articles » ouvre une feuille avec
 /// la liste entière (sans bouton). Sous `DonyReplayMask` : ni un nom, ni une
 /// image d'article ne part dans le replay.
@@ -44,6 +50,7 @@ class ShoppingItemsList extends StatelessWidget {
     this.merchantCode,
     this.merchantName,
     this.launcher,
+    this.onOpenItem,
   });
 
   final List<ShoppingItem> items;
@@ -57,12 +64,14 @@ class ShoppingItemsList extends StatelessWidget {
   /// Injecté en test ; sinon celui du conteneur.
   final ExternalUrlLauncher? launcher;
 
+  /// Ouvre un article à la place du navigateur du téléphone. Depuis la liste
+  /// entière, la feuille se ferme d'abord.
+  final void Function(ShoppingItem item)? onOpenItem;
+
   @override
   Widget build(BuildContext context) {
     final shown = items.length > maxRows ? items.take(maxRows).toList() : items;
     final hidden = items.length - shown.length;
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
     return DonyReplayMask(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -75,26 +84,10 @@ class ShoppingItemsList extends StatelessWidget {
             ),
           ],
           if (hidden > 0)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
-                key: const Key('shopping-items-more'),
-                onPressed: () => unawaited(_showAll(context)),
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: const Size(kDonyMinTapTarget, kDonyMinTapTarget),
-                  tapTargetSize: MaterialTapTargetSize.padded,
-                  alignment: AlignmentDirectional.centerStart,
-                  foregroundColor: cs.primary,
-                  textStyle: tt.labelLarge,
-                ),
-                child: Text(
-                  context.l10n.shoppingItemsMore(hidden),
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
+            ShoppingMoreItemsLink(
+              buttonKey: const Key('shopping-items-more'),
+              count: hidden,
+              onTap: () => unawaited(_showAll(context)),
             ),
         ],
       ),
@@ -103,23 +96,42 @@ class ShoppingItemsList extends StatelessWidget {
 
   Future<void> _showAll(BuildContext context) {
     final l = context.l10n;
+    final open = onOpenItem;
     return DonyBottomSheet.show<void>(
       context,
       title: l.shoppingItemsSheetTitle,
       maskReplay: true,
-      child: ShoppingItemsList(
-        items: items,
-        maxRows: items.length,
-        forTraveler: forTraveler,
-        merchantCode: merchantCode,
-        merchantName: merchantName,
-        launcher: launcher,
+      child: Builder(
+        builder: (sheetContext) => ShoppingItemsList(
+          items: items,
+          maxRows: items.length,
+          forTraveler: forTraveler,
+          merchantCode: merchantCode,
+          merchantName: merchantName,
+          launcher: launcher,
+          onOpenItem: open == null
+              ? null
+              : (item) {
+                  // Un second appui pendant la fermeture fermerait l'écran
+                  // dessous.
+                  if (!(ModalRoute.of(sheetContext)?.isCurrent ?? false)) {
+                    return;
+                  }
+                  Navigator.of(sheetContext).pop();
+                  open(item);
+                },
+        ),
       ),
     );
   }
 
   Future<void> _open(BuildContext context, ShoppingItem item) async {
     if (!_canOpen(item)) return;
+    final open = onOpenItem;
+    if (open != null) {
+      open(item);
+      return;
+    }
     final opener =
         launcher ?? getItSafe<ExternalUrlLauncher>() ?? ExternalUrlLauncher();
     final opened = await opener.open(item.productUrl);
@@ -217,41 +229,10 @@ class _ItemRow extends StatelessWidget {
                 ),
               ),
               if (_canOpen(item))
-                // Annoncé avec le nom de l'article : plusieurs liens
-                // identiques se suivent dans la liste. `onTap` explicite : le
-                // nœud remplace celui du bouton.
-                Semantics(
-                  link: true,
-                  label: l.shoppingItemOpenLabel(item.name),
-                  onTap: onOpen,
-                  excludeSemantics: true,
-                  child: TextButton(
-                    key: Key('shopping-items-open-${item.id}'),
-                    onPressed: onOpen,
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(kDonyMinTapTarget, 36),
-                      tapTargetSize: MaterialTapTargetSize.padded,
-                      alignment: AlignmentDirectional.centerStart,
-                      foregroundColor: cs.primary,
-                      textStyle: tt.labelLarge,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        DonyIcon('link', size: 15, color: cs.primary),
-                        const SizedBox(width: DonySpacing.xs),
-                        Flexible(
-                          child: Text(
-                            l.shoppingItemOpen,
-                            maxLines: 1,
-                            softWrap: false,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                ShoppingItemOpenLink(
+                  buttonKey: Key('shopping-items-open-${item.id}'),
+                  name: item.name,
+                  onOpen: onOpen,
                 ),
             ],
           ),

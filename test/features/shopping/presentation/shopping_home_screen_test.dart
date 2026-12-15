@@ -1,12 +1,19 @@
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_ongoing_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
+import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_home_screen.dart';
+import 'package:dony/features/shopping/presentation/shopping_ongoing_section.dart';
 import 'package:dony/features/shopping/presentation/shopping_other_site_field.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -17,10 +24,14 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/app_fonts.dart';
 import '../../../helpers/button_label_fit.dart';
+import '../../../helpers/shopping_fiche_test_helpers.dart';
+import '../../../helpers/shopping_selection_test_doubles.dart';
 
 class _MockAnalytics extends Mock implements AnalyticsService {}
 
 class _MockRepository extends Mock implements IShoppingMerchantsRepository {}
+
+class _MockBidRepository extends Mock implements BidRepository {}
 
 ShoppingMerchant _m(
   String code,
@@ -90,6 +101,13 @@ const _messages = {
 void main() {
   late _MockAnalytics analytics;
   late _MockRepository repository;
+  late _MockBidRepository bids;
+
+  /// Session d'un vrai compte (faux : visiteur).
+  late bool realSession;
+
+  /// Colis servis par `GET /bids/me`.
+  late List<BidModel> parcels;
   late List<Object?> opened;
 
   setUpAll(loadAppFonts);
@@ -101,17 +119,42 @@ void main() {
     ).thenAnswer((_) async {});
     repository = _MockRepository();
     when(repository.merchants).thenAnswer((_) async => _merchants);
+    bids = _MockBidRepository();
+    realSession = true;
+    parcels = [];
+    when(
+      () => bids.getMyBidsFiltered(
+        statuses: any(named: 'statuses'),
+        includeNegotiating: any(named: 'includeNegotiating'),
+        maxPages: any(named: 'maxPages'),
+      ),
+    ).thenAnswer((_) async => parcels);
     opened = [];
+    ShoppingSelectionStore.clear();
     _SeededMerchantsCubit.loads = 0;
     await getIt.reset();
     getIt
+      ..registerFactory<ShoppingOngoingCubit>(
+        () => ShoppingOngoingCubit(
+          bids,
+          analytics,
+          hasRealSession: () => realSession,
+        ),
+      )
+      ..registerFactory<ShoppingSelectionCubit>(
+        () => ShoppingSelectionCubit(analytics, FakeShoppingImages()),
+      )
       ..registerFactory<ShoppingMerchantsCubit>(
         () => _SeededMerchantsCubit(repository, _merchants),
       )
       ..registerFactory<ShoppingHomeCubit>(() => ShoppingHomeCubit(analytics));
   });
 
-  tearDown(() => getIt.reset());
+  tearDown(() async {
+    ShoppingSelectionStore.clear();
+    resetShoppingFlagForTest();
+    await getIt.reset();
+  });
 
   Future<void> settle(WidgetTester tester) async {
     for (var i = 0; i < 8; i++) {
@@ -271,6 +314,141 @@ void main() {
 
       expect(_SeededMerchantsCubit.loads, 1);
     });
+  });
+
+  group('En cours', () {
+    final title = find.text('En cours');
+
+    void select() => ShoppingSelectionStore.add(
+      ShoppingSelectionItem(
+        localId: 'z1',
+        merchantKey: 'zara',
+        merchantCode: 'zara',
+        merchantName: 'Zara',
+        name: 'Robe midi satinée',
+        priceAmount: 39.95,
+        priceCurrency: 'EUR',
+        productUrl: Uri.parse('https://www.zara.com/fr/robe-p1.html'),
+        imageSourceUrl: null,
+        source: ShoppingItemSource.page,
+        addedAt: DateTime(2026, 12, 15, 10),
+      ),
+    );
+
+    BidModel accepted() => shoppingTestBid(
+      id: 'a',
+      shopping: shoppingTestView(
+        receptionAddress: null,
+        items: [
+          shoppingTestItem(
+            productUrl: 'https://www.zara.com/fr/p1.html',
+            imageUrl: null,
+          ),
+        ],
+      ),
+    );
+
+    setUp(() => setShoppingConfig(const ShoppingConfig(enabled: true)));
+
+    testWidgets('nothing to show: the screen is unchanged', (tester) async {
+      resetShoppingFlagForTest();
+      await pump(tester);
+      final before = tester.getTopLeft(find.text('Comment ça marche')).dy;
+
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      await pump(tester);
+
+      expect(title, findsNothing);
+      expect(
+        tester
+            .getSize(find.byType(ShoppingOngoingSection, skipOffstage: false))
+            .height,
+        0,
+      );
+      expect(tester.getTopLeft(find.text('Comment ça marche')).dy, before);
+    });
+
+    testWidgets('no section for a guest', (tester) async {
+      realSession = false;
+      select();
+      parcels = [accepted()];
+      await pump(tester);
+
+      expect(title, findsNothing);
+      expect(find.text('Robe midi satinée'), findsNothing);
+      verifyZeroInteractions(bids);
+    });
+
+    testWidgets('under the introduction, above how it works', (tester) async {
+      select();
+      parcels = [accepted()];
+      await pump(tester, size: const Size(400, 2400));
+
+      final tops = [
+        for (final finder in [
+          find.textContaining('Commandez sur vos sites préférés'),
+          title,
+          find.text('À commander chez Zara'),
+          find.text('Votre sélection chez Zara'),
+          find.text('Comment ça marche'),
+        ])
+          tester.getTopLeft(finder).dy,
+      ];
+      expect(tops, [...tops]..sort());
+    });
+
+    // La liste démonte ce qui sort de l'écran : la section reste montée pour
+    // voir le retour d'une boutique ouverte par sa tuile.
+    testWidgets('a shop opened from its tile, section scrolled away: back '
+        'home, the ordered parcel is gone', (tester) async {
+      parcels = [accepted()];
+      when(() => bids.getBidById('a')).thenAnswer(
+        (_) async => shoppingTestBid(
+          id: 'a',
+          shopping: shoppingTestView(orders: [shoppingTestOrder()]),
+        ),
+      );
+      await pump(tester, size: const Size(360, 640));
+      expect(title, findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        _merchant('amazon'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.drag(
+        find.byKey(const Key('shopping-home-list')),
+        const Offset(0, -2000),
+      );
+      await settle(tester);
+      await tester.tap(_merchant('zalando'));
+      await settle(tester);
+      expect(opened, hasLength(1));
+
+      GoRouter.of(tester.element(find.text('site'))).pop();
+      await settle(tester);
+      await tester.drag(
+        find.byKey(const Key('shopping-home-list')),
+        const Offset(0, 4000),
+      );
+      await settle(tester);
+
+      verify(() => bids.getBidById('a')).called(1);
+      expect(find.text('Comment ça marche'), findsOneWidget);
+      expect(title, findsNothing);
+    });
+
+    for (final locale in [AppL10n.fr, AppL10n.en]) {
+      testWidgets('360 dp ${locale.languageCode} : sans débordement, '
+          'libellés entiers', (tester) async {
+        select();
+        parcels = [accepted()];
+        await pump(tester, locale: locale, size: const Size(360, 3000));
+
+        expect(tester.takeException(), isNull);
+        expectDonyButtonLabelsFit(tester, find.byType(ShoppingOngoingSection));
+      });
+    }
   });
 
   group('filtres', () {

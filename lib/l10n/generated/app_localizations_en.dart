@@ -29584,6 +29584,69 @@ class AppLocalizationsEn extends AppLocalizations {
       'No store matches. Paste the site\'s link, or choose “Another site”.';
 
   @override
+  String get shoppingOngoingTitle => 'In progress';
+
+  @override
+  String shoppingOngoingOrderTitle(String merchant) {
+    return 'To order from $merchant';
+  }
+
+  @override
+  String shoppingOngoingOrderLine(String traveler, String date) {
+    return 'Accepted by $traveler, leaving on $date';
+  }
+
+  @override
+  String shoppingOngoingOrderLineNoDate(String traveler) {
+    return 'Accepted by $traveler';
+  }
+
+  @override
+  String get shoppingOngoingOrderHint =>
+      'On the site, the address to copy shows above the keyboard';
+
+  @override
+  String shoppingOngoingCash(String amount) {
+    return 'Transport: $amount cash on delivery';
+  }
+
+  @override
+  String get shoppingOngoingParcel => 'View my parcel';
+
+  @override
+  String shoppingOngoingPayTitle(String merchant) {
+    return 'Transport to pay for $merchant';
+  }
+
+  @override
+  String shoppingOngoingSelectionTitle(String merchant) {
+    return 'Your picks from $merchant';
+  }
+
+  @override
+  String shoppingOngoingSelectionNote(String merchant) {
+    return 'Don\'t pay $merchant before a traveler agrees';
+  }
+
+  @override
+  String shoppingOngoingResume(String merchant) {
+    return 'Resume at $merchant';
+  }
+
+  @override
+  String get shoppingOngoingEdit => 'Edit';
+
+  @override
+  String shoppingOngoingTalkTitle(String traveler) {
+    return 'Talking with $traveler';
+  }
+
+  @override
+  String shoppingOngoingConfirming(String traveler) {
+    return 'Price agreed, $traveler must confirm';
+  }
+
+  @override
   String shoppingMerchantDeliveryDays(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
@@ -29676,6 +29739,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingSiteBrowserFailed => 'Couldn\'t open your browser';
+
+  @override
+  String get shoppingSiteBrowserNote =>
+      'Your cart doesn\'t follow you to the browser. The delivery address stays on your parcel page.';
 
   @override
   String get shoppingFindTraveler => 'Find a traveler';

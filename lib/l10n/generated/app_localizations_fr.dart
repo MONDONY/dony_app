@@ -29778,6 +29778,69 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune boutique ne correspond. Collez le lien du site, ou choisissez « Autre site ».';
 
   @override
+  String get shoppingOngoingTitle => 'En cours';
+
+  @override
+  String shoppingOngoingOrderTitle(String merchant) {
+    return 'À commander chez $merchant';
+  }
+
+  @override
+  String shoppingOngoingOrderLine(String traveler, String date) {
+    return 'Accepté par $traveler, départ le $date';
+  }
+
+  @override
+  String shoppingOngoingOrderLineNoDate(String traveler) {
+    return 'Accepté par $traveler';
+  }
+
+  @override
+  String get shoppingOngoingOrderHint =>
+      'Sur le site, l\'adresse à copier s\'affiche au-dessus du clavier';
+
+  @override
+  String shoppingOngoingCash(String amount) {
+    return 'Transport : $amount en espèces à la livraison';
+  }
+
+  @override
+  String get shoppingOngoingParcel => 'Voir mon colis';
+
+  @override
+  String shoppingOngoingPayTitle(String merchant) {
+    return 'Transport à payer pour $merchant';
+  }
+
+  @override
+  String shoppingOngoingSelectionTitle(String merchant) {
+    return 'Votre sélection chez $merchant';
+  }
+
+  @override
+  String shoppingOngoingSelectionNote(String merchant) {
+    return 'Ne payez rien chez $merchant avant l\'accord d\'un voyageur';
+  }
+
+  @override
+  String shoppingOngoingResume(String merchant) {
+    return 'Reprendre chez $merchant';
+  }
+
+  @override
+  String get shoppingOngoingEdit => 'Modifier';
+
+  @override
+  String shoppingOngoingTalkTitle(String traveler) {
+    return 'En discussion avec $traveler';
+  }
+
+  @override
+  String shoppingOngoingConfirming(String traveler) {
+    return 'Prix accepté, $traveler doit confirmer';
+  }
+
+  @override
   String shoppingMerchantDeliveryDays(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
@@ -29870,6 +29933,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shoppingSiteBrowserFailed => 'Impossible d\'ouvrir le navigateur';
+
+  @override
+  String get shoppingSiteBrowserNote =>
+      'Votre panier ne suit pas dans le navigateur. L\'adresse de livraison reste sur la fiche de votre colis.';
 
   @override
   String get shoppingFindTraveler => 'Trouver un voyageur';

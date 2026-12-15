@@ -47448,6 +47448,90 @@ abstract class AppLocalizations {
   /// **'Aucune boutique ne correspond. Collez le lien du site, ou choisissez « Autre site ».'**
   String get shoppingHomeEmpty;
 
+  /// Vitrine Shopping, section « En cours » : titre de la section, en tête de la vitrine, au-dessus de « Comment ça marche ». Annoncé comme un titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get shoppingOngoingTitle;
+
+  /// Vitrine Shopping, section « En cours » : titre de la carte d'un colis accepté par un voyageur, dont la commande n'est pas encore passée. {merchant} = boutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'À commander chez {merchant}'**
+  String shoppingOngoingOrderTitle(String merchant);
+
+  /// Vitrine Shopping, section « En cours » : sous le titre d'un colis à commander. {traveler} = prénom du voyageur (ou « le voyageur »), {date} = « jeu. 10 janv. ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepté par {traveler}, départ le {date}'**
+  String shoppingOngoingOrderLine(String traveler, String date);
+
+  /// Vitrine Shopping, section « En cours » : sous le titre d'un colis à commander dont la date de départ n'est pas connue. {traveler} = prénom du voyageur (ou « le voyageur »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepté par {traveler}'**
+  String shoppingOngoingOrderLineNoDate(String traveler);
+
+  /// Vitrine Shopping, section « En cours » : indice au-dessus de « Commander chez », quand le site s'ouvre dans l'app (barre de copie de l'adresse du voyageur).
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur le site, l\'adresse à copier s\'affiche au-dessus du clavier'**
+  String get shoppingOngoingOrderHint;
+
+  /// Vitrine Shopping, section « En cours » : carte d'un colis à commander dont le transport se paie en espèces à la livraison. {amount} = montant avec sa devise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transport : {amount} en espèces à la livraison'**
+  String shoppingOngoingCash(String amount);
+
+  /// Vitrine Shopping, section « En cours » : bouton secondaire d'un colis à commander, ouvre la fiche du colis. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir mon colis'**
+  String get shoppingOngoingParcel;
+
+  /// Vitrine Shopping, section « En cours » : titre de la carte d'une commande dont le prix est accordé et le transport reste à payer, au-dessus de « Payer le transport ». {merchant} = boutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transport à payer pour {merchant}'**
+  String shoppingOngoingPayTitle(String merchant);
+
+  /// Vitrine Shopping, section « En cours » : titre de la carte des articles de la sélection d'une boutique. {merchant} = boutique, ou hôte d'un autre site.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre sélection chez {merchant}'**
+  String shoppingOngoingSelectionTitle(String merchant);
+
+  /// Vitrine Shopping, section « En cours » : note sous les articles de la sélection, au-dessus de « Trouver un voyageur ». {merchant} = boutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ne payez rien chez {merchant} avant l\'accord d\'un voyageur'**
+  String shoppingOngoingSelectionNote(String merchant);
+
+  /// Vitrine Shopping, section « En cours » : bouton secondaire de la carte de sélection, rouvre le site de la boutique dans l'app. {merchant} = boutique (raccourcie). Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre chez {merchant}'**
+  String shoppingOngoingResume(String merchant);
+
+  /// Vitrine Shopping, section « En cours » : lien d'en-tête de la carte de sélection, ouvre la feuille « Ma sélection ». Une ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get shoppingOngoingEdit;
+
+  /// Vitrine Shopping, section « En cours » : ligne d'une proposition en cours de discussion, ouvre le fil. {traveler} = prénom du voyageur (ou « le voyageur »).
+  ///
+  /// In fr, this message translates to:
+  /// **'En discussion avec {traveler}'**
+  String shoppingOngoingTalkTitle(String traveler);
+
+  /// Vitrine Shopping, section « En cours » : ligne d'un accord en espèces que le voyageur doit encore confirmer, ouvre le fil. {traveler} = prénom du voyageur (ou « le voyageur »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix accepté, {traveler} doit confirmer'**
+  String shoppingOngoingConfirming(String traveler);
+
   /// Vitrine Shopping, tuile d'une boutique : délai indicatif de livraison du marchand en France, affiché seulement s'il est connu. {days} = nombre de jours.
   ///
   /// In fr, this message translates to:
@@ -47580,7 +47664,7 @@ abstract class AppLocalizations {
   /// **'Vérifiez votre connexion, puis réessayez. Si le site ne s\'ouvre toujours pas, ouvrez-le dans votre navigateur.'**
   String get shoppingSiteErrorBody;
 
-  /// Site d'un marchand dans l'app : lien de la vue d'erreur qui ouvre la page dans le navigateur du téléphone. Une ligne à 360 dp.
+  /// Site d'un marchand dans l'app : lien de la vue d'erreur et bouton secondaire de la feuille d'aide « ? », qui ouvrent la page dans le navigateur du téléphone. Une ligne à 360 dp.
   ///
   /// In fr, this message translates to:
   /// **'Ouvrir dans le navigateur'**
@@ -47592,7 +47676,13 @@ abstract class AppLocalizations {
   /// **'Impossible d\'ouvrir le navigateur'**
   String get shoppingSiteBrowserFailed;
 
-  /// Site d'un marchand dans l'app : bouton du pied collant de « Ma sélection ». Garde l'achat en brouillon (une boutique et ses articles) et ouvre « Voyageurs pour votre commande ». Une ligne à 360 dp, avec une icône d'avion.
+  /// Site d'un marchand dans l'app, feuille d'aide « ? » : note au-dessus du pied qui porte « Ouvrir dans le navigateur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre panier ne suit pas dans le navigateur. L\'adresse de livraison reste sur la fiche de votre colis.'**
+  String get shoppingSiteBrowserNote;
+
+  /// Bouton du pied collant de « Ma sélection » (site d'un marchand dans l'app) et de la carte de sélection d'« En cours » (vitrine Shopping). Garde l'achat en brouillon (une boutique et ses articles) et ouvre « Voyageurs pour votre commande ». Une ligne à 360 dp, avec une icône d'avion.
   ///
   /// In fr, this message translates to:
   /// **'Trouver un voyageur'**
@@ -47838,7 +47928,7 @@ abstract class AppLocalizations {
   /// **'Fermée après 7 jours sans nouvelle proposition'**
   String get shoppingThreadExpiry;
 
-  /// Fil de négociation d'une commande en ligne, après l'accord (AWAITING_PAYMENT), vue expéditeur : bouton qui ouvre le paiement existant (carte ou mobile money). Jamais avant l'accord.
+  /// Fil de négociation d'une commande en ligne, après l'accord (AWAITING_PAYMENT), vue expéditeur : bouton qui ouvre le paiement existant (carte ou mobile money). Jamais avant l'accord. Aussi sur la vitrine Shopping (« En cours »), où il ouvre ce fil.
   ///
   /// In fr, this message translates to:
   /// **'Payer le transport'**
