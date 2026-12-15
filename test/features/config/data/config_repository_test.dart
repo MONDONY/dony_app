@@ -683,5 +683,39 @@ void main() {
       expect(c.enabled, isTrue);
       expect(c.deferralMaxDays, 60);
     });
+
+    test('cashAllowed absent from an older back means no cash', () async {
+      when(() => mockDio.get('/config/shopping-enabled')).thenAnswer(
+        (_) async => ok({
+          'enabled': true,
+          'minDaysBeforeDeparture': 2,
+          'deferralMaxDays': 60,
+          'strayPickupDays': 30,
+        }),
+      );
+
+      expect(
+        await repository.getShoppingConfig(),
+        const ShoppingConfig(enabled: true),
+      );
+    });
+
+    test('cashAllowed is read only as a true boolean', () async {
+      for (final (raw, expected) in <(Object?, bool)>[
+        (true, true),
+        (false, false),
+        (null, false),
+        ('true', false),
+        (1, false),
+      ]) {
+        when(
+          () => mockDio.get('/config/shopping-enabled'),
+        ).thenAnswer((_) async => ok({'enabled': true, 'cashAllowed': raw}));
+
+        final c = await repository.getShoppingConfig();
+        expect(c.enabled, isTrue, reason: '$raw');
+        expect(c.cashAllowed, expected, reason: '$raw');
+      }
+    });
   });
 }

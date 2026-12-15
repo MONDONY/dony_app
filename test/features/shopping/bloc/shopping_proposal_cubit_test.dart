@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
@@ -126,6 +127,7 @@ void main() {
 
   tearDown(() {
     ShoppingSelectionStore.clear();
+    resetShoppingFlagForTest();
   });
 
   void stubPropose(Future<BidNegotiation> Function() answer) {
@@ -188,7 +190,10 @@ void main() {
     await cubit.close();
   });
 
-  test('cash is never offered : espèces écartées et jamais envoyées', () async {
+  test('cash hidden when the back does not allow it : espèces écartées et '
+      'jamais envoyées', () async {
+    // Ancien back : `cashAllowed` absent, donc faux.
+    setShoppingConfig(const ShoppingConfig(enabled: true));
     final trip = _trip();
     expect(ShoppingProposalCubit.methodsFor(trip), [BidPaymentMethod.stripe]);
     expect(
@@ -205,6 +210,27 @@ void main() {
     expect(cubit.state, isA<ShoppingProposalIdle>());
     verifyZeroInteractions(negotiations);
     await cubit.close();
+  });
+
+  test('methodsFor follows the current config : espèces en dernier quand le '
+      'back les autorise', () {
+    setShoppingConfig(const ShoppingConfig(enabled: true, cashAllowed: true));
+    expect(ShoppingProposalCubit.methodsFor(_trip()), [
+      BidPaymentMethod.stripe,
+      BidPaymentMethod.cash,
+    ]);
+    expect(
+      ShoppingProposalCubit.methodsFor(
+        _trip(methods: const {BidPaymentMethod.cash}),
+      ),
+      [BidPaymentMethod.cash],
+    );
+    expect(
+      ShoppingProposalCubit.methodsFor(
+        _trip(methods: const {BidPaymentMethod.stripe}),
+      ),
+      [BidPaymentMethod.stripe],
+    );
   });
 
   test('analytics never carry item names or urls', () async {

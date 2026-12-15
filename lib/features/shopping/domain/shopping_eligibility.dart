@@ -16,15 +16,21 @@ const int kShoppingMinDaysCap = 3650;
 int shoppingMinDaysBeforeDeparture(ShoppingConfig cfg) =>
     cfg.minDaysBeforeDeparture.clamp(0, kShoppingMinDaysCap);
 
-/// Moyens de paiement du transport proposés pour un achat en ligne : ceux du
-/// parcours habituel (carte hors zone CFA, Mobile Money en zone CFA, comme le
-/// récapitulatif), sans les espèces. Ordre du récapitulatif.
-List<BidPaymentMethod> shoppingTransportMethods(AnnouncementModel trip) {
+/// Moyens de paiement du transport proposés pour un achat en ligne, parmi ceux
+/// du trajet : carte hors zone CFA, Mobile Money en zone CFA (comme le
+/// récapitulatif), puis les espèces à la livraison, toujours en dernier et
+/// seulement si le back les autorise ([cashAllowed],
+/// [ShoppingConfig.cashAllowed]).
+List<BidPaymentMethod> shoppingTransportMethods(
+  AnnouncementModel trip, {
+  required bool cashAllowed,
+}) {
   final accepted = trip.acceptedPaymentMethods;
   return [
-    for (final m in const [
+    for (final m in [
       BidPaymentMethod.stripe,
       BidPaymentMethod.mobileMoney,
+      if (cashAllowed) BidPaymentMethod.cash,
     ])
       if (accepted.contains(m) && m.isAllowedIn(trip.currency)) m,
   ];

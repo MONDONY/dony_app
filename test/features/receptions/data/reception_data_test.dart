@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:dony/core/network/api_client.dart';
+import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/features/receptions/data/datasources/reception_remote_datasource.dart';
 import 'package:dony/features/receptions/data/models/parcel_role.dart';
 import 'package:dony/features/receptions/data/models/reception.dart';
@@ -137,6 +138,57 @@ void main() {
       });
       expect(odd.canRate, isFalse);
       expect(odd.myRating, isNull);
+    });
+  });
+
+  group('Reception : espèces à remettre à la livraison', () {
+    test('montant et devise lus, libellé dans la devise du trajet', () {
+      final r = Reception.fromJson({
+        ..._confirmedJson(),
+        'cashDueAmount': 44.80,
+        'cashDueCurrency': 'EUR',
+      });
+      expect(r.cashDueAmount, 44.8);
+      expect(r.cashDueCurrency, 'EUR');
+      expect(r.cashDueLabel, formatPriceIn(44.8, 'EUR'));
+
+      final cfa = Reception.fromJson({
+        ..._confirmedJson(),
+        'cashDueAmount': 21000,
+        'cashDueCurrency': 'XOF',
+      });
+      expect(cfa.cashDueLabel, formatPriceIn(21000, 'XOF'));
+    });
+
+    test('reception without cash fields has no cashDueLabel', () {
+      final r = Reception.fromJson(_confirmedJson());
+      expect(r.cashDueAmount, isNull);
+      expect(r.cashDueCurrency, isNull);
+      expect(r.cashDueLabel, isNull);
+    });
+
+    test('un seul des deux champs, ou illisible : pas de libellé', () {
+      for (final partial in <Map<String, dynamic>>[
+        {'cashDueAmount': 44.8},
+        {'cashDueAmount': 44.8, 'cashDueCurrency': ' '},
+        {'cashDueCurrency': 'EUR'},
+        {'cashDueAmount': null, 'cashDueCurrency': 'EUR'},
+        {'cashDueAmount': 'beaucoup', 'cashDueCurrency': 'EUR'},
+      ]) {
+        final r = Reception.fromJson({..._confirmedJson(), ...partial});
+        expect(r.cashDueLabel, isNull, reason: '$partial');
+      }
+    });
+
+    test('withMyRating conserve le montant et la devise', () {
+      final rated = Reception.fromJson({
+        ..._confirmedJson(),
+        'cashDueAmount': 44.8,
+        'cashDueCurrency': 'EUR',
+      }).withMyRating(5);
+      expect(rated.myRating, 5);
+      expect(rated.cashDueAmount, 44.8);
+      expect(rated.cashDueCurrency, 'EUR');
     });
   });
 

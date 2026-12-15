@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:dony/core/config/shopping_flag.dart' show shoppingConfig;
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_properties.dart';
@@ -37,8 +38,8 @@ const int kShoppingProposalUploadConcurrency = 3;
 /// Saisie de « Proposer ma commande », lue par [ShoppingProposalCubit.submit].
 ///
 /// Le destinataire est soit un compte Yadony ([recipientUsername]), soit un
-/// nom et un téléphone. [method] n'est jamais les espèces (refusées pour un
-/// achat en ligne).
+/// nom et un téléphone. [method] vient de [ShoppingProposalCubit.methodsFor] :
+/// les espèces seulement si le back les autorise.
 @immutable
 class ShoppingProposalForm {
   const ShoppingProposalForm({
@@ -169,9 +170,10 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
   final _uploadedPaths = <String, String>{};
 
   /// Moyens proposés pour le transport : carte et mobile money acceptés par
-  /// le trajet dans sa devise, JAMAIS les espèces.
+  /// le trajet dans sa devise, puis les espèces à la livraison si le trajet
+  /// les accepte ET si le back les autorise (configuration courante).
   static List<BidPaymentMethod> methodsFor(AnnouncementModel trip) =>
-      shoppingTransportMethods(trip);
+      shoppingTransportMethods(trip, cashAllowed: shoppingConfig().cashAllowed);
 
   /// Articles du brouillon qui peuvent partir (`shoppingItemDetailsOf`).
   static List<ShoppingSelectionItem> sendableItems(ShoppingCartDraft draft) => [
@@ -181,7 +183,8 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
 
   Future<void> submit(ShoppingProposalForm form) async {
     if (state is ShoppingProposalSending || isClosed) return;
-    // Garde-fou : jamais d'espèces, même si l'écran en proposait.
+    // Garde-fou : jamais un moyen que le trajet ou le back n'accepte pas,
+    // même si l'écran en proposait un.
     if (!methodsFor(form.trip).contains(form.method)) return;
     final items = sendableItems(form.draft);
     if (items.isEmpty) return;

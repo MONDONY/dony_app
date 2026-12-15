@@ -51,9 +51,10 @@ class ConfigDatasource {
   }
 
   /// Colis « achat en ligne » : `{enabled, minDaysBeforeDeparture,
-  /// deferralMaxDays, strayPickupDays}`. Repli [ShoppingConfig.off] sur toute
-  /// erreur (404 d'un back sans la route, réseau, corps invalide) : la
-  /// fonction reste invisible plutôt que de casser le démarrage.
+  /// deferralMaxDays, strayPickupDays, cashAllowed}`. Repli
+  /// [ShoppingConfig.off] sur toute erreur (404 d'un back sans la route,
+  /// réseau, corps invalide) : la fonction reste invisible plutôt que de
+  /// casser le démarrage. `cashAllowed` absent (back antérieur) vaut faux.
   Future<ShoppingConfig> getShoppingConfig() async {
     try {
       final response = await _client.dio.get('/config/shopping-enabled');
@@ -75,6 +76,7 @@ class ConfigDatasource {
         ),
         deferralMaxDays: intOr('deferralMaxDays', defaults.deferralMaxDays),
         strayPickupDays: intOr('strayPickupDays', defaults.strayPickupDays),
+        cashAllowed: data['cashAllowed'] == true,
       );
     } catch (_) {
       return const ShoppingConfig.off();

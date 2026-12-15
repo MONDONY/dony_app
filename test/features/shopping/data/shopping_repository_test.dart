@@ -576,6 +576,31 @@ void main() {
       verifyNever(search);
     });
 
+    test('includeCash is sent only when the back allows cash', () async {
+      api.on('GET', '/announcements/shopping-trips', _tripsBody());
+      var config = const ShoppingConfig(enabled: true);
+      final repository = ShoppingRepository(
+        ShoppingRemoteDatasource(api.client),
+        tracking,
+        bids,
+        config: () => config,
+      );
+
+      await repository.shoppingTrips(merchantCodes: const ['zara']);
+      expect(api.last.queryParameters.containsKey('includeCash'), isFalse);
+
+      // Configuration relue à chaque appel, jamais figée à la construction.
+      config = const ShoppingConfig(enabled: true, cashAllowed: true);
+      await repository.shoppingTrips(merchantCodes: const ['zara']);
+      expect(api.last.queryParameters, {
+        'merchantCodes': ['zara'],
+        'includeCash': true,
+        'page': 0,
+        'size': 20,
+      });
+      expect(api.last.uri.query, contains('includeCash=true'));
+    });
+
     test('feature-disabled 404 is rethrown, never a fallback', () async {
       api.on('GET', '/announcements/shopping-trips', {
         'type': 'https://yadony.app/errors/feature-disabled',
@@ -781,6 +806,38 @@ void main() {
           0,
         ]),
       );
+    });
+
+    test('fallback lists a cash only trip only when cash is allowed', () async {
+      api.on('GET', '/announcements/shopping-trips', null, status: 404);
+      stubSearch([
+        _legacyTrip(
+          'cash-only',
+          departure: DateTime(2027, 1, 2),
+          methods: const {BidPaymentMethod.cash},
+        ),
+      ]);
+      ShoppingRepository build({required bool cashAllowed}) =>
+          ShoppingRepository(
+            ShoppingRemoteDatasource(api.client),
+            tracking,
+            bids,
+            announcements: announcements,
+            merchants: merchants,
+            config: () =>
+                ShoppingConfig(enabled: true, cashAllowed: cashAllowed),
+            clock: () => DateTime.utc(2026, 12, 15, 9),
+          );
+
+      final without = await build(
+        cashAllowed: false,
+      ).shoppingTrips(merchantCodes: const ['shein']);
+      expect(without.trips, isEmpty);
+
+      final withCash = await build(
+        cashAllowed: true,
+      ).shoppingTrips(merchantCodes: const ['shein']);
+      expect([for (final t in withCash.trips) t.id], ['cash-only']);
     });
 
     test('fallback reads further server pages until a full page, hasMore '

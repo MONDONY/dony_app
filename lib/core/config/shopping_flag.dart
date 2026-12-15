@@ -11,6 +11,7 @@ class ShoppingConfig {
     this.minDaysBeforeDeparture = 2,
     this.deferralMaxDays = 60,
     this.strayPickupDays = 30,
+    this.cashAllowed = false,
   });
 
   const ShoppingConfig.off() : this(enabled: false);
@@ -26,13 +27,19 @@ class ShoppingConfig {
   /// Délai de retrait d'un colis égaré, en jours.
   final int strayPickupDays;
 
+  /// Transport payable en espèces à la livraison. Faux tant que le back ne
+  /// l'annonce pas (champ absent d'un back antérieur) : aucune espèce n'est
+  /// proposée.
+  final bool cashAllowed;
+
   @override
   bool operator ==(Object other) =>
       other is ShoppingConfig &&
       other.enabled == enabled &&
       other.minDaysBeforeDeparture == minDaysBeforeDeparture &&
       other.deferralMaxDays == deferralMaxDays &&
-      other.strayPickupDays == strayPickupDays;
+      other.strayPickupDays == strayPickupDays &&
+      other.cashAllowed == cashAllowed;
 
   @override
   int get hashCode => Object.hash(
@@ -40,6 +47,7 @@ class ShoppingConfig {
     minDaysBeforeDeparture,
     deferralMaxDays,
     strayPickupDays,
+    cashAllowed,
   );
 }
 

@@ -1,3 +1,5 @@
+import 'package:dony/core/pricing/dony_pricing.dart' show formatPriceIn;
+
 /// Un colis que l'utilisateur va recevoir : l'expéditeur a saisi son numéro
 /// comme destinataire, et ce numéro correspond à son compte Yadony.
 ///
@@ -30,6 +32,8 @@ class Reception {
     this.senderAvatarUrl,
     this.canRate = false,
     this.myRating,
+    this.cashDueAmount,
+    this.cashDueCurrency,
   });
 
   static const pending = 'PENDING';
@@ -81,6 +85,22 @@ class Reception {
   /// pas noté (ou back antérieur).
   final int? myRating;
 
+  /// Achat en ligne payé en espèces à la livraison : montant que le
+  /// destinataire remet au voyageur, frais de service compris, dans la devise
+  /// du trajet. Servis ensemble, au lien `CONFIRMED` et tant que le colis
+  /// n'est pas livré ; `null` sinon, ou sur un back antérieur.
+  final double? cashDueAmount;
+  final String? cashDueCurrency;
+
+  /// Montant à remettre, formaté dans la devise du trajet (jamais converti) ;
+  /// `null` si le montant ou la devise manque.
+  String? get cashDueLabel {
+    final amount = cashDueAmount;
+    final currency = cashDueCurrency;
+    if (amount == null || currency == null) return null;
+    return formatPriceIn(amount, currency);
+  }
+
   /// Copie après une note acceptée par le serveur, quand le rechargement du
   /// détail échoue : l'écran montre la note plutôt que de la reproposer.
   Reception withMyRating(int stars) => Reception(
@@ -104,6 +124,8 @@ class Reception {
     senderId: senderId,
     senderAvatarUrl: senderAvatarUrl,
     myRating: stars,
+    cashDueAmount: cashDueAmount,
+    cashDueCurrency: cashDueCurrency,
   );
 
   bool get isPending => linkStatus == pending;
@@ -151,6 +173,11 @@ class Reception {
       return n >= 1 && n <= 5 ? n : null;
     }
 
+    double? amount(String key) {
+      final value = json[key];
+      return value is num ? value.toDouble() : null;
+    }
+
     DateTime? date(String key) {
       final value = json[key];
       return value is String ? DateTime.tryParse(value) : null;
@@ -180,6 +207,8 @@ class Reception {
       senderAvatarUrl: text('senderAvatarUrl'),
       canRate: json['canRate'] == true,
       myRating: stars('myRating'),
+      cashDueAmount: amount('cashDueAmount'),
+      cashDueCurrency: text('cashDueCurrency'),
     );
   }
 }

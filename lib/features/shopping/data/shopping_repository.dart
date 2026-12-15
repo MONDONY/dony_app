@@ -94,9 +94,12 @@ class ShoppingRepository {
   /// partir du premier départ accepté, filtrée ici : pays de départ = pays
   /// de livraison de la boutique la plus lente, pays d'arrivée =
   /// [arrivalCountry] (chaque filtre seulement quand les deux valeurs sont
-  /// connues), carte ou Mobile Money accepté ([shoppingTransportMethods]),
+  /// connues), un moyen de paiement proposable ([shoppingTransportMethods]),
   /// jamais un départ avant le premier départ accepté ; tri par départ puis
   /// prix au kilo.
+  ///
+  /// Les trajets payables en espèces seulement ne sont demandés que si le back
+  /// autorise les espèces à la livraison ([ShoppingConfig.cashAllowed]).
   Future<ShoppingTripsPage> shoppingTrips({
     required List<String> merchantCodes,
     DateTime? deliveryDate,
@@ -109,6 +112,7 @@ class ShoppingRepository {
         deliveryDate: deliveryDate,
         arrivalCountry: arrivalCountry,
         page: page,
+        includeCash: _config().cashAllowed,
       );
     } catch (e) {
       final announcements = _announcements;
@@ -137,7 +141,8 @@ class ShoppingRepository {
       today: _clock().toUtc(),
     );
     final delivery = window.deliveryDateFor(deliveryDate);
-    final earliest = shoppingEarliestDeparture(delivery, _config());
+    final config = _config();
+    final earliest = shoppingEarliestDeparture(delivery, config);
     final arrival = arrivalCountry?.trim().toUpperCase();
     // Pages du serveur lues jusqu'à une page pleine de trajets compatibles,
     // la fin des résultats ou [kShoppingLegacyMaxServerPages] : jamais une
@@ -161,6 +166,7 @@ class ShoppingRepository {
             earliest: earliest,
             departureCountry: window.deliveryCountry,
             arrivalCountry: arrival == null || arrival.isEmpty ? null : arrival,
+            cashAllowed: config.cashAllowed,
           ),
         ),
       );
@@ -192,6 +198,7 @@ class ShoppingRepository {
     required DateTime earliest,
     required String departureCountry,
     required String? arrivalCountry,
+    required bool cashAllowed,
   }) {
     if (trip.transportMode != TransportMode.plane) return false;
     final departure = trip.departureDate;
@@ -208,7 +215,7 @@ class ShoppingRepository {
         to != arrivalCountry) {
       return false;
     }
-    return shoppingTransportMethods(trip).isNotEmpty;
+    return shoppingTransportMethods(trip, cashAllowed: cashAllowed).isNotEmpty;
   }
 
   static int _byDepartureThenPrice(AnnouncementModel a, AnnouncementModel b) {
