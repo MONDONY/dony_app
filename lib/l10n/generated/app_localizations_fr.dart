@@ -29937,6 +29937,71 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingFindTraveler => 'Trouver un voyageur';
 
   @override
+  String get shoppingTripsTitle => 'Voyageurs pour votre commande';
+
+  @override
+  String shoppingTripsDeliveryDate(String date) {
+    return 'Livraison prévue le $date';
+  }
+
+  @override
+  String shoppingTripsMerchantRange(String merchant, int min, int max) {
+    return '$merchant livre en $min à $max jours';
+  }
+
+  @override
+  String shoppingTripsMerchantDays(String merchant, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours',
+      one: '1 jour',
+    );
+    return '$merchant livre en $_temp0';
+  }
+
+  @override
+  String shoppingTripsOtherSiteRange(int min, int max) {
+    return 'Un autre site livre souvent en $min à $max jours';
+  }
+
+  @override
+  String get shoppingTripsSlowBadge => 'Livraison lente';
+
+  @override
+  String get shoppingTripsSlowNote =>
+      'Date fixe : les colis de cette boutique arrivent souvent en retard';
+
+  @override
+  String get shoppingTripsChangeDate => 'Changer';
+
+  @override
+  String get shoppingTripsDatePickerHelp => 'Livraison chez le voyageur';
+
+  @override
+  String shoppingTripsDepartureNote(String country, String date) {
+    return 'Trajets en avion au départ de $country à partir du $date';
+  }
+
+  @override
+  String get shoppingTripsEmptyTitle =>
+      'Aucun voyageur ne part assez tard pour cette commande';
+
+  @override
+  String get shoppingTripsEmptyBody =>
+      'Créez une alerte : nous vous prévenons dès qu\'un voyageur part en avion après cette date.';
+
+  @override
+  String get shoppingTripsCreateAlert => 'Créer une alerte';
+
+  @override
+  String get shoppingTripsErrorTitle => 'Impossible d\'afficher les voyageurs';
+
+  @override
+  String get shoppingTripsErrorBody =>
+      'Vérifiez votre connexion, puis réessayez.';
+
+  @override
   String get shoppingSiteCardFindTitle => 'Avant de payer, trouvez un voyageur';
 
   @override

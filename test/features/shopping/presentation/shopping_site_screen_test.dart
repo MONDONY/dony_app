@@ -6,11 +6,9 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
-import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/matching/bloc/contact_reveal/contact_reveal_bloc.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/contact_phone_model.dart';
-import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
@@ -83,7 +81,8 @@ void main() {
   /// Carte du bas créée par l'écran (dernière instance).
   ShoppingSiteCardCubit? cardCubit;
 
-  /// `extra` reçu par la recherche des trajets (« Trouver un voyageur »).
+  /// `extra` reçu par « Voyageurs pour votre commande » (« Trouver un
+  /// voyageur »).
   Object? searchExtra;
 
   setUpAll(() async {
@@ -173,10 +172,10 @@ void main() {
               ShoppingSiteScreen(args: state.extra! as ShoppingSiteArgs),
         ),
         GoRoute(
-          path: kShoppingFindTravelerRoute,
+          path: kShoppingTripsRoute,
           builder: (_, state) {
             searchExtra = state.extra;
-            return const Text('recherche');
+            return const Text('voyageurs');
           },
         ),
       ],
@@ -788,7 +787,7 @@ void main() {
     });
 
     testWidgets('dans « Ma sélection » : garde les articles de la boutique, '
-        'ne lit pas l adresse de la page, ouvre la recherche en avion', (
+        'ne lit pas l adresse de la page, ouvre les voyageurs de la commande', (
       tester,
     ) async {
       ShoppingSelectionStore.add(item('z1'));
@@ -808,11 +807,8 @@ void main() {
       expect(draft.merchantCode, 'zara');
       expect(draft.merchantName, 'Zara');
       expect(draft.items.map((i) => i.localId), ['z1']);
-      expect(find.text('recherche'), findsOneWidget);
-      expect(
-        (searchExtra! as HomeSearchFilters).transportMode,
-        TransportMode.plane,
-      );
+      expect(find.text('voyageurs'), findsOneWidget);
+      expect((searchExtra! as ShoppingTripsArgs).draft, same(draft));
     });
 
     testWidgets('sans article, sur le site de la boutique : actif, et '

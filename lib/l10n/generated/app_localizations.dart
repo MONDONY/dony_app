@@ -47682,11 +47682,101 @@ abstract class AppLocalizations {
   /// **'Impossible d\'ouvrir le navigateur'**
   String get shoppingSiteBrowserFailed;
 
-  /// Site d'un marchand dans l'app : bouton de l'état 1 de la carte du bas, sous la page. Garde le panier (boutique, adresse de la page) et ouvre la recherche des trajets en avion. Une ligne à 360 dp, avec une icône d'avion.
+  /// Site d'un marchand dans l'app : bouton du pied collant de « Ma sélection ». Garde l'achat en brouillon (une boutique et ses articles) et ouvre « Voyageurs pour votre commande ». Une ligne à 360 dp, avec une icône d'avion.
   ///
   /// In fr, this message translates to:
   /// **'Trouver un voyageur'**
   String get shoppingFindTraveler;
+
+  /// Titre de l'écran « Voyageurs pour votre commande » (/shopping/voyageurs), ouvert par « Trouver un voyageur » de « Ma sélection » : trajets en avion compatibles avec la livraison du marchand. Une ligne à 360 dp dans la barre du haut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyageurs pour votre commande'**
+  String get shoppingTripsTitle;
+
+  /// Voyageurs pour votre commande, en-tête : date de livraison de la commande chez le voyageur. {date} = jour de la semaine, jour et mois en toutes lettres (« mardi 23 décembre »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison prévue le {date}'**
+  String shoppingTripsDeliveryDate(String date);
+
+  /// Voyageurs pour votre commande, en-tête : délai de livraison de la boutique. {merchant} = nom de la boutique (« Zara »), {min} et {max} = jours.
+  ///
+  /// In fr, this message translates to:
+  /// **'{merchant} livre en {min} à {max} jours'**
+  String shoppingTripsMerchantRange(String merchant, int min, int max);
+
+  /// Voyageurs pour votre commande, en-tête : délai de la boutique quand la fourchette tient en un seul nombre. {merchant} = nom de la boutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'{merchant} livre en {days, plural, =1{1 jour} other{{days} jours}}'**
+  String shoppingTripsMerchantDays(String merchant, int days);
+
+  /// Voyageurs pour votre commande, en-tête : délai d'un site hors de la vitrine (« Autre site »). {min} et {max} = jours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un autre site livre souvent en {min} à {max} jours'**
+  String shoppingTripsOtherSiteRange(int min, int max);
+
+  /// Voyageurs pour votre commande : pastille d'une boutique lente (Temu, AliExpress, autre site), date de livraison figée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison lente'**
+  String get shoppingTripsSlowBadge;
+
+  /// Voyageurs pour votre commande : explication sous la date d'une boutique lente, qui ne se change pas.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date fixe : les colis de cette boutique arrivent souvent en retard'**
+  String get shoppingTripsSlowNote;
+
+  /// Voyageurs pour votre commande : lien qui ouvre le calendrier de la date de livraison, limité à la fourchette de la boutique. Un mot, une ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer'**
+  String get shoppingTripsChangeDate;
+
+  /// Voyageurs pour votre commande : titre du calendrier de la date de livraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison chez le voyageur'**
+  String get shoppingTripsDatePickerHelp;
+
+  /// Voyageurs pour votre commande : quels trajets sont listés. {country} = pays de départ (« France »), {date} = premier départ accepté, jour et mois en toutes lettres (« 25 décembre »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trajets en avion au départ de {country} à partir du {date}'**
+  String shoppingTripsDepartureNote(String country, String date);
+
+  /// Voyageurs pour votre commande : titre de l'état vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun voyageur ne part assez tard pour cette commande'**
+  String get shoppingTripsEmptyTitle;
+
+  /// Voyageurs pour votre commande : texte de l'état vide, au-dessus de « Créer une alerte ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Créez une alerte : nous vous prévenons dès qu\'un voyageur part en avion après cette date.'**
+  String get shoppingTripsEmptyBody;
+
+  /// Voyageurs pour votre commande : bouton de l'état vide, ouvre le formulaire d'alerte de trajets prérempli. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer une alerte'**
+  String get shoppingTripsCreateAlert;
+
+  /// Voyageurs pour votre commande : titre de l'erreur de lecture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'afficher les voyageurs'**
+  String get shoppingTripsErrorTitle;
+
+  /// Voyageurs pour votre commande : texte de l'erreur de lecture, au-dessus de « Réessayer ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre connexion, puis réessayez.'**
+  String get shoppingTripsErrorBody;
 
   /// Titre « Avant de payer, trouvez un voyageur » de l'aide « ? » du site d'un marchand (feuille « Acheter avec Yadony », ShoppingCardRefusedSheet). La carte du bas du site n'a plus d'état 1 visible (lot 2c) : « Trouver un voyageur » est dans « Ma sélection ».
   ///

@@ -567,8 +567,9 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
   /// du site ouvert ([siteMerchantCode], [siteMerchantName], seulement si
   /// [merchantKey] est la sienne : la capture du panier reste la preuve).
   /// Le code passe par [shoppingVitrineAnalyticsCode] ; un autre site n'a
-  /// ni code ni nom.
-  void findTraveler(
+  /// ni code ni nom. Rend le brouillon posé, que « Voyageurs pour votre
+  /// commande » reçoit en `extra`.
+  ShoppingCartDraft findTraveler(
     String merchantKey, {
     String? siteMerchantCode,
     String? siteMerchantName,
@@ -579,21 +580,21 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
       first == null ? siteMerchantCode : first.merchantCode,
     );
     final name = first == null ? siteMerchantName : first.merchantName;
-    ShoppingCartDraftStore.set(
-      ShoppingCartDraft(
-        merchantKey: merchantKey,
-        merchantCode: code,
-        merchantName: code == null ? null : name,
-        items: items,
-        createdAt: _clock(),
-      ),
+    final draft = ShoppingCartDraft(
+      merchantKey: merchantKey,
+      merchantCode: code,
+      merchantName: code == null ? null : name,
+      items: items,
+      createdAt: _clock(),
     );
+    ShoppingCartDraftStore.set(draft);
     unawaited(
       _analytics.logEvent(
         AnalyticsEvents.shoppingFindTravelerTapped,
         properties: {'merchant': ?code, 'items': items.length},
       ),
     );
+    return draft;
   }
 
   /// Image de l'article [localId] lu sur sa fiche : celle déjà téléchargée

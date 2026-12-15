@@ -29743,6 +29743,70 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingFindTraveler => 'Find a traveler';
 
   @override
+  String get shoppingTripsTitle => 'Travelers for your order';
+
+  @override
+  String shoppingTripsDeliveryDate(String date) {
+    return 'Expected delivery on $date';
+  }
+
+  @override
+  String shoppingTripsMerchantRange(String merchant, int min, int max) {
+    return '$merchant delivers in $min to $max days';
+  }
+
+  @override
+  String shoppingTripsMerchantDays(String merchant, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$merchant delivers in $_temp0';
+  }
+
+  @override
+  String shoppingTripsOtherSiteRange(int min, int max) {
+    return 'Other sites often deliver in $min to $max days';
+  }
+
+  @override
+  String get shoppingTripsSlowBadge => 'Slow delivery';
+
+  @override
+  String get shoppingTripsSlowNote =>
+      'Fixed date: parcels from this shop often arrive late';
+
+  @override
+  String get shoppingTripsChangeDate => 'Change';
+
+  @override
+  String get shoppingTripsDatePickerHelp => 'Delivery to the traveler';
+
+  @override
+  String shoppingTripsDepartureNote(String country, String date) {
+    return 'Flights departing from $country from $date';
+  }
+
+  @override
+  String get shoppingTripsEmptyTitle =>
+      'No traveler leaves late enough for this order';
+
+  @override
+  String get shoppingTripsEmptyBody =>
+      'Create an alert: we\'ll let you know as soon as a traveler flies after this date.';
+
+  @override
+  String get shoppingTripsCreateAlert => 'Create an alert';
+
+  @override
+  String get shoppingTripsErrorTitle => 'Couldn\'t show travelers';
+
+  @override
+  String get shoppingTripsErrorBody => 'Check your connection, then try again.';
+
+  @override
   String get shoppingSiteCardFindTitle => 'Before you pay, find a traveler';
 
   @override

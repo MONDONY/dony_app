@@ -3,8 +3,6 @@ import 'dart:async';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
-import 'package:dony/features/home/domain/home_search_filters.dart';
-import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
@@ -28,8 +26,9 @@ import 'package:go_router/go_router.dart';
 /// la sélection est vide ; sous la liste, « Vous ne payez rien tant qu'un
 /// voyageur n'a pas accepté. ». Pied collant : « Trouver un voyageur », seul
 /// endroit où il vit, qui garde l'achat en brouillon avec les articles de la
-/// boutique affichée (`ShoppingSelectionCubit.findTraveler`) puis ouvre la
-/// recherche des trajets en avion. Actif si la boutique affichée a des
+/// boutique affichée (`ShoppingSelectionCubit.findTraveler`) puis ouvre
+/// « Voyageurs pour votre commande » (`kShoppingTripsRoute`, poussée par-dessus
+/// le site : le retour y ramène). Actif si la boutique affichée a des
 /// articles, ou si c'est celle du site ouvert ([ShoppingSelectionSite] : la
 /// capture du panier reste la preuve de secours) ; grisé sinon.
 ///
@@ -91,18 +90,26 @@ abstract final class ShoppingSelectionSheet {
                       ? () {
                           if (going) return;
                           going = true;
-                          context.read<ShoppingSelectionCubit>().findTraveler(
-                            key,
-                            siteMerchantCode: ofSite ? site.merchantCode : null,
-                            siteMerchantName: ofSite ? site.merchantName : null,
-                          );
+                          final draft = context
+                              .read<ShoppingSelectionCubit>()
+                              .findTraveler(
+                                key,
+                                siteMerchantCode: ofSite
+                                    ? site.merchantCode
+                                    : null,
+                                siteMerchantName: ofSite
+                                    ? site.merchantName
+                                    : null,
+                              );
                           Navigator.of(context).pop();
-                          router?.go(
-                            kShoppingFindTravelerRoute,
-                            extra: const HomeSearchFilters(
-                              transportMode: TransportMode.plane,
-                            ),
-                          );
+                          if (router != null) {
+                            unawaited(
+                              router.push(
+                                kShoppingTripsRoute,
+                                extra: ShoppingTripsArgs(draft: draft),
+                              ),
+                            );
+                          }
                         }
                       : null,
                 );

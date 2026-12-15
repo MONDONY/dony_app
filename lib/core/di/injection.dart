@@ -382,6 +382,7 @@ import 'package:dony/features/shopping/bloc/shopping_reception_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_card_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_trips_cubit.dart';
 import 'package:dony/features/shopping/bloc/stray_arrival_cubit.dart';
 import 'package:dony/features/shopping/data/shopping_image_fetcher.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_datasource.dart';
@@ -992,6 +993,16 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
     () => ShoppingSelectionCubit(
       getIt<AnalyticsService>(),
       getIt<ShoppingImageFetcher>(),
+    ),
+  );
+  // « Voyageurs pour votre commande » (`/shopping/voyageurs`) : trajets en
+  // avion compatibles avec la livraison d'une boutique, pays du lecteur et
+  // mesures.
+  getIt.registerFactory<ShoppingTripsCubit>(
+    () => ShoppingTripsCubit(
+      getIt<ShoppingRepository>(),
+      getIt<AuthRepository>(),
+      getIt<AnalyticsService>(),
     ),
   );
   getIt.registerFactory<ShoppingConsentCubit>(

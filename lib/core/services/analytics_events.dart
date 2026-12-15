@@ -2252,12 +2252,34 @@ abstract final class AnalyticsEvents {
   /// (`ShoppingSiteCubit.findTraveler`) ou dans « Ma sélection »
   /// (`ShoppingSelectionCubit.findTraveler`) : l'achat est gardé en
   /// brouillon (boutique et articles de cette boutique dans la sélection,
-  /// jamais de lien de panier) et la recherche des trajets en avion s'ouvre.
+  /// jamais de lien de panier) et « Voyageurs pour votre commande »
+  /// (`/shopping/voyageurs`) s'ouvre.
   /// Propriétés `merchant` (même code que `shopping_site_opened`, absent
   /// pour un autre site) et `items` (articles de la boutique dans le
   /// brouillon, 0 possible sous la page). Jamais l'adresse de la page ni
   /// l'hôte.
   static const shoppingFindTravelerTapped = 'shopping_find_traveler_tapped';
+
+  /// « Voyageurs pour votre commande » (`/shopping/voyageurs`) affiché avec
+  /// au moins un trajet compatible, à l'ouverture et après chaque date
+  /// changée (`ShoppingTripsCubit`). Propriétés `merchants` (boutiques de la
+  /// proposition, nombre), `slow` (date figée par une livraison lente),
+  /// `date_changed` (date choisie dans le calendrier) et `count` (trajets de
+  /// la première page). Jamais de date, de boutique ni de trajet.
+  static const shoppingTripsViewed = 'shopping_trips_viewed';
+
+  /// Même vue sans aucun trajet compatible : « Aucun voyageur ne part assez
+  /// tard pour cette commande » (`ShoppingTripsCubit`). Propriété `slow`.
+  static const shoppingTripsEmpty = 'shopping_trips_empty';
+
+  /// « Créer une alerte » de l'état vide touché : le formulaire d'alerte
+  /// s'ouvre prérempli (`ShoppingTripsCubit.alertTapped`). Propriété `slow`.
+  static const shoppingTripsAlertTapped = 'shopping_trips_alert_tapped';
+
+  /// Trajet touché dans « Voyageurs pour votre commande » : la proposition
+  /// s'ouvre (`ShoppingTripsCubit.chooseTrip`). Propriété `rank` (place du
+  /// trajet dans la liste, à partir de 1). Jamais l'identifiant du trajet.
+  static const shoppingTripChosen = 'shopping_trip_chosen';
 
   /// Carte du bas du site marchand affichée dans un nouvel état
   /// (`ShoppingSiteCardCubit`, une mesure par changement d'état, jamais deux

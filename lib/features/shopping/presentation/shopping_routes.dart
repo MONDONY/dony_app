@@ -2,6 +2,8 @@
 /// écrans qui les déclarent.
 library;
 
+import 'package:dony/features/matching/data/models/announcement_model.dart';
+import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:flutter/foundation.dart';
 
 /// Recherche des trajets de l'onglet Accueil (`/home/recherche`, déclarée
@@ -57,4 +59,57 @@ class ShoppingSiteArgs {
   /// un journal.
   @override
   String toString() => 'ShoppingSiteArgs(${merchantCode ?? 'other'})';
+}
+
+/// « Voyageurs pour votre commande » : trajets en avion compatibles avec la
+/// livraison du marchand, ouverts par « Trouver un voyageur » de « Ma
+/// sélection » (`extra` = [ShoppingTripsArgs]). Sans `extra` (restauration,
+/// lien), renvoi à la vitrine.
+const kShoppingTripsRoute = '/shopping/voyageurs';
+
+/// Ce que l'écran « Voyageurs pour votre commande » reçoit en `extra` : le
+/// brouillon d'une seule boutique posé par « Trouver un voyageur ».
+@immutable
+class ShoppingTripsArgs {
+  const ShoppingTripsArgs({required this.draft});
+
+  final ShoppingCartDraft draft;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ShoppingTripsArgs && identical(other.draft, draft);
+
+  @override
+  int get hashCode => identityHashCode(draft);
+
+  /// Le code de la boutique et le nombre d'articles seulement
+  /// ([ShoppingCartDraft.toString]) : jamais un nom ni une adresse.
+  @override
+  String toString() => 'ShoppingTripsArgs($draft)';
+}
+
+/// Proposition d'achat à un voyageur, ouverte par le tap sur un trajet de
+/// « Voyageurs pour votre commande » (`extra` = [ShoppingProposalArgs]).
+/// La route GoRouter et son écran arrivent avec la tâche B3 du lot 3.
+const kShoppingProposalRoute = '/shopping/proposer';
+
+/// Ce que la proposition reçoit : le brouillon, le trajet choisi et la date
+/// de livraison retenue chez le voyageur (celle de la vue, que le back
+/// revérifie à la création).
+@immutable
+class ShoppingProposalArgs {
+  const ShoppingProposalArgs({
+    required this.draft,
+    required this.trip,
+    required this.deliveryDate,
+  });
+
+  final ShoppingCartDraft draft;
+  final AnnouncementModel trip;
+  final DateTime deliveryDate;
+
+  /// Code de la boutique et identifiant technique du trajet : jamais un nom,
+  /// une adresse ni un téléphone.
+  @override
+  String toString() => 'ShoppingProposalArgs($draft, trip: ${trip.id})';
 }
