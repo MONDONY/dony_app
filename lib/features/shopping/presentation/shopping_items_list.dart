@@ -9,14 +9,17 @@ import 'package:dony/core/services/external_url_launcher.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/domain/shopping_analytics.dart';
-import 'package:dony/features/shopping/presentation/shopping_item_row.dart';
+import 'package:dony/features/shopping/domain/shopping_price_display.dart';
+import 'package:dony/features/shopping/presentation/shopping_price_label.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// Articles de la sélection d'une demande achat en ligne, vus par le voyageur
 /// avant de répondre (ou par l'expéditeur, [forTraveler] faux) : une ligne par
-/// article, vignette de 56 dp, nom sur deux lignes, prix ou « Prix non
-/// indiqué », et « Voir l'article ».
+/// article, vignette de 56 dp, nom sur deux lignes, quantité et précisions
+/// (deux lignes au plus, absentes pour 1 sans précisions), prix dans la
+/// devise du lecteur (« ≈ converti (original) », `shoppingPriceLabel`) ou
+/// « Prix non indiqué », et « Voir l'article ».
 ///
 /// « Voir l'article » ouvre la page de l'article dans le navigateur du
 /// téléphone ([ExternalUrlLauncher], jamais la WebView Yadony ni une route),
@@ -163,6 +166,11 @@ class _ItemRow extends StatelessWidget {
     final amount = item.priceAmount;
     final currency = item.priceCurrency;
     final priced = amount != null && currency != null;
+    final extras = shoppingItemExtrasLabel(
+      l,
+      quantity: item.quantity,
+      options: item.options,
+    );
     return Row(
       key: Key('shopping-items-row-${item.id}'),
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -180,11 +188,29 @@ class _ItemRow extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
               ),
+              if (extras != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  extras,
+                  key: Key('shopping-items-extras-${item.id}'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
+              ],
               const SizedBox(height: 2),
               Text(
                 priced
-                    ? ShoppingItemRow.formatPrice(amount, currency)
+                    ? shoppingPriceLabel(
+                        l,
+                        amount,
+                        currency,
+                        reader: shoppingReaderCurrency(),
+                      )
                     : l.shoppingItemNoPrice,
+                key: Key('shopping-items-price-${item.id}'),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: tt.bodySmall?.copyWith(
                   color: priced ? cs.onSurface : cs.onSurfaceVariant,
                   fontFeatures: const [FontFeature.tabularFigures()],

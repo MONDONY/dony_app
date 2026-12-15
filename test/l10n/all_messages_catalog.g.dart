@@ -10305,6 +10305,14 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingSummaryItems': (l) => l.shoppingSummaryItems(intPlaceholderValue),
   'shoppingSummaryItemsAndCapture': (l) =>
       l.shoppingSummaryItemsAndCapture(intPlaceholderValue),
+  'shoppingPriceApprox': (l) => l.shoppingPriceApprox(
+    placeholderMarker('converted'),
+    placeholderMarker('original'),
+  ),
+  'shoppingItemQuantity': (l) => l.shoppingItemQuantity(intPlaceholderValue),
+  'shoppingItemExtras': (l) =>
+      l.shoppingItemExtras(intPlaceholderValue, placeholderMarker('options')),
+  'shoppingSummaryPieces': (l) => l.shoppingSummaryPieces(intPlaceholderValue),
   'shoppingSummaryTilePurchase': (l) => l.shoppingSummaryTilePurchase,
   'shoppingSummaryPayQuestion': (l) => l.shoppingSummaryPayQuestion,
   'shoppingSummaryTotalCard': (l) => l.shoppingSummaryTotalCard,
@@ -11475,6 +11483,8 @@ const textParameters = <String, List<String>>{
   'shoppingDeliveryHelp': ['date'],
   'shoppingSummaryTitle': ['merchant', 'value'],
   'shoppingSummaryDelivery': ['date'],
+  'shoppingPriceApprox': ['converted', 'original'],
+  'shoppingItemExtras': ['options'],
   'shoppingConsentSubtitle': ['sender', 'merchant'],
   'shoppingConsentNameHelp': ['sender'],
   'shoppingConsentAfter': ['sender', 'merchant'],

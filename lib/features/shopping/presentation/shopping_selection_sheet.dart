@@ -7,6 +7,7 @@ import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
+import 'package:dony/features/shopping/presentation/shopping_item_details_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_item_row.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -20,7 +21,9 @@ import 'package:go_router/go_router.dart';
 /// Une puce par boutique s'il y en a plusieurs (une demande porte une seule
 /// boutique), la boutique du site choisie d'abord ; une ligne par article
 /// de la boutique choisie (vignette de l'image gardée sur le téléphone, nom
-/// sur deux lignes, prix ou « Prix non lu », « Retirer ») ; un texte quand
+/// sur deux lignes, quantité et précisions, prix dans la devise du lecteur
+/// ou « Prix non lu », « Retirer » ; un tap sur la ligne ouvre la feuille de
+/// précisions `ShoppingItemDetailsSheet`) ; un texte quand
 /// la sélection est vide. Pied collant : « Trouver un voyageur », grisé sans
 /// article, qui garde l'achat en brouillon avec les articles de la boutique
 /// choisie (`ShoppingSelectionCubit.findTraveler`) puis ouvre la recherche
@@ -207,6 +210,9 @@ class _SelectionContentState extends State<_SelectionContent> {
           ShoppingItemRow(
             item: item,
             keyPrefix: 'shopping-selection',
+            onEdit: () => unawaited(
+              ShoppingItemDetailsSheet.show(context, localId: item.localId),
+            ),
             onRemove: () => unawaited(
               context.read<ShoppingSelectionCubit>().remove(item.localId),
             ),

@@ -24,8 +24,9 @@ class ShoppingSummaryCard extends StatelessWidget {
     required this.valueLabel,
     required this.deliveryDate,
     required this.itemCount,
+    int? unitCount,
     required this.withCapture,
-  });
+  }) : unitCount = unitCount ?? itemCount;
 
   /// Carte tirée de ce qui part avec la demande (`details()`).
   factory ShoppingSummaryCard.of(
@@ -38,18 +39,24 @@ class ShoppingSummaryCard extends StatelessWidget {
       valueLabel: valueLabel,
       deliveryDate: controller.deliveryDate.value,
       itemCount: details?.items.length ?? 0,
+      unitCount: details?.items.fold<int>(0, (sum, i) => sum + i.quantity),
       withCapture: details?.cartCaptureKey != null,
     );
   }
 
   final String merchantName;
 
-  /// Valeur de la commande, déjà formatée dans la devise du trajet.
+  /// Valeur de la commande, déjà formatée pour le lecteur
+  /// (`shoppingPriceLabel` sur la valeur dans la devise du trajet).
   final String valueLabel;
   final DateTime? deliveryDate;
 
   /// Articles de la sélection qui partent avec la demande.
   final int itemCount;
+
+  /// Pièces qui partent (somme des quantités) ; « · 5 pièces » après les
+  /// articles quand il y en a plus que d'articles.
+  final int unitCount;
 
   /// La capture du panier part avec la demande.
   final bool withCapture;
@@ -60,10 +67,13 @@ class ShoppingSummaryCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final date = deliveryDate;
+    final items = withCapture
+        ? l.shoppingSummaryItemsAndCapture(itemCount)
+        : l.shoppingSummaryItems(itemCount);
     final proof = itemCount > 0
-        ? (withCapture
-              ? l.shoppingSummaryItemsAndCapture(itemCount)
-              : l.shoppingSummaryItems(itemCount))
+        ? (unitCount > itemCount
+              ? '$items · ${l.shoppingSummaryPieces(unitCount)}'
+              : items)
         : (withCapture ? l.shoppingSummaryCartCapture : null);
     return Container(
       key: const Key('shopping-summary-card'),

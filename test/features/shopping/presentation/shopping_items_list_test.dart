@@ -2,11 +2,14 @@
 // l'expéditeur) : vignette, nom, prix, lien « Voir l'article » ouvert dans le
 // navigateur du téléphone, au plus trois lignes puis « + N autres articles ».
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:dony/core/currency/active_rates.dart';
+import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/services/external_url_launcher.dart';
+import 'package:dony/features/shopping/domain/shopping_price_display.dart';
 import 'package:dony/features/shopping/presentation/shopping_items_list.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -514,5 +517,89 @@ void main() {
       "Voir l'article, Sac cabas",
     );
     handle.dispose();
+  });
+
+  group('lot 2c : prix du lecteur, quantité et précisions', () {
+    setUp(() {
+      ActiveRates.setServerRates({'XOF': 655.957});
+      debugShoppingReaderCurrency = () => SupportedCurrency.xof;
+    });
+
+    tearDown(() {
+      ActiveRates.resetForTest();
+      debugShoppingReaderCurrency = null;
+    });
+
+    String plain(String s) => s.replaceAll(RegExp('[\u00A0\u202F]'), ' ');
+
+    testWidgets('traveler row shows quantity, options and converted price', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        ShoppingItemsList(
+          items: [
+            shoppingTestItem(
+              priceAmount: 39.95,
+              quantity: 2,
+              options: 'M, bleu',
+            ),
+          ],
+        ),
+      );
+
+      expect(find.text('Quantité 2 · M, bleu'), findsOneWidget);
+      final price = tester.widget<Text>(
+        find.byKey(const Key('shopping-items-price-item-1')),
+      );
+      expect(plain(price.data!), '≈ 26 205 F CFA (39,95 €)');
+    });
+
+    testWidgets('quantity 1 without options shows no extras line', (
+      tester,
+    ) async {
+      await pump(tester, ShoppingItemsList(items: [shoppingTestItem()]));
+
+      expect(
+        find.byKey(const Key('shopping-items-extras-item-1')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('no reader keeps the merchant price alone', (tester) async {
+      debugShoppingReaderCurrency = () => null;
+      await pump(
+        tester,
+        ShoppingItemsList(items: [shoppingTestItem(priceAmount: 39.95)]),
+      );
+
+      final price = tester.widget<Text>(
+        find.byKey(const Key('shopping-items-price-item-1')),
+      );
+      expect(plain(price.data!), '39,95 €');
+    });
+
+    for (final locale in [AppL10n.fr, AppL10n.en]) {
+      testWidgets('long extras never overflow at 360 dp '
+          '(${locale.languageCode})', (tester) async {
+        await pump(
+          tester,
+          ShoppingItemsList(
+            items: [
+              shoppingTestItem(
+                priceAmount: 99999.99,
+                quantity: 99,
+                options:
+                    'Taille XXL, coloris vert sauge, manches longues, '
+                    'doublure en satin, livraison avant Noël svp',
+              ),
+            ],
+          ),
+          locale: locale,
+          width: 360,
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 }

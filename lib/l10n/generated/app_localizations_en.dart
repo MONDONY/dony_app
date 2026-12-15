@@ -30082,6 +30082,32 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String shoppingPriceApprox(String converted, String original) {
+    return '≈ $converted ($original)';
+  }
+
+  @override
+  String shoppingItemQuantity(int count) {
+    return 'Qty $count';
+  }
+
+  @override
+  String shoppingItemExtras(int count, String options) {
+    return 'Qty $count · $options';
+  }
+
+  @override
+  String shoppingSummaryPieces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pieces',
+      one: '1 piece',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get shoppingSummaryTilePurchase => 'Your purchase';
 
   @override

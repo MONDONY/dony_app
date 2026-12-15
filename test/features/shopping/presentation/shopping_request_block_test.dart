@@ -1,4 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:dony/core/currency/active_rates.dart';
+import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/home/presentation/home_hub_screen.dart'
@@ -7,6 +9,7 @@ import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
+import 'package:dony/features/shopping/domain/shopping_price_display.dart';
 import 'package:dony/features/shopping/presentation/shopping_items_list.dart';
 import 'package:dony/features/shopping/presentation/shopping_refused_notice.dart';
 import 'package:dony/features/shopping/presentation/shopping_request_block.dart';
@@ -466,5 +469,56 @@ void main() {
         expect(tester.getSize(button).height, lessThan(60));
       });
     }
+  });
+
+  group('lot 2c : valeur dans la devise du lecteur', () {
+    tearDown(() {
+      ActiveRates.resetForTest();
+      debugShoppingReaderCurrency = null;
+    });
+
+    String plain(String s) => s.replaceAll(RegExp('[\u00A0\u202F]'), ' ');
+
+    test('title converts the value for the reader', () async {
+      final l = await AppLocalizations.delegate.load(AppL10n.fr);
+      ActiveRates.setServerRates({'XOF': 655.957});
+      expect(
+        plain(
+          shoppingRequestTitleText(
+            l,
+            merchantName: 'Zara',
+            value: 39.95,
+            currency: 'EUR',
+            reader: SupportedCurrency.xof,
+          ),
+        ),
+        'Achat en ligne Zara · ≈ 26 205 F CFA (39,95 €)',
+      );
+      // Sans lecteur : valeur du trajet seule.
+      expect(
+        plain(
+          shoppingRequestTitleText(
+            l,
+            merchantName: 'Zara',
+            value: 39.95,
+            currency: 'EUR',
+          ),
+        ),
+        'Achat en ligne Zara · 39,95 €',
+      );
+    });
+
+    testWidgets('block title uses the reader currency', (tester) async {
+      ActiveRates.setServerRates({'XOF': 655.957});
+      debugShoppingReaderCurrency = () => SupportedCurrency.xof;
+      await pump(tester, ShoppingRequestBlock.ofBid(_bid(cartUrl: null)));
+
+      final title = tester
+          .widgetList<Text>(find.byType(Text))
+          .map((t) => plain(t.data ?? ''))
+          .firstWhere((t) => t.startsWith('Achat en ligne Zara'));
+      expect(title, startsWith('Achat en ligne Zara · ≈ '));
+      expect(title, endsWith('(79,90 €)'));
+    });
   });
 }

@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:dony/core/currency/active_rates.dart';
+import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_events.dart';
@@ -9,7 +11,9 @@ import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_price_display.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
+import 'package:dony/features/shopping/presentation/shopping_item_details_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/shopping/presentation/shopping_selection_sheet.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -36,6 +40,8 @@ ShoppingSelectionItem _item(
   String name = 'Robe midi satinée',
   double? price = 39.95,
   String? image,
+  int quantity = 1,
+  String? options,
 }) => ShoppingSelectionItem(
   localId: id,
   merchantKey: key,
@@ -49,6 +55,8 @@ ShoppingSelectionItem _item(
   localImagePath: image,
   source: ShoppingItemSource.page,
   addedAt: DateTime(2026, 12, 14, 10),
+  quantity: quantity,
+  options: options,
 );
 
 /// Feuille « Ma sélection » : articles de la boutique choisie, retrait,
@@ -320,4 +328,85 @@ void main() {
       }
     },
   );
+
+  group('lot 2c : prix du lecteur, quantité et précisions', () {
+    setUp(() {
+      ActiveRates.setServerRates({'XOF': 655.957});
+      debugShoppingReaderCurrency = () => SupportedCurrency.xof;
+    });
+
+    tearDown(() {
+      ActiveRates.resetForTest();
+      debugShoppingReaderCurrency = null;
+    });
+
+    String plain(String s) => s.replaceAll(RegExp('[\u00A0\u202F]'), ' ');
+
+    bool hasText(WidgetTester tester, String expected) => tester
+        .widgetList<Text>(find.byType(Text))
+        .any((t) => t.data != null && plain(t.data!) == expected);
+
+    testWidgets(
+      'selection row shows Quantité 2 · M, bleu and the converted price',
+      (tester) async {
+        ShoppingSelectionStore.add(
+          _item('z1', quantity: 2, options: 'M, bleu'),
+        );
+        await pump(tester);
+
+        expect(find.text('Quantité 2 · M, bleu'), findsOneWidget);
+        expect(hasText(tester, '≈ 26 205 F CFA (39,95 €)'), isTrue);
+      },
+    );
+
+    testWidgets('quantity 1 without options shows no extras line', (
+      tester,
+    ) async {
+      ShoppingSelectionStore.add(_item('z1'));
+      await pump(tester);
+
+      expect(
+        find.byKey(const Key('shopping-selection-extras-z1')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('tap on a selection row opens the details sheet', (
+      tester,
+    ) async {
+      ShoppingSelectionStore.add(_item('z1', quantity: 2, options: 'M'));
+      await pump(tester);
+
+      await tester.tap(find.byKey(const Key('shopping-selection-edit-z1')));
+      await tester.pumpAndSettle();
+
+      expect(find.text("Précisions de l'article"), findsOneWidget);
+      expect(find.byKey(const Key('shopping-details-save')), findsOneWidget);
+      expect(ShoppingItemDetailsSheet.analyticsName, 'shopping/item-details');
+    });
+
+    group('price line never overflows at 360 dp with the longest label', () {
+      for (final locale in [AppL10n.fr, AppL10n.en]) {
+        testWidgets(locale.languageCode, (tester) async {
+          ShoppingSelectionStore.add(
+            _item(
+              'z1',
+              price: 99999.99,
+              quantity: 99,
+              options:
+                  'Taille XXL, coloris vert sauge, manches longues, '
+                  'doublure en satin, livraison avant Noël svp',
+            ),
+          );
+          await pump(tester, locale: locale, width: 360);
+
+          expect(tester.takeException(), isNull);
+          expect(
+            find.byKey(const Key('shopping-selection-price-z1')),
+            findsOneWidget,
+          );
+        });
+      }
+    });
+  });
 }

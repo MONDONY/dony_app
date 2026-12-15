@@ -1,9 +1,12 @@
+import 'package:dony/core/currency/active_rates.dart';
+import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
+import 'package:dony/features/shopping/presentation/shopping_price_label.dart';
 import 'package:dony/features/shopping/presentation/shopping_purchase_controller.dart';
 import 'package:dony/features/shopping/presentation/shopping_summary_card.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -107,6 +110,7 @@ void main() {
             imageSourceUrl: null,
             source: ShoppingItemSource.page,
             addedAt: DateTime(2026, 12, 14, 10),
+            quantity: 2,
           ),
         ],
         createdAt: DateTime(2026, 12, 14, 10),
@@ -122,6 +126,53 @@ void main() {
     await tester.pumpWidget(
       card(ShoppingSummaryCard.of(controller, valueLabel: '39,95 €')),
     );
-    expect(proof(tester), '1 article de votre sélection');
+    expect(proof(tester), '1 article de votre sélection · 2 pièces');
+  });
+
+  testWidgets('summary card shows the value for the reader and 3 articles · '
+      '5 pièces', (tester) async {
+    ActiveRates.setServerRates({'XOF': 655.957});
+    addTearDown(ActiveRates.resetForTest);
+    final l = await AppLocalizations.delegate.load(AppL10n.fr);
+    await tester.pumpWidget(
+      card(
+        ShoppingSummaryCard(
+          merchantName: 'Zara',
+          valueLabel: shoppingPriceLabel(
+            l,
+            39.95,
+            'EUR',
+            reader: SupportedCurrency.xof,
+          ),
+          deliveryDate: DateTime(2026, 12, 20),
+          itemCount: 3,
+          unitCount: 5,
+          withCapture: false,
+        ),
+      ),
+    );
+    expect(proof(tester), '3 articles de votre sélection · 5 pièces');
+    final title = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => (t.data ?? '').replaceAll(RegExp('[\u00A0\u202F]'), ' '))
+        .firstWhere((t) => t.startsWith('Achat en ligne'));
+    expect(title, 'Achat en ligne Zara · ≈ 26 205 F CFA (39,95 €)');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('one piece per item adds no pieces count', (tester) async {
+    await tester.pumpWidget(
+      card(
+        const ShoppingSummaryCard(
+          merchantName: 'Zara',
+          valueLabel: '80 €',
+          deliveryDate: null,
+          itemCount: 2,
+          unitCount: 2,
+          withCapture: true,
+        ),
+      ),
+    );
+    expect(proof(tester), '2 articles et la capture du panier');
   });
 }

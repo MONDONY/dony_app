@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/config/shopping_flag.dart';
+import 'package:dony/core/currency/active_rates.dart';
+import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
@@ -31,6 +33,7 @@ import 'package:dony/features/payments/wallet/bloc/wallet_bloc.dart';
 import 'package:dony/features/recipients/bloc/recipient_bloc.dart';
 import 'package:dony/features/shopping/data/models/shopping_details.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_price_display.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_purchase_step.dart';
 import 'package:flutter/material.dart';
@@ -719,6 +722,8 @@ void main() {
       double? price = 39.95,
       String url = 'https://www.zara.com/fr/fr/robe-p1.html',
       String? image,
+      int quantity = 1,
+      String? options,
     }) => ShoppingSelectionItem(
       localId: localId,
       merchantKey: 'zara',
@@ -732,6 +737,8 @@ void main() {
       localImagePath: image,
       source: ShoppingItemSource.page,
       addedAt: DateTime(2026, 12, 14, 10),
+      quantity: quantity,
+      options: options,
     );
 
     ShoppingCartDraft draft({
@@ -889,6 +896,70 @@ void main() {
         ],
       });
       verify(() => _captureRepo.uploadBidPhoto(robe.path)).called(1);
+    });
+
+    testWidgets('request body keeps the merchant price and currency', (
+      tester,
+    ) async {
+      ActiveRates.setServerRates({'XOF': 655.957});
+      debugShoppingReaderCurrency = () => SupportedCurrency.xof;
+      addTearDown(() {
+        ActiveRates.resetForTest();
+        debugShoppingReaderCurrency = null;
+      });
+      ShoppingCartDraftStore.set(
+        draft(items: [item(quantity: 2, options: 'M, bleu')]),
+      );
+      await _open(tester, _trip());
+      await _toParcelStep(tester);
+
+      // Écran 2 : le lecteur voit son prix et la quantité, sans crayon.
+      String plain(String s) => s.replaceAll(RegExp('[\u00A0\u202F]'), ' ');
+      expect(find.text('Quantité 2 · M, bleu'), findsOneWidget);
+      expect(
+        tester
+            .widgetList<Text>(find.byType(Text))
+            .any((t) => plain(t.data ?? '') == '≈ 26 205 F CFA (39,95 €)'),
+        isTrue,
+      );
+      expect(
+        find.byKey(const Key('shopping-request-edit-item-1')),
+        findsNothing,
+      );
+
+      await pickContent(tester);
+      await wizardTap(tester, find.byKey(const Key('shopping-delivery-date')));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await wizardNext(tester);
+      await _fillRecipient(tester);
+      await wizardNext(tester);
+      // Récapitulatif : valeur pour le lecteur, avec « ≈ ».
+      expect(
+        tester
+            .widgetList<Text>(find.byType(Text))
+            .any(
+              (t) => plain(
+                t.data ?? '',
+              ).startsWith('Achat en ligne Zara · ≈ 52 411 F CFA ('),
+            ),
+        isTrue,
+      );
+      expect(find.text('1 article de votre sélection · 2 pièces'), findsOne);
+      await wizardPay(tester);
+
+      final checkout = bidEvents().whereType<BidCheckoutRequested>().single;
+      final items = checkout.shopping!.toJson()['items']! as List<Object?>;
+      expect(items.single, {
+        'name': 'Robe midi satinée',
+        'priceAmount': 39.95,
+        'priceCurrency': 'EUR',
+        'productUrl': 'https://www.zara.com/fr/fr/robe-p1.html',
+        'quantity': 2,
+        'options': 'M, bleu',
+      });
+      // Valeur suggérée : quantité × prix, dans la devise du trajet.
+      expect(checkout.parcelValue, 79.9);
     });
 
     testWidgets('value prefilled only when empty', (tester) async {

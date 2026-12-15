@@ -48198,6 +48198,30 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 article et la capture du panier} other{{count} articles et la capture du panier}}'**
   String shoppingSummaryItemsAndCapture(int count);
 
+  /// Prix d'un article de la sélection converti dans la devise du lecteur avec les taux indicatifs du serveur, prix du marchand entre parenthèses. {converted} et {original} déjà formatés.
+  ///
+  /// In fr, this message translates to:
+  /// **'≈ {converted} ({original})'**
+  String shoppingPriceApprox(String converted, String original);
+
+  /// Ligne d'un article de la sélection : quantité voulue, sans précisions. {count} = quantité (2 à 99).
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité {count}'**
+  String shoppingItemQuantity(int count);
+
+  /// Ligne d'un article de la sélection : quantité voulue puis précisions de l'expéditeur (taille, couleur). {count} = quantité, {options} = texte libre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité {count} · {options}'**
+  String shoppingItemExtras(int count, String options);
+
+  /// Récapitulatif d'un achat en ligne : nombre total de pièces (somme des quantités), après le nombre d'articles. {count} = pièces.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 pièce} other{{count} pièces}}'**
+  String shoppingSummaryPieces(int count);
+
   /// Récapitulatif : libellé de la tuile du contenu en achat en ligne.
   ///
   /// In fr, this message translates to:
