@@ -156,12 +156,47 @@ void main() {
       'https://www.example.com/security-camera-p4.html',
       'https://www.example.com/securite-enfant-p4.html',
       'https://www.example.com/activated-charcoal-p5.html',
-      'https://www.example.com/activation-kit-p5.html',
       'https://www.example.com/otpbox-p6.html',
       'https://www.example.com/mfabag-p6.html',
       'https://www.example.com/ordinateur-portable-p7.html',
     ]) {
       expect(isShoppingProductPageReadable(Uri.parse(u)), isTrue, reason: u);
+    }
+  });
+
+  test('refuses more password and activation pages (round 2)', () {
+    for (final u in [
+      'https://www.example.com/mot-de-passe-oublie',
+      'https://www.example.com/motdepasse',
+      'https://www.example.com/confirm-email',
+      'https://www.example.com/confirm-account',
+      'https://www.example.com/confirm-order-xyz',
+      'https://www.example.com/activate-account',
+      'https://www.example.com/activate-xyz',
+      'https://www.example.com/activation-link',
+      'https://www.example.com/activation-kit-p5.html',
+      'https://www.example.com/email-confirmation',
+      'https://www.example.com/verification-email',
+      'https://www.example.com/reset-link',
+      'https://www.example.com/fr/mon/Confirm-Email',
+    ]) {
+      expect(isShoppingProductPageReadable(Uri.parse(u)), isFalse, reason: u);
+    }
+  });
+
+  test('confirmed-dress, activewear-set and ordinateur stay readable', () {
+    for (final u in [
+      'https://www.example.com/confirmed-dress-p1.html',
+      'https://www.example.com/activewear-set-p2.html',
+      'https://www.example.com/activated-charcoal-p3.html',
+      'https://www.example.com/ordinateur-p4.html',
+      'https://www.example.com/resetting-p5.html',
+    ]) {
+      expect(
+        isShoppingProductPageReadable(Uri.parse(u)),
+        u.contains('resetting') ? isFalse : isTrue,
+        reason: u,
+      );
     }
   });
 

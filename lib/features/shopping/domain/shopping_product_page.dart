@@ -88,6 +88,10 @@ const _refusedSegments = {
   'customers',
   'client',
   'espace-client',
+  'confirm-email',
+  'confirm-account',
+  'activate-account',
+  'email-confirmation',
 };
 
 /// Débuts de segment refusés, quelle que soit la suite (`checkoutv2`,
@@ -107,6 +111,13 @@ const _refusedSegmentPrefixes = [
   'reset',
   'verify',
   'forgot',
+  'mot-de-passe',
+  'motdepasse',
+  'confirm-',
+  'activate-',
+  'activation-',
+  'verification-',
+  'reset-',
 ];
 
 /// `order` ouvre une page de commandes seulement s'il est seul ou suivi de
@@ -129,8 +140,9 @@ bool _isOrderSegment(String segment) {
 /// `pay.`, `payment.`, `login.`, `account.`, `accounts.`, `auth.`), ou si un
 /// segment du chemin (en minuscules) est un mot refusé (comparé entier :
 /// `tote-bag` n'est pas `bag`), commence par `account`, `checkout`,
-/// `signin`, `login`, `payment`, `paiement`, `password`, `reset`, `verify` ou
-/// `forgot`, ou est un segment de
+/// `signin`, `login`, `payment`, `paiement`, `password`, `reset`, `verify`,
+/// `forgot`, `mot-de-passe`, `motdepasse`, `confirm-`, `activate-`,
+/// `activation-` ou `verification-`, ou est un segment de
 /// commandes (`order` seul ou suivi de `-`, `_`, `.` ou `s`). Un segment
 /// suivi d'une extension (`cart.html`) est comparé aussi sans elle.
 bool isShoppingProductPageReadable(Uri page) {

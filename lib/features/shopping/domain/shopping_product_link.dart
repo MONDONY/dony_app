@@ -141,31 +141,37 @@ bool isShoppingSensitiveParam(String name) {
       .any(kShoppingSensitiveParamSegments.contains);
 }
 
-final RegExp _longTokenChars = RegExp(r'^[A-Za-z0-9_\-.~+/=]+$');
+final RegExp _longTokenRun = RegExp(r'[A-Za-z0-9_\-.~+/=]{32,}');
+final RegExp _strictTokenRun = RegExp(r'[A-Za-z0-9_.~+/=]{32,}');
+final RegExp _pairSeparators = RegExp(r'[&;]');
 final RegExp _hasLetter = RegExp(r'[A-Za-z]');
 final RegExp _hasDigit = RegExp(r'[0-9]');
 
-/// Longueur à partir de laquelle une valeur faite d'un seul « mot » de
-/// lettres et de chiffres est prise pour un jeton.
+/// Longueur à partir de laquelle une suite de lettres et de chiffres est
+/// prise pour un jeton.
 const int _kTokenMinChars = 32;
 
 /// La VALEUR [rawValue] (telle qu'écrite dans le lien, encore encodée) d'un
 /// paramètre ressemble-t-elle à un jeton, à un identifiant de session ou à
 /// une adresse imbriquée ? Le nom d'un paramètre ne suffit pas : un jeton
-/// voyage aussi sous un nom neutre (`?x=eyJ…`, `?next=https://…?token=…`),
-/// et le lien part chez le voyageur. Une valeur est sensible si, une fois
-/// décodée (`Uri.decodeQueryComponent`) :
-/// - elle contient `://` ou commence par `http` (URL imbriquée, qui peut
-///   porter ses propres jetons) ;
-/// - elle commence par `eyJ` (jeton JWT) ;
-/// - c'est un jeton long : 32 caractères ou plus, tous dans
-///   `[A-Za-z0-9_\-.~+/=]`, avec au moins une lettre ET un chiffre.
+/// voyage aussi sous un nom neutre (`?x=eyJ…`, `?next=https://…?token=…`,
+/// `?next=/account?token=…`), et le lien part chez le voyageur. Une valeur
+/// est sensible si, une fois décodée (`Uri.decodeQueryComponent`) :
+/// - elle contient `://` ou commence par `http` (URL imbriquée) ;
+/// - elle commence par `/` (chemin relatif imbriqué, qui peut porter ses
+///   propres paramètres) ;
+/// - elle contient `?`, `&` ou `;` (requête ou paire imbriquée) ;
+/// - elle contient `=`, sauf si c'est un jeton base64 terminé seulement par
+///   des `=` de remplissage (`nom=valeur` imbriqué sinon) ;
+/// - elle contient `eyJ` n'importe où (jeton JWT, même précédé d'un texte) ;
+/// - elle contient un jeton long : une suite de 32 caractères ou plus, tous
+///   dans `[A-Za-z0-9_\-.~+/=]`, avec au moins une lettre ET un chiffre.
 ///
 /// Une valeur indécodable est sensible (elle cache peut-être autre chose).
 /// Les valeurs courtes de variante (`color=noir`, `size=M`, `v1=B0ABC12345`,
-/// `th=1`, `psc=1`, un sku numérique) ne le sont jamais. Le jeton long est
-/// aussi testé sur la valeur brute : un `+` décodé en espace ne doit pas
-/// faire échapper un jeton en base64.
+/// `th=1`, `psc=1`, un sku numérique) ne le sont jamais. Le jeton long et
+/// `eyJ` sont aussi cherchés dans la valeur brute : un `+` décodé en espace
+/// ne doit pas faire échapper un jeton en base64.
 bool isShoppingSensitiveValue(String rawValue) {
   final String decoded;
   try {
@@ -175,15 +181,50 @@ bool isShoppingSensitiveValue(String rawValue) {
   }
   final lower = decoded.toLowerCase();
   if (lower.contains('://') || lower.startsWith('http')) return true;
-  if (decoded.startsWith('eyJ')) return true;
-  return _isLongToken(decoded) || _isLongToken(rawValue);
+  if (decoded.startsWith('/')) return true;
+  if (decoded.contains('?') || decoded.contains('&') || decoded.contains(';')) {
+    return true;
+  }
+  if (decoded.replaceFirst(_trailingPadding, '').contains('=')) return true;
+  if (decoded.contains('eyJ') || rawValue.contains('eyJ')) return true;
+  return _hasLongToken(decoded, _longTokenRun) ||
+      _hasLongToken(rawValue, _longTokenRun);
 }
 
-bool _isLongToken(String value) =>
-    value.length >= _kTokenMinChars &&
-    _longTokenChars.hasMatch(value) &&
-    _hasLetter.hasMatch(value) &&
-    _hasDigit.hasMatch(value);
+final RegExp _trailingPadding = RegExp(r'=+$');
+
+/// [value] contient-il une suite de [run] (32 caractères ou plus) faite de
+/// lettres ET de chiffres ?
+bool _hasLongToken(String value, RegExp run) => run.allMatches(value).any((m) {
+  final token = m.group(0)!;
+  return token.length >= _kTokenMinChars &&
+      _hasLetter.hasMatch(token) &&
+      _hasDigit.hasMatch(token);
+});
+
+/// Un segment de [path] porte-t-il un jeton ? Vrai si un segment décodé
+/// contient `eyJ` (JWT) ou une suite opaque stricte : 32 caractères ou plus
+/// dans `[A-Za-z0-9_.~+/=]`, SANS tiret, avec lettres ET chiffres (un long
+/// slug produit à tirets, `robe-longue-imprimee-fleurie-2024-noir-123456`,
+/// n'en est pas un). Sert aux chemins `/reset/AbC…` ou `/x/eyJ…` : le lien
+/// d'un tel article n'est jamais gardé.
+bool shoppingPathHasSensitiveSegment(String path) {
+  for (final raw in path.split('/')) {
+    if (raw.isEmpty) continue;
+    String segment;
+    try {
+      segment = Uri.decodeComponent(raw);
+    } catch (_) {
+      segment = raw;
+    }
+    if (segment.contains('eyJ') || raw.contains('eyJ')) return true;
+    if (_hasLongToken(segment, _strictTokenRun) ||
+        _hasLongToken(raw, _strictTokenRun)) {
+      return true;
+    }
+  }
+  return false;
+}
 
 /// [path] sans paramètres de chemin : chaque segment est coupé au premier
 /// `;` (`/p/robe;jsessionid=ABC/x` devient `/p/robe/x`). Un identifiant de
@@ -202,12 +243,14 @@ String shoppingPathWithoutParams(String path) => path
 /// - fragment retiré ;
 /// - segments de chemin qui commencent par `ref=` retirés (Amazon), et
 ///   chaque segment coupé au premier `;` ([shoppingPathWithoutParams]) ;
-/// - requête découpée sur `&` en paires brutes : une paire est retirée si
+/// - nul si un segment de chemin porte un jeton
+///   ([shoppingPathHasSensitiveSegment]) ;
+/// - requête découpée sur `&` et `;` en paires brutes : une paire est retirée si
 ///   son nom décodé, en minuscules, est dans [kShoppingTrackingParams],
 ///   commence par un préfixe de [kShoppingTrackingParamPrefixes], est
 ///   sensible ([isShoppingSensitiveParam]), ou si sa valeur l'est
 ///   ([isShoppingSensitiveValue]) ; les autres restent telles quelles,
-///   dans leur ordre ; sans paire restante, pas de `?` ;
+///   dans leur ordre, rejointes par `&` ; sans paire restante, pas de `?` ;
 /// - nul au-delà de 500 caractères.
 Uri? shoppingProductLink(Uri page) {
   if (page.scheme.toLowerCase() != 'https' ||
@@ -220,9 +263,10 @@ Uri? shoppingProductLink(Uri page) {
       if (!segment.startsWith('ref=')) segment,
   ];
   final path = shoppingPathWithoutParams(segments.join('/'));
+  if (shoppingPathHasSensitiveSegment(path)) return null;
   final pairs = [
     if (page.hasQuery)
-      for (final pair in page.query.split('&'))
+      for (final pair in page.query.split(_pairSeparators))
         if (pair.isNotEmpty && !_isDropped(pair)) pair,
   ];
   final port = page.hasPort ? ':${page.port}' : '';

@@ -282,8 +282,6 @@ void main() {
         // 32 caractères sans chiffre ou sans lettre : pas un jeton.
         'x=${'robe' * 8}',
         'x=${'1' * 32}',
-        // Un caractère hors de la classe : pas un jeton.
-        'x=robe-longue-en-coton-bio-t42-noir*',
       ]) {
         expect(kept(pair), 'https://exemple.fr/p?$pair&size=M', reason: pair);
       }
@@ -296,6 +294,130 @@ void main() {
       expect(isShoppingSensitiveValue('eyJabc'), isTrue);
       expect(isShoppingSensitiveValue('%'), isTrue);
       expect(isShoppingSensitiveValue('%ZZ'), isTrue);
+    });
+  });
+
+  group('sensitive values, round 2', () {
+    String? kept(String pair) => link('https://exemple.fr/p?$pair&size=M');
+    const dropped = 'https://exemple.fr/p?size=M';
+
+    test('nested relative paths, queries and pairs are dropped', () {
+      for (final pair in [
+        'next=/account?token=abc',
+        'next=%2Faccount%3Ftoken%3Dabc',
+        'next=/account',
+        'x=a%3Fb',
+        'x=a%26b',
+        'x=a%3Bb',
+        'x=token%3Dabc',
+        'x=a=b',
+        'x==abc',
+      ]) {
+        expect(kept(pair), dropped, reason: pair);
+      }
+    });
+
+    test('semicolons split pairs like ampersands', () {
+      expect(
+        link('https://exemple.fr/p?color=noir;token=abc;size=M&v1=1'),
+        'https://exemple.fr/p?color=noir&size=M&v1=1',
+      );
+      expect(
+        link('https://exemple.fr/p?a=1;;b=2'),
+        'https://exemple.fr/p?a=1&b=2',
+      );
+    });
+
+    test('eyJ anywhere and long tokens as a substring are dropped', () {
+      const token = 'a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6';
+      for (final pair in [
+        'x=abc.eyJhbGciOiJIUzI1NiJ9',
+        'x=bearer%20eyJhbGci',
+        'x=Bearer%20$token',
+        'x=id:$token',
+        'x=a,$token,b',
+      ]) {
+        expect(kept(pair), dropped, reason: pair);
+      }
+    });
+
+    test('base64 padding alone is not a nested pair', () {
+      expect(isShoppingSensitiveValue('abc='), isFalse);
+      expect(isShoppingSensitiveValue('abc=='), isFalse);
+      expect(isShoppingSensitiveValue('a=b'), isTrue);
+      expect(isShoppingSensitiveValue('/x'), isTrue);
+      expect(isShoppingSensitiveValue('a;b'), isTrue);
+      expect(isShoppingSensitiveValue('a/b'), isFalse);
+    });
+
+    test(
+      'a long hyphenated slug with a digit is now dropped as a substring',
+      () {
+        // Faux positif accepté (tour 2) : le jeton long se cherche en
+        // sous-chaîne, un caractère hors classe à la fin ne l'en sauve plus.
+        expect(kept('x=robe-longue-en-coton-bio-t42-noir*'), dropped);
+      },
+    );
+
+    test('short variant values still pass', () {
+      for (final pair in [
+        'color=Bleu%2FNoir',
+        'v1=B0ABC12345',
+        'th=1',
+        'psc=1',
+        'x=robe%20longue%20noir%20taille%2042',
+      ]) {
+        expect(kept(pair), 'https://exemple.fr/p?$pair&size=M', reason: pair);
+      }
+    });
+  });
+
+  group('path segments with tokens', () {
+    const token = 'AbC123dEf456GhI789jKl012MnO345pQr678StU9'; // 40
+
+    test('opaque tokens and JWT in a segment give null', () {
+      expect(token.length, 40);
+      for (final u in [
+        'https://exemple.fr/reset/$token',
+        'https://exemple.fr/x/eyJhbGciOiJIUzI1NiJ9.e30.abc',
+        'https://exemple.fr/p/abc-eyJhbGci',
+        'https://exemple.fr/p/%65yJhbGciOiJIUzI1NiJ9',
+        'https://exemple.fr/p/$token.html',
+        'https://exemple.fr/p/$token;jsessionid=1',
+      ]) {
+        expect(shoppingProductLink(Uri.parse(u)), isNull, reason: u);
+        expect(shoppingProductPageLink(Uri.parse(u)), isNull, reason: u);
+      }
+    });
+
+    test('long hyphenated slugs and numeric ids stay valid', () {
+      for (final u in [
+        'https://exemple.fr/robe-longue-imprimee-fleurie-2024-noir-123456',
+        'https://exemple.fr/p/robe-longue-imprimee-fleurie-2024-noir-123456.html',
+        'https://exemple.fr/item/${'1' * 40}',
+        'https://exemple.fr/p/${'robe' * 10}',
+      ]) {
+        expect(shoppingProductLink(Uri.parse(u)), isNotNull, reason: u);
+        expect(shoppingProductPageLink(Uri.parse(u)), isNotNull, reason: u);
+      }
+    });
+
+    test('realistic product pages of the shops stay valid', () {
+      for (final u in [
+        'https://fr.shein.com/Robe-Longue-Florale-p-123456-cat-1727.html',
+        'https://fr.shein.com/SHEIN-Privé-Robe-p-98765.html?src_identifier=on',
+        'https://www.amazon.fr/dp/B0C1XYZ123',
+        'https://www.amazon.fr/Robe-femme-%C3%A9t%C3%A9/dp/B0C1XYZ123/ref=sr_1_3?th=1&psc=1',
+        'https://www.zara.com/fr/fr/robe-midi-p02731.html?v1=364177',
+        'https://www.asos.com/fr/asos-design/asos-design-robe-midi/prd/204',
+        'https://www2.hm.com/fr_fr/productpage.0123.html',
+        'https://www.zalando.fr/tommy-hilfiger-robe-chemise-th121c0ab-k11.html',
+        'https://www.temu.com/fr/robe-femme-g-601099512345678.html',
+        'https://fr.aliexpress.com/item/1005005123456789.html?spm=a2g0o',
+      ]) {
+        expect(shoppingProductLink(Uri.parse(u)), isNotNull, reason: u);
+        expect(shoppingProductPageLink(Uri.parse(u)), isNotNull, reason: u);
+      }
     });
   });
 

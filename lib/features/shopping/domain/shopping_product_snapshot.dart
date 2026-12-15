@@ -416,6 +416,7 @@ String _comparablePath(Uri url) {
 /// au lien d'un article au titre de la page (`ShoppingProductReader
 /// .manualPrefill`).
 Uri? shoppingProductPageLink(Uri page) {
+  if (shoppingPathHasSensitiveSegment(page.path)) return null;
   final link = Uri(
     scheme: 'https',
     host: page.host,
