@@ -12,6 +12,7 @@ import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/shopping/presentation/shopping_order_sheet.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
@@ -164,7 +165,8 @@ void main() {
         expect(sent.orderNumber, 'ZR48201937');
         expect(sent.amount, 79.9);
         expect(sent.currency, 'EUR');
-        expect(sent.expectedDeliveryDate, DateTime(2026, 12, 15));
+        // L'estimation de Yadony ne devient pas une date annoncée.
+        expect(sent.expectedDeliveryDate, isNull);
         expect(sent.trackingUrl, isNull);
         expect(sent.captureKey, isNull);
         verifyNever(() => repository.uploadOrderCapture(any()));
@@ -358,6 +360,142 @@ void main() {
               as ShoppingOrderInput;
       expect(sent.captureKey, 'bids/sender-1/capture.jpg');
     });
+  });
+
+  group('date annoncée par la boutique', () {
+    Finder inDateRow(String text) => find.descendant(
+      of: find.byKey(const Key('shopping-order-date')),
+      matching: find.text(text),
+    );
+
+    testWidgets('new order starts without a date', (tester) async {
+      // Le colis porte pourtant une estimation.
+      expect(shoppingTestBid().shopping!.hasExpectedDeliveryDate, isTrue);
+      await open(tester);
+      await tester.tap(_more);
+      await settle(tester);
+      expect(inDateRow('Date annoncée par la boutique'), findsOneWidget);
+      expect(inDateRow('Pas encore connue'), findsOneWidget);
+    });
+
+    testWidgets('a date read in the confirmation can be picked', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.enterText(_field('shopping-order-number'), 'ZR1');
+      await tester.tap(_more);
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('shopping-order-date')));
+      await settle(tester);
+      expect(find.byType(DatePickerDialog), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await settle(tester);
+      expect(inDateRow('Pas encore connue'), findsNothing);
+
+      await tester.tap(_save);
+      await settle(tester);
+      final sent =
+          verify(() => repository.addOrder(any(), captureAny())).captured.single
+              as ShoppingOrderInput;
+      final now = DateTime.now();
+      expect(sent.expectedDeliveryDate, DateTime(now.year, now.month, now.day));
+    });
+
+    testWidgets('editing keeps the order date', (tester) async {
+      await open(
+        tester,
+        editing: shoppingTestOrder(
+          expectedDeliveryDate: DateTime(2026, 12, 18),
+        ),
+      );
+      expect(inDateRow('ven. 18 déc.'), findsOneWidget);
+      expect(inDateRow('Pas encore connue'), findsNothing);
+    });
+
+    testWidgets('a date picked by mistake can be cleared', (tester) async {
+      final clear = find.byKey(const Key('shopping-order-date-clear'));
+      await open(
+        tester,
+        editing: shoppingTestOrder(
+          expectedDeliveryDate: DateTime(2026, 12, 18),
+        ),
+      );
+      final height = tester
+          .getSize(find.byKey(const Key('shopping-order-date')))
+          .height;
+      expect(tester.widget<IconButton>(clear).tooltip, 'Effacer la date');
+      expect(tester.getSize(clear).height, greaterThanOrEqualTo(44));
+
+      await tester.tap(clear);
+      await settle(tester);
+      // Ni calendrier, ni saut de la ligne.
+      expect(find.byType(DatePickerDialog), findsNothing);
+      expect(inDateRow('Pas encore connue'), findsOneWidget);
+      expect(clear, findsNothing);
+      expect(
+        tester.getSize(find.byKey(const Key('shopping-order-date'))).height,
+        height,
+      );
+
+      await tester.tap(_save);
+      await settle(tester);
+      final sent =
+          verify(
+                () => repository.updateOrder(any(), any(), captureAny()),
+              ).captured.single
+              as ShoppingOrderInput;
+      expect(sent.expectedDeliveryDate, isNull);
+    });
+
+    testWidgets('no date: nothing to clear', (tester) async {
+      await open(tester);
+      await tester.tap(_more);
+      await settle(tester);
+      expect(find.byKey(const Key('shopping-order-date-clear')), findsNothing);
+    });
+
+    for (final locale in [AppL10n.fr, AppL10n.en]) {
+      testWidgets('360 dp ${locale.languageCode} : date posée, croix et '
+          'textes sans débordement', (tester) async {
+        await open(
+          tester,
+          locale: locale,
+          size: const Size(360, 900),
+          editing: shoppingTestOrder(
+            expectedDeliveryDate: DateTime(2026, 12, 18),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        expect(
+          find.byKey(const Key('shopping-order-date-clear')),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('360 dp ${locale.languageCode} : date vide sur une ligne', (
+        tester,
+      ) async {
+        await open(tester, locale: locale, size: const Size(360, 900));
+        await tester.tap(_more);
+        await settle(tester);
+        expect(tester.takeException(), isNull);
+        final texts = find.descendant(
+          of: find.byKey(const Key('shopping-order-date')),
+          matching: find.byType(Text),
+        );
+        expect(texts, findsNWidgets(2));
+        for (final element in texts.evaluate()) {
+          final paragraph = tester.renderObject<RenderParagraph>(
+            find.byWidget(element.widget),
+          );
+          final style = paragraph.text.style!;
+          expect(
+            paragraph.size.height,
+            lessThan(style.fontSize! * style.height! * 1.5),
+          );
+        }
+      });
+    }
   });
 
   group('erreurs', () {

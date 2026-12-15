@@ -346,6 +346,12 @@ class BidNegotiation {
   /// Colis achat en ligne (`parcelKind == 'SHOPPING'`).
   bool get isShopping => parcelKind == 'SHOPPING';
 
+  /// Transport d'un achat en ligne payé en espèces à la livraison, par la
+  /// personne qui reçoit le colis. Faux pour un fil ordinaire en espèces (payé
+  /// à la remise) et avec un serveur qui ne dit pas le moyen de paiement.
+  bool get isCashOnDelivery =>
+      isShopping && paymentMethod == BidPaymentMethod.cash;
+
   /// Le voyageur contre-propose en net : il connaît la grille figée du fil
   /// ou, pour un fil d'avant les grilles, son taux figé.
   bool get counterInNet =>

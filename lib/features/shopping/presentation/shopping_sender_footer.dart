@@ -1,24 +1,25 @@
 import 'dart:async';
 
-import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/get_it_safe.dart';
 import 'package:dony/core/services/external_url_launcher.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
-import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
-import 'package:dony/features/shopping/domain/shopping_sender_step.dart';
-import 'package:dony/features/shopping/domain/shopping_site_url.dart';
+import 'package:dony/features/shopping/domain/shopping_site_targets.dart';
 import 'package:dony/features/shopping/presentation/shopping_order_reminder_banner.dart';
 import 'package:dony/features/shopping/presentation/shopping_order_sheet.dart';
+import 'package:dony/features/shopping/presentation/shopping_return_watcher.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+
+export 'package:dony/features/shopping/domain/shopping_site_targets.dart'
+    show shoppingSiteArgsForParcel;
 
 /// Longueur maximale, points de suspension compris, du nom de la boutique
 /// dans « Commander chez [boutique] » : le libellé tient sur une ligne à
@@ -34,33 +35,6 @@ String shoppingButtonMerchant(
   final chars = name.trim().characters;
   if (chars.length <= maxChars) return chars.string;
   return '${chars.take(maxChars - 1).string.trimRight()}…';
-}
-
-/// Site du marchand à ouvrir dans l'app pour commander le colis [bid]
-/// (« Commander chez »), ou `null` : le site s'ouvre alors dans le
-/// navigateur du téléphone, comme avant la vitrine.
-///
-/// Dans l'app seulement si tout est sûr : fonction Shopping allumée, colis
-/// que la carte du bas du site proposera (accepté, aucune commande, ni
-/// reporté, ni reçu : [shoppingAwaitsOrder]), boutique de la vitrine
-/// embarquée ([kEmbeddedShoppingMerchants]), et adresse (site de la boutique,
-/// [shoppingMerchantUri] : le lien du panier servi n'est plus lu) qui passe
-/// la vérification des liens de la vitrine ([parseShoppingSiteUrl] : `https`,
-/// nom de site public, ni identifiants ni fragment). Jamais une adresse non
-/// vérifiée dans la WebView.
-ShoppingSiteArgs? shoppingSiteArgsForParcel(BidModel bid) {
-  if (!shoppingEnabled() || !shoppingAwaitsOrder(bid)) return null;
-  final shopping = bid.shopping;
-  final code = shopping?.merchantCode;
-  if (shopping == null ||
-      code == null ||
-      shoppingMerchantByCode(kEmbeddedShoppingMerchants, code) == null) {
-    return null;
-  }
-  final uri = shoppingMerchantUri(shopping);
-  final start = uri == null ? null : parseShoppingSiteUrl(uri.toString());
-  if (start == null) return null;
-  return ShoppingSiteArgs(merchantCode: code, startUrl: start, bidId: bid.id);
 }
 
 /// Mise en avant du bouton principal du pied, à jouer une seule fois par
@@ -93,11 +67,12 @@ class ShoppingOrderFocus {
 /// Pied de la fiche d'un achat en ligne accepté, tant qu'aucune commande
 /// n'est enregistrée (écran 14) : « Commander chez [marchand] » ouvre le
 /// site du marchand (site connu de la boutique, sinon origine du premier
-/// article de la sélection, sinon pas de bouton) dans l'app, carte du bas sur ce colis
-/// ([shoppingSiteArgsForParcel]), ou dans le navigateur du téléphone quand
-/// la vitrine ne peut pas l'ouvrir ; puis « J'ai passé commande » ouvre la
-/// feuille de commande. Au retour du site, la fiche est relue (une commande
-/// a pu y être enregistrée). Deux libellés longs : empilés en pleine
+/// article de la sélection, sinon pas de bouton) dans l'app, carte du bas sur
+/// ce colis ([shoppingSiteArgsForParcel], « Autre site » compris), ou dans le
+/// navigateur du téléphone quand la vitrine ne peut pas l'ouvrir (fonction
+/// éteinte, adresse refusée) ; puis « J'ai passé commande » ouvre la
+/// feuille de commande. Au retour du site, même si la boutique y a été
+/// changée, la fiche est relue (une commande a pu y être enregistrée). Deux libellés longs : empilés en pleine
 /// largeur, le principal en haut. Sans site à ouvrir, « J'ai passé
 /// commande » seul, en bouton principal.
 ///
@@ -200,34 +175,55 @@ class _ShopButtonState extends State<_ShopButton> {
   /// affiché.
   bool _opening = false;
 
-  Future<void> _open() async {
-    if (_opening) return;
-    _opening = true;
-    try {
-      await _openShop();
-    } finally {
-      _opening = false;
-    }
+  /// Retour sur la fiche, même si le site ouvert a été remplacé par celui
+  /// d'une autre boutique.
+  late final ShoppingReturnWatcher _returns = ShoppingReturnWatcher(
+    onReturn: _onReturn,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _returns.attach(context);
   }
 
-  Future<void> _openShop() async {
+  @override
+  void dispose() {
+    _returns.dispose();
+    super.dispose();
+  }
+
+  void _open() {
+    if (_opening) return;
+    _opening = true;
     unawaited(HapticFeedback.lightImpact());
-    final bid = widget.bid;
-    final args = shoppingSiteArgsForParcel(bid);
+    final args = shoppingSiteArgsForParcel(widget.bid);
     if (args != null && GoRouter.maybeOf(context) != null) {
-      // Lu avant de partir : la fiche est relue au retour du site.
-      final bids = context.read<BidBloc?>();
-      await context.push<void>(kShoppingSiteRoute, extra: args);
-      if (bids != null && !bids.isClosed) {
-        bids.add(BidDetailExternalChangeDetected(bid.id));
-      }
+      // La garde est rendue au retour ([_onReturn]), jamais à la fin du
+      // `push` : go_router ne la signale pas toujours.
+      unawaited(context.push<void>(kShoppingSiteRoute, extra: args));
       return;
     }
+    unawaited(_openBrowser());
+  }
+
+  /// De retour du site : la fiche est relue, une commande a pu y être
+  /// enregistrée. Rien pour un écran que ce bouton n'a pas ouvert.
+  void _onReturn() {
+    if (!_opening) return;
+    _opening = false;
+    final bids = context.read<BidBloc?>();
+    if (bids == null || bids.isClosed) return;
+    bids.add(BidDetailExternalChangeDetected(widget.bid.id));
+  }
+
+  Future<void> _openBrowser() async {
     final opener =
         widget.launcher ??
         getItSafe<ExternalUrlLauncher>() ??
         ExternalUrlLauncher();
     final opened = await opener.open(widget.uri);
+    _opening = false;
     if (opened || !mounted) return;
     DonySnackbar.show(
       context,
@@ -243,7 +239,7 @@ class _ShopButtonState extends State<_ShopButton> {
       key: const Key('shopping-footer-shop'),
       label: widget.label,
       iconAsset: inApp ? 'store' : 'external-link',
-      onPressed: () => unawaited(_open()),
+      onPressed: _open,
     );
   }
 }

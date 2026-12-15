@@ -136,7 +136,7 @@ class ShoppingSiteState extends Equatable {
 /// ignorés.
 ///
 /// Mesures : `shopping_site_opened`, `shopping_site_help_opened`,
-/// `shopping_site_load_failed`. Seul le
+/// `shopping_site_browser_opened`, `shopping_site_load_failed`. Seul le
 /// code d'une boutique de la vitrine ([shoppingVitrineAnalyticsCode]) y
 /// figure, jamais une adresse ni un hôte.
 class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
@@ -261,6 +261,18 @@ class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
       _analytics.logEvent(
         AnalyticsEvents.shoppingSiteHelpOpened,
         properties: {'merchant': ?_merchant},
+      ),
+    );
+  }
+
+  /// Page ouverte dans le navigateur du téléphone, depuis la feuille d'aide
+  /// ([surface] `help`) ou la vue d'erreur (`error`). Jamais son adresse.
+  void browserOpened({required String surface}) {
+    if (isClosed) return;
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.shoppingSiteBrowserOpened,
+        properties: {'merchant': ?_merchant, 'surface': surface},
       ),
     );
   }

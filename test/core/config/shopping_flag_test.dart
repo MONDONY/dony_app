@@ -11,6 +11,7 @@ void main() {
     expect(c.minDaysBeforeDeparture, 2);
     expect(c.deferralMaxDays, 60);
     expect(c.strayPickupDays, 30);
+    expect(c.cashAllowed, isFalse);
     expect(shoppingConfigListenable.value, c);
   });
 
@@ -43,5 +44,24 @@ void main() {
     expect(off.strayPickupDays, 30);
     expect(off, const ShoppingConfig(enabled: false));
     expect(off.hashCode, const ShoppingConfig(enabled: false).hashCode);
+  });
+
+  test('cashAllowed is off by default and part of equality', () {
+    const without = ShoppingConfig(enabled: true);
+    const withCash = ShoppingConfig(enabled: true, cashAllowed: true);
+    expect(without.cashAllowed, isFalse);
+    expect(const ShoppingConfig.off().cashAllowed, isFalse);
+    expect(withCash, isNot(without));
+    expect(withCash.hashCode, isNot(without.hashCode));
+    expect(withCash, const ShoppingConfig(enabled: true, cashAllowed: true));
+
+    // Un changement du seul interrupteur des espèces prévient les écouteurs.
+    setShoppingConfig(without);
+    var notified = 0;
+    void listener() => notified++;
+    shoppingConfigListenable.addListener(listener);
+    addTearDown(() => shoppingConfigListenable.removeListener(listener));
+    setShoppingConfig(withCash);
+    expect(notified, 1);
   });
 }

@@ -179,7 +179,9 @@ class ShoppingRemoteDatasource {
   /// /announcements/shopping-trips`, lot 3). [merchantCodes] est répété dans
   /// la requête (`other` pour une saisie libre) ; [deliveryDate] part en
   /// `YYYY-MM-DD`, [arrivalCountry] en ISO alpha-2. Jamais de date de départ
-  /// minimale : le back la calcule. Les erreurs HTTP remontent typées
+  /// minimale : le back la calcule. [includeCash] ajoute les trajets payables
+  /// en espèces seulement ; faux, le paramètre ne part pas (requête d'avant
+  /// les espèces à la livraison). Les erreurs HTTP remontent typées
   /// (`feature-disabled`, `shopping-delivery-too-early`…).
   Future<ShoppingTripsPage> getShoppingTrips({
     required List<String> merchantCodes,
@@ -187,6 +189,7 @@ class ShoppingRemoteDatasource {
     String? arrivalCountry,
     int page = 0,
     int size = kShoppingTripsPageSize,
+    bool includeCash = false,
   }) async {
     final response = await _apiClient.dio.get(
       '/announcements/shopping-trips',
@@ -194,6 +197,7 @@ class ShoppingRemoteDatasource {
         if (merchantCodes.isNotEmpty) 'merchantCodes': merchantCodes,
         if (deliveryDate != null) 'deliveryDate': _dateOnly(deliveryDate),
         'arrivalCountry': ?arrivalCountry,
+        if (includeCash) 'includeCash': true,
         'page': page,
         'size': size,
       },

@@ -11,7 +11,7 @@ import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
 import 'package:dony/features/shopping/data/shopping_remote_datasource.dart';
 import 'package:dony/features/shopping/domain/shopping_delivery_window.dart';
 import 'package:dony/features/shopping/domain/shopping_eligibility.dart'
-    show shoppingTransportMethods;
+    show kShoppingCashOffered, shoppingTransportMethods;
 import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart'
     show isFeatureDisabledError;
 import 'package:dony/features/tracking/data/tracking_repository.dart';
@@ -94,9 +94,13 @@ class ShoppingRepository {
   /// partir du premier départ accepté, filtrée ici : pays de départ = pays
   /// de livraison de la boutique la plus lente, pays d'arrivée =
   /// [arrivalCountry] (chaque filtre seulement quand les deux valeurs sont
-  /// connues), carte ou Mobile Money accepté ([shoppingTransportMethods]),
+  /// connues), un moyen de paiement proposable ([shoppingTransportMethods]),
   /// jamais un départ avant le premier départ accepté ; tri par départ puis
   /// prix au kilo.
+  ///
+  /// Les trajets payables en espèces seulement ne sont jamais demandés
+  /// (`includeCash` ne part pas), même si le back les autorise : branché en B5,
+  /// voir [kShoppingCashOffered].
   Future<ShoppingTripsPage> shoppingTrips({
     required List<String> merchantCodes,
     DateTime? deliveryDate,
@@ -208,7 +212,10 @@ class ShoppingRepository {
         to != arrivalCountry) {
       return false;
     }
-    return shoppingTransportMethods(trip).isNotEmpty;
+    return shoppingTransportMethods(
+      trip,
+      cashAllowed: kShoppingCashOffered,
+    ).isNotEmpty;
   }
 
   static int _byDepartureThenPrice(AnnouncementModel a, AnnouncementModel b) {

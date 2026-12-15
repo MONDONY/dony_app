@@ -33,13 +33,13 @@ import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart';
 import 'package:dony/features/shopping/domain/shopping_request_items.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_items_list.dart';
+import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 /// Ouvre le fil de négociation de la proposition créée (tests).
 typedef ShoppingProposalThreadOpener =
@@ -588,7 +588,8 @@ class _OrderCard extends StatelessWidget {
   }
 }
 
-/// Trajet choisi et date de livraison retenue, en lecture seule.
+/// Trajet choisi et date de livraison estimée (fin du délai de la boutique),
+/// en lecture seule.
 class _TripCard extends StatelessWidget {
   const _TripCard({required this.args});
 
@@ -600,7 +601,6 @@ class _TripCard extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final trip = args.trip;
-    final day = DateFormat.MMMMEEEEd(l.localeName);
     const tabular = [FontFeature.tabularFigures()];
     return BidFormCard(
       padding: const EdgeInsets.all(DonySpacing.base),
@@ -613,7 +613,9 @@ class _TripCard extends StatelessWidget {
           ),
           const SizedBox(height: DonySpacing.xxs),
           Text(
-            l.shoppingProposalDeparture(day.format(trip.departureDate)),
+            l.shoppingProposalDeparture(
+              shoppingEstimatedDayLabel(l, trip.departureDate),
+            ),
             style: tt.bodySmall?.copyWith(
               color: cs.onSurfaceVariant,
               fontFeatures: tabular,
@@ -621,9 +623,16 @@ class _TripCard extends StatelessWidget {
           ),
           const SizedBox(height: DonySpacing.sm),
           Text(
-            l.shoppingProposalDelivery(day.format(args.deliveryDate)),
+            l.shoppingProposalDelivery(
+              shoppingEstimatedDayLabel(l, args.deliveryDate),
+            ),
             key: const Key('shopping-proposal-delivery'),
-            style: tt.bodyMedium?.copyWith(fontFeatures: tabular),
+            style: tt.bodySmall?.copyWith(
+              color: cs.onSurface,
+              // Sans l'interlettrage de Material : une ligne à 360 dp, FR et EN.
+              letterSpacing: 0,
+              fontFeatures: tabular,
+            ),
           ),
         ],
       ),

@@ -47109,7 +47109,7 @@ abstract class AppLocalizations {
   /// Message de l'erreur shopping-delivery-in-past (error_catalog.dart).
   ///
   /// In fr, this message translates to:
-  /// **'La date de livraison prévue par le marchand est déjà passée. Indiquez une date à venir.'**
+  /// **'La date de livraison estimée est passée. Cherchez de nouveau un voyageur.'**
   String get errorShoppingDeliveryInPastMessage;
 
   /// Titre de l'erreur shopping-delivery-too-late (error_catalog.dart).
@@ -47121,7 +47121,7 @@ abstract class AppLocalizations {
   /// Message de l'erreur shopping-delivery-too-late (error_catalog.dart).
   ///
   /// In fr, this message translates to:
-  /// **'Le marchand livrerait trop près du départ du voyageur. Choisissez une date plus tôt ou un autre trajet.'**
+  /// **'Le marchand livrerait trop près du départ du voyageur. Choisissez un autre trajet.'**
   String get errorShoppingDeliveryTooLateMessage;
 
   /// Titre de l'erreur shopping-reception-consent-required (error_catalog.dart).
@@ -47448,6 +47448,90 @@ abstract class AppLocalizations {
   /// **'Aucune boutique ne correspond. Collez le lien du site, ou choisissez « Autre site ».'**
   String get shoppingHomeEmpty;
 
+  /// Vitrine Shopping, section « En cours » : titre de la section, en tête de la vitrine, au-dessus de « Comment ça marche ». Annoncé comme un titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get shoppingOngoingTitle;
+
+  /// Vitrine Shopping, section « En cours » : titre de la carte d'un colis accepté par un voyageur, dont la commande n'est pas encore passée. {merchant} = boutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'À commander chez {merchant}'**
+  String shoppingOngoingOrderTitle(String merchant);
+
+  /// Vitrine Shopping, section « En cours » : sous le titre d'un colis à commander. {traveler} = prénom du voyageur (ou « le voyageur »), {date} = « jeu. 10 janv. ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepté par {traveler}, départ le {date}'**
+  String shoppingOngoingOrderLine(String traveler, String date);
+
+  /// Vitrine Shopping, section « En cours » : sous le titre d'un colis à commander dont la date de départ n'est pas connue. {traveler} = prénom du voyageur (ou « le voyageur »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepté par {traveler}'**
+  String shoppingOngoingOrderLineNoDate(String traveler);
+
+  /// Vitrine Shopping, section « En cours » : indice au-dessus de « Commander chez », quand le site s'ouvre dans l'app (barre de copie de l'adresse du voyageur).
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur le site, l\'adresse à copier s\'affiche au-dessus du clavier'**
+  String get shoppingOngoingOrderHint;
+
+  /// Vitrine Shopping, section « En cours » : carte d'un colis à commander dont le transport se paie en espèces à la livraison. {amount} = montant avec sa devise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transport : {amount} en espèces à la livraison'**
+  String shoppingOngoingCash(String amount);
+
+  /// Vitrine Shopping, section « En cours » : bouton secondaire d'un colis à commander, ouvre la fiche du colis. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir mon colis'**
+  String get shoppingOngoingParcel;
+
+  /// Vitrine Shopping, section « En cours » : titre de la carte d'une commande dont le prix est accordé et le transport reste à payer, au-dessus de « Payer le transport ». {merchant} = boutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transport à payer pour {merchant}'**
+  String shoppingOngoingPayTitle(String merchant);
+
+  /// Vitrine Shopping, section « En cours » : titre de la carte des articles de la sélection d'une boutique. {merchant} = boutique, ou hôte d'un autre site.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre sélection chez {merchant}'**
+  String shoppingOngoingSelectionTitle(String merchant);
+
+  /// Vitrine Shopping, section « En cours » : note sous les articles de la sélection, au-dessus de « Trouver un voyageur ». {merchant} = boutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ne payez rien chez {merchant} avant l\'accord d\'un voyageur'**
+  String shoppingOngoingSelectionNote(String merchant);
+
+  /// Vitrine Shopping, section « En cours » : bouton secondaire de la carte de sélection, rouvre le site de la boutique dans l'app. {merchant} = boutique (raccourcie). Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre chez {merchant}'**
+  String shoppingOngoingResume(String merchant);
+
+  /// Vitrine Shopping, section « En cours » : lien d'en-tête de la carte de sélection, ouvre la feuille « Ma sélection ». Une ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get shoppingOngoingEdit;
+
+  /// Vitrine Shopping, section « En cours » : ligne d'une proposition en cours de discussion, ouvre le fil. {traveler} = prénom du voyageur (ou « le voyageur »).
+  ///
+  /// In fr, this message translates to:
+  /// **'En discussion avec {traveler}'**
+  String shoppingOngoingTalkTitle(String traveler);
+
+  /// Vitrine Shopping, section « En cours » : ligne d'un accord en espèces que le voyageur doit encore confirmer, ouvre le fil. {traveler} = prénom du voyageur (ou « le voyageur »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix accepté, {traveler} doit confirmer'**
+  String shoppingOngoingConfirming(String traveler);
+
   /// Vitrine Shopping, tuile d'une boutique : délai indicatif de livraison du marchand en France, affiché seulement s'il est connu. {days} = nombre de jours.
   ///
   /// In fr, this message translates to:
@@ -47580,7 +47664,7 @@ abstract class AppLocalizations {
   /// **'Vérifiez votre connexion, puis réessayez. Si le site ne s\'ouvre toujours pas, ouvrez-le dans votre navigateur.'**
   String get shoppingSiteErrorBody;
 
-  /// Site d'un marchand dans l'app : lien de la vue d'erreur qui ouvre la page dans le navigateur du téléphone. Une ligne à 360 dp.
+  /// Site d'un marchand dans l'app : lien de la vue d'erreur et bouton secondaire de la feuille d'aide « ? », qui ouvrent la page dans le navigateur du téléphone. Une ligne à 360 dp.
   ///
   /// In fr, this message translates to:
   /// **'Ouvrir dans le navigateur'**
@@ -47592,7 +47676,13 @@ abstract class AppLocalizations {
   /// **'Impossible d\'ouvrir le navigateur'**
   String get shoppingSiteBrowserFailed;
 
-  /// Site d'un marchand dans l'app : bouton du pied collant de « Ma sélection ». Garde l'achat en brouillon (une boutique et ses articles) et ouvre « Voyageurs pour votre commande ». Une ligne à 360 dp, avec une icône d'avion.
+  /// Site d'un marchand dans l'app, feuille d'aide « ? » : note au-dessus du pied qui porte « Ouvrir dans le navigateur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre panier ne suit pas dans le navigateur. L\'adresse de livraison reste sur la fiche de votre colis.'**
+  String get shoppingSiteBrowserNote;
+
+  /// Bouton du pied collant de « Ma sélection » (site d'un marchand dans l'app) et de la carte de sélection d'« En cours » (vitrine Shopping). Garde l'achat en brouillon (une boutique et ses articles) et ouvre « Voyageurs pour votre commande ». Une ligne à 360 dp, avec une icône d'avion.
   ///
   /// In fr, this message translates to:
   /// **'Trouver un voyageur'**
@@ -47604,55 +47694,43 @@ abstract class AppLocalizations {
   /// **'Voyageurs pour votre commande'**
   String get shoppingTripsTitle;
 
-  /// Voyageurs pour votre commande, en-tête : date de livraison de la commande chez le voyageur. {date} = jour de la semaine, jour et mois en toutes lettres (« mardi 23 décembre »).
+  /// Voyageurs pour votre commande, en-tête : date de livraison de la commande chez le voyageur, toujours la fin du délai de la boutique, donc une estimation (« vers le »). {date} = jour et mois abrégé (« 23 déc. »). Une ligne à 360 dp.
   ///
   /// In fr, this message translates to:
-  /// **'Livraison prévue le {date}'**
+  /// **'Livraison estimée vers le {date}'**
   String shoppingTripsDeliveryDate(String date);
 
-  /// Voyageurs pour votre commande, en-tête : délai de livraison de la boutique. {merchant} = nom de la boutique (« Zara »), {min} et {max} = jours.
+  /// Voyageurs pour votre commande, en-tête : délai annoncé par la boutique et date que Yadony en retient (la fin du délai). {merchant} = nom de la boutique (« Zara »), {min} et {max} = jours.
   ///
   /// In fr, this message translates to:
-  /// **'{merchant} livre en {min} à {max} jours'**
+  /// **'{merchant} annonce {min} à {max} jours : nous retenons la fin du délai'**
   String shoppingTripsMerchantRange(String merchant, int min, int max);
 
-  /// Voyageurs pour votre commande, en-tête : délai de la boutique quand la fourchette tient en un seul nombre. {merchant} = nom de la boutique.
+  /// Voyageurs pour votre commande, en-tête : délai annoncé par la boutique quand la fourchette tient en un seul nombre. {merchant} = nom de la boutique.
   ///
   /// In fr, this message translates to:
-  /// **'{merchant} livre en {days, plural, =1{1 jour} other{{days} jours}}'**
+  /// **'{merchant} annonce {days, plural, =1{1 jour} other{{days} jours}}'**
   String shoppingTripsMerchantDays(String merchant, int days);
 
-  /// Voyageurs pour votre commande, en-tête : délai d'un site hors de la vitrine (« Autre site »). {min} et {max} = jours.
+  /// Voyageurs pour votre commande, en-tête : délai d'un site hors de la vitrine (« Autre site ») et date que Yadony en retient (la fin du délai). {min} et {max} = jours.
   ///
   /// In fr, this message translates to:
-  /// **'Un autre site livre souvent en {min} à {max} jours'**
+  /// **'Un autre site livre souvent en {min} à {max} jours : nous retenons la fin du délai'**
   String shoppingTripsOtherSiteRange(int min, int max);
 
-  /// Voyageurs pour votre commande : pastille d'une boutique lente (Temu, AliExpress, autre site), date de livraison figée.
+  /// Voyageurs pour votre commande : pastille d'une boutique lente (Temu, AliExpress, autre site).
   ///
   /// In fr, this message translates to:
   /// **'Livraison lente'**
   String get shoppingTripsSlowBadge;
 
-  /// Voyageurs pour votre commande : explication sous la date d'une boutique lente, qui ne se change pas.
+  /// Voyageurs pour votre commande : avertissement sous la date d'une boutique lente.
   ///
   /// In fr, this message translates to:
-  /// **'Date fixe : les colis de cette boutique arrivent souvent en retard'**
+  /// **'Les colis de cette boutique arrivent souvent en retard'**
   String get shoppingTripsSlowNote;
 
-  /// Voyageurs pour votre commande : lien qui ouvre le calendrier de la date de livraison, limité à la fourchette de la boutique. Un mot, une ligne.
-  ///
-  /// In fr, this message translates to:
-  /// **'Changer'**
-  String get shoppingTripsChangeDate;
-
-  /// Voyageurs pour votre commande : titre du calendrier de la date de livraison.
-  ///
-  /// In fr, this message translates to:
-  /// **'Livraison chez le voyageur'**
-  String get shoppingTripsDatePickerHelp;
-
-  /// Voyageurs pour votre commande : quels trajets sont listés. {country} = pays de départ (« France »), {date} = premier départ accepté, jour et mois en toutes lettres (« 25 décembre »).
+  /// Voyageurs pour votre commande : quels trajets sont listés. {country} = pays de départ (« France »), {date} = premier départ accepté, jour et mois abrégé (« 25 déc. »).
   ///
   /// In fr, this message translates to:
   /// **'Trajets en avion au départ de {country} à partir du {date}'**
@@ -47688,12 +47766,6 @@ abstract class AppLocalizations {
   /// **'Vérifiez votre connexion, puis réessayez.'**
   String get shoppingTripsErrorBody;
 
-  /// Voyageurs pour votre commande : bandeau sous la date quand la date demandée ne tenait plus (changement de jour, boutique devenue lente) et que la vue a été relue avec une date recalculée.
-  ///
-  /// In fr, this message translates to:
-  /// **'La date de livraison a changé depuis votre choix : nous l\'avons recalculée.'**
-  String get shoppingTripsDateRecalculated;
-
   /// Voyageurs pour votre commande : fin de liste quand la page suivante n'a pas pu être lue, au-dessus du bouton « Réessayer ».
   ///
   /// In fr, this message translates to:
@@ -47724,16 +47796,16 @@ abstract class AppLocalizations {
   /// **'{departure} vers {arrival}'**
   String shoppingProposalTripLine(String departure, String arrival);
 
-  /// Proposer ma commande : date de départ du trajet choisi. {date} = date formatée (« mardi 22 décembre »).
+  /// Proposer ma commande : date de départ du trajet choisi. {date} = date formatée (jour et mois abrégé, « 22 déc. »).
   ///
   /// In fr, this message translates to:
   /// **'Départ le {date}'**
   String shoppingProposalDeparture(String date);
 
-  /// Proposer ma commande : date de livraison retenue dans « Voyageurs pour votre commande », en lecture seule. {date} = date formatée.
+  /// Proposer ma commande : date de livraison estimée (fin du délai de la boutique), reprise de « Voyageurs pour votre commande », en lecture seule. {date} = jour et mois abrégé (« 23 déc. »). Une ligne à 360 dp.
   ///
   /// In fr, this message translates to:
-  /// **'Livraison prévue chez le voyageur le {date}'**
+  /// **'Livraison estimée chez le voyageur vers le {date}'**
   String shoppingProposalDelivery(String date);
 
   /// Proposer ma commande : libellé du poids estimé du colis (− et +, borné par la place restante du voyageur).
@@ -47808,7 +47880,7 @@ abstract class AppLocalizations {
   /// **'Proposition envoyée. Vous pouvez discuter avec le voyageur.'**
   String get shoppingProposalSentMessage;
 
-  /// Proposer ma commande : refus 422 shopping-delivery-too-early ou shopping-delivery-fixed ; retour à « Voyageurs pour votre commande », relue.
+  /// Proposer ma commande : refus 422 d'une date de livraison qui ne tient plus ; retour à « Voyageurs pour votre commande », relue.
   ///
   /// In fr, this message translates to:
   /// **'La date de livraison a changé. Choisissez de nouveau votre voyageur.'**
@@ -47856,7 +47928,7 @@ abstract class AppLocalizations {
   /// **'Fermée après 7 jours sans nouvelle proposition'**
   String get shoppingThreadExpiry;
 
-  /// Fil de négociation d'une commande en ligne, après l'accord (AWAITING_PAYMENT), vue expéditeur : bouton qui ouvre le paiement existant (carte ou mobile money). Jamais avant l'accord.
+  /// Fil de négociation d'une commande en ligne, après l'accord (AWAITING_PAYMENT), vue expéditeur : bouton qui ouvre le paiement existant (carte ou mobile money). Jamais avant l'accord. Aussi sur la vitrine Shopping (« En cours »), où il ouvre ce fil.
   ///
   /// In fr, this message translates to:
   /// **'Payer le transport'**
@@ -48216,12 +48288,6 @@ abstract class AppLocalizations {
   /// **'Compris'**
   String get shoppingCardRefusedOk;
 
-  /// Date de livraison pas encore choisie.
-  ///
-  /// In fr, this message translates to:
-  /// **'Choisir une date'**
-  String get shoppingDeliveryPlaceholder;
-
   /// Snack : la galerie n'a pas pu rendre la capture.
   ///
   /// In fr, this message translates to:
@@ -48234,10 +48300,10 @@ abstract class AppLocalizations {
   /// **'Achat en ligne {merchant} · {value}'**
   String shoppingSummaryTitle(String merchant, String value);
 
-  /// Récapitulatif : date de livraison prévue. {date} = date courte.
+  /// Bloc d'une demande achat en ligne, vue expéditeur : date de livraison estimée (fin du délai de la boutique). {date} = date courte.
   ///
   /// In fr, this message translates to:
-  /// **'Livraison prévue chez le voyageur le {date}'**
+  /// **'Livraison estimée chez le voyageur vers le {date}'**
   String shoppingSummaryDelivery(String date);
 
   /// Prix d'un article de la sélection converti dans la devise du lecteur avec les taux indicatifs du serveur, prix du marchand entre parenthèses. {converted} et {original} déjà formatés.
@@ -48609,7 +48675,7 @@ abstract class AppLocalizations {
   /// Feuille de commande : aide sous « Plus de détails » replié.
   ///
   /// In fr, this message translates to:
-  /// **'Montant, date prévue, lien de suivi et capture. Vous pouvez les ajouter plus tard.'**
+  /// **'Montant, date annoncée par la boutique, lien de suivi et capture. Vous pouvez les ajouter plus tard.'**
   String get shoppingOrderMoreHelp;
 
   /// Feuille et carte de commande : montant payé au marchand.
@@ -48624,11 +48690,23 @@ abstract class AppLocalizations {
   /// **'Indiquez un montant supérieur à 0.'**
   String get shoppingOrderAmountInvalid;
 
-  /// Feuille et carte de commande : date de livraison prévue chez le voyageur.
+  /// Feuille et carte de commande : date de livraison que la boutique donne dans sa confirmation (facultative). Aussi le titre du calendrier de cette date.
   ///
   /// In fr, this message translates to:
-  /// **'Livraison prévue'**
+  /// **'Date annoncée par la boutique'**
   String get shoppingOrderDateLabel;
+
+  /// Feuille de commande : la boutique n'a pas encore donné de date de livraison (champ facultatif laissé vide).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore connue'**
+  String get shoppingOrderDateUnknown;
+
+  /// Feuille de commande : croix de la ligne « Date annoncée par la boutique », qui efface la date choisie (infobulle et lecteur d'écran).
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer la date'**
+  String get shoppingOrderDateClear;
 
   /// Feuille de commande : lien de suivi du transporteur (facultatif).
   ///
@@ -48858,10 +48936,10 @@ abstract class AppLocalizations {
   /// **'{traveler} a accepté : commandez chez {merchant}.'**
   String shoppingLineToOrder(String traveler, String merchant);
 
-  /// Carte d'état, expéditeur, commandé, avec date.
+  /// Carte d'état, expéditeur, commandé, avec date estimée ou annoncée par la boutique.
   ///
   /// In fr, this message translates to:
-  /// **'Attendu chez {traveler} le {date}'**
+  /// **'Attendu chez {traveler} vers le {date}'**
   String shoppingLineOrderedOn(String traveler, String date);
 
   /// Carte d'état, expéditeur, commandé, sans date.
@@ -48900,10 +48978,10 @@ abstract class AppLocalizations {
   /// **'{sender} va commander chez {merchant}.'**
   String shoppingLineToOrderTraveler(String sender, String merchant);
 
-  /// Carte d'état, voyageur, commandé, avec date.
+  /// Carte d'état, voyageur, commandé, avec date estimée ou annoncée par la boutique.
   ///
   /// In fr, this message translates to:
-  /// **'Attendu chez vous le {date}'**
+  /// **'Attendu chez vous vers le {date}'**
   String shoppingLineOrderedOnTraveler(String date);
 
   /// Carte d'état, voyageur, commandé, sans date.
@@ -49206,10 +49284,10 @@ abstract class AppLocalizations {
   /// **'N° de commande {number}'**
   String shoppingTripOrderNumber(String number);
 
-  /// Carte d'un achat en ligne attendu : date de livraison prévue chez le voyageur. {date} = jour court.
+  /// Carte d'un achat en ligne attendu : date de livraison estimée chez le voyageur. {date} = jour court.
   ///
   /// In fr, this message translates to:
-  /// **'Prévu le {date}'**
+  /// **'Attendu vers le {date}'**
   String shoppingTripExpectedOn(String date);
 
   /// Carte d'un achat en ligne attendu : ligne qui ouvre le lien de suivi du livreur, hors de l'app.

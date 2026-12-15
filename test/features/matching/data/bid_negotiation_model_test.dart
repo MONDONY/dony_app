@@ -534,4 +534,34 @@ void main() {
       expect(n.shoppingPurchaser, 'SENDER');
     });
   });
+
+  group('lot 4 : espèces à la livraison', () {
+    BidNegotiation thread({String? kind, String? method}) =>
+        BidNegotiation.fromJson({
+          ..._threadJson(),
+          'parcelKind': ?kind,
+          'paymentMethod': ?method,
+        });
+
+    test('cash on delivery is a shopping thread paid in cash', () {
+      expect(thread(kind: 'SHOPPING', method: 'CASH').isCashOnDelivery, isTrue);
+    });
+
+    test('ordinary cash, card, mobile money or an older back: no', () {
+      expect(thread(method: 'CASH').isCashOnDelivery, isFalse);
+      expect(
+        thread(kind: 'STANDARD', method: 'CASH').isCashOnDelivery,
+        isFalse,
+      );
+      expect(
+        thread(kind: 'SHOPPING', method: 'STRIPE').isCashOnDelivery,
+        isFalse,
+      );
+      expect(
+        thread(kind: 'SHOPPING', method: 'MOBILE_MONEY').isCashOnDelivery,
+        isFalse,
+      );
+      expect(thread(kind: 'SHOPPING').isCashOnDelivery, isFalse);
+    });
+  });
 }

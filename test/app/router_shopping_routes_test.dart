@@ -11,6 +11,7 @@ import 'package:dony/features/matching/data/repositories/bid_negotiation_reposit
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_ongoing_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_proposal_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_card_cubit.dart';
@@ -201,7 +202,19 @@ void main() {
       when(
         () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
       ).thenAnswer((_) async => const []);
+      when(
+        () => bids.getMyBidsFiltered(
+          statuses: any(named: 'statuses'),
+          includeNegotiating: any(named: 'includeNegotiating'),
+          maxPages: any(named: 'maxPages'),
+        ),
+      ).thenAnswer((_) async => const []);
       getIt
+        // « En cours » de la vitrine.
+        ..registerFactory<ShoppingOngoingCubit>(
+          () =>
+              ShoppingOngoingCubit(bids, analytics, hasRealSession: () => true),
+        )
         ..registerFactory<ShoppingMerchantsCubit>(
           () => ShoppingMerchantsCubit(repository),
         )
@@ -308,6 +321,53 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(ShoppingHomeScreen), findsOneWidget);
+    });
+
+    testWidgets('drapeau allumé : la vitrine reprend la sélection, cubits '
+        'lus dans GetIt', (tester) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      ShoppingSelectionStore.clear();
+      addTearDown(ShoppingSelectionStore.clear);
+      ShoppingSelectionStore.add(
+        ShoppingSelectionItem(
+          localId: 'z1',
+          merchantKey: 'zara',
+          merchantCode: 'zara',
+          merchantName: 'Zara',
+          name: 'Robe midi satinée',
+          priceAmount: 39.95,
+          priceCurrency: 'EUR',
+          productUrl: Uri.parse('https://www.zara.com/fr/robe-p1.html'),
+          imageSourceUrl: null,
+          source: ShoppingItemSource.page,
+          addedAt: DateTime(2026, 12, 15, 10),
+        ),
+      );
+      final router = await pump(tester, '/host');
+      // Comme depuis la tuile de l'accueil : la vitrine est poussée.
+      unawaited(router.push(kShoppingHomeRoute));
+      await tester.pumpAndSettle();
+      expect(find.text('En cours'), findsOneWidget);
+
+      final resume = find.byKey(const Key('shopping-ongoing-resume-zara'));
+      await tester.ensureVisible(resume);
+      await tester.tap(resume);
+      await settleSite(tester);
+
+      expect(find.byType(ShoppingSiteScreen), findsOneWidget);
+      expect(
+        router.routerDelegate.currentConfiguration.uri.toString(),
+        isNot(contains('zara')),
+      );
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.text('En cours'), findsOneWidget);
+
+      // Le retour est vu : le bouton sert encore.
+      await tester.ensureVisible(resume);
+      await tester.tap(resume);
+      await settleSite(tester);
+      expect(find.byType(ShoppingSiteScreen), findsOneWidget);
     });
 
     testWidgets('/shopping/site sans ShoppingSiteArgs : retour à la vitrine', (

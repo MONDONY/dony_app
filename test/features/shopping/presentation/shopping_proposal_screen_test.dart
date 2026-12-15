@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
@@ -21,6 +22,7 @@ import 'package:dony/features/shopping/presentation/shopping_proposal_screen.dar
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -245,7 +247,32 @@ void main() {
     expect(find.descendant(of: price, matching: find.text('12')), findsOne);
   });
 
+  testWidgets('delivery is an estimate, read only', (tester) async {
+    await pump(tester);
+    expect(
+      find.text('Livraison estimée chez le voyageur vers le 22 déc.'),
+      findsOneWidget,
+    );
+    expect(find.text('Départ le 30 déc.'), findsOneWidget);
+  });
+
   testWidgets('cash is never offered', (tester) async {
+    await pump(tester);
+    expect(
+      find.byKey(const Key('shopping-proposal-method-STRIPE')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('shopping-proposal-method-CASH')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('a back that allows cash changes nothing on the screen', (
+    tester,
+  ) async {
+    setShoppingConfig(const ShoppingConfig(enabled: true, cashAllowed: true));
+    addTearDown(resetShoppingFlagForTest);
     await pump(tester);
     expect(
       find.byKey(const Key('shopping-proposal-method-STRIPE')),
@@ -521,6 +548,15 @@ void main() {
         findsNothing,
       );
       expectDonyButtonLabelsFit(tester, find.byType(ShoppingProposalScreen));
+      // Livraison estimée : une ligne aussi.
+      final delivery = tester.renderObject<RenderParagraph>(
+        find.byKey(const Key('shopping-proposal-delivery')),
+      );
+      final style = delivery.text.style!;
+      expect(
+        delivery.size.height,
+        lessThan(style.fontSize! * style.height! * 1.5),
+      );
       // Liste des articles masquée dans les replays.
       expect(
         find.ancestor(

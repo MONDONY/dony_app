@@ -23,8 +23,8 @@ sealed class ShoppingTripsState extends Equatable {
   const ShoppingTripsState();
 }
 
-/// Lecture en cours. [previous] : la vue d'avant un changement de date,
-/// gardée pour que l'en-tête ne saute pas pendant la relecture.
+/// Lecture en cours. [previous] : la vue d'avant, quand sa date ne tenait
+/// plus, gardée pour que l'en-tête ne saute pas pendant la relecture.
 final class ShoppingTripsLoading extends ShoppingTripsState {
   const ShoppingTripsLoading({this.previous});
 
@@ -38,33 +38,27 @@ final class ShoppingTripsLoading extends ShoppingTripsState {
 ///
 /// [page] porte tous les trajets lus jusqu'ici (pages suivantes ajoutées),
 /// `page.page` = dernière page lue (demander `page + 1` pour la suite).
-/// [selectedDate] : date de livraison retenue par le back. [canChangeDate] :
-/// faux pour une livraison lente (date figée) ou une fourchette d'un jour.
+/// [selectedDate] : date de livraison retenue par le back, toujours la fin
+/// du délai de la boutique ; elle part telle quelle dans la proposition.
 /// [minDays] et [maxDays] : fourchette de la boutique, en jours depuis
 /// aujourd'hui (UTC, comme le back). [loadMoreFailed] : la page suivante
 /// n'a pas pu être lue (le pied de liste propose « Réessayer »).
-/// [dateRecalculated] : la date demandée ne tenait plus (422 de date, par
-/// exemple après minuit UTC) et la fenêtre a été relue.
 final class ShoppingTripsLoaded extends ShoppingTripsState {
   const ShoppingTripsLoaded({
     required this.page,
     required this.selectedDate,
-    required this.canChangeDate,
     required this.minDays,
     required this.maxDays,
     this.loadingMore = false,
     this.loadMoreFailed = false,
-    this.dateRecalculated = false,
   });
 
   final ShoppingTripsPage page;
   final DateTime selectedDate;
-  final bool canChangeDate;
   final int minDays;
   final int maxDays;
   final bool loadingMore;
   final bool loadMoreFailed;
-  final bool dateRecalculated;
 
   ShoppingTripsLoaded copyWith({
     ShoppingTripsPage? page,
@@ -73,12 +67,10 @@ final class ShoppingTripsLoaded extends ShoppingTripsState {
   }) => ShoppingTripsLoaded(
     page: page ?? this.page,
     selectedDate: selectedDate,
-    canChangeDate: canChangeDate,
     minDays: minDays,
     maxDays: maxDays,
     loadingMore: loadingMore ?? this.loadingMore,
     loadMoreFailed: loadMoreFailed ?? this.loadMoreFailed,
-    dateRecalculated: dateRecalculated,
   );
 
   @override
@@ -88,12 +80,10 @@ final class ShoppingTripsLoaded extends ShoppingTripsState {
     page.hasMore,
     page.deliveryDate,
     selectedDate,
-    canChangeDate,
     minDays,
     maxDays,
     loadingMore,
     loadMoreFailed,
-    dateRecalculated,
   ];
 }
 
@@ -127,8 +117,10 @@ final class ShoppingTripsError extends ShoppingTripsState {
 /// Le pays d'arrivée est celui du lecteur quand il le connaît et qu'il n'est
 /// pas le pays de départ (diaspora en France : le back choisit alors) ; lu
 /// sur le profil ([AuthRepository.getProfile]) si l'écran ne l'a pas donné.
-/// La date de livraison vient du back : fin de fourchette par défaut, figée
-/// pour une boutique lente, sinon changeable dans [min ; max].
+///
+/// La date de livraison ne se choisit pas : c'est la boutique qui livre.
+/// La vue est demandée sans date, le back rend la fin de son délai, et cette
+/// date repart telle quelle pour la page suivante et pour la proposition.
 ///
 /// Mesures (aucune donnée personnelle) : `shopping_trips_viewed`,
 /// `shopping_trips_empty`, `shopping_trips_failed`,
@@ -150,12 +142,9 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
   ShoppingCartDraft? _draft;
   String? _arrivalCountry;
 
-  /// Dernière date demandée au back (nulle : celle qu'il choisit). Jamais
-  /// une date refusée par un 422 de date : elle repasse à nul.
-  DateTime? _requestedDate;
-
-  /// La date a été choisie dans le calendrier (mesure `date_changed`).
-  bool _dateChanged = false;
+  /// La vue vient d'être relue parce que sa date était refusée par la page
+  /// suivante : un second refus ne la relit plus tout seul (pas de boucle).
+  bool _reloadedForDate = false;
 
   /// Numéro de la dernière lecture : une réponse plus ancienne est ignorée.
   int _generation = 0;
@@ -167,6 +156,7 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
   /// connu de l'écran (session), sinon lu sur le profil.
   Future<void> load(ShoppingCartDraft draft, {String? readerCountry}) async {
     _draft = draft;
+    _reloadedForDate = false;
     emit(const ShoppingTripsLoading());
     final country = _isoCountry(readerCountry) ?? await _profileCountry();
     if (isClosed) return;
@@ -175,30 +165,14 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
     _arrivalCountry = country == kShoppingDefaultDeliveryCountry
         ? null
         : country;
-    await _fetch(deliveryDate: null, dateChanged: false);
-  }
-
-  /// Relit avec la date de livraison [date], ramenée dans [min ; max].
-  /// Ignoré pour une livraison lente (date figée), pendant une lecture, ou
-  /// si la date ne change pas.
-  Future<void> changeDate(DateTime date) async {
-    final view = _view;
-    if (view == null || !view.canChangeDate) return;
-    final page = view.page;
-    final min = _day(page.deliveryDateMin);
-    final max = _day(page.deliveryDateMax);
-    var day = _day(date);
-    if (day.isBefore(min)) day = min;
-    if (day.isAfter(max)) day = max;
-    if (day == _day(view.selectedDate) || isClosed) return;
-    emit(ShoppingTripsLoading(previous: view));
-    await _fetch(deliveryDate: day, dateChanged: true);
+    await _fetch();
   }
 
   /// Page suivante, quand il y en a une et qu'aucune lecture n'est en cours ;
   /// relance aussi après un échec. Un échec garde la liste et passe
   /// [ShoppingTripsLoaded.loadMoreFailed] (pied « Réessayer ») ; un 422 de
-  /// date relit toute la vue avec une date recalculée.
+  /// date relit toute la vue sans date, une seule fois : refusée de nouveau,
+  /// la suite attend un « Réessayer ».
   Future<void> loadMore() async {
     final current = state;
     final draft = _draft;
@@ -209,6 +183,8 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
         isClosed) {
       return;
     }
+    // « Réessayer » touché : la vue peut être relue une fois de plus.
+    if (current.loadMoreFailed) _reloadedForDate = false;
     final generation = _generation;
     emit(current.copyWith(loadingMore: true, loadMoreFailed: false));
     try {
@@ -219,6 +195,7 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
         page: current.page.page + 1,
       );
       if (isClosed || generation != _generation) return;
+      _reloadedForDate = false;
       final seen = {for (final t in current.page.trips) t.id};
       emit(
         current.copyWith(
@@ -241,16 +218,12 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
       );
     } on Object catch (e) {
       if (isClosed || generation != _generation) return;
-      if (_isDateOutdated(e)) {
-        // La date de la vue ne tient plus (changement de jour UTC, boutique
-        // devenue lente) : toute la vue est relue, jamais avec cette date.
+      if (_isDateOutdated(e) && !_reloadedForDate) {
+        // La date de la vue ne tient plus (changement de jour UTC, délai de
+        // la boutique modifié) : le back en redonne une.
+        _reloadedForDate = true;
         emit(ShoppingTripsLoading(previous: current));
-        await _fetch(
-          deliveryDate: null,
-          dateChanged: _dateChanged,
-          recovering: true,
-          wanted: current.selectedDate,
-        );
+        await _fetch();
         return;
       }
       emit(current.copyWith(loadingMore: false, loadMoreFailed: true));
@@ -258,12 +231,13 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
     }
   }
 
-  /// Relance après une erreur, avec la dernière date demandée (jamais une
-  /// date refusée par un 422 de date).
+  /// Relit toute la vue : après une erreur, ou au retour d'une proposition
+  /// dont la date ne tenait plus.
   Future<void> retry() async {
     if (_draft == null || isClosed) return;
+    _reloadedForDate = false;
     emit(const ShoppingTripsLoading());
-    await _fetch(deliveryDate: _requestedDate, dateChanged: _dateChanged);
+    await _fetch();
   }
 
   /// Trajet [trip] touché, à la place [rank] (à partir de 1).
@@ -293,47 +267,20 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
     _ => null,
   };
 
-  /// Lit la première page pour [deliveryDate] (nulle : le back choisit).
-  ///
-  /// Un 422 de date (`shopping-delivery-too-early`, `shopping-delivery-fixed`,
-  /// [ShoppingProposalRefusal.deliveryOutdated]) relit sans date
-  /// ([recovering]), puis, si la boutique n'est pas lente, ramène [wanted]
-  /// (la date refusée) dans la nouvelle fourchette : en pratique le nouveau
-  /// plancher. Une seule reprise : un second refus de date devient une
-  /// erreur, et la relance repart sans date.
-  Future<void> _fetch({
-    required DateTime? deliveryDate,
-    required bool dateChanged,
-    bool recovering = false,
-    DateTime? wanted,
-  }) async {
+  /// Lit la première page, toujours sans date : le back rend la fin du délai
+  /// de la boutique.
+  Future<void> _fetch() async {
     final draft = _draft;
     if (draft == null) return;
     final generation = ++_generation;
-    _requestedDate = deliveryDate;
-    _dateChanged = dateChanged;
     final ShoppingTripsPage page;
     try {
       page = await _shopping.shoppingTrips(
         merchantCodes: draft.merchantCodes,
-        deliveryDate: deliveryDate,
         arrivalCountry: _arrivalCountry,
       );
     } on Object catch (e) {
       if (isClosed || generation != _generation) return;
-      if (_isDateOutdated(e)) {
-        if (deliveryDate != null && !recovering) {
-          await _fetch(
-            deliveryDate: null,
-            dateChanged: dateChanged,
-            recovering: true,
-            wanted: deliveryDate,
-          );
-          return;
-        }
-        // Jamais rejouer une date refusée.
-        _requestedDate = null;
-      }
       final code = unwrapDioError(e).code;
       emit(ShoppingTripsError(code ?? 'unknown'));
       _logFailed(code, stage: 'load');
@@ -341,30 +288,11 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
     }
     if (isClosed || generation != _generation) return;
     final today = _day(_clock());
-    final min = _day(page.deliveryDateMin);
-    final max = _day(page.deliveryDateMax);
-    if (recovering && wanted != null && !page.slowDelivery) {
-      var target = _day(wanted);
-      if (target.isBefore(min)) target = min;
-      if (target.isAfter(max)) target = max;
-      // Jamais la date refusée elle-même, même si la fourchette relue la
-      // contient encore : la vue du back reste alors telle quelle.
-      if (target != _day(wanted) && target != _day(page.deliveryDate)) {
-        await _fetch(
-          deliveryDate: target,
-          dateChanged: dateChanged,
-          recovering: true,
-        );
-        return;
-      }
-    }
     final view = ShoppingTripsLoaded(
       page: page,
       selectedDate: _day(page.deliveryDate),
-      canChangeDate: !page.slowDelivery && max.isAfter(min),
-      minDays: _daysBetween(today, min),
-      maxDays: _daysBetween(today, max),
-      dateRecalculated: recovering,
+      minDays: _daysBetween(today, _day(page.deliveryDateMin)),
+      maxDays: _daysBetween(today, _day(page.deliveryDateMax)),
     );
     final slow = page.slowDelivery;
     if (page.trips.isEmpty) {
@@ -384,16 +312,15 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
         properties: {
           'merchants': draft.merchantCodes.length,
           'slow': slow,
-          'date_changed': dateChanged,
           'count': page.trips.length,
         },
       ),
     );
   }
 
-  /// Lecture en échec : [stage] `load` (vue entière : ouverture, date
-  /// changée, relance) ou `load_more` (page suivante). Une date refusée puis
-  /// recalculée avec succès n'est pas un échec.
+  /// Lecture en échec : [stage] `load` (vue entière : ouverture, relance) ou
+  /// `load_more` (page suivante). Une date refusée puis relue avec succès
+  /// n'est pas un échec.
   void _logFailed(String? code, {required String stage}) {
     unawaited(
       _analytics.logEvent(

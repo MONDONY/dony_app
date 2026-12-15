@@ -377,6 +377,7 @@ import 'package:dony/features/settings/data/repositories/user_language_repositor
 import 'package:dony/features/shopping/bloc/shopping_consent_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_ongoing_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_order_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_proposal_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_reception_cubit.dart';
@@ -958,6 +959,19 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   // Vitrine Shopping (`/shopping`) : recherche, filtre et mesures.
   getIt.registerFactory<ShoppingHomeCubit>(
     () => ShoppingHomeCubit(getIt<AnalyticsService>()),
+  );
+  // « En cours » de la vitrine : colis à commander, à payer ou en
+  // discussion, relus au signal de Mes colis. Rien n'est lu pour un visiteur
+  // sans compte.
+  getIt.registerFactory<ShoppingOngoingCubit>(
+    () => ShoppingOngoingCubit(
+      getIt<BidRepository>(),
+      getIt<AnalyticsService>(),
+      hasRealSession: () =>
+          getIt.isRegistered<FirebaseSessionProbe>() &&
+          getIt<FirebaseSessionProbe>().hasRealSession,
+      refreshSignal: getIt<EnvoisRefreshNotifier>(),
+    ),
   );
   // Site d'un marchand dans l'app (`/shopping/site`) : état de la page,
   // rappel de paiement (montré une seule fois, mémorisé dans Hive) et

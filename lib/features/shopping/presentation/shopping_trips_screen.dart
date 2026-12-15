@@ -33,9 +33,9 @@ typedef ShoppingTripsAlertOpener =
 /// « Trouver un voyageur » de « Ma sélection » avec le brouillon d'UNE
 /// boutique ([ShoppingTripsArgs]).
 ///
-/// En tête, la date de livraison chez le voyageur ([ShoppingDeliveryDateCard] :
-/// fourchette de la boutique, « Changer » et son calendrier borné, ou date
-/// figée d'une boutique lente). Puis les trajets en avion compatibles, triés
+/// En tête, la date de livraison estimée chez le voyageur
+/// ([ShoppingDeliveryDateCard]) : toujours la fin du délai de la boutique,
+/// sans choix de date. Puis les trajets en avion compatibles, triés
 /// par départ, sur la carte de la recherche ([TravelerCard] compacte : prix
 /// au kilo, kilos, note, vérification d'identité ; jamais d'adresse ni de
 /// téléphone), page suivante lue en arrivant en bas. Sans trajet : « Aucun
@@ -106,32 +106,14 @@ class _ShoppingTripsView extends StatelessWidget {
         sliver: SliverToBoxAdapter(
           child: view == null
               ? (loading ? const _HeaderSkeleton() : const SizedBox.shrink())
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ShoppingDeliveryDateCard(
-                      deliveryDate: view.selectedDate,
-                      merchantName: draft.merchantName,
-                      minDays: view.minDays,
-                      maxDays: view.maxDays,
-                      slow: view.page.slowDelivery,
-                      earliestDeparture: view.page.earliestDeparture,
-                      departureCountry: kShoppingDefaultDeliveryCountry,
-                      canChangeDate: view.canChangeDate,
-                      // Grisé, jamais masqué, pendant une relecture.
-                      onChangeDate: loading
-                          ? null
-                          : () => unawaited(_pickDate(context, view)),
-                    ),
-                    if (view.dateRecalculated && !loading) ...[
-                      const SizedBox(height: DonySpacing.sm),
-                      DonyStatusBanner(
-                        key: const Key('shopping-trips-date-recalculated'),
-                        type: DonyStatusBannerType.info,
-                        message: l.shoppingTripsDateRecalculated,
-                      ),
-                    ],
-                  ],
+              : ShoppingDeliveryDateCard(
+                  deliveryDate: view.selectedDate,
+                  merchantName: draft.merchantName,
+                  minDays: view.minDays,
+                  maxDays: view.maxDays,
+                  slow: view.page.slowDelivery,
+                  earliestDeparture: view.page.earliestDeparture,
+                  departureCountry: kShoppingDefaultDeliveryCountry,
                 ),
         ),
       ),
@@ -234,19 +216,6 @@ class _ShoppingTripsView extends StatelessWidget {
         slivers: slivers,
       ),
     );
-  }
-
-  Future<void> _pickDate(BuildContext context, ShoppingTripsLoaded view) async {
-    final cubit = context.read<ShoppingTripsCubit>();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: view.selectedDate,
-      firstDate: view.page.deliveryDateMin,
-      lastDate: view.page.deliveryDateMax,
-      helpText: context.l10n.shoppingTripsDatePickerHelp,
-    );
-    if (picked == null) return;
-    await cubit.changeDate(picked);
   }
 
   void _choose(

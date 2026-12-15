@@ -576,6 +576,46 @@ void main() {
       verifyNever(search);
     });
 
+    test('datasource contract: includeCash leaves only when asked', () async {
+      api.on('GET', '/announcements/shopping-trips', _tripsBody());
+      final datasource = ShoppingRemoteDatasource(api.client);
+
+      await datasource.getShoppingTrips(merchantCodes: const ['zara']);
+      expect(api.last.queryParameters.containsKey('includeCash'), isFalse);
+
+      await datasource.getShoppingTrips(
+        merchantCodes: const ['zara'],
+        includeCash: true,
+      );
+      expect(api.last.queryParameters, {
+        'merchantCodes': ['zara'],
+        'includeCash': true,
+        'page': 0,
+        'size': 20,
+      });
+      expect(api.last.uri.query, contains('includeCash=true'));
+    });
+
+    // Espèces pas encore branchées : l'écran qui les explique n'existe pas.
+    test('a back that allows cash changes nothing: includeCash is never '
+        'sent', () async {
+      api.on('GET', '/announcements/shopping-trips', _tripsBody());
+      final repository = ShoppingRepository(
+        ShoppingRemoteDatasource(api.client),
+        tracking,
+        bids,
+        config: () => const ShoppingConfig(enabled: true, cashAllowed: true),
+      );
+
+      await repository.shoppingTrips(merchantCodes: const ['zara']);
+
+      expect(api.last.queryParameters, {
+        'merchantCodes': ['zara'],
+        'page': 0,
+        'size': 20,
+      });
+    });
+
     test('feature-disabled 404 is rethrown, never a fallback', () async {
       api.on('GET', '/announcements/shopping-trips', {
         'type': 'https://yadony.app/errors/feature-disabled',
@@ -781,6 +821,34 @@ void main() {
           0,
         ]),
       );
+    });
+
+    test('fallback never lists a cash only trip, even when the back allows '
+        'cash', () async {
+      api.on('GET', '/announcements/shopping-trips', null, status: 404);
+      stubSearch([
+        _legacyTrip(
+          'cash-only',
+          departure: DateTime(2027, 1, 2),
+          methods: const {BidPaymentMethod.cash},
+        ),
+        _legacyTrip('with-card', departure: DateTime(2027, 1, 2)),
+      ]);
+      final cashAllowed = ShoppingRepository(
+        ShoppingRemoteDatasource(api.client),
+        tracking,
+        bids,
+        announcements: announcements,
+        merchants: merchants,
+        config: () => const ShoppingConfig(enabled: true, cashAllowed: true),
+        clock: () => DateTime.utc(2026, 12, 15, 9),
+      );
+
+      final page = await cashAllowed.shoppingTrips(
+        merchantCodes: const ['shein'],
+      );
+
+      expect([for (final t in page.trips) t.id], ['with-card']);
     });
 
     test('fallback reads further server pages until a full page, hasMore '

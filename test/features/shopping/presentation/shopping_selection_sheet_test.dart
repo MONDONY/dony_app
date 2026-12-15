@@ -299,6 +299,7 @@ void main() {
     expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
       'merchant': 'zara',
       'items': 1,
+      'surface': 'sheet',
     });
   });
 
@@ -329,6 +330,7 @@ void main() {
     expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
       'merchant': 'zara',
       'items': 0,
+      'surface': 'sheet',
     });
   });
 
@@ -352,6 +354,7 @@ void main() {
     expect(draft.merchantName, isNull);
     expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
       'items': 0,
+      'surface': 'sheet',
     });
   });
 
@@ -502,6 +505,41 @@ void main() {
         {'merchant': 'shein', 'count': 1},
       ]);
       expect(ShoppingSelectionStore.items.map((i) => i.localId), ['z1']);
+    });
+
+    // Ouverte depuis un site, la feuille remplace ce site ; depuis la
+    // vitrine, elle la ferait disparaître de la pile.
+    testWidgets('selection opened from home pushes the next shop: the way '
+        'back is the home', (tester) async {
+      ShoppingSelectionStore.add(_item('z1'));
+      await pump(tester, merchants: kEmbeddedShoppingMerchants);
+      // Aucun site ouvert : toutes les boutiques sont proposées.
+      expect(find.byKey(chip('zara')), findsOneWidget);
+
+      await tester.ensureVisible(find.byKey(chip('shein')));
+      await tester.tap(find.byKey(chip('shein')));
+      await tester.pumpAndSettle();
+      expect(siteArgs?.merchantCode, 'shein');
+
+      final router = GoRouter.of(tester.element(find.text('site')));
+      expect(router.canPop(), isTrue);
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(_open, findsOneWidget);
+    });
+
+    testWidgets('opened from a site: that site is replaced, not stacked', (
+      tester,
+    ) async {
+      ShoppingSelectionStore.add(_item('z1'));
+      await pump(tester, site: zaraSite, merchants: kEmbeddedShoppingMerchants);
+
+      await tester.ensureVisible(find.byKey(chip('shein')));
+      await tester.tap(find.byKey(chip('shein')));
+      await tester.pumpAndSettle();
+
+      final router = GoRouter.of(tester.element(find.text('site')));
+      expect(router.canPop(), isFalse);
     });
 
     for (final locale in [AppL10n.fr, AppL10n.en]) {

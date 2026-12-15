@@ -9,7 +9,7 @@ void main() {
     test('livraison chez le voyageur : à venir, jamais au passé', () {
       expect(
         en.shoppingSummaryDelivery('December 15'),
-        "Delivery to the traveler's address around December 15",
+        "Estimated delivery at the traveler's around December 15",
       );
       expect(
         en.shoppingSenderDeliveryLine('December 15'),
@@ -36,6 +36,19 @@ void main() {
       expect(
         fr.shoppingProgressTravelerReplies,
         isNot(fr.shoppingWaitingTitleGeneric),
+      );
+    });
+
+    // Le champ s'appelle « Date annoncée par la boutique » : l'aide repliée
+    // nomme la même chose.
+    test('aide de « Plus de détails » : la date annoncée par la boutique', () {
+      expect(
+        fr.shoppingOrderMoreHelp,
+        contains(fr.shoppingOrderDateLabel.toLowerCase()),
+      );
+      expect(
+        en.shoppingOrderMoreHelp,
+        contains(en.shoppingOrderDateLabel.toLowerCase()),
       );
     });
 

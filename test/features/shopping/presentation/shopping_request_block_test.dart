@@ -97,7 +97,7 @@ void main() {
       await pump(tester, ShoppingRequestBlock.ofBid(_bid(cartUrl: null)));
 
       expect(find.text('Achat en ligne Zara · 79,90\u00A0€'), findsOneWidget);
-      expect(find.textContaining('Livré chez vous vers le'), findsOneWidget);
+      expect(find.text('Livré chez vous vers le 15 déc.'), findsOneWidget);
       expect(find.textContaining('15 déc.'), findsOneWidget);
       expect(
         find.text('Vous ouvrez et vérifiez le contenu avant de le prendre'),
@@ -287,7 +287,7 @@ void main() {
       expect(find.text('Robe en lin'), findsOneWidget);
     });
 
-    testWidgets('vue expéditeur : date chez le voyageur, « Votre panier », '
+    testWidgets('sender reads an estimated delivery, « Votre sélection », '
         'pas de consigne de vérification', (tester) async {
       await pump(
         tester,
@@ -307,7 +307,7 @@ void main() {
 
       expect(find.text('Achat en ligne Zara'), findsOneWidget);
       expect(
-        find.textContaining('Livraison prévue chez le voyageur'),
+        find.text('Livraison estimée chez le voyageur vers le 15 déc.'),
         findsOneWidget,
       );
       expect(find.text('Votre sélection'), findsOneWidget);

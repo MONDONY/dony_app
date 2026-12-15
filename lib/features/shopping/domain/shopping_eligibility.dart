@@ -16,15 +16,28 @@ const int kShoppingMinDaysCap = 3650;
 int shoppingMinDaysBeforeDeparture(ShoppingConfig cfg) =>
     cfg.minDaysBeforeDeparture.clamp(0, kShoppingMinDaysCap);
 
-/// Moyens de paiement du transport proposés pour un achat en ligne : ceux du
-/// parcours habituel (carte hors zone CFA, Mobile Money en zone CFA, comme le
-/// récapitulatif), sans les espèces. Ordre du récapitulatif.
-List<BidPaymentMethod> shoppingTransportMethods(AnnouncementModel trip) {
+/// Les espèces à la livraison sont-elles proposées par l'app ? Branché en B5
+/// (lot 4), avec l'écran qui dit qui paie et quand : d'ici là, un back qui
+/// envoie [ShoppingConfig.cashAllowed] à vrai ne change rien (ni espèces
+/// proposées, ni trajets en espèces seules demandés). À remplacer alors par la
+/// configuration courante dans `ShoppingProposalCubit.methodsFor` et dans
+/// `ShoppingRepository.shoppingTrips` (`includeCash` et repli local).
+const bool kShoppingCashOffered = false;
+
+/// Moyens de paiement du transport proposés pour un achat en ligne, parmi ceux
+/// du trajet : carte hors zone CFA, Mobile Money en zone CFA (comme le
+/// récapitulatif), puis les espèces à la livraison, toujours en dernier et
+/// seulement si [cashAllowed] (voir [kShoppingCashOffered]).
+List<BidPaymentMethod> shoppingTransportMethods(
+  AnnouncementModel trip, {
+  required bool cashAllowed,
+}) {
   final accepted = trip.acceptedPaymentMethods;
   return [
-    for (final m in const [
+    for (final m in [
       BidPaymentMethod.stripe,
       BidPaymentMethod.mobileMoney,
+      if (cashAllowed) BidPaymentMethod.cash,
     ])
       if (accepted.contains(m) && m.isAllowedIn(trip.currency)) m,
   ];

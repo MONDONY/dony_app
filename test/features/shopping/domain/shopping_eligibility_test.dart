@@ -41,7 +41,9 @@ void main() {
   });
 
   group('shoppingTransportMethods', () {
-    test('jamais les espèces, carte et Mobile Money selon le trajet', () {
+    const cashOnly = {BidPaymentMethod.cash};
+
+    test('sans espèces : carte et Mobile Money selon le trajet', () {
       expect(
         shoppingTransportMethods(
           _trip(
@@ -51,6 +53,7 @@ void main() {
               BidPaymentMethod.mobileMoney,
             },
           ),
+          cashAllowed: false,
         ),
         [BidPaymentMethod.stripe],
       );
@@ -63,12 +66,50 @@ void main() {
             },
             currency: 'XOF',
           ),
+          cashAllowed: false,
         ),
         [BidPaymentMethod.mobileMoney],
       );
       expect(
-        shoppingTransportMethods(_trip(methods: const {BidPaymentMethod.cash})),
+        shoppingTransportMethods(_trip(methods: cashOnly), cashAllowed: false),
         isEmpty,
+      );
+    });
+
+    test('cash is offered last, only when the trip and the back allow it', () {
+      // Trajet par défaut : carte et espèces.
+      expect(shoppingTransportMethods(_trip(), cashAllowed: true), [
+        BidPaymentMethod.stripe,
+        BidPaymentMethod.cash,
+      ]);
+      expect(shoppingTransportMethods(_trip(), cashAllowed: false), [
+        BidPaymentMethod.stripe,
+      ]);
+      expect(
+        shoppingTransportMethods(_trip(methods: cashOnly), cashAllowed: true),
+        [BidPaymentMethod.cash],
+      );
+      // Zone CFA : après le Mobile Money, quel que soit l'ordre du trajet.
+      expect(
+        shoppingTransportMethods(
+          _trip(
+            methods: const {
+              BidPaymentMethod.cash,
+              BidPaymentMethod.mobileMoney,
+            },
+            currency: 'XOF',
+          ),
+          cashAllowed: true,
+        ),
+        [BidPaymentMethod.mobileMoney, BidPaymentMethod.cash],
+      );
+      // Trajet sans espèces : l'interrupteur du back n'en ajoute pas.
+      expect(
+        shoppingTransportMethods(
+          _trip(methods: const {BidPaymentMethod.stripe}),
+          cashAllowed: true,
+        ),
+        [BidPaymentMethod.stripe],
       );
     });
   });

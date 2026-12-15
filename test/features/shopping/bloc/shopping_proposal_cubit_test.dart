@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
@@ -126,6 +127,7 @@ void main() {
 
   tearDown(() {
     ShoppingSelectionStore.clear();
+    resetShoppingFlagForTest();
   });
 
   void stubPropose(Future<BidNegotiation> Function() answer) {
@@ -188,24 +190,35 @@ void main() {
     await cubit.close();
   });
 
-  test('cash is never offered : espèces écartées et jamais envoyées', () async {
-    final trip = _trip();
-    expect(ShoppingProposalCubit.methodsFor(trip), [BidPaymentMethod.stripe]);
-    expect(
-      ShoppingProposalCubit.methodsFor(
-        _trip(methods: const {BidPaymentMethod.cash}),
-      ),
-      isEmpty,
+  // Espèces pas encore branchées : un back qui les autorise ne change rien.
+  for (final cashAllowed in [false, true]) {
+    test(
+      'cash is never offered nor sent (cashAllowed: $cashAllowed)',
+      () async {
+        setShoppingConfig(
+          ShoppingConfig(enabled: true, cashAllowed: cashAllowed),
+        );
+        final trip = _trip();
+        expect(ShoppingProposalCubit.methodsFor(trip), [
+          BidPaymentMethod.stripe,
+        ]);
+        expect(
+          ShoppingProposalCubit.methodsFor(
+            _trip(methods: const {BidPaymentMethod.cash}),
+          ),
+          isEmpty,
+        );
+        stubPropose(() async => _negotiation());
+        final cubit = build();
+        await cubit.submit(
+          _form(_draft([_item('a')]), method: BidPaymentMethod.cash),
+        );
+        expect(cubit.state, isA<ShoppingProposalIdle>());
+        verifyZeroInteractions(negotiations);
+        await cubit.close();
+      },
     );
-    stubPropose(() async => _negotiation());
-    final cubit = build();
-    await cubit.submit(
-      _form(_draft([_item('a')]), method: BidPaymentMethod.cash),
-    );
-    expect(cubit.state, isA<ShoppingProposalIdle>());
-    verifyZeroInteractions(negotiations);
-    await cubit.close();
-  });
+  }
 
   test('analytics never carry item names or urls', () async {
     stubPropose(() async => _negotiation());

@@ -12,10 +12,11 @@ import 'package:dony/features/shopping/data/models/shopping_view.dart'
     show ShoppingItem;
 import 'package:dony/features/shopping/domain/shopping_price_display.dart';
 import 'package:dony/features/shopping/presentation/shopping_items_list.dart';
+import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart'
+    show shoppingEstimatedDayLabel;
 import 'package:dony/features/shopping/presentation/shopping_price_label.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 /// « Achat en ligne Zara · 79,90 € » ; sans valeur « Achat en ligne Zara »,
 /// sans boutique « Achat en ligne ». Avec un [reader] (devise du lecteur),
@@ -43,10 +44,6 @@ String shoppingRequestTitleText(
       ? l.shoppingRequestTitle(merchant)
       : l.shoppingSummaryTitle(merchant, price);
 }
-
-/// « mar. 15 déc. » / « Tue 15 Dec », comme le récapitulatif de la création.
-String shoppingShortDate(AppLocalizations l, DateTime date) =>
-    DateFormat('EEE d MMM', l.localeName).format(date);
 
 /// Bloc « Achat en ligne » d'une demande, vu par le voyageur avant de
 /// répondre (discussion, fiche de la demande, carte de réponse directe de
@@ -197,8 +194,12 @@ class ShoppingRequestBlock extends StatelessWidget {
             _Line(
               icon: 'house',
               text: forTraveler
-                  ? l.shoppingRequestDelivered(shoppingShortDate(l, date))
-                  : l.shoppingSummaryDelivery(shoppingShortDate(l, date)),
+                  ? l.shoppingRequestDelivered(
+                      shoppingEstimatedDayLabel(l, date),
+                    )
+                  : l.shoppingSummaryDelivery(
+                      shoppingEstimatedDayLabel(l, date),
+                    ),
             ),
           if (forTraveler) _Line(icon: 'check', text: l.shoppingRequestCheck),
           if (items.isNotEmpty)

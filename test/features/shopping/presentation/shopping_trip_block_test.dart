@@ -169,7 +169,7 @@ void main() {
       // Dernière commande seulement.
       expect(find.text('N° de commande ZR48201937'), findsOneWidget);
       expect(find.textContaining('ZR111'), findsNothing);
-      expect(find.textContaining('15 déc.'), findsOneWidget);
+      expect(find.text('Attendu vers le 15 déc.'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

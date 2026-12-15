@@ -15,7 +15,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 /// Feuille « Ma sélection », ouverte par le sac de la barre du site d'un
-/// marchand : les articles de la sélection Yadony, boutique par boutique.
+/// marchand ou par « Modifier » de la vitrine (« En cours ») : les articles
+/// de la sélection Yadony, boutique par boutique.
 ///
 /// Une puce par boutique s'il y en a plusieurs (une demande porte une seule
 /// boutique), la boutique du site choisie d'abord ; une ligne par article
@@ -38,15 +39,17 @@ import 'package:go_router/go_router.dart';
 /// (`ShoppingSelectionCubit.merchantSwitched`), ferme la feuille puis
 /// REMPLACE l'écran du site (`GoRouter.pushReplacement`, pas `push` : la
 /// pile ne s'allonge pas, le retour ramène d'où le premier site est parti).
-/// La sélection, globale, reste.
+/// Ouverte depuis la vitrine (sans `site`), elle pousse le site par-dessus :
+/// le remplacement ferait disparaître la vitrine. La sélection, globale,
+/// reste.
 ///
 /// Masquée du replay. Ouverture mesurée (`shopping_selection_opened`).
 abstract final class ShoppingSelectionSheet {
   /// Nom de la feuille dans les mesures d'écran (`/sheet/...`).
   static const analyticsName = 'shopping/selection';
 
-  /// [site] : boutique du site d'où la feuille est ouverte, nulle
-  /// ailleurs. [merchants] : boutiques de la vitrine proposées dans
+  /// [site] : boutique du site d'où la feuille est ouverte, nulle depuis
+  /// la vitrine. [merchants] : boutiques de la vitrine proposées dans
   /// « Continuer vos achats » (vide : pas de rangée).
   static Future<void> show(
     BuildContext context, {
@@ -127,14 +130,14 @@ abstract final class ShoppingSelectionSheet {
           );
           Navigator.of(sheetContext).pop();
           if (router != null) {
+            final args = ShoppingSiteArgs(
+              merchantCode: merchant.code,
+              startUrl: merchant.startUrl,
+            );
             unawaited(
-              router.pushReplacement(
-                kShoppingSiteRoute,
-                extra: ShoppingSiteArgs(
-                  merchantCode: merchant.code,
-                  startUrl: merchant.startUrl,
-                ),
-              ),
+              site == null
+                  ? router.push(kShoppingSiteRoute, extra: args)
+                  : router.pushReplacement(kShoppingSiteRoute, extra: args),
             );
           }
         },

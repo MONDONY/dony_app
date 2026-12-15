@@ -5,11 +5,14 @@ import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_ongoing_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/domain/shopping_merchant_labels.dart';
 import 'package:dony/features/shopping/domain/shopping_merchant_search.dart';
 import 'package:dony/features/shopping/domain/shopping_site_url.dart';
 import 'package:dony/features/shopping/presentation/shopping_merchant_tile.dart';
+import 'package:dony/features/shopping/presentation/shopping_ongoing_section.dart';
 import 'package:dony/features/shopping/presentation/shopping_other_site_field.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -20,8 +23,10 @@ import 'package:go_router/go_router.dart';
 /// Vitrine Shopping (`/shopping`), ouverte par la tuile « Shopping » du
 /// nouvel accueil quand la fonction est allumée.
 ///
-/// De haut en bas : l'introduction, « Comment ça marche » en trois étapes, le
-/// champ « Chercher une boutique ou coller un lien », les puces de catégorie
+/// De haut en bas : l'introduction, « En cours » quand l'expéditeur a un achat
+/// en route ([ShoppingOngoingSection] : colis à commander, transport à payer,
+/// sélection, discussions), « Comment ça marche » en trois étapes, le champ
+/// « Chercher une boutique ou coller un lien », les puces de catégorie
 /// et la grille des boutiques, terminée par « Autre site ». Une boutique ou un
 /// lien valide ouvre le site du marchand dans l'app (`/shopping/site`, adresse
 /// en `extra`, jamais en paramètre d'URL).
@@ -37,6 +42,16 @@ class ShoppingHomeScreen extends StatelessWidget {
         ),
         BlocProvider<ShoppingHomeCubit>(
           create: (_) => getIt<ShoppingHomeCubit>()..opened(),
+        ),
+        BlocProvider<ShoppingOngoingCubit>(
+          create: (_) {
+            final cubit = getIt<ShoppingOngoingCubit>();
+            unawaited(cubit.load());
+            return cubit;
+          },
+        ),
+        BlocProvider<ShoppingSelectionCubit>(
+          create: (_) => getIt<ShoppingSelectionCubit>(),
         ),
       ],
       child: const _ShoppingHomeView(),
@@ -89,6 +104,7 @@ class _ShoppingHomeView extends StatelessWidget {
             style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
           ),
           const SizedBox(height: DonySpacing.base),
+          ShoppingOngoingSection(merchants: merchants),
           const _HowItWorksCard(),
           const SizedBox(height: DonySpacing.base),
           // Un lien collé peut porter un jeton de session : hors du replay.

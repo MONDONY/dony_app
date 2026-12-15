@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/design_system.dart';
@@ -25,6 +27,9 @@ final _shop = find.byKey(const Key('shopping-footer-shop'));
 
 final _item = shoppingTestItem(productUrl: 'https://boutique.example/p/9?x=1');
 
+/// Adresse IP : refusée par la vitrine (`parseShoppingSiteUrl`).
+final _unsafeItem = shoppingTestItem(productUrl: 'https://192.168.1.10/p/9');
+
 /// Achat en ligne accepté, sans commande, chez [merchantCode].
 BidModel _bid({
   String? merchantCode = 'zara',
@@ -47,8 +52,10 @@ void main() {
   setUp(() => setShoppingConfig(const ShoppingConfig(enabled: true)));
   tearDown(resetShoppingFlagForTest);
 
-  group('shoppingSiteArgsForParcel : la vitrine seulement pour une boutique '
-      'connue et une adresse vérifiée', () {
+  // Cas complets (autre site, adresses dangereuses) :
+  // `domain/shopping_site_targets_test.dart`.
+  group('shoppingSiteArgsForParcel : le site dans l app seulement pour une '
+      'adresse vérifiée', () {
     test('boutique de la vitrine sans panier : son site, avec le colis', () {
       expect(
         shoppingSiteArgsForParcel(_bid()),
@@ -86,12 +93,12 @@ void main() {
     });
 
     final refused = <String, BidModel>{
-      'boutique hors vitrine (nom libre)': _bid(
+      'boutique hors vitrine (nom libre), sans article': _bid(
         merchantCode: null,
         merchantName: 'Ma Boutique',
         cartUrl: 'https://ma-boutique.example.com/panier',
       ),
-      'code inconnu de la vitrine': _bid(
+      'code inconnu de la vitrine, sans article': _bid(
         merchantCode: 'decathlon',
         merchantName: 'Decathlon',
         cartUrl: 'https://www.decathlon.fr/panier',
@@ -137,10 +144,17 @@ void main() {
       sitePushes = 0;
     });
 
-    Future<void> pump(WidgetTester tester, BidModel bid) async {
-      final router = GoRouter(
-        initialLocation: '/bid',
+    late GoRouter router;
+
+    Future<void> pump(
+      WidgetTester tester,
+      BidModel bid, {
+      String initialLocation = '/bid',
+    }) async {
+      router = GoRouter(
+        initialLocation: initialLocation,
         routes: [
+          GoRoute(path: '/host', builder: (_, _) => const Text('hôte')),
           GoRoute(
             path: '/bid',
             builder: (_, _) => Scaffold(
@@ -213,12 +227,15 @@ void main() {
       expect(event.push, isNull);
     });
 
-    testWidgets('icône de boutique pour la vitrine, de lien externe pour le '
-        'navigateur', (tester) async {
+    testWidgets('icône de boutique pour le site dans l app, de lien externe '
+        'pour le navigateur', (tester) async {
       await pump(tester, _bid());
       expect(tester.widget<DonyButton>(_shop).iconAsset, 'store');
 
       await pump(tester, _bid(merchantCode: null, items: [_item]));
+      expect(tester.widget<DonyButton>(_shop).iconAsset, 'store');
+
+      await pump(tester, _bid(merchantCode: null, items: [_unsafeItem]));
       expect(tester.widget<DonyButton>(_shop).iconAsset, 'external-link');
     });
 
@@ -238,6 +255,84 @@ void main() {
       verify(() => bids.add(any())).called(1);
     });
 
+    /// « Ma sélection » du site remplace l'écran du site par celui d'une
+    /// autre boutique : le `push` d'origine ne se termine alors jamais.
+    Future<void> switchShop(WidgetTester tester) async {
+      unawaited(
+        router.pushReplacement<void>(
+          kShoppingSiteRoute,
+          extra: ShoppingSiteArgs(
+            merchantCode: 'shein',
+            startUrl: Uri.parse('https://fr.shein.com/'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('boutique changée depuis le site : au retour, la fiche est '
+        'relue une fois et le bouton rouvre le site', (tester) async {
+      await pump(tester, _bid());
+      await tester.tap(_shop);
+      await tester.pumpAndSettle();
+      await switchShop(tester);
+      verifyNever(() => bids.add(any()));
+
+      await tester.tap(find.text('site'));
+      await tester.pumpAndSettle();
+      final event =
+          verify(() => bids.add(captureAny())).captured.single
+              as BidDetailExternalChangeDetected;
+      expect(event.bidId, 'bid-shop-1');
+
+      sitePushes = 0;
+      await tester.tap(_shop);
+      await tester.pumpAndSettle();
+      expect(sitePushes, 1);
+      expect((siteExtra! as ShoppingSiteArgs).merchantCode, 'zara');
+    });
+
+    // Dans l'app, la fiche est poussée (Mes colis, « En cours »).
+    testWidgets('fiche elle-même poussée : même retour', (tester) async {
+      await pump(tester, _bid(), initialLocation: '/host');
+      unawaited(router.push<void>('/bid'));
+      await tester.pumpAndSettle();
+      await tester.tap(_shop);
+      await tester.pumpAndSettle();
+      await switchShop(tester);
+
+      await tester.tap(find.text('site'));
+      await tester.pumpAndSettle();
+      verify(() => bids.add(any())).called(1);
+      await tester.tap(_shop);
+      await tester.pumpAndSettle();
+      expect(find.text('site'), findsOneWidget);
+    });
+
+    testWidgets('retour d un autre écran : la fiche n est pas relue ici', (
+      tester,
+    ) async {
+      await pump(tester, _bid());
+      unawaited(router.push<void>('/host'));
+      await tester.pumpAndSettle();
+      router.pop();
+      await tester.pumpAndSettle();
+      verifyNever(() => bids.add(any()));
+    });
+
+    testWidgets('navigateur qui ne s ouvre pas : le bouton sert encore', (
+      tester,
+    ) async {
+      platform.result = false;
+      await pump(tester, _bid(merchantCode: null, items: [_unsafeItem]));
+      await tester.tap(_shop);
+      await tester.pumpAndSettle();
+      await tester.tap(_shop);
+      await tester.pumpAndSettle();
+      expect(platform.urls, hasLength(2));
+      await tester.pump(const Duration(seconds: 6));
+    });
+
     testWidgets('fiche fermée pendant la visite du site : rien n est envoyé '
         'au bloc fermé', (tester) async {
       await pump(tester, _bid());
@@ -250,8 +345,35 @@ void main() {
       verifyNever(() => bids.add(any()));
     });
 
-    testWidgets('boutique hors vitrine : navigateur externe sur l origine du '
-        'premier article, jamais la vitrine', (tester) async {
+    testWidgets('boutique hors vitrine : dans l app, sur l origine du premier '
+        'article, avec le colis et sans code de boutique', (tester) async {
+      await pump(tester, _bid(merchantCode: null, items: [_item]));
+      await tester.tap(_shop);
+      await tester.pumpAndSettle();
+
+      expect(
+        siteExtra,
+        ShoppingSiteArgs(
+          startUrl: Uri.parse('https://boutique.example/'),
+          bidId: 'bid-shop-1',
+        ),
+      );
+      expect(platform.urls, isEmpty);
+    });
+
+    testWidgets('boutique hors vitrine, adresse refusée par la vitrine : '
+        'navigateur externe, comme avant', (tester) async {
+      await pump(tester, _bid(merchantCode: null, items: [_unsafeItem]));
+      await tester.tap(_shop);
+      await tester.pumpAndSettle();
+
+      expect(siteExtra, isNull);
+      expect(platform.urls, ['https://192.168.1.10/']);
+    });
+
+    testWidgets('boutique hors vitrine, drapeau éteint : navigateur '
+        'externe', (tester) async {
+      resetShoppingFlagForTest();
       await pump(tester, _bid(merchantCode: null, items: [_item]));
       await tester.tap(_shop);
       await tester.pumpAndSettle();

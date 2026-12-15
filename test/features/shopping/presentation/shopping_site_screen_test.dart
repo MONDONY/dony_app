@@ -605,6 +605,26 @@ void main() {
 
       expect(launcher.urls, ['https://www.zara.com/fr/panier']);
       expect(launcher.modes, [PreferredLaunchMode.externalApplication]);
+      expect(emitted(AnalyticsEvents.shoppingSiteBrowserOpened), [
+        {'merchant': 'zara', 'surface': 'error'},
+      ]);
+    });
+
+    // 3-D Secure en échec : l'adresse de la banque, sans les données du
+    // paiement, n'ouvrirait qu'une page d'erreur.
+    testWidgets('page de la banque en échec : le navigateur s ouvre sur la '
+        'boutique', (tester) async {
+      final launcher = RecordingUrlLauncher();
+      installUrlLauncher(launcher, addTearDown);
+      await pump(tester);
+      FakeWebViewPlatform.currentUrl = 'https://acs.banque.fr/3ds?t=secret';
+      failMainFrame();
+      await settle(tester);
+
+      await tester.tap(_openInBrowser);
+      await settle(tester);
+
+      expect(launcher.urls, ['https://www.zara.com/fr/']);
     });
 
     testWidgets('navigateur qui ne s ouvre pas : un message', (tester) async {
@@ -620,6 +640,12 @@ void main() {
       // Sans page affichée, l'adresse de départ.
       expect(launcher.urls, ['https://www.zara.com/fr/']);
       expect(find.text('Impossible d\'ouvrir le navigateur'), findsOneWidget);
+      verifyNever(
+        () => analytics.logEvent(
+          AnalyticsEvents.shoppingSiteBrowserOpened,
+          properties: any(named: 'properties'),
+        ),
+      );
       await tester.pump(const Duration(seconds: 6));
     });
   });
@@ -745,6 +771,66 @@ void main() {
         'merchant': 'zara',
       });
     });
+
+    testWidgets('help sheet opens the browser and measures it', (tester) async {
+      final launcher = RecordingUrlLauncher();
+      installUrlLauncher(launcher, addTearDown);
+      await pump(tester);
+      await pageLoaded(tester);
+      FakeWebViewPlatform.currentUrl = 'https://www.zara.com/fr/robe-p1.html';
+
+      await tester.tap(_help);
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('shopping-card-refused-browser')));
+      await settle(tester);
+
+      expect(launcher.urls, ['https://www.zara.com/fr/robe-p1.html']);
+      expect(launcher.modes, [PreferredLaunchMode.externalApplication]);
+      expect(emitted(AnalyticsEvents.shoppingSiteBrowserOpened), [
+        {'merchant': 'zara', 'surface': 'help'},
+      ]);
+      // La feuille est fermée, le site reste ouvert dessous.
+      expect(find.byType(ShoppingCardRefusedContent), findsNothing);
+      expect(find.byType(ShoppingSiteScreen), findsOneWidget);
+    });
+
+    for (final (name, args, page, expected) in [
+      (
+        'page de la banque : la boutique, jamais la banque',
+        _zaraArgs,
+        'https://acs.banque.fr/3ds?t=secret',
+        'https://www.zara.com/fr/',
+      ),
+      (
+        'autre site de l hébergeur : la page de départ',
+        _otherArgs,
+        'https://autre.example.com/robe',
+        'https://shop.example.com/robe-rouge?token=secret123',
+      ),
+      (
+        'sous-domaine de la boutique : la page affichée',
+        _zaraArgs,
+        'https://m.zara.com/fr/panier',
+        'https://m.zara.com/fr/panier',
+      ),
+    ]) {
+      testWidgets('navigateur depuis l aide, $name', (tester) async {
+        final launcher = RecordingUrlLauncher();
+        installUrlLauncher(launcher, addTearDown);
+        await pump(tester, args: args);
+        await pageLoaded(tester);
+        FakeWebViewPlatform.currentUrl = page;
+
+        await tester.tap(_help);
+        await settle(tester);
+        await tester.tap(
+          find.byKey(const Key('shopping-card-refused-browser')),
+        );
+        await settle(tester);
+
+        expect(launcher.urls, [expected]);
+      });
+    }
   });
 
   group('trouver un voyageur', () {
@@ -832,7 +918,11 @@ void main() {
         AnalyticsEvents.shoppingFindTravelerTapped,
       );
       expect(index, isNot(-1));
-      expect(captured[index + 1], {'merchant': 'zara', 'items': 0});
+      expect(captured[index + 1], {
+        'merchant': 'zara',
+        'items': 0,
+        'surface': 'sheet',
+      });
       final all = captured.map((value) => '$value').join('|');
       for (final leak in ['http', 'zara.com', 'panier', 'secret']) {
         expect(all, isNot(contains(leak)), reason: all);
@@ -855,6 +945,7 @@ void main() {
       expect(draft.items, hasLength(1));
       expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
         'items': 1,
+        'surface': 'sheet',
       });
     });
   });

@@ -31,7 +31,7 @@ AnnouncementModel _trip(String id, {int day = 30}) => AnnouncementModel(
   updatedAt: DateTime(2026, 12),
 );
 
-/// Zara 3 à 7 jours au 15/12 : fourchette du 18 au 22, date par défaut au 22.
+/// Zara 3 à 7 jours au 15/12 : fourchette du 18 au 22, date retenue au 22.
 ShoppingTripsPage _page({
   DateTime? date,
   bool slow = false,
@@ -109,14 +109,13 @@ void main() {
     when(() => auth.getProfile()).thenAnswer((_) async => _user('SN'));
   });
 
-  test('loads with the estimated date', () async {
+  test('loads with the end of the shop range', () async {
     answer((_) => _page());
     final cubit = build();
     await cubit.load(_draft());
 
     final state = cubit.state as ShoppingTripsLoaded;
     expect(state.selectedDate, DateTime(2026, 12, 22));
-    expect(state.canChangeDate, isTrue);
     expect(state.minDays, 3);
     expect(state.maxDays, 7);
     expect(state.page.trips.map((t) => t.id), ['a', 'b']);
@@ -125,12 +124,7 @@ void main() {
           shopping.shoppingTrips(merchantCodes: ['zara'], arrivalCountry: 'SN'),
     ).called(1);
     expect(events.single.$1, AnalyticsEvents.shoppingTripsViewed);
-    expect(events.single.$2, {
-      'merchants': 1,
-      'slow': false,
-      'date_changed': false,
-      'count': 2,
-    });
+    expect(events.single.$2, {'merchants': 1, 'slow': false, 'count': 2});
   });
 
   test('reader country given by the screen skips the profile; FR lets the '
@@ -154,77 +148,61 @@ void main() {
     verify(() => shopping.shoppingTrips(merchantCodes: ['other'])).called(1);
   });
 
-  test('changeDate clamps to min..max', () async {
+  test('the first page never sends a date, at opening and on retry', () async {
+    final asked = <DateTime?>[];
     answer((i) {
-      final requested = i.namedArguments[#deliveryDate] as DateTime?;
-      return _page(date: requested);
+      asked.add(i.namedArguments[#deliveryDate] as DateTime?);
+      return _page();
     });
     final cubit = build();
     await cubit.load(_draft());
-    events.clear();
+    await cubit.retry();
+    await cubit.load(_draft(code: null));
 
-    await cubit.changeDate(DateTime(2026, 12, 2));
-    verify(
-      () => shopping.shoppingTrips(
-        merchantCodes: ['zara'],
-        deliveryDate: DateTime(2026, 12, 18),
-        arrivalCountry: 'SN',
-      ),
-    ).called(1);
-    expect(
-      (cubit.state as ShoppingTripsLoaded).selectedDate,
-      DateTime(2026, 12, 18),
-    );
-    expect(events.single.$2!['date_changed'], isTrue);
-
-    await cubit.changeDate(DateTime(2027, 1, 30));
-    verify(
-      () => shopping.shoppingTrips(
-        merchantCodes: ['zara'],
-        deliveryDate: DateTime(2026, 12, 22),
-        arrivalCountry: 'SN',
-      ),
-    ).called(1);
-
-    // Même jour : rien n'est relu.
-    clearInteractions(shopping);
-    await cubit.changeDate(DateTime(2026, 12, 22, 18));
-    verifyNever(
-      () => shopping.shoppingTrips(
-        merchantCodes: any(named: 'merchantCodes'),
-        deliveryDate: any(named: 'deliveryDate'),
-        arrivalCountry: any(named: 'arrivalCountry'),
-        page: any(named: 'page'),
-      ),
-    );
+    expect(asked, [null, null, null]);
   });
 
-  test('slow selection ignores changeDate', () async {
-    answer(
-      (_) => _page(
-        slow: true,
-        date: DateTime(2026, 12, 25),
-        min: DateTime(2026, 12, 25),
-        max: DateTime(2027, 1, 9),
-      ),
-    );
+  test(
+    'the proposal receives the end of the range, fast or slow shop',
+    () async {
+      // Boutique rapide : fourchette du 18 au 22.
+      answer((_) => _page());
+      final cubit = build();
+      await cubit.load(_draft());
+      var state = cubit.state as ShoppingTripsLoaded;
+      expect(state.selectedDate, state.page.deliveryDateMax);
+      expect(state.selectedDate, DateTime(2026, 12, 22));
+
+      // Autre site, lent : 10 à 25 jours.
+      answer(
+        (_) => _page(
+          slow: true,
+          date: DateTime(2027, 1, 9),
+          min: DateTime(2026, 12, 25),
+          max: DateTime(2027, 1, 9),
+        ),
+      );
+      await cubit.load(_draft(code: null));
+      state = cubit.state as ShoppingTripsLoaded;
+      expect(state.selectedDate, DateTime(2027, 1, 9));
+      expect(state.minDays, 10);
+      expect(state.maxDays, 25);
+    },
+  );
+
+  test('viewed event has no date_changed, even after a reload', () async {
+    answer((_) => _page());
     final cubit = build();
-    await cubit.load(_draft(code: null));
-    final state = cubit.state as ShoppingTripsLoaded;
-    expect(state.canChangeDate, isFalse);
-    clearInteractions(shopping);
+    await cubit.load(_draft());
+    await cubit.retry();
 
-    await cubit.changeDate(DateTime(2027, 1, 5));
-
-    expect(cubit.state, same(state));
-    verifyNever(
-      () => shopping.shoppingTrips(
-        merchantCodes: any(named: 'merchantCodes'),
-        deliveryDate: any(named: 'deliveryDate'),
-        arrivalCountry: any(named: 'arrivalCountry'),
-        page: any(named: 'page'),
-      ),
-    );
+    final viewed = events
+        .where((e) => e.$1 == AnalyticsEvents.shoppingTripsViewed)
+        .toList();
+    expect(viewed, hasLength(2));
+    for (final (_, props) in viewed) {
+      expect(props!.keys, unorderedEquals(['merchants', 'slow', 'count']));
+    }
   });
 
   test('empty page: empty state, measured with slow only', () async {
@@ -328,116 +306,94 @@ void main() {
       code: 'shopping-delivery-too-early',
     );
 
-    test('changeDate refused: reload without date, then the new floor, never '
-        'the refused date again', () async {
-      final asked = <DateTime?>[];
-      var calls = 0;
-      answer((i) {
-        final d = i.namedArguments[#deliveryDate] as DateTime?;
-        asked.add(d);
-        if (++calls == 1) return _page();
-        if (d == DateTime(2026, 12, 18)) throw tooEarly;
-        // Le jour a changé : fourchette du 19 au 23.
-        return _page(
-          date: d ?? DateTime(2026, 12, 23),
-          min: DateTime(2026, 12, 19),
-          max: DateTime(2026, 12, 23),
+    for (final code in [
+      'shopping-delivery-too-early',
+      'shopping-delivery-fixed',
+    ]) {
+      test('a date refused while loading more reloads the view once '
+          '($code)', () async {
+        final asked = <(DateTime?, int)>[];
+        answer((i) {
+          final d = i.namedArguments[#deliveryDate] as DateTime?;
+          final page = i.namedArguments[#page] as int;
+          asked.add((d, page));
+          if (page > 0) throw ValidationException('x', code: code);
+          // Le jour a changé entre les deux lectures : fin au 23.
+          return asked.length == 1
+              ? _page(hasMore: true)
+              : _page(
+                  hasMore: true,
+                  date: DateTime(2026, 12, 23),
+                  min: DateTime(2026, 12, 19),
+                  max: DateTime(2026, 12, 23),
+                );
+        });
+        final cubit = build();
+        await cubit.load(_draft());
+        await cubit.loadMore();
+
+        // La vue entière est relue sans date, la nouvelle fin est retenue.
+        expect(asked, [(null, 0), (DateTime(2026, 12, 22), 1), (null, 0)]);
+        var state = cubit.state as ShoppingTripsLoaded;
+        expect(state.selectedDate, DateTime(2026, 12, 23));
+        expect(state.loadMoreFailed, isFalse);
+        expect(
+          events.map((e) => e.$1),
+          isNot(contains(AnalyticsEvents.shoppingTripsFailed)),
         );
+
+        // Refusée de nouveau juste après : pied « Réessayer », pas de boucle.
+        asked.clear();
+        await cubit.loadMore();
+        expect(asked, [(DateTime(2026, 12, 23), 1)]);
+        state = cubit.state as ShoppingTripsLoaded;
+        expect(state.loadMoreFailed, isTrue);
+        expect(state.loadingMore, isFalse);
+        expect(state.page.trips.map((t) => t.id), ['a', 'b']);
+        expect(events.last.$2, {'error_code': code, 'stage': 'load_more'});
+
+        // « Réessayer » : geste de l'expéditeur, une relecture de plus.
+        asked.clear();
+        await cubit.loadMore();
+        expect(asked, [(DateTime(2026, 12, 23), 1), (null, 0)]);
+        expect((cubit.state as ShoppingTripsLoaded).loadMoreFailed, isFalse);
+      });
+    }
+
+    test('the previous view stays while it reloads', () async {
+      answer((i) {
+        if (i.namedArguments[#page] as int > 0) throw tooEarly;
+        return _page(hasMore: true);
       });
       final cubit = build();
       await cubit.load(_draft());
-      asked.clear();
+      final states = <ShoppingTripsState>[];
+      final sub = cubit.stream.listen(states.add);
+      await cubit.loadMore();
+      await sub.cancel();
 
-      await cubit.changeDate(DateTime(2026, 12, 18));
-
-      expect(asked, [DateTime(2026, 12, 18), null, DateTime(2026, 12, 19)]);
-      final state = cubit.state as ShoppingTripsLoaded;
-      expect(state.selectedDate, DateTime(2026, 12, 19));
-      expect(state.dateRecalculated, isTrue);
-      expect(events.last.$2!['date_changed'], isTrue);
+      final loading = states.whereType<ShoppingTripsLoading>().single;
+      expect(loading.previous!.selectedDate, DateTime(2026, 12, 22));
     });
 
-    test('shop became slow (fixed date refusal): the fixed date is kept, '
-        'no clamp', () async {
-      final asked = <DateTime?>[];
+    test('refused on the first page: plain error, no second read', () async {
       var calls = 0;
-      answer((i) {
-        final d = i.namedArguments[#deliveryDate] as DateTime?;
-        if (++calls == 1) return _page();
-        asked.add(d);
-        if (d != null) {
-          throw const ValidationException('x', code: 'shopping-delivery-fixed');
-        }
-        return _page(
-          slow: true,
-          date: DateTime(2027, 1, 9),
-          min: DateTime(2026, 12, 25),
-          max: DateTime(2027, 1, 9),
-        );
-      });
-      final cubit = build();
-      await cubit.load(_draft());
-      await cubit.changeDate(DateTime(2026, 12, 19));
-
-      expect(asked, [DateTime(2026, 12, 19), null]);
-      final state = cubit.state as ShoppingTripsLoaded;
-      expect(state.selectedDate, DateTime(2027, 1, 9));
-      expect(state.canChangeDate, isFalse);
-      expect(state.dateRecalculated, isTrue);
-    });
-
-    test('refused twice: error, and retry starts again without date', () async {
-      final asked = <DateTime?>[];
-      answer((i) {
-        final d = i.namedArguments[#deliveryDate] as DateTime?;
-        asked.add(d);
-        if (asked.length == 1) return _page();
+      answer((_) {
+        calls++;
         throw tooEarly;
       });
       final cubit = build();
       await cubit.load(_draft());
-      await cubit.changeDate(DateTime(2026, 12, 19));
+
+      expect(calls, 1);
       expect(
         cubit.state,
         const ShoppingTripsError('shopping-delivery-too-early'),
       );
-      expect(asked, [null, DateTime(2026, 12, 19), null]);
-
-      answer((i) {
-        asked.add(i.namedArguments[#deliveryDate] as DateTime?);
-        return _page();
+      expect(events.single.$2, {
+        'error_code': 'shopping-delivery-too-early',
+        'stage': 'load',
       });
-      await cubit.retry();
-      expect(asked.last, isNull);
-      expect(cubit.state, isA<ShoppingTripsLoaded>());
-      // La date avait été choisie : la mesure le garde.
-      expect(events.last.$2!['date_changed'], isTrue);
-    });
-
-    test('loadMore refused by a date code: whole view reloaded', () async {
-      final asked = <(DateTime?, int)>[];
-      answer((i) {
-        final d = i.namedArguments[#deliveryDate] as DateTime?;
-        final page = i.namedArguments[#page] as int;
-        asked.add((d, page));
-        if (page > 0) throw tooEarly;
-        return _page(
-          hasMore: true,
-          date: d ?? DateTime(2026, 12, 23),
-          min: DateTime(2026, 12, 19),
-          max: DateTime(2026, 12, 23),
-        );
-      });
-      final cubit = build();
-      await cubit.load(_draft());
-      asked.clear();
-      await cubit.loadMore();
-
-      expect(asked.first, (DateTime(2026, 12, 23), 1));
-      expect(asked.skip(1).map((a) => a.$1), [null]);
-      final state = cubit.state as ShoppingTripsLoaded;
-      expect(state.dateRecalculated, isTrue);
-      expect(state.loadMoreFailed, isFalse);
     });
   });
 

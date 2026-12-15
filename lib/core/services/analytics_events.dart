@@ -2227,6 +2227,29 @@ abstract final class AnalyticsEvents {
   /// l'adresse, l'hôte ni un nom saisi.
   static const shoppingMerchantOpened = 'shopping_merchant_opened';
 
+  /// Section « En cours » de la vitrine affichée avec au moins un élément
+  /// (`ShoppingOngoingCubit.shown`, une fois par écran, les colis lus).
+  /// Propriétés, des nombres seulement : `selection_items` (articles de la
+  /// sélection), `to_order` (colis acceptés à commander), `to_pay`
+  /// (transports à payer), `in_discussion`. Jamais un nom, un identifiant, une
+  /// boutique ni un montant.
+  static const shoppingOngoingShown = 'shopping_ongoing_shown';
+
+  /// Geste dans « En cours » (`ShoppingOngoingCubit.tapped`). Propriétés
+  /// `action` (`order` / `item` / `parcel` / `pay` / `thread` / `resume` /
+  /// `edit`) et `merchant` (code d'une boutique de la vitrine,
+  /// `shoppingVitrineAnalyticsCode`, absent sinon). « Trouver un voyageur »
+  /// reste `shopping_find_traveler_tapped`. Jamais l'adresse du site, un nom
+  /// ni un identifiant.
+  static const shoppingOngoingTapped = 'shopping_ongoing_tapped';
+
+  /// Lecture de « En cours » en échec, sans message : la dernière liste reste
+  /// (`ShoppingOngoingCubit`, une mesure par lecture, liste ou fiche d'un
+  /// colis). Propriété `error_code` (`AppException.code`, `unknown` sans
+  /// code). Jamais sur la fiche en 404 (colis disparu), ni pour un visiteur
+  /// ou fonction éteinte (rien n'est lu).
+  static const shoppingOngoingFailed = 'shopping_ongoing_failed';
+
   /// Site d'un marchand affiché dans l'app (`/shopping/site`,
   /// `ShoppingSiteCubit.opened`, une fois par écran), quelle que soit
   /// l'entrée (vitrine, ou « Commander chez » d'un colis). Propriétés
@@ -2240,6 +2263,14 @@ abstract final class AnalyticsEvents {
   /// règle que `shopping_site_opened`).
   static const shoppingSiteHelpOpened = 'shopping_site_help_opened';
 
+  /// « Ouvrir dans le navigateur » : la page du site du marchand s'est
+  /// ouverte dans le navigateur du téléphone
+  /// (`ShoppingSiteCubit.browserOpened`). Propriétés `merchant` (même règle
+  /// que `shopping_site_opened`) et `surface` : `help` (feuille d'aide, carte
+  /// refusée ou banque qui ne s'affiche pas) ou `error` (vue d'erreur de la
+  /// page). Rien si le navigateur ne s'ouvre pas. Jamais l'adresse ni l'hôte.
+  static const shoppingSiteBrowserOpened = 'shopping_site_browser_opened';
+
   /// La page principale du site du marchand ne se charge pas (les
   /// sous-ressources sont ignorées) : vue d'erreur avec « Réessayer »
   /// (`ShoppingSiteCubit.mainFrameFailed`). Propriétés `merchant`,
@@ -2248,24 +2279,23 @@ abstract final class AnalyticsEvents {
   /// de l'erreur, qui peut la contenir.
   static const shoppingSiteLoadFailed = 'shopping_site_load_failed';
 
-  /// « Trouver un voyageur » touché, sous la page du site du marchand
-  /// (`ShoppingSiteCubit.findTraveler`) ou dans « Ma sélection »
-  /// (`ShoppingSelectionCubit.findTraveler`) : l'achat est gardé en
+  /// « Trouver un voyageur » touché dans « Ma sélection » ou dans « En
+  /// cours » de la vitrine (`ShoppingSelectionCubit.findTraveler`) : l'achat est gardé en
   /// brouillon (boutique et articles de cette boutique dans la sélection,
   /// jamais de lien de panier) et « Voyageurs pour votre commande »
   /// (`/shopping/voyageurs`) s'ouvre.
   /// Propriétés `merchant` (même code que `shopping_site_opened`, absent
-  /// pour un autre site) et `items` (articles de la boutique dans le
-  /// brouillon, 0 possible sous la page). Jamais l'adresse de la page ni
-  /// l'hôte.
+  /// pour un autre site), `items` (articles de la boutique dans le
+  /// brouillon, 0 possible pour la boutique du site) et `surface` (`sheet` :
+  /// « Ma sélection », `home` : « En cours »). Jamais l'adresse de la page
+  /// ni l'hôte.
   static const shoppingFindTravelerTapped = 'shopping_find_traveler_tapped';
 
   /// « Voyageurs pour votre commande » (`/shopping/voyageurs`) affiché avec
-  /// au moins un trajet compatible, à l'ouverture et après chaque date
-  /// changée (`ShoppingTripsCubit`). Propriétés `merchants` (boutiques de la
-  /// proposition, nombre), `slow` (date figée par une livraison lente),
-  /// `date_changed` (date choisie dans le calendrier) et `count` (trajets de
-  /// la première page). Jamais de date, de boutique ni de trajet.
+  /// au moins un trajet compatible, à l'ouverture et à chaque relecture
+  /// (`ShoppingTripsCubit`). Propriétés `merchants` (boutiques de la
+  /// proposition, nombre), `slow` (boutique à livraison lente) et `count`
+  /// (trajets de la première page). Jamais de date, de boutique ni de trajet.
   static const shoppingTripsViewed = 'shopping_trips_viewed';
 
   /// Même vue sans aucun trajet compatible : « Aucun voyageur ne part assez
@@ -2274,8 +2304,8 @@ abstract final class AnalyticsEvents {
 
   /// Même vue illisible (`ShoppingTripsCubit`). Propriétés `error_code`
   /// (`AppException.code`, `unknown` sans code) et `stage` : `load` (vue
-  /// entière : ouverture, date changée, relance) ou `load_more` (page
-  /// suivante, la liste reste). Jamais de date, de boutique ni de trajet.
+  /// entière : ouverture, relance) ou `load_more` (page suivante, la liste
+  /// reste). Jamais de date, de boutique ni de trajet.
   static const shoppingTripsFailed = 'shopping_trips_failed';
 
   /// « Créer une alerte » de l'état vide touché : le formulaire d'alerte

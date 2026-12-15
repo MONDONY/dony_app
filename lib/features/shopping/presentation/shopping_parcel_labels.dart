@@ -45,6 +45,13 @@ String shoppingKg(AppLocalizations l, double kg) =>
 String shoppingDayLabel(AppLocalizations l, DateTime date) =>
     DateFormat('EEE d MMM', l.localeName).format(date);
 
+/// Jour d'une livraison attendue, partout où le texte dit « vers le »
+/// (« 22 déc. », « Dec 22 ») : sans jour de la semaine, la date n'est qu'une
+/// estimation, et mois abrégé pour que la ligne tienne à 360 dp. Aussi le
+/// départ posé à côté d'elle (voyageurs, proposition).
+String shoppingEstimatedDayLabel(AppLocalizations l, DateTime date) =>
+    DateFormat.MMMd(l.localeName).format(date);
+
 /// Libellé du tampon d'un achat en ligne.
 String shoppingStampLabel(AppLocalizations l, ShoppingStamp stamp) =>
     switch (stamp) {
@@ -100,7 +107,7 @@ String? shoppingStepLine(
   final traveler = shoppingTravelerStart(l, bid);
   final travelerMid = shoppingTravelerMid(l, bid);
   final arrival = shopping == null ? null : shoppingExpectedArrival(shopping);
-  final day = arrival == null ? null : shoppingDayLabel(l, arrival);
+  final day = arrival == null ? null : shoppingEstimatedDayLabel(l, arrival);
   final deferredReceived = shopping?.state == ShoppingState.receivedDeferred;
   if (isSender) {
     return switch (stamp) {

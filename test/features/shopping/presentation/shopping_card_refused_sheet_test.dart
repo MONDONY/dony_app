@@ -9,6 +9,7 @@ import '../../../helpers/button_label_fit.dart';
 
 final _content = find.byType(ShoppingCardRefusedContent);
 final _ok = find.byKey(const Key('shopping-card-refused-ok'));
+final _browser = find.byKey(const Key('shopping-card-refused-browser'));
 
 void main() {
   setUpAll(loadAppFonts);
@@ -24,6 +25,7 @@ void main() {
     Locale locale = AppL10n.fr,
     Size size = const Size(400, 900),
     String? merchantName,
+    VoidCallback? onOpenInBrowser,
   }) async {
     tester.view.physicalSize = size * 3;
     tester.view.devicePixelRatio = 3;
@@ -41,6 +43,7 @@ void main() {
                 onPressed: () => ShoppingCardRefusedSheet.show(
                   context,
                   merchantName: merchantName,
+                  onOpenInBrowser: onOpenInBrowser,
                 ),
                 child: const Text('ouvrir'),
               ),
@@ -177,6 +180,55 @@ void main() {
     expect(_content, findsNothing);
   });
 
+  group('navigateur de secours', () {
+    const note =
+        "Votre panier ne suit pas dans le navigateur. L'adresse de livraison "
+        'reste sur la fiche de votre colis.';
+
+    testWidgets('absent : ni bouton, ni note', (tester) async {
+      await open(tester);
+      expect(_browser, findsNothing);
+      expect(find.text(note), findsNothing);
+    });
+
+    testWidgets('présent : sous « Compris », dans le pied, avec la note dans '
+        'le contenu', (tester) async {
+      await open(tester, onOpenInBrowser: () {});
+
+      expect(find.text('Ouvrir dans le navigateur'), findsOneWidget);
+      expect(
+        tester.widget<DonyButton>(_browser).variant,
+        DonyButtonVariant.secondary,
+      );
+      final footer = find.byKey(const Key('donyBottomSheetFooter'));
+      expect(find.descendant(of: footer, matching: _browser), findsOneWidget);
+      expect(find.descendant(of: footer, matching: _ok), findsOneWidget);
+      expect(
+        tester.getTopLeft(_browser).dy,
+        greaterThan(tester.getBottomLeft(_ok).dy),
+      );
+      expect(
+        find.descendant(of: _content, matching: find.text(note)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('touché : la feuille se ferme, une seule ouverture', (
+      tester,
+    ) async {
+      var opened = 0;
+      await open(tester, onOpenInBrowser: () => opened++);
+
+      await tester.tap(_browser);
+      await tester.tap(_browser, warnIfMissed: false);
+      await settle(tester);
+
+      expect(opened, 1);
+      expect(_content, findsNothing);
+      expect(find.text('ouvrir'), findsOneWidget);
+    });
+  });
+
   group('360 dp', () {
     for (final locale in [AppL10n.fr, AppL10n.en]) {
       testWidgets('${locale.languageCode} : sans débordement, bouton à sa '
@@ -186,6 +238,7 @@ void main() {
           locale: locale,
           size: const Size(360, 640),
           merchantName: 'Zara',
+          onOpenInBrowser: () {},
         );
         expect(tester.takeException(), isNull);
         expectDonyButtonLabelsFit(tester, find.byType(BottomSheet));

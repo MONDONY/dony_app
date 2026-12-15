@@ -29386,14 +29386,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorShoppingDeliveryInPastMessage =>
-      'The delivery date expected by the merchant has already passed. Enter a future date.';
+      'The estimated delivery date has passed. Look for a traveler again.';
 
   @override
   String get errorShoppingDeliveryTooLateTitle => 'Delivery too late';
 
   @override
   String get errorShoppingDeliveryTooLateMessage =>
-      'The merchant would deliver too close to the traveler\'s departure. Choose an earlier date or another trip.';
+      'The shop would deliver too close to the traveler\'s departure. Pick another trip.';
 
   @override
   String get errorShoppingConsentRequiredTitle =>
@@ -29584,6 +29584,69 @@ class AppLocalizationsEn extends AppLocalizations {
       'No store matches. Paste the site\'s link, or choose “Another site”.';
 
   @override
+  String get shoppingOngoingTitle => 'In progress';
+
+  @override
+  String shoppingOngoingOrderTitle(String merchant) {
+    return 'To order from $merchant';
+  }
+
+  @override
+  String shoppingOngoingOrderLine(String traveler, String date) {
+    return 'Accepted by $traveler, leaving on $date';
+  }
+
+  @override
+  String shoppingOngoingOrderLineNoDate(String traveler) {
+    return 'Accepted by $traveler';
+  }
+
+  @override
+  String get shoppingOngoingOrderHint =>
+      'On the site, the address to copy shows above the keyboard';
+
+  @override
+  String shoppingOngoingCash(String amount) {
+    return 'Transport: $amount cash on delivery';
+  }
+
+  @override
+  String get shoppingOngoingParcel => 'View my parcel';
+
+  @override
+  String shoppingOngoingPayTitle(String merchant) {
+    return 'Transport to pay for $merchant';
+  }
+
+  @override
+  String shoppingOngoingSelectionTitle(String merchant) {
+    return 'Your picks from $merchant';
+  }
+
+  @override
+  String shoppingOngoingSelectionNote(String merchant) {
+    return 'Don\'t pay $merchant before a traveler agrees';
+  }
+
+  @override
+  String shoppingOngoingResume(String merchant) {
+    return 'Resume at $merchant';
+  }
+
+  @override
+  String get shoppingOngoingEdit => 'Edit';
+
+  @override
+  String shoppingOngoingTalkTitle(String traveler) {
+    return 'Talking with $traveler';
+  }
+
+  @override
+  String shoppingOngoingConfirming(String traveler) {
+    return 'Price agreed, $traveler must confirm';
+  }
+
+  @override
   String shoppingMerchantDeliveryDays(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
@@ -29678,6 +29741,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingSiteBrowserFailed => 'Couldn\'t open your browser';
 
   @override
+  String get shoppingSiteBrowserNote =>
+      'Your cart doesn\'t follow you to the browser. The delivery address stays on your parcel page.';
+
+  @override
   String get shoppingFindTraveler => 'Find a traveler';
 
   @override
@@ -29685,12 +29752,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shoppingTripsDeliveryDate(String date) {
-    return 'Expected delivery on $date';
+    return 'Estimated delivery around $date';
   }
 
   @override
   String shoppingTripsMerchantRange(String merchant, int min, int max) {
-    return '$merchant delivers in $min to $max days';
+    return '$merchant says $min to $max days: we use the end of that range';
   }
 
   @override
@@ -29701,12 +29768,12 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$days days',
       one: '1 day',
     );
-    return '$merchant delivers in $_temp0';
+    return '$merchant says $_temp0';
   }
 
   @override
   String shoppingTripsOtherSiteRange(int min, int max) {
-    return 'Other sites often deliver in $min to $max days';
+    return 'Other sites often deliver in $min to $max days: we use the end of that range';
   }
 
   @override
@@ -29714,13 +29781,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingTripsSlowNote =>
-      'Fixed date: parcels from this shop often arrive late';
-
-  @override
-  String get shoppingTripsChangeDate => 'Change';
-
-  @override
-  String get shoppingTripsDatePickerHelp => 'Delivery to the traveler';
+      'Parcels from this shop often arrive late';
 
   @override
   String shoppingTripsDepartureNote(String country, String date) {
@@ -29743,10 +29804,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingTripsErrorBody => 'Check your connection, then try again.';
-
-  @override
-  String get shoppingTripsDateRecalculated =>
-      'The delivery date changed since your choice: we\'ve recalculated it.';
 
   @override
   String get shoppingTripsLoadMoreFailed => 'Couldn\'t show more travelers.';
@@ -29774,7 +29831,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shoppingProposalDelivery(String date) {
-    return 'Expected delivery at the traveler\'s on $date';
+    return 'Estimated delivery at the traveler\'s around $date';
   }
 
   @override
@@ -30091,9 +30148,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingCardRefusedOk => 'Got it';
 
   @override
-  String get shoppingDeliveryPlaceholder => 'Pick a date';
-
-  @override
   String get shoppingCaptureFailed =>
       'This image can\'t be opened. Choose another one.';
 
@@ -30104,7 +30158,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shoppingSummaryDelivery(String date) {
-    return 'Delivery to the traveler\'s address around $date';
+    return 'Estimated delivery at the traveler\'s around $date';
   }
 
   @override
@@ -30329,7 +30383,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingOrderMoreHelp =>
-      'Amount, expected date, tracking link and screenshot. You can add them later.';
+      'Amount, date given by the shop, tracking link and screenshot. You can add them later.';
 
   @override
   String get shoppingOrderAmountLabel => 'Amount paid';
@@ -30338,7 +30392,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingOrderAmountInvalid => 'Enter an amount above 0.';
 
   @override
-  String get shoppingOrderDateLabel => 'Expected delivery';
+  String get shoppingOrderDateLabel => 'Date given by the shop';
+
+  @override
+  String get shoppingOrderDateUnknown => 'Not known yet';
+
+  @override
+  String get shoppingOrderDateClear => 'Clear the date';
 
   @override
   String get shoppingOrderTrackingLabel => 'Tracking link';
@@ -30487,7 +30547,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shoppingLineOrderedOn(String traveler, String date) {
-    return 'Due at $traveler\'s on $date';
+    return 'Due at $traveler\'s around $date';
   }
 
   @override
@@ -30521,7 +30581,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shoppingLineOrderedOnTraveler(String date) {
-    return 'Due at your place on $date';
+    return 'Due at your place around $date';
   }
 
   @override
@@ -30726,7 +30786,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shoppingTripExpectedOn(String date) {
-    return 'Expected on $date';
+    return 'Expected around $date';
   }
 
   @override

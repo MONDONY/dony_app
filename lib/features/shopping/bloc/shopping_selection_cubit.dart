@@ -120,8 +120,8 @@ class ShoppingSelectionState extends Equatable {
 /// [ShoppingImageFailure]) ; `shopping_selection_opened` (`count`,
 /// `merchants`) ; `shopping_selection_item_removed` (`merchant`, `count`) ;
 /// `shopping_selection_merchant_switched` (`merchant`, `count`) ;
-/// `shopping_find_traveler_tapped` (`merchant`, `items`). `merchant` est le
-/// code d'une boutique de la vitrine ([shoppingVitrineAnalyticsCode]),
+/// `shopping_find_traveler_tapped` (`merchant`, `items`, `surface`).
+/// `merchant` est le code d'une boutique de la vitrine ([shoppingVitrineAnalyticsCode]),
 /// absent pour un autre site. Jamais un nom d'article, des précisions, une
 /// adresse ni un hôte.
 class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
@@ -559,9 +559,10 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
     );
   }
 
-  /// « Trouver un voyageur » de « Ma sélection » : l'achat est mis en
-  /// brouillon avec les articles de la boutique [merchantKey], puis le
-  /// geste est mesuré (`merchant`, `items`). Le code et le nom de la
+  /// « Trouver un voyageur » de « Ma sélection » ([surface] `sheet`) ou de
+  /// « En cours » de la vitrine (`home`) : l'achat est mis en brouillon avec
+  /// les articles de la boutique [merchantKey], puis le geste est mesuré
+  /// (`merchant`, `items`, `surface`). Le code et le nom de la
   /// boutique viennent de sa première ligne ; sans article, de la boutique
   /// du site ouvert ([siteMerchantCode], [siteMerchantName], seulement si
   /// [merchantKey] est la sienne : la capture du panier reste la preuve).
@@ -572,6 +573,7 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
     String merchantKey, {
     String? siteMerchantCode,
     String? siteMerchantName,
+    String surface = 'sheet',
   }) {
     final items = ShoppingSelectionStore.forMerchant(merchantKey);
     final first = items.isEmpty ? null : items.first;
@@ -589,7 +591,11 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
     unawaited(
       _analytics.logEvent(
         AnalyticsEvents.shoppingFindTravelerTapped,
-        properties: {'merchant': ?code, 'items': items.length},
+        properties: {
+          'merchant': ?code,
+          'items': items.length,
+          'surface': surface,
+        },
       ),
     );
     return draft;

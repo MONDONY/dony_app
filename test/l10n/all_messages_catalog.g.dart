@@ -10156,6 +10156,32 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingHomeSearchHint': (l) => l.shoppingHomeSearchHint,
   'shoppingHomeCategoryAll': (l) => l.shoppingHomeCategoryAll,
   'shoppingHomeEmpty': (l) => l.shoppingHomeEmpty,
+  'shoppingOngoingTitle': (l) => l.shoppingOngoingTitle,
+  'shoppingOngoingOrderTitle': (l) =>
+      l.shoppingOngoingOrderTitle(placeholderMarker('merchant')),
+  'shoppingOngoingOrderLine': (l) => l.shoppingOngoingOrderLine(
+    placeholderMarker('traveler'),
+    placeholderMarker('date'),
+  ),
+  'shoppingOngoingOrderLineNoDate': (l) =>
+      l.shoppingOngoingOrderLineNoDate(placeholderMarker('traveler')),
+  'shoppingOngoingOrderHint': (l) => l.shoppingOngoingOrderHint,
+  'shoppingOngoingCash': (l) =>
+      l.shoppingOngoingCash(placeholderMarker('amount')),
+  'shoppingOngoingParcel': (l) => l.shoppingOngoingParcel,
+  'shoppingOngoingPayTitle': (l) =>
+      l.shoppingOngoingPayTitle(placeholderMarker('merchant')),
+  'shoppingOngoingSelectionTitle': (l) =>
+      l.shoppingOngoingSelectionTitle(placeholderMarker('merchant')),
+  'shoppingOngoingSelectionNote': (l) =>
+      l.shoppingOngoingSelectionNote(placeholderMarker('merchant')),
+  'shoppingOngoingResume': (l) =>
+      l.shoppingOngoingResume(placeholderMarker('merchant')),
+  'shoppingOngoingEdit': (l) => l.shoppingOngoingEdit,
+  'shoppingOngoingTalkTitle': (l) =>
+      l.shoppingOngoingTalkTitle(placeholderMarker('traveler')),
+  'shoppingOngoingConfirming': (l) =>
+      l.shoppingOngoingConfirming(placeholderMarker('traveler')),
   'shoppingMerchantDeliveryDays': (l) =>
       l.shoppingMerchantDeliveryDays(intPlaceholderValue),
   'shoppingOtherSiteTitle': (l) => l.shoppingOtherSiteTitle,
@@ -10183,6 +10209,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingSiteErrorBody': (l) => l.shoppingSiteErrorBody,
   'shoppingSiteOpenInBrowser': (l) => l.shoppingSiteOpenInBrowser,
   'shoppingSiteBrowserFailed': (l) => l.shoppingSiteBrowserFailed,
+  'shoppingSiteBrowserNote': (l) => l.shoppingSiteBrowserNote,
   'shoppingFindTraveler': (l) => l.shoppingFindTraveler,
   'shoppingTripsTitle': (l) => l.shoppingTripsTitle,
   'shoppingTripsDeliveryDate': (l) =>
@@ -10200,8 +10227,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.shoppingTripsOtherSiteRange(intPlaceholderValue, intPlaceholderValue),
   'shoppingTripsSlowBadge': (l) => l.shoppingTripsSlowBadge,
   'shoppingTripsSlowNote': (l) => l.shoppingTripsSlowNote,
-  'shoppingTripsChangeDate': (l) => l.shoppingTripsChangeDate,
-  'shoppingTripsDatePickerHelp': (l) => l.shoppingTripsDatePickerHelp,
   'shoppingTripsDepartureNote': (l) => l.shoppingTripsDepartureNote(
     placeholderMarker('country'),
     placeholderMarker('date'),
@@ -10211,7 +10236,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingTripsCreateAlert': (l) => l.shoppingTripsCreateAlert,
   'shoppingTripsErrorTitle': (l) => l.shoppingTripsErrorTitle,
   'shoppingTripsErrorBody': (l) => l.shoppingTripsErrorBody,
-  'shoppingTripsDateRecalculated': (l) => l.shoppingTripsDateRecalculated,
   'shoppingTripsLoadMoreFailed': (l) => l.shoppingTripsLoadMoreFailed,
   'shoppingProposalTitle': (l) => l.shoppingProposalTitle,
   'shoppingProposalItemsTitle': (l) => l.shoppingProposalItemsTitle,
@@ -10319,7 +10343,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingCardRefusedLimit': (l) => l.shoppingCardRefusedLimit,
   'shoppingCardRefusedTransport': (l) => l.shoppingCardRefusedTransport,
   'shoppingCardRefusedOk': (l) => l.shoppingCardRefusedOk,
-  'shoppingDeliveryPlaceholder': (l) => l.shoppingDeliveryPlaceholder,
   'shoppingCaptureFailed': (l) => l.shoppingCaptureFailed,
   'shoppingSummaryTitle': (l) => l.shoppingSummaryTitle(
     placeholderMarker('merchant'),
@@ -10412,6 +10435,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingOrderAmountLabel': (l) => l.shoppingOrderAmountLabel,
   'shoppingOrderAmountInvalid': (l) => l.shoppingOrderAmountInvalid,
   'shoppingOrderDateLabel': (l) => l.shoppingOrderDateLabel,
+  'shoppingOrderDateUnknown': (l) => l.shoppingOrderDateUnknown,
+  'shoppingOrderDateClear': (l) => l.shoppingOrderDateClear,
   'shoppingOrderTrackingLabel': (l) => l.shoppingOrderTrackingLabel,
   'shoppingOrderTrackingHint': (l) => l.shoppingOrderTrackingHint,
   'shoppingOrderTrackingInvalid': (l) => l.shoppingOrderTrackingInvalid,
@@ -11486,6 +11511,16 @@ const textParameters = <String, List<String>>{
   'priceGridAddAt': ['price'],
   'priceGridVitrineTileAddSemantics': ['label'],
   'priceGridVitrineTileEditSemantics': ['label', 'price'],
+  'shoppingOngoingOrderTitle': ['merchant'],
+  'shoppingOngoingOrderLine': ['traveler', 'date'],
+  'shoppingOngoingOrderLineNoDate': ['traveler'],
+  'shoppingOngoingCash': ['amount'],
+  'shoppingOngoingPayTitle': ['merchant'],
+  'shoppingOngoingSelectionTitle': ['merchant'],
+  'shoppingOngoingSelectionNote': ['merchant'],
+  'shoppingOngoingResume': ['merchant'],
+  'shoppingOngoingTalkTitle': ['traveler'],
+  'shoppingOngoingConfirming': ['traveler'],
   'shoppingSiteHostLine': ['host'],
   'shoppingSiteReminder': ['merchant'],
   'shoppingTripsDeliveryDate': ['date'],
