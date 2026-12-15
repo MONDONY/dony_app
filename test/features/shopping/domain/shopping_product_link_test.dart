@@ -470,6 +470,40 @@ void main() {
     expect(kShoppingTrackingParams, containsAll(['gclid', 'srsltid']));
   });
 
+  test('a token in the NAME of a pair is dropped, with or without "="', () {
+    const jwt = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abc';
+    const opaque = 'AbC123dEf456GhI789jKl012MnO345pQr678StU9';
+    expect(link('https://shop.com/p/robe?$jwt'), 'https://shop.com/p/robe');
+    expect(link('https://shop.com/p/robe?$opaque='), 'https://shop.com/p/robe');
+    expect(
+      link('https://shop.com/p/robe?x=a;$jwt'),
+      'https://shop.com/p/robe?x=a',
+    );
+    expect(
+      link('https://shop.com/p?th=1&psc=1'),
+      'https://shop.com/p?th=1&psc=1',
+    );
+    expect(
+      link('https://shop.com/p?color=noir&size=M'),
+      'https://shop.com/p?color=noir&size=M',
+    );
+  });
+
+  test('double encoding is sensitive, a single encoding is not', () {
+    expect(
+      link('https://shop.com/p/robe?next=%252Faccount%253Ftoken%253Dabc&v=1'),
+      'https://shop.com/p/robe?v=1',
+    );
+    expect(isShoppingSensitiveValue('%252F'), isTrue);
+    expect(isShoppingSensitiveValue('robe%20noire'), isFalse);
+    expect(link('https://shop.com/p/%2565yJhbGciOi.x'), isNull);
+    expect(shoppingPathHasSensitiveSegment('/p/%2565yJ'), isTrue);
+    expect(
+      link('https://shop.com/p/robe%20noire?v=1'),
+      'https://shop.com/p/robe%20noire?v=1',
+    );
+  });
+
   test('shoppingProductLinkKey : case of scheme and host, trailing slash '
       'and fragment ignored', () {
     expect(

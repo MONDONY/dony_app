@@ -163,6 +163,8 @@ const int _kTokenMinChars = 32;
 /// - elle contient `?`, `&` ou `;` (requête ou paire imbriquée) ;
 /// - elle contient `=`, sauf si c'est un jeton base64 terminé seulement par
 ///   des `=` de remplissage (`nom=valeur` imbriqué sinon) ;
+/// - elle contient encore un échappement `%XX` une fois décodée (double
+///   encodage : `%252Faccount%253Ftoken%253D…`) ;
 /// - elle contient `eyJ` n'importe où (jeton JWT, même précédé d'un texte) ;
 /// - elle contient un jeton long : une suite de 32 caractères ou plus, tous
 ///   dans `[A-Za-z0-9_\-.~+/=]`, avec au moins une lettre ET un chiffre.
@@ -179,6 +181,7 @@ bool isShoppingSensitiveValue(String rawValue) {
   } catch (_) {
     return true;
   }
+  if (_remainingEscape.hasMatch(decoded)) return true;
   final lower = decoded.toLowerCase();
   if (lower.contains('://') || lower.startsWith('http')) return true;
   if (decoded.startsWith('/')) return true;
@@ -193,6 +196,10 @@ bool isShoppingSensitiveValue(String rawValue) {
 
 final RegExp _trailingPadding = RegExp(r'=+$');
 
+/// Échappement `%XX` encore présent après décodage : la valeur était
+/// encodée deux fois (`%252F`), ce qui cache une adresse ou un jeton.
+final RegExp _remainingEscape = RegExp(r'%[0-9A-Fa-f]{2}');
+
 /// [value] contient-il une suite de [run] (32 caractères ou plus) faite de
 /// lettres ET de chiffres ?
 bool _hasLongToken(String value, RegExp run) => run.allMatches(value).any((m) {
@@ -203,6 +210,7 @@ bool _hasLongToken(String value, RegExp run) => run.allMatches(value).any((m) {
 });
 
 /// Un segment de [path] porte-t-il un jeton ? Vrai si un segment décodé
+/// contient encore un échappement `%XX` (double encodage, `%2565yJ…`),
 /// contient `eyJ` (JWT) ou une suite opaque stricte : 32 caractères ou plus
 /// dans `[A-Za-z0-9_.~+/=]`, SANS tiret, avec lettres ET chiffres (un long
 /// slug produit à tirets, `robe-longue-imprimee-fleurie-2024-noir-123456`,
@@ -217,6 +225,7 @@ bool shoppingPathHasSensitiveSegment(String path) {
     } catch (_) {
       segment = raw;
     }
+    if (_remainingEscape.hasMatch(segment)) return true;
     if (segment.contains('eyJ') || raw.contains('eyJ')) return true;
     if (_hasLongToken(segment, _strictTokenRun) ||
         _hasLongToken(raw, _strictTokenRun)) {
@@ -287,6 +296,13 @@ String _paramName(String pair) {
   }
 }
 
+/// Nom brut (encore encodé) d'une paire `nom=valeur`, ou la paire entière
+/// sans `=`.
+String _rawParamName(String pair) {
+  final eq = pair.indexOf('=');
+  return eq < 0 ? pair : pair.substring(0, eq);
+}
+
 /// Valeur brute (encore encodée) d'une paire `nom=valeur`, vide sans `=`.
 String _paramValue(String pair) {
   final eq = pair.indexOf('=');
@@ -294,12 +310,14 @@ String _paramValue(String pair) {
 }
 
 /// La paire brute [pair] est-elle retirée : par son nom (suivi, session,
-/// sensible) ou par sa valeur ([isShoppingSensitiveValue]) ?
+/// sensible), par son nom brut pris comme une valeur (`?<jwt>`,
+/// `?<jeton>=`) ou par sa valeur ([isShoppingSensitiveValue]) ?
 bool _isDropped(String pair) {
   final name = _paramName(pair);
   return kShoppingTrackingParams.contains(name) ||
       kShoppingTrackingParamPrefixes.any(name.startsWith) ||
       isShoppingSensitiveParam(name) ||
+      isShoppingSensitiveValue(_rawParamName(pair)) ||
       isShoppingSensitiveValue(_paramValue(pair));
 }
 
