@@ -130,10 +130,20 @@ class ColisDestinataireCard extends StatelessWidget {
           _PhotoGallery(photos: bid.photos),
           const SizedBox(height: DonySpacing.md),
         ],
-        InfoRow(label: l.bidDetailParcelLabel, value: _colisLabel(l)),
+        // Achat en ligne : contenu et description portent le nom des articles.
+        DonyReplayMask(
+          enabled: bid.isShopping,
+          child: InfoRow(label: l.bidDetailParcelLabel, value: _colisLabel(l)),
+        ),
         if (bid.description != null && bid.description!.isNotEmpty) ...[
           const SizedBox(height: DonySpacing.sm),
-          InfoRow(label: l.bidDetailDescriptionLabel, value: bid.description!),
+          DonyReplayMask(
+            enabled: bid.isShopping,
+            child: InfoRow(
+              label: l.bidDetailDescriptionLabel,
+              value: bid.description!,
+            ),
+          ),
         ],
         const SizedBox(height: DonySpacing.sm),
         // Vue voyageur, destinataire en refus (FLUTTER-E8) : ni nom ni

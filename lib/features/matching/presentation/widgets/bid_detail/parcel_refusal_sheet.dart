@@ -275,17 +275,24 @@ class _DeclaredCard extends StatelessWidget {
           ),
           const SizedBox(height: DonySpacing.xs),
           if (lines.isNotEmpty)
-            Text(
-              lines.join(' · '),
-              style: tt.titleSmall?.copyWith(color: cs.onSurface),
+            // Achat en ligne : le nom des articles.
+            DonyReplayMask(
+              enabled: bid.isShopping,
+              child: Text(
+                lines.join(' · '),
+                style: tt.titleSmall?.copyWith(color: cs.onSurface),
+              ),
             ),
           if (description != null && description.isNotEmpty) ...[
             const SizedBox(height: DonySpacing.xs),
-            Text(
-              description,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+            DonyReplayMask(
+              enabled: bid.isShopping,
+              child: Text(
+                description,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+              ),
             ),
           ],
         ],

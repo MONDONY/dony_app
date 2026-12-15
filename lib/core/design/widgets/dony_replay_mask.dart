@@ -12,10 +12,16 @@ import 'package:posthog_flutter/posthog_flutter.dart';
 /// `TextFormField` brut n'est pas enveloppé. Seuls les champs sans donnée
 /// personnelle (recherche, ville) en sont dispensés.
 class DonyReplayMask extends StatelessWidget {
-  const DonyReplayMask({super.key, required this.child});
+  const DonyReplayMask({super.key, required this.child, this.enabled = true});
 
   final Widget child;
 
+  /// Faux : [child] rendu tel quel, visible dans le replay. Sert aux textes
+  /// qui ne sont personnels que pour certains colis (contenu d'un achat en
+  /// ligne : il porte le nom des articles).
+  final bool enabled;
+
   @override
-  Widget build(BuildContext context) => PostHogMaskWidget(child: child);
+  Widget build(BuildContext context) =>
+      enabled ? PostHogMaskWidget(child: child) : child;
 }

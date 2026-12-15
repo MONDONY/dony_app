@@ -1028,6 +1028,8 @@ class _TravelerDecisionSummary extends StatelessWidget {
           value: category,
           label: l.ticketMiniStatCategoryLabel,
           tt: tt,
+          // Achat en ligne : le nom des articles.
+          masked: bid.isShopping,
         ),
       ],
     );
@@ -1039,7 +1041,15 @@ class _MiniStat extends StatelessWidget {
   final String label;
   final TextTheme tt;
 
-  const _MiniStat({required this.value, required this.label, required this.tt});
+  /// Valeur masquée dans le replay de session.
+  final bool masked;
+
+  const _MiniStat({
+    required this.value,
+    required this.label,
+    required this.tt,
+    this.masked = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1054,11 +1064,14 @@ class _MiniStat extends StatelessWidget {
           // désaligner les 3 colonnes du talon.
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(
-              value,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            child: DonyReplayMask(
+              enabled: masked,
+              child: Text(
+                value,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
             ),
           ),
           const SizedBox(height: DonySpacing.xs),
