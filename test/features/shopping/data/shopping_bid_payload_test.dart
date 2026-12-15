@@ -87,8 +87,13 @@ const _itemsJson = [
     'priceCurrency': 'EUR',
     'productUrl': 'https://www.zara.com/fr/fr/robe-p1.html',
     'imageKey': 'bids/sender-001/robe.jpg',
+    'quantity': 1,
   },
-  {'name': 'Sac cabas', 'productUrl': 'https://www.zara.com/fr/fr/sac-p2.html'},
+  {
+    'name': 'Sac cabas',
+    'productUrl': 'https://www.zara.com/fr/fr/sac-p2.html',
+    'quantity': 1,
+  },
 ];
 
 const _withItemsJson = {

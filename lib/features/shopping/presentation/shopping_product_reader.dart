@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dony/features/shopping/domain/shopping_product_link.dart';
 import 'package:dony/features/shopping/domain/shopping_product_page.dart';
 import 'package:dony/features/shopping/domain/shopping_product_snapshot.dart';
 
@@ -101,7 +102,9 @@ class ShoppingProductReader {
 
   /// Lien et titre de la page affichée, pour proposer l'ajout à la main
   /// après une lecture refusée (cadre de paiement, réponse illisible) : lien
-  /// `https` sans paramètres ni fragment ([shoppingProductPageLink]), titre
+  /// réel ([shoppingProductLink] : variante gardée, suivi et session
+  /// retirés), à défaut la page sans paramètres ni fragment
+  /// ([shoppingProductPageLink]), titre
   /// nettoyé (vide s'il manque). Aucun script : l'adresse et le titre
   /// viennent de la WebView. Nul si l'adresse ne se lit pas, n'est pas en
   /// `https` ou est celle d'un panier, d'une caisse, d'un paiement, d'une
@@ -119,7 +122,7 @@ class ShoppingProductReader {
         !isShoppingProductPageReadable(page)) {
       return null;
     }
-    final link = shoppingProductPageLink(page);
+    final link = shoppingProductLink(page) ?? shoppingProductPageLink(page);
     if (link == null) return null;
     return ShoppingProductManual(
       productUrl: link,

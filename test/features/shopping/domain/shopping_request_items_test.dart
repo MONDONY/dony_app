@@ -8,6 +8,8 @@ ShoppingSelectionItem _item({
   double? price = 39.95,
   String? currency = 'EUR',
   String url = 'https://www.zara.com/fr/fr/robe-p1.html',
+  int quantity = 1,
+  String? options,
 }) => ShoppingSelectionItem(
   localId: 'item-1',
   merchantKey: 'zara',
@@ -20,6 +22,8 @@ ShoppingSelectionItem _item({
   imageSourceUrl: Uri.parse('https://static.zara.net/robe.jpg'),
   source: ShoppingItemSource.page,
   addedAt: DateTime(2026, 12, 14, 10),
+  quantity: quantity,
+  options: options,
 );
 
 void main() {
@@ -32,7 +36,26 @@ void main() {
         'priceCurrency': 'EUR',
         'productUrl': 'https://www.zara.com/fr/fr/robe-p1.html',
         'imageKey': 'bids/s-1/robe.jpg',
+        'quantity': 1,
       });
+    });
+
+    test('shoppingItemDetailsOf clamps quantity to 1..99 and cuts options '
+        'at 120', () {
+      expect(shoppingItemDetailsOf(_item(quantity: 0))!.quantity, 1);
+      expect(shoppingItemDetailsOf(_item(quantity: -4))!.quantity, 1);
+      expect(shoppingItemDetailsOf(_item(quantity: 100))!.quantity, 99);
+      expect(shoppingItemDetailsOf(_item(quantity: 7))!.quantity, 7);
+      final long = shoppingItemDetailsOf(
+        _item(options: '  M,\n  bleu ${'x' * 200}'),
+      )!;
+      expect(long.options!.length, lessThanOrEqualTo(120));
+      expect(long.options, startsWith('M, bleu x'));
+      expect(shoppingItemDetailsOf(_item(options: '  '))!.options, isNull);
+      expect(
+        shoppingItemDetailsOf(_item(options: 'L, noir'))!.toJson(),
+        containsPair('options', 'L, noir'),
+      );
     });
 
     test('l adresse de l image du marchand ne part jamais', () {

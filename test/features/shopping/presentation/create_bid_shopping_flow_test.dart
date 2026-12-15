@@ -879,10 +879,12 @@ void main() {
             'priceCurrency': 'EUR',
             'productUrl': 'https://www.zara.com/fr/fr/robe-p1.html',
             'imageKey': 'bids/sender-1/robe.jpg',
+            'quantity': 1,
           },
           {
             'name': 'Sac cabas',
             'productUrl': 'https://www.zara.com/fr/fr/sac-p2.html',
+            'quantity': 1,
           },
         ],
       });

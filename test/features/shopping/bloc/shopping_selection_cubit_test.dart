@@ -873,9 +873,10 @@ void main() {
         merchantName: 'Zara',
       );
       expect(c.state.notice, ShoppingSelectionNotice.paymentPage);
+      // Lien réel : la variante reste, le fragment part (lot 2c).
       expect(
         c.state.manual?.productUrl,
-        Uri.parse('https://www.zara.com/fr/fr/robe-p1.html'),
+        Uri.parse('https://www.zara.com/fr/fr/robe-p1.html?v1=2'),
       );
       expect(c.state.manual?.title, 'Robe midi | ZARA');
       // Le script de la lecture, et lui seul : le préremplissage n'en lance
@@ -894,9 +895,10 @@ void main() {
         merchantName: 'Zara',
       );
       expect(c.state.notice, ShoppingSelectionNotice.readFailed);
+      // Lien réel : la variante reste, le fragment part (lot 2c).
       expect(
         c.state.manual?.productUrl,
-        Uri.parse('https://www.zara.com/fr/fr/robe-p1.html'),
+        Uri.parse('https://www.zara.com/fr/fr/robe-p1.html?v1=2'),
       );
       expect(c.state.manual?.title, isEmpty);
       expect(scripts, [kShoppingProductReaderScript]);

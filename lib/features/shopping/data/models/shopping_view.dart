@@ -232,6 +232,13 @@ class ShoppingReception {
 /// Longueur maximale du lien d'un article (règle du back).
 const int kShoppingItemUrlMaxLength = 500;
 
+/// Quantité maximale et longueur maximale des précisions d'un article servi
+/// par le back (lot 2c). Les modèles de `data/` ne dépendent pas du
+/// domaine : mêmes valeurs que `kShoppingItemQuantityMax` et
+/// `kShoppingItemOptionsMaxChars`.
+const int _kItemQuantityMax = 99;
+const int _kItemOptionsMaxChars = 120;
+
 /// Lien d'article recevable : `https`, hôte non vide, sans espace, sans
 /// fragment, sans identifiant avant l'hôte (`user:pass@`, ou un `@` seul),
 /// 500 caractères au plus. Même règle que le back (A1) et que l'envoi de la
@@ -271,6 +278,12 @@ class ShoppingItem {
   final Uri productUrl;
   final String? imageUrl;
 
+  /// Quantité voulue, 1 à 99 (absente d'un back antérieur au lot 2c : 1).
+  final int quantity;
+
+  /// Taille, couleur ou autre précision, 120 caractères au plus, ou nulle.
+  final String? options;
+
   const ShoppingItem({
     required this.id,
     required this.position,
@@ -279,13 +292,16 @@ class ShoppingItem {
     this.priceCurrency,
     required this.productUrl,
     this.imageUrl,
+    this.quantity = 1,
+    this.options,
   });
 
   /// `null` si l'article est mal formé, sans nom, ou si son lien n'est pas un
   /// `https` sûr ([isValidShoppingItemUrl]) : il est écarté à la lecture,
   /// jamais affiché ni ouvert. Un prix demande son montant (positif) ET sa
   /// devise, sinon l'article est sans prix. Une image qui n'est pas en
-  /// `https` est ignorée.
+  /// `https` est ignorée. Quantité absente, non entière ou hors [1 ; 99] :
+  /// 1 ; précisions rognées, vides : nulles, coupées à 120 caractères.
   static ShoppingItem? fromJsonOrNull(Object? json) {
     if (json is! Map<String, dynamic>) return null;
     final rawUrl = _asString(json['productUrl'])?.trim() ?? '';
@@ -310,7 +326,33 @@ class ShoppingItem {
       priceCurrency: priced ? currency : null,
       productUrl: Uri.parse(rawUrl),
       imageUrl: image.startsWith('https://') ? image : null,
+      quantity: _itemQuantity(json['quantity']),
+      options: _itemOptions(json['options']),
     );
+  }
+
+  static int _itemQuantity(Object? raw) {
+    final q = raw is int
+        ? raw
+        : raw is double && raw == raw.truncateToDouble() && raw.isFinite
+        ? raw.toInt()
+        : null;
+    return q != null && q >= 1 && q <= _kItemQuantityMax ? q : 1;
+  }
+
+  static String? _itemOptions(Object? raw) {
+    var text = _asString(raw)?.trim() ?? '';
+    if (text.isEmpty) return null;
+    if (text.length > _kItemOptionsMaxChars) {
+      text = text.substring(0, _kItemOptionsMaxChars);
+      // Jamais une moitié de caractère (paire de substitution coupée).
+      final last = text.codeUnitAt(text.length - 1);
+      if (last >= 0xD800 && last <= 0xDBFF) {
+        text = text.substring(0, text.length - 1);
+      }
+      text = text.trimRight();
+    }
+    return text.isEmpty ? null : text;
   }
 
   /// Liste servie par le back : articles valides seulement, dans l'ordre de
@@ -330,9 +372,11 @@ class ShoppingItem {
     'priceAmount': ?priceAmount,
     'priceCurrency': ?priceCurrency,
     'productUrl': productUrl.toString(),
+    'quantity': quantity,
+    'options': ?options,
   };
 
-  /// Jamais le nom ni le lien d'un article dans un journal.
+  /// Jamais le nom, le lien ni les précisions d'un article dans un journal.
   @override
   String toString() => 'ShoppingItem(…)';
 }

@@ -13,6 +13,8 @@ void main() {
     String merchantKey = 'zara',
     String? merchantCode = 'zara',
     String name = 'Robe midi satinée',
+    int quantity = 1,
+    String? options,
   }) => ShoppingSelectionItem(
     localId: id,
     merchantKey: merchantKey,
@@ -25,6 +27,8 @@ void main() {
     imageSourceUrl: Uri.parse('https://static.zara.net/robe.jpg'),
     source: ShoppingItemSource.page,
     addedAt: DateTime(2026, 12, 14, 10),
+    quantity: quantity,
+    options: options,
   );
 
   test('21st item is refused as full', () {
@@ -82,6 +86,157 @@ void main() {
       ),
       ShoppingSelectionAdd.added,
     );
+  });
+
+  test('same link, different options are two lines', () {
+    expect(
+      ShoppingSelectionStore.add(item('a', options: 'M, Bleu')),
+      ShoppingSelectionAdd.added,
+    );
+    expect(
+      ShoppingSelectionStore.add(item('b', options: 'L, Bleu')),
+      ShoppingSelectionAdd.added,
+    );
+    expect(ShoppingSelectionStore.add(item('c')), ShoppingSelectionAdd.added);
+    expect(ShoppingSelectionStore.items, hasLength(3));
+  });
+
+  test('same link and options differing by case and spaces is one line', () {
+    ShoppingSelectionStore.add(item('a', options: 'M, Bleu', quantity: 3));
+    final result = ShoppingSelectionStore.add(
+      item('b', options: ' m,  bleu ', name: 'Robe relue'),
+    );
+    expect(result, ShoppingSelectionAdd.replaced);
+    expect(ShoppingSelectionStore.items, hasLength(1));
+    final line = ShoppingSelectionStore.items.single;
+    expect(line.localId, 'a');
+    expect(line.name, 'Robe relue');
+    // La ligne garde sa quantité et ses précisions.
+    expect(line.quantity, 3);
+    expect(line.options, 'M, Bleu');
+    expect(
+      ShoppingSelectionStore.byLineKey(item('x', options: 'm, bleu').lineKey),
+      line,
+    );
+  });
+
+  test('asNewLine appends even when the key exists', () {
+    ShoppingSelectionStore.add(item('a'));
+    expect(
+      ShoppingSelectionStore.add(item('b'), asNewLine: true),
+      ShoppingSelectionAdd.added,
+    );
+    expect(ShoppingSelectionStore.items.map((i) => i.localId), ['a', 'b']);
+
+    // Pleine, même une nouvelle ligne est refusée.
+    ShoppingSelectionStore.clear();
+    for (var i = 0; i < ShoppingSelectionStore.maxItems; i++) {
+      ShoppingSelectionStore.add(
+        item('$i', url: 'https://www.zara.com/fr/fr/robe-p$i.html'),
+      );
+    }
+    expect(
+      ShoppingSelectionStore.add(
+        item('new', url: 'https://www.zara.com/fr/fr/robe-p5.html'),
+        asNewLine: true,
+      ),
+      ShoppingSelectionAdd.full,
+    );
+  });
+
+  test('linesForPage matches the cleaned page', () {
+    ShoppingSelectionStore.add(
+      item('a', url: 'https://www.zara.com/fr/fr/robe-p1.html?v1=1'),
+    );
+    ShoppingSelectionStore.add(
+      item(
+        'b',
+        url: 'https://www.zara.com/fr/fr/robe-p1.html?v1=1',
+        options: 'L',
+      ),
+    );
+    ShoppingSelectionStore.add(
+      item('c', url: 'https://www.zara.com/fr/fr/robe-p1.html?v1=2'),
+    );
+    expect(
+      ShoppingSelectionStore.linesForPage(
+        Uri.parse(
+          'https://www.zara.com/fr/fr/robe-p1.html?v1=1&utm_source=x#avis',
+        ),
+      ).map((i) => i.localId),
+      ['a', 'b'],
+    );
+    expect(ShoppingSelectionStore.linesForPage(null), isEmpty);
+    expect(
+      ShoppingSelectionStore.linesForPage(
+        Uri.parse('http://www.zara.com/fr/fr/robe-p1.html?v1=1'),
+      ),
+      isEmpty,
+    );
+  });
+
+  test('updateDetails merging sums quantities capped at 99 and returns the '
+      'line merged away', () {
+    ShoppingSelectionStore.add(item('a', options: 'M', quantity: 60));
+    ShoppingSelectionStore.add(item('b', options: 'L', quantity: 50));
+    final result = ShoppingSelectionStore.updateDetails(
+      'b',
+      quantity: 50,
+      options: ' m ',
+    );
+    expect(result, isNotNull);
+    expect(result!.keptId, 'a');
+    expect(result.mergedAway?.localId, 'b');
+    expect(ShoppingSelectionStore.items, hasLength(1));
+    expect(ShoppingSelectionStore.items.single.quantity, 99);
+    expect(ShoppingSelectionStore.items.single.localId, 'a');
+  });
+
+  test('updateDetails bounds quantity, cleans options, sets name and price, '
+      'and is null for a line gone', () {
+    ShoppingSelectionStore.add(item('a'));
+    final result = ShoppingSelectionStore.updateDetails(
+      'a',
+      quantity: 150,
+      options: '  Taille\u200B M ${'x' * 200}',
+      name: 'Robe renommée',
+      priceAmount: 12.5,
+      priceCurrency: 'USD',
+    );
+    expect(result!.keptId, 'a');
+    expect(result.mergedAway, isNull);
+    final line = ShoppingSelectionStore.items.single;
+    expect(line.quantity, 99);
+    expect(line.options!.length, lessThanOrEqualTo(120));
+    expect(line.options, startsWith('Taille M x'));
+    expect(line.name, 'Robe renommée');
+    expect(line.priceAmount, 12.5);
+    expect(line.priceCurrency, 'USD');
+
+    ShoppingSelectionStore.updateDetails('a', quantity: 0, options: '   ');
+    final cleared = ShoppingSelectionStore.items.single;
+    expect(cleared.quantity, 1);
+    expect(cleared.options, isNull);
+    // Sans nom ni prix donnés, ils restent.
+    expect(cleared.name, 'Robe renommée');
+    expect(cleared.priceAmount, 12.5);
+
+    expect(
+      ShoppingSelectionStore.updateDetails('zz', quantity: 1, options: null),
+      isNull,
+    );
+  });
+
+  test('toString never shows name, options nor url', () {
+    final line = item('a', options: 'M, bleu, pour Awa', quantity: 2);
+    for (final text in ['$line', line.toString()]) {
+      expect(text, isNot(contains('Awa')));
+      expect(text, isNot(contains('bleu')));
+      expect(text, isNot(contains('Robe')));
+      expect(text, isNot(contains('http')));
+    }
+    expect(kShoppingItemQuantityMax, 99);
+    expect(kShoppingItemOptionsMaxChars, 120);
   });
 
   test('toString never shows name nor url', () {
@@ -173,7 +328,15 @@ void main() {
     expect(copy.localId, 'a');
     expect(copy.priceAmount, 39.95);
     expect(copy.source, ShoppingItemSource.page);
+    expect(copy.quantity, 1);
     expect(copy, isNot(original));
     expect(original.copyWith(), original);
+
+    final detailed = original.copyWith(quantity: 3, options: () => 'M');
+    expect(detailed.quantity, 3);
+    expect(detailed.options, 'M');
+    expect(detailed.copyWith().options, 'M');
+    expect(detailed.copyWith(options: () => null).options, isNull);
+    expect(detailed, isNot(original));
   });
 }

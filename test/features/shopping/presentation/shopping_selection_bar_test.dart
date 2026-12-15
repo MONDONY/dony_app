@@ -322,8 +322,11 @@ void main() {
           matching: find.byType(EditableText),
         ),
       );
-      // Sans paramètres : ils peuvent porter un jeton.
-      expect(link.controller.text, 'https://www.zara.com/fr/fr/robe-p1.html');
+      // Lien réel (lot 2c) : la variante reste, suivi et session partent.
+      expect(
+        link.controller.text,
+        'https://www.zara.com/fr/fr/robe-p1.html?v1=2',
+      );
       final name = tester.widget<EditableText>(
         find.descendant(
           of: find.byKey(const Key('shopping-manual-name')),

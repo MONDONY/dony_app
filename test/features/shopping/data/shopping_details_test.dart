@@ -62,11 +62,13 @@ void main() {
             'priceAmount': 39.95,
             'priceCurrency': 'EUR',
             'productUrl': 'https://www.zara.com/fr/fr/robe-p1.html',
+            'quantity': 1,
           },
           {
             'name': 'Sac cabas',
             'productUrl': 'https://www.zara.com/fr/fr/sac-p2.html',
             'imageKey': 'bids/sender-1/sac.jpg',
+            'quantity': 1,
           },
         ],
       });
@@ -99,14 +101,50 @@ void main() {
       expect(details('Robe'), isNot(details('Sac')));
     });
 
-    test('toString d un article : ni nom, ni lien', () {
+    test('toString d un article : ni nom, ni lien, ni précisions', () {
       const item = ShoppingItemDetails(
         name: 'Robe midi satinée',
         productUrl: 'https://www.zara.com/fr/fr/robe-p1.html',
         imageKey: 'bids/sender-1/robe.jpg',
+        quantity: 2,
+        options: 'M, bleu, pour Awa',
       );
       expect('$item', isNot(contains('Robe')));
       expect('$item', isNot(contains('zara')));
+      expect('$item', isNot(contains('Awa')));
+      expect('$item', isNot(contains('bleu')));
+    });
+
+    test('toJson carries quantity always and options when set', () {
+      const withOptions = ShoppingItemDetails(
+        name: 'Robe',
+        productUrl: 'https://www.zara.com/fr/fr/robe-p1.html',
+        quantity: 2,
+        options: 'M, bleu',
+      );
+      expect(withOptions.toJson(), {
+        'name': 'Robe',
+        'productUrl': 'https://www.zara.com/fr/fr/robe-p1.html',
+        'quantity': 2,
+        'options': 'M, bleu',
+      });
+      const plain = ShoppingItemDetails(
+        name: 'Robe',
+        productUrl: 'https://www.zara.com/fr/fr/robe-p1.html',
+      );
+      expect(plain.toJson()['quantity'], 1);
+      expect(plain.toJson(), isNot(contains('options')));
+      // Quantité et précisions comptent dans l'égalité.
+      expect(withOptions, isNot(plain));
+      expect(
+        withOptions,
+        const ShoppingItemDetails(
+          name: 'Robe',
+          productUrl: 'https://www.zara.com/fr/fr/robe-p1.html',
+          quantity: 2,
+          options: 'M, bleu',
+        ),
+      );
     });
   });
 

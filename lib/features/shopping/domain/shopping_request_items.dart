@@ -3,6 +3,8 @@ import 'package:dony/features/shopping/data/models/shopping_details.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart'
     show isValidShoppingItemUrl;
 import 'package:dony/features/shopping/domain/shopping_currency.dart';
+import 'package:dony/features/shopping/domain/shopping_product_snapshot.dart'
+    show shoppingProductCleanText;
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 
 /// Longueur maximale du nom d'un article (règle du back).
@@ -26,6 +28,8 @@ final RegExp _spaces = RegExp(r'\s+');
 ///   toute la demande pour `RMB` ou `NTD`) ;
 /// - lien `https` sans fragment (retiré ici), sans identifiants, 500
 ///   caractères au plus : sinon nul ;
+/// - quantité bornée à [1 ; 99], précisions nettoyées comme un nom et
+///   coupées à 120 caractères (vides : absentes) ;
 /// - l'adresse de l'image chez le marchand ne part jamais.
 ShoppingItemDetails? shoppingItemDetailsOf(
   ShoppingSelectionItem item, {
@@ -43,6 +47,11 @@ ShoppingItemDetails? shoppingItemDetailsOf(
     priceCurrency: price?.currency,
     productUrl: url,
     imageKey: key == null || key.isEmpty ? null : key,
+    quantity: item.quantity.clamp(1, kShoppingItemQuantityMax),
+    options: shoppingProductCleanText(
+      item.options,
+      max: kShoppingItemOptionsMaxChars,
+    ),
   );
 }
 

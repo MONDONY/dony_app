@@ -1,20 +1,34 @@
+import 'package:dony/features/shopping/domain/shopping_product_link.dart';
+import 'package:dony/features/shopping/domain/shopping_product_snapshot.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
+
+/// Quantité maximale d'une ligne de la sélection (règle du back).
+const int kShoppingItemQuantityMax = 99;
+
+/// Longueur maximale des précisions d'une ligne (taille, couleur…).
+const int kShoppingItemOptionsMaxChars = 120;
 
 /// D'où vient un article de la sélection.
 enum ShoppingItemSource {
   /// Lu sur la fiche produit (« Ajouter à ma sélection »).
   page,
 
-  /// Ajouté à la main (la page ne donnait pas ses informations).
+  /// Ajouté au titre de la page : la fiche ne donnait pas ses informations.
+  title,
+
+  /// Ajouté à la main (retiré au lot 2c, tâche B2).
   manual,
 }
 
 /// Article de la sélection Yadony de la session : ce que l'expéditeur veut
 /// faire acheter, gardé en mémoire le temps de trouver un voyageur.
 ///
-/// [toString] ne montre ni le nom ni une adresse, ni l'hôte d'un « Autre
-/// site » : un article peut finir dans un journal.
+/// Une ligne = un lien et des précisions ([lineKey]) : la même robe en M et
+/// en L fait deux lignes.
+///
+/// [toString] ne montre ni le nom, ni les précisions, ni une adresse, ni
+/// l'hôte d'un « Autre site » : un article peut finir dans un journal.
 @immutable
 class ShoppingSelectionItem extends Equatable {
   const ShoppingSelectionItem({
@@ -30,6 +44,8 @@ class ShoppingSelectionItem extends Equatable {
     this.localImagePath,
     required this.source,
     required this.addedAt,
+    this.quantity = 1,
+    this.options,
   });
 
   /// Identifiant de l'article sur le téléphone, jamais envoyé au back.
@@ -65,6 +81,20 @@ class ShoppingSelectionItem extends Equatable {
   final ShoppingItemSource source;
   final DateTime addedAt;
 
+  /// Quantité voulue, 1 à [kShoppingItemQuantityMax].
+  final int quantity;
+
+  /// Taille, couleur ou autre précision, 1 à
+  /// [kShoppingItemOptionsMaxChars] caractères, ou nulle.
+  final String? options;
+
+  /// Clé de la ligne : lien comparable et précisions normalisées
+  /// (minuscules, blancs regroupés).
+  String get lineKey =>
+      '${shoppingProductLinkKey(productUrl)}|${shoppingOptionsKey(options)}';
+
+  /// [options] se passe en fonction pour pouvoir l'effacer
+  /// (`options: () => null`).
   ShoppingSelectionItem copyWith({
     String? localId,
     String? merchantKey,
@@ -78,6 +108,8 @@ class ShoppingSelectionItem extends Equatable {
     String? localImagePath,
     ShoppingItemSource? source,
     DateTime? addedAt,
+    int? quantity,
+    String? Function()? options,
   }) => ShoppingSelectionItem(
     localId: localId ?? this.localId,
     merchantKey: merchantKey ?? this.merchantKey,
@@ -91,6 +123,8 @@ class ShoppingSelectionItem extends Equatable {
     localImagePath: localImagePath ?? this.localImagePath,
     source: source ?? this.source,
     addedAt: addedAt ?? this.addedAt,
+    quantity: quantity ?? this.quantity,
+    options: options != null ? options() : this.options,
   );
 
   @override
@@ -107,6 +141,8 @@ class ShoppingSelectionItem extends Equatable {
     localImagePath,
     source,
     addedAt,
+    quantity,
+    options,
   ];
 
   /// Le code d'une boutique de la vitrine (égal à [merchantKey]), `other`
@@ -120,8 +156,9 @@ enum ShoppingSelectionAdd {
   /// Nouvel article.
   added,
 
-  /// Le même article (même lien, sans fragment ni barre finale) y était
-  /// déjà : il est remplacé à sa place, sous son ancien identifiant local.
+  /// La même ligne (même lien, sans fragment ni barre finale, et mêmes
+  /// précisions normalisées) y était déjà : elle est remplacée à sa place,
+  /// sous son ancien identifiant local, avec sa quantité et ses précisions.
   replaced,
 
   /// La sélection compte déjà [ShoppingSelectionStore.maxItems] articles.
@@ -132,7 +169,8 @@ enum ShoppingSelectionAdd {
 /// une seule liste en mémoire, jamais écrite sur le téléphone, vidée à la
 /// déconnexion (`resetShoppingSessionMemory`).
 ///
-/// Ordre d'ajout ; un article déjà présent est remplacé à sa place.
+/// Ordre d'ajout ; une ligne déjà présente ([ShoppingSelectionItem.lineKey])
+/// est remplacée à sa place.
 abstract final class ShoppingSelectionStore {
   /// Articles au plus dans la sélection (et dans une demande).
   static const maxItems = 20;
@@ -150,16 +188,29 @@ abstract final class ShoppingSelectionStore {
   static void _set(List<ShoppingSelectionItem> items) =>
       _notifier.value = List.unmodifiable(items);
 
-  /// Ajoute [item], ou remplace l'article de même lien à sa place. Un
-  /// article remplacé garde son ancien [ShoppingSelectionItem.localId] :
-  /// son image téléchargée est rangée sous ce nom.
-  static ShoppingSelectionAdd add(ShoppingSelectionItem item) {
-    final key = _productKey(item.productUrl);
+  /// Ajoute [item], ou remplace la ligne de même
+  /// [ShoppingSelectionItem.lineKey] à sa place. Une ligne remplacée garde
+  /// son ancien [ShoppingSelectionItem.localId] (son image téléchargée est
+  /// rangée sous ce nom), sa quantité et ses précisions. [asNewLine] ajoute
+  /// toujours une ligne (« Ajouter une autre taille »), sauf sélection
+  /// pleine.
+  static ShoppingSelectionAdd add(
+    ShoppingSelectionItem item, {
+    bool asNewLine = false,
+  }) {
     final current = items;
-    final index = current.indexWhere((i) => _productKey(i.productUrl) == key);
+    final index = asNewLine
+        ? -1
+        : current.indexWhere((i) => i.lineKey == item.lineKey);
     if (index >= 0) {
+      final kept = current[index];
       _set(
-        [...current]..[index] = item.copyWith(localId: current[index].localId),
+        [...current]
+          ..[index] = item.copyWith(
+            localId: kept.localId,
+            quantity: kept.quantity,
+            options: () => kept.options,
+          ),
       );
       return ShoppingSelectionAdd.replaced;
     }
@@ -197,15 +248,81 @@ abstract final class ShoppingSelectionStore {
     return null;
   }
 
-  /// Article de même lien que [productUrl] (sans fragment ni barre finale),
-  /// nul s'il n'y est pas.
-  static ShoppingSelectionItem? byProductUrl(Uri productUrl) {
-    final key = _productKey(productUrl);
+  /// Ligne de clé [key] ([ShoppingSelectionItem.lineKey]), nulle si elle
+  /// n'y est pas.
+  static ShoppingSelectionItem? byLineKey(String key) {
     for (final i in items) {
-      if (_productKey(i.productUrl) == key) return i;
+      if (i.lineKey == key) return i;
     }
     return null;
   }
+
+  /// Lignes de l'article affiché à [page] : celles dont le lien a la même
+  /// clé que le lien réel de la page ([shoppingProductLink]), dans l'ordre
+  /// d'ajout. Vide si [page] est nulle ou sans lien réel.
+  static List<ShoppingSelectionItem> linesForPage(Uri? page) {
+    final link = page == null ? null : shoppingProductLink(page);
+    if (link == null) return const [];
+    final key = shoppingProductLinkKey(link);
+    return [
+      for (final i in items)
+        if (shoppingProductLinkKey(i.productUrl) == key) i,
+    ];
+  }
+
+  /// Change la quantité et les précisions de la ligne [localId] (et son
+  /// nom ou son prix quand ils sont donnés ; [priceAmount] et
+  /// [priceCurrency] vont ensemble). Quantité bornée à [1 ; 99], précisions
+  /// nettoyées comme un nom et coupées à 120 caractères, vides : nulles.
+  ///
+  /// Si la ligne prend la clé d'une AUTRE ligne, celle-ci (la plus
+  /// ancienne) est gardée avec la somme des quantités (99 au plus) et la
+  /// ligne modifiée est retirée, rendue dans `mergedAway` (son image est à
+  /// effacer par l'appelant). Nul si la ligne n'y est plus.
+  static ({String keptId, ShoppingSelectionItem? mergedAway})? updateDetails(
+    String localId, {
+    required int quantity,
+    required String? options,
+    String? name,
+    double? priceAmount,
+    String? priceCurrency,
+  }) {
+    final current = items;
+    final index = current.indexWhere((i) => i.localId == localId);
+    if (index < 0) return null;
+    final cleanOptions = shoppingProductCleanText(
+      options,
+      max: kShoppingItemOptionsMaxChars,
+    );
+    final cleanName = name == null ? null : shoppingProductCleanText(name);
+    final withPrice = priceAmount != null && priceCurrency != null;
+    final updated = current[index].copyWith(
+      quantity: _boundedQuantity(quantity),
+      options: () => cleanOptions,
+      name: cleanName,
+      priceAmount: withPrice ? priceAmount : null,
+      priceCurrency: withPrice ? priceCurrency : null,
+    );
+    final other = current.indexWhere(
+      (i) => i.localId != localId && i.lineKey == updated.lineKey,
+    );
+    if (other < 0) {
+      _set([...current]..[index] = updated);
+      return (keptId: localId, mergedAway: null);
+    }
+    final kept = current[other];
+    final merged = kept.copyWith(
+      quantity: _boundedQuantity(kept.quantity + updated.quantity),
+    );
+    _set([
+      for (final i in current)
+        if (i.localId == kept.localId) merged else if (i.localId != localId) i,
+    ]);
+    return (keptId: kept.localId, mergedAway: current[index]);
+  }
+
+  static int _boundedQuantity(int quantity) =>
+      quantity.clamp(1, kShoppingItemQuantityMax);
 
   /// Articles d'une boutique, dans l'ordre d'ajout.
   static List<ShoppingSelectionItem> forMerchant(String merchantKey) => [
@@ -221,17 +338,5 @@ abstract final class ShoppingSelectionStore {
   static void clear() {
     if (items.isEmpty) return;
     _set(const []);
-  }
-
-  /// Lien comparable : schéma et hôte en minuscules, port, chemin sans
-  /// barre finale, paramètres ; jamais le fragment.
-  static String _productKey(Uri url) {
-    var path = url.path;
-    while (path.endsWith('/')) {
-      path = path.substring(0, path.length - 1);
-    }
-    final query = url.hasQuery ? '?${url.query}' : '';
-    return '${url.scheme.toLowerCase()}://${url.host.toLowerCase()}'
-        ':${url.port}$path$query';
   }
 }

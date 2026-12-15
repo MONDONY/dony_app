@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dony/features/shopping/domain/shopping_currency.dart';
+import 'package:dony/features/shopping/domain/shopping_product_link.dart';
 import 'package:flutter/foundation.dart';
 
 /// Ce que la lecture d'une fiche produit retient d'un article : son nom, son
@@ -72,8 +73,9 @@ final class ShoppingProductFound extends ShoppingProductRead {
   String toString() => 'ShoppingProductFound($snapshot)';
 }
 
-/// La page ne donne pas le nom de l'article : il s'ajoute à la main, avec
-/// le lien de la page (sans paramètres ni fragment) et son titre.
+/// La page ne donne pas le nom de l'article : il s'ajoute avec le lien réel
+/// de la page ([shoppingProductLink], à défaut la page sans paramètres ni
+/// fragment) et son titre.
 final class ShoppingProductManual extends ShoppingProductRead {
   const ShoppingProductManual({required this.productUrl, required this.title});
 
@@ -155,8 +157,11 @@ const kShoppingProductMetaKeys = [
 ///   se dit produit (`og:type` qui commence par `product`, ou balise de
 ///   prix) : l'accueil ou une catégorie (`og:type` `website`) ne devient
 ///   jamais un article ; aucun nom : [ShoppingProductManual] ;
-/// - aucun lien de 500 caractères au plus (lien de l'article ni page sans
-///   paramètres) : [ShoppingProductReadFailure.invalidResult].
+/// - lien de l'article (C1, lot 2c) : le lien réel de la page ouverte
+///   ([shoppingProductLink] : variante gardée, suivi et session retirés),
+///   sinon le canonique, l'`url` du produit, `og:url`, puis la page sans
+///   paramètres ; aucun lien de 500 caractères au plus :
+///   [ShoppingProductReadFailure.invalidResult].
 ShoppingProductRead parseShoppingProductEnvelope(
   Object? raw, {
   required Uri page,
@@ -201,19 +206,22 @@ ShoppingProductRead parseShoppingProductEnvelope(
       shoppingProductCleanText(variant?['name']) ??
       shoppingProductCleanText(meta['og:title']);
   final pageOnly = shoppingProductPageLink(page);
+  final realLink = shoppingProductLink(page);
   if (name == null) {
-    if (pageOnly == null) {
+    final manualUrl = realLink ?? pageOnly;
+    if (manualUrl == null) {
       return const ShoppingProductRefused(
         ShoppingProductReadFailure.invalidResult,
       );
     }
     return ShoppingProductManual(
-      productUrl: pageOnly,
+      productUrl: manualUrl,
       title: shoppingProductCleanText(title) ?? '',
     );
   }
 
   final productUrl =
+      realLink ??
       _sameSiteUrl(canonical, page) ??
       _sameSiteUrl(product?['url'], page) ??
       _sameSiteUrl(meta['og:url'], page) ??

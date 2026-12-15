@@ -287,8 +287,9 @@ class ShoppingPurchaseController {
   }
 
   /// Valeur de la commande à proposer, dans [tripCurrency] : la somme des
-  /// prix des articles quand TOUS en ont un dans cette devise, nulle sinon
-  /// (sans article, un prix manquant ou une autre devise).
+  /// quantités × prix des articles (en centimes) quand TOUS ont un prix dans
+  /// cette devise, nulle sinon (sans article, un prix manquant ou une autre
+  /// devise). Jamais de conversion.
   double? suggestedParcelValue(String tripCurrency) {
     final items = _items.value;
     if (items.isEmpty) return null;
@@ -298,7 +299,7 @@ class ShoppingPurchaseController {
       final details = shoppingItemDetailsOf(item);
       final amount = details?.priceAmount;
       if (amount == null || details!.priceCurrency != currency) return null;
-      cents += (amount * 100).round();
+      cents += (amount * 100).round() * details.quantity;
     }
     return cents / 100;
   }

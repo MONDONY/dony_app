@@ -251,7 +251,7 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
           source: ShoppingItemSource.page,
           addedAt: now,
         );
-        final previous = ShoppingSelectionStore.byProductUrl(item.productUrl);
+        final previous = ShoppingSelectionStore.byLineKey(item.lineKey);
         final result = ShoppingSelectionStore.add(item);
         switch (result) {
           case ShoppingSelectionAdd.added:
@@ -349,7 +349,7 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
       source: ShoppingItemSource.manual,
       addedAt: now,
     );
-    final previous = ShoppingSelectionStore.byProductUrl(link);
+    final previous = ShoppingSelectionStore.byLineKey(item.lineKey);
     final result = ShoppingSelectionStore.add(item);
     if (result == ShoppingSelectionAdd.full) {
       _logFailed(merchant, 'full');

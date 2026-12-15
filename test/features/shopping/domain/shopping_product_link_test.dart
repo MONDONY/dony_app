@@ -1,0 +1,128 @@
+import 'package:dony/features/shopping/domain/shopping_product_link.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Lien réel d'un article (C1, lot 2c) : l'adresse ouverte, variante
+/// comprise, sans paramètres de suivi ni de session, sans fragment.
+void main() {
+  String? link(String u) => shoppingProductLink(Uri.parse(u))?.toString();
+
+  test(
+    'keeps the variant and drops tracking params',
+    () => expect(
+      link(
+        'https://www.zara.com/fr/fr/robe-midi-p02731.html?v1=364177&utm_source=ig&gclid=1&fbclid=2#avis',
+      ),
+      'https://www.zara.com/fr/fr/robe-midi-p02731.html?v1=364177',
+    ),
+  );
+
+  test(
+    'keeps Amazon th and psc and drops the ref segment',
+    () => expect(
+      link(
+        'https://www.amazon.fr/Robe/dp/B0C1XYZ/ref=sr_1_3?th=1&psc=1&qid=17&sr=8-3&pd_rd_w=a&keywords=robe',
+      ),
+      'https://www.amazon.fr/Robe/dp/B0C1XYZ?th=1&psc=1',
+    ),
+  );
+
+  test(
+    'drops Shein src_ params',
+    () => expect(
+      link(
+        'https://fr.shein.com/Robe-p-12345.html?src_identifier=a&src_module=b&mallCode=1',
+      ),
+      'https://fr.shein.com/Robe-p-12345.html?mallCode=1',
+    ),
+  );
+
+  test(
+    'drops session params and ;jsessionid',
+    () => expect(
+      link('https://exemple.fr/p/1;jsessionid=AB12?sid=9&color=red&token=x'),
+      'https://exemple.fr/p/1?color=red',
+    ),
+  );
+
+  test(
+    'prefix match ignores case',
+    () => expect(
+      link('https://exemple.fr/p?UTM_Source=x&AFF_id=2&size=M'),
+      'https://exemple.fr/p?size=M',
+    ),
+  );
+
+  test(
+    'keeps order, duplicates and encoding',
+    () => expect(
+      link('https://exemple.fr/p?size=M&size=L&q=a%20b'),
+      'https://exemple.fr/p?size=M&size=L&q=a%20b',
+    ),
+  );
+
+  test(
+    'no pair left gives no question mark',
+    () => expect(
+      link('https://exemple.fr/p?utm_source=x'),
+      'https://exemple.fr/p',
+    ),
+  );
+
+  test('refuses http, user info, and over 500 chars after cleaning', () {
+    expect(link('http://exemple.fr/p'), isNull);
+    expect(link('https://u:p@exemple.fr/p'), isNull);
+    expect(link('https://exemple.fr/p?v=${'a' * 480}'), isNull);
+  });
+
+  test('an encoded tracking name is still dropped, other params kept '
+      'byte for byte', () {
+    expect(
+      link('https://exemple.fr/p?utm%5Fsource=x&Color=Bleu%2FNoir&ref=1'),
+      'https://exemple.fr/p?Color=Bleu%2FNoir',
+    );
+    // Un segment `;nom=valeur` hors de la liste session reste.
+    expect(
+      link('https://exemple.fr/p;v=2;jsessionid=x/q'),
+      'https://exemple.fr/p;v=2/q',
+    );
+  });
+
+  test('the lists are lower case and closed', () {
+    for (final name in [
+      ...kShoppingTrackingParams,
+      ...kShoppingSessionParams,
+      ...kShoppingTrackingParamPrefixes,
+    ]) {
+      expect(name, name.toLowerCase());
+    }
+    expect(kShoppingTrackingParamPrefixes, [
+      'utm_',
+      'aff_',
+      'pd_rd_',
+      'pf_rd_',
+      'src_',
+      '_hs',
+    ]);
+    expect(kShoppingSessionParams, containsAll(['jsessionid', 'token']));
+    expect(kShoppingTrackingParams, containsAll(['gclid', 'srsltid']));
+  });
+
+  test('shoppingProductLinkKey : case of scheme and host, trailing slash '
+      'and fragment ignored', () {
+    expect(
+      shoppingProductLinkKey(Uri.parse('https://WWW.Zara.com/p/1/?v=2#x')),
+      shoppingProductLinkKey(Uri.parse('https://www.zara.com/p/1?v=2')),
+    );
+    expect(
+      shoppingProductLinkKey(Uri.parse('https://www.zara.com/p/1?v=2')),
+      isNot(shoppingProductLinkKey(Uri.parse('https://www.zara.com/p/1?v=3'))),
+    );
+  });
+
+  test('shoppingOptionsKey : lower case, spaces collapsed, trimmed', () {
+    expect(shoppingOptionsKey(null), '');
+    expect(shoppingOptionsKey('   '), '');
+    expect(shoppingOptionsKey(' M,  Bleu\n'), 'm, bleu');
+    expect(shoppingOptionsKey('M, Bleu'), shoppingOptionsKey(' m,  bleu '));
+  });
+}
