@@ -260,6 +260,10 @@ const _listingSegments = {
 };
 
 /// Paramètres d'une recherche (`?searchTerm=`, `?q=`, `?k=`…), en minuscules.
+/// Pas `search_query` : PrestaShop le garde sur une fiche ouverte depuis sa
+/// recherche (`/fr/robes/123-robe-fleurie.html?search_query=robe`), et sa
+/// page de résultats est déjà reconnue par son segment (`recherche`,
+/// `search`).
 const _listingQueryKeys = {
   'searchterm',
   'search_term',
@@ -269,7 +273,6 @@ const _listingQueryKeys = {
   'keywords',
   'k',
   'search',
-  'search_query',
   'searchquery',
   'searchtext',
   'search_key',

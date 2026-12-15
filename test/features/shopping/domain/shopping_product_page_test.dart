@@ -415,6 +415,21 @@ void main() {
       'https://fr.aliexpress.com/item/1005005123456789.html'
           '?spm=a2g0o.productlist&SearchText=robe',
     ]);
+    // Revue finale (M3) : PrestaShop garde `search_query` sur la fiche ;
+    // sa page de résultats reste refusée par son segment.
+    productStaysReadable('PrestaShop', [
+      'https://boutique.example.com/fr/robes/123-robe-fleurie.html'
+          '?search_query=robe&results=12',
+    ]);
+    test('PrestaShop search results stay a listing page', () {
+      for (final u in [
+        'https://boutique.example.com/fr/recherche'
+            '?controller=search&search_query=robe',
+        'https://boutique.example.com/fr/search?search_query=robe',
+      ]) {
+        expect(isShoppingListingPage(Uri.parse(u)), isTrue, reason: u);
+      }
+    });
     productStaysReadable('Shopify', [
       'https://boutique.example.com/collections/robes/products/robe-noire',
       'https://boutique.example.com/products/robe-noire?_pos=1&_sid=a&_ss=r',
