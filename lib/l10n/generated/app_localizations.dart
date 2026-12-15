@@ -47928,6 +47928,42 @@ abstract class AppLocalizations {
   /// **'Trop de propositions en peu de temps. Réessayez dans un moment.'**
   String get shoppingProposalRateLimited;
 
+  /// Fil de négociation d'une commande en ligne (lot 3) : infobulle et lecteur d'écran du bouton « Discuter » de la barre du haut, qui ouvre la conversation du colis. {role} = rôle de l'autre partie (traveler ou sender), jamais son nom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discuter avec {role, select, traveler{le voyageur} other{l\'expéditeur}}'**
+  String shoppingThreadChatTooltip(String role);
+
+  /// Fil de négociation d'une commande en ligne, en discussion : qui achète chez le marchand, choisi par shoppingPurchaser du back (you = le lecteur est l'acheteur, sender = l'expéditeur vu par le voyageur, other = le voyageur vu par l'expéditeur).
+  ///
+  /// In fr, this message translates to:
+  /// **'{who, select, you{Vous achèterez chez le marchand après l\'accord} sender{L\'expéditeur achètera chez le marchand après l\'accord} other{Le voyageur achètera chez le marchand après l\'accord}}'**
+  String shoppingThreadPurchaseStep(String who);
+
+  /// Fil de négociation d'une commande en ligne, en discussion : le back ferme le fil après 168 h sans message (propositions ou conversation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermée après 7 jours sans message'**
+  String get shoppingThreadExpiry;
+
+  /// Fil de négociation d'une commande en ligne, après l'accord (AWAITING_PAYMENT), vue expéditeur : bouton qui ouvre le paiement existant (carte ou mobile money). Jamais avant l'accord.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer le transport'**
+  String get shoppingThreadPayTransport;
+
+  /// Conversation d'un colis dont la commande en ligne est encore en négociation : titre du bandeau en tête du chat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande en discussion'**
+  String get shoppingChatBannerTitle;
+
+  /// Conversation d'une commande en ligne en négociation : lien du bandeau qui ouvre le fil des propositions (/bids/{id}/negotiation).
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les propositions'**
+  String get shoppingChatBannerLink;
+
   /// Titre « Avant de payer, trouvez un voyageur » de l'aide « ? » du site d'un marchand (feuille « Acheter avec Yadony », ShoppingCardRefusedSheet). La carte du bas du site n'a plus d'état 1 visible (lot 2c) : « Trouver un voyageur » est dans « Ma sélection ».
   ///
   /// In fr, this message translates to:

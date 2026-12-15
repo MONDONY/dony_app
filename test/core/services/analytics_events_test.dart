@@ -124,6 +124,7 @@ void main() {
       AnalyticsEvents.shoppingTripChosen,
       AnalyticsEvents.shoppingProposalSent,
       AnalyticsEvents.shoppingProposalFailed,
+      AnalyticsEvents.shoppingThreadChatOpened,
       AnalyticsEvents.shoppingSiteCardState,
       AnalyticsEvents.shoppingOrderTappedFromSite,
       AnalyticsEvents.shoppingSiteCardFailed,
@@ -232,6 +233,10 @@ void main() {
   test('noms exacts de « Proposer ma commande »', () {
     expect(AnalyticsEvents.shoppingProposalSent, 'shopping_proposal_sent');
     expect(AnalyticsEvents.shoppingProposalFailed, 'shopping_proposal_failed');
+    expect(
+      AnalyticsEvents.shoppingThreadChatOpened,
+      'shopping_thread_chat_opened',
+    );
   });
 
   test('nom exact de « Trouver un voyageur » du site marchand', () {

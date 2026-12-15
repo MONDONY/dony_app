@@ -30099,6 +30099,37 @@ class AppLocalizationsFr extends AppLocalizations {
       'Trop de propositions en peu de temps. Réessayez dans un moment.';
 
   @override
+  String shoppingThreadChatTooltip(String role) {
+    String _temp0 = intl.Intl.selectLogic(role, {
+      'traveler': 'le voyageur',
+      'other': 'l\'expéditeur',
+    });
+    return 'Discuter avec $_temp0';
+  }
+
+  @override
+  String shoppingThreadPurchaseStep(String who) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'you': 'Vous achèterez chez le marchand après l\'accord',
+      'sender': 'L\'expéditeur achètera chez le marchand après l\'accord',
+      'other': 'Le voyageur achètera chez le marchand après l\'accord',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingThreadExpiry => 'Fermée après 7 jours sans message';
+
+  @override
+  String get shoppingThreadPayTransport => 'Payer le transport';
+
+  @override
+  String get shoppingChatBannerTitle => 'Commande en discussion';
+
+  @override
+  String get shoppingChatBannerLink => 'Voir les propositions';
+
+  @override
   String get shoppingSiteCardFindTitle => 'Avant de payer, trouvez un voyageur';
 
   @override

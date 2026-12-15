@@ -14,8 +14,14 @@ import 'package:dony/features/matching/bloc/bid_acceptance_state.dart' as acs;
 import 'package:dony/features/matching/bloc/bid_negotiation_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_negotiation_event.dart';
 import 'package:dony/features/matching/bloc/bid_negotiation_state.dart';
+import 'package:dony/features/matching/data/models/bid_model.dart'
+    show BidPaymentMethod;
 import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:dony/features/matching/presentation/screens/bid_negotiation_thread_screen.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
+import 'package:dony/features/messaging/data/models/conversation_model.dart';
 import 'package:dony/features/payments/bloc/payment_bloc.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -41,6 +47,10 @@ class _MockBidAcceptanceBloc
     extends MockBloc<ace.BidAcceptanceEvent, acs.BidAcceptanceState>
     implements BidAcceptanceBloc {}
 
+class _MockConversationOpenBloc
+    extends MockBloc<ConversationOpenEvent, ConversationOpenState>
+    implements ConversationOpenBloc {}
+
 const _settle = Duration(milliseconds: 600);
 
 BidNegotiation _thread({
@@ -51,6 +61,9 @@ BidNegotiation _thread({
   bool consentGiven = false,
   List<ShoppingItem> items = const [],
   List<BidNegotiationMessage> messages = const [],
+  bool roundsLimited = true,
+  String purchaser = 'SENDER',
+  BidPaymentMethod? paymentMethod,
 }) => BidNegotiation(
   bidId: 'bid1',
   announcementId: 'ann1',
@@ -78,6 +91,9 @@ BidNegotiation _thread({
       : null,
   shoppingConsentGiven: consentGiven,
   shoppingItems: items,
+  roundsLimited: roundsLimited,
+  shoppingPurchaser: purchaser,
+  paymentMethod: paymentMethod,
 );
 
 void main() {
@@ -86,10 +102,13 @@ void main() {
   late MockShoppingRepository shopping;
   late List<Object?> searches;
   late List<BidNegotiationEvent> events;
+  late _MockConversationOpenBloc conversationOpen;
+  late List<String> pushed;
 
   setUpAll(() async {
     await initializeDateFormatting('fr');
     registerFallbackValue(const BidNegotiationFetchRequested('fallback'));
+    registerFallbackValue(const ConversationOpenRequested('fallback'));
   });
 
   setUp(() async {
@@ -105,6 +124,14 @@ void main() {
     shopping = registerShoppingConsentFakes();
     searches = [];
     events = [];
+    pushed = [];
+    conversationOpen = _MockConversationOpenBloc();
+    whenListen(
+      conversationOpen,
+      const Stream<ConversationOpenState>.empty(),
+      initialState: const ConversationOpenInitial(),
+    );
+    getIt.registerFactory<ConversationOpenBloc>(() => conversationOpen);
     when(() => bloc.add(any())).thenAnswer(
       (i) => events.add(i.positionalArguments.first as BidNegotiationEvent),
     );
@@ -130,6 +157,20 @@ void main() {
         GoRoute(
           path: '/',
           builder: (_, _) => const BidNegotiationThreadScreen(bidId: 'bid1'),
+        ),
+        GoRoute(
+          path: '/conversations/:id',
+          builder: (_, s) {
+            pushed.add(s.uri.path);
+            return const Scaffold(body: Text('conversation'));
+          },
+        ),
+        GoRoute(
+          path: '/bids/:id/mobile-money/awaiting',
+          builder: (_, s) {
+            pushed.add(s.uri.path);
+            return const Scaffold(body: Text('mobile money'));
+          },
         ),
         GoRoute(
           path: '/home/recherche',
@@ -380,6 +421,218 @@ void main() {
         ),
       );
       expect(find.text("Rien n'a été payé ni commandé."), findsNothing);
+    });
+  });
+
+  group('commande en ligne : discuter et payer après l’accord (lot 3)', () {
+    final chatButton = find.byKey(const Key('nego-shopping-chat-btn'));
+
+    testWidgets('shopping thread shows Discuter and opens the bid '
+        'conversation', (tester) async {
+      final opened = StreamController<ConversationOpenState>.broadcast();
+      addTearDown(opened.close);
+      whenListen(
+        conversationOpen,
+        opened.stream,
+        initialState: const ConversationOpenInitial(),
+      );
+      await pump(tester, BidNegotiationLoaded(_thread(role: 'SENDER')));
+
+      expect(chatButton, findsOneWidget);
+      // Le rôle de l'autre partie, jamais son nom.
+      expect(find.byTooltip('Discuter avec le voyageur'), findsOneWidget);
+      expect(find.byTooltip('Discuter avec Moussa K.'), findsNothing);
+
+      await tester.tap(chatButton);
+      await tester.pump();
+      final sent = verify(
+        () => conversationOpen.add(captureAny()),
+      ).captured.single;
+      expect(
+        sent,
+        isA<ShoppingThreadChatOpenRequested>()
+            .having((e) => e.bidId, 'bidId', 'bid1')
+            .having((e) => e.role, 'role', 'sender'),
+      );
+
+      opened.add(
+        const ConversationOpenSuccess(
+          ConversationModel(
+            id: 'conv-9',
+            bidId: 'bid1',
+            firestoreConversationId: 'conv_bid1',
+            otherParticipant: ParticipantModel(id: 'u2', name: 'Moussa K.'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(pushed, ['/conversations/conv-9']);
+    });
+
+    testWidgets('traveler: tooltip names the sender role', (tester) async {
+      await pump(tester, BidNegotiationLoaded(_thread()));
+      expect(find.byTooltip("Discuter avec l'expéditeur"), findsOneWidget);
+    });
+
+    testWidgets('ordinary thread has no Discuter button', (tester) async {
+      await pump(tester, BidNegotiationLoaded(_thread(shopping: false)));
+      expect(chatButton, findsNothing);
+      expect(find.byKey(const Key('nego-shopping-notes')), findsNothing);
+    });
+
+    testWidgets('gauge hidden when rounds are unlimited, shown otherwise', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        BidNegotiationLoaded(_thread(role: 'SENDER', roundsLimited: false)),
+      );
+      expect(find.byKey(const Key('nego-hero-rounds')), findsNothing);
+      expect(find.textContaining('sur 5'), findsNothing);
+
+      await pump(tester, BidNegotiationLoaded(_thread(role: 'SENDER')));
+      expect(find.byKey(const Key('nego-hero-rounds')), findsOneWidget);
+    });
+
+    testWidgets('traveler sees items with quantity, options and Voir '
+        'l\'article', (tester) async {
+      await pump(
+        tester,
+        BidNegotiationLoaded(
+          _thread(
+            roundsLimited: false,
+            items: [shoppingTestItem(quantity: 2, options: 'Taille M')],
+          ),
+        ),
+      );
+
+      expect(find.text('Robe en lin'), findsOneWidget);
+      final extras = tester.widget<Text>(
+        find.byKey(const Key('shopping-items-extras-item-1')),
+      );
+      expect(extras.data, contains('2'));
+      expect(extras.data, contains('Taille M'));
+      expect(find.text("Voir l'article"), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.text('Robe en lin'),
+          matching: find.byType(DonyReplayMask),
+        ),
+        findsWidgets,
+      );
+    });
+
+    testWidgets('purchase step and 7-day expiry follow shoppingPurchaser', (
+      tester,
+    ) async {
+      await pump(tester, BidNegotiationLoaded(_thread(role: 'SENDER')));
+      expect(
+        find.text("Vous achèterez chez le marchand après l'accord"),
+        findsOneWidget,
+      );
+      expect(find.text('Fermée après 7 jours sans message'), findsOneWidget);
+
+      await pump(tester, BidNegotiationLoaded(_thread()));
+      expect(
+        find.text("L'expéditeur achètera chez le marchand après l'accord"),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('sender pays only after agreement', (tester) async {
+      // En discussion, même à son tour : aucun bouton de paiement.
+      await pump(
+        tester,
+        BidNegotiationLoaded(
+          _thread(role: 'SENDER', paymentMethod: BidPaymentMethod.stripe),
+        ),
+      );
+      expect(find.text('Payer le transport'), findsNothing);
+      expect(find.byKey(const Key('nego-pay-btn')), findsNothing);
+      expect(find.byKey(const Key('nego-pay-mobile-money-btn')), findsNothing);
+
+      // Après l'accord : la feuille de paiement existante (checkout).
+      await pump(
+        tester,
+        BidNegotiationLoaded(
+          _thread(
+            role: 'SENDER',
+            status: 'AWAITING_PAYMENT',
+            myTurn: false,
+            paymentMethod: BidPaymentMethod.stripe,
+          ),
+        ),
+      );
+      expect(find.byKey(const Key('nego-shopping-notes')), findsNothing);
+      final pay = find.byKey(const Key('nego-pay-btn'));
+      expect(
+        find.descendant(of: pay, matching: find.text('Payer le transport')),
+        findsOneWidget,
+      );
+      await tapVisible(tester, pay);
+      expect(added<BidNegotiationCheckoutRequested>(), hasLength(1));
+    });
+
+    testWidgets('mobile money after agreement: existing payment screen', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        BidNegotiationLoaded(
+          _thread(
+            role: 'SENDER',
+            status: 'AWAITING_PAYMENT',
+            myTurn: false,
+            paymentMethod: BidPaymentMethod.mobileMoney,
+          ),
+        ),
+      );
+      final pay = find.byKey(const Key('nego-pay-mobile-money-btn'));
+      expect(
+        find.descendant(of: pay, matching: find.text('Payer le transport')),
+        findsOneWidget,
+      );
+      await tapVisible(tester, pay);
+      await tester.pumpAndSettle();
+      expect(pushed, ['/bids/bid1/mobile-money/awaiting']);
+      expect(added<BidNegotiationCheckoutRequested>(), isEmpty);
+    });
+
+    testWidgets('traveler after agreement: no payment button', (tester) async {
+      await pump(
+        tester,
+        BidNegotiationLoaded(
+          _thread(
+            status: 'AWAITING_PAYMENT',
+            myTurn: false,
+            paymentMethod: BidPaymentMethod.stripe,
+          ),
+        ),
+      );
+      expect(find.text('Payer le transport'), findsNothing);
+    });
+
+    testWidgets('429 negotiation-rate-limited: dedicated message', (
+      tester,
+    ) async {
+      final states = StreamController<BidNegotiationState>.broadcast();
+      addTearDown(states.close);
+      final thread = _thread(consentGiven: true, roundsLimited: false);
+      await pump(tester, BidNegotiationLoaded(thread), states: states.stream);
+
+      states.add(
+        BidNegotiationError(
+          const RateLimitException('limit', 'negotiation-rate-limited'),
+          negotiation: thread,
+        ),
+      );
+      await tester.pump(_settle);
+      expect(
+        find.text(
+          'Trop de propositions en peu de temps. Réessayez dans un moment.',
+        ),
+        findsOneWidget,
+      );
     });
   });
 }

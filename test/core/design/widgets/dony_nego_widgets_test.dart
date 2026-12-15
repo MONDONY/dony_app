@@ -14,6 +14,7 @@ DonyNegoHeroCard _hero({
   String? warning,
   String? turnLabel,
   bool myTurn = false,
+  bool roundsLimited = true,
 }) => DonyNegoHeroCard(
   background: DonyColors.ink800,
   shadowColor: DonyColors.blue500,
@@ -25,6 +26,7 @@ DonyNegoHeroCard _hero({
   roundLabel: 'Tour $rounds sur $max',
   roundsCount: rounds,
   maxRounds: max,
+  roundsLimited: roundsLimited,
   warning: warning,
   turnLabel: turnLabel,
   myTurn: myTurn,
@@ -77,6 +79,20 @@ void main() {
       await tester.pumpWidget(_wrap(_hero(max: 0)));
 
       expect(_segments(tester), isEmpty);
+    });
+
+    testWidgets('gauge hidden when rounds are unlimited, shown otherwise', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_wrap(_hero(max: 20, roundsLimited: false)));
+      expect(_segments(tester), isEmpty);
+      expect(find.byKey(const Key('nego-hero-rounds')), findsNothing);
+      expect(find.text('Tour 2 sur 20'), findsNothing);
+      expect(find.text('42,00 €'), findsOneWidget);
+
+      await tester.pumpWidget(_wrap(_hero(max: 20)));
+      expect(find.byKey(const Key('nego-hero-rounds')), findsOneWidget);
+      expect(_segments(tester), hasLength(20));
     });
 
     testWidgets('au-delà du plafond, la jauge reste pleine', (tester) async {

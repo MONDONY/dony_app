@@ -18,3 +18,14 @@ class RecipientConversationOpenRequested extends ConversationOpenEvent {
   final RecipientConversationRole role;
   const RecipientConversationOpenRequested(this.bidId, {required this.role});
 }
+
+/// « Discuter » du fil de négociation d'une commande en ligne (lot 3) : même
+/// conversation du colis que [ConversationOpenRequested]
+/// (`GET /conversations/bid/{bidId}`), mesurée par
+/// `shopping_thread_chat_opened` une fois ouverte. [role] : rôle du lecteur
+/// (`sender` / `traveler`), jamais un nom.
+class ShoppingThreadChatOpenRequested extends ConversationOpenEvent {
+  final String bidId;
+  final String role;
+  const ShoppingThreadChatOpenRequested(this.bidId, {required this.role});
+}

@@ -2298,6 +2298,11 @@ abstract final class AnalyticsEvents {
   /// `negotiation-rate-limited`, `contact-kyc-required`…).
   static const shoppingProposalFailed = 'shopping_proposal_failed';
 
+  /// « Discuter » du fil de négociation d'une commande en ligne (lot 3) :
+  /// conversation du colis ouverte (`GET /conversations/bid/{bidId}`).
+  /// Propriété `role` (`sender` / `traveler`, rôle du lecteur). Jamais de nom.
+  static const shoppingThreadChatOpened = 'shopping_thread_chat_opened';
+
   /// Carte du bas du site marchand affichée dans un nouvel état
   /// (`ShoppingSiteCardCubit`, une mesure par changement d'état, jamais deux
   /// fois de suite le même) : 1 « Avant de payer, trouvez un voyageur »,

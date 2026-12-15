@@ -26,6 +26,7 @@ class DonyNegoHeroCard extends StatelessWidget {
     required this.roundLabel,
     required this.roundsCount,
     required this.maxRounds,
+    this.roundsLimited = true,
     this.amountKey,
     this.amountNote,
     this.warning,
@@ -65,6 +66,10 @@ class DonyNegoHeroCard extends StatelessWidget {
 
   /// Nombre de segments de la jauge. 0 (serveur ancien) : jauge masquée.
   final int maxRounds;
+
+  /// Tours plafonnés. Faux (commande en ligne, lot 3 : discussion sans limite
+  /// de tours) : ni libellé de tour ni jauge.
+  final bool roundsLimited;
 
   /// Avertissement sous la jauge (dernier tour), absent sinon.
   final String? warning;
@@ -159,12 +164,15 @@ class DonyNegoHeroCard extends StatelessWidget {
                 _StatusBadge(label: badgeLabel),
               ],
             ),
-            const SizedBox(height: 14),
-            _RoundProgress(
-              label: roundLabel,
-              roundsCount: roundsCount,
-              max: maxRounds,
-            ),
+            if (roundsLimited) ...[
+              const SizedBox(height: 14),
+              _RoundProgress(
+                key: const Key('nego-hero-rounds'),
+                label: roundLabel,
+                roundsCount: roundsCount,
+                max: maxRounds,
+              ),
+            ],
             if (warning != null) ...[
               const SizedBox(height: 8),
               Container(
@@ -274,6 +282,7 @@ class _StatusBadge extends StatelessWidget {
 
 class _RoundProgress extends StatelessWidget {
   const _RoundProgress({
+    super.key,
     required this.label,
     required this.roundsCount,
     required this.max,

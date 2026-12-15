@@ -951,7 +951,10 @@ class _ChatScreenState extends State<ChatScreen> {
         !conversation.isInquiry &&
         participant.phoneAvailable &&
         smsAuthEnabledListenable.value &&
-        !conversation.isRecipientConversation;
+        !conversation.isRecipientConversation &&
+        // Commande en ligne en discussion ou accord à payer : le numéro reste
+        // caché jusqu'au paiement du transport, même si un back le servait.
+        !chatHidesPhoneBeforePayment(conversation);
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
@@ -1269,6 +1272,15 @@ class _ChatScreenState extends State<ChatScreen> {
                     onTap: conversation.isInquiry
                         ? _openInquiryTrip
                         : () => _navigate(trackingPathFor(conversation), null),
+                  ),
+                // Commande en ligne encore en discussion (lot 3) : retour vers
+                // le fil des propositions.
+                if (chatShowsShoppingNegotiation(conversation))
+                  _ShoppingNegotiationBanner(
+                    onTap: () => _navigate(
+                      '/bids/${conversation.bidId}/negotiation',
+                      null,
+                    ),
                   ),
                 // Question pour l'équipe Yadony : WhatsApp du support, sans
                 // quitter la discussion. Absente tant que le numéro n'est pas
@@ -1782,6 +1794,102 @@ class _MutedBanner extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Conversation d'un colis dont la commande en ligne se négocie encore
+/// (`parcelStatus` `NEGOTIATING`) : seul cas où le back ouvre la conversation
+/// d'un colis en négociation (lot 3). Jamais pour une question ni pour la
+/// conversation du destinataire.
+@visibleForTesting
+bool chatShowsShoppingNegotiation(ConversationModel c) =>
+    c.bidId != null &&
+    !c.isInquiry &&
+    !c.isRecipientConversation &&
+    c.parcelStatus == 'NEGOTIATING';
+
+/// Statuts où le numéro de l'autre partie n'est jamais proposé, quoi que serve
+/// le back : négociation, accord en attente du paiement du transport (le back
+/// ne le rend visible qu'à partir de `ACCEPTED`).
+@visibleForTesting
+bool chatHidesPhoneBeforePayment(ConversationModel c) => const {
+  'NEGOTIATING',
+  'AWAITING_PAYMENT',
+  'PENDING',
+}.contains(c.parcelStatus);
+
+/// « Commande en discussion » et « Voir les propositions » : en tête d'une
+/// conversation dont la commande en ligne se négocie encore. Le bandeau entier
+/// ouvre le fil des propositions ; titre et lien sur deux lignes, chacun sur
+/// une seule, pour tenir à 360 dp en français comme en anglais.
+class _ShoppingNegotiationBanner extends StatelessWidget {
+  const _ShoppingNegotiationBanner({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final l = context.l10n;
+    return Semantics(
+      button: true,
+      container: true,
+      excludeSemantics: true,
+      label: '${l.shoppingChatBannerTitle}. ${l.shoppingChatBannerLink}',
+      child: DonyPressable(
+        key: const Key('chat-shopping-negotiation-banner'),
+        onTap: onTap,
+        child: Container(
+          color: cs.secondaryContainer,
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(
+            horizontal: DonySpacing.lg,
+            vertical: DonySpacing.sm,
+          ),
+          child: Row(
+            children: [
+              DonyIcon(
+                'shopping-bag',
+                size: 18,
+                color: cs.onSecondaryContainer,
+              ),
+              const SizedBox(width: DonySpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l.shoppingChatBannerTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: tt.labelLarge?.copyWith(
+                        color: cs.onSecondaryContainer,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      l.shoppingChatBannerLink,
+                      key: const Key('chat-shopping-negotiation-link'),
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: tt.bodySmall?.copyWith(
+                        color: cs.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: DonySpacing.sm),
+              DonyIcon('chevron-right', size: 18, color: cs.primary),
+            ],
+          ),
+        ),
       ),
     );
   }

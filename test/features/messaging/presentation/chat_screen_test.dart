@@ -33,6 +33,7 @@ import 'package:dony/features/profile/presentation/screens/profile_public_screen
 import 'package:dony/features/settings/bloc/blocked_users_bloc.dart';
 import 'package:dony/features/settings/data/models/blocked_user_model.dart';
 import 'package:dony/features/settings/data/repositories/blocked_users_repository.dart';
+import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -1109,6 +1110,8 @@ void main() {
       required bool callAvailable,
       bool phoneAvailable = true,
       String kind = ConversationModel.kindSenderTraveler,
+      String? parcelStatus,
+      bool mediaAllowed = false,
     }) => ConversationModel(
       id: 'conv-c',
       bidId: 'bid-c',
@@ -1120,6 +1123,8 @@ void main() {
       ),
       kind: kind,
       callAvailable: callAvailable,
+      parcelStatus: parcelStatus,
+      mediaAllowed: mediaAllowed,
     );
 
     late _MockKycBloc kycBloc;
@@ -1237,6 +1242,124 @@ void main() {
         expect(routes.single.$1, '/calls/pending');
       },
     );
+
+    group('commande en ligne en discussion (shopping lot 3)', () {
+      testWidgets('banner links back to the negotiation', (tester) async {
+        final (routes, _) = await pumpChat(
+          tester,
+          conversation(
+            callAvailable: true,
+            parcelStatus: 'NEGOTIATING',
+            mediaAllowed: true,
+          ),
+        );
+
+        expect(
+          find.byKey(const Key('chat-shopping-negotiation-banner')),
+          findsOneWidget,
+        );
+        expect(find.text('Commande en discussion'), findsOneWidget);
+        await tester.tap(find.text('Voir les propositions'));
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(routes.single.$1, '/bids/bid-c/negotiation');
+      });
+
+      for (final locale in [AppL10n.fr, AppL10n.en]) {
+        testWidgets('banner fits one line per text at 360 dp '
+            '(${locale.languageCode})', (tester) async {
+          if (locale == AppL10n.en) {
+            enableEnglish();
+            useEnglish();
+          }
+          await tester.binding.setSurfaceSize(const Size(360, 800));
+          addTearDown(() => tester.binding.setSurfaceSize(null));
+          when(() => bloc.state).thenReturn(const ChatLoaded([]));
+          final reveal = _MockContactRevealBloc();
+          when(() => reveal.state).thenReturn(const ContactRevealInitial());
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: AppTheme.light(),
+              locale: locale,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: MultiBlocProvider(
+                providers: [
+                  BlocProvider<ChatBloc>.value(value: bloc),
+                  BlocProvider<ContactRevealBloc>.value(value: reveal),
+                ],
+                child: ChatScreen(
+                  conversation: conversation(
+                    callAvailable: true,
+                    parcelStatus: 'NEGOTIATING',
+                  ),
+                  onNavigate: (_, _) {},
+                ),
+              ),
+            ),
+          );
+          await tester.pump(const Duration(milliseconds: 400));
+
+          expect(tester.takeException(), isNull);
+          final link = find.byKey(const Key('chat-shopping-negotiation-link'));
+          expect(link, findsOneWidget);
+          expect(
+            tester.widget<Text>(link).data,
+            locale == AppL10n.en ? 'See offers' : 'Voir les propositions',
+          );
+          // Une seule ligne : hauteur d'une ligne de texte.
+          expect(tester.getSize(link).height, lessThan(24));
+        });
+      }
+
+      testWidgets('ordinary conversation: no order banner', (tester) async {
+        await pumpChat(
+          tester,
+          conversation(callAvailable: true, parcelStatus: 'ACCEPTED'),
+        );
+        expect(
+          find.byKey(const Key('chat-shopping-negotiation-banner')),
+          findsNothing,
+        );
+      });
+
+      testWidgets('voice and call follow mediaAllowed and callAvailable', (
+        tester,
+      ) async {
+        await pumpChat(
+          tester,
+          conversation(callAvailable: true, parcelStatus: 'NEGOTIATING'),
+        );
+        expect(find.byTooltip('Appeler'), findsOneWidget);
+      });
+
+      testWidgets('call hidden when the back says callAvailable false', (
+        tester,
+      ) async {
+        await pumpChat(
+          tester,
+          conversation(callAvailable: false, parcelStatus: 'NEGOTIATING'),
+        );
+        expect(find.byTooltip('Appeler'), findsNothing);
+      });
+
+      for (final status in ['NEGOTIATING', 'AWAITING_PAYMENT', 'PENDING']) {
+        testWidgets('phone number never shown during negotiation ($status)', (
+          tester,
+        ) async {
+          final (routes, reveal) = await pumpChat(
+            tester,
+            conversation(callAvailable: true, parcelStatus: status),
+          );
+
+          await tester.tap(find.byTooltip('Appeler'));
+          await tester.pump(const Duration(milliseconds: 400));
+
+          expect(find.text('Appel téléphone'), findsNothing);
+          expect(routes.single.$1, '/calls/pending');
+          verifyNever(() => reveal.add(any()));
+        });
+      }
+    });
 
     testWidgets(
       'appel Yadony impossible : pas de bouton, même avec le numéro',

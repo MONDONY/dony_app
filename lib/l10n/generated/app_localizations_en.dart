@@ -29903,6 +29903,37 @@ class AppLocalizationsEn extends AppLocalizations {
       'Too many proposals in a short time. Try again in a moment.';
 
   @override
+  String shoppingThreadChatTooltip(String role) {
+    String _temp0 = intl.Intl.selectLogic(role, {
+      'traveler': 'the traveler',
+      'other': 'the sender',
+    });
+    return 'Chat with $_temp0';
+  }
+
+  @override
+  String shoppingThreadPurchaseStep(String who) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'you': 'You will buy from the store after the agreement',
+      'sender': 'The sender will buy from the store after the agreement',
+      'other': 'The traveler will buy from the store after the agreement',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingThreadExpiry => 'Closes after 7 days without a message';
+
+  @override
+  String get shoppingThreadPayTransport => 'Pay for transport';
+
+  @override
+  String get shoppingChatBannerTitle => 'Order under discussion';
+
+  @override
+  String get shoppingChatBannerLink => 'See offers';
+
+  @override
   String get shoppingSiteCardFindTitle => 'Before you pay, find a traveler';
 
   @override
