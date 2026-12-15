@@ -121,10 +121,9 @@ class ShoppingSelectionBar extends StatelessWidget {
     final (message, type) = switch (notice) {
       ShoppingSelectionNotice.added ||
       ShoppingSelectionNotice.replaced => (null, DonySnackbarType.info),
-      ShoppingSelectionNotice.merged => (
-        l.shoppingSelectionMerged,
-        DonySnackbarType.info,
-      ),
+      // Jamais posé sur le cubit de la barre : la feuille de précisions a
+      // le sien et annonce elle-même la fusion.
+      ShoppingSelectionNotice.merged => (null, DonySnackbarType.info),
       ShoppingSelectionNotice.full => (
         l.shoppingSelectionFull,
         DonySnackbarType.warning,
@@ -213,6 +212,8 @@ class ShoppingSelectionBar extends StatelessWidget {
                             iconAsset: 'check',
                             variant: DonyButtonVariant.secondary,
                             flat: true,
+                            // « Ajouter une autre taille » lit la page.
+                            isLoading: state.busy,
                             onPressed: () =>
                                 unawaited(_openLines(context, shownPage)),
                           ),

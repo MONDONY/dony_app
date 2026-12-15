@@ -229,7 +229,7 @@ void main() {
     expect(find.bySemanticsLabel('Ma sélection, 1 article'), findsOneWidget);
   });
 
-  testWidgets('page already in the selection shows Déjà dans ma sélection', (
+  testWidgets('page already in the selection shows Déjà ajouté', (
     tester,
   ) async {
     await pump(tester);
@@ -309,6 +309,44 @@ void main() {
       find.text('Même article, mêmes précisions : la quantité est mise à jour'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('merge announced even when the keyboard hides the bar', (
+    tester,
+  ) async {
+    await pump(tester, resizeForKeyboard: false);
+    await tester.tap(_add);
+    await settle(tester);
+    await tester.enterText(
+      find.byKey(const Key('shopping-details-options')),
+      'M',
+    );
+    await tester.tap(find.byKey(const Key('shopping-details-save')));
+    await tester.pumpAndSettle();
+    await tester.tap(_already);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('shopping-page-lines-add-another')));
+    await settle(tester);
+    await tester.pumpAndSettle();
+
+    // Clavier ouvert : la barre (et le contexte qui a ouvert la feuille)
+    // disparaît.
+    await tester.enterText(
+      find.byKey(const Key('shopping-details-options')),
+      'm',
+    );
+    tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+    await tester.pump();
+    expect(_bar, findsNothing);
+    await tester.tap(find.byKey(const Key('shopping-details-save')));
+    await tester.pumpAndSettle();
+
+    expect(ShoppingSelectionStore.items.single.quantity, 2);
+    expect(
+      find.text('Même article, mêmes précisions : la quantité est mise à jour'),
+      findsOneWidget,
+    );
+    tester.view.resetViewInsets();
   });
 
   testWidgets('Retirer of the bar removes the only line of the page', (

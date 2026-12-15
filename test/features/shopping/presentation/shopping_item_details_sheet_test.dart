@@ -234,6 +234,88 @@ void main() {
     expect(formatter.formatEditUpdate(TextEditingValue.empty, value), value);
   });
 
+  group('ShoppingUtf16LengthFormatter', () {
+    const formatter = ShoppingUtf16LengthFormatter(120);
+    final full = 'a' * 120;
+
+    test('typing in the middle at 120 erases nothing', () {
+      final old = TextEditingValue(
+        text: full,
+        selection: const TextSelection.collapsed(offset: 60),
+      );
+      final typed = TextEditingValue(
+        text: '${'a' * 60}b${'a' * 60}',
+        selection: const TextSelection.collapsed(offset: 61),
+      );
+      expect(formatter.formatEditUpdate(old, typed), old);
+    });
+
+    test('a paste in the middle is cut, the end kept, the cursor after the '
+        'insertion', () {
+      final old = TextEditingValue(
+        text: '${'a' * 50}${'z' * 60}',
+        selection: const TextSelection.collapsed(offset: 50),
+      );
+      final pasted = TextEditingValue(
+        text: '${'a' * 50}${'0123456789' * 2}${'z' * 60}',
+        selection: const TextSelection.collapsed(offset: 70),
+      );
+      final result = formatter.formatEditUpdate(old, pasted);
+      expect(result.text, '${'a' * 50}0123456789${'z' * 60}');
+      expect(result.text.length, 120);
+      expect(result.selection, const TextSelection.collapsed(offset: 60));
+    });
+
+    test('a paste over a selection replaces it within the limit', () {
+      final old = TextEditingValue(
+        text: '${'a' * 110}bbbbb',
+        selection: const TextSelection(baseOffset: 110, extentOffset: 115),
+      );
+      final pasted = TextEditingValue(
+        text: '${'a' * 110}${'c' * 20}',
+        selection: const TextSelection.collapsed(offset: 130),
+      );
+      final result = formatter.formatEditUpdate(old, pasted);
+      expect(result.text, '${'a' * 110}${'c' * 10}');
+      expect(result.selection, const TextSelection.collapsed(offset: 120));
+    });
+
+    test('an emoji never split, no room left keeps the old value', () {
+      final old = TextEditingValue(
+        text: 'a' * 119,
+        selection: const TextSelection.collapsed(offset: 119),
+      );
+      final emoji = TextEditingValue(
+        text: '${'a' * 119}😀',
+        selection: const TextSelection.collapsed(offset: 121),
+      );
+      expect(formatter.formatEditUpdate(old, emoji), old);
+    });
+
+    test('a value with a valid composing region passes untouched, then is '
+        'cut when the composition ends', () {
+      final old = TextEditingValue(
+        text: 'a' * 115,
+        selection: const TextSelection.collapsed(offset: 115),
+      );
+      final composing = TextEditingValue(
+        text: '${'a' * 115}bonjour',
+        selection: const TextSelection.collapsed(offset: 122),
+        composing: const TextRange(start: 115, end: 122),
+      );
+      expect(formatter.formatEditUpdate(old, composing), composing);
+
+      final ended = TextEditingValue(
+        text: '${'a' * 115}bonjour',
+        selection: const TextSelection.collapsed(offset: 122),
+      );
+      final result = formatter.formatEditUpdate(composing, ended);
+      expect(result.text, '${'a' * 115}bonjo');
+      expect(result.selection, const TextSelection.collapsed(offset: 120));
+      expect(result.composing, TextRange.empty);
+    });
+  });
+
   testWidgets('price only without price, name only for a title item, photo '
       'only without image', (tester) async {
     seed();

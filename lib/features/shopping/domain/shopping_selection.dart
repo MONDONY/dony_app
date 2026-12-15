@@ -277,8 +277,9 @@ abstract final class ShoppingSelectionStore {
   /// Si la ligne prend la clé d'une AUTRE ligne, les deux fusionnent : la
   /// plus ancienne (index le plus bas) est gardée, avec la somme des
   /// quantités (99 au plus) et, si c'est la ligne modifiée, ses nouvelles
-  /// précisions ; l'autre est retirée et rendue dans `mergedAway` (son
-  /// image est à effacer par l'appelant). Nul si la ligne n'y est plus.
+  /// précisions (sinon elle reprend le nom saisi si elle est au titre de la
+  /// page, et le prix saisi si elle n'en a pas) ; l'autre est retirée et
+  /// rendue dans `mergedAway` (son image est à effacer par l'appelant). Nul si la ligne n'y est plus.
   static ({String keptId, ShoppingSelectionItem? mergedAway})? updateDetails(
     String localId, {
     required int quantity,
@@ -313,8 +314,19 @@ abstract final class ShoppingSelectionStore {
     final editedFirst = index < other;
     final kept = editedFirst ? updated : current[other];
     final away = editedFirst ? current[other] : current[index];
+    // Ligne gardée = l'autre, plus ancienne : elle reprend le nom et le prix
+    // saisis sur la ligne modifiée quand elle ne les a pas (article au
+    // titre de la page, prix non lu), pour ne rien perdre de la saisie.
+    final takeName =
+        !editedFirst &&
+        cleanName != null &&
+        kept.source == ShoppingItemSource.title;
+    final takePrice = !editedFirst && withPrice && kept.priceAmount == null;
     final merged = kept.copyWith(
       quantity: _boundedQuantity(current[other].quantity + updated.quantity),
+      name: takeName ? cleanName : null,
+      priceAmount: takePrice ? priceAmount : null,
+      priceCurrency: takePrice ? priceCurrency : null,
     );
     _set([
       for (final i in current)

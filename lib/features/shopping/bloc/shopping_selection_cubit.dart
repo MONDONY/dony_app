@@ -317,7 +317,15 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
       // Même clé que la ligne gardée : elle est remplacée à sa place.
       item = item.copyWith(options: () => previous.options);
     }
+    // Ligne que le store remplacerait : celle trouvée par le lien, sinon
+    // celle de même clé (repli : jamais d'identifiant inventé).
+    final replaced =
+        previous ??
+        (asNewLine ? null : ShoppingSelectionStore.byLineKey(item.lineKey));
     final result = ShoppingSelectionStore.add(item, asNewLine: asNewLine);
+    final keptId = result == ShoppingSelectionAdd.replaced
+        ? replaced?.localId ?? item.localId
+        : item.localId;
     switch (result) {
       case ShoppingSelectionAdd.added:
         _logAdded(
@@ -330,10 +338,7 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
         );
         _finish(ShoppingSelectionNotice.added, localId: item.localId);
       case ShoppingSelectionAdd.replaced:
-        _finish(
-          ShoppingSelectionNotice.replaced,
-          localId: previous?.localId ?? item.localId,
-        );
+        _finish(ShoppingSelectionNotice.replaced, localId: keptId);
       case ShoppingSelectionAdd.full:
         _logFailed(merchant, 'full');
         _finish(ShoppingSelectionNotice.full);
@@ -341,12 +346,11 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
     }
     // Le remplacement garde l'ancien identifiant : l'image est rangée sous
     // celui que la sélection a gardé.
-    final localId = previous?.localId ?? item.localId;
     unawaited(
       _attachImage(
-        localId: localId,
+        localId: keptId,
         source: item.imageSourceUrl,
-        previous: previous,
+        previous: result == ShoppingSelectionAdd.replaced ? replaced : null,
         merchant: merchant,
       ),
     );

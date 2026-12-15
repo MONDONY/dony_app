@@ -209,6 +209,60 @@ void main() {
     expect(line.options, 'm');
   });
 
+  test('merge into the older line takes the name and price entered when it '
+      'has none', () {
+    final titled = ShoppingSelectionItem(
+      localId: 'a',
+      merchantKey: 'zara',
+      merchantCode: 'zara',
+      merchantName: 'Zara',
+      name: 'Robe midi | ZARA',
+      priceAmount: null,
+      priceCurrency: null,
+      productUrl: Uri.parse('https://www.zara.com/fr/fr/robe-p1.html'),
+      imageSourceUrl: null,
+      source: ShoppingItemSource.title,
+      addedAt: DateTime(2026, 12, 14, 10),
+      options: 'M',
+    );
+    ShoppingSelectionStore.add(titled);
+    ShoppingSelectionStore.add(
+      titled.copyWith(localId: 'b', options: () => null),
+      asNewLine: true,
+    );
+    final result = ShoppingSelectionStore.updateDetails(
+      'b',
+      quantity: 1,
+      options: 'M',
+      name: 'Robe midi satinée',
+      priceAmount: 29.99,
+      priceCurrency: 'EUR',
+    );
+    expect(result!.keptId, 'a');
+    final line = ShoppingSelectionStore.items.single;
+    expect(line.quantity, 2);
+    expect(line.name, 'Robe midi satinée');
+    expect(line.priceAmount, 29.99);
+    expect(line.priceCurrency, 'EUR');
+
+    // Ligne gardée lue sur sa fiche : son nom et son prix restent.
+    ShoppingSelectionStore.clear();
+    ShoppingSelectionStore.add(item('c', options: 'L'));
+    ShoppingSelectionStore.add(item('d'), asNewLine: true);
+    ShoppingSelectionStore.updateDetails(
+      'd',
+      quantity: 1,
+      options: 'L',
+      name: 'Autre nom',
+      priceAmount: 5,
+      priceCurrency: 'USD',
+    );
+    final kept = ShoppingSelectionStore.items.single;
+    expect(kept.name, 'Robe midi satinée');
+    expect(kept.priceAmount, 39.95);
+    expect(kept.priceCurrency, 'EUR');
+  });
+
   test('updateDetails bounds quantity, cleans options, sets name and price, '
       'and is null for a line gone', () {
     ShoppingSelectionStore.add(item('a'));

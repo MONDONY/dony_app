@@ -54,6 +54,10 @@ abstract final class ShoppingItemDetailsSheet {
     final item = ShoppingSelectionStore.byLocalId(localId);
     if (item == null) return;
     final l = context.l10n;
+    // Le message de fusion s'affiche par le navigateur racine, lu avant
+    // l'attente : l'appelant (barre du site) peut disparaître entre-temps,
+    // par exemple clavier ouvert.
+    final host = Navigator.of(context, rootNavigator: true).context;
     // Cubit à la feuille : il reçoit aussi « Passer » une fois la feuille
     // fermée, puis il est fermé.
     final cubit = getIt<ShoppingSelectionCubit>();
@@ -115,14 +119,20 @@ abstract final class ShoppingItemDetailsSheet {
     );
     if (!saved) merged = await cubit.detailsSkipped(localId);
     unawaited(cubit.close());
-    if (merged && context.mounted) {
-      DonySnackbar.show(context, message: l.shoppingSelectionMerged);
+    if (merged && host.mounted) {
+      DonySnackbar.show(host, message: l.shoppingSelectionMerged);
     }
   }
 }
 
-/// Coupe la saisie à [maxUnits] unités UTF-16 (la mesure du back), sans
-/// jamais couper un caractère en deux (émoji, accent combiné).
+/// Borne la saisie à [maxUnits] unités UTF-16 (la mesure du back), sans
+/// jamais couper un caractère en deux (émoji, accent combiné) :
+/// - composition en cours (IME, Gboard) : la valeur passe telle quelle,
+///   composition comprise ; elle est bornée quand la composition se termine ;
+/// - sinon seul le segment inséré (frappe, collage, remplacement d'une
+///   sélection, composition qui se termine) est coupé : ce qui précède et ce
+///   qui suit restent, le curseur se place juste après l'insertion ; plus
+///   aucune place, la valeur précédente est gardée.
 @visibleForTesting
 class ShoppingUtf16LengthFormatter extends TextInputFormatter {
   const ShoppingUtf16LengthFormatter(this.maxUnits);
@@ -135,16 +145,63 @@ class ShoppingUtf16LengthFormatter extends TextInputFormatter {
     TextEditingValue newValue,
   ) {
     if (newValue.text.length <= maxUnits) return newValue;
+    // Ne jamais casser une composition : bornée à sa fin.
+    if (newValue.composing.isValid && !newValue.composing.isCollapsed) {
+      return newValue;
+    }
+    final old = oldValue.text;
+    final text = newValue.text;
+    // Zone remplacée dans l'ancienne valeur : la composition qui se termine,
+    // sinon la sélection (vide : simple curseur).
+    final TextRange region =
+        oldValue.composing.isValid && !oldValue.composing.isCollapsed
+        ? oldValue.composing
+        : oldValue.selection.isValid
+        ? TextRange(
+            start: oldValue.selection.start,
+            end: oldValue.selection.end,
+          )
+        : TextRange.collapsed(old.length);
+    final prefix = old.substring(0, region.start.clamp(0, old.length));
+    final suffix = old.substring(region.end.clamp(prefix.length, old.length));
+    if (text.length >= prefix.length + suffix.length &&
+        text.startsWith(prefix) &&
+        text.endsWith(suffix)) {
+      final inserted = text.substring(
+        prefix.length,
+        text.length - suffix.length,
+      );
+      final cut = _fit(inserted, maxUnits - prefix.length - suffix.length);
+      if (cut.isEmpty && old.length <= maxUnits) return oldValue;
+      final result = '$prefix$cut$suffix';
+      if (result.length <= maxUnits) {
+        return TextEditingValue(
+          text: result,
+          selection: TextSelection.collapsed(
+            offset: prefix.length + cut.length,
+          ),
+        );
+      }
+    }
+    // Forme inattendue (texte remplacé en entier) : la fin est coupée.
+    final cut = _fit(text, maxUnits);
+    return TextEditingValue(
+      text: cut,
+      selection: TextSelection.collapsed(
+        offset: newValue.selection.baseOffset.clamp(0, cut.length),
+      ),
+    );
+  }
+
+  /// Début de [text] en graphèmes entiers, [room] unités UTF-16 au plus.
+  static String _fit(String text, int room) {
+    if (room <= 0) return '';
     final buffer = StringBuffer();
-    for (final char in newValue.text.characters) {
-      if (buffer.length + char.length > maxUnits) break;
+    for (final char in text.characters) {
+      if (buffer.length + char.length > room) break;
       buffer.write(char);
     }
-    final text = buffer.toString();
-    return TextEditingValue(
-      text: text,
-      selection: TextSelection.collapsed(offset: text.length),
-    );
+    return buffer.toString();
   }
 }
 
