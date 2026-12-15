@@ -29,6 +29,7 @@ class ShoppingSiteState extends Equatable {
     this.failed = false,
     this.reminderCollapsed = false,
     this.productPage = false,
+    this.pageSerial = 0,
   });
 
   /// Hôte de la page affichée (ou en cours de chargement). Jamais le chemin
@@ -51,18 +52,25 @@ class ShoppingSiteState extends Equatable {
   /// retard sur la WebView).
   final bool productPage;
 
+  /// Numéro de la page affichée, augmenté à chaque [ShoppingSiteCubit.pageShown]
+  /// (et à l'ouverture) : la barre de sélection relit alors
+  /// [ShoppingSiteCubit.shownPage]. Jamais l'adresse elle-même dans l'état.
+  final int pageSerial;
+
   ShoppingSiteState copyWith({
     String? host,
     bool? loading,
     bool? failed,
     bool? reminderCollapsed,
     bool? productPage,
+    int? pageSerial,
   }) => ShoppingSiteState(
     host: host ?? this.host,
     loading: loading ?? this.loading,
     failed: failed ?? this.failed,
     reminderCollapsed: reminderCollapsed ?? this.reminderCollapsed,
     productPage: productPage ?? this.productPage,
+    pageSerial: pageSerial ?? this.pageSerial,
   );
 
   @override
@@ -72,6 +80,7 @@ class ShoppingSiteState extends Equatable {
     failed,
     reminderCollapsed,
     productPage,
+    pageSerial,
   ];
 }
 
@@ -99,6 +108,16 @@ class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
   /// Code de la boutique à mesurer, `null` pour un autre site.
   String? _merchant;
 
+  /// Adresse complète de la page affichée : champ privé, jamais dans l'état
+  /// (`Equatable`, journaux) ni dans `toString`. Sert seulement à
+  /// reconnaître une page déjà dans la sélection
+  /// (`ShoppingSelectionStore.linesForPage`).
+  Uri? _shownPage;
+
+  /// Adresse de la page affichée (départ, puis chaque [pageShown]), nulle
+  /// avant l'ouverture. Ne jamais la mesurer ni la journaliser.
+  Uri? get shownPage => _shownPage;
+
   /// Écran ouvert sur [startUrl] : l'hôte de départ s'affiche, et
   /// l'ouverture est mesurée une fois par écran. [withParcel] : ouvert pour
   /// un colis déjà demandé (« Commander chez »).
@@ -110,10 +129,12 @@ class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
     if (isClosed || _openedLogged) return;
     _openedLogged = true;
     _merchant = shoppingVitrineAnalyticsCode(merchantCode);
+    _shownPage = startUrl;
     emit(
       state.copyWith(
         host: startUrl.host,
         productPage: isShoppingProductPageReadable(startUrl),
+        pageSerial: state.pageSerial + 1,
       ),
     );
     unawaited(
@@ -135,13 +156,16 @@ class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
   /// Adresse `https` de la page affichée (changement d'adresse de la
   /// WebView, fin de chargement) : l'hôte de la ligne au cadenas la suit, et
   /// le bouton « Ajouter à ma sélection » se grise hors d'une page lisible
-  /// ([ShoppingSiteState.productPage]).
+  /// ([ShoppingSiteState.productPage]) ; l'adresse est gardée en privé
+  /// ([shownPage]) et [ShoppingSiteState.pageSerial] avance.
   void pageShown(Uri page) {
     if (isClosed || page.host.isEmpty) return;
+    _shownPage = page;
     emit(
       state.copyWith(
         host: page.host,
         productPage: isShoppingProductPageReadable(page),
+        pageSerial: state.pageSerial + 1,
       ),
     );
   }

@@ -29804,11 +29804,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get shoppingSelectionAdded => 'Item added to your selection';
-
-  @override
-  String get shoppingSelectionReplaced =>
-      'This item was already in your selection, it\'s been updated';
+  String get shoppingSelectionAdded => 'Added to your selection';
 
   @override
   String get shoppingSelectionFull =>
@@ -29819,20 +29815,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Open an item\'s page to add it. Your cart, checkout and account are never read.';
 
   @override
-  String get shoppingSelectionPaymentPage =>
-      'This page contains a payment or sign-in field, so it isn\'t read. Add the item manually.';
-
-  @override
   String get shoppingSelectionPageChanged =>
       'The page just changed. Tap the button again.';
 
   @override
   String get shoppingSelectionReadFailed =>
-      'We couldn\'t read this item. Try again, or add it manually.';
-
-  @override
-  String get shoppingSelectionNoInfo =>
-      'This page doesn\'t give the item\'s details. Add it manually.';
+      'We couldn\'t read this page. Try again.';
 
   @override
   String get shoppingSelectionTitle => 'My selection';
@@ -29848,10 +29836,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingSelectionNoPrice => 'Price not read';
 
   @override
-  String get shoppingSelectionManualAction => 'Add manually';
+  String get shoppingItemDetailsEditTitle => 'Item details';
 
   @override
-  String get shoppingSelectionManualTitle => 'Add the item manually';
+  String get shoppingItemDetailsQuantity => 'Quantity';
+
+  @override
+  String get shoppingItemDetailsQuantityLess => 'One less';
+
+  @override
+  String get shoppingItemDetailsQuantityMore => 'One more';
+
+  @override
+  String get shoppingItemDetailsOptions => 'Size, color, details';
+
+  @override
+  String get shoppingItemDetailsOptionsHint => 'E.g. M, navy blue';
+
+  @override
+  String get shoppingItemDetailsSave => 'Save';
+
+  @override
+  String get shoppingItemDetailsSkip => 'Skip';
+
+  @override
+  String get shoppingSelectionMerged =>
+      'Same item, same details: the quantity has been updated';
+
+  @override
+  String get shoppingSelectionAlready => 'Already added';
+
+  @override
+  String get shoppingPageLinesTitle => 'In your selection';
+
+  @override
+  String get shoppingPageLinesAddAnother => 'Add another size';
 
   @override
   String get shoppingSelectionManualName => 'Item name';
@@ -29860,20 +29879,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingSelectionManualPrice => 'Price (optional)';
 
   @override
-  String get shoppingSelectionManualLink => 'Item link';
-
-  @override
   String get shoppingSelectionManualPhoto => 'Attach a photo';
 
   @override
   String get shoppingSelectionManualPhotoAttached => 'Photo attached';
-
-  @override
-  String get shoppingSelectionManualSubmit => 'Add the item';
-
-  @override
-  String get shoppingSelectionManualBadLink =>
-      'This link can\'t be added: it must start with https://';
 
   @override
   String shoppingSelectionItems(int count) {

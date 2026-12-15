@@ -107,7 +107,7 @@ const kShoppingProductNameMaxChars = 200;
 /// Longueur maximale d'un lien d'article ou d'image.
 const kShoppingProductUrlMaxChars = 500;
 
-/// Prix maximal d'un article (lu sur sa fiche ou saisi à la main).
+/// Prix maximal d'un article (lu sur sa fiche ou saisi dans ses précisions).
 const kShoppingItemMaxPrice = 100000;
 
 /// Clés gardées dans un bloc JSON-LD : exactement celles du tableau `K` du
@@ -141,7 +141,7 @@ const kShoppingProductMetaKeys = [
 
 /// Lit l'enveloppe [raw] rendue par `kShoppingProductReaderScript` pour la
 /// page [page] (adresse contrôlée avant le script) ; [title] est le titre
-/// de la page, pour l'ajout à la main.
+/// de la page, pour un article au titre de la page.
 ///
 /// - [raw] est une chaîne JSON (iOS), une chaîne JSON encodée une seconde
 ///   fois (Android), ou déjà un objet ; plus de 65 536 caractères, illisible
@@ -411,7 +411,7 @@ String _comparablePath(Uri url) {
 /// [page] sans identifiant, paramètres ni fragment (où vivent les jetons de
 /// session) : schéma `https`, hôte, port explicite et chemin ; nul au-delà
 /// de 500 caractères (jamais un lien plus long dans un article). Sert aussi
-/// au préremplissage de l'ajout à la main (`ShoppingProductReader
+/// au lien d'un article au titre de la page (`ShoppingProductReader
 /// .manualPrefill`).
 Uri? shoppingProductPageLink(Uri page) {
   final link = Uri(

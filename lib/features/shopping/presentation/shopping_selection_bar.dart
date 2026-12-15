@@ -4,8 +4,9 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
-import 'package:dony/features/shopping/domain/shopping_product_snapshot.dart';
-import 'package:dony/features/shopping/presentation/shopping_manual_item_sheet.dart';
+import 'package:dony/features/shopping/domain/shopping_selection.dart';
+import 'package:dony/features/shopping/presentation/shopping_item_details_sheet.dart';
+import 'package:dony/features/shopping/presentation/shopping_page_lines_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_product_reader.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -18,15 +19,25 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// lecteur d'écran) et ouvre la sélection ([onOpenSelection], inerte tant
 /// qu'il est nul).
 ///
+/// L'ajout réussit toujours sur une page d'article (lot 2c) : la feuille de
+/// précisions (`ShoppingItemDetailsSheet`) s'ouvre aussitôt, titrée
+/// « Ajouté à votre sélection » (la confirmation de l'ajout, aucun message
+/// en bas). Les refus (page qui n'est pas un article, page changée, adresse
+/// illisible, sélection pleine) et une fusion de lignes se disent par un
+/// message.
+///
+/// Page affichée déjà dans la sélection (`ShoppingSiteCubit.shownPage`,
+/// relue à chaque `ShoppingSiteState.pageSerial`, passée par
+/// `ShoppingSelectionStore.linesForPage`) : « Déjà ajouté » (coche), qui
+/// ouvre « Dans votre sélection » (`ShoppingPageLinesSheet` : ses lignes,
+/// « Retirer », « Ajouter une autre taille »), puis « Retirer » (la ligne,
+/// ou la feuille s'il y en a plusieurs) et le sac. Un second appui sur une
+/// page déjà dans la sélection n'ajoute donc jamais de ligne.
+///
 /// Hors d'une page lisible (`ShoppingSiteState.productPage` faux : panier,
 /// caisse, paiement, connexion, compte), le bouton est grisé et l'indice
 /// s'affiche dessous ; son appui relit quand même la page, l'état de l'écran
-/// pouvant avoir un temps de retard sur la WebView. Chaque geste se termine
-/// par un message (ajouté, mis à jour, sélection pleine, page refusée…).
-/// Quand la page ne se lit pas mais qu'elle reste une page d'article (pas
-/// d'informations, cadre de paiement, réponse illisible), le message porte
-/// l'action « Ajouter à la main », qui ouvre `ShoppingManualItemSheet`
-/// préremplie avec le lien et le titre de la page.
+/// pouvant avoir un temps de retard sur la WebView.
 ///
 /// Effacée clavier ouvert : la page garde toute la place. Masquée du replay.
 /// Doit vivre sous un `ShoppingSiteCubit` et un `ShoppingSelectionCubit`.
@@ -39,6 +50,7 @@ class ShoppingSelectionBar extends StatelessWidget {
     required this.merchantName,
     this.siteHost,
     this.onOpenSelection,
+    this.pickPhoto,
   });
 
   /// Lecteur de la fiche produit affichée.
@@ -62,51 +74,55 @@ class ShoppingSelectionBar extends StatelessWidget {
   /// fait rien.
   final VoidCallback? onOpenSelection;
 
-  /// Délai d'un message qui propose l'ajout à la main : le temps de lire le
-  /// message puis de toucher l'action.
-  static const _manualNoticeDuration = Duration(seconds: 8);
+  /// Choix de la photo dans la feuille de précisions (tests) ; nul : la
+  /// galerie.
+  final Future<String?> Function()? pickPhoto;
 
-  Future<void> _add(BuildContext context) async {
+  Future<void> _add(BuildContext context, {bool asNewLine = false}) async {
+    if (!context.mounted) return;
     await context.read<ShoppingSelectionCubit>().addFromPage(
       reader,
       merchantKey: merchantKey,
       merchantCode: merchantCode,
       merchantName: merchantName,
       siteHost: siteHost,
+      asNewLine: asNewLine,
     );
   }
 
-  /// « Ajouter à la main » : la feuille s'ouvre avec le lien et le titre de
-  /// la page ; elle annonce elle-même l'ajout.
-  Future<void> _openManual(
-    BuildContext context,
-    ShoppingProductManual manual,
-  ) async {
-    if (!context.mounted) return;
-    await ShoppingManualItemSheet.show(
-      context,
-      productUrl: manual.productUrl,
-      title: manual.title,
-      merchantKey: merchantKey,
-      merchantCode: merchantCode,
-      merchantName: merchantName,
-      siteHost: siteHost,
-    );
-  }
+  /// « Dans votre sélection » pour la page [page] ; « Ajouter une autre
+  /// taille » ajoute une nouvelle ligne une fois la feuille fermée.
+  Future<void> _openLines(BuildContext context, Uri page) =>
+      ShoppingPageLinesSheet.show(
+        context,
+        page: page,
+        onAddAnother: () => unawaited(_add(context, asNewLine: true)),
+      );
 
-  void _showNotice(
+  /// « Retirer » de la barre : la seule ligne de la page, ou le choix dans
+  /// « Dans votre sélection » s'il y en a plusieurs.
+  void _remove(
     BuildContext context,
-    ShoppingSelectionNotice notice,
-    ShoppingProductManual? manual,
+    Uri page,
+    List<ShoppingSelectionItem> lines,
   ) {
+    if (lines.length == 1) {
+      unawaited(
+        context.read<ShoppingSelectionCubit>().remove(lines.single.localId),
+      );
+      return;
+    }
+    unawaited(_openLines(context, page));
+  }
+
+  void _onNotice(BuildContext context, ShoppingSelectionState state) {
     final l = context.l10n;
+    final notice = state.notice!;
     final (message, type) = switch (notice) {
-      ShoppingSelectionNotice.added => (
-        l.shoppingSelectionAdded,
-        DonySnackbarType.success,
-      ),
-      ShoppingSelectionNotice.replaced => (
-        l.shoppingSelectionReplaced,
+      ShoppingSelectionNotice.added ||
+      ShoppingSelectionNotice.replaced => (null, DonySnackbarType.info),
+      ShoppingSelectionNotice.merged => (
+        l.shoppingSelectionMerged,
         DonySnackbarType.info,
       ),
       ShoppingSelectionNotice.full => (
@@ -117,10 +133,6 @@ class ShoppingSelectionBar extends StatelessWidget {
         l.shoppingSelectionNotProductPage,
         DonySnackbarType.info,
       ),
-      ShoppingSelectionNotice.paymentPage => (
-        l.shoppingSelectionPaymentPage,
-        DonySnackbarType.info,
-      ),
       ShoppingSelectionNotice.pageChanged => (
         l.shoppingSelectionPageChanged,
         DonySnackbarType.info,
@@ -129,22 +141,22 @@ class ShoppingSelectionBar extends StatelessWidget {
         l.shoppingSelectionReadFailed,
         DonySnackbarType.error,
       ),
-      ShoppingSelectionNotice.noInfo => (
-        l.shoppingSelectionNoInfo,
-        DonySnackbarType.info,
-      ),
     };
-    if (manual == null) {
+    if (message != null) {
       DonySnackbar.show(context, message: message, type: type);
       return;
     }
-    DonySnackbar.show(
-      context,
-      message: message,
-      type: type,
-      duration: _manualNoticeDuration,
-      actionLabel: l.shoppingSelectionManualAction,
-      onAction: () => unawaited(_openManual(context, manual)),
+    // Ajouté ou mis à jour : le titre de la feuille de précisions sert de
+    // confirmation.
+    final localId = state.addedLocalId;
+    if (localId == null) return;
+    unawaited(
+      ShoppingItemDetailsSheet.show(
+        context,
+        localId: localId,
+        justAdded: notice == ShoppingSelectionNotice.added,
+        pickPhoto: pickPhoto,
+      ),
     );
   }
 
@@ -161,74 +173,104 @@ class ShoppingSelectionBar extends StatelessWidget {
     final productPage = context.select<ShoppingSiteCubit, bool>(
       (c) => c.state.productPage,
     );
+    // Reconstruite à chaque page affichée : l'adresse elle-même reste
+    // privée au cubit, jamais dans son état.
+    context.select<ShoppingSiteCubit, int>((c) => c.state.pageSerial);
+    final shownPage = context.read<ShoppingSiteCubit>().shownPage;
     return BlocConsumer<ShoppingSelectionCubit, ShoppingSelectionState>(
-      listenWhen: (a, b) => b.notice != null && a.notice != b.notice,
-      listener: (context, state) =>
-          _showNotice(context, state.notice!, state.manual),
-      builder: (context, state) => DonyReplayMask(
-        child: DecoratedBox(
-          key: const Key('shopping-selection-bar'),
-          decoration: BoxDecoration(
-            color: cs.surface,
-            border: Border(bottom: BorderSide(color: cs.outlineVariant)),
-          ),
-          child: Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(
-              hPad,
-              DonySpacing.xs,
-              hPad - DonySpacing.md,
-              DonySpacing.xs,
+      listenWhen: (a, b) =>
+          b.notice != null &&
+          (a.notice != b.notice || a.addedLocalId != b.addedLocalId),
+      listener: _onNotice,
+      builder: (context, state) {
+        final lines = ShoppingSelectionStore.linesForPage(shownPage);
+        final already = shownPage != null && lines.isNotEmpty;
+        return DonyReplayMask(
+          child: DecoratedBox(
+            key: const Key('shopping-selection-bar'),
+            decoration: BoxDecoration(
+              color: cs.surface,
+              border: Border(bottom: BorderSide(color: cs.outlineVariant)),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      // Grisé hors fiche, mais toujours actif : l'appui
-                      // relit la page.
-                      child: Opacity(
-                        opacity: productPage ? 1 : 0.5,
-                        child: DonyButton(
-                          key: const Key('shopping-selection-add'),
-                          label: l.shoppingSelectionAdd,
-                          iconAsset: 'plus',
-                          // Sous le rappel, au-dessus de la page : sans halo
-                          // qui déborderait sur le site.
-                          flat: true,
-                          isLoading: state.busy,
-                          onPressed: () => unawaited(_add(context)),
+            child: Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                hPad,
+                DonySpacing.xs,
+                hPad - DonySpacing.md,
+                DonySpacing.xs,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      if (already) ...[
+                        Expanded(
+                          child: DonyButton(
+                            key: const Key('shopping-selection-already'),
+                            label: l.shoppingSelectionAlready,
+                            iconAsset: 'check',
+                            variant: DonyButtonVariant.secondary,
+                            flat: true,
+                            onPressed: () =>
+                                unawaited(_openLines(context, shownPage)),
+                          ),
+                        ),
+                        const SizedBox(width: DonySpacing.xs),
+                        DonyButton(
+                          key: const Key('shopping-selection-remove'),
+                          label: l.shoppingSelectionRemove,
+                          variant: DonyButtonVariant.destructiveGhost,
+                          fullWidth: false,
+                          onPressed: () => _remove(context, shownPage, lines),
+                        ),
+                      ] else
+                        Expanded(
+                          // Grisé hors fiche, mais toujours actif : l'appui
+                          // relit la page.
+                          child: Opacity(
+                            opacity: productPage ? 1 : 0.5,
+                            child: DonyButton(
+                              key: const Key('shopping-selection-add'),
+                              label: l.shoppingSelectionAdd,
+                              iconAsset: 'plus',
+                              // Sous le rappel, au-dessus de la page : sans
+                              // halo qui déborderait sur le site.
+                              flat: true,
+                              isLoading: state.busy,
+                              onPressed: () => unawaited(_add(context)),
+                            ),
+                          ),
+                        ),
+                      const SizedBox(width: DonySpacing.xs),
+                      _SelectionBag(
+                        count: state.items.length,
+                        onPressed: onOpenSelection,
+                      ),
+                    ],
+                  ),
+                  if (!productPage && !already)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        top: DonySpacing.xs,
+                        end: DonySpacing.md,
+                      ),
+                      child: Text(
+                        l.shoppingSelectionNotProductPage,
+                        key: const Key('shopping-selection-hint'),
+                        style: tt.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                          height: 1.35,
                         ),
                       ),
                     ),
-                    const SizedBox(width: DonySpacing.xs),
-                    _SelectionBag(
-                      count: state.items.length,
-                      onPressed: onOpenSelection,
-                    ),
-                  ],
-                ),
-                if (!productPage)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      top: DonySpacing.xs,
-                      end: DonySpacing.md,
-                    ),
-                    child: Text(
-                      l.shoppingSelectionNotProductPage,
-                      key: const Key('shopping-selection-hint'),
-                      style: tt.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                        height: 1.35,
-                      ),
-                    ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

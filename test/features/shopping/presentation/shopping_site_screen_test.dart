@@ -1144,7 +1144,8 @@ void main() {
       expect(item.merchantKey, 'zara');
       expect(item.merchantName, 'Zara');
       expect(item.name, 'Robe midi satinée');
-      expect(find.text('Article ajouté à votre sélection'), findsOneWidget);
+      // La feuille de précisions s'ouvre : son titre confirme l'ajout.
+      expect(find.text('Ajouté à votre sélection'), findsOneWidget);
       expect(
         emitted(AnalyticsEvents.shoppingSelectionItemAdded).single['merchant'],
         'zara',
@@ -1231,6 +1232,7 @@ void main() {
       expect(item.productUrl, Uri.parse('https://shop.example.com/robe-rouge'));
       expect(emitted(AnalyticsEvents.shoppingSelectionItemAdded).single, {
         'source': 'page',
+        'variant': false,
         'with_price': true,
         'with_image': false,
         'count': 1,

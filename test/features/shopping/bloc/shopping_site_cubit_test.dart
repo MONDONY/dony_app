@@ -146,6 +146,39 @@ void main() {
       expect(c.state.productPage, isFalse);
     });
 
+    test('shownPage follows pageShown and never appears in state nor '
+        'toString', () {
+      final c = cubit();
+      expect(c.shownPage, isNull);
+      expect(c.state.pageSerial, 0);
+
+      c.opened(merchantCode: 'zara', startUrl: _zara, withParcel: false);
+      expect(c.shownPage, _zara);
+      expect(c.state.pageSerial, 1);
+
+      final robe = Uri.parse(
+        'https://www.zara.com/fr/fr/robe-p1.html?v1=2&session=secret',
+      );
+      c.pageShown(robe);
+      expect(c.shownPage, robe);
+      expect(c.state.pageSerial, 2);
+      // La même page de nouveau (fin de chargement) : la barre relit quand
+      // même.
+      c.pageShown(robe);
+      expect(c.state.pageSerial, 3);
+
+      // Une adresse sans hôte n'est pas une page affichée.
+      c.pageShown(Uri.parse('about:blank'));
+      expect(c.shownPage, robe);
+      expect(c.state.pageSerial, 3);
+
+      for (final text in ['${c.state}', '${c.state.props}', '$c']) {
+        expect(text, isNot(contains('secret')));
+        expect(text, isNot(contains('robe')));
+        expect(text, isNot(contains('/fr/')));
+      }
+    });
+
     test('productPage : ouvert directement sur un panier, grisé', () {
       final c = cubit()
         ..opened(merchantCode: 'zara', startUrl: _zara, withParcel: false);

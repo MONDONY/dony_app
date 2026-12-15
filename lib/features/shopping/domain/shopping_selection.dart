@@ -14,11 +14,10 @@ enum ShoppingItemSource {
   /// Lu sur la fiche produit (« Ajouter à ma sélection »).
   page,
 
-  /// Ajouté au titre de la page : la fiche ne donnait pas ses informations.
+  /// Ajouté au titre de la page : la fiche ne donnait pas ses informations
+  /// (pas de données produit, cadre de paiement, réponse illisible). Sans
+  /// prix ni image : la feuille de précisions propose de les compléter.
   title,
-
-  /// Ajouté à la main (retiré au lot 2c, tâche B2).
-  manual,
 }
 
 /// Article de la sélection Yadony de la session : ce que l'expéditeur veut

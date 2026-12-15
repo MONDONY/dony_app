@@ -123,6 +123,8 @@ void main() {
       AnalyticsEvents.shoppingSiteCardFailed,
       AnalyticsEvents.shoppingSelectionItemAdded,
       AnalyticsEvents.shoppingSelectionReadFailed,
+      AnalyticsEvents.shoppingSelectionDetailsSaved,
+      AnalyticsEvents.shoppingSelectionDetailsSkipped,
       AnalyticsEvents.shoppingItemLinkOpened,
       AnalyticsEvents.blocError,
     ];
@@ -234,6 +236,14 @@ void main() {
     expect(
       AnalyticsEvents.shoppingSelectionReadFailed,
       'shopping_selection_read_failed',
+    );
+    expect(
+      AnalyticsEvents.shoppingSelectionDetailsSaved,
+      'shopping_selection_details_saved',
+    );
+    expect(
+      AnalyticsEvents.shoppingSelectionDetailsSkipped,
+      'shopping_selection_details_skipped',
     );
   });
 }

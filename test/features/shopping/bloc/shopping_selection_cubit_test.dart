@@ -16,8 +16,10 @@ import '../../../helpers/shopping_selection_test_doubles.dart';
 class _MockAnalytics extends Mock implements AnalyticsService {}
 
 /// « Ajouter à ma sélection » : ce qu'une lecture de fiche produit devient
-/// (article ajouté, remplacé, sélection pleine, refus), le message affiché et
-/// les mesures, qui ne portent jamais un nom ni une adresse.
+/// (article ajouté, au titre de la page, remplacé, sélection pleine, refus),
+/// les précisions de chaque ligne (quantité, taille, fusion), le message
+/// affiché et les mesures, qui ne portent jamais un nom, des précisions ni
+/// une adresse.
 void main() {
   late _MockAnalytics analytics;
   late FakeShoppingImages images;
@@ -100,10 +102,12 @@ void main() {
     expect(item.localId, isNotEmpty);
     expect(c.state.items, hasLength(1));
     expect(c.state.notice, ShoppingSelectionNotice.added);
+    expect(c.state.addedLocalId, item.localId);
     expect(c.state.busy, isFalse);
     expect(emitted(AnalyticsEvents.shoppingSelectionItemAdded).single, {
       'merchant': 'zara',
       'source': 'page',
+      'variant': false,
       'with_price': true,
       'with_image': true,
       'count': 1,
@@ -122,6 +126,7 @@ void main() {
       'Robe midi satinée, noire',
     );
     expect(c.state.notice, ShoppingSelectionNotice.replaced);
+    expect(c.state.addedLocalId, ShoppingSelectionStore.items.single.localId);
     expect(emitted(AnalyticsEvents.shoppingSelectionItemAdded), hasLength(1));
     await c.close();
   });
@@ -145,45 +150,30 @@ void main() {
     await c.close();
   });
 
-  test('refusals and manual page : notice per reason, nothing added', () async {
+  test('refusals : notice per reason, nothing added', () async {
     final c = cubit();
     final cases = {
       ShoppingProductReadFailure.blockedPage:
           ShoppingSelectionNotice.notProductPage,
-      ShoppingProductReadFailure.sensitivePage:
-          ShoppingSelectionNotice.paymentPage,
       ShoppingProductReadFailure.pageChanged:
           ShoppingSelectionNotice.pageChanged,
+      // Sans lien ni titre de la page (adresse illisible) : rien à ajouter.
+      ShoppingProductReadFailure.sensitivePage:
+          ShoppingSelectionNotice.readFailed,
       ShoppingProductReadFailure.invalidResult:
           ShoppingSelectionNotice.readFailed,
     };
     for (final MapEntry(key: reason, value: notice) in cases.entries) {
       expect(await add(c, ShoppingProductRefused(reason)), isNull);
       expect(c.state.notice, notice, reason: reason.name);
+      expect(c.state.addedLocalId, isNull);
     }
-    final manual = await add(
-      c,
-      ShoppingProductManual(
-        productUrl: Uri.parse('https://www.amazon.fr/dp/B0C1ABCD23'),
-        title: 'Bouilloire électrique',
-      ),
-      merchantKey: 'amazon',
-      merchantCode: 'amazon',
-    );
-    expect(manual, isNull);
-    expect(c.state.notice, ShoppingSelectionNotice.noInfo);
     expect(ShoppingSelectionStore.items, isEmpty);
     expect(
       emitted(
         AnalyticsEvents.shoppingSelectionReadFailed,
       ).map((p) => p['reason']),
-      [
-        'blockedPage',
-        'sensitivePage',
-        'pageChanged',
-        'invalidResult',
-        'no_metadata',
-      ],
+      ['blockedPage', 'pageChanged', 'invalidResult', 'invalidResult'],
     );
     await c.close();
   });
@@ -242,7 +232,7 @@ void main() {
     });
     const allowedText = {
       'page',
-      'manual',
+      'title',
       'blockedPage',
       'sensitivePage',
       'pageChanged',
@@ -268,12 +258,22 @@ void main() {
     ];
     expect(added.first, {
       'source': 'page',
+      'variant': false,
       'with_price': true,
       'with_image': true,
       'count': 1,
     });
     expect(added[1]['with_price'], isFalse);
     expect(added[1]['with_image'], isFalse);
+    // Article au titre de la page : `read` dit pourquoi, jamais le titre.
+    expect(added[2], {
+      'source': 'title',
+      'read': 'no_metadata',
+      'variant': false,
+      'with_price': false,
+      'with_image': false,
+      'count': 3,
+    });
     await c.close();
   });
 
@@ -526,144 +526,313 @@ void main() {
     });
   });
 
-  group('add by hand', () {
-    final link = Uri.parse('https://www.amazon.fr/dp/B0C1ABCD23');
+  group('details', () {
+    test(
+      'updateDetails stores quantity, options, name, price and photo',
+      () async {
+        final c = cubit();
+        await add(
+          c,
+          ShoppingProductManual(
+            productUrl: Uri.parse('https://www.amazon.fr/dp/B0C1ABCD23'),
+            title: 'Bouilloire',
+          ),
+          merchantKey: 'amazon',
+          merchantCode: 'amazon',
+        );
+        final localId = ShoppingSelectionStore.items.single.localId;
 
-    Future<ShoppingSelectionAdd?> manual(
-      ShoppingSelectionCubit c, {
-      String name = 'Bouilloire électrique',
-      Uri? productUrl,
-      double? price,
-      String? currency,
-      String? photo,
-    }) => c.addManual(
-      name: name,
-      productUrl: productUrl ?? link,
-      priceAmount: price,
-      priceCurrency: currency,
-      photoPath: photo,
-      merchantKey: 'amazon',
-      merchantCode: 'amazon',
-      merchantName: 'Amazon',
+        final merged = await c.updateDetails(
+          localId,
+          quantity: 3,
+          options: '  Noire,   1,7 L ',
+          name: 'Bouilloire électrique',
+          priceAmount: 29.99,
+          priceCurrency: 'EUR',
+          photoPath: '/tmp/dony_media_photo.jpg',
+        );
+
+        expect(merged, isFalse);
+        final item = ShoppingSelectionStore.items.single;
+        expect(item.localId, localId);
+        expect(item.quantity, 3);
+        expect(item.options, 'Noire, 1,7 L');
+        expect(item.name, 'Bouilloire électrique');
+        expect(item.priceAmount, 29.99);
+        expect(item.priceCurrency, 'EUR');
+        expect(images.adopted.single, (
+          path: '/tmp/dony_media_photo.jpg',
+          localId: localId,
+        ));
+        expect(item.localImagePath, '/selection/$localId.jpg');
+        // La photo choisie est rangée dans le dossier de la sélection, puis
+        // son original est effacé.
+        expect(images.discarded, ['/tmp/dony_media_photo.jpg']);
+        expect(emitted(AnalyticsEvents.shoppingSelectionDetailsSaved).single, {
+          'merchant': 'amazon',
+          'quantity': 3,
+          'with_options': true,
+          'with_price': true,
+          'merged': false,
+        });
+        await c.close();
+      },
     );
 
-    test('a pasted link loses its session and tracking params', () async {
+    test('a price out of bounds or outside ISO 4217 is not kept', () async {
       final c = cubit();
-      final result = await manual(
-        c,
-        productUrl: Uri.parse(
-          'https://www.amazon.fr/dp/B0C1ABCD23?th=1&token=abc&sid=9'
-          '&utm_source=x#avis',
-        ),
+      await add(c, found(price: null));
+      final localId = ShoppingSelectionStore.items.single.localId;
+      for (final (amount, currency) in [
+        (0.0, 'EUR'),
+        (100001.0, 'EUR'),
+        (10.0, 'XYZ'),
+        (120.0, 'RMB'),
+      ]) {
+        await c.updateDetails(
+          localId,
+          quantity: 1,
+          options: null,
+          priceAmount: amount,
+          priceCurrency: currency,
+        );
+        expect(ShoppingSelectionStore.items.single.priceAmount, isNull);
+      }
+      await c.updateDetails(
+        localId,
+        quantity: 1,
+        options: null,
+        priceAmount: 15000,
+        priceCurrency: 'XOF',
       );
+      expect(ShoppingSelectionStore.items.single.priceAmount, 15000);
+      expect(ShoppingSelectionStore.items.single.priceCurrency, 'XOF');
+      await c.close();
+    });
+
+    test(
+      'a line gone : nothing saved, the picked photo is discarded',
+      () async {
+        final c = cubit();
+        expect(
+          await c.updateDetails(
+            'gone',
+            quantity: 2,
+            options: 'M',
+            photoPath: '/tmp/p.jpg',
+          ),
+          isFalse,
+        );
+        expect(images.adopted, isEmpty);
+        expect(images.discarded, ['/tmp/p.jpg']);
+        expect(await c.detailsSkipped('gone'), isFalse);
+        await c.close();
+      },
+    );
+
+    test('asNewLine appends a second line with its own image file', () async {
+      images.onFetch = (_, localId) =>
+          ShoppingImageFetched('/selection/$localId.jpg', 'image/jpeg', 120);
+      final c = cubit();
+      final image = Uri.parse('https://static.zara.net/robe.jpg');
+      await add(c, found(image: image));
+      await pumpEventQueue();
+      final first = ShoppingSelectionStore.items.single;
+      await c.updateDetails(first.localId, quantity: 1, options: 'M');
+
+      final result = await c.addFromRead(
+        found(image: image),
+        merchantKey: 'zara',
+        merchantCode: 'zara',
+        merchantName: 'Zara',
+        asNewLine: true,
+      );
+      await pumpEventQueue();
+
       expect(result, ShoppingSelectionAdd.added);
+      expect(ShoppingSelectionStore.items, hasLength(2));
+      final second = ShoppingSelectionStore.items.last;
+      expect(second.localId, isNot(first.localId));
+      expect(second.options, isNull);
+      expect(c.state.addedLocalId, second.localId);
+      expect(second.localImagePath, '/selection/${second.localId}.jpg');
       expect(
-        ShoppingSelectionStore.items.single.productUrl,
-        Uri.parse('https://www.amazon.fr/dp/B0C1ABCD23?th=1'),
+        ShoppingSelectionStore.items.first.localImagePath,
+        '/selection/${first.localId}.jpg',
+      );
+      expect(
+        emitted(AnalyticsEvents.shoppingSelectionItemAdded).last['variant'],
+        isTrue,
       );
       await c.close();
     });
 
-    test('added with source manual, photo copied under its localId', () async {
-      final c = cubit();
-      final result = await manual(
-        c,
-        name: '  Bouilloire   électrique ',
-        price: 29.99,
-        currency: 'EUR',
-        photo: '/tmp/dony_media_photo.jpg',
-      );
+    test(
+      'Passer after Ajouter une autre taille merges into quantity 2',
+      () async {
+        images.onFetch = (_, localId) =>
+            ShoppingImageFetched('/selection/$localId.jpg', 'image/jpeg', 120);
+        final c = cubit();
+        final image = Uri.parse('https://static.zara.net/robe.jpg');
+        await add(c, found(image: image));
+        await pumpEventQueue();
+        final first = ShoppingSelectionStore.items.single;
+        expect(await c.detailsSkipped(first.localId), isFalse);
 
-      expect(result, ShoppingSelectionAdd.added);
-      final item = ShoppingSelectionStore.items.single;
-      expect(item.source, ShoppingItemSource.manual);
-      expect(item.name, 'Bouilloire électrique');
-      expect(item.productUrl, link);
-      expect(item.priceAmount, 29.99);
-      expect(item.priceCurrency, 'EUR');
-      expect(item.imageSourceUrl, isNull);
-      expect(images.adopted.single.path, '/tmp/dony_media_photo.jpg');
-      expect(images.adopted.single.localId, item.localId);
-      expect(item.localImagePath, '/selection/${item.localId}.jpg');
-      // La photo choisie est rangée dans le dossier de la sélection, puis
-      // son original est effacé.
-      expect(images.discarded, ['/tmp/dony_media_photo.jpg']);
-      expect(c.state.notice, ShoppingSelectionNotice.added);
-      expect(emitted(AnalyticsEvents.shoppingSelectionItemAdded).single, {
-        'merchant': 'amazon',
-        'source': 'manual',
+        await c.addFromRead(
+          found(image: image),
+          merchantKey: 'zara',
+          merchantCode: 'zara',
+          merchantName: 'Zara',
+          asNewLine: true,
+        );
+        await pumpEventQueue();
+        final second = ShoppingSelectionStore.items.last;
+
+        expect(await c.detailsSkipped(second.localId), isTrue);
+        final kept = ShoppingSelectionStore.items.single;
+        expect(kept.localId, first.localId);
+        expect(kept.quantity, 2);
+        expect(kept.localImagePath, '/selection/${first.localId}.jpg');
+        expect(images.discarded, ['/selection/${second.localId}.jpg']);
+        expect(c.state.notice, ShoppingSelectionNotice.merged);
+        expect(emitted(AnalyticsEvents.shoppingSelectionDetailsSkipped), [
+          {'merchant': 'zara', 'merged': false},
+          {'merchant': 'zara', 'merged': true},
+        ]);
+        await c.close();
+      },
+    );
+
+    test('updateDetails to the options of another line merges and deletes '
+        'the merged image', () async {
+      images.onFetch = (_, localId) =>
+          ShoppingImageFetched('/selection/$localId.jpg', 'image/jpeg', 120);
+      final c = cubit();
+      final image = Uri.parse('https://static.zara.net/robe.jpg');
+      await add(c, found(image: image));
+      await pumpEventQueue();
+      final first = ShoppingSelectionStore.items.single;
+      await c.updateDetails(first.localId, quantity: 2, options: 'M');
+      await c.addFromRead(
+        found(image: image),
+        merchantKey: 'zara',
+        merchantCode: 'zara',
+        merchantName: 'Zara',
+        asNewLine: true,
+      );
+      await pumpEventQueue();
+      final second = ShoppingSelectionStore.items.last;
+
+      // « m » : même précision une fois normalisée.
+      expect(
+        await c.updateDetails(second.localId, quantity: 3, options: ' m '),
+        isTrue,
+      );
+      final kept = ShoppingSelectionStore.items.single;
+      expect(kept.localId, first.localId);
+      expect(kept.quantity, 5);
+      expect(kept.localImagePath, '/selection/${first.localId}.jpg');
+      expect(images.discarded, ['/selection/${second.localId}.jpg']);
+      expect(c.state.notice, ShoppingSelectionNotice.merged);
+      expect(emitted(AnalyticsEvents.shoppingSelectionDetailsSaved).last, {
+        'merchant': 'zara',
+        'quantity': 5,
+        'with_options': true,
         'with_price': true,
-        'with_image': true,
-        'count': 1,
+        'merged': true,
       });
       await c.close();
     });
 
-    test('price is optional, fragment dropped', () async {
+    test(
+      'a photo picked on a line that merges goes to the kept line',
+      () async {
+        final c = cubit();
+        await add(c, found());
+        final first = ShoppingSelectionStore.items.single;
+        await c.addFromRead(
+          found(),
+          merchantKey: 'zara',
+          merchantCode: 'zara',
+          merchantName: 'Zara',
+          asNewLine: true,
+        );
+        final second = ShoppingSelectionStore.items.last;
+        await c.updateDetails(
+          second.localId,
+          quantity: 1,
+          options: null,
+          photoPath: '/tmp/p.jpg',
+        );
+        expect(ShoppingSelectionStore.items, hasLength(1));
+        expect(images.adopted.single.localId, first.localId);
+        expect(
+          ShoppingSelectionStore.items.single.localImagePath,
+          '/selection/${first.localId}.jpg',
+        );
+        await c.close();
+      },
+    );
+
+    test('the kept line without an image takes the merged one', () async {
+      images.onFetch = (_, localId) =>
+          ShoppingImageFetched('/selection/$localId.jpg', 'image/jpeg', 120);
       final c = cubit();
-      final result = await manual(
-        c,
-        productUrl: Uri.parse('https://www.amazon.fr/dp/B0C1ABCD23#avis'),
+      await add(c, found());
+      final first = ShoppingSelectionStore.items.single;
+      await c.addFromRead(
+        found(image: Uri.parse('https://static.zara.net/robe.jpg')),
+        merchantKey: 'zara',
+        merchantCode: 'zara',
+        merchantName: 'Zara',
+        asNewLine: true,
       );
-      expect(result, ShoppingSelectionAdd.added);
-      final item = ShoppingSelectionStore.items.single;
-      expect(item.priceAmount, isNull);
-      expect(item.priceCurrency, isNull);
-      expect(item.productUrl.hasFragment, isFalse);
-      expect(images.adopted, isEmpty);
-      await c.close();
-    });
-
-    test('bad input : nothing added', () async {
-      final c = cubit();
-      for (final bad in [
-        () => manual(c, name: '   '),
-        () => manual(c, productUrl: Uri.parse('http://www.amazon.fr/dp/x')),
-        () => manual(c, productUrl: Uri.parse('https://u:p@amazon.fr/dp/x')),
-        () => manual(
-          c,
-          productUrl: Uri.parse('https://www.amazon.fr/${'a' * 500}'),
-        ),
-        () => manual(c, price: 0, currency: 'EUR'),
-        () => manual(c, price: 100001, currency: 'EUR'),
-        () => manual(c, price: 10, currency: 'eur'),
-        () => manual(c, price: 10),
-      ]) {
-        expect(await bad(), isNull);
-      }
-      expect(ShoppingSelectionStore.items, isEmpty);
-      await c.close();
-    });
-
-    test('currency outside ISO 4217 (RMB) : the item is kept without a '
-        'price', () async {
-      final c = cubit();
-      final result = await manual(c, price: 120, currency: 'RMB');
-      expect(result, ShoppingSelectionAdd.added);
-      final item = ShoppingSelectionStore.items.single;
-      expect(item.name, 'Bouilloire électrique');
-      expect(item.priceAmount, isNull);
-      expect(item.priceCurrency, isNull);
+      await pumpEventQueue();
+      final second = ShoppingSelectionStore.items.last;
+      expect(await c.detailsSkipped(second.localId), isTrue);
       expect(
-        emitted(
-          AnalyticsEvents.shoppingSelectionItemAdded,
-        ).single['with_price'],
-        isFalse,
+        ShoppingSelectionStore.items.single.localImagePath,
+        '/selection/${second.localId}.jpg',
       );
-
-      await manual(
-        c,
-        productUrl: Uri.parse('https://www.amazon.fr/dp/XOF1'),
-        price: 15000,
-        currency: 'XOF',
-      );
-      expect(ShoppingSelectionStore.items.last.priceCurrency, 'XOF');
-      expect(ShoppingSelectionStore.items.last.priceAmount, 15000);
+      expect(ShoppingSelectionStore.items.single.localId, first.localId);
+      expect(images.discarded, isEmpty);
       await c.close();
     });
 
-    test('a page download still running for the same item never replaces '
-        'the photo picked by hand', () async {
+    test("removing one of two lines of the same product keeps the other's "
+        'image', () async {
+      images.onFetch = (_, localId) =>
+          ShoppingImageFetched('/selection/$localId.jpg', 'image/jpeg', 120);
+      final c = cubit();
+      final image = Uri.parse('https://static.zara.net/robe.jpg');
+      await add(c, found(image: image));
+      await pumpEventQueue();
+      final first = ShoppingSelectionStore.items.single;
+      await c.updateDetails(first.localId, quantity: 1, options: 'M');
+      await c.addFromRead(
+        found(image: image),
+        merchantKey: 'zara',
+        merchantCode: 'zara',
+        merchantName: 'Zara',
+        asNewLine: true,
+      );
+      await pumpEventQueue();
+      final second = ShoppingSelectionStore.items.last;
+      await c.updateDetails(second.localId, quantity: 1, options: 'L');
+
+      await c.remove(second.localId);
+
+      expect(images.discarded, ['/selection/${second.localId}.jpg']);
+      expect(
+        ShoppingSelectionStore.items.single.localImagePath,
+        '/selection/${first.localId}.jpg',
+      );
+      await c.close();
+    });
+
+    test('a page download still running for the same line never replaces '
+        'the photo picked in the details sheet', () async {
       final download = Completer<ShoppingImageFetch>();
       images.onFetch = (_, _) => download.future;
       final c = cubit();
@@ -677,93 +846,76 @@ void main() {
         merchantCode: 'amazon',
       );
       final localId = ShoppingSelectionStore.items.single.localId;
-      expect(images.fetches.single.localId, localId);
-
-      // La page ne se relit pas bien : l'article est repris à la main, avec
-      // sa photo, pendant que l'image de la page se télécharge encore.
-      expect(
-        await manual(c, photo: '/tmp/dony_media_photo.jpg'),
-        ShoppingSelectionAdd.replaced,
+      await c.updateDetails(
+        localId,
+        quantity: 1,
+        options: null,
+        photoPath: '/tmp/dony_media_photo.jpg',
       );
-      final manualPath = '/selection/$localId.jpg';
-      expect(ShoppingSelectionStore.items.single.localImagePath, manualPath);
+      final photoPath = '/selection/$localId.jpg';
+      expect(ShoppingSelectionStore.items.single.localImagePath, photoPath);
 
       download.complete(
         ShoppingImageFetched('/selection/$localId-page.jpg', 'image/jpeg', 90),
       );
       await pumpEventQueue();
-      expect(ShoppingSelectionStore.items.single.localImagePath, manualPath);
-      // La photo choisie n'est pas effacée par l'image de la page arrivée
-      // après elle.
-      expect(images.discarded, isNot(contains(manualPath)));
+      expect(ShoppingSelectionStore.items.single.localImagePath, photoPath);
+      expect(images.discarded, isNot(contains(photoPath)));
       await c.close();
     });
 
-    test('a page download failing after a photo picked by hand : no image '
-        'failure measured', () async {
-      final download = Completer<ShoppingImageFetch>();
-      images.onFetch = (_, _) => download.future;
+    test('details analytics carry only numbers, booleans and codes', () async {
       final c = cubit();
       await add(
         c,
         found(
-          url: 'https://www.amazon.fr/dp/B0C1ABCD23',
-          image: Uri.parse('https://m.media-amazon.com/bouilloire.jpg'),
+          url: 'https://boutique-secrete.example/robe',
+          name: 'Robe secrète',
         ),
-        merchantKey: 'amazon',
-        merchantCode: 'amazon',
+        merchantKey: 'boutique-secrete.example',
+        merchantCode: null,
       );
-      await manual(c, photo: '/tmp/dony_media_photo.jpg');
-      download.complete(
-        const ShoppingImageFetchFailed(ShoppingImageFailure.httpError),
-      );
-      await pumpEventQueue();
-      expect(ShoppingSelectionStore.items.single.localImagePath, isNotNull);
-      verifyNever(
+      await add(c, found());
+      for (final item in ShoppingSelectionStore.items) {
+        await c.updateDetails(
+          item.localId,
+          quantity: 2,
+          options: 'M, bleu, pour Awa',
+          name: 'Robe secrète de Awa',
+          priceAmount: 12,
+          priceCurrency: 'EUR',
+        );
+        await c.detailsSkipped(item.localId);
+      }
+      final calls = verify(
         () => analytics.logEvent(
-          AnalyticsEvents.shoppingSelectionImageFailed,
-          properties: any(named: 'properties'),
+          captureAny(),
+          properties: captureAny(named: 'properties'),
         ),
-      );
-      await c.close();
-    });
-
-    test('link of another site than the one open : « Autre site » under '
-        'its host', () async {
-      final c = cubit();
-      await c.addManual(
-        name: 'Robe midi',
-        productUrl: Uri.parse('https://www.zara.com/fr/fr/robe-p1.html'),
-        merchantKey: 'amazon',
-        merchantCode: 'amazon',
-        merchantName: 'Amazon',
-        siteHost: 'www.amazon.fr',
-      );
-      final item = ShoppingSelectionStore.items.single;
-      expect(item.merchantKey, 'zara.com');
-      expect(item.merchantCode, isNull);
-      expect(item.merchantName, 'zara.com');
-      expect(
-        emitted(AnalyticsEvents.shoppingSelectionItemAdded).single,
-        isNot(contains('merchant')),
-      );
-      await c.close();
-    });
-
-    test(
-      'selection full : full notice, the picked photo is discarded',
-      () async {
-        final c = cubit();
-        for (var i = 0; i < ShoppingSelectionStore.maxItems; i++) {
-          await manual(c, productUrl: Uri.parse('https://www.amazon.fr/dp/$i'));
+      ).captured;
+      final details = [
+        for (var i = 0; i < calls.length; i += 2)
+          if (calls[i] == AnalyticsEvents.shoppingSelectionDetailsSaved ||
+              calls[i] == AnalyticsEvents.shoppingSelectionDetailsSkipped)
+            calls[i + 1] as Map<String, Object>,
+      ];
+      expect(details, hasLength(4));
+      for (final properties in details) {
+        for (final MapEntry(:key, :value) in properties.entries) {
+          if (key == 'merchant') {
+            expect(value, 'zara');
+            continue;
+          }
+          expect(value is num || value is bool, isTrue, reason: key);
         }
-        expect(await manual(c, photo: '/tmp/p.jpg'), ShoppingSelectionAdd.full);
-        expect(c.state.notice, ShoppingSelectionNotice.full);
-        expect(images.adopted, isEmpty);
-        expect(images.discarded, ['/tmp/p.jpg']);
-        await c.close();
-      },
-    );
+        final text = properties.values.join('|');
+        expect(text, isNot(contains('Awa')));
+        expect(text, isNot(contains('bleu')));
+        expect(text, isNot(contains('secr')));
+        expect(text, isNot(contains('http')));
+      }
+      await c.close();
+    });
   });
 
   group('remove', () {
@@ -860,12 +1012,18 @@ void main() {
     });
   });
 
-  group('manual prefill after a failed read', () {
+  group('added under the page title', () {
     /// Scripts lancés dans la page : seule la lecture en lance un, le
-    /// préremplissage de l'ajout à la main aucun.
+    /// lien et le titre de la page aucun.
     late List<String> scripts;
+    late Uri? page;
 
-    setUp(() => scripts = []);
+    setUp(() {
+      scripts = [];
+      page = Uri.parse(
+        'https://www.zara.com/fr/fr/robe-p1.html?v1=2&utm_source=x#top',
+      );
+    });
 
     ShoppingProductReader reader(Object envelope, {String? title}) =>
         ShoppingProductReader(
@@ -873,84 +1031,147 @@ void main() {
             scripts.add(script);
             return envelope;
           },
-          currentUrl: () async =>
-              Uri.parse('https://www.zara.com/fr/fr/robe-p1.html?v1=2#top'),
+          currentUrl: () async => page,
           title: () async => title,
         );
 
-    test('payment frame : paymentPage with the page link and title', () async {
+    Future<ShoppingSelectionAdd?> addPage(
+      ShoppingSelectionCubit c,
+      ShoppingProductReader r,
+    ) => c.addFromPage(
+      r,
+      merchantKey: 'zara',
+      merchantCode: 'zara',
+      merchantName: 'Zara',
+    );
+
+    test('page without metadata is added under the page title with the real '
+        'link', () async {
       final c = cubit();
-      await c.addFromPage(
+      final result = await add(
+        c,
+        ShoppingProductManual(
+          productUrl: Uri.parse('https://www.amazon.fr/dp/B0C1ABCD23?th=1'),
+          title: 'Bouilloire électrique 1,7 L',
+        ),
+        merchantKey: 'amazon',
+        merchantCode: 'amazon',
+      );
+      expect(result, ShoppingSelectionAdd.added);
+      final item = ShoppingSelectionStore.items.single;
+      expect(item.source, ShoppingItemSource.title);
+      expect(item.name, 'Bouilloire électrique 1,7 L');
+      expect(
+        item.productUrl,
+        Uri.parse('https://www.amazon.fr/dp/B0C1ABCD23?th=1'),
+      );
+      expect(item.priceAmount, isNull);
+      expect(item.priceCurrency, isNull);
+      expect(item.imageSourceUrl, isNull);
+      expect(c.state.notice, ShoppingSelectionNotice.added);
+      expect(c.state.addedLocalId, item.localId);
+      expect(images.fetches, isEmpty);
+      expect(emitted(AnalyticsEvents.shoppingSelectionItemAdded).single, {
+        'merchant': 'amazon',
+        'source': 'title',
+        'read': 'no_metadata',
+        'variant': false,
+        'with_price': false,
+        'with_image': false,
+        'count': 1,
+      });
+      verifyNever(
+        () => analytics.logEvent(
+          AnalyticsEvents.shoppingSelectionReadFailed,
+          properties: any(named: 'properties'),
+        ),
+      );
+      await c.close();
+    });
+
+    test('payment frame and unreadable answer add from the title', () async {
+      final c = cubit();
+      await addPage(
+        c,
         reader(
           '{"v":1,"blocked":true,"page":"https://www.zara.com/fr/fr/robe-p1.html"}',
           title: 'Robe midi | ZARA',
         ),
-        merchantKey: 'zara',
-        merchantCode: 'zara',
-        merchantName: 'Zara',
       );
-      expect(c.state.notice, ShoppingSelectionNotice.paymentPage);
-      // Lien réel : la variante reste, le fragment part (lot 2c).
+      var item = ShoppingSelectionStore.items.single;
+      expect(item.source, ShoppingItemSource.title);
+      expect(item.name, 'Robe midi | ZARA');
+      // Lien réel : la variante reste, suivi et fragment partent.
       expect(
-        c.state.manual?.productUrl,
+        item.productUrl,
         Uri.parse('https://www.zara.com/fr/fr/robe-p1.html?v1=2'),
       );
-      expect(c.state.manual?.title, 'Robe midi | ZARA');
-      // Le script de la lecture, et lui seul : le préremplissage n'en lance
-      // aucun (il ne lit que l'adresse et le titre de la WebView).
+      expect(c.state.notice, ShoppingSelectionNotice.added);
+      // Le script de la lecture, et lui seul.
       expect(scripts, [kShoppingProductReaderScript]);
-      expect(scripts.skip(1), isEmpty);
+
+      page = Uri.parse('https://www.zara.com/fr/fr/jupe-p2.html');
+      await addPage(c, reader('pas du json'));
+      item = ShoppingSelectionStore.items.last;
+      expect(ShoppingSelectionStore.items, hasLength(2));
+      expect(item.source, ShoppingItemSource.title);
+      expect(
+        item.productUrl,
+        Uri.parse('https://www.zara.com/fr/fr/jupe-p2.html'),
+      );
+      expect(scripts, hasLength(2));
+      expect(
+        emitted(
+          AnalyticsEvents.shoppingSelectionItemAdded,
+        ).map((p) => p['read']),
+        ['sensitivePage', 'invalidResult'],
+      );
       await c.close();
     });
 
-    test('unreadable result : readFailed with the page link', () async {
+    test('empty title falls back to the shop name', () async {
       final c = cubit();
-      await c.addFromPage(
-        reader('pas du json'),
-        merchantKey: 'zara',
-        merchantCode: 'zara',
-        merchantName: 'Zara',
-      );
+      await addPage(c, reader('pas du json'));
+      expect(ShoppingSelectionStore.items.single.name, 'Zara');
+      await c.close();
+    });
+
+    test('unreadable address gives readFailed and adds nothing', () async {
+      final c = cubit();
+      page = null;
+      expect(await addPage(c, reader('pas du json')), isNull);
       expect(c.state.notice, ShoppingSelectionNotice.readFailed);
-      // Lien réel : la variante reste, le fragment part (lot 2c).
-      expect(
-        c.state.manual?.productUrl,
-        Uri.parse('https://www.zara.com/fr/fr/robe-p1.html?v1=2'),
-      );
-      expect(c.state.manual?.title, isEmpty);
-      expect(scripts, [kShoppingProductReaderScript]);
-      expect(scripts.skip(1), isEmpty);
+      expect(ShoppingSelectionStore.items, isEmpty);
+      expect(scripts, isEmpty);
+      expect(emitted(AnalyticsEvents.shoppingSelectionReadFailed).single, {
+        'merchant': 'zara',
+        'reason': 'invalidResult',
+      });
       await c.close();
     });
 
-    test('page without the item details : noInfo with the read link', () async {
+    test('a second tap on a page with its details set never adds a line', () async {
       final c = cubit();
-      final manual = ShoppingProductManual(
-        productUrl: Uri.parse('https://www.amazon.fr/dp/B0C1ABCD23'),
-        title: 'Bouilloire',
-      );
-      await add(c, manual, merchantKey: 'amazon', merchantCode: 'amazon');
-      expect(c.state.notice, ShoppingSelectionNotice.noInfo);
-      expect(c.state.manual, same(manual));
+      const envelope =
+          '{"v":1,"blocked":false,"page":"https://www.zara.com/fr/fr/robe-p1.html",'
+          '"ld":[{"@type":"Product","name":"Robe"}],"meta":{},"canonical":null}';
+      await addPage(c, reader(envelope));
+      final first = ShoppingSelectionStore.items.single;
+      await c.updateDetails(first.localId, quantity: 2, options: 'M');
 
-      // Le geste suivant efface la proposition.
-      await add(c, found());
-      expect(c.state.manual, isNull);
-      await c.close();
-    });
+      expect(await addPage(c, reader(envelope)), ShoppingSelectionAdd.replaced);
+      final kept = ShoppingSelectionStore.items.single;
+      expect(kept.localId, first.localId);
+      expect(kept.quantity, 2);
+      expect(kept.options, 'M');
+      expect(c.state.notice, ShoppingSelectionNotice.replaced);
+      expect(c.state.addedLocalId, first.localId);
 
-    test('page changed or cart page : no manual proposal', () async {
-      final c = cubit();
-      await add(
-        c,
-        const ShoppingProductRefused(ShoppingProductReadFailure.pageChanged),
-      );
-      expect(c.state.manual, isNull);
-      await add(
-        c,
-        const ShoppingProductRefused(ShoppingProductReadFailure.blockedPage),
-      );
-      expect(c.state.manual, isNull);
+      // Relue au titre seulement : la ligne gardée ne perd rien.
+      await addPage(c, reader('pas du json', title: 'Autre titre'));
+      expect(ShoppingSelectionStore.items.single.name, 'Robe');
+      expect(c.state.notice, ShoppingSelectionNotice.replaced);
+      expect(emitted(AnalyticsEvents.shoppingSelectionItemAdded), hasLength(1));
       await c.close();
     });
   });

@@ -10,6 +10,7 @@ import 'package:dony/features/shopping/presentation/shopping_product_reader.dart
 import 'package:dony/features/shopping/presentation/shopping_selection_bar.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -27,14 +28,18 @@ final _bar = find.byKey(const Key('shopping-selection-bar'));
 final _add = find.byKey(const Key('shopping-selection-add'));
 final _open = find.byKey(const Key('shopping-selection-open'));
 final _hint = find.byKey(const Key('shopping-selection-hint'));
+final _already = find.byKey(const Key('shopping-selection-already'));
+final _remove = find.byKey(const Key('shopping-selection-remove'));
+final _skip = find.byKey(const Key('shopping-details-skip'));
 
 const _notProductFr =
     "Ouvrez la page d'un article pour l'ajouter. Le panier, la caisse et "
     'votre compte ne sont jamais lus.';
 
 /// Barre « Ajouter à ma sélection » du site marchand : bouton qui lit la
-/// fiche produit au tap, sac avec le nombre d'articles, grisée hors fiche,
-/// effacée clavier ouvert.
+/// fiche produit au tap puis ouvre ses précisions, « Déjà ajouté » et
+/// « Retirer » sur une page déjà dans la sélection, sac avec le nombre
+/// d'articles, grisée hors fiche, effacée clavier ouvert.
 void main() {
   late _MockAnalytics analytics;
   late ShoppingSiteCubit site;
@@ -61,8 +66,8 @@ void main() {
     paymentFrame = false;
     pageTitle = null;
     noProductData = false;
-    // Feuille « Ajouter l'article à la main », ouverte par l'action du
-    // message : son propre cubit.
+    // Feuilles de précisions et « Dans votre sélection » : leur propre
+    // cubit.
     await getIt.reset();
     getIt.registerFactory<ShoppingSelectionCubit>(
       () => ShoppingSelectionCubit(analytics, FakeShoppingImages()),
@@ -185,7 +190,14 @@ void main() {
     }
   });
 
-  testWidgets('tap on a product page adds and badge shows 1', (tester) async {
+  Future<void> skipDetails(WidgetTester tester) async {
+    await tester.tap(_skip);
+    await settle(tester);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Ajouter opens the details sheet titled Ajouté à votre '
+      'sélection', (tester) async {
     await pump(tester);
     expect(
       find.bySemanticsLabel('Ma sélection, aucun article'),
@@ -198,23 +210,179 @@ void main() {
 
     expect(scripts, [kShoppingProductReaderScript]);
     expect(ShoppingSelectionStore.items, hasLength(1));
+    // Le titre de la feuille sert de confirmation : aucun message en bas.
+    expect(find.text('Ajouté à votre sélection'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+    // Le lien affiché est celui de l'article, déjà nettoyé.
+    expect(
+      find.text('https://www.zara.com/fr/fr/robe-p1.html?v1=2'),
+      findsOneWidget,
+    );
+
+    await skipDetails(tester);
+    expect(find.text('Ajouté à votre sélection'), findsNothing);
+    expect(ShoppingSelectionStore.items, hasLength(1));
     expect(
       find.descendant(of: _open, matching: find.text('1')),
       findsOneWidget,
     );
     expect(find.bySemanticsLabel('Ma sélection, 1 article'), findsOneWidget);
-    expect(find.text('Article ajouté à votre sélection'), findsOneWidget);
+  });
 
-    // Le même article une seconde fois : remplacé, toujours 1.
+  testWidgets('page already in the selection shows Déjà dans ma sélection', (
+    tester,
+  ) async {
+    await pump(tester);
+    expect(_already, findsNothing);
     await tester.tap(_add);
     await settle(tester);
-    expect(ShoppingSelectionStore.items, hasLength(1));
+    await skipDetails(tester);
+
+    expect(_add, findsNothing);
+    expect(_already, findsOneWidget);
+    expect(find.text('Déjà ajouté'), findsOneWidget);
+    expect(_remove, findsOneWidget);
+
+    // Une autre page : de nouveau « Ajouter à ma sélection ».
+    site.pageShown(Uri.parse('https://www.zara.com/fr/fr/jupe-p2.html'));
+    await settle(tester);
+    expect(_already, findsNothing);
+    expect(_add, findsOneWidget);
+
+    // Retour sur la page de l'article, adresse brute avec suivi.
+    site.pageShown(
+      Uri.parse('https://www.zara.com/fr/fr/robe-p1.html?v1=2&utm_source=y'),
+    );
+    await settle(tester);
+    expect(_already, findsOneWidget);
+  });
+
+  testWidgets('re-tap on a page already in the selection never adds a line', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(_add);
+    await settle(tester);
+    await skipDetails(tester);
+    final scriptsBefore = scripts.length;
+
+    await tester.tap(_already);
+    await settle(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dans votre sélection'), findsOneWidget);
     expect(
-      find.text(
-        'Cet article était déjà dans votre sélection, il est mis à jour',
+      find.byKey(
+        Key(
+          'shopping-page-lines-item-'
+          '${ShoppingSelectionStore.items.single.localId}',
+        ),
       ),
       findsOneWidget,
     );
+    expect(ShoppingSelectionStore.items, hasLength(1));
+    expect(scripts, hasLength(scriptsBefore));
+  });
+
+  testWidgets('Ajouter une autre taille then Passer : one line, quantity 2', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(_add);
+    await settle(tester);
+    await skipDetails(tester);
+
+    await tester.tap(_already);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('shopping-page-lines-add-another')));
+    await settle(tester);
+    await tester.pumpAndSettle();
+
+    // Nouvelle ligne, puis ses précisions.
+    expect(ShoppingSelectionStore.items, hasLength(2));
+    expect(find.text('Ajouté à votre sélection'), findsOneWidget);
+    await skipDetails(tester);
+
+    expect(ShoppingSelectionStore.items, hasLength(1));
+    expect(ShoppingSelectionStore.items.single.quantity, 2);
+    expect(
+      find.text('Même article, mêmes précisions : la quantité est mise à jour'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Retirer of the bar removes the only line of the page', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(_add);
+    await settle(tester);
+    await skipDetails(tester);
+
+    await tester.tap(_remove);
+    await settle(tester);
+    expect(ShoppingSelectionStore.items, isEmpty);
+    expect(_add, findsOneWidget);
+    expect(_already, findsNothing);
+  });
+
+  testWidgets('Retirer with several lines of the page opens Dans votre '
+      'sélection', (tester) async {
+    await pump(tester);
+    await tester.tap(_add);
+    await settle(tester);
+    await tester.enterText(
+      find.byKey(const Key('shopping-details-options')),
+      'M',
+    );
+    await tester.tap(find.byKey(const Key('shopping-details-save')));
+    await tester.pumpAndSettle();
+    await tester.tap(_already);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('shopping-page-lines-add-another')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('shopping-details-options')),
+      'L',
+    );
+    await tester.tap(find.byKey(const Key('shopping-details-save')));
+    await tester.pumpAndSettle();
+    expect(ShoppingSelectionStore.items, hasLength(2));
+
+    await tester.tap(_remove);
+    await tester.pumpAndSettle();
+    expect(find.text('Dans votre sélection'), findsOneWidget);
+    expect(ShoppingSelectionStore.items, hasLength(2));
+  });
+
+  group('already state fits at 360 dp', () {
+    for (final locale in [AppL10n.fr, AppL10n.en]) {
+      testWidgets(locale.languageCode, (tester) async {
+        await pump(tester, locale: locale, size: const Size(360, 640));
+        await tester.tap(_add);
+        await settle(tester);
+        await skipDetails(tester);
+        expect(tester.takeException(), isNull);
+        expect(_already, findsOneWidget);
+        expectDonyButtonLabelsFit(
+          tester,
+          find.ancestor(of: _already, matching: find.byType(Expanded)).first,
+        );
+        final remove = find.descendant(
+          of: _remove,
+          matching: find.text(locale == AppL10n.fr ? 'Retirer' : 'Remove'),
+        );
+        expect(
+          tester.renderObject<RenderParagraph>(remove).didExceedMaxLines,
+          isFalse,
+        );
+        expect(
+          tester.getSize(remove).width,
+          lessThanOrEqualTo(tester.getSize(_remove).width),
+        );
+        expect(tester.getSize(_already).height, 54);
+      });
+    }
   });
 
   testWidgets('tap on a cart page shows the refusal and runs no script', (
@@ -233,25 +401,6 @@ void main() {
     expect(find.text(_notProductFr), findsOneWidget);
   });
 
-  testWidgets('product page with a payment frame : dedicated message, '
-      'nothing added', (tester) async {
-    await pump(tester);
-    paymentFrame = true;
-    await tester.tap(_add);
-    await settle(tester);
-
-    expect(scripts, [kShoppingProductReaderScript]);
-    expect(ShoppingSelectionStore.items, isEmpty);
-    expect(
-      find.text(
-        'Cette page contient un champ de paiement ou de connexion : elle '
-        "n'est pas lue. Ajoutez l'article à la main.",
-      ),
-      findsOneWidget,
-    );
-    expect(find.text(_notProductFr), findsNothing);
-  });
-
   testWidgets('greyed with the hint off a product page, the tap still reads '
       'the page', (tester) async {
     await pump(tester, shown: _cart);
@@ -268,6 +417,7 @@ void main() {
     expect(pageReads, 1);
     expect(scripts, [kShoppingProductReaderScript]);
     expect(ShoppingSelectionStore.items, hasLength(1));
+    expect(find.text('Ajouté à votre sélection'), findsOneWidget);
   });
 
   testWidgets('hidden when the keyboard is open', (tester) async {
@@ -300,73 +450,58 @@ void main() {
     expect(opened, 1);
   });
 
-  group('« Ajouter à la main »', () {
+  group('no Ajouter à la main anywhere', () {
     const manualFr = 'Ajouter à la main';
 
-    testWidgets('payment page : offered, opens the manual sheet with the '
-        'page link and title', (tester) async {
+    testWidgets('payment frame : added under the page title', (tester) async {
       pageTitle = 'Robe midi satinée | ZARA';
       await pump(tester);
       paymentFrame = true;
       await tester.tap(_add);
       await settle(tester);
 
-      expect(find.text(manualFr), findsOneWidget);
-      await tester.tap(find.text(manualFr));
-      await settle(tester);
-
-      expect(find.text("Ajouter l'article à la main"), findsOneWidget);
-      final link = tester.widget<EditableText>(
-        find.descendant(
-          of: find.byKey(const Key('shopping-manual-link')),
-          matching: find.byType(EditableText),
-        ),
-      );
-      // Lien réel (lot 2c) : la variante reste, suivi et session partent.
-      expect(
-        link.controller.text,
-        'https://www.zara.com/fr/fr/robe-p1.html?v1=2',
-      );
-      final name = tester.widget<EditableText>(
-        find.descendant(
-          of: find.byKey(const Key('shopping-manual-name')),
-          matching: find.byType(EditableText),
-        ),
-      );
-      expect(name.controller.text, 'Robe midi satinée | ZARA');
-
-      await tester.tap(find.byKey(const Key('shopping-manual-submit')));
-      await settle(tester);
-      expect(ShoppingSelectionStore.items.single.source.name, 'manual');
-      expect(find.text('Article ajouté à votre sélection'), findsOneWidget);
+      expect(scripts, [kShoppingProductReaderScript]);
+      final item = ShoppingSelectionStore.items.single;
+      expect(item.source, ShoppingItemSource.title);
+      expect(item.name, 'Robe midi satinée | ZARA');
+      expect(find.text('Ajouté à votre sélection'), findsOneWidget);
+      // Nom et prix à compléter dans la feuille.
+      expect(find.byKey(const Key('shopping-details-name')), findsOneWidget);
+      expect(find.byKey(const Key('shopping-details-price')), findsOneWidget);
+      expect(find.textContaining(manualFr), findsNothing);
     });
 
-    testWidgets('page without the item details : offered', (tester) async {
-      pageTitle = 'Robe midi satinée | ZARA';
+    testWidgets('page without the item details : added under the page '
+        'title', (tester) async {
       await pump(tester);
       noProductData = true;
       await tester.tap(_add);
       await settle(tester);
-
-      expect(
-        find.text(
-          "Cette page ne donne pas les informations de l'article. "
-          'Ajoutez-le à la main.',
-        ),
-        findsOneWidget,
-      );
-      await tester.tap(find.text(manualFr));
-      await settle(tester);
-      expect(find.text("Ajouter l'article à la main"), findsOneWidget);
+      // Sans titre : le nom de la boutique.
+      expect(ShoppingSelectionStore.items.single.name, 'Zara');
+      expect(find.text('Ajouté à votre sélection'), findsOneWidget);
+      expect(find.textContaining(manualFr), findsNothing);
     });
 
-    testWidgets('cart page : not offered', (tester) async {
+    testWidgets('cart page : refusal only', (tester) async {
       await pump(tester);
       currentPage = _cart;
       await tester.tap(_add);
       await settle(tester);
       expect(find.text(_notProductFr), findsOneWidget);
-      expect(find.text(manualFr), findsNothing);
+      expect(find.textContaining(manualFr), findsNothing);
+    });
+
+    testWidgets('unreadable address : read failure message', (tester) async {
+      await pump(tester);
+      currentPage = null;
+      await tester.tap(_add);
+      await settle(tester);
+      expect(ShoppingSelectionStore.items, isEmpty);
+      expect(
+        find.text('Impossible de lire cette page. Réessayez.'),
+        findsOneWidget,
+      );
     });
   });
 

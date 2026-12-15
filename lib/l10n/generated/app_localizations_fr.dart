@@ -29998,11 +29998,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get shoppingSelectionAdded => 'Article ajouté à votre sélection';
-
-  @override
-  String get shoppingSelectionReplaced =>
-      'Cet article était déjà dans votre sélection, il est mis à jour';
+  String get shoppingSelectionAdded => 'Ajouté à votre sélection';
 
   @override
   String get shoppingSelectionFull =>
@@ -30013,20 +30009,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ouvrez la page d\'un article pour l\'ajouter. Le panier, la caisse et votre compte ne sont jamais lus.';
 
   @override
-  String get shoppingSelectionPaymentPage =>
-      'Cette page contient un champ de paiement ou de connexion : elle n\'est pas lue. Ajoutez l\'article à la main.';
-
-  @override
   String get shoppingSelectionPageChanged =>
       'La page vient de changer. Touchez de nouveau le bouton.';
 
   @override
   String get shoppingSelectionReadFailed =>
-      'Impossible de lire cet article. Réessayez, ou ajoutez-le à la main.';
-
-  @override
-  String get shoppingSelectionNoInfo =>
-      'Cette page ne donne pas les informations de l\'article. Ajoutez-le à la main.';
+      'Impossible de lire cette page. Réessayez.';
 
   @override
   String get shoppingSelectionTitle => 'Ma sélection';
@@ -30042,10 +30030,41 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingSelectionNoPrice => 'Prix non lu';
 
   @override
-  String get shoppingSelectionManualAction => 'Ajouter à la main';
+  String get shoppingItemDetailsEditTitle => 'Précisions de l\'article';
 
   @override
-  String get shoppingSelectionManualTitle => 'Ajouter l\'article à la main';
+  String get shoppingItemDetailsQuantity => 'Quantité';
+
+  @override
+  String get shoppingItemDetailsQuantityLess => 'Une de moins';
+
+  @override
+  String get shoppingItemDetailsQuantityMore => 'Une de plus';
+
+  @override
+  String get shoppingItemDetailsOptions => 'Taille, couleur, précisions';
+
+  @override
+  String get shoppingItemDetailsOptionsHint => 'Ex. : M, bleu marine';
+
+  @override
+  String get shoppingItemDetailsSave => 'Valider';
+
+  @override
+  String get shoppingItemDetailsSkip => 'Passer';
+
+  @override
+  String get shoppingSelectionMerged =>
+      'Même article, mêmes précisions : la quantité est mise à jour';
+
+  @override
+  String get shoppingSelectionAlready => 'Déjà ajouté';
+
+  @override
+  String get shoppingPageLinesTitle => 'Dans votre sélection';
+
+  @override
+  String get shoppingPageLinesAddAnother => 'Ajouter une autre taille';
 
   @override
   String get shoppingSelectionManualName => 'Nom de l\'article';
@@ -30054,20 +30073,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingSelectionManualPrice => 'Prix (facultatif)';
 
   @override
-  String get shoppingSelectionManualLink => 'Lien de l\'article';
-
-  @override
   String get shoppingSelectionManualPhoto => 'Joindre une photo';
 
   @override
   String get shoppingSelectionManualPhotoAttached => 'Photo jointe';
-
-  @override
-  String get shoppingSelectionManualSubmit => 'Ajouter l\'article';
-
-  @override
-  String get shoppingSelectionManualBadLink =>
-      'Ce lien ne peut pas être ajouté : il doit commencer par https://';
 
   @override
   String shoppingSelectionItems(int count) {

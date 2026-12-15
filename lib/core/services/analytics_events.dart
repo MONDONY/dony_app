@@ -2283,23 +2283,39 @@ abstract final class AnalyticsEvents {
   /// d'adresse. Jamais d'adresse, de nom, d'identifiant ni de message.
   static const shoppingSiteCardFailed = 'shopping_site_card_failed';
 
-  /// « Ajouter à ma sélection » sur le site d'un marchand : un nouvel
-  /// article entre dans la sélection (`ShoppingSelectionCubit.addFromRead`,
-  /// rien pour un article déjà présent, simplement mis à jour). Propriétés
+  /// « Ajouter à ma sélection » sur le site d'un marchand : une nouvelle
+  /// ligne entre dans la sélection (`ShoppingSelectionCubit.addFromRead`,
+  /// rien pour une page déjà dans la sélection, simplement mise à jour).
+  /// L'ajout réussit toujours sur une page d'article (lot 2c). Propriétés
   /// `merchant` (code d'une boutique de la vitrine, absent pour un autre
-  /// site), `source` (`page` : lu sur la fiche, `manual` : ajouté à la
-  /// main), `with_price`, `with_image` et `count` (articles de la sélection
-  /// après l'ajout). Jamais le nom de l'article, son lien ni l'hôte.
+  /// site), `source` (`page` : lu sur la fiche, `title` : au titre de la
+  /// page), `read` (seulement pour `title` : `no_metadata`,
+  /// `sensitivePage` ou `invalidResult`), `variant` (vrai : « Ajouter une
+  /// autre taille »), `with_price`, `with_image` et `count` (articles de la
+  /// sélection après l'ajout). Jamais le nom de l'article, son lien ni
+  /// l'hôte.
   static const shoppingSelectionItemAdded = 'shopping_selection_item_added';
 
   /// « Ajouter à ma sélection » sans ajout (`ShoppingSelectionCubit`).
   /// Propriétés `merchant` et `reason` : `blockedPage` (panier, caisse,
-  /// paiement, connexion ou compte, aucun script lancé), `sensitivePage`
-  /// (champ de mot de passe ou de carte, cadre de paiement), `pageChanged`,
-  /// `invalidResult` (réponse illisible, en erreur ou après 3 s),
-  /// `no_metadata` (la page ne donne pas le nom : ajout à la main) ou `full`
-  /// (20 articles déjà). Jamais le nom, le lien ni l'hôte.
+  /// paiement, connexion ou compte, aucun script lancé), `pageChanged`,
+  /// `invalidResult` (adresse de la page illisible : rien à ajouter) ou
+  /// `full` (20 articles déjà). Jamais le nom, le lien ni l'hôte.
   static const shoppingSelectionReadFailed = 'shopping_selection_read_failed';
+
+  /// « Valider » de la feuille de précisions d'un article de la sélection
+  /// (`ShoppingSelectionCubit.updateDetails`). Propriétés `merchant` (même
+  /// règle), `quantity` (quantité de la ligne gardée), `with_options`,
+  /// `with_price` et `merged` (la ligne a fondu dans une ligne identique).
+  /// Jamais les précisions, le nom, le prix ni le lien.
+  static const shoppingSelectionDetailsSaved =
+      'shopping_selection_details_saved';
+
+  /// Feuille de précisions fermée sans « Valider » (« Passer », glissement,
+  /// retour ; `ShoppingSelectionCubit.detailsSkipped`). Propriétés
+  /// `merchant` (même règle) et `merged`.
+  static const shoppingSelectionDetailsSkipped =
+      'shopping_selection_details_skipped';
 
   /// Image d'un article lu sur sa fiche non gardée : l'article reste dans la
   /// sélection, sans image (`ShoppingImageFetcher` borné : `https`, 3

@@ -48,7 +48,7 @@ return out.length>65536?JSON.stringify({v:1,blocked:false,page:page,ld:[],meta:m
 /// paiement, une connexion ou un compte, aucun script n'est lancé. Le script
 /// est lancé une fois, avec un délai de [timeout] ; toute erreur donne
 /// [ShoppingProductReadFailure.invalidResult]. Le titre de la page n'est lu
-/// que si la fiche ne donne pas de nom (ajout à la main).
+/// que si la fiche ne donne pas de nom (article au titre de la page).
 class ShoppingProductReader {
   ShoppingProductReader({
     required Future<Object> Function(String script) runScript,
@@ -100,8 +100,8 @@ class ShoppingProductReader {
     );
   }
 
-  /// Lien et titre de la page affichée, pour proposer l'ajout à la main
-  /// après une lecture refusée (cadre de paiement, réponse illisible) : lien
+  /// Lien et titre de la page affichée, pour ajouter l'article au titre de
+  /// la page après une lecture refusée (cadre de paiement, réponse illisible) : lien
   /// réel ([shoppingProductLink] : variante gardée, suivi et session
   /// retirés), à défaut la page sans paramètres ni fragment
   /// ([shoppingProductPageLink]), titre
