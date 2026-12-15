@@ -22,6 +22,7 @@ import 'package:dony/features/shopping/presentation/shopping_proposal_screen.dar
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -244,6 +245,14 @@ void main() {
     await tester.tap(find.byKey(const Key('bid-weight-increment')));
     await tester.pumpAndSettle();
     expect(find.descendant(of: price, matching: find.text('12')), findsOne);
+  });
+
+  testWidgets('delivery is an estimate, read only', (tester) async {
+    await pump(tester);
+    expect(
+      find.text('Livraison estimée chez le voyageur vers le 22 déc.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('cash is never offered', (tester) async {
@@ -538,6 +547,15 @@ void main() {
         findsNothing,
       );
       expectDonyButtonLabelsFit(tester, find.byType(ShoppingProposalScreen));
+      // Livraison estimée : une ligne aussi.
+      final delivery = tester.renderObject<RenderParagraph>(
+        find.byKey(const Key('shopping-proposal-delivery')),
+      );
+      final style = delivery.text.style!;
+      expect(
+        delivery.size.height,
+        lessThan(style.fontSize! * style.height! * 1.5),
+      );
       // Liste des articles masquée dans les replays.
       expect(
         find.ancestor(

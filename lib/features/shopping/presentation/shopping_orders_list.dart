@@ -15,7 +15,7 @@ import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// Commandes enregistrées par l'expéditeur sur un achat en ligne (écran
-/// 19) : une carte par commande (numéro, montant payé, livraison prévue,
+/// 19) : une carte par commande (numéro, montant payé, date annoncée,
 /// lien de suivi, capture), « Modifier » sur chacune et « Ajouter une
 /// commande » (10 au plus) tant que le voyageur n'a pas reçu le colis.
 ///

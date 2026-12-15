@@ -29578,14 +29578,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errorShoppingDeliveryInPastMessage =>
-      'La date de livraison prévue par le marchand est déjà passée. Indiquez une date à venir.';
+      'La date de livraison estimée est passée. Cherchez de nouveau un voyageur.';
 
   @override
   String get errorShoppingDeliveryTooLateTitle => 'Livraison trop tardive';
 
   @override
   String get errorShoppingDeliveryTooLateMessage =>
-      'Le marchand livrerait trop près du départ du voyageur. Choisissez une date plus tôt ou un autre trajet.';
+      'Le marchand livrerait trop près du départ du voyageur. Choisissez un autre trajet.';
 
   @override
   String get errorShoppingConsentRequiredTitle => 'Accord de réception requis';
@@ -29879,12 +29879,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String shoppingTripsDeliveryDate(String date) {
-    return 'Livraison prévue le $date';
+    return 'Livraison estimée vers le $date';
   }
 
   @override
   String shoppingTripsMerchantRange(String merchant, int min, int max) {
-    return '$merchant livre en $min à $max jours';
+    return '$merchant annonce $min à $max jours : nous retenons la fin du délai';
   }
 
   @override
@@ -29895,12 +29895,12 @@ class AppLocalizationsFr extends AppLocalizations {
       other: '$days jours',
       one: '1 jour',
     );
-    return '$merchant livre en $_temp0';
+    return '$merchant annonce $_temp0';
   }
 
   @override
   String shoppingTripsOtherSiteRange(int min, int max) {
-    return 'Un autre site livre souvent en $min à $max jours';
+    return 'Un autre site livre souvent en $min à $max jours : nous retenons la fin du délai';
   }
 
   @override
@@ -29908,13 +29908,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shoppingTripsSlowNote =>
-      'Date fixe : les colis de cette boutique arrivent souvent en retard';
-
-  @override
-  String get shoppingTripsChangeDate => 'Changer';
-
-  @override
-  String get shoppingTripsDatePickerHelp => 'Livraison chez le voyageur';
+      'Les colis de cette boutique arrivent souvent en retard';
 
   @override
   String shoppingTripsDepartureNote(String country, String date) {
@@ -29938,10 +29932,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get shoppingTripsErrorBody =>
       'Vérifiez votre connexion, puis réessayez.';
-
-  @override
-  String get shoppingTripsDateRecalculated =>
-      'La date de livraison a changé depuis votre choix : nous l\'avons recalculée.';
 
   @override
   String get shoppingTripsLoadMoreFailed =>
@@ -29970,7 +29960,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String shoppingProposalDelivery(String date) {
-    return 'Livraison prévue chez le voyageur le $date';
+    return 'Livraison estimée chez le voyageur vers le $date';
   }
 
   @override
@@ -30293,9 +30283,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingCardRefusedOk => 'Compris';
 
   @override
-  String get shoppingDeliveryPlaceholder => 'Choisir une date';
-
-  @override
   String get shoppingCaptureFailed =>
       'Impossible d\'ouvrir cette image. Choisissez-en une autre.';
 
@@ -30306,7 +30293,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String shoppingSummaryDelivery(String date) {
-    return 'Livraison prévue chez le voyageur le $date';
+    return 'Livraison estimée chez le voyageur vers le $date';
   }
 
   @override
@@ -30541,7 +30528,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingOrderAmountInvalid => 'Indiquez un montant supérieur à 0.';
 
   @override
-  String get shoppingOrderDateLabel => 'Livraison prévue';
+  String get shoppingOrderDateLabel => 'Date annoncée par la boutique';
+
+  @override
+  String get shoppingOrderDateUnknown => 'Pas encore connue';
 
   @override
   String get shoppingOrderTrackingLabel => 'Lien de suivi';
@@ -30691,7 +30681,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String shoppingLineOrderedOn(String traveler, String date) {
-    return 'Attendu chez $traveler le $date';
+    return 'Attendu chez $traveler vers le $date';
   }
 
   @override
@@ -30725,7 +30715,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String shoppingLineOrderedOnTraveler(String date) {
-    return 'Attendu chez vous le $date';
+    return 'Attendu chez vous vers le $date';
   }
 
   @override
@@ -30930,7 +30920,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String shoppingTripExpectedOn(String date) {
-    return 'Prévu le $date';
+    return 'Attendu vers le $date';
   }
 
   @override

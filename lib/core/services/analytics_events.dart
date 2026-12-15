@@ -2261,11 +2261,10 @@ abstract final class AnalyticsEvents {
   static const shoppingFindTravelerTapped = 'shopping_find_traveler_tapped';
 
   /// « Voyageurs pour votre commande » (`/shopping/voyageurs`) affiché avec
-  /// au moins un trajet compatible, à l'ouverture et après chaque date
-  /// changée (`ShoppingTripsCubit`). Propriétés `merchants` (boutiques de la
-  /// proposition, nombre), `slow` (date figée par une livraison lente),
-  /// `date_changed` (date choisie dans le calendrier) et `count` (trajets de
-  /// la première page). Jamais de date, de boutique ni de trajet.
+  /// au moins un trajet compatible, à l'ouverture et à chaque relecture
+  /// (`ShoppingTripsCubit`). Propriétés `merchants` (boutiques de la
+  /// proposition, nombre), `slow` (boutique à livraison lente) et `count`
+  /// (trajets de la première page). Jamais de date, de boutique ni de trajet.
   static const shoppingTripsViewed = 'shopping_trips_viewed';
 
   /// Même vue sans aucun trajet compatible : « Aucun voyageur ne part assez
@@ -2274,8 +2273,8 @@ abstract final class AnalyticsEvents {
 
   /// Même vue illisible (`ShoppingTripsCubit`). Propriétés `error_code`
   /// (`AppException.code`, `unknown` sans code) et `stage` : `load` (vue
-  /// entière : ouverture, date changée, relance) ou `load_more` (page
-  /// suivante, la liste reste). Jamais de date, de boutique ni de trajet.
+  /// entière : ouverture, relance) ou `load_more` (page suivante, la liste
+  /// reste). Jamais de date, de boutique ni de trajet.
   static const shoppingTripsFailed = 'shopping_trips_failed';
 
   /// « Créer une alerte » de l'état vide touché : le formulaire d'alerte

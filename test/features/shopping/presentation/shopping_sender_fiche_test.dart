@@ -13,6 +13,7 @@ import 'package:dony/features/shopping/bloc/shopping_order_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/shopping/presentation/shopping_orders_list.dart';
+import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart';
 import 'package:dony/features/shopping/presentation/shopping_reception_card.dart';
 import 'package:dony/features/shopping/presentation/shopping_sender_section.dart';
 import 'package:dony/features/shopping/presentation/shopping_stepper.dart';
@@ -23,6 +24,7 @@ import 'package:dony/features/tracking/presentation/widgets/shipment_progress_ba
 import 'package:dony/features/video_modal/data/models/parcel_role.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
@@ -126,7 +128,10 @@ void main() {
             .currentStep,
         2,
       );
-      expect(find.text('Attendu chez Moussa le mar. 15 déc.'), findsOneWidget);
+      expect(
+        find.text('Attendu chez Moussa vers le mar. 15 déc.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('reçu après le départ : « Reporté », « Reçu » pas validé', (
@@ -527,6 +532,25 @@ void main() {
           size: const Size(360, 1400),
         );
         expect(tester.takeException(), isNull);
+        // Date annoncée : libellé et valeur chacun sur une ligne.
+        final l = lookupAppLocalizations(locale);
+        for (final text in [
+          l.shoppingOrderDateLabel,
+          shoppingDayLabel(l, DateTime(2026, 12, 15)),
+        ]) {
+          final paragraph = tester.renderObject<RenderParagraph>(
+            find.descendant(
+              of: find.byType(ShoppingOrdersList),
+              matching: find.text(text),
+            ),
+          );
+          final style = paragraph.text.style!;
+          expect(
+            paragraph.size.height,
+            lessThan(style.fontSize! * style.height! * 1.5),
+            reason: text,
+          );
+        }
       });
     }
   });

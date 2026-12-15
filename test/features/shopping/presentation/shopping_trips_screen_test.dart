@@ -15,6 +15,7 @@ import 'package:dony/features/shopping/bloc/shopping_trips_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_trips_page.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/presentation/shopping_delivery_date_card.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/shopping/presentation/shopping_trips_screen.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -25,6 +26,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../helpers/app_fonts.dart';
 import '../../../helpers/button_label_fit.dart';
 
 class _MockShopping extends Mock implements ShoppingRepository {}
@@ -85,6 +87,13 @@ final _other = ShoppingCartDraft(
   createdAt: DateTime(2026, 12, 15),
 );
 
+/// Nombre de lignes du texte [finder], mesuré sur son rendu.
+int _lines(WidgetTester tester, Finder finder) {
+  final paragraph = tester.renderObject<RenderParagraph>(finder);
+  final style = paragraph.text.style!;
+  return (paragraph.size.height / (style.fontSize! * style.height!)).round();
+}
+
 void main() {
   late _MockShopping shopping;
   late _MockAnalytics analytics;
@@ -95,6 +104,8 @@ void main() {
   setUpAll(() async {
     await initializeDateFormatting('fr');
     await initializeDateFormatting('en');
+    // Vraies polices : les lignes à 360 dp en dépendent.
+    await loadAppFonts();
   });
 
   setUp(() async {
@@ -180,24 +191,37 @@ void main() {
     }
   }
 
-  testWidgets('estimated date, shop range, departure note and Changer', (
+  testWidgets('fast shop shows the estimate and no way to change it', (
     tester,
   ) async {
     serve(_page());
     await pump(tester);
 
     expect(find.text('Voyageurs pour votre commande'), findsOneWidget);
-    expect(find.text('Livraison prévue le mardi 22 décembre'), findsOneWidget);
-    expect(find.text('Zara livre en 3 à 7 jours'), findsOneWidget);
+    expect(find.text('Livraison estimée vers le 22 déc.'), findsOneWidget);
     expect(
-      find.text('Trajets en avion au départ de France à partir du 24 décembre'),
+      find.text('Zara annonce 3 à 7 jours : nous retenons la fin du délai'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Trajets en avion au départ de France à partir du 24 déc.'),
       findsOneWidget,
     );
     expect(find.text('Livraison lente'), findsNothing);
 
-    await tester.tap(find.byKey(const Key('shopping-trips-change-date')));
-    await tester.pumpAndSettle();
-    expect(find.text('Livraison chez le voyageur'), findsOneWidget);
+    // Rien à toucher sur la carte : ni « Changer », ni calendrier.
+    final card = find.byType(ShoppingDeliveryDateCard);
+    for (final type in [TextButton, InkWell, GestureDetector, IconButton]) {
+      expect(
+        find.descendant(of: card, matching: find.byType(type)),
+        findsNothing,
+        reason: '$type',
+      );
+    }
+    expect(find.text('Changer'), findsNothing);
+    await tester.tap(find.byKey(const Key('shopping-trips-delivery-date')));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(DatePickerDialog), findsNothing);
   });
 
   testWidgets('retour de la proposition avec une date refusée : la vue se '
@@ -254,25 +278,26 @@ void main() {
     ).called(2);
   });
 
-  testWidgets('slow selection shows a fixed date without calendar', (
+  testWidgets('slow shop: estimate, badge and why, no calendar', (
     tester,
   ) async {
     serve(_page(slow: true));
     await pump(tester, draft: _other);
 
-    expect(find.text('Livraison prévue le samedi 9 janvier'), findsOneWidget);
+    expect(find.text('Livraison estimée vers le 9 janv.'), findsOneWidget);
     expect(find.text('Livraison lente'), findsOneWidget);
     expect(
+      find.text('Les colis de cette boutique arrivent souvent en retard'),
+      findsOneWidget,
+    );
+    expect(
       find.text(
-        'Date fixe : les colis de cette boutique arrivent souvent en retard',
+        'Un autre site livre souvent en 10 à 25 jours : nous retenons la fin '
+        'du délai',
       ),
       findsOneWidget,
     );
-    expect(
-      find.text('Un autre site livre souvent en 10 à 25 jours'),
-      findsOneWidget,
-    );
-    expect(find.byKey(const Key('shopping-trips-change-date')), findsNothing);
+    expect(find.textContaining('Date fixe'), findsNothing);
     expect(find.text('Changer'), findsNothing);
   });
 
@@ -357,61 +382,6 @@ void main() {
     expect(find.byType(TravelerCard), findsOneWidget);
   });
 
-  testWidgets('calendar: bounded to the range, the chosen day is asked, '
-      'Changer stays visible but disabled while reloading', (tester) async {
-    final reload = Completer<ShoppingTripsPage>();
-    serveWith((i) {
-      final d = i.namedArguments[#deliveryDate] as DateTime?;
-      return d == null ? Future.value(_page()) : reload.future;
-    });
-    await pump(tester);
-
-    await tester.tap(find.byKey(const Key('shopping-trips-change-date')));
-    await tester.pumpAndSettle();
-    // Hors fourchette (17) : jour grisé, non sélectionnable.
-    final day17 = find.text('17');
-    expect(day17, findsOneWidget);
-    await tester.tap(find.text('19'));
-    await tester.pump();
-    await tester.tap(find.text('OK'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-
-    verify(
-      () => shopping.shoppingTrips(
-        merchantCodes: ['zara'],
-        deliveryDate: DateTime(2026, 12, 19),
-      ),
-    ).called(1);
-    final change = tester.widget<TextButton>(
-      find.byKey(const Key('shopping-trips-change-date')),
-    );
-    expect(change.onPressed, isNull);
-
-    reload.complete(
-      ShoppingTripsPage(
-        deliveryDate: DateTime(2026, 12, 19),
-        deliveryDateMin: DateTime(2026, 12, 18),
-        deliveryDateMax: DateTime(2026, 12, 22),
-        earliestDeparture: DateTime(2026, 12, 21),
-        slowDelivery: false,
-        trips: [_trip('a')],
-      ),
-    );
-    for (var i = 0; i < 5; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(find.text('Livraison prévue le samedi 19 décembre'), findsOneWidget);
-    expect(
-      tester
-          .widget<TextButton>(
-            find.byKey(const Key('shopping-trips-change-date')),
-          )
-          .onPressed,
-      isNotNull,
-    );
-  });
-
   testWidgets('next page on a short list: loaded without scrolling; a failure '
       'shows Réessayer, which asks it again', (tester) async {
     var failNext = true;
@@ -465,40 +435,44 @@ void main() {
     ).called(2);
   });
 
-  testWidgets('a date refused by the back: banner, view recalculated', (
-    tester,
-  ) async {
+  testWidgets('a date refused while loading more: the view reloads once, '
+      'then the footer waits for Réessayer', (tester) async {
+    final asked = <(DateTime?, int)>[];
     serveWith((i) async {
       final d = i.namedArguments[#deliveryDate] as DateTime?;
-      if (d == DateTime(2026, 12, 18)) {
+      final page = i.namedArguments[#page] as int;
+      asked.add((d, page));
+      // Vrai réseau : la réponse arrive plusieurs images plus tard.
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      if (page > 0) {
         throw const ValidationException(
           'x',
           code: 'shopping-delivery-too-early',
         );
       }
-      return _page();
+      return ShoppingTripsPage(
+        deliveryDate: DateTime(2026, 12, 22),
+        deliveryDateMin: DateTime(2026, 12, 18),
+        deliveryDateMax: DateTime(2026, 12, 22),
+        earliestDeparture: DateTime(2026, 12, 24),
+        slowDelivery: false,
+        trips: [_trip('a')],
+        hasMore: true,
+      );
     });
     await pump(tester);
-    await tester.tap(find.byKey(const Key('shopping-trips-change-date')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('18'));
-    await tester.pump();
-    await tester.tap(find.text('OK'));
-    for (var i = 0; i < 8; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(
-      find.byKey(const Key('shopping-trips-date-recalculated')),
-      findsOneWidget,
-    );
+
+    // Le pied redemande la suite dès que la vue relue s'affiche : sans garde,
+    // la vue se relirait sans fin.
+    expect(asked, [
+      (null, 0),
+      (DateTime(2026, 12, 22), 1),
+      (null, 0),
+      (DateTime(2026, 12, 22), 1),
+    ]);
     expect(find.byType(TravelerCard), findsOneWidget);
-    // La date refusée n'est jamais redemandée, même encore dans la fourchette.
-    verify(
-      () => shopping.shoppingTrips(
-        merchantCodes: ['zara'],
-        deliveryDate: DateTime(2026, 12, 18),
-      ),
-    ).called(1);
+    expect(find.byKey(const Key('shopping-trips-more-failed')), findsOneWidget);
+    expect(find.byType(DonyStatusBanner), findsNothing);
   });
 
   for (final locale in [AppL10n.fr, AppL10n.en]) {
@@ -537,20 +511,6 @@ void main() {
       expect(tester.takeException(), isNull);
       expectDonyButtonLabelsFit(tester, find.byType(ShoppingTripsScreen));
 
-      // « Changer » sur une ligne, à côté de la date.
-      final change = find.descendant(
-        of: find.byKey(const Key('shopping-trips-change-date')),
-        matching: find.byType(Text),
-      );
-      final paragraph = tester.renderObject<RenderParagraph>(change);
-      expect(paragraph.didExceedMaxLines, isFalse);
-      expect(
-        tester
-            .getSize(find.byKey(const Key('shopping-trips-change-date')))
-            .height,
-        lessThanOrEqualTo(48),
-      );
-
       // Pastille lente : une ligne aussi.
       serve(_page(slow: true, trips: const []));
       await pump(tester, draft: _other, locale: locale, width: 360);
@@ -560,6 +520,56 @@ void main() {
         findsOneWidget,
       );
       expectDonyButtonLabelsFit(tester, find.byType(ShoppingTripsScreen));
+    });
+  }
+
+  for (final locale in [AppL10n.fr, AppL10n.en]) {
+    testWidgets('range line fits at 360 dp (${locale.languageCode})', (
+      tester,
+    ) async {
+      // Mois le plus long dans les deux langues, boutique au nom le plus long.
+      Future<void> check(ShoppingCartDraft draft, {required bool slow}) async {
+        serve(
+          ShoppingTripsPage(
+            deliveryDate: DateTime(2026, 9, 28),
+            deliveryDateMin: DateTime(2026, 12, 25),
+            deliveryDateMax: DateTime(2027, 1, 9),
+            earliestDeparture: DateTime(2026, 9, 30),
+            slowDelivery: slow,
+            trips: [_trip('a')],
+          ),
+        );
+        await pump(tester, draft: draft, locale: locale, width: 360);
+        expect(tester.takeException(), isNull);
+        final date = find.byKey(const Key('shopping-trips-delivery-date'));
+        expect(_lines(tester, date), 1, reason: 'date sur une ligne');
+        // La phrase du délai se lit en entier, en deux lignes au plus.
+        final range = find.byKey(const Key('shopping-trips-range'));
+        expect(_lines(tester, range), lessThanOrEqualTo(2));
+        expect(
+          tester.renderObject<RenderParagraph>(range).didExceedMaxLines,
+          isFalse,
+        );
+        if (slow) {
+          final badge = find.descendant(
+            of: find.byKey(const Key('shopping-trips-slow-badge')),
+            matching: find.byType(Text),
+          );
+          expect(_lines(tester, badge), 1);
+        }
+      }
+
+      await check(
+        ShoppingCartDraft(
+          merchantKey: 'aliexpress',
+          merchantCode: 'aliexpress',
+          merchantName: 'AliExpress',
+          createdAt: DateTime(2026, 12, 15),
+        ),
+        slow: true,
+      );
+      await check(_zara, slow: false);
+      await check(_other, slow: true);
     });
   }
 }

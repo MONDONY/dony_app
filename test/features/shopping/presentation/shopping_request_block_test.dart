@@ -287,7 +287,7 @@ void main() {
       expect(find.text('Robe en lin'), findsOneWidget);
     });
 
-    testWidgets('vue expéditeur : date chez le voyageur, « Votre panier », '
+    testWidgets('sender reads an estimated delivery, « Votre sélection », '
         'pas de consigne de vérification', (tester) async {
       await pump(
         tester,
@@ -307,7 +307,7 @@ void main() {
 
       expect(find.text('Achat en ligne Zara'), findsOneWidget);
       expect(
-        find.textContaining('Livraison prévue chez le voyageur'),
+        find.text('Livraison estimée chez le voyageur vers le mar. 15 déc.'),
         findsOneWidget,
       );
       expect(find.text('Votre sélection'), findsOneWidget);

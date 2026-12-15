@@ -45,6 +45,12 @@ String shoppingKg(AppLocalizations l, double kg) =>
 String shoppingDayLabel(AppLocalizations l, DateTime date) =>
     DateFormat('EEE d MMM', l.localeName).format(date);
 
+/// Jour d'une livraison estimée (« 22 déc. », « Dec 22 ») : sans jour de la
+/// semaine, la date n'est qu'une estimation, et mois abrégé pour que la ligne
+/// tienne à 360 dp.
+String shoppingEstimatedDayLabel(AppLocalizations l, DateTime date) =>
+    DateFormat.MMMd(l.localeName).format(date);
+
 /// Libellé du tampon d'un achat en ligne.
 String shoppingStampLabel(AppLocalizations l, ShoppingStamp stamp) =>
     switch (stamp) {

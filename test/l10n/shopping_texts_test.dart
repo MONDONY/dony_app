@@ -9,7 +9,7 @@ void main() {
     test('livraison chez le voyageur : à venir, jamais au passé', () {
       expect(
         en.shoppingSummaryDelivery('December 15'),
-        "Delivery to the traveler's address around December 15",
+        "Estimated delivery at the traveler's around December 15",
       );
       expect(
         en.shoppingSenderDeliveryLine('December 15'),

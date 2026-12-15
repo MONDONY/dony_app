@@ -10200,8 +10200,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.shoppingTripsOtherSiteRange(intPlaceholderValue, intPlaceholderValue),
   'shoppingTripsSlowBadge': (l) => l.shoppingTripsSlowBadge,
   'shoppingTripsSlowNote': (l) => l.shoppingTripsSlowNote,
-  'shoppingTripsChangeDate': (l) => l.shoppingTripsChangeDate,
-  'shoppingTripsDatePickerHelp': (l) => l.shoppingTripsDatePickerHelp,
   'shoppingTripsDepartureNote': (l) => l.shoppingTripsDepartureNote(
     placeholderMarker('country'),
     placeholderMarker('date'),
@@ -10211,7 +10209,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingTripsCreateAlert': (l) => l.shoppingTripsCreateAlert,
   'shoppingTripsErrorTitle': (l) => l.shoppingTripsErrorTitle,
   'shoppingTripsErrorBody': (l) => l.shoppingTripsErrorBody,
-  'shoppingTripsDateRecalculated': (l) => l.shoppingTripsDateRecalculated,
   'shoppingTripsLoadMoreFailed': (l) => l.shoppingTripsLoadMoreFailed,
   'shoppingProposalTitle': (l) => l.shoppingProposalTitle,
   'shoppingProposalItemsTitle': (l) => l.shoppingProposalItemsTitle,
@@ -10319,7 +10316,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingCardRefusedLimit': (l) => l.shoppingCardRefusedLimit,
   'shoppingCardRefusedTransport': (l) => l.shoppingCardRefusedTransport,
   'shoppingCardRefusedOk': (l) => l.shoppingCardRefusedOk,
-  'shoppingDeliveryPlaceholder': (l) => l.shoppingDeliveryPlaceholder,
   'shoppingCaptureFailed': (l) => l.shoppingCaptureFailed,
   'shoppingSummaryTitle': (l) => l.shoppingSummaryTitle(
     placeholderMarker('merchant'),
@@ -10412,6 +10408,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingOrderAmountLabel': (l) => l.shoppingOrderAmountLabel,
   'shoppingOrderAmountInvalid': (l) => l.shoppingOrderAmountInvalid,
   'shoppingOrderDateLabel': (l) => l.shoppingOrderDateLabel,
+  'shoppingOrderDateUnknown': (l) => l.shoppingOrderDateUnknown,
   'shoppingOrderTrackingLabel': (l) => l.shoppingOrderTrackingLabel,
   'shoppingOrderTrackingHint': (l) => l.shoppingOrderTrackingHint,
   'shoppingOrderTrackingInvalid': (l) => l.shoppingOrderTrackingInvalid,
