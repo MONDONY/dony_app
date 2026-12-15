@@ -10,11 +10,13 @@ import 'package:dony/features/matching/data/bid_content_category.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart'
     show BidPaymentMethod, BidPaymentMethodApi;
+import 'package:dony/features/matching/data/models/bid_negotiation.dart'
+    show kBidNegotiationOpenStatuses;
 import 'package:dony/features/matching/data/repositories/bid_negotiation_repository.dart';
 import 'package:dony/features/shopping/data/models/shopping_details.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/shopping/domain/shopping_analytics.dart'
-    show shoppingVitrineAnalyticsCode;
+    show shoppingParcelCreatedProperties, shoppingVitrineAnalyticsCode;
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_eligibility.dart'
     show shoppingTransportMethods;
@@ -96,24 +98,39 @@ final class ShoppingProposalSent extends ShoppingProposalState {
   final String bidId;
 }
 
-/// Proposition refusée. [refusal] : refus propre au lot 3, nul pour une
-/// autre erreur (catalogue habituel). [existingBidId] : fil où un accord
-/// attend déjà le paiement (409 `shopping-agreement-pending`), s'il a pu
-/// être retrouvé. [kycRequired] : le voyageur n'accepte que les profils
-/// vérifiés (403 `contact-kyc-required`).
+/// Proposition refusée. [refusal] : refus propre au lot 3 (les dates
+/// `shopping-delivery-too-late` et `shopping-delivery-in-past` comptent
+/// comme `deliveryOutdated`), nul pour une autre erreur (catalogue
+/// habituel). [alreadyBid] : 409 `already-bid`, une proposition est déjà en
+/// cours sur ce trajet. [existingBidId] : fil existant à ouvrir (accord qui
+/// attend le paiement, ou proposition déjà en cours), s'il a pu être
+/// retrouvé. [kycRequired] : le voyageur n'accepte que les profils vérifiés
+/// (403 `contact-kyc-required`).
 final class ShoppingProposalFailed extends ShoppingProposalState {
   const ShoppingProposalFailed(
     this.error, {
     this.refusal,
     this.existingBidId,
     this.kycRequired = false,
+    this.alreadyBid = false,
   });
 
   final AppException error;
   final ShoppingProposalRefusal? refusal;
   final String? existingBidId;
   final bool kycRequired;
+  final bool alreadyBid;
 }
+
+/// Code d'un 409 « une demande est déjà en cours sur ce trajet ».
+const String kAlreadyBidCode = 'already-bid';
+
+/// Dates refusées à la création, traitées comme une date périmée : retour à
+/// la vue des voyageurs, qui se relit.
+const Set<String> kShoppingProposalOutdatedDateCodes = {
+  'shopping-delivery-too-late',
+  'shopping-delivery-in-past',
+};
 
 /// Envoie « Proposer ma commande » : une proposition de prix au voyageur
 /// SANS AUCUN paiement (`POST /announcements/{id}/bids/negotiation` avec le
@@ -127,6 +144,14 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
   final BidNegotiationRepository _negotiations;
   final ShoppingRepository _shopping;
   final AnalyticsService _analytics;
+
+  /// Clés des images déjà téléversées, par article : un nouvel essai après
+  /// un refus ne les renvoie pas (quota de photos).
+  final _uploadedKeys = <String, String>{};
+
+  /// Chemins réellement téléversés, par article : effacés du téléphone après
+  /// l'envoi, même quand la sélection a changé d'image depuis le brouillon.
+  final _uploadedPaths = <String, String>{};
 
   /// Moyens proposés pour le transport : carte et mobile money acceptés par
   /// le trajet dans sa devise, JAMAIS les espèces.
@@ -182,18 +207,13 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
         customsRiskAcknowledged: form.customsAccepted,
         shopping: shopping,
       );
+      // La proposition existe côté serveur, même si l'écran a été quitté
+      // pendant l'envoi : sélection, brouillon et mesures suivent toujours.
+      _afterSent(form.draft, items, [
+        for (final i in items) ?_uploadedPaths[i.localId],
+      ]);
+      _logSent(form, shopping);
       if (isClosed) return;
-      _afterSent(form.draft, items);
-      unawaited(
-        _analytics.logEvent(
-          AnalyticsEvents.shoppingProposalSent,
-          properties: {
-            'items': details.length,
-            'merchants': 1,
-            'method': _methodCode(form.method),
-          },
-        ),
-      );
       emit(ShoppingProposalSent(negotiation.bidId));
     } on Object catch (e) {
       if (isClosed) return;
@@ -205,10 +225,23 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
           properties: {'code': code == null || code.isEmpty ? 'unknown' : code},
         ),
       );
-      final refusal = shoppingProposalRefusalOf(e);
+      final refusal =
+          shoppingProposalRefusalOf(e) ??
+          (kShoppingProposalOutdatedDateCodes.contains(code)
+              ? ShoppingProposalRefusal.deliveryOutdated
+              : null);
+      final alreadyBid = refusal == null && code == kAlreadyBidCode;
       String? existing;
       if (refusal == ShoppingProposalRefusal.agreementPending) {
-        existing = await _pendingAgreementBid(form.trip.id);
+        existing = await _existingThread(form.trip.id, const {
+          'AWAITING_PAYMENT',
+        });
+        if (isClosed) return;
+      } else if (alreadyBid) {
+        existing = await _existingThread(
+          form.trip.id,
+          kBidNegotiationOpenStatuses,
+        );
         if (isClosed) return;
       }
       emit(
@@ -216,7 +249,8 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
           error,
           refusal: refusal,
           existingBidId: existing,
-          kycRequired: error.code == kContactKycRequiredCode,
+          kycRequired: code == kContactKycRequiredCode,
+          alreadyBid: alreadyBid,
         ),
       );
     }
@@ -242,6 +276,43 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
         : name;
   }
 
+  /// Mesures d'une proposition partie : celle de l'écran, puis les deux du
+  /// chemin de proposition de prix (`BidNegotiationBloc._onPropose`), pour
+  /// garder les entonnoirs Shopping et négociation complets.
+  void _logSent(ShoppingProposalForm form, ShoppingDetails shopping) {
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.shoppingProposalSent,
+        properties: {
+          'items': shopping.items.length,
+          'merchants': 1,
+          'method': _methodCode(form.method),
+        },
+      ),
+    );
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.tripNegotiationProposed,
+        properties: {
+          'announcement_id': form.trip.id,
+          'has_custom_items': false,
+          'custom_item_count': 0,
+          'payment_method': form.method.apiValue,
+          'parcel_kind': 'shopping',
+        },
+      ),
+    );
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.shoppingParcelCreated,
+        properties: shoppingParcelCreatedProperties(
+          shopping,
+          weight: form.weightKg,
+        ),
+      ),
+    );
+  }
+
   static String _methodCode(BidPaymentMethod method) =>
       method == BidPaymentMethod.mobileMoney
       ? AnalyticsPaymentMethod.mobileMoney
@@ -252,10 +323,13 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
   Future<Map<String, String>> _uploadImages(
     List<ShoppingSelectionItem> items,
   ) async {
-    final keys = <String, String>{};
+    final keys = <String, String>{
+      for (final i in items) i.localId: ?_uploadedKeys[i.localId],
+    };
     final queue = [
       for (final i in items)
-        if (i.localImagePath != null) _withCurrentImage(i),
+        if (i.localImagePath != null && !keys.containsKey(i.localId))
+          _withCurrentImage(i),
     ];
     var next = 0;
     Future<void> worker() async {
@@ -264,7 +338,10 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
         final path = item.localImagePath;
         try {
           if (path == null || !File(path).existsSync()) continue;
-          keys[item.localId] = await _shopping.uploadItemImage(path);
+          final key = await _shopping.uploadItemImage(path);
+          keys[item.localId] = key;
+          _uploadedKeys[item.localId] = key;
+          _uploadedPaths[item.localId] = path;
         } on Object catch (_) {
           unawaited(
             _analytics.logEvent(
@@ -299,16 +376,20 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
   }
 
   /// Proposition partie : ses articles quittent la sélection, leurs images
-  /// sont effacées du téléphone (déjà téléversées), puis le brouillon est
-  /// vidé s'il n'a pas été remplacé.
+  /// sont effacées du téléphone (celles du brouillon et celles réellement
+  /// téléversées, [uploadedPaths]), puis le brouillon est vidé s'il n'a pas
+  /// été remplacé.
   static void _afterSent(
     ShoppingCartDraft draft,
     List<ShoppingSelectionItem> items,
+    List<String> uploadedPaths,
   ) {
     ShoppingSelectionStore.removeAll([for (final i in items) i.localId]);
-    for (final item in items) {
-      final path = item.localImagePath;
-      if (path == null) continue;
+    final paths = {
+      for (final item in items) ?item.localImagePath,
+      ...uploadedPaths,
+    };
+    for (final path in paths) {
       try {
         final file = File(path);
         if (file.existsSync()) file.deleteSync();
@@ -321,15 +402,18 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
     }
   }
 
-  /// Fil de l'expéditeur sur ce trajet dont l'accord attend le paiement,
-  /// pour l'ouvrir après un 409 `shopping-agreement-pending`. Nul si la
+  /// Fil de l'expéditeur sur ce trajet dans l'un des [statuses], pour
+  /// l'ouvrir après un 409 (`shopping-agreement-pending` : accord qui attend
+  /// le paiement ; `already-bid` : proposition déjà en cours). Nul si la
   /// liste ne se lit pas ou ne le contient pas.
-  Future<String?> _pendingAgreementBid(String announcementId) async {
+  Future<String?> _existingThread(
+    String announcementId,
+    Set<String> statuses,
+  ) async {
     try {
       final threads = await _negotiations.myNegotiations();
       for (final t in threads) {
-        if (t.announcementId == announcementId &&
-            t.status == 'AWAITING_PAYMENT') {
+        if (t.announcementId == announcementId && statuses.contains(t.status)) {
           return t.bidId;
         }
       }

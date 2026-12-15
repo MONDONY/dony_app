@@ -10258,6 +10258,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingProposalSentMessage': (l) => l.shoppingProposalSentMessage,
   'shoppingProposalDeliveryOutdated': (l) => l.shoppingProposalDeliveryOutdated,
   'shoppingProposalAgreementPending': (l) => l.shoppingProposalAgreementPending,
+  'shoppingProposalAlreadyBid': (l) => l.shoppingProposalAlreadyBid,
   'shoppingProposalCashNotAllowed': (l) => l.shoppingProposalCashNotAllowed,
   'shoppingProposalRateLimited': (l) => l.shoppingProposalRateLimited,
   'shoppingSiteCardFindTitle': (l) => l.shoppingSiteCardFindTitle,

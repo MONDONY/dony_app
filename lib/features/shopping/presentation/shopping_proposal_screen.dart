@@ -27,6 +27,7 @@ import 'package:dony/features/recipients/presentation/widgets/recipient_section.
 import 'package:dony/features/shopping/bloc/shopping_proposal_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart'
     show ShoppingItem;
+import 'package:dony/features/shopping/domain/shopping_proposal_price.dart';
 import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart';
 import 'package:dony/features/shopping/domain/shopping_request_items.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
@@ -222,12 +223,11 @@ class _ShoppingProposalViewState extends State<_ShoppingProposalView> {
     return cents / 100;
   }
 
-  /// Prix du voyageur pour le poids choisi, arrondi au centime.
-  double? get _travelerPrice {
-    final perKg = _trip.senderPricePerKg;
-    if (perKg == null || perKg <= 0) return null;
-    return (perKg * _weight.value * 100).round() / 100;
-  }
+  /// Prix payé par l'expéditeur au tarif du voyageur pour le poids choisi,
+  /// frais de service inclus (le brut que le back lit dans
+  /// `proposedTotalEur`), calculé comme le formulaire classique.
+  double? get _travelerPrice =>
+      shoppingProposalSuggestedTotal(_trip, _weight.value);
 
   void _syncPrice() {
     final price = _travelerPrice;
@@ -352,6 +352,14 @@ class _ShoppingProposalViewState extends State<_ShoppingProposalView> {
       );
       return;
     }
+    if (state.alreadyBid) {
+      // Proposition déjà en cours sur ce trajet (envoyée ailleurs, ou vue
+      // des voyageurs pas encore relue) : son fil s'ouvre s'il est retrouvé.
+      _message(context, l.shoppingProposalAlreadyBid);
+      final existing = state.existingBidId;
+      if (existing != null) _openThread(existing);
+      return;
+    }
     switch (state.refusal) {
       case ShoppingProposalRefusal.deliveryOutdated:
         _message(context, l.shoppingProposalDeliveryOutdated);
@@ -453,7 +461,7 @@ class _ShoppingProposalViewState extends State<_ShoppingProposalView> {
             ValueListenableBuilder<double>(
               valueListenable: _weight,
               builder: (context, _, _) {
-                final price = _travelerPrice;
+                final price = shoppingProposalPricePerKg(_trip, _weight.value);
                 if (price == null) return const SizedBox.shrink();
                 return Padding(
                   padding: const EdgeInsets.only(top: DonySpacing.xs),
@@ -696,52 +704,57 @@ class _BottomBar extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final h = DonyLayout.hPadding(context);
-    return Material(
-      color: cs.surface,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(h, DonySpacing.md, h, DonySpacing.md),
-          child: ValueListenableBuilder<bool>(
-            valueListenable: valid,
-            builder: (context, ok, _) =>
-                BlocBuilder<ShoppingProposalCubit, ShoppingProposalState>(
-                  builder: (context, state) {
-                    final sending = state is ShoppingProposalSending;
-                    return Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          l.shoppingProposalNoPayment,
-                          key: const Key('shopping-proposal-no-payment'),
-                          textAlign: TextAlign.center,
-                          style: tt.bodySmall?.copyWith(
-                            color: cs.onSurfaceVariant,
-                          ),
-                        ),
-                        if (!ok && hasItems) ...[
-                          const SizedBox(height: DonySpacing.xxs),
+    // Clavier ouvert : la barre remonte au-dessus de lui, le bouton reste
+    // visible pendant la saisie du prix.
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: Material(
+        color: cs.surface,
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(h, DonySpacing.md, h, DonySpacing.md),
+            child: ValueListenableBuilder<bool>(
+              valueListenable: valid,
+              builder: (context, ok, _) =>
+                  BlocBuilder<ShoppingProposalCubit, ShoppingProposalState>(
+                    builder: (context, state) {
+                      final sending = state is ShoppingProposalSending;
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
                           Text(
-                            l.shoppingProposalIncomplete,
-                            key: const Key('shopping-proposal-incomplete'),
+                            l.shoppingProposalNoPayment,
+                            key: const Key('shopping-proposal-no-payment'),
                             textAlign: TextAlign.center,
                             style: tt.bodySmall?.copyWith(
                               color: cs.onSurfaceVariant,
                             ),
                           ),
+                          if (!ok && hasItems) ...[
+                            const SizedBox(height: DonySpacing.xxs),
+                            Text(
+                              l.shoppingProposalIncomplete,
+                              key: const Key('shopping-proposal-incomplete'),
+                              textAlign: TextAlign.center,
+                              style: tt.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: DonySpacing.sm),
+                          DonyButton(
+                            key: const Key('shopping-proposal-send'),
+                            label: l.shoppingProposalSend,
+                            isLoading: sending,
+                            onPressed: ok && !sending ? onSend : null,
+                          ),
                         ],
-                        const SizedBox(height: DonySpacing.sm),
-                        DonyButton(
-                          key: const Key('shopping-proposal-send'),
-                          label: l.shoppingProposalSend,
-                          isLoading: sending,
-                          onPressed: ok && !sending ? onSend : null,
-                        ),
-                      ],
-                    );
-                  },
-                ),
+                      );
+                    },
+                  ),
+            ),
           ),
         ),
       ),

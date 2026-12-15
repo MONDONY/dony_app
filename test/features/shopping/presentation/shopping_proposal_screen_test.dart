@@ -26,6 +26,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/app_fonts.dart';
 import '../../../helpers/button_label_fit.dart';
+import '../../../helpers/commission_grid_test_doubles.dart';
 
 class _MockNegotiations extends Mock implements BidNegotiationRepository {}
 
@@ -63,8 +64,10 @@ AnnouncementModel _trip() => AnnouncementModel(
   departureDate: DateTime(2026, 12, 30),
   availableKg: 10,
   totalKg: 20,
-  pricePerKg: 8,
-  pricePerKgDisplay: 9,
+  // Sous grille, le serveur sert le prix affiché au NET : le total proposé
+  // ajoute les frais de service (7 % de la grille de test).
+  pricePerKg: 20,
+  pricePerKgDisplay: 20,
   arrivalCountryCode: 'SN',
   status: 'ACTIVE',
   acceptedPaymentMethods: const {
@@ -116,6 +119,7 @@ void main() {
     analytics = _MockAnalytics();
     recipientBloc = _MockRecipientBloc();
     openedThreads = [];
+    useTestCommissionGrid();
     when(() => recipientBloc.state).thenReturn(const RecipientState());
     when(
       () => analytics.logEvent(any(), properties: any(named: 'properties')),
@@ -201,11 +205,17 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('price prefilled to price per kg times weight', (tester) async {
+  testWidgets('price prefilled to price per kg times weight, service fee '
+      'included', (tester) async {
     await pump(tester);
     final price = find.byKey(const Key('shopping-proposal-price-field'));
+    // 1 kg à 20 € net : 20 € + 7 % = 21,40 € payés par l'expéditeur.
     expect(
-      find.descendant(of: price, matching: find.text('9.00')),
+      find.descendant(of: price, matching: find.text('21.40')),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Tarif du voyageur : 21,40 € le kilo, frais de service inclus'),
       findsOneWidget,
     );
     // Valeur de la commande préremplie avec la somme des articles.
@@ -213,8 +223,9 @@ void main() {
 
     await tester.tap(find.byKey(const Key('bid-weight-increment')));
     await tester.pumpAndSettle();
+    // 1,5 kg : 30 € net + 2,10 € de frais.
     expect(
-      find.descendant(of: price, matching: find.text('13.50')),
+      find.descendant(of: price, matching: find.text('32.10')),
       findsOneWidget,
     );
 
@@ -304,7 +315,7 @@ void main() {
         contentCategory: any(named: 'contentCategory'),
         recipientName: 'Awa Diop',
         recipientPhone: '+221771234567',
-        proposedTotalEur: 9,
+        proposedTotalEur: 21.4,
         parcelValue: 39.95,
         customsRiskAcknowledged: true,
         shopping: any(named: 'shopping'),
@@ -363,6 +374,40 @@ void main() {
     expect(result, ShoppingProposalResult.reloadTrips);
     expect(find.byType(ShoppingProposalScreen), findsNothing);
     expect(openedThreads, isEmpty);
+  });
+
+  testWidgets('409 already-bid : message puis fil existant', (tester) async {
+    stubPropose(
+      () async => throw const ConflictException('déjà', code: 'already-bid'),
+    );
+    when(() => negotiations.myNegotiations()).thenAnswer(
+      (_) async => [
+        BidNegotiationSummary.fromJson(const {
+          'bidId': 'bid-0',
+          'announcementId': 'trip-1',
+          'status': 'NEGOTIATING',
+        }),
+      ],
+    );
+    await pump(tester);
+    await fillRecipientAndCustoms(tester);
+    await tester.tap(sendButton());
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Vous avez déjà une proposition en cours sur ce trajet.'),
+      findsOneWidget,
+    );
+    expect(openedThreads, ['bid-0']);
+  });
+
+  testWidgets('clavier ouvert : le bouton reste au-dessus', (tester) async {
+    await pump(tester);
+    final before = tester.getBottomLeft(sendButton()).dy;
+    tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+    expect(tester.getBottomLeft(sendButton()).dy, lessThan(before - 250));
   });
 
   testWidgets('sans article : bandeau, bouton inactif', (tester) async {

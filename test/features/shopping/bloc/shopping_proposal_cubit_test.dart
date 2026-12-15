@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dony/core/error/app_exception.dart';
@@ -360,6 +361,182 @@ void main() {
     await cubit.submit(_form(_draft(const [])));
     expect(cubit.state, isA<ShoppingProposalIdle>());
     verifyZeroInteractions(negotiations);
+    await cubit.close();
+  });
+
+  test('mesures du chemin de proposition : trip_negotiation_proposed et '
+      'shopping_parcel_created, comme BidNegotiationBloc', () async {
+    stubPropose(() async => _negotiation());
+    final cubit = build();
+    await cubit.submit(_form(_draft([_item('a'), _item('b')])));
+
+    final proposed = events.singleWhere(
+      (e) => e.$1 == AnalyticsEvents.tripNegotiationProposed,
+    );
+    expect(proposed.$2, {
+      'announcement_id': 'trip-1',
+      'has_custom_items': false,
+      'custom_item_count': 0,
+      'payment_method': 'STRIPE',
+      'parcel_kind': 'shopping',
+    });
+    final created = events.singleWhere(
+      (e) => e.$1 == AnalyticsEvents.shoppingParcelCreated,
+    );
+    expect(created.$2, containsPair('merchant', 'zara'));
+    expect(created.$2, containsPair('weight', 2.0));
+    expect(created.$2, containsPair('items', 2));
+    expect(created.$2, containsPair('proof', 'items'));
+    await cubit.close();
+  });
+
+  test(
+    'shopping-delivery-fixed, too-late et in-past : retour aux voyageurs',
+    () async {
+      for (final code in const [
+        kShoppingDeliveryFixedCode,
+        'shopping-delivery-too-late',
+        'shopping-delivery-in-past',
+      ]) {
+        stubPropose(() async => throw ValidationException('date', code: code));
+        final cubit = build();
+        await cubit.submit(_form(_draft([_item('a')])));
+        expect(
+          (cubit.state as ShoppingProposalFailed).refusal,
+          ShoppingProposalRefusal.deliveryOutdated,
+          reason: code,
+        );
+        await cubit.close();
+      }
+    },
+  );
+
+  test('409 already-bid : la proposition en cours est retrouvée', () async {
+    stubPropose(
+      () async => throw const ConflictException('déjà', code: kAlreadyBidCode),
+    );
+    when(() => negotiations.myNegotiations()).thenAnswer(
+      (_) async => [
+        BidNegotiationSummary.fromJson(const {
+          'bidId': 'bid-0',
+          'announcementId': 'trip-1',
+          'status': 'NEGOTIATING',
+        }),
+      ],
+    );
+    final cubit = build();
+    await cubit.submit(_form(_draft([_item('a')])));
+
+    final state = cubit.state as ShoppingProposalFailed;
+    expect(state.alreadyBid, isTrue);
+    expect(state.refusal, isNull);
+    expect(state.existingBidId, 'bid-0');
+    await cubit.close();
+  });
+
+  test('double appui pendant l\'envoi : une seule proposition', () async {
+    final pending = Completer<BidNegotiation>();
+    stubPropose(() => pending.future);
+    final cubit = build();
+    final first = cubit.submit(_form(_draft([_item('a')])));
+    await cubit.submit(_form(_draft([_item('a')])));
+    pending.complete(_negotiation());
+    await first;
+    verify(
+      () => negotiations.propose(
+        announcementId: any(named: 'announcementId'),
+        weightKg: any(named: 'weightKg'),
+        description: any(named: 'description'),
+        contentCategory: any(named: 'contentCategory'),
+        recipientName: any(named: 'recipientName'),
+        recipientPhone: any(named: 'recipientPhone'),
+        recipientUsername: any(named: 'recipientUsername'),
+        proposedTotalEur: any(named: 'proposedTotalEur'),
+        paymentMethod: any(named: 'paymentMethod'),
+        parcelValue: any(named: 'parcelValue'),
+        customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
+        shopping: any(named: 'shopping'),
+      ),
+    ).called(1);
+    await cubit.close();
+  });
+
+  test('écran fermé pendant l\'envoi : sélection, brouillon et mesures '
+      'suivent quand même', () async {
+    final a = _item('a');
+    ShoppingSelectionStore.add(a);
+    final draft = _draft([a]);
+    ShoppingCartDraftStore.set(draft);
+    final pending = Completer<BidNegotiation>();
+    stubPropose(() => pending.future);
+    final cubit = build();
+    final sending = cubit.submit(_form(draft));
+    await Future<void>.delayed(Duration.zero);
+    await cubit.close();
+    pending.complete(_negotiation());
+    await sending;
+
+    expect(ShoppingSelectionStore.byLocalId('a'), isNull);
+    expect(ShoppingCartDraftStore.current, isNull);
+    expect(
+      events.map((e) => e.$1),
+      containsAll([
+        AnalyticsEvents.shoppingProposalSent,
+        AnalyticsEvents.shoppingParcelCreated,
+        AnalyticsEvents.tripNegotiationProposed,
+      ]),
+    );
+  });
+
+  test('écran fermé pendant le téléversement : rien ne part', () async {
+    final dir = Directory.systemTemp.createTempSync('proposal');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/a.jpg')..writeAsBytesSync([1]);
+    final upload = Completer<String>();
+    when(
+      () => shopping.uploadItemImage(file.path),
+    ).thenAnswer((_) => upload.future);
+    stubPropose(() async => _negotiation());
+    final cubit = build();
+    final sending = cubit.submit(
+      _form(_draft([_item('a', imagePath: file.path)])),
+    );
+    await Future<void>.delayed(Duration.zero);
+    await cubit.close();
+    upload.complete('bids/u1/a.jpg');
+    await sending;
+    verifyZeroInteractions(negotiations);
+  });
+
+  test('nouvel essai après un refus : images déjà téléversées gardées, '
+      'fichier téléversé effacé après l\'envoi', () async {
+    final dir = Directory.systemTemp.createTempSync('proposal');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final frozen = File('${dir.path}/brouillon.jpg')..writeAsBytesSync([1]);
+    final current = File('${dir.path}/courante.jpg')..writeAsBytesSync([2]);
+    // La sélection a reçu une nouvelle image après « Trouver un voyageur ».
+    ShoppingSelectionStore.add(_item('a', imagePath: current.path));
+    when(
+      () => shopping.uploadItemImage(current.path),
+    ).thenAnswer((_) async => 'bids/u1/a.jpg');
+    var calls = 0;
+    stubPropose(() async {
+      if (calls++ == 0) {
+        throw const NetworkException('hors ligne');
+      }
+      return _negotiation();
+    });
+    final cubit = build();
+    final form = _form(_draft([_item('a', imagePath: frozen.path)]));
+    await cubit.submit(form);
+    expect(cubit.state, isA<ShoppingProposalFailed>());
+    cubit.acknowledgeError();
+    await cubit.submit(form);
+
+    expect(cubit.state, isA<ShoppingProposalSent>());
+    verify(() => shopping.uploadItemImage(current.path)).called(1);
+    expect(current.existsSync(), isFalse);
+    expect(frozen.existsSync(), isFalse);
     await cubit.close();
   });
 }

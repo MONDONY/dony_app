@@ -47862,10 +47862,10 @@ abstract class AppLocalizations {
   /// **'Votre prix pour le transport'**
   String get shoppingProposalPriceTitle;
 
-  /// Proposer ma commande : rappel du prix affiché du voyageur pour ce poids, sous le champ du prix proposé. {price} = montant formaté avec sa devise.
+  /// Proposer ma commande : tarif au kilo du voyageur, frais de service inclus (total prérempli divisé par le poids), sous le champ du prix proposé. {price} = montant au kilo formaté avec sa devise.
   ///
   /// In fr, this message translates to:
-  /// **'Prix du voyageur : {price}'**
+  /// **'Tarif du voyageur : {price} le kilo, frais de service inclus'**
   String shoppingProposalTravelerPrice(String price);
 
   /// Proposer ma commande : phrase au-dessus du bouton d'envoi. La proposition n'engage aucun paiement.
@@ -47909,6 +47909,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce voyageur a déjà accepté une de vos commandes sur ce trajet. Payez-la avant d\'en proposer une autre.'**
   String get shoppingProposalAgreementPending;
+
+  /// Proposer ma commande : refus 409 already-bid (proposition déjà envoyée sur ce trajet) ; le fil existant s'ouvre s'il est retrouvé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déjà une proposition en cours sur ce trajet.'**
+  String get shoppingProposalAlreadyBid;
 
   /// Proposer ma commande : refus 422 shopping-cash-not-allowed.
   ///

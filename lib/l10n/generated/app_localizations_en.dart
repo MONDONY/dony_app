@@ -29860,7 +29860,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shoppingProposalTravelerPrice(String price) {
-    return 'Traveler\'s price: $price';
+    return 'Traveler\'s rate: $price per kilo, service fee included';
   }
 
   @override
@@ -29889,6 +29889,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get shoppingProposalAgreementPending =>
       'This traveler has already accepted one of your orders on this trip. Pay for it before proposing another.';
+
+  @override
+  String get shoppingProposalAlreadyBid =>
+      'You already have a proposal in progress on this trip.';
 
   @override
   String get shoppingProposalCashNotAllowed =>
