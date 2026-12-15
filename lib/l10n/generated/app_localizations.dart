@@ -47796,7 +47796,7 @@ abstract class AppLocalizations {
   /// **'{departure} vers {arrival}'**
   String shoppingProposalTripLine(String departure, String arrival);
 
-  /// Proposer ma commande : date de départ du trajet choisi. {date} = date formatée (« mardi 22 décembre »).
+  /// Proposer ma commande : date de départ du trajet choisi. {date} = date formatée (jour et mois abrégé, « 22 déc. »).
   ///
   /// In fr, this message translates to:
   /// **'Départ le {date}'**
@@ -48675,7 +48675,7 @@ abstract class AppLocalizations {
   /// Feuille de commande : aide sous « Plus de détails » replié.
   ///
   /// In fr, this message translates to:
-  /// **'Montant, date prévue, lien de suivi et capture. Vous pouvez les ajouter plus tard.'**
+  /// **'Montant, date annoncée par la boutique, lien de suivi et capture. Vous pouvez les ajouter plus tard.'**
   String get shoppingOrderMoreHelp;
 
   /// Feuille et carte de commande : montant payé au marchand.
@@ -48701,6 +48701,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Pas encore connue'**
   String get shoppingOrderDateUnknown;
+
+  /// Feuille de commande : croix de la ligne « Date annoncée par la boutique », qui efface la date choisie (infobulle et lecteur d'écran).
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer la date'**
+  String get shoppingOrderDateClear;
 
   /// Feuille de commande : lien de suivi du transporteur (facultatif).
   ///

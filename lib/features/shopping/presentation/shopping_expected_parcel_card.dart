@@ -9,9 +9,9 @@ import 'package:dony/features/handover_confirmation/presentation/declaration_lab
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
+import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart'
+    show shoppingEstimatedDayLabel;
 import 'package:dony/features/shopping/presentation/shopping_reception_flow.dart';
-import 'package:dony/features/shopping/presentation/shopping_request_block.dart'
-    show shoppingShortDate;
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -117,7 +117,9 @@ class ShoppingExpectedParcelCard extends StatelessWidget {
                 if (date != null)
                   _Line(
                     icon: 'calendar',
-                    text: l.shoppingTripExpectedOn(shoppingShortDate(l, date)),
+                    text: l.shoppingTripExpectedOn(
+                      shoppingEstimatedDayLabel(l, date),
+                    ),
                   ),
                 if (address != null)
                   DonyReplayMask(

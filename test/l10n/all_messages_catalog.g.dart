@@ -10436,6 +10436,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingOrderAmountInvalid': (l) => l.shoppingOrderAmountInvalid,
   'shoppingOrderDateLabel': (l) => l.shoppingOrderDateLabel,
   'shoppingOrderDateUnknown': (l) => l.shoppingOrderDateUnknown,
+  'shoppingOrderDateClear': (l) => l.shoppingOrderDateClear,
   'shoppingOrderTrackingLabel': (l) => l.shoppingOrderTrackingLabel,
   'shoppingOrderTrackingHint': (l) => l.shoppingOrderTrackingHint,
   'shoppingOrderTrackingInvalid': (l) => l.shoppingOrderTrackingInvalid,

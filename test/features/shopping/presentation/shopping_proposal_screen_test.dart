@@ -253,6 +253,7 @@ void main() {
       find.text('Livraison estimée chez le voyageur vers le 22 déc.'),
       findsOneWidget,
     );
+    expect(find.text('Départ le 30 déc.'), findsOneWidget);
   });
 
   testWidgets('cash is never offered', (tester) async {

@@ -40,7 +40,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 /// Ouvre le fil de négociation de la proposition créée (tests).
 typedef ShoppingProposalThreadOpener =
@@ -602,7 +601,6 @@ class _TripCard extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final trip = args.trip;
-    final day = DateFormat.MMMMEEEEd(l.localeName);
     const tabular = [FontFeature.tabularFigures()];
     return BidFormCard(
       padding: const EdgeInsets.all(DonySpacing.base),
@@ -615,7 +613,9 @@ class _TripCard extends StatelessWidget {
           ),
           const SizedBox(height: DonySpacing.xxs),
           Text(
-            l.shoppingProposalDeparture(day.format(trip.departureDate)),
+            l.shoppingProposalDeparture(
+              shoppingEstimatedDayLabel(l, trip.departureDate),
+            ),
             style: tt.bodySmall?.copyWith(
               color: cs.onSurfaceVariant,
               fontFeatures: tabular,

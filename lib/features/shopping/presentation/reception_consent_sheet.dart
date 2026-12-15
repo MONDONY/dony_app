@@ -13,8 +13,10 @@ import 'package:dony/features/pickup_addresses/data/models/pickup_address.dart';
 import 'package:dony/features/shopping/bloc/shopping_consent_cubit.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/shopping/domain/shopping_analytics.dart';
+import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart'
+    show shoppingEstimatedDayLabel;
 import 'package:dony/features/shopping/presentation/shopping_request_block.dart'
-    show shoppingRequestTitleText, shoppingShortDate;
+    show shoppingRequestTitleText;
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -354,7 +356,7 @@ class _ReceptionConsentFormState extends State<_ReceptionConsentForm> {
           ),
           subtitle: date == null
               ? null
-              : l.shoppingRequestDelivered(shoppingShortDate(l, date)),
+              : l.shoppingRequestDelivered(shoppingEstimatedDayLabel(l, date)),
         ),
         const SizedBox(height: DonySpacing.base),
         _addresses(context),

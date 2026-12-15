@@ -128,10 +128,7 @@ void main() {
             .currentStep,
         2,
       );
-      expect(
-        find.text('Attendu chez Moussa vers le mar. 15 déc.'),
-        findsOneWidget,
-      );
+      expect(find.text('Attendu chez Moussa vers le 15 déc.'), findsOneWidget);
     });
 
     testWidgets('reçu après le départ : « Reporté », « Reçu » pas validé', (

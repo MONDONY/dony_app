@@ -39,6 +39,19 @@ void main() {
       );
     });
 
+    // Le champ s'appelle « Date annoncée par la boutique » : l'aide repliée
+    // nomme la même chose.
+    test('aide de « Plus de détails » : la date annoncée par la boutique', () {
+      expect(
+        fr.shoppingOrderMoreHelp,
+        contains(fr.shoppingOrderDateLabel.toLowerCase()),
+      );
+      expect(
+        en.shoppingOrderMoreHelp,
+        contains(en.shoppingOrderDateLabel.toLowerCase()),
+      );
+    });
+
     test('« Postal code », jamais « Postcode »', () {
       expect(en.shoppingCopyFieldPostalCode, 'Postal code');
       expect(en.shoppingDeliveryCityLabel, 'Postal code and city');

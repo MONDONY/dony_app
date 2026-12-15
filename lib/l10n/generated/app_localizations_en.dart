@@ -30383,7 +30383,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingOrderMoreHelp =>
-      'Amount, expected date, tracking link and screenshot. You can add them later.';
+      'Amount, date given by the shop, tracking link and screenshot. You can add them later.';
 
   @override
   String get shoppingOrderAmountLabel => 'Amount paid';
@@ -30396,6 +30396,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingOrderDateUnknown => 'Not known yet';
+
+  @override
+  String get shoppingOrderDateClear => 'Clear the date';
 
   @override
   String get shoppingOrderTrackingLabel => 'Tracking link';

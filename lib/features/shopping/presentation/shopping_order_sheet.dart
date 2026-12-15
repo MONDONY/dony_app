@@ -479,7 +479,11 @@ class _ShoppingOrderFormState extends State<_ShoppingOrderForm> {
                 : null,
           ),
           const SizedBox(height: DonySpacing.base),
-          _DateRow(date: _date.value, onTap: _pickDate),
+          _DateRow(
+            date: _date.value,
+            onTap: _pickDate,
+            onClear: () => _date.value = null,
+          ),
           const SizedBox(height: DonySpacing.base),
           DonyTextField(
             key: const Key('shopping-order-tracking'),
@@ -595,12 +599,19 @@ class _MoreDetailsHeader extends StatelessWidget {
   }
 }
 
-/// Date annoncée par la boutique (facultative), choisie dans le calendrier.
+/// Date annoncée par la boutique (facultative), choisie dans le calendrier ;
+/// une croix l'efface, à la place du chevron. Sans elle, une date choisie par
+/// erreur passerait pour une annonce de la boutique, montrée au voyageur.
 class _DateRow extends StatelessWidget {
-  const _DateRow({required this.date, required this.onTap});
+  const _DateRow({
+    required this.date,
+    required this.onTap,
+    required this.onClear,
+  });
 
   final DateTime? date;
   final VoidCallback onTap;
+  final VoidCallback onClear;
 
   @override
   Widget build(BuildContext context) {
@@ -621,40 +632,64 @@ class _DateRow extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 56),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: DonySpacing.base,
-              vertical: DonySpacing.sm,
+            padding: const EdgeInsetsDirectional.only(
+              start: DonySpacing.base,
+              end: DonySpacing.xs,
             ),
             child: Row(
               children: [
                 DonyIcon('calendar', size: 20, color: cs.primary),
                 const SizedBox(width: DonySpacing.md),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        l.shoppingOrderDateLabel,
-                        style: tt.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: DonySpacing.sm,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          l.shoppingOrderDateLabel,
+                          style: tt.bodySmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
                         ),
-                      ),
-                      Text(
-                        value == null
-                            ? l.shoppingOrderDateUnknown
-                            : shoppingDayLabel(l, value),
-                        style: tt.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: value == null
-                              ? cs.onSurfaceVariant
-                              : cs.onSurface,
+                        Text(
+                          value == null
+                              ? l.shoppingOrderDateUnknown
+                              : shoppingDayLabel(l, value),
+                          style: tt.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: value == null
+                                ? cs.onSurfaceVariant
+                                : cs.onSurface,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-                DonyIcon('chevron-right', size: 18, color: cs.onSurfaceVariant),
+                // Même place pour la croix et le chevron : la ligne ne bouge
+                // pas quand la date est posée ou effacée.
+                if (value == null)
+                  SizedBox.square(
+                    dimension: kMinInteractiveDimension,
+                    child: Center(
+                      child: DonyIcon(
+                        'chevron-right',
+                        size: 18,
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  )
+                else
+                  IconButton(
+                    key: const Key('shopping-order-date-clear'),
+                    tooltip: l.shoppingOrderDateClear,
+                    onPressed: onClear,
+                    icon: DonyIcon('x', size: 18, color: cs.onSurfaceVariant),
+                  ),
               ],
             ),
           ),

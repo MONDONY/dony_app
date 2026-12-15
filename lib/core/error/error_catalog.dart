@@ -2582,9 +2582,10 @@ abstract final class ErrorCatalog {
   /// précis que le texte fixe du catalogue. Ensemble fermé : tout autre code
   /// garde son texte de catalogue même si le serveur fournit un detail.
   static const Set<String> _serverDetailCodes = {
-    // Colis achat en ligne : date de livraison trop proche du départ. Le back
-    // traduit son `detail` (Accept-Language) avec le nombre de jours dont il
-    // faut avancer la date : plus utile que le texte fixe, qui reste le repli.
+    // Colis achat en ligne : livraison trop proche du départ. Le back traduit
+    // son `detail` (Accept-Language) avec le nombre de jours exigés entre
+    // l'arrivée chez le voyageur et son départ : plus précis que le texte
+    // fixe, qui reste le repli.
     'shopping-delivery-too-late',
     'mobile-money-account-unsupported',
     'mobile-money-account-wrong-network',

@@ -412,7 +412,66 @@ void main() {
       expect(inDateRow('Pas encore connue'), findsNothing);
     });
 
+    testWidgets('a date picked by mistake can be cleared', (tester) async {
+      final clear = find.byKey(const Key('shopping-order-date-clear'));
+      await open(
+        tester,
+        editing: shoppingTestOrder(
+          expectedDeliveryDate: DateTime(2026, 12, 18),
+        ),
+      );
+      final height = tester
+          .getSize(find.byKey(const Key('shopping-order-date')))
+          .height;
+      expect(tester.widget<IconButton>(clear).tooltip, 'Effacer la date');
+      expect(tester.getSize(clear).height, greaterThanOrEqualTo(44));
+
+      await tester.tap(clear);
+      await settle(tester);
+      // Ni calendrier, ni saut de la ligne.
+      expect(find.byType(DatePickerDialog), findsNothing);
+      expect(inDateRow('Pas encore connue'), findsOneWidget);
+      expect(clear, findsNothing);
+      expect(
+        tester.getSize(find.byKey(const Key('shopping-order-date'))).height,
+        height,
+      );
+
+      await tester.tap(_save);
+      await settle(tester);
+      final sent =
+          verify(
+                () => repository.updateOrder(any(), any(), captureAny()),
+              ).captured.single
+              as ShoppingOrderInput;
+      expect(sent.expectedDeliveryDate, isNull);
+    });
+
+    testWidgets('no date: nothing to clear', (tester) async {
+      await open(tester);
+      await tester.tap(_more);
+      await settle(tester);
+      expect(find.byKey(const Key('shopping-order-date-clear')), findsNothing);
+    });
+
     for (final locale in [AppL10n.fr, AppL10n.en]) {
+      testWidgets('360 dp ${locale.languageCode} : date posée, croix et '
+          'textes sans débordement', (tester) async {
+        await open(
+          tester,
+          locale: locale,
+          size: const Size(360, 900),
+          editing: shoppingTestOrder(
+            expectedDeliveryDate: DateTime(2026, 12, 18),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        expect(
+          find.byKey(const Key('shopping-order-date-clear')),
+          findsOneWidget,
+        );
+      });
+
       testWidgets('360 dp ${locale.languageCode} : date vide sur une ligne', (
         tester,
       ) async {
