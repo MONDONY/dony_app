@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/design_system.dart';
@@ -142,10 +144,17 @@ void main() {
       sitePushes = 0;
     });
 
-    Future<void> pump(WidgetTester tester, BidModel bid) async {
-      final router = GoRouter(
-        initialLocation: '/bid',
+    late GoRouter router;
+
+    Future<void> pump(
+      WidgetTester tester,
+      BidModel bid, {
+      String initialLocation = '/bid',
+    }) async {
+      router = GoRouter(
+        initialLocation: initialLocation,
         routes: [
+          GoRoute(path: '/host', builder: (_, _) => const Text('hôte')),
           GoRoute(
             path: '/bid',
             builder: (_, _) => Scaffold(
@@ -244,6 +253,84 @@ void main() {
       expect(find.text('site'), findsNothing);
       expect(find.text('Commander chez Zara'), findsOneWidget);
       verify(() => bids.add(any())).called(1);
+    });
+
+    /// « Ma sélection » du site remplace l'écran du site par celui d'une
+    /// autre boutique : le `push` d'origine ne se termine alors jamais.
+    Future<void> switchShop(WidgetTester tester) async {
+      unawaited(
+        router.pushReplacement<void>(
+          kShoppingSiteRoute,
+          extra: ShoppingSiteArgs(
+            merchantCode: 'shein',
+            startUrl: Uri.parse('https://fr.shein.com/'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('boutique changée depuis le site : au retour, la fiche est '
+        'relue une fois et le bouton rouvre le site', (tester) async {
+      await pump(tester, _bid());
+      await tester.tap(_shop);
+      await tester.pumpAndSettle();
+      await switchShop(tester);
+      verifyNever(() => bids.add(any()));
+
+      await tester.tap(find.text('site'));
+      await tester.pumpAndSettle();
+      final event =
+          verify(() => bids.add(captureAny())).captured.single
+              as BidDetailExternalChangeDetected;
+      expect(event.bidId, 'bid-shop-1');
+
+      sitePushes = 0;
+      await tester.tap(_shop);
+      await tester.pumpAndSettle();
+      expect(sitePushes, 1);
+      expect((siteExtra! as ShoppingSiteArgs).merchantCode, 'zara');
+    });
+
+    // Dans l'app, la fiche est poussée (Mes colis, « En cours »).
+    testWidgets('fiche elle-même poussée : même retour', (tester) async {
+      await pump(tester, _bid(), initialLocation: '/host');
+      unawaited(router.push<void>('/bid'));
+      await tester.pumpAndSettle();
+      await tester.tap(_shop);
+      await tester.pumpAndSettle();
+      await switchShop(tester);
+
+      await tester.tap(find.text('site'));
+      await tester.pumpAndSettle();
+      verify(() => bids.add(any())).called(1);
+      await tester.tap(_shop);
+      await tester.pumpAndSettle();
+      expect(find.text('site'), findsOneWidget);
+    });
+
+    testWidgets('retour d un autre écran : la fiche n est pas relue ici', (
+      tester,
+    ) async {
+      await pump(tester, _bid());
+      unawaited(router.push<void>('/host'));
+      await tester.pumpAndSettle();
+      router.pop();
+      await tester.pumpAndSettle();
+      verifyNever(() => bids.add(any()));
+    });
+
+    testWidgets('navigateur qui ne s ouvre pas : le bouton sert encore', (
+      tester,
+    ) async {
+      platform.result = false;
+      await pump(tester, _bid(merchantCode: null, items: [_unsafeItem]));
+      await tester.tap(_shop);
+      await tester.pumpAndSettle();
+      await tester.tap(_shop);
+      await tester.pumpAndSettle();
+      expect(platform.urls, hasLength(2));
+      await tester.pump(const Duration(seconds: 6));
     });
 
     testWidgets('fiche fermée pendant la visite du site : rien n est envoyé '

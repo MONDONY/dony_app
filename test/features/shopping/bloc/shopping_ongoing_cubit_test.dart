@@ -256,6 +256,28 @@ void main() {
       expect(events, hasLength(1));
     });
 
+    test('detail unreadable: the parcel is read again next time, so an order '
+        'is not missed', () async {
+      list([_listed('a')]);
+      final c = cubit();
+      await c.load();
+      when(() => bids.getBidById('a')).thenThrow(const OfflineException());
+      await c.refresh(changedBidId: 'a');
+      expect(_ids(c.state.toOrder), ['a']);
+
+      // Réseau revenu : n'importe quelle lecture rattrape la fiche, même si
+      // la liste du back est encore l'ancienne.
+      detail(_detail('a', ordered: true));
+      signal.requestRefresh();
+      await settle();
+      expect(_ids(c.state.toOrder), isEmpty);
+
+      // Lue, elle n'est plus redemandée.
+      clearInteractions(bids);
+      await c.refresh();
+      verifyNever(() => bids.getBidById(any()));
+    });
+
     test('the next read works again after a failure', () async {
       when(listCall).thenThrow(const OfflineException());
       final c = cubit();

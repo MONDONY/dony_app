@@ -610,6 +610,23 @@ void main() {
       ]);
     });
 
+    // 3-D Secure en échec : l'adresse de la banque, sans les données du
+    // paiement, n'ouvrirait qu'une page d'erreur.
+    testWidgets('page de la banque en échec : le navigateur s ouvre sur la '
+        'boutique', (tester) async {
+      final launcher = RecordingUrlLauncher();
+      installUrlLauncher(launcher, addTearDown);
+      await pump(tester);
+      FakeWebViewPlatform.currentUrl = 'https://acs.banque.fr/3ds?t=secret';
+      failMainFrame();
+      await settle(tester);
+
+      await tester.tap(_openInBrowser);
+      await settle(tester);
+
+      expect(launcher.urls, ['https://www.zara.com/fr/']);
+    });
+
     testWidgets('navigateur qui ne s ouvre pas : un message', (tester) async {
       final launcher = RecordingUrlLauncher(result: false);
       installUrlLauncher(launcher, addTearDown);
@@ -776,6 +793,44 @@ void main() {
       expect(find.byType(ShoppingCardRefusedContent), findsNothing);
       expect(find.byType(ShoppingSiteScreen), findsOneWidget);
     });
+
+    for (final (name, args, page, expected) in [
+      (
+        'page de la banque : la boutique, jamais la banque',
+        _zaraArgs,
+        'https://acs.banque.fr/3ds?t=secret',
+        'https://www.zara.com/fr/',
+      ),
+      (
+        'autre site de l hébergeur : la page de départ',
+        _otherArgs,
+        'https://autre.example.com/robe',
+        'https://shop.example.com/robe-rouge?token=secret123',
+      ),
+      (
+        'sous-domaine de la boutique : la page affichée',
+        _zaraArgs,
+        'https://m.zara.com/fr/panier',
+        'https://m.zara.com/fr/panier',
+      ),
+    ]) {
+      testWidgets('navigateur depuis l aide, $name', (tester) async {
+        final launcher = RecordingUrlLauncher();
+        installUrlLauncher(launcher, addTearDown);
+        await pump(tester, args: args);
+        await pageLoaded(tester);
+        FakeWebViewPlatform.currentUrl = page;
+
+        await tester.tap(_help);
+        await settle(tester);
+        await tester.tap(
+          find.byKey(const Key('shopping-card-refused-browser')),
+        );
+        await settle(tester);
+
+        expect(launcher.urls, [expected]);
+      });
+    }
   });
 
   group('trouver un voyageur', () {

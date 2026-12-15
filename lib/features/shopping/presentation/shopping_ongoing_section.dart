@@ -17,6 +17,7 @@ import 'package:dony/features/shopping/domain/shopping_site_targets.dart';
 import 'package:dony/features/shopping/presentation/shopping_item_row.dart';
 import 'package:dony/features/shopping/presentation/shopping_items_list.dart';
 import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart';
+import 'package:dony/features/shopping/presentation/shopping_return_watcher.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/shopping/presentation/shopping_selection_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_sender_footer.dart'
@@ -48,8 +49,9 @@ const int _kMaxItems = 5;
 /// coup si le téléphone réduit les animations.
 ///
 /// Un seul écran s'ouvre à la fois. À chaque retour sur la vitrine, d'où que
-/// l'on revienne, les colis à commander sont relus : une commande a pu être
-/// enregistrée, et un colis déjà commandé ne doit pas rester ici.
+/// l'on revienne, et à chaque retour de l'app au premier plan, les colis à
+/// commander sont relus : une commande a pu être enregistrée, ou le voyageur
+/// annuler, et un tel colis ne doit pas rester « À commander ».
 ///
 /// Entière sous `DonyReplayMask` : prénoms, articles et montants. [merchants] :
 /// vitrine servie par le back (repli embarqué). Lit [ShoppingOngoingCubit] et
@@ -64,19 +66,17 @@ class ShoppingOngoingSection extends StatefulWidget {
 }
 
 class _ShoppingOngoingSectionState extends State<ShoppingOngoingSection>
-    with AutomaticKeepAliveClientMixin {
+    with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
   late ShoppingOngoingCubit _ongoing;
 
-  /// Routeur suivi pour voir le retour sur la vitrine. Le futur d'un `push`
-  /// ne suffit pas : go_router ne le termine jamais quand l'écran ouvert est
-  /// remplacé (autre boutique choisie dans « Ma sélection » du site).
-  GoRouterDelegate? _routes;
+  /// Retour sur la vitrine, d'où que l'on revienne.
+  late final ShoppingReturnWatcher _returns = ShoppingReturnWatcher(
+    onReturn: _onBack,
+  );
 
-  /// Clé de la page de la vitrine dans la pile.
-  LocalKey? _page;
-
-  /// La vitrine est l'écran du dessus (une feuille ne compte pas).
-  bool _onTop = true;
+  /// L'app a quitté l'écran (pas un simple coup d'œil au centre de contrôle
+  /// ou Face ID, qui ne la rend qu'inactive).
+  bool _wasHidden = false;
 
   /// Un écran, une feuille ou le navigateur s'ouvre : les autres appuis
   /// n'ouvrent rien. Garde locale, aucun état affiché.
@@ -96,40 +96,51 @@ class _ShoppingOngoingSectionState extends State<ShoppingOngoingSection>
   bool get wantKeepAlive => true;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _ongoing = context.read<ShoppingOngoingCubit>();
-    _page = GoRouterState.of(context).pageKey;
-    final routes = GoRouter.of(context).routerDelegate;
-    if (!identical(routes, _routes)) {
-      _routes?.removeListener(_onRouteChange);
-      _routes = routes..addListener(_onRouteChange);
-    }
-    _onTop = _isOnTop();
+    _returns.attach(context);
   }
 
   @override
   void dispose() {
-    _routes?.removeListener(_onRouteChange);
+    WidgetsBinding.instance.removeObserver(this);
+    _returns.dispose();
     super.dispose();
   }
 
-  bool _isOnTop() =>
-      _routes?.currentConfiguration.matches.lastOrNull?.pageKey == _page;
-
-  void _onRouteChange() {
-    final onTop = _isOnTop();
-    if (onTop == _onTop) return;
-    _onTop = onTop;
-    if (onTop) _onBack();
+  /// Retour au premier plan : le voyageur a pu accepter ou annuler pendant
+  /// l'absence, et une push reçue en arrière-plan ne prévient pas la section.
+  /// Sous un autre écran, la relecture se fait au retour ([_onBack]).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.hidden) {
+      _wasHidden = true;
+      return;
+    }
+    if (state != AppLifecycleState.resumed || !_wasHidden) return;
+    _wasHidden = false;
+    if (mounted && _returns.onTop) _reread();
   }
 
-  /// De retour sur la vitrine : la fiche des colis à commander et la liste
-  /// sont relues. La fiche, parce que la liste du back est gardée 8 s ; tous
-  /// ces colis, parce que le site d'une boutique propose « J'ai passé
-  /// commande » pour chacun des siens, d'où qu'il ait été ouvert.
+  /// De retour sur la vitrine.
   void _onBack() {
     _opening = false;
+    _reread();
+    _logShown();
+  }
+
+  /// Relit la fiche des colis à commander, puis la liste. La fiche, parce que
+  /// la liste du back est gardée 8 s ; tous ces colis, parce que le site d'une
+  /// boutique propose « J'ai passé commande » pour chacun des siens, d'où
+  /// qu'il ait été ouvert.
+  void _reread() {
     final changed = {
       ?_openedBidId,
       for (final bid in _ongoing.state.toOrder) bid.id,
@@ -139,11 +150,10 @@ class _ShoppingOngoingSectionState extends State<ShoppingOngoingSection>
     for (final id in changed) {
       unawaited(_ongoing.refresh(changedBidId: id));
     }
-    _logShown();
   }
 
   void _logShown() {
-    if (!mounted || !_visible || !_onTop) return;
+    if (!mounted || !_visible || !_returns.onTop) return;
     _ongoing.shown(selectionItems: _selectionItems);
   }
 

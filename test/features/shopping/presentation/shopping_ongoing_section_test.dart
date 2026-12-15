@@ -942,6 +942,89 @@ void main() {
     });
   });
 
+  group('retour au premier plan', () {
+    /// L'app passe en arrière-plan puis revient.
+    Future<void> leaveAndComeBack(WidgetTester tester) async {
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.paused)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await settle(tester);
+    }
+
+    testWidgets('a parcel cancelled meanwhile is no longer to order, even if '
+        'the list is stale', (tester) async {
+      list([_bid('a')]);
+      await pump(tester);
+      expect(find.text('À commander chez Zara'), findsOneWidget);
+
+      detail(_bid('a', status: 'CANCELLED'));
+      await leaveAndComeBack(tester);
+
+      expect(_title, findsNothing);
+    });
+
+    testWidgets('an agreement received meanwhile asks for the transport', (
+      tester,
+    ) async {
+      list([_bid('a', status: 'NEGOTIATING')]);
+      await pump(tester);
+      expect(find.text('En discussion avec Moussa'), findsOneWidget);
+
+      list([_bid('a', status: 'AWAITING_PAYMENT')]);
+      await leaveAndComeBack(tester);
+
+      expect(find.text('En discussion avec Moussa'), findsNothing);
+      expect(find.text('Payer le transport'), findsOneWidget);
+    });
+
+    // Centre de contrôle, Face ID : l'app n'a pas quitté l'écran.
+    testWidgets('a simple glance away reads nothing', (tester) async {
+      list([_bid('a')]);
+      await pump(tester);
+      clearInteractions(bids);
+
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await settle(tester);
+
+      verifyNever(listCall);
+    });
+
+    testWidgets('under another screen: nothing read before the way back', (
+      tester,
+    ) async {
+      list([_bid('a')]);
+      detail(_bid('a'));
+      await pump(tester);
+      await tap(tester, _key('shopping-ongoing-shop-a'));
+      clearInteractions(bids);
+
+      await leaveAndComeBack(tester);
+      verifyNever(listCall);
+
+      router.pop();
+      await settle(tester);
+      verify(() => bids.getBidById('a')).called(1);
+      // La garde tient : un seul site ouvert à la fois, et il se rouvre.
+      await tap(tester, _key('shopping-ongoing-shop-a'));
+      expect(opened.last.$1, kShoppingSiteRoute);
+    });
+
+    testWidgets('home gone: deaf to the app coming back', (tester) async {
+      list([_bid('a')]);
+      await pump(tester);
+      await tester.pumpWidget(const SizedBox());
+      clearInteractions(bids);
+      await leaveAndComeBack(tester);
+      verifyNever(listCall);
+    });
+  });
+
   testWidgets('section is masked from the replay', (tester) async {
     ShoppingSelectionStore.add(_pick('z1'));
     list([_bid('a'), _bid('b', status: 'NEGOTIATING')]);

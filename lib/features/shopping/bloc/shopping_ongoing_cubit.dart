@@ -252,6 +252,9 @@ class ShoppingOngoingCubit extends Cubit<ShoppingOngoingState> {
         await _readChanged(bidId);
       } catch (e) {
         failure ??= e;
+        // Commandé ou non, on ne le sait toujours pas : relu à la prochaine
+        // lecture.
+        _changed.add(bidId);
       }
       if (isClosed || !available) return;
     }

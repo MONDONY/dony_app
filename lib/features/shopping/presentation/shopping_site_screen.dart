@@ -182,13 +182,18 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
     unawaited(_site.retry());
   }
 
-  /// La page dans le navigateur du téléphone : celle affichée si elle est en
-  /// `https`, sinon l'adresse de départ. Secours de la carte refusée ou de la
+  /// Le site dans le navigateur du téléphone : la page affichée si elle est
+  /// sur le site ouvert ([_onOpenSite]), sinon l'adresse de départ. Jamais la
+  /// page de la banque (3-D Secure) ni celle d'un autre site : sans les
+  /// données du paiement, elle n'ouvrirait qu'une erreur. Secours de la carte refusée ou de la
   /// banque qui ne s'affiche pas ([surface] `help`, feuille d'aide) et de la
   /// page en échec (`error`) ; mesuré une fois le navigateur ouvert.
   Future<void> _openInBrowser({required String surface}) async {
     final cubit = context.read<ShoppingSiteCubit>();
-    final url = await _site.currentUrl() ?? widget.args.startUrl;
+    final shown = await _site.currentUrl();
+    final url = shown != null && _onOpenSite(shown.host)
+        ? shown
+        : widget.args.startUrl;
     final launcher = getIt.isRegistered<ExternalUrlLauncher>()
         ? getIt<ExternalUrlLauncher>()
         : ExternalUrlLauncher();
