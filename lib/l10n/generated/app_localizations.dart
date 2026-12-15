@@ -47778,6 +47778,18 @@ abstract class AppLocalizations {
   /// **'Vérifiez votre connexion, puis réessayez.'**
   String get shoppingTripsErrorBody;
 
+  /// Voyageurs pour votre commande : bandeau sous la date quand la date demandée ne tenait plus (changement de jour, boutique devenue lente) et que la vue a été relue avec une date recalculée.
+  ///
+  /// In fr, this message translates to:
+  /// **'La date de livraison a changé depuis votre choix : nous l\'avons recalculée.'**
+  String get shoppingTripsDateRecalculated;
+
+  /// Voyageurs pour votre commande : fin de liste quand la page suivante n'a pas pu être lue, au-dessus du bouton « Réessayer ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'afficher la suite des voyageurs.'**
+  String get shoppingTripsLoadMoreFailed;
+
   /// Titre « Avant de payer, trouvez un voyageur » de l'aide « ? » du site d'un marchand (feuille « Acheter avec Yadony », ShoppingCardRefusedSheet). La carte du bas du site n'a plus d'état 1 visible (lot 2c) : « Trouver un voyageur » est dans « Ma sélection ».
   ///
   /// In fr, this message translates to:

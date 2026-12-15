@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/auth/data/repositories/auth_repository.dart';
@@ -7,6 +10,7 @@ import 'package:dony/features/corridor_alerts/data/models/alert_direction.dart';
 import 'package:dony/features/corridor_alerts/data/models/corridor_alert_model.dart';
 import 'package:dony/features/matching/data/models/address_data.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
+import 'package:dony/features/matching/presentation/widgets/traveler_card.dart';
 import 'package:dony/features/shopping/bloc/shopping_trips_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_trips_page.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
@@ -131,6 +135,17 @@ void main() {
     ).thenAnswer((_) async => page);
   }
 
+  void serveWith(Future<ShoppingTripsPage> Function(Invocation) answer) {
+    when(
+      () => shopping.shoppingTrips(
+        merchantCodes: any(named: 'merchantCodes'),
+        deliveryDate: any(named: 'deliveryDate'),
+        arrivalCountry: any(named: 'arrivalCountry'),
+        page: any(named: 'page'),
+      ),
+    ).thenAnswer(answer);
+  }
+
   Future<void> pump(
     WidgetTester tester, {
     ShoppingCartDraft? draft,
@@ -250,6 +265,212 @@ void main() {
     expect(events.last.$2, {'rank': 1});
     expect(chosen.toString(), isNot(contains('Zara')));
   });
+
+  testWidgets('loading: header skeleton and trip skeletons, no list yet', (
+    tester,
+  ) async {
+    final pending = Completer<ShoppingTripsPage>();
+    serveWith((_) => pending.future);
+    await pump(tester);
+
+    expect(find.byType(DonyTripCardSkeleton), findsWidgets);
+    expect(find.byType(TravelerCard), findsNothing);
+    expect(find.byKey(const Key('shopping-trips-delivery-card')), findsNothing);
+
+    pending.complete(_page());
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(DonyTripCardSkeleton), findsNothing);
+    expect(find.byType(TravelerCard), findsOneWidget);
+  });
+
+  testWidgets('error: message and Réessayer reloads', (tester) async {
+    var fail = true;
+    serveWith((_) async {
+      if (fail) throw const OfflineException();
+      return _page();
+    });
+    await pump(tester);
+
+    expect(find.text("Impossible d'afficher les voyageurs"), findsOneWidget);
+    fail = false;
+    await tester.tap(find.text('Réessayer'));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(TravelerCard), findsOneWidget);
+  });
+
+  testWidgets('calendar: bounded to the range, the chosen day is asked, '
+      'Changer stays visible but disabled while reloading', (tester) async {
+    final reload = Completer<ShoppingTripsPage>();
+    serveWith((i) {
+      final d = i.namedArguments[#deliveryDate] as DateTime?;
+      return d == null ? Future.value(_page()) : reload.future;
+    });
+    await pump(tester);
+
+    await tester.tap(find.byKey(const Key('shopping-trips-change-date')));
+    await tester.pumpAndSettle();
+    // Hors fourchette (17) : jour grisé, non sélectionnable.
+    final day17 = find.text('17');
+    expect(day17, findsOneWidget);
+    await tester.tap(find.text('19'));
+    await tester.pump();
+    await tester.tap(find.text('OK'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    verify(
+      () => shopping.shoppingTrips(
+        merchantCodes: ['zara'],
+        deliveryDate: DateTime(2026, 12, 19),
+      ),
+    ).called(1);
+    final change = tester.widget<TextButton>(
+      find.byKey(const Key('shopping-trips-change-date')),
+    );
+    expect(change.onPressed, isNull);
+
+    reload.complete(
+      ShoppingTripsPage(
+        deliveryDate: DateTime(2026, 12, 19),
+        deliveryDateMin: DateTime(2026, 12, 18),
+        deliveryDateMax: DateTime(2026, 12, 22),
+        earliestDeparture: DateTime(2026, 12, 21),
+        slowDelivery: false,
+        trips: [_trip('a')],
+      ),
+    );
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Livraison prévue le samedi 19 décembre'), findsOneWidget);
+    expect(
+      tester
+          .widget<TextButton>(
+            find.byKey(const Key('shopping-trips-change-date')),
+          )
+          .onPressed,
+      isNotNull,
+    );
+  });
+
+  testWidgets('next page on a short list: loaded without scrolling; a failure '
+      'shows Réessayer, which asks it again', (tester) async {
+    var failNext = true;
+    serveWith((i) async {
+      final page = i.namedArguments[#page] as int;
+      if (page == 0) {
+        return ShoppingTripsPage(
+          deliveryDate: DateTime(2026, 12, 22),
+          deliveryDateMin: DateTime(2026, 12, 18),
+          deliveryDateMax: DateTime(2026, 12, 22),
+          earliestDeparture: DateTime(2026, 12, 24),
+          slowDelivery: false,
+          trips: [_trip('a')],
+          hasMore: true,
+        );
+      }
+      if (failNext) throw const OfflineException();
+      return ShoppingTripsPage(
+        deliveryDate: DateTime(2026, 12, 22),
+        deliveryDateMin: DateTime(2026, 12, 18),
+        deliveryDateMax: DateTime(2026, 12, 22),
+        earliestDeparture: DateTime(2026, 12, 24),
+        slowDelivery: false,
+        trips: [_trip('b')],
+        page: page,
+      );
+    });
+    await pump(tester);
+
+    // La liste ne défile pas : la page 1 a été demandée quand même.
+    expect(find.byKey(const Key('shopping-trips-more-failed')), findsOneWidget);
+    expect(
+      find.text("Impossible d'afficher la suite des voyageurs."),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('shopping-trips-more-loading')), findsNothing);
+
+    failNext = false;
+    await tester.tap(find.byKey(const Key('shopping-trips-more-retry')));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byKey(const ValueKey('shopping-trip-b')), findsOneWidget);
+    expect(find.byKey(const Key('shopping-trips-more-failed')), findsNothing);
+    verify(
+      () => shopping.shoppingTrips(
+        merchantCodes: ['zara'],
+        deliveryDate: DateTime(2026, 12, 22),
+        page: 1,
+      ),
+    ).called(2);
+  });
+
+  testWidgets('a date refused by the back: banner, view recalculated', (
+    tester,
+  ) async {
+    serveWith((i) async {
+      final d = i.namedArguments[#deliveryDate] as DateTime?;
+      if (d == DateTime(2026, 12, 18)) {
+        throw const ValidationException(
+          'x',
+          code: 'shopping-delivery-too-early',
+        );
+      }
+      return _page();
+    });
+    await pump(tester);
+    await tester.tap(find.byKey(const Key('shopping-trips-change-date')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('18'));
+    await tester.pump();
+    await tester.tap(find.text('OK'));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(
+      find.byKey(const Key('shopping-trips-date-recalculated')),
+      findsOneWidget,
+    );
+    expect(find.byType(TravelerCard), findsOneWidget);
+    // La date refusée n'est jamais redemandée, même encore dans la fourchette.
+    verify(
+      () => shopping.shoppingTrips(
+        merchantCodes: ['zara'],
+        deliveryDate: DateTime(2026, 12, 18),
+      ),
+    ).called(1);
+  });
+
+  for (final locale in [AppL10n.fr, AppL10n.en]) {
+    testWidgets('next-page Réessayer fits on one line at 360 dp '
+        '(${locale.languageCode})', (tester) async {
+      serveWith((i) async {
+        if (i.namedArguments[#page] as int > 0) {
+          throw const OfflineException();
+        }
+        return ShoppingTripsPage(
+          deliveryDate: DateTime(2026, 12, 22),
+          deliveryDateMin: DateTime(2026, 12, 18),
+          deliveryDateMax: DateTime(2026, 12, 22),
+          earliestDeparture: DateTime(2026, 12, 24),
+          slowDelivery: false,
+          trips: [_trip('a')],
+          hasMore: true,
+        );
+      });
+      await pump(tester, locale: locale, width: 360);
+      expect(tester.takeException(), isNull);
+      expectDonyButtonLabelsFit(
+        tester,
+        find.byKey(const Key('shopping-trips-more-failed')),
+      );
+    });
+  }
 
   for (final locale in [AppL10n.fr, AppL10n.en]) {
     testWidgets('labels fit on one line at 360 dp (${locale.languageCode})', (

@@ -29807,6 +29807,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingTripsErrorBody => 'Check your connection, then try again.';
 
   @override
+  String get shoppingTripsDateRecalculated =>
+      'The delivery date changed since your choice: we\'ve recalculated it.';
+
+  @override
+  String get shoppingTripsLoadMoreFailed => 'Couldn\'t show more travelers.';
+
+  @override
   String get shoppingSiteCardFindTitle => 'Before you pay, find a traveler';
 
   @override

@@ -30002,6 +30002,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vérifiez votre connexion, puis réessayez.';
 
   @override
+  String get shoppingTripsDateRecalculated =>
+      'La date de livraison a changé depuis votre choix : nous l\'avons recalculée.';
+
+  @override
+  String get shoppingTripsLoadMoreFailed =>
+      'Impossible d\'afficher la suite des voyageurs.';
+
+  @override
   String get shoppingSiteCardFindTitle => 'Avant de payer, trouvez un voyageur';
 
   @override

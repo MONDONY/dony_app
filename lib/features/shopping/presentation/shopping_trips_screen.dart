@@ -105,17 +105,32 @@ class _ShoppingTripsView extends StatelessWidget {
         sliver: SliverToBoxAdapter(
           child: view == null
               ? (loading ? const _HeaderSkeleton() : const SizedBox.shrink())
-              : ShoppingDeliveryDateCard(
-                  deliveryDate: view.selectedDate,
-                  merchantName: draft.merchantName,
-                  minDays: view.minDays,
-                  maxDays: view.maxDays,
-                  slow: view.page.slowDelivery,
-                  earliestDeparture: view.page.earliestDeparture,
-                  departureCountry: kShoppingDefaultDeliveryCountry,
-                  onChangeDate: view.canChangeDate && !loading
-                      ? () => unawaited(_pickDate(context, view))
-                      : null,
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ShoppingDeliveryDateCard(
+                      deliveryDate: view.selectedDate,
+                      merchantName: draft.merchantName,
+                      minDays: view.minDays,
+                      maxDays: view.maxDays,
+                      slow: view.page.slowDelivery,
+                      earliestDeparture: view.page.earliestDeparture,
+                      departureCountry: kShoppingDefaultDeliveryCountry,
+                      canChangeDate: view.canChangeDate,
+                      // Grisé, jamais masqué, pendant une relecture.
+                      onChangeDate: loading
+                          ? null
+                          : () => unawaited(_pickDate(context, view)),
+                    ),
+                    if (view.dateRecalculated && !loading) ...[
+                      const SizedBox(height: DonySpacing.sm),
+                      DonyStatusBanner(
+                        key: const Key('shopping-trips-date-recalculated'),
+                        type: DonyStatusBannerType.info,
+                        message: l.shoppingTripsDateRecalculated,
+                      ),
+                    ],
+                  ],
                 ),
         ),
       ),
@@ -140,7 +155,16 @@ class _ShoppingTripsView extends StatelessWidget {
                   const SizedBox(height: DonySpacing.md),
               itemBuilder: (context, i) {
                 if (i >= s.page.trips.length) {
-                  return _LoadMoreFooter(
+                  if (s.loadMoreFailed) {
+                    return _LoadMoreFailed(
+                      onRetry: () => unawaited(cubit.loadMore()),
+                    );
+                  }
+                  if (s.loadingMore) return const _LoadMoreSpinner();
+                  // Demande la page suivante dès qu'il est construit (bas de
+                  // l'écran proche, ou liste trop courte pour défiler) ; une
+                  // clé par page lue, donc une demande par page.
+                  return _LoadMoreTrigger(
                     key: ValueKey('shopping-trips-more-${s.page.page}'),
                     onVisible: cubit.loadMore,
                   );
@@ -270,19 +294,17 @@ class _ShoppingTripsView extends StatelessWidget {
   }
 }
 
-/// Fin de liste : demande la page suivante dès qu'elle est construite (près
-/// du bas de l'écran, ou liste trop courte pour défiler). Une clé par page
-/// lue la recrée, donc une demande par page.
-class _LoadMoreFooter extends StatefulWidget {
-  const _LoadMoreFooter({super.key, required this.onVisible});
+/// Fin de liste au repos : demande la page suivante à sa première image.
+class _LoadMoreTrigger extends StatefulWidget {
+  const _LoadMoreTrigger({super.key, required this.onVisible});
 
   final Future<void> Function() onVisible;
 
   @override
-  State<_LoadMoreFooter> createState() => _LoadMoreFooterState();
+  State<_LoadMoreTrigger> createState() => _LoadMoreTriggerState();
 }
 
-class _LoadMoreFooterState extends State<_LoadMoreFooter> {
+class _LoadMoreTriggerState extends State<_LoadMoreTrigger> {
   @override
   void initState() {
     super.initState();
@@ -292,7 +314,16 @@ class _LoadMoreFooterState extends State<_LoadMoreFooter> {
   }
 
   @override
+  Widget build(BuildContext context) => const _LoadMoreSpinner();
+}
+
+/// Page suivante en cours de lecture.
+class _LoadMoreSpinner extends StatelessWidget {
+  const _LoadMoreSpinner();
+
+  @override
   Widget build(BuildContext context) => const Padding(
+    key: Key('shopping-trips-more-loading'),
     padding: EdgeInsets.symmetric(vertical: DonySpacing.base),
     child: Center(
       child: SizedBox.square(
@@ -301,6 +332,41 @@ class _LoadMoreFooterState extends State<_LoadMoreFooter> {
       ),
     ),
   );
+}
+
+/// Page suivante illisible : la liste reste, « Réessayer » la redemande.
+class _LoadMoreFailed extends StatelessWidget {
+  const _LoadMoreFailed({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    return Padding(
+      key: const Key('shopping-trips-more-failed'),
+      padding: const EdgeInsets.symmetric(vertical: DonySpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l.shoppingTripsLoadMoreFailed,
+            textAlign: TextAlign.center,
+            style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+          ),
+          const SizedBox(height: DonySpacing.sm),
+          DonyButton(
+            key: const Key('shopping-trips-more-retry'),
+            label: l.commonRetry,
+            variant: DonyButtonVariant.secondary,
+            onPressed: onRetry,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Place de l'en-tête pendant la première lecture : même hauteur que la

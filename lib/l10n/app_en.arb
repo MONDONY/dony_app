@@ -14789,6 +14789,8 @@
   "shoppingTripsCreateAlert": "Create an alert",
   "shoppingTripsErrorTitle": "Couldn't show travelers",
   "shoppingTripsErrorBody": "Check your connection, then try again.",
+  "shoppingTripsDateRecalculated": "The delivery date changed since your choice: we've recalculated it.",
+  "shoppingTripsLoadMoreFailed": "Couldn't show more travelers.",
   "shoppingSiteCardFindTitle": "Before you pay, find a traveler",
   "shoppingSiteCardFindNote": "You pay nothing until a traveler has accepted.",
   "shoppingSiteCardChooseTitle": "Which parcel are you ordering?",

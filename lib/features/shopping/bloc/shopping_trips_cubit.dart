@@ -10,6 +10,7 @@ import 'package:dony/features/shopping/data/models/shopping_merchant.dart'
 import 'package:dony/features/shopping/data/models/shopping_trips_page.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -40,7 +41,10 @@ final class ShoppingTripsLoading extends ShoppingTripsState {
 /// [selectedDate] : date de livraison retenue par le back. [canChangeDate] :
 /// faux pour une livraison lente (date figée) ou une fourchette d'un jour.
 /// [minDays] et [maxDays] : fourchette de la boutique, en jours depuis
-/// aujourd'hui (UTC, comme le back).
+/// aujourd'hui (UTC, comme le back). [loadMoreFailed] : la page suivante
+/// n'a pas pu être lue (le pied de liste propose « Réessayer »).
+/// [dateRecalculated] : la date demandée ne tenait plus (422 de date, par
+/// exemple après minuit UTC) et la fenêtre a été relue.
 final class ShoppingTripsLoaded extends ShoppingTripsState {
   const ShoppingTripsLoaded({
     required this.page,
@@ -49,6 +53,8 @@ final class ShoppingTripsLoaded extends ShoppingTripsState {
     required this.minDays,
     required this.maxDays,
     this.loadingMore = false,
+    this.loadMoreFailed = false,
+    this.dateRecalculated = false,
   });
 
   final ShoppingTripsPage page;
@@ -57,16 +63,23 @@ final class ShoppingTripsLoaded extends ShoppingTripsState {
   final int minDays;
   final int maxDays;
   final bool loadingMore;
+  final bool loadMoreFailed;
+  final bool dateRecalculated;
 
-  ShoppingTripsLoaded copyWith({ShoppingTripsPage? page, bool? loadingMore}) =>
-      ShoppingTripsLoaded(
-        page: page ?? this.page,
-        selectedDate: selectedDate,
-        canChangeDate: canChangeDate,
-        minDays: minDays,
-        maxDays: maxDays,
-        loadingMore: loadingMore ?? this.loadingMore,
-      );
+  ShoppingTripsLoaded copyWith({
+    ShoppingTripsPage? page,
+    bool? loadingMore,
+    bool? loadMoreFailed,
+  }) => ShoppingTripsLoaded(
+    page: page ?? this.page,
+    selectedDate: selectedDate,
+    canChangeDate: canChangeDate,
+    minDays: minDays,
+    maxDays: maxDays,
+    loadingMore: loadingMore ?? this.loadingMore,
+    loadMoreFailed: loadMoreFailed ?? this.loadMoreFailed,
+    dateRecalculated: dateRecalculated,
+  );
 
   @override
   List<Object?> get props => [
@@ -79,6 +92,8 @@ final class ShoppingTripsLoaded extends ShoppingTripsState {
     minDays,
     maxDays,
     loadingMore,
+    loadMoreFailed,
+    dateRecalculated,
   ];
 }
 
@@ -135,8 +150,12 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
   ShoppingCartDraft? _draft;
   String? _arrivalCountry;
 
-  /// Dernière date demandée au back (nulle : celle qu'il choisit).
+  /// Dernière date demandée au back (nulle : celle qu'il choisit). Jamais
+  /// une date refusée par un 422 de date : elle repasse à nul.
   DateTime? _requestedDate;
+
+  /// La date a été choisie dans le calendrier (mesure `date_changed`).
+  bool _dateChanged = false;
 
   /// Numéro de la dernière lecture : une réponse plus ancienne est ignorée.
   int _generation = 0;
@@ -171,24 +190,27 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
     var day = _day(date);
     if (day.isBefore(min)) day = min;
     if (day.isAfter(max)) day = max;
-    if (day == _day(view.selectedDate)) return;
+    if (day == _day(view.selectedDate) || isClosed) return;
     emit(ShoppingTripsLoading(previous: view));
     await _fetch(deliveryDate: day, dateChanged: true);
   }
 
-  /// Page suivante, quand il y en a une et qu'aucune lecture n'est en cours.
-  /// Un échec garde la liste telle quelle (la fin de liste redemandera).
+  /// Page suivante, quand il y en a une et qu'aucune lecture n'est en cours ;
+  /// relance aussi après un échec. Un échec garde la liste et passe
+  /// [ShoppingTripsLoaded.loadMoreFailed] (pied « Réessayer ») ; un 422 de
+  /// date relit toute la vue avec une date recalculée.
   Future<void> loadMore() async {
     final current = state;
     final draft = _draft;
     if (current is! ShoppingTripsLoaded ||
         draft == null ||
         current.loadingMore ||
-        !current.page.hasMore) {
+        !current.page.hasMore ||
+        isClosed) {
       return;
     }
     final generation = _generation;
-    emit(current.copyWith(loadingMore: true));
+    emit(current.copyWith(loadingMore: true, loadMoreFailed: false));
     try {
       final next = await _shopping.shoppingTrips(
         merchantCodes: draft.merchantCodes,
@@ -201,6 +223,7 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
       emit(
         current.copyWith(
           loadingMore: false,
+          loadMoreFailed: false,
           page: ShoppingTripsPage(
             deliveryDate: current.page.deliveryDate,
             deliveryDateMin: current.page.deliveryDateMin,
@@ -216,20 +239,30 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
           ),
         ),
       );
-    } on Object {
+    } on Object catch (e) {
       if (isClosed || generation != _generation) return;
-      final latest = state;
-      if (latest is ShoppingTripsLoaded) {
-        emit(latest.copyWith(loadingMore: false));
+      if (_isDateOutdated(e)) {
+        // La date de la vue ne tient plus (changement de jour UTC, boutique
+        // devenue lente) : toute la vue est relue, jamais avec cette date.
+        emit(ShoppingTripsLoading(previous: current));
+        await _fetch(
+          deliveryDate: null,
+          dateChanged: _dateChanged,
+          recovering: true,
+          wanted: current.selectedDate,
+        );
+        return;
       }
+      emit(current.copyWith(loadingMore: false, loadMoreFailed: true));
     }
   }
 
-  /// Relance après une erreur, avec la dernière date demandée.
+  /// Relance après une erreur, avec la dernière date demandée (jamais une
+  /// date refusée par un 422 de date).
   Future<void> retry() async {
-    if (_draft == null) return;
+    if (_draft == null || isClosed) return;
     emit(const ShoppingTripsLoading());
-    await _fetch(deliveryDate: _requestedDate, dateChanged: false);
+    await _fetch(deliveryDate: _requestedDate, dateChanged: _dateChanged);
   }
 
   /// Trajet [trip] touché, à la place [rank] (à partir de 1).
@@ -259,14 +292,25 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
     _ => null,
   };
 
+  /// Lit la première page pour [deliveryDate] (nulle : le back choisit).
+  ///
+  /// Un 422 de date (`shopping-delivery-too-early`, `shopping-delivery-fixed`,
+  /// [ShoppingProposalRefusal.deliveryOutdated]) relit sans date
+  /// ([recovering]), puis, si la boutique n'est pas lente, ramène [wanted]
+  /// (la date refusée) dans la nouvelle fourchette : en pratique le nouveau
+  /// plancher. Une seule reprise : un second refus de date devient une
+  /// erreur, et la relance repart sans date.
   Future<void> _fetch({
     required DateTime? deliveryDate,
     required bool dateChanged,
+    bool recovering = false,
+    DateTime? wanted,
   }) async {
     final draft = _draft;
     if (draft == null) return;
     final generation = ++_generation;
     _requestedDate = deliveryDate;
+    _dateChanged = dateChanged;
     final ShoppingTripsPage page;
     try {
       page = await _shopping.shoppingTrips(
@@ -276,6 +320,19 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
       );
     } on Object catch (e) {
       if (isClosed || generation != _generation) return;
+      if (_isDateOutdated(e)) {
+        if (deliveryDate != null && !recovering) {
+          await _fetch(
+            deliveryDate: null,
+            dateChanged: dateChanged,
+            recovering: true,
+            wanted: deliveryDate,
+          );
+          return;
+        }
+        // Jamais rejouer une date refusée.
+        _requestedDate = null;
+      }
       emit(ShoppingTripsError(unwrapDioError(e).code ?? 'unknown'));
       return;
     }
@@ -283,12 +340,28 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
     final today = _day(_clock());
     final min = _day(page.deliveryDateMin);
     final max = _day(page.deliveryDateMax);
+    if (recovering && wanted != null && !page.slowDelivery) {
+      var target = _day(wanted);
+      if (target.isBefore(min)) target = min;
+      if (target.isAfter(max)) target = max;
+      // Jamais la date refusée elle-même, même si la fourchette relue la
+      // contient encore : la vue du back reste alors telle quelle.
+      if (target != _day(wanted) && target != _day(page.deliveryDate)) {
+        await _fetch(
+          deliveryDate: target,
+          dateChanged: dateChanged,
+          recovering: true,
+        );
+        return;
+      }
+    }
     final view = ShoppingTripsLoaded(
       page: page,
       selectedDate: _day(page.deliveryDate),
       canChangeDate: !page.slowDelivery && max.isAfter(min),
       minDays: _daysBetween(today, min),
       maxDays: _daysBetween(today, max),
+      dateRecalculated: recovering,
     );
     final slow = page.slowDelivery;
     if (page.trips.isEmpty) {
@@ -326,6 +399,12 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
     }
   }
 }
+
+/// 422 d'une date de livraison qui ne tient plus (B1,
+/// [shoppingProposalRefusalOf]).
+bool _isDateOutdated(Object error) =>
+    shoppingProposalRefusalOf(error) ==
+    ShoppingProposalRefusal.deliveryOutdated;
 
 final RegExp _iso2 = RegExp(r'^[A-Z]{2}$');
 

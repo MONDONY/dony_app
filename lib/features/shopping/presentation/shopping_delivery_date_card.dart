@@ -13,8 +13,10 @@ import 'package:intl/intl.dart';
 /// - boutique lente ([slow]) : pastille « Livraison lente » et « Date fixe :
 ///   les colis de cette boutique arrivent souvent en retard », aucun
 ///   calendrier ;
-/// - sinon, si [onChangeDate] est donné : « Changer », qui ouvre le
-///   calendrier (limité à la fourchette par l'appelant).
+/// - sinon, si [canChangeDate] : « Changer », qui ouvre le calendrier
+///   (limité à la fourchette par l'appelant) ; grisé, sans disparaître,
+///   tant que [onChangeDate] est nul (relecture en cours) : la ligne ne
+///   bouge pas.
 ///
 /// En pied, « Trajets en avion au départ de {pays} à partir du {date} ».
 /// Chiffres tabulaires : la date ne fait pas bouger la ligne quand elle
@@ -29,6 +31,7 @@ class ShoppingDeliveryDateCard extends StatelessWidget {
     required this.slow,
     required this.earliestDeparture,
     required this.departureCountry,
+    this.canChangeDate = false,
     this.onChangeDate,
   });
 
@@ -42,8 +45,11 @@ class ShoppingDeliveryDateCard extends StatelessWidget {
   /// Code ISO du pays de départ des trajets (`FR`).
   final String departureCountry;
 
-  /// Ouvre le calendrier ; nul : pas de « Changer » (boutique lente, date
-  /// en cours de relecture, fourchette d'un jour).
+  /// « Changer » affiché : faux pour une boutique lente ou une fourchette
+  /// d'un jour.
+  final bool canChangeDate;
+
+  /// Ouvre le calendrier ; nul : « Changer » grisé (relecture en cours).
   final VoidCallback? onChangeDate;
 
   @override
@@ -75,10 +81,13 @@ class ShoppingDeliveryDateCard extends StatelessWidget {
               ),
               const SizedBox(width: DonySpacing.sm),
               Expanded(
-                child: Text(
-                  l.shoppingTripsDeliveryDate(date),
-                  key: const Key('shopping-trips-delivery-date'),
-                  style: tt.titleMedium?.copyWith(fontFeatures: tabular),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    l.shoppingTripsDeliveryDate(date),
+                    key: const Key('shopping-trips-delivery-date'),
+                    style: tt.titleMedium?.copyWith(fontFeatures: tabular),
+                  ),
                 ),
               ),
               if (slow) ...[
@@ -88,7 +97,7 @@ class ShoppingDeliveryDateCard extends StatelessWidget {
                   label: l.shoppingTripsSlowBadge,
                   type: DonyBadgeType.warning,
                 ),
-              ] else if (onChangeDate != null) ...[
+              ] else if (canChangeDate) ...[
                 const SizedBox(width: DonySpacing.xs),
                 TextButton(
                   key: const Key('shopping-trips-change-date'),
