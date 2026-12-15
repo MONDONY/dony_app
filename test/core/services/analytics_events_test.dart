@@ -114,6 +114,9 @@ void main() {
       AnalyticsEvents.cancellationFeeConfigFailed,
       AnalyticsEvents.shoppingOpened,
       AnalyticsEvents.shoppingMerchantOpened,
+      AnalyticsEvents.shoppingOngoingShown,
+      AnalyticsEvents.shoppingOngoingTapped,
+      AnalyticsEvents.shoppingOngoingFailed,
       AnalyticsEvents.shoppingSiteOpened,
       AnalyticsEvents.shoppingSiteHelpOpened,
       AnalyticsEvents.shoppingSiteLoadFailed,
@@ -213,6 +216,12 @@ void main() {
   test('noms exacts des mesures de la vitrine Shopping', () {
     expect(AnalyticsEvents.shoppingOpened, 'shopping_opened');
     expect(AnalyticsEvents.shoppingMerchantOpened, 'shopping_merchant_opened');
+  });
+
+  test('noms exacts de « En cours » sur la vitrine Shopping', () {
+    expect(AnalyticsEvents.shoppingOngoingShown, 'shopping_ongoing_shown');
+    expect(AnalyticsEvents.shoppingOngoingTapped, 'shopping_ongoing_tapped');
+    expect(AnalyticsEvents.shoppingOngoingFailed, 'shopping_ongoing_failed');
   });
 
   test('noms exacts des mesures du site marchand dans l\'app', () {

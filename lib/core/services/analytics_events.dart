@@ -2227,6 +2227,29 @@ abstract final class AnalyticsEvents {
   /// l'adresse, l'hôte ni un nom saisi.
   static const shoppingMerchantOpened = 'shopping_merchant_opened';
 
+  /// Section « En cours » de la vitrine affichée avec au moins un élément
+  /// (`ShoppingOngoingCubit.shown`, une fois par écran, les colis lus).
+  /// Propriétés, des nombres seulement : `selection_items` (articles de la
+  /// sélection), `to_order` (colis acceptés à commander), `to_pay`
+  /// (transports à payer), `in_discussion`. Jamais un nom, un identifiant, une
+  /// boutique ni un montant.
+  static const shoppingOngoingShown = 'shopping_ongoing_shown';
+
+  /// Geste dans « En cours » (`ShoppingOngoingCubit.tapped`). Propriétés
+  /// `action` (`order` / `item` / `parcel` / `pay` / `thread` / `resume` /
+  /// `edit`) et `merchant` (code d'une boutique de la vitrine,
+  /// `shoppingVitrineAnalyticsCode`, absent sinon). « Trouver un voyageur »
+  /// reste `shopping_find_traveler_tapped`. Jamais l'adresse du site, un nom
+  /// ni un identifiant.
+  static const shoppingOngoingTapped = 'shopping_ongoing_tapped';
+
+  /// Lecture de « En cours » en échec, sans message : la dernière liste reste
+  /// (`ShoppingOngoingCubit`, une mesure par lecture, liste ou fiche d'un
+  /// colis). Propriété `error_code` (`AppException.code`, `unknown` sans
+  /// code). Jamais sur la fiche en 404 (colis disparu), ni pour un visiteur
+  /// ou fonction éteinte (rien n'est lu).
+  static const shoppingOngoingFailed = 'shopping_ongoing_failed';
+
   /// Site d'un marchand affiché dans l'app (`/shopping/site`,
   /// `ShoppingSiteCubit.opened`, une fois par écran), quelle que soit
   /// l'entrée (vitrine, ou « Commander chez » d'un colis). Propriétés
