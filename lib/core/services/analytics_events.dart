@@ -2272,6 +2272,12 @@ abstract final class AnalyticsEvents {
   /// tard pour cette commande » (`ShoppingTripsCubit`). Propriété `slow`.
   static const shoppingTripsEmpty = 'shopping_trips_empty';
 
+  /// Même vue illisible (`ShoppingTripsCubit`). Propriétés `error_code`
+  /// (`AppException.code`, `unknown` sans code) et `stage` : `load` (vue
+  /// entière : ouverture, date changée, relance) ou `load_more` (page
+  /// suivante, la liste reste). Jamais de date, de boutique ni de trajet.
+  static const shoppingTripsFailed = 'shopping_trips_failed';
+
   /// « Créer une alerte » de l'état vide touché : le formulaire d'alerte
   /// s'ouvre prérempli (`ShoppingTripsCubit.alertTapped`). Propriété `slow`.
   static const shoppingTripsAlertTapped = 'shopping_trips_alert_tapped';
@@ -2287,7 +2293,9 @@ abstract final class AnalyticsEvents {
   /// /announcements/{id}/bids/negotiation` avec le bloc `shopping`). Le
   /// transport se paie après l'accord du voyageur. Propriétés `items`
   /// (articles envoyés), `merchants` (boutiques, 1), `method` (`card` /
-  /// `mobile_money`, jamais `cash`). Jamais un nom d'article, un lien, un
+  /// `mobile_money`, jamais `cash`) et `bid_id` (identifiant technique du
+  /// fil, le même que `trip_negotiation_accepted.bid_id` : relie l'accord,
+  /// souvent donné par le voyageur). Jamais un nom d'article, un lien, un
   /// prix ni un destinataire.
   static const shoppingProposalSent = 'shopping_proposal_sent';
 

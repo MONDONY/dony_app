@@ -24,6 +24,7 @@ import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
 import 'package:dony/features/messaging/data/models/conversation_model.dart';
 import 'package:dony/features/payments/bloc/payment_bloc.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
+import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -64,6 +65,8 @@ BidNegotiation _thread({
   bool roundsLimited = true,
   String purchaser = 'SENDER',
   BidPaymentMethod? paymentMethod,
+  String content = 'Vêtements',
+  String? description,
 }) => BidNegotiation(
   bidId: 'bid1',
   announcementId: 'ann1',
@@ -76,7 +79,8 @@ BidNegotiation _thread({
   proposedGrossEur: 32.1,
   netEur: role == 'TRAVELER' ? 30 : null,
   weightKg: 2,
-  contentCategory: 'Vêtements',
+  contentCategory: content,
+  description: description,
   counterpartyName: role == 'TRAVELER' ? 'Awa T.' : 'Moussa K.',
   departureCity: 'Paris',
   arrivalCity: 'Abidjan',
@@ -173,10 +177,10 @@ void main() {
           },
         ),
         GoRoute(
-          path: '/shopping',
+          path: '/shopping/voyageurs',
           builder: (_, s) {
             searches.add(s.extra);
-            return const Scaffold(body: Text('vitrine'));
+            return const Scaffold(body: Text('voyageurs'));
           },
         ),
       ],
@@ -328,6 +332,35 @@ void main() {
     });
   });
 
+  testWidgets('contenu et description portent le nom des articles : masqués '
+      'dans le replay', (tester) async {
+    for (final shoppingParcel in [true, false]) {
+      await pump(
+        tester,
+        BidNegotiationLoaded(
+          _thread(
+            shopping: shoppingParcel,
+            content: 'Robe midi',
+            description: '2 × Robe midi',
+          ),
+        ),
+      );
+      final names = find.textContaining('Robe midi');
+      expect(names, findsNWidgets(2));
+      for (var i = 0; i < 2; i++) {
+        expect(
+          find.ancestor(
+            of: names.at(i),
+            matching: find.byWidgetPredicate(
+              (w) => w is DonyReplayMask && w.enabled,
+            ),
+          ),
+          shoppingParcel ? findsWidgets : findsNothing,
+        );
+      }
+    }
+  });
+
   group('expéditeur', () {
     testWidgets('son tour sur un achat en ligne : Accepter sans feuille', (
       tester,
@@ -342,7 +375,9 @@ void main() {
     });
 
     testWidgets('discussion fermée : rien payé ni commandé, « Trouver un '
-        'autre voyageur » ouvre la vitrine Shopping', (tester) async {
+        'autre voyageur » rouvre les voyageurs avec les mêmes articles', (
+      tester,
+    ) async {
       await pump(
         tester,
         BidNegotiationLoaded(
@@ -350,6 +385,7 @@ void main() {
             role: 'SENDER',
             status: 'NEGOTIATION_CLOSED',
             myTurn: false,
+            items: [shoppingTestItem()],
             messages: const [
               BidNegotiationMessage(
                 id: 'm1',
@@ -366,8 +402,9 @@ void main() {
 
       await tester.tap(find.text('Trouver un autre voyageur'));
       await tester.pumpAndSettle();
-      expect(find.text('vitrine'), findsOneWidget);
-      expect(searches, [null]);
+      expect(find.text('voyageurs'), findsOneWidget);
+      final draft = (searches.single! as ShoppingTripsArgs).draft;
+      expect(draft.items.single.name, 'Robe en lin');
     });
 
     for (final status in ['CANCELLED', 'DISPUTED', 'PARCEL_REFUSED']) {
@@ -396,7 +433,8 @@ void main() {
         ),
       );
       expect(find.text("Rien n'a été payé ni commandé."), findsOneWidget);
-      expect(find.text('Trouver un autre voyageur'), findsOneWidget);
+      // Sans article exploitable, la sélection est à refaire.
+      expect(find.text('Refaire ma sélection'), findsOneWidget);
     });
 
     testWidgets('discussion fermée, colis ordinaire ou vue voyageur : pas '

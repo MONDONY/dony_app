@@ -19,9 +19,6 @@ import 'package:dony/features/tracking/data/tracking_repository.dart';
 export 'package:dony/features/shopping/data/shopping_remote_datasource.dart'
     show ReceptionConsentInput, ShoppingOrderInput, ShoppingReceptionInput;
 
-/// Dépôt du colis achat en ligne. Mêmes erreurs que `BidRepository` : les
-/// `AppException` de l'intercepteur Dio remontent telles quelles, sans
-/// traduction ici.
 /// Pages du serveur lues au plus par appel du repli local de
 /// [ShoppingRepository.shoppingTrips].
 const int kShoppingLegacyMaxServerPages = 5;
@@ -56,6 +53,9 @@ bool isLegacyShoppingTripsError(Object error) {
   return badParameter && (parameter == null || parameter == 'id');
 }
 
+/// Dépôt du colis achat en ligne. Mêmes erreurs que `BidRepository` : les
+/// `AppException` de l'intercepteur Dio remontent telles quelles, sans
+/// traduction ici.
 class ShoppingRepository {
   ShoppingRepository(
     this._datasource,

@@ -54,7 +54,6 @@ class BidRemoteDatasource {
     if (gridItems != null && gridItems.isNotEmpty) {
       body['gridItems'] = gridItems;
     }
-    // Achat en ligne seulement : un colis ordinaire garde son corps exact.
     final response = await _apiClient.dio.post('/bids/checkout', data: body);
     return BidCheckoutResponseModel.fromJson(
       response.data as Map<String, dynamic>,
@@ -119,7 +118,6 @@ class BidRemoteDatasource {
     if (gridItems != null && gridItems.isNotEmpty) {
       body['gridItems'] = gridItems;
     }
-    // Achat en ligne seulement : un colis ordinaire garde son corps exact.
     final response = await _apiClient.dio.post(
       '/announcements/$announcementId/bids',
       data: body,

@@ -48408,11 +48408,17 @@ abstract class AppLocalizations {
   /// **'Rien n\'a été payé ni commandé.'**
   String get shoppingRefusedNothingPaid;
 
-  /// Bouton : ouvre la recherche de trajets du même parcours après un refus.
+  /// Bouton d'un colis achat en ligne refusé ou sans réponse : ouvre les voyageurs compatibles avec les mêmes articles.
   ///
   /// In fr, this message translates to:
   /// **'Trouver un autre voyageur'**
-  String get shoppingRefusedFindAnother;
+  String get shoppingFindAnother;
+
+  /// Même bouton quand les articles du colis ne peuvent pas être repris : ouvre la vitrine Shopping.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refaire ma sélection'**
+  String get shoppingRedoSelection;
 
   /// Fiche colis expéditeur, achat en ligne accepté : titre de la carte de l'adresse de réception. {traveler} = prénom du voyageur (ou « le voyageur »).
   ///
@@ -49403,12 +49409,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{traveler} regarde votre panier. Vous serez prévenu dès sa réponse. Vous ne payez pas vos articles en attendant.'**
   String shoppingWaitingBody(String traveler);
-
-  /// Fiche de l'expéditeur, carte d'attente : bouton qui ouvre la recherche des trajets du même parcours.
-  ///
-  /// In fr, this message translates to:
-  /// **'Voir d\'autres trajets'**
-  String get shoppingWaitingOtherTrips;
 
   /// Fiche de l'expéditeur, carte d'attente : bouton qui ramène à l'accueil.
   ///

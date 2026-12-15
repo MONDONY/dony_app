@@ -64,6 +64,13 @@ class BidNegotiationBloc
     emit(BidNegotiationLoaded(thread, action: action));
   }
 
+  /// `parcel_kind: shopping` pour une commande en ligne, rien pour un colis
+  /// ordinaire (ses mesures restent celles d'avant).
+  static Map<String, Object> _parcelKind(BidNegotiation? thread) =>
+      (thread?.isShopping ?? false)
+      ? const {'parcel_kind': 'shopping'}
+      : const {};
+
   /// Charge la grille figée de [thread] si l'app ne la connaît pas encore,
   /// seulement quand elle sert : fil vu par le voyageur et encore ouvert à la
   /// contre-offre. Ne lève jamais et rend la main au plus tard après
@@ -178,6 +185,7 @@ class BidNegotiationBloc
             'bid_id': thread.bidId,
             'round': thread.round,
             'actor': thread.viewerRole,
+            ..._parcelKind(thread),
           },
         ),
       );
@@ -201,6 +209,7 @@ class BidNegotiationBloc
             'bid_id': thread.bidId,
             'round': thread.round,
             'actor': thread.viewerRole,
+            ..._parcelKind(thread),
           },
         ),
       );
@@ -224,6 +233,7 @@ class BidNegotiationBloc
             'bid_id': thread.bidId,
             'round': thread.round,
             'actor': thread.viewerRole,
+            ..._parcelKind(thread),
           },
         ),
       );
@@ -249,6 +259,7 @@ class BidNegotiationBloc
             'bid_id': thread.bidId,
             'round': thread.round,
             'actor': thread.viewerRole,
+            ..._parcelKind(thread),
           },
         ),
       );
@@ -276,7 +287,7 @@ class BidNegotiationBloc
       unawaited(
         _analytics.logEvent(
           AnalyticsEvents.tripNegotiationPaymentStarted,
-          properties: {'bid_id': event.bidId},
+          properties: {'bid_id': event.bidId, ..._parcelKind(_cachedThread)},
         ),
       );
     } catch (e) {

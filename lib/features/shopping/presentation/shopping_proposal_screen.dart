@@ -14,6 +14,7 @@ import 'package:dony/features/kyc/presentation/widgets/kyc_required_bottom_sheet
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart'
     show BidPaymentMethod, BidPaymentMethodApi;
+import 'package:dony/features/matching/presentation/activity_refresh.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_form/bid_disclaimer_check.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_form/bid_form_card.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_form/bid_parcel_value_field.dart';
@@ -59,7 +60,10 @@ const double kShoppingProposalFreeMaxKg = 99;
 /// prix au kilo du voyageur × poids). En bas, fixe : « Vous ne payez rien
 /// maintenant… » et « Envoyer ma proposition ».
 ///
-/// Succès : le fil de négociation remplace l'écran. Date refusée : retour à
+/// Succès : le fil de négociation remplace toute la pile, posé sur la
+/// vitrine Shopping ; ni cet écran ni « Voyageurs pour votre commande » (et
+/// leur brouillon) ne restent derrière, la même commande ne peut pas repartir
+/// vers un autre voyageur par un retour. Date refusée : retour à
 /// la vue des voyageurs, qui se relit ([ShoppingProposalResult.reloadTrips]).
 class ShoppingProposalScreen extends StatelessWidget {
   const ShoppingProposalScreen({
@@ -232,7 +236,8 @@ class _ShoppingProposalViewState extends State<_ShoppingProposalView> {
   void _syncPrice() {
     final price = _travelerPrice;
     if (price == null) return;
-    final next = price.toStringAsFixed(2);
+    // Sous-unité de la devise : « 5000 » en francs CFA, « 21.40 » en euros.
+    final next = price.toStringAsFixed(_currency.minorUnit);
     if (_priceCtrl.text.isNotEmpty && _priceCtrl.text != _lastWrittenPrice) {
       return;
     }
@@ -313,13 +318,19 @@ class _ShoppingProposalViewState extends State<_ShoppingProposalView> {
     );
   }
 
+  /// Ouvre le fil de [bidId] à la place de la pile : vitrine Shopping puis
+  /// fil. L'empilement attend l'image suivante, une fois la vitrine posée :
+  /// demandé aussitôt, il partirait de l'ancienne pile.
   void _openThread(String bidId) {
     final opener = widget.openThread;
     if (opener != null) {
       opener(context, bidId);
       return;
     }
-    context.pushReplacement('/bids/$bidId/negotiation');
+    final router = GoRouter.of(context)..go(kShoppingHomeRoute);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => unawaited(router.push<void>('/bids/$bidId/negotiation')),
+    );
   }
 
   void _onState(BuildContext context, ShoppingProposalState state) {
@@ -331,6 +342,8 @@ class _ShoppingProposalViewState extends State<_ShoppingProposalView> {
           message: l.shoppingProposalSentMessage,
           type: DonySnackbarType.success,
         );
+        // « Discussions de prix » et Mes colis doivent voir la proposition.
+        refreshActivityAfterBidChange(context);
         _openThread(bidId);
       case ShoppingProposalFailed():
         context.read<ShoppingProposalCubit>().acknowledgeError();

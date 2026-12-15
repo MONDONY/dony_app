@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
@@ -56,7 +58,11 @@ ShoppingSelectionItem _item(String id) => ShoppingSelectionItem(
   addedAt: DateTime(2026, 12, 14, 10),
 );
 
-AnnouncementModel _trip() => AnnouncementModel(
+AnnouncementModel _trip({
+  String currency = 'EUR',
+  double price = 20,
+  BidPaymentMethod online = BidPaymentMethod.stripe,
+}) => AnnouncementModel(
   id: 'trip-1',
   travelerId: 't-1',
   departureCity: 'Paris',
@@ -66,14 +72,12 @@ AnnouncementModel _trip() => AnnouncementModel(
   totalKg: 20,
   // Sous grille, le serveur sert le prix affiché au NET : le total proposé
   // ajoute les frais de service (7 % de la grille de test).
-  pricePerKg: 20,
-  pricePerKgDisplay: 20,
+  pricePerKg: price,
+  pricePerKgDisplay: price,
+  currency: currency,
   arrivalCountryCode: 'SN',
   status: 'ACTIVE',
-  acceptedPaymentMethods: const {
-    BidPaymentMethod.stripe,
-    BidPaymentMethod.cash,
-  },
+  acceptedPaymentMethods: {online, BidPaymentMethod.cash},
   // Profils non vérifiés acceptés : pas de porte d'identité dans ces tests.
   traveler: const TravelerProfile(
     id: 't-1',
@@ -84,18 +88,20 @@ AnnouncementModel _trip() => AnnouncementModel(
   updatedAt: DateTime(2026, 12),
 );
 
-ShoppingProposalArgs _args({List<ShoppingSelectionItem>? items}) =>
-    ShoppingProposalArgs(
-      draft: ShoppingCartDraft(
-        merchantKey: 'zara',
-        merchantCode: 'zara',
-        merchantName: 'Zara',
-        items: items ?? [_item('a')],
-        createdAt: DateTime(2026, 12, 15),
-      ),
-      trip: _trip(),
-      deliveryDate: DateTime(2026, 12, 22),
-    );
+ShoppingProposalArgs _args({
+  List<ShoppingSelectionItem>? items,
+  AnnouncementModel? trip,
+}) => ShoppingProposalArgs(
+  draft: ShoppingCartDraft(
+    merchantKey: 'zara',
+    merchantCode: 'zara',
+    merchantName: 'Zara',
+    items: items ?? [_item('a')],
+    createdAt: DateTime(2026, 12, 15),
+  ),
+  trip: trip ?? _trip(),
+  deliveryDate: DateTime(2026, 12, 22),
+);
 
 void main() {
   late _MockNegotiations negotiations;
@@ -322,6 +328,94 @@ void main() {
       ),
     ).called(1);
     verifyNever(() => negotiations.negotiationCheckout(any()));
+  });
+
+  testWidgets('francs CFA : prix prérempli sans décimales', (tester) async {
+    await pump(
+      tester,
+      args: _args(
+        trip: _trip(
+          currency: 'XOF',
+          price: 5000,
+          online: BidPaymentMethod.mobileMoney,
+        ),
+      ),
+    );
+    final field = tester.widget<TextField>(
+      find.descendant(
+        of: find.byKey(const Key('shopping-proposal-price-field')),
+        matching: find.byType(TextField),
+      ),
+    );
+    expect(field.controller!.text, matches(RegExp(r'^\d{4,}$')));
+  });
+
+  testWidgets('envoi réussi : le fil remplace la pile, aucun retour vers les '
+      'voyageurs ni le formulaire', (tester) async {
+    stubPropose(
+      () async => BidNegotiation.fromJson(const {
+        'bidId': 'bid-1',
+        'announcementId': 'trip-1',
+        'status': 'NEGOTIATING',
+      }),
+    );
+    GoRoute page(String path, String text) => GoRoute(
+      path: path,
+      builder: (_, _) => Scaffold(body: Text(text)),
+    );
+    final router = GoRouter(
+      initialLocation: '/home',
+      // Redirection asynchrone : la pile n'est pas à jour aussitôt `go`.
+      redirect: (_, _) async => null,
+      routes: [
+        page('/home', 'accueil'),
+        page(kShoppingTripsRoute, 'voyageurs'),
+        GoRoute(
+          path: kShoppingProposalRoute,
+          builder: (_, _) => ShoppingProposalScreen(
+            args: _args(),
+            createRecipientBloc: () => recipientBloc,
+          ),
+        ),
+        page(kShoppingHomeRoute, 'vitrine'),
+        page('/bids/:id/negotiation', 'fil'),
+      ],
+    );
+    addTearDown(router.dispose);
+    tester.view.physicalSize = const Size(1200, 7800);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.light(),
+        locale: AppL10n.fr,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    );
+    await tester.pumpAndSettle();
+    unawaited(router.push(kShoppingTripsRoute));
+    await tester.pumpAndSettle();
+    unawaited(router.push(kShoppingProposalRoute));
+    await tester.pumpAndSettle();
+    await fillRecipientAndCustoms(tester);
+    await tester.tap(sendButton());
+    await tester.pumpAndSettle();
+
+    expect(find.text('fil'), findsOneWidget);
+    expect(
+      router.routerDelegate.currentConfiguration.matches.map(
+        (m) => m.matchedLocation,
+      ),
+      [kShoppingHomeRoute, '/bids/bid-1/negotiation'],
+    );
+
+    // Retour système : la vitrine, et plus rien derrière.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('vitrine'), findsOneWidget);
+    expect(router.canPop(), isFalse);
   });
 
   testWidgets('delivery too early sends back to the trips view', (

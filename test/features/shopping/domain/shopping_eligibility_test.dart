@@ -5,10 +5,6 @@ import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/shopping/domain/shopping_eligibility.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Aujourd'hui des tests : 13/12/2026 à 18 h, pour vérifier que l'heure du
-/// jour ne compte pas.
-final _today = DateTime(2026, 12, 13, 18);
-
 AnnouncementModel _trip({
   TransportMode? mode = TransportMode.plane,
   DateTime? departure,
@@ -34,57 +30,14 @@ AnnouncementModel _trip({
   updatedAt: DateTime(2026),
 );
 
-/// Drapeau allumé, délai minimal par défaut (2 jours).
-const _on = ShoppingConfig(enabled: true);
-
 void main() {
-  group('fenêtre de livraison', () {
-    test('dernière date = jour du départ moins le délai minimal', () {
-      expect(
-        shoppingLatestDeliveryDate(
-          _trip(departure: DateTime(2026, 12, 18, 14, 30)),
-          _on,
-        ),
-        DateTime(2026, 12, 16),
-      );
-    });
-
-    test('départ servi en UTC : la date du départ reste celle envoyée', () {
-      expect(
-        shoppingLatestDeliveryDate(
-          _trip(departure: DateTime.utc(2026, 1, 2)),
-          const ShoppingConfig(enabled: true, minDaysBeforeDeparture: 3),
-        ),
-        DateTime(2025, 12, 30),
-      );
-    });
-
-    test('fenêtre du sélecteur : d\'aujourd\'hui (sans l\'heure) au départ '
-        'moins le délai', () {
-      final w = shoppingDeliveryWindow(
-        _trip(departure: DateTime(2026, 12, 18)),
-        _on,
-        today: _today,
-      );
-      expect(w.first, DateTime(2026, 12, 13));
-      expect(w.last, DateTime(2026, 12, 16));
-    });
-
-    test('délai négatif : la dernière date est le jour du départ', () {
-      expect(
-        shoppingLatestDeliveryDate(
-          _trip(departure: DateTime(2026, 12, 18)),
-          const ShoppingConfig(enabled: true, minDaysBeforeDeparture: -4),
-        ),
-        DateTime(2026, 12, 18),
-      );
-      expect(
-        shoppingMinDaysBeforeDeparture(
-          const ShoppingConfig(enabled: true, minDaysBeforeDeparture: -4),
-        ),
-        0,
-      );
-    });
+  test('délai minimal négatif ramené à 0, borné en haut', () {
+    int days(int served) => shoppingMinDaysBeforeDeparture(
+      ShoppingConfig(enabled: true, minDaysBeforeDeparture: served),
+    );
+    expect(days(-4), 0);
+    expect(days(2), 2);
+    expect(days(1 << 40), kShoppingMinDaysCap);
   });
 
   group('shoppingTransportMethods', () {

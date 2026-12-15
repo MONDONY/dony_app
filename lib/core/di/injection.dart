@@ -1013,6 +1013,7 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<BidNegotiationRepository>(),
       getIt<ShoppingRepository>(),
       getIt<AnalyticsService>(),
+      images: getIt<ShoppingImageFetcher>(),
     ),
   );
   getIt.registerFactory<ShoppingConsentCubit>(

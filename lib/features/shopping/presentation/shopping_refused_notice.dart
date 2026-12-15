@@ -4,15 +4,15 @@ import 'package:dony/features/handover_confirmation/presentation/declaration_lab
     show firstNameOf;
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_negotiation.dart';
-import 'package:dony/features/shopping/presentation/shopping_routes.dart';
+import 'package:dony/features/shopping/data/models/shopping_view.dart';
+import 'package:dony/features/shopping/presentation/shopping_find_another_button.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 /// Achat en ligne que le voyageur n'a pas pris, vu par l'expéditeur : rien n'a
 /// été payé chez le marchand ni commandé, et « Trouver un autre voyageur »
-/// rouvre la vitrine Shopping (`/shopping`), d'où « Ma sélection » mène aux
-/// voyageurs compatibles.
+/// rouvre « Voyageurs pour votre commande » avec les mêmes articles
+/// ([ShoppingFindAnotherButton]).
 ///
 /// Fiche du colis refusé ([ofBid], avec le titre « Moussa ne peut pas
 /// recevoir votre colis. ») ; discussion fermée ([showTitle] faux : le
@@ -20,12 +20,35 @@ import 'package:go_router/go_router.dart';
 class ShoppingRefusedNotice extends StatelessWidget {
   const ShoppingRefusedNotice({
     super.key,
+    required this.parcelId,
+    this.items = const [],
+    this.merchantCode,
+    this.merchantName,
     this.travelerName,
     this.showTitle = true,
   });
 
   factory ShoppingRefusedNotice.ofBid(BidModel bid, {Key? key}) =>
-      ShoppingRefusedNotice(key: key, travelerName: bid.travelerName);
+      ShoppingRefusedNotice(
+        key: key,
+        parcelId: bid.id,
+        items: bid.shopping?.items ?? const [],
+        merchantCode: bid.shopping?.merchantCode,
+        merchantName: bid.shopping?.merchantName,
+        travelerName: bid.travelerName,
+      );
+
+  /// Discussion fermée : sans titre, le bandeau du fil dit déjà l'issue.
+  factory ShoppingRefusedNotice.ofNegotiation(
+    BidNegotiation negotiation, {
+    Key? key,
+  }) => ShoppingRefusedNotice(
+    key: key,
+    parcelId: negotiation.bidId,
+    items: negotiation.shoppingItems,
+    merchantName: negotiation.shoppingMerchantName,
+    showTitle: false,
+  );
 
   /// Statuts sûrs : le voyageur n'a jamais accepté, l'expéditeur n'a donc pas
   /// vu l'adresse et n'a rien pu commander. Jamais après un accord
@@ -44,13 +67,13 @@ class ShoppingRefusedNotice extends StatelessWidget {
       !negotiation.isTravelerView &&
       refusedBeforeAgreement.contains(negotiation.status);
 
+  /// Colis refusé et ses articles, repris par « Trouver un autre voyageur ».
+  final String parcelId;
+  final List<ShoppingItem> items;
+  final String? merchantCode;
+  final String? merchantName;
   final String? travelerName;
   final bool showTitle;
-
-  /// Vitrine Shopping : l'expéditeur y rouvre « Ma sélection » puis
-  /// « Voyageurs pour votre commande ». La recherche de l'accueil mène au
-  /// formulaire de demande, qui n'achète plus en ligne.
-  void _findAnother(BuildContext context) => context.go(kShoppingHomeRoute);
 
   @override
   Widget build(BuildContext context) {
@@ -70,10 +93,12 @@ class ShoppingRefusedNotice extends StatelessWidget {
         ),
       ],
     );
-    final button = DonyButton(
+    final button = ShoppingFindAnotherButton(
       key: const Key('shopping-refused-find-another'),
-      label: l.shoppingRefusedFindAnother,
-      onPressed: () => _findAnother(context),
+      parcelId: parcelId,
+      items: items,
+      merchantCode: merchantCode,
+      merchantName: merchantName,
     );
     if (!showTitle) {
       return Column(

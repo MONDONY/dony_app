@@ -30420,7 +30420,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingRefusedNothingPaid => 'Rien n\'a été payé ni commandé.';
 
   @override
-  String get shoppingRefusedFindAnother => 'Trouver un autre voyageur';
+  String get shoppingFindAnother => 'Trouver un autre voyageur';
+
+  @override
+  String get shoppingRedoSelection => 'Refaire ma sélection';
 
   @override
   String shoppingDeliverTo(String traveler) {
@@ -31066,9 +31069,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String shoppingWaitingBody(String traveler) {
     return '$traveler regarde votre panier. Vous serez prévenu dès sa réponse. Vous ne payez pas vos articles en attendant.';
   }
-
-  @override
-  String get shoppingWaitingOtherTrips => 'Voir d\'autres trajets';
 
   @override
   String get shoppingWaitingBackHome => 'Retour à l\'accueil';

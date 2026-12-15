@@ -131,8 +131,8 @@ final class ShoppingTripsError extends ShoppingTripsState {
 /// pour une boutique lente, sinon changeable dans [min ; max].
 ///
 /// Mesures (aucune donnée personnelle) : `shopping_trips_viewed`,
-/// `shopping_trips_empty`, `shopping_trips_alert_tapped`,
-/// `shopping_trip_chosen`.
+/// `shopping_trips_empty`, `shopping_trips_failed`,
+/// `shopping_trips_alert_tapped`, `shopping_trip_chosen`.
 class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
   ShoppingTripsCubit(
     this._shopping,
@@ -254,6 +254,7 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
         return;
       }
       emit(current.copyWith(loadingMore: false, loadMoreFailed: true));
+      _logFailed(unwrapDioError(e).code, stage: 'load_more');
     }
   }
 
@@ -333,7 +334,9 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
         // Jamais rejouer une date refusée.
         _requestedDate = null;
       }
-      emit(ShoppingTripsError(unwrapDioError(e).code ?? 'unknown'));
+      final code = unwrapDioError(e).code;
+      emit(ShoppingTripsError(code ?? 'unknown'));
+      _logFailed(code, stage: 'load');
       return;
     }
     if (isClosed || generation != _generation) return;
@@ -383,6 +386,21 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
           'slow': slow,
           'date_changed': dateChanged,
           'count': page.trips.length,
+        },
+      ),
+    );
+  }
+
+  /// Lecture en échec : [stage] `load` (vue entière : ouverture, date
+  /// changée, relance) ou `load_more` (page suivante). Une date refusée puis
+  /// recalculée avec succès n'est pas un échec.
+  void _logFailed(String? code, {required String stage}) {
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.shoppingTripsFailed,
+        properties: {
+          'error_code': code == null || code.isEmpty ? 'unknown' : code,
+          'stage': stage,
         },
       ),
     );

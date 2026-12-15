@@ -21,6 +21,9 @@ import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/matching/presentation/screens/bid_negotiation_thread_screen.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
 import 'package:dony/features/package_request/presentation/widgets/thread/thread_hero_card.dart';
 import 'package:dony/features/payments/bloc/payment_bloc.dart';
 import 'package:dony/features/payments/data/payment_gateway.dart';
@@ -60,6 +63,10 @@ class _MockPaymentGateway extends Mock implements PaymentGateway {}
 
 class _MockPaymentRepository extends Mock implements PaymentRepository {}
 
+class _MockConversationOpenBloc
+    extends MockBloc<ConversationOpenEvent, ConversationOpenState>
+    implements ConversationOpenBloc {}
+
 class _MockBidRepository extends Mock implements BidRepository {}
 
 /// La confirmation serveur est un effet de bord : l'écran ignore le bid
@@ -98,6 +105,7 @@ BidNegotiation _thread({
   String? commissionGridId,
   double? commissionOverrideRate,
   double? commissionVoucherFactor,
+  String parcelKind = 'STANDARD',
   List<BidNegotiationMessage> messages = const [
     BidNegotiationMessage(
       id: 'm1',
@@ -108,6 +116,7 @@ BidNegotiation _thread({
     ),
   ],
 }) => BidNegotiation(
+  parcelKind: parcelKind,
   bidId: 'bid1',
   announcementId: 'ann1',
   status: status,
@@ -242,6 +251,15 @@ void main() {
       () => bidRepository.confirmPayment(any()),
     ).thenAnswer((_) async => _FakeBidModel());
     register<BidRepository>(() => bidRepository);
+
+    // « Discuter » d'une commande en ligne.
+    final conversation = _MockConversationOpenBloc();
+    whenListen(
+      conversation,
+      const Stream<ConversationOpenState>.empty(),
+      initialState: const ConversationOpenInitial(),
+    );
+    register<ConversationOpenBloc>(() => conversation);
   });
 
   tearDown(() {
@@ -253,6 +271,7 @@ void main() {
       () => getIt.unregister<PaymentGateway>(),
       () => getIt.unregister<PaymentRepository>(),
       () => getIt.unregister<BidRepository>(),
+      () => getIt.unregister<ConversationOpenBloc>(),
     ]) {
       unregister();
     }
@@ -331,6 +350,12 @@ void main() {
               path: '/thread',
               builder: (_, _) =>
                   const BidNegotiationThreadScreen(bidId: 'bid1'),
+            ),
+            GoRoute(
+              path: '/bids/:bidId',
+              builder: (_, state) => Scaffold(
+                body: Text('fiche:${state.pathParameters['bidId']}'),
+              ),
             ),
             GoRoute(
               path: '/bids/:bidId/accepted',
@@ -1705,6 +1730,12 @@ void main() {
                     const BidNegotiationThreadScreen(bidId: 'bid1'),
               ),
               GoRoute(
+                path: '/bids/:bidId',
+                builder: (_, state) => Scaffold(
+                  body: Text('fiche:${state.pathParameters['bidId']}'),
+                ),
+              ),
+              GoRoute(
                 path: '/bids/:bidId/mobile-money/awaiting',
                 builder: (_, state) => Scaffold(
                   body: Builder(
@@ -1722,7 +1753,11 @@ void main() {
       );
     }
 
-    Future<void> openThread(WidgetTester tester, {required bool paid}) async {
+    Future<void> openThread(
+      WidgetTester tester, {
+      required bool paid,
+      String parcelKind = 'STANDARD',
+    }) async {
       tester.view.physicalSize = const Size(800, 3000);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -1733,6 +1768,7 @@ void main() {
           _thread(
             status: 'AWAITING_PAYMENT',
             myTurn: false,
+            parcelKind: parcelKind,
             paymentMethod: BidPaymentMethod.mobileMoney,
           ),
         ),
@@ -1798,6 +1834,20 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(BidNegotiationThreadScreen), findsNothing);
+      expect(find.text('Ouvrir'), findsOneWidget);
+    });
+
+    testWidgets('commande en ligne payee : la fiche du colis prend la place '
+        'du fil', (tester) async {
+      await openThread(tester, paid: true, parcelKind: 'SHOPPING');
+      await tester.tap(find.byKey(const Key('nego-pay-mobile-money-btn')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('fake-mm-done')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('fiche:bid1'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       expect(find.text('Ouvrir'), findsOneWidget);
     });
 
@@ -1873,59 +1923,71 @@ void main() {
       },
     );
 
-    testWidgets(
-      'CheckoutPaymentSheetReady authentifie puis ouvre la feuille, et le '
-      'succes confirme le paiement',
-      (tester) async {
-        final paymentStates = StreamController<PaymentState>.broadcast();
-        addTearDown(paymentStates.close);
-        when(() => paymentBloc.stream).thenAnswer((_) => paymentStates.stream);
-        whenListen(
-          bloc,
-          const Stream<BidNegotiationState>.empty(),
-          initialState: BidNegotiationLoaded(
-            _thread(status: 'AWAITING_PAYMENT', myTurn: false),
-          ),
-        );
+    for (final shopping in [false, true]) {
+      testWidgets(
+        'CheckoutPaymentSheetReady authentifie puis ouvre la feuille, et le '
+        'succes confirme le paiement (commande en ligne : $shopping)',
+        (tester) async {
+          final paymentStates = StreamController<PaymentState>.broadcast();
+          addTearDown(paymentStates.close);
+          when(
+            () => paymentBloc.stream,
+          ).thenAnswer((_) => paymentStates.stream);
+          whenListen(
+            bloc,
+            const Stream<BidNegotiationState>.empty(),
+            initialState: BidNegotiationLoaded(
+              _thread(
+                status: 'AWAITING_PAYMENT',
+                myTurn: false,
+                parcelKind: shopping ? 'SHOPPING' : 'STANDARD',
+              ),
+            ),
+          );
 
-        tester.view.physicalSize = const Size(800, 1600);
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(tester.view.reset);
-        await tester.pumpWidget(wrapPushed());
-        await tester.pump(_kSettle);
-        await tester.tap(find.text('Ouvrir'));
-        await tester.pump(_kSettle);
-        await tester.pump(_kSettle);
+          tester.view.physicalSize = const Size(800, 1600);
+          tester.view.devicePixelRatio = 1.0;
+          addTearDown(tester.view.reset);
+          await tester.pumpWidget(wrapPushed());
+          await tester.pump(_kSettle);
+          await tester.tap(find.text('Ouvrir'));
+          await tester.pump(_kSettle);
+          await tester.pump(_kSettle);
 
-        paymentStates.add(
-          const CheckoutPaymentSheetReady(
-            clientSecret: 'pi_1_secret_2',
-            publishableKey: 'pk_test_1',
-            bidId: 'bid1',
-            amountEur: 42,
-            paymentMethodTypes: ['paypal'],
-          ),
-        );
-        await tester.pump();
-        await tester.pump(_kSettle);
-        await tester.pump(_kSettle);
+          paymentStates.add(
+            const CheckoutPaymentSheetReady(
+              clientSecret: 'pi_1_secret_2',
+              publishableKey: 'pk_test_1',
+              bidId: 'bid1',
+              amountEur: 42,
+              paymentMethodTypes: ['paypal'],
+            ),
+          );
+          await tester.pump();
+          await tester.pump(_kSettle);
+          await tester.pump(_kSettle);
 
-        // `requirePaymentAuth` a bien été traversé avant toute feuille.
-        verify(() => authService.authenticateWithBiometric()).called(1);
+          // `requirePaymentAuth` a bien été traversé avant toute feuille.
+          verify(() => authService.authenticateWithBiometric()).called(1);
 
-        await tester.tap(find.byKey(const Key('paymentSheetPayPalButton')));
-        await tester.pump();
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 900));
-        await tester.pump(_kSettle);
+          await tester.tap(find.byKey(const Key('paymentSheetPayPalButton')));
+          await tester.pump();
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 900));
+          await tester.pump(_kSettle);
 
-        // Confirmation adressée au repository, et ATTENDUE avant que l'écran
-        // ne se ferme : la poster sur `bidBloc` puis popper fermait le bloc
-        // (dispose) à l'instant où la requête devait partir, laissant le bid
-        // en AWAITING_PAYMENT côté serveur alors que l'escrow était actif.
-        verify(() => bidRepository.confirmPayment('bid1')).called(1);
-      },
-    );
+          // Confirmation adressée au repository, et ATTENDUE avant que l'écran
+          // ne se ferme : la poster sur `bidBloc` puis popper fermait le bloc
+          // (dispose) à l'instant où la requête devait partir, laissant le bid
+          // en AWAITING_PAYMENT côté serveur alors que l'escrow était actif.
+          verify(() => bidRepository.confirmPayment('bid1')).called(1);
+          await tester.pump(_kSettle);
+          // Commande en ligne : la fiche porte l'étape suivante (commander).
+          expect(find.byType(BidNegotiationThreadScreen), findsNothing);
+          expect(find.text(shopping ? 'fiche:bid1' : 'Ouvrir'), findsOneWidget);
+        },
+      );
+    }
 
     testWidgets('un refus d authentification n ouvre aucune feuille', (
       tester,

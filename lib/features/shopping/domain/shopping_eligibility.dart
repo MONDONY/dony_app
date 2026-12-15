@@ -16,35 +16,6 @@ const int kShoppingMinDaysCap = 3650;
 int shoppingMinDaysBeforeDeparture(ShoppingConfig cfg) =>
     cfg.minDaysBeforeDeparture.clamp(0, kShoppingMinDaysCap);
 
-DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
-
-/// Dernière date de livraison acceptable : jour du départ moins le délai
-/// minimal. Le jour du départ est celui que sert le back (date seule, ou
-/// instant UTC lu dans ses champs UTC), l'heure ne compte pas.
-DateTime shoppingLatestDeliveryDate(
-  AnnouncementModel trip,
-  ShoppingConfig cfg,
-) {
-  final departure = trip.departureDate;
-  return DateTime(
-    departure.year,
-    departure.month,
-    departure.day - shoppingMinDaysBeforeDeparture(cfg),
-  );
-}
-
-/// Fenêtre du sélecteur de date de livraison : d'aujourd'hui à
-/// [shoppingLatestDeliveryDate]. Vide (`last` avant `first`) quand le trajet
-/// est trop proche.
-({DateTime first, DateTime last}) shoppingDeliveryWindow(
-  AnnouncementModel trip,
-  ShoppingConfig cfg, {
-  DateTime? today,
-}) => (
-  first: _day(today ?? DateTime.now()),
-  last: shoppingLatestDeliveryDate(trip, cfg),
-);
-
 /// Moyens de paiement du transport proposés pour un achat en ligne : ceux du
 /// parcours habituel (carte hors zone CFA, Mobile Money en zone CFA, comme le
 /// récapitulatif), sans les espèces. Ordre du récapitulatif.

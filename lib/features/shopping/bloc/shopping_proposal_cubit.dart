@@ -14,6 +14,7 @@ import 'package:dony/features/matching/data/models/bid_negotiation.dart'
     show kBidNegotiationOpenStatuses;
 import 'package:dony/features/matching/data/repositories/bid_negotiation_repository.dart';
 import 'package:dony/features/shopping/data/models/shopping_details.dart';
+import 'package:dony/features/shopping/data/shopping_image_fetcher.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/shopping/domain/shopping_analytics.dart'
     show shoppingParcelCreatedProperties, shoppingVitrineAnalyticsCode;
@@ -138,12 +139,26 @@ const Set<String> kShoppingProposalOutdatedDateCodes = {
 /// le fil (carte ou mobile money). Jamais `/bids/checkout`, jamais la
 /// feuille Stripe, jamais un dépôt mobile money ici.
 class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
-  ShoppingProposalCubit(this._negotiations, this._shopping, this._analytics)
-    : super(const ShoppingProposalIdle());
+  ShoppingProposalCubit(
+    this._negotiations,
+    this._shopping,
+    this._analytics, {
+    ShoppingImageFetcher? images,
+  }) : _images = images,
+       super(const ShoppingProposalIdle());
 
   final BidNegotiationRepository _negotiations;
   final ShoppingRepository _shopping;
   final AnalyticsService _analytics;
+
+  /// Retélécharge les images d'un brouillon refait depuis un colis
+  /// ([ShoppingItemSource.parcel]) ; sans lui, ces articles partent sans
+  /// image.
+  final ShoppingImageFetcher? _images;
+
+  /// Images retéléchargées, par article : gardées pour un nouvel essai,
+  /// effacées après l'envoi.
+  final _downloadedPaths = <String, String>{};
 
   /// Clés des images déjà téléversées, par article : un nouvel essai après
   /// un refus ne les renvoie pas (quota de photos).
@@ -209,8 +224,13 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
       );
       // La proposition existe côté serveur, même si l'écran a été quitté
       // pendant l'envoi : sélection et mesures suivent toujours.
-      _afterSent(items, [for (final i in items) ?_uploadedPaths[i.localId]]);
-      _logSent(form, shopping);
+      _afterSent(items, [
+        for (final i in items) ...[
+          ?_uploadedPaths[i.localId],
+          ?_downloadedPaths[i.localId],
+        ],
+      ]);
+      _logSent(form, shopping, negotiation.bidId);
       if (isClosed) return;
       emit(ShoppingProposalSent(negotiation.bidId));
     } on Object catch (e) {
@@ -277,7 +297,11 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
   /// Mesures d'une proposition partie : celle de l'écran, puis les deux du
   /// chemin de proposition de prix (`BidNegotiationBloc._onPropose`), pour
   /// garder les entonnoirs Shopping et négociation complets.
-  void _logSent(ShoppingProposalForm form, ShoppingDetails shopping) {
+  void _logSent(
+    ShoppingProposalForm form,
+    ShoppingDetails shopping,
+    String bidId,
+  ) {
     unawaited(
       _analytics.logEvent(
         AnalyticsEvents.shoppingProposalSent,
@@ -285,6 +309,7 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
           'items': shopping.items.length,
           'merchants': 1,
           'method': _methodCode(form.method),
+          'bid_id': bidId,
         },
       ),
     );
@@ -316,6 +341,39 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
       ? AnalyticsPaymentMethod.mobileMoney
       : AnalyticsPaymentMethod.card;
 
+  /// Image locale de [item] : celle du téléphone, ou, pour un article repris
+  /// d'un colis, celle du back retéléchargée (adresse signée d'une heure).
+  /// Nulle sans image ou si le téléchargement échoue (mesuré).
+  Future<String?> _localImage(ShoppingSelectionItem item) async {
+    final path = item.localImagePath ?? _downloadedPaths[item.localId];
+    if (path != null) return path;
+    final url = item.imageSourceUrl;
+    final images = _images;
+    if (item.source != ShoppingItemSource.parcel ||
+        url == null ||
+        images == null) {
+      return null;
+    }
+    switch (await images.fetch(url, localId: item.localId)) {
+      case ShoppingImageFetched(:final path):
+        _downloadedPaths[item.localId] = path;
+        return path;
+      case ShoppingImageFetchFailed(:final reason):
+        _logImageFailed(item, reason.name);
+        return null;
+    }
+  }
+
+  void _logImageFailed(ShoppingSelectionItem item, String reason) => unawaited(
+    _analytics.logEvent(
+      AnalyticsEvents.shoppingSelectionImageFailed,
+      properties: {
+        'merchant': ?shoppingVitrineAnalyticsCode(item.merchantCode),
+        'reason': reason,
+      },
+    ),
+  );
+
   /// Téléverse les images des articles, quelques-unes à la fois. Un échec
   /// laisse l'article sans image : la proposition part quand même.
   Future<Map<String, String>> _uploadImages(
@@ -326,30 +384,25 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
     };
     final queue = [
       for (final i in items)
-        if (i.localImagePath != null && !keys.containsKey(i.localId))
+        if ((i.localImagePath != null ||
+                i.source == ShoppingItemSource.parcel) &&
+            !keys.containsKey(i.localId))
           _withCurrentImage(i),
     ];
     var next = 0;
     Future<void> worker() async {
       while (next < queue.length && !isClosed) {
         final item = queue[next++];
-        final path = item.localImagePath;
         try {
+          final path = await _localImage(item);
+          if (isClosed) break;
           if (path == null || !File(path).existsSync()) continue;
           final key = await _shopping.uploadItemImage(path);
           keys[item.localId] = key;
           _uploadedKeys[item.localId] = key;
           _uploadedPaths[item.localId] = path;
         } on Object catch (_) {
-          unawaited(
-            _analytics.logEvent(
-              AnalyticsEvents.shoppingSelectionImageFailed,
-              properties: {
-                'merchant': ?shoppingVitrineAnalyticsCode(item.merchantCode),
-                'reason': 'upload',
-              },
-            ),
-          );
+          _logImageFailed(item, 'upload');
         }
       }
     }

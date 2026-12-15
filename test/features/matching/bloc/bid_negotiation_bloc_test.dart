@@ -42,7 +42,9 @@ BidNegotiation _thread({
   double? netEur,
   String? commissionGridId,
   List<BidCustomItem> customItems = const [],
+  String parcelKind = 'STANDARD',
 }) => BidNegotiation(
+  parcelKind: parcelKind,
   bidId: bidId,
   announcementId: 'ann1',
   status: status,
@@ -544,6 +546,63 @@ void main() {
         ),
       ],
     );
+  });
+
+  test('commande en ligne : parcel_kind sur contre-offre, accord, refus, '
+      'annulation et début de paiement', () async {
+    final thread = _thread(parcelKind: 'SHOPPING');
+    when(
+      () => repo.counter(
+        'bid1',
+        proposedTotalEur: any(named: 'proposedTotalEur'),
+        body: any(named: 'body'),
+      ),
+    ).thenAnswer((_) async => thread);
+    when(() => repo.accept('bid1')).thenAnswer((_) async => thread);
+    when(() => repo.reject('bid1')).thenAnswer((_) async => thread);
+    when(() => repo.cancel('bid1')).thenAnswer((_) async => thread);
+    when(() => repo.negotiationCheckout('bid1')).thenAnswer(
+      (_) async => BidCheckoutResponseModel(
+        bidId: 'bid1',
+        clientSecret: 'pi_1_secret_2',
+        publishableKey: 'pk_test_1',
+        expiresAt: DateTime.utc(2026, 12, 20),
+        currency: 'eur',
+      ),
+    );
+    final bloc = buildBloc();
+    addTearDown(bloc.close);
+    for (final (event, name) in [
+      (
+        const BidNegotiationCounterRequested('bid1', proposedTotalEur: 38),
+        AnalyticsEvents.tripNegotiationCountered,
+      ),
+      (
+        const BidNegotiationAcceptRequested('bid1'),
+        AnalyticsEvents.tripNegotiationAccepted,
+      ),
+      (
+        const BidNegotiationRejectRequested('bid1'),
+        AnalyticsEvents.tripNegotiationRejected,
+      ),
+      (
+        const BidNegotiationCancelRequested('bid1'),
+        AnalyticsEvents.tripNegotiationCancelled,
+      ),
+      (
+        const BidNegotiationCheckoutRequested('bid1'),
+        AnalyticsEvents.tripNegotiationPaymentStarted,
+      ),
+    ]) {
+      bloc.add(event);
+      await bloc.stream.firstWhere((s) => s is! BidNegotiationLoading);
+      await Future<void>.delayed(Duration.zero);
+      final properties =
+          verify(() => backend.capture(name, captureAny())).captured.single
+              as Map<String, Object?>;
+      expect(properties['parcel_kind'], 'shopping', reason: name);
+      expect(properties['bid_id'], 'bid1', reason: name);
+    }
   });
 
   group('counter', () {

@@ -10372,7 +10372,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingRefusedTitle': (l) =>
       l.shoppingRefusedTitle(placeholderMarker('traveler')),
   'shoppingRefusedNothingPaid': (l) => l.shoppingRefusedNothingPaid,
-  'shoppingRefusedFindAnother': (l) => l.shoppingRefusedFindAnother,
+  'shoppingFindAnother': (l) => l.shoppingFindAnother,
+  'shoppingRedoSelection': (l) => l.shoppingRedoSelection,
   'shoppingDeliverTo': (l) =>
       l.shoppingDeliverTo(placeholderMarker('traveler')),
   'shoppingTravelerFallbackMid': (l) => l.shoppingTravelerFallbackMid,
@@ -10601,7 +10602,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingWaitingTitleGeneric': (l) => l.shoppingWaitingTitleGeneric,
   'shoppingWaitingBody': (l) =>
       l.shoppingWaitingBody(placeholderMarker('traveler')),
-  'shoppingWaitingOtherTrips': (l) => l.shoppingWaitingOtherTrips,
   'shoppingWaitingBackHome': (l) => l.shoppingWaitingBackHome,
   'shoppingReminderTitle': (l) =>
       l.shoppingReminderTitle(placeholderMarker('merchant')),

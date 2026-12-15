@@ -279,6 +279,8 @@ void main() {
     final cubit = build();
     await cubit.load(_draft());
     expect(cubit.state, const ShoppingTripsError('OFFLINE'));
+    expect(events.single.$1, AnalyticsEvents.shoppingTripsFailed);
+    expect(events.single.$2, {'error_code': 'OFFLINE', 'stage': 'load'});
 
     answer((_) => _page());
     await cubit.retry();
@@ -300,6 +302,8 @@ void main() {
 
     var state = cubit.state as ShoppingTripsLoaded;
     expect(state.loadMoreFailed, isTrue);
+    expect(events.last.$1, AnalyticsEvents.shoppingTripsFailed);
+    expect(events.last.$2, {'error_code': 'OFFLINE', 'stage': 'load_more'});
     expect(state.loadingMore, isFalse);
     expect(state.page.trips.map((t) => t.id), ['a', 'b']);
 

@@ -17,6 +17,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import '../../../helpers/app_fonts.dart';
+import '../../../helpers/button_label_fit.dart';
 import '../../../helpers/shopping_fiche_test_helpers.dart';
 
 const _capture =
@@ -369,6 +370,13 @@ void main() {
               return const Scaffold(body: Text('vitrine'));
             },
           ),
+          GoRoute(
+            path: kShoppingTripsRoute,
+            builder: (_, state) {
+              opened.add(state.extra);
+              return const Scaffold(body: Text('voyageurs'));
+            },
+          ),
         ],
       );
       addTearDown(router.dispose);
@@ -386,10 +394,16 @@ void main() {
     }
 
     testWidgets('demande refusée : rien payé ni commandé, « Trouver un autre '
-        'voyageur » ouvre la vitrine Shopping', (tester) async {
+        'voyageur » rouvre les voyageurs avec les mêmes articles, le retour '
+        'revient à la fiche', (tester) async {
       final opened = await pumpRouted(
         tester,
-        ShoppingRefusedNotice.ofBid(_bid(status: 'REJECTED')),
+        ShoppingRefusedNotice.ofBid(
+          _bid(
+            status: 'REJECTED',
+            items: [shoppingTestItem(quantity: 2, options: 'Taille M')],
+          ),
+        ),
       );
 
       expect(
@@ -401,6 +415,24 @@ void main() {
       await tester.tap(find.text('Trouver un autre voyageur'));
       await tester.pumpAndSettle();
 
+      expect(find.text('voyageurs'), findsOneWidget);
+      final item = (opened.single! as ShoppingTripsArgs).draft.items.single;
+      expect((item.quantity, item.options), (2, 'Taille M'));
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Trouver un autre voyageur'), findsOneWidget);
+    });
+
+    testWidgets('colis sans article : « Refaire ma sélection » vers la '
+        'vitrine', (tester) async {
+      final opened = await pumpRouted(
+        tester,
+        ShoppingRefusedNotice.ofBid(_bid(status: 'REJECTED')),
+      );
+      expect(find.text('Trouver un autre voyageur'), findsNothing);
+      await tester.tap(find.text('Refaire ma sélection'));
+      await tester.pumpAndSettle();
       expect(find.text('vitrine'), findsOneWidget);
       expect(opened.single, isNull);
     });
@@ -427,7 +459,14 @@ void main() {
     testWidgets('sans titre (discussion fermée) : ligne et bouton seuls', (
       tester,
     ) async {
-      await pumpRouted(tester, const ShoppingRefusedNotice(showTitle: false));
+      await pumpRouted(
+        tester,
+        ShoppingRefusedNotice(
+          parcelId: 'bid-1',
+          items: [shoppingTestItem()],
+          showTitle: false,
+        ),
+      );
 
       expect(find.textContaining('ne peut pas recevoir'), findsNothing);
       expect(find.text("Rien n'a été payé ni commandé."), findsOneWidget);
@@ -435,17 +474,21 @@ void main() {
     });
 
     for (final locale in [AppL10n.fr, AppL10n.en]) {
-      testWidgets('360 dp ${locale.languageCode} : libellé sur une ligne, '
-          'aucun débordement', (tester) async {
-        await pumpRouted(
-          tester,
-          ShoppingRefusedNotice.ofBid(_bid(status: 'REJECTED')),
-          locale: locale,
-          width: 360,
-        );
-        expect(tester.takeException(), isNull);
-        final button = find.byKey(const Key('shopping-refused-find-another'));
-        expect(tester.getSize(button).height, lessThan(60));
+      testWidgets('360 dp ${locale.languageCode} : libellés sur une ligne, '
+          'à taille normale', (tester) async {
+        for (final items in [
+          [shoppingTestItem()],
+          const <ShoppingItem>[],
+        ]) {
+          await pumpRouted(
+            tester,
+            ShoppingRefusedNotice.ofBid(_bid(status: 'REJECTED', items: items)),
+            locale: locale,
+            width: 360,
+          );
+          expect(tester.takeException(), isNull);
+          expectDonyButtonLabelsFit(tester, find.byType(ShoppingRefusedNotice));
+        }
       });
     }
   });

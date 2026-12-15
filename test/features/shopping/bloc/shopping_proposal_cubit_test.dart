@@ -10,6 +10,7 @@ import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:dony/features/matching/data/repositories/bid_negotiation_repository.dart';
 import 'package:dony/features/shopping/bloc/shopping_proposal_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_details.dart';
+import 'package:dony/features/shopping/data/shopping_image_fetcher.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart';
@@ -20,6 +21,8 @@ import 'package:mocktail/mocktail.dart';
 class _MockNegotiations extends Mock implements BidNegotiationRepository {}
 
 class _MockShopping extends Mock implements ShoppingRepository {}
+
+class _MockImages extends Mock implements ShoppingImageFetcher {}
 
 class _MockAnalytics extends Mock implements AnalyticsService {}
 
@@ -102,6 +105,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(BidPaymentMethod.stripe);
+    registerFallbackValue(Uri());
   });
 
   setUp(() {
@@ -143,8 +147,8 @@ void main() {
     ).thenAnswer((_) => answer());
   }
 
-  ShoppingProposalCubit build() =>
-      ShoppingProposalCubit(negotiations, shopping, analytics);
+  ShoppingProposalCubit build({ShoppingImageFetcher? images}) =>
+      ShoppingProposalCubit(negotiations, shopping, analytics, images: images);
 
   test('submit never calls checkout nor Stripe : seule la proposition part, '
       'bloc shopping SENDER', () async {
@@ -211,7 +215,12 @@ void main() {
     final sent = events.singleWhere(
       (e) => e.$1 == AnalyticsEvents.shoppingProposalSent,
     );
-    expect(sent.$2, {'items': 2, 'merchants': 1, 'method': 'card'});
+    expect(sent.$2, {
+      'items': 2,
+      'merchants': 1,
+      'method': 'card',
+      'bid_id': 'bid-1',
+    });
     for (final e in events) {
       final text = e.$2.toString();
       expect(text, isNot(contains(_itemName)));
@@ -531,6 +540,75 @@ void main() {
     verify(() => shopping.uploadItemImage(current.path)).called(1);
     expect(current.existsSync(), isFalse);
     expect(frozen.existsSync(), isFalse);
+    await cubit.close();
+  });
+
+  test('brouillon refait d\'un colis : images retéléchargées puis '
+      'téléversées, un échec laisse l\'article sans image', () async {
+    final dir = Directory.systemTemp.createTempSync('proposal');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/r0.jpg')..writeAsBytesSync([1]);
+    ShoppingSelectionItem fromParcel(String id) => _item(id).copyWith(
+      source: ShoppingItemSource.parcel,
+      imageSourceUrl: Uri.parse('https://cdn.test/$id.jpg?sig=1'),
+    );
+    final images = _MockImages();
+    when(
+      () => images.fetch(any(), localId: 'r0'),
+    ).thenAnswer((_) async => ShoppingImageFetched(file.path, 'image/jpeg', 1));
+    when(() => images.fetch(any(), localId: 'r1')).thenAnswer(
+      (_) async =>
+          const ShoppingImageFetchFailed(ShoppingImageFailure.httpError),
+    );
+    when(
+      () => shopping.uploadItemImage(file.path),
+    ).thenAnswer((_) async => 'bids/u1/r0.jpg');
+    stubPropose(() async => _negotiation());
+    final cubit = build(images: images);
+    await cubit.submit(_form(_draft([fromParcel('r0'), fromParcel('r1')])));
+
+    expect(cubit.state, isA<ShoppingProposalSent>());
+    final details =
+        verify(
+              () => negotiations.propose(
+                announcementId: any(named: 'announcementId'),
+                weightKg: any(named: 'weightKg'),
+                description: any(named: 'description'),
+                contentCategory: any(named: 'contentCategory'),
+                recipientName: any(named: 'recipientName'),
+                recipientPhone: any(named: 'recipientPhone'),
+                proposedTotalEur: any(named: 'proposedTotalEur'),
+                parcelValue: any(named: 'parcelValue'),
+                customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
+                shopping: captureAny(named: 'shopping'),
+              ),
+            ).captured.single
+            as ShoppingDetails;
+    expect(details.items.map((i) => i.imageKey), ['bids/u1/r0.jpg', null]);
+    final failed = events.singleWhere(
+      (e) => e.$1 == AnalyticsEvents.shoppingSelectionImageFailed,
+    );
+    expect(failed.$2, {'merchant': 'zara', 'reason': 'httpError'});
+    expect(file.existsSync(), isFalse);
+    await cubit.close();
+  });
+
+  test('article de la sélection sans image : rien n\'est téléchargé chez le '
+      'marchand', () async {
+    final images = _MockImages();
+    stubPropose(() async => _negotiation());
+    final cubit = build(images: images);
+    await cubit.submit(
+      _form(
+        _draft([
+          _item('a').copyWith(
+            imageSourceUrl: Uri.parse('https://static.zara.net/a.jpg'),
+          ),
+        ]),
+      ),
+    );
+    expect(cubit.state, isA<ShoppingProposalSent>());
+    verifyZeroInteractions(images);
     await cubit.close();
   });
 }

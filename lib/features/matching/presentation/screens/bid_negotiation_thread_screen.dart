@@ -49,6 +49,23 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+/// Quitte le fil une fois le transport payé : il n'a plus rien à montrer.
+///
+/// Commande en ligne : la fiche du colis prend sa place, elle porte l'étape
+/// suivante (adresse du voyageur, « Commander chez »). Colis ordinaire :
+/// l'appelant recharge sa liste et y voit le colis payé.
+void _leaveAfterPayment(
+  BuildContext context, {
+  required String bidId,
+  required bool shopping,
+}) {
+  if (shopping) {
+    context.pushReplacement('/bids/$bidId');
+  } else {
+    context.pop(true);
+  }
+}
+
 /// Fil de négociation du prix d'un trajet.
 ///
 /// Les deux parties voient le même colis mais pas le même montant : le backend
@@ -268,9 +285,11 @@ class _BidNegotiationThreadScreenState
           return;
         }
         refreshActivityAfterBidChange(context);
-        // Le fil n'a plus rien à montrer : l'appelant recharge sa liste et y
-        // verra le colis passé en payé.
-        context.pop(true);
+        _leaveAfterPayment(
+          context,
+          bidId: widget.bidId,
+          shopping: _lastThread?.isShopping ?? false,
+        );
       },
     );
   }
@@ -636,11 +655,15 @@ class _ParcelSummary extends StatelessWidget {
               DonyIcon('package', color: cs.onSurfaceVariant, size: 16),
               const SizedBox(width: DonySpacing.sm),
               Expanded(
-                child: Text(
-                  negotiation.contentCategory?.isNotEmpty ?? false
-                      ? '${context.l10n.negotiationThreadParcelSectionTitle} · ${negotiation.contentCategory}'
-                      : context.l10n.negotiationThreadParcelSectionTitle,
-                  style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                // Commande en ligne : le contenu porte le nom des articles.
+                child: DonyReplayMask(
+                  enabled: negotiation.isShopping,
+                  child: Text(
+                    negotiation.contentCategory?.isNotEmpty ?? false
+                        ? '${context.l10n.negotiationThreadParcelSectionTitle} · ${negotiation.contentCategory}'
+                        : context.l10n.negotiationThreadParcelSectionTitle,
+                    style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                  ),
                 ),
               ),
               if (weight != null && weight > 0)
@@ -692,11 +715,14 @@ class _ParcelSummary extends StatelessWidget {
           if (negotiation.description != null &&
               negotiation.description!.isNotEmpty) ...[
             const SizedBox(height: DonySpacing.md),
-            Text(
-              negotiation.description!,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+            DonyReplayMask(
+              enabled: negotiation.isShopping,
+              child: Text(
+                negotiation.description!,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+              ),
             ),
           ],
           if (negotiation.isShopping) ...[
@@ -1112,7 +1138,11 @@ class _ThreadActions extends StatelessWidget {
                   if (!context.mounted) return;
                   if (paid ?? false) {
                     refreshActivityAfterBidChange(context);
-                    context.pop(true);
+                    _leaveAfterPayment(
+                      context,
+                      bidId: bidId,
+                      shopping: negotiation.isShopping,
+                    );
                   } else {
                     bloc.add(BidNegotiationFetchRequested(bidId));
                   }
@@ -1219,7 +1249,7 @@ class _ThreadActions extends StatelessWidget {
         children: [
           closed,
           const SizedBox(height: DonySpacing.md),
-          const ShoppingRefusedNotice(showTitle: false),
+          ShoppingRefusedNotice.ofNegotiation(negotiation),
         ],
       );
     }

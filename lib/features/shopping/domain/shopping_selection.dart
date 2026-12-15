@@ -18,6 +18,11 @@ enum ShoppingItemSource {
   /// (pas de données produit, cadre de paiement, réponse illisible). Sans
   /// prix ni image : la feuille de précisions propose de les compléter.
   title,
+
+  /// Repris d'un colis déjà proposé (`shoppingDraftFromParcel`) : son image
+  /// est une adresse signée du back, à retélécharger avant l'envoi. Jamais
+  /// rangé dans la sélection.
+  parcel,
 }
 
 /// Article de la sélection Yadony de la session : ce que l'expéditeur veut

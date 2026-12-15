@@ -120,6 +120,7 @@ void main() {
       AnalyticsEvents.shoppingFindTravelerTapped,
       AnalyticsEvents.shoppingTripsViewed,
       AnalyticsEvents.shoppingTripsEmpty,
+      AnalyticsEvents.shoppingTripsFailed,
       AnalyticsEvents.shoppingTripsAlertTapped,
       AnalyticsEvents.shoppingTripChosen,
       AnalyticsEvents.shoppingProposalSent,
@@ -223,6 +224,7 @@ void main() {
   test('noms exacts de « Voyageurs pour votre commande »', () {
     expect(AnalyticsEvents.shoppingTripsViewed, 'shopping_trips_viewed');
     expect(AnalyticsEvents.shoppingTripsEmpty, 'shopping_trips_empty');
+    expect(AnalyticsEvents.shoppingTripsFailed, 'shopping_trips_failed');
     expect(
       AnalyticsEvents.shoppingTripsAlertTapped,
       'shopping_trips_alert_tapped',
