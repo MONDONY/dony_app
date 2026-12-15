@@ -250,6 +250,43 @@ void main() {
       expect(_hostLine, findsNothing);
     });
 
+    group('ligne d hôte d un « Autre site » : hôte lié seulement', () {
+      final shopify = ShoppingSiteArgs(
+        startUrl: Uri.parse('https://maboutique.myshopify.com/'),
+      );
+
+      testWidgets('autre sous-domaine du même hébergeur : ligne affichée', (
+        tester,
+      ) async {
+        await pump(tester, args: shopify);
+        FakeWebViewPlatform.onUrlChange!(
+          const UrlChange(url: 'https://attaque.myshopify.com/checkout'),
+        );
+        await settle(tester);
+        expect(find.text('attaque.myshopify.com dans Yadony'), findsOneWidget);
+      });
+
+      testWidgets('même hôte : ligne masquée', (tester) async {
+        await pump(tester, args: shopify);
+        FakeWebViewPlatform.onUrlChange!(
+          const UrlChange(url: 'https://maboutique.myshopify.com/robe'),
+        );
+        await settle(tester);
+        expect(_hostLine, findsNothing);
+      });
+
+      testWidgets('boutique de la vitrine : m.zara.com reste masquée', (
+        tester,
+      ) async {
+        await pump(tester);
+        FakeWebViewPlatform.onUrlChange!(
+          const UrlChange(url: 'https://m.zara.com/fr/robe'),
+        );
+        await settle(tester);
+        expect(_hostLine, findsNothing);
+      });
+    });
+
     testWidgets('autre site : hôte seul, jamais l adresse ni le jeton', (
       tester,
     ) async {
@@ -1427,7 +1464,6 @@ void main() {
       final state2 = await pageHeight(tester);
       expect(find.text('Livrer chez Moussa'), findsOneWidget);
       expect(state2, greaterThanOrEqualTo(450), reason: 'état 2 : $state2');
-      debugPrint('hauteur de la page : état 1 $state1, état 2 $state2');
     });
 
     testWidgets('first visit : the reminder costs its height once', (
@@ -1438,8 +1474,12 @@ void main() {
       expect(_reminder, findsOneWidget);
       final seen = await pageHeight(tester);
       expect(_reminder, findsNothing);
+      expect(
+        withReminder,
+        greaterThanOrEqualTo(450),
+        reason: 'état 1, rappel affiché : $withReminder',
+      );
       expect(seen, greaterThan(withReminder));
-      debugPrint('rappel : $withReminder puis $seen');
     });
 
     testWidgets('keyboard open shows the copy bar, never the bar nor the '
@@ -1456,9 +1496,9 @@ void main() {
       expect(find.byKey(const Key('shopping-site-card')), findsNothing);
       expect(tester.takeException(), isNull);
       final keyboard = tester.getSize(_page).height;
-      // 640 - 280 de clavier - barre du haut - barre de copie : rien d'autre.
-      expect(keyboard, greaterThanOrEqualTo(223));
-      debugPrint('hauteur de la page, clavier ouvert : $keyboard');
+      // 640 - 280 de clavier - barre du haut - barre de copie : rien d'autre
+      // (223 avant le lot 2c, ligne d'hôte comprise).
+      expect(keyboard, greaterThanOrEqualTo(250), reason: '$keyboard');
     });
   });
 }

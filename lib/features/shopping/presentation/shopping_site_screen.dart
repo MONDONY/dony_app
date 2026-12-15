@@ -35,7 +35,8 @@ import 'package:webview_flutter/webview_flutter.dart';
 /// (croix de sortie, nom de la boutique ou hôte seul d'un « Autre site »,
 /// bouton « Aide »), avec dessous la ligne « acs.banque.fr dans Yadony » au
 /// cadenas seulement quand la page quitte le site ouvert (banque du 3-D
-/// Secure, autre site : `shoppingIsSameSite`) ; le rappel de paiement
+/// Secure, autre site : `shoppingIsSameSite` pour une boutique de la
+/// vitrine, hôte lié seulement pour un « Autre site ») ; le rappel de paiement
 /// (« Vous payez Zara directement, avec votre carte… »), à la première
 /// visite seulement et fermable (`ShoppingSiteBannerMemory`, ensuite dans
 /// l'aide) ; la page ; la carte du colis accepté (`ShoppingSiteBottomCard`,
@@ -201,6 +202,20 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
         shoppingMerchantByCode(kEmbeddedShoppingMerchants, code);
   }
 
+  /// La page d'hôte [host] est-elle sur le site ouvert ? Boutique de la
+  /// vitrine : son domaine entier (`m.zara.com` sur `www.zara.com`,
+  /// `shoppingIsSameSite`). « Autre site » : même hôte ou sous-domaine de
+  /// l'un ou l'autre seulement (`shoppingHostsRelated`), jamais un voisin
+  /// sous le même domaine parent : sur un hébergeur
+  /// (`maboutique.myshopify.com`), `autre.myshopify.com` est un autre
+  /// marchand et la ligne au cadenas doit le dire.
+  bool _onOpenSite(String host) {
+    final start = widget.args.startUrl.host;
+    return widget.args.merchantCode == null
+        ? shoppingHostsRelated(host, start)
+        : shoppingIsSameSite(host, start);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -223,12 +238,11 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
     // Ligne au cadenas seulement hors du site ouvert : sur la boutique elle
     // répète le titre et prend 29 dp à la page.
     final host = context.select<ShoppingSiteCubit, String>((c) => c.state.host);
-    final offSite =
-        host.isNotEmpty && !shoppingIsSameSite(host, widget.args.startUrl.host);
+    final offSite = host.isNotEmpty && !_onOpenSite(host);
     final site = (
       merchantKey: merchantKey,
       merchantCode: widget.args.merchantCode,
-      merchantName: title,
+      merchantName: merchant?.name,
     );
     return PopScope(
       canPop: false,

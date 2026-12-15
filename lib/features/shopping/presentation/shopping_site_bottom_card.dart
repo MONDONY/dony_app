@@ -130,7 +130,8 @@ class ShoppingSiteBottomCard extends StatelessWidget {
           padding: EdgeInsetsDirectional.fromSTEB(
             hPad,
             collapsed ? 0 : DonySpacing.xs,
-            collapsed ? hPad - DonySpacing.xs : hPad,
+            // Le chevron garde sa place, repliée ou dépliée.
+            hPad - DonySpacing.xs,
             collapsed ? 0 : DonySpacing.sm,
           ),
           // Hauteur animée d'un état à l'autre et au repli : la page suit

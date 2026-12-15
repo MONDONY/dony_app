@@ -151,11 +151,11 @@ abstract final class ShoppingSelectionSheet {
 
 /// Boutique du site d'où « Ma sélection » est ouverte : sa clé dans la
 /// sélection (code de la vitrine, sinon hôte affiché), son code (nul pour un
-/// autre site) et son nom (ou hôte).
+/// autre site) et son nom de vitrine (nul pour un autre site).
 typedef ShoppingSelectionSite = ({
   String merchantKey,
   String? merchantCode,
-  String merchantName,
+  String? merchantName,
 });
 
 /// Boutique affichée : celle choisie si elle a des articles, sinon la
