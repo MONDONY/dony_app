@@ -29915,19 +29915,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous payez ce marchand directement, avec votre carte. Votre carte va chez le marchand, pas chez Yadony.';
 
   @override
-  String shoppingSiteReminderShort(String merchant) {
-    return 'Vous payez $merchant directement';
-  }
-
-  @override
-  String get shoppingSiteReminderShortGeneric =>
-      'Vous payez ce marchand directement';
-
-  @override
-  String get shoppingSiteReminderCollapse => 'Réduire le rappel';
-
-  @override
-  String get shoppingSiteReminderExpand => 'Afficher le rappel';
+  String get shoppingSiteReminderClose => 'Fermer le rappel';
 
   @override
   String get shoppingSiteLinkBlocked => 'Ce lien ne peut pas s\'ouvrir ici';
@@ -29998,11 +29986,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get shoppingSelectionAdded => 'Article ajouté à votre sélection';
-
-  @override
-  String get shoppingSelectionReplaced =>
-      'Cet article était déjà dans votre sélection, il est mis à jour';
+  String get shoppingSelectionAdded => 'Ajouté à votre sélection';
 
   @override
   String get shoppingSelectionFull =>
@@ -30013,20 +29997,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ouvrez la page d\'un article pour l\'ajouter. Le panier, la caisse et votre compte ne sont jamais lus.';
 
   @override
-  String get shoppingSelectionPaymentPage =>
-      'Cette page contient un champ de paiement ou de connexion : elle n\'est pas lue. Ajoutez l\'article à la main.';
-
-  @override
   String get shoppingSelectionPageChanged =>
       'La page vient de changer. Touchez de nouveau le bouton.';
 
   @override
   String get shoppingSelectionReadFailed =>
-      'Impossible de lire cet article. Réessayez, ou ajoutez-le à la main.';
-
-  @override
-  String get shoppingSelectionNoInfo =>
-      'Cette page ne donne pas les informations de l\'article. Ajoutez-le à la main.';
+      'Impossible de lire cette page. Réessayez.';
 
   @override
   String get shoppingSelectionTitle => 'Ma sélection';
@@ -30036,16 +30012,64 @@ class AppLocalizationsFr extends AppLocalizations {
       'Votre sélection est vide. Ouvrez la page d\'un article et touchez Ajouter à ma sélection.';
 
   @override
+  String get shoppingSelectionSwitchTitle => 'Continuer vos achats';
+
+  @override
+  String get shoppingSelectionSwitchHint =>
+      'Changez de boutique sans perdre votre sélection';
+
+  @override
+  String get shoppingSiteHelpTitle => 'Acheter avec Yadony';
+
+  @override
+  String get shoppingSiteHelpMerchantCart =>
+      'Le panier du marchand reste à vous : il servira à payer après l\'accord du voyageur.';
+
+  @override
   String get shoppingSelectionRemove => 'Retirer';
 
   @override
   String get shoppingSelectionNoPrice => 'Prix non lu';
 
   @override
-  String get shoppingSelectionManualAction => 'Ajouter à la main';
+  String get shoppingSelectionEditHint => 'Modifier les précisions';
 
   @override
-  String get shoppingSelectionManualTitle => 'Ajouter l\'article à la main';
+  String get shoppingItemDetailsEditTitle => 'Précisions de l\'article';
+
+  @override
+  String get shoppingItemDetailsQuantity => 'Quantité';
+
+  @override
+  String get shoppingItemDetailsQuantityLess => 'Une de moins';
+
+  @override
+  String get shoppingItemDetailsQuantityMore => 'Une de plus';
+
+  @override
+  String get shoppingItemDetailsOptions => 'Taille, couleur, précisions';
+
+  @override
+  String get shoppingItemDetailsOptionsHint => 'Ex. : M, bleu marine';
+
+  @override
+  String get shoppingItemDetailsSave => 'Valider';
+
+  @override
+  String get shoppingItemDetailsSkip => 'Passer';
+
+  @override
+  String get shoppingSelectionMerged =>
+      'Même article, mêmes précisions : la quantité est mise à jour';
+
+  @override
+  String get shoppingSelectionAlready => 'Déjà ajouté';
+
+  @override
+  String get shoppingPageLinesTitle => 'Dans votre sélection';
+
+  @override
+  String get shoppingPageLinesAddAnother => 'Ajouter une autre taille';
 
   @override
   String get shoppingSelectionManualName => 'Nom de l\'article';
@@ -30054,20 +30078,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingSelectionManualPrice => 'Prix (facultatif)';
 
   @override
-  String get shoppingSelectionManualLink => 'Lien de l\'article';
-
-  @override
   String get shoppingSelectionManualPhoto => 'Joindre une photo';
 
   @override
   String get shoppingSelectionManualPhotoAttached => 'Photo jointe';
-
-  @override
-  String get shoppingSelectionManualSubmit => 'Ajouter l\'article';
-
-  @override
-  String get shoppingSelectionManualBadLink =>
-      'Ce lien ne peut pas être ajouté : il doit commencer par https://';
 
   @override
   String shoppingSelectionItems(int count) {
@@ -30268,6 +30282,43 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$count articles et la capture du panier',
       one: '1 article et la capture du panier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingPriceApprox(String converted, String original) {
+    return '≈ $converted ($original)';
+  }
+
+  @override
+  String shoppingItemQuantity(int count) {
+    return 'Quantité $count';
+  }
+
+  @override
+  String shoppingItemExtras(int count, String options) {
+    return 'Quantité $count · $options';
+  }
+
+  @override
+  String shoppingSummaryPieces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pièces',
+      one: '1 pièce',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingSummaryItemsPiecesAndCapture(int count, String pieces) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count articles · $pieces et la capture du panier',
+      one: '1 article · $pieces et la capture du panier',
     );
     return '$_temp0';
   }

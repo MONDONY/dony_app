@@ -68,6 +68,8 @@ ShoppingItem shoppingTestItem({
   String? priceCurrency = 'EUR',
   String productUrl = 'https://shop.example/p/1',
   String? imageUrl = 'https://cdn.test/items/item-1.jpg?sig=1',
+  int quantity = 1,
+  String? options,
 }) => ShoppingItem(
   id: id,
   position: position,
@@ -76,6 +78,8 @@ ShoppingItem shoppingTestItem({
   priceCurrency: priceCurrency,
   productUrl: Uri.parse(productUrl),
   imageUrl: imageUrl,
+  quantity: quantity,
+  options: options,
 );
 
 /// Colis achat en ligne de l'expéditeur `sender-1`, voyageur Moussa.

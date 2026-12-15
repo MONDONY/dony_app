@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/currency/active_rates.dart';
+import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
@@ -18,6 +20,7 @@ import 'package:dony/features/pickup_addresses/data/repositories/pickup_address_
 import 'package:dony/features/shopping/bloc/shopping_consent_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
+import 'package:dony/features/shopping/domain/shopping_price_display.dart';
 import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -407,6 +410,25 @@ void main() {
   });
 
   group('ReceptionConsentSheet', () {
+    testWidgets('la valeur de l’accord de réception reste dans la devise du '
+        'colis : jamais convertie pour le lecteur', (tester) async {
+      ActiveRates.setServerRates({'XOF': 655.957});
+      debugShoppingReaderCurrency = () => SupportedCurrency.xof;
+      addTearDown(() {
+        ActiveRates.resetForTest();
+        debugShoppingReaderCurrency = null;
+      });
+      await pump(tester, openSheet);
+
+      final texts = [
+        for (final t in tester.widgetList<Text>(find.byType(Text)))
+          (t.data ?? '').replaceAll(RegExp('[\u00A0\u202F]'), ' '),
+      ];
+      expect(texts.where((t) => t.contains('≈')), isEmpty);
+      expect(texts.where((t) => t.contains('F CFA')), isEmpty);
+      expect(texts.where((t) => t.contains('79,90 €')), isNotEmpty);
+    });
+
     testWidgets('adresse par défaut du carnet choisie, nom prérempli, '
         '« Confirmer » désactivé tant que la case n’est pas cochée', (
       tester,

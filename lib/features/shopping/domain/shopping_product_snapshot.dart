@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dony/features/shopping/domain/shopping_currency.dart';
+import 'package:dony/features/shopping/domain/shopping_product_link.dart';
 import 'package:flutter/foundation.dart';
 
 /// Ce que la lecture d'une fiche produit retient d'un article : son nom, son
@@ -72,8 +73,9 @@ final class ShoppingProductFound extends ShoppingProductRead {
   String toString() => 'ShoppingProductFound($snapshot)';
 }
 
-/// La page ne donne pas le nom de l'article : il s'ajoute à la main, avec
-/// le lien de la page (sans paramètres ni fragment) et son titre.
+/// La page ne donne pas le nom de l'article : il s'ajoute avec le lien réel
+/// de la page ([shoppingProductLink], à défaut la page sans paramètres ni
+/// fragment) et son titre.
 final class ShoppingProductManual extends ShoppingProductRead {
   const ShoppingProductManual({required this.productUrl, required this.title});
 
@@ -105,7 +107,7 @@ const kShoppingProductNameMaxChars = 200;
 /// Longueur maximale d'un lien d'article ou d'image.
 const kShoppingProductUrlMaxChars = 500;
 
-/// Prix maximal d'un article (lu sur sa fiche ou saisi à la main).
+/// Prix maximal d'un article (lu sur sa fiche ou saisi dans ses précisions).
 const kShoppingItemMaxPrice = 100000;
 
 /// Clés gardées dans un bloc JSON-LD : exactement celles du tableau `K` du
@@ -139,7 +141,7 @@ const kShoppingProductMetaKeys = [
 
 /// Lit l'enveloppe [raw] rendue par `kShoppingProductReaderScript` pour la
 /// page [page] (adresse contrôlée avant le script) ; [title] est le titre
-/// de la page, pour l'ajout à la main.
+/// de la page, pour un article au titre de la page.
 ///
 /// - [raw] est une chaîne JSON (iOS), une chaîne JSON encodée une seconde
 ///   fois (Android), ou déjà un objet ; plus de 65 536 caractères, illisible
@@ -155,8 +157,12 @@ const kShoppingProductMetaKeys = [
 ///   se dit produit (`og:type` qui commence par `product`, ou balise de
 ///   prix) : l'accueil ou une catégorie (`og:type` `website`) ne devient
 ///   jamais un article ; aucun nom : [ShoppingProductManual] ;
-/// - aucun lien de 500 caractères au plus (lien de l'article ni page sans
-///   paramètres) : [ShoppingProductReadFailure.invalidResult].
+/// - lien de l'article (C1, lot 2c) : le lien réel de la page ouverte
+///   ([shoppingProductLink] : variante gardée, suivi et session retirés),
+///   sinon le canonique, l'`url` du produit, `og:url` (chacun nettoyé de la
+///   même façon), puis la page sans paramètres ; aucun lien de 500
+///   caractères au plus :
+///   [ShoppingProductReadFailure.invalidResult].
 ShoppingProductRead parseShoppingProductEnvelope(
   Object? raw, {
   required Uri page,
@@ -201,19 +207,22 @@ ShoppingProductRead parseShoppingProductEnvelope(
       shoppingProductCleanText(variant?['name']) ??
       shoppingProductCleanText(meta['og:title']);
   final pageOnly = shoppingProductPageLink(page);
+  final realLink = shoppingProductLink(page);
   if (name == null) {
-    if (pageOnly == null) {
+    final manualUrl = realLink ?? pageOnly;
+    if (manualUrl == null) {
       return const ShoppingProductRefused(
         ShoppingProductReadFailure.invalidResult,
       );
     }
     return ShoppingProductManual(
-      productUrl: pageOnly,
+      productUrl: manualUrl,
       title: shoppingProductCleanText(title) ?? '',
     );
   }
 
   final productUrl =
+      realLink ??
       _sameSiteUrl(canonical, page) ??
       _sameSiteUrl(product?['url'], page) ??
       _sameSiteUrl(meta['og:url'], page) ??
@@ -401,16 +410,18 @@ String _comparablePath(Uri url) {
 }
 
 /// [page] sans identifiant, paramètres ni fragment (où vivent les jetons de
-/// session) : schéma `https`, hôte, port explicite et chemin ; nul au-delà
+/// session), ni paramètres de chemin `;xxx` ([shoppingPathWithoutParams]) :
+/// schéma `https`, hôte, port explicite et chemin ; nul au-delà
 /// de 500 caractères (jamais un lien plus long dans un article). Sert aussi
-/// au préremplissage de l'ajout à la main (`ShoppingProductReader
+/// au lien d'un article au titre de la page (`ShoppingProductReader
 /// .manualPrefill`).
 Uri? shoppingProductPageLink(Uri page) {
+  if (shoppingPathHasSensitiveSegment(page.path)) return null;
   final link = Uri(
     scheme: 'https',
     host: page.host,
     port: page.hasPort ? page.port : null,
-    path: page.path,
+    path: shoppingPathWithoutParams(page.path),
   );
   return link.toString().length > kShoppingProductUrlMaxChars ? null : link;
 }
@@ -581,12 +592,14 @@ double? _parseAmount(String text) {
 /// Lien `https` de l'article tiré de [candidate], résolu sur [page] : sans
 /// identifiant, 500 caractères au plus, du même hôte que la page ou d'un
 /// sous-domaine de l'un ou l'autre ([shoppingHostsRelated] : jamais un
-/// suffixe public comme `com` ou `co.uk`) ; paramètres gardés, fragment
-/// retiré.
+/// suffixe public comme `com` ou `co.uk`) ; nettoyé comme le lien réel
+/// ([shoppingProductLink] : variante gardée, suivi et session retirés,
+/// fragment retiré). Le lien part chez le voyageur : un `og:url` avec
+/// `?utm_source=…&sessionid=…` ne garde aucun des deux.
 Uri? _sameSiteUrl(Object? candidate, Uri page) {
   final url = _httpsUrl(candidate, page);
-  if (url == null) return null;
-  return shoppingHostsRelated(url.host, page.host) ? url : null;
+  if (url == null || !shoppingHostsRelated(url.host, page.host)) return null;
+  return shoppingProductLink(url);
 }
 
 /// Premiers libellés des suffixes publics à deux libellés courants
@@ -611,12 +624,29 @@ const _publicSecondLevels = {
   'sch',
 };
 
+/// Hébergeurs partagés : chaque sous-domaine est un marchand (ou un
+/// inconnu) distinct, jamais le même site que son voisin.
+const Set<String> kShoppingSharedHostingDomains = {
+  'myshopify.com',
+  'wixsite.com',
+  'github.io',
+  'netlify.app',
+  'vercel.app',
+  'square.site',
+  'blogspot.com',
+  'webflow.io',
+  'pages.dev',
+  'herokuapp.com',
+};
+
 /// [host] peut-il être le domaine « parent » d'un autre : au moins deux
-/// libellés non vides, et pas un suffixe public à deux libellés
+/// libellés non vides, pas un suffixe public à deux libellés
 /// (`co.uk`, `com.br` : premier libellé de [_publicSecondLevels] suivi d'un
-/// pays sur deux lettres). `com` ou `co.uk` ne rapprochent jamais deux
-/// sites.
+/// pays sur deux lettres), ni un hébergeur partagé
+/// ([kShoppingSharedHostingDomains]). `com`, `co.uk` ou `myshopify.com` ne
+/// rapprochent jamais deux sites.
 bool _isParentDomain(String host) {
+  if (kShoppingSharedHostingDomains.contains(host)) return false;
   final labels = host.split('.');
   if (labels.length < 2 || labels.any((l) => l.isEmpty)) return false;
   return !(labels.length == 2 &&
@@ -641,6 +671,10 @@ bool shoppingHostsRelated(String a, String b) {
 /// [shoppingHostsRelated], ou sous-domaine du domaine parent de [siteHost]
 /// (`m.shein.com` sur le site `fr.shein.com`, `www.zara.com` sur
 /// `shop.zara.com`) quand ce parent n'est pas un suffixe public.
+///
+/// Jamais d'élargissement au parent quand c'est un hébergeur partagé
+/// ([kShoppingSharedHostingDomains]) : `attaque.myshopify.com` n'est pas
+/// `maboutique.myshopify.com`.
 bool shoppingIsSameSite(String host, String siteHost) {
   if (shoppingHostsRelated(host, siteHost)) return true;
   final site = siteHost.toLowerCase();
@@ -650,6 +684,20 @@ bool shoppingIsSameSite(String host, String siteHost) {
   return _isParentDomain(parent) &&
       shoppingHostsRelated(host.toLowerCase(), parent);
 }
+
+/// La page d'hôte [host] est-elle sur le site [siteHost] ouvert dans l'app ?
+/// Boutique de la vitrine ([vitrine]) : son domaine entier
+/// ([shoppingIsSameSite]). « Autre site » : même hôte ou sous-domaine de
+/// l'un ou l'autre seulement ([shoppingHostsRelated]), jamais un voisin sous
+/// le même domaine parent. Sert à la ligne au cadenas du site et au
+/// rangement d'un article dans « Ma sélection ».
+bool shoppingIsOnOpenSite(
+  String host,
+  String siteHost, {
+  required bool vitrine,
+}) => vitrine
+    ? shoppingIsSameSite(host, siteHost)
+    : shoppingHostsRelated(host, siteHost);
 
 /// Image de l'article : `image` du produit (chaîne, liste, `ImageObject`),
 /// puis de sa première variante, puis `og:image`.

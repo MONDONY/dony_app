@@ -16,11 +16,13 @@ const int kShoppingMerchantNameMaxLength = 80;
 /// `shoppingItemDetailsOf` : nom de 1 à 200 caractères, prix arrondi au
 /// centime dans ]0 ; 100 000] avec sa devise (les deux ou aucun), lien
 /// `https` sans fragment de 500 caractères au plus, clé d'image rendue par
-/// `POST /bids/photos`. L'adresse de l'image chez le marchand n'en fait
-/// jamais partie.
+/// `POST /bids/photos`, quantité de 1 à 99 et précisions de 120 caractères
+/// au plus (lot 2c, facultatives au back). L'adresse de l'image chez le
+/// marchand n'en fait jamais partie.
 ///
-/// Un champ nul est absent du JSON. [toString] ne montre ni le nom ni le
-/// lien : un article peut finir dans un journal.
+/// Un champ nul est absent du JSON ; `quantity` part toujours (un back qui
+/// ne la connaît pas l'ignore). [toString] ne montre ni le nom, ni le lien,
+/// ni les précisions : un article peut finir dans un journal.
 @immutable
 class ShoppingItemDetails {
   const ShoppingItemDetails({
@@ -29,6 +31,8 @@ class ShoppingItemDetails {
     this.priceCurrency,
     required this.productUrl,
     this.imageKey,
+    this.quantity = 1,
+    this.options,
   });
 
   final String name;
@@ -42,12 +46,20 @@ class ShoppingItemDetails {
   /// Clé de l'image téléversée (sous `bids/{senderId}/`), nulle sans image.
   final String? imageKey;
 
+  /// Quantité voulue, 1 à 99.
+  final int quantity;
+
+  /// Taille, couleur ou autre précision, ou nulle.
+  final String? options;
+
   Map<String, dynamic> toJson() => {
     'name': name,
     'priceAmount': ?priceAmount,
     'priceCurrency': ?priceCurrency,
     'productUrl': productUrl,
     'imageKey': ?imageKey,
+    'quantity': quantity,
+    'options': ?options,
   };
 
   @override
@@ -57,16 +69,26 @@ class ShoppingItemDetails {
       other.priceAmount == priceAmount &&
       other.priceCurrency == priceCurrency &&
       other.productUrl == productUrl &&
-      other.imageKey == imageKey;
+      other.imageKey == imageKey &&
+      other.quantity == quantity &&
+      other.options == options;
 
   @override
-  int get hashCode =>
-      Object.hash(name, priceAmount, priceCurrency, productUrl, imageKey);
+  int get hashCode => Object.hash(
+    name,
+    priceAmount,
+    priceCurrency,
+    productUrl,
+    imageKey,
+    quantity,
+    options,
+  );
 
   @override
   String toString() =>
       'ShoppingItemDetails(price: ${priceAmount != null}, '
-      'image: ${imageKey != null})';
+      'image: ${imageKey != null}, quantity: $quantity, '
+      'options: ${options != null})';
 }
 
 /// Bloc `shopping` d'une demande « achat en ligne », envoyé avec la demande

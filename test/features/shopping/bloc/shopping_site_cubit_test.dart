@@ -1,13 +1,17 @@
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/core/storage/hive_service.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
-import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
-import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 class _MockAnalytics extends Mock implements AnalyticsService {}
+
+class _MockHive extends Mock implements HiveService {}
+
+class _MockBox extends Mock implements Box<dynamic> {}
 
 final _zara = Uri.parse('https://www.zara.com/fr/panier?session=secret');
 final _other = Uri.parse('https://shop.example.com/robe?token=secret');
@@ -47,11 +51,12 @@ void main() {
     }
   }
 
-  test('état de départ : chargement, pas d erreur, rappel déplié', () {
+  test('état de départ : chargement, pas d erreur, rappel caché avant '
+      'l ouverture', () {
     final c = cubit();
     expect(c.state.loading, isTrue);
     expect(c.state.failed, isFalse);
-    expect(c.state.reminderCollapsed, isFalse);
+    expect(c.state.reminderVisible, isFalse);
     expect(c.state.host, isEmpty);
   });
 
@@ -146,6 +151,39 @@ void main() {
       expect(c.state.productPage, isFalse);
     });
 
+    test('shownPage follows pageShown and never appears in state nor '
+        'toString', () {
+      final c = cubit();
+      expect(c.shownPage, isNull);
+      expect(c.state.pageSerial, 0);
+
+      c.opened(merchantCode: 'zara', startUrl: _zara, withParcel: false);
+      expect(c.shownPage, _zara);
+      expect(c.state.pageSerial, 1);
+
+      final robe = Uri.parse(
+        'https://www.zara.com/fr/fr/robe-p1.html?v1=2&session=secret',
+      );
+      c.pageShown(robe);
+      expect(c.shownPage, robe);
+      expect(c.state.pageSerial, 2);
+      // La même page de nouveau (fin de chargement) : la barre relit quand
+      // même.
+      c.pageShown(robe);
+      expect(c.state.pageSerial, 3);
+
+      // Une adresse sans hôte n'est pas une page affichée.
+      c.pageShown(Uri.parse('about:blank'));
+      expect(c.shownPage, robe);
+      expect(c.state.pageSerial, 3);
+
+      for (final text in ['${c.state}', '${c.state.props}', '$c']) {
+        expect(text, isNot(contains('secret')));
+        expect(text, isNot(contains('robe')));
+        expect(text, isNot(contains('/fr/')));
+      }
+    });
+
     test('productPage : ouvert directement sur un panier, grisé', () {
       final c = cubit()
         ..opened(merchantCode: 'zara', startUrl: _zara, withParcel: false);
@@ -200,28 +238,86 @@ void main() {
   });
 
   group('rappel de paiement', () {
-    test('replié puis déplié, gardé pour la session', () {
-      final c = cubit()..toggleReminder();
-      expect(c.state.reminderCollapsed, isTrue);
-      expect(memory.collapsed, isTrue);
+    ShoppingSiteCubit open() =>
+        cubit()
+          ..opened(merchantCode: 'zara', startUrl: _zara, withParcel: false);
 
-      // Un autre site ouvert pendant la session le retrouve replié.
-      expect(cubit().state.reminderCollapsed, isTrue);
+    test('reminderVisible only when not seen, then seen is stored', () {
+      expect(memory.seen, isFalse);
+      final first = open();
+      expect(first.state.reminderVisible, isTrue);
+      expect(memory.seen, isTrue);
 
-      c.toggleReminder();
-      expect(c.state.reminderCollapsed, isFalse);
-      expect(memory.collapsed, isFalse);
+      // Second site, même téléphone : plus de rappel (il reste dans l'aide).
+      expect(open().state.reminderVisible, isFalse);
     });
 
-    test('mémoire remise à zéro (déconnexion) : le site suivant montre le '
-        'rappel déplié', () {
-      cubit().toggleReminder();
-      expect(memory.collapsed, isTrue);
+    test('dismissReminder hides it', () {
+      final c = open()..dismissReminder();
+      expect(c.state.reminderVisible, isFalse);
+      expect(memory.seen, isTrue);
+    });
 
+    test('mémoire remise à zéro (déconnexion) : le site suivant le montre '
+        'de nouveau', () {
+      open();
       memory.reset();
+      expect(memory.seen, isFalse);
+      expect(open().state.reminderVisible, isTrue);
+    });
+  });
 
-      expect(memory.collapsed, isFalse);
-      expect(cubit().state.reminderCollapsed, isFalse);
+  group('mémoire du rappel dans Hive', () {
+    late _MockHive hive;
+    late _MockBox prefs;
+
+    setUp(() {
+      hive = _MockHive();
+      prefs = _MockBox();
+      when(() => hive.userPrefs).thenReturn(prefs);
+      when(() => prefs.put(any(), any())).thenAnswer((_) async {});
+      when(() => prefs.delete(any())).thenAnswer((_) async {});
+    });
+
+    test('seen is read from Hive and markSeen stores it', () {
+      when(
+        () => prefs.get(HiveService.kShoppingPaymentReminderSeen),
+      ).thenReturn(true);
+      expect(ShoppingSiteBannerMemory(hive: hive).seen, isTrue);
+
+      when(
+        () => prefs.get(HiveService.kShoppingPaymentReminderSeen),
+      ).thenReturn(null);
+      final m = ShoppingSiteBannerMemory(hive: hive);
+      expect(m.seen, isFalse);
+      m.markSeen();
+      verify(
+        () => prefs.put(HiveService.kShoppingPaymentReminderSeen, true),
+      ).called(1);
+      expect(m.seen, isTrue);
+    });
+
+    test('reset deletes the key', () {
+      when(
+        () => prefs.get(HiveService.kShoppingPaymentReminderSeen),
+      ).thenReturn(true);
+      final m = ShoppingSiteBannerMemory(hive: hive)..reset();
+      verify(
+        () => prefs.delete(HiveService.kShoppingPaymentReminderSeen),
+      ).called(1);
+      when(
+        () => prefs.get(HiveService.kShoppingPaymentReminderSeen),
+      ).thenReturn(null);
+      expect(m.seen, isFalse);
+    });
+
+    test('Hive en panne : la mémoire tient en session, rien ne lève', () {
+      when(() => prefs.get(any())).thenThrow(StateError('box closed'));
+      when(() => prefs.put(any(), any())).thenThrow(StateError('box closed'));
+      final m = ShoppingSiteBannerMemory(hive: hive);
+      expect(m.seen, isFalse);
+      m.markSeen();
+      expect(m.seen, isTrue);
     });
   });
 
@@ -240,163 +336,6 @@ void main() {
     expect(emitted(AnalyticsEvents.shoppingSiteHelpOpened).single, isEmpty);
   });
 
-  group('trouver un voyageur', () {
-    tearDown(() {
-      ShoppingCartDraftStore.clear();
-      ShoppingSelectionStore.clear();
-    });
-
-    ShoppingSelectionItem item(
-      String id, {
-      String key = 'zara',
-      String? code = 'zara',
-      String url = 'https://www.zara.com/fr/fr/robe-p1.html',
-    }) => ShoppingSelectionItem(
-      localId: id,
-      merchantKey: key,
-      merchantCode: code,
-      merchantName: code == null ? key : 'Zara',
-      name: 'Robe midi',
-      priceAmount: null,
-      priceCurrency: null,
-      productUrl: Uri.parse(url),
-      imageSourceUrl: null,
-      source: ShoppingItemSource.page,
-      addedAt: DateTime(2026, 12, 14, 10),
-    );
-
-    test('boutique connue : brouillon avec les articles de cette boutique '
-        'seulement, mesure avec le code et le nombre d articles', () {
-      ShoppingSelectionStore.add(item('a'));
-      ShoppingSelectionStore.add(
-        item('b', url: 'https://www.zara.com/fr/fr/jupe-p2.html'),
-      );
-      ShoppingSelectionStore.add(
-        item(
-          'c',
-          key: 'amazon',
-          code: 'amazon',
-          url: 'https://www.amazon.fr/dp/B0C1ABCD23',
-        ),
-      );
-      final before = DateTime.now();
-      cubit()
-        ..opened(
-          merchantCode: 'zara',
-          startUrl: Uri.parse('https://www.zara.com/fr/'),
-          withParcel: false,
-        )
-        ..pageShown(_zara)
-        ..findTraveler(merchantKey: 'zara', merchantName: 'Zara');
-
-      final draft = ShoppingCartDraftStore.current!;
-      expect(draft.merchantKey, 'zara');
-      expect(draft.merchantCode, 'zara');
-      expect(draft.merchantName, 'Zara');
-      expect(draft.items.map((i) => i.localId), ['a', 'b']);
-      expect(draft.createdAt.isBefore(before), isFalse);
-      // La page affichée (un panier, avec son jeton) n'entre jamais dans le
-      // brouillon.
-      expect('$draft', isNot(contains('panier')));
-
-      final props = emitted(AnalyticsEvents.shoppingFindTravelerTapped).single;
-      expect(props, {'merchant': 'zara', 'items': 2});
-      expectNoUrl(props);
-    });
-
-    test('sans article : brouillon quand même (la capture reste la '
-        'preuve), items 0', () {
-      cubit()
-        ..opened(
-          merchantCode: 'zara',
-          startUrl: Uri.parse('https://www.zara.com/fr/'),
-          withParcel: false,
-        )
-        ..findTraveler(merchantKey: 'zara', merchantName: 'Zara');
-
-      final draft = ShoppingCartDraftStore.current!;
-      expect(draft.merchantCode, 'zara');
-      expect(draft.items, isEmpty);
-      expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
-        'merchant': 'zara',
-        'items': 0,
-      });
-    });
-
-    test(
-      'boutique servie par le back : même code que shopping_site_opened',
-      () {
-        cubit()
-          ..opened(
-            merchantCode: 'decathlon',
-            startUrl: Uri.parse('https://www.decathlon.fr/'),
-            withParcel: false,
-          )
-          ..findTraveler(merchantKey: 'decathlon', merchantName: 'Decathlon');
-
-        expect(ShoppingCartDraftStore.current!.merchantCode, 'decathlon');
-        expect(
-          emitted(
-            AnalyticsEvents.shoppingFindTravelerTapped,
-          ).single['merchant'],
-          emitted(AnalyticsEvents.shoppingSiteOpened).single['merchant'],
-        );
-      },
-    );
-
-    test('autre site : brouillon sans boutique ni nom, mesure sans l hôte', () {
-      ShoppingSelectionStore.add(
-        item(
-          'x',
-          key: 'shop.example.com',
-          code: null,
-          url: 'https://shop.example.com/robe',
-        ),
-      );
-      cubit()
-        ..opened(merchantCode: null, startUrl: _other, withParcel: false)
-        ..findTraveler(merchantKey: 'shop.example.com');
-
-      final draft = ShoppingCartDraftStore.current!;
-      expect(draft.merchantKey, 'shop.example.com');
-      expect(draft.merchantCode, isNull);
-      expect(draft.merchantName, isNull);
-      expect(draft.items, hasLength(1));
-      final props = emitted(AnalyticsEvents.shoppingFindTravelerTapped).single;
-      expect(props, {'items': 1});
-      expectNoUrl(props);
-    });
-
-    test('code qui n a pas la forme d un code : ni brouillon ni mesure ne '
-        'le gardent', () {
-      cubit()
-        ..opened(
-          merchantCode: 'https://shop.example.com',
-          startUrl: _other,
-          withParcel: false,
-        )
-        ..findTraveler(merchantKey: 'shop.example.com');
-
-      expect(ShoppingCartDraftStore.current!.merchantCode, isNull);
-      final props = emitted(AnalyticsEvents.shoppingFindTravelerTapped).single;
-      expect(props.containsKey('merchant'), isFalse);
-      expectNoUrl(props);
-    });
-
-    test('écran fermé : rien', () async {
-      final c = cubit();
-      await c.close();
-      c.findTraveler(merchantKey: 'zara');
-      expect(ShoppingCartDraftStore.current, isNull);
-      verifyNever(
-        () => analytics.logEvent(
-          AnalyticsEvents.shoppingFindTravelerTapped,
-          properties: any(named: 'properties'),
-        ),
-      );
-    });
-  });
-
   test('rappels de la WebView après la fermeture : sans effet', () async {
     final c = cubit();
     await c.close();
@@ -409,7 +348,7 @@ void main() {
           const WebResourceError(errorCode: -2, description: 'x'),
         )
         ..retry()
-        ..toggleReminder()
+        ..dismissReminder()
         ..helpOpened(),
       returnsNormally,
     );

@@ -19,8 +19,9 @@ import 'package:webview_flutter/webview_flutter.dart';
 /// - articles de la sélection Yadony ([ShoppingSelectionStore]) et leurs
 ///   images, dans le dossier temporaire `shopping_selection` : vidé sans
 ///   attente, ses échecs tus ([deleteShoppingSelectionFiles]) ;
-/// - repli du rappel de paiement du site marchand ([bannerMemory], nul si la
-///   mémoire n'est pas enregistrée) ;
+/// - rappel de paiement du site marchand déjà vu ([bannerMemory], clé Hive
+///   `shopping_payment_reminder_seen` comprise ; nul si la mémoire n'est pas
+///   enregistrée) : le compte suivant le revoit à sa première visite ;
 /// - cookies des sites marchands : la WebView les garde dans le magasin
 ///   partagé du téléphone, et un deuxième compte ouvrirait Amazon ou Shein
 ///   déjà connecté comme le premier. Le vidage ne bloque rien et ses échecs

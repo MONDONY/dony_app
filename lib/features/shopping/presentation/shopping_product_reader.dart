@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dony/features/shopping/domain/shopping_product_link.dart';
 import 'package:dony/features/shopping/domain/shopping_product_page.dart';
 import 'package:dony/features/shopping/domain/shopping_product_snapshot.dart';
 
@@ -47,7 +48,7 @@ return out.length>65536?JSON.stringify({v:1,blocked:false,page:page,ld:[],meta:m
 /// paiement, une connexion ou un compte, aucun script n'est lancé. Le script
 /// est lancé une fois, avec un délai de [timeout] ; toute erreur donne
 /// [ShoppingProductReadFailure.invalidResult]. Le titre de la page n'est lu
-/// que si la fiche ne donne pas de nom (ajout à la main).
+/// que si la fiche ne donne pas de nom (article au titre de la page).
 class ShoppingProductReader {
   ShoppingProductReader({
     required Future<Object> Function(String script) runScript,
@@ -99,9 +100,11 @@ class ShoppingProductReader {
     );
   }
 
-  /// Lien et titre de la page affichée, pour proposer l'ajout à la main
-  /// après une lecture refusée (cadre de paiement, réponse illisible) : lien
-  /// `https` sans paramètres ni fragment ([shoppingProductPageLink]), titre
+  /// Lien et titre de la page affichée, pour ajouter l'article au titre de
+  /// la page après une lecture refusée (cadre de paiement, réponse illisible) : lien
+  /// réel ([shoppingProductLink] : variante gardée, suivi et session
+  /// retirés), à défaut la page sans paramètres ni fragment
+  /// ([shoppingProductPageLink]), titre
   /// nettoyé (vide s'il manque). Aucun script : l'adresse et le titre
   /// viennent de la WebView. Nul si l'adresse ne se lit pas, n'est pas en
   /// `https` ou est celle d'un panier, d'une caisse, d'un paiement, d'une
@@ -119,7 +122,7 @@ class ShoppingProductReader {
         !isShoppingProductPageReadable(page)) {
       return null;
     }
-    final link = shoppingProductPageLink(page);
+    final link = shoppingProductLink(page) ?? shoppingProductPageLink(page);
     if (link == null) return null;
     return ShoppingProductManual(
       productUrl: link,

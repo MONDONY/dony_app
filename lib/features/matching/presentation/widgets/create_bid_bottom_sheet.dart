@@ -59,9 +59,11 @@ import 'package:dony/features/recipients/data/repositories/recipient_invitation_
 import 'package:dony/features/recipients/presentation/widgets/recipient_section.dart';
 import 'package:dony/features/shopping/data/models/shopping_details.dart';
 import 'package:dony/features/shopping/domain/shopping_eligibility.dart';
+import 'package:dony/features/shopping/domain/shopping_price_display.dart';
 import 'package:dony/features/shopping/domain/shopping_request_items.dart';
 import 'package:dony/features/shopping/domain/shopping_sender_step.dart';
 import 'package:dony/features/shopping/presentation/shopping_buy_online_choice.dart';
+import 'package:dony/features/shopping/presentation/shopping_price_label.dart';
 import 'package:dony/features/shopping/presentation/shopping_progress_header.dart';
 import 'package:dony/features/shopping/presentation/shopping_purchase_controller.dart';
 import 'package:dony/features/shopping/presentation/shopping_purchase_step.dart';
@@ -1994,10 +1996,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
         negotiation: widget.negotiation,
         header: shopping == null
             ? null
-            : ShoppingSummaryCard.of(
-                shopping,
-                valueLabel: _formattedParcelValue,
-              ),
+            : ShoppingSummaryCard.of(shopping, valueLabel: _readerParcelValue),
         payQuestion: shopping == null ? null : l.shoppingSummaryPayQuestion,
         totalLabel: shopping == null
             ? summaryTotalLabel(l, method)
@@ -2100,6 +2099,21 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
         step: shopping ? CreateBidStep.parcel : CreateBidStep.recipient,
       ),
     ];
+  }
+
+  /// Valeur de l'achat en ligne pour le lecteur (« ≈ 52 411 F CFA
+  /// (79,90 €) », `shoppingPriceLabel`), vide sans valeur. Affichage
+  /// seulement : la demande garde la valeur dans la devise du trajet.
+  String get _readerParcelValue {
+    final value = _parcelValueNotifier.value;
+    return value == null
+        ? ''
+        : shoppingPriceLabel(
+            context.l10n,
+            value,
+            widget.announcement.currency,
+            reader: shoppingReaderCurrency(),
+          );
   }
 
   /// Valeur estimée formatée dans la devise du trajet, vide sans valeur.

@@ -65,7 +65,7 @@ enum ShoppingImageFailure {
   network,
 }
 
-/// Résultat d'un téléchargement (ou d'une photo jointe à la main).
+/// Résultat d'un téléchargement (ou d'une photo jointe dans les précisions).
 sealed class ShoppingImageFetch {
   const ShoppingImageFetch();
 }
@@ -171,10 +171,11 @@ class ShoppingImageFetcher {
     }
   }
 
-  /// Range la photo [sourcePath] (jointe à la main) sous `<localId>.<ext>`
-  /// dans le dossier de la sélection, mêmes bornes que [fetch] (5 Mo, JPEG,
-  /// PNG ou WebP reconnu aux octets, dimensions lues dans l'en-tête). La
-  /// photo d'origine n'est pas touchée. Ne lève jamais.
+  /// Range la photo [sourcePath] (jointe dans la feuille de précisions)
+  /// sous `<localId>.<ext>` dans le dossier de la sélection, mêmes bornes
+  /// que [fetch] (5 Mo, JPEG, PNG ou WebP reconnu aux octets, dimensions
+  /// lues dans l'en-tête). La photo d'origine n'est pas touchée. Ne lève
+  /// jamais.
   Future<ShoppingImageFetch> adoptPhoto(
     String sourcePath, {
     required String localId,

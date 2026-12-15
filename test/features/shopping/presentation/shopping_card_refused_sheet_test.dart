@@ -23,6 +23,7 @@ void main() {
     WidgetTester tester, {
     Locale locale = AppL10n.fr,
     Size size = const Size(400, 900),
+    String? merchantName,
   }) async {
     tester.view.physicalSize = size * 3;
     tester.view.devicePixelRatio = 3;
@@ -37,7 +38,10 @@ void main() {
           builder: (context) => Scaffold(
             body: Center(
               child: TextButton(
-                onPressed: () => ShoppingCardRefusedSheet.show(context),
+                onPressed: () => ShoppingCardRefusedSheet.show(
+                  context,
+                  merchantName: merchantName,
+                ),
                 child: const Text('ouvrir'),
               ),
             ),
@@ -56,6 +60,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     for (final text in [
+      'Acheter avec Yadony',
       'Votre carte a été refusée par le marchand ?',
       'Essayez une autre carte.',
       'Activez les paiements en ligne et internationaux dans l\'appli de '
@@ -70,9 +75,76 @@ void main() {
 
   testWidgets('en anglais', (tester) async {
     await open(tester, locale: AppL10n.en);
+    expect(find.text('Buy with Yadony'), findsOneWidget);
     expect(find.text('Card declined by the merchant?'), findsOneWidget);
     expect(find.text('Try another card.'), findsOneWidget);
     expect(find.text('Got it'), findsOneWidget);
+  });
+
+  testWidgets('help starts with the nothing-to-pay, reminder and merchant '
+      'cart sentences in FR and EN', (tester) async {
+    final fr = {
+      'Avant de payer, trouvez un voyageur',
+      "Vous ne payez rien tant qu'un voyageur n'a pas accepté.",
+      'Vous payez Zara directement, avec votre carte. Votre carte va chez le '
+          'marchand, pas chez Yadony.',
+      "Le panier du marchand reste à vous : il servira à payer après l'accord "
+          'du voyageur.',
+    };
+    await open(tester, merchantName: 'Zara');
+    final ys = <double>[];
+    for (final text in fr) {
+      expect(find.text(text), findsOneWidget, reason: text);
+      ys.add(tester.getTopLeft(find.text(text)).dy);
+    }
+    expect(ys, [...ys]..sort());
+    // Puis les conseils de la carte refusée, dans cet ordre.
+    expect(
+      tester
+          .getTopLeft(find.text('Votre carte a été refusée par le marchand ?'))
+          .dy,
+      greaterThan(ys.last),
+    );
+  });
+
+  testWidgets('help sentences in English', (tester) async {
+    await open(tester, locale: AppL10n.en, merchantName: 'Zara');
+    for (final text in [
+      'Before you pay, find a traveler',
+      'You pay nothing until a traveler has accepted.',
+      'You pay Zara directly, with your card. Your card details go to the '
+          'merchant, not to Yadony.',
+      'The merchant\'s cart stays yours: it will be used to pay once the '
+          'traveler has agreed.',
+    ]) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+  });
+
+  testWidgets('other site : the generic reminder', (tester) async {
+    await open(tester);
+    expect(
+      find.text(
+        'Vous payez ce marchand directement, avec votre carte. Votre carte va '
+        'chez le marchand, pas chez Yadony.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Compris stays in stickyBottom', (tester) async {
+    await open(tester, merchantName: 'Zara');
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('donyBottomSheetFooter')),
+        matching: _ok,
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: _content, matching: find.byType(DonyButton)),
+      findsNothing,
+    );
   });
 
   testWidgets('bouton dans le pied collant, jamais dans le contenu', (
@@ -109,7 +181,12 @@ void main() {
     for (final locale in [AppL10n.fr, AppL10n.en]) {
       testWidgets('${locale.languageCode} : sans débordement, bouton à sa '
           'taille', (tester) async {
-        await open(tester, locale: locale, size: const Size(360, 640));
+        await open(
+          tester,
+          locale: locale,
+          size: const Size(360, 640),
+          merchantName: 'Zara',
+        );
         expect(tester.takeException(), isNull);
         expectDonyButtonLabelsFit(tester, find.byType(BottomSheet));
       });

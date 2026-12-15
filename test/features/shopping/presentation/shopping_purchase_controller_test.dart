@@ -26,6 +26,7 @@ ShoppingSelectionItem _item(
   String? currency = 'EUR',
   String? image,
   String url = 'https://www.zara.com/fr/fr/robe-p1.html',
+  int quantity = 1,
 }) => ShoppingSelectionItem(
   localId: localId,
   merchantKey: key,
@@ -39,6 +40,7 @@ ShoppingSelectionItem _item(
   localImagePath: image,
   source: ShoppingItemSource.page,
   addedAt: DateTime(2026, 12, 14, 10),
+  quantity: quantity,
 );
 
 ShoppingCartDraft _draft({
@@ -556,6 +558,24 @@ void main() {
       );
       final missing = controller()..applyPendingDraft();
       expect(missing.suggestedParcelValue('EUR'), isNull);
+    });
+
+    test('suggestedParcelValue multiplies each price by its quantity', () {
+      ShoppingCartDraftStore.set(
+        _draft(
+          items: [
+            _item('zara', quantity: 2),
+            _item(
+              'zara',
+              localId: 'item-2',
+              price: 10,
+              url: 'https://www.zara.com/fr/fr/sac-p2.html',
+            ),
+          ],
+        ),
+      );
+      final c = controller()..applyPendingDraft();
+      expect(c.suggestedParcelValue('EUR'), 89.9);
     });
 
     test('sans article : rien de suggéré', () {

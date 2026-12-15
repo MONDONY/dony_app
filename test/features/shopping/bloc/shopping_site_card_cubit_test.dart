@@ -784,14 +784,24 @@ void main() {
     });
   });
 
-  test('carte repliée puis dépliée', () async {
+  test('collapsed by default', () async {
+    expect(const ShoppingSiteCardState().collapsed, isTrue);
+    list([_listed('a')]);
+    detail(_detail('a'));
+    final c = cubit();
+    await c.load();
+    expect(c.state.number, 2);
+    expect(c.state.collapsed, isTrue);
+  });
+
+  test('carte dépliée puis repliée', () async {
     list(const []);
     final c = cubit();
     await c.load();
     c.toggleCollapsed();
-    expect(c.state.collapsed, isTrue);
-    c.toggleCollapsed();
     expect(c.state.collapsed, isFalse);
+    c.toggleCollapsed();
+    expect(c.state.collapsed, isTrue);
   });
 
   test('toString : jamais l adresse ni le nom sur le colis', () async {

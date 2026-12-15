@@ -32,6 +32,7 @@ class DonyButton extends StatefulWidget {
     this.iconRightAsset,
     this.isLoading = false,
     this.fullWidth = true,
+    this.compact = false,
   });
 
   final String label;
@@ -53,6 +54,15 @@ class DonyButton extends StatefulWidget {
   final String? iconRightAsset;
   final bool isLoading;
   final bool fullWidth;
+
+  /// Hauteur réduite à [kDonyMinTapTarget] (44) au lieu de 54, pour une
+  /// barre d'action fine (barre du site d'un marchand) ; rien d'autre ne
+  /// change. Hors pleine largeur, la largeur minimale descend aussi à 64,
+  /// pour qu'un libellé court (« Retirer ») ne réserve pas 120 dp.
+  final bool compact;
+
+  /// Hauteur du bouton.
+  double get height => compact ? kDonyMinTapTarget : 54;
 
   @override
   State<DonyButton> createState() => _DonyButtonState();
@@ -137,10 +147,14 @@ class _DonyButtonState extends State<DonyButton> {
             ],
           );
 
+    final height = widget.height;
     final minSize = widget.fullWidth
-        ? const Size.fromHeight(54)
-        : const Size(120, 54);
+        ? Size.fromHeight(height)
+        : Size(widget.compact ? 64 : 120, height);
     const padding = EdgeInsets.symmetric(horizontal: DonySpacing.base);
+    // Compact : 44 de haut, sans la marge de 48 que Material ajoute autour
+    // de la zone de toucher (44 est déjà la cible minimale).
+    final tapTarget = widget.compact ? MaterialTapTargetSize.shrinkWrap : null;
 
     // Couleurs unies, jamais de dégradé (demande du propriétaire). Le haut
     // contraste bascule sur des aplats mesurés à 7:1 : sans cette bascule, le
@@ -159,6 +173,7 @@ class _DonyButtonState extends State<DonyButton> {
         foreground: onBrand,
         pressed: _pressed,
         fullWidth: widget.fullWidth,
+        height: height,
         onPressed: widget.isLoading ? null : widget.onPressed,
         child: content,
       ),
@@ -172,6 +187,7 @@ class _DonyButtonState extends State<DonyButton> {
         foreground: onBrand,
         pressed: _pressed,
         fullWidth: widget.fullWidth,
+        height: height,
         onPressed: widget.isLoading ? null : widget.onPressed,
         child: content,
       ),
@@ -185,6 +201,7 @@ class _DonyButtonState extends State<DonyButton> {
         foreground: onBrand,
         pressed: _pressed,
         fullWidth: widget.fullWidth,
+        height: height,
         onPressed: widget.isLoading ? null : widget.onPressed,
         child: content,
       ),
@@ -198,6 +215,7 @@ class _DonyButtonState extends State<DonyButton> {
         foreground: onBrand,
         pressed: _pressed,
         fullWidth: widget.fullWidth,
+        height: height,
         onPressed: widget.isLoading ? null : widget.onPressed,
         child: content,
       ),
@@ -209,6 +227,7 @@ class _DonyButtonState extends State<DonyButton> {
           disabledBackgroundColor: cs.primaryContainer.withValues(alpha: 0.5),
           minimumSize: minSize,
           padding: padding,
+          tapTargetSize: tapTarget,
           // Le fond clair suffit à délimiter le bouton ; en contraste élevé,
           // il se confondrait avec l'écran et le contour revient.
           side: hc
@@ -223,6 +242,7 @@ class _DonyButtonState extends State<DonyButton> {
           foregroundColor: cs.onSurfaceVariant,
           minimumSize: minSize,
           padding: padding,
+          tapTargetSize: tapTarget,
         ),
         child: content,
       ),
@@ -232,6 +252,7 @@ class _DonyButtonState extends State<DonyButton> {
           foregroundColor: cs.error,
           minimumSize: minSize,
           padding: padding,
+          tapTargetSize: tapTarget,
         ),
         child: content,
       ),
@@ -290,6 +311,7 @@ class _GlowButton extends StatelessWidget {
     required this.foreground,
     required this.pressed,
     required this.fullWidth,
+    required this.height,
     required this.onPressed,
     required this.child,
   });
@@ -299,6 +321,7 @@ class _GlowButton extends StatelessWidget {
   final Color foreground;
   final bool pressed;
   final bool fullWidth;
+  final double height;
   final VoidCallback? onPressed;
   final Widget child;
 
@@ -315,7 +338,7 @@ class _GlowButton extends StatelessWidget {
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 120),
-      height: 54,
+      height: height,
       width: fullWidth ? double.infinity : null,
       decoration: BoxDecoration(
         color: fill,

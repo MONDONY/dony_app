@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
 import 'package:dony/features/shopping/domain/shopping_product_snapshot.dart';
 import 'package:dony/features/shopping/presentation/shopping_product_reader.dart';
 import 'package:fake_async/fake_async.dart';
@@ -132,7 +133,7 @@ void main() {
     expect((read as ShoppingProductManual).title, 'Robe midi');
     expect(
       read.productUrl,
-      Uri.parse('https://www.zara.com/fr/fr/robe-p1.html'),
+      Uri.parse('https://www.zara.com/fr/fr/robe-p1.html?v1=2'),
     );
     expect(titleReads, 1);
   });
@@ -148,13 +149,39 @@ void main() {
     expect((read as ShoppingProductManual).title, isEmpty);
   });
 
-  test('manualPrefill : page link without query and title, never a '
-      'script', () async {
+  test('reader script is byte-identical to lot 2b', () {
+    // Empreinte du plan (30fe28c1…, 1 712 octets) : calculée sur le texte
+    // source, qui garde le saut de ligne qui suit `r'''` ; Dart retire ce
+    // premier saut de ligne de la valeur de la constante (1 711 octets).
+    expect(
+      sha256.convert(utf8.encode('\n$kShoppingProductReaderScript')).toString(),
+      '30fe28c12902839677c99e86980691ac94c12dcf76ec243ceeb4c8e63d4356c3',
+    );
+    expect(
+      sha256.convert(utf8.encode(kShoppingProductReaderScript)).toString(),
+      'c45010e58a473b8e6c09de0873b2b6c652f45ca7599cc5280c99aa9d471335ad',
+    );
+    expect(utf8.encode(kShoppingProductReaderScript), hasLength(1711));
+  });
+
+  test('manualPrefill gives the cleaned real link', () async {
+    final prefill = await reader(
+      page: Uri.parse(
+        'https://www.zara.com/fr/fr/robe-p1.html?v1=2&utm_source=ig&sid=9#avis',
+      ),
+    ).manualPrefill();
+    expect(
+      prefill!.productUrl,
+      Uri.parse('https://www.zara.com/fr/fr/robe-p1.html?v1=2'),
+    );
+  });
+
+  test('manualPrefill : real link and title, never a script', () async {
     final prefill = await reader(title: '  Robe   midi ').manualPrefill();
     expect(prefill, isNotNull);
     expect(
       prefill!.productUrl,
-      Uri.parse('https://www.zara.com/fr/fr/robe-p1.html'),
+      Uri.parse('https://www.zara.com/fr/fr/robe-p1.html?v1=2'),
     );
     expect(prefill.title, 'Robe midi');
     expect(scripts, isEmpty);

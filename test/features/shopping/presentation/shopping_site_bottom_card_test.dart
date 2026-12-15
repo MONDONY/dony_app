@@ -63,7 +63,7 @@ BidModel _detail(
 final _card = find.byKey(const Key('shopping-site-card'));
 final _toggle = find.byKey(const Key('shopping-site-card-toggle'));
 final _order = find.byKey(const Key('shopping-site-card-ordered'));
-final _slot = find.byKey(const Key('find-traveler-slot'));
+final _header = find.byKey(const Key('shopping-site-card-header'));
 final _deliveryCard = find.byKey(const Key('shopping-delivery-card'));
 
 void main() {
@@ -120,6 +120,7 @@ void main() {
     Locale locale = AppL10n.fr,
     Size size = const Size(400, 900),
     bool load = true,
+    bool expand = true,
   }) async {
     tester.view.physicalSize = size * 3;
     tester.view.devicePixelRatio = 3;
@@ -139,22 +140,12 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: BlocProvider<ShoppingSiteCardCubit>.value(
           value: cubit,
-          child: Scaffold(
+          child: const Scaffold(
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Expanded(child: Placeholder()),
-                ShoppingSiteBottomCard(
-                  findTraveler: Builder(
-                    builder: (context) => DonyButton(
-                      key: const Key('find-traveler-slot'),
-                      label: context.l10n.shoppingFindTraveler,
-                      iconAsset: 'plane',
-                      flat: true,
-                      onPressed: () {},
-                    ),
-                  ),
-                ),
+                Expanded(child: Placeholder()),
+                ShoppingSiteBottomCard(),
               ],
             ),
           ),
@@ -162,24 +153,26 @@ void main() {
       ),
     );
     await settle(tester);
+    // Repliée par défaut : la plupart des cas lisent la carte dépliée.
+    if (expand && cubit.state.collapsed && _header.evaluate().isNotEmpty) {
+      await tester.tap(_header);
+      await settle(tester);
+    }
     return cubit;
   }
 
-  group('état 1 : avant de payer', () {
-    testWidgets('titre, « Trouver un voyageur » et rappel', (tester) async {
+  group('état 1 : rien sous la page', () {
+    testWidgets('state none renders nothing', (tester) async {
       list(const []);
       await pump(tester);
 
-      expect(find.text('Avant de payer, trouvez un voyageur'), findsOneWidget);
-      expect(_slot, findsOneWidget);
-      expect(
-        find.text("Vous ne payez rien tant qu'un voyageur n'a pas accepté."),
-        findsOneWidget,
-      );
+      expect(_card, findsNothing);
+      expect(find.text('Avant de payer, trouvez un voyageur'), findsNothing);
+      expect(find.byType(DonyButton), findsNothing);
       expect(_order, findsNothing);
     });
 
-    testWidgets('pendant la lecture sans colis attendu : déjà l état 1', (
+    testWidgets('pendant la lecture sans colis attendu : rien non plus', (
       tester,
     ) async {
       final pending = Completer<List<BidModel>>();
@@ -187,19 +180,19 @@ void main() {
         () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
       ).thenAnswer((_) => pending.future);
       await pump(tester);
-      expect(_slot, findsOneWidget);
+      expect(_card, findsNothing);
       pending.complete(const []);
       await settle(tester);
+      expect(_card, findsNothing);
     });
 
     testWidgets('pendant la lecture avec un colis attendu : une attente, '
-        'pas « Trouver un voyageur »', (tester) async {
+        'puis rien s il n attend plus', (tester) async {
       final pending = Completer<List<BidModel>>();
       when(
         () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
       ).thenAnswer((_) => pending.future);
       await pump(tester, bidId: 'a');
-      expect(_slot, findsNothing);
       expect(
         find.descendant(
           of: _card,
@@ -209,31 +202,51 @@ void main() {
       );
       pending.complete(const []);
       await settle(tester);
-      expect(_slot, findsOneWidget);
+      expect(_card, findsNothing);
     });
+  });
 
-    testWidgets('repliée : le titre seul, la page reste visible', (
+  group('repliée par défaut', () {
+    testWidgets('accepted parcel card is collapsed to one line by default', (
       tester,
     ) async {
-      list(const []);
-      await pump(tester);
-      final open = tester.getSize(_card).height;
+      list([_listed('a')]);
+      detail(_detail('a'));
+      await pump(tester, expand: false);
 
-      await tester.tap(_toggle);
+      final title = find.text('Livrer chez Moussa');
+      expect(title, findsOneWidget);
+      expect(tester.widget<Text>(title).maxLines, 1);
+      expect(_deliveryCard, findsNothing);
+      expect(_order, findsNothing);
+      // Une ligne de 48 dp (et la bordure du haut).
+      expect(tester.getSize(_header).height, 48);
+      expect(tester.getSize(_card).height, lessThanOrEqualTo(49));
+    });
+
+    testWidgets("tap on the collapsed line shows the address and J'ai passé "
+        'commande', (tester) async {
+      list([_listed('a')]);
+      detail(_detail('a'));
+      await pump(tester, expand: false);
+
+      await tester.tap(find.text('Livrer chez Moussa'));
       await settle(tester);
 
-      expect(find.text('Avant de payer, trouvez un voyageur'), findsOneWidget);
-      expect(_slot, findsNothing);
-      expect(tester.getSize(_card).height, lessThan(open));
+      expect(_deliveryCard, findsOneWidget);
+      expect(find.text('24 rue des Pyrénées'), findsOneWidget);
+      expect(_order, findsOneWidget);
 
+      // Le chevron la replie.
       await tester.tap(_toggle);
       await settle(tester);
-      expect(_slot, findsOneWidget);
+      expect(_deliveryCard, findsNothing);
     });
 
     testWidgets('jamais modale : la carte vit sous la page, aucune '
         'barrière', (tester) async {
-      list(const []);
+      list([_listed('a')]);
+      detail(_detail('a'));
       await pump(tester);
       // La seule barrière est celle de la page elle-même : aucune route
       // modale ouverte par la carte.
@@ -260,7 +273,6 @@ void main() {
       expect(find.text('24 rue des Pyrénées'), findsOneWidget);
       expect(_order, findsOneWidget);
       expect(find.text("J'ai passé commande"), findsOneWidget);
-      expect(_slot, findsNothing);
       verify(() => bids.getBidById('a')).called(1);
       // Toute la carte est masquée du replay.
       expect(
@@ -305,7 +317,7 @@ void main() {
       ).called(1);
     });
 
-    testWidgets('commande enregistrée : la carte repasse à l état 1, sans '
+    testWidgets('commande enregistrée : la carte disparaît (état 1), sans '
         'relire la liste', (tester) async {
       list([_listed('a')]);
       detail(_detail('a'));
@@ -328,7 +340,7 @@ void main() {
       await settle(tester);
 
       expect(find.text('Votre commande Zara'), findsNothing);
-      expect(find.text('Avant de payer, trouvez un voyageur'), findsOneWidget);
+      expect(_card, findsNothing);
       expect(_deliveryCard, findsNothing);
       verify(
         () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
@@ -427,30 +439,28 @@ void main() {
 
   group('360 dp', () {
     for (final locale in [AppL10n.fr, AppL10n.en]) {
-      testWidgets('${locale.languageCode} : trois états sans débordement, '
-          'boutons à leur taille', (tester) async {
-        const small = Size(360, 640);
-        list(const []);
-        await pump(tester, locale: locale, size: small);
-        expect(tester.takeException(), isNull);
-        expectDonyButtonLabelsFit(tester, _card);
+      testWidgets(
+        '${locale.languageCode} : deux états dépliés sans débordement, '
+        'boutons à leur taille',
+        (tester) async {
+          const small = Size(360, 640);
+          list([_listed('a')]);
+          detail(_detail('a'));
+          await pump(tester, locale: locale, size: small);
+          expect(tester.takeException(), isNull);
+          expect(_order, findsOneWidget);
+          expectDonyButtonLabelsFit(tester, _card);
 
-        list([_listed('a')]);
-        detail(_detail('a'));
-        await pump(tester, locale: locale, size: small);
-        expect(tester.takeException(), isNull);
-        expect(_order, findsOneWidget);
-        expectDonyButtonLabelsFit(tester, _card);
-
-        list([
-          _listed('a', merchantName: 'Une boutique au nom très long'),
-          _listed('b', travelerName: 'Maximilienne-Françoise Diop'),
-        ]);
-        detail(_detail('b', travelerName: 'Maximilienne-Françoise Diop'));
-        await pump(tester, locale: locale, size: small, bidId: 'b');
-        expect(tester.takeException(), isNull);
-        expectDonyButtonLabelsFit(tester, _card);
-      });
+          list([
+            _listed('a', merchantName: 'Une boutique au nom très long'),
+            _listed('b', travelerName: 'Maximilienne-Françoise Diop'),
+          ]);
+          detail(_detail('b', travelerName: 'Maximilienne-Françoise Diop'));
+          await pump(tester, locale: locale, size: small, bidId: 'b');
+          expect(tester.takeException(), isNull);
+          expectDonyButtonLabelsFit(tester, _card);
+        },
+      );
     }
   });
 }

@@ -107,6 +107,126 @@ void main() {
     }
   });
 
+  test('refuses password, reset, verification and customer area pages', () {
+    for (final u in [
+      'https://www.example.com/password',
+      'https://www.example.com/fr/reset',
+      'https://www.example.com/reset-password/abc',
+      'https://www.example.com/forgot',
+      'https://www.example.com/forgot-password',
+      'https://www.example.com/fr/mot-de-passe',
+      'https://www.example.com/fr/motdepasse',
+      'https://www.example.com/verify',
+      'https://www.example.com/verification',
+      'https://www.example.com/activate/xyz',
+      'https://www.example.com/activation',
+      'https://www.example.com/confirm',
+      'https://www.example.com/confirmation',
+      'https://www.example.com/2fa',
+      'https://www.example.com/otp',
+      'https://www.example.com/mfa',
+      'https://www.example.com/security',
+      'https://www.example.com/securite',
+      'https://www.example.com/customer',
+      'https://www.example.com/customers/42',
+      'https://www.example.com/client',
+      'https://www.example.com/fr/espace-client',
+      'https://www.example.com/Password',
+      'https://www.example.com/RESET.html',
+      // Préfixes.
+      'https://www.example.com/password-change',
+      'https://www.example.com/reset_password',
+      'https://www.example.com/verify-email',
+      'https://www.example.com/forgot_my_password',
+      'https://www.example.com/passwordless/login',
+    ]) {
+      expect(isShoppingProductPageReadable(Uri.parse(u)), isFalse, reason: u);
+    }
+  });
+
+  test('new words are exact segments, only password/reset/verify/forgot '
+      'are prefixes', () {
+    for (final u in [
+      'https://www.example.com/confirmed-dress-p1.html',
+      'https://www.example.com/confirmation-robe-p1.html',
+      'https://www.example.com/client-robe-p1.html',
+      'https://www.example.com/clientele-bag-p2.html',
+      'https://www.example.com/customer-favorite-p3.html',
+      'https://www.example.com/customized-shirt-p3.html',
+      'https://www.example.com/security-camera-p4.html',
+      'https://www.example.com/securite-enfant-p4.html',
+      'https://www.example.com/activated-charcoal-p5.html',
+      'https://www.example.com/otpbox-p6.html',
+      'https://www.example.com/mfabag-p6.html',
+      'https://www.example.com/ordinateur-portable-p7.html',
+    ]) {
+      expect(isShoppingProductPageReadable(Uri.parse(u)), isTrue, reason: u);
+    }
+  });
+
+  test('refuses more password and activation pages (round 2)', () {
+    for (final u in [
+      'https://www.example.com/mot-de-passe-oublie',
+      'https://www.example.com/motdepasse',
+      'https://www.example.com/confirm-email',
+      'https://www.example.com/confirm-account',
+      'https://www.example.com/confirm-order-xyz',
+      'https://www.example.com/activate-account',
+      'https://www.example.com/activate-xyz',
+      'https://www.example.com/activation-link',
+      'https://www.example.com/activation-kit-p5.html',
+      'https://www.example.com/email-confirmation',
+      'https://www.example.com/verification-email',
+      'https://www.example.com/reset-link',
+      'https://www.example.com/fr/mon/Confirm-Email',
+    ]) {
+      expect(isShoppingProductPageReadable(Uri.parse(u)), isFalse, reason: u);
+    }
+  });
+
+  test('confirmed-dress, activewear-set and ordinateur stay readable', () {
+    for (final u in [
+      'https://www.example.com/confirmed-dress-p1.html',
+      'https://www.example.com/activewear-set-p2.html',
+      'https://www.example.com/activated-charcoal-p3.html',
+      'https://www.example.com/ordinateur-p4.html',
+      'https://www.example.com/resetting-p5.html',
+    ]) {
+      expect(
+        isShoppingProductPageReadable(Uri.parse(u)),
+        u.contains('resetting') ? isFalse : isTrue,
+        reason: u,
+      );
+    }
+  });
+
+  test('realistic product pages of the shops stay readable', () {
+    for (final u in [
+      'https://fr.shein.com/Robe-Longue-Florale-p-123456-cat-1727.html',
+      'https://fr.shein.com/SHEIN-Privé-Robe-p-98765.html?src_identifier=on',
+      'https://www.amazon.fr/dp/B0C1XYZ123',
+      'https://www.amazon.fr/Robe-femme-%C3%A9t%C3%A9/dp/B0C1XYZ123/ref=sr_1_3?th=1&psc=1',
+      'https://www.zara.com/fr/fr/robe-midi-p02731.html?v1=364177',
+      'https://www.zara.com/fr/fr/robe-p0123.html',
+      'https://www.asos.com/fr/asos-design/asos-design-robe-midi/prd/204',
+      'https://www.asos.com/fr/marque/robe/prd/123',
+      'https://www2.hm.com/fr_fr/productpage.0123.html',
+      'https://www.zalando.fr/robe-ab12.html',
+      'https://www.zalando.fr/tommy-hilfiger-robe-chemise-th121c0ab-k11.html',
+      'https://www.temu.com/fr/robe-femme-g-601099512345678.html',
+      'https://www.aliexpress.com/item/1005005123456789.html',
+      'https://fr.aliexpress.com/item/1005005123456789.html?spm=a2g0o',
+      // Fiches dont le nom contient un mot proche d'un mot refusé.
+      'https://www.zara.com/fr/fr/confirmed-dress-p0456.html',
+      'https://www.zara.com/fr/fr/reseau-sac-p0457.html',
+      'https://www.zara.com/fr/fr/passeport-housse-p0458.html',
+      'https://www.zara.com/fr/fr/verre-a-vin-p0459.html',
+      'https://www.zara.com/fr/fr/ordinateur-p0460.html',
+    ]) {
+      expect(isShoppingProductPageReadable(Uri.parse(u)), isTrue, reason: u);
+    }
+  });
+
   test('order rule : refused when followed by nothing, -, _, . or s', () {
     bool readable(String segment) =>
         isShoppingProductPageReadable(Uri.parse('https://x.example/$segment'));

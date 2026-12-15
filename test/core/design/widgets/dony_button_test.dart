@@ -1,5 +1,6 @@
 import 'package:dony/core/design/design_system.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
@@ -110,6 +111,53 @@ void main() {
         side.color,
         Theme.of(tester.element(find.byType(DonyButton))).colorScheme.primary,
       );
+    });
+
+    group('compact is 44 dp high and keeps its label unscaled', () {
+      for (final variant in DonyButtonVariant.values) {
+        for (final fullWidth in [true, false]) {
+          testWidgets('${variant.name}, fullWidth $fullWidth', (tester) async {
+            tester.view.physicalSize = const Size(360, 800);
+            tester.view.devicePixelRatio = 1;
+            addTearDown(tester.view.reset);
+            await tester.pumpWidget(
+              _wrap(
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: DonyButton(
+                    label: 'Ajouter',
+                    iconAsset: 'plus',
+                    variant: variant,
+                    compact: true,
+                    fullWidth: fullWidth,
+                    onPressed: () {},
+                  ),
+                ),
+              ),
+            );
+            expect(tester.takeException(), isNull);
+            expect(
+              tester.getSize(find.byType(DonyButton)).height,
+              kDonyMinTapTarget,
+            );
+            final label = tester.renderObject<RenderParagraph>(
+              find.text('Ajouter'),
+            );
+            expect(label.didExceedMaxLines, isFalse);
+            if (fullWidth) {
+              final text = find.text('Ajouter');
+              final fitted = find.ancestor(
+                of: text,
+                matching: find.byType(FittedBox),
+              );
+              expect(
+                tester.getSize(text).width,
+                lessThanOrEqualTo(tester.getSize(fitted.first).width + 0.5),
+              );
+            }
+          });
+        }
+      }
     });
 
     for (final label in [

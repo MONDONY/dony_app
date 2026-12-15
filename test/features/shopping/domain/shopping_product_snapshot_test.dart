@@ -43,6 +43,13 @@ void main() {
   );
   const pageSeen = 'https://www.zara.com/fr/fr/robe-p1.html';
 
+  /// Lien réel de [page] : variante gardée, `session` et fragment retirés.
+  const pageLink = 'https://www.zara.com/fr/fr/robe-p1.html?v1=1';
+
+  /// [base] avec une requête qui dépasse 500 caractères une fois nettoyée :
+  /// le lien réel est nul, la lecture retombe sur les liens de la fiche.
+  Uri longQuery(String base) => Uri.parse('$base?q=${'a' * 500}');
+
   /// Enveloppe telle que la rendrait le script, en chaîne (iOS).
   String envelope({
     String reported = pageSeen,
@@ -62,6 +69,10 @@ void main() {
   ShoppingProductRead parse(Object? raw, {String? title}) =>
       parseShoppingProductEnvelope(raw, page: page, title: title);
 
+  /// Lecture sur une page dont le lien réel dépasse 500 caractères.
+  ShoppingProductRead parseLong(Object? raw) =>
+      parseShoppingProductEnvelope(raw, page: longQuery(pageSeen));
+
   Map<String, Object?> product({
     Object? name = 'Robe',
     Object? offers,
@@ -76,7 +87,7 @@ void main() {
   };
 
   group('fixtures', () {
-    test('zara : nom, 39.95 EUR, image static.zara.net, URL canonique', () {
+    test('prefers the opened page over the canonical', () {
       final s = found(readFixture('zara'));
       expect(s.name, 'Robe midi satinée');
       expect(s.priceAmount, 39.95);
@@ -90,7 +101,8 @@ void main() {
       expect(
         s.productUrl,
         Uri.parse(
-          'https://www.zara.com/fr/fr/robe-midi-satinee-p02731170.html',
+          'https://www.zara.com/fr/fr/robe-midi-satinee-p02731170.html'
+          '?v1=364177',
         ),
       );
     });
@@ -142,7 +154,8 @@ void main() {
       expect(
         s.productUrl,
         Uri.parse(
-          'https://www.zalando.fr/levis-501-original-jean-droit-le221n0ok-k11.html',
+          'https://www.zalando.fr/levis-501-original-jean-droit-le221n0ok-k11.html'
+          '?size=W32',
         ),
       );
     });
@@ -161,13 +174,13 @@ void main() {
       expect(
         s.productUrl,
         Uri.parse(
-          'https://fr.shein.com/Robe-a-fleurs-manches-bouffantes-p-12345678.html',
+          'https://fr.shein.com/Robe-a-fleurs-manches-bouffantes-p-12345678.html'
+          '?mallCode=1',
         ),
       );
     });
 
-    test('amazon : rien de lisible, ajout à la main avec le titre et la '
-        'page sans ?ref=…', () {
+    test('amazon read without metadata keeps the real link', () {
       final read = readFixture('amazon');
       expect(read, isA<ShoppingProductManual>());
       final manual = read as ShoppingProductManual;
@@ -177,8 +190,90 @@ void main() {
       );
       expect(
         manual.productUrl,
-        Uri.parse('https://www.amazon.fr/dp/B0C1ABCD23'),
+        Uri.parse(
+          'https://www.amazon.fr/Bouilloire-electrique/dp/B0C1ABCD23'
+          '?th=1&psc=1',
+        ),
       );
+    });
+
+    test('falls back to the canonical when the cleaned page is over 500 '
+        'chars', () {
+      final f = fixture('zara');
+      final s = found(
+        parseShoppingProductEnvelope(
+          jsonEncode(f['envelope']),
+          page: longQuery(
+            'https://www.zara.com/fr/fr/robe-midi-satinee-p02731170.html',
+          ),
+        ),
+      );
+      expect(
+        s.productUrl,
+        Uri.parse(
+          'https://www.zara.com/fr/fr/robe-midi-satinee-p02731170.html',
+        ),
+      );
+    });
+
+    test('a fallback link (page over 500) is cleaned too : og:url with '
+        'utm and sessionid keeps only the variant', () {
+      final s = found(
+        parseLong(
+          envelope(
+            meta: {
+              'og:title': 'Robe',
+              'og:type': 'product',
+              'og:url':
+                  'https://www.zara.com/fr/fr/robe-p1.html'
+                  '?v1=7&utm_source=x&sessionid=y#avis',
+            },
+          ),
+        ),
+      );
+      expect(
+        s.productUrl,
+        Uri.parse('https://www.zara.com/fr/fr/robe-p1.html?v1=7'),
+      );
+      expect('${s.productUrl}', isNot(contains('utm_source')));
+      expect('${s.productUrl}', isNot(contains('sessionid')));
+    });
+
+    test('canonical and product url fallbacks are cleaned the same way', () {
+      final canonical = found(
+        parseLong(
+          envelope(
+            ld: [product()],
+            canonical:
+                'https://www.zara.com/fr/fr/robe-p1.html?gclid=1&token=t&v1=3',
+          ),
+        ),
+      );
+      expect(
+        canonical.productUrl,
+        Uri.parse('https://www.zara.com/fr/fr/robe-p1.html?v1=3'),
+      );
+      final productUrl = found(
+        parseLong(
+          envelope(
+            ld: [
+              product(
+                url: 'https://www.zara.com/fr/fr/robe-p1.html?fbclid=2&v1=4',
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(
+        productUrl.productUrl,
+        Uri.parse('https://www.zara.com/fr/fr/robe-p1.html?v1=4'),
+      );
+    });
+
+    test('the real link drops session params of the opened page', () {
+      final s = found(parse(envelope(ld: [product()])));
+      expect(s.productUrl, Uri.parse(pageLink));
+      expect('${s.productUrl}', isNot(contains('secret')));
     });
   });
 
@@ -320,7 +415,7 @@ void main() {
     test('canonical on another domain falls back to the page without '
         'query', () {
       final s = found(
-        parse(
+        parseLong(
           envelope(
             ld: [product()],
             canonical: 'https://pirate.example/robe-p1.html',
@@ -334,13 +429,15 @@ void main() {
         'dropped', () {
       expect(
         found(
-          parse(envelope(ld: [product()], canonical: '/fr/fr/robe-p1.html#x')),
+          parseLong(
+            envelope(ld: [product()], canonical: '/fr/fr/robe-p1.html#x'),
+          ),
         ).productUrl,
         Uri.parse(pageSeen),
       );
       expect(
         found(
-          parse(
+          parseLong(
             envelope(
               ld: [product()],
               canonical: 'https://zara.com/fr/fr/robe-p1.html?v1=2#avis',
@@ -354,7 +451,7 @@ void main() {
     test('canonical with credentials, http or too long : product url then '
         'og:url', () {
       final s = found(
-        parse(
+        parseLong(
           envelope(
             ld: [
               product(url: 'https://user:pw@www.zara.com/fr/fr/robe-p1.html'),
@@ -370,7 +467,7 @@ void main() {
       );
 
       final tooLong = found(
-        parse(
+        parseLong(
           envelope(
             ld: [product()],
             canonical: 'https://www.zara.com/${'a' * 600}',
@@ -585,7 +682,7 @@ void main() {
             'meta': <String, String>{},
             'canonical': canonical,
           }),
-          page: on,
+          page: longQuery('https://${on.host}${on.path}'),
         ),
       );
       final uk = Uri.parse('https://www.zara.co.uk/robe-p1.html');
@@ -663,7 +760,7 @@ void main() {
       expect(read, isA<ShoppingProductManual>());
       final manual = read as ShoppingProductManual;
       expect(manual.title, hasLength(200));
-      expect(manual.productUrl, Uri.parse(pageSeen));
+      expect(manual.productUrl, Uri.parse(pageLink));
 
       final noTitle = parse(envelope()) as ShoppingProductManual;
       expect(noTitle.title, isEmpty);
@@ -760,7 +857,7 @@ void main() {
       );
       expect(read, isA<ShoppingProductManual>());
       final manual = read as ShoppingProductManual;
-      expect(manual.productUrl, Uri.parse(pageSeen));
+      expect(manual.productUrl, Uri.parse(pageLink));
       expect(manual.title, 'ZARA France | Nouvelle collection');
 
       // Sans og:type du tout ni prix : même chose.
@@ -804,7 +901,7 @@ void main() {
     });
 
     test('category page listing Products : the first product is read (its '
-        'link comes from the canonical, to watch on device)', () {
+        'link is the opened page, to watch on device)', () {
       final s = found(
         parse(
           envelope(
@@ -819,10 +916,7 @@ void main() {
         ),
       );
       expect(s.name, 'Robe A');
-      expect(
-        s.productUrl,
-        Uri.parse('https://www.zara.com/fr/fr/femme-robes-l1066.html'),
-      );
+      expect(s.productUrl, Uri.parse(pageLink));
     });
   });
 
@@ -945,6 +1039,50 @@ void main() {
       // Le parent d'un site sur un suffixe public n'est pas un site.
       expect(shoppingIsSameSite('www.other.co.uk', 'zara.co.uk'), isFalse);
       expect(shoppingIsSameSite('other.com', 'zara.com'), isFalse);
+    });
+
+    test('shoppingIsSameSite never widens to a shared hosting parent', () {
+      for (final parent in kShoppingSharedHostingDomains) {
+        expect(
+          shoppingIsSameSite('attaque.$parent', 'maboutique.$parent'),
+          isFalse,
+          reason: parent,
+        );
+        expect(
+          shoppingIsSameSite('www.maboutique.$parent', 'maboutique.$parent'),
+          isTrue,
+          reason: parent,
+        );
+        expect(shoppingHostsRelated('x.$parent', parent), isFalse);
+      }
+      expect(kShoppingSharedHostingDomains, hasLength(10));
+    });
+
+    test('shoppingIsOnOpenSite : vitrine widens, other site never does', () {
+      expect(
+        shoppingIsOnOpenSite('m.shein.com', 'fr.shein.com', vitrine: true),
+        isTrue,
+      );
+      expect(
+        shoppingIsOnOpenSite('m.shein.com', 'fr.shein.com', vitrine: false),
+        isFalse,
+      );
+      expect(
+        shoppingIsOnOpenSite(
+          'www.maboutique.myshopify.com',
+          'maboutique.myshopify.com',
+          vitrine: false,
+        ),
+        isTrue,
+      );
+      expect(
+        shoppingIsOnOpenSite(
+          'attaque.myshopify.com',
+          'maboutique.myshopify.com',
+          vitrine: false,
+        ),
+        isFalse,
+      );
     });
   });
 }

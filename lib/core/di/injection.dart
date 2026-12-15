@@ -955,9 +955,12 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
     () => ShoppingHomeCubit(getIt<AnalyticsService>()),
   );
   // Site d'un marchand dans l'app (`/shopping/site`) : état de la page,
-  // rappel de paiement (replié pour la session) et mesures.
+  // rappel de paiement (montré une seule fois, mémorisé dans Hive) et
+  // mesures.
   getIt.registerLazySingleton<ShoppingSiteBannerMemory>(
-    ShoppingSiteBannerMemory.new,
+    () => ShoppingSiteBannerMemory(
+      hive: getIt.isRegistered<HiveService>() ? getIt<HiveService>() : null,
+    ),
   );
   getIt.registerFactory<ShoppingSiteCubit>(
     () => ShoppingSiteCubit(

@@ -64,10 +64,38 @@ const _refusedSegments = {
   // Amazon range ses pages de compte sous `/gp/css/` (`order-history`,
   // `homepage.html`) : aucune fiche produit n'y vit.
   'css',
+  // Mot de passe, réinitialisation, vérification, espace client : jamais une
+  // fiche produit, et le lien qu'on y lit porte souvent un jeton.
+  'password',
+  'reset',
+  'reset-password',
+  'forgot',
+  'forgot-password',
+  'mot-de-passe',
+  'motdepasse',
+  'verify',
+  'verification',
+  'activate',
+  'activation',
+  'confirm',
+  'confirmation',
+  '2fa',
+  'otp',
+  'mfa',
+  'security',
+  'securite',
+  'customer',
+  'customers',
+  'client',
+  'espace-client',
+  'confirm-email',
+  'confirm-account',
+  'activate-account',
+  'email-confirmation',
 };
 
 /// Débuts de segment refusés, quelle que soit la suite (`checkoutv2`,
-/// `SignIn`, `login-form`, `account-settings`…).
+/// `SignIn`, `login-form`, `account-settings`, `password-change`…).
 const _refusedSegmentPrefixes = [
   'account',
   'checkout',
@@ -75,6 +103,21 @@ const _refusedSegmentPrefixes = [
   'login',
   'payment',
   'paiement',
+  // Seulement en préfixe : `verify-email`, `reset-password-token`,
+  // `password-change`, `forgot_password`. Pas de préfixe plus large
+  // (`confirm`, `client`, `security`…) : `confirmed-dress` ou `clientele-bag`
+  // sont des noms de produit.
+  'password',
+  'reset',
+  'verify',
+  'forgot',
+  'mot-de-passe',
+  'motdepasse',
+  'confirm-',
+  'activate-',
+  'activation-',
+  'verification-',
+  'reset-',
 ];
 
 /// `order` ouvre une page de commandes seulement s'il est seul ou suivi de
@@ -97,7 +140,9 @@ bool _isOrderSegment(String segment) {
 /// `pay.`, `payment.`, `login.`, `account.`, `accounts.`, `auth.`), ou si un
 /// segment du chemin (en minuscules) est un mot refusé (comparé entier :
 /// `tote-bag` n'est pas `bag`), commence par `account`, `checkout`,
-/// `signin`, `login`, `payment` ou `paiement`, ou est un segment de
+/// `signin`, `login`, `payment`, `paiement`, `password`, `reset`, `verify`,
+/// `forgot`, `mot-de-passe`, `motdepasse`, `confirm-`, `activate-`,
+/// `activation-` ou `verification-`, ou est un segment de
 /// commandes (`order` seul ou suivi de `-`, `_`, `.` ou `s`). Un segment
 /// suivi d'une extension (`cart.html`) est comparé aussi sans elle.
 bool isShoppingProductPageReadable(Uri page) {

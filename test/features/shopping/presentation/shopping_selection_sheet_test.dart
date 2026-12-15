@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:dony/core/currency/active_rates.dart';
+import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_events.dart';
@@ -8,12 +10,16 @@ import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
+import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_price_display.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
+import 'package:dony/features/shopping/presentation/shopping_item_details_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/shopping/presentation/shopping_selection_sheet.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
@@ -36,6 +42,8 @@ ShoppingSelectionItem _item(
   String name = 'Robe midi satinée',
   double? price = 39.95,
   String? image,
+  int quantity = 1,
+  String? options,
 }) => ShoppingSelectionItem(
   localId: id,
   merchantKey: key,
@@ -49,6 +57,8 @@ ShoppingSelectionItem _item(
   localImagePath: image,
   source: ShoppingItemSource.page,
   addedAt: DateTime(2026, 12, 14, 10),
+  quantity: quantity,
+  options: options,
 );
 
 /// Feuille « Ma sélection » : articles de la boutique choisie, retrait,
@@ -58,6 +68,7 @@ void main() {
   late FakeShoppingImages images;
   late Object? searchExtra;
   late String location;
+  ShoppingSiteArgs? siteArgs;
 
   setUpAll(loadAppFonts);
 
@@ -72,6 +83,7 @@ void main() {
     images = FakeShoppingImages();
     searchExtra = null;
     location = '/site';
+    siteArgs = null;
     await getIt.reset();
     getIt.registerFactory<ShoppingSelectionCubit>(
       () => ShoppingSelectionCubit(analytics, images),
@@ -87,8 +99,10 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     String initial = 'zara',
+    ShoppingSelectionSite? site,
     Locale locale = AppL10n.fr,
     double width = 400,
+    List<ShoppingMerchant> merchants = const [],
   }) async {
     tester.view.physicalSize = Size(width * 3, 2400);
     tester.view.devicePixelRatio = 3;
@@ -106,12 +120,21 @@ void main() {
                   ShoppingSelectionSheet.show(
                     context,
                     initialMerchantKey: initial,
+                    site: site,
+                    merchants: merchants,
                   ),
                 ),
                 child: const Text('ouvrir'),
               ),
             ),
           ),
+        ),
+        GoRoute(
+          path: kShoppingSiteRoute,
+          builder: (_, state) {
+            siteArgs = state.extra as ShoppingSiteArgs?;
+            return const Scaffold(body: Text('site'));
+          },
         ),
         GoRoute(
           path: kShoppingFindTravelerRoute,
@@ -288,6 +311,90 @@ void main() {
     });
   });
 
+  const zaraSite = (
+    merchantKey: 'zara',
+    merchantCode: 'zara',
+    merchantName: 'Zara',
+  );
+  const noteFr = "Vous ne payez rien tant qu'un voyageur n'a pas accepté.";
+
+  testWidgets('Trouver un voyageur without items drafts the site merchant '
+      'with its code', (tester) async {
+    await pump(tester, site: zaraSite);
+    expect(tester.widget<DonyButton>(_findTraveler).onPressed, isNotNull);
+
+    await tester.tap(_findTraveler);
+    // Second appui pendant la fermeture : ni second brouillon ni seconde
+    // mesure.
+    await tester.tap(_findTraveler, warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    final draft = ShoppingCartDraftStore.current!;
+    expect(draft.merchantKey, 'zara');
+    expect(draft.merchantCode, 'zara');
+    expect(draft.merchantName, 'Zara');
+    expect(draft.items, isEmpty);
+    expect(location, kShoppingFindTravelerRoute);
+    expect(
+      (searchExtra! as HomeSearchFilters).transportMode,
+      TransportMode.plane,
+    );
+    expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
+      'merchant': 'zara',
+      'items': 0,
+    });
+  });
+
+  testWidgets('other site without items : the host is drafted, never '
+      'measured', (tester) async {
+    await pump(
+      tester,
+      initial: 'shop.example.com',
+      site: (
+        merchantKey: 'shop.example.com',
+        merchantCode: null,
+        merchantName: 'shop.example.com',
+      ),
+    );
+    await tester.tap(_findTraveler);
+    await tester.pumpAndSettle();
+
+    final draft = ShoppingCartDraftStore.current!;
+    expect(draft.merchantKey, 'shop.example.com');
+    expect(draft.merchantCode, isNull);
+    expect(draft.merchantName, isNull);
+    expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
+      'items': 0,
+    });
+  });
+
+  testWidgets('disabled without items for another merchant', (tester) async {
+    await pump(tester, initial: 'shein', site: zaraSite);
+    expect(tester.widget<DonyButton>(_findTraveler).onPressed, isNull);
+  });
+
+  testWidgets('note Vous ne payez rien… under the list', (tester) async {
+    ShoppingSelectionStore.add(_item('z1'));
+    await pump(tester, site: zaraSite);
+    final note = find.text(noteFr);
+    expect(note, findsOneWidget);
+    expect(
+      tester.getTopLeft(note).dy,
+      greaterThan(
+        tester
+            .getBottomLeft(
+              find.byKey(const Key('shopping-selection-remove-z1')),
+            )
+            .dy,
+      ),
+    );
+  });
+
+  testWidgets('note under the empty selection too', (tester) async {
+    await pump(tester, site: zaraSite);
+    expect(find.text(noteFr), findsOneWidget);
+  });
+
   group(
     'Trouver un voyageur lives in stickyBottom and fits at 360 dp FR/EN',
     () {
@@ -320,4 +427,249 @@ void main() {
       }
     },
   );
+
+  group('lot 2c : changer de boutique', () {
+    Key chip(String code) => Key('shopping-selection-switch-$code');
+    const switchHintFr = 'Changez de boutique sans perdre votre sélection';
+
+    testWidgets('switch row lists the vitrine shops except the open one', (
+      tester,
+    ) async {
+      ShoppingSelectionStore.add(_item('z1'));
+      await pump(
+        tester,
+        site: zaraSite,
+        merchants: kEmbeddedShoppingMerchants.reversed.toList(),
+      );
+
+      expect(find.text('Continuer vos achats'), findsOneWidget);
+      expect(find.text(switchHintFr), findsOneWidget);
+      expect(find.byKey(chip('zara')), findsNothing);
+      final shown = [
+        for (final m in kEmbeddedShoppingMerchants)
+          if (m.code != 'zara') m,
+      ];
+      for (final m in shown) {
+        expect(find.byKey(chip(m.code)), findsOneWidget, reason: m.code);
+      }
+      // Triées par `order`, quel que soit l'ordre reçu.
+      final lefts = [
+        for (final m in shown) tester.getTopLeft(find.byKey(chip(m.code))).dx,
+      ];
+      expect(lefts, [...lefts]..sort());
+      // Le nom seulement : pas de logo.
+      expect(find.text('Shein'), findsOneWidget);
+    });
+
+    testWidgets('empty selection : the row is there too', (tester) async {
+      await pump(tester, site: zaraSite, merchants: kEmbeddedShoppingMerchants);
+      expect(find.text('Continuer vos achats'), findsOneWidget);
+      expect(find.byKey(chip('shein')), findsOneWidget);
+    });
+
+    testWidgets('no switch row without merchants', (tester) async {
+      ShoppingSelectionStore.add(_item('z1'));
+      await pump(tester, site: zaraSite);
+      expect(find.text('Continuer vos achats'), findsNothing);
+      expect(find.text(switchHintFr), findsNothing);
+    });
+
+    testWidgets('other site : every shop of the vitrine is listed', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        initial: 'shop.example.com',
+        site: (
+          merchantKey: 'shop.example.com',
+          merchantCode: null,
+          merchantName: 'shop.example.com',
+        ),
+        merchants: kEmbeddedShoppingMerchants,
+      );
+      for (final m in kEmbeddedShoppingMerchants) {
+        expect(find.byKey(chip(m.code)), findsOneWidget, reason: m.code);
+      }
+    });
+
+    testWidgets('tap : measured, sheet closed, replacement route with the '
+        'shop start page', (tester) async {
+      ShoppingSelectionStore.add(_item('z1'));
+      await pump(tester, site: zaraSite, merchants: kEmbeddedShoppingMerchants);
+      final shein = kEmbeddedShoppingMerchants.firstWhere(
+        (m) => m.code == 'shein',
+      );
+
+      await tester.ensureVisible(find.byKey(chip('shein')));
+      await tester.tap(find.byKey(chip('shein')));
+      // Second appui pendant la fermeture : une seule bascule.
+      await tester.tap(find.byKey(chip('shein')), warnIfMissed: false);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Ma sélection'), findsNothing);
+      expect(
+        siteArgs,
+        ShoppingSiteArgs(merchantCode: 'shein', startUrl: shein.startUrl),
+      );
+      expect(emitted(AnalyticsEvents.shoppingSelectionMerchantSwitched), [
+        {'merchant': 'shein', 'count': 1},
+      ]);
+      expect(ShoppingSelectionStore.items.map((i) => i.localId), ['z1']);
+    });
+
+    for (final locale in [AppL10n.fr, AppL10n.en]) {
+      testWidgets('chips fit on one line at 360 dp ${locale.languageCode}', (
+        tester,
+      ) async {
+        ShoppingSelectionStore.add(_item('z1'));
+        await pump(
+          tester,
+          locale: locale,
+          width: 360,
+          site: zaraSite,
+          merchants: [
+            ...kEmbeddedShoppingMerchants,
+            ShoppingMerchant(
+              code: 'boutique-longue',
+              name: 'Une boutique au nom vraiment très long',
+              startUrl: Uri.parse('https://boutique.example/'),
+              order: 99,
+            ),
+          ],
+        );
+
+        expect(tester.takeException(), isNull);
+        final row = find.byKey(const Key('shopping-selection-switch-row'));
+        expect(row, findsOneWidget);
+        final chips = find.descendant(of: row, matching: find.byType(DonyChip));
+        expect(chips, findsWidgets);
+        for (final c in chips.evaluate()) {
+          final label = find.descendant(
+            of: find.byWidget(c.widget),
+            matching: find.byType(Text),
+          );
+          for (final t in tester.widgetList<Text>(label)) {
+            final paragraph = tester.renderObject<RenderParagraph>(
+              find.descendant(
+                of: find.byWidget(c.widget),
+                matching: find.text(t.data!),
+              ),
+            );
+            // Largeur illimitée : `didExceedMaxLines` ne dit rien. Le
+            // libellé entier tient si la largeur peinte égale sa largeur
+            // intrinsèque (ni coupé, ni rogné, ni en points de suspension).
+            expect(
+              paragraph.size.width,
+              closeTo(paragraph.getMaxIntrinsicWidth(double.infinity), 0.5),
+              reason: t.data,
+            );
+          }
+        }
+        // Le titre et l'indice tiennent aussi, sans déborder.
+        expect(
+          find.text(
+            locale == AppL10n.fr ? 'Continuer vos achats' : 'Keep shopping',
+          ),
+          findsOneWidget,
+        );
+      });
+    }
+  });
+
+  group('lot 2c : prix du lecteur, quantité et précisions', () {
+    setUp(() {
+      ActiveRates.setServerRates({'XOF': 655.957});
+      debugShoppingReaderCurrency = () => SupportedCurrency.xof;
+    });
+
+    tearDown(() {
+      ActiveRates.resetForTest();
+      debugShoppingReaderCurrency = null;
+    });
+
+    String plain(String s) => s.replaceAll(RegExp('[\u00A0\u202F]'), ' ');
+
+    bool hasText(WidgetTester tester, String expected) => tester
+        .widgetList<Text>(find.byType(Text))
+        .any((t) => t.data != null && plain(t.data!) == expected);
+
+    testWidgets(
+      'selection row shows Quantité 2 · M, bleu and the converted price',
+      (tester) async {
+        ShoppingSelectionStore.add(
+          _item('z1', quantity: 2, options: 'M, bleu'),
+        );
+        await pump(tester);
+
+        expect(find.text('Quantité 2 · M, bleu'), findsOneWidget);
+        expect(hasText(tester, '≈ 26 205 F CFA (39,95 €)'), isTrue);
+      },
+    );
+
+    testWidgets('quantity 1 without options shows no extras line', (
+      tester,
+    ) async {
+      ShoppingSelectionStore.add(_item('z1'));
+      await pump(tester);
+
+      expect(
+        find.byKey(const Key('shopping-selection-extras-z1')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('tap on a selection row opens the details sheet', (
+      tester,
+    ) async {
+      ShoppingSelectionStore.add(_item('z1', quantity: 2, options: 'M'));
+      await pump(tester);
+
+      await tester.tap(find.byKey(const Key('shopping-selection-edit-z1')));
+      await tester.pumpAndSettle();
+
+      expect(find.text("Précisions de l'article"), findsOneWidget);
+      expect(find.byKey(const Key('shopping-details-save')), findsOneWidget);
+      expect(ShoppingItemDetailsSheet.analyticsName, 'shopping/item-details');
+    });
+
+    testWidgets('the tappable row reads as a button with an edit hint', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      ShoppingSelectionStore.add(_item('z1'));
+      await pump(tester);
+
+      expect(
+        tester.getSemantics(
+          find.byKey(const Key('shopping-selection-edit-z1')),
+        ),
+        isSemantics(isButton: true, hint: 'Modifier les précisions'),
+      );
+      semantics.dispose();
+    });
+
+    group('price line never overflows at 360 dp with the longest label', () {
+      for (final locale in [AppL10n.fr, AppL10n.en]) {
+        testWidgets(locale.languageCode, (tester) async {
+          ShoppingSelectionStore.add(
+            _item(
+              'z1',
+              price: 99999.99,
+              quantity: 99,
+              options:
+                  'Taille XXL, coloris vert sauge, manches longues, '
+                  'doublure en satin, livraison avant Noël svp',
+            ),
+          );
+          await pump(tester, locale: locale, width: 360);
+
+          expect(tester.takeException(), isNull);
+          expect(
+            find.byKey(const Key('shopping-selection-price-z1')),
+            findsOneWidget,
+          );
+        });
+      }
+    });
+  });
 }

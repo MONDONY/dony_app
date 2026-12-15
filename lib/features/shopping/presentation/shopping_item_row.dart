@@ -1,19 +1,27 @@
 import 'dart:io';
 
-import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
-import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
+import 'package:dony/features/shopping/domain/shopping_price_display.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
+import 'package:dony/features/shopping/presentation/shopping_price_label.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// Ligne d'un article de la sélection Yadony : vignette de l'image gardée
-/// sur le téléphone, nom sur deux lignes, prix (ou « Prix non lu ») et
-/// « Retirer ». Sert à « Ma sélection » et aux articles de l'écran 2 de
+/// sur le téléphone, nom sur deux lignes, quantité et précisions (une ligne,
+/// absente pour 1 sans précisions), prix dans la devise du lecteur
+/// (`shoppingPriceLabel`, deux lignes au plus ; « Prix non lu » sans prix)
+/// et « Retirer ». Sert à « Ma sélection » et aux articles de l'écran 2 de
 /// « Faire une demande ».
 ///
+/// Avec [onEdit], toute la ligne hors « Retirer » est touchable (feuille de
+/// précisions de « Ma sélection »), annoncée comme un bouton « Modifier les
+/// précisions » au lecteur d'écran.
+///
 /// Clés : `[keyPrefix]-item-<localId>` pour la ligne,
+/// `[keyPrefix]-edit-<localId>` pour la zone touchable,
+/// `[keyPrefix]-extras-<localId>`, `[keyPrefix]-price-<localId>`,
 /// `[keyPrefix]-remove-<localId>` pour « Retirer ». À poser sous
 /// `DonyReplayMask` : le nom d'un article ne part jamais dans le replay.
 class ShoppingItemRow extends StatelessWidget {
@@ -22,20 +30,21 @@ class ShoppingItemRow extends StatelessWidget {
     required this.item,
     required this.onRemove,
     required this.keyPrefix,
+    this.onEdit,
   });
 
   final ShoppingSelectionItem item;
   final VoidCallback onRemove;
   final String keyPrefix;
 
+  /// Ouvre les précisions de l'article ; nul : ligne non touchable.
+  final VoidCallback? onEdit;
+
   static const double _thumb = 56;
 
-  /// Prix dans sa devise ; une devise hors du catalogue de l'app garde son
-  /// code (jamais affichée en euros par erreur).
+  /// Relais de [shoppingFormatPrice] (domaine).
   static String formatPrice(double amount, String currency) =>
-      SupportedCurrency.fromCode(currency) != null
-      ? formatPriceIn(amount, currency)
-      : '${formatKgPrice(amount)} $currency';
+      shoppingFormatPrice(amount, currency);
 
   @override
   Widget build(BuildContext context) {
@@ -45,36 +54,78 @@ class ShoppingItemRow extends StatelessWidget {
     final amount = item.priceAmount;
     final currency = item.priceCurrency;
     final priced = amount != null && currency != null;
+    final extras = shoppingItemExtrasLabel(
+      l,
+      quantity: item.quantity,
+      options: item.options,
+    );
+    final details = Row(
+      children: [
+        _Thumbnail(path: item.localImagePath, size: _thumb),
+        const SizedBox(width: DonySpacing.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                item.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              if (extras != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  extras,
+                  key: Key('$keyPrefix-extras-${item.localId}'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
+              ],
+              const SizedBox(height: 2),
+              Text(
+                priced
+                    ? shoppingPriceLabel(
+                        l,
+                        amount,
+                        currency,
+                        reader: shoppingReaderCurrency(),
+                      )
+                    : l.shoppingSelectionNoPrice,
+                key: Key('$keyPrefix-price-${item.localId}'),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: tt.bodySmall?.copyWith(
+                  color: priced ? cs.onSurface : cs.onSurfaceVariant,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    final edit = onEdit;
     return Padding(
       key: Key('$keyPrefix-item-${item.localId}'),
       padding: const EdgeInsets.symmetric(vertical: DonySpacing.xs),
       child: Row(
         children: [
-          _Thumbnail(path: item.localImagePath, size: _thumb),
-          const SizedBox(width: DonySpacing.md),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  item.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  priced
-                      ? formatPrice(amount, currency)
-                      : l.shoppingSelectionNoPrice,
-                  style: tt.bodySmall?.copyWith(
-                    color: priced ? cs.onSurface : cs.onSurfaceVariant,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+            child: edit == null
+                ? details
+                : Semantics(
+                    button: true,
+                    hint: l.shoppingSelectionEditHint,
+                    child: InkWell(
+                      key: Key('$keyPrefix-edit-${item.localId}'),
+                      onTap: edit,
+                      borderRadius: BorderRadius.circular(DonyRadius.md),
+                      child: details,
+                    ),
                   ),
-                ),
-              ],
-            ),
           ),
           const SizedBox(width: DonySpacing.xs),
           TextButton(

@@ -294,6 +294,46 @@ void main() {
       expect(v.items[3].priceCurrency, 'USD');
     });
 
+    test('ShoppingItem reads quantity and options, absent gives 1 and null, '
+        '0, 100 or 2.5 give 1', () {
+      final v = view([
+        {...item('a', 0), 'quantity': 3, 'options': '  M, bleu  '},
+        item('b', 1),
+        {...item('c', 2), 'quantity': 0},
+        {...item('d', 3), 'quantity': 100},
+        {...item('e', 4), 'quantity': 2.5},
+        {...item('f', 5), 'quantity': '4', 'options': '   '},
+        {...item('g', 6), 'quantity': 99, 'options': 'x' * 300},
+      ]);
+      expect(v.items[0].quantity, 3);
+      expect(v.items[0].options, 'M, bleu');
+      expect(v.items[1].quantity, 1);
+      expect(v.items[1].options, isNull);
+      expect(v.items[2].quantity, 1);
+      expect(v.items[3].quantity, 1);
+      expect(v.items[4].quantity, 1);
+      expect(v.items[5].quantity, 1);
+      expect(v.items[5].options, isNull);
+      expect(v.items[6].quantity, 99);
+      expect(v.items[6].options, hasLength(120));
+
+      final json = v.items[0].toJson();
+      expect(json['quantity'], 3);
+      expect(json['options'], 'M, bleu');
+      expect(v.items[1].toJson(), isNot(contains('options')));
+      expect(v.items[0].toString(), isNot(contains('bleu')));
+    });
+
+    test('options cut at 120 never split a surrogate pair', () {
+      final v = view([
+        {...item('a', 0), 'options': '${'x' * 119}\u{1F600}suite'},
+      ]);
+      final options = v.items.single.options!;
+      expect(options, 'x' * 119);
+      final last = options.codeUnitAt(options.length - 1);
+      expect(last < 0xD800 || last > 0xDBFF, isTrue);
+    });
+
     test('a non https image is ignored', () {
       final v = view([
         item('a', 0, imageUrl: 'http://cdn.test/1.jpg'),

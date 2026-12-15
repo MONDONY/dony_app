@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dony/app/router.dart';
 import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/design_system.dart';
@@ -11,6 +13,7 @@ import 'package:dony/features/shopping/bloc/shopping_site_card_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
+import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_home_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/shopping/presentation/shopping_site_screen.dart';
@@ -228,6 +231,73 @@ void main() {
       expect(FakeWebViewPlatform.loadedUrls, [
         Uri.parse('https://www.zara.com/fr/?session=abc'),
       ]);
+    });
+
+    testWidgets('switching shop replaces /shopping/site : same depth, new '
+        'shop, selection kept', (tester) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      ShoppingSelectionStore.clear();
+      addTearDown(ShoppingSelectionStore.clear);
+      ShoppingSelectionStore.add(
+        ShoppingSelectionItem(
+          localId: 'z1',
+          merchantKey: 'zara',
+          merchantCode: 'zara',
+          merchantName: 'Zara',
+          name: 'Robe midi satinée',
+          priceAmount: 39.95,
+          priceCurrency: 'EUR',
+          productUrl: Uri.parse('https://www.zara.com/fr/robe-p1.html'),
+          imageSourceUrl: null,
+          source: ShoppingItemSource.page,
+          addedAt: DateTime(2026, 12, 15, 10),
+        ),
+      );
+      final router = await pump(tester, '/host');
+      router.go(kShoppingHomeRoute);
+      await tester.pumpAndSettle();
+      unawaited(
+        router.push(
+          kShoppingSiteRoute,
+          extra: ShoppingSiteArgs(
+            merchantCode: 'zara',
+            startUrl: Uri.parse('https://www.zara.com/fr/'),
+          ),
+        ),
+      );
+      await settleSite(tester);
+      expect(find.byType(ShoppingSiteScreen), findsOneWidget);
+      int depth() => router.routerDelegate.currentConfiguration.matches.length;
+      final before = depth();
+
+      await tester.tap(find.byKey(const Key('shopping-selection-open')));
+      await settleSite(tester);
+      await tester.ensureVisible(
+        find.byKey(const Key('shopping-selection-switch-shein')),
+      );
+      await tester.tap(
+        find.byKey(const Key('shopping-selection-switch-shein')),
+      );
+      await settleSite(tester);
+
+      expect(find.byType(ShoppingSiteScreen), findsOneWidget);
+      expect(
+        tester
+            .widget<ShoppingSiteScreen>(find.byType(ShoppingSiteScreen))
+            .args
+            .merchantCode,
+        'shein',
+      );
+      expect(find.text('Ma sélection'), findsNothing);
+      expect(depth(), before);
+      expect(ShoppingSelectionStore.items.map((i) => i.localId), ['z1']);
+      expect(FakeWebViewPlatform.loadedUrls.last.host, 'fr.shein.com');
+
+      // Retour du téléphone : la vitrine d'où le premier site est parti.
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(ShoppingSiteScreen), findsNothing);
+      expect(find.byType(ShoppingHomeScreen), findsOneWidget);
     });
 
     testWidgets('/shopping/site d un autre site : seul l hôte en titre', (

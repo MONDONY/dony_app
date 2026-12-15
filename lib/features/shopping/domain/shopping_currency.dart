@@ -3,8 +3,8 @@ library;
 
 /// Codes ISO 4217 des devises en circulation qu'un prix d'article peut
 /// porter. Seul endroit de la règle : lecture d'une fiche produit
-/// (`parseShoppingProductEnvelope`), ajout à la main
-/// (`ShoppingSelectionCubit.addManual`) et corps de la demande
+/// (`parseShoppingProductEnvelope`), prix saisi dans la feuille de
+/// précisions (`ShoppingSelectionCubit.updateDetails`) et corps de la demande
 /// (`shoppingItemDetailsOf`).
 ///
 /// Le back refuse toute devise absente de

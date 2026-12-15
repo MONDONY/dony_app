@@ -1,3 +1,4 @@
+import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/core/services/external_url_launcher.dart';
@@ -9,22 +10,29 @@ import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:dony/features/package_request/presentation/widgets/request_detail/request_photo_viewer.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart'
     show ShoppingItem;
+import 'package:dony/features/shopping/domain/shopping_price_display.dart';
 import 'package:dony/features/shopping/presentation/shopping_items_list.dart';
+import 'package:dony/features/shopping/presentation/shopping_price_label.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 /// « Achat en ligne Zara · 79,90 € » ; sans valeur « Achat en ligne Zara »,
-/// sans boutique « Achat en ligne ».
+/// sans boutique « Achat en ligne ». Avec un [reader] (devise du lecteur),
+/// la valeur se lit « ≈ 52 411 F CFA (79,90 €) » quand la conversion est
+/// sûre (`shoppingPriceLabel`) ; nul : valeur dans sa devise seule.
 String shoppingRequestTitleText(
   AppLocalizations l, {
   String? merchantName,
   double? value,
   String? currency,
+  SupportedCurrency? reader,
 }) {
   final merchant = merchantName?.trim() ?? '';
   final price = value != null && value > 0
-      ? formatPriceIn(value, currency)
+      ? (reader != null && currency != null
+            ? shoppingPriceLabel(l, value, currency, reader: reader)
+            : formatPriceIn(value, currency))
       : null;
   if (merchant.isEmpty) {
     return price == null
@@ -178,6 +186,7 @@ class ShoppingRequestBlock extends StatelessWidget {
                     merchantName: merchantName,
                     value: parcelValue,
                     currency: currency,
+                    reader: shoppingReaderCurrency(),
                   ),
                   style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                 ),

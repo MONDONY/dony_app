@@ -11,9 +11,9 @@ import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_card_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
+import 'package:dony/features/shopping/domain/shopping_product_snapshot.dart';
 import 'package:dony/features/shopping/presentation/shopping_card_refused_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_copy_bar.dart';
-import 'package:dony/features/shopping/presentation/shopping_find_traveler_button.dart';
 import 'package:dony/features/shopping/presentation/shopping_product_reader.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/shopping/presentation/shopping_selection_bar.dart';
@@ -31,27 +31,27 @@ import 'package:webview_flutter/webview_flutter.dart';
 /// constant du lecteur de fiche produit, au tap sur « Ajouter à ma
 /// sélection » (`ShoppingSiteController.runReaderScript`).
 ///
-/// De haut en bas : la barre (croix de sortie, nom de la boutique ou hôte
-/// seul d'un « Autre site », bouton « Aide » qui ouvre la feuille « carte
-/// refusée », puis une ligne « zara.com dans Yadony » avec un cadenas : le
-/// site réellement affiché), le rappel de paiement repliable (« Vous payez
-/// Zara directement, avec votre carte… »), drapeau Shopping allumé la barre
-/// « Ajouter à ma sélection » et son sac (`ShoppingSelectionBar`, grisée
-/// hors d'une fiche produit ; le sac ouvre « Ma sélection »,
-/// `ShoppingSelectionSheet`), la page, puis la carte du bas
-/// (`ShoppingSiteBottomCard`, sous la page, réductible) : « Trouver un
-/// voyageur » tant qu'aucun colis n'attend de commande (achat gardé en
-/// brouillon avec les articles de la boutique dans la sélection, recherche
-/// des trajets en avion), sinon l'adresse du voyageur
-/// et « J'ai passé commande », avec le choix du colis s'il y en a plusieurs.
-/// Sur le site d'une boutique de la vitrine, seuls les colis de cette
-/// boutique sont proposés. Ouvert par « Commander chez » d'un colis
+/// La page prend toute la place possible (lot 2c). De haut en bas : la barre
+/// (croix de sortie, nom de la boutique ou hôte seul d'un « Autre site »,
+/// bouton « Aide »), avec dessous la ligne « acs.banque.fr dans Yadony » au
+/// cadenas seulement quand la page quitte le site ouvert (banque du 3-D
+/// Secure, autre site : `shoppingIsSameSite` pour une boutique de la
+/// vitrine, hôte lié seulement pour un « Autre site ») ; le rappel de paiement
+/// (« Vous payez Zara directement, avec votre carte… »), à la première
+/// visite seulement et fermable (`ShoppingSiteBannerMemory`, ensuite dans
+/// l'aide) ; la page ; la carte du colis accepté (`ShoppingSiteBottomCard`,
+/// rien tant qu'aucun colis n'attend sa commande, sinon une ligne « Livrer
+/// chez Moussa » qui se déplie sur l'adresse et « J'ai passé commande ») ;
+/// enfin, drapeau Shopping allumé, la barre de 52 dp
+/// (`ShoppingSelectionBar` : « Ajouter à ma sélection » et le bouton « Ma
+/// sélection », qui ouvre `ShoppingSelectionSheet`, où vit « Trouver un
+/// voyageur »). Sur le site d'une boutique de la vitrine, seuls les colis de
+/// cette boutique sont proposés. Ouvert par « Commander chez » d'un colis
 /// ([ShoppingSiteArgs.bidId]), ce colis est choisi d'office. Clavier ouvert
-/// (champ du formulaire du marchand), le rappel de paiement et la barre de
-/// sélection s'effacent, et la carte laisse place à la barre de copie
-/// (`ShoppingCopyBar`, 52 dp, juste au-dessus du clavier) quand un colis est
-/// affiché avec son adresse : elle reste copiable au moment où le marchand
-/// la demande. Sans colis affiché, rien : la page garde toute la place.
+/// (champ du formulaire du marchand), le rappel, la carte et la barre
+/// s'effacent, et la barre de copie (`ShoppingCopyBar`, 52 dp, juste
+/// au-dessus du clavier) s'affiche quand un colis est affiché avec son
+/// adresse : elle reste copiable au moment où le marchand la demande.
 ///
 /// Retour du téléphone : la page précédente du site, puis la sortie. La
 /// croix sort aussitôt. Sortie : l'écran d'où le site a été ouvert, la
@@ -165,7 +165,12 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
 
   void _openHelp() {
     context.read<ShoppingSiteCubit>().helpOpened();
-    unawaited(ShoppingCardRefusedSheet.show(context));
+    // Nom de la boutique de la vitrine seulement : un autre site reçoit le
+    // rappel générique (jamais l'hôte dans une phrase de rappel).
+    final merchant = _merchant(context.read<ShoppingMerchantsCubit>().state);
+    unawaited(
+      ShoppingCardRefusedSheet.show(context, merchantName: merchant?.name),
+    );
   }
 
   void _retry() {
@@ -197,11 +202,26 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
         shoppingMerchantByCode(kEmbeddedShoppingMerchants, code);
   }
 
+  /// La page d'hôte [host] est-elle sur le site ouvert ? Boutique de la
+  /// vitrine : son domaine entier (`m.zara.com` sur `www.zara.com`,
+  /// `shoppingIsSameSite`). « Autre site » : même hôte ou sous-domaine de
+  /// l'un ou l'autre seulement (`shoppingHostsRelated`), jamais un voisin
+  /// sous le même domaine parent : sur un hébergeur
+  /// (`maboutique.myshopify.com`), `autre.myshopify.com` est un autre
+  /// marchand et la ligne au cadenas doit le dire. Même prédicat que le
+  /// rangement d'un article dans « Ma sélection » (`shoppingIsOnOpenSite`).
+  bool _onOpenSite(String host) => shoppingIsOnOpenSite(
+    host,
+    widget.args.startUrl.host,
+    vitrine: widget.args.merchantCode != null,
+  );
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
-    final merchant = _merchant(context.watch<ShoppingMerchantsCubit>().state);
+    final merchants = context.watch<ShoppingMerchantsCubit>().state;
+    final merchant = _merchant(merchants);
     // Nom de la boutique, ou hôte seul : jamais l'adresse complète, elle
     // peut porter un jeton de session.
     final title =
@@ -215,6 +235,15 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
     // (`resizeToAvoidBottomInset`). Aussi sous la feuille de commande : la
     // carte a lu son cubit avant de l'ouvrir, son retrait ne gêne rien.
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    // Ligne au cadenas seulement hors du site ouvert : sur la boutique elle
+    // répète le titre et prend 29 dp à la page.
+    final host = context.select<ShoppingSiteCubit, String>((c) => c.state.host);
+    final offSite = host.isNotEmpty && !_onOpenSite(host);
+    final site = (
+      merchantKey: merchantKey,
+      merchantCode: widget.args.merchantCode,
+      merchantName: merchant?.name,
+    );
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: _onSystemBack,
@@ -236,7 +265,7 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
               onPressed: _openHelp,
             ),
           ],
-          bottom: const _SiteHostLine(),
+          bottom: offSite ? const _SiteHostLine() : null,
         ),
         body: SafeArea(
           top: false,
@@ -246,34 +275,18 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Clavier ouvert : le rappel s'efface comme la barre de
-              // sélection, pour que le champ du marchand reste visible au
-              // dessus de la barre de copie (360×640 : ~110 dp de page
-              // sinon).
-              if (!keyboardOpen) _PaymentReminder(merchantName: merchant?.name),
+              // Première visite seulement ; clavier ouvert, il s'efface
+              // pour que le champ du marchand reste visible au-dessus de la
+              // barre de copie.
               if (!keyboardOpen)
-                ValueListenableBuilder<ShoppingConfig>(
-                  valueListenable: shoppingConfigListenable,
-                  builder: (context, config, _) => config.enabled
-                      ? ShoppingSelectionBar(
-                          reader: _reader,
-                          merchantKey: merchantKey,
-                          merchantCode: widget.args.merchantCode,
-                          merchantName: title,
-                          // Un article lu sur un autre site que celui
-                          // ouvert (lien suivi vers une autre boutique)
-                          // devient un « Autre site » sous son hôte.
-                          siteHost: widget.args.startUrl.host,
-                          onOpenSelection: () => unawaited(
-                            ShoppingSelectionSheet.show(
-                              context,
-                              initialMerchantKey: merchantKey,
-                            ),
-                          ),
-                        )
+                BlocSelector<ShoppingSiteCubit, ShoppingSiteState, bool>(
+                  selector: (state) => state.reminderVisible,
+                  builder: (context, visible) => visible
+                      ? _PaymentReminder(merchantName: merchant?.name)
                       : const SizedBox.shrink(),
                 ),
               Expanded(
+                key: const Key('shopping-site-page'),
                 // La page occupe toute la place sous le rappel ; la vue
                 // d'erreur la recouvre sans la démonter (la WebView garde
                 // son historique pour « Réessayer » et le retour).
@@ -303,8 +316,8 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
                   ],
                 ),
               ),
-              // Clavier ouvert (champ du marchand) : la carte, trop haute,
-              // laisse place à la barre de copie quand un colis est affiché
+              // Clavier ouvert (champ du marchand) : la carte et la barre
+              // laissent place à la barre de copie quand un colis est affiché
               // avec son adresse, pour la coller au moment où le marchand la
               // demande ; rien sinon. Le Scaffold se redimensionne : la barre
               // reste juste au-dessus du clavier.
@@ -322,13 +335,36 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
                       ? const SizedBox.shrink()
                       : ShoppingCopyBar(key: ValueKey(bid.id), bid: bid),
                 )
-              else
-                ShoppingSiteBottomCard(
-                  findTraveler: ShoppingFindTravelerButton(
-                    merchantKey: merchantKey,
-                    merchantName: merchant?.name,
-                  ),
+              else ...[
+                // Rien à l'état 1 ; une ligne repliée aux états 2 et 3.
+                const ShoppingSiteBottomCard(),
+                ValueListenableBuilder<ShoppingConfig>(
+                  valueListenable: shoppingConfigListenable,
+                  builder: (context, config, _) => config.enabled
+                      ? ShoppingSelectionBar(
+                          reader: _reader,
+                          merchantKey: merchantKey,
+                          merchantCode: widget.args.merchantCode,
+                          merchantName: title,
+                          // Un article lu sur un autre site que celui
+                          // ouvert (lien suivi vers une autre boutique)
+                          // devient un « Autre site » sous son hôte.
+                          siteHost: widget.args.startUrl.host,
+                          onOpenSelection: () => unawaited(
+                            ShoppingSelectionSheet.show(
+                              context,
+                              initialMerchantKey: merchantKey,
+                              site: site,
+                              // Vitrine du back, repli embarqué si vide.
+                              merchants: merchants.isEmpty
+                                  ? kEmbeddedShoppingMerchants
+                                  : merchants,
+                            ),
+                          ),
+                        )
+                      : const SizedBox.shrink(),
                 ),
+              ],
             ],
           ),
         ),
@@ -395,8 +431,9 @@ class _SiteHostLine extends StatelessWidget implements PreferredSizeWidget {
 /// Rappel de paiement sous la barre : « Vous payez [marchand] directement,
 /// avec votre carte. Votre carte va chez le marchand, pas chez Yadony. »
 ///
-/// Repliable sur une ligne ; le repli est gardé d'une page à l'autre et
-/// pour la session (`ShoppingSiteBannerMemory`).
+/// Montré à la première visite d'un site seulement (`ShoppingSiteCubit`,
+/// `ShoppingSiteBannerMemory`), en entier ; la croix le ferme. Ensuite, il
+/// reste dans l'aide « ? ».
 class _PaymentReminder extends StatelessWidget {
   const _PaymentReminder({required this.merchantName});
 
@@ -408,82 +445,48 @@ class _PaymentReminder extends StatelessWidget {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final collapsed = context.select<ShoppingSiteCubit, bool>(
-      (c) => c.state.reminderCollapsed,
-    );
     final name = merchantName;
-    final text = collapsed
-        ? (name == null
-              ? l.shoppingSiteReminderShortGeneric
-              : l.shoppingSiteReminderShort(name))
-        : (name == null
-              ? l.shoppingSiteReminderGeneric
-              : l.shoppingSiteReminder(name));
-    final toggle = context.read<ShoppingSiteCubit>().toggleReminder;
+    final text = name == null
+        ? l.shoppingSiteReminderGeneric
+        : l.shoppingSiteReminder(name);
     return Material(
       key: const Key('shopping-site-reminder'),
       color: cs.primaryContainer,
-      child: InkWell(
-        onTap: toggle,
-        child: AnimatedSize(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
-          alignment: Alignment.topCenter,
-          child: Padding(
-            padding: EdgeInsetsDirectional.only(
-              start: DonyLayout.hPadding(context),
-              end: DonySpacing.xs,
+      child: Padding(
+        padding: EdgeInsetsDirectional.only(
+          start: DonyLayout.hPadding(context),
+          end: DonySpacing.xs,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: DonySpacing.md + 1),
+              child: ExcludeSemantics(
+                child: DonyIcon('credit-card', size: 16, color: cs.primary),
+              ),
             ),
-            child: Row(
-              crossAxisAlignment: collapsed
-                  ? CrossAxisAlignment.center
-                  : CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: EdgeInsets.only(
-                    top: collapsed ? 0 : DonySpacing.md + 1,
-                  ),
-                  child: ExcludeSemantics(
-                    child: DonyIcon('credit-card', size: 16, color: cs.primary),
-                  ),
-                ),
-                const SizedBox(width: DonySpacing.sm),
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      vertical: collapsed ? 0 : DonySpacing.md,
-                    ),
-                    child: Text(
-                      text,
-                      maxLines: collapsed ? 1 : null,
-                      overflow: collapsed ? TextOverflow.ellipsis : null,
-                      style: tt.bodySmall?.copyWith(
-                        color: cs.onPrimaryContainer,
-                        fontWeight: FontWeight.w700,
-                        height: 1.35,
-                      ),
-                    ),
+            const SizedBox(width: DonySpacing.sm),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: DonySpacing.md),
+                child: Text(
+                  text,
+                  style: tt.bodySmall?.copyWith(
+                    color: cs.onPrimaryContainer,
+                    fontWeight: FontWeight.w700,
+                    height: 1.35,
                   ),
                 ),
-                IconButton(
-                  key: const Key('shopping-site-reminder-toggle'),
-                  tooltip: collapsed
-                      ? l.shoppingSiteReminderExpand
-                      : l.shoppingSiteReminderCollapse,
-                  onPressed: toggle,
-                  icon: AnimatedRotation(
-                    turns: collapsed ? 0 : 0.5,
-                    duration: const Duration(milliseconds: 180),
-                    child: DonyIcon(
-                      'chevron-down',
-                      size: 18,
-                      color: cs.primary,
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
+            IconButton(
+              key: const Key('shopping-site-reminder-close'),
+              tooltip: l.shoppingSiteReminderClose,
+              onPressed: context.read<ShoppingSiteCubit>().dismissReminder,
+              icon: DonyIcon('x', size: 18, color: cs.primary),
+            ),
+          ],
         ),
       ),
     );

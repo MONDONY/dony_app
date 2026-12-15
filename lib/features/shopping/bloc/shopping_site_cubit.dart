@@ -2,23 +2,65 @@ import 'dart:async';
 
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/core/storage/hive_service.dart';
 import 'package:dony/features/shopping/domain/shopping_analytics.dart';
-import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_product_page.dart';
-import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-/// Repli du rappel de paiement du site marchand, gardé le temps de la
-/// session : replié une fois, il le reste d'une page à l'autre et d'une
-/// boutique à l'autre, jusqu'au prochain lancement de l'app ou à la
-/// déconnexion ([reset], `resetShoppingSessionMemory`).
+/// Rappel de paiement du site marchand déjà montré : il ne s'affiche qu'à
+/// la première visite d'un site sur ce téléphone, ensuite seulement dans
+/// l'aide « ? ». Gardé dans Hive (`user_prefs`,
+/// [HiveService.kShoppingPaymentReminderSeen]) et en mémoire (sans Hive, ou
+/// Hive en panne : pour la session), effacé à la déconnexion ([reset],
+/// `resetShoppingSessionMemory`) : le compte suivant le revoit une fois.
 class ShoppingSiteBannerMemory {
-  bool collapsed = false;
+  ShoppingSiteBannerMemory({HiveService? hive}) : _hive = hive;
 
-  /// Rappel de nouveau déplié : le compte suivant le voit en entier.
-  void reset() => collapsed = false;
+  final HiveService? _hive;
+
+  /// Vu pendant cette session (repli quand Hive ne répond pas).
+  bool _seenInSession = false;
+
+  /// Le rappel a déjà été montré.
+  bool get seen {
+    if (_seenInSession) return true;
+    try {
+      return _hive?.userPrefs.get(HiveService.kShoppingPaymentReminderSeen) ==
+          true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Le rappel vient d'être montré.
+  void markSeen() {
+    _seenInSession = true;
+    try {
+      unawaited(
+        _hive?.userPrefs
+            .put(HiveService.kShoppingPaymentReminderSeen, true)
+            .catchError((Object _) {}),
+      );
+    } catch (_) {
+      // Stockage en panne : la mémoire de session suffit.
+    }
+  }
+
+  /// Oublie le rappel (déconnexion) : le site suivant le montre de nouveau.
+  void reset() {
+    _seenInSession = false;
+    try {
+      unawaited(
+        _hive?.userPrefs
+            .delete(HiveService.kShoppingPaymentReminderSeen)
+            .catchError((Object _) {}),
+      );
+    } catch (_) {
+      // Rien à effacer.
+    }
+  }
 }
 
 /// État de l'écran du site marchand (`/shopping/site`).
@@ -27,8 +69,9 @@ class ShoppingSiteState extends Equatable {
     this.host = '',
     this.loading = true,
     this.failed = false,
-    this.reminderCollapsed = false,
+    this.reminderVisible = false,
     this.productPage = false,
+    this.pageSerial = 0,
   });
 
   /// Hôte de la page affichée (ou en cours de chargement). Jamais le chemin
@@ -41,8 +84,10 @@ class ShoppingSiteState extends Equatable {
   /// La page principale n'a pas pu se charger : la vue d'erreur s'affiche.
   final bool failed;
 
-  /// Rappel « Vous payez … directement » replié sur une ligne.
-  final bool reminderCollapsed;
+  /// Rappel « Vous payez … directement » affiché sous la barre du haut :
+  /// première visite seulement ([ShoppingSiteBannerMemory]), jusqu'à sa
+  /// fermeture.
+  final bool reminderVisible;
 
   /// La page affichée peut être lue par « Ajouter à ma sélection »
   /// ([isShoppingProductPageReadable] : ni panier, ni caisse, ni paiement,
@@ -51,18 +96,25 @@ class ShoppingSiteState extends Equatable {
   /// retard sur la WebView).
   final bool productPage;
 
+  /// Numéro de la page affichée, augmenté à chaque [ShoppingSiteCubit.pageShown]
+  /// (et à l'ouverture) : la barre de sélection relit alors
+  /// [ShoppingSiteCubit.shownPage]. Jamais l'adresse elle-même dans l'état.
+  final int pageSerial;
+
   ShoppingSiteState copyWith({
     String? host,
     bool? loading,
     bool? failed,
-    bool? reminderCollapsed,
+    bool? reminderVisible,
     bool? productPage,
+    int? pageSerial,
   }) => ShoppingSiteState(
     host: host ?? this.host,
     loading: loading ?? this.loading,
     failed: failed ?? this.failed,
-    reminderCollapsed: reminderCollapsed ?? this.reminderCollapsed,
+    reminderVisible: reminderVisible ?? this.reminderVisible,
     productPage: productPage ?? this.productPage,
+    pageSerial: pageSerial ?? this.pageSerial,
   );
 
   @override
@@ -70,8 +122,9 @@ class ShoppingSiteState extends Equatable {
     host,
     loading,
     failed,
-    reminderCollapsed,
+    reminderVisible,
     productPage,
+    pageSerial,
   ];
 }
 
@@ -83,13 +136,13 @@ class ShoppingSiteState extends Equatable {
 /// ignorés.
 ///
 /// Mesures : `shopping_site_opened`, `shopping_site_help_opened`,
-/// `shopping_site_load_failed`, `shopping_find_traveler_tapped`. Seul le
+/// `shopping_site_load_failed`. Seul le
 /// code d'une boutique de la vitrine ([shoppingVitrineAnalyticsCode]) y
 /// figure, jamais une adresse ni un hôte.
 class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
   ShoppingSiteCubit(this._analytics, ShoppingSiteBannerMemory memory)
     : _memory = memory,
-      super(ShoppingSiteState(reminderCollapsed: memory.collapsed));
+      super(const ShoppingSiteState());
 
   final AnalyticsService _analytics;
   final ShoppingSiteBannerMemory _memory;
@@ -99,9 +152,20 @@ class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
   /// Code de la boutique à mesurer, `null` pour un autre site.
   String? _merchant;
 
-  /// Écran ouvert sur [startUrl] : l'hôte de départ s'affiche, et
-  /// l'ouverture est mesurée une fois par écran. [withParcel] : ouvert pour
-  /// un colis déjà demandé (« Commander chez »).
+  /// Adresse complète de la page affichée : champ privé, jamais dans l'état
+  /// (`Equatable`, journaux) ni dans `toString`. Sert seulement à
+  /// reconnaître une page déjà dans la sélection
+  /// (`ShoppingSelectionStore.linesForPage`).
+  Uri? _shownPage;
+
+  /// Adresse de la page affichée (départ, puis chaque [pageShown]), nulle
+  /// avant l'ouverture. Ne jamais la mesurer ni la journaliser.
+  Uri? get shownPage => _shownPage;
+
+  /// Écran ouvert sur [startUrl] : l'hôte de départ s'affiche, le rappel de
+  /// paiement aussi s'il n'a jamais été montré (puis il est retenu comme vu),
+  /// et l'ouverture est mesurée une fois par écran. [withParcel] : ouvert
+  /// pour un colis déjà demandé (« Commander chez »).
   void opened({
     required String? merchantCode,
     required Uri startUrl,
@@ -110,10 +174,15 @@ class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
     if (isClosed || _openedLogged) return;
     _openedLogged = true;
     _merchant = shoppingVitrineAnalyticsCode(merchantCode);
+    _shownPage = startUrl;
+    final showReminder = !_memory.seen;
+    if (showReminder) _memory.markSeen();
     emit(
       state.copyWith(
         host: startUrl.host,
+        reminderVisible: showReminder,
         productPage: isShoppingProductPageReadable(startUrl),
+        pageSerial: state.pageSerial + 1,
       ),
     );
     unawaited(
@@ -135,13 +204,16 @@ class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
   /// Adresse `https` de la page affichée (changement d'adresse de la
   /// WebView, fin de chargement) : l'hôte de la ligne au cadenas la suit, et
   /// le bouton « Ajouter à ma sélection » se grise hors d'une page lisible
-  /// ([ShoppingSiteState.productPage]).
+  /// ([ShoppingSiteState.productPage]) ; l'adresse est gardée en privé
+  /// ([shownPage]) et [ShoppingSiteState.pageSerial] avance.
   void pageShown(Uri page) {
     if (isClosed || page.host.isEmpty) return;
+    _shownPage = page;
     emit(
       state.copyWith(
         host: page.host,
         productPage: isShoppingProductPageReadable(page),
+        pageSerial: state.pageSerial + 1,
       ),
     );
   }
@@ -176,12 +248,10 @@ class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
     emit(state.copyWith(loading: true, failed: false));
   }
 
-  /// Replie ou déplie le rappel de paiement, pour la session.
-  void toggleReminder() {
-    if (isClosed) return;
-    final collapsed = !state.reminderCollapsed;
-    _memory.collapsed = collapsed;
-    emit(state.copyWith(reminderCollapsed: collapsed));
+  /// Croix du rappel de paiement : il se ferme (il reste dans l'aide).
+  void dismissReminder() {
+    if (isClosed || !state.reminderVisible) return;
+    emit(state.copyWith(reminderVisible: false));
   }
 
   /// « Aide » touché : la feuille « carte refusée » s'ouvre.
@@ -191,41 +261,6 @@ class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
       _analytics.logEvent(
         AnalyticsEvents.shoppingSiteHelpOpened,
         properties: {'merchant': ?_merchant},
-      ),
-    );
-  }
-
-  /// « Trouver un voyageur » de la carte du bas : l'achat est gardé en
-  /// brouillon pour la demande à venir ([ShoppingCartDraftStore], à la place
-  /// d'un brouillon précédent), avec les articles de la boutique du site
-  /// dans la sélection ([ShoppingSelectionStore.forMerchant] de
-  /// [merchantKey]), même s'il n'y en a aucun (la capture du panier reste la
-  /// preuve), puis le geste est mesuré. [merchantName] : nom de la boutique
-  /// de la vitrine, nul pour un autre site.
-  ///
-  /// La page affichée n'est jamais lue : un lien de panier menait le
-  /// voyageur à l'accueil du site (lot 2b).
-  ///
-  /// Le brouillon et la mesure prennent le même code de boutique que
-  /// `shopping_site_opened` ([shoppingVitrineAnalyticsCode]) ; la mesure ne
-  /// porte que ce code et le nombre d'articles (`items`).
-  void findTraveler({required String merchantKey, String? merchantName}) {
-    if (isClosed) return;
-    final merchant = _merchant;
-    final items = ShoppingSelectionStore.forMerchant(merchantKey);
-    ShoppingCartDraftStore.set(
-      ShoppingCartDraft(
-        merchantKey: merchantKey,
-        merchantCode: merchant,
-        merchantName: merchant == null ? null : merchantName,
-        items: items,
-        createdAt: DateTime.now(),
-      ),
-    );
-    unawaited(
-      _analytics.logEvent(
-        AnalyticsEvents.shoppingFindTravelerTapped,
-        properties: {'merchant': ?merchant, 'items': items.length},
       ),
     );
   }

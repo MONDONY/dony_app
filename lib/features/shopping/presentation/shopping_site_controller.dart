@@ -363,7 +363,7 @@ class ShoppingSiteController {
   Future<Object> runReaderScript() =>
       webView.runJavaScriptReturningResult(kShoppingProductReaderScript);
 
-  /// Titre de la page affichée (ajout à la main d'un article), `null` s'il
+  /// Titre de la page affichée (article au titre de la page), `null` s'il
   /// manque ou si la WebView ne répond pas. Jamais mesuré ni journalisé.
   Future<String?> title() async {
     try {
