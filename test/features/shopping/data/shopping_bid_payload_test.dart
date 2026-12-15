@@ -57,6 +57,8 @@ const _shoppingJson = {
   'expectedDeliveryDate': '2026-12-15',
   'cartUrl': 'https://www.zara.com/fr/panier',
   'cartCaptureKey': 'bids/sender-001/panier.jpg',
+  // Lot 3 : toujours envoyé, sur les trois chemins de création.
+  'purchaser': 'SENDER',
 };
 
 /// Achat du lot 2b : les articles de la sélection, sans lien de panier ni
@@ -100,6 +102,7 @@ const _withItemsJson = {
   'merchantName': 'Zara',
   'merchantCode': 'zara',
   'expectedDeliveryDate': '2026-12-15',
+  'purchaser': 'SENDER',
   'items': _itemsJson,
 };
 

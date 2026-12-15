@@ -162,6 +162,7 @@ void main() {
               priceAmount: 39.95,
               priceCurrency: 'EUR',
               productUrl: 'https://www.zara.com/fr/fr/robe-p1.html',
+              merchantCode: 'zara',
             ),
           ],
         ),

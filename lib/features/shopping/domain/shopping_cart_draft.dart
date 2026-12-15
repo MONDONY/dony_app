@@ -1,8 +1,9 @@
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:flutter/foundation.dart';
 
-/// Achat laissé par « Trouver un voyageur » : la boutique choisie et ses
-/// articles de la sélection Yadony, gardés le temps de choisir un trajet.
+/// Achat laissé par « Trouver un voyageur » : UNE boutique et ses articles
+/// de la sélection Yadony, gardés le temps de choisir un trajet. Une
+/// sélection de plusieurs boutiques se propose boutique par boutique.
 /// La demande « achat en ligne » suivante s'en sert pour se préremplir
 /// (`ShoppingPurchaseController.applyPendingDraft`).
 ///
@@ -36,6 +37,13 @@ class ShoppingCartDraft {
   final List<ShoppingSelectionItem> items;
 
   final DateTime createdAt;
+
+  /// Codes des boutiques de la proposition, pour `GET
+  /// /announcements/shopping-trips` : une seule boutique par proposition
+  /// (décision du 15/12, un bid shopping n'a qu'un marchand), donc ce seul
+  /// code, ou `other` pour un autre site ou une saisie libre (« Autre
+  /// site », 10 à 25 jours, date figée).
+  List<String> get merchantCodes => [merchantCode ?? 'other'];
 
   /// Le code d'une boutique de la vitrine et le nombre d'articles : jamais
   /// un nom, une adresse ni l'hôte d'un autre site.

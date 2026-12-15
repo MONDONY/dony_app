@@ -938,6 +938,9 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<ShoppingRemoteDatasource>(),
       getIt<TrackingRepository>(),
       getIt<BidRepository>(),
+      // Repli des trajets compatibles sur un back antérieur au lot 3.
+      announcements: getIt<AnnouncementRepository>(),
+      merchants: getIt<IShoppingMerchantsRepository>(),
     ),
   );
   // Vitrine des boutiques (GET /config/shopping-merchants), repli embarqué.

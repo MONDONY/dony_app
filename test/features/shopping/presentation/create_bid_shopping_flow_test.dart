@@ -835,6 +835,7 @@ void main() {
               priceAmount: 39.95,
               priceCurrency: 'EUR',
               productUrl: 'https://www.zara.com/fr/fr/robe-p1.html',
+              merchantCode: 'zara',
             ),
           ],
         ),
@@ -879,6 +880,7 @@ void main() {
         'merchantCode': 'zara',
         'expectedDeliveryDate': _isoDay(_todayDay),
         'cartCaptureKey': 'bids/sender-1/panier.jpg',
+        'purchaser': 'SENDER',
         'items': [
           {
             'name': 'Robe midi satinée',
@@ -887,11 +889,13 @@ void main() {
             'productUrl': 'https://www.zara.com/fr/fr/robe-p1.html',
             'imageKey': 'bids/sender-1/robe.jpg',
             'quantity': 1,
+            'merchantCode': 'zara',
           },
           {
             'name': 'Sac cabas',
             'productUrl': 'https://www.zara.com/fr/fr/sac-p2.html',
             'quantity': 1,
+            'merchantCode': 'zara',
           },
         ],
       });
@@ -957,6 +961,7 @@ void main() {
         'productUrl': 'https://www.zara.com/fr/fr/robe-p1.html',
         'quantity': 2,
         'options': 'M, bleu',
+        'merchantCode': 'zara',
       });
       // Valeur suggérée : quantité × prix, dans la devise du trajet.
       expect(checkout.parcelValue, 79.9);

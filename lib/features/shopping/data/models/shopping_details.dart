@@ -1,4 +1,6 @@
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
+import 'package:dony/features/shopping/data/models/shopping_view.dart'
+    show kShoppingPurchaserSender;
 import 'package:flutter/foundation.dart';
 
 /// Boutiques proposées au lot 1, dans l'ordre de l'écran. « Autre » s'y
@@ -33,6 +35,7 @@ class ShoppingItemDetails {
     this.imageKey,
     this.quantity = 1,
     this.options,
+    this.merchantCode,
   });
 
   final String name;
@@ -52,6 +55,11 @@ class ShoppingItemDetails {
   /// Taille, couleur ou autre précision, ou nulle.
   final String? options;
 
+  /// Code de la boutique de la vitrine d'où vient l'article (lot 3, 40
+  /// caractères au plus), nul pour une saisie libre : le back compte alors
+  /// « Autre site » dans la fenêtre de livraison.
+  final String? merchantCode;
+
   Map<String, dynamic> toJson() => {
     'name': name,
     'priceAmount': ?priceAmount,
@@ -60,6 +68,7 @@ class ShoppingItemDetails {
     'imageKey': ?imageKey,
     'quantity': quantity,
     'options': ?options,
+    'merchantCode': ?merchantCode,
   };
 
   @override
@@ -71,7 +80,8 @@ class ShoppingItemDetails {
       other.productUrl == productUrl &&
       other.imageKey == imageKey &&
       other.quantity == quantity &&
-      other.options == options;
+      other.options == options &&
+      other.merchantCode == merchantCode;
 
   @override
   int get hashCode => Object.hash(
@@ -82,13 +92,14 @@ class ShoppingItemDetails {
     imageKey,
     quantity,
     options,
+    merchantCode,
   );
 
   @override
   String toString() =>
       'ShoppingItemDetails(price: ${priceAmount != null}, '
       'image: ${imageKey != null}, quantity: $quantity, '
-      'options: ${options != null})';
+      'options: ${options != null}, merchant: ${merchantCode ?? 'other'})';
 }
 
 /// Bloc `shopping` d'une demande « achat en ligne », envoyé avec la demande
@@ -99,6 +110,11 @@ class ShoppingItemDetails {
 /// d'article. La date part en `yyyy-MM-dd`. Preuve du panier (D2, lot 2b) :
 /// au moins un article ou la clé de la capture. L'app n'envoie plus de lien
 /// de panier ([cartUrl] reste dans le modèle, le back l'accepte encore).
+///
+/// Lot 3 : `purchaser` part TOUJOURS, à `SENDER` (mode 1, l'expéditeur paie
+/// lui-même le marchand), jamais nul ni omis : c'est le marqueur « build du
+/// lot 3 » qui fait compter les codes des articles dans la fenêtre de
+/// livraison du back. Une proposition ne porte qu'une boutique.
 @immutable
 class ShoppingDetails {
   const ShoppingDetails({
@@ -135,6 +151,7 @@ class ShoppingDetails {
     'expectedDeliveryDate': _dateOnly(expectedDeliveryDate),
     'cartUrl': ?cartUrl,
     'cartCaptureKey': ?cartCaptureKey,
+    'purchaser': kShoppingPurchaserSender,
     if (items.isNotEmpty) 'items': [for (final i in items) i.toJson()],
   };
 

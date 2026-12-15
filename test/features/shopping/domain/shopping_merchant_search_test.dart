@@ -105,11 +105,12 @@ void main() {
       ]);
     });
 
-    test('vitrine embarquée : mode, électronique, maison', () {
+    test('vitrine embarquée : mode, électronique, maison, autre', () {
       expect(shoppingCategoriesOf(kEmbeddedShoppingMerchants), [
         'fashion',
         'electronics',
         'home',
+        'other',
       ]);
     });
 

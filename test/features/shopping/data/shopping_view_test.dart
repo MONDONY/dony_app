@@ -357,6 +357,46 @@ void main() {
     });
   });
 
+  group('ShoppingView : lot 3', () {
+    test('purchaser absent : SENDER', () {
+      final v = ShoppingView.fromJsonOrNull(_fullJson())!;
+      expect(v.purchaser, 'SENDER');
+      expect(v.toJson()['purchaser'], 'SENDER');
+    });
+
+    test('purchaser and item merchant code are read', () {
+      final v = ShoppingView.fromJsonOrNull({
+        ..._fullJson(),
+        'purchaser': 'traveler',
+        'items': [
+          {
+            'id': 'i1',
+            'position': 0,
+            'name': 'Robe',
+            'productUrl': 'https://www.zara.com/fr/fr/robe-p1.html',
+            'merchantCode': 'zara',
+          },
+          {
+            'id': 'i2',
+            'position': 1,
+            'name': 'Sac',
+            'productUrl': 'https://www.zara.com/fr/fr/sac-p2.html',
+            'merchantCode': ' ',
+          },
+        ],
+      })!;
+      expect(v.purchaser, 'TRAVELER');
+      expect(v.items[0].merchantCode, 'zara');
+      expect(v.items[1].merchantCode, isNull);
+      expect(v.items[0].toJson()['merchantCode'], 'zara');
+      expect(v.items[1].toJson(), isNot(contains('merchantCode')));
+      expect(
+        ShoppingView.fromJsonOrNull(v.toJson())!.items.first.merchantCode,
+        'zara',
+      );
+    });
+  });
+
   group('ShoppingState.fromApi', () {
     test('tous les états du contrat', () {
       expect(

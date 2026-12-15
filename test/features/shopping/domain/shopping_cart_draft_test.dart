@@ -108,4 +108,15 @@ void main() {
     }
     expect(text, contains('2'));
   });
+
+  test(
+    'merchantCodes: the one shop of the proposal, other for a free site',
+    () {
+      expect(_draft().merchantCodes, ['zara']);
+      expect(
+        _draft(code: null, name: null, key: 'boutique.example').merchantCodes,
+        ['other'],
+      );
+    },
+  );
 }

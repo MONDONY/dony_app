@@ -1047,6 +1047,27 @@ void main() {
       await c.close();
     });
 
+    test('draft carries one shop : the other shop stays in the selection, '
+        'merchantCodes is its single code', () async {
+      final c = cubit();
+      await add(c, found());
+      await add(
+        c,
+        found(url: 'https://www.amazon.fr/dp/B0C1ABCD23'),
+        merchantKey: 'amazon',
+        merchantCode: 'amazon',
+      );
+
+      c.findTraveler('amazon');
+
+      final draft = ShoppingCartDraftStore.current!;
+      expect(draft.merchantCodes, ['amazon']);
+      expect({for (final i in draft.items) i.merchantKey}, {'amazon'});
+      // La boutique Zara reste dans la sélection, à proposer ensuite.
+      expect(ShoppingSelectionStore.forMerchant('zara'), hasLength(1));
+      await c.close();
+    });
+
     test('without items : the site merchant code and name are drafted, '
         'items 0', () async {
       final c = cubit();
@@ -1117,6 +1138,7 @@ void main() {
       expect(draft.merchantCode, isNull);
       expect(draft.merchantName, isNull);
       expect(draft.items, hasLength(1));
+      expect(draft.merchantCodes, ['other']);
       expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
         'items': 1,
       });

@@ -15,6 +15,7 @@ void main() {
         'merchantCode': 'shein',
         'expectedDeliveryDate': '2026-12-20',
         'cartUrl': 'https://www.shein.com/cart',
+        'purchaser': 'SENDER',
       });
     });
 
@@ -28,6 +29,7 @@ void main() {
         'merchantName': 'Decathlon',
         'expectedDeliveryDate': '2027-01-05',
         'cartCaptureKey': 'bids/sender-1/capture.jpg',
+        'purchaser': 'SENDER',
       });
     });
 
@@ -56,6 +58,7 @@ void main() {
         'merchantName': 'Zara',
         'merchantCode': 'zara',
         'expectedDeliveryDate': '2026-12-20',
+        'purchaser': 'SENDER',
         'items': [
           {
             'name': 'Robe midi satinée',
@@ -148,6 +151,55 @@ void main() {
     });
   });
 
+  group('lot 3 contract', () {
+    test('toJson sends purchaser SENDER and item merchant codes', () {
+      final json = ShoppingDetails(
+        merchantCode: 'zara',
+        merchantName: 'Zara',
+        expectedDeliveryDate: DateTime(2027, 1, 4),
+        items: const [
+          ShoppingItemDetails(
+            name: 'Robe',
+            productUrl: 'https://www.zara.com/fr/fr/robe-p1.html',
+            merchantCode: 'zara',
+          ),
+          ShoppingItemDetails(
+            name: 'Sac',
+            productUrl: 'https://www.zara.com/fr/fr/sac-p2.html',
+          ),
+        ],
+      ).toJson();
+      expect(json['purchaser'], 'SENDER');
+      final items = json['items'] as List;
+      expect((items[0] as Map)['merchantCode'], 'zara');
+      // Saisie libre : pas de code (nul côté back).
+      expect(items[1] as Map, isNot(contains('merchantCode')));
+    });
+
+    test('purchaser is never omitted, even without item', () {
+      final json = ShoppingDetails(
+        merchantName: 'Decathlon',
+        expectedDeliveryDate: DateTime(2027, 1, 4),
+        cartCaptureKey: 'bids/s/c.jpg',
+      ).toJson();
+      expect(json['purchaser'], 'SENDER');
+    });
+
+    test('item merchant code counts in equality, never in toString', () {
+      const a = ShoppingItemDetails(
+        name: 'Robe',
+        productUrl: 'https://www.zara.com/fr/fr/robe-p1.html',
+        merchantCode: 'zara',
+      );
+      const b = ShoppingItemDetails(
+        name: 'Robe',
+        productUrl: 'https://www.zara.com/fr/fr/robe-p1.html',
+      );
+      expect(a, isNot(b));
+      expect('$a', isNot(contains('Robe')));
+    });
+  });
+
   group('kShoppingMerchants', () {
     test('liste fixe du lot 1, dans l\'ordre', () {
       expect(
@@ -159,6 +211,8 @@ void main() {
           'asos:ASOS',
           'hm:H&M',
           'zalando:Zalando',
+          'temu:Temu',
+          'aliexpress:AliExpress',
         ],
       );
     });

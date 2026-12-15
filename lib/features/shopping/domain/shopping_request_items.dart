@@ -2,6 +2,8 @@ import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/features/shopping/data/models/shopping_details.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart'
     show isValidShoppingItemUrl;
+import 'package:dony/features/shopping/domain/shopping_analytics.dart'
+    show shoppingVitrineAnalyticsCode;
 import 'package:dony/features/shopping/domain/shopping_currency.dart';
 import 'package:dony/features/shopping/domain/shopping_product_snapshot.dart'
     show shoppingProductCleanText;
@@ -30,7 +32,8 @@ final RegExp _spaces = RegExp(r'\s+');
 ///   caractères au plus : sinon nul ;
 /// - quantité bornée à [1 ; 99], précisions nettoyées comme un nom et
 ///   coupées à 120 caractères (vides : absentes) ;
-/// - l'adresse de l'image chez le marchand ne part jamais.
+/// - l'adresse de l'image chez le marchand ne part jamais ;
+/// - code de la boutique de la vitrine (lot 3), nul pour un autre site.
 ShoppingItemDetails? shoppingItemDetailsOf(
   ShoppingSelectionItem item, {
   String? imageKey,
@@ -52,6 +55,7 @@ ShoppingItemDetails? shoppingItemDetailsOf(
       item.options,
       max: kShoppingItemOptionsMaxChars,
     ),
+    merchantCode: shoppingVitrineAnalyticsCode(item.merchantCode),
   );
 }
 

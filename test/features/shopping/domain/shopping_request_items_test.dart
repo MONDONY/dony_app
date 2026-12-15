@@ -37,6 +37,8 @@ void main() {
         'productUrl': 'https://www.zara.com/fr/fr/robe-p1.html',
         'imageKey': 'bids/s-1/robe.jpg',
         'quantity': 1,
+        // Lot 3 : code de la boutique de l'article.
+        'merchantCode': 'zara',
       });
     });
 

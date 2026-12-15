@@ -5,7 +5,9 @@ import 'package:dony/features/shopping/domain/shopping_site_url.dart';
 /// Accès HTTP à la vitrine (`GET /config/shopping-merchants`, route publique).
 ///
 /// Corps attendu : `{"merchants":[{code, name, startUrl, categories?,
-/// deliveryDays?, order}]}`, champs nuls ABSENTS. Un corps qui n'a pas cette
+/// deliveryDaysMin?, deliveryDaysMax?, slowDelivery?, deliveryCountry?,
+/// deliveryDays?, order}]}`, champs nuls ABSENTS. Un catalogue antérieur au
+/// lot 3 ne sert que `deliveryDays` : il compte comme min et max. Un corps qui n'a pas cette
 /// forme lève une [FormatException] ; les erreurs HTTP remontent telles quelles.
 /// Le dépôt les traduit toutes en repli embarqué.
 class ShoppingMerchantsDatasource {
@@ -60,7 +62,11 @@ ShoppingMerchant? _parseMerchant(Object? raw) {
   final startUrl = _safeStartUrl(raw['startUrl']);
   if (startUrl == null) return null;
   final categories = raw['categories'];
-  final deliveryDays = raw['deliveryDays'];
+  final deliveryDays = _days(raw['deliveryDays']);
+  var min = _days(raw['deliveryDaysMin']);
+  var max = _days(raw['deliveryDaysMax']);
+  if (min != null && max != null && min > max) (min, max) = (max, min);
+  final slow = raw['slowDelivery'];
   final order = raw['order'];
   return ShoppingMerchant(
     code: trimmedCode,
@@ -72,11 +78,27 @@ ShoppingMerchant? _parseMerchant(Object? raw) {
               if (c is String && c.trim().isNotEmpty) c.trim(),
           ]
         : const [],
-    deliveryDays: deliveryDays is num && deliveryDays >= 1
-        ? deliveryDays.toInt()
-        : null,
+    deliveryDays: deliveryDays,
+    deliveryDaysMin: min,
+    deliveryDaysMax: max,
+    slowDelivery: slow is bool ? slow : null,
+    deliveryCountry: _country(raw['deliveryCountry']),
     order: order is num ? order.toInt() : _orderLast,
   );
+}
+
+/// Nombre de jours lisible (entier positif), sinon `null`.
+int? _days(Object? raw) =>
+    raw is num && raw.isFinite && raw >= 1 ? raw.toInt() : null;
+
+final RegExp _countryCode = RegExp(r'^[A-Za-z]{2}$');
+
+/// Code pays ISO alpha-2 en majuscules, `FR` s'il est absent ou mal formé.
+String _country(Object? raw) {
+  if (raw is String && _countryCode.hasMatch(raw.trim())) {
+    return raw.trim().toUpperCase();
+  }
+  return kShoppingDefaultDeliveryCountry;
 }
 
 /// Adresse de départ d'une boutique : `https` écrit en toutes lettres (pas
