@@ -5637,7 +5637,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bidCreateNoCapacityAvailable => 'No capacity available';
 
   @override
-  String get bidCreateDisclaimerTitle => 'Customs disclaimer.';
+  String get bidCreateDisclaimerTitle => 'Warning: customs check';
 
   @override
   String get bidCreateDisclaimerBody =>

@@ -9397,10 +9397,10 @@ abstract class AppLocalizations {
   /// **'Aucune capacité disponible'**
   String get bidCreateNoCapacityAvailable;
 
-  /// Titre de l'encart disclaimer douanier (create_bid_bottom_sheet.dart)
+  /// Titre de l'encart douane partagé (CustomsNoticeCard : « Proposer ma commande », formulaire de demande, vues du voyageur). Titre sans point final, sans mot anglais (recette du 15/12).
   ///
   /// In fr, this message translates to:
-  /// **'Disclaimer douane.'**
+  /// **'Attention : contrôle douanier'**
   String get bidCreateDisclaimerTitle;
 
   /// Texte de l'encart disclaimer douanier (create_bid_bottom_sheet.dart)

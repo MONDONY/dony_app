@@ -4985,9 +4985,9 @@
   "@bidCreateNoCapacityAvailable": {
     "description": "Sous-titre de l'écran 1 quand un trajet au kilo (hors kilo libre) n'a plus de place : remplace « Il reste X kg » (weight_step.dart)"
   },
-  "bidCreateDisclaimerTitle": "Disclaimer douane.",
+  "bidCreateDisclaimerTitle": "Attention : contrôle douanier",
   "@bidCreateDisclaimerTitle": {
-    "description": "Titre de l'encart disclaimer douanier (create_bid_bottom_sheet.dart)"
+    "description": "Titre de l'encart douane partagé (CustomsNoticeCard : « Proposer ma commande », formulaire de demande, vues du voyageur). Titre sans point final, sans mot anglais (recette du 15/12)."
   },
   "bidCreateDisclaimerBody": "Sont interdits : armes, drogues, liquides inflammables et espèces.",
   "@bidCreateDisclaimerBody": {

@@ -5665,7 +5665,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bidCreateNoCapacityAvailable => 'Aucune capacité disponible';
 
   @override
-  String get bidCreateDisclaimerTitle => 'Disclaimer douane.';
+  String get bidCreateDisclaimerTitle => 'Attention : contrôle douanier';
 
   @override
   String get bidCreateDisclaimerBody =>
