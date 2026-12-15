@@ -29818,6 +29818,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your selection is empty. Open an item\'s page and tap Add to my selection.';
 
   @override
+  String get shoppingSelectionSwitchTitle => 'Keep shopping';
+
+  @override
+  String get shoppingSelectionSwitchHint =>
+      'Switch shops without losing your selection';
+
+  @override
+  String get shoppingSiteHelpTitle => 'Buy with Yadony';
+
+  @override
+  String get shoppingSiteHelpMerchantCart =>
+      'The merchant\'s cart stays yours: it will be used to pay once the traveler has agreed.';
+
+  @override
   String get shoppingSelectionRemove => 'Remove';
 
   @override

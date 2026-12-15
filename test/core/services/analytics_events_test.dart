@@ -125,6 +125,7 @@ void main() {
       AnalyticsEvents.shoppingSelectionReadFailed,
       AnalyticsEvents.shoppingSelectionDetailsSaved,
       AnalyticsEvents.shoppingSelectionDetailsSkipped,
+      AnalyticsEvents.shoppingSelectionMerchantSwitched,
       AnalyticsEvents.shoppingItemLinkOpened,
       AnalyticsEvents.blocError,
     ];
@@ -244,6 +245,10 @@ void main() {
     expect(
       AnalyticsEvents.shoppingSelectionDetailsSkipped,
       'shopping_selection_details_skipped',
+    );
+    expect(
+      AnalyticsEvents.shoppingSelectionMerchantSwitched,
+      'shopping_selection_merchant_switched',
     );
   });
 }

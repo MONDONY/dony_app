@@ -6,6 +6,7 @@ import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
+import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_item_details_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_item_row.dart';
@@ -32,17 +33,27 @@ import 'package:go_router/go_router.dart';
 /// articles, ou si c'est celle du site ouvert ([ShoppingSelectionSite] : la
 /// capture du panier reste la preuve de secours) ; grisé sinon.
 ///
+/// Sous la liste, « Continuer vos achats » : une puce (icône magasin et nom)
+/// par boutique de la vitrine (`merchants`, triées par `order`, celle du
+/// site ouvert exclue ; rien sans boutique). Un tap mesure le geste
+/// (`ShoppingSelectionCubit.merchantSwitched`), ferme la feuille puis
+/// REMPLACE l'écran du site (`GoRouter.pushReplacement`, pas `push` : la
+/// pile ne s'allonge pas, le retour ramène d'où le premier site est parti).
+/// La sélection, globale, reste.
+///
 /// Masquée du replay. Ouverture mesurée (`shopping_selection_opened`).
 abstract final class ShoppingSelectionSheet {
   /// Nom de la feuille dans les mesures d'écran (`/sheet/...`).
   static const analyticsName = 'shopping/selection';
 
   /// [site] : boutique du site d'où la feuille est ouverte, nulle
-  /// ailleurs.
+  /// ailleurs. [merchants] : boutiques de la vitrine proposées dans
+  /// « Continuer vos achats » (vide : pas de rangée).
   static Future<void> show(
     BuildContext context, {
     required String initialMerchantKey,
     ShoppingSelectionSite? site,
+    List<ShoppingMerchant> merchants = const [],
   }) {
     // Lu avant la feuille : elle vit sur le navigateur racine.
     final router = GoRouter.maybeOf(context);
@@ -51,6 +62,7 @@ abstract final class ShoppingSelectionSheet {
     // animation de sortie.
     final chosen = ValueNotifier<String>(initialMerchantKey);
     var going = false;
+    final others = _switchTargets(merchants, site);
     return DonyBottomSheet.show<void>(
       context,
       maskReplay: true,
@@ -97,8 +109,43 @@ abstract final class ShoppingSelectionSheet {
               },
             ),
       ),
-      child: _SelectionContent(chosen: chosen),
+      child: _SelectionContent(
+        chosen: chosen,
+        switchTargets: others,
+        onSwitch: (sheetContext, merchant) {
+          if (going) return;
+          going = true;
+          sheetContext.read<ShoppingSelectionCubit>().merchantSwitched(
+            merchant.code,
+          );
+          Navigator.of(sheetContext).pop();
+          if (router != null) {
+            unawaited(
+              router.pushReplacement(
+                kShoppingSiteRoute,
+                extra: ShoppingSiteArgs(
+                  merchantCode: merchant.code,
+                  startUrl: merchant.startUrl,
+                ),
+              ),
+            );
+          }
+        },
+      ),
     );
+  }
+
+  /// Boutiques proposées : celles de la vitrine, triées par `order`, sans
+  /// celle du site ouvert.
+  static List<ShoppingMerchant> _switchTargets(
+    List<ShoppingMerchant> merchants,
+    ShoppingSelectionSite? site,
+  ) {
+    final open = site?.merchantCode;
+    return [
+      for (final m in merchants)
+        if (m.code != open) m,
+    ]..sort((a, b) => a.order.compareTo(b.order));
   }
 }
 
@@ -126,9 +173,19 @@ String shoppingSelectionShownMerchant(
 }
 
 class _SelectionContent extends StatefulWidget {
-  const _SelectionContent({required this.chosen});
+  const _SelectionContent({
+    required this.chosen,
+    required this.switchTargets,
+    required this.onSwitch,
+  });
 
   final ValueNotifier<String> chosen;
+
+  /// Boutiques de « Continuer vos achats », déjà triées et filtrées.
+  final List<ShoppingMerchant> switchTargets;
+
+  /// Boutique touchée ; reçoit le contexte de la feuille.
+  final void Function(BuildContext context, ShoppingMerchant merchant) onSwitch;
 
   @override
   State<_SelectionContent> createState() => _SelectionContentState();
@@ -184,6 +241,7 @@ class _SelectionContentState extends State<_SelectionContent> {
             ),
             const SizedBox(height: DonySpacing.base),
             const _NothingToPayNote(),
+            _switchRow(context),
           ],
         ),
       );
@@ -241,6 +299,70 @@ class _SelectionContentState extends State<_SelectionContent> {
         ],
         const SizedBox(height: DonySpacing.base),
         const _NothingToPayNote(),
+        _switchRow(context),
+      ],
+    );
+  }
+
+  Widget _switchRow(BuildContext context) {
+    if (widget.switchTargets.isEmpty) return const SizedBox.shrink();
+    return _SwitchRow(
+      merchants: widget.switchTargets,
+      onTap: (merchant) => widget.onSwitch(context, merchant),
+    );
+  }
+}
+
+/// « Continuer vos achats » : les boutiques de la vitrine en puces
+/// (icône magasin et nom, une ligne), à faire défiler à l'horizontale.
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({required this.merchants, required this.onTap});
+
+  final List<ShoppingMerchant> merchants;
+  final ValueChanged<ShoppingMerchant> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Column(
+      key: const Key('shopping-selection-switch-row'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: DonySpacing.lg),
+        Text(
+          l.shoppingSelectionSwitchTitle,
+          style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: DonySpacing.xs),
+        Text(
+          l.shoppingSelectionSwitchHint,
+          style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+        ),
+        const SizedBox(height: DonySpacing.sm),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final m in merchants)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    end: DonySpacing.sm,
+                  ),
+                  child: DonyChip(
+                    key: Key('shopping-selection-switch-${m.code}'),
+                    label: m.name,
+                    selected: false,
+                    singleLine: true,
+                    leading: (color) =>
+                        DonyIcon('store', size: 16, color: color),
+                    onTap: () => onTap(m),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ],
     );
   }

@@ -30012,6 +30012,20 @@ class AppLocalizationsFr extends AppLocalizations {
       'Votre sélection est vide. Ouvrez la page d\'un article et touchez Ajouter à ma sélection.';
 
   @override
+  String get shoppingSelectionSwitchTitle => 'Continuer vos achats';
+
+  @override
+  String get shoppingSelectionSwitchHint =>
+      'Changez de boutique sans perdre votre sélection';
+
+  @override
+  String get shoppingSiteHelpTitle => 'Acheter avec Yadony';
+
+  @override
+  String get shoppingSiteHelpMerchantCart =>
+      'Le panier du marchand reste à vous : il servira à payer après l\'accord du voyageur.';
+
+  @override
   String get shoppingSelectionRemove => 'Retirer';
 
   @override

@@ -47796,6 +47796,30 @@ abstract class AppLocalizations {
   /// **'Votre sélection est vide. Ouvrez la page d\'un article et touchez Ajouter à ma sélection.'**
   String get shoppingSelectionEmpty;
 
+  /// Feuille « Ma sélection » : titre de la rangée des boutiques de la vitrine, qui remplacent le site ouvert. Court : une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer vos achats'**
+  String get shoppingSelectionSwitchTitle;
+
+  /// Feuille « Ma sélection » : indice sous « Continuer vos achats ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Changez de boutique sans perdre votre sélection'**
+  String get shoppingSelectionSwitchHint;
+
+  /// Site d'un marchand dans l'app : titre de la feuille d'aide du bouton « ? ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Acheter avec Yadony'**
+  String get shoppingSiteHelpTitle;
+
+  /// Site d'un marchand dans l'app, feuille d'aide : le bouton « Ajouter au panier » du marchand reste utilisable, ce panier sert à payer chez lui une fois le voyageur d'accord.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le panier du marchand reste à vous : il servira à payer après l\'accord du voyageur.'**
+  String get shoppingSiteHelpMerchantCart;
+
   /// Feuille « Ma sélection » : lien texte d'une ligne d'article, qui la retire de la sélection (et efface son image du téléphone). Court : une ligne à 360 dp.
   ///
   /// In fr, this message translates to:

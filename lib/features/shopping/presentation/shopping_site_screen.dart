@@ -164,7 +164,12 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
 
   void _openHelp() {
     context.read<ShoppingSiteCubit>().helpOpened();
-    unawaited(ShoppingCardRefusedSheet.show(context));
+    // Nom de la boutique de la vitrine seulement : un autre site reçoit le
+    // rappel générique (jamais l'hôte dans une phrase de rappel).
+    final merchant = _merchant(context.read<ShoppingMerchantsCubit>().state);
+    unawaited(
+      ShoppingCardRefusedSheet.show(context, merchantName: merchant?.name),
+    );
   }
 
   void _retry() {
@@ -200,7 +205,8 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
-    final merchant = _merchant(context.watch<ShoppingMerchantsCubit>().state);
+    final merchants = context.watch<ShoppingMerchantsCubit>().state;
+    final merchant = _merchant(merchants);
     // Nom de la boutique, ou hôte seul : jamais l'adresse complète, elle
     // peut porter un jeton de session.
     final title =
@@ -335,6 +341,10 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
                               context,
                               initialMerchantKey: merchantKey,
                               site: site,
+                              // Vitrine du back, repli embarqué si vide.
+                              merchants: merchants.isEmpty
+                                  ? kEmbeddedShoppingMerchants
+                                  : merchants,
                             ),
                           ),
                         )

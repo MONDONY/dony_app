@@ -961,6 +961,26 @@ void main() {
     await c.close();
   });
 
+  test('merchantSwitched logs the target code and the count only', () async {
+    final c = cubit();
+    await add(c, found());
+    c.merchantSwitched('shein');
+    expect(emitted(AnalyticsEvents.shoppingSelectionMerchantSwitched).single, {
+      'merchant': 'shein',
+      'count': 1,
+    });
+    await c.close();
+  });
+
+  test('merchantSwitched : a malformed code is never sent', () async {
+    final c = cubit();
+    c.merchantSwitched('https://boutique.example/?token=abc');
+    expect(emitted(AnalyticsEvents.shoppingSelectionMerchantSwitched).single, {
+      'count': 0,
+    });
+    await c.close();
+  });
+
   group('find a traveler', () {
     test('findTraveler drafts only that merchant\'s items', () async {
       final c = cubit();

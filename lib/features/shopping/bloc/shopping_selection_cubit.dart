@@ -119,6 +119,7 @@ class ShoppingSelectionState extends Equatable {
 /// `shopping_selection_image_failed` (`merchant`, `reason` : nom de
 /// [ShoppingImageFailure]) ; `shopping_selection_opened` (`count`,
 /// `merchants`) ; `shopping_selection_item_removed` (`merchant`, `count`) ;
+/// `shopping_selection_merchant_switched` (`merchant`, `count`) ;
 /// `shopping_find_traveler_tapped` (`merchant`, `items`). `merchant` est le
 /// code d'une boutique de la vitrine ([shoppingVitrineAnalyticsCode]),
 /// absent pour un autre site. Jamais un nom d'article, des précisions, une
@@ -527,6 +528,22 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
         properties: {
           'count': ShoppingSelectionStore.items.length,
           'merchants': ShoppingSelectionStore.merchantKeys.length,
+        },
+      ),
+    );
+  }
+
+  /// Boutique touchée dans « Continuer vos achats » : mesure le code de la
+  /// boutique de la vitrine ([merchantCode], passé par
+  /// [shoppingVitrineAnalyticsCode]) et le nombre d'articles, jamais son nom
+  /// ni son adresse. La sélection, globale, n'est pas touchée.
+  void merchantSwitched(String merchantCode) {
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.shoppingSelectionMerchantSwitched,
+        properties: {
+          'merchant': ?shoppingVitrineAnalyticsCode(merchantCode),
+          'count': ShoppingSelectionStore.items.length,
         },
       ),
     );

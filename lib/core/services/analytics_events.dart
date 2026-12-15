@@ -2344,6 +2344,15 @@ abstract final class AnalyticsEvents {
   /// la sélection). Jamais le nom de l'article ni son lien.
   static const shoppingSelectionItemRemoved = 'shopping_selection_item_removed';
 
+  /// Boutique touchée dans « Continuer vos achats » de « Ma sélection »
+  /// (`ShoppingSelectionCubit.merchantSwitched`) : le site de cette boutique
+  /// remplace celui d'où la feuille a été ouverte, la sélection reste.
+  /// Propriétés `merchant` (code de la boutique de la vitrine touchée,
+  /// `shoppingVitrineAnalyticsCode`) et `count` (articles de la sélection).
+  /// Jamais le nom de la boutique, l'adresse ni l'hôte.
+  static const shoppingSelectionMerchantSwitched =
+      'shopping_selection_merchant_switched';
+
   /// « Voir l'article » touché sur un article de la sélection d'une demande
   /// achat en ligne (`ShoppingItemsList`, vue du voyageur ou de
   /// l'expéditeur) et la page ouverte dans le navigateur du téléphone.
