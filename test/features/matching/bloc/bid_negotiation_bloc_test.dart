@@ -182,6 +182,192 @@ void main() {
     );
   });
 
+  // Recette du 15/12 (E2) : le fil restait sur « En attente de la réponse »
+  // après l'accord de l'autre partie, et sur « Paiement » après le paiement.
+  group('relecture silencieuse', () {
+    BidNegotiationLoaded loaded([String status = 'NEGOTIATING']) =>
+        BidNegotiationLoaded(_thread(status: status));
+
+    blocTest<BidNegotiationBloc, BidNegotiationState>(
+      'relit le fil sans passer par Loading',
+      build: () {
+        when(
+          () => repo.thread('bid1'),
+        ).thenAnswer((_) async => _thread(status: 'AWAITING_PAYMENT'));
+        return buildBloc();
+      },
+      seed: loaded,
+      act: (bloc) => bloc.add(const BidNegotiationRefreshRequested('bid1')),
+      expect: () => [
+        isA<BidNegotiationLoaded>()
+            .having((s) => s.negotiation.status, 'status', 'AWAITING_PAYMENT')
+            .having((s) => s.action, 'action', BidNegotiationAction.fetched),
+      ],
+    );
+
+    blocTest<BidNegotiationBloc, BidNegotiationState>(
+      'une push de ce fil le relit',
+      build: () {
+        when(
+          () => repo.thread('bid1'),
+        ).thenAnswer((_) async => _thread(status: 'AWAITING_PAYMENT'));
+        return buildBloc();
+      },
+      seed: loaded,
+      act: (bloc) => bloc.add(
+        const BidNegotiationRefreshRequested(
+          'bid1',
+          push: {'type': 'bid_negotiation_message', 'bidId': 'bid1'},
+        ),
+      ),
+      expect: () => [isA<BidNegotiationLoaded>()],
+    );
+
+    blocTest<BidNegotiationBloc, BidNegotiationState>(
+      'une push d un autre colis, sans colis ou de chat ne relit rien',
+      build: buildBloc,
+      seed: loaded,
+      act: (bloc) {
+        bloc
+          ..add(
+            const BidNegotiationRefreshRequested(
+              'bid1',
+              push: {'type': 'bid_negotiation_message', 'bidId': 'bid2'},
+            ),
+          )
+          ..add(
+            const BidNegotiationRefreshRequested(
+              'bid1',
+              push: {'type': 'SUPPORT_MESSAGE'},
+            ),
+          )
+          ..add(
+            const BidNegotiationRefreshRequested(
+              'bid1',
+              push: {'type': 'NEW_MESSAGE', 'bidId': 'bid1'},
+            ),
+          );
+      },
+      expect: () => const <BidNegotiationState>[],
+      verify: (_) => verifyNever(() => repo.thread(any())),
+    );
+
+    blocTest<BidNegotiationBloc, BidNegotiationState>(
+      'un echec de relecture garde le fil affiche, sans erreur',
+      build: () {
+        when(() => repo.thread('bid1')).thenThrow(const OfflineException());
+        return buildBloc();
+      },
+      seed: loaded,
+      act: (bloc) => bloc.add(const BidNegotiationRefreshRequested('bid1')),
+      expect: () => const <BidNegotiationState>[],
+    );
+
+    blocTest<BidNegotiationBloc, BidNegotiationState>(
+      'rien avant le premier chargement ni pendant une action',
+      build: buildBloc,
+      act: (bloc) => bloc.add(const BidNegotiationRefreshRequested('bid1')),
+      expect: () => const <BidNegotiationState>[],
+      verify: (_) => verifyNever(() => repo.thread(any())),
+    );
+
+    blocTest<BidNegotiationBloc, BidNegotiationState>(
+      'pas de relecture pendant un chargement',
+      build: buildBloc,
+      seed: () => const BidNegotiationLoading(),
+      act: (bloc) => bloc.add(const BidNegotiationRefreshRequested('bid1')),
+      expect: () => const <BidNegotiationState>[],
+      verify: (_) => verifyNever(() => repo.thread(any())),
+    );
+
+    test('une lecture a la fois', () async {
+      final pending = Completer<BidNegotiation>();
+      when(() => repo.thread('bid1')).thenAnswer((_) => pending.future);
+      final bloc = buildBloc()..emit(loaded());
+      bloc
+        ..add(const BidNegotiationRefreshRequested('bid1'))
+        ..add(const BidNegotiationRefreshRequested('bid1'))
+        ..add(
+          const BidNegotiationRefreshRequested(
+            'bid1',
+            push: {'type': 'bid_negotiation_message', 'bidId': 'bid1'},
+          ),
+        );
+      await Future<void>.delayed(Duration.zero);
+      pending.complete(_thread(status: 'AWAITING_PAYMENT'));
+      await Future<void>.delayed(Duration.zero);
+      verify(() => repo.thread('bid1')).called(1);
+      expect(
+        (bloc.state as BidNegotiationLoaded).negotiation.status,
+        'AWAITING_PAYMENT',
+      );
+      await bloc.close();
+    });
+
+    test('une relecture partie avant une action ne remplace jamais son '
+        'resultat', () async {
+      final pending = Completer<BidNegotiation>();
+      when(() => repo.thread('bid1')).thenAnswer((_) => pending.future);
+      when(
+        () => repo.accept('bid1'),
+      ).thenAnswer((_) async => _thread(status: 'AWAITING_PAYMENT'));
+      final bloc = buildBloc()..emit(loaded());
+      final states = <BidNegotiationState>[];
+      final sub = bloc.stream.listen(states.add);
+      bloc.add(const BidNegotiationRefreshRequested('bid1'));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const BidNegotiationAcceptRequested('bid1'));
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+      // La relecture répond après l'accord, avec le fil d'avant.
+      pending.complete(_thread());
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+      expect(states, [
+        isA<BidNegotiationLoading>(),
+        isA<BidNegotiationLoaded>().having(
+          (s) => s.action,
+          'action',
+          BidNegotiationAction.accepted,
+        ),
+      ]);
+      await sub.cancel();
+      await bloc.close();
+    });
+
+    blocTest<BidNegotiationBloc, BidNegotiationState>(
+      'une action refusee par le serveur relit le fil : ses boutons suivent '
+      'l etat reel',
+      build: () {
+        var reads = 0;
+        when(() => repo.thread('bid1')).thenAnswer(
+          (_) async => ++reads == 1 ? _thread() : _thread(status: 'ACCEPTED'),
+        );
+        when(() => repo.accept('bid1')).thenThrow(
+          const ConflictException('Fil clos', code: 'negotiation-closed'),
+        );
+        return buildBloc();
+      },
+      act: (bloc) async {
+        bloc.add(const BidNegotiationFetchRequested('bid1'));
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+        bloc.add(const BidNegotiationAcceptRequested('bid1'));
+      },
+      wait: const Duration(milliseconds: 5),
+      expect: () => [
+        isA<BidNegotiationLoading>(),
+        isA<BidNegotiationLoaded>(),
+        isA<BidNegotiationLoading>(),
+        isA<BidNegotiationError>().having(
+          (s) => s.error.code,
+          'code',
+          'negotiation-closed',
+        ),
+        isA<BidNegotiationLoaded>()
+            .having((s) => s.negotiation.status, 'status', 'ACCEPTED')
+            .having((s) => s.action, 'action', BidNegotiationAction.fetched),
+      ],
+    );
+  });
+
   group('grille figée du fil', () {
     // Seul le voyageur calcule un aperçu sur la grille figée, et seulement
     // tant que le fil se négocie : c'est le fil qui attend la grille.
@@ -726,6 +912,13 @@ void main() {
           (s) => s.negotiation?.bidId,
           'negotiation conservee',
           'bid1',
+        ),
+        // Puis le fil est relu en silence (recette du 15/12, E3) : le refus
+        // vient souvent d'un fil changé entre-temps.
+        isA<BidNegotiationLoaded>().having(
+          (s) => s.action,
+          'action',
+          BidNegotiationAction.fetched,
         ),
       ],
     );

@@ -18,6 +18,26 @@ class BidNegotiationFetchRequested extends BidNegotiationEvent {
   List<Object?> get props => [bidId];
 }
 
+/// Relecture silencieuse du fil affiché : application revenue au premier
+/// plan, écran du fil revenu au-dessus d'un autre, push reçue application
+/// ouverte ([push] = son `data`), action refusée par le serveur.
+///
+/// Sans état de chargement ni message d'erreur : le fil affiché reste tant
+/// que la lecture n'a pas abouti, et un échec le garde tel quel. Une push ne
+/// relit le fil que si son `bidId` est [bidId] et qu'elle n'est pas un
+/// message de chat (`NEW_MESSAGE` : il ne change pas le fil). Une lecture à
+/// la fois ; jamais avant le premier chargement ni pendant une action, dont
+/// le résultat n'est jamais remplacé par une relecture partie avant elle.
+class BidNegotiationRefreshRequested extends BidNegotiationEvent {
+  final String bidId;
+  final Map<String, dynamic>? push;
+
+  const BidNegotiationRefreshRequested(this.bidId, {this.push});
+
+  @override
+  List<Object?> get props => [bidId, push];
+}
+
 /// L'expéditeur ouvre le mode négociation depuis le détail du trajet.
 /// N'appelle aucun endpoint : sert uniquement à mesurer l'entonnoir.
 class BidNegotiationOpenRequested extends BidNegotiationEvent {

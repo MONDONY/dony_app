@@ -20,6 +20,7 @@ import 'package:dony/features/flights/presentation/flights_screen.dart';
 import 'package:dony/features/flights/presentation/widgets/flight_deal_card.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_event.dart';
+import 'package:dony/features/matching/bloc/bid_negotiation_list_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
 import 'package:dony/features/matching/bloc/tools_completion_cubit.dart';
 import 'package:dony/features/matching/bloc/traveler_bids_bloc.dart';
@@ -27,6 +28,7 @@ import 'package:dony/features/matching/bloc/traveler_bids_event.dart';
 import 'package:dony/features/matching/bloc/traveler_bids_state.dart';
 import 'package:dony/features/matching/bloc/trips_summary_cubit.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:dony/features/matching/data/models/tools_completion_model.dart';
 import 'package:dony/features/matching/data/models/trips_summary_model.dart';
 import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
@@ -106,6 +108,10 @@ class _MockNegotiationListBloc
     extends MockBloc<NegotiationListEvent, NegotiationListState>
     implements NegotiationListBloc {}
 
+class _MockBidNegotiationListBloc
+    extends MockBloc<BidNegotiationListEvent, BidNegotiationListState>
+    implements BidNegotiationListBloc {}
+
 class _MockPackageRequestBloc
     extends MockBloc<PackageRequestEvent, PackageRequestState>
     implements PackageRequestBloc {}
@@ -171,6 +177,9 @@ late List<String> visitedUris;
 /// [EnvoisRefreshNotifier] (throttle anti-rafale).
 late _MockTravelerBidsBloc _travelerBidsBlocUnderTest;
 
+/// Exposé pour vérifier la relecture des discussions de prix de trajet.
+late _MockBidNegotiationListBloc _bidNegoBlocUnderTest;
+
 /// `extra` reçu par l'écran Billets (bon plan touché dans le hub).
 Object? flightsExtra;
 
@@ -183,6 +192,9 @@ Future<void> _pump(
   BidState? bidState,
   TravelerBidsState? travelerBidsState,
   NegotiationListState? negoState,
+
+  /// Discussions de prix d'un trajet (dont les commandes en ligne).
+  BidNegotiationListState? bidNegoState,
   PackageRequestState? packageRequestState,
   ToolsCompletionModel? toolsCompletion,
   bool toolsCompletionFails = false,
@@ -242,6 +254,12 @@ Future<void> _pump(
 
   final nego = _MockNegotiationListBloc();
   when(() => nego.state).thenReturn(negoState ?? NegotiationListState());
+
+  final bidNego = _MockBidNegotiationListBloc();
+  when(
+    () => bidNego.state,
+  ).thenReturn(bidNegoState ?? const BidNegotiationListState());
+  _bidNegoBlocUnderTest = bidNego;
 
   final packageRequests = _MockPackageRequestBloc();
   when(
@@ -304,6 +322,7 @@ Future<void> _pump(
             BlocProvider<TravelerBidsBloc>.value(value: travelerBids),
             BlocProvider<BidBloc>.value(value: bidBloc),
             BlocProvider<NegotiationListBloc>.value(value: nego),
+            BlocProvider<BidNegotiationListBloc>.value(value: bidNego),
             BlocProvider<PackageRequestBloc>.value(value: packageRequests),
             BlocProvider<ToolsCompletionCubit>.value(value: toolsCubit),
             BlocProvider<CorridorAlertSummaryCubit>.value(
@@ -373,6 +392,7 @@ void main() {
     // Événements sealed : on enregistre une instance concrète plutôt qu'un Fake.
     registerFallbackValue(const TravelerBidsRequested());
     registerFallbackValue(const NegotiationListFetchRequested());
+    registerFallbackValue(const BidNegotiationListFetchRequested());
     registerFallbackValue('');
   });
 
@@ -414,6 +434,92 @@ void main() {
       expect(find.text('2'), findsNWidgets(2));
       expect(find.text('0'), findsNothing);
       expect(find.text('Aucune en cours'), findsOneWidget);
+    });
+
+    // Recette du 15/12 (E2) : la tuile ne lisait que les discussions sur une
+    // demande d'envoi ; une commande en ligne en discussion (prix d'un
+    // trajet) laissait « Aucune en cours ».
+    testWidgets('une discussion de prix sur un trajet compte dans la tuile', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        bidNegoState: const BidNegotiationListState(
+          status: BidNegotiationListStatus.loaded,
+          summaries: [
+            BidNegotiationSummary(
+              bidId: 'b-shop',
+              announcementId: 'a1',
+              status: 'NEGOTIATING',
+              myTurn: true,
+              role: 'TRAVELER',
+            ),
+          ],
+        ),
+      );
+
+      final tile = find.byKey(const Key('hub-tile-negotiations'));
+      expect(
+        find.descendant(of: tile, matching: find.text('1')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: tile,
+          matching: find.text('Une offre attend votre réponse'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Aucune en cours'), findsNothing);
+    });
+
+    testWidgets('un accord carte à payer reste une discussion en cours', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        bidNegoState: const BidNegotiationListState(
+          status: BidNegotiationListStatus.loaded,
+          summaries: [
+            BidNegotiationSummary(
+              bidId: 'b-shop',
+              announcementId: 'a1',
+              status: 'AWAITING_PAYMENT',
+              role: 'SENDER',
+            ),
+            // Un fil fermé ne compte pas.
+            BidNegotiationSummary(
+              bidId: 'b-old',
+              announcementId: 'a1',
+              status: 'NEGOTIATION_CLOSED',
+              role: 'SENDER',
+            ),
+          ],
+        ),
+      );
+
+      final tile = find.byKey(const Key('hub-tile-negotiations'));
+      expect(
+        find.descendant(of: tile, matching: find.text('1')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: tile,
+          matching: find.text('Une offre attend votre réponse'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('l ouverture du hub relit aussi les discussions de trajet', (
+      tester,
+    ) async {
+      await _pump(tester);
+      verify(
+        () =>
+            _bidNegoBlocUnderTest.add(const BidNegotiationListFetchRequested()),
+      ).called(1);
     });
 
     testWidgets('demande publiée en négo allume la pastille de « Mes colis », '

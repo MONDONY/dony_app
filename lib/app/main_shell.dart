@@ -23,12 +23,14 @@ import 'package:dony/features/auth/presentation/widgets/auth_required_sheet.dart
 import 'package:dony/features/home/bloc/home_experience_cubit.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_event.dart';
+import 'package:dony/features/matching/bloc/bid_negotiation_list_bloc.dart';
 import 'package:dony/features/matching/bloc/traveler_bids_bloc.dart';
 import 'package:dony/features/matching/bloc/traveler_bids_event.dart';
 import 'package:dony/features/matching/bloc/traveler_bids_state.dart';
 import 'package:dony/features/messaging/bloc/conversation_list/conversation_list_bloc.dart';
 import 'package:dony/features/messaging/bloc/conversation_list/conversation_list_event.dart';
 import 'package:dony/features/messaging/data/firestore_chat_repository.dart';
+import 'package:dony/features/messaging/presentation/widgets/negotiations_shortcut_tile.dart';
 import 'package:dony/features/notifications/bloc/notification_bloc.dart';
 import 'package:dony/features/notifications/bloc/notification_event.dart';
 import 'package:dony/features/notifications/data/notification_repository.dart';
@@ -156,10 +158,17 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     unawaited(getIt<AnalyticsService>().logScreen(_tabScreenNames[index]));
   }
 
-  /// Recharge les deux compteurs qui allument le point d'attention de l'onglet
-  /// Activités : demandes reçues (TravelerBidsBloc) + négociations actives
-  /// (NegotiationListBloc). Les notifications non lues n'en font pas partie —
-  /// elles alimentent la cloche de l'Accueil, rechargée de son côté.
+  /// Recharge les compteurs qui allument le point d'attention de l'onglet
+  /// Activités et ses tuiles « Demandes reçues » et « Discussions de prix » :
+  /// demandes reçues (TravelerBidsBloc) + négociations actives, sur une
+  /// demande d'envoi (NegotiationListBloc) comme sur le prix d'un trajet
+  /// (BidNegotiationListBloc, commandes en ligne comprises). Les
+  /// notifications non lues n'en font pas partie — elles alimentent la
+  /// cloche de l'Accueil, rechargée de son côté.
+  ///
+  /// Relectures silencieuses : les compteurs restent affichés pendant
+  /// l'appel. Appelé au démarrage, à chaque push reçue application ouverte et
+  /// au retour au premier plan (recette du 15/12, E2).
   void _loadActivityIndicators() {
     if (!mounted) {
       return;
@@ -168,8 +177,13 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       const TravelerBidsRequested(force: true),
     );
     context.read<NegotiationListBloc>().add(
-      const NegotiationListFetchRequested(),
+      const NegotiationListRefreshRequested(),
     );
+    if (getIt.isRegistered<BidNegotiationListBloc>()) {
+      getIt<BidNegotiationListBloc>().add(
+        const BidNegotiationListRefreshRequested(),
+      );
+    }
   }
 
   void _onTap(int index) {
@@ -330,6 +344,18 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     unawaited(_badgeSync.onLifecycleChanged(state));
     final hiddenAt = _hiddenAt;
     _hiddenAt = null;
+    // Vrai retour d'arrière-plan (pas Face ID ni le centre de
+    // notifications) : une discussion a pu avancer pendant l'absence, sans
+    // push reçue application ouverte. Onglet Activités affiché : tout le hub
+    // se relit (même chemin que le retour sur l'onglet, bridé à 3 s), ses
+    // tuiles comprises ; sinon seuls les compteurs du point de l'onglet.
+    if (hiddenAt != null) {
+      if (widget.navigationShell.currentIndex == 1) {
+        getIt<EnvoisRefreshNotifier>().requestRefresh();
+      } else {
+        _loadActivityIndicators();
+      }
+    }
     // Support et compte Stripe ne bougent pas en quelques secondes : on ne les
     // relit qu'après une vraie absence, pas après Face ID ou un coup d'œil au
     // centre de notifications.
@@ -599,15 +625,32 @@ class MainShellBottomNav extends StatelessWidget {
                                       .select<NegotiationListBloc, int>(
                                         (b) => b.state.actionableCount,
                                       );
-                                  final hasNew =
-                                      pendingRequests > 0 || activeNegos > 0;
-                                  return DonyNavItem(
+                                  Widget item(int tripNegos) => DonyNavItem(
                                     iconAsset: tab1IconAsset,
                                     label: tab1Label,
                                     index: 1,
                                     currentIndex: currentIndex,
                                     onTap: () => onTap(1),
-                                    showDot: hasNew,
+                                    showDot:
+                                        pendingRequests > 0 ||
+                                        activeNegos > 0 ||
+                                        tripNegos > 0,
+                                  );
+                                  // Discussions sur le prix d'un trajet
+                                  // (commandes en ligne comprises), comme la
+                                  // tuile « Discussions de prix ».
+                                  if (!getIt
+                                      .isRegistered<BidNegotiationListBloc>()) {
+                                    return item(0);
+                                  }
+                                  return BlocSelector<
+                                    BidNegotiationListBloc,
+                                    BidNegotiationListState,
+                                    int
+                                  >(
+                                    bloc: getIt<BidNegotiationListBloc>(),
+                                    selector: tripNegotiationsAwaitingMe,
+                                    builder: (_, tripNegos) => item(tripNegos),
                                   );
                                 },
                               ),

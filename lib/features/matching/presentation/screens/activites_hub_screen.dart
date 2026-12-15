@@ -11,6 +11,7 @@ import 'package:dony/features/corridor_alerts/bloc/corridor_alert_summary_cubit.
 import 'package:dony/features/flights/bloc/flight_alerts_cubit.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_event.dart';
+import 'package:dony/features/matching/bloc/bid_negotiation_list_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
 import 'package:dony/features/matching/bloc/shipment_filter_cubit.dart';
 import 'package:dony/features/matching/bloc/tools_completion_cubit.dart';
@@ -28,6 +29,7 @@ import 'package:dony/features/matching/presentation/widgets/activity_tile.dart';
 import 'package:dony/features/matching/presentation/widgets/tool_key_presentation.dart';
 import 'package:dony/features/matching/presentation/widgets/tool_status_badge.dart';
 import 'package:dony/features/matching/presentation/widgets/tools_completion_card.dart';
+import 'package:dony/features/messaging/presentation/widgets/negotiations_shortcut_tile.dart';
 import 'package:dony/features/package_request/bloc/negotiation_list_bloc.dart';
 import 'package:dony/features/package_request/bloc/package_request_bloc.dart';
 import 'package:dony/features/payments/money/presentation/widgets/money_header_button.dart';
@@ -132,6 +134,10 @@ class ActivitesHubScreen extends StatelessWidget {
                 ..myListStatuses = {...kEnvoisEnCours, ...kEnvoisAVenir},
         ),
         BlocProvider.value(value: getIt<NegotiationListBloc>()),
+        // Discussions de prix d'un trajet (dont les commandes en ligne) : la
+        // tuile « Discussions de prix » compte les deux sources, comme
+        // l'écran `/negotiations` qu'elle ouvre.
+        BlocProvider.value(value: getIt<BidNegotiationListBloc>()),
         // Singleton partagé (volet « Envoyées » de l'écran Demandes) : sert à
         // allumer la pastille de la carte Demandes quand une demande envoyée
         // est en négociation.
@@ -213,6 +219,9 @@ class _ActivitesHubViewState extends State<_ActivitesHubView> {
     );
     context.read<NegotiationListBloc>().add(
       const NegotiationListFetchRequested(),
+    );
+    context.read<BidNegotiationListBloc>().add(
+      const BidNegotiationListFetchRequested(),
     );
     context.read<PackageRequestBloc>().add(const FetchMyRequests());
     unawaited(context.read<ToolsCompletionCubit>().load());
@@ -734,28 +743,47 @@ class _ActivityGrid extends StatelessWidget {
       },
     );
 
+    // Les deux sources de l'écran `/negotiations` : discussions sur une
+    // demande d'envoi ET sur le prix d'un trajet (commandes en ligne
+    // comprises). Recette du 15/12 (E2) : la tuile ne lisait que les
+    // premières et restait sur « Aucune en cours » pendant une commande en
+    // discussion. Mêmes compteurs que la ligne de Messages et l'accueil.
     final negotiations = BlocBuilder<NegotiationListBloc, NegotiationListState>(
-      builder: (context, state) => ActivityTile(
-        key: const Key('hub-tile-negotiations'),
-        iconName: 'arrow-left-right',
-        color: send,
-        value: state.activeCount,
-        label: l.activityTileNegotiationsLabel,
-        subtitle: l.activityTileNegotiationsSubtitle,
-        emptyHint: l.activityTileNegotiationsEmptyHint,
-        isLoading: state.status == NegotiationListStatus.loading,
-        hasError: state.status == NegotiationListStatus.error,
-        // Même source que le point de l'onglet Activités : seules les offres
-        // auxquelles c'est à l'utilisateur de répondre (FLUTTER-BY).
-        actionLabel: state.actionableCount > 0
-            ? l.messagesNegotiationsShortcutAwaiting(state.actionableCount)
-            : null,
-        onTap: () => _openRoute(
-          context,
-          AnalyticsEvents.activitesHubNegotiationsOpened,
-          '/negotiations',
-        ),
-      ),
+      builder: (context, requests) =>
+          BlocBuilder<BidNegotiationListBloc, BidNegotiationListState>(
+            builder: (context, trips) {
+              final counts = negotiationsShortcutCounts(requests, trips);
+              final failed =
+                  requests.status == NegotiationListStatus.error ||
+                  trips.status == BidNegotiationListStatus.error;
+              return ActivityTile(
+                key: const Key('hub-tile-negotiations'),
+                iconName: 'arrow-left-right',
+                color: send,
+                value: counts.open,
+                label: l.activityTileNegotiationsLabel,
+                subtitle: l.activityTileNegotiationsSubtitle,
+                emptyHint: l.activityTileNegotiationsEmptyHint,
+                isLoading:
+                    requests.status == NegotiationListStatus.loading ||
+                    trips.status == BidNegotiationListStatus.loading,
+                // Une source en échec ne cache jamais les discussions lues
+                // par l'autre.
+                hasError: failed && counts.open == 0,
+                // Même source que le point de l'onglet Activités : seules les
+                // offres auxquelles c'est à l'utilisateur de répondre ou de
+                // payer (FLUTTER-BY).
+                actionLabel: counts.awaitingMe > 0
+                    ? l.messagesNegotiationsShortcutAwaiting(counts.awaitingMe)
+                    : null,
+                onTap: () => _openRoute(
+                  context,
+                  AnalyticsEvents.activitesHubNegotiationsOpened,
+                  '/negotiations',
+                ),
+              );
+            },
+          ),
     );
 
     // Les deux tuiles principales portent chacune leur bouton de publication ;
